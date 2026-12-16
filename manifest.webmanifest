@@ -1,6 +1,6 @@
 {
-  "name": "Ride coach",
-  "short_name": "Ride coach",
+  "name": "Domestique",
+  "short_name": "Domestique",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
