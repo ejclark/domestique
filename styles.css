@@ -63,3 +63,4 @@ h2 { font-size: 14px; color: var(--muted); margin: 20px 0 4px; text-transform: u
 .events { margin: 0; padding-left: 0; list-style: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .events li { padding: 3px 0; border-bottom: 1px solid #1c2128; }
 footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
+.settings .hint { margin: 8px 0 0; font-size: 13px; }

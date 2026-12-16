@@ -8,7 +8,7 @@
  */
 
 import { SensorLink } from './sensors.js';
-import { RevRate, RollingAvg, wheelRpmToKph } from './rates.js';
+import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
 import { statusCue } from './cue.js';
 import { speak } from './voice.js';
 import { RideLog } from './ride-log.js';
@@ -16,7 +16,7 @@ import { RideLog } from './ride-log.js';
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
 
-const live = { hr: null, watts: null, rpm: null, mph: null };
+const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null };
 const power3s = new RollingAvg(3000);
 const pedalCadence = new RevRate();
 const wheel = new RevRate({ revBits: 32 });
@@ -26,9 +26,14 @@ let wakeLock = null;
 let cueTimer = null;
 let sampleTimer = null;
 let riding = false;
+let wheelLinked = false;
 
 /** Wheel circumference in mm from the settings box. */
 const circumference = () => Number($('wheel-mm').value) || 2155;
+
+/** Speed factor from the Peloton calibration boxes, or the default. */
+const speedFactor = () =>
+  calibrateSpeedFactor(Number($('cal-mph').value), Number($('cal-watts').value)) ?? DEFAULT_SPEED_FACTOR;
 
 /** Add a line to the on-screen event list and the ride log. */
 function note(type, detail = {}) {
@@ -46,6 +51,7 @@ function setupSensor(kind, onData) {
   const link = new SensorLink(kind, {
     onData,
     onStatus: (status, detail) => {
+      if (kind === 'speed') wheelLinked = status === 'connected';
       btn.dataset.status = status;
       btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
       note(`${kind}-${status}`, detail);
@@ -67,7 +73,17 @@ function render() {
   live.watts = power3s.value(now);
   live.rpm = pedalCadence.current(now) || null;
   const wheelRpm = wheel.current(now);
-  live.mph = wheelRpm ? wheelRpmToKph(wheelRpm, circumference()) * KPH_TO_MPH : null;
+  if (wheelRpm) {
+    live.mph = wheelRpmToKph(wheelRpm, circumference()) * KPH_TO_MPH;
+    live.speedSource = 'wheel';
+  } else if (wheelLinked) {
+    live.mph = 0; // wheel sensor connected but not turning: stopped
+    live.speedSource = 'wheel';
+  } else {
+    live.mph = virtualMph(live.watts, speedFactor());
+    live.speedSource = live.mph === null ? null : 'power';
+  }
+  $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est. from power' : 'mph';
   const show = (v, digits = 0) => (v === null || v === undefined ? '--' : v.toFixed(digits));
   $('hr').textContent = show(live.hr);
   $('watts').textContent = show(live.watts);
@@ -151,6 +167,10 @@ async function main() {
   $('start').addEventListener('click', toggleRide);
   $('test-cue').addEventListener('click', () => speak(statusCue(live), note));
   $('download').addEventListener('click', downloadLog);
+  for (const id of ['cal-mph', 'cal-watts']) {
+    $(id).value = localStorage.getItem(`ride-coach:${id}`) ?? '';
+    $(id).addEventListener('change', () => localStorage.setItem(`ride-coach:${id}`, $(id).value));
+  }
   document.addEventListener('visibilitychange', () => {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
     if (!document.hidden) holdWakeLock();

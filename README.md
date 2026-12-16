@@ -12,6 +12,9 @@ One page that:
   0x1818, which also gives cadence) and wheel speed sensor (CSC 0x1816) over
   Web Bluetooth;
 - shows heart rate, 3-second power, cadence and speed in big numbers;
+- with no wheel sensor (indoors on the Peloton), estimates speed from power
+  as `factor x watts^(1/3)`. Peloton doesn't publish its formula, so enter
+  one steady reading from its screen in Settings to match it;
 - after **Start ride**, speaks a status cue on a timer (default every 60 s)
   through the phone's text-to-speech, so it plays in your headphones;
 - keeps the screen awake (Wake Lock);

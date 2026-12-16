@@ -99,3 +99,34 @@ export class RollingAvg {
     return this.samples.reduce((s, x) => s + x.value, 0) / this.samples.length;
   }
 }
+
+/**
+ * Estimated road speed from power, for indoor rides with no wheel sensor.
+ * Peloton doesn't publish its speed formula, so this uses the shape of the
+ * physics on flat ground, where air drag dominates and speed grows with the
+ * cube root of power: mph = factor * watts^(1/3). The default factor
+ * (about 21 mph at 200 W) can be calibrated against the Peloton's own
+ * speed reading with calibrateSpeedFactor().
+ * @param {number|null} watts
+ * @param {number} [factor]
+ * @returns {number|null}
+ */
+export function virtualMph(watts, factor = DEFAULT_SPEED_FACTOR) {
+  if (watts === null || watts === undefined) return null;
+  if (watts <= 0) return 0;
+  return factor * Math.cbrt(watts);
+}
+
+/** Default mph per cube-root watt. */
+export const DEFAULT_SPEED_FACTOR = 3.6;
+
+/**
+ * Factor that makes virtualMph match one Peloton reading.
+ * @param {number} mph speed the Peloton showed
+ * @param {number} watts output the Peloton showed at the same moment
+ * @returns {number|null} factor, or null if the reading isn't usable
+ */
+export function calibrateSpeedFactor(mph, watts) {
+  if (!(mph > 0) || !(watts > 0)) return null;
+  return mph / Math.cbrt(watts);
+}

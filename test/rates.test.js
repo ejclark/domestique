@@ -50,3 +50,14 @@ test('status cue reads only the sensors that have data', () => {
   assert.equal(statusCue({ hr: 141.6, watts: 165.2, rpm: null, mph: 17.4 }), 'Heart rate 142. 165 watts. 17 miles an hour.');
   assert.equal(statusCue({ hr: null, watts: null, rpm: null, mph: null }), 'No sensor data yet.');
 });
+
+test('virtual speed grows with the cube root of power', async () => {
+  const { virtualMph, calibrateSpeedFactor } = await import('../src/rates.js');
+  assert.ok(Math.abs(virtualMph(200) - 21.05) < 0.05);
+  assert.ok(Math.abs(virtualMph(1600) / virtualMph(200) - 2) < 1e-9);
+  assert.equal(virtualMph(0), 0);
+  assert.equal(virtualMph(null), null);
+  const f = calibrateSpeedFactor(20, 180);
+  assert.ok(Math.abs(virtualMph(180, f) - 20) < 1e-9);
+  assert.equal(calibrateSpeedFactor(0, 180), null);
+});
