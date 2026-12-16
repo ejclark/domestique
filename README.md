@@ -1,9 +1,8 @@
 # Domestique
 
 A phone web app that coaches a bike ride by voice, like the teammate who sets
-your pace, using live heart rate,
-power, cadence and speed from Bluetooth sensors. Design: the "Live ride coach
-design" doc.
+your pace, using live heart rate, power, cadence and speed from Bluetooth
+sensors. Design: the "Live ride coach design" doc.
 
 ## Current slice: sensors-and-voice spike
 
