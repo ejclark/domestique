@@ -1,0 +1,161 @@
+/**
+ * Spike page wiring: connect sensors, show live numbers, speak a status cue
+ * on a timer, keep the screen awake and log everything for review.
+ *
+ * Its job is to answer the first unknowns in the design doc: do sensors and
+ * speech keep working on the Pixel through a whole ride, including with the
+ * screen off or another app in front.
+ */
+
+import { SensorLink } from './sensors.js';
+import { RevRate, RollingAvg, wheelRpmToKph } from './rates.js';
+import { statusCue } from './cue.js';
+import { speak } from './voice.js';
+import { RideLog } from './ride-log.js';
+
+const $ = (id) => document.getElementById(id);
+const KPH_TO_MPH = 0.621371;
+
+const live = { hr: null, watts: null, rpm: null, mph: null };
+const power3s = new RollingAvg(3000);
+const pedalCadence = new RevRate();
+const wheel = new RevRate({ revBits: 32 });
+const log = new RideLog();
+let version = 'dev';
+let wakeLock = null;
+let cueTimer = null;
+let sampleTimer = null;
+let riding = false;
+
+/** Wheel circumference in mm from the settings box. */
+const circumference = () => Number($('wheel-mm').value) || 2155;
+
+/** Add a line to the on-screen event list and the ride log. */
+function note(type, detail = {}) {
+  log.event(Date.now(), type, detail);
+  const li = document.createElement('li');
+  const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  li.textContent = `${time} ${type}${detail.text ? `: ${detail.text}` : ''}${detail.name ? ` (${detail.name})` : ''}`;
+  $('events').prepend(li);
+  while ($('events').children.length > 12) $('events').lastChild.remove();
+}
+
+/** Wire one sensor's Connect button. */
+function setupSensor(kind, onData) {
+  const btn = $(`connect-${kind}`);
+  const link = new SensorLink(kind, {
+    onData,
+    onStatus: (status, detail) => {
+      btn.dataset.status = status;
+      btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
+      note(`${kind}-${status}`, detail);
+    },
+  });
+  btn.addEventListener('click', async () => {
+    if (link.wanted) return link.disconnect();
+    try {
+      await link.pick();
+    } catch (err) {
+      note(`${kind}-error`, { text: err.message });
+    }
+  });
+}
+
+/** Repaint the number tiles. */
+function render() {
+  const now = Date.now();
+  live.watts = power3s.value(now);
+  live.rpm = pedalCadence.current(now) || null;
+  const wheelRpm = wheel.current(now);
+  live.mph = wheelRpm ? wheelRpmToKph(wheelRpm, circumference()) * KPH_TO_MPH : null;
+  const show = (v, digits = 0) => (v === null || v === undefined ? '--' : v.toFixed(digits));
+  $('hr').textContent = show(live.hr);
+  $('watts').textContent = show(live.watts);
+  $('rpm').textContent = show(live.rpm);
+  $('mph').textContent = show(live.mph, 1);
+  requestAnimationFrame(render);
+}
+
+/** Keep the screen on; Chrome drops the lock when the page is hidden. */
+async function holdWakeLock() {
+  if (!('wakeLock' in navigator) || !riding) return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    note('wake-lock-on');
+    wakeLock.addEventListener('release', () => note('wake-lock-released'));
+  } catch (err) {
+    note('wake-lock-error', { text: err.message });
+  }
+}
+
+/** Start or stop the ride: cue timer, 1 Hz samples, wake lock. */
+function toggleRide() {
+  riding = !riding;
+  $('start').textContent = riding ? 'Stop ride' : 'Start ride';
+  $('start').dataset.riding = riding;
+  if (riding) {
+    log.start(Date.now(), version);
+    speak('Coach is ready. ' + statusCue(live), note);
+    const every = Number($('cue-sec').value) * 1000 || 60000;
+    cueTimer = setInterval(() => speak(statusCue(live), note), every);
+    sampleTimer = setInterval(() => {
+      log.sample(Date.now(), { ...live });
+      if (log.data.samples.length % 15 === 0) log.save();
+    }, 1000);
+    holdWakeLock();
+  } else {
+    clearInterval(cueTimer);
+    clearInterval(sampleTimer);
+    note('ride-stop');
+    log.save();
+    wakeLock?.release();
+    speak('Ride stopped.', note);
+  }
+}
+
+/** Download the current (or last saved) ride as JSON. */
+function downloadLog() {
+  const data = log.data.startedAt ? log.data : RideLog.loadSaved();
+  if (!data) return note('no-log-yet');
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = log.fileName();
+  a.click();
+}
+
+/** Entry point. */
+async function main() {
+  if (!navigator.bluetooth) {
+    $('warn').hidden = false;
+    $('warn').textContent = 'This browser has no Web Bluetooth. Open this page in Chrome on Android.';
+  }
+  try {
+    const res = await fetch('version.json', { cache: 'no-store' });
+    if (res.ok) version = (await res.json()).version;
+  } catch {
+    /* local dev has no version file */
+  }
+  $('version').textContent = version;
+
+  setupSensor('hr', ({ bpm }) => (live.hr = bpm));
+  setupSensor('power', ({ watts, crank }) => {
+    const now = Date.now();
+    power3s.push(watts, now);
+    if (crank) pedalCadence.update(crank.revs, crank.time, now);
+  });
+  setupSensor('speed', ({ wheel: w }) => {
+    if (w) wheel.update(w.revs, w.time, Date.now());
+  });
+
+  $('start').addEventListener('click', toggleRide);
+  $('test-cue').addEventListener('click', () => speak(statusCue(live), note));
+  $('download').addEventListener('click', downloadLog);
+  document.addEventListener('visibilitychange', () => {
+    note(document.hidden ? 'screen-hidden' : 'screen-visible');
+    if (!document.hidden) holdWakeLock();
+  });
+  requestAnimationFrame(render);
+}
+
+main();

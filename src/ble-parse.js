@@ -1,0 +1,83 @@
+/**
+ * Parsers for the Bluetooth GATT notifications the ride sensors send.
+ *
+ * Pure functions over DataView so they run the same in the browser and in
+ * Node tests. Covers Heart Rate Measurement (0x2A37), Cycling Power
+ * Measurement (0x2A63) and CSC Measurement (0x2A5B), per the Bluetooth SIG
+ * service specs.
+ */
+
+/**
+ * Parse a Heart Rate Measurement notification.
+ * @param {DataView} dv
+ * @returns {{bpm: number, rrMs: number[]}} beats per minute and any RR intervals in ms
+ */
+export function parseHeartRate(dv) {
+  const flags = dv.getUint8(0);
+  let o = 1;
+  let bpm;
+  if (flags & 0x01) {
+    bpm = dv.getUint16(o, true);
+    o += 2;
+  } else {
+    bpm = dv.getUint8(o);
+    o += 1;
+  }
+  if (flags & 0x08) o += 2; // energy expended
+  const rrMs = [];
+  if (flags & 0x10) {
+    while (o + 1 < dv.byteLength) {
+      rrMs.push(Math.round((dv.getUint16(o, true) / 1024) * 1000));
+      o += 2;
+    }
+  }
+  return { bpm, rrMs };
+}
+
+/**
+ * Parse a Cycling Power Measurement notification.
+ * Crank data, when present, carries cumulative crank revolutions and the
+ * last crank event time in 1/1024 s, which is where cadence comes from.
+ * @param {DataView} dv
+ * @returns {{watts: number, balance: number|null, crank: {revs: number, time: number}|null}}
+ */
+export function parseCyclingPower(dv) {
+  const flags = dv.getUint16(0, true);
+  const watts = dv.getInt16(2, true);
+  let o = 4;
+  let balance = null;
+  if (flags & 0x0001) {
+    balance = dv.getUint8(o) / 2; // percent, 1/2 % resolution
+    o += 1;
+  }
+  if (flags & 0x0004) o += 2; // accumulated torque
+  if (flags & 0x0010) o += 6; // wheel revolution data
+  let crank = null;
+  if (flags & 0x0020) {
+    crank = { revs: dv.getUint16(o, true), time: dv.getUint16(o + 2, true) };
+    o += 4;
+  }
+  return { watts, balance, crank };
+}
+
+/**
+ * Parse a CSC Measurement notification (speed and/or cadence sensor).
+ * Wheel event time and crank event time are both in 1/1024 s.
+ * @param {DataView} dv
+ * @returns {{wheel: {revs: number, time: number}|null, crank: {revs: number, time: number}|null}}
+ */
+export function parseCsc(dv) {
+  const flags = dv.getUint8(0);
+  let o = 1;
+  let wheel = null;
+  let crank = null;
+  if (flags & 0x01) {
+    wheel = { revs: dv.getUint32(o, true), time: dv.getUint16(o + 4, true) };
+    o += 6;
+  }
+  if (flags & 0x02) {
+    crank = { revs: dv.getUint16(o, true), time: dv.getUint16(o + 2, true) };
+    o += 4;
+  }
+  return { wheel, crank };
+}
