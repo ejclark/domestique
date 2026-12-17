@@ -11,14 +11,16 @@ One page that:
 - connects the chest strap (Heart Rate 0x180D), power pedals (Cycling Power
   0x1818, which also gives cadence) and wheel speed sensor (CSC 0x1816) over
   Web Bluetooth;
-- shows heart rate, 3-second power, cadence and speed in big numbers;
+- shows heart rate, 3-second power, cadence and speed in big numbers, with
+  left/right power under the total when the pedals send balance;
 - with no wheel sensor (indoors on the Peloton), estimates speed from power
   as `factor x watts^(1/3)`. Peloton doesn't publish its formula, so enter
   one steady reading from its screen in Settings to match it;
 - after **Start ride**, speaks a status cue on a timer (default every 60 s)
   through the phone's text-to-speech, so it plays in your headphones;
 - keeps the screen awake (Wake Lock);
-- logs 1 Hz samples and every event (connects, drops, cues, screen on/off)
+- logs 1 Hz samples (including chest-strap RR intervals for HRV, and which
+  optional fields the power pedals send) and every event (connects, drops, cues, screen on/off)
   and lets you download the ride as JSON.
 
 The sensors also broadcast ANT+, so the Edge 530 keeps recording as usual.

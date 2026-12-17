@@ -24,18 +24,32 @@ test('heart rate skips energy expended field', () => {
 test('cycling power with balance and crank data', () => {
   // flags 0x0021: balance + crank; power 250 W; balance 100 (=50%); revs 300; time 2048
   const r = parseCyclingPower(dv([0x21, 0x00, 0xfa, 0x00, 100, 0x2c, 0x01, 0x00, 0x08]));
-  assert.deepEqual(r, { watts: 250, balance: 50, crank: { revs: 300, time: 2048 } });
+  assert.deepEqual(r, {
+    watts: 250, balance: 50, leftPct: null, crank: { revs: 300, time: 2048 },
+    fields: ['pedal-balance', 'crank-revs'],
+  });
+});
+
+test('cycling power balance with left reference fills leftPct', () => {
+  // flags 0x0003: balance + reference is left; power 200; balance 98 (=49%)
+  const r = parseCyclingPower(dv([0x03, 0x00, 200, 0x00, 98]));
+  assert.equal(r.leftPct, 49);
+  assert.deepEqual(r.fields, ['pedal-balance', 'balance-ref-left']);
 });
 
 test('cycling power skips torque and wheel fields before crank data', () => {
   // flags 0x0034: torque + wheel + crank; power 180
   const bytes = [0x34, 0x00, 180, 0x00, 1, 2, 1, 2, 3, 4, 5, 6, 10, 0, 0x00, 0x04];
   const r = parseCyclingPower(dv(bytes));
-  assert.deepEqual(r, { watts: 180, balance: null, crank: { revs: 10, time: 1024 } });
+  assert.deepEqual(r.crank, { revs: 10, time: 1024 });
+  assert.equal(r.watts, 180);
+  assert.deepEqual(r.fields, ['accumulated-torque', 'wheel-revs', 'crank-revs']);
 });
 
 test('cycling power with power only', () => {
-  assert.deepEqual(parseCyclingPower(dv([0, 0, 0x2c, 0x01])), { watts: 300, balance: null, crank: null });
+  assert.deepEqual(parseCyclingPower(dv([0, 0, 0x2c, 0x01])), {
+    watts: 300, balance: null, leftPct: null, crank: null, fields: [],
+  });
 });
 
 test('CSC wheel only', () => {

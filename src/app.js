@@ -9,15 +9,19 @@
 
 import { SensorLink } from './sensors.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
-import { statusCue } from './cue.js';
+import { statusCue, balanceText } from './cue.js';
 import { speak } from './voice.js';
 import { RideLog } from './ride-log.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
 
-const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null };
+const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 const power3s = new RollingAvg(3000);
+const left10s = new RollingAvg(10000); // left pedal share, smoothed
+let rrSinceSample = []; // RR intervals (ms) from the chest strap, for HRV
+let powerFieldsSeen = null;
+let balanceSideKnown = true;
 const pedalCadence = new RevRate();
 const wheel = new RevRate({ revBits: 32 });
 const log = new RideLog();
@@ -87,6 +91,8 @@ function render() {
   const show = (v, digits = 0) => (v === null || v === undefined ? '--' : v.toFixed(digits));
   $('hr').textContent = show(live.hr);
   $('watts').textContent = show(live.watts);
+  live.leftPct = left10s.value(now);
+  $('balance').textContent = balanceText(live.watts, live.leftPct, balanceSideKnown);
   $('rpm').textContent = show(live.rpm);
   $('mph').textContent = show(live.mph, 1);
   requestAnimationFrame(render);
@@ -115,7 +121,8 @@ function toggleRide() {
     const every = Number($('cue-sec').value) * 1000 || 60000;
     cueTimer = setInterval(() => speak(statusCue(live), note), every);
     sampleTimer = setInterval(() => {
-      log.sample(Date.now(), { ...live });
+      log.sample(Date.now(), { ...live, rr: rrSinceSample });
+      rrSinceSample = [];
       if (log.data.samples.length % 15 === 0) log.save();
     }, 1000);
     holdWakeLock();
@@ -154,11 +161,21 @@ async function main() {
   }
   $('version').textContent = version;
 
-  setupSensor('hr', ({ bpm }) => (live.hr = bpm));
-  setupSensor('power', ({ watts, crank }) => {
+  setupSensor('hr', ({ bpm, rrMs }) => {
+    live.hr = bpm;
+    rrSinceSample.push(...rrMs);
+  });
+  setupSensor('power', ({ watts, balance, leftPct, crank, fields }) => {
     const now = Date.now();
     power3s.push(watts, now);
+    balanceSideKnown = leftPct !== null;
+    if (balance !== null && watts > 0) left10s.push(leftPct ?? balance, now);
     if (crank) pedalCadence.update(crank.revs, crank.time, now);
+    const key = fields.join(',');
+    if (key !== powerFieldsSeen) {
+      powerFieldsSeen = key;
+      note('power-fields', { text: fields.join(', ') || 'power only' });
+    }
   });
   setupSensor('speed', ({ wheel: w }) => {
     if (w) wheel.update(w.revs, w.time, Date.now());

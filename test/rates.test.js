@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RevRate, RollingAvg, wheelRpmToKph } from '../src/rates.js';
-import { statusCue } from '../src/cue.js';
+import { statusCue, balanceText } from '../src/cue.js';
 
 test('cadence from two crank events', () => {
   const r = new RevRate();
@@ -60,4 +60,11 @@ test('virtual speed grows with the cube root of power', async () => {
   const f = calibrateSpeedFactor(20, 180);
   assert.ok(Math.abs(virtualMph(180, f) - 20) < 1e-9);
   assert.equal(calibrateSpeedFactor(0, 180), null);
+});
+
+test('balance line splits 3 s power by the left share', () => {
+  assert.equal(balanceText(200, 49), 'L 98 W 49%  ·  R 102 W 51%');
+  assert.equal(balanceText(200, 49, false), 'A 98 W 49%  ·  B 102 W 51%');
+  assert.equal(balanceText(200, null), '');
+  assert.equal(balanceText(0, 50), '');
 });

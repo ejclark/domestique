@@ -39,15 +39,23 @@ export function parseHeartRate(dv) {
  * Crank data, when present, carries cumulative crank revolutions and the
  * last crank event time in 1/1024 s, which is where cadence comes from.
  * @param {DataView} dv
- * @returns {{watts: number, balance: number|null, crank: {revs: number, time: number}|null}}
+ * Balance, when present, is the share of power from the reference pedal;
+ * the spec marks the reference as left when flag bit 1 is set, so leftPct
+ * is filled only when the side is known.
+ * @returns {{watts: number, balance: number|null, leftPct: number|null,
+ *   crank: {revs: number, time: number}|null, fields: string[]}}
+ *   fields names every optional field the notification carried
  */
 export function parseCyclingPower(dv) {
   const flags = dv.getUint16(0, true);
   const watts = dv.getInt16(2, true);
+  const fields = CP_FIELDS.filter(([bit]) => flags & bit).map(([, name]) => name);
   let o = 4;
   let balance = null;
+  let leftPct = null;
   if (flags & 0x0001) {
     balance = dv.getUint8(o) / 2; // percent, 1/2 % resolution
+    if (flags & 0x0002) leftPct = balance;
     o += 1;
   }
   if (flags & 0x0004) o += 2; // accumulated torque
@@ -57,8 +65,23 @@ export function parseCyclingPower(dv) {
     crank = { revs: dv.getUint16(o, true), time: dv.getUint16(o + 2, true) };
     o += 4;
   }
-  return { watts, balance, crank };
+  return { watts, balance, leftPct, crank, fields };
 }
+
+/** Cycling Power Measurement flag bits and the field each one adds. */
+const CP_FIELDS = [
+  [0x0001, 'pedal-balance'],
+  [0x0002, 'balance-ref-left'],
+  [0x0004, 'accumulated-torque'],
+  [0x0010, 'wheel-revs'],
+  [0x0020, 'crank-revs'],
+  [0x0040, 'extreme-force'],
+  [0x0080, 'extreme-torque'],
+  [0x0100, 'extreme-angles'],
+  [0x0200, 'top-dead-spot'],
+  [0x0400, 'bottom-dead-spot'],
+  [0x0800, 'accumulated-energy'],
+];
 
 /**
  * Parse a CSC Measurement notification (speed and/or cadence sensor).

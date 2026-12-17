@@ -29,6 +29,7 @@ body {
 }
 .num { font-size: clamp(48px, 16vw, 96px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .unit { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.split { color: var(--text); font-size: 14px; margin-top: 4px; font-variant-numeric: tabular-nums; min-height: 1.2em; white-space: nowrap; }
 button {
   font: inherit;
   color: var(--text);
