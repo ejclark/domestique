@@ -10,10 +10,13 @@ const $ = (id) => document.getElementById(id);
 const deviceKey = (kind) => `ride-coach:device:${kind}`;
 
 /**
- * @param {{note: (type: string, detail?: object) => void, onWheel: (on: boolean) => void}} hooks
+ * @param {{note: (type: string, detail?: object) => void, onWheel: (on: boolean) => void,
+ *   onStatus?: (kind: string, status: string, detail: object) => void, isLive?: (kind: string) => boolean}} hooks
+ *   onStatus feeds the preflight list. A tap on a live sensor does nothing, so a brush
+ *   against the screen can't drop it; a tap on a stuck or silent one opens the picker again
  * @returns {{setup: (kind: string, onData: Function) => void, reconnectKnown: () => Promise<void>}}
  */
-export function sensorUi({ note, onWheel }) {
+export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => false }) {
   const links = {};
 
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
@@ -26,12 +29,13 @@ export function sensorUi({ note, onWheel }) {
         if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
         btn.dataset.status = status;
         $(`dot-${kind}`).dataset.status = status;
-        btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
+        onStatus(kind, status, detail);
         note(`${kind}-${status}`, detail);
       },
     });
     btn.addEventListener('click', async () => {
-      if (link.wanted) return link.disconnect();
+      if (isLive(kind)) return;
+      if (link.wanted) link.disconnect(); // stuck or silent: start over with the picker
       try {
         await link.pick();
       } catch (err) {

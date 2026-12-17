@@ -46,24 +46,20 @@ body {
   backdrop-filter: blur(10px);
 }
 
-/* Header: name, demo badge, sensor dots, ride clock */
-.bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.brand {
-  display: flex; align-items: center; gap: 6px;
-  font-weight: 800; font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase;
-  background: linear-gradient(90deg, var(--accent), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: none; }
-body[data-riding="true"] .live-dot { display: inline-block; background: var(--bad); box-shadow: 0 0 0 0 var(--glow-bad); animation: beat 1.4s infinite; }
-.badge { background: var(--warn); color: #000; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 6px; padding: 2px 6px; }
-.dots { display: flex; gap: 4px; margin-left: auto; }
-.dot { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--edge); border-radius: 6px; padding: 3px 5px; transition: all 0.3s; }
-.dot[data-status="connected"] { color: #03140a; background: var(--ok); border-color: var(--ok); box-shadow: 0 0 10px var(--glow-ok); }
-.dot[data-status="dropped"], .dot[data-status="retrying"], .dot[data-status="connecting"] { color: #000; background: var(--warn); border-color: var(--warn); animation: blink 1s infinite; }
-.clock { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; letter-spacing: 0.02em; }
+/* Ride bar: clock, view pills, sensor lights. One slim row; no title bar while riding. */
+body[data-riding="true"] .ridebar.ride-only { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ride-clock { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--bad); box-shadow: 0 0 0 0 var(--glow-bad); animation: beat 1.4s infinite; }
+.badge { background: var(--warn); color: #000; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 6px; padding: 2px 5px; }
+/* Sensor lights: small dots that only draw the eye when something's wrong */
+.dots { display: flex; gap: 5px; flex: 0 0 auto; }
+.dot { width: 9px; height: 9px; border-radius: 50%; font-size: 0; background: transparent; border: 1.5px solid var(--muted); transition: all 0.3s; }
+.dot[data-status="connected"] { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 8px var(--glow-ok); }
+.dot[data-status="dropped"], .dot[data-status="retrying"], .dot[data-status="connecting"] { background: var(--warn); border-color: var(--warn); animation: blink 1s infinite; }
+.clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* View pills with a sliding highlight */
-.views { position: relative; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 3px; border-radius: 999px; margin-bottom: 8px; }
+.views { position: relative; display: grid; flex: 1 1 auto; min-width: 0; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 3px; border-radius: 999px; }
 .views::before {
   content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px;
   background: linear-gradient(135deg, rgba(34, 211, 238, 0.35), rgba(61, 220, 132, 0.3)); box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
@@ -71,7 +67,7 @@ body[data-riding="true"] .live-dot { display: inline-block; background: var(--ba
 }
 body[data-view="all"] .views::before { transform: translateX(100%); }
 body[data-view="trend"] .views::before { transform: translateX(200%); }
-.views button { position: relative; min-height: 36px; padding: 0; border: none; background: none; box-shadow: none; backdrop-filter: none; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
+.views button { position: relative; min-height: 34px; padding: 0; min-width: 0; border: none; background: none; box-shadow: none; backdrop-filter: none; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
 .views button[aria-selected="true"] { color: var(--text); }
 
 /* Tiles: the live numbers */
@@ -192,12 +188,6 @@ body[data-view="trend"] .views::before { transform: translateX(200%); }
 /* Buttons */
 button { font: inherit; color: var(--text); border-radius: 14px; min-height: 56px; padding: 8px 12px; transition: transform 0.12s, border-color 0.3s; }
 button:active { transform: scale(0.97); }
-.sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.sensor { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
-.sensor .state { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.sensor[data-status="connected"] { border-color: var(--ok); box-shadow: 0 0 16px -6px var(--glow-ok); }
-.sensor[data-status="connected"] .state { color: var(--ok); }
-.sensor[data-status="dropped"], .sensor[data-status="retrying"], .sensor[data-status="connecting"] { border-color: var(--warn); }
 .start {
   position: relative; overflow: hidden; width: 100%; margin-top: 12px; min-height: 88px;
   font-size: 24px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #03140a; border: none;
@@ -234,10 +224,74 @@ footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .resume p { grid-column: 1 / -1; margin: 0; }
 .resume-go { background: var(--warn); color: #000; border: none; font-weight: 800; }
 
-/* Before a ride: compact tiles so sensors and Start fit on screen */
+/* Before a ride: brand, preflight, Start. The ride panels stay folded away
+   until there's a ride to show; the preflight rows carry the live readings. */
 .ride-only { display: none; }
-body:not([data-riding="true"]) .num { font-size: clamp(36px, 11vw, 64px); }
-body:not([data-riding="true"]) .tile { padding: 8px; }
+body:not([data-riding="true"]) .ride > .tiles,
+body:not([data-riding="true"]) .ride > .plan,
+body:not([data-riding="true"]) .ride > .effort-bar { display: none; }
+
+/* Intro: the mark is the zone ring around a pulse. It draws itself on load
+   and the dot beats once every needed sensor is live. */
+.intro { display: grid; justify-items: center; padding: 18px 0 6px; text-align: center; }
+.mark { width: clamp(84px, 26vw, 120px); height: auto; overflow: visible; filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.25)); }
+.mark-arcs path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: arc-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(0.08s * var(--i)); }
+.mark-pulse { stroke-dasharray: 1; stroke-dashoffset: 1; animation: arc-in 0.9s 0.5s ease-out forwards; }
+.mark-dot { fill: var(--muted); transform-origin: 96px 66px; opacity: 0; animation: fade-in 0.3s 1.3s forwards; transition: fill 0.4s; }
+body[data-ready="true"] .mark-dot { fill: var(--ok); animation: fade-in 0.3s 1.3s forwards, heartbeat 1.1s 1.6s ease-in-out infinite; }
+.wordmark {
+  margin: 10px 0 0; font-size: clamp(26px, 8.4vw, 38px); font-weight: 800; letter-spacing: 0.28em; text-indent: 0.28em; text-transform: uppercase; line-height: 1;
+  background: linear-gradient(90deg, #fff 10%, var(--accent) 55%, var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rise 0.6s 0.2s ease both;
+}
+.tagline { margin: 8px 0 0; color: var(--muted); font-size: 14px; letter-spacing: 0.04em; animation: rise 0.6s 0.35s ease both; }
+@keyframes arc-in { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.45); } 30% { transform: scale(1); } 45% { transform: scale(1.25); } }
+
+/* Preflight: one glass card, a row per check, green only on real numbers */
+.preflight { margin-top: 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); overflow: hidden; animation: rise 0.5s 0.45s ease both; transition: border-color 0.5s, box-shadow 0.5s; }
+.preflight[data-ready="true"] { border-color: rgba(61, 220, 132, 0.45); box-shadow: 0 0 28px -10px var(--glow-ok), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.pf-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px 6px; }
+.pf-title { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.pf-summary { font-size: 13px; font-weight: 700; color: var(--warn); }
+.preflight[data-ready="true"] .pf-summary { color: var(--ok); }
+.pf-row {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center;
+  width: 100%; min-height: 64px; padding: 10px 16px; margin: 0; text-align: left;
+  border: none; border-top: 1px solid var(--edge); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
+}
+button.pf-row:active { background: rgba(255, 255, 255, 0.04); transform: none; }
+.pf-mark { grid-row: 1 / 3; position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); opacity: 0.7; transition: all 0.3s; }
+.pf-name { font-size: 16px; font-weight: 650; }
+.pf-row .state { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.pf-hint { grid-column: 2 / 4; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+/* Quiet by default: a row shows its hint only when it's the next step or broken */
+.sensor.pf-row .pf-hint { display: none; }
+.sensor.pf-row[data-next="true"] .pf-hint, .sensor.pf-row[data-tone="bad"] .pf-hint { display: block; }
+.sensor.pf-row[data-tone="ok"], .pf-optional:not([data-next="true"]) { min-height: 50px; }
+.sensor.pf-row[data-next="true"] { background: linear-gradient(90deg, rgba(34, 211, 238, 0.1), transparent 70%); box-shadow: inset 3px 0 0 var(--accent); }
+.sensor.pf-row[data-next="true"] .pf-hint { color: var(--text); opacity: 0.85; }
+.pf-optional[data-tone="idle"] .pf-name, .pf-optional[data-tone="idle"] .state { font-size: 14px; opacity: 0.7; }
+.pf-row[data-tone="ok"] .pf-mark { opacity: 1; background: var(--ok); border-color: var(--ok); box-shadow: 0 0 12px var(--glow-ok); animation: pop 0.45s ease; }
+.pf-row[data-tone="ok"] .pf-mark::after { content: ""; position: absolute; left: 5px; top: 1px; width: 6px; height: 11px; border: solid #03140a; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.pf-row[data-tone="ok"] .state { color: var(--ok); }
+.pf-row[data-tone="warn"] .pf-mark { opacity: 1; border-color: var(--warn) transparent var(--warn) var(--warn); animation: spin 0.9s linear infinite; }
+.pf-row[data-tone="warn"] .state { color: var(--warn); }
+.pf-row[data-tone="bad"] .pf-mark { opacity: 1; background: var(--bad); border-color: var(--bad); box-shadow: 0 0 12px var(--glow-bad); }
+.pf-row[data-tone="bad"] .pf-mark::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; }
+.pf-row[data-tone="bad"] .state { color: var(--bad); }
+.pf-row[data-tone="bad"] .pf-hint { color: var(--text); }
+.pf-optional .pf-name { color: color-mix(in srgb, var(--text) 75%, transparent); }
+.pf-plan .pf-mark { border-color: var(--accent); opacity: 1; background: radial-gradient(circle, var(--accent) 0 3px, transparent 4px); }
+.pf-seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); }
+.pf-seg button { min-height: 34px; padding: 0 10px; font-size: 13px; font-weight: 700; border: none; border-radius: 999px; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted); }
+.pf-seg button[data-on="true"] { color: #03140a; background: linear-gradient(135deg, var(--accent), var(--ok)); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Start reads as ready only when it is; otherwise it says what's missing */
+body:not([data-riding="true"]) .start[data-ready="false"] { color: var(--warn); background: var(--panel); border: 1px solid rgba(255, 176, 32, 0.5); box-shadow: none; font-size: 17px; letter-spacing: 0.08em; }
+body:not([data-riding="true"]) .start[data-ready="false"]::before { display: none; }
 
 /* During a ride: one screen, no scrolling */
 body[data-riding="true"] { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; padding-bottom: max(10px, env(safe-area-inset-bottom)); }

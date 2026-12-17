@@ -13,27 +13,26 @@
 </head>
 <body>
   <!--
-    Two layouts on one page. Before and after a ride: sensors, Start, the
-    last ride's summary and settings, scrolling as needed. During a ride
+    Two layouts on one page. Before and after a ride: the preflight list,
+    Start, the last ride's summary; tools and settings folded away below. During a ride
     (body[data-riding]): one screen, no scrolling, every control in reach.
   -->
-  <header class="bar">
-    <span class="brand"><span class="live-dot" aria-hidden="true"></span>Domestique</span>
-    <span id="demo-badge" class="badge" hidden>Demo</span>
+  <!-- Ride bar: ride clock, view pills and sensor lights in one slim row.
+       The brand lives on the start screen, so riding gives this height to the numbers.
+       Swipe sideways on the ride screen, or tap a pill, to change view. -->
+  <div class="ridebar ride-only">
+    <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Demo</span></span>
+    <nav class="views" aria-label="Ride view">
+      <button data-view-pill="focus" role="tab">Focus</button>
+      <button data-view-pill="all" role="tab">All</button>
+      <button data-view-pill="trend" role="tab">Trends</button>
+    </nav>
     <span class="dots" aria-label="Sensors">
       <span id="dot-hr" class="dot" title="Heart rate">HR</span>
       <span id="dot-power" class="dot" title="Power">PWR</span>
       <span id="dot-speed" class="dot" title="Speed">SPD</span>
     </span>
-    <span id="clock" class="clock">0:00</span>
-  </header>
-
-  <!-- Ride views: swipe sideways on the ride screen, or tap a pill -->
-  <nav class="views ride-only" aria-label="Ride view">
-    <button data-view-pill="focus" role="tab">Focus</button>
-    <button data-view-pill="all" role="tab">All</button>
-    <button data-view-pill="trend" role="tab">Trends</button>
-  </nav>
+  </div>
 
   <p id="warn" class="warn" hidden></p>
   <section id="resume" class="resume" hidden>
@@ -42,10 +41,36 @@
     <button id="resume-discard">Discard</button>
   </section>
 
-  <section class="sensors setup-only">
-    <button id="connect-hr" class="sensor">Heart rate <span class="state">off</span></button>
-    <button id="connect-power" class="sensor">Power <span class="state">off</span></button>
-    <button id="connect-speed" class="sensor">Speed <span class="state">off</span></button>
+  <!-- Brand: the mark is the zone ring around a pulse; it beats once every sensor is live -->
+  <section class="intro setup-only" aria-label="Domestique">
+    <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="mark-g" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
+      <g class="mark-arcs" fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M24.6 95.4A50 50 0 0 1 11.7 72.9" stroke="#7c8db5" style="--i:0"/>
+        <path d="M10.2 64.4A50 50 0 0 1 14.7 38.9" stroke="#3b82f6" style="--i:1"/>
+        <path d="M19.0 31.3A50 50 0 0 1 38.9 14.7" stroke="#3ddc84" style="--i:2"/>
+        <path d="M47.1 11.7A50 50 0 0 1 72.9 11.7" stroke="#ffb020" style="--i:3"/>
+        <path d="M81.1 14.7A50 50 0 0 1 101.0 31.3" stroke="#ff6a3d" style="--i:4"/>
+        <path d="M105.3 38.9A50 50 0 0 1 109.8 64.4" stroke="#ff4d6d" style="--i:5"/>
+        <path d="M108.3 72.9A50 50 0 0 1 95.4 95.4" stroke="#c084fc" style="--i:6"/>
+      </g>
+      <path class="mark-pulse" d="M24 66H43L50 52L58 82L67 36L74 66H96" pathLength="1" fill="none" stroke="url(#mark-g)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="mark-dot" cx="96" cy="66" r="5"/>
+    </svg>
+    <h1 class="wordmark">Domestique</h1>
+    <p class="tagline">Rides beside you. Speaks when it counts.</p>
+  </section>
+
+  <!-- Preflight: one line per sensor, green only once real numbers arrive,
+       so a forgotten strap shows up before the ride. Tap a line to connect. -->
+  <section id="preflight" class="preflight setup-only" aria-label="Preflight" data-ready="false">
+    <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
+    <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
+    <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
+    <button id="connect-speed" class="sensor pf-row pf-optional"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
+    <div class="pf-row pf-plan"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Workout</span>
+      <div class="pf-seg" role="group" aria-label="Workout"><button data-plan="steady">Steady</button><button data-plan="vo2">5 × 3</button><button data-plan="threshold">3 × 8</button></div>
+      <small id="pf-base" class="pf-hint"></small></div>
   </section>
 
   <main class="ride">
@@ -159,11 +184,14 @@
       <p id="sum-note" class="hint"></p>
     </section>
 
-    <section class="tools">
-      <button id="demo">Demo ride</button>
-      <button id="test-cue">Speak a cue now</button>
-      <button id="download">Download ride log</button>
-    </section>
+    <details class="settings">
+      <summary>More</summary>
+      <section class="tools">
+        <button id="demo">Demo ride</button>
+        <button id="test-cue">Speak a cue now</button>
+        <button id="download">Download ride log</button>
+      </section>
+    </details>
 
     <details class="settings">
       <summary>Settings</summary>

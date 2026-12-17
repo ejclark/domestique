@@ -31,14 +31,33 @@ The big panel is laid out as a grid: the dial takes whatever height is
 left and stays square, then the zone bar, then the chips. Nothing overlaps
 or moves the page as numbers change.
 
-The page has two layouts. Before and after a ride it scrolls: sensors,
-Start, the last ride's summary, tools and settings. During a ride it fits
-one screen with no scrolling: tiles, the effort dial, a compact grid of ride
-and fatigue numbers, the trend chart, and Hold to stop along the bottom. Stop needs a 0.9 s press so a sweaty brush can't end the ride.
-Sensor status shows as HR / PWR / SPD dots in the header.
+The page has two layouts. Before and after a ride: the Domestique mark,
+the preflight, Start, and the last ride's summary, with tools and settings
+folded under More and Settings. During a ride it fits one screen with no
+scrolling and no title bar: one slim ride bar (clock, view pills, sensor
+lights), the tiles, the effort dial, a compact grid of ride and fatigue
+numbers, the trend chart, and Hold to stop along the bottom. Stop needs a
+0.9 s press so a sweaty brush can't end the ride.
 
-During a ride there are three views; swipe sideways or tap the pills under
-the header:
+### Preflight
+
+The start screen is a checklist that catches a forgotten strap before you
+leave the house. One row each for the heart rate strap, the power pedals
+and (optional) speed sensor, plus the workout to ride:
+
+- a row goes green only once real numbers arrive. A strap that's paired but
+  sends nothing, or sends 0 bpm because it isn't on skin, turns red after
+  6 seconds with what to do ("Wet the pads and snug the strap");
+- only the next thing to fix shows its hint, highlighted; green rows stay
+  one quiet line;
+- remembered sensors reconnect on their own when the page opens; tap a row
+  to pick one, or to retry a silent one. A live row ignores taps;
+- Start says what's missing ("Start without heart rate") and only lights up
+  as **Start ride** once heart rate and power are both live. The mark's dot
+  beats and a chime plays when everything is ready.
+
+During a ride there are three views; swipe sideways or tap the pills in the
+ride bar:
 
 - **Focus:** one big panel, the effort bar and the watch line. Tap the big
   panel to cycle heart rate, power, cadence and speed, or tap a small tile to
@@ -211,7 +230,7 @@ The sensors also broadcast ANT+, so the Edge 530 keeps recording as usual.
 
 ### Use it
 
-Open the deployed link in **Chrome on Android**. Tap each sensor button and
+Open the deployed link in **Chrome on Android**. Tap each preflight row and
 pick the device, set wheel circumference in Settings if needed (2155 mm is a
 700x35 hybrid tyre), then tap **Start ride**.
 
@@ -244,6 +263,7 @@ shows the commit it is running.
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
 - `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker
+- `src/preflight.js` — the start screen checklist: a sensor is ready only on real numbers
 - `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring
-- `sw.js`, `manifest.webmanifest`, `icons/` — installable app
+- `sw.js`, `manifest.webmanifest`, `icons/` — installable app; `tools/make-icons.py` draws the icons from the same mark as the start screen

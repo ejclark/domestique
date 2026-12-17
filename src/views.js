@@ -4,7 +4,7 @@
  * - all: every tile, the dial, ride and fatigue numbers, the trend chart
  * - trend: the chart large, with fatigue numbers beside it
  *
- * Switch with the pills under the header or by swiping sideways on the
+ * Switch with the pills in the ride bar or by swiping sideways on the
  * ride screen (not on the dial, which drags). The choice is remembered.
  */
 

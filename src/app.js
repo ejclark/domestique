@@ -25,6 +25,7 @@ import { BreathRate, demoRr } from './breath.js';
 import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
+import { setupPreflight } from './preflight.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -72,7 +73,13 @@ function note(type, detail = {}) {
   while ($('events').children.length > 12) $('events').lastChild.remove();
 }
 
-const sensors = sensorUi({ note: (...a) => note(...a), onWheel: (on) => (wheelLinked = on) });
+let preflight = null; // the start screen's sensor checklist
+const sensors = sensorUi({
+  note: (...a) => note(...a),
+  onWheel: (on) => (wheelLinked = on),
+  onStatus: (kind, status, detail) => preflight?.status(kind, status, detail),
+  isLive: (kind) => preflight?.live(kind) ?? false,
+});
 
 /** Repaint the number tiles. */
 function render() {
@@ -166,6 +173,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   } else {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
+    else if (preflight.missing().length) note('start-without', { text: preflight.missing().join(', ') });
     if (!workout.start(coach, Date.now(), demo, plan)) voice.say(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
   }
   restartCues();
@@ -185,7 +193,7 @@ function restartCues() {
 function stopRide() {
   riding = false;
   document.body.dataset.riding = 'false';
-  $('start').textContent = 'Start ride';
+  $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
@@ -308,12 +316,14 @@ async function main() {
   $('version').textContent = version;
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
+    preflight.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
     live.hr = bpm;
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
   sensors.setup('power', ({ watts, balance, leftPct, crank, fields, stroke }) => {
     const now = Date.now();
+    preflight.seen('power', `${watts} W`);
     noteStroke(stroke, fields, now);
     power3s.push(watts, now);
     balanceSideKnown = leftPct !== null;
@@ -327,8 +337,11 @@ async function main() {
   });
   sensors.setup('speed', ({ wheel: w }) => {
     if (w) wheel.update(w.revs, w.time, Date.now());
+    preflight.seen('speed', 'Turning');
   });
 
+  preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') });
+  $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart = new LiveChart($('chart'));
   setupCoach();
   workout = new Workout({
