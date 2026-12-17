@@ -35,7 +35,7 @@ export const POWER_ZONES = [
 ];
 
 /** Roughly how long each power zone can be held, fresh. */
-const POWER_HOLD = ['hours', 'hours', '1 to 3 h', '20 to 60 min', '3 to 8 min', 'under 2 min', 'seconds'];
+const POWER_HOLD = ['hours', 'hours', '1–3 h', '20–60 min', '3–8 min', '< 2 min', 'seconds'];
 
 /**
  * Index of the zone a value falls in.

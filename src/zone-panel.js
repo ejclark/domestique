@@ -67,7 +67,9 @@ function paint(kind, { tile, value, anchor, zones, colors, clock: zc, band, extr
   set(`zn-${kind}`, z >= 0 ? `${zones[z].name}${extra}` : '');
   const bar = $(`zb-${kind}`);
   zc.shares().forEach((s, i) => bar?.style.setProperty(`--s${i}`, s.toFixed(1)));
-  set(`zt-${kind}`, z >= 0 && zc.ms[z] > 0 ? `${clock(zc.ms[z])} in Z${z + 1} this ride` : 'time in zones');
+  // The caption under the zone bar names the zone and how long you've spent in it
+  const inZone = z >= 0 && zc.ms[z] > 0 ? ` · ${clock(zc.ms[z])} in zone` : '';
+  set(`zt-${kind}`, z >= 0 ? `${zones[z].name}${extra}${inZone}` : 'time in zones');
 }
 
 /**

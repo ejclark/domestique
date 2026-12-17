@@ -95,10 +95,10 @@ body[data-view="trend"] .views::before { transform: translateX(200%); }
 @property --b0 { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --b1 { syntax: '<number>'; inherits: true; initial-value: 0; }
 /* Left/right split bar under the watts: cyan left, amber right, notch at even */
-.lr { position: relative; width: 72%; height: 6px; margin-top: 5px; border-radius: 3px; opacity: 0.25; transition: --left 0.6s ease, opacity 0.4s;
+.lr { position: relative; width: 72%; height: 6px; margin-top: 5px; border-radius: 3px; opacity: 0; visibility: hidden; transition: --left 0.6s ease, opacity 0.4s;
   background: linear-gradient(90deg, var(--accent) 0 calc(var(--left) * 1%), var(--warn) calc(var(--left) * 1%) 100%); }
 .lr::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; opacity: 0.8; }
-.tile[data-lr="on"] .lr { opacity: 1; box-shadow: 0 0 10px -2px rgba(34, 211, 238, 0.5); }
+.tile[data-lr="on"] .lr { opacity: 1; visibility: visible; box-shadow: 0 0 10px -2px rgba(34, 211, 238, 0.5); }
 /* Under / in / over band split */
 .zonebar { display: block; width: 80%; height: 5px; margin: 3px 0 1px; border-radius: 3px; overflow: hidden;
   --below: 0; --in: 0; --above: 0;
@@ -314,8 +314,8 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .lr { display: n
 /* Left/right split, folded into the dial under the unit */
 body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs:not(:empty) { display: block; margin-top: 3px; font-size: clamp(10px, calc(var(--d) * 0.05), 14px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); opacity: 0.8; white-space: pre; }
 #balance[data-spot] ~ .lrs { color: var(--warn); opacity: 1; text-shadow: 0 0 10px var(--glow-warn); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel { position: absolute; top: auto; right: auto; left: 50%; bottom: 13%; transform: translateX(-50%); max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .zn { display: inline; margin-left: 6px; font-size: clamp(10px, calc(var(--d) * 0.045), 13px); font-weight: 700; color: var(--zc); }
+/* Zone pill sits in the ring's opening at the bottom; its name lives in the caption under the zone bar */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel { position: absolute; top: auto; right: auto; left: 50%; bottom: 1%; transform: translateX(-50%); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size: 13px; padding: 3px 9px; }
 .zr-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 14; stroke-linecap: round; }
 .zr-seg { fill: none; stroke-width: 11; opacity: 0.28; transition: opacity 0.5s, stroke-width 0.5s; }
@@ -345,9 +345,8 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size:
 .mchips .reserve b { color: #e6fbff; }
 
 /* Stroke chip: power arc and peak dot on a crank circle, only while the pedals send angles */
-.mchips .stroke { flex-direction: row; gap: 6px; }
-.mchips .stroke svg { flex: 0 0 auto; width: clamp(26px, 4dvh, 36px); height: auto; overflow: visible; }
-.mchips .stroke small { letter-spacing: 0.02em; text-transform: none; font-size: 12px; color: var(--text); }
+.mchips .stroke { gap: 2px; }
+.mchips .stroke svg { flex: 0 0 auto; height: clamp(18px, 3dvh, 28px); width: auto; overflow: visible; }
 #m-stroke .ring { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 8; }
 #m-stroke .guide { fill: none; stroke: rgba(61, 220, 132, 0.35); stroke-width: 12; stroke-linecap: round; }
 #m-stroke .phase { fill: none; stroke: var(--warn); stroke-width: 8; stroke-linecap: round; transition: d 0.6s ease; }
@@ -419,3 +418,4 @@ body[data-riding="true"][data-view="trend"] .tile .unit { font-size: 9px; }
 #m-vo2-last { font-style: normal; margin-left: 4px; color: #ff6a3d; }
 #m-vo2-last[data-new="true"] { animation: vo2-in 1.6s ease-out; }
 @keyframes vo2-in { 0% { opacity: 0; text-shadow: 0 0 12px #ff6a3d; } 30% { opacity: 1; } }
+.mchips .reserve b { font-size: clamp(15px, 2.5dvh, 24px); }

@@ -98,7 +98,7 @@ export function renderHero({ live, snap, coach, breaths, now }) {
 
   // heart rate
   set('m-breath', fmt(breaths));
-  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '10 min' : `${snap.driftPct.toFixed(1)}%`);
+  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '--' : `${snap.driftPct.toFixed(1)}%`);
 
   // power
   const torque = torqueNm(live.watts, live.rpm);
