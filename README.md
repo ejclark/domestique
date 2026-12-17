@@ -70,8 +70,10 @@ ride bar:
     left/right split inside it), time in zones, then one row of chips:
     reserve above FTP with how long you can hold the current power (W'
     balance, with W' assumed at 20 kJ, so an estimate; a thin gauge along
-    the chip drains and refills), stress so far (TSS), intensity (IF), VO2
-    work, and a small crank circle with the peak force angle only while
+    the chip drains and refills), training load so far in plain words
+    (TSS underneath: light, moderate, solid, hard, big day; an hour flat out
+    at FTP is 100), how hard the whole ride has been as a percent of FTP
+    (intensity factor), VO2 work, and a small crank circle with the peak force angle only while
     your pedals send stroke angles (Settings says what they do send)
   - cadence: a sweet-spot track (80 to 95 rpm) and torque per stroke
   - speed: distance and average speed

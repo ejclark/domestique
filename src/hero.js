@@ -8,7 +8,7 @@
  *   (zone-panel.js), drift, breathing (est.)
  * - power: zone dial (% of FTP and left/right split inside it), time in
  *   zones, then one row of chips: reserve above FTP with how long you can
- *   hold it, stress (TSS, IF), VO2 work, and the stroke only when the
+ *   hold it, load so far in plain words, ride vs FTP, VO2 work, and the stroke only when the
  *   pedals send angles (stroke.js)
  * - cadence: a sweet-spot track (80 to 95 rpm) with a live marker, torque
  * - speed: distance and average speed this ride

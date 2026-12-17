@@ -118,6 +118,21 @@ export function stress(np, ftp, movingMs) {
   return { tss: ((movingMs / 1000) * np * ifactor) / (ftp * 3600) * 100, ifactor };
 }
 
+/** Plain words for training load so far, from light to a big day. */
+const LOAD_WORDS = [[20, 'light'], [50, 'moderate'], [100, 'solid'], [150, 'hard']];
+
+/**
+ * Plain word for a training load (TSS) so riders don't need the jargon.
+ * 100 is an hour flat out at FTP.
+ * @param {number|null} tss
+ * @returns {string} light, moderate, solid, hard or big day; '' when unknown
+ */
+export function loadWord(tss) {
+  if (tss === null || tss === undefined) return '';
+  const hit = LOAD_WORDS.find(([max]) => tss < max);
+  return hit ? hit[1] : 'big day';
+}
+
 /** Time in each zone this ride. */
 export class ZoneClock {
   /** @param {number} n zones */
