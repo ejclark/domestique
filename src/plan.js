@@ -1,0 +1,164 @@
+/**
+ * Structured workouts: a list of steps (warm-up, work, rest, cool-down),
+ * each with a target range as a share of FTP and of max heart rate.
+ *
+ * The plan clock runs on moving time only, so a stoplight pauses the
+ * interval instead of eating it. Steps can be stretched (+1 min) or ended
+ * early (rest now, start the next interval now): the pivot points.
+ * Work steps can also be lifted or lowered as a whole (see difficulty.js).
+ */
+
+/** Target ranges per step kind: power as a share of FTP, heart rate as a share of max. */
+export const TARGETS = {
+  warmup: { power: [0.56, 0.75], hr: [0.6, 0.7], name: 'Warm-up' },
+  work: { power: [1.06, 1.2], hr: [0.85, 0.95], name: 'Interval' },
+  rest: { power: [0.4, 0.55], hr: [0.55, 0.72], name: 'Rest' },
+  cooldown: { power: [0.45, 0.6], hr: [0.55, 0.68], name: 'Cool-down' },
+};
+
+/**
+ * @typedef {{kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number}} Step
+ */
+
+/** @param {number} reps @param {number} workSec @param {number} restSec @returns {Step[]} */
+function intervals(reps, workSec, restSec) {
+  const steps = [{ kind: 'warmup', sec: 600 }];
+  for (let r = 1; r <= reps; r++) {
+    steps.push({ kind: 'work', sec: workSec, rep: r });
+    if (r < reps) steps.push({ kind: 'rest', sec: restSec, rep: r });
+  }
+  steps.push({ kind: 'cooldown', sec: 600 });
+  return steps;
+}
+
+/** The workouts on offer. Steady has no steps: the effort dial alone sets the band. */
+export const PLANS = {
+  steady: { name: 'Steady', steps: [] },
+  vo2: { name: '5 × 3 min VO2', steps: intervals(5, 180, 180) },
+  threshold: { name: '3 × 8 min threshold', steps: intervals(3, 480, 240).map((s) => (s.kind === 'work' ? { ...s, target: [0.95, 1.05], hrTarget: [0.82, 0.9] } : s)) },
+};
+
+export class Plan {
+  /**
+   * @param {Step[]} steps
+   * @param {number} [scale] time scale (the demo runs at a quarter length)
+   */
+  constructor(steps, scale = 1) {
+    this.steps = steps.map((s) => ({ ...s, ms: s.sec * 1000 * scale }));
+    this.scale = scale;
+    this.idx = 0;
+    this.inStep = 0;
+    this.done = steps.length === 0;
+  }
+
+  /** @returns {Step & {ms: number}|null} */
+  current() {
+    return this.done ? null : this.steps[this.idx];
+  }
+
+  /** @returns {Step & {ms: number}|null} */
+  next() {
+    return this.steps[this.idx + 1] ?? null;
+  }
+
+  /** Milliseconds left in this step. */
+  left() {
+    const s = this.current();
+    return s ? Math.max(0, s.ms - this.inStep) : 0;
+  }
+
+  /** Milliseconds from the start of the plan to now (moving time). */
+  elapsed() {
+    return this.steps.slice(0, this.idx).reduce((a, s) => a + s.ms, 0) + this.inStep;
+  }
+
+  /** Planned total, with any stretches. */
+  total() {
+    return this.steps.reduce((a, s) => a + s.ms, 0);
+  }
+
+  /** Work steps in the plan. */
+  reps() {
+    return this.steps.filter((s) => s.kind === 'work').length;
+  }
+
+  /**
+   * Run the clock. @param {number} dtMs @param {boolean} moving
+   * @returns {boolean} true when the step changed
+   */
+  tick(dtMs, moving) {
+    if (this.done || !moving || dtMs <= 0) return false;
+    this.inStep += dtMs;
+    if (this.inStep < this.steps[this.idx].ms) return false;
+    this.inStep -= this.steps[this.idx].ms;
+    this.advance();
+    return true;
+  }
+
+  /** Stretch this step. @param {number} sec planned seconds (scaled like the plan) */
+  extend(sec) {
+    const s = this.current();
+    if (s) s.ms += sec * 1000 * this.scale;
+  }
+
+  /** End this step now and move on; trims its planned length to what was done. */
+  endNow() {
+    const s = this.current();
+    if (!s) return;
+    s.ms = this.inStep;
+    this.inStep = 0;
+    this.advance();
+  }
+
+  /**
+   * Lift or lower every work step still to come (the one under way keeps
+   * the range it was started with, unless withCurrent).
+   * @param {number} level 1 = as written
+   * @param {boolean} [withCurrent] also the step on screen (it is just starting)
+   */
+  setLevel(level, withCurrent = false) {
+    this.steps.forEach((s, i) => {
+      if (s.kind === 'work' && (i > this.idx || (withCurrent && i === this.idx))) s.lift = level;
+    });
+  }
+
+  advance() {
+    this.idx += 1;
+    if (this.idx >= this.steps.length) {
+      this.done = true;
+      this.idx = this.steps.length - 1;
+      this.inStep = this.steps[this.idx]?.ms ?? 0;
+    }
+  }
+}
+
+/**
+ * Target range for a step, as shares of the anchor.
+ * @param {Step} step
+ * @param {'hr'|'power'} mode
+ * @returns {[number, number]}
+ */
+export function targetOf(step, mode) {
+  const lift = step.lift ?? 1;
+  // heart rate moves about half as much as power for the same lift
+  const [lo, hi] = mode === 'power' ? step.target ?? TARGETS[step.kind].power : step.hrTarget ?? TARGETS[step.kind].hr;
+  const k = mode === 'power' ? lift : 1 + (lift - 1) / 2;
+  return [lo * k, hi * k];
+}
+
+/**
+ * The band to coach for a step, in bpm or watts.
+ * @param {Step} step
+ * @param {'hr'|'power'} mode
+ * @param {number} anchor max heart rate or FTP
+ * @returns {[number, number]}
+ */
+export function bandOf(step, mode, anchor) {
+  const [lo, hi] = targetOf(step, mode);
+  return [Math.round(lo * anchor), Math.round(hi * anchor)];
+}
+
+/** "Interval 2 of 5", "Rest", "Warm-up". @param {Step} step @param {number} reps */
+export function stepName(step, reps) {
+  return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
+}

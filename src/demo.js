@@ -30,15 +30,37 @@ export function demoScript(sec) {
   return { watts: lerp(165, 180, (t - 260) / 100), rpm: 90 };
 }
 
+/** Watts the demo rider aims for on a workout step. */
+function aim(t) {
+  if (t.kind === 'rest' && t.rep === 2) return 175; // too hot
+  if (t.kind === 'rest' && t.rep === 1 && t.nextWatts && t.left <= 12000) return t.nextWatts * 0.95; // spinning up
+  if (t.kind === 'work' && t.rep >= 4) return t.watts * 0.84; // fading
+  return t.watts;
+}
+
 export class DemoRide {
   constructor() {
     this.sec = 0;
     this.hr = 95;
+    this.target = null;
+  }
+
+  /**
+   * Ride a workout instead of the script, with a story for the coach to
+   * react to: strong early (holds on past the end, spins up into the
+   * second interval), the second rest ridden too hot, then tired legs:
+   * a slow recovery and a fade in the last two intervals, so the ride
+   * eases back down.
+   * @param {{watts: number, kind: string, rep: number, left?: number, nextWatts?: number|null}|null} target
+   */
+  follow(target) {
+    this.target = target;
   }
 
   /** @returns {{hr: number, watts: number, rpm: number, leftPct: number|null}} the next 1 s reading */
   next() {
-    const { watts, rpm } = demoScript(this.sec);
+    const t0 = this.target;
+    const { watts, rpm } = t0 ? { watts: aim(t0), rpm: t0.kind === 'work' ? 98 : 86 } : demoScript(this.sec);
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
     const w = watts ? Math.max(0, watts + wobble) : 0;
     const drift = Math.min(this.sec / 60, 20) * 0.9; // heart rate creeps up ~1 bpm a minute: cardiac drift
@@ -46,7 +68,7 @@ export class DemoRide {
     this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
     const t = this.sec % LOOP_SEC;
     const lopsided = t >= 270 && t < 315; // left leg tiring: spotlight shows balance
-    const grind = t >= 320 && t < 350; // big gear, low cadence: spotlight shows cadence
+    const grind = !t0 && t >= 320 && t < 350; // big gear, low cadence: spotlight shows cadence
     this.sec += 1;
     return {
       hr: Math.round(this.hr),

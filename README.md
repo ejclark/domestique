@@ -98,11 +98,51 @@ after a nudge. Power under 15 W for 5 s (and no wheel speed, so coasting
 doesn't count) holds the workout: no corrections, band time paused. Over
 40 W rolls it again, with 30 s to ease back in before corrections resume.
 
+### Workouts that adapt
+
+Pick a workout under **Adjust > Workout** (Steady, 5 × 3 min VO2, 3 × 8
+min threshold). A strip above the effort bar shows the whole plan: each
+step in its zone color with its target range drawn bright, your effort
+traced over it (red when a rest runs hot, amber when an interval falls
+short), and a cursor at now. The coach's band follows each step and says
+it: "Interval 2 of 5. 3 minutes at 212 to 240 watts." The plan clock runs
+on moving time, so a stoplight pauses it.
+
+A rest ridden more than 15% over its range for 8 s gets called out
+plainly ("This is your rest, and you're running hot"), and the strip and
+tiles glow red. The last 15 s of a rest is left alone for spinning up.
+
+At a few points the coach offers a fork, with two big buttons in place of
+the watch line:
+
+- **Reserve almost empty** mid-interval: rest now, or push on.
+- **Strong finish** with reserve left: add a minute, or rest on time.
+- **Rest ridden hard**: start the next interval now, or keep resting.
+- **Heart rate still high** near a rest's end: rest a minute more, or go now.
+
+You can answer with your legs. Holding the power takes the harder path,
+easing off takes the easier one; the coach decides once power has said so
+for a few seconds (or, for a strong finish, at the step's end) and says
+which way it went. Taps work too; with no answer after 20 s the plan
+carries on.
+
+Each answer also moves the rest of the ride. Harder choices lift every
+interval still to come by 2%, easier ones lower them 3%, and each finished
+interval adds 1% when it averaged at the top of its range or takes 2% off
+when it fell well short (85% to 115% overall). The new level is said as
+the next interval starts ("Bumping the rest of the ride up 4 percent"),
+shows as a chip on the strip (tap it to go back to the plan as written),
+and is kept for the next time you ride that plan. Demo rides start at
+100% and keep nothing.
+
 ### Demo ride
 
 **Demo ride** plays a scripted 6-minute loop (warm-up, steady, a hard
 push, a stop at a light, rolling again) through the same screen, coach and
-voice, so changes can be tried from the couch. **Replay last saved ride**
+voice, so changes can be tried from the couch. With a workout picked, the
+demo rider rides a shortened version of it instead, strong early and
+fading late, so every fork, the hot-rest call and the ride adjusting both
+ways come up in about 20 minutes. **Replay last saved ride**
 (Settings) plays back the last real ride. Demo rides never overwrite the
 saved ride log.
 
@@ -146,14 +186,16 @@ shows the commit it is running.
 
 - `src/ble-parse.js` — GATT notification parsers
 - `src/rates.js` — cadence/speed from revolution counters, rolling averages
-- `src/sensors.js` — Web Bluetooth connect and auto-reconnect
+- `src/sensors.js` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.js` the connect buttons and remembered devices
 - `src/voice.js` — speech output
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
-- `src/panels.js` — fills the metric panels
+- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/stroke.js` where in the pedal stroke power lands
+- `src/plan.js` — workouts and the plan clock; `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
+- `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
 - `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring

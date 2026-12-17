@@ -26,6 +26,9 @@ const set = (id, text) => {
   if (el && el.textContent !== text) el.textContent = text;
 };
 
+/** Reserve above FTP left, 0 to 100 (100 before the ride starts). */
+export const reservePct = () => (reserve ? reserve.pct() : 100);
+
 /** Draw both zone dials once. */
 export function setupZones() {
   const hr = $('zr-hr');

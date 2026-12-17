@@ -5,7 +5,7 @@
  * file only connects them to the page.
  */
 
-import { SensorLink } from './sensors.js';
+import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
 import { statusCue, balanceText } from './cue.js';
 import { speak } from './voice.js';
@@ -22,6 +22,7 @@ import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
 import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero.js';
+import { Workout } from './workout.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -48,6 +49,7 @@ let demoTimer = null;
 let demoRpm = null;
 let lastCoachCueAt = 0;
 let gauge; // effort dial
+let workout; // structured workout on top of the coach
 const breath = new BreathRate(); // breathing estimate from RR intervals
 
 /** Wheel circumference in mm from the settings box. */
@@ -67,47 +69,7 @@ function note(type, detail = {}) {
   while ($('events').children.length > 12) $('events').lastChild.remove();
 }
 
-const links = {};
-const deviceKey = (kind) => `ride-coach:device:${kind}`;
-
-/** Wire one sensor's Connect button; remembers the device for reconnects. */
-function setupSensor(kind, onData) {
-  const btn = $(`connect-${kind}`);
-  const link = new SensorLink(kind, {
-    onData,
-    onStatus: (status, detail) => {
-      if (kind === 'speed') wheelLinked = status === 'connected';
-      if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
-      btn.dataset.status = status;
-      $(`dot-${kind}`).dataset.status = status;
-      btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
-      note(`${kind}-${status}`, detail);
-    },
-  });
-  btn.addEventListener('click', async () => {
-    if (link.wanted) return link.disconnect();
-    try {
-      await link.pick();
-    } catch (err) {
-      note(`${kind}-error`, { text: err.message });
-    }
-  });
-  links[kind] = link;
-}
-
-/** Reconnect every sensor picked before, where Chrome allows it without the picker. */
-async function reconnectKnownSensors() {
-  await Promise.all(
-    Object.entries(links).map(async ([kind, link]) => {
-      if (link.wanted) return;
-      try {
-        await link.reconnectKnown(localStorage.getItem(deviceKey(kind)));
-      } catch (err) {
-        note(`${kind}-reconnect-failed`, { text: err.message });
-      }
-    }),
-  );
-}
+const sensors = sensorUi({ note: (...a) => note(...a), onWheel: (on) => (wheelLinked = on) });
 
 /** Repaint the number tiles. */
 function render() {
@@ -148,6 +110,7 @@ function tick() {
   stats.add({ t: now, ...live });
   chart.push(live);
   const { phase, zone, cue } = coach.update(now, live);
+  workout.tick({ now, live, phase });
   if (cue) {
     lastCoachCueAt = now;
     note('coach-cue', { text: cue });
@@ -201,7 +164,7 @@ function startRide(resumeData = null, { demo = false } = {}) {
   } else {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
-    speak(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, note);
+    if (!workout.start(coach, Date.now(), demo)) speak(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, note);
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
@@ -237,6 +200,8 @@ function stopRide() {
   const stops = coach.totals.stops;
   $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;
+  workout.stop();
+  saveCoach(localStorage, coach); // the rider's own band, back from the workout
   colorTiles(coach.mode, null, 'rolling');
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
@@ -246,6 +211,7 @@ function stopRide() {
 
 /** Feed one simulated reading into the same paths real sensors use. */
 function feedDemo() {
+  demoSource.follow?.(workout.targetWatts());
   const p = demoSource.next();
   if (!p) return stopRide();
   const now = Date.now();
@@ -310,7 +276,7 @@ function offerResume() {
   $('resume-text').textContent = `Ride from ${started} was interrupted.`;
   $('resume').hidden = false;
   $('resume-go').onclick = async () => {
-    await reconnectKnownSensors();
+    await sensors.reconnectKnown();
     startRide(saved);
   };
   $('resume-discard').onclick = () => {
@@ -336,12 +302,12 @@ async function main() {
   }
   $('version').textContent = version;
 
-  setupSensor('hr', ({ bpm, rrMs }) => {
+  sensors.setup('hr', ({ bpm, rrMs }) => {
     live.hr = bpm;
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
-  setupSensor('power', ({ watts, balance, leftPct, crank, fields, stroke }) => {
+  sensors.setup('power', ({ watts, balance, leftPct, crank, fields, stroke }) => {
     const now = Date.now();
     noteStroke(stroke, fields, now);
     power3s.push(watts, now);
@@ -354,12 +320,17 @@ async function main() {
       note('power-fields', { text: fields.join(', ') || 'power only' });
     }
   });
-  setupSensor('speed', ({ wheel: w }) => {
+  sensors.setup('speed', ({ wheel: w }) => {
     if (w) wheel.update(w.revs, w.time, Date.now());
   });
 
   chart = new LiveChart($('chart'));
   setupCoach();
+  workout = new Workout({
+    say: (text) => ((lastCoachCueAt = Date.now()), speak(text, note)),
+    onBand: () => chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr),
+    storage: localStorage,
+  });
   setupViews(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   chart.draw();
@@ -376,7 +347,7 @@ async function main() {
     e.preventDefault(); // Chrome asks before leaving mid-ride
   });
   offerResume();
-  reconnectKnownSensors();
+  sensors.reconnectKnown();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('test-cue').addEventListener('click', () => speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note));
   $('cue-sec').addEventListener('change', restartCues);
