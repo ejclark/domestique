@@ -375,6 +375,26 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size:
 .zr-seg { fill: none; stroke-width: 11; opacity: 0.28; transition: opacity 0.5s, stroke-width 0.5s; }
 .zr-seg[data-on="true"] { opacity: 1; stroke-width: 15; filter: drop-shadow(0 0 7px currentColor); }
 .zr-band { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.85; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)); }
+/* The workout on the dial: step and countdown above the number, the gap to
+   target under it, a time ring that runs down with the step, and the next
+   band ghosted in the last seconds (dial-target.js). */
+.dtag, .dgap, .dband { display: none; }
+.tile { --tk: var(--accent); }
+.tile[data-kind="work"] { --tk: #ff6a3d; }
+.tile[data-kind="rest"] { --tk: #9fb0d0; }
+.tile[data-kind="warmup"], .tile[data-kind="cooldown"] { --tk: #3b82f6; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:not(:empty) { display: block; margin-bottom: 2px; max-width: 72%; font-size: clamp(11px, calc(var(--d) * 0.042), 14px); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tk); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-soon="true"] .dial .dtag { color: var(--text); animation: blink 1s ease-in-out infinite; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty) { display: block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: clamp(13px, calc(var(--d) * 0.055), 18px); font-weight: 800; font-variant-numeric: tabular-nums; color: #0b0f1a; background: var(--warn); box-shadow: 0 0 14px -3px var(--glow-warn); transition: background 0.4s, box-shadow 0.4s; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="in"] .dial .dgap { background: var(--ok); box-shadow: 0 0 14px -3px var(--glow-ok); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="down"] .dial .dgap { background: var(--bad); box-shadow: 0 0 14px -3px var(--glow-bad); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { display: block; margin-top: 3px; font-size: clamp(9px, calc(var(--d) * 0.04), 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.zr-time { fill: none; stroke: var(--tk); stroke-width: 4; stroke-linecap: round; opacity: 0.95; filter: drop-shadow(0 0 5px var(--tk)); transition: d 0.9s linear; }
+.zr-next { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; opacity: 0.7; animation: blink 1s ease-in-out infinite; }
+/* The dial carries "now", so the panel below keeps the map: watch, strip, next */
+body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan-now,
+body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan-prog { display: none; }
+body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan .watch { margin-top: 0; }
 .zr-dot { transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.4s; }
 .zr-dot circle { fill: #fff; stroke: rgba(11, 15, 26, 0.9); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)); }
 .zrow { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 86%; }

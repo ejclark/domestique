@@ -130,10 +130,24 @@ doesn't count) holds the workout: no corrections, band time paused. Over
 Pick a workout on the preflight or under **Adjust > Workout** (Steady,
 5 × 3 min VO2, 3 × 8 min threshold).
 
-The **workout panel** is the ride's instructions, in one place:
+The workout lives on the **main dial**, so one glance answers "what now?".
+Each ride starts with the coached metric (heart rate or power) as the big
+dial, and it carries:
+
+- the step and its countdown above the number ("Interval 1/3 · 0:19");
+- how far off target you are under it, in plain words and color: "Push
+  12 W" (amber), "On target" (green), "Ease 8 bpm" (red), with the target
+  range beneath;
+- a time ring around the dial that runs down with the step, in the step's
+  color;
+- in the last seconds, the next step instead ("Rest 105–137 in 0:04"),
+  with its band ghosted on the ring.
+
+The **workout panel** under the tiles is the map:
 
 - **Now:** the step ("Interval 1 of 3"), what to do ("Hold 212–235 W") and
-  a big countdown, with a thin bar filling as the step runs down;
+  a big countdown, with a thin bar filling as the step runs down. Hidden
+  while the coached dial is the big panel, since the dial already says it;
 - **How you're doing:** the watch line, then the strip;
 - **Next:** "Next · Rest · 3:00 · 100–140 W", lined up in the corner and
   brought forward in the last 10 seconds of a step.
@@ -275,7 +289,7 @@ shows the commit it is running.
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
 - `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/stroke.js` where in the pedal stroke power lands
-- `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
+- `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/dial-target.js` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
 - `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker

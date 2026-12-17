@@ -59,6 +59,14 @@ function markHero(hero) {
 }
 
 /**
+ * Bring a tile up as the big panel, as a ride starts on the coached metric.
+ * @param {string} hero
+ */
+export function heroOn(hero) {
+  if (HEROES.includes(hero)) markHero(hero);
+}
+
+/**
  * Wire taps: the big panel cycles, a small tile comes up.
  * @param {string} initial hero to start on
  */

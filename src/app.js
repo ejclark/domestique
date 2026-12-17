@@ -22,11 +22,12 @@ import { watchItems, showSpotlight } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero.js';
+import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupPreflight } from './preflight.js';
 import { renderInstructions } from './instructions.js';
+import { renderDialTarget } from './dial-target.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -123,6 +124,7 @@ function tick() {
   const { phase, zone, cue } = coach.update(now, live);
   workout.tick({ now, live, phase });
   renderInstructions(coach, workout.plan);
+  renderDialTarget(coach, workout.plan, live);
   if (cue) {
     note('coach-cue', { text: cue });
     voice.say(cue, 'nudge');
@@ -164,6 +166,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   coach.reset();
   stats = new RideStats();
   resetHero();
+  heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
   chart.clear();
   if (resumeData) {
     log.resume(resumeData, Date.now());
@@ -181,6 +184,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
+  renderDialTarget(coach, workout.plan, live);
   log.save();
   holdWakeLock(() => riding, note);
 }
