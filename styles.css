@@ -268,7 +268,7 @@ body[data-riding="true"][data-view="focus"] .tile .lr { display: none; }
 body[data-view="focus"] .tile.is-hero { grid-column: 1 / -1; order: -1; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero { gap: 8px; }
 body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
-body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; padding: 10px 10px 12px; }
+body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; align-items: center; gap: 8px; padding: 10px 10px 12px; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .num { font-size: clamp(64px, 14dvh, 170px); }
 /* Small tiles: just the number, its unit and a zone pill in the corner */
 body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) { padding: 22px 4px 6px; }
