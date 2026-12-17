@@ -1,5 +1,7 @@
 # Domestique
 
+**[▶ Open Domestique](https://ejclark.github.io/domestique/)**
+
 A phone web app that coaches a bike ride by voice, like the teammate who sets
 your pace, using live heart rate, power, cadence and speed from Bluetooth
 sensors. Design: the "Live ride coach design" doc.
