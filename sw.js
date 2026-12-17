@@ -2,17 +2,26 @@
  * Service worker: makes Domestique installable and lets it open without
  * signal. Network first, so every deploy shows up on the next open; the
  * cache is only a fallback. version.json always comes from the network.
+ * Requests skip the browser's own HTTP cache (GitHub Pages lets it keep
+ * files ten minutes), so a new page never loads with old styles or code.
  */
-const CACHE = 'domestique-v3';
+const CACHE = 'domestique-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  ),
+);
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json')) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

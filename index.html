@@ -50,9 +50,12 @@
       <div class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span></div>
     </section>
 
-    <section class="coach">
-      <span id="band-text" class="band-text"></span>
-      <span id="coach-state" class="coach-state"></span>
+    <!-- Effort: one dial in place of Easier / Harder. Drag for 1% steps, or tap minus / plus. -->
+    <section class="effort">
+      <button id="effort-down" class="effort-btn" aria-label="Easier by 1 percent">&minus;</button>
+      <div id="gauge" class="gauge"></div>
+      <button id="effort-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
+      <p id="coach-state" class="coach-state"></p>
     </section>
 
     <!-- This ride and Fatigue, compact while riding -->
@@ -60,20 +63,15 @@
       <div class="stat"><span id="ride-band" class="v">--</span><span class="k">in band</span></div>
       <div class="stat"><span id="ride-np" class="v">--</span><span class="k">norm W</span></div>
       <div class="stat"><span id="ride-kj" class="v">--</span><span class="k">kJ</span></div>
-      <div class="stat"><span id="ride-avg" class="v">--</span><span class="k">avg W</span></div>
-      <div class="stat"><span id="ride-hr" class="v">--</span><span class="k">avg bpm</span></div>
       <div class="stat"><span id="fat-drift" class="v">10 min</span><span class="k">HR drift</span></div>
       <div class="stat"><span id="fat-balance" class="v">--</span><span class="k">L / R %</span></div>
-      <div class="stat"><span id="fat-ef" class="v">--</span><span class="k">W per beat</span></div>
       <div class="stat"><span id="ride-time" class="v">0:00</span><span class="k">moving</span></div>
     </section>
 
     <canvas id="chart" class="chart ride-only"></canvas>
 
     <section class="controls">
-      <button id="easier" class="nudge ride-only">Easier</button>
       <button id="start" class="start">Start ride</button>
-      <button id="harder" class="nudge ride-only">Harder</button>
     </section>
   </main>
 
@@ -110,6 +108,9 @@
         </select>
       </label>
       <label>Band <input id="band-low" type="number" min="40"> to <input id="band-high" type="number" min="40"> <span id="band-unit">bpm</span></label>
+      <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
+      <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
+      <p class="hint">The effort dial shows your target as a percent of max heart rate, or of FTP when coaching by power.</p>
       <label>Status cue every <input id="cue-sec" type="number" value="60" min="10" step="10"> seconds</label>
       <p class="hint">No wheel sensor? Speed is estimated from power. To match the Peloton, ride steady and enter one reading from its screen:</p>
       <label>Peloton shows <input id="cal-mph" type="number" step="0.1" min="0" placeholder="mph"> mph at <input id="cal-watts" type="number" min="0" placeholder="watts"> watts</label>

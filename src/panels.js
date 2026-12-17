@@ -36,6 +36,7 @@ export function balancePair(leftPct) {
 /** Set one stat cell's value, and optionally its tone. */
 function cell(id, text, tone = '') {
   const el = $(id);
+  if (!el) return; // the compact ride grid shows only some cells
   el.textContent = text;
   el.dataset.tone = tone;
 }
@@ -85,8 +86,7 @@ export function colorTiles(mode, zone, phase) {
  * @param {boolean} riding
  */
 export function renderCoachBar(coach, zone, phase, riding) {
-  $('band-text').textContent = `${coach.mode === 'hr' ? 'HR' : 'Power'} ${coach.bandText().replace(' watts', ' W')}`;
-  let state = 'Tap Start or try the demo';
+  let state = 'Set your effort, then tap Start';
   if (riding) {
     if (phase === 'stopped') state = 'On hold, stopped';
     else if (phase === 'ramping') state = 'Easing back in';

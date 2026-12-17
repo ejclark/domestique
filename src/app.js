@@ -10,7 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, balanceText } from './cue.js';
 import { speak } from './voice.js';
 import { RideLog } from './ride-log.js';
-import { loadCoach, saveCoach, showCoachSettings, wireCoachControls } from './coach-ui.js';
+import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, anchorOf } from './coach-ui.js';
 import { RideStats, summaryCue, clock } from './metrics.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
@@ -42,6 +42,7 @@ let demoSource = null; // DemoRide or LogReplay while simulating
 let demoTimer = null;
 let demoRpm = null;
 let lastCoachCueAt = 0;
+let gauge; // effort dial
 
 /** Wheel circumference in mm from the settings box. */
 const circumference = () => Number($('wheel-mm').value) || 2155;
@@ -164,6 +165,7 @@ function tick() {
   renderFatigue(snap);
   colorTiles(coach.mode, zone, phase);
   renderCoachBar(coach, zone, phase, true);
+  showEffort();
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
 }
@@ -235,6 +237,7 @@ function stopRide() {
   $('summary').hidden = false;
   colorTiles(coach.mode, null, 'rolling');
   renderCoachBar(coach, null, 'rolling', false);
+  showEffort();
   speak(summaryCue(snap, inBandPct()), note);
 }
 
@@ -268,7 +271,13 @@ function stopDemo() {
   $('demo-badge').hidden = true;
 }
 
-/** Coach controls: Easier/Harder taps speak the new band; every change is saved. */
+/** Point the effort dial at the band, with a needle for the live reading while riding. */
+function showEffort() {
+  const value = riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null;
+  gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor: anchorOf(coach), value });
+}
+
+/** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */
 function setupCoach() {
   coach = loadCoach(localStorage);
   const changed = () => {
@@ -276,16 +285,15 @@ function setupCoach() {
     showCoachSettings(coach);
     chart.setBand(coach.mode, coach.low, coach.high);
     renderCoachBar(coach, coach.zone, coach.phase, riding);
+    showEffort();
   };
-  wireCoachControls(coach, {
-    onNudge: (dir) => {
-      const said = coach.nudge(dir, Date.now());
+  gauge = wireCoachControls(coach, {
+    onChange: changed,
+    onSettle: (said) => {
       lastCoachCueAt = Date.now();
       note('coach-band', { text: said });
       speak(said, note);
-      changed();
     },
-    onChange: changed,
   });
   changed();
 }

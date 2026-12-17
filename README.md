@@ -27,17 +27,20 @@ One page that:
 
 The page has two layouts. Before and after a ride it scrolls: sensors,
 Start, the last ride's summary, tools and settings. During a ride it fits
-one screen with no scrolling: tiles, coach line, a compact grid of ride and
-fatigue numbers, the trend chart, and Easier / Hold to stop / Harder along
-the bottom. Stop needs a 0.9 s press so a sweaty brush can't end the ride.
+one screen with no scrolling: tiles, the effort dial, a compact grid of ride
+and fatigue numbers, the trend chart, and Hold to stop along the bottom. Stop needs a 0.9 s press so a sweaty brush can't end the ride.
 Sensor status shows as HR / PWR / SPD dots in the header.
 
 The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
-  amber under it, red over it, grey while stopped. Under them, the coach
-  bar shows the band with **Easier** and **Harder** buttons (5 bpm or 10 W
-  a tap).
+  amber under it, red over it, grey while stopped. Under them, the
+  **effort dial**: a half-circle gauge in percent of max heart rate (or FTP
+  when coaching by power), the band as a bright arc, a needle for where you
+  are now, and the effort percent in the middle. Drag sideways for 1% steps,
+  or tap the big minus and plus buttons (or either half of the dial) for one
+  step. The band keeps its width; the new target is spoken once you stop
+  adjusting. Max heart rate and FTP are in Settings.
 - **This ride:** moving time, average power (moving only), normalized
   power, kJ, average heart rate, time in band.
 - **Fatigue:** ride-average left/right split, heart rate drift (Pw:HR
@@ -105,7 +108,7 @@ shows the commit it is running.
 - `src/voice.js` — speech output
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
-- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and buttons
+- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
 - `src/panels.js` — fills the metric panels

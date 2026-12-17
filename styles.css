@@ -91,10 +91,22 @@ footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .tile[data-zone="above"] { border-color: var(--bad); }
 .tile[data-zone="hold"] { border-color: var(--muted); }
 
-/* Coach line: band and what the coach sees */
-.coach { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; background: var(--panel); border-radius: 12px; padding: 10px 12px; }
-.band-text { font-weight: 700; white-space: nowrap; }
-.coach-state { color: var(--muted); font-size: 15px; text-align: right; }
+/* Effort dial: minus | gauge | plus, with the coach's read underneath */
+.effort { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; gap: 6px; margin-top: 8px; background: var(--panel); border-radius: 16px; padding: 8px 6px 6px; }
+.effort-btn { touch-action: manipulation; min-height: 96px; height: 100%; font-size: 40px; font-weight: 700; line-height: 1; background: #222932; border-radius: 14px; padding: 0; }
+.effort-btn:active { background: #2f3945; }
+.gauge { min-width: 0; display: flex; justify-content: center; touch-action: none; user-select: none; }
+.gauge-svg { width: 100%; max-height: 30dvh; display: block; cursor: ew-resize; touch-action: none; }
+.gauge-zone { stroke-width: 14; opacity: 0.28; }
+.gauge-band { stroke: #fff; stroke-width: 18; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)); transition: d 0.15s; }
+.gauge-tick { stroke: var(--muted); stroke-width: 2; }
+.gauge-label { fill: var(--muted); font-size: 11px; }
+.gauge-needle { stroke: var(--warn); stroke-width: 5; stroke-linecap: round; transition: x2 0.6s, y2 0.6s, opacity 0.3s; }
+.gauge-hub { fill: var(--warn); }
+.gauge-pct { fill: var(--text, #fff); font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gauge-sub { fill: var(--muted); font-size: 15px; font-weight: 600; }
+.gauge-hint { fill: var(--muted); font-size: 10px; opacity: 0.7; }
+.coach-state { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; color: var(--muted); font-size: 15px; }
 .coach-state[data-zone="in"] { color: var(--ok); }
 .coach-state[data-zone="below"] { color: var(--warn); }
 .coach-state[data-zone="above"] { color: var(--bad); }
@@ -109,10 +121,9 @@ footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .stat .v[data-tone="bad"] { color: var(--bad); }
 .chart { width: 100%; height: 100%; min-height: 70px; display: block; background: var(--panel); border-radius: 12px; margin-top: 8px; }
 
-/* Bottom controls, where the thumb is: Easier, Start/Stop, Harder */
+/* Bottom control, where the thumb is: Start / hold to stop */
 .controls { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
 .controls .start { margin-top: 0; }
-.nudge { min-height: 76px; font-size: 20px; font-weight: 700; background: #222932; }
 .panel { margin-top: 16px; }
 .panel h2 { margin: 0 0 6px; }
 .summary { border: 1px solid #2a313b; border-radius: 12px; padding: 10px; }
@@ -130,11 +141,13 @@ body[data-riding="true"] { height: 100dvh; overflow: hidden; display: flex; flex
 body[data-riding="true"] .setup-only { display: none; }
 body[data-riding="true"] .ride-only { display: grid; }
 body[data-riding="true"] canvas.ride-only, body[data-riding="true"] button.ride-only { display: block; }
-body[data-riding="true"] .ride { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto minmax(60px, 0.45fr) auto; }
+body[data-riding="true"] .ride { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 0.8fr) auto auto minmax(50px, 0.4fr) auto; }
 body[data-riding="true"] .tiles { min-height: 0; grid-template-rows: 1fr 1fr; }
 body[data-riding="true"] .tile { padding: 4px; min-height: 0; }
-body[data-riding="true"] .num { font-size: clamp(40px, 9dvh, 96px); }
-body[data-riding="true"] .controls { grid-template-columns: 1fr 1.2fr 1fr; margin-top: 8px; }
+body[data-riding="true"] .num { font-size: clamp(32px, 6.5dvh, 80px); }
+body[data-riding="true"] .gauge-svg { max-height: 24dvh; }
+body[data-riding="true"] .effort-btn { min-height: 80px; }
+body[data-riding="true"] .controls { margin-top: 8px; }
 body[data-riding="true"] .controls .start { min-height: 76px; font-size: 18px; }
 
 /* Hold to stop: the fill shows how long is left to hold */

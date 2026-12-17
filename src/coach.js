@@ -77,12 +77,23 @@ export class Coach {
    */
   nudge(dir, now) {
     const step = STEP[this.mode] * dir;
-    this.setBand(this.mode, this.low + step, this.high + step);
-    this.outSince = this.zone && this.zone !== 'in' ? now : null; // give time to adjust
-    this.corrected = false;
-    this.lastCueAt = now;
+    this.retarget(this.low + step, this.high + step, now);
     const label = this.mode === 'hr' ? 'heart rate band' : 'band';
     return `${dir > 0 ? 'Harder' : 'Easier'}. New ${label} ${this.bandText()}.`;
+  }
+
+  /**
+   * Move the band (the effort dial does this) and give the rider time to
+   * adjust before any correction.
+   * @param {number} low
+   * @param {number} high
+   * @param {number} now ms
+   */
+  retarget(low, high, now) {
+    this.setBand(this.mode, low, high);
+    this.outSince = this.zone && this.zone !== 'in' ? now : null;
+    this.corrected = false;
+    this.lastCueAt = now;
   }
 
   /**
