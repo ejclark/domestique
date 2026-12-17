@@ -60,7 +60,7 @@ export function renderRide(snap, inBandPct, prefix = 'ride') {
  */
 export function renderFatigue(snap, prefix = 'fat') {
   cell(`${prefix}-balance`, balancePair(snap.avgLeftPct));
-  cell(`${prefix}-drift`, snap.driftPct === null ? 'at 10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
+  cell(`${prefix}-drift`, snap.driftPct === null ? '10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
   cell(`${prefix}-ef`, num(snap.ef, 2));
 }
 
@@ -85,10 +85,10 @@ export function colorTiles(mode, zone, phase) {
  * @param {boolean} riding
  */
 export function renderCoachBar(coach, zone, phase, riding) {
-  $('band-text').textContent = `${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText().replace(' watts', ' W')}`;
-  let state = 'Tap Start, or try the demo ride';
+  $('band-text').textContent = `${coach.mode === 'hr' ? 'HR' : 'Power'} ${coach.bandText().replace(' watts', ' W')}`;
+  let state = 'Tap Start or try the demo';
   if (riding) {
-    if (phase === 'stopped') state = 'On hold while you are stopped';
+    if (phase === 'stopped') state = 'On hold, stopped';
     else if (phase === 'ramping') state = 'Easing back in';
     else state = { in: 'In your band', below: 'Under your band', above: 'Over your band' }[zone] ?? 'Waiting for a reading';
   }

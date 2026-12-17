@@ -25,7 +25,14 @@ One page that:
 
 ### Coach and metrics
 
-The screen is grouped by what each number is for:
+The page has two layouts. Before and after a ride it scrolls: sensors,
+Start, the last ride's summary, tools and settings. During a ride it fits
+one screen with no scrolling: tiles, coach line, a compact grid of ride and
+fatigue numbers, the trend chart, and Easier / Hold to stop / Harder along
+the bottom. Stop needs a 0.9 s press so a sweaty brush can't end the ride.
+Sensor status shows as HR / PWR / SPD dots in the header.
+
+The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
   amber under it, red over it, grey while stopped. Under them, the coach
@@ -103,5 +110,6 @@ shows the commit it is running.
 - `src/chart.js` — 10-minute trend chart
 - `src/panels.js` — fills the metric panels
 - `src/demo.js` — simulated sensors and log replay
+- `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring
 - `sw.js`, `manifest.webmanifest`, `icons/` — installable app

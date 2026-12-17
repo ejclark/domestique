@@ -15,6 +15,7 @@ import { RideStats, summaryCue, clock } from './metrics.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
+import { startStopButton } from './start-stop.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -71,6 +72,7 @@ function setupSensor(kind, onData) {
       if (kind === 'speed') wheelLinked = status === 'connected';
       if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
       btn.dataset.status = status;
+      $(`dot-${kind}`).dataset.status = status;
       btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
       note(`${kind}-${status}`, detail);
     },
@@ -180,11 +182,11 @@ function statusTick() {
  */
 function startRide(resumeData = null, { demo = false } = {}) {
   riding = true;
-  $('start').textContent = 'Stop ride';
+  document.body.dataset.riding = 'true';
+  $('start').textContent = 'Hold to stop';
   $('start').dataset.riding = true;
   $('resume').hidden = true;
   $('summary').hidden = true;
-  for (const id of ['easier', 'harder']) $(id).disabled = false;
   $('demo').disabled = true;
   $('replay').disabled = true;
   log.storage = demo ? null : localStorage;
@@ -213,12 +215,12 @@ function startRide(resumeData = null, { demo = false } = {}) {
 /** Stop the ride, show the summary and keep the log for download. */
 function stopRide() {
   riding = false;
+  document.body.dataset.riding = 'false';
   $('start').textContent = 'Start ride';
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
   stopDemo();
-  for (const id of ['easier', 'harder']) $(id).disabled = true;
   $('demo').disabled = false;
   $('replay').disabled = false;
   note('ride-stop');
@@ -356,7 +358,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   setupCoach();
   chart.draw();
-  $('start').addEventListener('click', () => (riding ? stopRide() : startRide()));
+  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();
