@@ -1,0 +1,66 @@
+/**
+ * Simulated sensors for testing the ride from the couch.
+ *
+ * DemoRide plays a scripted 6-minute loop (warm-up, steady, a hard push,
+ * a stop at a light, rolling again, slow drift up) with heart rate that
+ * lags power the way a real one does. LogReplay plays back the samples of
+ * a saved ride at real speed. Both produce the same shape of reading the
+ * real sensors feed in, once a second.
+ */
+
+const LOOP_SEC = 360;
+
+/**
+ * Target watts and cadence at a point in the scripted loop.
+ * @param {number} sec seconds into the loop
+ * @returns {{watts: number, rpm: number}}
+ */
+export function demoScript(sec) {
+  const t = sec % LOOP_SEC;
+  const lerp = (a, b, f) => a + (b - a) * Math.min(Math.max(f, 0), 1);
+  if (t < 60) return { watts: lerp(100, 160, t / 60), rpm: lerp(80, 88, t / 60) };
+  if (t < 150) return { watts: 165, rpm: 88 };
+  if (t < 180) return { watts: 235, rpm: 96 }; // hard push
+  if (t < 200) return { watts: 160, rpm: 88 };
+  if (t < 235) return { watts: 0, rpm: 0 }; // stopped at a light
+  if (t < 260) return { watts: lerp(110, 165, (t - 235) / 25), rpm: lerp(75, 88, (t - 235) / 25) };
+  return { watts: lerp(165, 180, (t - 260) / 100), rpm: 90 };
+}
+
+export class DemoRide {
+  constructor() {
+    this.sec = 0;
+    this.hr = 95;
+  }
+
+  /** @returns {{hr: number, watts: number, rpm: number, leftPct: number|null}} the next 1 s reading */
+  next() {
+    const { watts, rpm } = demoScript(this.sec);
+    const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
+    const w = watts ? Math.max(0, watts + wobble) : 0;
+    const hrTarget = 95 + 0.42 * w;
+    this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
+    this.sec += 1;
+    return {
+      hr: Math.round(this.hr),
+      watts: Math.round(w),
+      rpm: rpm ? Math.round(rpm + Math.sin(this.sec * 0.9) * 2) : 0,
+      leftPct: w ? 49 + Math.sin(this.sec * 0.05) * 1.5 : null,
+    };
+  }
+}
+
+export class LogReplay {
+  /** @param {Array<{hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null}>} samples */
+  constructor(samples) {
+    this.samples = samples;
+    this.i = 0;
+  }
+
+  /** @returns {object|null} the next reading, or null at the end */
+  next() {
+    const s = this.samples[this.i++];
+    if (!s) return null;
+    return { hr: s.hr ?? null, watts: s.watts ?? null, rpm: s.rpm ?? null, leftPct: s.leftPct ?? null };
+  }
+}

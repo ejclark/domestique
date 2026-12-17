@@ -1,10 +1,8 @@
 /**
- * Spike page wiring: connect sensors, show live numbers, speak a status cue
- * on a timer, keep the screen awake and log everything for review.
- *
- * Its job is to answer the first unknowns in the design doc: do sensors and
- * speech keep working on the Pixel through a whole ride, including with the
- * screen off or another app in front.
+ * Page wiring: connect sensors (or the demo ride), show live numbers,
+ * run the rule-based coach once a second, keep the ride metrics, chart
+ * and log, and speak cues. Pure logic lives in the other modules; this
+ * file only connects them to the page.
  */
 
 import { SensorLink } from './sensors.js';
@@ -12,6 +10,11 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, balanceText } from './cue.js';
 import { speak } from './voice.js';
 import { RideLog } from './ride-log.js';
+import { loadCoach, saveCoach, showCoachSettings, wireCoachControls } from './coach-ui.js';
+import { RideStats, summaryCue, clock } from './metrics.js';
+import { LiveChart } from './chart.js';
+import { DemoRide, LogReplay } from './demo.js';
+import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -31,6 +34,13 @@ let cueTimer = null;
 let sampleTimer = null;
 let riding = false;
 let wheelLinked = false;
+let coach = null;
+let stats = new RideStats();
+let chart = null;
+let demoSource = null; // DemoRide or LogReplay while simulating
+let demoTimer = null;
+let demoRpm = null;
+let lastCoachCueAt = 0;
 
 /** Wheel circumference in mm from the settings box. */
 const circumference = () => Number($('wheel-mm').value) || 2155;
@@ -94,7 +104,7 @@ async function reconnectKnownSensors() {
 function render() {
   const now = Date.now();
   live.watts = power3s.value(now);
-  live.rpm = pedalCadence.current(now) || null;
+  live.rpm = demoSource ? demoRpm || null : pedalCadence.current(now) || null;
   const wheelRpm = wheel.current(now);
   if (wheelRpm) {
     live.mph = wheelRpmToKph(wheelRpm, circumference()) * KPH_TO_MPH;
@@ -129,45 +139,153 @@ async function holdWakeLock() {
   }
 }
 
+/** Share of active time in the band, or null before any. */
+const inBandPct = () =>
+  coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
+
+/** One second of the ride: log, metrics, coach, chart, panels. */
+function tick() {
+  const now = Date.now();
+  log.sample(now, { ...live, rr: rrSinceSample });
+  rrSinceSample = [];
+  if (log.data.samples.length % 5 === 0) log.save();
+  stats.add({ t: now, ...live });
+  chart.push(live);
+  const { phase, zone, cue } = coach.update(now, live);
+  if (cue) {
+    lastCoachCueAt = now;
+    note('coach-cue', { text: cue });
+    speak(cue, note);
+  }
+  const snap = stats.snapshot();
+  renderRide(snap, inBandPct());
+  renderFatigue(snap);
+  colorTiles(coach.mode, zone, phase);
+  renderCoachBar(coach, zone, phase, true);
+  $('clock').textContent = clock(snap.elapsedMs);
+  chart.draw();
+}
+
+/** Periodic status cue, skipped if the coach just spoke. */
+function statusTick() {
+  if (Date.now() - lastCoachCueAt < 15000) return;
+  speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note);
+}
+
 /**
- * Start the ride (or carry on one a reload cut off): cue timer, 1 Hz
- * samples saved every 5 s, wake lock.
+ * Start the ride (or carry on one a reload cut off): coach, metrics,
+ * cue timer, 1 Hz samples saved every 5 s, wake lock.
  * @param {object|null} [resumeData] saved log to continue
+ * @param {{demo?: boolean}} [opts] demo rides aren't saved over the real log
  */
-function startRide(resumeData = null) {
+function startRide(resumeData = null, { demo = false } = {}) {
   riding = true;
   $('start').textContent = 'Stop ride';
   $('start').dataset.riding = true;
   $('resume').hidden = true;
+  $('summary').hidden = true;
+  for (const id of ['easier', 'harder']) $(id).disabled = false;
+  $('demo').disabled = true;
+  $('replay').disabled = true;
+  log.storage = demo ? null : localStorage;
+  coach.reset();
+  stats = new RideStats();
+  chart.clear();
   if (resumeData) {
     log.resume(resumeData, Date.now());
+    for (const s of resumeData.samples) {
+      stats.add(s);
+      chart.push(s);
+    }
     speak('Ride resumed. ' + statusCue(live), note);
   } else {
     log.start(Date.now(), version);
-    speak('Coach is ready. ' + statusCue(live), note);
+    if (demo) note('demo-start');
+    speak(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, note);
   }
   const every = Number($('cue-sec').value) * 1000 || 60000;
-  cueTimer = setInterval(() => speak(statusCue(live), note), every);
-  sampleTimer = setInterval(() => {
-    log.sample(Date.now(), { ...live, rr: rrSinceSample });
-    rrSinceSample = [];
-    if (log.data.samples.length % 5 === 0) log.save();
-  }, 1000);
+  cueTimer = setInterval(statusTick, every);
+  sampleTimer = setInterval(tick, 1000);
   log.save();
   holdWakeLock();
 }
 
-/** Stop the ride and keep the log for download. */
+/** Stop the ride, show the summary and keep the log for download. */
 function stopRide() {
   riding = false;
   $('start').textContent = 'Start ride';
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
+  stopDemo();
+  for (const id of ['easier', 'harder']) $(id).disabled = true;
+  $('demo').disabled = false;
+  $('replay').disabled = false;
   note('ride-stop');
   log.save();
+  log.storage = localStorage; // a demo ride ran without saving
   wakeLock?.release();
-  speak('Ride stopped.', note);
+  const snap = stats.snapshot();
+  renderRide(snap, inBandPct(), 'sum');
+  renderFatigue(snap, 'sum');
+  const stops = coach.totals.stops;
+  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
+  $('summary').hidden = false;
+  colorTiles(coach.mode, null, 'rolling');
+  renderCoachBar(coach, null, 'rolling', false);
+  speak(summaryCue(snap, inBandPct()), note);
+}
+
+/** Feed one simulated reading into the same paths real sensors use. */
+function feedDemo() {
+  const p = demoSource.next();
+  if (!p) return stopRide();
+  const now = Date.now();
+  live.hr = p.hr;
+  if (p.watts !== null) power3s.push(p.watts, now);
+  balanceSideKnown = true;
+  if (p.leftPct !== null && p.watts > 0) left10s.push(p.leftPct, now);
+  demoRpm = p.rpm;
+}
+
+/** Start simulated sensors and a demo ride. @param {DemoRide|LogReplay} source */
+function startDemo(source) {
+  demoSource = source;
+  $('demo-badge').hidden = false;
+  feedDemo();
+  demoTimer = setInterval(feedDemo, 1000);
+  startRide(null, { demo: true });
+}
+
+function stopDemo() {
+  if (!demoSource) return;
+  clearInterval(demoTimer);
+  demoSource = null;
+  demoRpm = null;
+  live.hr = null;
+  $('demo-badge').hidden = true;
+}
+
+/** Coach controls: Easier/Harder taps speak the new band; every change is saved. */
+function setupCoach() {
+  coach = loadCoach(localStorage);
+  const changed = () => {
+    saveCoach(localStorage, coach);
+    showCoachSettings(coach);
+    chart.setBand(coach.mode, coach.low, coach.high);
+    renderCoachBar(coach, coach.zone, coach.phase, riding);
+  };
+  wireCoachControls(coach, {
+    onNudge: (dir) => {
+      const said = coach.nudge(dir, Date.now());
+      lastCoachCueAt = Date.now();
+      note('coach-band', { text: said });
+      speak(said, note);
+      changed();
+    },
+    onChange: changed,
+  });
+  changed();
 }
 
 /** Offer to resume a ride a reload cut off. */
@@ -235,7 +353,16 @@ async function main() {
     if (w) wheel.update(w.revs, w.time, Date.now());
   });
 
+  chart = new LiveChart($('chart'));
+  setupCoach();
+  chart.draw();
   $('start').addEventListener('click', () => (riding ? stopRide() : startRide()));
+  $('demo').addEventListener('click', () => startDemo(new DemoRide()));
+  $('replay').addEventListener('click', () => {
+    const saved = RideLog.loadSaved();
+    if (!saved?.samples?.length) return note('no-log-yet');
+    startDemo(new LogReplay(saved.samples));
+  });
   window.addEventListener('beforeunload', (e) => {
     if (!riding) return;
     log.save();
@@ -244,7 +371,7 @@ async function main() {
   offerResume();
   reconnectKnownSensors();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  $('test-cue').addEventListener('click', () => speak(statusCue(live), note));
+  $('test-cue').addEventListener('click', () => speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note));
   $('download').addEventListener('click', downloadLog);
   for (const id of ['cal-mph', 'cal-watts']) {
     $(id).value = localStorage.getItem(`ride-coach:${id}`) ?? '';

@@ -4,7 +4,7 @@ A phone web app that coaches a bike ride by voice, like the teammate who sets
 your pace, using live heart rate, power, cadence and speed from Bluetooth
 sensors. Design: the "Live ride coach design" doc.
 
-## Current slice: sensors-and-voice spike
+## What it does
 
 One page that:
 
@@ -22,6 +22,37 @@ One page that:
 - logs 1 Hz samples (including chest-strap RR intervals for HRV, and which
   optional fields the power pedals send) and every event (connects, drops, cues, screen on/off)
   and lets you download the ride as JSON.
+
+### Coach and metrics
+
+The screen is grouped by what each number is for:
+
+- **Now:** the big tiles. The coached tile is outlined green in the band,
+  amber under it, red over it, grey while stopped. Under them, the coach
+  bar shows the band with **Easier** and **Harder** buttons (5 bpm or 10 W
+  a tap).
+- **This ride:** moving time, average power (moving only), normalized
+  power, kJ, average heart rate, time in band.
+- **Fatigue:** ride-average left/right split, heart rate drift (Pw:HR
+  decoupling, first half vs second half, from 10 moving minutes; green
+  under 5%, amber to 8%, red above) and watts per heartbeat (NP / avg HR).
+- **Trend:** the last 10 minutes of heart rate and power with the band shaded.
+- **Last ride:** the same numbers, frozen when the ride stops, also spoken.
+
+The coach is simple rules on the phone, no AI service: coach by heart
+rate or power (Settings), one spoken nudge after 30 s (HR) or 15 s
+(power) out of the band, then at least 45 s of quiet; "back in your band"
+after a nudge. Power under 15 W for 5 s (and no wheel speed, so coasting
+doesn't count) holds the workout: no corrections, band time paused. Over
+40 W rolls it again, with 30 s to ease back in before corrections resume.
+
+### Demo ride
+
+**Demo ride** plays a scripted 6-minute loop (warm-up, steady, a hard
+push, a stop at a light, rolling again) through the same screen, coach and
+voice, so changes can be tried from the couch. **Replay last saved ride**
+(Settings) plays back the last real ride. Demo rides never overwrite the
+saved ride log.
 
 A ride survives a reload: the log saves every 5 s, and on reopening the
 page offers **Resume ride**, which reconnects the sensors picked before
@@ -51,7 +82,7 @@ pick the device, set wheel circumference in Settings if needed (2155 mm is a
 No build step and no dependencies.
 
 ```sh
-npm test          # parser and rate unit tests (node:test)
+npm test          # unit tests (node:test)
 npm run serve     # http://localhost:8000
 ```
 
@@ -67,5 +98,10 @@ shows the commit it is running.
 - `src/voice.js` — speech output
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
+- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and buttons
+- `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
+- `src/chart.js` — 10-minute trend chart
+- `src/panels.js` — fills the metric panels
+- `src/demo.js` — simulated sensors and log replay
 - `src/app.js` — page wiring
 - `sw.js`, `manifest.webmanifest`, `icons/` — installable app

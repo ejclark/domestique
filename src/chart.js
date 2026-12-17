@@ -1,0 +1,140 @@
+/**
+ * Live trend chart: the last 10 minutes of heart rate and power on one
+ * canvas, each on its own scale, with the coach's band shaded behind the
+ * metric it's coaching. Redrawn once a second, not every frame.
+ */
+
+const COLORS = { hr: '#ff6b6b', power: '#ffc145', band: 'rgba(61, 220, 132, 0.16)', grid: '#232a33', label: '#8a94a3' };
+
+/**
+ * Value to canvas y, top = max.
+ * @param {number} v
+ * @param {number} min
+ * @param {number} max
+ * @param {number} h canvas height
+ * @param {number} [pad] top/bottom padding
+ * @returns {number}
+ */
+export function yFor(v, min, max, h, pad = 6) {
+  const f = (Math.min(Math.max(v, min), max) - min) / (max - min);
+  return pad + (1 - f) * (h - 2 * pad);
+}
+
+/**
+ * Axis range for a series that keeps the band and every point on screen.
+ * @param {number[]} values
+ * @param {[number, number]} floorCeil smallest range to show
+ * @param {[number, number]|null} band
+ * @returns {[number, number]}
+ */
+export function rangeFor(values, [lo, hi], band = null) {
+  const all = values.concat(band ?? []).filter((v) => v !== null && v !== undefined);
+  const min = Math.min(lo, ...all);
+  const max = Math.max(hi, ...all);
+  const pad = (max - min) * 0.08;
+  return [Math.floor(min - pad), Math.ceil(max + pad)];
+}
+
+export class LiveChart {
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {{windowSec?: number}} [opts]
+   */
+  constructor(canvas, { windowSec = 600 } = {}) {
+    this.canvas = canvas;
+    this.windowSec = windowSec;
+    this.points = []; // {hr, watts}, one per second
+    this.band = null; // {mode, low, high}
+  }
+
+  /** @param {{hr: number|null, watts: number|null}} p */
+  push(p) {
+    this.points.push({ hr: p.hr ?? null, watts: p.watts ?? null });
+    if (this.points.length > this.windowSec) this.points.shift();
+  }
+
+  clear() {
+    this.points = [];
+  }
+
+  /** @param {'hr'|'power'} mode @param {number} low @param {number} high */
+  setBand(mode, low, high) {
+    this.band = { mode, low, high };
+  }
+
+  draw() {
+    const c = this.canvas;
+    const dpr = globalThis.devicePixelRatio || 1;
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    if (!w || !h) return;
+    if (c.width !== w * dpr) {
+      c.width = w * dpr;
+      c.height = h * dpr;
+    }
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    const hrs = this.points.map((p) => p.hr);
+    const watts = this.points.map((p) => p.watts);
+    const b = this.band;
+    const hrRange = rangeFor(hrs, [90, 180], b?.mode === 'hr' ? [b.low, b.high] : null);
+    const wRange = rangeFor(watts, [0, 250], b?.mode === 'power' ? [b.low, b.high] : null);
+
+    // minute grid lines
+    g.strokeStyle = COLORS.grid;
+    g.lineWidth = 1;
+    for (let m = 1; m < this.windowSec / 60; m++) {
+      const x = Math.round(w - (m * 60 * w) / this.windowSec) + 0.5;
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, h);
+      g.stroke();
+    }
+
+    if (b) {
+      const range = b.mode === 'hr' ? hrRange : wRange;
+      const top = yFor(b.high, ...range, h);
+      g.fillStyle = COLORS.band;
+      g.fillRect(0, top, w, yFor(b.low, ...range, h) - top);
+    }
+
+    this.line(watts, wRange, COLORS.power, w, h, 1.5);
+    this.line(hrs, hrRange, COLORS.hr, w, h, 2.5);
+
+    g.font = '12px system-ui, sans-serif';
+    g.fillStyle = COLORS.hr;
+    g.fillText('heart rate', 6, 14);
+    g.fillStyle = COLORS.power;
+    g.fillText('power', 74, 14);
+    g.fillStyle = COLORS.label;
+    g.textAlign = 'right';
+    g.fillText(`last ${this.windowSec / 60} min`, w - 6, 14);
+    g.textAlign = 'left';
+  }
+
+  /** Draw one series, right-aligned so the newest point is at the right edge. */
+  line(values, range, color, w, h, width) {
+    const g = this.canvas.getContext('2d');
+    const step = w / (this.windowSec - 1);
+    const x0 = w - (values.length - 1) * step;
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.lineJoin = 'round';
+    g.beginPath();
+    let pen = false;
+    values.forEach((v, i) => {
+      if (v === null) {
+        pen = false;
+        return;
+      }
+      const x = x0 + i * step;
+      const y = yFor(v, ...range, h);
+      if (pen) g.lineTo(x, y);
+      else g.moveTo(x, y);
+      pen = true;
+    });
+    g.stroke();
+  }
+}

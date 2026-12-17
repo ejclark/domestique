@@ -3,7 +3,7 @@
  * signal. Network first, so every deploy shows up on the next open; the
  * cache is only a fallback. version.json always comes from the network.
  */
-const CACHE = 'domestique-v1';
+const CACHE = 'domestique-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
