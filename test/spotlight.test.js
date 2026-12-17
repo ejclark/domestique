@@ -1,0 +1,48 @@
+/** Tests for what the spotlight lights up, and for swipe order between views. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { watchItems } from '../src/spotlight.js';
+import { neighbor } from '../src/views.js';
+import { approach } from '../src/fx.js';
+
+const live = { hr: 150, watts: 160, rpm: 85, leftPct: 50 };
+const snap = { driftPct: null };
+
+test('nothing to watch when in the band and pedaling evenly', () => {
+  assert.deepEqual(watchItems({ live, snap, mode: 'hr', zone: 'in', phase: 'riding' }), []);
+});
+
+test('out of band lights the coached tile first', () => {
+  const items = watchItems({ live, snap: { driftPct: 6 }, mode: 'power', zone: 'above', phase: 'riding' });
+  assert.equal(items[0].target, 'tile-watts');
+  assert.equal(items[0].tone, 'bad');
+  assert.equal(items[1].key, 'drift');
+});
+
+test('no band alert while stopped or easing back in', () => {
+  for (const phase of ['stopped', 'ramping']) {
+    assert.equal(watchItems({ live, snap, mode: 'hr', zone: 'below', phase }).length, 0);
+  }
+});
+
+test('drift, uneven balance and low cadence each point at their number', () => {
+  const items = watchItems({ live: { ...live, leftPct: 44, rpm: 62 }, snap: { driftPct: 9 }, mode: 'hr', zone: 'in', phase: 'riding' });
+  assert.deepEqual(items.map((i) => i.target), ['fat-drift', 'balance', 'tile-rpm']);
+  assert.equal(items[0].tone, 'bad');
+  assert.equal(items[1].text, 'Balance 44 / 56');
+});
+
+test('swipes walk the views and stop at the ends', () => {
+  assert.equal(neighbor('focus', 1), 'all');
+  assert.equal(neighbor('all', 1), 'trend');
+  assert.equal(neighbor('trend', 1), 'trend');
+  assert.equal(neighbor('focus', -1), 'focus');
+});
+
+test('rolling numbers ease toward the target and snap on big jumps', () => {
+  assert.equal(approach(null, 150), 150);
+  const next = approach(140, 150);
+  assert.ok(next > 140 && next < 150);
+  assert.equal(approach(150, 2), 2); // a sudden drop shows at once
+  assert.equal(approach(150, null), null);
+});

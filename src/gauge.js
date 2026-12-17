@@ -89,7 +89,11 @@ export class Gauge {
     this.zones = el('g', {}, this.svg);
     this.ticks = el('g', {}, this.svg);
     this.band = el('path', { class: 'gauge-band', fill: 'none' }, this.svg);
-    this.needle = el('line', { class: 'gauge-needle', x1: CX, y1: CY }, this.svg);
+    // The needle points right and turns as a whole, so CSS can spring it.
+    this.needle = el('g', { class: 'gauge-needle-g' }, this.svg);
+    el('line', { class: 'gauge-needle', x1: CX, y1: CY, x2: CX + R - 8, y2: CY }, this.needle);
+    this.needle.style.transformOrigin = `${CX}px ${CY}px`;
+    this.needle.style.transform = 'rotate(-180deg)';
     el('circle', { class: 'gauge-hub', cx: CX, cy: CY, r: 7 }, this.svg);
     this.big = el('text', { class: 'gauge-pct', x: CX, y: 118, 'text-anchor': 'middle' }, this.svg);
     this.sub = el('text', { class: 'gauge-sub', x: CX, y: 140, 'text-anchor': 'middle' }, this.svg);
@@ -99,7 +103,7 @@ export class Gauge {
     this.wirePointer();
   }
 
-  /** @param {{mode: 'hr'|'power', low: number, high: number, anchor: number, value: number|null}} s */
+  /** @param {{mode: 'hr'|'power', low: number, high: number, anchor: number, value: number|null, zone?: string|null}} s */
   update(s) {
     this.state = { ...this.state, ...s };
     const { mode, low, high, anchor, value } = this.state;
@@ -112,12 +116,12 @@ export class Gauge {
     this.big.textContent = `${pct}%`;
     this.sub.textContent = `${mode === 'hr' ? 'HR' : 'Power'} ${low}–${high}${mode === 'power' ? ' W' : ''}`;
     this.svg.setAttribute('aria-valuenow', pct);
+    this.svg.dataset.zone = value === null || value === undefined ? '' : this.state.zone ?? '';
     if (value === null || value === undefined) {
       this.needle.style.opacity = 0;
     } else {
-      const [x, y] = point(angleFor((value / anchor) * 100, scale), R - 4);
-      this.needle.setAttribute('x2', x.toFixed(1));
-      this.needle.setAttribute('y2', y.toFixed(1));
+      const deg = (angleFor((value / anchor) * 100, scale) * 180) / Math.PI;
+      this.needle.style.transform = `rotate(${(-deg).toFixed(1)}deg)`;
       this.needle.style.opacity = 1;
     }
   }

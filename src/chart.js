@@ -4,7 +4,7 @@
  * metric it's coaching. Redrawn once a second, not every frame.
  */
 
-const COLORS = { hr: '#ff6b6b', power: '#ffc145', band: 'rgba(61, 220, 132, 0.16)', grid: '#232a33', label: '#8a94a3' };
+const COLORS = { hr: '#ff4d6d', power: '#ffb020', band: 'rgba(61, 220, 132, 0.14)', grid: 'rgba(255, 255, 255, 0.06)', label: '#8592a6' };
 
 /**
  * Value to canvas y, top = max.
@@ -122,8 +122,11 @@ export class LiveChart {
     g.strokeStyle = color;
     g.lineWidth = width;
     g.lineJoin = 'round';
+    g.shadowColor = color; // neon glow on the line
+    g.shadowBlur = 8;
     g.beginPath();
     let pen = false;
+    let last = null;
     values.forEach((v, i) => {
       if (v === null) {
         pen = false;
@@ -134,7 +137,16 @@ export class LiveChart {
       if (pen) g.lineTo(x, y);
       else g.moveTo(x, y);
       pen = true;
+      last = [x, y];
     });
     g.stroke();
+    if (last) {
+      // a bright dot marks "now" at the right edge
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(last[0] - width, last[1], width + 2, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.shadowBlur = 0;
   }
 }

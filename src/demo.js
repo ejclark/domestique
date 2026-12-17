@@ -2,7 +2,8 @@
  * Simulated sensors for testing the ride from the couch.
  *
  * DemoRide plays a scripted 6-minute loop (warm-up, steady, a hard push,
- * a stop at a light, rolling again, slow drift up) with heart rate that
+ * a stop at a light, rolling again, slow drift up, a stretch of uneven
+ * pedaling and a low-cadence grind) with heart rate that
  * lags power the way a real one does. LogReplay plays back the samples of
  * a saved ride at real speed. Both produce the same shape of reading the
  * real sensors feed in, once a second.
@@ -40,12 +41,15 @@ export class DemoRide {
     const w = watts ? Math.max(0, watts + wobble) : 0;
     const hrTarget = 95 + 0.42 * w;
     this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
+    const t = this.sec % LOOP_SEC;
+    const lopsided = t >= 270 && t < 315; // left leg tiring: spotlight shows balance
+    const grind = t >= 320 && t < 350; // big gear, low cadence: spotlight shows cadence
     this.sec += 1;
     return {
       hr: Math.round(this.hr),
       watts: Math.round(w),
-      rpm: rpm ? Math.round(rpm + Math.sin(this.sec * 0.9) * 2) : 0,
-      leftPct: w ? 49 + Math.sin(this.sec * 0.05) * 1.5 : null,
+      rpm: rpm ? Math.round((grind ? 64 : rpm) + Math.sin(this.sec * 0.9) * 2) : 0,
+      leftPct: w ? (lopsided ? 44.5 : 49) + Math.sin(this.sec * 0.05) * 1.5 : null,
     };
   }
 }

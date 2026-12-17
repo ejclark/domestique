@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
+  <meta name="theme-color" content="#05070b">
   <title>Domestique</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -18,7 +18,7 @@
     (body[data-riding]): one screen, no scrolling, every control in reach.
   -->
   <header class="bar">
-    <span class="brand">Domestique</span>
+    <span class="brand"><span class="live-dot" aria-hidden="true"></span>Domestique</span>
     <span id="demo-badge" class="badge" hidden>Demo</span>
     <span class="dots" aria-label="Sensors">
       <span id="dot-hr" class="dot" title="Heart rate">HR</span>
@@ -27,6 +27,13 @@
     </span>
     <span id="clock" class="clock">0:00</span>
   </header>
+
+  <!-- Ride views: swipe sideways on the ride screen, or tap a pill -->
+  <nav class="views ride-only" aria-label="Ride view">
+    <button data-view-pill="focus" role="tab">Focus</button>
+    <button data-view-pill="all" role="tab">All</button>
+    <button data-view-pill="trend" role="tab">Trends</button>
+  </nav>
 
   <p id="warn" class="warn" hidden></p>
   <section id="resume" class="resume" hidden>
@@ -46,8 +53,8 @@
     <section class="tiles" aria-live="off">
       <div id="tile-hr" class="tile"><span id="hr" class="num">--</span><span class="unit">bpm</span></div>
       <div id="tile-watts" class="tile"><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="balance" class="split"></span></div>
-      <div class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span></div>
-      <div class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span></div>
+      <div id="tile-rpm" class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span></div>
+      <div id="tile-mph" class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span></div>
     </section>
 
     <!-- Effort: one dial in place of Easier / Harder. Drag for 1% steps, or tap minus / plus. -->
@@ -56,6 +63,7 @@
       <div id="gauge" class="gauge"></div>
       <button id="effort-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
       <p id="coach-state" class="coach-state"></p>
+      <p id="watch" class="watch ride-only" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
     </section>
 
     <!-- This ride and Fatigue, compact while riding -->

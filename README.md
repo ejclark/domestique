@@ -31,6 +31,21 @@ one screen with no scrolling: tiles, the effort dial, a compact grid of ride
 and fatigue numbers, the trend chart, and Hold to stop along the bottom. Stop needs a 0.9 s press so a sweaty brush can't end the ride.
 Sensor status shows as HR / PWR / SPD dots in the header.
 
+During a ride there are three views; swipe sideways or tap the pills under
+the header:
+
+- **Focus:** the coached number huge, the effort dial, and the watch line.
+- **All:** every tile, the dial, ride and fatigue numbers, the chart.
+- **Trends:** the chart large, tiles in one row, the dial compact.
+
+**Spotlight:** when something needs attention, the number it is about
+glows and the watch line under the dial says what to watch: out of your
+band (the coached tile), heart rate drift of 5% or more, left/right
+balance 4 points or more off even, or cadence under 70 or over 115 rpm.
+Each view keeps the watch line, so the action and the number to watch stay
+connected wherever you are. The demo ride includes a stretch of uneven
+pedaling and a low-cadence grind to show it off.
+
 The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
@@ -108,7 +123,7 @@ shows the commit it is running.
 - `src/voice.js` — speech output
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
-- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial
+- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
 - `src/panels.js` — fills the metric panels

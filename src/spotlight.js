@@ -1,0 +1,80 @@
+/**
+ * Spotlight: when something needs the rider's attention, light up the
+ * number it is about and say so in the watch line under the dial. This
+ * ties each action (the coach's nudge, a fading heart rate) to the place
+ * on screen to keep an eye on.
+ *
+ * watchItems is pure and tested; showSpotlight paints the page.
+ */
+
+import { flash } from './fx.js';
+
+const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
+const CADENCE = { low: 70, high: 115 };
+const PEDALING_W = 40;
+
+/**
+ * What to watch right now, most important first.
+ * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string}} s
+ * @returns {{key: string, target: string, tone: 'warn'|'bad', text: string}[]}
+ */
+export function watchItems({ live, snap, mode, zone, phase }) {
+  const items = [];
+  const active = phase !== 'stopped' && phase !== 'ramping';
+  if (active && (zone === 'below' || zone === 'above')) {
+    items.push({
+      key: 'band',
+      target: mode === 'hr' ? 'tile-hr' : 'tile-watts',
+      tone: zone === 'above' ? 'bad' : 'warn',
+      text: `${mode === 'hr' ? 'Heart rate' : 'Power'} ${zone === 'above' ? 'over' : 'under'} your band`,
+    });
+  }
+  const drift = snap?.driftPct;
+  if (drift !== null && drift !== undefined && drift >= 5) {
+    items.push({ key: 'drift', target: 'fat-drift', tone: drift >= 8 ? 'bad' : 'warn', text: `Heart rate drifting ${drift.toFixed(1)}%` });
+  }
+  const pedaling = active && live.watts !== null && live.watts > PEDALING_W;
+  if (pedaling && live.leftPct !== null && Math.abs(live.leftPct - 50) >= BALANCE_OFF) {
+    const l = Math.round(live.leftPct);
+    items.push({ key: 'balance', target: 'balance', tone: 'warn', text: `Balance ${l} / ${100 - l}` });
+  }
+  if (pedaling && live.rpm) {
+    if (live.rpm < CADENCE.low) items.push({ key: 'cadence', target: 'tile-rpm', tone: 'warn', text: `Cadence low, ${Math.round(live.rpm)} rpm` });
+    else if (live.rpm > CADENCE.high) items.push({ key: 'cadence', target: 'tile-rpm', tone: 'warn', text: `Cadence high, ${Math.round(live.rpm)} rpm` });
+  }
+  return items;
+}
+
+let lit = [];
+let lastTop = null;
+
+/**
+ * Light the targets and fill the watch line. The top item pulses when it
+ * first appears or when the coach has just spoken about it.
+ * @param {ReturnType<typeof watchItems>} items
+ * @param {boolean} [coachSpoke]
+ */
+export function showSpotlight(items, coachSpoke = false) {
+  const $ = (id) => document.getElementById(id);
+  for (const id of lit) {
+    const el = $(id);
+    if (el && !items.some((i) => i.target === id)) delete el.dataset.spot;
+  }
+  lit = items.map((i) => i.target);
+  for (const i of items) {
+    const el = $(i.target);
+    if (el && el.dataset.spot !== i.tone) el.dataset.spot = i.tone;
+  }
+  const watch = $('watch');
+  if (!watch) return;
+  const top = items[0];
+  watch.dataset.tone = top ? top.tone : 'ok';
+  const text = top ? top.text + (items.length > 1 ? `  +${items.length - 1}` : '') : 'All clear';
+  const wt = $('watch-text');
+  if (wt && wt.textContent !== text) wt.textContent = text;
+  if (top && (top.key !== lastTop || coachSpoke)) {
+    flash(watch);
+    flash($(top.target));
+  }
+  lastTop = top?.key ?? null;
+}

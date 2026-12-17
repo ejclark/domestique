@@ -16,6 +16,9 @@ import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
 import { startStopButton } from './start-stop.js';
+import { roll } from './fx.js';
+import { watchItems, showSpotlight } from './spotlight.js';
+import { setupViews } from './views.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -120,13 +123,12 @@ function render() {
     live.speedSource = live.mph === null ? null : 'power';
   }
   $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est. from power' : 'mph';
-  const show = (v, digits = 0) => (v === null || v === undefined ? '--' : v.toFixed(digits));
-  $('hr').textContent = show(live.hr);
-  $('watts').textContent = show(live.watts);
+  roll($('hr'), live.hr);
+  roll($('watts'), live.watts);
   live.leftPct = left10s.value(now);
   $('balance').textContent = balanceText(live.watts, live.leftPct, balanceSideKnown);
-  $('rpm').textContent = show(live.rpm);
-  $('mph').textContent = show(live.mph, 1);
+  roll($('rpm'), live.rpm);
+  roll($('mph'), live.mph, 1);
   requestAnimationFrame(render);
 }
 
@@ -165,7 +167,8 @@ function tick() {
   renderFatigue(snap);
   colorTiles(coach.mode, zone, phase);
   renderCoachBar(coach, zone, phase, true);
-  showEffort();
+  showEffort(zone);
+  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue));
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
 }
@@ -238,6 +241,7 @@ function stopRide() {
   colorTiles(coach.mode, null, 'rolling');
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
+  showSpotlight([]);
   speak(summaryCue(snap, inBandPct()), note);
 }
 
@@ -272,9 +276,10 @@ function stopDemo() {
 }
 
 /** Point the effort dial at the band, with a needle for the live reading while riding. */
-function showEffort() {
+function showEffort(zone = null) {
   const value = riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null;
-  gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor: anchorOf(coach), value });
+  document.body.dataset.mode = coach.mode;
+  gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor: anchorOf(coach), value, zone });
 }
 
 /** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */
@@ -318,17 +323,6 @@ function offerResume() {
   };
 }
 
-/** Download the current (or last saved) ride as JSON. */
-function downloadLog() {
-  const data = log.data.startedAt ? log.data : RideLog.loadSaved();
-  if (!data) return note('no-log-yet');
-  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = log.fileName();
-  a.click();
-}
-
 /** Entry point. */
 async function main() {
   if (!navigator.bluetooth) {
@@ -365,6 +359,7 @@ async function main() {
 
   chart = new LiveChart($('chart'));
   setupCoach();
+  setupViews(localStorage);
   chart.draw();
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
@@ -382,7 +377,7 @@ async function main() {
   reconnectKnownSensors();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('test-cue').addEventListener('click', () => speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note));
-  $('download').addEventListener('click', downloadLog);
+  $('download').addEventListener('click', () => log.download() || note('no-log-yet'));
   for (const id of ['cal-mph', 'cal-watts']) {
     $(id).value = localStorage.getItem(`ride-coach:${id}`) ?? '';
     $(id).addEventListener('change', () => localStorage.setItem(`ride-coach:${id}`, $(id).value));

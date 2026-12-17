@@ -83,6 +83,21 @@ export class RideLog {
   }
 
   /** @returns {string} file name for a download of this ride */
+  /**
+   * Download this ride, or the last saved one, as JSON.
+   * @returns {boolean} false when there is nothing to download
+   */
+  download() {
+    const data = this.data.startedAt ? this.data : RideLog.loadSaved();
+    if (!data) return false;
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = this.fileName();
+    a.click();
+    return true;
+  }
+
   fileName() {
     const stamp = (this.data.startedAt ?? new Date().toISOString()).replace(/[:.]/g, '-');
     return `ride-${stamp}.json`;
