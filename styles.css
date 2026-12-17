@@ -419,3 +419,9 @@ body[data-riding="true"][data-view="trend"] .tile .unit { font-size: 9px; }
 #m-vo2-last[data-new="true"] { animation: vo2-in 1.6s ease-out; }
 @keyframes vo2-in { 0% { opacity: 0; text-shadow: 0 0 12px #ff6a3d; } 30% { opacity: 1; } }
 .mchips .reserve b { font-size: clamp(15px, 2.5dvh, 24px); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Settings: FTP and max heart rate from Garmin rides */
+.fit-import { margin: 6px 0 10px; padding: 10px; border-radius: 14px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.03); }
+.fit-pick { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.fit-pick input { font: inherit; font-weight: 400; color: var(--muted); }
+.fit-use { margin-top: 4px; width: 100%; min-height: 48px; font-weight: 700; }

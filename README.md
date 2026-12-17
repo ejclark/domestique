@@ -140,6 +140,22 @@ shows as a chip on the strip (tap it to go back to the plan as written),
 and is kept for the next time you ride that plan. Demo rides start at
 100% and keep nothing.
 
+### FTP and max heart rate from Garmin rides
+
+Zones, targets and the reserve all hang on FTP and max heart rate. Under
+**Settings > Set from Garmin rides**, pick one or more rides exported from
+Garmin Connect (open a hard ride, gear menu, **Export Original**; the .zip
+works as is, or the .fit inside it). The files are read on the phone and
+never uploaded. You get:
+
+- FTP as 95% of your best 20-minute power across those rides
+- the highest heart rate seen (a 10-second average, so a strap spike
+  can't set it); your real max is at least this
+- what your Garmin itself is set to, from the file
+
+**Use these** fills FTP and max heart rate (the estimate for FTP, the
+higher of seen and set for max heart rate). Both stay editable.
+
 ### Voice that talks like good navigation
 
 Every spoken line goes through one director, so the coach speaks for
@@ -227,6 +243,7 @@ shows the commit it is running.
 - `src/plan.js` — workouts and the plan clock; `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
+- `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker
 - `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring
 - `sw.js`, `manifest.webmanifest`, `icons/` — installable app

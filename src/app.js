@@ -24,6 +24,7 @@ import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
 import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero.js';
 import { Workout } from './workout.js';
+import { setupFitImport } from './fit-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -338,6 +339,7 @@ async function main() {
   });
   setupViews(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
+  setupFitImport();
   chart.draw();
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));

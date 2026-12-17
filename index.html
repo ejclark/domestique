@@ -62,7 +62,7 @@
         <div class="meta">
           <div class="zrow"><div id="zb-power" class="zbar z7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="zt-power" class="mnote">time in zones</small></div>
           <div class="mchips">
-            <span class="reserve"><b id="m-hold">--</b><small>can hold · <i id="m-reserve">100%</i></small><span id="tank" class="tank" aria-hidden="true"><i></i></span></span>
+            <span class="reserve"><b id="m-hold">--</b><small>can hold</small><span id="tank" class="tank" role="img" aria-label="Reserve above FTP"><i></i></span><i id="m-reserve" class="sr"></i></span>
             <span><b id="m-tss">--</b><small>TSS</small></span>
             <span><b id="m-if">--</b><small>IF</small></span>
             <span class="vo2"><b id="m-vo2">0:00</b><small>VO2<em id="m-vo2-last"></em></small></span>
@@ -174,6 +174,12 @@
       <label>Band <input id="band-low" type="number" min="40"> to <input id="band-high" type="number" min="40"> <span id="band-unit">bpm</span></label>
       <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
       <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
+      <div class="fit-import">
+        <label class="fit-pick">Set from Garmin rides <input id="fit-files" type="file" accept=".fit,.zip,application/zip,application/octet-stream" multiple></label>
+        <p class="hint">In Garmin Connect, open a hard ride, then the gear menu, Export Original. Pick one or more of those files. They're read on this phone only.</p>
+        <p id="fit-result" class="hint" aria-live="polite"></p>
+        <button id="fit-use" class="fit-use" hidden>Use these</button>
+      </div>
       <p class="hint">The effort dial shows your target as a percent of max heart rate, or of FTP when coaching by power.</p>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
