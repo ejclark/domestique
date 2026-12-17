@@ -19,6 +19,9 @@ import { startStopButton } from './start-stop.js';
 import { roll } from './fx.js';
 import { watchItems, showSpotlight } from './spotlight.js';
 import { setupViews } from './views.js';
+import { holdWakeLock, releaseWakeLock } from './wake.js';
+import { BreathRate, demoRr } from './breath.js';
+import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -33,7 +36,6 @@ const pedalCadence = new RevRate();
 const wheel = new RevRate({ revBits: 32 });
 const log = new RideLog();
 let version = 'dev';
-let wakeLock = null;
 let cueTimer = null;
 let sampleTimer = null;
 let riding = false;
@@ -46,6 +48,7 @@ let demoTimer = null;
 let demoRpm = null;
 let lastCoachCueAt = 0;
 let gauge; // effort dial
+const breath = new BreathRate(); // breathing estimate from RR intervals
 
 /** Wheel circumference in mm from the settings box. */
 const circumference = () => Number($('wheel-mm').value) || 2155;
@@ -132,18 +135,6 @@ function render() {
   requestAnimationFrame(render);
 }
 
-/** Keep the screen on; Chrome drops the lock when the page is hidden. */
-async function holdWakeLock() {
-  if (!('wakeLock' in navigator) || !riding) return;
-  try {
-    wakeLock = await navigator.wakeLock.request('screen');
-    note('wake-lock-on');
-    wakeLock.addEventListener('release', () => note('wake-lock-released'));
-  } catch (err) {
-    note('wake-lock-error', { text: err.message });
-  }
-}
-
 /** Share of active time in the band, or null before any. */
 const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
@@ -168,6 +159,7 @@ function tick() {
   colorTiles(coach.mode, zone, phase);
   renderCoachBar(coach, zone, phase, true);
   showEffort(zone);
+  renderHero({ live, snap, coach, breaths: breath.rate(now), now });
   showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent);
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
@@ -197,6 +189,7 @@ function startRide(resumeData = null, { demo = false } = {}) {
   log.storage = demo ? null : localStorage;
   coach.reset();
   stats = new RideStats();
+  resetHero();
   chart.clear();
   if (resumeData) {
     log.resume(resumeData, Date.now());
@@ -213,7 +206,7 @@ function startRide(resumeData = null, { demo = false } = {}) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
   log.save();
-  holdWakeLock();
+  holdWakeLock(() => riding, note);
 }
 
 /** (Re)start the periodic status cue at the chosen interval; 0 turns it off. */
@@ -237,7 +230,7 @@ function stopRide() {
   note('ride-stop');
   log.save();
   log.storage = localStorage; // a demo ride ran without saving
-  wakeLock?.release();
+  releaseWakeLock();
   const snap = stats.snapshot();
   renderRide(snap, inBandPct(), 'sum', coach.totals);
   renderFatigue(snap, 'sum');
@@ -261,6 +254,8 @@ function feedDemo() {
   balanceSideKnown = true;
   if (p.leftPct !== null && p.watts > 0) left10s.push(p.leftPct, now);
   demoRpm = p.rpm;
+  noteStroke(p.watts ? demoStroke(Math.floor(now / 1000), p.rpm) : null, ['pedal-balance', 'crank-revs'], now);
+  if (p.hr) breath.push(demoRr(p.hr, 16 + (p.watts ?? 0) * 0.09, Math.floor(now / 1000)), now);
 }
 
 /** Start simulated sensors and a demo ride. @param {DemoRide|LogReplay} source */
@@ -344,9 +339,11 @@ async function main() {
   setupSensor('hr', ({ bpm, rrMs }) => {
     live.hr = bpm;
     rrSinceSample.push(...rrMs);
+    breath.push(rrMs, Date.now());
   });
-  setupSensor('power', ({ watts, balance, leftPct, crank, fields }) => {
+  setupSensor('power', ({ watts, balance, leftPct, crank, fields, stroke }) => {
     const now = Date.now();
+    noteStroke(stroke, fields, now);
     power3s.push(watts, now);
     balanceSideKnown = leftPct !== null;
     if (balance !== null && watts > 0) left10s.push(leftPct ?? balance, now);
@@ -364,6 +361,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   setupCoach();
   setupViews(localStorage);
+  setupHero(coach.mode === 'power' ? 'power' : 'hr');
   chart.draw();
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
@@ -389,7 +387,7 @@ async function main() {
   }
   document.addEventListener('visibilitychange', () => {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
-    if (!document.hidden) holdWakeLock();
+    if (!document.hidden) holdWakeLock(() => riding, note);
   });
   requestAnimationFrame(render);
 }

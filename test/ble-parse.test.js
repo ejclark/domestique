@@ -26,7 +26,7 @@ test('cycling power with balance and crank data', () => {
   const r = parseCyclingPower(dv([0x21, 0x00, 0xfa, 0x00, 100, 0x2c, 0x01, 0x00, 0x08]));
   assert.deepEqual(r, {
     watts: 250, balance: 50, leftPct: null, crank: { revs: 300, time: 2048 },
-    fields: ['pedal-balance', 'crank-revs'],
+    fields: ['pedal-balance', 'crank-revs'], stroke: null,
   });
 });
 
@@ -48,7 +48,7 @@ test('cycling power skips torque and wheel fields before crank data', () => {
 
 test('cycling power with power only', () => {
   assert.deepEqual(parseCyclingPower(dv([0, 0, 0x2c, 0x01])), {
-    watts: 300, balance: null, leftPct: null, crank: null, fields: [],
+    watts: 300, balance: null, leftPct: null, crank: null, fields: [], stroke: null,
   });
 });
 
@@ -61,4 +61,12 @@ test('CSC wheel only', () => {
 test('CSC wheel and crank', () => {
   const r = parseCsc(dv([0x03, 5, 0, 0, 0, 0, 4, 9, 0, 0, 8]));
   assert.deepEqual(r, { wheel: { revs: 5, time: 1024 }, crank: { revs: 9, time: 2048 } });
+});
+
+test('cycling power reads stroke angles and dead spots', () => {
+  // flags 0x0700: extreme angles + top + bottom dead spot; power 300;
+  // max angle 95 (0x05F), min angle 270 (0x10E) packed as 5F E0 10; TDS 350; BDS 170
+  const r = parseCyclingPower(dv([0x00, 0x07, 0x2c, 0x01, 0x5f, 0xe0, 0x10, 0x5e, 0x01, 0xaa, 0x00]));
+  assert.deepEqual(r.stroke, { maxAngle: 95, minAngle: 270, topDead: 350, bottomDead: 170 });
+  assert.deepEqual(r.fields, ['extreme-angles', 'top-dead-spot', 'bottom-dead-spot']);
 });

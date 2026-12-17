@@ -34,7 +34,16 @@ Sensor status shows as HR / PWR / SPD dots in the header.
 During a ride there are three views; swipe sideways or tap the pills under
 the header:
 
-- **Focus:** the coached number huge, the effort dial, and the watch line.
+- **Focus:** one big panel, the effort bar and the watch line. Tap the big
+  panel to cycle heart rate, power, cadence and speed, or tap a small tile to
+  bring it up. Each big panel shows what explains its number, live:
+  - heart rate: where you sit in your band, % of max, drift, and breathing
+    rate (an estimate from your strap's beat-to-beat timing)
+  - power: left and right watts, a crank circle with the power arc and peak
+    force angle (if your pedals send stroke angles; otherwise it says what
+    they do send), torque per stroke, % of FTP, normalized power
+  - cadence: a sweet-spot track (80 to 95 rpm) and torque per stroke
+  - speed: distance and average speed
 - **All:** every tile, the dial, ride and fatigue numbers, the chart.
 - **Trends:** the chart large, tiles in one row, the dial compact.
 

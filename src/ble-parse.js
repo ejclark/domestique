@@ -42,8 +42,11 @@ export function parseHeartRate(dv) {
  * Balance, when present, is the share of power from the reference pedal;
  * the spec marks the reference as left when flag bit 1 is set, so leftPct
  * is filled only when the side is known.
+ * Some meters also send stroke angles (where force peaks and dips, and
+ * the top and bottom dead spots); those land in stroke, in crank degrees.
  * @returns {{watts: number, balance: number|null, leftPct: number|null,
- *   crank: {revs: number, time: number}|null, fields: string[]}}
+ *   crank: {revs: number, time: number}|null, fields: string[],
+ *   stroke: {maxAngle?: number, minAngle?: number, topDead?: number, bottomDead?: number}|null}}
  *   fields names every optional field the notification carried
  */
 export function parseCyclingPower(dv) {
@@ -65,7 +68,18 @@ export function parseCyclingPower(dv) {
     crank = { revs: dv.getUint16(o, true), time: dv.getUint16(o + 2, true) };
     o += 4;
   }
-  return { watts, balance, leftPct, crank, fields };
+  if (flags & 0x0040) o += 4; // extreme force magnitudes
+  if (flags & 0x0080) o += 4; // extreme torque magnitudes
+  const stroke = {};
+  if (flags & 0x0100 && o + 3 <= dv.byteLength) {
+    const b0 = dv.getUint8(o), b1 = dv.getUint8(o + 1), b2 = dv.getUint8(o + 2);
+    stroke.maxAngle = b0 | ((b1 & 0x0f) << 8); // two packed 12-bit angles
+    stroke.minAngle = (b1 >> 4) | (b2 << 4);
+    o += 3;
+  }
+  if (flags & 0x0200 && o + 2 <= dv.byteLength) { stroke.topDead = dv.getUint16(o, true); o += 2; }
+  if (flags & 0x0400 && o + 2 <= dv.byteLength) { stroke.bottomDead = dv.getUint16(o, true); o += 2; }
+  return { watts, balance, leftPct, crank, fields, stroke: Object.keys(stroke).length ? stroke : null };
 }
 
 /** Cycling Power Measurement flag bits and the field each one adds. */
