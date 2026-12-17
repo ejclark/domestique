@@ -287,7 +287,7 @@ function setupCoach() {
   const changed = () => {
     saveCoach(localStorage, coach);
     showCoachSettings(coach);
-    chart.setBand(coach.mode, coach.low, coach.high);
+    chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr);
     renderCoachBar(coach, coach.zone, coach.phase, riding);
     showEffort();
   };

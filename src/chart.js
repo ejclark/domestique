@@ -4,6 +4,9 @@
  * metric it's coaching. Redrawn once a second, not every frame.
  */
 
+import { HR_ZONES } from './zones.js';
+import { HR_COLORS } from './ring.js';
+
 const COLORS = { hr: '#ff4d6d', power: '#ffb020', band: 'rgba(61, 220, 132, 0.14)', grid: 'rgba(255, 255, 255, 0.06)', label: '#8592a6' };
 
 /**
@@ -98,9 +101,32 @@ export class LiveChart {
     this.points = [];
   }
 
-  /** @param {'hr'|'power'} mode @param {number} low @param {number} high */
-  setBand(mode, low, high) {
+  /**
+   * @param {'hr'|'power'} mode @param {number} low @param {number} high
+   * @param {number} [maxHr] draws heart rate zone stripes behind the lines
+   */
+  setBand(mode, low, high, maxHr) {
     this.band = { mode, low, high };
+    if (maxHr) this.maxHr = maxHr;
+  }
+
+  /** Faint heart rate zone stripes, labeled at the right edge. */
+  zoneStripes(g, range, w, h) {
+    if (!this.maxHr) return;
+    g.font = '10px system-ui, sans-serif';
+    g.textAlign = 'right';
+    HR_ZONES.forEach((z, i) => {
+      const lo = Math.max(z.lo * this.maxHr, range[0]);
+      const hi = Math.min(z.hi * this.maxHr, range[1]);
+      if (hi <= lo) return;
+      const top = yFor(hi, ...range, h);
+      const bottom = yFor(lo, ...range, h);
+      g.fillStyle = HR_COLORS[i] + '14';
+      g.fillRect(0, top, w, bottom - top);
+      g.fillStyle = HR_COLORS[i] + '99';
+      if (bottom - top > 12) g.fillText(`Z${i + 1}`, w - 4, bottom - 3);
+    });
+    g.textAlign = 'left';
   }
 
   draw() {
@@ -133,6 +159,8 @@ export class LiveChart {
       g.lineTo(x, h);
       g.stroke();
     }
+
+    this.zoneStripes(g, hrRange, w, h);
 
     if (b) {
       const range = b.mode === 'hr' ? hrRange : wRange;

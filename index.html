@@ -51,14 +51,20 @@
   <main class="ride">
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
-      <div id="tile-hr" class="tile"><span id="hr" class="num">--</span><span class="unit">bpm</span>
-        <div class="meta"><span class="mtrack"><i class="mtrack-band"></i><i class="mtrack-dot"></i></span>
+      <div id="tile-hr" class="tile">
+        <div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="hr" class="num">--</span><span class="unit">bpm</span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div>
+        <div class="meta">
+          <div class="zrow"><div id="zb-hr" class="zbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small id="zt-hr" class="mnote">time in zones</small></div>
           <div class="mchips"><span><b id="m-hrmax">--</b><small>of max</small></span><span><b id="m-breath">--</b><small>breaths / min est.</small></span><span><b id="m-drift">--</b><small>HR drift</small></span></div></div>
       </div>
-      <div id="tile-watts" class="tile"><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span>
-        <div class="meta"><div class="mlr"><span><b id="m-left">--</b><small>left W</small></span><span><b id="m-right">--</b><small>right W</small></span></div>
-          <div class="mstroke"><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg><small id="m-stroke-note">Stroke angles show here if your pedals send them.</small></div>
-          <div class="mchips"><span><b id="m-torque">--</b><small>N·m per stroke</small></span><span><b id="m-ftp">--</b><small>of FTP</small></span><span><b id="m-np">--</b><small>norm W</small></span></div></div>
+      <div id="tile-watts" class="tile">
+        <div class="dial"><svg id="zr-power" class="zring" aria-hidden="true"></svg><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span class="zlabel"><b id="zk-power"></b><span id="zn-power" class="zn"></span></span></div>
+        <span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span>
+        <div class="meta">
+          <div class="mstroke"><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg>
+            <div class="mtank"><div id="tank" class="tank" aria-hidden="true"><i></i></div><span class="tank-text">Reserve above FTP <b id="m-reserve">100%</b> · hold <b id="m-hold">--</b></span><small id="m-stroke-note">Stroke angles show here if your pedals send them.</small></div></div>
+          <div class="zrow"><div id="zb-power" class="zbar z7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="zt-power" class="mnote">time in zones</small></div>
+          <div class="mchips"><span><b id="m-tss">--</b><small>stress (TSS)</small></span><span><b id="m-if">--</b><small>intensity</small></span><span><b id="m-torque">--</b><small>N·m per stroke</small></span></div></div>
       </div>
       <div id="tile-rpm" class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span>
         <div class="meta"><span class="mtrack"><i class="mtrack-band"></i><i class="mtrack-dot"></i></span><small class="mnote">sweet spot 80 to 95</small>

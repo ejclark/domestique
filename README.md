@@ -39,15 +39,24 @@ the header:
 - **Focus:** one big panel, the effort bar and the watch line. Tap the big
   panel to cycle heart rate, power, cadence and speed, or tap a small tile to
   bring it up. Each big panel shows what explains its number, live:
-  - heart rate: where you sit in your band, % of max, drift, and breathing
-    rate (an estimate from your strap's beat-to-beat timing)
-  - power: left and right watts, a crank circle with the power arc and peak
-    force angle (if your pedals send stroke angles; otherwise it says what
-    they do send), torque per stroke, % of FTP, normalized power
+  - heart rate: a zone dial around the number (five zones by % of max
+    heart rate, the coach's band as a white arc), time in each zone this
+    ride, % of max, drift, and breathing rate (an estimate from your strap's
+    beat-to-beat timing)
+  - power: a zone dial (seven zones by % of FTP), a reserve tank for work
+    above FTP that drains and refills with how long you can hold the
+    current power (W' balance, with W' assumed at 20 kJ, so an estimate),
+    stress so far (TSS) and intensity, time in zones, torque per stroke,
+    and a crank circle with the power arc and peak force angle (if your
+    pedals send stroke angles; otherwise it says what they do send)
   - cadence: a sweet-spot track (80 to 95 rpm) and torque per stroke
   - speed: distance and average speed
 - **All:** every tile, the dial, ride and fatigue numbers, the chart.
 - **Trends:** the chart large, tiles in one row, the dial compact.
+
+**Zones everywhere:** the heart rate and power tiles carry a colored zone
+badge on every view, and the Trends chart shades heart rate zones behind
+the lines.
 
 **Connected visuals:** numbers sit with what explains them. The effort bar
 has a track with your band and a live dot. The power tile has a left/right

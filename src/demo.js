@@ -1,7 +1,8 @@
 /**
  * Simulated sensors for testing the ride from the couch.
  *
- * DemoRide plays a scripted 6-minute loop (warm-up, steady, a hard push,
+ * DemoRide plays a scripted 6-minute loop (warm-up, steady, a two-step push
+ * above FTP,
  * a stop at a light, rolling again, slow drift up, a stretch of uneven
  * pedaling and a low-cadence grind) with heart rate that
  * lags power the way a real one does. LogReplay plays back the samples of
@@ -20,8 +21,9 @@ export function demoScript(sec) {
   const t = sec % LOOP_SEC;
   const lerp = (a, b, f) => a + (b - a) * Math.min(Math.max(f, 0), 1);
   if (t < 60) return { watts: lerp(100, 160, t / 60), rpm: lerp(80, 88, t / 60) };
-  if (t < 150) return { watts: 165, rpm: 88 };
-  if (t < 180) return { watts: 235, rpm: 96 }; // hard push
+  if (t < 120) return { watts: 165, rpm: 88 };
+  if (t < 150) return { watts: 235, rpm: 95 }; // hard push, VO2 max: the reserve starts to drain
+  if (t < 180) return { watts: 290, rpm: 100 }; // harder: anaerobic, the reserve drains fast
   if (t < 200) return { watts: 160, rpm: 88 };
   if (t < 235) return { watts: 0, rpm: 0 }; // stopped at a light
   if (t < 260) return { watts: lerp(110, 165, (t - 235) / 25), rpm: lerp(75, 88, (t - 235) / 25) };

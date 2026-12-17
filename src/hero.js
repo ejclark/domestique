@@ -4,13 +4,16 @@
  * Tap the big panel to cycle heart rate, power, cadence and speed; tap a
  * small tile to bring it up.
  *
- * - heart rate: where it sits in your band, % of max, drift, breathing (est.)
- * - power: left/right watts, stroke angles (stroke.js), torque, % of FTP, NP
+ * - heart rate: zone dial and time in zones (zone-panel.js), % of max,
+ *   drift, breathing (est.)
+ * - power: zone dial, reserve above FTP and how long you can hold it,
+ *   stress (TSS, IF), stroke angles (stroke.js), torque
  * - cadence: a sweet-spot track (80 to 95 rpm) with a live marker, torque
  * - speed: distance and average speed this ride
  */
 
 import { renderStroke } from './stroke.js';
+import { setupZones, renderZones, resetZones } from './zone-panel.js';
 
 export { noteStroke, demoStroke } from './stroke.js';
 export const HEROES = ['hr', 'power', 'cadence', 'speed'];
@@ -44,6 +47,7 @@ let lastAt = null;
 export function resetHero() {
   miles = 0;
   lastAt = null;
+  resetZones();
 }
 
 /**
@@ -52,6 +56,7 @@ export function resetHero() {
  */
 export function setupHero(initial) {
   document.body.dataset.hero = HEROES.includes(initial) ? initial : 'hr';
+  setupZones();
   for (const [hero, id] of Object.entries(TILE)) {
     $(id)?.addEventListener('click', () => {
       if (document.body.dataset.view !== 'focus' || document.body.dataset.riding !== 'true') return;
@@ -80,29 +85,17 @@ export function renderHero({ live, snap, coach, breaths, now }) {
   if (lastAt !== null && live.mph) miles += (live.mph * Math.min(now - lastAt, 5000)) / 3600000;
   lastAt = now;
   const maxHr = coach.anchors.hr;
-  const ftp = coach.anchors.power;
+
+  renderZones({ live, snap, coach, now });
 
   // heart rate
-  const hrBand = coach.mode === 'hr' ? [coach.low, coach.high] : null;
-  const hrScale = [Math.round(maxHr * 0.5), maxHr];
-  const hrTile = $('tile-hr');
-  if (hrTile) {
-    hrTile.style.setProperty('--mb0', hrBand ? pos(hrBand[0], hrScale).toFixed(1) : '0');
-    hrTile.style.setProperty('--mb1', hrBand ? pos(hrBand[1], hrScale).toFixed(1) : '0');
-    hrTile.style.setProperty('--mv', live.hr ? pos(live.hr, hrScale).toFixed(1) : '-5');
-  }
   set('m-hrmax', live.hr ? `${Math.round((live.hr / maxHr) * 100)}%` : '--');
   set('m-breath', fmt(breaths));
   set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '10 min' : `${snap.driftPct.toFixed(1)}%`);
 
   // power
   const torque = torqueNm(live.watts, live.rpm);
-  const left = live.leftPct !== null && live.watts ? (live.watts * live.leftPct) / 100 : null;
-  set('m-left', fmt(left));
-  set('m-right', left === null ? '--' : fmt(live.watts - left));
   set('m-torque', fmt(torque));
-  set('m-ftp', live.watts ? `${Math.round((live.watts / ftp) * 100)}%` : '--');
-  set('m-np', fmt(snap.np));
   renderStroke(now);
 
   // cadence
