@@ -109,7 +109,7 @@ export function renderZones({ live, snap, coach, now }) {
   set('m-hold', holdText(live.watts, ftp, reserve));
   const { tss, ifactor } = stress(snap.np, ftp, snap.movingMs);
   set('m-tss', tss === null ? '--' : Math.round(tss).toString());
-  set('m-load', loadWord(tss) ? ` · ${loadWord(tss)}` : '');
+  set('m-load', loadWord(tss) ? `${loadWord(tss)} load` : 'load');
   set('m-if', ifactor === null ? '--' : `${Math.round(ifactor * 100)}%`);
   set('m-vo2', clock(vo2Ms()));
 }

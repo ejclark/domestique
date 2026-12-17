@@ -49,7 +49,7 @@ test('zone dial spans -135 to 135 degrees and clamps', () => {
 test('loadWord: plain words for training load', () => {
   assert.equal(loadWord(null), '');
   assert.equal(loadWord(5), 'light');
-  assert.equal(loadWord(49), 'moderate');
+  assert.equal(loadWord(49), 'medium');
   assert.equal(loadWord(100), 'hard');
-  assert.equal(loadWord(180), 'big day');
+  assert.equal(loadWord(180), 'huge');
 });

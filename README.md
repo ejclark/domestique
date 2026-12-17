@@ -71,7 +71,7 @@ ride bar:
     reserve above FTP with how long you can hold the current power (W'
     balance, with W' assumed at 20 kJ, so an estimate; a thin gauge along
     the chip drains and refills), training load so far in plain words
-    (TSS underneath: light, moderate, solid, hard, big day; an hour flat out
+    (TSS underneath: light, medium, solid, hard or huge load; an hour flat out
     at FTP is 100), how hard the whole ride has been as a percent of FTP
     (intensity factor), VO2 work, and a small crank circle with the peak force angle only while
     your pedals send stroke angles (Settings says what they do send)

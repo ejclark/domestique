@@ -338,7 +338,6 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .meta { display: flex;
 .mchips > span[hidden] { display: none; }
 .mchips b, .mlr b { font-size: clamp(18px, 3dvh, 28px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
 .mchips small, .mlr small, .mnote { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.mchips small em { font-style: normal; }
 .mchips small i { font-style: normal; color: var(--text); text-transform: none; letter-spacing: 0; }
 .mlr { display: flex; justify-content: space-between; gap: 10px; width: 86%; }
 .mlr > span:first-child b { color: var(--accent); }
