@@ -95,10 +95,12 @@
       <button id="effort-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
     </section>
 
-    <!-- Watch line: what to keep an eye on, tied to the glowing number -->
-    <p id="watch" class="watch ride-only" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
-    <!-- Pivot point: replaces the watch line while a choice is up; no tap keeps the plan -->
-    <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
+    <!-- Watch line: what to keep an eye on, tied to the glowing number.
+         A fork (pivot) floats up over the same spot, so nothing else moves. -->
+    <div class="callout">
+      <p id="watch" class="watch ride-only" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
+      <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
+    </div>
 
     <!-- This ride and Fatigue, compact while riding -->
     <section class="mini ride-only">
