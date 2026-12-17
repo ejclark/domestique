@@ -46,3 +46,9 @@ test('rolling numbers ease toward the target and snap on big jumps', () => {
   assert.equal(approach(150, 2), 2); // a sudden drop shows at once
   assert.equal(approach(150, null), null);
 });
+
+test('time in band splits into under, in and over shares', async () => {
+  const { zoneSplit } = await import('../src/panels.js');
+  assert.deepEqual(zoneSplit({ belowMs: 1000, inBandMs: 2000, aboveMs: 1000 }), { below: 25, in: 50, above: 25 });
+  assert.equal(zoneSplit({ inBandMs: 0 }), null);
+});

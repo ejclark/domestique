@@ -38,6 +38,13 @@ the header:
 - **All:** every tile, the dial, ride and fatigue numbers, the chart.
 - **Trends:** the chart large, tiles in one row, the dial compact.
 
+**Connected visuals:** numbers sit with what explains them. The effort bar
+has a track with your band and a live dot. The power tile has a left/right
+split bar with a notch at even. Time in band carries an under / in / over
+split bar. The chart predicts heart rate from power (fitted on the first
+half of the window, with a 25 s lag) as a dashed line and shades red where
+real heart rate runs above it: drift you can see.
+
 **Spotlight:** when something needs attention, the number it is about
 glows and the watch line under the dial says what to watch: out of your
 band (the coached tile), heart rate drift of 5% or more, left/right

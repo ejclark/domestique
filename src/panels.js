@@ -42,17 +42,47 @@ function cell(id, text, tone = '') {
 }
 
 /**
+ * Shares of active time under, in and over the band, in percent.
+ * @param {{belowMs?: number, inBandMs: number, aboveMs?: number}} totals
+ * @returns {{below: number, in: number, above: number}|null}
+ */
+export function zoneSplit(totals) {
+  const below = totals?.belowMs ?? 0;
+  const above = totals?.aboveMs ?? 0;
+  const all = below + (totals?.inBandMs ?? 0) + above;
+  if (!all) return null;
+  return { below: (below / all) * 100, in: (totals.inBandMs / all) * 100, above: (above / all) * 100 };
+}
+
+/**
+ * Left/right balance: the text under the watts and the split bar's share.
+ * @param {HTMLElement} tile the power tile (holds the --left share)
+ * @param {string} text from balanceText
+ * @param {number|null} leftPct
+ */
+export function showBalance(tile, text, leftPct) {
+  $('balance').textContent = text;
+  const share = leftPct === null || leftPct === undefined ? 50 : leftPct;
+  tile.style.setProperty('--left', share.toFixed(1));
+  tile.dataset.lr = leftPct === null || leftPct === undefined ? '' : 'on';
+}
+
+/**
  * @param {object} snap RideStats snapshot
  * @param {number|null} inBandPct
  * @param {string} [prefix] id prefix: 'ride' live, 'sum' for the summary
+ * @param {object} [totals] coach totals, for the under / in / over bar
  */
-export function renderRide(snap, inBandPct, prefix = 'ride') {
+export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
   cell(`${prefix}-time`, clock(snap.movingMs));
   cell(`${prefix}-avg`, num(snap.avgWatts));
   cell(`${prefix}-np`, num(snap.np));
   cell(`${prefix}-kj`, num(snap.kj));
   cell(`${prefix}-hr`, num(snap.avgHr));
   cell(`${prefix}-band`, inBandPct === null ? '--' : `${Math.round(inBandPct)}%`);
+  const bar = $(`${prefix}-zonebar`);
+  const split = zoneSplit(totals);
+  if (bar && split) for (const k of ['below', 'in', 'above']) bar.style.setProperty(`--${k}`, split[k].toFixed(1));
 }
 
 /**

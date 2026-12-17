@@ -35,6 +35,47 @@ export function rangeFor(values, [lo, hi], band = null) {
   return [Math.floor(min - pad), Math.ceil(max + pad)];
 }
 
+/**
+ * Heart rate that power alone would predict, for drift shading. Fits
+ * heart rate against 30 s power from about 25 s earlier (heart rate lags)
+ * over the first half of the window, then predicts the whole window.
+ * Where real heart rate runs above the prediction, the heart is working
+ * harder for the same power: drift.
+ * @param {Array<{hr: number|null, watts: number|null}>} points
+ * @param {number} [lag] seconds heart rate trails power
+ * @returns {Array<number|null>|null} null until there is enough steady riding
+ */
+export function expectedHr(points, lag = 25) {
+  const w30 = [];
+  const q = [];
+  let sum = 0;
+  let cnt = 0;
+  for (const p of points) {
+    q.push(p.watts);
+    if (p.watts !== null && p.watts !== undefined) (sum += p.watts), cnt++;
+    if (q.length > 30) {
+      const o = q.shift();
+      if (o !== null && o !== undefined) (sum -= o), cnt--;
+    }
+    w30.push(cnt ? sum / cnt : null);
+  }
+  const x = (i) => (i >= lag ? w30[i - lag] : null);
+  const pairs = [];
+  for (let i = lag; i < Math.floor(points.length / 2); i++) {
+    const hr = points[i].hr;
+    if (hr && x(i) > 40) pairs.push([x(i), hr]);
+  }
+  if (pairs.length < 60) return null;
+  const mx = pairs.reduce((a, [w]) => a + w, 0) / pairs.length;
+  const my = pairs.reduce((a, [, h]) => a + h, 0) / pairs.length;
+  const cov = pairs.reduce((a, [w, h]) => a + (w - mx) * (h - my), 0);
+  const vr = pairs.reduce((a, [w]) => a + (w - mx) ** 2, 0);
+  if (!vr || cov <= 0) return null;
+  const b = cov / vr;
+  const a = my - b * mx;
+  return points.map((_, i) => (x(i) > 40 ? a + b * x(i) : null));
+}
+
 export class LiveChart {
   /**
    * @param {HTMLCanvasElement} canvas
@@ -100,6 +141,7 @@ export class LiveChart {
       g.fillRect(0, top, w, yFor(b.low, ...range, h) - top);
     }
 
+    this.drift(hrs, expectedHr(this.points), hrRange, w, h);
     this.line(watts, wRange, COLORS.power, w, h, 1.5);
     this.line(hrs, hrRange, COLORS.hr, w, h, 2.5);
 
@@ -108,10 +150,39 @@ export class LiveChart {
     g.fillText('heart rate', 6, 14);
     g.fillStyle = COLORS.power;
     g.fillText('power', 74, 14);
+    g.fillStyle = 'rgba(255, 77, 109, 0.8)';
+    g.fillText('▮ drift', 120, 14);
     g.fillStyle = COLORS.label;
     g.textAlign = 'right';
     g.fillText(`last ${this.windowSec / 60} min`, w - 6, 14);
     g.textAlign = 'left';
+  }
+
+  /**
+   * Shade between heart rate and what power predicts: red where heart
+   * rate runs above it (drift), faint green below; the prediction dashed.
+   */
+  drift(hrs, expected, range, w, h) {
+    if (!expected) return;
+    const g = this.canvas.getContext('2d');
+    const step = w / (this.windowSec - 1);
+    const x0 = w - (hrs.length - 1) * step;
+    for (let i = 1; i < hrs.length; i++) {
+      const [h0, h1, e0, e1] = [hrs[i - 1], hrs[i], expected[i - 1], expected[i]];
+      if (h0 === null || h1 === null || e0 === null || e1 === null) continue;
+      const xa = x0 + (i - 1) * step;
+      const xb = x0 + i * step;
+      g.fillStyle = h1 > e1 ? 'rgba(255, 77, 109, 0.32)' : 'rgba(61, 220, 132, 0.10)';
+      g.beginPath();
+      g.moveTo(xa, yFor(h0, ...range, h));
+      g.lineTo(xb, yFor(h1, ...range, h));
+      g.lineTo(xb, yFor(e1, ...range, h));
+      g.lineTo(xa, yFor(e0, ...range, h));
+      g.fill();
+    }
+    g.setLineDash([4, 4]);
+    this.line(expected, range, 'rgba(255, 255, 255, 0.35)', w, h, 1);
+    g.setLineDash([]);
   }
 
   /** Draw one series, right-aligned so the newest point is at the right edge. */

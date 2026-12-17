@@ -6,7 +6,7 @@
  */
 
 import { Coach, DEFAULT_BAND } from './coach.js';
-import { Gauge, bandAt, effortPct } from './gauge.js';
+import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 
 const KEY = 'ride-coach:coach';
 /** Starting guesses until the rider enters their own. */
@@ -84,7 +84,16 @@ export function renderEffort(gauge, coach, value, zone) {
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';
   $('effort-pct').textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   $('effort-band').textContent = `${coach.mode === 'hr' ? 'HR' : 'Power'} ${coach.low}–${coach.high}`;
-  document.querySelector('.effort-bar')?.setAttribute('data-zone', value === null ? '' : zone ?? '');
+  const bar = document.querySelector('.effort-bar');
+  if (bar) {
+    // Track: the band and a live dot on the dial's scale, 0 to 100
+    const [min, max] = SCALE[coach.mode];
+    const at = (v) => Math.min(100, Math.max(0, ((v / anchor) * 100 - min) / (max - min) * 100)).toFixed(1);
+    bar.dataset.zone = value === null ? '' : zone ?? '';
+    bar.style.setProperty('--b0', at(coach.low));
+    bar.style.setProperty('--b1', at(coach.high));
+    bar.style.setProperty('--v', value === null ? '-1' : at(value));
+  }
   $('adj-width').textContent = `${coach.high - coach.low} ${unit}`;
   $('adj-hr').dataset.on = String(coach.mode === 'hr');
   $('adj-power').dataset.on = String(coach.mode === 'power');

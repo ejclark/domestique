@@ -89,6 +89,30 @@ body[data-view="trend"] .views::before { transform: translateX(200%); }
 .tile[data-zone="above"] .num { text-shadow: 0 0 18px var(--glow-bad); }
 .tile[data-zone="hold"] { border-color: var(--muted); }
 
+/* Connected visuals: each number paired with what explains it */
+@property --left { syntax: '<number>'; inherits: true; initial-value: 50; }
+@property --v { syntax: '<number>'; inherits: true; initial-value: -1; }
+@property --b0 { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --b1 { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Left/right split bar under the watts: cyan left, amber right, notch at even */
+.lr { position: relative; width: 72%; height: 6px; margin-top: 5px; border-radius: 3px; opacity: 0.25; transition: --left 0.6s ease, opacity 0.4s;
+  background: linear-gradient(90deg, var(--accent) 0 calc(var(--left) * 1%), var(--warn) calc(var(--left) * 1%) 100%); }
+.lr::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; opacity: 0.8; }
+.tile[data-lr="on"] .lr { opacity: 1; box-shadow: 0 0 10px -2px rgba(34, 211, 238, 0.5); }
+/* Under / in / over band split */
+.zonebar { display: block; width: 80%; height: 5px; margin: 3px 0 1px; border-radius: 3px; overflow: hidden;
+  --below: 0; --in: 0; --above: 0;
+  background: linear-gradient(90deg, var(--warn) 0 calc(var(--below) * 1%), var(--ok) calc(var(--below) * 1%) calc((var(--below) + var(--in)) * 1%), var(--bad) calc((var(--below) + var(--in)) * 1%) 100%); }
+.zonebar[style*="--in"] { box-shadow: 0 0 8px -2px var(--glow-ok); }
+/* Effort track: the band and a live dot on the dial's scale */
+.track { position: relative; display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.track-band { position: absolute; top: 0; bottom: 0; left: calc(var(--b0) * 1%); width: calc((var(--b1) - var(--b0)) * 1%); border-radius: 4px; background: var(--accent); box-shadow: 0 0 10px rgba(34, 211, 238, 0.6); transition: left 0.2s, width 0.2s, background 0.4s; }
+.track-dot { position: absolute; top: 50%; left: calc(var(--v) * 1%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); opacity: 0; transition: --v 0.8s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.3s; }
+.effort-bar:not([data-zone=""]) .track-dot { opacity: 1; }
+.effort-bar[data-zone="in"] .track-band { background: var(--ok); box-shadow: 0 0 10px var(--glow-ok); }
+.effort-bar[data-zone="below"] .track-band { background: var(--warn); box-shadow: 0 0 10px var(--glow-warn); }
+.effort-bar[data-zone="above"] .track-band { background: var(--bad); box-shadow: 0 0 10px var(--glow-bad); }
+
 /* Spotlight: the number to watch glows and pulses */
 [data-spot] { animation: spot 1.8s ease-in-out infinite; }
 .tile[data-spot="warn"], .stat[data-spot="warn"] { --spot: var(--glow-warn); border-color: var(--warn); }
@@ -105,9 +129,9 @@ body[data-view="trend"] .views::before { transform: translateX(200%); }
 .effort-bar[data-zone="above"] { border-color: rgba(255, 77, 109, 0.6); }
 .effort-bar .effort-btn { min-height: 64px; font-size: 34px; }
 .effort-open { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-height: 64px; padding: 4px 12px; text-align: left; border: none; background: none; box-shadow: none; backdrop-filter: none; }
-.effort-pct { grid-row: 1 / span 2; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--accent), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.effort-pct { grid-row: 1 / span 2; min-width: 2.6em; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--accent), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .effort-band { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.effort-more { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.effort-band::after { content: '  \2303  Adjust'; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 
 /* Adjust panel: slides up over the ride */
 .sheet { position: fixed; inset: 0; z-index: 20; }

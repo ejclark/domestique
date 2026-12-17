@@ -14,7 +14,7 @@ import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffor
 import { RideStats, summaryCue, clock } from './metrics.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
-import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
+import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton } from './start-stop.js';
 import { roll } from './fx.js';
 import { watchItems, showSpotlight } from './spotlight.js';
@@ -126,7 +126,7 @@ function render() {
   roll($('hr'), live.hr);
   roll($('watts'), live.watts);
   live.leftPct = left10s.value(now);
-  $('balance').textContent = balanceText(live.watts, live.leftPct, balanceSideKnown);
+  showBalance($('tile-watts'), balanceText(live.watts, live.leftPct, balanceSideKnown), live.leftPct);
   roll($('rpm'), live.rpm);
   roll($('mph'), live.mph, 1);
   requestAnimationFrame(render);
@@ -163,7 +163,7 @@ function tick() {
     speak(cue, note);
   }
   const snap = stats.snapshot();
-  renderRide(snap, inBandPct());
+  renderRide(snap, inBandPct(), 'ride', coach.totals);
   renderFatigue(snap);
   colorTiles(coach.mode, zone, phase);
   renderCoachBar(coach, zone, phase, true);
@@ -239,7 +239,7 @@ function stopRide() {
   log.storage = localStorage; // a demo ride ran without saving
   wakeLock?.release();
   const snap = stats.snapshot();
-  renderRide(snap, inBandPct(), 'sum');
+  renderRide(snap, inBandPct(), 'sum', coach.totals);
   renderFatigue(snap, 'sum');
   const stops = coach.totals.stops;
   $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';

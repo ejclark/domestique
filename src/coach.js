@@ -50,7 +50,7 @@ export class Coach {
     this.rampUntil = 0;
     this.lastCueAt = -Infinity;
     this.corrected = false;
-    this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, stops: 0 };
+    this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, belowMs: 0, aboveMs: 0, stops: 0 };
   }
 
   /**
@@ -125,6 +125,8 @@ export class Coach {
     else {
       this.totals.activeMs += dt;
       if (zone === 'in') this.totals.inBandMs += dt;
+      else if (zone === 'below') this.totals.belowMs += dt;
+      else if (zone === 'above') this.totals.aboveMs += dt;
     }
 
     const said = cue ?? this.correction(now, zone, v);

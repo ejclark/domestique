@@ -39,7 +39,8 @@ export class DemoRide {
     const { watts, rpm } = demoScript(this.sec);
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
     const w = watts ? Math.max(0, watts + wobble) : 0;
-    const hrTarget = 95 + 0.42 * w;
+    const drift = Math.min(this.sec / 60, 20) * 0.9; // heart rate creeps up ~1 bpm a minute: cardiac drift
+    const hrTarget = 95 + 0.42 * w + (w ? drift : 0);
     this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
     const t = this.sec % LOOP_SEC;
     const lopsided = t >= 270 && t < 315; // left leg tiring: spotlight shows balance

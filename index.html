@@ -52,7 +52,7 @@
     <!-- Now: what to act on this second -->
     <section class="tiles" aria-live="off">
       <div id="tile-hr" class="tile"><span id="hr" class="num">--</span><span class="unit">bpm</span></div>
-      <div id="tile-watts" class="tile"><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="balance" class="split"></span></div>
+      <div id="tile-watts" class="tile"><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span></div>
       <div id="tile-rpm" class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span></div>
       <div id="tile-mph" class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span></div>
     </section>
@@ -63,7 +63,7 @@
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
         <span id="effort-pct" class="effort-pct">--%</span>
         <span id="effort-band" class="effort-band"></span>
-        <span class="effort-more" aria-hidden="true">Adjust &#x2303;</span>
+        <span class="track" aria-hidden="true"><i class="track-band"></i><i class="track-dot"></i></span>
       </button>
       <button id="effort-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
     </section>
@@ -73,7 +73,7 @@
 
     <!-- This ride and Fatigue, compact while riding -->
     <section class="mini ride-only">
-      <div class="stat"><span id="ride-band" class="v">--</span><span class="k">in band</span></div>
+      <div class="stat"><span id="ride-band" class="v">--</span><span id="ride-zonebar" class="zonebar" aria-hidden="true"></span><span class="k">in band</span></div>
       <div class="stat"><span id="ride-np" class="v">--</span><span class="k">norm W</span></div>
       <div class="stat"><span id="ride-kj" class="v">--</span><span class="k">kJ</span></div>
       <div class="stat"><span id="fat-drift" class="v">10 min</span><span class="k">HR drift</span></div>
@@ -117,7 +117,7 @@
         <div class="stat"><span id="sum-np" class="v">--</span><span class="k">normalized W</span></div>
         <div class="stat"><span id="sum-kj" class="v">--</span><span class="k">kJ</span></div>
         <div class="stat"><span id="sum-hr" class="v">--</span><span class="k">avg bpm</span></div>
-        <div class="stat"><span id="sum-band" class="v">--</span><span class="k">time in band</span></div>
+        <div class="stat"><span id="sum-band" class="v">--</span><span id="sum-zonebar" class="zonebar" aria-hidden="true"></span><span class="k">time in band</span></div>
         <div class="stat"><span id="sum-balance" class="v">--</span><span class="k">left / right %</span></div>
         <div class="stat"><span id="sum-drift" class="v">--</span><span class="k">heart rate drift</span></div>
         <div class="stat"><span id="sum-ef" class="v">--</span><span class="k">watts per beat</span></div>
