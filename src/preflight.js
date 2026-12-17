@@ -8,6 +8,8 @@
  * setupPreflight wires them to the page.
  */
 
+import { buzz } from './haptics.js';
+
 /** A reading older than this no longer counts as live. */
 export const STALE_MS = 5000;
 /** How long a fresh connection may stay silent before we say so. */
@@ -125,7 +127,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
       row.dataset.tone = view.tone;
       row.querySelector('.state').textContent = view.value;
       $(`pf-hint-${kind}`).textContent = view.hint;
-      if (st[kind] === 'quiet' && last[kind] !== 'quiet' && CHECKS[kind].need) globalThis.navigator?.vibrate?.(200);
+      if (st[kind] === 'quiet' && last[kind] !== 'quiet' && CHECKS[kind].need) buzz('alert');
     }
     last = st;
     const r = readiness(st);

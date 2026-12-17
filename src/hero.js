@@ -15,6 +15,7 @@
  */
 
 import { renderStroke } from './stroke.js';
+import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
 
 export { noteStroke, demoStroke } from './stroke.js';
@@ -78,7 +79,7 @@ export function setupHero(initial) {
       if (document.body.dataset.view !== 'focus' || document.body.dataset.riding !== 'true') return;
       const cur = document.body.dataset.hero;
       markHero(hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero);
-      navigator.vibrate?.(8);
+      buzz('ui');
       const tile = $(TILE[document.body.dataset.hero]);
       tile?.classList.remove('hero-enter');
       void tile?.offsetWidth;

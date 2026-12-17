@@ -12,6 +12,8 @@
  * draws SVG and handles the pointer.
  */
 
+import { buzz } from './haptics.js';
+
 /** Dial scale, in percent of the anchor. */
 export const SCALE = { hr: [50, 100], power: [40, 140] };
 const NOTCH_PX = 10; // drag distance per 1% step
@@ -158,7 +160,7 @@ export class Gauge {
   /** Move to a percent: buzz, report the step, and settle after a pause. */
   stepTo(pct) {
     if (pct === this.pct()) return;
-    navigator.vibrate?.(8);
+    buzz('ui');
     this.onStep(pct);
     clearTimeout(this.settleTimer);
     this.settleTimer = setTimeout(() => this.onSettle(this.pct()), 1200);

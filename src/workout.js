@@ -11,6 +11,7 @@
  * Like car navigation, each change gets a heads-up 10 s before ("Interval
  * 2 in 10 seconds, 212 to 240 watts"), a countdown tick into an interval,
  * and a short line with a chime as it starts ("Go. 212 to 240 watts.").
+ * Each of those also buzzes (haptics.js), so a step change can be felt.
  *
  * The rider's own steady band is kept aside while a plan runs and put
  * back when the ride ends.
@@ -22,6 +23,7 @@ import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText } from './difficulty.js';
+import { buzz, stepBuzz } from './haptics.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ride-coach:plan';
@@ -152,6 +154,7 @@ export class Workout {
     const warned = this.warned;
     this.warned = false;
     this.lastTick = null;
+    buzz(stepBuzz(step.kind));
     if (warned) {
       // the heads-up said what's coming: now just the go
       this.tone('go');
@@ -195,7 +198,10 @@ export class Workout {
     if (this.plan.tick(dt, moving)) {
       this.clearOffer();
       this.finishStep(prev);
-      if (this.plan.done && !wasDone) this.say('Workout done. Nice work. Ride easy as long as you like.');
+      if (this.plan.done && !wasDone) {
+        buzz('done');
+        this.say('Workout done. Nice work. Ride easy as long as you like.');
+      }
       else this.enterStep(now);
     }
     const anchors = this.coach.anchors;
@@ -232,12 +238,14 @@ export class Workout {
       const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
       const range = next.kind === 'rest' ? `under ${hi} ${unit}` : `${lo} to ${hi} ${unit}`;
       this.tone('heads');
+      buzz('heads');
       this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
     }
     const sec = Math.ceil(left / 1000);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
       this.lastTick = sec;
       this.tone('tick');
+      buzz('tick');
     }
   }
 
@@ -300,8 +308,10 @@ export class Workout {
       this.coach.lastCueAt = now; // the coach's own correction waits its turn
       this.coach.corrected = true;
       const cap = bandOf(step, 'power', this.coach.anchors.power)[1];
+      const over = Number.isFinite(live.watts) ? Math.max(5, Math.round((live.watts - cap) / 5) * 5) : 0;
       this.tone('warn');
-      this.say(`This is your rest, and you're running hot. Ease off under ${cap} watts so the next interval counts.`, 'warn');
+      buzz('ease');
+      this.say(over > 0 ? `It's a rest. Ease ${over} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn');
     }
   }
 
@@ -319,7 +329,7 @@ export class Workout {
     $('pivot-title').textContent = offer.title;
     $('pivot-a').textContent = offer.options[0].label;
     $('pivot-b').textContent = offer.options[1].label;
-    navigator.vibrate?.([30, 60, 30]);
+    buzz('choice');
     this.tone('heads');
     this.say(offer.say, 'choice');
   }
@@ -336,7 +346,7 @@ export class Workout {
     const step = this.plan.current()?.kind;
     this.clearOffer();
     if (!timedOut) this.bump(effort);
-    navigator.vibrate?.(12);
+    buzz('tap');
     if (key === 'extend') {
       this.plan.extend(60);
       const more = this.plan.pace === 1 ? 'one more minute' : `${Math.round(this.plan.stretchMs(60) / 1000)} seconds more`;
@@ -345,7 +355,10 @@ export class Workout {
       const prev = this.plan.current();
       this.plan.endNow();
       this.finishStep(prev);
-      if (this.plan.done) this.say('Workout done.');
+      if (this.plan.done) {
+        buzz('done');
+        this.say('Workout done.');
+      }
       else {
         this.warned = byLegs; // the choice was the heads-up: a short go line
         this.enterStep(Date.now());

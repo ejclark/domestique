@@ -18,8 +18,9 @@ One page that:
 - with no wheel sensor (indoors on the Peloton), estimates speed from power
   as `factor x watts^(1/3)`. Peloton doesn't publish its formula, so enter
   one steady reading from its screen in Settings to match it;
-- after **Start ride**, speaks a status cue on a timer (default every 60 s)
-  through the phone's text-to-speech, so it plays in your headphones;
+- after **Start ride**, speaks a status cue on a timer (default every 60 s,
+  steady rides only; a workout's step lines carry it) through the phone's
+  text-to-speech, so it plays in your headphones;
 - keeps the screen awake (Wake Lock);
 - logs 1 Hz samples (including chest-strap RR intervals for HRV, and which
   optional fields the power pedals send) and every event (connects, drops, cues, screen on/off)
@@ -121,7 +122,11 @@ The numbers are grouped by what each is for:
 The coach is simple rules on the phone, no AI service: coach by heart
 rate or power (Settings), one spoken nudge after 30 s (HR) or 15 s
 (power) out of the band, then at least 45 s of quiet; "back in your band"
-after a nudge. Power under 15 W for 5 s (and no wheel speed, so coasting
+after a nudge. A nudge says the gap on the dial and nothing else: "Push
+12 beats", "Ease 15 watts" (watts to the nearest 5). A near miss (under 3
+beats or 8 watts) gets no nudge, and a repeat is skipped while the gap is
+closing (down to three quarters of the last one); it speaks again only if
+you stall. Power under 15 W for 5 s (and no wheel speed, so coasting
 doesn't count) holds the workout: no corrections, band time paused. Over
 40 W rolls it again, with 30 s to ease back in before corrections resume.
 
@@ -163,7 +168,7 @@ it: "Interval 2 of 5. 3 minutes at 212 to 240 watts." The plan clock runs
 on moving time, so a stoplight pauses it.
 
 A rest ridden more than 15% over its range for 8 s gets called out
-plainly ("This is your rest, and you're running hot"), and the strip and
+plainly ("It's a rest. Ease 30 watts so the next one counts"), and the strip and
 tiles glow red. The last 15 s of a rest is left alone for spinning up.
 
 At a few points the coach offers a fork, with two big buttons in place of
@@ -216,6 +221,18 @@ within 30 s is dropped. Small good news ("back in your band") is a chime.
 Before each step change you get a heads-up 10 s out ("Interval 2 of 3 in
 10 seconds, 212 to 240 watts") with a chime, three countdown ticks before
 an interval, and then a short "Go. 212 to 240 watts." when it starts.
+
+### Buzzes you can feel
+
+Each moment that matters also buzzes the phone, one pattern per meaning
+(`src/haptics.js`): ba-ba-BAAM for an interval starting, one long buzz for
+a rest, two medium for a warm-up or cool-down, two soft 10 s before a
+change, a blip on each of the last 3 seconds into an interval, three quick
+for "push", one firm for "ease", and a roll when the workout's done. A
+nudge buzzes only if it was actually spoken. Phones buzz only after a tap
+on the page (Start counts) and while the page is on screen; mounted on
+the bike you'll mostly hear it against the mount. Settings has a switch to
+turn it off.
 
 ### VO2 work
 
@@ -282,7 +299,7 @@ shows the commit it is running.
 - `src/ble-parse.js` — GATT notification parsers
 - `src/rates.js` — cadence/speed from revolution counters, rolling averages
 - `src/sensors.js` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.js` the connect buttons and remembered devices
-- `src/voice.js` — speech output and chimes; `src/director.js` decides what gets said and when
+- `src/voice.js` — speech output and chimes; `src/director.js` decides what gets said and when; `src/haptics.js` the buzz patterns
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses

@@ -1,7 +1,7 @@
 /** Tests for the rule-based coach: bands, corrections, stops and Easier/Harder taps. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Coach } from '../src/coach.js';
+import { Coach, correctionText } from '../src/coach.js';
 
 /** Run the coach once a second from `from` to `to` seconds with fixed readings; return cues said. */
 function run(coach, from, to, live) {
@@ -24,7 +24,37 @@ test('one heart rate nudge after 30 s above the band, then a gap', () => {
   const cues = run(c, 0, 70, { hr: 170, watts: 200 });
   assert.equal(cues.length, 1);
   assert.equal(cues[0].s, 30);
-  assert.match(cues[0].cue, /Heart rate 170, above your 150 to 160 band/);
+  assert.equal(cues[0].cue, 'Ease 10 beats.');
+});
+
+test('a nudge says the gap, and which way, in plain words', () => {
+  assert.equal(correctionText('hr', 'below', 12), 'Push 12 beats.');
+  assert.equal(correctionText('hr', 'above', 1), 'Ease 1 beat.');
+  assert.equal(correctionText('power', 'below', 23), 'Push 25 watts.');
+  assert.equal(correctionText('power', 'above', 2), 'Ease 5 watts.');
+  const c = new Coach({ mode: 'power', low: 200, high: 220 });
+  let got = null;
+  for (let s = 0; s <= 20 && !got; s++) {
+    const r = c.update(s * 1000, { hr: 150, watts: 170 });
+    if (r.cue) got = r;
+  }
+  assert.deepEqual([got.cue, got.dir], ['Push 30 watts.', 'up']);
+});
+
+test('a near miss gets no nudge', () => {
+  const c = new Coach({ mode: 'power', low: 200, high: 220 });
+  assert.deepEqual(run(c, 0, 120, { hr: 150, watts: 195 }), []);
+});
+
+test('no repeat while the gap is closing; a repeat when it stalls', () => {
+  const c = new Coach({ mode: 'hr', low: 150, high: 160 });
+  const first = run(c, 0, 30, { hr: 130, watts: 150 });
+  assert.deepEqual(first.map((x) => x.cue), ['Push 20 beats.']);
+  // climbing: 140 at the next chance is half the gap, so nothing is said
+  assert.deepEqual(run(c, 31, 80, { hr: 140, watts: 150 }), []);
+  // stuck at 140: the next chance speaks again
+  const stuck = run(c, 81, 130, { hr: 140, watts: 150 });
+  assert.deepEqual(stuck.map((x) => x.cue), ['Push 10 beats.']);
 });
 
 test('says back in the band after a nudge', () => {

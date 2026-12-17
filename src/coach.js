@@ -3,7 +3,9 @@
  *
  * The rider picks a band (heart rate or power). Once a second the coach
  * looks at the live numbers and decides whether to say anything:
- * - out of the band for a while -> one nudge back toward it, then quiet
+ * - out of the band for a while -> one short nudge that says the gap
+ *   ("Push 12 beats", "Ease 15 watts"), then quiet; a repeat only if the
+ *   gap isn't closing, and nothing at all for a near miss
  * - back in the band after a nudge -> a short "back in" line
  * - power near zero for a few seconds -> stopped (a light, a crowd): the
  *   workout holds, nothing is corrected, the clock for "time in band" stops
@@ -27,6 +29,8 @@ const DEFAULTS = {
   rampMs: 30000, // ease-back-in time after a stop
   outAfterMs: { hr: 30000, power: 15000 }, // HR lags, so wait longer
   cueGapMs: 45000, // at least this long between corrections
+  minGap: { hr: 3, power: 8 }, // a miss smaller than this isn't worth a word
+  closing: 0.75, // gap down to this share of the last nudge's = they're on it
   backInGapMs: 15000,
 };
 
@@ -50,6 +54,9 @@ export class Coach {
     this.rampUntil = 0;
     this.lastCueAt = -Infinity;
     this.corrected = false;
+    this.gapAtCue = null; // gap and side when the last nudge was said
+    this.cueZone = null;
+    this.dir = null;
     this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, belowMs: 0, aboveMs: 0, stops: 0 };
   }
 
@@ -93,6 +100,7 @@ export class Coach {
     this.setBand(this.mode, low, high);
     this.outSince = this.zone && this.zone !== 'in' ? now : null;
     this.corrected = false;
+    this.gapAtCue = null;
     this.lastCueAt = now;
   }
 
@@ -112,9 +120,11 @@ export class Coach {
    * Advance one tick.
    * @param {number} now ms
    * @param {{hr: number|null, watts: number|null, mph?: number|null, speedSource?: string|null}} live
-   * @returns {{phase: string, zone: string|null, cue: string|null}}
+   * @returns {{phase: string, zone: string|null, cue: string|null, dir: 'up'|'down'|null}}
+   *   dir is set when the cue is a nudge: up = push harder, down = ease off
    */
   update(now, live) {
+    this.dir = null;
     const dt = this.lastNow === null ? 0 : Math.min(now - this.lastNow, 5000);
     this.lastNow = now;
     const cue = this.stepPhase(now, live) ?? null;
@@ -132,7 +142,7 @@ export class Coach {
     const said = cue ?? this.correction(now, zone, v);
     this.zone = zone;
     if (said) this.lastCueAt = now;
-    return { phase: this.phase, zone, cue: said };
+    return { phase: this.phase, zone, cue: said, dir: said ? this.dir : null };
   }
 
   /** Stop/roll state machine. @returns {string|undefined} a cue on a change */
@@ -162,6 +172,15 @@ export class Coach {
     return undefined;
   }
 
+  /**
+   * How far a value sits outside the band, in whole units.
+   * @param {'below'|'above'} zone
+   * @param {number} v
+   */
+  gapOf(zone, v) {
+    return Math.round(zone === 'below' ? this.low - v : v - this.high);
+  }
+
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
     if (this.phase !== 'rolling' || zone === null) {
@@ -170,18 +189,29 @@ export class Coach {
     }
     if (zone === 'in') {
       this.outSince = null;
+      this.gapAtCue = null;
       if (this.corrected && now - this.lastCueAt >= this.opts.backInGapMs) {
         this.corrected = false;
         return 'Back in your band.';
       }
       return null;
     }
+    const by = this.gapOf(zone, v);
+    if (by < this.opts.minGap[this.mode]) return null; // a near miss: not worth a word
     this.outSince ??= now;
     const waited = now - this.outSince >= this.opts.outAfterMs[this.mode];
     if (!waited || now - this.lastCueAt < this.opts.cueGapMs) return null;
-    this.corrected = true;
     this.outSince = now;
-    return correctionText(this.mode, zone, Math.round(v), this.bandText());
+    // already told, and the gap is closing: they heard it, stay quiet
+    if (this.corrected && zone === this.cueZone && this.gapAtCue !== null && by <= this.gapAtCue * this.opts.closing) {
+      this.gapAtCue = by;
+      return null;
+    }
+    this.corrected = true;
+    this.gapAtCue = by;
+    this.cueZone = zone;
+    this.dir = zone === 'below' ? 'up' : 'down';
+    return correctionText(this.mode, zone, by);
   }
 
   /** @returns {string} short line for the periodic status cue */
@@ -195,20 +225,15 @@ export class Coach {
 }
 
 /**
- * Words for a correction.
+ * Words for a correction: the gap on the dial, said the way you'd say it.
+ * Watts round to the nearest 5, since power jumps around stroke to stroke.
  * @param {'hr'|'power'} mode
  * @param {'below'|'above'} zone
- * @param {number} v the reading
- * @param {string} band spoken band
- * @returns {string}
+ * @param {number} by how far outside the band
+ * @returns {string} e.g. "Push 12 beats." or "Ease 15 watts."
  */
-export function correctionText(mode, zone, v, band) {
-  if (mode === 'hr') {
-    return zone === 'above'
-      ? `Heart rate ${v}, above your ${band} band. Ease off a little.`
-      : `Heart rate ${v}, under your ${band} band. Push a bit harder.`;
-  }
-  return zone === 'above'
-    ? `${v} watts, above your ${band}. Back off a touch.`
-    : `${v} watts. Lift it toward ${band}.`;
+export function correctionText(mode, zone, by) {
+  const verb = zone === 'below' ? 'Push' : 'Ease';
+  if (mode === 'hr') return `${verb} ${by} beat${by === 1 ? '' : 's'}.`;
+  return `${verb} ${Math.max(5, Math.round(by / 5) * 5)} watts.`;
 }

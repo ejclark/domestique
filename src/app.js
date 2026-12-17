@@ -10,6 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, balanceText } from './cue.js';
 import { speak, chime, unlockAudio } from './voice.js';
 import { Director } from './director.js';
+import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, summaryCue, clock } from './metrics.js';
@@ -121,13 +122,13 @@ function tick() {
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live });
   chart.push(live);
-  const { phase, zone, cue } = coach.update(now, live);
+  const { phase, zone, cue, dir } = coach.update(now, live);
   workout.tick({ now, live, phase });
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
   if (cue) {
     note('coach-cue', { text: cue });
-    voice.say(cue, 'nudge');
+    if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
   }
   const snap = stats.snapshot();
   renderRide(snap, inBandPct(), 'ride', coach.totals);
@@ -141,8 +142,9 @@ function tick() {
   chart.draw();
 }
 
-/** Periodic status cue, only into a quiet spell (the director decides). */
+/** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
+  if (workout.plan && !workout.plan.done) return;
   voice.say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
 }
 
@@ -356,6 +358,7 @@ async function main() {
     storage: localStorage,
   });
   setupViews(localStorage);
+  setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
