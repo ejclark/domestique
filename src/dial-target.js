@@ -61,7 +61,7 @@ export function dialTag(plan, mode, anchor) {
   if (left > 0 && left <= soonMs(plan.pace)) {
     if (!next) return { text: `Finish in ${clock(left)}`, soon: true, kind: step.kind, frac };
     const [lo, hi] = bandOf(next, mode, anchor);
-    return { text: `${shortName(next, reps)} ${lo}–${hi} in ${clock(left)}`, soon: true, kind: step.kind, frac, next: [lo, hi] };
+    return { text: `Next ${lo}–${hi} · ${clock(left)}`, soon: true, kind: step.kind, frac, next: [lo, hi] };
   }
   return { text: `${shortName(step, reps)} · ${clock(left)}`, soon: false, kind: step.kind, frac };
 }

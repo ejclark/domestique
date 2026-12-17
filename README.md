@@ -140,7 +140,7 @@ dial, and it carries:
   range beneath;
 - a time ring around the dial that runs down with the step, in the step's
   color;
-- in the last seconds, the next step instead ("Rest 105–137 in 0:04"),
+- in the last seconds, the next step instead ("Next 105–137 · 0:04"),
   with its band ghosted on the ring.
 
 The **workout panel** under the tiles is the map:

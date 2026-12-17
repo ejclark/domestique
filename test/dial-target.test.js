@@ -28,6 +28,6 @@ test('dialTag: steady, a step, and the next step lined up', () => {
   assert.equal(mid.frac, 0.5);
   const soon = dialTag(plan(5000), 'power', 200);
   assert.equal(soon.soon, true);
-  assert.match(soon.text, /in 0:05$/);
+  assert.match(soon.text, /^Next \d+–\d+ · 0:05$/);
   assert.ok(soon.next);
 });
