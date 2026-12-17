@@ -10,7 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, balanceText } from './cue.js';
 import { speak } from './voice.js';
 import { RideLog } from './ride-log.js';
-import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, anchorOf } from './coach-ui.js';
+import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, summaryCue, clock } from './metrics.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
@@ -168,7 +168,7 @@ function tick() {
   colorTiles(coach.mode, zone, phase);
   renderCoachBar(coach, zone, phase, true);
   showEffort(zone);
-  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue));
+  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent);
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
 }
@@ -210,11 +210,17 @@ function startRide(resumeData = null, { demo = false } = {}) {
     if (demo) note('demo-start');
     speak(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, note);
   }
-  const every = Number($('cue-sec').value) * 1000 || 60000;
-  cueTimer = setInterval(statusTick, every);
+  restartCues();
   sampleTimer = setInterval(tick, 1000);
   log.save();
   holdWakeLock();
+}
+
+/** (Re)start the periodic status cue at the chosen interval; 0 turns it off. */
+function restartCues() {
+  clearInterval(cueTimer);
+  const sec = Number($('cue-sec').value);
+  if (riding && sec > 0) cueTimer = setInterval(statusTick, sec * 1000);
 }
 
 /** Stop the ride, show the summary and keep the log for download. */
@@ -277,9 +283,7 @@ function stopDemo() {
 
 /** Point the effort dial at the band, with a needle for the live reading while riding. */
 function showEffort(zone = null) {
-  const value = riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null;
-  document.body.dataset.mode = coach.mode;
-  gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor: anchorOf(coach), value, zone });
+  renderEffort(gauge, coach, riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null, zone);
 }
 
 /** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */
@@ -377,9 +381,10 @@ async function main() {
   reconnectKnownSensors();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('test-cue').addEventListener('click', () => speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note));
+  $('cue-sec').addEventListener('change', restartCues);
   $('download').addEventListener('click', () => log.download() || note('no-log-yet'));
-  for (const id of ['cal-mph', 'cal-watts']) {
-    $(id).value = localStorage.getItem(`ride-coach:${id}`) ?? '';
+  for (const id of ['cal-mph', 'cal-watts', 'cue-sec']) {
+    $(id).value = localStorage.getItem(`ride-coach:${id}`) ?? $(id).value;
     $(id).addEventListener('change', () => localStorage.setItem(`ride-coach:${id}`, $(id).value));
   }
   document.addEventListener('visibilitychange', () => {

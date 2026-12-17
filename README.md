@@ -49,13 +49,13 @@ pedaling and a low-cadence grind to show it off.
 The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
-  amber under it, red over it, grey while stopped. Under them, the
-  **effort dial**: a half-circle gauge in percent of max heart rate (or FTP
-  when coaching by power), the band as a bright arc, a needle for where you
-  are now, and the effort percent in the middle. Drag sideways for 1% steps,
-  or tap the big minus and plus buttons (or either half of the dial) for one
-  step. The band keeps its width; the new target is spoken once you stop
-  adjusting. Max heart rate and FTP are in Settings.
+  amber under it, red over it, grey while stopped. Under them, a slim
+  **effort bar**: big minus and plus buttons for 1% steps, with the target
+  between them ("80% · HR 145–160"). Tap the target to open **Adjust**, a
+  panel that slides up with the full effort dial (a half-circle gauge in
+  percent of max heart rate or FTP, band as a bright arc, needle for where
+  you are; drag for 1% steps), coach by heart rate or power, band width,
+  and how often status cues speak. Max heart rate and FTP are in Settings.
 - **This ride:** moving time, average power (moving only), normalized
   power, kJ, average heart rate, time in band.
 - **Fatigue:** ride-average left/right split, heart rate drift (Pw:HR

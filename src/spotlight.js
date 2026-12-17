@@ -53,8 +53,9 @@ let lastTop = null;
  * first appears or when the coach has just spoken about it.
  * @param {ReturnType<typeof watchItems>} items
  * @param {boolean} [coachSpoke]
+ * @param {string} [idle] what the line says when nothing needs watching
  */
-export function showSpotlight(items, coachSpoke = false) {
+export function showSpotlight(items, coachSpoke = false, idle = 'All clear') {
   const $ = (id) => document.getElementById(id);
   for (const id of lit) {
     const el = $(id);
@@ -69,7 +70,7 @@ export function showSpotlight(items, coachSpoke = false) {
   if (!watch) return;
   const top = items[0];
   watch.dataset.tone = top ? top.tone : 'ok';
-  const text = top ? top.text + (items.length > 1 ? `  +${items.length - 1}` : '') : 'All clear';
+  const text = top ? top.text + (items.length > 1 ? `  +${items.length - 1}` : '') : idle || 'All clear';
   const wt = $('watch-text');
   if (wt && wt.textContent !== text) wt.textContent = text;
   if (top && (top.key !== lastTop || coachSpoke)) {

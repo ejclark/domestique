@@ -1,17 +1,19 @@
 /**
  * Coach settings on the page: which metric to coach, a band per metric
  * (kept on the phone so each mode remembers its own), max heart rate and
- * FTP for the effort dial's percent, and the dial itself with its big
- * minus and plus buttons.
+ * FTP for the effort dial's percent, the slim inline effort bar, and the
+ * Adjust panel (full dial, coach by, band width, status cue interval).
  */
 
 import { Coach, DEFAULT_BAND } from './coach.js';
-import { Gauge, bandAt } from './gauge.js';
+import { Gauge, bandAt, effortPct } from './gauge.js';
 
 const KEY = 'ride-coach:coach';
 /** Starting guesses until the rider enters their own. */
 export const DEFAULT_ANCHORS = { hr: 190, power: 200 };
 const $ = (id) => document.getElementById(id);
+/** Band width change per tap, and the narrowest allowed. */
+const WIDTH = { hr: { step: 2, min: 6 }, power: { step: 10, min: 20 } };
 
 /**
  * Build the coach from saved settings.
@@ -52,6 +54,44 @@ export function effortCue(coach, pct) {
   return `Effort ${pct} percent. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} ${coach.bandText()}.`;
 }
 
+/**
+ * New band one width step narrower or wider, keeping its center.
+ * @param {'hr'|'power'} mode
+ * @param {number} low
+ * @param {number} high
+ * @param {1|-1} dir 1 = wider
+ * @returns {[number, number]}
+ */
+export function resizeBand(mode, low, high, dir) {
+  const { step, min } = WIDTH[mode];
+  const width = Math.max(min, high - low + step * dir);
+  const center = (low + high) / 2;
+  const lo = Math.round(center - width / 2);
+  return [lo, lo + width];
+}
+
+/**
+ * Paint the dial, the inline bar and the Adjust panel's choices.
+ * @param {Gauge} gauge
+ * @param {Coach} coach
+ * @param {number|null} value live reading for the needle
+ * @param {string|null} zone
+ */
+export function renderEffort(gauge, coach, value, zone) {
+  const anchor = anchorOf(coach);
+  document.body.dataset.mode = coach.mode;
+  gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor, value, zone });
+  const unit = coach.mode === 'hr' ? 'bpm' : 'W';
+  $('effort-pct').textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
+  $('effort-band').textContent = `${coach.mode === 'hr' ? 'HR' : 'Power'} ${coach.low}–${coach.high}`;
+  document.querySelector('.effort-bar')?.setAttribute('data-zone', value === null ? '' : zone ?? '');
+  $('adj-width').textContent = `${coach.high - coach.low} ${unit}`;
+  $('adj-hr').dataset.on = String(coach.mode === 'hr');
+  $('adj-power').dataset.on = String(coach.mode === 'power');
+  const cue = $('cue-sec').value;
+  document.querySelectorAll('[data-cue]').forEach((b) => (b.dataset.on = String(b.dataset.cue === cue)));
+}
+
 /** Show the coach's settings in the settings boxes. @param {Coach} coach */
 export function showCoachSettings(coach) {
   $('coach-mode').value = coach.mode;
@@ -77,8 +117,10 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     },
     onSettle: (pct) => onSettle(effortCue(coach, pct)),
   });
-  $('effort-down').addEventListener('click', () => gauge.nudge(-1));
-  $('effort-up').addEventListener('click', () => gauge.nudge(1));
+  for (const [id, dir] of [['effort-down', -1], ['effort-up', 1], ['sheet-down', -1], ['sheet-up', 1]]) {
+    $(id).addEventListener('click', () => gauge.nudge(dir));
+  }
+  wireAdjustPanel(coach, onChange);
   $('coach-mode').addEventListener('change', () => {
     const mode = $('coach-mode').value;
     coach.setBand(mode, ...coach.bands[mode]);
@@ -100,4 +142,39 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     });
   }
   return gauge;
+}
+
+/** Open and close the Adjust panel, and wire its choices. */
+function wireAdjustPanel(coach, onChange) {
+  const sheet = $('adjust');
+  const open = () => {
+    sheet.hidden = false;
+    requestAnimationFrame(() => (sheet.dataset.open = 'true'));
+  };
+  const close = () => {
+    sheet.dataset.open = 'false';
+    setTimeout(() => (sheet.hidden = true), 280);
+  };
+  $('effort-open').addEventListener('click', open);
+  $('adjust-done').addEventListener('click', close);
+  $('adjust-backdrop').addEventListener('click', close);
+  for (const mode of ['hr', 'power']) {
+    $(`adj-${mode}`).addEventListener('click', () => {
+      coach.setBand(mode, ...coach.bands[mode]);
+      onChange();
+    });
+  }
+  for (const [id, dir] of [['adj-narrow', -1], ['adj-widen', 1]]) {
+    $(id).addEventListener('click', () => {
+      coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, dir), Date.now());
+      onChange();
+    });
+  }
+  document.querySelectorAll('[data-cue]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $('cue-sec').value = b.dataset.cue;
+      $('cue-sec').dispatchEvent(new Event('change'));
+      onChange();
+    }),
+  );
 }
