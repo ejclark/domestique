@@ -27,6 +27,10 @@ One page that:
 
 ### Coach and metrics
 
+The big panel is laid out as a grid: the dial takes whatever height is
+left and stays square, then the zone bar, then the chips. Nothing overlaps
+or moves the page as numbers change.
+
 The page has two layouts. Before and after a ride it scrolls: sensors,
 Start, the last ride's summary, tools and settings. During a ride it fits
 one screen with no scrolling: tiles, the effort dial, a compact grid of ride
@@ -40,15 +44,16 @@ the header:
   panel to cycle heart rate, power, cadence and speed, or tap a small tile to
   bring it up. Each big panel shows what explains its number, live:
   - heart rate: a zone dial around the number (five zones by % of max
-    heart rate, the coach's band as a white arc), time in each zone this
-    ride, % of max, drift, and breathing rate (an estimate from your strap's
-    beat-to-beat timing)
-  - power: a zone dial (seven zones by % of FTP), a reserve tank for work
-    above FTP that drains and refills with how long you can hold the
-    current power (W' balance, with W' assumed at 20 kJ, so an estimate),
-    stress so far (TSS) and intensity, time in zones, torque per stroke,
-    and a crank circle with the power arc and peak force angle (if your
-    pedals send stroke angles; otherwise it says what they do send)
+    heart rate, the coach's band as a white arc, % of max in the zone
+    line), time in each zone this ride, drift, and breathing rate (an
+    estimate from your strap's beat-to-beat timing)
+  - power: a zone dial (seven zones by % of FTP, with % of FTP and the
+    left/right split inside it), time in zones, then one row of chips:
+    reserve above FTP with how long you can hold the current power (W'
+    balance, with W' assumed at 20 kJ, so an estimate; a thin gauge along
+    the chip drains and refills), stress so far (TSS), intensity (IF), VO2
+    work, and a small crank circle with the peak force angle only while
+    your pedals send stroke angles (Settings says what they do send)
   - cadence: a sweet-spot track (80 to 95 rpm) and torque per stroke
   - speed: distance and average speed
 - **All:** every tile, the dial, ride and fatigue numbers, the chart.
@@ -135,7 +140,32 @@ shows as a chip on the strip (tap it to go back to the plan as written),
 and is kept for the next time you ride that plan. Demo rides start at
 100% and keep nothing.
 
+### Voice that talks like good navigation
+
+Every spoken line goes through one director, so the coach speaks for
+events and stays quiet otherwise. Step changes and forks always speak.
+Warnings wait 8 s after the last line, nudges 15 s, and status lines 40 s
+of quiet; a lower line never cuts off a higher one, and the same line twice
+within 30 s is dropped. Small good news ("back in your band") is a chime.
+
+Before each step change you get a heads-up 10 s out ("Interval 2 of 3 in
+10 seconds, 212 to 240 watts") with a chime, three countdown ticks before
+an interval, and then a short "Go. 212 to 240 watts." when it starts.
+
+### VO2 work
+
+VO2 work is time spent at or above 106% of FTP (power zones 5 to 7), or in
+heart rate zone 5 with no power meter. It sits as a chip on the power
+panel, not as a target. After each interval the coach credits it ("That
+one added 47 seconds of VO2 work"), or says when an interval stayed below
+VO2 power, so you learn what counts.
+
 ### Demo ride
+
+**Try a 4-minute demo workout** on the start screen runs a quick version
+of the 5 × 3 min VO2 workout (3 short intervals) with a simulated rider,
+so the heads-up, forks, a hot rest, the difficulty change and the VO2
+credit all come up in about 4 minutes. Good for showing someone.
 
 **Demo ride** plays a scripted 6-minute loop (warm-up, steady, a hard
 push, a stop at a light, rolling again) through the same screen, coach and
@@ -187,7 +217,7 @@ shows the commit it is running.
 - `src/ble-parse.js` — GATT notification parsers
 - `src/rates.js` — cadence/speed from revolution counters, rolling averages
 - `src/sensors.js` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.js` the connect buttons and remembered devices
-- `src/voice.js` — speech output
+- `src/voice.js` — speech output and chimes; `src/director.js` decides what gets said and when
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses

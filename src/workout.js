@@ -8,14 +8,18 @@
  * finished interval nudges the difficulty of the rest of the ride
  * (difficulty.js). The new level is said as the next interval starts.
  *
+ * Like car navigation, each change gets a heads-up 10 s before ("Interval
+ * 2 in 10 seconds, 212 to 240 watts"), a countdown tick into an interval,
+ * and a short line with a chime as it starts ("Go. 212 to 240 watts.").
+ *
  * The rider's own steady band is kept aside while a plan runs and put
  * back when the ride ends.
  */
 
-import { PLANS, Plan, bandOf, stepName } from './plan.js';
+import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.js';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
 import { PlanStrip } from './strip.js';
-import { reservePct } from './zone-panel.js';
+import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText } from './difficulty.js';
 
@@ -35,10 +39,11 @@ export const mins = (ms) => {
 
 export class Workout {
   /**
-   * @param {{say: (text: string) => void, onBand: () => void, storage: Storage}} hooks
+   * @param {{say: (text: string, kind?: string) => void, tone?: (kind: string) => void, onBand: () => void, storage: Storage}} hooks
    */
-  constructor({ say, onBand, storage }) {
+  constructor({ say, tone = () => {}, onBand, storage }) {
     this.say = say;
+    this.tone = tone;
     this.onBand = onBand;
     this.storage = storage;
     this.key = PLANS[storage.getItem(KEY)] ? storage.getItem(KEY) : 'steady';
@@ -70,24 +75,28 @@ export class Workout {
    * Start the chosen plan (Steady runs none).
    * @param {import('./coach.js').Coach} coach
    * @param {number} now
-   * @param {boolean} demo demo rides run a shortened plan
+   * @param {boolean} demo demo rides run the quick version of the plan
+   * @param {string} [key] plan to run; the picked one by default
    * @returns {boolean} true when a plan is running
    */
-  start(coach, now, demo = false) {
+  start(coach, now, demo = false, key = this.key) {
     this.coach = coach;
     this.demo = demo;
+    this.running = key;
     this.saved ??= { low: coach.low, high: coach.high };
     this.clearOffer();
-    // demo rides squeeze the plan: one-minute warm-up and cool-down, half-length reps
-    const steps = PLANS[this.key].steps.map((s) => (demo ? { ...s, sec: s.kind === 'work' || s.kind === 'rest' ? s.sec / 2 : 60 } : s));
-    this.plan = steps.length ? new Plan(steps) : null;
+    const full = PLANS[key].steps;
+    this.plan = !full.length ? null : demo ? new Plan(quickSteps(full), QUICK_PACE) : new Plan(full);
     this.trace = [];
     this.lastAt = now;
     this.hotSince = null;
     this.lastHotCue = -Infinity;
     this.offered = new Set();
+    this.gained = '';
+    const last = $('m-vo2-last');
+    if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
-    this.level = new Difficulty(demo ? 1 : Difficulty.load(this.storage, this.key));
+    this.level = new Difficulty(demo ? 1 : Difficulty.load(this.storage, key));
     this.shift = 0;
     this.plan?.setLevel(this.level.level, true);
     document.body.dataset.plan = this.plan ? 'on' : 'off';
@@ -96,14 +105,14 @@ export class Workout {
       return false;
     }
     const carried = this.level.level === 1 ? '' : `Starting at ${this.level.label().replace('%', ' percent')}, where your last one ended. `;
-    this.enterStep(now, `${PLANS[this.key].name}. ${carried}`);
+    this.enterStep(now, demo ? `Quick demo, ${this.plan.reps()} short intervals. ` : `${PLANS[key].name}. ${carried}`);
     return true;
   }
 
   /** The ride ended: put the rider's own band back. */
   stop() {
     if (this.coach) this.restoreBand(Date.now());
-    if (this.plan && !this.demo) this.level.save(this.storage, this.key);
+    if (this.plan && !this.demo) this.level.save(this.storage, this.running);
     this.coach = null;
     this.plan = null;
     this.saved = null;
@@ -123,6 +132,9 @@ export class Workout {
     if (!step) return;
     this.repSum = 0;
     this.repN = 0;
+    this.vo2At = vo2Ms();
+    const gained = this.gained ?? '';
+    this.gained = '';
     if (step.kind === 'work') {
       this.plan.setLevel(this.level.level, true);
       lead += shiftText(this.shift);
@@ -134,8 +146,19 @@ export class Workout {
     this.onBand();
     this.offered = new Set();
     this.hotSince = null;
+    const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
+    const warned = this.warned;
+    this.warned = false;
+    this.lastTick = null;
+    if (warned) {
+      // the heads-up said what's coming: now just the go
+      this.tone('go');
+      const go = step.kind === 'work' ? `Go. ${lo} to ${hi} ${unit}.` : step.kind === 'rest' ? `Rest. Ease under ${hi} ${unit}.` : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${unit}.`;
+      this.say(`${lead}${go}${gained}`);
+      return;
+    }
     const what = this.coach.mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
-    this.say(`${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.`);
+    this.say(`${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.${gained}`);
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */
@@ -144,7 +167,10 @@ export class Workout {
     if (!step || !this.coach) return null;
     const mid = (s) => bandOf(s, 'power', this.coach.anchors.power).reduce((a, b) => a + b) / 2;
     const next = this.plan.next();
-    return { watts: mid(step), kind: step.kind, rep: step.rep ?? 0, left: this.plan.left(), nextWatts: next?.kind === 'work' ? mid(next) : null };
+    return {
+      watts: mid(step), kind: step.kind, rep: step.rep ?? 0, reps: this.plan.reps(),
+      left: this.plan.left(), ms: step.ms, nextWatts: next?.kind === 'work' ? mid(next) : null,
+    };
   }
 
   /**
@@ -187,14 +213,55 @@ export class Workout {
       if (offer) this.showOffer(offer, now);
     }
     if (this.offer && now > this.offerUntil) this.choose(1, true);
+    if (moving) this.headsUp(); // after the offers: a choice near the end comes first
     this.render(step, live);
+  }
+
+  /** Heads-up 10 s before a change, and a countdown tick into an interval. */
+  headsUp() {
+    const next = this.plan.next();
+    if (this.plan.done || !next || this.offer) return;
+    const left = this.plan.left();
+    if (!this.warned && left <= 10000 && left > 4000) {
+      this.warned = true;
+      const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
+      const lift = next.kind === 'work' && next.lift === undefined ? { ...next, lift: this.level.level } : next;
+      const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
+      const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
+      const range = next.kind === 'rest' ? `under ${hi} ${unit}` : `${lo} to ${hi} ${unit}`;
+      this.tone('heads');
+      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
+    }
+    const sec = Math.ceil(left / 1000);
+    if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
+      this.lastTick = sec;
+      this.tone('tick');
+    }
   }
 
   /** A step just ended: an interval's average nudges the level. */
   finishStep(step) {
-    if (step?.kind !== 'work' || !this.repN) return;
+    if (step?.kind !== 'work') return;
+    this.creditVo2(step);
+    if (!this.repN) return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     this.bump(repVerdict(this.repSum / this.repN, band));
+  }
+
+  /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */
+  creditVo2(step) {
+    const sec = Math.round((vo2Ms() - this.vo2At) / 1000);
+    const el = $('m-vo2-last');
+    if (el) {
+      el.textContent = `+${clock(sec * 1000)}`;
+      el.dataset.new = 'false';
+      void el.offsetWidth; // restart the flash
+      el.dataset.new = 'true';
+    }
+    // a VO2 interval that never got there is worth a word too: that's the lesson
+    const vo2Step = targetOf(step, 'power')[0] >= 1.06;
+    const floor = Math.round(1.06 * this.coach.anchors.power);
+    this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';
   }
 
   /** Move the level and the intervals still to come; said when the next one starts. */
@@ -211,8 +278,8 @@ export class Workout {
     this.level = new Difficulty(1);
     this.shift = 0;
     this.plan.setLevel(1);
-    if (!this.demo) this.level.save(this.storage, this.key);
-    this.say('Back to the plan as written.');
+    if (!this.demo) this.level.save(this.storage, this.running);
+    this.say('Back to the plan as written.', 'info');
   }
 
   /** A rest ridden too hard: called out sooner and plainer than a normal correction. */
@@ -231,7 +298,8 @@ export class Workout {
       this.coach.lastCueAt = now; // the coach's own correction waits its turn
       this.coach.corrected = true;
       const cap = bandOf(step, 'power', this.coach.anchors.power)[1];
-      this.say(`This is your rest, and you're running hot. Ease off under ${cap} watts so the next interval counts.`);
+      this.tone('warn');
+      this.say(`This is your rest, and you're running hot. Ease off under ${cap} watts so the next interval counts.`, 'warn');
     }
   }
 
@@ -250,7 +318,8 @@ export class Workout {
     $('pivot-a').textContent = offer.options[0].label;
     $('pivot-b').textContent = offer.options[1].label;
     navigator.vibrate?.([30, 60, 30]);
-    this.say(offer.say);
+    this.tone('heads');
+    this.say(offer.say, 'choice');
   }
 
   /**
@@ -268,13 +337,17 @@ export class Workout {
     navigator.vibrate?.(12);
     if (key === 'extend') {
       this.plan.extend(60);
-      this.say(byLegs ? `${step === 'rest' ? 'Resting' : 'Going'} one more minute.` : 'One more minute.');
+      const more = this.plan.pace === 1 ? 'one more minute' : `${Math.round(this.plan.stretchMs(60) / 1000)} seconds more`;
+      this.say(byLegs ? `${step === 'rest' ? 'Resting' : 'Going'} ${more}.` : `${more[0].toUpperCase()}${more.slice(1)}.`);
     } else if (key === 'end') {
       const prev = this.plan.current();
       this.plan.endNow();
       this.finishStep(prev);
       if (this.plan.done) this.say('Workout done.');
-      else this.enterStep(Date.now(), byLegs ? (step === 'work' ? 'Easing off. ' : 'Going now. ') : '');
+      else {
+        this.warned = byLegs; // the choice was the heads-up: a short go line
+        this.enterStep(Date.now());
+      }
     } else if (!timedOut && !byLegs) {
       this.say('Sticking with the plan.');
     }

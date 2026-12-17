@@ -1,14 +1,14 @@
 /**
  * Zones on the heart rate and power tiles: the zone dial around the big
  * number, the zone badge on every view, time in each zone this ride, and
- * for power the reserve above FTP (with how long you can hold this) and
- * training stress so far.
+ * for power the reserve above FTP (with how long you can hold this),
+ * training stress so far, and VO2 work (time at VO2 max effort).
  *
  * Each tile gets data-z (z1..z7) and --zc (the zone color), so the tile's
  * glow, badge and number all speak the zone's color.
  */
 
-import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock } from './zones.js';
+import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time } from './zones.js';
 import { buildRing, updateRing, ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +28,9 @@ const set = (id, text) => {
 
 /** Reserve above FTP left, 0 to 100 (100 before the ride starts). */
 export const reservePct = () => (reserve ? reserve.pct() : 100);
+
+/** VO2 work so far this ride, in ms. */
+export const vo2Ms = () => vo2Time(powerClock.ms, hrClock.ms);
 
 /** Draw both zone dials once. */
 export function setupZones() {
@@ -105,4 +108,5 @@ export function renderZones({ live, snap, coach, now }) {
   const { tss, ifactor } = stress(snap.np, ftp, snap.movingMs);
   set('m-tss', tss === null ? '--' : Math.round(tss).toString());
   set('m-if', ifactor === null ? '--' : ifactor.toFixed(2));
+  set('m-vo2', clock(vo2Ms()));
 }

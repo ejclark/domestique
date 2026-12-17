@@ -41,11 +41,12 @@ export const PLANS = {
 export class Plan {
   /**
    * @param {Step[]} steps
-   * @param {number} [scale] time scale (the demo runs at a quarter length)
+   * @param {number} [pace] 1 for a real workout; under 1 for the quick demo,
+   *   which shortens stretches and the coach's timing by the same share
    */
-  constructor(steps, scale = 1) {
-    this.steps = steps.map((s) => ({ ...s, ms: s.sec * 1000 * scale }));
-    this.scale = scale;
+  constructor(steps, pace = 1) {
+    this.steps = steps.map((s) => ({ ...s, ms: s.sec * 1000 }));
+    this.pace = pace;
     this.idx = 0;
     this.inStep = 0;
     this.done = steps.length === 0;
@@ -95,10 +96,15 @@ export class Plan {
     return true;
   }
 
-  /** Stretch this step. @param {number} sec planned seconds (scaled like the plan) */
+  /** Stretch this step. @param {number} sec seconds at full pace (shortened in the quick demo) */
   extend(sec) {
     const s = this.current();
-    if (s) s.ms += sec * 1000 * this.scale;
+    if (s) s.ms += this.stretchMs(sec);
+  }
+
+  /** @param {number} sec @returns {number} */
+  stretchMs(sec) {
+    return Math.round(sec * 1000 * this.pace);
   }
 
   /** End this step now and move on; trims its planned length to what was done. */
@@ -161,4 +167,24 @@ export function bandOf(step, mode, anchor) {
 /** "Interval 2 of 5", "Rest", "Warm-up". @param {Step} step @param {number} reps */
 export function stepName(step, reps) {
   return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
+}
+
+/** The quick demo's pace: its stretches and timings against a real workout. */
+export const QUICK_PACE = 0.2;
+
+/**
+ * A plan cut down to about four minutes for showing someone: a short
+ * warm-up, the first three intervals and their rests, a short cool-down.
+ * Targets are kept, so the ranges and the coach read as in a real ride.
+ * @param {Step[]} steps
+ * @returns {Step[]}
+ */
+export function quickSteps(steps) {
+  const out = [{ kind: 'warmup', sec: 20 }];
+  for (const s of steps) {
+    if (s.kind === 'work' && s.rep <= 3) out.push({ ...s, sec: 35 });
+    if (s.kind === 'rest' && s.rep < 3) out.push({ ...s, sec: 30 });
+  }
+  out.push({ kind: 'cooldown', sec: 15 });
+  return out;
 }

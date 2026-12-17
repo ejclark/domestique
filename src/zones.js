@@ -141,6 +141,19 @@ export class ZoneClock {
   }
 }
 
+/**
+ * Time doing the work that builds VO2 max: power at 106% of FTP or more
+ * (zones 5 to 7), or, on a ride with no power, heart rate at 90% of max
+ * or more (heart rate zone 5).
+ * @param {number[]} powerMs time per power zone
+ * @param {number[]} hrMs time per heart rate zone
+ * @returns {number} milliseconds
+ */
+export function vo2Time(powerMs, hrMs) {
+  const withPower = powerMs.some((m) => m > 0);
+  return withPower ? powerMs.slice(4).reduce((a, b) => a + b, 0) : hrMs[4] ?? 0;
+}
+
 /** "6:12" from milliseconds. @param {number} ms */
 export function clock(ms) {
   const s = Math.floor(ms / 1000);

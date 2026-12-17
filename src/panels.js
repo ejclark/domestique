@@ -62,6 +62,8 @@ export function zoneSplit(totals) {
  */
 export function showBalance(tile, text, leftPct) {
   $('balance').textContent = text;
+  const short = $('lr-short');
+  if (short) short.textContent = text ? text.replace(/(\w) \d+ W (\d+)%/g, '$1 $2') : '';
   const share = leftPct === null || leftPct === undefined ? 50 : leftPct;
   tile.style.setProperty('--left', share.toFixed(1));
   tile.dataset.lr = leftPct === null || leftPct === undefined ? '' : 'on';

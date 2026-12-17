@@ -32,9 +32,11 @@ export function demoScript(sec) {
 
 /** Watts the demo rider aims for on a workout step. */
 function aim(t) {
-  if (t.kind === 'rest' && t.rep === 2) return 175; // too hot
+  const quick = t.reps <= 3;
+  // too hot; in the quick demo only for the first part, then a slow recovery
+  if (t.kind === 'rest' && t.rep === 2 && (!quick || t.left > t.ms * 0.4)) return 175;
   if (t.kind === 'rest' && t.rep === 1 && t.nextWatts && t.left <= 12000) return t.nextWatts * 0.95; // spinning up
-  if (t.kind === 'work' && t.rep >= 4) return t.watts * 0.84; // fading
+  if (t.kind === 'work' && t.rep >= (quick ? 3 : 4)) return t.watts * 0.84; // fading
   return t.watts;
 }
 
@@ -51,7 +53,7 @@ export class DemoRide {
    * second interval), the second rest ridden too hot, then tired legs:
    * a slow recovery and a fade in the last two intervals, so the ride
    * eases back down.
-   * @param {{watts: number, kind: string, rep: number, left?: number, nextWatts?: number|null}|null} target
+   * @param {{watts: number, kind: string, rep: number, reps?: number, left?: number, ms?: number, nextWatts?: number|null}|null} target
    */
   follow(target) {
     this.target = target;

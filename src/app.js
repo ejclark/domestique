@@ -8,7 +8,8 @@
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
 import { statusCue, balanceText } from './cue.js';
-import { speak } from './voice.js';
+import { speak, chime, unlockAudio } from './voice.js';
+import { Director } from './director.js';
 import { RideLog } from './ride-log.js';
 import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, summaryCue, clock } from './metrics.js';
@@ -27,6 +28,8 @@ import { Workout } from './workout.js';
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
 
+/** Every spoken line and chime goes through the director (event-driven, never chatty). */
+const voice = new Director({ speak: (text) => speak(text, note), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 const power3s = new RollingAvg(3000);
 const left10s = new RollingAvg(10000); // left pedal share, smoothed
@@ -47,7 +50,6 @@ let chart = null;
 let demoSource = null; // DemoRide or LogReplay while simulating
 let demoTimer = null;
 let demoRpm = null;
-let lastCoachCueAt = 0;
 let gauge; // effort dial
 let workout; // structured workout on top of the coach
 const breath = new BreathRate(); // breathing estimate from RR intervals
@@ -87,7 +89,7 @@ function render() {
     live.mph = virtualMph(live.watts, speedFactor());
     live.speedSource = live.mph === null ? null : 'power';
   }
-  $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est. from power' : 'mph';
+  $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est.' : 'mph';
   roll($('hr'), live.hr);
   roll($('watts'), live.watts);
   live.leftPct = left10s.value(now);
@@ -112,9 +114,8 @@ function tick() {
   const { phase, zone, cue } = coach.update(now, live);
   workout.tick({ now, live, phase });
   if (cue) {
-    lastCoachCueAt = now;
     note('coach-cue', { text: cue });
-    speak(cue, note);
+    voice.say(cue, 'nudge');
   }
   const snap = stats.snapshot();
   renderRide(snap, inBandPct(), 'ride', coach.totals);
@@ -128,19 +129,19 @@ function tick() {
   chart.draw();
 }
 
-/** Periodic status cue, skipped if the coach just spoke. */
+/** Periodic status cue, only into a quiet spell (the director decides). */
 function statusTick() {
-  if (Date.now() - lastCoachCueAt < 15000) return;
-  speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note);
+  voice.say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
 }
 
 /**
  * Start the ride (or carry on one a reload cut off): coach, metrics,
  * cue timer, 1 Hz samples saved every 5 s, wake lock.
  * @param {object|null} [resumeData] saved log to continue
- * @param {{demo?: boolean}} [opts] demo rides aren't saved over the real log
+ * @param {{demo?: boolean, plan?: string}} [opts] demo rides aren't saved over the real log; plan picks the workout to demo
  */
-function startRide(resumeData = null, { demo = false } = {}) {
+function startRide(resumeData = null, { demo = false, plan } = {}) {
+  unlockAudio();
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = 'Hold to stop';
@@ -160,11 +161,11 @@ function startRide(resumeData = null, { demo = false } = {}) {
       stats.add(s);
       chart.push(s);
     }
-    speak('Ride resumed. ' + statusCue(live), note);
+    voice.say('Ride resumed. ' + statusCue(live), 'step');
   } else {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
-    if (!workout.start(coach, Date.now(), demo)) speak(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, note);
+    if (!workout.start(coach, Date.now(), demo, plan)) voice.say(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
@@ -206,7 +207,7 @@ function stopRide() {
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
   showSpotlight([]);
-  speak(summaryCue(snap, inBandPct()), note);
+  voice.say(summaryCue(snap, inBandPct()), 'step');
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */
@@ -224,13 +225,17 @@ function feedDemo() {
   if (p.hr) breath.push(demoRr(p.hr, 16 + (p.watts ?? 0) * 0.09, Math.floor(now / 1000)), now);
 }
 
-/** Start simulated sensors and a demo ride. @param {DemoRide|LogReplay} source */
-function startDemo(source) {
+/**
+ * Start simulated sensors and a demo ride.
+ * @param {DemoRide|LogReplay} source
+ * @param {string} [plan] workout to demo (the quick demo button runs VO2)
+ */
+function startDemo(source, plan) {
   demoSource = source;
   $('demo-badge').hidden = false;
   feedDemo();
   demoTimer = setInterval(feedDemo, 1000);
-  startRide(null, { demo: true });
+  startRide(null, { demo: true, plan });
 }
 
 function stopDemo() {
@@ -260,9 +265,8 @@ function setupCoach() {
   gauge = wireCoachControls(coach, {
     onChange: changed,
     onSettle: (said) => {
-      lastCoachCueAt = Date.now();
       note('coach-band', { text: said });
-      speak(said, note);
+      voice.say(said, 'step');
     },
   });
   changed();
@@ -327,7 +331,8 @@ async function main() {
   chart = new LiveChart($('chart'));
   setupCoach();
   workout = new Workout({
-    say: (text) => ((lastCoachCueAt = Date.now()), speak(text, note)),
+    say: (text, kind = 'step') => voice.say(text, kind),
+    tone: (kind) => voice.tone(kind),
     onBand: () => chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr),
     storage: localStorage,
   });
@@ -336,6 +341,7 @@ async function main() {
   chart.draw();
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
+  $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();
     if (!saved?.samples?.length) return note('no-log-yet');

@@ -4,10 +4,12 @@
  * Tap the big panel to cycle heart rate, power, cadence and speed; tap a
  * small tile to bring it up.
  *
- * - heart rate: zone dial and time in zones (zone-panel.js), % of max,
- *   drift, breathing (est.)
- * - power: zone dial, reserve above FTP and how long you can hold it,
- *   stress (TSS, IF), stroke angles (stroke.js), torque
+ * - heart rate: zone dial (% of max in its zone line) and time in zones
+ *   (zone-panel.js), drift, breathing (est.)
+ * - power: zone dial (% of FTP and left/right split inside it), time in
+ *   zones, then one row of chips: reserve above FTP with how long you can
+ *   hold it, stress (TSS, IF), VO2 work, and the stroke only when the
+ *   pedals send angles (stroke.js)
  * - cadence: a sweet-spot track (80 to 95 rpm) with a live marker, torque
  * - speed: distance and average speed this ride
  */
@@ -50,18 +52,24 @@ export function resetHero() {
   resetZones();
 }
 
+/** Mark which tile is the big panel (body data-hero plus an is-hero class the layout keys on). @param {string} hero */
+function markHero(hero) {
+  document.body.dataset.hero = hero;
+  for (const [h, id] of Object.entries(TILE)) $(id)?.classList.toggle('is-hero', h === hero);
+}
+
 /**
  * Wire taps: the big panel cycles, a small tile comes up.
  * @param {string} initial hero to start on
  */
 export function setupHero(initial) {
-  document.body.dataset.hero = HEROES.includes(initial) ? initial : 'hr';
+  markHero(HEROES.includes(initial) ? initial : 'hr');
   setupZones();
   for (const [hero, id] of Object.entries(TILE)) {
     $(id)?.addEventListener('click', () => {
       if (document.body.dataset.view !== 'focus' || document.body.dataset.riding !== 'true') return;
       const cur = document.body.dataset.hero;
-      document.body.dataset.hero = hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero;
+      markHero(hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero);
       navigator.vibrate?.(8);
       const tile = $(TILE[document.body.dataset.hero]);
       tile?.classList.remove('hero-enter');
@@ -89,13 +97,11 @@ export function renderHero({ live, snap, coach, breaths, now }) {
   renderZones({ live, snap, coach, now });
 
   // heart rate
-  set('m-hrmax', live.hr ? `${Math.round((live.hr / maxHr) * 100)}%` : '--');
   set('m-breath', fmt(breaths));
   set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '10 min' : `${snap.driftPct.toFixed(1)}%`);
 
   // power
   const torque = torqueNm(live.watts, live.rpm);
-  set('m-torque', fmt(torque));
   renderStroke(now);
 
   // cadence

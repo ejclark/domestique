@@ -52,19 +52,22 @@
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
       <div id="tile-hr" class="tile">
-        <div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="hr" class="num">--</span><span class="unit">bpm</span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div>
+        <div class="dialbox"><div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="hr" class="num">--</span><span class="unit">bpm</span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div></div>
         <div class="meta">
           <div class="zrow"><div id="zb-hr" class="zbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small id="zt-hr" class="mnote">time in zones</small></div>
-          <div class="mchips"><span><b id="m-hrmax">--</b><small>of max</small></span><span><b id="m-breath">--</b><small>breaths / min est.</small></span><span><b id="m-drift">--</b><small>HR drift</small></span></div></div>
+          <div class="mchips"><span><b id="m-breath">--</b><small>breaths/min est.</small></span><span><b id="m-drift">--</b><small>HR drift</small></span></div></div>
       </div>
       <div id="tile-watts" class="tile">
-        <div class="dial"><svg id="zr-power" class="zring" aria-hidden="true"></svg><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span class="zlabel"><b id="zk-power"></b><span id="zn-power" class="zn"></span></span></div>
-        <span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span>
+        <div class="dialbox"><div class="dial"><svg id="zr-power" class="zring" aria-hidden="true"></svg><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span><span id="lr-short" class="lrs"></span><span class="zlabel"><b id="zk-power"></b><span id="zn-power" class="zn"></span></span></div></div>
         <div class="meta">
-          <div class="mstroke"><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg>
-            <div class="mtank"><div id="tank" class="tank" aria-hidden="true"><i></i></div><span class="tank-text">Reserve above FTP <b id="m-reserve">100%</b> · hold <b id="m-hold">--</b></span><small id="m-stroke-note">Stroke angles show here if your pedals send them.</small></div></div>
           <div class="zrow"><div id="zb-power" class="zbar z7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="zt-power" class="mnote">time in zones</small></div>
-          <div class="mchips"><span><b id="m-tss">--</b><small>stress (TSS)</small></span><span><b id="m-if">--</b><small>intensity</small></span><span><b id="m-torque">--</b><small>N·m per stroke</small></span></div></div>
+          <div class="mchips">
+            <span class="reserve"><b id="m-reserve">100%</b><small>reserve · <i id="m-hold">--</i></small><span id="tank" class="tank" aria-hidden="true"><i></i></span></span>
+            <span><b id="m-tss">--</b><small>TSS</small></span>
+            <span><b id="m-if">--</b><small>IF</small></span>
+            <span class="vo2"><b id="m-vo2">0:00</b><small>VO2<em id="m-vo2-last"></em></small></span>
+            <span id="chip-stroke" class="stroke" hidden><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg><small id="m-stroke-note">peak</small></span>
+          </div></div>
       </div>
       <div id="tile-rpm" class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span>
         <div class="meta"><span class="mtrack"><i class="mtrack-band"></i><i class="mtrack-dot"></i></span><small class="mnote">sweet spot 80 to 95</small>
@@ -111,6 +114,7 @@
 
     <section class="controls">
       <button id="start" class="start">Start ride</button>
+      <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
     </section>
   </main>
 
@@ -171,6 +175,7 @@
       <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
       <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
       <p class="hint">The effort dial shows your target as a percent of max heart rate, or of FTP when coaching by power.</p>
+      <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
       <p class="hint">No wheel sensor? Speed is estimated from power. To match the Peloton, ride steady and enter one reading from its screen:</p>
       <label>Peloton shows <input id="cal-mph" type="number" step="0.1" min="0" placeholder="mph"> mph at <input id="cal-watts" type="number" min="0" placeholder="watts"> watts</label>

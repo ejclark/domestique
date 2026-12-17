@@ -43,7 +43,9 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
   const step = plan.current();
   if (!step) return null;
   const left = plan.left();
-  const scaled = (sec) => sec * 1000;
+  // timings shrink with the quick demo's pace, but never below what a spoken offer needs
+  const scaled = (sec, floor) => Math.max(sec * 1000 * plan.pace, floor * 1000);
+  const more = plan.pace === 1 ? '1 minute' : `${Math.round(plan.stretchMs(60) / 1000)} seconds`;
   const once = (offer) => (offered.has(offer.id) ? null : offer);
   const ftp = anchors.power;
   const work = [step, plan.next()].find((s) => s?.kind === 'work');
@@ -52,7 +54,7 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
   const hold = workLo * 0.92; // still on it
 
   if (step.kind === 'work') {
-    if (reservePct < 20 && left > scaled(30)) {
+    if (reservePct < 20 && left > scaled(30, 10)) {
       return once({
         id: 'empty', title: 'Reserve almost empty',
         say: 'Your reserve is almost empty. Ease off to rest now, or keep pushing.',
@@ -61,18 +63,18 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
       });
     }
     const onIt = !Number.isFinite(live.watts) || live.watts >= workLo * 0.95; // not offered to a fading rider
-    if (left <= scaled(25) && reservePct >= 50 && onIt && plan.next()) {
+    if (left <= scaled(25, 10) && reservePct >= 50 && onIt && plan.next()) {
       return once({
         id: 'strong', title: 'Feeling strong?',
-        say: 'Feeling strong. Hold the power to add a minute, or ease off to rest on time.',
-        options: [{ key: 'extend', label: '+1 minute', effort: 'harder' }, { key: 'keep', label: 'Rest on time' }],
+        say: `Feeling strong. Hold the power to add ${more}, or ease off to rest on time.`,
+        options: [{ key: 'extend', label: `+${more.replace(' seconds', ' s')}`, effort: 'harder' }, { key: 'keep', label: 'Rest on time' }],
         legs: [{ test: (w) => w >= hold, sec: 0, atEnd: true }, { test: (w) => w < workLo * 0.8, sec: 3 }],
       });
     }
   }
 
   if (step.kind === 'rest') {
-    if (hotMs >= scaled(30) && left > scaled(30)) {
+    if (hotMs >= scaled(30, 6) && left > scaled(30, 12)) {
       return once({
         id: 'fresh', title: 'Fresh enough to go?',
         say: "You're riding this rest hard. Push on to start the next interval now, or ease off to keep resting.",
@@ -81,11 +83,11 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
       });
     }
     const hrHigh = live.hr && live.hr > targetOf(step, 'hr')[1] * anchors.hr;
-    if (left <= scaled(20) && hrHigh) {
+    if (left <= scaled(20, 10) && hrHigh) {
       return once({
         id: 'recover', title: 'Heart rate still high',
-        say: 'Heart rate is still high. Stay easy to rest one more minute, or push to go now.',
-        options: [{ key: 'extend', label: 'Rest +1 min', effort: 'easier' }, { key: 'end', label: 'Go now', effort: 'harder' }],
+        say: `Heart rate is still high. Stay easy to rest ${more} more, or push to go now.`,
+        options: [{ key: 'extend', label: `Rest +${more.replace(' minute', ' min').replace(' seconds', ' s')}`, effort: 'easier' }, { key: 'end', label: 'Go now', effort: 'harder' }],
         legs: [{ test: (w) => w <= restHi * 1.1, sec: 0, atEnd: true }, { test: (w) => w >= hold, sec: 3 }],
       });
     }

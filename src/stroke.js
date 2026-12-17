@@ -5,8 +5,9 @@
  * peak force, and the top and bottom dead spots where power turns positive
  * and negative. When they arrive, the big power panel draws the power arc
  * and a peak dot, with a faint guide where riders usually peak (about 80 to
- * 120 degrees past the top). When they don't, the panel says what the
- * pedals do send, so you know it's the pedals and not the app.
+ * 120 degrees past the top), as a small chip that only shows while angles
+ * arrive. Settings says what the pedals do send, so you know it's the
+ * pedals and not the app.
  *
  * Angles are crank degrees: 0 at the top, increasing with the pedal stroke.
  */
@@ -67,14 +68,18 @@ export function sendsText(fields) {
 /** Draw the crank circle (once a second, from the hero renderer). @param {number} now */
 export function renderStroke(now = Date.now()) {
   const svg = $('m-stroke');
+  const chip = $('chip-stroke');
   const note = $('m-stroke-note');
-  if (!svg || !note) return;
-  const fresh = last && now - lastAt < STALE_MS;
-  svg.dataset.live = fresh ? 'true' : 'false';
-  if (!fresh) {
-    note.textContent = sendsText(sends);
-    return;
+  const fresh = Boolean(last && now - lastAt < STALE_MS);
+  const sendsEl = $('pedal-sends');
+  if (sendsEl) {
+    const text = fresh ? 'Your pedals send stroke angles. They show on the power panel.' : sendsText(sends);
+    if (sendsEl.textContent !== text) sendsEl.textContent = text;
   }
+  if (!svg || !chip || !note) return;
+  chip.hidden = !fresh;
+  svg.dataset.live = fresh ? 'true' : 'false';
+  if (!fresh) return;
   const { maxAngle, topDead, bottomDead } = last;
   $('m-phase')?.setAttribute('d', topDead !== undefined && bottomDead !== undefined ? arcPath(topDead, bottomDead) : '');
   const peak = $('m-peak');
@@ -84,10 +89,7 @@ export function renderStroke(now = Date.now()) {
     peak.setAttribute('cy', y.toFixed(2));
     svg.dataset.peak = maxAngle >= PEAK_GUIDE[0] && maxAngle <= PEAK_GUIDE[1] ? 'in' : 'out';
   }
-  const parts = [];
-  if (maxAngle !== undefined) parts.push(`Peak force at ${maxAngle}°`);
-  if (topDead !== undefined && bottomDead !== undefined) parts.push(`power from ${topDead}° to ${bottomDead}°`);
-  note.textContent = parts.join(', ');
+  note.textContent = maxAngle !== undefined ? `peak ${maxAngle}°` : 'stroke';
 }
 
 /**

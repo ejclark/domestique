@@ -130,8 +130,8 @@ body[data-view="trend"] .views::before { transform: translateX(200%); }
 .effort-bar .effort-btn { min-height: 64px; font-size: 34px; }
 .effort-open { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-height: 64px; padding: 4px 12px; text-align: left; border: none; background: none; box-shadow: none; backdrop-filter: none; }
 .effort-pct { grid-row: 1 / span 2; min-width: 2.6em; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--accent), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.effort-band { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.effort-band::after { content: '  \2303  Adjust'; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.effort-band { font-size: clamp(12px, 3.6vw, 14px); font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.effort-band::after { content: ' \2303'; color: var(--muted); }
 
 /* Adjust panel: slides up over the ride */
 .sheet { position: fixed; inset: 0; z-index: 20; }
@@ -255,33 +255,36 @@ body[data-riding="true"] .num { font-size: clamp(36px, 8dvh, 92px); }
 body[data-riding="true"] .controls { margin-top: 8px; }
 body[data-riding="true"] .controls .start { min-height: 72px; font-size: 17px; }
 
-/* Focus view: one tile is the big panel (data-hero), the rest a row of three */
+/* Focus view: one tile is the big panel (.is-hero), the rest a row of three.
+   The big panel is a grid: the dial takes whatever height is left, then the
+   zone bar, then one row of chips. Everything sits inside its own box, so
+   nothing overlaps or pushes the page around as numbers change. */
 body[data-riding="true"][data-view="focus"] .mini,
 body[data-riding="true"][data-view="focus"] .chart { display: none; }
-body[data-view="focus"] .tiles { grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-body[data-riding="true"][data-view="focus"] .tile { cursor: pointer; }
+body[data-view="focus"] .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; }
+body[data-riding="true"][data-view="focus"] .tile { cursor: pointer; overflow: hidden; }
 body[data-riding="true"][data-view="focus"] .tile .num { font-size: clamp(26px, 4.5dvh, 48px); }
 body[data-riding="true"][data-view="focus"] .tile .lr { display: none; }
-body[data-hero="hr"][data-view="focus"] #tile-hr,
-body[data-hero="power"][data-view="focus"] #tile-watts,
-body[data-hero="cadence"][data-view="focus"] #tile-rpm,
-body[data-hero="speed"][data-view="focus"] #tile-mph { grid-column: 1 / -1; order: -1; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .num,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .num,
-body[data-riding="true"][data-hero="cadence"][data-view="focus"] #tile-rpm .num,
-body[data-riding="true"][data-hero="speed"][data-view="focus"] #tile-mph .num { font-size: clamp(72px, 15dvh, 170px); }
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .lr { display: block; width: 86%; height: 12px; border-radius: 6px; margin-top: 10px; }
+body[data-view="focus"] .tile.is-hero { grid-column: 1 / -1; order: -1; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero { gap: 8px; }
+body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
+body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; padding: 10px 10px 12px; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .num { font-size: clamp(64px, 14dvh, 170px); }
+/* Small tiles: just the number, its unit and a zone pill in the corner */
+body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) { padding: 22px 4px 6px; }
+body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .zlabel { top: 5px; right: auto; left: 6px; }
+body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .zlabel b { font-size: 10px; padding: 1px 6px; }
+body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .split { display: none; }
 /* The big panel's explaining numbers */
-.meta { display: none; width: 100%; margin-top: 10px; flex-direction: column; align-items: center; gap: 10px; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .meta,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .meta,
-body[data-riding="true"][data-hero="cadence"][data-view="focus"] #tile-rpm .meta,
-body[data-riding="true"][data-hero="speed"][data-view="focus"] #tile-mph .meta { display: flex; }
+.meta { display: none; width: 100%; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .meta { display: flex; }
 .hero-enter { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.mchips { display: flex; justify-content: center; gap: 10px; width: 100%; }
-.mchips > span, .mlr > span { flex: 1; max-width: 9em; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); }
-.mchips b, .mlr b { font-size: clamp(20px, 3.4dvh, 30px); font-weight: 800; font-variant-numeric: tabular-nums; }
-.mchips small, .mlr small, .mnote { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
+.mchips { display: flex; justify-content: center; gap: 8px; width: 100%; }
+.mchips > span, .mlr > span { position: relative; flex: 1 1 0; min-width: 0; max-width: 9em; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 7px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); overflow: hidden; }
+.mchips > span[hidden] { display: none; }
+.mchips b, .mlr b { font-size: clamp(18px, 3dvh, 28px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.mchips small, .mlr small, .mnote { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mchips small i { font-style: normal; color: var(--text); text-transform: none; letter-spacing: 0; }
 .mlr { display: flex; justify-content: space-between; gap: 10px; width: 86%; }
 .mlr > span:first-child b { color: var(--accent); }
 .mlr > span:last-child b { color: var(--warn); }
@@ -294,24 +297,26 @@ body[data-riding="true"][data-hero="speed"][data-view="focus"] #tile-mph .meta {
 
 /* Zones: badge on every view, dial around the big number, time-in-zone bar */
 .tile { --zc: transparent; }
-.dial { display: contents; }
-.zring { display: none; }
-.zlabel { display: none; }
+.dialbox, .dial { display: contents; }
+.zring, .zlabel, .zn, .lrs { display: none; }
 body[data-riding="true"] .tile[data-z]:not([data-z=""]) .zlabel { display: block; position: absolute; top: 8px; right: 8px; }
 .zlabel b { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--zc); color: #0b0f1a; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; box-shadow: 0 0 12px -2px var(--zc); transition: background 0.5s, box-shadow 0.5s; }
-.zn { display: none; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts { background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--zc) 22%, transparent), transparent 70%), var(--panel, rgba(255, 255, 255, 0.04)); transition: background 0.6s; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .dial,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .dial { display: flex; position: relative; flex-direction: column; align-items: center; justify-content: center; width: min(72vw, 30dvh); aspect-ratio: 1; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .zring,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .zring { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .num,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .num { font-size: clamp(52px, 10dvh, 112px); line-height: 1; text-shadow: 0 0 24px var(--zc); }
-body[data-riding="true"][data-hero="hr"][data-view="focus"] #tile-hr .zlabel,
-body[data-riding="true"][data-hero="power"][data-view="focus"] #tile-watts .zlabel { position: absolute; top: auto; right: auto; bottom: 2%; left: 50%; transform: translateX(-50%); white-space: nowrap; }
-body[data-riding="true"][data-view="focus"] .tile .zn { display: inline; margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--zc); }
-body[data-riding="true"][data-view="focus"] .tile .zlabel b { font-size: 13px; padding: 3px 9px; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] { background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--zc) 22%, transparent), transparent 70%), var(--panel, rgba(255, 255, 255, 0.04)); transition: background 0.6s; }
+/* The dial is as big as the room left over and always square: the box is a
+   size container, the dial takes the smaller of its width and height */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dialbox { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; container-type: size; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { --d: min(100cqw, 100cqh); display: flex; position: relative; flex-direction: column; align-items: center; justify-content: center; width: var(--d); height: var(--d); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .zring { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { font-size: calc(var(--d) * 0.3); line-height: 1; text-shadow: 0 0 24px var(--zc); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .unit { margin-top: 2px; font-size: clamp(9px, calc(var(--d) * 0.045), 12px); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .split,
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .lr { display: none; }
+/* Left/right split, folded into the dial under the unit */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs:not(:empty) { display: block; margin-top: 3px; font-size: clamp(10px, calc(var(--d) * 0.05), 14px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); opacity: 0.8; white-space: pre; }
+#balance[data-spot] ~ .lrs { color: var(--warn); opacity: 1; text-shadow: 0 0 10px var(--glow-warn); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel { position: absolute; top: auto; right: auto; left: 50%; bottom: 13%; transform: translateX(-50%); max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .zn { display: inline; margin-left: 6px; font-size: clamp(10px, calc(var(--d) * 0.045), 13px); font-weight: 700; color: var(--zc); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size: 13px; padding: 3px 9px; }
 .zr-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 14; stroke-linecap: round; }
 .zr-seg { fill: none; stroke-width: 11; opacity: 0.28; transition: opacity 0.5s, stroke-width 0.5s; }
 .zr-seg[data-on="true"] { opacity: 1; stroke-width: 15; filter: drop-shadow(0 0 7px currentColor); }
@@ -329,33 +334,27 @@ body[data-riding="true"][data-view="focus"] .tile .zlabel b { font-size: 13px; p
 .zbar.z7 i:nth-child(5) { background: #ff6a3d; }
 .zbar.z7 i:nth-child(6) { --s: var(--s5); background: #ff4d6d; }
 .zbar.z7 i:nth-child(7) { --s: var(--s6); background: #c084fc; }
-/* Reserve above FTP: drains above FTP, refills below */
+/* Reserve above FTP: a thin gauge along the bottom of its chip; drains above FTP, refills below */
 @property --t { syntax: '<number>'; inherits: true; initial-value: 100; }
-.mtank { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.tank { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.06); overflow: hidden; border: 1px solid var(--edge); }
-.tank i { position: absolute; inset: 0 auto 0 0; width: calc(var(--t) * 1%); background: linear-gradient(90deg, #22d3ee, #3ddc84); box-shadow: 0 0 12px rgba(61, 220, 132, 0.6); transition: --t 0.9s ease, background 0.5s; }
-.tank { transition: --t 0.9s ease; }
-.tank[data-level="mid"] i { background: linear-gradient(90deg, #ffb020, #ffd166); box-shadow: 0 0 12px var(--glow-warn); }
-.tank[data-level="low"] i { background: linear-gradient(90deg, #ff4d6d, #ff6a3d); box-shadow: 0 0 12px var(--glow-bad); }
+.tank { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.06); transition: --t 0.9s ease; }
+.tank i { position: absolute; inset: 0 auto 0 0; width: calc(var(--t) * 1%); background: linear-gradient(90deg, #22d3ee, #3ddc84); box-shadow: 0 0 8px rgba(61, 220, 132, 0.6); transition: --t 0.9s ease, background 0.5s; }
+.tank[data-level="mid"] i { background: linear-gradient(90deg, #ffb020, #ffd166); box-shadow: 0 0 8px var(--glow-warn); }
+.tank[data-level="low"] i { background: linear-gradient(90deg, #ff4d6d, #ff6a3d); box-shadow: 0 0 8px var(--glow-bad); }
 .tank[data-draining="true"] i { animation: drain 1s ease-in-out infinite; }
 @keyframes drain { 50% { filter: brightness(1.5); } }
-.tank-text { font-size: 12px; color: var(--muted); }
-.tank-text b { color: #fff; font-variant-numeric: tabular-nums; }
-.mtank small { flex: none; color: var(--muted); font-size: 11px; line-height: 1.3; text-align: left; }
+.mchips .reserve b { color: #e6fbff; }
 
-/* Stroke circle: power arc, peak dot, guide where riders usually peak */
-.mstroke { display: flex; align-items: center; gap: 12px; width: 86%; }
-.mstroke svg { flex: 0 0 auto; width: clamp(64px, 10dvh, 96px); height: auto; overflow: visible; }
-.mstroke small { flex: 1; color: var(--muted); font-size: 12px; line-height: 1.35; text-align: left; }
-#m-stroke .ring { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 6; }
-#m-stroke .guide { fill: none; stroke: rgba(61, 220, 132, 0.35); stroke-width: 10; stroke-linecap: round; }
-#m-stroke .phase { fill: none; stroke: var(--warn); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--glow-warn)); transition: d 0.6s ease; }
-#m-stroke .tdc { stroke: rgba(255, 255, 255, 0.5); stroke-width: 2; }
-#m-stroke .peak { fill: #fff; filter: drop-shadow(0 0 5px #fff); transition: cx 0.6s cubic-bezier(0.34, 1.45, 0.64, 1), cy 0.6s cubic-bezier(0.34, 1.45, 0.64, 1); }
+/* Stroke chip: power arc and peak dot on a crank circle, only while the pedals send angles */
+.mchips .stroke { flex-direction: row; gap: 6px; }
+.mchips .stroke svg { flex: 0 0 auto; width: clamp(26px, 4dvh, 36px); height: auto; overflow: visible; }
+.mchips .stroke small { letter-spacing: 0.02em; text-transform: none; font-size: 12px; color: var(--text); }
+#m-stroke .ring { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 8; }
+#m-stroke .guide { fill: none; stroke: rgba(61, 220, 132, 0.35); stroke-width: 12; stroke-linecap: round; }
+#m-stroke .phase { fill: none; stroke: var(--warn); stroke-width: 8; stroke-linecap: round; transition: d 0.6s ease; }
+#m-stroke .tdc { stroke: rgba(255, 255, 255, 0.5); stroke-width: 3; }
+#m-stroke .peak { fill: #fff; r: 9; transition: cx 0.6s cubic-bezier(0.34, 1.45, 0.64, 1), cy 0.6s cubic-bezier(0.34, 1.45, 0.64, 1); }
 #m-stroke[data-peak="in"] .peak { fill: var(--ok); }
 #m-stroke[data-peak="out"] .peak { fill: var(--warn); }
-#m-stroke[data-live="false"] .phase, #m-stroke[data-live="false"] .peak { opacity: 0; }
-#m-stroke[data-live="false"] { opacity: 0.45; }
 
 /* Workout strip and pivot choices */
 .plan { display: none; margin-top: 8px; padding: 8px 10px 6px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); }
@@ -409,3 +408,14 @@ body[data-riding="true"][data-view="trend"] .tile .unit { font-size: 9px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The quick demo: one tap for someone holding the phone for the first time */
+.demo-go { width: 100%; margin-top: 8px; padding: 12px; border-radius: var(--radius); border: 1px solid var(--edge); background: transparent; color: var(--muted); font: 600 14px/1.2 inherit; letter-spacing: .02em; }
+.demo-go::before { content: "\25B6  "; color: #3ddc84; }
+.demo-go:active { background: var(--panel); color: #fff; }
+
+/* VO2 work chip: what the last interval added flashes in, then stays */
+.mchips .vo2 b { color: #ff6a3d; }
+#m-vo2-last { font-style: normal; margin-left: 4px; color: #ff6a3d; }
+#m-vo2-last[data-new="true"] { animation: vo2-in 1.6s ease-out; }
+@keyframes vo2-in { 0% { opacity: 0; text-shadow: 0 0 12px #ff6a3d; } 30% { opacity: 1; } }
