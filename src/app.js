@@ -316,14 +316,14 @@ async function main() {
   $('version').textContent = version;
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
-    preflight.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
+    preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
     live.hr = bpm;
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
   sensors.setup('power', ({ watts, balance, leftPct, crank, fields, stroke }) => {
     const now = Date.now();
-    preflight.seen('power', `${watts} W`);
+    preflight?.seen('power', `${watts} W`);
     noteStroke(stroke, fields, now);
     power3s.push(watts, now);
     balanceSideKnown = leftPct !== null;
@@ -337,11 +337,9 @@ async function main() {
   });
   sensors.setup('speed', ({ wheel: w }) => {
     if (w) wheel.update(w.revs, w.time, Date.now());
-    preflight.seen('speed', 'Turning');
+    preflight?.seen('speed', 'Turning');
   });
 
-  preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') });
-  $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart = new LiveChart($('chart'));
   setupCoach();
   workout = new Workout({
@@ -353,6 +351,8 @@ async function main() {
   setupViews(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
+  preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
+  $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
