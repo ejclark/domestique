@@ -122,8 +122,9 @@ function tick() {
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live });
   chart.push(live);
-  const { phase, zone, cue, dir } = coach.update(now, live);
+  const { phase, cue, dir } = coach.update(now, live);
   workout.tick({ now, live, phase });
+  const zone = phase === 'stopped' ? null : coach.zoneOf(coach.mode === 'hr' ? live.hr : live.watts); // after a step change's new band
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
   if (cue) {
