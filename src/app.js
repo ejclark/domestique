@@ -49,13 +49,17 @@ function note(type, detail = {}) {
   while ($('events').children.length > 12) $('events').lastChild.remove();
 }
 
-/** Wire one sensor's Connect button. */
+const links = {};
+const deviceKey = (kind) => `ride-coach:device:${kind}`;
+
+/** Wire one sensor's Connect button; remembers the device for reconnects. */
 function setupSensor(kind, onData) {
   const btn = $(`connect-${kind}`);
   const link = new SensorLink(kind, {
     onData,
     onStatus: (status, detail) => {
       if (kind === 'speed') wheelLinked = status === 'connected';
+      if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
       btn.dataset.status = status;
       btn.querySelector('.state').textContent = status === 'connected' ? detail.name ?? 'on' : status;
       note(`${kind}-${status}`, detail);
@@ -69,6 +73,21 @@ function setupSensor(kind, onData) {
       note(`${kind}-error`, { text: err.message });
     }
   });
+  links[kind] = link;
+}
+
+/** Reconnect every sensor picked before, where Chrome allows it without the picker. */
+async function reconnectKnownSensors() {
+  await Promise.all(
+    Object.entries(links).map(async ([kind, link]) => {
+      if (link.wanted) return;
+      try {
+        await link.reconnectKnown(localStorage.getItem(deviceKey(kind)));
+      } catch (err) {
+        note(`${kind}-reconnect-failed`, { text: err.message });
+      }
+    }),
+  );
 }
 
 /** Repaint the number tiles. */
@@ -110,30 +129,65 @@ async function holdWakeLock() {
   }
 }
 
-/** Start or stop the ride: cue timer, 1 Hz samples, wake lock. */
-function toggleRide() {
-  riding = !riding;
-  $('start').textContent = riding ? 'Stop ride' : 'Start ride';
-  $('start').dataset.riding = riding;
-  if (riding) {
+/**
+ * Start the ride (or carry on one a reload cut off): cue timer, 1 Hz
+ * samples saved every 5 s, wake lock.
+ * @param {object|null} [resumeData] saved log to continue
+ */
+function startRide(resumeData = null) {
+  riding = true;
+  $('start').textContent = 'Stop ride';
+  $('start').dataset.riding = true;
+  $('resume').hidden = true;
+  if (resumeData) {
+    log.resume(resumeData, Date.now());
+    speak('Ride resumed. ' + statusCue(live), note);
+  } else {
     log.start(Date.now(), version);
     speak('Coach is ready. ' + statusCue(live), note);
-    const every = Number($('cue-sec').value) * 1000 || 60000;
-    cueTimer = setInterval(() => speak(statusCue(live), note), every);
-    sampleTimer = setInterval(() => {
-      log.sample(Date.now(), { ...live, rr: rrSinceSample });
-      rrSinceSample = [];
-      if (log.data.samples.length % 15 === 0) log.save();
-    }, 1000);
-    holdWakeLock();
-  } else {
-    clearInterval(cueTimer);
-    clearInterval(sampleTimer);
-    note('ride-stop');
-    log.save();
-    wakeLock?.release();
-    speak('Ride stopped.', note);
   }
+  const every = Number($('cue-sec').value) * 1000 || 60000;
+  cueTimer = setInterval(() => speak(statusCue(live), note), every);
+  sampleTimer = setInterval(() => {
+    log.sample(Date.now(), { ...live, rr: rrSinceSample });
+    rrSinceSample = [];
+    if (log.data.samples.length % 5 === 0) log.save();
+  }, 1000);
+  log.save();
+  holdWakeLock();
+}
+
+/** Stop the ride and keep the log for download. */
+function stopRide() {
+  riding = false;
+  $('start').textContent = 'Start ride';
+  $('start').dataset.riding = false;
+  clearInterval(cueTimer);
+  clearInterval(sampleTimer);
+  note('ride-stop');
+  log.save();
+  wakeLock?.release();
+  speak('Ride stopped.', note);
+}
+
+/** Offer to resume a ride a reload cut off. */
+function offerResume() {
+  const saved = RideLog.unfinished(localStorage, Date.now());
+  if (!saved) return;
+  const started = new Date(saved.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('resume-text').textContent = `Ride from ${started} was interrupted.`;
+  $('resume').hidden = false;
+  $('resume-go').onclick = async () => {
+    await reconnectKnownSensors();
+    startRide(saved);
+  };
+  $('resume-discard').onclick = () => {
+    log.resume(saved, Date.now());
+    note('ride-stop', { text: 'discarded after reload' });
+    log.save();
+    log.data = { startedAt: null, version: null, samples: [], events: [] };
+    $('resume').hidden = true;
+  };
 }
 
 /** Download the current (or last saved) ride as JSON. */
@@ -181,7 +235,15 @@ async function main() {
     if (w) wheel.update(w.revs, w.time, Date.now());
   });
 
-  $('start').addEventListener('click', toggleRide);
+  $('start').addEventListener('click', () => (riding ? stopRide() : startRide()));
+  window.addEventListener('beforeunload', (e) => {
+    if (!riding) return;
+    log.save();
+    e.preventDefault(); // Chrome asks before leaving mid-ride
+  });
+  offerResume();
+  reconnectKnownSensors();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('test-cue').addEventListener('click', () => speak(statusCue(live), note));
   $('download').addEventListener('click', downloadLog);
   for (const id of ['cal-mph', 'cal-watts']) {

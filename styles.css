@@ -11,6 +11,8 @@
   font-family: system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
+/* No pull-to-refresh: a stray swipe must not reload the page mid-ride. */
+html, body { overscroll-behavior-y: contain; }
 body {
   margin: 0;
   padding: max(12px, env(safe-area-inset-top)) 12px 24px;
@@ -65,3 +67,6 @@ h2 { font-size: 14px; color: var(--muted); margin: 20px 0 4px; text-transform: u
 .events li { padding: 3px 0; border-bottom: 1px solid #1c2128; }
 footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .settings .hint { margin: 8px 0 0; font-size: 13px; }
+.resume { background: var(--panel); border: 2px solid var(--warn); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.resume p { grid-column: 1 / -1; margin: 0; }
+.resume-go { background: var(--warn); color: #000; border: none; font-weight: 700; }

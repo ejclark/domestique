@@ -23,6 +23,13 @@ One page that:
   optional fields the power pedals send) and every event (connects, drops, cues, screen on/off)
   and lets you download the ride as JSON.
 
+A ride survives a reload: the log saves every 5 s, and on reopening the
+page offers **Resume ride**, which reconnects the sensors picked before
+(where Chrome allows reconnecting without the picker) and carries on the
+same log. Pull-to-refresh is off, Chrome asks before leaving mid-ride, and
+the page installs as an app (Chrome menu, Add to Home screen) with no
+browser bar or reload button.
+
 The sensors also broadcast ANT+, so the Edge 530 keeps recording as usual.
 
 ### What the first ride answers
@@ -61,3 +68,4 @@ shows the commit it is running.
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
 - `src/app.js` — page wiring
+- `sw.js`, `manifest.webmanifest`, `icons/` — installable app

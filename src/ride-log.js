@@ -40,10 +40,21 @@ export class RideLog {
     this.data.samples.push({ t: nowMs, ...live });
   }
 
+  /**
+   * Carry on a ride that a reload interrupted.
+   * @param {object} data a saved log from unfinished()
+   * @param {number} nowMs
+   */
+  resume(data, nowMs) {
+    this.data = data;
+    this.event(nowMs, 'ride-resumed');
+  }
+
   /** Write the log to storage; errors (quota) are recorded, not thrown. */
   save() {
     if (!this.storage) return;
     try {
+      this.data.savedAt = Date.now();
       this.storage.setItem(KEY, JSON.stringify(this.data));
     } catch (err) {
       this.data.events.push({ t: Date.now(), type: 'save-failed', message: String(err) });
@@ -54,6 +65,21 @@ export class RideLog {
   static loadSaved(storage = globalThis.localStorage ?? null) {
     const raw = storage?.getItem(KEY);
     return raw ? JSON.parse(raw) : null;
+  }
+
+  /**
+   * A saved ride that was never stopped and was still going recently,
+   * i.e. one a reload or crash cut off.
+   * @param {Storage|null} storage
+   * @param {number} nowMs
+   * @param {number} [maxAgeMs] how stale a ride can be and still resume
+   * @returns {object|null}
+   */
+  static unfinished(storage, nowMs, maxAgeMs = 30 * 60 * 1000) {
+    const data = RideLog.loadSaved(storage);
+    if (!data?.startedAt || !data.savedAt) return null;
+    if (data.events.some((e) => e.type === 'ride-stop')) return null;
+    return nowMs - data.savedAt <= maxAgeMs ? data : null;
   }
 
   /** @returns {string} file name for a download of this ride */

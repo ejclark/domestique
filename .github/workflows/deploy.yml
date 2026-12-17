@@ -39,7 +39,7 @@ jobs:
       - name: Build site folder
         run: |
           mkdir -p _site
-          cp -r index.html styles.css manifest.webmanifest src _site/
+          cp -r index.html styles.css manifest.webmanifest sw.js icons src _site/
           echo "{\"version\":\"${GITHUB_SHA::7} $(date -u +%Y-%m-%dT%H:%MZ)\"}" > _site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

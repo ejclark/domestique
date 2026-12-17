@@ -6,11 +6,18 @@
   <meta name="theme-color" content="#0b0d10">
   <title>Domestique</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
   <p id="warn" class="warn" hidden></p>
+  <section id="resume" class="resume" hidden>
+    <p id="resume-text"></p>
+    <button id="resume-go" class="resume-go">Resume ride</button>
+    <button id="resume-discard">Discard</button>
+  </section>
 
   <section class="tiles" aria-live="off">
     <div class="tile"><span id="hr" class="num">--</span><span class="unit">bpm</span></div>

@@ -2,7 +2,8 @@
  * Web Bluetooth connections to the three ride sensors: heart rate strap,
  * power pedals and wheel speed sensor. Each connect() needs a user tap
  * (browser rule). Drops are retried with backoff so a brief signal loss
- * mid-ride doesn't end the session.
+ * mid-ride doesn't end the session. Where Chrome supports getDevices(), a
+ * sensor picked once can be reconnected after a reload without the picker.
  */
 
 import { parseHeartRate, parseCyclingPower, parseCsc } from './ble-parse.js';
@@ -33,10 +34,33 @@ export class SensorLink {
 
   /** Show the device picker and connect. Must run inside a tap handler. */
   async pick() {
-    this.device = await navigator.bluetooth.requestDevice({ filters: [{ services: [this.spec.service] }] });
+    const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [this.spec.service] }] });
+    await this.use(device);
+  }
+
+  /**
+   * Connect to a device this page already has permission for.
+   * @param {BluetoothDevice} device
+   */
+  async use(device) {
+    this.device = device;
     this.device.addEventListener('gattserverdisconnected', () => this.handleDrop());
     this.wanted = true;
     await this.connect();
+  }
+
+  /**
+   * Reconnect the device picked last time, without the picker. Resolves
+   * false where getDevices() isn't available or the device isn't found.
+   * @param {string|null} id the device id saved from an earlier connect
+   * @returns {Promise<boolean>}
+   */
+  async reconnectKnown(id) {
+    if (!id || !navigator.bluetooth?.getDevices) return false;
+    const device = (await navigator.bluetooth.getDevices()).find((d) => d.id === id);
+    if (!device) return false;
+    await this.use(device);
+    return true;
   }
 
   /** Connect GATT and start notifications on the measurement characteristic. */
@@ -48,7 +72,7 @@ export class SensorLink {
     ch.addEventListener('characteristicvaluechanged', (e) => this.onData(this.spec.parse(e.target.value)));
     await ch.startNotifications();
     this.retries = 0;
-    this.onStatus('connected', { name: this.device.name });
+    this.onStatus('connected', { name: this.device.name, id: this.device.id });
   }
 
   /** Retry with backoff (1s, 2s, 4s… capped at 15s) while the sensor is wanted. */
