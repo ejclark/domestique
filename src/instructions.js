@@ -1,0 +1,85 @@
+/**
+ * The workout panel's words: what to do now, how long is left, and the
+ * next step lined up before it arrives. One panel for every ride: a
+ * structured workout fills it from the plan; a steady ride shows the band
+ * alone. Adjustments live outside it, in the session control.
+ *
+ * The pure parts (doLine, nextLine, soonMs) are tested in node;
+ * renderInstructions fills the page.
+ */
+
+import { bandOf, stepName } from './plan.js';
+import { clock } from './metrics.js';
+
+/** How each kind of step is said as an instruction. */
+const VERB = { work: 'Hold', rest: 'Ease to', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
+
+/** Unit after a band. @param {'hr'|'power'} mode */
+export const unitOf = (mode) => (mode === 'hr' ? 'bpm' : 'W');
+
+/**
+ * "Hold 212–235 W"
+ * @param {string} kind step kind, or 'steady' for a ride with no plan
+ * @param {'hr'|'power'} mode
+ * @param {number} low
+ * @param {number} high
+ */
+export function doLine(kind, mode, low, high) {
+  return `${VERB[kind] ?? 'Hold'} ${low}–${high} ${unitOf(mode)}`;
+}
+
+/**
+ * "Rest · 0:30 · 100–140 W", or the finish when nothing follows.
+ * @param {object|null} step the next step (with ms)
+ * @param {number} reps work steps in the plan
+ * @param {'hr'|'power'} mode
+ * @param {number} anchor FTP or max heart rate
+ */
+export function nextLine(step, reps, mode, anchor) {
+  if (!step) return 'Next · Finish';
+  const [lo, hi] = bandOf(step, mode, anchor);
+  return `Next · ${stepName(step, reps)} · ${clock(step.ms)} · ${lo}–${hi} ${unitOf(mode)}`;
+}
+
+/**
+ * How early the next step is brought forward: 10 s in a real workout,
+ * shorter in the quick demo, never under 4 s.
+ * @param {number} pace 1 for real, under 1 for the demo
+ */
+export const soonMs = (pace) => Math.max(4000, 10000 * pace);
+
+const $ = (id) => document.getElementById(id);
+const set = (id, text) => {
+  const el = $(id);
+  if (el && el.textContent !== text) el.textContent = text;
+};
+
+/**
+ * Fill the panel once a second.
+ * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}} coach
+ * @param {import('./plan.js').Plan|null} plan the running workout, or null on a steady ride
+ */
+export function renderInstructions(coach, plan) {
+  const panel = $('plan');
+  if (!panel) return;
+  const step = plan?.current();
+  if (!plan || plan.done || !step) {
+    panel.dataset.kind = plan?.done ? 'done' : 'steady';
+    panel.dataset.soon = 'false';
+    set('plan-step', plan?.done ? 'Workout done' : 'Steady ride');
+    set('plan-do', doLine('steady', coach.mode, coach.low, coach.high));
+    set('plan-left', '');
+    set('plan-next', plan?.done ? 'Ride easy as long as you like' : '');
+    panel.style.setProperty('--p', '0');
+    return;
+  }
+  const reps = plan.reps();
+  const left = plan.left();
+  panel.dataset.kind = step.kind;
+  panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
+  set('plan-step', stepName(step, reps));
+  set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high));
+  set('plan-left', clock(left));
+  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power));
+  panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
+}

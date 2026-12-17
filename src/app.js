@@ -26,6 +26,7 @@ import { setupHero, renderHero, resetHero, noteStroke, demoStroke } from './hero
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupPreflight } from './preflight.js';
+import { renderInstructions } from './instructions.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -121,6 +122,7 @@ function tick() {
   chart.push(live);
   const { phase, zone, cue } = coach.update(now, live);
   workout.tick({ now, live, phase });
+  renderInstructions(coach, workout.plan);
   if (cue) {
     note('coach-cue', { text: cue });
     voice.say(cue, 'nudge');
@@ -178,6 +180,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
+  renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   log.save();
   holdWakeLock(() => riding, note);
 }

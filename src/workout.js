@@ -118,6 +118,8 @@ export class Workout {
     this.saved = null;
     this.clearOffer();
     document.body.dataset.plan = 'off';
+    const chip = $('level-chip');
+    if (chip) chip.textContent = '';
   }
 
   restoreBand(now) {
@@ -360,24 +362,16 @@ export class Workout {
     document.body.dataset.pivot = 'off';
   }
 
-  /** Step name, time left, what's next, and the strip. */
+  /** The ride level (in the session control and the Adjust panel) and the strip. Words: instructions.js. */
   render(step, live) {
     if (!step) return;
-    const reps = this.plan.reps();
-    const set = (id, text) => {
+    const dir = this.level.level > 1 ? 'up' : this.level.level < 1 ? 'down' : 'flat';
+    for (const id of ['plan-level', 'level-chip']) {
       const el = $(id);
-      if (el && el.textContent !== text) el.textContent = text;
-    };
-    set('plan-step', this.plan.done ? 'Done' : stepName(step, reps));
-    set('plan-left', this.plan.done ? '' : `${clock(this.plan.left())} left`);
-    const next = this.plan.next();
-    set('plan-next', this.plan.done || !next ? '' : `next: ${stepName(next, reps)}`);
-    const head = $('plan');
-    if (head) head.dataset.kind = this.plan.done ? 'done' : step.kind;
-    const lvl = $('plan-level');
-    if (lvl) {
-      set('plan-level', this.level.label());
-      lvl.dataset.dir = this.level.level > 1 ? 'up' : this.level.level < 1 ? 'down' : 'flat';
+      if (!el) continue;
+      const text = id === 'level-chip' && dir === 'flat' ? '' : this.level.label();
+      if (el.textContent !== text) el.textContent = text;
+      el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
   }

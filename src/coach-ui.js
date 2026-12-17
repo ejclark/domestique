@@ -83,7 +83,7 @@ export function renderEffort(gauge, coach, value, zone) {
   gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor, value, zone });
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';
   $('effort-pct').textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
-  $('effort-band').textContent = `${coach.mode === 'hr' ? 'HR' : 'Power'} ${coach.low}–${coach.high}`;
+  $('effort-band').textContent = coach.mode === 'hr' ? 'of max HR' : 'of FTP'; // the band itself is in the workout panel
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100

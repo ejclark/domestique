@@ -101,8 +101,9 @@ The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
   amber under it, red over it, grey while stopped. Under them, a slim
-  **effort bar**: big minus and plus buttons for 1% steps, with the target
-  between them ("80% · HR 145–160"). Tap the target to open **Adjust**, a
+  **session control**: big minus and plus buttons for 1% steps, with the
+  target between them ("80% of max HR") and the ride level chip when a
+  workout has adapted ("▲102%"). Tap the target to open **Adjust**, a
   panel that slides up with the full effort dial (a half-circle gauge in
   percent of max heart rate or FTP, band as a bright arc, needle for where
   you are; drag for 1% steps), coach by heart rate or power, band width,
@@ -124,8 +125,21 @@ doesn't count) holds the workout: no corrections, band time paused. Over
 
 ### Workouts that adapt
 
-Pick a workout under **Adjust > Workout** (Steady, 5 × 3 min VO2, 3 × 8
-min threshold). A strip above the effort bar shows the whole plan: each
+Pick a workout on the preflight or under **Adjust > Workout** (Steady,
+5 × 3 min VO2, 3 × 8 min threshold).
+
+The **workout panel** is the ride's instructions, in one place:
+
+- **Now:** the step ("Interval 1 of 3"), what to do ("Hold 212–235 W") and
+  a big countdown, with a thin bar filling as the step runs down;
+- **How you're doing:** the watch line, then the strip;
+- **Next:** "Next · Rest · 3:00 · 100–140 W", lined up in the corner and
+  brought forward in the last 10 seconds of a step.
+
+A steady ride shows the same panel with just the band to hold. Adjustments
+stay outside the panel, in the session control under it.
+
+The strip shows the whole plan: each
 step in its zone color with its target range drawn bright, your effort
 traced over it (red when a rest runs hot, amber when an interval falls
 short), and a cursor at now. The coach's band follows each step and says
@@ -155,7 +169,7 @@ interval still to come by 2%, easier ones lower them 3%, and each finished
 interval adds 1% when it averaged at the top of its range or takes 2% off
 when it fell well short (85% to 115% overall). The new level is said as
 the next interval starts ("Bumping the rest of the ride up 4 percent"),
-shows as a chip on the strip (tap it to go back to the plan as written),
+shows as a chip in the session control (reset it under Adjust > Ride level),
 and is kept for the next time you ride that plan. Demo rides start at
 100% and keep nothing.
 
@@ -259,7 +273,7 @@ shows the commit it is running.
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
 - `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/stroke.js` where in the pedal stroke power lands
-- `src/plan.js` — workouts and the plan clock; `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
+- `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
 - `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker

@@ -409,24 +409,41 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size:
 #m-stroke[data-peak="in"] .peak { fill: var(--ok); }
 #m-stroke[data-peak="out"] .peak { fill: var(--warn); }
 
-/* Workout strip and pivot choices */
-.plan { display: none; margin-top: 8px; padding: 8px 10px 6px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); }
-body[data-riding="true"][data-plan="on"] .plan { display: block; }
-.plan-head { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
-.plan-head b { color: #fff; font-size: 15px; }
-#plan-left { font-variant-numeric: tabular-nums; color: #fff; font-weight: 700; }
-#plan-next { margin-left: auto; font-size: 12px; }
-.plan[data-kind="work"] .plan-head b { color: #ff6a3d; }
-.plan[data-kind="rest"] .plan-head b { color: #9fb0d0; }
-.plan-level { font: 700 12px/1 inherit; font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; color: var(--muted); transition: color .3s, border-color .3s, box-shadow .3s; }
-.plan-level[data-dir="up"] { color: #ff6a3d; border-color: #ff6a3d; box-shadow: 0 0 10px -3px #ff6a3d; }
-.plan-level[data-dir="up"]::before { content: "\25B2 "; font-size: 9px; }
-.plan-level[data-dir="down"] { color: #3b82f6; border-color: #3b82f6; box-shadow: 0 0 10px -3px #3b82f6; }
-.plan-level[data-dir="down"]::before { content: "\25BC "; font-size: 9px; }
-#plan-strip { display: block; width: 100%; height: clamp(44px, 7dvh, 72px); margin-top: 6px; }
+/* Workout panel: now (instruction + countdown), how you're doing, next */
+.plan { display: none; margin-top: 8px; padding: 10px 12px 8px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); --kc: var(--accent); --p: 0; transition: border-color 0.4s, box-shadow 0.4s; }
+body[data-riding="true"] .plan { display: block; }
+.plan[data-kind="work"] { --kc: #ff6a3d; }
+.plan[data-kind="rest"] { --kc: #9fb0d0; }
+.plan[data-kind="warmup"], .plan[data-kind="cooldown"] { --kc: #3b82f6; }
+.plan[data-kind="done"] { --kc: var(--ok); }
+.plan-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: end; }
+.plan-step { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--kc); }
+.plan-do { grid-row: 2; font-size: clamp(20px, 3.2dvh, 28px); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-left { grid-row: 1 / 3; grid-column: 2; font-size: clamp(30px, 5dvh, 44px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--kc); text-shadow: 0 0 18px color-mix(in srgb, var(--kc) 45%, transparent); }
+/* Step progress: a thin bar that fills as the step runs down */
+.plan-prog { display: block; height: 3px; margin: 8px 0 2px; border-radius: 2px; background: linear-gradient(90deg, var(--kc) calc(var(--p) * 100%), rgba(255, 255, 255, 0.08) 0); transition: background 0.9s linear; }
+.plan[data-kind="steady"] .plan-prog, .plan[data-kind="done"] .plan-prog { display: none; }
+#plan-strip { display: none; width: 100%; height: clamp(40px, 6dvh, 64px); margin-top: 6px; }
+body[data-plan="on"] #plan-strip { display: block; }
+/* Next: lined up in the corner, brought forward in the last seconds of a step */
+.plan-next { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s; }
+.plan-next:empty { display: none; }
+.plan[data-soon="true"] .plan-next { color: var(--text); font-size: 14px; font-weight: 800; animation: blink 1s ease-in-out infinite; }
+.plan[data-soon="true"] .plan-left { animation: pop 1s ease-in-out infinite; }
 body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4px var(--glow-bad); animation: hot 1.2s ease-in-out infinite; }
-@keyframes hot { 50% { box-shadow: 0 0 26px 0 var(--glow-bad); } }
-body[data-hot="true"][data-riding="true"] #tile-watts, body[data-hot="true"][data-riding="true"] #tile-hr { border-color: var(--bad); }
+/* Inside the panel the watch line is a status row, not a pill of its own */
+.plan .watch { display: flex; margin: 4px 0 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; }
+/* Ride level: a chip in the session control; reset lives in the Adjust panel */
+.effort-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.level-chip { font: 800 11px/1 inherit; font-variant-numeric: tabular-nums; padding: 3px 6px; border-radius: 999px; }
+.level-chip:empty { display: none; }
+.level-chip[data-dir="up"], .plan-level[data-dir="up"] { color: #ff6a3d; border: 1px solid #ff6a3d; box-shadow: 0 0 10px -3px #ff6a3d; }
+.level-chip[data-dir="down"], .plan-level[data-dir="down"] { color: #3b82f6; border: 1px solid #3b82f6; box-shadow: 0 0 10px -3px #3b82f6; }
+.level-chip[data-dir="up"]::before, .plan-level[data-dir="up"]::before { content: "\25B2 "; font-size: 9px; }
+.level-chip[data-dir="down"]::before, .plan-level[data-dir="down"]::before { content: "\25BC "; font-size: 9px; }
+.plan-level { font-weight: 800; font-variant-numeric: tabular-nums; }
+.adj-hint { font-size: 12px; color: var(--muted); }
+
 .callout { position: relative; }
 .pivot { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; backdrop-filter: blur(10px); padding: 8px; border-radius: 18px; gap: 8px; align-items: center; grid-template-columns: 1fr auto auto; background: linear-gradient(rgba(34, 211, 238, 0.14), rgba(34, 211, 238, 0.14)), rgba(11, 15, 26, 0.92); border: 1px solid rgba(34, 211, 238, 0.6); box-shadow: 0 0 22px -6px rgba(34, 211, 238, 0.7); animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 body[data-riding="true"][data-pivot="on"] .pivot:not([hidden]) { display: grid; }

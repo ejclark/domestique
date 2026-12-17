@@ -103,29 +103,35 @@
       </div>
     </section>
 
-    <!-- Workout strip: the plan's targets, your actual effort and zones in one band -->
-    <section id="plan" class="plan" data-kind="">
-      <div class="plan-head"><b id="plan-step">Warm-up</b><span id="plan-left"></span><span id="plan-next"></span><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride difficulty. Tap to go back to the plan as written">100%</button></div>
+    <!-- Workout panel: what to do now and how long is left, how you're doing
+         (the watch line, the strip), and the next step lined up before it
+         arrives. A fork (pivot) floats over the watch line, so nothing moves. -->
+    <section id="plan" class="plan" data-kind="steady" aria-live="off">
+      <div class="plan-now">
+        <span id="plan-step" class="plan-step">Steady ride</span>
+        <b id="plan-do" class="plan-do"></b>
+        <span id="plan-left" class="plan-left"></span>
+      </div>
+      <i class="plan-prog" aria-hidden="true"></i>
+      <div class="callout">
+        <p id="watch" class="watch" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
+        <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
+      </div>
       <canvas id="plan-strip" aria-label="Workout steps with your effort traced over them"></canvas>
+      <p id="plan-next" class="plan-next"></p>
     </section>
 
-    <!-- Effort, inline: 1% taps; the target in the middle opens the Adjust panel -->
+    <!-- Session control: the effort target and the ride level the session has
+         adapted to. 1% taps; the middle opens the Adjust panel. -->
     <section class="effort-bar">
       <button id="effort-down" class="effort-btn" aria-label="Easier by 1 percent">&minus;</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
         <span id="effort-pct" class="effort-pct">--%</span>
-        <span id="effort-band" class="effort-band"></span>
+        <span class="effort-meta"><span id="effort-band" class="effort-band"></span><span id="level-chip" class="level-chip" data-dir="flat"></span></span>
         <span class="track" aria-hidden="true"><i class="track-band"></i><i class="track-dot"></i></span>
       </button>
       <button id="effort-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
     </section>
-
-    <!-- Watch line: what to keep an eye on, tied to the glowing number.
-         A fork (pivot) floats up over the same spot, so nothing else moves. -->
-    <div class="callout">
-      <p id="watch" class="watch ride-only" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
-      <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
-    </div>
 
     <!-- This ride and Fatigue, compact while riding -->
     <section class="mini ride-only">
@@ -157,6 +163,8 @@
       </div>
       <div class="adj-row"><span class="adj-k">Workout</span>
         <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="vo2">5 × 3 min</button><button data-plan="threshold">3 × 8 min</button></div></div>
+      <div class="adj-row"><span class="adj-k">Ride level</span>
+        <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
       <div class="adj-row"><span class="adj-k">Coach by</span>
         <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
       <div class="adj-row"><span class="adj-k">Band width</span>
