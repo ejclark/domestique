@@ -47,6 +47,7 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap[data-shape
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap .gu { display: none; }
 /* The target line: a small label and the range, wrapping inside the gap */
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband { max-width: 142px; margin-inline: auto; line-height: 1.15; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband .bv { white-space: nowrap; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband .bk { font-size: 15px; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { font-size: 21px; letter-spacing: 0; color: var(--text); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:not(:empty) { font-size: 21px; max-width: 80%; }
