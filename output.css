@@ -11,7 +11,7 @@
 body[data-riding="true"][data-view="focus"] .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) minmax(128px, 26dvh); }
 body[data-riding="true"][data-view="focus"] #tile-rpm,
 body[data-riding="true"][data-view="focus"] #tile-mph,
-body[data-riding="true"][data-view="focus"] .session { display: none; }
+body[data-riding="true"][data-view="focus"] #session { display: none; }
 body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-watts { display: none; }
 body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-out { grid-column: 1 / -1; }
 /* The big dial carries the number, the target and the step; nothing under it */
@@ -26,9 +26,9 @@ body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: 1fr 1fr 1
 body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
 body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
 body[data-riding="true"][data-view="trend"] #tile-out,
-body[data-riding="true"][data-view="trend"] .session { display: none; }
-.session { display: none; }
-body[data-riding="true"][data-view="all"] .session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+body[data-riding="true"][data-view="trend"] #session { display: none; }
+#session { display: none; }
+body[data-riding="true"][data-view="all"] #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .session > span { max-width: none; }
 .session b { font-size: clamp(16px, 2.6dvh, 22px); }
 
