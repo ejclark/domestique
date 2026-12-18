@@ -65,7 +65,12 @@ body[data-riding="true"][data-view="all"] .tiles > .pillars,
 body[data-riding="true"][data-view="all"] #key-btn,
 body[data-riding="true"][data-view="all"] #gauge-key,
 body[data-riding="true"][data-view="all"] #glance-btn { display: none !important; }
-body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: auto; min-height: 0; }
+/* The trace is taller than the dials were, so All scrolls: the trace, the
+   workout and the ± controls come first; the detail tiles, the ride totals
+   and Stop follow below. Focus stays one screen. */
+body[data-riding="true"][data-view="all"] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+body[data-riding="true"][data-view="all"] .ride > .tiles { flex: 0 0 auto; order: 1; }
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: none; grid-auto-rows: auto; min-height: 0; margin-top: 8px; }
 body[data-riding="true"][data-view="all"] #tile-hr,
 body[data-riding="true"][data-view="all"] #tile-watts { padding: 8px 10px; min-height: 0; }
 body[data-riding="true"][data-view="all"] #tile-hr .meta::before,
@@ -77,3 +82,4 @@ body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: '
 :root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-hr .meta::before { color: #b3123a; }
 :root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-watts .meta::before { color: #a35f00; }
 body[data-riding="true"][data-view="all"] .lab-chips { position: static; max-width: none; padding: 0 6px; grid-column: 1 / -1; }
+body[data-riding="true"][data-view="all"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
