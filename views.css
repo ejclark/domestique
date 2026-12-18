@@ -54,3 +54,7 @@ body[data-riding="true"][data-view="lab"][data-lab-wind="on"] .lab-wind:not([hid
 body[data-riding="true"][data-view="lab"][data-group="on"] .duo:not([hidden]) {
   display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
+
+/* Data: an all-clear Watch line only repeats the trace's check mark, so it
+   shows only when it has something to say (fresh-eyes read, Dec 18). */
+body[data-riding="true"][data-view="all"] #watch[data-tone="ok"] { display: none; }
