@@ -50,23 +50,26 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
    a partner's is cyan like their triangle on the ring. The note goes lime
    when everyone rides in your zone, because lime means on target. */
 body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
+/* With the panel taking height, shrink the dial a little so the readings
+   under its ends stay inside the tile. */
+body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 86cqh); }
 body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .duo:not([hidden]) {
-  display: grid; gap: 2px; padding: 8px 12px 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
+  display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
 .duo-h, .duo-r { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
 .duo-h span { font: 600 10px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .duo-h span:first-child { color: var(--accent); }
-.duo-r { padding: 3px 0; }
+.duo-r { padding: 2px 0; }
 .duo-r + .duo-r { border-top: 1px solid var(--edge); }
 .duo-n { font: 700 15px var(--font-text); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .duo-n i { display: inline-block; width: 0; height: 0; margin-right: 6px; border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; vertical-align: 1px; }
 .duo-r[data-you="true"] .duo-n i { border-top-color: var(--strong); }
-.duo-r b { font: 700 24px var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.duo-r b { font: 700 23px var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
 .duo-r em { margin-left: 5px; font: 700 13px var(--font-num); font-style: normal; color: var(--muted); }
 .duo-r small { display: block; font: 600 11px var(--font-text); color: var(--muted); }
 .duo-r[data-stale="true"] { opacity: 0.55; }
 .duo-lost { grid-column: 2 / -1; font: 600 14px var(--font-text); color: var(--warn); }
-.duo-note { margin: 2px 0 0; min-height: 1.2em; font: 600 13px var(--font-text); color: var(--muted); }
+.duo-note { margin: 0; min-height: 1.2em; font: 600 13px var(--font-text); color: var(--muted); }
 .duo[data-together="true"] .duo-note { color: var(--ok); }
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
