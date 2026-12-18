@@ -165,6 +165,7 @@ function build(svg, ftp, w, h, band) {
   const tq = torqueScale(ftp);
   const box = frame(w, h);
   const g = el('g', { class: 'om-axes' }, svg);
+  const ticks = { x: [], y: [] }; // hidden where a live-value pill sits on them
   const [s0] = xy(SWEET[0], 0, tq, box);
   const [s1] = xy(SWEET[1], 0, tq, box);
   el('rect', { class: 'om-sweet', x: f1(s0), y: box.y, width: f1(s1 - s0), height: box.h }, g);
@@ -172,12 +173,12 @@ function build(svg, ftp, w, h, band) {
   for (const r of CAD_TICKS) {
     const [x] = xy(r, 0, tq, box);
     el('line', { class: 'om-grid', x1: f1(x), x2: f1(x), y1: box.y, y2: box.y + box.h }, g);
-    el('text', { class: 'om-tick', x: f1(x), y: h - 4, 'text-anchor': 'middle' }, g, String(r));
+    ticks.x.push([x, el('text', { class: 'om-tick', x: f1(x), y: h - 4, 'text-anchor': 'middle' }, g, String(r))]);
   }
   for (const v of torqueTicks(tq[1])) {
     const [, y] = xy(CAD[0], v, tq, box);
     el('line', { class: 'om-grid', x1: box.x, x2: box.x + box.w, y1: f1(y), y2: f1(y) }, g);
-    el('text', { class: 'om-tick', x: box.x - 4, y: f1(y + 3), 'text-anchor': 'end' }, g, String(v));
+    ticks.y.push([y, el('text', { class: 'om-tick', x: box.x - 4, y: f1(y + 3), 'text-anchor': 'end' }, g, String(v))]);
   }
   el('line', { class: 'om-axis', x1: box.x, x2: box.x, y1: box.y, y2: box.y + box.h }, g);
   el('line', { class: 'om-axis', x1: box.x, x2: box.x + box.w, y1: box.y + box.h, y2: box.y + box.h }, g);
@@ -192,9 +193,9 @@ function build(svg, ftp, w, h, band) {
   const bandEl = el('path', { class: 'om-band', d: band ? bandPath(band[0], band[1], tq, box) : '' }, svg);
   let bandK = null;
   if (band) {
-    const rpm = CAD[0] + 4;
+    const rpm = 66; // left of the sweet spot, below the axis title
     const [x, y] = xy(rpm, isoTorque(band[1], rpm), tq, box);
-    bandK = el('text', { class: 'om-band-k', x: f1(x), y: f1(Math.max(box.y + 20, y - 4)) }, svg, `target ${Math.round(band[0])}–${Math.round(band[1])} W`);
+    bandK = el('text', { class: 'om-band-k', x: f1(x), y: f1(Math.max(box.y + 22, y - 4)), 'text-anchor': 'middle' }, svg, `target ${Math.round(band[0])}–${Math.round(band[1])} W`);
   }
   const cross = el('path', { class: 'om-cross', d: '' }, svg);
   const line = el('polyline', { class: 'om-trail', points: '' }, svg);
@@ -205,7 +206,7 @@ function build(svg, ftp, w, h, band) {
   const pillY = el('g', { class: 'om-pill' }, svg);
   el('rect', { x: -21, y: -7, width: 20, height: 13, rx: 6 }, pillY);
   const tY = el('text', { x: -11, y: 3, 'text-anchor': 'middle' }, pillY, '');
-  return { tq, box, w, h, ftp, band: bandEl, bandK, cross, line, dot, pillX, tX, pillY, tY, key: band ? band.join('-') : '' };
+  return { tq, box, w, h, ftp, ticks, band: bandEl, bandK, cross, line, dot, pillX, tX, pillY, tY, key: band ? band.join('-') : '' };
 }
 
 /** Move the dot, its trail, the crosshair and the two axis pills to the rider's latest point. */
@@ -214,6 +215,7 @@ function placeDot(b, rpm, nm) {
   const show = nm !== null;
   for (const n of [b.cross, b.pillX, b.pillY]) n.style.display = show ? '' : 'none';
   if (!show) {
+    for (const [, n] of [...b.ticks.x, ...b.ticks.y]) n.style.opacity = '';
     b.dot.setAttribute('cx', -20);
     b.dot.setAttribute('cy', -20);
     return;
@@ -227,6 +229,8 @@ function placeDot(b, rpm, nm) {
   b.tX.textContent = String(Math.round(rpm));
   b.pillY.setAttribute('transform', `translate(${f1(b.box.x)} ${f1(Math.max(b.box.y + 7, Math.min(bottom - 7, y)))})`);
   b.tY.textContent = String(Math.round(nm));
+  for (const [tx, n] of b.ticks.x) n.style.opacity = Math.abs(tx - x) < 20 ? '0' : '';
+  for (const [ty, n] of b.ticks.y) n.style.opacity = Math.abs(ty - y) < 11 ? '0' : '';
 }
 
 /**
