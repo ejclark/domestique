@@ -57,7 +57,7 @@ body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) 
   display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
 .duo-h, .duo-r { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
-.duo-h span { font: 600 10px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.duo-h span { font: 600 15px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .duo-h span:first-child { color: var(--accent); }
 .duo-r { padding: 2px 0; }
 .duo-r + .duo-r { border-top: 1px solid var(--edge); }
@@ -65,11 +65,11 @@ body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) 
 .duo-n i { display: inline-block; width: 0; height: 0; margin-right: 6px; border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; vertical-align: 1px; }
 .duo-r[data-you="true"] .duo-n i { border-top-color: var(--strong); }
 .duo-r b { font: 700 23px var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
-.duo-r em { margin-left: 5px; font: 700 13px var(--font-num); font-style: normal; color: var(--muted); }
-.duo-r small { display: block; font: 600 11px var(--font-text); color: var(--muted); }
+.duo-r em { margin-left: 5px; font: 700 15px var(--font-num); font-style: normal; color: var(--muted); }
+.duo-r small { display: block; font: 600 15px var(--font-text); color: var(--muted); }
 .duo-r[data-stale="true"] { opacity: 0.55; }
 .duo-lost { grid-column: 2 / -1; font: 600 14px var(--font-text); color: var(--warn); }
-.duo-note { margin: 0; min-height: 1.2em; font: 600 13px var(--font-text); color: var(--muted); }
+.duo-note { margin: 0; min-height: 1.2em; font: 600 21px var(--font-text); color: var(--muted); }
 .duo[data-together="true"] .duo-note { color: var(--ok); }
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
@@ -99,3 +99,9 @@ body[data-linked="true"] #link-off { display: block; }
 .ls-paste { margin: 12px 0; }
 .ls-paste summary { font: 600 13px var(--font-text); color: var(--muted); cursor: pointer; }
 .ls-paste textarea { width: 100%; margin: 8px 0; font: 12px ui-monospace, monospace; }
+/* In Simulate, Sam's phone stands where the camera view would be: a
+   phone-shaped frame round Sam's code, so the step reads as "scan this". */
+.ls-friend { margin: 0; padding: 10px 10px 6px; border: 3px solid var(--edge); border-radius: 22px; background: #000; }
+.ls-friend[hidden] { display: none; }
+.ls-friend svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.ls-friend figcaption { margin-top: 6px; text-align: center; font: 600 13px var(--font-text); color: var(--muted); }

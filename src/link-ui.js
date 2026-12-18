@@ -11,10 +11,15 @@
  *
  * The link itself is link.js; once it opens, the riders' numbers travel
  * through the Lab's group ride (lab.js) and show under the dial.
+ *
+ * In Simulate the same sheet runs with a pretend friend, Sam (link-sim.js):
+ * Sam's phone shows in a frame where the camera would be, and is scanned
+ * after a moment, so the whole flow can be tried and tested on one phone.
  */
 
 import qrcode from './qrcode.js';
-import { peer, createLink } from './link.js';
+import { peer } from './link.js';
+import { simPeer, simulating, fakeCode, FRIEND } from './link-sim.js';
 import { PREFIX } from './link-code.js';
 
 const NAME_KEY = 'ride-coach:rider-name';
@@ -41,11 +46,17 @@ export function qrSvg(code) {
 export const NO_NETWORK = "This phone isn't on Wi-Fi the link can use. Join the same Wi-Fi as your friend, then try again.";
 const hasAddress = (code) => !code.endsWith('~');
 
+/** The link this page uses: Sam's in Simulate, the real one otherwise. */
+export const currentLink = () => (simulating() ? simPeer : peer);
+/** How long the pretend phone takes to be scanned, in ms. */
+const SIM_SCAN_MS = 2500;
+let simTimer = null;
+
 let stopCam = () => {};
 let myCode = '';
 
 /** Fill the sheet for one step. */
-function step({ title, say, code = '', scan = false, scanReply = false }) {
+function step({ title, say, code = '', scan = false, scanReply = false, friend = '' }) {
   const t = $('ls-title');
   const s = $('ls-say');
   if (t) t.textContent = title;
@@ -60,8 +71,16 @@ function step({ title, say, code = '', scan = false, scanReply = false }) {
   if (copy) copy.hidden = !code;
   const again = $('ls-scan');
   if (again) again.hidden = !scanReply;
+  const f = $('ls-friend');
+  if (f) {
+    f.hidden = !friend;
+    const box = f.firstElementChild ?? f.children?.[0];
+    if (box) box.innerHTML = friend ? qrSvg(friend) : '';
+  }
   stopCam();
-  if (scan) startCam();
+  clearTimeout(simTimer);
+  if (friend) simTimer = setTimeout(() => useCode(friend), SIM_SCAN_MS);
+  else if (scan) startCam();
 }
 
 /** Watch the camera for one of our codes, then hand it to onCode. */
@@ -110,12 +129,13 @@ let role = '';
 /** A code arrived, by camera or paste: the next step for this phone. */
 async function useCode(code) {
   try {
+    const link = currentLink();
     if (role === 'host') {
-      await peer.finish(code);
+      await link.finish(code);
       step({ title: 'Linking…', say: 'Hold on while the phones find each other.' });
     } else {
       step({ title: 'Reading…', say: 'Making your reply.' });
-      const reply = await peer.join(code);
+      const reply = await link.join(code);
       if (!hasAddress(reply)) return note(NO_NETWORK);
       step({ title: 'Show the host', say: 'Let the host scan this. You link as soon as they do.', code: reply });
     }
@@ -130,10 +150,20 @@ function open(asRole) {
   sheet?.showModal?.();
   if (asRole === 'host') {
     step({ title: 'Host a ride', say: 'Making your code…' });
-    peer.host().then(
-      (code) => hasAddress(code) ? step({ title: 'Host a ride', say: 'Have your friend tap Join a ride and scan this. Then scan their reply.', code, scanReply: true }) : note(NO_NETWORK),
+    const link = currentLink();
+    link.host().then(
+      (code) => {
+        if (!hasAddress(code)) return note(NO_NETWORK);
+        step({ title: 'Host a ride', say: 'Have your friend tap Join a ride and scan this. Then scan their reply.', code, scanReply: !link.sim });
+        if (link.sim) {
+          clearTimeout(simTimer);
+          simTimer = setTimeout(() => step({ title: 'Scan their reply', say: `${FRIEND.name} scanned your code. Now scan ${FRIEND.name}'s reply.`, friend: link.friendCode }), SIM_SCAN_MS);
+        }
+      },
       (e) => note(e.message),
     );
+  } else if (simulating()) {
+    step({ title: 'Join a ride', say: "Point the camera at the host's code.", friend: fakeCode('o') });
   } else {
     step({ title: 'Join a ride', say: "Point the camera at the host's code.", scan: true });
   }
@@ -141,6 +171,7 @@ function open(asRole) {
 
 function close() {
   stopCam();
+  clearTimeout(simTimer);
   $('link-sheet')?.close?.();
 }
 
@@ -151,50 +182,11 @@ function showState(state) {
   if (s) s.textContent = state === 'open'
     ? 'Linked. Start your ride; you both show under the dial.'
     : state === 'failed' ? 'The phones could not reach each other. Check you are on the same Wi-Fi, not a guest network, then try again.'
+    : simulating() ? `Simulating: ${FRIEND.name}, a pretend friend, links when you host or join.`
     : 'Both phones need to be on the same Wi-Fi.';
   if (state === 'open') {
     step({ title: 'Linked', say: 'Start your ride. You both show under the dial.' });
     setTimeout(close, 1500);
-  }
-}
-
-/**
- * A check for developers: open the page with #duo-selftest to link two
- * pretend phones inside this one page, codes and all. The result shows
- * in the tab title. Riders never see it.
- */
-async function selfTest() {
-  const say = (t) => { document.title = `selftest: ${t}`; console.log('selftest', t); };
-  // Control: the same link with full session descriptions, no codes.
-  const raw = async () => {
-    const a = new RTCPeerConnection({ iceServers: [] });
-    const b = new RTCPeerConnection({ iceServers: [] });
-    const ch = a.createDataChannel('t');
-    const opened = new Promise((done) => { ch.onopen = () => done('open'); setTimeout(() => done(a.connectionState), 8000); });
-    await a.setLocalDescription(await a.createOffer());
-    await new Promise((r) => setTimeout(r, 1500));
-    await b.setRemoteDescription(a.localDescription);
-    await b.setLocalDescription(await b.createAnswer());
-    await new Promise((r) => setTimeout(r, 1500));
-    await a.setRemoteDescription(b.localDescription);
-    const cands = (a.localDescription.sdp.match(/a=candidate/g) || []).length;
-    return `raw ${await opened} cands ${cands}`;
-  };
-  let control = '';
-  try { control = await raw(); } catch (e) { control = `raw error ${e.message}`; }
-  try {
-    const a = createLink();
-    const b = createLink();
-    const got = new Promise((done) => { b.onMessage = done; });
-    const opened = new Promise((done) => { a.onState = (s) => s === 'open' && done(); });
-    const offer = await a.host();
-    const reply = await b.join(offer);
-    await a.finish(reply);
-    await Promise.race([opened, new Promise((_, no) => setTimeout(() => no(new Error('no link in 10 s')), 10000))]);
-    a.send('ping');
-    say(`ok ${await got} ${offer.length}+${reply.length} chars | ${control}`);
-  } catch (e) {
-    say(`fail ${e.message} | ${control}`);
   }
 }
 
@@ -209,12 +201,20 @@ export function setupLinkUi() {
   }
   host.addEventListener('click', () => open('host'));
   $('link-join')?.addEventListener('click', () => open('join'));
-  $('link-off')?.addEventListener('click', () => { peer.close(); showState('closed'); });
+  $('link-off')?.addEventListener('click', () => { currentLink().close(); showState('closed'); });
   $('ls-close')?.addEventListener('click', close);
   $('ls-scan')?.addEventListener('click', () => step({ title: 'Scan their reply', say: "Point the camera at your friend's reply code.", scan: true }));
   $('ls-use')?.addEventListener('click', () => useCode($('ls-code')?.value ?? ''));
   $('ls-copy')?.addEventListener('click', () => navigator.clipboard?.writeText(myCode).then(() => note('Copied. Send it to your friend.'), () => {}));
   $('link-sheet')?.addEventListener?.('close', () => stopCam());
   peer.onState = showState;
-  if (globalThis.location?.hash === '#duo-selftest') selfTest();
+  simPeer.onState = showState;
+  // Simulate switches on and off on the start screen; keep the hint in step.
+  if (globalThis.MutationObserver) {
+    new MutationObserver(() => {
+      if (!simulating()) simPeer.close();
+      if (!currentLink().open) showState('closed');
+    })
+      .observe(document.body, { attributes: true, attributeFilter: ['data-sim'] });
+  }
 }

@@ -23,7 +23,8 @@ import { partnerPacket, PARTNER } from './partner.js';
 import { createRoom, makePacket, readPacket } from './duo.js';
 import { renderDuo } from './duo-ui.js';
 import { peer } from './link.js';
-import { riderName } from './link-ui.js';
+import { simPeer } from './link-sim.js';
+import { riderName, currentLink } from './link-ui.js';
 
 const KEY = 'ride-coach:lab';
 /** The pretend headwind Simulate rides into, in mph. */
@@ -95,10 +96,12 @@ const PARTNER_ID = 'alex';
 const LINK_ID = `r${Math.random().toString(36).slice(2, 10)}`;
 
 /** A linked friend's packets go into the room as they arrive. */
-peer.onMessage = (raw) => {
+const heard = (raw) => {
   const p = readPacket(raw);
   if (p && p.id !== 'me' && p.id !== PARTNER_ID) room.hear(p, Date.now());
 };
+peer.onMessage = heard;
+simPeer.onMessage = heard;
 
 /**
  * Once a second: your packet into the room and out over the link, the
@@ -106,8 +109,9 @@ peer.onMessage = (raw) => {
  */
 function renderGroup(live, coach, now = Date.now()) {
   room.hear(makePacket('me', 'You', live, coach.anchors, now), now);
-  if (peer.open) {
-    peer.send(JSON.stringify(makePacket(LINK_ID, riderName(), live, coach.anchors, now)));
+  const link = currentLink();
+  if (link.open) {
+    link.send(JSON.stringify(makePacket(LINK_ID, riderName(), live, coach.anchors, now)));
     room.riders.delete(PARTNER_ID);
   } else if (globalThis.document?.body?.dataset?.labPartner === 'on') {
     room.hear(readPacket(partnerPacket(live, coach, now)), now);
@@ -123,7 +127,7 @@ function renderGroup(live, coach, now = Date.now()) {
  */
 export function renderLab(live, coach) {
   const body = globalThis.document?.body;
-  const group = body?.dataset?.labPartner === 'on' || peer.open;
+  const group = body?.dataset?.labPartner === 'on' || currentLink().open;
   if (body?.dataset) body.dataset.group = group ? 'on' : 'off';
   if (group && coach) renderGroup(live, coach);
   if (body?.dataset?.labWind !== 'on') return;

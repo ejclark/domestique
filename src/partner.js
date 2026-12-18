@@ -32,8 +32,8 @@ const HR_TAU = 30;
  * A fresh partner, resting.
  * @param {() => number} [rand]
  */
-export function createPartner(rand = Math.random) {
-  return { bias: 0, watts: 0, pct: 0, hr: PARTNER.restHr, rpm: 0, lean: -6, rand };
+export function createPartner(rand = Math.random, who = PARTNER) {
+  return { bias: 0, watts: 0, pct: 0, hr: who.restHr, rpm: 0, lean: -6, rand };
 }
 
 /**
@@ -42,16 +42,18 @@ export function createPartner(rand = Math.random) {
  * @param {number|null} yourPct your power over your FTP (1 = at FTP)
  * @param {number} dt seconds since the last step
  * @param {number|null} [yourRpm] your cadence; Alex pedals a little slower
+ * @param {typeof PARTNER} [who] the pretend rider: Alex, or the simulated
+ *   friend who joins a group ride in Simulate (link-sim.js)
  * @returns {typeof s}
  */
-export function stepPartner(s, yourPct, dt, yourRpm = null) {
+export function stepPartner(s, yourPct, dt, yourRpm = null, who = PARTNER) {
   const r = s.rand;
   const fade = yourPct > 1 ? 0.0004 * dt : 0;
   s.bias = Math.min(0.08, Math.max(-0.12, s.bias + (r() - 0.5) * 0.012 * Math.sqrt(dt) - fade));
   s.pct = yourPct ? Math.max(0, yourPct * (1 + s.bias) + (r() - 0.5) * 0.03) : 0;
-  s.watts = Math.round(s.pct * PARTNER.ftp);
+  s.watts = Math.round(s.pct * who.ftp);
   const share = Math.min(1, 0.32 + 0.56 * s.pct);
-  const target = PARTNER.restHr + (PARTNER.maxHr - PARTNER.restHr) * (s.pct ? share : 0);
+  const target = who.restHr + (who.maxHr - who.restHr) * (s.pct ? share : 0);
   s.hr += (target - s.hr) * (1 - Math.exp(-dt / HR_TAU));
   s.lean = Math.min(2, Math.max(-12, s.lean + (r() - 0.5) * 0.8 * Math.sqrt(dt)));
   s.rpm = yourRpm && s.pct ? Math.max(40, Math.round(yourRpm + s.lean)) : 0;
