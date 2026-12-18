@@ -8,15 +8,18 @@
  *           second from the saddle (glance.js, glance-ui.js)
  *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
- *   partner a simulated riding partner with a different FTP (partner.js),
- *           to learn which numbers two riders should share
+ *   partner group ride, with a pretend partner standing in for a rider who
+ *           joined (partner.js): both riders' pillars in a panel under the
+ *           dial (duo.js, duo-ui.js), and the partner's mark on the ring
  *
  * setupLab builds the switches; renderLab runs once a second from the
  * dial's render (dial-target.js).
  */
 
 import { speedFor, windCost } from './wind.js';
-import { renderPartner, PARTNER } from './partner.js';
+import { partnerPacket, PARTNER } from './partner.js';
+import { createRoom, makePacket, readPacket } from './duo.js';
+import { renderDuo } from './duo-ui.js';
 
 const KEY = 'ride-coach:lab';
 /** The pretend headwind Simulate rides into, in mph. */
@@ -25,7 +28,7 @@ export const SIM_WIND_MPH = 8;
 export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
-  { id: 'partner', name: 'Riding partner (pretend)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, rides your effort beside you: a cyan mark on the dial and a line comparing you two. Shows which numbers two riders should share.` },
+  { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel under the dial, and ${PARTNER.name} as a cyan mark on the ring. Stands in until a friend's phone can join.` },
 ];
 
 /** The switches as saved, every experiment off unless turned on. */
@@ -80,6 +83,17 @@ export function windReadout(live, sim) {
   };
 }
 
+/** This phone's group ride room; the pretend partner joins it like a phone would. */
+const room = createRoom('me');
+
+/** Once a second: your packet and the partner's into the room, then the panel. */
+function renderGroup(live, coach, now = Date.now()) {
+  room.hear(makePacket('me', 'You', live, coach.anchors, now), now);
+  room.hear(readPacket(partnerPacket(live, coach, now)), now);
+  room.sweep(now);
+  renderDuo(room, now);
+}
+
 /**
  * Once a second: fill the Lab pieces that are switched on.
  * @param {{watts: number|null, hr: number|null, mph: number|null, speedSource: string|null}} live
@@ -87,7 +101,7 @@ export function windReadout(live, sim) {
  */
 export function renderLab(live, coach) {
   const body = globalThis.document?.body;
-  if (body?.dataset?.labPartner === 'on' && coach) renderPartner(live, coach);
+  if (body?.dataset?.labPartner === 'on' && coach) renderGroup(live, coach);
   if (body?.dataset?.labWind !== 'on') return;
   const el = document.getElementById('lab-wind');
   if (!el) return;

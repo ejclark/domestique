@@ -107,7 +107,6 @@
       <div id="glance" class="glance" hidden aria-live="polite"></div>
       <div class="lab-chips">
         <p id="lab-wind" class="lab-wind" hidden><b></b><small></small></p>
-        <p id="lab-partner" class="lab-partner" hidden><b></b><small></small></p>
       </div>
       <div id="tile-hr" class="tile">
         <div class="dialbox"><div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="dt-hr" class="dtag"></span><span id="hr" class="num">--</span><span class="unit">bpm</span><span id="dg-hr" class="dgap"></span><span id="db-hr" class="dband"></span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div></div>
@@ -126,6 +125,8 @@
       <div id="tile-mph" class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span>
         <div class="meta"><div class="mchips"><span><b id="m-dist">--</b><small>miles</small></span><span><b id="m-avgmph">--</b><small>avg mph</small></span></div></div>
       </div>
+      <!-- Group ride: every rider's pillars, under the dial (duo-ui.js) -->
+      <div id="duo" class="duo" hidden aria-label="Group ride riders"></div>
       <!-- The three pillars (Focus): heart rate, power, cadence, each with one arrow (pillars.js) -->
       <div id="pillars" class="pillars" aria-label="Heart rate, power and cadence"><div id="pl-hr" class="pillar"><span class="pk">Heart rate</span><svg id="pm-hr" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-hr">--</b><i id="pa-hr" class="pa"></i></span><small id="ps-hr"></small></div><div id="pl-power" class="pillar"><span class="pk">Power</span><svg id="pm-power" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-power">--</b><i id="pa-power" class="pa"></i></span><small id="ps-power"></small></div><div id="pl-cadence" class="pillar"><span class="pk">Cadence</span><svg id="pm-cadence" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-cadence">--</b><i id="pa-cadence" class="pa"></i></span><small id="ps-cadence"></small></div></div>
       <!-- Output: power is cadence times resistance, as an equation and a map -->

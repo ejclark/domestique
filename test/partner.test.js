@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPartner, stepPartner, compare, PARTNER } from '../src/partner.js';
+import { createPartner, stepPartner, partnerPacket, PARTNER } from '../src/partner.js';
+import { readPacket } from '../src/duo.js';
 
 /** A repeatable random source. */
 const seeded = (seed = 7) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -24,13 +25,19 @@ test('Partner heart rate lags, rising over tens of seconds', () => {
   assert.ok(s.hr - early > 60, `rose ${s.hr - early}`);
 });
 
-test('Compare says together by zone even when raw watts differ', () => {
-  const c = compare({ pct: 1.1, watts: 220 }, { pct: 1.12, watts: 291, hr: 160 });
-  assert.equal(c.together, true);
-  assert.equal(c.text, 'Alex 112% · 291 W · HR 88%');
-  assert.equal(c.note, 'Together in Z5 · 71 W apart');
-  assert.equal(compare({ pct: 1.1, watts: 226.67 }, { pct: 1.12, watts: 291, hr: 160 }).note, 'Together in Z5 · 64 W apart');
-  const d = compare({ pct: 1.1, watts: 220 }, { pct: 0.8, watts: 208, hr: 140 });
-  assert.equal(d.together, false);
-  assert.equal(d.note, '2 zones easier than you');
+test('Partner pedals near your cadence and stops when you stop', () => {
+  const s = createPartner(seeded());
+  for (let i = 0; i < 60; i++) stepPartner(s, 0.9, 1, 90);
+  assert.ok(s.rpm >= 76 && s.rpm <= 92, `rpm ${s.rpm}`);
+  stepPartner(s, null, 1, 0);
+  assert.equal(s.rpm, 0);
+});
+
+test("Partner's packet passes the same check a friend's phone would", () => {
+  const raw = partnerPacket({ watts: 220, hr: 150, rpm: 90 }, { anchors: { power: 200, hr: 185 } }, 1000);
+  const p = readPacket(raw);
+  assert.equal(p.id, 'alex');
+  assert.equal(p.n, 'Alex');
+  assert.ok(p.p > 0.9 && p.p < 1.3, `p ${p.p}`);
+  assert.ok(Math.abs(p.w - p.p * PARTNER.ftp) <= 2, `w ${p.w}`);
 });

@@ -9,7 +9,7 @@
 .lab-x b { display: block; color: var(--text); }
 .lab-x small { display: block; margin-top: 2px; line-height: 1.4; }
 
-.glance-btn, .glance, .lab-wind, .lab-partner { display: none; }
+.glance-btn, .glance, .lab-wind, .duo { display: none; }
 
 /* Glance test: the Test button beside the key, and the cover over the dial */
 body[data-riding="true"][data-view="focus"][data-lab-glance="on"] .glance-btn {
@@ -39,19 +39,35 @@ body[data-riding="true"][data-view="focus"] .glance[data-state="flash"] { backgr
 body[data-riding="true"][data-view="focus"] .lab-chips {
   display: grid; gap: 6px; position: absolute; top: 12px; left: 14px; z-index: 3; max-width: 56%;
 }
-body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([hidden]),
-body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .lab-partner:not([hidden]) {
+body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([hidden]) {
   display: grid; margin: 0; font: 700 15px var(--font-num); color: var(--text);
 }
 .lab-wind small { font: 600 12px var(--font-text); color: var(--muted); }
 .lab-wind b::before { content: 'Lab · '; color: var(--accent); }
 
-/* Riding partner: the chip names Alex in cyan; the mark on the ring is
-   cyan too, so the two read as the same rider. Lime when you ride
-   together (same zone), because lime means on target. */
-.lab-partner small { font: 600 12px var(--font-text); color: var(--muted); }
-.lab-partner b::before { content: 'Lab · '; color: var(--accent); }
-.lab-partner[data-together="true"] small { color: var(--ok); }
+/* Group ride panel (duo-ui.js): a small table under the dial, one row per
+   rider, the three pillars as columns. Your marker is the needle's colour,
+   a partner's is cyan like their triangle on the ring. The note goes lime
+   when everyone rides in your zone, because lime means on target. */
+body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
+body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .duo:not([hidden]) {
+  display: grid; gap: 2px; padding: 8px 12px 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
+}
+.duo-h, .duo-r { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
+.duo-h span { font: 600 10px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.duo-h span:first-child { color: var(--accent); }
+.duo-r { padding: 3px 0; }
+.duo-r + .duo-r { border-top: 1px solid var(--edge); }
+.duo-n { font: 700 15px var(--font-text); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.duo-n i { display: inline-block; width: 0; height: 0; margin-right: 6px; border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; vertical-align: 1px; }
+.duo-r[data-you="true"] .duo-n i { border-top-color: var(--strong); }
+.duo-r b { font: 700 24px var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.duo-r em { margin-left: 5px; font: 700 13px var(--font-num); font-style: normal; color: var(--muted); }
+.duo-r small { display: block; font: 600 11px var(--font-text); color: var(--muted); }
+.duo-r[data-stale="true"] { opacity: 0.55; }
+.duo-lost { grid-column: 2 / -1; font: 600 14px var(--font-text); color: var(--warn); }
+.duo-note { margin: 2px 0 0; min-height: 1.2em; font: 600 13px var(--font-text); color: var(--muted); }
+.duo[data-together="true"] .duo-note { color: var(--ok); }
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
 body:not([data-lab-partner="on"]) .lp-mark { display: none; }
