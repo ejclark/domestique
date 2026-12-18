@@ -1,10 +1,16 @@
 /**
  * Spotlight: when something needs the rider's attention, light up the
- * number it is about and say so in the watch line under the dial. This
- * ties each action (the coach's nudge, a fading heart rate) to the place
- * on screen to keep an eye on.
+ * number it is about, and say it out loud. A rider glances at the screen
+ * now and then, so time-sensitive words on it get missed; the screen shows
+ * where (the lit tile), the voice says what. The band itself is the coach's
+ * to speak, so only the other items (drift, balance, cadence) are said
+ * here, once each, then not again for a few minutes.
  *
- * watchItems is pure and tested; showSpotlight paints the page.
+ * The watch line under the dial still exists for the All view's numbers
+ * lens; during a ride in Focus it is hidden (output.css).
+ *
+ * watchItems and spokenFor are pure and tested; showSpotlight paints the
+ * page and speaks.
  */
 
 import { flash } from './fx.js';
@@ -49,8 +55,31 @@ export function watchItems({ live, snap, mode, zone, phase }) {
   return items;
 }
 
+/**
+ * The words to say for a watch item, or null for the band (the coach's).
+ * @param {{key: string, text: string}} item
+ * @param {object} live
+ * @param {object} snap
+ * @returns {string|null}
+ */
+export function spokenFor(item, live, snap) {
+  if (item.key === 'drift') return 'Heart rate is drifting up for the same power.';
+  if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
+    const l = Math.round(live.leftPct);
+    return `Balance ${l} ${100 - l}. Even out your stroke.`;
+  }
+  if (item.key === 'cadence' && live?.rpm) {
+    const r = Math.round(live.rpm);
+    return r < CADENCE.low ? `Cadence ${r}. Spin a little quicker.` : `Cadence ${r}. Ease the spin a little.`;
+  }
+  return null;
+}
+
+const SAY_AGAIN_MS = 180000;
 let lit = [];
 let lastTop = null;
+let shown = new Set();
+const saidAt = {};
 
 /**
  * Light the targets and fill the watch line. The top item pulses when it
@@ -58,9 +87,21 @@ let lastTop = null;
  * @param {ReturnType<typeof watchItems>} items
  * @param {boolean} [coachSpoke]
  * @param {string} [idle] what the line says when nothing needs watching
+ * @param {{say: (text: string, kind?: string) => void}} [voice] speaks an item when it first appears
+ * @param {{live: object, snap: object}} [now] the readings, for the spoken words
  */
-export function showSpotlight(items, coachSpoke = false, idle = 'All clear') {
+export function showSpotlight(items, coachSpoke = false, idle = 'All clear', voice = null, now = {}) {
   const $ = (id) => document.getElementById(id);
+  const t = Date.now();
+  for (const i of items) {
+    if (shown.has(i.key) || t - (saidAt[i.key] ?? -Infinity) < SAY_AGAIN_MS) continue;
+    const words = spokenFor(i, now.live, now.snap);
+    if (words && voice) {
+      voice.say(words, 'info');
+      saidAt[i.key] = t;
+    }
+  }
+  shown = new Set(items.map((i) => i.key));
   for (const id of lit) {
     const el = $(id);
     if (el && !items.some((i) => i.target === id)) delete el.dataset.spot;

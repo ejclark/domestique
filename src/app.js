@@ -140,7 +140,7 @@ function tick() {
   renderCoachBar(coach, zone, phase, true);
   showEffort(zone);
   renderHero({ live, snap, coach, breaths: breath.rate(now), now });
-  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent);
+  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent, voice, { live, snap });
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
 }

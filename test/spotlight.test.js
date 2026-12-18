@@ -1,7 +1,7 @@
 /** Tests for what the spotlight lights up, and for swipe order between views. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { watchItems } from '../src/spotlight.js';
+import { watchItems, spokenFor } from '../src/spotlight.js';
 import { neighbor } from '../src/views.js';
 import { approach } from '../src/fx.js';
 
@@ -51,4 +51,13 @@ test('time in band splits into under, in and over shares', async () => {
   const { zoneSplit } = await import('../src/panels.js');
   assert.deepEqual(zoneSplit({ belowMs: 1000, inBandMs: 2000, aboveMs: 1000 }), { below: 25, in: 50, above: 25 });
   assert.equal(zoneSplit({ inBandMs: 0 }), null);
+});
+
+test('drift, balance and cadence are said out loud; the band is left to the coach', () => {
+  const live = { rpm: 64, leftPct: 45.6 };
+  assert.equal(spokenFor({ key: 'band' }, live, {}), null);
+  assert.equal(spokenFor({ key: 'drift' }, live, {}), 'Heart rate is drifting up for the same power.');
+  assert.equal(spokenFor({ key: 'balance' }, live, {}), 'Balance 46 54. Even out your stroke.');
+  assert.equal(spokenFor({ key: 'cadence' }, live, {}), 'Cadence 64. Spin a little quicker.');
+  assert.equal(spokenFor({ key: 'cadence' }, { rpm: 121 }, {}), 'Cadence 121. Ease the spin a little.');
 });

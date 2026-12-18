@@ -117,3 +117,7 @@ body[data-riding="true"][data-view="trend"] .zlabel { display: none !important; 
 
 /* The no-Bluetooth warning matters before a ride, not during one. */
 body[data-riding="true"] #warn { display: none; }
+
+/* Focus: no watch words. A rider glances now and then and would miss them;
+   the lit tile shows where to look and the voice says what (spotlight.js). */
+body[data-riding="true"][data-view="focus"] .plan .watch { display: none; }
