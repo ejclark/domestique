@@ -1,0 +1,236 @@
+/**
+ * Trace and plan: the Focus view's main panel (Eric's pick, Dec 18).
+ *
+ * Top row: now's numbers, each in its line's colour and named, standing
+ * apart from any trend or average. With a target, an arrow says which way
+ * to go (amber) or a check says you're in it (lime).
+ *
+ * Below: one lane per metric on a shared clock. Left of the dashed "now"
+ * line is your last 90 s, as on Trends; right of it the workout's targets
+ * come in for the next 60 s. Each lane carries its name, its own scale on
+ * the right, and its target band in its own colour, labelled at "now".
+ * Lanes, not one shared plot, so a low line never means "other scale".
+ *
+ * Pure: traceModel works out what to draw, traceSvg draws it to a string
+ * (and a geometry spec that layouts.js mappingChecks can read). TraceView
+ * keeps the 90 s of history and puts the SVG on the page.
+ */
+
+import { bandOf } from './plan.js';
+import { textBox } from './layouts.js';
+
+export const W = 400;
+export const H = 330;
+export const PAST_S = 90;
+export const AHEAD_S = 60;
+export const COLOR = { power: '#ffb020', hr: '#ff4d6d', rpm: '#c8d3e6' };
+const NAME = { power: 'POWER', hr: 'HEART RATE', rpm: 'CADENCE' };
+const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
+const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
+const PLOT = { x0: 12, x1: 352, label: 388 };
+const LANES = { power: [104, 196], hr: [206, 262], rpm: [272, 302] };
+const OK = '#a8d936';
+const ACT = '#ffb020';
+const MUTED = '#8a9abb';
+
+/** x for a time offset in seconds (negative = past). @param {number} s */
+export function xAt(s) {
+  const span = PLOT.x1 - PLOT.x0;
+  return PLOT.x0 + ((Math.max(-PAST_S, Math.min(AHEAD_S, s)) + PAST_S) / (PAST_S + AHEAD_S)) * span;
+}
+
+/**
+ * Each lane's value range: power from 0 to above FTP, its target and what
+ * you rode; heart rate from half of max to max; cadence 40 to 120.
+ * @param {{ftp: number, maxHr: number, history: object[], bands: object}} d
+ */
+export function laneScales({ ftp, maxHr, history = [], bands = {} }) {
+  const seen = Math.max(0, ...history.map((s) => s.watts ?? 0));
+  const tops = [ftp * 1.5, seen * 1.1, ...(bands.power ?? []).map((b) => b.hi * 1.15)];
+  return {
+    power: [0, Math.ceil(Math.max(...tops) / 50) * 50],
+    hr: [Math.round(maxHr * 0.5), maxHr],
+    rpm: [40, 120],
+  };
+}
+
+/** y for a value in a lane. */
+export function yAt(m, v, scale) {
+  const [top, bottom] = LANES[m];
+  const [lo, hi] = scale;
+  const f = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+  return bottom - f * (bottom - top);
+}
+
+/**
+ * The target bands ahead: the current band from the coach (it carries the
+ * rider's effort setting), then the plan's steps for the next 60 s. With no
+ * plan, the coach's band runs flat, in the coached metric only.
+ * @param {{plan?: object|null, coach: object}} d
+ * @returns {{power?: {s0: number, s1: number, lo: number, hi: number}[], hr?: object[]}}
+ */
+export function bandsAhead({ plan, coach }) {
+  const out = {};
+  const anchor = { power: coach.anchors.power, hr: coach.anchors.hr };
+  if (!plan || plan.done || !plan.steps?.length) {
+    if (coach.low != null && coach.high != null) out[coach.mode] = [{ s0: 0, s1: AHEAD_S, lo: coach.low, hi: coach.high }];
+    return out;
+  }
+  for (const m of ['power', 'hr']) {
+    const list = [];
+    let s = 0;
+    for (let i = plan.idx; i < plan.steps.length && s < AHEAD_S; i++) {
+      const step = plan.steps[i];
+      const len = (i === plan.idx ? plan.left() : step.ms) / 1000;
+      let [lo, hi] = bandOf(step, m, anchor[m]);
+      if (i === plan.idx && m === coach.mode && coach.low != null) [lo, hi] = [coach.low, coach.high];
+      list.push({ s0: s, s1: Math.min(AHEAD_S, s + len), lo, hi });
+      s += len;
+    }
+    out[m] = list;
+  }
+  return out;
+}
+
+/** The bands in force right now, for history and arrows. @returns {{power?: number[], hr?: number[]}} */
+export function bandsNow(ahead) {
+  const now = {};
+  for (const m of ['power', 'hr']) if (ahead[m]?.[0]) now[m] = [ahead[m][0].lo, ahead[m][0].hi];
+  return now;
+}
+
+/** Which way to go: 'up', 'down', 'ok', or null with no target or reading. */
+export function direction(v, band) {
+  if (v == null || !band) return null;
+  if (v < band[0]) return 'up';
+  if (v > band[1]) return 'down';
+  return 'ok';
+}
+
+/** Merge per-second samples into runs of the same band, for the past target blocks. */
+export function pastBands(history, m, now) {
+  const runs = [];
+  for (const s of history) {
+    const b = s.band?.[m];
+    const at = (s.t - now) / 1000;
+    if (at < -PAST_S) continue;
+    const last = runs[runs.length - 1];
+    if (b && last && last.lo === b[0] && last.hi === b[1] && at - last.s1 <= 2) last.s1 = at;
+    else if (b) runs.push({ s0: at, s1: at, lo: b[0], hi: b[1] });
+  }
+  return runs;
+}
+
+const f1 = (n) => n.toFixed(1);
+
+/**
+ * Draw the panel.
+ * @param {{live: object, history: {t: number, watts?: number, hr?: number, rpm?: number, band?: object}[],
+ *   now: number, ftp: number, maxHr: number, ahead: object}} d
+ * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
+ */
+export function traceSvg({ live, history, now, ftp, maxHr, ahead }) {
+  const spec = { values: [], labels: [], graphics: [] };
+  const parts = [];
+  const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
+    const box = textBox(x, y, size, str, anchor);
+    (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(str), color, ...box });
+    const fill = color ? ` fill="${color}"` : '';
+    parts.push(`<text class="${cls}" data-m="${m}" data-role="${role}" x="${f1(x)}" y="${f1(y)}" font-size="${size}" text-anchor="${anchor}"${fill}>${str}</text>`);
+    return box;
+  };
+  const scales = laneScales({ ftp, maxHr, history, bands: ahead });
+  const nowBand = bandsNow(ahead);
+
+  // Now's numbers, apart from the trend.
+  const cols = { power: [12, 46], hr: [146, 40], rpm: [282, 36] };
+  for (const m of ['power', 'hr', 'rpm']) {
+    const [x, size] = cols[m];
+    const v = live[KEY[m]];
+    const shown = v == null ? '--' : Math.round(v);
+    text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
+    const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
+    const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
+    const dir = direction(v, nowBand[m]);
+    if (dir) {
+      const ax = ub.x + ub.w + 6;
+      const glyph = dir === 'up' ? '&#9650;' : dir === 'down' ? '&#9660;' : '&#10003;';
+      const said = dir === 'up' ? 'go up' : dir === 'down' ? 'ease off' : 'on target';
+      parts.push(`<text class="tr-dir" data-dir="${dir}" x="${f1(ax)}" y="72" font-size="16" fill="${dir === 'ok' ? OK : ACT}"><title>${said}</title>${glyph}</text>`);
+    }
+  }
+
+  // Lanes: background, name, scale, target bands, line.
+  const xNow = xAt(0);
+  for (const m of ['power', 'hr', 'rpm']) {
+    const [top, bottom] = LANES[m];
+    const sc = scales[m];
+    parts.push(`<rect class="tr-lane" x="${PLOT.x0}" y="${top}" width="${PLOT.x1 - PLOT.x0}" height="${bottom - top}" rx="3"/>`);
+    const bands = [...pastBands(history, m, now).map((b) => ({ ...b, past: true })), ...(ahead[m] ?? [])];
+    for (const b of bands) {
+      const x0 = xAt(b.s0);
+      const x1 = xAt(b.s1 + (b.past ? 1 : 0));
+      const y0 = yAt(m, b.hi, sc);
+      const y1 = yAt(m, b.lo, sc);
+      if (x1 - x0 < 0.5) continue;
+      parts.push(`<rect class="tr-band${b.past ? ' tr-past' : ''}" data-m="${m}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1 - x0)}" height="${f1(Math.max(2, y1 - y0))}" fill="${COLOR[m]}"/>`);
+    }
+    text('label', m, PLOT.x0 + 6, top + 13, 11, NAME[m], { cls: 'tr-lname', color: COLOR[m] });
+    // Its own scale on the right: top and bottom of the lane, and FTP.
+    const ticks = m === 'power' ? [sc[1], ftp] : [sc[1], sc[0]];
+    for (const v of ticks) {
+      const y = yAt(m, v, sc);
+      text('label', m, PLOT.label, Math.min(bottom, Math.max(top + 9, y + 4)), 11, m === 'power' && v === ftp ? `FTP ${v}` : v, { cls: 'tr-scale', anchor: 'end' });
+      if (m === 'power' && v === ftp) parts.push(`<line class="tr-ftp" x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${f1(y)}" y2="${f1(y)}"/>`);
+    }
+    const first = ahead[m]?.[0];
+    if (first) {
+      const ly = Math.max(top + 11, yAt(m, first.hi, sc) - 4);
+      text('label', m, xNow + 5, ly, 11, `target ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
+    }
+    const pts = history
+      .filter((s) => s[KEY[m]] != null && (s.t - now) / 1000 >= -PAST_S)
+      .map((s) => [xAt((s.t - now) / 1000), yAt(m, s[KEY[m]], sc)]);
+    if (pts.length) {
+      spec.graphics.push({ m, kind: 'line', pts, color: COLOR[m] });
+      parts.push(`<polyline class="tr-line" data-m="${m}" data-role="graphic" points="${pts.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ')}" stroke="${COLOR[m]}"/>`);
+      const [lx, ly] = pts[pts.length - 1];
+      parts.push(`<circle class="tr-tip" data-m="${m}" cx="${f1(lx)}" cy="${f1(ly)}" r="3.5" fill="${COLOR[m]}"/>`);
+    }
+  }
+
+  parts.push(`<line class="tr-now" x1="${f1(xNow)}" x2="${f1(xNow)}" y1="${LANES.power[0] - 6}" y2="${LANES.rpm[1] + 4}"/>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x0}" y="322" font-size="12">90 s ago</text>`);
+  parts.push(`<text class="tr-time" x="${f1(xNow)}" y="322" font-size="12" text-anchor="middle">now</text>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x1}" y="322" font-size="12" text-anchor="end">next 60 s</text>`);
+
+  const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${live[KEY[m]] == null ? 'no reading' : Math.round(live[KEY[m]])} ${UNIT[m]}`).join(', ');
+  const svg = `<svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+  return { svg, spec };
+}
+
+/** Keeps 90 s of history and draws the panel once a second. */
+export class TraceView {
+  /** @param {HTMLElement|null} el */
+  constructor(el) {
+    this.el = el;
+    this.history = [];
+  }
+
+  clear() {
+    this.history = [];
+    if (this.el) this.el.innerHTML = '';
+  }
+
+  /**
+   * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
+   */
+  update({ live, coach, plan, now = Date.now() }) {
+    const ahead = bandsAhead({ plan, coach });
+    this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
+    while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
+    if (!this.el) return;
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead });
+    this.el.innerHTML = svg;
+  }
+}

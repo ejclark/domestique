@@ -1,0 +1,50 @@
+/*
+ * Trace and plan (trace.js): the Focus view's main panel. It takes the
+ * place of the dial and the workout strip there; the All view keeps them.
+ * Colours: each metric keeps its Trends colour so the number, its lane
+ * name and its line read as one thing; amber arrows mean act now, the
+ * lime check means on target.
+ */
+.trace { display: none; }
+body[data-riding="true"][data-view="focus"] .trace {
+  display: block;
+  margin: 0 0 8px;
+  padding: 10px 8px 4px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+}
+body[data-riding="true"][data-view="focus"] .ride > .trace { order: 0; }
+.trace-svg { display: block; width: 100%; height: auto; max-height: 62dvh; overflow: visible; font-family: var(--font-text); }
+.trace-svg text { font-weight: 700; letter-spacing: 0.02em; }
+.trace-svg .tr-num { font-family: var(--font-num); letter-spacing: -0.02em; }
+.trace-svg .tr-name { letter-spacing: 0.1em; }
+.trace-svg .tr-lname { font-size: 11px; letter-spacing: 0.12em; opacity: 0.9; }
+.trace-svg .tr-unit, .trace-svg .tr-scale, .trace-svg .tr-time { fill: var(--muted); font-weight: 600; }
+.trace-svg .tr-lane { fill: color-mix(in srgb, var(--strong) 4%, transparent); }
+.trace-svg .tr-band { fill-opacity: 0.32; }
+.trace-svg .tr-band.tr-past { fill-opacity: 0.13; }
+.trace-svg .tr-ftp { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.7; }
+.trace-svg .tr-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.trace-svg .tr-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.trace-svg .tr-target { font-size: 11px; }
+.trace-svg .tr-dir[data-dir="ok"] { fill: var(--ok); }
+.trace-svg .tr-dir:not([data-dir="ok"]) { fill: var(--warn); }
+
+/* Day: the same hues, dark enough to read on white. */
+:root[data-theme="day"] .trace-svg [data-m="power"] { fill: #a35f00; stroke: #a35f00; }
+:root[data-theme="day"] .trace-svg [data-m="hr"] { fill: #b3123a; stroke: #b3123a; }
+:root[data-theme="day"] .trace-svg [data-m="rpm"] { fill: #3e4a63; stroke: #3e4a63; }
+:root[data-theme="day"] .trace-svg .tr-line { fill: none; }
+:root[data-theme="day"] .trace-svg text[data-m] { stroke: none; }
+:root[data-theme="day"] .trace-svg .tr-unit, :root[data-theme="day"] .trace-svg .tr-scale { fill: var(--muted); }
+
+/* In Focus the trace replaces the dial, its key and its test, the pillar
+   row (same three numbers) and the workout strip (now inside the trace). */
+body[data-riding="true"][data-view="focus"] .tiles > .tile,
+body[data-riding="true"][data-view="focus"] .tiles > .pillars,
+body[data-riding="true"][data-view="focus"] #key-btn,
+body[data-riding="true"][data-view="focus"] #gauge-key,
+body[data-riding="true"][data-view="focus"] #glance-btn,
+body[data-riding="true"][data-view="focus"] #plan-strip { display: none !important; }
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: auto; }

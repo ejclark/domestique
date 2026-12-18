@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="legible.css">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="trace.css">
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
@@ -98,6 +99,9 @@
   </section>
 
   <main class="ride">
+    <!-- Focus view's main panel (trace.js): now's numbers on top, each lane's
+         last 90 s left of "now", the workout's targets coming in from the right. -->
+    <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
       <!-- What each part of the dial means (gauge-key.js) -->

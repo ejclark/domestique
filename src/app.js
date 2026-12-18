@@ -29,6 +29,7 @@ import { setupFitImport } from './fit-ui.js';
 import { setupPreflight } from './preflight.js';
 import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
+import { TraceView } from './trace.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -52,6 +53,7 @@ let wheelLinked = false;
 let coach = null;
 let stats = new RideStats();
 let chart = null;
+let trace = null; // Focus view's trace-and-plan panel
 let demoSource = null; // DemoRide or LogReplay while simulating
 let demoTimer = null;
 let demoRpm = null;
@@ -129,6 +131,7 @@ function tick() {
   const zone = phase === 'stopped' ? null : coach.settling ? 'settling' : coach.zoneOf(v); // what every output shows
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
+  trace.update({ live, coach, plan: workout.plan, now });
   if (cue) {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
@@ -173,6 +176,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   resetHero();
   heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
   chart.clear();
+  trace.clear();
   if (resumeData) {
     log.resume(resumeData, Date.now());
     for (const s of resumeData.samples) {
@@ -353,6 +357,7 @@ async function main() {
   });
 
   chart = new LiveChart($('chart'));
+  trace = new TraceView($('trace'));
   setupCoach();
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),

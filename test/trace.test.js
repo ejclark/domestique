@@ -1,0 +1,76 @@
+/** Tests for the Focus view's trace-and-plan panel (trace.js). */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bandsAhead, bandsNow, direction, pastBands, laneScales, traceSvg, xAt, W, H, AHEAD_S } from '../src/trace.js';
+import { mappingChecks, sampleRide } from '../src/layouts.js';
+import { Plan, PLANS } from '../src/plan.js';
+
+const coach = (over = {}) => ({ mode: 'power', low: 112, high: 150, anchors: { power: 200, hr: 190 }, ...over });
+
+test('targets ahead: the coach band now, then the plan steps coming in', () => {
+  const plan = new Plan(PLANS.vo2.steps);
+  plan.tick(560000, true); // 40 s left in the warm-up
+  const ahead = bandsAhead({ plan, coach: coach() });
+  assert.deepEqual(ahead.power.map((b) => [b.s0, b.s1, b.lo, b.hi]), [[0, 40, 112, 150], [40, 60, 212, 240]]);
+  assert.equal(ahead.hr.length, 2);
+  assert.equal(ahead.hr[1].lo > ahead.hr[0].hi, true, 'the interval asks more heart rate too');
+});
+
+test('a steady ride shows the coached band only, flat for the next 60 s', () => {
+  const ahead = bandsAhead({ plan: null, coach: coach({ mode: 'hr', low: 130, high: 145 }) });
+  assert.deepEqual(Object.keys(ahead), ['hr']);
+  assert.deepEqual(ahead.hr[0], { s0: 0, s1: AHEAD_S, lo: 130, hi: 145 });
+  assert.deepEqual(bandsNow(ahead), { hr: [130, 145] });
+});
+
+test('arrows say which way to go', () => {
+  assert.equal(direction(100, [112, 150]), 'up');
+  assert.equal(direction(160, [112, 150]), 'down');
+  assert.equal(direction(130, [112, 150]), 'ok');
+  assert.equal(direction(null, [112, 150]), null);
+  assert.equal(direction(130, undefined), null);
+});
+
+test('past target blocks merge seconds with the same band', () => {
+  const now = 100000;
+  const h = [];
+  for (let i = 20; i >= 0; i--) h.push({ t: now - i * 1000, band: { power: i > 10 ? [100, 120] : [200, 220] } });
+  const runs = pastBands(h, 'power', now);
+  assert.equal(runs.length, 2);
+  assert.deepEqual([runs[0].s0, runs[0].s1, runs[1].s0, runs[1].s1], [-20, -11, -10, 0]);
+});
+
+test('the power lane always has room for the target and the effort ridden', () => {
+  const sc = laneScales({ ftp: 200, maxHr: 190, history: [{ watts: 420 }], bands: { power: [{ hi: 240 }] } });
+  assert.ok(sc.power[1] >= 462);
+  assert.deepEqual(sc.hr, [95, 190]);
+});
+
+test('now sits between 90 s of history and 60 s of plan', () => {
+  assert.ok(xAt(-90) < xAt(0) && xAt(0) < xAt(60));
+  assert.equal(xAt(-200), xAt(-90));
+});
+
+test('a new rider can tell every number apart, whatever the numbers', () => {
+  let r = 11;
+  const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 30; i++) {
+    const d = sampleRide(rand);
+    const now = 1e6;
+    const history = Array.from({ length: 91 }, (_, k) => ({ t: now - (90 - k) * 1000, watts: d.power + 20 * Math.sin(k), hr: d.hr - (90 - k) / 9, rpm: d.rpm }));
+    const plan = new Plan(PLANS.threshold.steps);
+    plan.tick(rand() * 2400000, true);
+    const c = coach({ low: d.target[0], high: d.target[1] });
+    const { svg, spec } = traceSvg({ live: { watts: d.power, hr: d.hr, rpm: d.rpm }, history, now, ftp: 200, maxHr: 190, ahead: bandsAhead({ plan, coach: c }) });
+    for (const ch of mappingChecks(spec)) assert.ok(ch.named && ch.owned && ch.size, `${ch.m}: ${ch.why}`);
+    for (const v of spec.values) assert.ok(v.x >= 0 && v.x + v.w <= W && v.y >= 0 && v.y + v.h <= H, v.m);
+    assert.match(svg, /target \d+–\d+/);
+  }
+});
+
+test('no readings yet: dashes, no lines, no arrows', () => {
+  const { svg, spec } = traceSvg({ live: {}, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {} });
+  assert.equal(spec.values.every((v) => v.text === '--'), true);
+  assert.equal(spec.graphics.length, 0);
+  assert.doesNotMatch(svg, /tr-dir/);
+});
