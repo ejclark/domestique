@@ -9,7 +9,7 @@
  */
 
 import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time, loadWord } from './zones.js';
-import { buildRing, updateRing, ZONE_COLORS, HR_COLORS } from './ring.js';
+import { buildRing, updateRing, setRingScale, ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const $ = (id) => document.getElementById(id);
 const HR_SCALE = [0.5, 1.0];
@@ -62,6 +62,7 @@ function paint(kind, { tile, value, anchor, zones, colors, clock: zc, band, extr
     el.dataset.z = z >= 0 ? zones[z].key : '';
     el.style.setProperty('--zc', z >= 0 ? colors[z] : 'transparent');
   }
+  setRingScale($(`zr-${kind}`), anchor);
   updateRing($(`zr-${kind}`), value ? value / anchor : null, z, band ? [band[0] / anchor, band[1] / anchor] : null);
   set(`zk-${kind}`, z >= 0 ? `Z${z + 1}` : '');
   set(`zn-${kind}`, z >= 0 ? `${zones[z].name}${extra}` : '');

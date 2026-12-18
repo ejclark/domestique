@@ -1,0 +1,51 @@
+/*
+ * Legible Focus: every reading once, every part named.
+ *
+ * Eric found the dial hard to read and full of repeats (power, cadence,
+ * the target and the countdown each showed twice). So in Focus:
+ *
+ *   - the dial is the one instrument: the lead's number, zones and target;
+ *     the second pillar's number at the inner ring's left end; cadence at
+ *     its right end (rings.js). The pillar cards under it repeated all
+ *     three, so Focus drops them; their trends live in the Trends view.
+ *   - the ring carries its scale in watts or bpm, like a speedometer
+ *     (ring.js setRingScale).
+ *   - a "?" opens a key that names each part beside a picture of it
+ *     (gauge-key.js).
+ *
+ * Loaded last, so it wins over distill.css and flair.css.
+ */
+
+/* One instrument: the pillar cards repeated the dial, so Focus drops them */
+body[data-riding="true"][data-view="focus"] .pillars { display: none; }
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(0, 1fr); position: relative; }
+
+/* The scale figures around the outer ring */
+.zr-num { font: 600 6.4px var(--font-num); fill: var(--muted); letter-spacing: 0.02em; }
+
+/* The second pillar's own reading at the inner ring's left end */
+.zi-label { font-family: var(--font-num); font-weight: 700; }
+.zi-v { font-size: 10px; fill: var(--zi, var(--text)); }
+.zi-u { font-size: 5.5px; letter-spacing: 0.06em; fill: var(--muted); }
+.zr-inner[data-act="true"] .zi-v, .zr-inner[data-act="true"] .zi-u { fill: var(--warn); }
+
+/* The "?" and the key it opens */
+.key-btn, .gauge-key { display: none; }
+body[data-riding="true"][data-view="focus"] .key-btn {
+  display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--edge); background: var(--panel-solid, var(--panel)); color: var(--muted);
+  font: 700 15px var(--font-num);
+}
+body[data-riding="true"][data-view="focus"] .key-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+body[data-riding="true"][data-view="focus"] .gauge-key:not([hidden]) {
+  display: block; position: absolute; inset: 0; z-index: 2; overflow: auto;
+  padding: 14px 14px 10px; border-radius: 18px;
+  background: color-mix(in srgb, var(--panel-solid, #0b0f1a) 94%, transparent); border: 1px solid var(--accent);
+}
+.gauge-key ul { list-style: none; margin: 0; padding: 0 34px 0 0; display: grid; gap: 10px; }
+.gauge-key li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
+.gauge-key svg { width: 44px; height: 26px; }
+.gauge-key p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text); }
+.gauge-key b { display: block; color: var(--strong); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.gauge-key .gk-tip { margin-top: 12px; color: var(--muted); font-size: 12px; }

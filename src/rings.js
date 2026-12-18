@@ -10,7 +10,9 @@
  * the zones' own colors (the live zone lit), a sweep in that zone's color up
  * to a dot at the reading, and the target lit in lime when that pillar is
  * the one being coached. So both pillars read against their zones in one
- * place, and the zone you're in is named under the ring's open left end.
+ * place. The second pillar's own number, unit, zone and arrow sit under the
+ * ring's open left end, mirroring cadence at the right, so the Focus view
+ * shows each reading exactly once.
  *
  * innerKey, zoneArcs and ringItem are pure and tested; drawInner fills the svg.
  */
@@ -24,7 +26,7 @@ const C = 100;
 const SPAN = 210;
 /** Radii of the inner gauge: its zone segments, then its band and dot. */
 export const INNER_R = [76, 69];
-const LABEL = { hr: 'HR', power: 'W' };
+const UNIT_OF = { hr: 'bpm', power: 'W' };
 const UNIT = [0, 1];
 const GAP = 0.012; // share of the ring left dark between zone segments
 const GLYPH = { up: '▲', down: '▼', hold: '' };
@@ -96,11 +98,13 @@ function build(svg) {
   dot.style.transformOrigin = `${C}px ${C}px`;
   const l = at(0, rb, 11);
   const label = el('text', { class: 'zi-label', x: l.x, y: l.y, 'text-anchor': 'middle' }, g);
+  const labelV = el('tspan', { class: 'zi-v' }, label);
+  const labelU = el('tspan', { class: 'zi-u', dx: '1.5' }, label);
   const c = at(1, rb, 12);
   const cad = el('text', { class: 'zi-cad', x: c.x, y: c.y, 'text-anchor': 'middle' }, g);
   const cadV = el('tspan', { class: 'zi-cad-v' }, cad);
   const cadU = el('tspan', { class: 'zi-cad-u', dx: '1.5' }, cad);
-  svg.inner = { g, zones, sweep, band, dot, label, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
+  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
 }
 
 /** Draw the zone segments again when the pillar or its anchor changes. */
@@ -145,8 +149,12 @@ export function drawInner(svg, show, item, cad, coach) {
   inner.band.setAttribute('d', item.band ? ringArc(ringAngle(item.band[0], UNIT), ringAngle(Math.max(item.band[1], item.band[0] + 0.01), UNIT), inner.rb) : '');
   inner.dot.style.opacity = item.f === null ? '0' : '1';
   if (item.f !== null) inner.dot.style.transform = `rotate(${ringAngle(item.f, UNIT).toFixed(1)}deg)`;
-  const text = lit ? `${LABEL[item.k]} Z${lit.i + 1}` : LABEL[item.k];
-  if (inner.label.textContent !== text) inner.label.textContent = text;
+  // Its own number at the ring's start, mirroring cadence at the end:
+  // "151 bpm Z3 ▲" names the ring by its unit, so it needs no legend.
+  const iv = item.v ? String(Math.round(item.v)) : '--';
+  if (inner.labelV.textContent !== iv) inner.labelV.textContent = iv;
+  const iu = `${UNIT_OF[item.k]}${lit ? ` Z${lit.i + 1}` : ''}${item.dir && GLYPH[item.dir] ? ` ${GLYPH[item.dir]}` : ''}`;
+  if (inner.labelU.textContent !== iu) inner.labelU.textContent = iu;
 
   const v = cad?.v ? String(Math.round(cad.v)) : '--';
   if (inner.cadV.textContent !== v) inner.cadV.textContent = v;

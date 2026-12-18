@@ -48,13 +48,14 @@ test('the shaded area under a trace bridges gaps and closes on the floor', () =>
   assert.equal(sparkPath([null, null], [0, 1], 2).area, '');
 });
 
-test('the sweep stripes pass once per pedal stroke and stand still when stopped', async () => {
-  const { strideSec } = await import('../src/ring.js');
-  assert.equal(strideSec(null), null);
-  assert.equal(strideSec(12), null);
-  assert.equal(strideSec(90), 0.667);
-  assert.equal(strideSec(91), 0.667);
-  assert.equal(strideSec(60), 1);
+test('the ring carries round scale figures, clear of its two ends', async () => {
+  const { scaleTicks } = await import('../src/ring.js');
+  // Power ring: 0 to 1.6 x FTP 200 is 0 to 320 W, figures every 100 W
+  assert.deepEqual(scaleTicks(200, [0, 1.6]).map((t) => t.v), [100, 200, 300]);
+  // Heart-rate ring: half of max 185 up to max, every 20 bpm
+  assert.deepEqual(scaleTicks(185, [0.5, 1]).map((t) => t.v), [100, 120, 140, 160, 180]);
+  assert.equal(scaleTicks(200, [0, 1.6])[1].f, 1);
+  assert.deepEqual(scaleTicks(0, [0, 1]), []);
 });
 
 test('a pillar rail stacks the zones up the trace, and cadence shows its sweet spot', async () => {

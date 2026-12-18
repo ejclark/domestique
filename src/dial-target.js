@@ -21,9 +21,8 @@
  */
 
 import { bandOf, stepName } from './plan.js';
-import { clock } from './metrics.js';
 import { soonMs, unitOf } from './instructions.js';
-import { updateRingTime, setRingCadence } from './ring.js';
+import { updateRingTime } from './ring.js';
 import { flowLevel } from './flow.js';
 import { renderOutputMap } from './output-map.js';
 import { focusHero, noteHr, recoveryText } from './focus.js';
@@ -98,9 +97,10 @@ export function dialTag(plan, mode, anchor) {
   const reps = plan.reps();
   const frac = Math.max(0, Math.min(1, left / (step.ms || 1)));
   const next = plan.next();
-  const text = `${shortName(step, reps)} · ${clock(left)}`;
+  // The clock lives once, on the workout strip ("Rest in 0:19"), not here too.
+  const text = shortName(step, reps);
   if (left > 0 && left <= soonMs(plan.pace)) {
-    // Same words, only the clock ticks: the ring ghosts the next band and the voice says it.
+    // The ring ghosts the next band and the voice says it.
     return { text, soon: true, kind: step.kind, frac, next: next ? bandOf(next, mode, anchor) : undefined };
   }
   return { text, soon: false, kind: step.kind, frac };
@@ -195,7 +195,6 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   const scale = (lo, hi) => [lo / anchor, hi / anchor];
   updateRingTime($(`zr-${hero}`), tag.frac, hero === mode && tag.next ? scale(...tag.next) : null);
   updateRingTime($(`zr-${hero === mode ? other : mode}`), null, null);
-  for (const k of ['hr', 'power']) setRingCadence($(`zr-${k}`), live.rpm);
   document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
   renderPillars(coach, live, step?.kind ?? null, hero);

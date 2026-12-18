@@ -3,9 +3,10 @@
  *
  *   bezel    a thin strip of zone colors just outside the band, live zone lit,
  *            with fine ticks every 2.5% of the sweep, longer every quarter
+ *   numbers  the scale in watts or bpm around the outside, like the
+ *            figures on a speedometer, so the ring reads without a legend
  *   sweep    the band fills from the start to the live value in the live
- *            zone's color, glowing, with angled stripes running through it
- *            (the Echelon slant), drifting like air past the bars
+ *            zone's color
  *   window   the target as a lime arc on the band with bracket caps
  *   pointer  a slim needle that springs to the live value
  *
@@ -25,7 +26,7 @@ const C = 100;
 const R = 86;
 const SPAN = 210;
 /** viewBox that just holds the arc, bezel, time ring and needle; about 3:2. */
-export const VIEW = '-8 -12 216 146';
+export const VIEW = '-16 -20 232 154';
 const GAP = 1.6; // degrees between zone segments
 
 /** Zone colors, low to high. Heart rate uses the first four plus red. */
@@ -61,7 +62,6 @@ function el(tag, attrs, parent) {
   return n;
 }
 
-let uid = 0;
 
 /** A short radial line at a ring angle, from r0 out to r1. */
 function spoke(deg, r0, r1) {
@@ -79,15 +79,6 @@ function spoke(deg, r0, r1) {
  */
 export function buildRing(svg, zones, scale, colors) {
   svg.setAttribute('viewBox', VIEW);
-  const id = `zh${++uid}`;
-  const defs = el('defs', {}, svg);
-  const pat = el('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'skewX(-14)' }, defs);
-  el('rect', { class: 'zr-hatch', x: 0, y: 0, width: 4, height: 9 }, pat);
-  // The stripes move one stripe per pedal stroke, so the sweep turns with
-  // your legs and stands still when you stop (setRingCadence). Still too
-  // when the rider asks for less motion.
-  const stride = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? null
-    : el('animateTransform', { attributeName: 'patternTransform', type: 'translate', from: '0 0', to: '0 0', dur: '1s', repeatCount: 'indefinite', additive: 'sum' }, pat);
   el('path', { class: 'zr-track', d: ringArc(-SPAN / 2, SPAN / 2) }, svg);
   const segs = zones.map((z, i) => {
     const a0 = ringAngle(Math.max(z.lo, scale[0]), scale) + (i ? GAP / 2 : 0);
@@ -98,9 +89,9 @@ export function buildRing(svg, zones, scale, colors) {
   let ticks = '';
   for (let t = 0; t <= 40; t++) ticks += spoke(-SPAN / 2 + (SPAN * t) / 40, R + 13, R + (t % 10 ? 15 : 17.5));
   el('path', { class: 'zr-ticks', d: ticks }, svg);
+  const nums = el('g', { class: 'zr-nums' }, svg);
   const band = el('path', { class: 'zr-band', d: '' }, svg);
   const sweep = el('path', { class: 'zr-sweep', d: '' }, svg);
-  const flow = el('path', { class: 'zr-flow', d: '', stroke: `url(#${id})` }, svg);
   const caps = el('path', { class: 'zr-caps', d: '' }, svg);
   const next = el('path', { class: 'zr-next', d: '' }, svg);
   const dot = el('g', { class: 'zr-dot' }, svg);
@@ -108,33 +99,42 @@ export function buildRing(svg, zones, scale, colors) {
   el('circle', { cx: C, cy: C - R - 12, r: 2.6 }, dot);
   dot.style.transformOrigin = `${C}px ${C}px`;
   dot.style.transform = `rotate(${-SPAN / 2}deg)`;
-  svg.ring = { segs, band, sweep, flow, caps, next, dot, scale, colors, stride, strideDur: null };
+  svg.ring = { segs, band, sweep, caps, next, dot, scale, colors, nums, numSig: '' };
 }
 
 /**
- * Seconds for one stripe of the sweep to pass: one pedal stroke, with the
- * cadence rounded to 5 rpm so small wobbles don't restart the motion.
- * @param {number|null} rpm
- * @returns {number|null} null below 20 rpm: the stripes stand still
+ * Round figures for the scale: a step of 10, 20, 25, 50 or 100 that puts
+ * four to six figures on the ring, skipping the two ends, where the
+ * figures would crowd the labels under the ring.
+ * @param {number} anchor max heart rate or FTP
+ * @param {[number, number]} scale fractions of the anchor at the ring's ends
+ * @returns {{v: number, f: number}[]} value and its fraction of the anchor
  */
-export function strideSec(rpm) {
-  if (!rpm || rpm < 20) return null;
-  return Math.round((60 / (Math.round(rpm / 5) * 5)) * 1000) / 1000;
+export function scaleTicks(anchor, scale) {
+  if (!(anchor > 0)) return [];
+  const lo = scale[0] * anchor;
+  const hi = scale[1] * anchor;
+  const step = [10, 20, 25, 50, 100, 200].find((s) => (hi - lo) / s <= 6) ?? 500;
+  const pad = (hi - lo) * 0.04;
+  const out = [];
+  for (let v = Math.ceil((lo + pad) / step) * step; v <= hi - pad; v += step) out.push({ v, f: v / anchor });
+  return out;
 }
 
 /**
- * Turn the sweep's stripes at the rider's cadence.
+ * Write the scale figures around the ring for this anchor (once per change).
  * @param {SVGElement} svg
- * @param {number|null} rpm
+ * @param {number} anchor
  */
-export function setRingCadence(svg, rpm) {
+export function setRingScale(svg, anchor) {
   const ring = svg?.ring;
-  if (!ring?.stride) return;
-  const sec = strideSec(rpm);
-  if (sec === ring.strideDur) return;
-  ring.strideDur = sec;
-  ring.stride.setAttribute('to', sec ? '9 0' : '0 0');
-  if (sec) ring.stride.setAttribute('dur', `${sec}s`);
+  if (!ring?.nums || ring.numSig === String(anchor)) return;
+  ring.numSig = String(anchor);
+  ring.nums.textContent = '';
+  for (const t of scaleTicks(anchor, ring.scale)) {
+    const [x, y] = pt(ringAngle(t.f, ring.scale), R + 24);
+    el('text', { class: 'zr-num', x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, ring.nums).textContent = String(t.v);
+  }
 }
 
 /**
@@ -154,7 +154,6 @@ export function updateRing(svg, f, zone, band) {
   if (f) ring.dot.style.transform = `rotate(${a.toFixed(1)}deg)`;
   const fill = f && a > -SPAN / 2 + 0.5 ? ringArc(-SPAN / 2, a) : '';
   ring.sweep.setAttribute('d', fill);
-  ring.flow.setAttribute('d', fill);
   if (band) {
     const b0 = ringAngle(band[0], ring.scale);
     const b1 = ringAngle(band[1], ring.scale);

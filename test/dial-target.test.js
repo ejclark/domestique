@@ -23,12 +23,12 @@ test('dialTag: steady, a step, and the next step lined up', () => {
   const rest = { kind: 'rest', ms: 120000, lo: 0.5, hi: 0.6 };
   const plan = (left) => ({ done: false, pace: 1, current: () => step, next: () => rest, left: () => left, reps: () => 5 });
   const mid = dialTag(plan(90000), 'power', 200);
-  assert.match(mid.text, /1:30$/);
+  assert.equal(mid.text, 'Interval 1/5');
   assert.equal(mid.soon, false);
   assert.equal(mid.frac, 0.5);
   const soon = dialTag(plan(5000), 'power', 200);
   assert.equal(soon.soon, true);
-  assert.equal(soon.text, 'Interval 1/5 · 0:05', 'same words, only the clock moves');
+  assert.equal(soon.text, 'Interval 1/5', 'the clock lives on the workout strip, once');
   assert.ok(soon.next);
 });
 
