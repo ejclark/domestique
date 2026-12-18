@@ -40,10 +40,10 @@ test('zone clock shares and the m:ss clock', () => {
 });
 
 test('zone dial spans -135 to 135 degrees and clamps', () => {
-  assert.equal(ringAngle(0.5, [0.5, 1]), -135);
+  assert.equal(ringAngle(0.5, [0.5, 1]), -105);
   assert.equal(ringAngle(0.75, [0.5, 1]), 0);
-  assert.equal(ringAngle(2, [0.5, 1]), 135);
-  assert.match(ringArc(-135, 135), / 0 1 1 /);
+  assert.equal(ringAngle(2, [0.5, 1]), 105);
+  assert.match(ringArc(-105, 105), / 0 1 1 /);
 });
 
 test('loadWord: plain words for training load', () => {

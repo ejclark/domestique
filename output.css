@@ -20,6 +20,12 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs { display: none !
 body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
 body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-rows: minmax(0, 1fr); }
 body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .zlabel { display: none !important; }
+/* The dial is a wide 210-degree arc (about 3:2, see ring.js VIEW), sized to
+   the panel's width or height, whichever runs out first, so it fills a short,
+   wide panel instead of leaving empty sides. The readout sits a little low,
+   where the arc's centre is. */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { --w: min(100cqw, calc(100cqh * 1.49)); --d: var(--w); width: var(--w); height: calc(var(--w) / 1.49); padding-top: calc(var(--w) * 0.1); box-sizing: border-box; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { font-size: calc(var(--d) * 0.25); }
 
 /* All is the numbers lens: four live numbers, the equation as one slim row
    (the map itself lives in Focus), then this ride so far. The trend chart is

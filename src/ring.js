@@ -1,5 +1,5 @@
 /**
- * The zone dial drawn around the big number: a 270-degree ring split into
+ * The zone dial drawn around the big number: a 210-degree arc split into
  * zone colors, the live zone lit and glowing, a dot that springs to the
  * live value, and (when the coach is on this metric) the target band as a
  * white arc just inside the ring. A workout adds a time ring outside that
@@ -7,13 +7,17 @@
  *
  * Built once into an empty <svg> with buildRing, then moved each second
  * with updateRing. Angles run clockwise from the top; the ring spans
- * -135 to +135 degrees, open at the bottom.
+ * -105 to +105 degrees, open at the bottom. The arc is wider than it is
+ * tall (VIEW is about 3:2), so it fills a short, wide panel instead of
+ * sitting small in the middle of it.
  */
 
 const NS = 'http://www.w3.org/2000/svg';
 const C = 100;
 const R = 86;
-const SPAN = 270;
+const SPAN = 210;
+/** viewBox that just holds the arc, its time ring and the dot; about 3:2. */
+export const VIEW = '0 -2 200 134';
 const GAP = 1.6; // degrees between zone segments
 
 /** Zone colors, low to high. Heart rate uses the first four plus red. */
@@ -57,7 +61,7 @@ function el(tag, attrs, parent) {
  * @param {string[]} colors
  */
 export function buildRing(svg, zones, scale, colors) {
-  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.setAttribute('viewBox', VIEW);
   el('path', { class: 'zr-track', d: ringArc(-SPAN / 2, SPAN / 2) }, svg);
   const segs = zones.map((z, i) => {
     const a0 = ringAngle(Math.max(z.lo, scale[0]), scale) + (i ? GAP / 2 : 0);
