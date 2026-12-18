@@ -18,10 +18,12 @@
   <link rel="stylesheet" href="flair.css">
   <link rel="stylesheet" href="start.css">
   <link rel="stylesheet" href="legible.css">
+  <link rel="stylesheet" href="lab.css">
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/gauge-key.js"></script>
+  <script type="module" src="src/lab-boot.js"></script>
 </head>
 <body>
   <!--
@@ -100,6 +102,10 @@
       <!-- What each part of the dial means (gauge-key.js) -->
       <button id="key-btn" class="key-btn" aria-expanded="false" aria-controls="gauge-key" aria-label="What the dial shows">?</button>
       <div id="gauge-key" class="gauge-key" hidden></div>
+      <!-- Lab pieces, shown only when switched on (lab.js, glance-ui.js) -->
+      <button id="glance-btn" class="glance-btn">Test</button>
+      <div id="glance" class="glance" hidden aria-live="polite"></div>
+      <p id="lab-wind" class="lab-wind" hidden><b></b><small></small></p>
       <div id="tile-hr" class="tile">
         <div class="dialbox"><div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="dt-hr" class="dtag"></span><span id="hr" class="num">--</span><span class="unit">bpm</span><span id="dg-hr" class="dgap"></span><span id="db-hr" class="dband"></span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div></div>
         <div class="meta">
@@ -260,6 +266,13 @@
       <label>Peloton shows <input id="cal-mph" type="number" step="0.1" min="0" placeholder="mph"> mph at <input id="cal-watts" type="number" min="0" placeholder="watts"> watts</label>
       <label>Wheel circumference <input id="wheel-mm" type="number" value="2155" min="1500" max="2400"> mm</label>
       <button id="replay">Replay last saved ride</button>
+    </details>
+
+    <details class="settings lab">
+      <summary>Lab</summary>
+      <p class="hint">Experiments, off by default and kept out of the main design. Try one on a ride, then decide if it earns a place.</p>
+      <div id="lab-list"></div>
+      <p id="glance-last" class="hint"></p>
     </details>
 
     <details class="settings">
