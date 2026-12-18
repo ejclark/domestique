@@ -32,7 +32,7 @@ export const SIM_WIND_MPH = 8;
 export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
-  { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel under the dial, and ${PARTNER.name} as a cyan mark on the ring. Stands in until a friend's phone can join.` },
+  { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel under the dial, and ${PARTNER.name} as a cyan mark on the ring. Stands in when no friend's phone is linked.` },
   { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in a panel under the dial." },
 ];
 
