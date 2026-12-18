@@ -11,6 +11,8 @@
  *   partner group ride, with a pretend partner standing in for a rider who
  *           joined (partner.js): both riders' pillars in a panel under the
  *           dial (duo.js, duo-ui.js), and the partner's mark on the ring
+ *   link    group ride with a friend's phone, linked by scanning codes
+ *           (link.js, link-ui.js); a linked friend replaces the pretend one
  *
  * setupLab builds the switches; renderLab runs once a second from the
  * dial's render (dial-target.js).
@@ -20,6 +22,8 @@ import { speedFor, windCost } from './wind.js';
 import { partnerPacket, PARTNER } from './partner.js';
 import { createRoom, makePacket, readPacket } from './duo.js';
 import { renderDuo } from './duo-ui.js';
+import { peer } from './link.js';
+import { riderName } from './link-ui.js';
 
 const KEY = 'ride-coach:lab';
 /** The pretend headwind Simulate rides into, in mph. */
@@ -29,6 +33,7 @@ export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
   { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel under the dial, and ${PARTNER.name} as a cyan mark on the ring. Stands in until a friend's phone can join.` },
+  { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in a panel under the dial." },
 ];
 
 /** The switches as saved, every experiment off unless turned on. */
@@ -85,11 +90,28 @@ export function windReadout(live, sim) {
 
 /** This phone's group ride room; the pretend partner joins it like a phone would. */
 const room = createRoom('me');
+/** This phone's rider id on the link, new each time the page opens. */
+const PARTNER_ID = 'alex';
+const LINK_ID = `r${Math.random().toString(36).slice(2, 10)}`;
 
-/** Once a second: your packet and the partner's into the room, then the panel. */
+/** A linked friend's packets go into the room as they arrive. */
+peer.onMessage = (raw) => {
+  const p = readPacket(raw);
+  if (p && p.id !== 'me' && p.id !== PARTNER_ID) room.hear(p, Date.now());
+};
+
+/**
+ * Once a second: your packet into the room and out over the link, the
+ * pretend partner's when no friend is linked, then the panel.
+ */
 function renderGroup(live, coach, now = Date.now()) {
   room.hear(makePacket('me', 'You', live, coach.anchors, now), now);
-  room.hear(readPacket(partnerPacket(live, coach, now)), now);
+  if (peer.open) {
+    peer.send(JSON.stringify(makePacket(LINK_ID, riderName(), live, coach.anchors, now)));
+    room.riders.delete(PARTNER_ID);
+  } else if (globalThis.document?.body?.dataset?.labPartner === 'on') {
+    room.hear(readPacket(partnerPacket(live, coach, now)), now);
+  }
   room.sweep(now);
   renderDuo(room, now);
 }
@@ -101,7 +123,9 @@ function renderGroup(live, coach, now = Date.now()) {
  */
 export function renderLab(live, coach) {
   const body = globalThis.document?.body;
-  if (body?.dataset?.labPartner === 'on' && coach) renderGroup(live, coach);
+  const group = body?.dataset?.labPartner === 'on' || peer.open;
+  if (body?.dataset) body.dataset.group = group ? 'on' : 'off';
+  if (group && coach) renderGroup(live, coach);
   if (body?.dataset?.labWind !== 'on') return;
   const el = document.getElementById('lab-wind');
   if (!el) return;

@@ -49,11 +49,11 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
    rider, the three pillars as columns. Your marker is the needle's colour,
    a partner's is cyan like their triangle on the ring. The note goes lime
    when everyone rides in your zone, because lime means on target. */
-body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
+body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
 /* With the panel taking height, shrink the dial a little so the readings
    under its ends stay inside the tile. */
-body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 75cqh); }
-body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .duo:not([hidden]) {
+body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 75cqh); }
+body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) {
   display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
 .duo-h, .duo-r { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
@@ -74,3 +74,28 @@ body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .duo:not([hid
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
 body:not([data-lab-partner="on"]) .lp-mark { display: none; }
+body[data-linked="true"] .lp-mark { display: none; }
+
+/* Group ride with a friend (link-ui.js): Host and Join under the Lab's
+   switches, shown only when that experiment is on. Unlink replaces them
+   once the phones are linked. */
+body:not([data-lab-link="on"]) #link { display: none; }
+.link { display: grid; gap: 8px; margin-top: 8px; }
+.link-name { display: grid; gap: 4px; font: 600 13px var(--font-text); color: var(--muted); }
+.link-name input { font: 600 16px var(--font-text); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); }
+.link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.link-btns button { flex: 1 1 0; min-height: 44px; }
+#link-off, body[data-linked="true"] #link-host, body[data-linked="true"] #link-join { display: none; }
+body[data-linked="true"] #link-off { display: block; }
+/* The linking sheet: one instruction, one big code. The code stays dark
+   on white whatever the theme, because cameras read that best. */
+.link-sheet { width: min(92vw, 420px); padding: 16px; border-radius: 18px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); }
+.link-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+.link-sheet h3 { margin: 0 0 4px; font: 700 20px var(--font-text); }
+.link-sheet p { margin: 0 0 12px; font: 600 15px var(--font-text); color: var(--muted); }
+.ls-qr svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.ls-cam { display: block; width: 100%; border-radius: 10px; background: #000; }
+.ls-cam[hidden], .ls-qr[hidden] { display: none; }
+.ls-paste { margin: 12px 0; }
+.ls-paste summary { font: 600 13px var(--font-text); color: var(--muted); cursor: pointer; }
+.ls-paste textarea { width: 100%; margin: 8px 0; font: 12px ui-monospace, monospace; }

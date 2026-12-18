@@ -277,8 +277,25 @@
       <summary>Lab</summary>
       <p class="hint">Experiments, off by default and kept out of the main design. Try one on a ride, then decide if it earns a place.</p>
       <div id="lab-list"></div>
+      <div id="link" class="link">
+        <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>
+        <div class="link-btns"><button id="link-host">Host a ride</button><button id="link-join">Join a ride</button><button id="link-off">Unlink</button></div>
+        <p id="link-status" class="hint">Both phones need to be on the same Wi-Fi.</p>
+      </div>
       <p id="glance-last" class="hint"></p>
     </details>
+
+    <dialog id="link-sheet" class="link-sheet" aria-labelledby="ls-title">
+      <h3 id="ls-title">Group ride</h3>
+      <p id="ls-say"></p>
+      <div id="ls-qr" class="ls-qr" hidden></div>
+      <video id="ls-cam" class="ls-cam" playsinline muted hidden></video>
+      <details class="ls-paste"><summary>No camera? Paste a code</summary>
+        <textarea id="ls-code" rows="3" aria-label="Code from the other phone"></textarea>
+        <div class="link-btns"><button id="ls-use">Use this code</button><button id="ls-copy" hidden>Copy my code</button></div>
+      </details>
+      <div class="link-btns"><button id="ls-scan" hidden>Scan their reply</button><button id="ls-close">Close</button></div>
+    </dialog>
 
     <details class="settings">
       <summary>Event log</summary>
