@@ -25,13 +25,22 @@ body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .z
 /* All is the numbers lens: four live numbers, the equation as one slim row
    (the map itself lives in Focus), then this ride so far. The trend chart is
    the Trends view's job, so it stays there and the tiles keep their room. */
-body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; min-height: 30dvh; }
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; min-height: 22dvh; }
 body[data-riding="true"][data-view="all"] .chart,
 body[data-riding="true"][data-view="all"] #tile-out .om-plot,
 body[data-riding="true"][data-view="all"] #tile-out .om-hint { display: none; }
 body[data-riding="true"][data-view="all"] #tile-out { padding: 6px 10px !important; }
 body[data-riding="true"][data-view="all"] #session > span,
-body[data-riding="true"][data-view="all"] .mini > .stat { padding-top: 4px; padding-bottom: 4px; }
+/* Each "so far" group is one row, so the stop button stays on screen. Labels
+   wrap onto a second line rather than being cut off on a narrow phone. */
+body[data-riding="true"][data-view="all"] #session { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+body[data-riding="true"][data-view="all"] .mini { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+body[data-riding="true"][data-view="all"] .mini > .stat,
+body[data-riding="true"][data-view="all"] #session > span { padding: 4px 2px; }
+body[data-riding="true"][data-view="all"] .mini .v,
+body[data-riding="true"][data-view="all"] #session b { font-size: clamp(14px, 2.2dvh, 19px); }
+body[data-riding="true"][data-view="all"] .mini .k,
+body[data-riding="true"][data-view="all"] #session small { font-size: 9px; letter-spacing: 0.04em; white-space: normal; line-height: 1.15; overflow: visible; }
 body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
 body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
 body[data-riding="true"][data-view="trend"] #tile-out,
