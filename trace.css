@@ -48,3 +48,8 @@ body[data-riding="true"][data-view="focus"] #gauge-key,
 body[data-riding="true"][data-view="focus"] #glance-btn,
 body[data-riding="true"][data-view="focus"] #plan-strip { display: none !important; }
 body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: auto; }
+body[data-riding="true"][data-view="focus"] .tiles,
+body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: auto; }
+/* With no dial to sit on, Lab lines take their own row above the group panel. */
+body[data-riding="true"][data-view="focus"] .lab-chips { position: static; max-width: none; padding: 0 6px; }
+body[data-riding="true"][data-view="focus"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
