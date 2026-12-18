@@ -125,6 +125,7 @@ export class Workout {
   }
 
   restoreBand(now) {
+    if (this.coach) this.coach.ceilingOnly = false;
     if (!this.saved || !this.coach) return;
     this.coach.retarget(this.saved.low, this.saved.high, now);
     this.onBand();
@@ -146,6 +147,7 @@ export class Workout {
     }
     const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
+    this.coach.ceilingOnly = step.kind === 'rest';
     this.coach.retarget(lo, hi, now);
     this.onBand();
     this.offered = new Set();

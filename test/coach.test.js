@@ -95,3 +95,11 @@ test('no correction without a reading', () => {
   const c = new Coach({ mode: 'hr', low: 150, high: 160 });
   assert.deepEqual(run(c, 0, 90, { hr: null, watts: 150 }), []);
 });
+
+test('during a rest, riding under the band gets no "push", over it still gets "ease"', () => {
+  const c = new Coach({ mode: 'power', low: 80, high: 110 });
+  c.ceilingOnly = true;
+  assert.deepEqual(run(c, 0, 120, { hr: 120, watts: 45 }), []);
+  const over = run(c, 121, 200, { hr: 120, watts: 160 });
+  assert.match(over[0].cue, /^Ease/);
+});

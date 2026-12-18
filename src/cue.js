@@ -12,7 +12,7 @@ export function statusCue({ hr, watts, rpm, mph }) {
   const parts = [];
   if (hr) parts.push(`Heart rate ${Math.round(hr)}`);
   if (watts !== null && watts !== undefined) parts.push(`${Math.round(watts)} watts`);
-  if (rpm) parts.push(`cadence ${Math.round(rpm)}`);
+  if (rpm) parts.push(`Cadence ${Math.round(rpm)}`);
   if (mph) parts.push(`${Math.round(mph)} miles an hour`);
   if (!parts.length) return 'No sensor data yet.';
   return parts.join('. ') + '.';

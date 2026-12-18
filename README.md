@@ -292,6 +292,36 @@ The sensors also broadcast ANT+, so the Edge 530 keeps recording as usual.
    hidden, and `speech-start` only appears if a cue actually played.
 3. Is the cue audible over wind through bone-conduction headphones?
 
+### Replay harness: test the coach before anyone rides
+
+`tools/replay/` rides the real coach, voice traffic control and workout on a
+virtual clock, one reading a second, and keeps every line it tried to say.
+The riders are simulated people with habits, so a change to the coach can be
+checked against all of them in a minute:
+
+| rider | habit |
+| --- | --- |
+| steady | does what's asked |
+| eager | goes 12% over on intervals and rides rests hard |
+| fader | fades through each interval, heart rate drifts up |
+| lagger | slow to change pace, a touch under on intervals |
+| stopper | stops for 30 s mid-ride |
+| noisy | power jumps around stroke to stroke |
+| ignorer | hears the coach and does nothing |
+
+```sh
+node tools/replay/run.mjs --all --plan vo2                 # one row per rider
+node tools/replay/run.mjs --all --opts '{"cueGapMs":30000}' # A/B a coach setting
+node tools/replay/run.mjs --persona fader --plan vo2       # what was said, and when
+node tools/replay/run.mjs --log ride.json --mode hr        # a saved ride log
+```
+
+Each row scores what a rider would feel: lines a minute, the busiest minute,
+share of time talking, lines dropped as too close together, time in band,
+how often a nudge got the rider back in the band within 30 s, and the longest
+stretch out of the band with nothing said. Pivots that hang on the reserve
+tank don't fire here, since the tank lives in the on-screen panel.
+
 ### Use it
 
 Open the deployed link in **Chrome on Android**. Tap each preflight row and
@@ -331,4 +361,5 @@ shows the commit it is running.
 - `src/preflight.js` — the start screen checklist: a sensor is ready only on real numbers
 - `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring
+- `tools/replay/` — the replay harness: `run.mjs` the command line, `replay.mjs` the engine and scoring, `riders.mjs` the simulated riders, `fake-dom.mjs` a stand-in page
 - `sw.js`, `manifest.webmanifest`, `icons/` — installable app; `tools/make-icons.py` draws the icons from the same mark as the start screen

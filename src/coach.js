@@ -40,6 +40,7 @@ export class Coach {
    */
   constructor({ mode = 'hr', low, high, opts = {} } = {}) {
     this.opts = { ...DEFAULTS, ...opts };
+    this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
     this.setBand(mode, low ?? DEFAULT_BAND[mode][0], high ?? DEFAULT_BAND[mode][1]);
     this.reset();
   }
@@ -183,6 +184,7 @@ export class Coach {
 
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
+    if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
     if (this.phase !== 'rolling' || zone === null) {
       this.outSince = null;
       return null;
