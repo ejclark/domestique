@@ -1,7 +1,7 @@
 /** Tests for the workout on the big dial: the gap to target and the step tag. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gap, gapText, dialTag } from '../src/dial-target.js';
+import { gap, gapText, dialTag, otherBand } from '../src/dial-target.js';
 
 test('gap: below, inside and above the band', () => {
   assert.deepEqual(gap(150, 162, 181), { dir: 'up', by: 12 });
@@ -30,4 +30,9 @@ test('dialTag: steady, a step, and the next step lined up', () => {
   assert.equal(soon.soon, true);
   assert.match(soon.text, /^Next \d+–\d+ · 0:05$/);
   assert.ok(soon.next);
+});
+
+test('the leading dial that is not coached names the coached target', () => {
+  assert.equal(otherBand({ mode: 'power', low: 80, high: 110, ceilingOnly: true }), 'power under 110 W');
+  assert.equal(otherBand({ mode: 'hr', low: 162, high: 181 }), 'heart rate 162–181 bpm');
 });

@@ -4,9 +4,11 @@
  * under it, a time ring around the dial that runs down with the step, and
  * the next step's band ghosted on the ring in its last seconds.
  *
- * Only the coached metric's dial (heart rate or power) carries this. When
- * that dial is the big panel, the workout panel below drops its own "now"
- * row (body data-dialed) and keeps the map: watch line, strip and next.
+ * Whichever dial leads (focus.js picks it by phase, or the rider's tap)
+ * carries the step, so the workout panel below drops its own "now" row
+ * (body data-dialed) and keeps the map: watch line, strip and next. The
+ * coached dial shows its gap; the other shows the coached target in words.
+ * In a rest, the heart rate dial says how fast it is coming down.
  *
  * The same target is drawn on the output map (output-map.js), so
  * renderDialTarget refreshes that too.
@@ -20,6 +22,8 @@ import { clock } from './metrics.js';
 import { soonMs, unitOf } from './instructions.js';
 import { updateRingTime } from './ring.js';
 import { renderOutputMap } from './output-map.js';
+import { focusHero, noteHr, recoveryText } from './focus.js';
+import { heroOn } from './hero.js';
 
 /**
  * Where a live value sits against the target band.
@@ -84,34 +88,61 @@ const set = (id, text) => {
 const TILE = { hr: 'tile-hr', power: 'tile-watts' };
 
 /**
- * Put the workout on the coached dial once a second.
- * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}, settling?: boolean}} coach
+ * The target line under a dial that isn't the coached one: the coached
+ * band in words, as a ceiling during a rest ("power under 110 W").
+ * @param {{mode: 'hr'|'power', low: number, high: number, ceilingOnly?: boolean}} coach
+ */
+export function otherBand(coach) {
+  const name = coach.mode === 'hr' ? 'heart rate' : 'power';
+  const unit = unitOf(coach.mode);
+  return coach.ceilingOnly ? `${name} under ${coach.high} ${unit}` : `${name} ${coach.low}–${coach.high} ${unit}`;
+}
+
+/**
+ * Once a second: bring the phase's lead metric up as the big dial, and put
+ * the workout on it.
+ * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}, settling?: boolean, ceilingOnly?: boolean}} coach
  * @param {import('./plan.js').Plan|null} plan
  * @param {{hr: number|null, watts: number|null}} live
+ * @param {number} [now] ms
  */
-export function renderDialTarget(coach, plan, live) {
+export function renderDialTarget(coach, plan, live, now = Date.now()) {
   const mode = coach.mode;
   const other = mode === 'hr' ? 'power' : 'hr';
   const anchor = coach.anchors[mode];
+  const step = plan && !plan.done ? plan.current() : null;
+  const hero = focusHero(step, mode);
+  if (document.body.dataset.riding === 'true') heroOn(hero, true);
+  const fall = noteHr(now, live.hr);
+  const drop = step?.kind === 'rest' ? fall : null;
   const tag = dialTag(plan, mode, anchor);
   const g = gap(mode === 'hr' ? live.hr : live.watts, coach.low, coach.high);
 
   const tile = $(TILE[mode]);
+  const recovering = mode === 'hr' && drop && g && g.dir !== 'up';
   if (tile) {
     tile.dataset.kind = tag.kind;
     tile.dataset.soon = String(tag.soon);
-    tile.dataset.gap = !g ? '' : coach.settling && g.dir !== 'in' ? 'settling' : g.dir;
+    tile.dataset.gap = !g ? '' : recovering || (coach.settling && g.dir !== 'in') ? 'settling' : g.dir;
   }
-  const off = $(TILE[other]);
-  if (off) delete off.dataset.gap;
-  set(`dt-${mode}`, tag.text);
-  set(`dg-${mode}`, gapText(g, mode, coach.settling));
+  set(`dt-${mode}`, hero === mode ? tag.text : '');
+  set(`dg-${mode}`, recovering ? recoveryText(drop) : gapText(g, mode, coach.settling));
   set(`db-${mode}`, `target ${coach.low}–${coach.high}`);
-  for (const k of ['dt', 'dg', 'db']) set(`${k}-${other}`, '');
+
+  const off = $(TILE[other]);
+  const lead = hero === other;
+  if (off) {
+    off.dataset.kind = tag.kind;
+    off.dataset.soon = String(lead && tag.soon);
+    off.dataset.gap = lead && other === 'hr' && drop ? 'settling' : '';
+  }
+  set(`dt-${other}`, lead ? tag.text : '');
+  set(`dg-${other}`, lead && other === 'hr' ? recoveryText(drop) : '');
+  set(`db-${other}`, lead ? otherBand(coach) : '');
 
   const scale = (lo, hi) => [lo / anchor, hi / anchor];
-  updateRingTime($(`zr-${mode}`), tag.frac, tag.next ? scale(...tag.next) : null);
-  updateRingTime($(`zr-${other}`), null, null);
-  document.body.dataset.dialed = String(document.body.dataset.hero === mode);
+  updateRingTime($(`zr-${hero}`), tag.frac, hero === mode && tag.next ? scale(...tag.next) : null);
+  updateRingTime($(`zr-${hero === mode ? other : mode}`), null, null);
+  document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
 }

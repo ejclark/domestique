@@ -124,7 +124,7 @@ export class Coach {
     if (this.mode !== 'hr' || (zone !== 'below' && zone !== 'above') || v === null) return false;
     if (this.bandAt === null || now - this.bandAt > this.opts.settleMs) return false;
     const was = this.trail[0];
-    if (was === undefined) return false;
+    if (was === undefined) return true; // no reading yet (ride start): give it time
     return zone === 'above' ? v < was : v > was;
   }
 

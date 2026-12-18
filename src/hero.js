@@ -1,6 +1,7 @@
 /**
  * The Focus view's big panel: heart rate or power, one number huge on its
- * zone dial. Tap it (or the small heart rate tile) to swap the two.
+ * zone dial. Each phase picks which (focus.js); tap it (or the small heart
+ * rate tile) to swap the two until the next step.
  * Cadence and resistance live on the output map (output-map.js) beside it.
  *
  * This module also fills the explaining numbers the All view shows: time in
@@ -13,6 +14,7 @@
 import { renderStroke } from './stroke.js';
 import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
+import { pickHero, resetFocus } from './focus.js';
 
 export { noteStroke, demoStroke } from './stroke.js';
 export const HEROES = ['hr', 'power'];
@@ -47,6 +49,7 @@ export function resetHero() {
   miles = 0;
   lastAt = null;
   resetZones();
+  resetFocus();
 }
 
 /** Mark which tile is the big panel (body data-hero plus an is-hero class the layout keys on). @param {string} hero */
@@ -56,15 +59,24 @@ function markHero(hero) {
 }
 
 /**
- * Bring a tile up as the big panel, as a ride starts on the coached metric.
+ * Bring a tile up as the big panel: at a ride's start, and when a new
+ * phase leads with another metric (focus.js).
  * @param {string} hero
+ * @param {boolean} [animate] play the rise-in, for a change mid-ride
  */
-export function heroOn(hero) {
-  if (HEROES.includes(hero)) markHero(hero);
+export function heroOn(hero, animate = false) {
+  if (!HEROES.includes(hero) || document.body.dataset.hero === hero) return;
+  markHero(hero);
+  if (!animate) return;
+  const tile = $(TILE[hero]);
+  tile?.classList.remove('hero-enter');
+  void tile?.offsetWidth; // restart the animation
+  tile?.classList.add('hero-enter');
 }
 
 /**
- * Wire taps: the big panel cycles, a small tile comes up.
+ * Wire taps: the big panel cycles, a small tile comes up. A tap is the
+ * rider's pick, and holds until the workout's next step (focus.js).
  * @param {string} initial hero to start on
  */
 export function setupHero(initial) {
@@ -74,12 +86,10 @@ export function setupHero(initial) {
     $(id)?.addEventListener('click', () => {
       if (document.body.dataset.view !== 'focus' || document.body.dataset.riding !== 'true') return;
       const cur = document.body.dataset.hero;
-      markHero(hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero);
+      const next = hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero;
+      pickHero(next);
+      heroOn(next, true);
       buzz('ui');
-      const tile = $(TILE[document.body.dataset.hero]);
-      tile?.classList.remove('hero-enter');
-      void tile?.offsetWidth;
-      tile?.classList.add('hero-enter');
     });
   }
 }

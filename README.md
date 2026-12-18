@@ -230,11 +230,19 @@ body) and the output map (how your legs are making the power). **All** adds
 the cadence and speed tiles and a "this ride so far" row: can hold, load,
 ride vs FTP, VO2 work, breathing and the stroke. **Trends** is history.
 
+In Focus the lead metric follows the phase (`src/focus.js`): a rest is
+about recovery, so heart rate takes the big dial with "Down 14 bpm in
+30 s" and power shows as a ceiling ("power under 110 W"); other steps lead
+with the coached metric. Tap a tile to lead with it until the next step.
+Heart rate that is already heading toward a new target reads "Coming
+down" in calm blue, never red.
+
 The output map (`src/output-map.js`) draws the equation behind power:
 watts = torque × 2π × rpm / 60. Across is cadence, up is resistance (torque
 at the crank, which the Peloton knob sets). Points of equal power make a
 curve, so the watts target is a green curved stripe; your dot and a 20 s
-trail show where your legs are. Above it the equation reads "97 rpm × 23
+trail show where your legs are, with a crosshair to its cadence and
+resistance on the labelled axes. Above it the equation reads "97 rpm × 23
 N·m = 230 W", and under it one line says which control closes the gap:
 "6 rpm faster, or add resistance" (spinning stays within 70 to 105 rpm;
 past that it suggests only resistance).
@@ -353,7 +361,7 @@ shows the commit it is running.
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
-- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/stroke.js` where in the pedal stroke power lands
+- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/stroke.js` where in the pedal stroke power lands
 - `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/dial-target.js` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
