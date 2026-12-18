@@ -210,3 +210,15 @@ body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] { display:
 body[data-riding="true"][data-view="focus"] #tile-out { transition: opacity 0.5s, filter 0.5s; }
 body[data-riding="true"][data-view="focus"] #tile-out[data-zone="in"],
 body[data-riding="true"][data-view="focus"] #tile-out[data-zone=""] { opacity: 0.6; filter: saturate(0.6); }
+
+/* Instrument cluster (Focus): the supporting pillars sit in the big dial's
+   lower corners, under the ends of its arc, like the smaller gauges beside
+   a car's speedometer. One panel answers "now" and "how are my systems";
+   the map below gets the room the old row took. */
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(0, 3fr) minmax(130px, 2fr); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero { grid-row: 1; }
+body[data-riding="true"][data-view="focus"] .pillars { grid-row: 1; align-self: end; z-index: 2; display: flex; justify-content: space-between; gap: 0; padding: 0 8px 8px; pointer-events: none; }
+body[data-riding="true"][data-view="focus"] .pillar { pointer-events: auto; width: min(27%, 118px); padding: 4px 2px 5px; background: color-mix(in srgb, var(--bg, #0b0f1a) 55%, transparent); border-color: transparent; backdrop-filter: blur(2px); }
+body[data-riding="true"][data-view="focus"] .pillar[data-act="true"] { border-color: var(--warn); }
+body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"]::before { display: none; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { --w: min(100cqw, calc(100cqh * 1.38)); }
