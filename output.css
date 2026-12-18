@@ -22,7 +22,16 @@ body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-
 body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .zlabel { display: none !important; }
 
 /* All: every tile, the map across the bottom, then this ride so far */
-body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: 1fr 1fr 1.3fr; }
+/* All is the numbers lens: four live numbers, the equation as one slim row
+   (the map itself lives in Focus), then this ride so far. The trend chart is
+   the Trends view's job, so it stays there and the tiles keep their room. */
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; min-height: 30dvh; }
+body[data-riding="true"][data-view="all"] .chart,
+body[data-riding="true"][data-view="all"] #tile-out .om-plot,
+body[data-riding="true"][data-view="all"] #tile-out .om-hint { display: none; }
+body[data-riding="true"][data-view="all"] #tile-out { padding: 6px 10px !important; }
+body[data-riding="true"][data-view="all"] #session > span,
+body[data-riding="true"][data-view="all"] .mini > .stat { padding-top: 4px; padding-bottom: 4px; }
 body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
 body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
 body[data-riding="true"][data-view="trend"] #tile-out,
