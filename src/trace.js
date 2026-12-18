@@ -29,7 +29,7 @@ export const COLOR = { power: '#ffb020', hr: '#ff4d6d', rpm: '#c8d3e6' };
 const NAME = { power: 'POWER', hr: 'HEART RATE', rpm: 'CADENCE' };
 const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
-const PLOT = { x0: 12, x1: 352, label: 388 };
+const PLOT = { x0: 12, x1: 342, label: 390 };
 const LANES = { power: [104, 196], hr: [206, 262], rpm: [272, 302] };
 const OK = '#a8d936';
 const ACT = '#ffb020';
@@ -179,7 +179,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     }
     text('label', m, PLOT.x0 + 6, top + 13, 11, NAME[m], { cls: 'tr-lname', color: COLOR[m] });
     // Its own scale on the right: top and bottom of the lane, and FTP.
-    const ticks = m === 'power' ? [sc[1], ftp] : [sc[1], sc[0]];
+    const ticks = m === 'power' ? [sc[1], ftp, sc[0]] : [sc[1], sc[0]];
     for (const v of ticks) {
       const y = yAt(m, v, sc);
       text('label', m, PLOT.label, Math.min(bottom, Math.max(top + 9, y + 4)), 11, m === 'power' && v === ftp ? `FTP ${v}` : v, { cls: 'tr-scale', anchor: 'end' });
