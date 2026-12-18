@@ -1,6 +1,6 @@
 /**
- * Live trend chart: the last 10 minutes of heart rate and power on one
- * canvas, each on its own scale, with the coach's band shaded behind the
+ * Live trend chart: the last 10 minutes of heart rate and power, each in
+ * its own lane with its own scale, the coach's band shaded behind the
  * metric it's coaching. Redrawn once a second, not every frame.
  */
 
@@ -110,11 +110,10 @@ export class LiveChart {
     if (maxHr) this.maxHr = maxHr;
   }
 
-  /** Faint heart rate zone stripes, labeled at the right edge. */
+  /** Faint heart rate zone stripes, labeled at the left edge. */
   zoneStripes(g, range, w, h) {
     if (!this.maxHr) return;
     g.font = '10px system-ui, sans-serif';
-    g.textAlign = 'right';
     HR_ZONES.forEach((z, i) => {
       const lo = Math.max(z.lo * this.maxHr, range[0]);
       const hi = Math.min(z.hi * this.maxHr, range[1]);
@@ -124,11 +123,16 @@ export class LiveChart {
       g.fillStyle = HR_COLORS[i] + '14';
       g.fillRect(0, top, w, bottom - top);
       g.fillStyle = HR_COLORS[i] + '99';
-      if (bottom - top > 12) g.fillText(`Z${i + 1}`, w - 4, bottom - 3);
+      // left edge: the newest point lives at the right, so labels stay clear of it
+      if (bottom - top > 12 && bottom > 22) g.fillText(`Z${i + 1}`, 6, bottom - 3);
     });
-    g.textAlign = 'left';
   }
 
+  /**
+   * Two lanes, each with its own scale, so no line sits on another's
+   * numbers: heart rate on top over its zone stripes, power below with
+   * its watts. The right gutter holds each lane's scale.
+   */
   draw() {
     const c = this.canvas;
     const dpr = globalThis.devicePixelRatio || 1;
@@ -148,42 +152,72 @@ export class LiveChart {
     const b = this.band;
     const hrRange = rangeFor(hrs, [90, 180], b?.mode === 'hr' ? [b.low, b.high] : null);
     const wRange = rangeFor(watts, [0, 250], b?.mode === 'power' ? [b.low, b.high] : null);
+    const expected = expectedHr(this.points);
+    const drifting = !!expected && hrs.some((v, i) => v !== null && expected[i] !== null && v > expected[i]);
 
-    // minute grid lines
-    g.strokeStyle = COLORS.grid;
-    g.lineWidth = 1;
-    for (let m = 1; m < this.windowSec / 60; m++) {
-      const x = Math.round(w - (m * 60 * w) / this.windowSec) + 0.5;
+    const head = 20;
+    const gap = 8;
+    const gutter = 34;
+    const pw = w - gutter;
+    const hrH = Math.round((h - head - gap) * 0.55);
+    const wH = h - head - gap - hrH;
+    const lanes = [
+      { top: head, h: hrH, range: hrRange, name: 'HEART RATE', unit: 'bpm', color: COLORS.hr },
+      { top: head + hrH + gap, h: wH, range: wRange, name: 'POWER', unit: 'W', color: COLORS.power },
+    ];
+
+    for (const [i, lane] of lanes.entries()) {
+      g.save();
+      g.translate(0, lane.top);
       g.beginPath();
-      g.moveTo(x, 0);
-      g.lineTo(x, h);
-      g.stroke();
+      g.rect(0, 0, w, lane.h);
+      g.clip();
+      g.fillStyle = 'rgba(255, 255, 255, 0.025)';
+      g.fillRect(0, 0, pw, lane.h);
+      // minute grid lines
+      g.strokeStyle = COLORS.grid;
+      g.lineWidth = 1;
+      for (let m = 1; m < this.windowSec / 60; m++) {
+        const x = Math.round(pw - (m * 60 * pw) / this.windowSec) + 0.5;
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x, lane.h);
+        g.stroke();
+      }
+      if (i === 0) this.zoneStripes(g, hrRange, pw, lane.h);
+      if (b && (b.mode === 'hr') === (i === 0)) {
+        const top = yFor(b.high, ...lane.range, lane.h);
+        g.fillStyle = COLORS.band;
+        g.fillRect(0, top, pw, yFor(b.low, ...lane.range, lane.h) - top);
+      }
+      if (i === 0) {
+        this.drift(hrs, expected, hrRange, pw, lane.h);
+        this.line(hrs, hrRange, COLORS.hr, pw, lane.h, 2.5);
+      } else {
+        this.line(watts, wRange, COLORS.power, pw, lane.h, 2);
+      }
+      // the lane's own name and scale
+      g.font = '600 10px system-ui, sans-serif';
+      g.fillStyle = lane.color;
+      g.fillText(`${lane.name} · ${lane.unit}`, 6, 13);
+      g.font = '11px system-ui, sans-serif';
+      g.fillStyle = COLORS.label;
+      g.textAlign = 'right';
+      g.fillText(String(lane.range[1]), w - 4, 11);
+      g.fillText(String(lane.range[0]), w - 4, lane.h - 3);
+      g.textAlign = 'left';
+      g.restore();
     }
-
-    this.zoneStripes(g, hrRange, w, h);
-
-    if (b) {
-      const range = b.mode === 'hr' ? hrRange : wRange;
-      const top = yFor(b.high, ...range, h);
-      g.fillStyle = COLORS.band;
-      g.fillRect(0, top, w, yFor(b.low, ...range, h) - top);
-    }
-
-    this.drift(hrs, expectedHr(this.points), hrRange, w, h);
-    this.line(watts, wRange, COLORS.power, w, h, 1.5);
-    this.line(hrs, hrRange, COLORS.hr, w, h, 2.5);
 
     g.font = '12px system-ui, sans-serif';
-    g.fillStyle = COLORS.hr;
-    g.fillText('heart rate', 6, 14);
-    g.fillStyle = COLORS.power;
-    g.fillText('power', 74, 14);
-    g.fillStyle = 'rgba(255, 77, 109, 0.8)';
-    g.fillText('▮ HR above usual', 120, 14);
     g.fillStyle = COLORS.label;
-    g.textAlign = 'right';
-    g.fillText(`HR zones · last ${this.windowSec / 60} min`, w - 6, 14);
-    g.textAlign = 'left';
+    g.fillText(`last ${this.windowSec / 60} min`, 6, 14);
+    if (drifting) {
+      g.fillStyle = 'rgba(255, 77, 109, 0.85)';
+      g.textAlign = 'right';
+      g.fillText('▮ heart rate higher than usual for this power', w - 6, 14);
+      g.textAlign = 'left';
+    }
   }
 
   /**

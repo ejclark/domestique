@@ -84,8 +84,11 @@ export function renderEffort(gauge, coach, value, zone) {
   document.body.dataset.mode = coach.mode;
   gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor, value, zone });
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';
-  $('effort-pct').textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
-  $('effort-band').textContent = coach.mode === 'hr' ? 'target · % max HR' : 'target · % FTP'; // the band itself is in the workout panel
+  // "118% FTP" on the big number, its watts beside it, so the percent says what it's a percent of
+  const pctEl = $('effort-pct');
+  pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
+  pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
+  $('effort-band').textContent = `target ${coach.low}–${coach.high} ${unit}`;
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100

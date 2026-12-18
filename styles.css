@@ -498,3 +498,10 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .fit-pick { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .fit-pick input { font: inherit; font-weight: 400; color: var(--muted); }
 .fit-use { margin-top: 4px; width: 100%; min-height: 48px; font-weight: 700; }
+/* Training load: a thin bar toward 100 (an hour at FTP), ticks at the light / medium edges (20, 50) */
+.load-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, transparent 19.5%, rgba(255,255,255,0.18) 19.5% 20.5%, transparent 20.5% 49.5%, rgba(255,255,255,0.18) 49.5% 50.5%, transparent 50.5%), rgba(255, 255, 255, 0.06); }
+.load-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--l, 0) * 1%); background: #22d3ee; box-shadow: 0 0 6px rgba(34, 211, 238, 0.5); transition: width 0.9s ease; }
+/* The effort percent names what it's a percent of, small and muted after the number */
+.effort-pct::after { content: ' ' attr(data-of); font-size: 12px; font-weight: 700; letter-spacing: 0; -webkit-text-fill-color: var(--muted); }
+/* The plan chip is plan news, not an alarm: cyan (plan) with no glow; the arrow shows which way */
+.level-chip[data-dir="up"], .level-chip[data-dir="down"] { color: var(--accent); border: 1px solid transparent; background: rgba(34, 211, 238, 0.12); box-shadow: none; }

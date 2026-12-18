@@ -5,8 +5,8 @@
  * peak force, and the top and bottom dead spots where power turns positive
  * and negative. When they arrive, the big power panel draws the power arc
  * and a peak dot, with a faint guide where riders usually peak (about 80 to
- * 120 degrees past the top), as a small chip that only shows while angles
- * arrive. Settings says what the pedals do send, so you know it's the
+ * 120 degrees past the top), as a Lab readout that only shows while angles
+ * arrive and the Pedal stroke experiment is on. Settings says what the pedals do send, so you know it's the
  * pedals and not the app.
  *
  * Angles are crank degrees: 0 at the top, increasing with the pedal stroke.
@@ -65,6 +65,18 @@ export function sendsText(fields) {
   return `Your pedals send power${got.length ? `, ${got.join(', ')}` : ''} over Bluetooth, but no stroke angles.`;
 }
 
+/**
+ * The stroke chip's words: where the push peaks, and whether that's in the
+ * usual range, so the number has something to be judged against.
+ * @param {number|undefined} angle
+ */
+export function strokeNote(angle) {
+  if (angle === undefined) return 'pedal stroke';
+  const [lo, hi] = PEAK_GUIDE;
+  const verdict = angle >= lo && angle <= hi ? 'in the usual range' : angle > hi ? 'later than most' : 'earlier than most';
+  return `push peaks ${angle}° past top · ${verdict} (${lo}–${hi}°)`;
+}
+
 /** Draw the crank circle (once a second, from the hero renderer). @param {number} now */
 export function renderStroke(now = Date.now()) {
   const svg = $('m-stroke');
@@ -77,7 +89,8 @@ export function renderStroke(now = Date.now()) {
     if (sendsEl.textContent !== text) sendsEl.textContent = text;
   }
   if (!svg || !chip || !note) return;
-  chip.hidden = !fresh;
+  const labOn = globalThis.document?.body?.dataset?.labStroke === 'on';
+  chip.hidden = !fresh || !labOn; // a Lab experiment: shows only once switched on
   svg.dataset.live = fresh ? 'true' : 'false';
   if (!fresh) return;
   const { maxAngle, topDead, bottomDead } = last;
@@ -89,7 +102,7 @@ export function renderStroke(now = Date.now()) {
     peak.setAttribute('cy', y.toFixed(2));
     svg.dataset.peak = maxAngle >= PEAK_GUIDE[0] && maxAngle <= PEAK_GUIDE[1] ? 'in' : 'out';
   }
-  note.textContent = maxAngle !== undefined ? `push peaks ${maxAngle}° past top` : 'pedal stroke';
+  note.textContent = strokeNote(maxAngle);
 }
 
 /**

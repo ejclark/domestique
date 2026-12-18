@@ -36,3 +36,11 @@ test('the note names what the pedals send when no angles come', () => {
 test('demo peak drifts late on a grind', () => {
   assert.ok(demoStroke(0, 64).maxAngle > demoStroke(0, 90).maxAngle + 20);
 });
+
+test('the stroke note judges the peak against the usual range', async () => {
+  const { strokeNote } = await import('../src/stroke.js');
+  assert.equal(strokeNote(100), 'push peaks 100° past top · in the usual range (80–120°)');
+  assert.equal(strokeNote(135), 'push peaks 135° past top · later than most (80–120°)');
+  assert.equal(strokeNote(60), 'push peaks 60° past top · earlier than most (80–120°)');
+  assert.equal(strokeNote(undefined), 'pedal stroke');
+});

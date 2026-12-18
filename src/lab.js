@@ -11,6 +11,8 @@
  *   partner group ride, with a pretend partner standing in for a rider who
  *           joined (partner.js): both riders' pillars in a panel under the
  *           dial (duo.js, duo-ui.js), and the partner's mark on the ring
+ *   stroke  pedal stroke: where in the stroke you push hardest (stroke.js),
+ *           moved here from Data after a new rider couldn't read it (Dec 18)
  *   link    group ride with a friend's phone, linked by scanning codes
  *           (link.js, link-ui.js); a linked friend replaces the pretend one
  *
@@ -34,6 +36,7 @@ export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
   { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel in Focus and Lab. Stands in when no friend's phone is linked.` },
+  { id: 'stroke', name: 'Pedal stroke', purpose: 'Where in each pedal stroke you push hardest, in degrees past the top. The green arc is where most riders peak, about 80 to 120 degrees. Shows only with pedals that send stroke angles, or in Simulate.' },
   { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in a panel in Focus and Lab." },
 ];
 
