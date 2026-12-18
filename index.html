@@ -9,6 +9,7 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="output.css">
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
@@ -79,20 +80,12 @@
       <div id="tile-hr" class="tile">
         <div class="dialbox"><div class="dial"><svg id="zr-hr" class="zring" aria-hidden="true"></svg><span id="dt-hr" class="dtag"></span><span id="hr" class="num">--</span><span class="unit">bpm</span><span id="dg-hr" class="dgap"></span><span id="db-hr" class="dband"></span><span class="zlabel"><b id="zk-hr"></b><span id="zn-hr" class="zn"></span></span></div></div>
         <div class="meta">
-          <div class="zrow"><div id="zb-hr" class="zbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small id="zt-hr" class="mnote">time in zones</small></div>
-          <div class="mchips"><span><b id="m-breath">--</b><small>breaths/min</small></span><span><b id="m-drift">--</b><small>HR drift</small></span></div></div>
+          <div class="zrow"><div id="zb-hr" class="zbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small id="zt-hr" class="mnote">time in zones</small></div></div>
       </div>
       <div id="tile-watts" class="tile">
         <div class="dialbox"><div class="dial"><svg id="zr-power" class="zring" aria-hidden="true"></svg><span id="dt-power" class="dtag"></span><span id="watts" class="num">--</span><span class="unit">watts 3s</span><span id="dg-power" class="dgap"></span><span id="db-power" class="dband"></span><span id="balance" class="split"></span><span class="lr" aria-hidden="true"></span><span id="lr-short" class="lrs"></span><span class="zlabel"><b id="zk-power"></b><span id="zn-power" class="zn"></span></span></div></div>
         <div class="meta">
-          <div class="zrow"><div id="zb-power" class="zbar z7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="zt-power" class="mnote">time in zones</small></div>
-          <div class="mchips">
-            <span class="reserve"><b id="m-hold">--</b><small>can hold</small><span id="tank" class="tank" role="img" aria-label="Reserve above FTP"><i></i></span><i id="m-reserve" class="sr"></i></span>
-            <span title="Training load so far. An hour flat out at FTP scores 100."><b id="m-tss">--</b><small id="m-load">load</small></span>
-            <span title="How hard the whole ride has been, against your FTP."><b id="m-if">--</b><small>ride vs FTP</small></span>
-            <span class="vo2"><b id="m-vo2">0:00</b><small>VO2<em id="m-vo2-last"></em></small></span>
-            <span id="chip-stroke" class="stroke" hidden><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg><small id="m-stroke-note">peak</small></span>
-          </div></div>
+          <div class="zrow"><div id="zb-power" class="zbar z7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="zt-power" class="mnote">time in zones</small></div></div>
       </div>
       <div id="tile-rpm" class="tile"><span id="rpm" class="num">--</span><span class="unit">rpm</span>
         <div class="meta"><span class="mtrack"><i class="mtrack-band"></i><i class="mtrack-dot"></i></span><small class="mnote">sweet spot 80 to 95</small>
@@ -101,6 +94,22 @@
       <div id="tile-mph" class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span>
         <div class="meta"><div class="mchips"><span><b id="m-dist">--</b><small>miles</small></span><span><b id="m-avgmph">--</b><small>avg mph</small></span></div></div>
       </div>
+      <!-- Output: power is cadence times resistance, as an equation and a map -->
+      <div id="tile-out" class="tile tile-out" title="Power is cadence times resistance (torque at the crank)">
+        <div class="om-eq"><span><b id="om-rpm">--</b><small>rpm</small></span><i>&times;</i><span><b id="om-nm">--</b><small>resistance N·m</small></span><i>=</i><span class="om-pw"><b id="om-w">--</b><small>watts</small></span></div>
+        <div class="om-plot"><svg id="om-map" class="om-map" aria-hidden="true"></svg><span class="om-ax om-y">&uarr; more resistance</span><span class="om-ax om-x">faster spin &rarr;</span></div>
+        <p id="om-hint" class="om-hint"></p>
+      </div>
+    </section>
+
+    <!-- This ride so far: the session lens (All view) -->
+    <section id="session" class="session mchips ride-only" aria-label="This ride so far">
+      <span class="reserve"><b id="m-hold">--</b><small>can hold</small><span id="tank" class="tank" role="img" aria-label="Reserve above FTP"><i></i></span><i id="m-reserve" class="sr"></i></span>
+      <span title="Training load so far. An hour flat out at FTP scores 100."><b id="m-tss">--</b><small id="m-load">load</small></span>
+      <span title="How hard the whole ride has been, against your FTP."><b id="m-if">--</b><small>ride vs FTP</small></span>
+      <span class="vo2"><b id="m-vo2">0:00</b><small>VO2<em id="m-vo2-last"></em></small></span>
+      <span id="chip-stroke" class="stroke" hidden><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg><small id="m-stroke-note">peak</small></span>
+      <span><b id="m-breath">--</b><small>breaths/min</small></span>
     </section>
 
     <!-- Workout panel: what to do now and how long is left, how you're doing

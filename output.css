@@ -1,0 +1,58 @@
+/*
+ * Grouping by lens, and the output map.
+ *
+ * Focus answers "what do I do this second": the target dial, how your legs
+ * are making the power (the output map: cadence x resistance), and what it
+ * costs your body (heart rate). The ride-so-far numbers (load, ride vs FTP,
+ * can hold, VO2, breathing) are a different lens and live in All.
+ */
+
+/* Focus: big dial, then one row of two: body and output */
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) minmax(128px, 26dvh); }
+body[data-riding="true"][data-view="focus"] #tile-rpm,
+body[data-riding="true"][data-view="focus"] #tile-mph,
+body[data-riding="true"][data-view="focus"] .session { display: none; }
+body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-watts { display: none; }
+body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-out { grid-column: 1 / -1; }
+/* The big dial carries the number, the target and the step; nothing under it */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .meta,
+body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs { display: none !important; }
+body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
+body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-rows: minmax(0, 1fr); }
+body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .zlabel { display: none !important; }
+
+/* All: every tile, the map across the bottom, then this ride so far */
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: 1fr 1fr 1.3fr; }
+body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
+body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
+body[data-riding="true"][data-view="trend"] #tile-out,
+body[data-riding="true"][data-view="trend"] .session { display: none; }
+.session { display: none; }
+body[data-riding="true"][data-view="all"] .session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.session > span { max-width: none; }
+.session b { font-size: clamp(16px, 2.6dvh, 22px); }
+
+/* Output map tile */
+.tile-out { display: none; justify-content: stretch; align-items: stretch; gap: 4px; padding: 8px 10px !important; cursor: default !important; }
+body[data-riding="true"] .tile-out { display: flex; }
+.om-eq { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.om-eq > span { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.om-eq b { font-size: clamp(18px, 3.2dvh, 28px); font-weight: 800; line-height: 1; }
+.om-eq small { margin-top: 2px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.om-eq i { font-style: normal; color: var(--muted); font-size: 16px; }
+.om-eq .om-pw b { color: #eafff3; }
+.om-plot { position: relative; flex: 1 1 0; min-height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--edge); overflow: hidden; }
+.om-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.om-ax { position: absolute; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; opacity: 0.75; }
+.om-y { top: 4px; left: 6px; }
+.om-x { bottom: 3px; right: 6px; }
+.om-sweet { fill: rgba(255, 255, 255, 0.045); }
+.om-iso { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.om-band { fill: color-mix(in srgb, var(--ok) 26%, transparent); stroke: var(--ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: d 0.6s; }
+.om-trail { fill: none; stroke: #22d3ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; vector-effect: non-scaling-stroke; }
+.om-dot { fill: #fff; stroke: #22d3ee; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px #22d3ee); transition: cx 0.9s ease-out, cy 0.9s ease-out; }
+.tile-out[data-zone="in"] .om-dot { stroke: var(--ok); filter: drop-shadow(0 0 5px var(--glow-ok)); }
+.tile-out[data-zone="below"] .om-dot { stroke: var(--warn); filter: drop-shadow(0 0 5px var(--glow-warn)); }
+.tile-out[data-zone="above"] .om-dot { stroke: var(--bad); filter: drop-shadow(0 0 5px var(--glow-bad)); }
+.om-hint { margin: 0; min-height: 1.2em; text-align: center; font-size: 13px; font-weight: 700; color: var(--warn); }
+.tile-out[data-zone="above"] .om-hint { color: var(--bad); }

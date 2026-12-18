@@ -1,17 +1,13 @@
 /**
- * The Focus view's big panel: one number huge, with the numbers that
- * explain it right underneath, so you can correct by feel mid-ride.
- * Tap the big panel to cycle heart rate, power, cadence and speed; tap a
- * small tile to bring it up.
+ * The Focus view's big panel: heart rate or power, one number huge on its
+ * zone dial. Tap it (or the small heart rate tile) to swap the two.
+ * Cadence and resistance live on the output map (output-map.js) beside it.
  *
- * - heart rate: zone dial (% of max in its zone line) and time in zones
- *   (zone-panel.js), drift, breathing (est.)
- * - power: zone dial (% of FTP and left/right split inside it), time in
- *   zones, then one row of chips: reserve above FTP with how long you can
- *   hold it, load so far in plain words, ride vs FTP, VO2 work, and the stroke only when the
- *   pedals send angles (stroke.js)
- * - cadence: a sweet-spot track (80 to 95 rpm) with a live marker, torque
- * - speed: distance and average speed this ride
+ * This module also fills the explaining numbers the All view shows: time in
+ * zones (zone-panel.js), breathing (est.), the ride-so-far chips (reserve
+ * above FTP and how long you can hold it, load in plain words, ride vs FTP,
+ * VO2 work, the stroke when the pedals send angles: stroke.js), the
+ * cadence sweet-spot track with torque, and distance and average speed.
  */
 
 import { renderStroke } from './stroke.js';
@@ -19,8 +15,8 @@ import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
 
 export { noteStroke, demoStroke } from './stroke.js';
-export const HEROES = ['hr', 'power', 'cadence', 'speed'];
-export const TILE = { hr: 'tile-hr', power: 'tile-watts', cadence: 'tile-rpm', speed: 'tile-mph' };
+export const HEROES = ['hr', 'power'];
+export const TILE = { hr: 'tile-hr', power: 'tile-watts' };
 const SWEET = [80, 95]; // rpm
 const CAD_SCALE = [50, 120];
 const $ = (id) => document.getElementById(id);

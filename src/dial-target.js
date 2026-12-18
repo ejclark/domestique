@@ -8,6 +8,9 @@
  * that dial is the big panel, the workout panel below drops its own "now"
  * row (body data-dialed) and keeps the map: watch line, strip and next.
  *
+ * The same target is drawn on the output map (output-map.js), so
+ * renderDialTarget refreshes that too.
+ *
  * The pure parts (gap, gapText, dialTag) are tested in node;
  * renderDialTarget fills the page.
  */
@@ -16,6 +19,7 @@ import { bandOf, stepName } from './plan.js';
 import { clock } from './metrics.js';
 import { soonMs, unitOf } from './instructions.js';
 import { updateRingTime } from './ring.js';
+import { renderOutputMap } from './output-map.js';
 
 /**
  * Where a live value sits against the target band.
@@ -106,4 +110,5 @@ export function renderDialTarget(coach, plan, live) {
   updateRingTime($(`zr-${mode}`), tag.frac, tag.next ? scale(...tag.next) : null);
   updateRingTime($(`zr-${other}`), null, null);
   document.body.dataset.dialed = String(document.body.dataset.hero === mode);
+  renderOutputMap(coach, plan, live, bandOf);
 }

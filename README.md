@@ -222,6 +222,23 @@ Before each step change you get a heads-up 10 s out ("Interval 2 of 3 in
 10 seconds, 212 to 240 watts") with a chime, three countdown ticks before
 an interval, and then a short "Go. 212 to 240 watts." when it starts.
 
+### Grouped by lens, and power as cadence × resistance
+
+Each view answers one question. **Focus** is "what do I do this second":
+the target dial on top, then one row with heart rate (what it costs your
+body) and the output map (how your legs are making the power). **All** adds
+the cadence and speed tiles and a "this ride so far" row: can hold, load,
+ride vs FTP, VO2 work, breathing and the stroke. **Trends** is history.
+
+The output map (`src/output-map.js`) draws the equation behind power:
+watts = torque × 2π × rpm / 60. Across is cadence, up is resistance (torque
+at the crank, which the Peloton knob sets). Points of equal power make a
+curve, so the watts target is a green curved stripe; your dot and a 20 s
+trail show where your legs are. Above it the equation reads "97 rpm × 23
+N·m = 230 W", and under it one line says which control closes the gap:
+"6 rpm faster, or add resistance" (spinning stays within 70 to 105 rpm;
+past that it suggests only resistance).
+
 ### Buzzes you can feel
 
 Each moment that matters also buzzes the phone, one pattern per meaning
@@ -299,6 +316,7 @@ shows the commit it is running.
 - `src/ble-parse.js` — GATT notification parsers
 - `src/rates.js` — cadence/speed from revolution counters, rolling averages
 - `src/sensors.js` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.js` the connect buttons and remembered devices
+- `src/output-map.js` — the cadence × resistance map and its hint; `output.css` the lens grouping and map styles
 - `src/voice.js` — speech output and chimes; `src/director.js` decides what gets said and when; `src/haptics.js` the buzz patterns
 - `src/cue.js` — cue wording
 - `src/ride-log.js` — on-device ride log
