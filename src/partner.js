@@ -63,10 +63,10 @@ export function compare(you, them) {
   const zt = zoneIndex(them.pct, 1, POWER_ZONES);
   const text = `${PARTNER.name} ${Math.round(them.pct * 100)}% · ${them.watts} W · HR ${Math.round((them.hr / PARTNER.maxHr) * 100)}%`;
   if (zy < 0 || zt < 0) return { text, note: '', together: false };
-  const apart = Math.abs(them.watts - you.watts);
+  const apart = Math.round(Math.abs(them.watts - you.watts));
   const d = zt - zy;
   const note = !d
-    ? `Together in Z${zy + 1}, though ${apart} W apart`
+    ? `Together in Z${zy + 1} · ${apart} W apart`
     : `${Math.abs(d)} zone${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'harder' : 'easier'} than you`;
   return { text, note, together: !d };
 }

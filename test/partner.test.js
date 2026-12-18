@@ -28,7 +28,8 @@ test('Compare says together by zone even when raw watts differ', () => {
   const c = compare({ pct: 1.1, watts: 220 }, { pct: 1.12, watts: 291, hr: 160 });
   assert.equal(c.together, true);
   assert.equal(c.text, 'Alex 112% · 291 W · HR 88%');
-  assert.equal(c.note, 'Together in Z5, though 71 W apart');
+  assert.equal(c.note, 'Together in Z5 · 71 W apart');
+  assert.equal(compare({ pct: 1.1, watts: 226.67 }, { pct: 1.12, watts: 291, hr: 160 }).note, 'Together in Z5 · 64 W apart');
   const d = compare({ pct: 1.1, watts: 220 }, { pct: 0.8, watts: 208, hr: 140 });
   assert.equal(d.together, false);
   assert.equal(d.note, '2 zones easier than you');
