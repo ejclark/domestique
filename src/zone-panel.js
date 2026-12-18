@@ -93,12 +93,12 @@ export function renderZones({ live, snap, coach, now }) {
   paint('hr', {
     tile: 'tile-hr', value: live.hr, anchor: maxHr, zones: HR_ZONES, colors: HR_COLORS,
     clock: hrClock, band: coach.mode === 'hr' ? band : null,
-    extra: live.hr ? ` · ${Math.round((live.hr / maxHr) * 100)}% max` : '',
+    extra: live.hr ? ` · now ${Math.round((live.hr / maxHr) * 100)}% max` : '',
   });
   paint('power', {
     tile: 'tile-watts', value: live.watts, anchor: ftp, zones: POWER_ZONES, colors: ZONE_COLORS,
     clock: powerClock, band: coach.mode === 'power' ? band : null,
-    extra: live.watts ? ` · ${Math.round((live.watts / ftp) * 100)}% FTP` : '',
+    extra: live.watts ? ` · now ${Math.round((live.watts / ftp) * 100)}% FTP` : '',
   });
 
   const pct = reserve.pct();
@@ -110,7 +110,9 @@ export function renderZones({ live, snap, coach, now }) {
   set('m-hold', holdText(live.watts, ftp, reserve));
   const { tss, ifactor } = stress(snap.np, ftp, snap.movingMs);
   set('m-tss', tss === null ? '--' : Math.round(tss).toString());
-  set('m-load', loadWord(tss) ? `${loadWord(tss)} load` : 'load');
+  set('m-load', loadWord(tss) ? `${loadWord(tss)} training load` : 'training load');
   set('m-if', ifactor === null ? '--' : `${Math.round(ifactor * 100)}%`);
   set('m-vo2', clock(vo2Ms()));
+  const vo2 = $('m-vo2');
+  if (vo2) vo2.dataset.zero = vo2Ms() > 0 ? 'false' : 'true'; // grey until there is some, so 0:00 doesn't read as an alert
 }

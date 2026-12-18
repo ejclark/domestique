@@ -93,7 +93,7 @@ export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
  */
 export function renderFatigue(snap, prefix = 'fat') {
   cell(`${prefix}-balance`, balancePair(snap.avgLeftPct));
-  cell(`${prefix}-drift`, snap.driftPct === null ? 'at 10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
+  cell(`${prefix}-drift`, snap.driftPct === null ? 'needs 10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
   cell(`${prefix}-ef`, num(snap.ef, 2));
 }
 

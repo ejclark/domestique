@@ -179,7 +179,7 @@ export class LiveChart {
     g.fillStyle = COLORS.power;
     g.fillText('power', 74, 14);
     g.fillStyle = 'rgba(255, 77, 109, 0.8)';
-    g.fillText('▮ drift', 120, 14);
+    g.fillText('▮ HR above usual', 120, 14);
     g.fillStyle = COLORS.label;
     g.textAlign = 'right';
     g.fillText(`last ${this.windowSec / 60} min`, w - 6, 14);

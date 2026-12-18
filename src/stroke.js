@@ -89,7 +89,7 @@ export function renderStroke(now = Date.now()) {
     peak.setAttribute('cy', y.toFixed(2));
     svg.dataset.peak = maxAngle >= PEAK_GUIDE[0] && maxAngle <= PEAK_GUIDE[1] ? 'in' : 'out';
   }
-  note.textContent = maxAngle !== undefined ? `peak ${maxAngle}°` : 'stroke';
+  note.textContent = maxAngle !== undefined ? `push peaks at ${maxAngle}°` : 'pedal stroke';
 }
 
 /**

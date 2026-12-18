@@ -487,6 +487,7 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 
 /* VO2 work chip: what the last interval added flashes in, then stays */
 .mchips .vo2 b { color: #ff6a3d; }
+.mchips .vo2 b[data-zero="true"] { color: var(--muted); }
 #m-vo2-last { font-style: normal; margin-left: 4px; color: #ff6a3d; }
 #m-vo2-last[data-new="true"] { animation: vo2-in 1.6s ease-out; }
 @keyframes vo2-in { 0% { opacity: 0; text-shadow: 0 0 12px #ff6a3d; } 30% { opacity: 1; } }
