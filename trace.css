@@ -73,6 +73,10 @@ body[data-riding="true"][data-view="all"] .ride > .tiles { flex: 0 0 auto; order
 body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: none; grid-auto-rows: auto; min-height: 0; margin-top: 8px; }
 body[data-riding="true"][data-view="all"] #tile-hr,
 body[data-riding="true"][data-view="all"] #tile-watts { padding: 8px 10px; min-height: 0; }
+body[data-riding="true"][data-view="all"] #tile-hr .meta,
+body[data-riding="true"][data-view="all"] #tile-watts .meta { display: flex; gap: 0; }
+body[data-riding="true"][data-view="all"] #tile-hr .zrow,
+body[data-riding="true"][data-view="all"] #tile-watts .zrow { width: 100%; }
 body[data-riding="true"][data-view="all"] #tile-hr .meta::before,
 body[data-riding="true"][data-view="all"] #tile-watts .meta::before {
   display: block; margin-bottom: 4px; font: 700 11px var(--font-text); letter-spacing: 0.12em;
