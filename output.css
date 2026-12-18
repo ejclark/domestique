@@ -198,3 +198,15 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="settling"] .
 .pillar[data-dir="down"] .pm-band { stroke: var(--warn); }
 .pillar[data-calm="true"] .pm-band { stroke: var(--accent); }
 .pillar .pr { position: relative; }
+
+/* Laid out by purpose (Focus), top to bottom in the order the eye checks:
+   now (the big dial), systems (the pillars), why (the map), path (the
+   workout strip), control. The big dial is the lead pillar grown, so that
+   pillar leaves the row instead of repeating its number; the other two
+   share the row, cadence always last. The map is the "why" and lights up
+   only when power is off target, without changing size, so nothing moves. */
+body[data-riding="true"][data-view="focus"] .pillars { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] { display: none; }
+body[data-riding="true"][data-view="focus"] #tile-out { transition: opacity 0.5s, filter 0.5s; }
+body[data-riding="true"][data-view="focus"] #tile-out[data-zone="in"],
+body[data-riding="true"][data-view="focus"] #tile-out[data-zone=""] { opacity: 0.6; filter: saturate(0.6); }

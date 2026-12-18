@@ -239,8 +239,14 @@ with the coached metric. Tap a tile to lead with it until the next step.
 Heart rate that is already heading toward a new target reads "Coming
 down" in calm blue, never red.
 
-Under the dial sit the three pillars (`src/pillars.js`): heart rate, power
-and cadence, always in the same places, each with one arrow (▲ more, ▼
+Focus is laid out by purpose, top to bottom in the order the eye checks:
+now (the big dial), systems (the pillars), why (the output map), path (the
+workout strip) and control. The big dial is the lead pillar grown, so that
+pillar leaves the row rather than repeat its number, and the map lights up
+only when power is off target, without changing size.
+
+Under the dial sit the pillars (`src/pillars.js`): heart rate, power
+and cadence, in a fixed order, each with one arrow (▲ more, ▼
 less, • hold). The coached metric's arrow is the goal; cadence points at the
 easy fix when spinning faster or slower would close the gap; the pillar to
 act on pulses. Tap heart rate or power to put it on the dial. Each pillar
