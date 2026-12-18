@@ -20,6 +20,7 @@
 import { ringArc, ringAngle, ZONE_COLORS, HR_COLORS } from './ring.js';
 import { meterScale, meterBand, frac } from './meters.js';
 import { HR_ZONES, POWER_ZONES, zoneIndex } from './zones.js';
+import { svgIcon, setIcon, ICON_OF } from './icons.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const C = 100;
@@ -107,7 +108,11 @@ function build(svg) {
   const cad = el('text', { class: 'zi-cad', x: c.x, y: c.y, 'text-anchor': 'middle' }, g);
   const cadV = el('tspan', { class: 'zi-cad-v' }, cad);
   const cadU = el('tspan', { class: 'zi-cad-u', x: c.x, dy: '11' }, cad);
-  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, labelZ, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
+  // An icon on the outer side of each reading names it at a glance: the
+  // heart beats and the crank turns at the reading itself (icons.js).
+  const icon = svgIcon(g, 'heart', Number(l.x) - 27, Number(l.y) - 7.5, 13, 'zi-icon');
+  svgIcon(g, 'crank', Number(c.x) + 27, Number(c.y) - 7.5, 13, 'zi-icon');
+  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, labelZ, cad, cadV, cadU, icon, rz, rb, sig: '', segs: [] };
 }
 
 /** Draw the zone segments again when the pillar or its anchor changes. */
@@ -139,6 +144,7 @@ export function drawInner(svg, show, item, cad, coach) {
   inner.g.style.display = show ? '' : 'none';
   if (!show || !item || !coach) return;
   paintZones(inner, item.k, coach);
+  setIcon(inner.icon, ICON_OF[item.k]);
   const z = zoneIndex(item.v, coach.anchors[item.k], item.k === 'hr' ? HR_ZONES : POWER_ZONES);
   const lit = inner.segs.find((s) => s.i === z);
   inner.segs.forEach((s) => s.seg.setAttribute('data-on', String(s === lit)));

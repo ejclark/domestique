@@ -39,7 +39,7 @@ jobs:
       - name: Build site folder
         run: |
           mkdir -p _site
-          cp -r index.html styles.css output.css theme.css distill.css flair.css start.css legible.css lab.css manifest.webmanifest sw.js icons src _site/
+          cp -r index.html styles.css output.css theme.css distill.css flair.css start.css legible.css lab.css icons.css manifest.webmanifest sw.js icons src _site/
           # Stamp the commit onto every style sheet, script and module import, so
           # no browser ever mixes files from two builds (Pages lets browsers keep
           # files for ten minutes, and a module from the last build can lack an

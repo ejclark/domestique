@@ -29,6 +29,7 @@ import { focusHero, noteHr, recoveryText } from './focus.js';
 import { heroOn } from './hero.js';
 import { renderPillars } from './pillars.js';
 import { renderLab } from './lab.js';
+import { renderIcons } from './icons.js';
 
 /**
  * Where a live value sits against the target band.
@@ -224,4 +225,5 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   renderOutputMap(coach, plan, live, bandOf);
   renderPillars(coach, live, step?.kind ?? null, hero);
   renderLab(live, coach);
+  renderIcons(live);
 }
