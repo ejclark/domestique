@@ -68,3 +68,11 @@ test('a pillar rail stacks the zones up the trace, and cadence shows its sweet s
   assert.equal(cad.length, 1);
   assert.equal(cad[0].color, null);
 });
+
+test('The inner ring carries its own scale on its upper part, like km/h inside mph', async () => {
+  const { innerTicks } = await import('../src/rings.js');
+  const hr = innerTicks('hr', { anchors: { hr: 190, power: 200 } });
+  assert.deepEqual(hr.map((t) => t.v), [120, 140, 160]);
+  assert.ok(hr.every((t) => Math.abs(t.a) <= 65), 'clear of the big number and the side readings');
+  assert.deepEqual(innerTicks('power', { anchors: { hr: 190, power: 200 } }).map((t) => t.v), [150, 200]);
+});

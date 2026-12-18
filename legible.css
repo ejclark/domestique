@@ -82,3 +82,10 @@ body[data-riding="true"][data-view="focus"] .gauge-key:not([hidden]) {
 .gauge-key p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text); }
 .gauge-key b { display: block; color: var(--strong); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .gauge-key .gk-tip { margin-top: 12px; color: var(--muted); font-size: 12px; }
+
+/* The inner ring's own scale (rings.js), like km/h inside mph: figures the
+   same size as the outer ring's (10 units failed the Peloton persona; it
+   asked for 13), with their unit under the top one, so each ring says
+   what it measures. */
+.zi-num { font: 600 13px var(--font-num); fill: var(--muted); opacity: 0.9; }
+.zi-num-u { font: 700 9px var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; fill: var(--muted); }

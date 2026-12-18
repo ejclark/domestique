@@ -40,6 +40,8 @@ export const READINGS = [
   { name: 'Step name', role: 'reference', px: 21, fg: 'accent', src: 'legible.css .dtag' },
   { name: 'Countdown on the strip', role: 'reference', px: 21, fg: 'text', src: 'legible.css .plan-next' },
   { name: 'Ring scale figures', role: 'reference', px: 13 * PX_PER_UNIT, fg: 'muted', src: 'legible.css .zr-num: 13 units' },
+  { name: 'Inner ring scale figures', role: 'reference', px: 13 * PX_PER_UNIT, fg: 'muted', src: 'legible.css .zi-num: 13 units, as the outer figures' },
+  { name: 'Inner ring scale unit (bpm or W)', role: 'label', px: 9 * PX_PER_UNIT, fg: 'muted', src: 'legible.css .zi-num-u: 9 units' },
   { name: 'Units (watts, bpm, rpm)', role: 'label', px: 15, fg: 'muted', src: 'legible.css .unit' },
 ];
 

@@ -17,7 +17,7 @@
  * innerKey, zoneArcs and ringItem are pure and tested; drawInner fills the svg.
  */
 
-import { ringArc, ringAngle, ZONE_COLORS, HR_COLORS } from './ring.js';
+import { ringArc, ringAngle, scaleTicks, ZONE_COLORS, HR_COLORS } from './ring.js';
 import { meterScale, meterBand, frac } from './meters.js';
 import { HR_ZONES, POWER_ZONES, zoneIndex } from './zones.js';
 import { svgIcon, setIcon, ICON_OF } from './icons.js';
@@ -92,6 +92,7 @@ function build(svg) {
   else svg.appendChild(g);
   const [rz, rb] = INNER_R;
   const zones = el('g', { class: 'zi-zones' }, g);
+  const nums = el('g', { class: 'zi-nums' }, g);
   el('path', { class: 'zi-track', d: ringArc(-SPAN / 2, SPAN / 2, rb) }, g);
   const sweep = el('path', { class: 'zi-sweep', d: '' }, g);
   const band = el('path', { class: 'zi-band', d: '' }, g);
@@ -112,7 +113,7 @@ function build(svg) {
   // heart beats and the crank turns at the reading itself (icons.js).
   const icon = svgIcon(g, 'heart', Number(l.x) - 27, Number(l.y) - 7.5, 13, 'zi-icon');
   svgIcon(g, 'crank', Number(c.x) + 27, Number(c.y) - 7.5, 13, 'zi-icon');
-  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, labelZ, cad, cadV, cadU, icon, rz, rb, sig: '', segs: [] };
+  svg.inner = { g, zones, nums, sweep, band, dot, label, labelV, labelU, labelZ, cad, cadV, cadU, icon, rz, rb, sig: '', segs: [] };
 }
 
 /** Draw the zone segments again when the pillar or its anchor changes. */
@@ -127,6 +128,41 @@ function paintZones(inner, k, coach) {
     const seg = el('path', { class: 'zi-seg', d: ringArc(ringAngle(lo, UNIT), ringAngle(hi, UNIT), inner.rz), stroke: a.color }, inner.zones);
     return { seg, ...a };
   });
+  paintScale(inner, k, coach);
+}
+
+/** How far either side of the top the inner figures go, in degrees. */
+const SCALE_REACH = 65;
+/** Radius of the inner figures, and of their unit under the top one. */
+const SCALE_R = [57, 43];
+
+/**
+ * The inner ring's own scale, like km/h inside mph on a speedometer: round
+ * figures in the inner pillar's unit just inside its ring, with the unit
+ * under them. Kept to the ring's upper part, clear of the big number and
+ * the readings under the ring's ends.
+ * @returns {{v: number, a: number}[]} figure and its angle in degrees
+ */
+export function innerTicks(k, coach) {
+  const [lo, hi] = meterScale(k, coach);
+  const anchor = coach.anchors[k];
+  return scaleTicks(anchor, [lo / anchor, hi / anchor])
+    .map((t) => ({ v: t.v, a: ringAngle(frac(t.v, [lo, hi]), UNIT) }))
+    .filter((t) => Math.abs(t.a) <= SCALE_REACH);
+}
+
+function paintScale(inner, k, coach) {
+  inner.nums.textContent = '';
+  const ticks = innerTicks(k, coach);
+  const xy = (a, r) => [(C + r * Math.sin((a * Math.PI) / 180)).toFixed(1), (C - r * Math.cos((a * Math.PI) / 180)).toFixed(1)];
+  for (const t of ticks) {
+    const [x, y] = xy(t.a, SCALE_R[0]);
+    el('text', { class: 'zi-num', x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, inner.nums).textContent = String(t.v);
+  }
+  if (!ticks.length) return;
+  const mid = ticks.reduce((m, t) => (Math.abs(t.a) < Math.abs(m.a) ? t : m));
+  const [x, y] = xy(mid.a, SCALE_R[1]);
+  el('text', { class: 'zi-num-u', x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, inner.nums).textContent = UNIT_OF[k];
 }
 
 /**
