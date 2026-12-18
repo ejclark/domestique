@@ -37,6 +37,10 @@ export function qrSvg(code) {
   return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: 'Group ride link code' });
 }
 
+/** A code with no network address can't link: the phone is offline or on mobile data only. */
+export const NO_NETWORK = "This phone isn't on Wi-Fi the link can use. Join the same Wi-Fi as your friend, then try again.";
+const hasAddress = (code) => !code.endsWith('~');
+
 let stopCam = () => {};
 let myCode = '';
 
@@ -112,6 +116,7 @@ async function useCode(code) {
     } else {
       step({ title: 'Reading…', say: 'Making your reply.' });
       const reply = await peer.join(code);
+      if (!hasAddress(reply)) return note(NO_NETWORK);
       step({ title: 'Show the host', say: 'Let the host scan this. You link as soon as they do.', code: reply });
     }
   } catch (e) {
@@ -126,7 +131,7 @@ function open(asRole) {
   if (asRole === 'host') {
     step({ title: 'Host a ride', say: 'Making your code…' });
     peer.host().then(
-      (code) => step({ title: 'Host a ride', say: 'Have your friend tap Join a ride and scan this. Then scan their reply.', code, scanReply: true }),
+      (code) => hasAddress(code) ? step({ title: 'Host a ride', say: 'Have your friend tap Join a ride and scan this. Then scan their reply.', code, scanReply: true }) : note(NO_NETWORK),
       (e) => note(e.message),
     );
   } else {
@@ -145,7 +150,7 @@ function showState(state) {
   const s = $('link-status');
   if (s) s.textContent = state === 'open'
     ? 'Linked. Start your ride; you both show under the dial.'
-    : state === 'failed' ? 'The phones could not reach each other. Check you are on the same Wi-Fi, then try again.'
+    : state === 'failed' ? 'The phones could not reach each other. Check you are on the same Wi-Fi, not a guest network, then try again.'
     : 'Both phones need to be on the same Wi-Fi.';
   if (state === 'open') {
     step({ title: 'Linked', say: 'Start your ride. You both show under the dial.' });
