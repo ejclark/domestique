@@ -96,15 +96,18 @@ function build(svg) {
   const band = el('path', { class: 'zi-band', d: '' }, g);
   const dot = el('circle', { class: 'zi-dot', cx: C, cy: C - rb, r: 3.4 }, g);
   dot.style.transformOrigin = `${C}px ${C}px`;
-  const l = at(0, rb, 11);
+  // The two side readings stand under the ring's ends, big enough to read
+  // from the saddle (persona audit: 32 px at 75 cm), unit and zone below.
+  const l = at(0, rb, 26);
   const label = el('text', { class: 'zi-label', x: l.x, y: l.y, 'text-anchor': 'middle' }, g);
   const labelV = el('tspan', { class: 'zi-v' }, label);
-  const labelU = el('tspan', { class: 'zi-u', dx: '1.5' }, label);
-  const c = at(1, rb, 12);
+  const labelU = el('tspan', { class: 'zi-u', x: l.x, dy: '11' }, label);
+  const labelZ = el('tspan', { class: 'zi-z', dx: '2' }, label);
+  const c = at(1, rb, 26);
   const cad = el('text', { class: 'zi-cad', x: c.x, y: c.y, 'text-anchor': 'middle' }, g);
   const cadV = el('tspan', { class: 'zi-cad-v' }, cad);
-  const cadU = el('tspan', { class: 'zi-cad-u', dx: '1.5' }, cad);
-  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
+  const cadU = el('tspan', { class: 'zi-cad-u', x: c.x, dy: '11' }, cad);
+  svg.inner = { g, zones, sweep, band, dot, label, labelV, labelU, labelZ, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
 }
 
 /** Draw the zone segments again when the pillar or its anchor changes. */
@@ -153,8 +156,12 @@ export function drawInner(svg, show, item, cad, coach) {
   // "151 bpm Z3 ▲" names the ring by its unit, so it needs no legend.
   const iv = item.v ? String(Math.round(item.v)) : '--';
   if (inner.labelV.textContent !== iv) inner.labelV.textContent = iv;
-  const iu = `${UNIT_OF[item.k]}${lit ? ` Z${lit.i + 1}` : ''}${item.dir && GLYPH[item.dir] ? ` ${GLYPH[item.dir]}` : ''}`;
+  const iu = `${UNIT_OF[item.k]}${item.dir && GLYPH[item.dir] ? ` ${GLYPH[item.dir]}` : ''}`;
   if (inner.labelU.textContent !== iu) inner.labelU.textContent = iu;
+  // The zone in its own color beside the unit; the number stays in plain
+  // text so it keeps its contrast in day mode (yellow on white reads 1.8:1).
+  const iz = lit ? `Z${lit.i + 1}` : '';
+  if (inner.labelZ.textContent !== iz) inner.labelZ.textContent = iz;
 
   const v = cad?.v ? String(Math.round(cad.v)) : '--';
   if (inner.cadV.textContent !== v) inner.cadV.textContent = v;

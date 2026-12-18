@@ -16,7 +16,7 @@
  * profileBars and stepOf are pure and tested; the rest wires the page.
  */
 
-import { PLANS, TARGETS, planSec } from './plan.js';
+import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -98,6 +98,13 @@ function renderCards() {
 function summary() {
   const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
   const by = $('mode')?.value === 'hr' ? `max HR ${$('max-hr')?.value}` : `FTP ${$('ftp')?.value} W`;
+  // Simulate plays a cut-down version (plan.js quickSteps), so say so:
+  // "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
+  if (document.body.dataset.sim === 'true' && plan.steps.length) {
+    const quick = quickSteps(plan.steps);
+    const reps = quick.filter((s) => s.kind === 'work').length;
+    return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}`;
+  }
   return `${plan.name} · ${lengthText(plan.steps)} · ${by}`;
 }
 

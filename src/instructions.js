@@ -49,7 +49,10 @@ export function nextLine(step, reps, mode, anchor, leftMs) {
   if (!step) return when ? `Finish${when}` : 'Next · Finish';
   const [lo, hi] = bandOf(step, mode, anchor);
   const name = stepName(step, reps);
-  return `${when ? `${name}${when}` : `Next · ${name}`} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
+  // With a countdown the line must fit one row at 20 px (persona audit),
+  // so it keeps the time and the target and drops the step's length.
+  if (when) return `${name}${when} · ${lo}–${hi} ${unitOf(mode)}`;
+  return `Next · ${name} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
 }
 
 /**

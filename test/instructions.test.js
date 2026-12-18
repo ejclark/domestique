@@ -13,7 +13,7 @@ test('the next step comes with its length and band', () => {
   const rest = { kind: 'rest', rep: 1, ms: 180000 };
   assert.match(nextLine(rest, 5, 'power', 200), /^Next · Rest · 3 min at \d+–\d+ W$/);
   assert.equal(nextLine(null, 5, 'power', 200), 'Next · Finish');
-  assert.match(nextLine(rest, 5, 'power', 200, 34000), /^Rest in 0:34 · 3 min at \d+–\d+ W$/);
+  assert.match(nextLine(rest, 5, 'power', 200, 34000), /^Rest in 0:34 · \d+–\d+ W$/);
   assert.equal(nextLine(null, 5, 'power', 200, 5000), 'Finish in 0:05');
 });
 
