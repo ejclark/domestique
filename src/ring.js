@@ -83,11 +83,11 @@ export function buildRing(svg, zones, scale, colors) {
   const defs = el('defs', {}, svg);
   const pat = el('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'skewX(-14)' }, defs);
   el('rect', { class: 'zr-hatch', x: 0, y: 0, width: 4, height: 9 }, pat);
-  // The stripes run along the band, like air past the bars (still when the
-  // rider asks for less motion).
-  if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    el('animateTransform', { attributeName: 'patternTransform', type: 'translate', from: '0 0', to: '9 0', dur: '0.9s', repeatCount: 'indefinite', additive: 'sum' }, pat);
-  }
+  // The stripes move one stripe per pedal stroke, so the sweep turns with
+  // your legs and stands still when you stop (setRingCadence). Still too
+  // when the rider asks for less motion.
+  const stride = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? null
+    : el('animateTransform', { attributeName: 'patternTransform', type: 'translate', from: '0 0', to: '0 0', dur: '1s', repeatCount: 'indefinite', additive: 'sum' }, pat);
   el('path', { class: 'zr-track', d: ringArc(-SPAN / 2, SPAN / 2) }, svg);
   const segs = zones.map((z, i) => {
     const a0 = ringAngle(Math.max(z.lo, scale[0]), scale) + (i ? GAP / 2 : 0);
@@ -109,7 +109,33 @@ export function buildRing(svg, zones, scale, colors) {
   el('circle', { cx: C, cy: C - R - 12, r: 2.6 }, dot);
   dot.style.transformOrigin = `${C}px ${C}px`;
   dot.style.transform = `rotate(${-SPAN / 2}deg)`;
-  svg.ring = { segs, band, sweep, flow, caps, next, time, dot, scale, colors };
+  svg.ring = { segs, band, sweep, flow, caps, next, time, dot, scale, colors, stride, strideDur: null };
+}
+
+/**
+ * Seconds for one stripe of the sweep to pass: one pedal stroke, with the
+ * cadence rounded to 5 rpm so small wobbles don't restart the motion.
+ * @param {number|null} rpm
+ * @returns {number|null} null below 20 rpm: the stripes stand still
+ */
+export function strideSec(rpm) {
+  if (!rpm || rpm < 20) return null;
+  return Math.round((60 / (Math.round(rpm / 5) * 5)) * 1000) / 1000;
+}
+
+/**
+ * Turn the sweep's stripes at the rider's cadence.
+ * @param {SVGElement} svg
+ * @param {number|null} rpm
+ */
+export function setRingCadence(svg, rpm) {
+  const ring = svg?.ring;
+  if (!ring?.stride) return;
+  const sec = strideSec(rpm);
+  if (sec === ring.strideDur) return;
+  ring.strideDur = sec;
+  ring.stride.setAttribute('to', sec ? '9 0' : '0 0');
+  if (sec) ring.stride.setAttribute('dur', `${sec}s`);
 }
 
 /**

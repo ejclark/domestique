@@ -1,0 +1,139 @@
+/**
+ * The start screen as three steps, one job each:
+ *
+ *   1 Sensors   pair the strap and pedals (preflight.js paints the rows);
+ *               once both read live, it moves on by itself
+ *   2 Workout   pick from ready-made workouts, each card drawn as its shape
+ *   3 Ride      what you're about to ride, and the one button to start it
+ *
+ * Simulate is a mode for the whole app, not a button bolted on: switch it
+ * on and the sensors are played for you, so any workout and any setting
+ * can be watched as it would ride, and nothing is saved. In simulate the
+ * ride button watches the picked workout instead of riding it.
+ *
+ * Runs before app.js (module scripts run in page order), so the workout
+ * cards exist when the workout picker wires every [data-plan] button.
+ * profileBars and stepOf are pure and tested; the rest wires the page.
+ */
+
+import { PLANS, TARGETS, planSec } from './plan.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const PLAN_KEY = 'ride-coach:plan';
+const $ = (id) => document.getElementById(id);
+
+/**
+ * A workout as bars for its card: one per step, as wide as its time and as
+ * tall as its power target. Steady, which has no steps, is one open bar.
+ * @param {{kind: string, sec: number, target?: number[]}[]} steps
+ * @param {number} [w] width to fill
+ * @param {number} [h] tallest bar
+ * @returns {{x: number, w: number, h: number, kind: string}[]}
+ */
+export function profileBars(steps, w = 100, h = 24) {
+  if (!steps.length) return [{ x: 0, w, h: h * (0.7 / 1.2), kind: 'steady' }];
+  const total = planSec(steps);
+  let x = 0;
+  return steps.map((s) => {
+    const [lo, hi] = s.target ?? TARGETS[s.kind].power;
+    const bar = { x, w: (s.sec / total) * w, h: Math.min(1, (lo + hi) / 2 / 1.2) * h, kind: s.kind };
+    x += bar.w;
+    return bar;
+  });
+}
+
+/**
+ * Which step to show.
+ * @param {string|null} asked the step the rider tapped, if any
+ * @param {boolean} ready every required sensor is live
+ * @param {boolean} sim simulate is on (sensors are played, so step 1 is done)
+ * @returns {'1'|'2'|'3'}
+ */
+export function stepOf(asked, ready, sim) {
+  if (asked === '1' || asked === '2' || asked === '3') return asked;
+  return ready || sim ? '2' : '1';
+}
+
+/** "47 min", or "Any length" for Steady. */
+const lengthText = (steps) => (steps.length ? `${Math.round(planSec(steps) / 60)} min` : 'Any length');
+
+function drawProfile(steps) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 24');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('class', 'wk-shape');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const b of profileBars(steps)) {
+    const p = document.createElementNS(NS, 'polygon');
+    const k = Math.min(2.4, b.w / 3); // the Echelon slant, never wider than a third of the bar
+    const top = 24 - b.h;
+    p.setAttribute('points', `${(b.x + k).toFixed(2)},${top.toFixed(2)} ${(b.x + b.w - 0.6).toFixed(2)},${top.toFixed(2)} ${(b.x + b.w - 0.6 - k).toFixed(2)},24 ${b.x.toFixed(2)},24`);
+    p.setAttribute('class', `wk-bar wk-${b.kind}`);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
+/** The workout cards, one button per plan, into #wk-cards. */
+function renderCards() {
+  const box = $('wk-cards');
+  if (!box) return;
+  for (const [key, plan] of Object.entries(PLANS)) {
+    const b = document.createElement('button');
+    b.className = 'wk-card';
+    b.dataset.plan = key;
+    b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-blurb"></span>`;
+    b.querySelector('.wk-name').textContent = plan.name;
+    b.querySelector('.wk-len').textContent = lengthText(plan.steps);
+    b.querySelector('.wk-blurb').textContent = plan.blurb;
+    b.appendChild(drawProfile(plan.steps));
+    box.appendChild(b);
+  }
+}
+
+/** Step 3's line: what is about to be ridden, on what numbers. */
+function summary() {
+  const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
+  const by = $('mode')?.value === 'hr' ? `max HR ${$('max-hr')?.value}` : `FTP ${$('ftp')?.value} W`;
+  return `${plan.name} · ${lengthText(plan.steps)} · ${by}`;
+}
+
+function setupSteps() {
+  renderCards();
+  const body = document.body;
+  let asked = null;
+  const show = () => {
+    body.dataset.step = stepOf(asked, body.dataset.ready === 'true', body.dataset.sim === 'true');
+    const line = $('go-summary');
+    if (line) line.textContent = summary();
+    document.querySelectorAll('[data-go-step]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.goStep === body.dataset.step)));
+  };
+  const go = (step) => {
+    asked = step;
+    show();
+    $('steps')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  };
+  document.querySelectorAll('[data-go-step]').forEach((b) => b.addEventListener('click', () => go(b.dataset.goStep)));
+  // Picking a workout is the step's whole job, so it moves on to Ride
+  $('wk-cards')?.addEventListener('click', (e) => e?.target?.closest?.('.wk-card') && setTimeout(() => go('3'), 220));
+
+  const sim = $('sim');
+  sim?.addEventListener('click', () => {
+    const on = body.dataset.sim !== 'true';
+    body.dataset.sim = String(on);
+    sim.setAttribute('aria-pressed', String(on));
+    if (on && asked === '1') asked = null;
+    show();
+  });
+  // Watching a workout plays it through the demo sensors (app.js)
+  $('sim-go')?.addEventListener('click', () => $('demo')?.click());
+
+  // Both sensors live: the first step is done, so move on (once per pairing)
+  new MutationObserver(() => {
+    if (body.dataset.ready === 'true' && asked === '1') asked = null;
+    show();
+  }).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding'] });
+  show();
+}
+
+if (globalThis.document?.getElementById('steps')) setupSteps();

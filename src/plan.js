@@ -31,12 +31,24 @@ function intervals(reps, workSec, restSec) {
   return steps;
 }
 
-/** The workouts on offer. Steady has no steps: the effort dial alone sets the band. */
+/** Set every work step's power and heart rate targets. @param {Step[]} steps */
+const aim = (steps, target, hrTarget) => steps.map((s) => (s.kind === 'work' ? { ...s, target, hrTarget } : s));
+
+/**
+ * The workouts on offer, easiest first. Steady has no steps: the effort dial
+ * alone sets the band. `short` names a workout on a button, `blurb` says in
+ * a line what it is for, on the start screen's workout cards.
+ */
 export const PLANS = {
-  steady: { name: 'Steady', steps: [] },
-  vo2: { name: '5 × 3 min VO2', steps: intervals(5, 180, 180) },
-  threshold: { name: '3 × 8 min threshold', steps: intervals(3, 480, 240).map((s) => (s.kind === 'work' ? { ...s, target: [0.95, 1.05], hrTarget: [0.82, 0.9] } : s)) },
+  steady: { name: 'Steady', short: 'Steady', blurb: 'Any length. You set the effort.', steps: [] },
+  tempo: { name: '20 min tempo', short: 'Tempo 20', blurb: 'Strong and steady. Builds endurance.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
+  sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', blurb: 'Hard but sustainable. Lifts your FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
+  threshold: { name: '3 × 8 min threshold', short: '3 × 8', blurb: 'Right at FTP. Teaches you to hold it.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
+  vo2: { name: '5 × 3 min VO2', short: '5 × 3', blurb: 'Short and very hard. Raises your ceiling.', steps: intervals(5, 180, 180) },
 };
+
+/** A workout's whole length in seconds. @param {Step[]} steps */
+export const planSec = (steps) => steps.reduce((t, s) => t + s.sec, 0);
 
 export class Plan {
   /**

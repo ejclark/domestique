@@ -16,7 +16,9 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="distill.css">
   <link rel="stylesheet" href="flair.css">
+  <link rel="stylesheet" href="start.css">
   <script type="module" src="src/theme.js"></script>
+  <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
@@ -29,7 +31,7 @@
        The brand lives on the start screen, so riding gives this height to the numbers.
        Swipe sideways on the ride screen, or tap a pill, to change view. -->
   <div class="ridebar ride-only">
-    <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Demo</span></span>
+    <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Sim</span></span>
     <nav class="views" aria-label="Ride view">
       <button data-view-pill="focus" role="tab">Focus</button>
       <button data-view-pill="all" role="tab">All</button>
@@ -49,24 +51,45 @@
     <button id="resume-discard">Discard</button>
   </section>
 
-  <!-- Brand: the Echelon, four riders as slanted bars with the lead lit. They
-       rotate like a paceline, and pick up the pace once every sensor is live -->
-  <section class="intro setup-only" aria-label="Domestique">
-    <svg class="mark echelon" viewBox="0 0 100 100" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg>
-    <h1 class="wordmark">Domestique</h1>
+  <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
+       the lead lit. They rotate like a paceline, faster once every sensor is live.
+       Simulate is a mode for the whole app (start-steps.js), so it sits up here. -->
+  <header class="brandbar setup-only" aria-label="Domestique">
+    <h1 class="wordmark lockup"><svg class="mark echelon" viewBox="6 14 86 70" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg><span>Domestique</span></h1>
     <p class="tagline">Rides beside you. Speaks when it counts.</p>
-  </section>
+    <button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate</button>
+  </header>
+
+  <!-- Three steps before a ride, one job each (start-steps.js) -->
+  <nav id="steps" class="steps setup-only" aria-label="Before you ride">
+    <button data-go-step="1"><b>1</b>Sensors</button>
+    <button data-go-step="2"><b>2</b>Workout</button>
+    <button data-go-step="3"><b>3</b>Ride</button>
+  </nav>
+  <p class="sim-note setup-only">Simulating: the sensors are played for you, so you can watch any workout and setting ride. Nothing is saved.</p>
 
   <!-- Preflight: one line per sensor, green only once real numbers arrive,
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
-  <section id="preflight" class="preflight setup-only" aria-label="Preflight" data-ready="false">
+  <section id="preflight" class="preflight step-1 setup-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <button id="connect-speed" class="sensor pf-row pf-optional"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
-    <div class="pf-row pf-plan"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Workout</span>
-      <div class="pf-seg" role="group" aria-label="Workout"><button data-plan="steady">Steady</button><button data-plan="vo2">5 × 3</button><button data-plan="threshold">3 × 8</button></div>
-      <small id="pf-base" class="pf-hint"></small></div>
+    <button class="step-next" data-go-step="2">Next: pick a workout</button>
+  </section>
+
+  <!-- Step 2: ready-made workouts, each card drawn as its shape -->
+  <section id="workouts" class="workouts step-2 setup-only" aria-label="Workout">
+    <header class="pf-head"><span class="pf-title">Workout</span></header>
+    <div id="wk-cards" class="wk-cards"></div>
+    <small id="pf-base" class="pf-hint wk-base"></small>
+  </section>
+
+  <!-- Step 3: what you're about to ride; Start sits under it (or Watch, when simulating) -->
+  <section class="go step-3 setup-only" aria-label="Ride">
+    <span class="pf-title">Ready</span>
+    <p id="go-summary" class="go-summary"></p>
+    <button id="sim-go" class="start sim-go">Watch it ride</button>
   </section>
 
   <main class="ride">
@@ -168,7 +191,7 @@
         <button id="sheet-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
       </div>
       <div class="adj-row"><span class="adj-k">Workout</span>
-        <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="vo2">5 × 3 min</button><button data-plan="threshold">3 × 8 min</button></div></div>
+        <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
       <div class="adj-row"><span class="adj-k">Ride level</span>
         <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
       <div class="adj-row"><span class="adj-k">Coach by</span>

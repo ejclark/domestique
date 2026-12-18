@@ -128,8 +128,9 @@ body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] {
 }
 .start[data-riding="true"]::after { background: color-mix(in srgb, var(--bad) 35%, transparent); }
 
-/* ---------- Start screen: the paceline ---------- */
-.intro { position: relative; isolation: isolate; overflow: clip; }
+/* ---------- The Echelon: four riders trading the front. It turns slowly
+   while sensors are missing and twice as fast once every one reads live,
+   so the logo itself says whether you are ready to ride. ---------- */
 .mark.echelon { width: clamp(96px, 30vw, 132px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 35%, transparent)); }
 .echelon .rot { animation: rot 6.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-box: view-box; }
 .echelon .r1 { animation-delay: -4.8s; }
@@ -150,20 +151,9 @@ body[data-ready="true"] .echelon .r3 { animation-delay: -0.8s; }
   75%, 91% { transform: translate(-14px, 17px); fill: var(--cyan); opacity: 1; }
   100% { transform: translate(0, 0); fill: var(--lime); opacity: 1; }
 }
-.intro::before {
-  --streak: color-mix(in srgb, var(--accent) 45%, transparent);
-  content: ""; position: absolute; inset: 0 -10%; z-index: -1; pointer-events: none; transform: skewX(-14deg);
-  background-image: linear-gradient(90deg, transparent 0 30%, var(--streak) 30% 62%, transparent 62%), linear-gradient(90deg, transparent 0 55%, var(--streak) 55% 70%, transparent 70%);
-  background-size: 260px 22px, 380px 34px; background-position: 0 0, 90px 11px;
-  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(50% 60% at 50% 40%, #000, transparent 75%);
-  mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(50% 60% at 50% 40%, #000, transparent 75%);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-  opacity: 0.35; animation: wind-intro 7s linear infinite;
-}
-@keyframes wind-intro { to { background-position: -260px 0, -290px 11px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-riding="true"][data-view="focus"] .tile.is-hero::after, .intro::before, .echelon .rot { animation: none; }
+  body[data-riding="true"][data-view="focus"] .tile.is-hero::after, .echelon .rot { animation: none; }
 }
 
 /* The number sits low in the arc, under the inner rings' crowns, with the

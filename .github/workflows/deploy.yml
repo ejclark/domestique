@@ -39,9 +39,9 @@ jobs:
       - name: Build site folder
         run: |
           mkdir -p _site
-          cp -r index.html styles.css output.css theme.css distill.css flair.css manifest.webmanifest sw.js icons src _site/
+          cp -r index.html styles.css output.css theme.css distill.css flair.css start.css manifest.webmanifest sw.js icons src _site/
           # Stamp the commit onto the style and script links so no browser mixes builds.
-          sed -i "s|href=\"styles.css\"|href=\"styles.css?v=${GITHUB_SHA::7}\"|; s|href=\"output.css\"|href=\"output.css?v=${GITHUB_SHA::7}\"|; s|href=\"theme.css\"|href=\"theme.css?v=${GITHUB_SHA::7}\"|; s|href=\"distill.css\"|href=\"distill.css?v=${GITHUB_SHA::7}\"|; s|href=\"flair.css\"|href=\"flair.css?v=${GITHUB_SHA::7}\"|; s|src=\"src/app.js\"|src=\"src/app.js?v=${GITHUB_SHA::7}\"|" _site/index.html
+          sed -i "s|href=\"styles.css\"|href=\"styles.css?v=${GITHUB_SHA::7}\"|; s|href=\"output.css\"|href=\"output.css?v=${GITHUB_SHA::7}\"|; s|href=\"theme.css\"|href=\"theme.css?v=${GITHUB_SHA::7}\"|; s|href=\"distill.css\"|href=\"distill.css?v=${GITHUB_SHA::7}\"|; s|href=\"flair.css\"|href=\"flair.css?v=${GITHUB_SHA::7}\"|; s|href=\"start.css\"|href=\"start.css?v=${GITHUB_SHA::7}\"|; s|src=\"src/app.js\"|src=\"src/app.js?v=${GITHUB_SHA::7}\"|" _site/index.html
           echo "{\"version\":\"${GITHUB_SHA::7} $(date -u +%Y-%m-%dT%H:%MZ)\"}" > _site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -36,3 +36,12 @@ test('the shaded area under a trace bridges gaps and closes on the floor', () =>
   assert.match(area, /L100\.0 28L0\.0 28Z$/);
   assert.equal(sparkPath([null, null], [0, 1], 2).area, '');
 });
+
+test('the sweep stripes pass once per pedal stroke and stand still when stopped', async () => {
+  const { strideSec } = await import('../src/ring.js');
+  assert.equal(strideSec(null), null);
+  assert.equal(strideSec(12), null);
+  assert.equal(strideSec(90), 0.667);
+  assert.equal(strideSec(91), 0.667);
+  assert.equal(strideSec(60), 1);
+});

@@ -23,7 +23,7 @@
 import { bandOf, stepName } from './plan.js';
 import { clock } from './metrics.js';
 import { soonMs, unitOf } from './instructions.js';
-import { updateRingTime } from './ring.js';
+import { updateRingTime, setRingCadence } from './ring.js';
 import { flowLevel } from './flow.js';
 import { renderOutputMap } from './output-map.js';
 import { focusHero, noteHr, recoveryText } from './focus.js';
@@ -150,7 +150,7 @@ export function otherBand(coach) {
  * the workout on it.
  * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}, settling?: boolean, ceilingOnly?: boolean}} coach
  * @param {import('./plan.js').Plan|null} plan
- * @param {{hr: number|null, watts: number|null}} live
+ * @param {{hr: number|null, watts: number|null, rpm?: number|null}} live
  * @param {number} [now] ms
  */
 export function renderDialTarget(coach, plan, live, now = Date.now()) {
@@ -195,6 +195,7 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   const scale = (lo, hi) => [lo / anchor, hi / anchor];
   updateRingTime($(`zr-${hero}`), tag.frac, hero === mode && tag.next ? scale(...tag.next) : null);
   updateRingTime($(`zr-${hero === mode ? other : mode}`), null, null);
+  for (const k of ['hr', 'power']) setRingCadence($(`zr-${k}`), live.rpm);
   document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
   renderPillars(coach, live, step?.kind ?? null, hero);
