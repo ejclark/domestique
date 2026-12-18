@@ -1,0 +1,55 @@
+/*
+ * The three ride views (views.js), after Eric's Dec 18 note: Focus is the
+ * one-screen glance; Data is everything else in one scroll, with nothing
+ * shown twice; Lab holds the experiments.
+ *
+ * Data, top to bottom: the trace (live numbers, last 90 s, next 60 s), the
+ * workout card, the ± controls, the last 10 minutes (the old Trends chart),
+ * time in zones with speed and the watts equation, ride totals, Stop.
+ * The trace already carries heart rate, power and cadence, so no tile
+ * repeats them; Lab readouts stay in Lab.
+ */
+
+/* Data: the 10-minute chart sits under the controls at a fixed height. */
+body[data-riding="true"][data-view="all"] .ride > .chart {
+  display: block; flex: 0 0 auto; order: 1; height: 30dvh; min-height: 180px; margin: 8px 0 0;
+}
+body[data-riding="true"][data-view="all"] .ride > .tiles { order: 2; }
+body[data-riding="true"][data-view="all"] .ride > #session { order: 3; }
+body[data-riding="true"][data-view="all"] .ride > .mini { order: 4; }
+body[data-riding="true"][data-view="all"] .ride > .controls { order: 5; }
+body[data-riding="true"][data-view="all"] .lab-chips,
+body[data-riding="true"][data-view="all"] #duo { display: none !important; }
+
+/* Focus: experiments' readouts moved to Lab. The group ride panel stays,
+   because riding together is the point of it. */
+body[data-riding="true"][data-view="focus"] .lab-wind { display: none !important; }
+
+/* Lab: the switches, then what each switched-on experiment shows, under
+   the trace so your own numbers stay in view. */
+.lab-view { display: none !important; }
+body[data-riding="true"][data-view="lab"] .lab-view {
+  display: block !important; order: 1; margin: 0 0 8px; padding: 10px 14px 4px;
+  border: 1px solid var(--edge); border-radius: 14px; background: var(--panel);
+}
+.lv-head { margin: 0; font: 800 15px var(--font-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.lv-head small { display: block; margin-top: 4px; font: 600 13px var(--font-text); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.lab-view .lab-x small { color: var(--muted); }
+
+body[data-riding="true"][data-view="lab"] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+body[data-riding="true"][data-view="lab"] .ride > .tiles { flex: 0 0 auto; order: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
+body[data-riding="true"][data-view="lab"] .tiles > :not(.lab-chips):not(#duo),
+body[data-riding="true"][data-view="lab"] .ride > #plan,
+body[data-riding="true"][data-view="lab"] .ride > #session,
+body[data-riding="true"][data-view="lab"] .ride > .mini,
+body[data-riding="true"][data-view="lab"] .ride > .chart { display: none !important; }
+body[data-riding="true"][data-view="lab"] .ride > .effort-bar { order: 3; }
+body[data-riding="true"][data-view="lab"] .ride > .controls { order: 4; }
+body[data-riding="true"][data-view="lab"] .lab-chips { display: grid; gap: 6px; padding: 0 6px; }
+body[data-riding="true"][data-view="lab"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
+body[data-riding="true"][data-view="lab"][data-lab-wind="on"] .lab-wind:not([hidden]) {
+  display: grid; margin: 0; font: 700 15px var(--font-num); color: var(--text);
+}
+body[data-riding="true"][data-view="lab"][data-group="on"] .duo:not([hidden]) {
+  display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
+}

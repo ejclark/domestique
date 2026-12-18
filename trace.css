@@ -9,7 +9,8 @@
  */
 .trace { display: none; }
 body[data-riding="true"][data-view="focus"] .trace,
-body[data-riding="true"][data-view="all"] .trace {
+body[data-riding="true"][data-view="all"] .trace,
+body[data-riding="true"][data-view="lab"] .trace {
   display: block;
   margin: 0 0 8px;
   padding: 10px 8px 4px;
@@ -18,7 +19,8 @@ body[data-riding="true"][data-view="all"] .trace {
   background: var(--panel);
 }
 body[data-riding="true"][data-view="focus"] .ride > .trace,
-body[data-riding="true"][data-view="all"] .ride > .trace { order: 0; }
+body[data-riding="true"][data-view="all"] .ride > .trace,
+body[data-riding="true"][data-view="lab"] .ride > .trace { order: 0; }
 .trace-svg { display: block; width: 100%; height: auto; max-height: 62dvh; overflow: visible; font-family: var(--font-text); }
 .trace-svg text { font-weight: 700; letter-spacing: 0.02em; }
 .trace-svg .tr-num { font-family: var(--font-num); letter-spacing: -0.02em; }

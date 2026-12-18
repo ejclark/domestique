@@ -29,18 +29,14 @@ body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .z
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { --w: min(100cqw, calc(100cqh * 1.49)); --d: var(--w); width: var(--w); height: calc(var(--w) / 1.49); padding-top: calc(var(--w) * 0.1); box-sizing: border-box; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { font-size: calc(var(--d) * 0.25); }
 
-/* All is the numbers lens: four live numbers, the equation as one slim row
-   (the map itself lives in Focus), then this ride so far. The trend chart is
-   the Trends view's job, so it stays there and the tiles keep their room. */
+/* Data (data-view="all"): the equation as one slim row, then this ride so
+   far. Its full order and the 10-minute chart are set in views.css. */
 body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; min-height: 22dvh; }
-body[data-riding="true"][data-view="all"] .chart,
 body[data-riding="true"][data-view="all"] #tile-out .om-plot,
 body[data-riding="true"][data-view="all"] #tile-out .om-hint { display: none; }
 body[data-riding="true"][data-view="all"] #tile-out { padding: 6px 10px !important; }
 body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
 body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
-body[data-riding="true"][data-view="trend"] #tile-out,
-body[data-riding="true"][data-view="trend"] #session { display: none; }
 #session { display: none; }
 /* Each "so far" group is one row of six, so the stop button stays on screen.
    Labels wrap onto a second line rather than being cut off on a narrow phone. */
@@ -111,9 +107,6 @@ body[data-riding="true"][data-view="all"] .ride > #session { order: 2; }
 body[data-riding="true"][data-view="all"] .ride > .mini { order: 3; }
 body[data-riding="true"][data-view="all"] .ride > .controls { order: 4; }
 
-/* Trends: four small tiles in a row leave no room for the zone badge on
-   top of the number; the chart's zone stripes carry the zone instead. */
-body[data-riding="true"][data-view="trend"] .zlabel { display: none !important; }
 
 /* The no-Bluetooth warning matters before a ride, not during one. */
 body[data-riding="true"] #warn { display: none; }

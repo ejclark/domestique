@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="icons.css">
   <link rel="stylesheet" href="trace.css">
+  <link rel="stylesheet" href="views.css">
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
@@ -40,8 +41,8 @@
     <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Sim</span></span>
     <nav class="views" aria-label="Ride view">
       <button data-view-pill="focus" role="tab">Focus</button>
-      <button data-view-pill="all" role="tab">All</button>
-      <button data-view-pill="trend" role="tab">Trends</button>
+      <button data-view-pill="all" role="tab">Data</button>
+      <button data-view-pill="lab" role="tab">Lab</button>
     </nav>
     <span class="dots" aria-label="Sensors">
       <span id="dot-hr" class="dot" title="Heart rate">HR</span>
@@ -102,6 +103,11 @@
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
+    <!-- Lab view: every experiment's switch, with its readouts below (lab.js) -->
+    <section id="lab-view" class="lab-view ride-only" aria-label="Lab experiments">
+      <p class="lv-head">Lab <small>Experiments, each off until you switch it on. They show here, not in Focus or Data.</small></p>
+      <div id="lab-list-ride" class="lab-list"></div>
+    </section>
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
       <!-- What each part of the dial means (gauge-key.js) -->

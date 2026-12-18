@@ -34,8 +34,8 @@ test('drift, uneven balance and low cadence each point at their number', () => {
 
 test('swipes walk the views and stop at the ends', () => {
   assert.equal(neighbor('focus', 1), 'all');
-  assert.equal(neighbor('all', 1), 'trend');
-  assert.equal(neighbor('trend', 1), 'trend');
+  assert.equal(neighbor('all', 1), 'lab');
+  assert.equal(neighbor('lab', 1), 'lab');
   assert.equal(neighbor('focus', -1), 'focus');
 });
 

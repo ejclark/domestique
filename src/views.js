@@ -1,14 +1,17 @@
 /**
- * Ride views: the same live data framed three ways.
- * - focus: the coached number huge, the effort dial, and the watch line
- * - all: every tile, the dial, ride and fatigue numbers, the trend chart
- * - trend: the chart large, with fatigue numbers beside it
+ * Ride views (Eric, Dec 18: one glance view, one view for everything
+ * else, one for experiments):
+ * - focus: the trace and plan on one screen, nothing to scroll
+ * - all (shown as "Data"): everything else in one scroll, nothing twice:
+ *   the trace, the workout, the controls, the last 10 minutes, time in
+ *   zones, ride totals. Trends used to be its own view and now lives here.
+ * - lab: the experiments, their switches and readouts
  *
  * Switch with the pills in the ride bar or by swiping sideways on the
  * ride screen (not on the dial, which drags). The choice is remembered.
  */
 
-export const VIEWS = ['focus', 'all', 'trend'];
+export const VIEWS = ['focus', 'all', 'lab'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
