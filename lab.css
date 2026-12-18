@@ -107,10 +107,9 @@ body[data-linked="true"] #link-off { display: block; }
 .ls-friend figcaption { margin-top: 6px; text-align: center; font: 600 13px var(--font-text); color: var(--muted); }
 
 /* Pedal stroke (Lab): crank circle and where the push peaks, shown in Lab
-   and Data once switched on and the pedals send angles */
+   once switched on and the pedals send angles */
 .lab-stroke { display: none; }
-body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not([hidden]),
-body[data-riding="true"][data-view="all"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
+body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
   display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 10px;
   border-radius: 12px; background: var(--panel); border: 1px solid var(--edge);
 }

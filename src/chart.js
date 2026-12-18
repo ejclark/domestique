@@ -124,7 +124,7 @@ export class LiveChart {
       g.fillRect(0, top, w, bottom - top);
       g.fillStyle = HR_COLORS[i] + '99';
       // left edge: the newest point lives at the right, so labels stay clear of it
-      if (bottom - top > 12 && bottom > 22) g.fillText(`Z${i + 1}`, 6, bottom - 3);
+      if (bottom - top > 12 && bottom > 30) g.fillText(`Z${i + 1}`, 6, bottom - 3);
     });
   }
 
@@ -151,7 +151,8 @@ export class LiveChart {
     const watts = this.points.map((p) => p.watts);
     const b = this.band;
     const hrRange = rangeFor(hrs, [90, 180], b?.mode === 'hr' ? [b.low, b.high] : null);
-    const wRange = rangeFor(watts, [0, 250], b?.mode === 'power' ? [b.low, b.high] : null);
+    const [wLo, wHi] = rangeFor(watts, [0, 250], b?.mode === 'power' ? [b.low, b.high] : null);
+    const wRange = [Math.max(0, wLo), wHi]; // watts never go below zero
     const expected = expectedHr(this.points);
     const drifting = !!expected && hrs.some((v, i) => v !== null && expected[i] !== null && v > expected[i]);
 

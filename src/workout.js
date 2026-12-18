@@ -387,8 +387,10 @@ export class Workout {
       const chip = id === 'level-chip'; // beside the effort %, so it says which percent it is
       // The chip says what changed in plain words: the workout made harder or easier, by how much
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      const text = chip ? (dir === 'flat' ? '' : `plan ${dir === 'up' ? 'raised' : 'eased'} ${delta}% for you`) : this.level.label();
+      // short enough to fit beside the target on a 412 px phone; the title says the rest
+      const text = chip ? (dir === 'flat' ? '' : `plan ${dir === 'up' ? 'raised' : 'eased'} ${delta}%`) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
+      if (chip) el.title = dir === 'flat' ? '' : `The coach ${dir === 'up' ? 'raised' : 'eased'} the whole plan ${delta}% from how you're riding. Tap to adjust or reset.`;
       el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
