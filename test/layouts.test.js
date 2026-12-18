@@ -14,7 +14,7 @@ test("today's dial fails the way Eric found: power's number sits inside heart ra
   assert.equal(checks.find((c) => c.m === 'hr').owned, false);
 });
 
-test('the three new layouts pass every check, whatever the numbers', () => {
+test('the new layouts pass every check, whatever the numbers', () => {
   let r = 7;
   const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 40; i++) {

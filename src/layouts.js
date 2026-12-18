@@ -12,6 +12,9 @@
  *           heart rate's number and name on top of its arc, outside
  *   split   two gauges side by side, each with its name and number inside
  *   bars    three rows, each a name, a number and a bar
+ *   trace   Eric's idea (Dec 18): the live numbers in a row on their own,
+ *           each in its line's colour; under them the Trends lines run up
+ *           to a now line and the workout's targets come in from the right
  *
  * Each layout returns its SVG and a spec of where every value, label and
  * graphic sits (viewBox units), so mappingChecks can test the layout's
@@ -74,7 +77,7 @@ function sheet() {
     parts, spec,
     text(role, m, x, y, size, text, { anchor = 'start', weight = 600, color = C.text } = {}) {
       const box = textBox(x, y, size, text, anchor);
-      (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(text), ...box });
+      (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(text), color, ...box });
       parts.push(`<text data-m="${m}" data-role="${role}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${text}</text>`);
     },
     arc(m, cx, cy, r, a0, a1, sw, f, band) {
@@ -88,6 +91,13 @@ function sheet() {
       parts.push(`<rect data-m="${m}" data-role="graphic" x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.track}"/>`);
       if (band) parts.push(`<rect x="${(x + w * band[0]).toFixed(1)}" y="${y}" width="${(w * (band[1] - band[0])).toFixed(1)}" height="${h}" fill="${C.ok}" fill-opacity="0.45"/>`);
       parts.push(`<rect x="${x}" y="${y + h * 0.25}" width="${(w * f).toFixed(1)}" height="${h * 0.5}" fill="${C.fill}"/>`);
+    },
+    line(m, pts, color) {
+      spec.graphics.push({ m, kind: 'line', pts, color });
+      parts.push(`<polyline data-m="${m}" data-role="graphic" points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" stroke="${color}" stroke-width="3" fill="none" stroke-linejoin="round"/>`);
+    },
+    raw(svg) {
+      parts.push(svg);
     },
     tick(cx, cy, r, deg, v) {
       const [x, y] = polar(cx, cy, r, deg);
@@ -184,12 +194,86 @@ function bars(d) {
   return done(s);
 }
 
+/** Trends' two line colours: heart rate red, power amber (chart.js). */
+const LINE = { power: '#ffb020', hr: '#ff4d6d' };
+
+/**
+ * The workout around now for the trace layout: the warm-up behind, the
+ * current interval (started 25 s ago, 35 s to go), a rest, the next one.
+ * Seconds from now, power targets in watts.
+ */
+function planAround(d) {
+  const t = d.target ?? [Math.round(d.ftp * 0.95), Math.round(d.ftp * 1.05)];
+  const easy = [Math.round(d.ftp * 0.5), Math.round(d.ftp * 0.6)];
+  return [
+    { from: -200, to: -25, band: easy },
+    { from: -25, to: 35, band: t },
+    { from: 35, to: 95, band: easy },
+    { from: 95, to: 200, band: t },
+  ];
+}
+
+/** Where the plan wanted power at a moment, the band's middle. */
+const planAt = (plan, s) => {
+  const step = plan.find((p) => s >= p.from && s < p.to) ?? plan[0];
+  return (step.band[0] + step.band[1]) / 2;
+};
+
+/**
+ * The trace: the last 90 s of power and heart rate on the left, each on its
+ * own scale and in its own colour, as on Trends; the workout's targets come
+ * in from the right to a now line. The live numbers stand apart in a row
+ * above, each in its line's colour, so the chart carries the trend and the
+ * plan and the numbers are only ever now (Eric, Dec 18).
+ */
+function trace(d) {
+  const s = sheet();
+  const sc = scales(d);
+  const cols = [['power', 'POWER', 'W', 46, 12], ['hr', 'HEART RATE', 'bpm', 40, 146], ['rpm', 'CADENCE', 'rpm', 36, 282]];
+  for (const [m, name, unit, size, x] of cols) {
+    const color = LINE[m] ?? C.text;
+    s.text('label', m, x, 22, 15, name, { color: LINE[m] ?? C.muted });
+    s.text('value', m, x, 72, size, d[m], { weight: 700, color });
+    s.text('label', m, x + textBox(0, 0, size, d[m]).w + 5, 72, 15, unit, { color: C.muted });
+  }
+  const [x0, x1, now, top, bot] = [12, 388, 236, 104, 270];
+  const PAST = 90;
+  const xAt = (sec) => (sec <= 0 ? now + (sec / PAST) * (now - x0) : now + (sec / 60) * (x1 - now));
+  const yAt = (v, [lo, hi]) => bot - share(v, [lo, hi]) * (bot - top);
+  const plan = planAround(d);
+  s.raw(`<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${bot - top}" fill="${C.track}" fill-opacity="0.35"/>`);
+  for (const p of plan) {
+    const a = Math.max(x0, xAt(p.from));
+    const b = Math.min(x1, xAt(p.to));
+    if (b <= a) continue;
+    const yt = yAt(p.band[1], sc.power);
+    const h = Math.max(6, yAt(p.band[0], sc.power) - yt);
+    s.raw(`<rect x="${a.toFixed(1)}" y="${yt.toFixed(1)}" width="${(b - a).toFixed(1)}" height="${h.toFixed(1)}" fill="${C.ok}" fill-opacity="${p.to <= 0 ? 0.18 : 0.4}"/>`);
+  }
+  s.raw(`<line x1="${now}" y1="${top - 4}" x2="${now}" y2="${bot + 4}" stroke="${C.text}" stroke-width="2" stroke-dasharray="4 4"/><text x="${now}" y="${bot + 22}" font-size="15" fill="${C.muted}" text-anchor="middle">now</text>`);
+  s.raw(`<text x="${x0}" y="${bot + 22}" font-size="15" fill="${C.muted}">90 s ago</text><text x="${x1}" y="${bot + 22}" font-size="15" fill="${C.muted}" text-anchor="end">next 60 s</text>`);
+  // Past power wobbles around the plan and ends at the live reading; heart
+  // rate lags behind effort and ends at its reading.
+  const pw = [];
+  const hr = [];
+  for (let sec = -PAST; sec <= 0; sec += 2) {
+    const wob = Math.sin(sec * 0.7 + d.power) * 9 + Math.sin(sec * 0.23) * 6;
+    const k = Math.min(1, (sec + PAST) / PAST);
+    pw.push([xAt(sec), yAt(sec === 0 ? d.power : planAt(plan, sec) + wob, sc.power)]);
+    hr.push([xAt(sec), yAt(sec === 0 ? d.hr : d.hr - 22 * (1 - k) ** 1.6 + Math.sin(sec * 0.3) * 1.5, sc.hr)]);
+  }
+  s.line('power', pw, LINE.power);
+  s.line('hr', hr, LINE.hr);
+  return done(s);
+}
+
 /** The candidates, in the order the gallery shows them. */
 export const LAYOUTS = [
   { id: 'dial', name: "Today's dial", note: 'Power outside, heart rate inside, numbers under the ends', draw: dial },
   { id: 'onarc', name: 'Value on its arc', note: "Each number sits with its own arc and says what it is", draw: onarc },
   { id: 'split', name: 'Split gauges', note: 'A gauge each for power and heart rate, cadence under them', draw: split },
   { id: 'bars', name: 'Stacked bars', note: 'A row each: name, number, bar', draw: bars },
+  { id: 'trace', name: 'Trace and plan', note: "Now's numbers in a row on top; under them your last 90 s of power and heart rate, as on Trends, meet the workout's targets coming in from the right", draw: trace },
 ];
 
 /** Shortest distance between two boxes, 0 when they touch or overlap. */
@@ -202,6 +286,7 @@ export function boxGap(a, b) {
 /** Shortest distance from a box to a graphic's edge (arcs sampled along their length). */
 export function graphicGap(box, g) {
   if (g.kind === 'rect') return boxGap(box, g);
+  if (g.kind === 'line') return Math.max(0, Math.min(...g.pts.map(([x, y]) => boxGap(box, { x, y, w: 0, h: 0 }))) - 1.5);
   let best = Infinity;
   for (let i = 0; i <= 60; i++) {
     const [x, y] = polar(g.cx, g.cy, g.r, g.a0 + ((g.a1 - g.a0) * i) / 60);
@@ -222,7 +307,8 @@ export function encloses(g, [x, y]) {
  *   named   its name or unit sits within half the number's size of it
  *   owned   if graphics enclose the number, the innermost is its own;
  *           otherwise its own graphic is the nearest, and every other is
- *           at least 1.5 times as far (plus 4 units); a number with no
+ *           at least 1.5 times as far (plus 4 units), or it shares a
+ *           colour with its own line and no other; a number with no
  *           scale of its own stands CLEAR of the others'
  *   size    the number is big enough to read at 75 cm
  * @param {{values: object[], labels: object[], graphics: object[]}} spec
@@ -248,6 +334,9 @@ export function mappingChecks(spec, pxPerUnit = PX_PER_UNIT) {
       const rival = other.length ? Math.min(...other) : Infinity;
       // A number with no scale of its own must stand clear of the others'.
       owned = own.length ? rival >= near * 1.5 + 4 : rival >= CLEAR;
+      // Or it shares a colour with its own line and no one else's.
+      const same = spec.graphics.filter((g) => g.color && g.color === v.color);
+      if (!owned && same.length && same.every((g) => g.m === v.m)) owned = true;
       if (!owned) why.push(own.length ? `its own scale is ${Math.round(near)} away, another's ${Math.round(rival)}` : `another's scale is ${Math.round(rival)} away`);
     }
     const size = v.size * pxPerUnit >= MIN_PX[v.m];
@@ -288,8 +377,8 @@ export function questions(spec) {
     { ask: 'Tap the power number', m: 'power', role: 'value' },
     { ask: 'Tap the heart rate number', m: 'hr', role: 'value' },
     { ask: 'Tap the cadence number', m: 'rpm', role: 'value' },
-    { ask: "Tap heart rate's scale", m: 'hr', role: 'graphic' },
-    { ask: "Tap power's scale", m: 'power', role: 'graphic' },
+    { ask: "Tap heart rate's scale or line", m: 'hr', role: 'graphic' },
+    { ask: "Tap power's scale or line", m: 'power', role: 'graphic' },
   ];
   return out.filter((q) => q.role === 'value' || spec.graphics.some((g) => g.m === q.m));
 }
