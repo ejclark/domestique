@@ -361,5 +361,6 @@ shows the commit it is running.
 - `src/preflight.js` — the start screen checklist: a sensor is ready only on real numbers
 - `src/start-stop.js` — tap to start, hold to stop
 - `src/app.js` — page wiring
+- `docs/system-design.md` — the system design: one ride state, the data model, what each view and voice line answers, paired mode
 - `tools/replay/` — the replay harness: `run.mjs` the command line, `replay.mjs` the engine and scoring, `riders.mjs` the simulated riders, `fake-dom.mjs` a stand-in page
 - `sw.js`, `manifest.webmanifest`, `icons/` — installable app; `tools/make-icons.py` draws the icons from the same mark as the start screen
