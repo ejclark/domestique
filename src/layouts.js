@@ -1,0 +1,317 @@
+/**
+ * Plain dial layouts, to settle how power, heart rate and cadence are laid
+ * out before any styling goes back on. Eric's bar (Dec 18): a rider new to
+ * the app, looking for a few seconds, can work out what each number is and
+ * which scale it belongs to. (Reading a value you already know mid-ride is
+ * the Lab's glance test, glance.js.)
+ *
+ *   dial    today's dial, plain: power's thick arc outside, heart rate's thin
+ *           arc inside it, power's number in the middle, heart rate's under
+ *           the arcs' left ends, cadence under the right
+ *   onarc   each value with its own arc: power's number inside power's arc,
+ *           heart rate's number and name on top of its arc, outside
+ *   split   two gauges side by side, each with its name and number inside
+ *   bars    three rows, each a name, a number and a bar
+ *
+ * Each layout returns its SVG and a spec of where every value, label and
+ * graphic sits (viewBox units), so mappingChecks can test the layout's
+ * geometry the way a new rider reads it: is each number named, is it nearer
+ * its own graphic than any other, and if a graphic encloses it, is the
+ * innermost one its own? The pure parts are tested; layouts-page.js runs
+ * the gallery and the meaning test.
+ */
+
+/** viewBox of every layout. */
+export const W = 400;
+export const H = 300;
+/** CSS px per viewBox unit on a Pixel 7a (412 px, 12 px margins each side). */
+export const PX_PER_UNIT = 388 / W;
+/** Smallest readable sizes at 75 cm (tools/audit spec): primary and label. */
+export const MIN_PX = { power: 32.1, hr: 32.1, rpm: 25.7, label: 15 };
+
+/** How far a number with no scale of its own stands from the others' (units). */
+export const CLEAR = 24;
+
+export const METRICS = { power: 'Power', hr: 'Heart rate', rpm: 'Cadence' };
+
+const C = { text: '#dbe4f2', muted: '#8a9abb', track: '#1f2b45', fill: '#c8d3e6', ok: '#a8d936' };
+
+/**
+ * A point on a circle, angle in degrees clockwise from the top.
+ * @returns {[number, number]}
+ */
+export function polar(cx, cy, r, deg) {
+  const a = (deg * Math.PI) / 180;
+  return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+}
+
+/** SVG arc path from one angle to a later one. */
+export function arcPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0);
+  const [x1, y1] = polar(cx, cy, r, a1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+
+/** Where a value sits on a scale, 0 to 1, clamped. */
+export const share = (v, [lo, hi]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+
+/**
+ * The box a line of text takes: digits 0.58 em, letters 0.62 em (measured
+ * for Space Grotesk in the persona audit), cap height 0.72 em.
+ */
+export function textBox(x, y, size, text, anchor = 'start') {
+  const w = [...String(text)].reduce((s, ch) => s + (/\d/.test(ch) ? 0.58 : ch === ' ' ? 0.3 : 0.62), 0) * size;
+  const h = 0.72 * size;
+  const left = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+  return { x: left, y: y - h, w, h };
+}
+
+/** A layout being drawn: its SVG parts and its spec. */
+function sheet() {
+  const parts = [];
+  const spec = { values: [], labels: [], graphics: [] };
+  return {
+    parts, spec,
+    text(role, m, x, y, size, text, { anchor = 'start', weight = 600, color = C.text } = {}) {
+      const box = textBox(x, y, size, text, anchor);
+      (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(text), ...box });
+      parts.push(`<text data-m="${m}" data-role="${role}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${text}</text>`);
+    },
+    arc(m, cx, cy, r, a0, a1, sw, f, band) {
+      spec.graphics.push({ m, kind: 'arc', cx, cy, r, a0, a1, sw });
+      parts.push(`<path data-m="${m}" data-role="graphic" d="${arcPath(cx, cy, r, a0, a1)}" stroke="${C.track}" stroke-width="${sw}" fill="none"/>`);
+      if (band) parts.push(`<path d="${arcPath(cx, cy, r, a0 + (a1 - a0) * band[0], a0 + (a1 - a0) * band[1])}" stroke="${C.ok}" stroke-opacity="0.45" stroke-width="${sw}" fill="none"/>`);
+      if (f > 0.005) parts.push(`<path d="${arcPath(cx, cy, r, a0, a0 + (a1 - a0) * f)}" stroke="${C.fill}" stroke-width="${Math.max(3, sw * 0.6)}" fill="none"/>`);
+    },
+    bar(m, x, y, w, h, f, band) {
+      spec.graphics.push({ m, kind: 'rect', x, y, w, h });
+      parts.push(`<rect data-m="${m}" data-role="graphic" x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.track}"/>`);
+      if (band) parts.push(`<rect x="${(x + w * band[0]).toFixed(1)}" y="${y}" width="${(w * (band[1] - band[0])).toFixed(1)}" height="${h}" fill="${C.ok}" fill-opacity="0.45"/>`);
+      parts.push(`<rect x="${x}" y="${y + h * 0.25}" width="${(w * f).toFixed(1)}" height="${h * 0.5}" fill="${C.fill}"/>`);
+    },
+    tick(cx, cy, r, deg, v) {
+      const [x, y] = polar(cx, cy, r, deg);
+      parts.push(`<text x="${x.toFixed(1)}" y="${(y + 6).toFixed(1)}" font-size="16" fill="${C.muted}" text-anchor="middle">${v}</text>`);
+    },
+  };
+}
+
+/** Wrap a sheet as the layout's result. */
+function done(s) {
+  return { svg: `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk', system-ui, sans-serif">${s.parts.join('')}</svg>`, spec: s.spec };
+}
+
+/** The scales each layout draws on, from the rider's FTP and max heart rate. */
+export function scales(d) {
+  return { power: [0, Math.round(d.ftp * 1.6)], hr: [Math.round(d.maxHr * 0.5), d.maxHr], rpm: [40, 120] };
+}
+
+/** Target band as shares of the power scale. */
+const bandOf = (d, sc) => d.target && [share(d.target[0], sc.power), share(d.target[1], sc.power)];
+
+/** Today's dial, plain. */
+function dial(d) {
+  const s = sheet();
+  const sc = scales(d);
+  const [cx, cy] = [200, 168];
+  s.arc('power', cx, cy, 128, -105, 105, 20, share(d.power, sc.power), bandOf(d, sc));
+  s.arc('hr', cx, cy, 100, -105, 105, 7, share(d.hr, sc.hr));
+  for (const [f, v] of [[0.25, Math.round(sc.power[1] * 0.25)], [0.5, Math.round(sc.power[1] * 0.5)], [0.75, Math.round(sc.power[1] * 0.75)]]) s.tick(cx, cy, 150, -105 + 210 * f, v);
+  for (const f of [0.3, 0.7]) s.tick(cx, cy, 82, -105 + 210 * f, Math.round(sc.hr[0] + (sc.hr[1] - sc.hr[0]) * f));
+  s.text('value', 'power', cx, 196, 72, d.power, { anchor: 'middle', weight: 700 });
+  s.text('label', 'power', cx, 220, 15, 'WATTS', { anchor: 'middle', color: C.muted });
+  const [lx, ly] = polar(cx, cy, 100, -105);
+  s.text('value', 'hr', lx, ly + 40, 34, d.hr, { anchor: 'middle', weight: 700 });
+  s.text('label', 'hr', lx, ly + 58, 15, 'bpm', { anchor: 'middle', color: C.muted });
+  const [rx] = polar(cx, cy, 100, 105);
+  s.text('value', 'rpm', rx, ly + 40, 34, d.rpm, { anchor: 'middle', weight: 700 });
+  s.text('label', 'rpm', rx, ly + 58, 15, 'rpm', { anchor: 'middle', color: C.muted });
+  return done(s);
+}
+
+/** Each value with its own arc: power inside its arc, heart rate on top of its own. */
+function onarc(d) {
+  const s = sheet();
+  const sc = scales(d);
+  const [cx, cy] = [200, 186];
+  s.arc('power', cx, cy, 96, -105, 105, 20, share(d.power, sc.power), bandOf(d, sc));
+  s.arc('hr', cx, cy, 124, -105, 105, 8, share(d.hr, sc.hr));
+  s.text('label', 'power', cx, 140, 15, 'POWER', { anchor: 'middle', color: C.muted });
+  s.text('value', 'power', cx, 205, 64, d.power, { anchor: 'middle', weight: 700 });
+  s.text('label', 'power', cx, 228, 15, 'WATTS', { anchor: 'middle', color: C.muted });
+  s.text('label', 'hr', 132, 44, 15, 'HEART RATE', { anchor: 'end', color: C.muted });
+  s.text('value', 'hr', 140, 46, 34, d.hr, { weight: 700 });
+  s.text('label', 'hr', 140 + textBox(0, 0, 34, d.hr).w + 6, 44, 15, 'bpm', { color: C.muted });
+  s.text('label', 'rpm', 152, 290, 15, 'CADENCE', { anchor: 'end', color: C.muted });
+  s.text('value', 'rpm', 160, 292, 30, d.rpm, { weight: 700 });
+  s.text('label', 'rpm', 160 + textBox(0, 0, 30, d.rpm).w + 6, 290, 15, 'rpm', { color: C.muted });
+  return done(s);
+}
+
+/** Two gauges side by side, cadence as a row under them. */
+function split(d) {
+  const s = sheet();
+  const sc = scales(d);
+  for (const [m, cx, unit] of [['power', 102, 'WATTS'], ['hr', 298, 'bpm']]) {
+    const cy = 128;
+    s.arc(m, cx, cy, 82, -115, 115, 14, share(d[m], sc[m]), m === 'power' ? bandOf(d, sc) : null);
+    s.text('label', m, cx, cy - 34, 15, m === 'power' ? 'POWER' : 'HEART RATE', { anchor: 'middle', color: C.muted });
+    s.text('value', m, cx, cy + 20, 48, d[m], { anchor: 'middle', weight: 700 });
+    s.text('label', m, cx, cy + 44, 15, unit, { anchor: 'middle', color: C.muted });
+  }
+  s.text('label', 'rpm', 16, 222, 15, 'CADENCE', { color: C.muted });
+  s.text('value', 'rpm', 16, 258, 36, d.rpm, { weight: 700 });
+  s.text('label', 'rpm', 16 + textBox(0, 0, 36, d.rpm).w + 6, 258, 15, 'rpm', { color: C.muted });
+  s.bar('rpm', 16, 268, 368, 18, share(d.rpm, sc.rpm), [share(85, sc.rpm), share(95, sc.rpm)]);
+  return done(s);
+}
+
+/** Three rows: name over number, its bar right under both. */
+function bars(d) {
+  const s = sheet();
+  const sc = scales(d);
+  const rows = [['power', 'POWER', 'W', 58, 22], ['hr', 'HEART RATE', 'bpm', 44, 18], ['rpm', 'CADENCE', 'rpm', 40, 18]];
+  let y = 0;
+  for (const [m, name, unit, size, bh] of rows) {
+    const base = y + 24 + size * 0.72;
+    s.text('label', m, 16, y + 18, 15, name, { color: C.muted });
+    s.text('value', m, 16, base, size, d[m], { weight: 700 });
+    s.text('label', m, 16 + textBox(0, 0, size, d[m]).w + 6, base, 15, unit, { color: C.muted });
+    const band = m === 'power' ? bandOf(d, sc) : m === 'rpm' ? [share(85, sc.rpm), share(95, sc.rpm)] : null;
+    s.bar(m, 16, base + 10, 368, bh, share(d[m], sc[m]), band);
+    y = base + 10 + bh + 12;
+  }
+  return done(s);
+}
+
+/** The candidates, in the order the gallery shows them. */
+export const LAYOUTS = [
+  { id: 'dial', name: "Today's dial", note: 'Power outside, heart rate inside, numbers under the ends', draw: dial },
+  { id: 'onarc', name: 'Value on its arc', note: "Each number sits with its own arc and says what it is", draw: onarc },
+  { id: 'split', name: 'Split gauges', note: 'A gauge each for power and heart rate, cadence under them', draw: split },
+  { id: 'bars', name: 'Stacked bars', note: 'A row each: name, number, bar', draw: bars },
+];
+
+/** Shortest distance between two boxes, 0 when they touch or overlap. */
+export function boxGap(a, b) {
+  const dx = Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w));
+  const dy = Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h));
+  return Math.hypot(dx, dy);
+}
+
+/** Shortest distance from a box to a graphic's edge (arcs sampled along their length). */
+export function graphicGap(box, g) {
+  if (g.kind === 'rect') return boxGap(box, g);
+  let best = Infinity;
+  for (let i = 0; i <= 60; i++) {
+    const [x, y] = polar(g.cx, g.cy, g.r, g.a0 + ((g.a1 - g.a0) * i) / 60);
+    best = Math.min(best, boxGap(box, { x, y, w: 0, h: 0 }));
+  }
+  return Math.max(0, best - g.sw / 2);
+}
+
+/** Whether an arc encloses a point: inside its circle and above its lower end. */
+export function encloses(g, [x, y]) {
+  if (g.kind !== 'arc') return false;
+  const lowest = Math.max(polar(g.cx, g.cy, g.r, g.a0)[1], polar(g.cx, g.cy, g.r, g.a1)[1]);
+  return Math.hypot(x - g.cx, y - g.cy) < g.r - g.sw / 2 && y <= lowest;
+}
+
+/**
+ * A new rider's reading of a layout, as geometry. For each metric:
+ *   named   its name or unit sits within half the number's size of it
+ *   owned   if graphics enclose the number, the innermost is its own;
+ *           otherwise its own graphic is the nearest, and every other is
+ *           at least 1.5 times as far (plus 4 units); a number with no
+ *           scale of its own stands CLEAR of the others'
+ *   size    the number is big enough to read at 75 cm
+ * @param {{values: object[], labels: object[], graphics: object[]}} spec
+ * @param {number} [pxPerUnit]
+ * @returns {{m: string, named: boolean, owned: boolean, size: boolean, why: string}[]}
+ */
+export function mappingChecks(spec, pxPerUnit = PX_PER_UNIT) {
+  return spec.values.map((v) => {
+    const why = [];
+    const labels = spec.labels.filter((l) => l.m === v.m);
+    const named = labels.some((l) => boxGap(v, l) <= Math.max(8, v.size * 0.5));
+    if (!named) why.push('no name or unit beside it');
+    const centre = [v.x + v.w / 2, v.y + v.h / 2];
+    const around = spec.graphics.filter((g) => encloses(g, centre)).sort((a, b) => a.r - b.r);
+    let owned;
+    if (around.length) {
+      owned = around[0].m === v.m;
+      if (!owned) why.push(`sits inside the ${METRICS[around[0].m].toLowerCase()} arc`);
+    } else {
+      const own = spec.graphics.filter((g) => g.m === v.m).map((g) => graphicGap(v, g));
+      const other = spec.graphics.filter((g) => g.m !== v.m).map((g) => graphicGap(v, g));
+      const near = own.length ? Math.min(...own) : Infinity;
+      const rival = other.length ? Math.min(...other) : Infinity;
+      // A number with no scale of its own must stand clear of the others'.
+      owned = own.length ? rival >= near * 1.5 + 4 : rival >= CLEAR;
+      if (!owned) why.push(own.length ? `its own scale is ${Math.round(near)} away, another's ${Math.round(rival)}` : `another's scale is ${Math.round(rival)} away`);
+    }
+    const size = v.size * pxPerUnit >= MIN_PX[v.m];
+    if (!size) why.push(`${Math.round(v.size * pxPerUnit)} px, needs ${MIN_PX[v.m]}`);
+    return { m: v.m, named, owned, size, why: why.join('; ') };
+  });
+}
+
+/**
+ * Values for one look: power, heart rate and cadence far enough apart that
+ * picking one for another is a mix-up, not a near miss.
+ * @param {() => number} [rand]
+ */
+export function sampleRide(rand = Math.random, ftp = 200, maxHr = 190) {
+  const pick = (lo, hi) => Math.round(lo + rand() * (hi - lo));
+  let power;
+  let hr;
+  for (let i = 0; i < 50; i++) {
+    power = pick(90, 300);
+    hr = pick(100, 182);
+    if (Math.abs(power - hr) >= 25) break;
+  }
+  if (Math.abs(power - hr) < 25) power = hr > 150 ? hr - 40 : hr + 40;
+  const rpm = pick(62, 104);
+  const lo = Math.round((power * 0.92) / 5) * 5;
+  return { ftp, maxHr, power, hr, rpm, target: [lo, lo + 20] };
+}
+
+/**
+ * The meaning test's questions for one layout: tap each number, then the
+ * scale for heart rate and for power. Cadence has a scale only where the
+ * layout draws one.
+ * @param {{graphics: object[]}} spec
+ * @returns {{ask: string, m: string, role: 'value'|'graphic'}[]}
+ */
+export function questions(spec) {
+  const out = [
+    { ask: 'Tap the power number', m: 'power', role: 'value' },
+    { ask: 'Tap the heart rate number', m: 'hr', role: 'value' },
+    { ask: 'Tap the cadence number', m: 'rpm', role: 'value' },
+    { ask: "Tap heart rate's scale", m: 'hr', role: 'graphic' },
+    { ask: "Tap power's scale", m: 'power', role: 'graphic' },
+  ];
+  return out.filter((q) => q.role === 'value' || spec.graphics.some((g) => g.m === q.m));
+}
+
+/**
+ * Scores per layout from the meaning test's answers.
+ * @param {{layout: string, m: string, role: string, tapM: string|null, tapRole: string|null, ms: number}[]} answers
+ * @returns {Record<string, {asked: number, right: number, mixups: number, medianS: number}>}
+ */
+export function scoreMeaning(answers) {
+  const out = {};
+  for (const a of answers) {
+    const s = (out[a.layout] ??= { asked: 0, right: 0, mixups: 0, times: [] });
+    s.asked++;
+    if (a.tapM === a.m && a.tapRole === a.role) s.right++;
+    else if (a.tapM && a.tapM !== a.m) s.mixups++;
+    s.times.push(a.ms);
+  }
+  for (const s of Object.values(out)) {
+    const t = s.times.sort((x, y) => x - y);
+    s.medianS = t.length ? Math.round((t[Math.floor((t.length - 1) / 2)] + t[Math.ceil((t.length - 1) / 2)]) / 200) / 10 : 0;
+    delete s.times;
+  }
+  return out;
+}
