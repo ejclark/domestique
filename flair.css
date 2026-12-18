@@ -165,3 +165,7 @@ body[data-ready="true"] .echelon .r3 { animation-delay: -0.8s; }
 @media (prefers-reduced-motion: reduce) {
   body[data-riding="true"][data-view="focus"] .tile.is-hero::after, .intro::before, .echelon .rot { animation: none; }
 }
+
+/* The number sits low in the arc, under the inner rings' crowns, with the
+   gap, target and step stacked into the ring's open bottom */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { justify-content: flex-start; padding-top: calc(var(--w) * 0.35); }
