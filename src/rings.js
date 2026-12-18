@@ -9,7 +9,7 @@
  *
  * Each inner ring has a faint track, its target lit in lime (amber when
  * it is the one to act on, cyan when the change is already under way),
- * a dot at the reading, and a short label at its open end. So one glance
+ * a dot at the reading, and a short label under one of its open ends. So one glance
  * at one place says how every system is doing: dots on lime are good.
  *
  * innerKeys and ringItem are pure and tested; drawInner fills the svg.
@@ -62,7 +62,7 @@ function build(svg) {
   g.setAttribute('class', 'zr-inner');
   if (svg.insertBefore && svg.ring?.dot) svg.insertBefore(g, svg.ring.dot);
   else svg.appendChild(g);
-  const rings = INNER_R.map((r) => {
+  const rings = INNER_R.map((r, i) => {
     const ring = el('g', { class: 'zi' }, g);
     el('path', { class: 'zi-track', d: ringArc(-SPAN / 2, SPAN / 2, r) }, ring);
     for (let t = 1; t < 10; t++) {
@@ -70,10 +70,13 @@ function build(svg) {
       el('path', { class: 'zi-tick', d: ringArc(a - 0.3, a + 0.3, r) }, ring);
     }
     const band = el('path', { class: 'zi-band', d: '' }, ring);
-    const dot = el('circle', { class: 'zi-dot', cx: C, cy: C - r, r: 4.2 }, ring);
+    const dot = el('circle', { class: 'zi-dot', cx: C, cy: C - r, r: 3.4 }, ring);
     dot.style.transformOrigin = `${C}px ${C}px`;
-    const a = ((-SPAN / 2 - 4) * Math.PI) / 180;
-    const label = el('text', { class: 'zi-label', x: (C + r * Math.sin(a)).toFixed(1), y: (C - r * Math.cos(a) + 9).toFixed(1), 'text-anchor': 'end' }, ring);
+    // Labels sit under the rings' open ends, the middle ring's on the left and
+    // the inner ring's on the right, so the two never touch.
+    const side = i ? 1 : -1;
+    const a = ((side * SPAN) / 2 * Math.PI) / 180;
+    const label = el('text', { class: 'zi-label', x: (C + r * Math.sin(a)).toFixed(1), y: (C - r * Math.cos(a) + 11).toFixed(1), 'text-anchor': 'middle' }, ring);
     return { ring, band, dot, label, r };
   });
   svg.inner = { g, rings };

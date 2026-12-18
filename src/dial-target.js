@@ -24,6 +24,7 @@ import { bandOf, stepName } from './plan.js';
 import { clock } from './metrics.js';
 import { soonMs, unitOf } from './instructions.js';
 import { updateRingTime } from './ring.js';
+import { flowLevel } from './flow.js';
 import { renderOutputMap } from './output-map.js';
 import { focusHero, noteHr, recoveryText } from './focus.js';
 import { heroOn } from './hero.js';
@@ -171,6 +172,9 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
     tile.dataset.soon = String(tag.soon);
     tile.dataset.gap = !g ? '' : recovering || (coach.settling && g.dir !== 'in') ? 'settling' : g.dir;
   }
+  const heroTile = $(TILE[hero]);
+  const heroV = hero === 'hr' ? live.hr : live.watts;
+  if (heroTile) heroTile.dataset.flow = hero === mode ? flowLevel(heroV, coach.high) : heroV ? '2' : '0';
   set(`dt-${mode}`, hero === mode ? tag.text : '');
   if (recovering) setGap(`dg-${mode}`, recoveryParts(drop), recoveryText(drop));
   else setGap(`dg-${mode}`, gapParts(g, mode, coach.settling), gapText(g, mode, coach.settling));

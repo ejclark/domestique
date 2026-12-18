@@ -1,0 +1,164 @@
+/*
+ * Flair: the Echelon's angle and motion, carried through the ride screen.
+ * The logo is four riders as slanted bars, the lead one lit; this file
+ * gives the instrument and the screen around it the same language:
+ *
+ *   wind     angled streaks drift behind the dial like air in a wind
+ *            tunnel, in three layers at three speeds for depth, faster as
+ *            the effort climbs (data-flow from flow.js)
+ *   sweep    the dial's band fills to the reading with slanted stripes
+ *            running through it (ring.js), colored by what it means:
+ *            lime on target, amber to act, cyan while it settles
+ *   needle   a slim pointer instead of a ball, the target held between
+ *            two bracket caps
+ *   traces   each readout's minute shaded under its line
+ *   paceline the start screen mark: the stripes rotate like a paceline and
+ *            pick up the pace once every sensor is ready
+ *
+ * Night gets glow; day trades glow for crisp, deeper color. Loaded last.
+ */
+
+/* ---------- The sweep's meaning color ---------- */
+.zring { --sw: var(--zc, var(--accent)); }
+.tile[data-gap="in"] .zring { --sw: var(--ok); }
+.tile[data-gap="up"] .zring, .tile[data-gap="down"] .zring { --sw: var(--warn); }
+.tile[data-gap="settling"] .zring { --sw: var(--accent); }
+
+/* ---------- The instrument ---------- */
+.zr-track { stroke: var(--track); stroke-width: 13; stroke-linecap: butt; }
+.zr-seg, body[data-riding="true"][data-view="focus"] .zr-seg { stroke-width: 3; opacity: 0.5; filter: none; stroke-linecap: butt; }
+.zr-seg[data-on="true"], body[data-riding="true"][data-view="focus"] .zr-seg[data-on="true"] { stroke-width: 5; opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+.zr-ticks { fill: none; stroke: var(--muted); stroke-width: 0.8; opacity: 0.7; }
+.zr-band { fill: none; stroke: var(--ok); stroke-width: 13; stroke-linecap: butt; opacity: 0.22; filter: none; }
+.zr-sweep { fill: none; stroke: var(--sw); stroke-width: 13; stroke-linecap: butt; filter: drop-shadow(0 0 7px var(--sw)); transition: d 0.9s cubic-bezier(0.34, 1.2, 0.64, 1), stroke 0.5s; }
+.zr-flow { fill: none; stroke-width: 13; stroke-linecap: butt; opacity: 0.3; transition: d 0.9s cubic-bezier(0.34, 1.2, 0.64, 1); }
+.zr-hatch { fill: #000; }
+.zr-caps { fill: none; stroke: var(--ok); stroke-width: 2.6; stroke-linecap: round; }
+.zr-needle { stroke: var(--strong); stroke-width: 3.2; stroke-linecap: round; }
+.zr-dot circle { fill: var(--sw); stroke: none; filter: drop-shadow(0 0 4px var(--sw)); }
+.zr-dot { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sw) 70%, transparent)); }
+.zr-time { stroke-width: 3; }
+:root[data-theme="day"] .zr-sweep { filter: none; }
+:root[data-theme="day"] .zr-flow { opacity: 0.22; }
+:root[data-theme="day"] .zr-dot, :root[data-theme="day"] .zr-dot circle, :root[data-theme="day"] .zr-seg[data-on="true"] { filter: none; }
+:root[data-theme="day"] .zr-band { opacity: 0.18; }
+
+/* Inner rings: slimmer, so the lead band carries the weight */
+.zi-track, .zi-band, .zi-tick { stroke-width: 4.5; }
+.zi-label { font-size: 6.5px; }
+
+/* The number: lit by its meaning at night */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { text-shadow: 0 0 30px color-mix(in srgb, var(--sw, var(--accent)) 40%, transparent); }
+:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { text-shadow: none; }
+.tile.is-hero .dial { --sw: var(--accent); }
+.tile.is-hero[data-gap="in"] .dial { --sw: var(--ok); }
+.tile.is-hero[data-gap="up"] .dial, .tile.is-hero[data-gap="down"] .dial { --sw: var(--warn); }
+/* The step and its clock drop to the ring's open bottom, clear of the rings */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag { order: 9; margin: 6px 0 0; font-size: clamp(10px, calc(var(--d) * 0.034), 13px); letter-spacing: 0.14em; }
+
+/* ---------- Wind behind the dial ---------- */
+body[data-riding="true"][data-view="focus"] .tile.is-hero { position: relative; overflow: hidden; isolation: isolate; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero::after {
+  --streak: color-mix(in srgb, var(--accent) 55%, transparent);
+  content: ""; position: absolute; inset: -6% -20%; z-index: -1; pointer-events: none;
+  transform: skewX(-14deg);
+  background-image:
+    linear-gradient(90deg, transparent 0 30%, var(--streak) 30% 62%, transparent 62%),
+    linear-gradient(90deg, transparent 0 55%, var(--streak) 55% 70%, transparent 70%),
+    linear-gradient(90deg, transparent 0 10%, var(--streak) 10% 26%, transparent 26%);
+  background-size: 260px 22px, 380px 34px, 190px 46px;
+  background-position: 0 0, 90px 11px, 40px 27px;
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  opacity: 0.4;
+  animation: wind var(--wind, 6s) linear infinite;
+}
+.tile.is-hero[data-flow="0"]::after { animation-play-state: paused; opacity: 0.18; }
+.tile.is-hero[data-flow="1"] { --wind: 9s; }
+.tile.is-hero[data-flow="2"] { --wind: 6s; }
+.tile.is-hero[data-flow="3"] { --wind: 3.6s; }
+.tile.is-hero[data-flow="4"] { --wind: 2.2s; }
+.tile.is-hero[data-gap="in"]::after { --streak: color-mix(in srgb, var(--ok) 50%, transparent); }
+:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero::after { opacity: 0.3; }
+@keyframes wind { to { background-position: -260px 0, -290px 11px, -150px 27px; } }
+
+/* Depth on the dial panel: a pool of light in the meaning color */
+body[data-riding="true"][data-view="focus"] .tile.is-hero {
+  background:
+    radial-gradient(60% 55% at 50% 60%, color-mix(in srgb, var(--hero-c, var(--accent)) 12%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--strong) 3%, transparent), transparent 40%),
+    var(--panel);
+  transition: background 0.6s;
+}
+.tile.is-hero[data-gap="in"] { --hero-c: var(--ok); }
+.tile.is-hero[data-gap="up"], .tile.is-hero[data-gap="down"] { --hero-c: var(--warn); }
+
+/* ---------- Readouts ---------- */
+.pillar .pm { color: var(--muted); }
+.pillar[data-dir="up"] .pm, .pillar[data-dir="down"] .pm { color: var(--warn); }
+.pillar[data-dir="hold"] .pm { color: var(--ok); }
+.pillar[data-calm="true"] .pm { color: var(--accent); }
+.sp-area { fill: currentColor; opacity: 0.16; }
+.sp-line { stroke: currentColor !important; stroke-width: 1.8; }
+.sp-dot { fill: currentColor; }
+/* Each card wears a slanted rider bar in its state color, the lead card two */
+body[data-riding="true"][data-view="focus"] .pillar { position: relative; overflow: hidden; }
+body[data-riding="true"][data-view="focus"] .pillar::after {
+  content: ""; position: absolute; top: 0; right: 14px; width: 18px; height: 4px;
+  background: currentColor; color: var(--edge); transform: skewX(-24deg); border-radius: 0 0 2px 2px;
+}
+body[data-riding="true"][data-view="focus"] .pillar[data-dir="hold"]::after { color: var(--ok); }
+body[data-riding="true"][data-view="focus"] .pillar[data-dir="up"]::after,
+body[data-riding="true"][data-view="focus"] .pillar[data-dir="down"]::after { color: var(--warn); }
+body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] {
+  box-shadow: inset 0 2px 0 var(--accent);
+  background:
+    repeating-linear-gradient(104deg, transparent 0 9px, color-mix(in srgb, var(--accent) 6%, transparent) 9px 11px),
+    var(--panel);
+}
+
+/* ---------- Stop: present, never shouting ---------- */
+.start[data-riding="true"] {
+  min-height: 50px; font-size: 14px; letter-spacing: 0.22em;
+  color: var(--bad); background: transparent; border: 1.5px solid color-mix(in srgb, var(--bad) 55%, transparent); box-shadow: none;
+}
+.start[data-riding="true"]::after { background: color-mix(in srgb, var(--bad) 35%, transparent); }
+
+/* ---------- Start screen: the paceline ---------- */
+.intro { position: relative; isolation: isolate; }
+.mark.echelon { width: clamp(96px, 30vw, 132px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 35%, transparent)); }
+.echelon .rot { animation: rot 6.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-box: view-box; }
+.echelon .r1 { animation-delay: -4.8s; }
+.echelon .r2 { animation-delay: -3.2s; }
+.echelon .r3 { animation-delay: -1.6s; }
+body[data-ready="true"] .echelon .rot { animation-duration: 3.2s; }
+body[data-ready="true"] .echelon .r1 { animation-delay: -2.4s; }
+body[data-ready="true"] .echelon .r2 { animation-delay: -1.6s; }
+body[data-ready="true"] .echelon .r3 { animation-delay: -0.8s; }
+.echelon { --lime: #c6ff3d; --cyan: #22d3ee; }
+:root[data-theme="day"] .echelon { --lime: #3a6e00; --cyan: #006f84; }
+@keyframes rot {
+  0%, 16% { transform: translate(0, 0); fill: var(--lime); opacity: 1; }
+  21% { transform: translate(16px, -4px); fill: var(--cyan); opacity: 0; }
+  22% { transform: translate(-60px, 66px); opacity: 0; }
+  25%, 41% { transform: translate(-42px, 51px); fill: var(--cyan); opacity: 0.34; }
+  50%, 66% { transform: translate(-28px, 34px); fill: var(--cyan); opacity: 0.62; }
+  75%, 91% { transform: translate(-14px, 17px); fill: var(--cyan); opacity: 1; }
+  100% { transform: translate(0, 0); fill: var(--lime); opacity: 1; }
+}
+.intro::before {
+  --streak: color-mix(in srgb, var(--accent) 45%, transparent);
+  content: ""; position: absolute; inset: 0 -10%; z-index: -1; pointer-events: none; transform: skewX(-14deg);
+  background-image: linear-gradient(90deg, transparent 0 30%, var(--streak) 30% 62%, transparent 62%), linear-gradient(90deg, transparent 0 55%, var(--streak) 55% 70%, transparent 70%);
+  background-size: 260px 22px, 380px 34px; background-position: 0 0, 90px 11px;
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(50% 60% at 50% 40%, #000, transparent 75%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(50% 60% at 50% 40%, #000, transparent 75%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  opacity: 0.35; animation: wind-intro 7s linear infinite;
+}
+@keyframes wind-intro { to { background-position: -260px 0, -290px 11px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-riding="true"][data-view="focus"] .tile.is-hero::after, .intro::before, .echelon .rot { animation: none; }
+}

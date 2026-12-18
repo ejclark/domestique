@@ -29,3 +29,10 @@ test('traces keep the last minute and break at gaps', () => {
   assert.equal(d.split('M').length - 1, 2);
   assert.equal(last[0], 100);
 });
+
+test('the shaded area under a trace bridges gaps and closes on the floor', () => {
+  const { area } = sparkPath([100, null, 150], [100, 200], 3);
+  assert.equal(area.split('M').length - 1, 1, 'one shape, gap bridged');
+  assert.match(area, /L100\.0 28L0\.0 28Z$/);
+  assert.equal(sparkPath([null, null], [0, 1], 2).area, '');
+});

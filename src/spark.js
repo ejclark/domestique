@@ -5,7 +5,8 @@
  *
  * Each pillar keeps a rolling minute of 1 Hz readings (pushSample). The
  * trace is drawn on the pillar's own scale (meters.js), newest at the
- * right edge, with a dot on the latest reading.
+ * right edge, with a dot on the latest reading and the area under the line
+ * shaded, so the shape of the minute reads at a glance.
  *
  * pushSample and sparkPath are pure and tested; drawSpark fills an svg.
  */
@@ -32,7 +33,8 @@ export function pushSample(buf, v, max = SPAN_S) {
  * @param {(number|null)[]} buf readings, oldest first
  * @param {[number, number]} scale
  * @param {number} [max] slots across the width
- * @returns {{d: string, last: [number, number]|null}}
+ * @returns {{d: string, last: [number, number]|null, area: string}} the line,
+ *   its newest point, and the filled shape under it (gaps bridged)
  */
 export function sparkPath(buf, [min, max], slots = SPAN_S) {
   const y = (v) => H - 2 - (Math.min(1, Math.max(0, (v - min) / (max - min))) * (H - 4));
@@ -40,14 +42,19 @@ export function sparkPath(buf, [min, max], slots = SPAN_S) {
   let d = '';
   let pen = false;
   let last = null;
+  let area = '';
+  let first = null;
   buf.forEach((v, i) => {
     if (v === null) { pen = false; return; }
     const x = ((off + i) / (slots - 1)) * W;
     d += `${pen ? 'L' : 'M'}${x.toFixed(1)} ${y(v).toFixed(1)}`;
+    area += `${first === null ? 'M' : 'L'}${x.toFixed(1)} ${y(v).toFixed(1)}`;
+    if (first === null) first = x;
     pen = true;
     last = [x, y(v)];
   });
-  return { d, last };
+  if (last) area += `L${last[0].toFixed(1)} ${H}L${first.toFixed(1)} ${H}Z`;
+  return { d, last, area };
 }
 
 /**
@@ -68,7 +75,7 @@ export function drawSpark(svg, buf, scale, band) {
       svg.appendChild(n);
       return n;
     };
-    svg.spark = { band: mk('rect', 'sp-band'), line: mk('path', 'sp-line'), dot: mk('circle', 'sp-dot') };
+    svg.spark = { band: mk('rect', 'sp-band'), area: mk('path', 'sp-area'), line: mk('path', 'sp-line'), dot: mk('circle', 'sp-dot') };
     svg.spark.band.setAttribute('x', '0');
     svg.spark.band.setAttribute('width', String(W));
     svg.spark.dot.setAttribute('r', '2.4');
@@ -82,8 +89,9 @@ export function drawSpark(svg, buf, scale, band) {
     b.setAttribute('height', Math.max(1.5, y(band[0]) - top).toFixed(1));
     b.style.display = '';
   } else b.style.display = 'none';
-  const { d, last } = sparkPath(buf, scale);
+  const { d, last, area } = sparkPath(buf, scale);
   line.setAttribute('d', d);
+  svg.spark.area.setAttribute('d', area);
   dot.style.display = last ? '' : 'none';
   if (last) {
     dot.setAttribute('cx', last[0].toFixed(1));
