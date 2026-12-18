@@ -18,6 +18,9 @@ import { buzz } from './haptics.js';
 export const SCALE = { hr: [50, 100], power: [40, 140] };
 const NOTCH_PX = 10; // drag distance per 1% step
 const TAP_SLOP_PX = 8;
+const GRIP_GAP = 0.15; // radians past the band's round cap
+const DRAGGED = 'ride-coach:dragged'; // once set, the grips stop teaching
+const store = () => globalThis.localStorage ?? null;
 
 /**
  * Effort percent for a band: its center as a share of the anchor.
@@ -91,6 +94,12 @@ export class Gauge {
     this.zones = el('g', {}, this.svg);
     this.ticks = el('g', {}, this.svg);
     this.band = el('path', { class: 'gauge-band', fill: 'none' }, this.svg);
+    // Grips at the band's ends point the way it slides, so the drag shows.
+    this.grips = [-1, 1].map((dir) => {
+      const g = el('g', { class: 'gauge-grip', 'data-dir': dir }, this.svg);
+      el('path', { d: 'M -3.5 -6 L 4.5 0 L -3.5 6 Z' }, g);
+      return g;
+    });
     // The needle points right and turns as a whole, so CSS can spring it.
     this.needle = el('g', { class: 'gauge-needle-g' }, this.svg);
     el('line', { class: 'gauge-needle', x1: CX, y1: CY, x2: CX + R - 8, y2: CY }, this.needle);
@@ -100,7 +109,7 @@ export class Gauge {
     this.big = el('text', { class: 'gauge-pct', x: CX, y: 118, 'text-anchor': 'middle' }, this.svg);
     this.sub = el('text', { class: 'gauge-sub', x: CX, y: 140, 'text-anchor': 'middle' }, this.svg);
     this.hint = el('text', { class: 'gauge-hint', x: CX, y: 168, 'text-anchor': 'middle' }, this.svg);
-    this.hint.textContent = 'drag for 1% steps';
+    this.hint.textContent = '◂ drag ▸';
     this.drawnScale = null;
     this.wirePointer();
   }
@@ -113,7 +122,10 @@ export class Gauge {
     if (this.drawnScale !== `${mode}`) this.drawScale(scale);
     const lowPct = (low / anchor) * 100;
     const highPct = (high / anchor) * 100;
-    this.band.setAttribute('d', arcPath(angleFor(lowPct, scale), angleFor(highPct, scale)));
+    const [aLow, aHigh] = [angleFor(lowPct, scale), angleFor(highPct, scale)];
+    this.band.setAttribute('d', arcPath(aLow, aHigh));
+    this.placeGrip(this.grips[0], aLow + GRIP_GAP, true);
+    this.placeGrip(this.grips[1], aHigh - GRIP_GAP, false);
     const pct = effortPct(low, high, anchor);
     this.big.textContent = `${pct}%`;
     this.sub.textContent = `${mode === 'hr' ? 'HR' : 'Power'} ${low}–${high}${mode === 'power' ? ' W' : ''}`;
@@ -126,6 +138,24 @@ export class Gauge {
       this.needle.style.transform = `rotate(${(-deg).toFixed(1)}deg)`;
       this.needle.style.opacity = 1;
     }
+  }
+
+  /**
+   * Put a grip just past one end of the band, pointing along the arc:
+   * outward from the low end (easier) or the high end (harder).
+   */
+  placeGrip(g, a, easier) {
+    const [x, y] = point(a);
+    const deg = (Math.atan2(Math.cos(a), Math.sin(a)) * 180) / Math.PI + (easier ? 180 : 0);
+    g.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${deg.toFixed(1)}deg)`;
+  }
+
+  /** Nudge the grips outward a few times, until the rider has dragged once. */
+  teach() {
+    if (store()?.getItem(DRAGGED)) return;
+    this.svg.classList.remove('gauge-teach');
+    void this.svg.getBoundingClientRect(); // restart the animation
+    this.svg.classList.add('gauge-teach');
   }
 
   /** Colored zone track and 10% tick labels for a scale. */
@@ -184,7 +214,11 @@ export class Gauge {
       if (!start) return;
       const dx = e.clientX - start.x;
       if (Math.abs(dx) > TAP_SLOP_PX) start.moved = true;
-      if (start.moved) step(start.pct + Math.round(dx / NOTCH_PX));
+      if (start.moved) {
+        step(start.pct + Math.round(dx / NOTCH_PX));
+        this.svg.classList.remove('gauge-teach');
+        store()?.setItem(DRAGGED, '1');
+      }
     });
     const end = (e) => {
       if (!start) return;

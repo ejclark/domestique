@@ -1,7 +1,7 @@
 /** Tests for the output map: power as cadence times resistance, and which control closes the gap. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isoTorque, torqueScale, xy, bandPath, fixHint, CAD, frame, torqueTicks, guideWatts } from '../src/output-map.js';
+import { isoTorque, torqueScale, xy, bandPath, fixHint, fixArrows, CAD, frame, torqueTicks, guideWatts } from '../src/output-map.js';
 
 test('equal power: twice the cadence needs half the resistance', () => {
   assert.ok(Math.abs(isoTorque(230, 97) - 22.64) < 0.05);
@@ -54,4 +54,13 @@ test('round-watt guides skip the one the target stripe would crowd', () => {
   assert.deepEqual(guideWatts(200, null), [100, 200, 300]);
   assert.deepEqual(guideWatts(200, [210, 238]), [100, 300]);
   assert.deepEqual(guideWatts(200, [80, 110]), [200, 300]);
+});
+
+test('fixArrows: one arrow, on the pill to change', () => {
+  assert.deepEqual(fixArrows(200, 90, 212, 240), { rpm: 'up', nm: '' });
+  assert.deepEqual(fixArrows(150, 100, 212, 240), { rpm: '', nm: 'up' });
+  assert.deepEqual(fixArrows(260, 92, 212, 240), { rpm: 'down', nm: '' });
+  assert.deepEqual(fixArrows(400, 75, 212, 240), { rpm: '', nm: 'down' });
+  assert.deepEqual(fixArrows(225, 90, 212, 240), { rpm: '', nm: '' });
+  assert.deepEqual(fixArrows(null, 90, 212, 240), { rpm: '', nm: '' });
 });

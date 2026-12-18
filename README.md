@@ -104,12 +104,14 @@ The numbers are grouped by what each is for:
 
 - **Now:** the big tiles. The coached tile is outlined green in the band,
   amber under it, red over it, grey while stopped. Under them, a slim
-  **session control**: big minus and plus buttons for 1% steps, with the
+  **session control**: big minus and plus buttons for 1% steps (hold one
+  to keep stepping, faster the longer you hold), with the
   target between them ("80% of max HR") and the ride level chip when a
   workout has adapted ("▲102%"). Tap the target to open **Adjust**, a
   panel that slides up with the full effort dial (a half-circle gauge in
   percent of max heart rate or FTP, band as a bright arc, needle for where
-  you are; drag for 1% steps), coach by heart rate or power, band width,
+  you are; drag for 1% steps, with arrows at the band's ends that nudge
+  outward until you have dragged once), coach by heart rate or power, band width,
   and how often status cues speak. Max heart rate and FTP are in Settings.
 - **This ride:** moving time, average power (moving only), normalized
   power, kJ, average heart rate, time in band.
@@ -242,6 +244,13 @@ and cadence, always in the same places, each with one arrow (▲ more, ▼
 less, • hold). The coached metric's arrow is the goal; cadence points at the
 easy fix when spinning faster or slower would close the gap; the pillar to
 act on pulses. Tap heart rate or power to put it on the dial.
+
+The dial is a template, not a sentence: the step line, the gap pill and the
+target line always sit in the same places, and the gap is three fixed slots
+(arrow, number, unit), so a reading that changes every second changes only
+digits. On target is a check; heart rate already on its way is the arrow
+alone. The output map says its fix the same way, with an arrow beside the
+cadence or resistance pill instead of words.
 
 The output map (`src/output-map.js`) draws the equation behind power:
 watts = torque × 2π × rpm / 60. Across is cadence, up is resistance (torque

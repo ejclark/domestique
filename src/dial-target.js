@@ -13,7 +13,10 @@
  * The same target is drawn on the output map (output-map.js), so
  * renderDialTarget refreshes that too.
  *
- * The pure parts (gap, gapText, dialTag) are tested in node;
+ * Everything on the dial is a template: the same slots hold the same kind
+ * of thing, so a glance finds it without reading (gapParts).
+ *
+ * The pure parts (gap, gapText, gapParts, dialTag) are tested in node;
  * renderDialTarget fills the page.
  */
 
@@ -56,8 +59,31 @@ export function gapText(g, mode, settling = false) {
 }
 
 /**
- * The line above the number: the step and its countdown, or the next
- * step lined up in the last seconds.
+ * The gap as a template, not a sentence: three slots that never move, an
+ * arrow, a number and a unit, so a reading that changes every second only
+ * changes digits. On target is a check alone; heart rate already heading
+ * to its band is the arrow alone. shape '' leaves the slot empty but
+ * keeps its space, so nothing under it jumps.
+ * @param {{dir: string, by: number}|null} g
+ * @param {'hr'|'power'} mode
+ * @param {boolean} [settling]
+ * @returns {{shape: ''|'mark'|'full', glyph: string, n: string, unit: string}}
+ */
+export function gapParts(g, mode, settling = false) {
+  if (!g) return { shape: '', glyph: '', n: '', unit: '' };
+  if (g.dir === 'in') return { shape: 'mark', glyph: '✓', n: '', unit: '' };
+  const glyph = g.dir === 'up' ? '▲' : '▼';
+  if (settling) return { shape: 'mark', glyph, n: '', unit: '' };
+  return { shape: 'full', glyph, n: String(g.by), unit: unitOf(mode) };
+}
+
+/** Heart rate coming down in a rest, in the same slots: ▼ 12 /30s. */
+export const recoveryParts = (drop) => (drop ? { shape: 'full', glyph: '▼', n: String(drop), unit: '/30s' } : gapParts(null));
+
+/**
+ * The line above the number: the step and its countdown. In the last
+ * seconds the words stay put (soon is true, and next holds the next
+ * band for the ring) so the line never rewrites itself mid-glance.
  * @param {import('./plan.js').Plan|null} plan
  * @param {'hr'|'power'} mode
  * @param {number} anchor
@@ -71,12 +97,12 @@ export function dialTag(plan, mode, anchor) {
   const reps = plan.reps();
   const frac = Math.max(0, Math.min(1, left / (step.ms || 1)));
   const next = plan.next();
+  const text = `${shortName(step, reps)} · ${clock(left)}`;
   if (left > 0 && left <= soonMs(plan.pace)) {
-    if (!next) return { text: `Finish in ${clock(left)}`, soon: true, kind: step.kind, frac };
-    const [lo, hi] = bandOf(next, mode, anchor);
-    return { text: `Next ${lo}–${hi} · ${clock(left)}`, soon: true, kind: step.kind, frac, next: [lo, hi] };
+    // Same words, only the clock ticks: the ring ghosts the next band and the voice says it.
+    return { text, soon: true, kind: step.kind, frac, next: next ? bandOf(next, mode, anchor) : undefined };
   }
-  return { text: `${shortName(step, reps)} · ${clock(left)}`, soon: false, kind: step.kind, frac };
+  return { text, soon: false, kind: step.kind, frac };
 }
 
 /** Short step name for the dial: "Interval 2/5", "Rest". */
@@ -88,6 +114,24 @@ const set = (id, text) => {
   if (el && el.textContent !== text) el.textContent = text;
 };
 const TILE = { hr: 'tile-hr', power: 'tile-watts' };
+
+/**
+ * Fill a dial's gap pill in its fixed slots; the words go to screen
+ * readers only.
+ * @param {string} id
+ * @param {{shape: string, glyph: string, n: string, unit: string}} p
+ * @param {string} label
+ */
+function setGap(id, p, label) {
+  const el = $(id);
+  if (!el) return;
+  if (!el.firstElementChild) el.innerHTML = '<i class="ga"></i><b class="gn"></b><small class="gu"></small>';
+  if (el.dataset.shape !== p.shape) el.dataset.shape = p.shape;
+  const [a, n, u] = el.children ?? [];
+  if (!u) return void (el.textContent = label); // no slots (bare DOM): plain words
+  for (const [node, text] of [[a, p.glyph], [n, p.n], [u, p.unit]]) if (node.textContent !== text) node.textContent = text;
+  if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
+}
 
 /**
  * The target line under a dial that isn't the coached one: the coached
@@ -128,7 +172,8 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
     tile.dataset.gap = !g ? '' : recovering || (coach.settling && g.dir !== 'in') ? 'settling' : g.dir;
   }
   set(`dt-${mode}`, hero === mode ? tag.text : '');
-  set(`dg-${mode}`, recovering ? recoveryText(drop) : gapText(g, mode, coach.settling));
+  if (recovering) setGap(`dg-${mode}`, recoveryParts(drop), recoveryText(drop));
+  else setGap(`dg-${mode}`, gapParts(g, mode, coach.settling), gapText(g, mode, coach.settling));
   set(`db-${mode}`, `target ${coach.low}–${coach.high}`);
 
   const off = $(TILE[other]);
@@ -139,7 +184,8 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
     off.dataset.gap = lead && other === 'hr' && drop ? 'settling' : '';
   }
   set(`dt-${other}`, lead ? tag.text : '');
-  set(`dg-${other}`, lead && other === 'hr' ? recoveryText(drop) : '');
+  const rec = lead && other === 'hr' ? drop : null;
+  setGap(`dg-${other}`, recoveryParts(rec), recoveryText(rec));
   set(`db-${other}`, lead ? otherBand(coach) : '');
 
   const scale = (lo, hi) => [lo / anchor, hi / anchor];

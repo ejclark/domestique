@@ -133,6 +133,25 @@ export function fixHint(watts, rpm, low, high) {
   return need >= 70 && d <= -1 ? `${-d} rpm slower, or ease resistance` : 'Ease the resistance';
 }
 
+/**
+ * The same fix as fixHint, as arrows for the map's two pills: cadence when
+ * a spin between 70 and 105 rpm does it, otherwise resistance. Empty when
+ * on target or with no reading.
+ * @param {number|null} watts
+ * @param {number|null} rpm
+ * @param {number} low
+ * @param {number} high
+ * @returns {{rpm: ''|'up'|'down', nm: ''|'up'|'down'}}
+ */
+export function fixArrows(watts, rpm, low, high) {
+  if (!watts || !rpm || rpm < 30 || (watts >= low && watts <= high)) return { rpm: '', nm: '' };
+  const need = Math.round((rpm * (watts < low ? low : high)) / watts);
+  if (watts < low) return need <= 105 && need > rpm ? { rpm: 'up', nm: '' } : { rpm: '', nm: 'up' };
+  return need >= 70 && need < rpm ? { rpm: 'down', nm: '' } : { rpm: '', nm: 'down' };
+}
+
+const ARROW = { up: '▲', down: '▼', '': '' };
+
 /** The power band the map draws: the coach's when coaching power, else the workout step's. */
 function powerBand(coach, plan, bandOf) {
   if (coach.mode === 'power') return [coach.low, coach.high];
@@ -203,14 +222,19 @@ function build(svg, ftp, w, h, band) {
   const pillX = el('g', { class: 'om-pill' }, svg);
   el('rect', { x: -14, y: -7, width: 28, height: 13, rx: 6 }, pillX);
   const tX = el('text', { y: 3, 'text-anchor': 'middle' }, pillX, '');
+  const aX = el('text', { class: 'om-pa', x: 17, y: 4 }, pillX, '');
   const pillY = el('g', { class: 'om-pill' }, svg);
   el('rect', { x: -21, y: -7, width: 20, height: 13, rx: 6 }, pillY);
   const tY = el('text', { x: -11, y: 3, 'text-anchor': 'middle' }, pillY, '');
-  return { tq, box, w, h, ftp, ticks, band: bandEl, bandK, cross, line, dot, pillX, tX, pillY, tY, key: band ? band.join('-') : '' };
+  const aY = el('text', { class: 'om-pa', x: 2, y: 4 }, pillY, '');
+  return { tq, box, w, h, ftp, ticks, band: bandEl, bandK, cross, line, dot, pillX, tX, aX, pillY, tY, aY, key: band ? band.join('-') : '' };
 }
 
-/** Move the dot, its trail, the crosshair and the two axis pills to the rider's latest point. */
-function placeDot(b, rpm, nm) {
+/**
+ * Move the dot, its trail, the crosshair and the two axis pills to the
+ * rider's latest point; an arrow beside a pill says which one to change.
+ */
+function placeDot(b, rpm, nm, fix) {
   b.line.setAttribute('points', trail.map(([r, n]) => xy(r, n, b.tq, b.box).map(f1).join(',')).join(' '));
   const show = nm !== null;
   for (const n of [b.cross, b.pillX, b.pillY]) n.style.display = show ? '' : 'none';
@@ -225,8 +249,10 @@ function placeDot(b, rpm, nm) {
   b.dot.setAttribute('cx', f1(x));
   b.dot.setAttribute('cy', f1(y));
   b.cross.setAttribute('d', `M${f1(b.box.x)} ${f1(y)} H${f1(x)} V${f1(bottom)}`);
-  b.pillX.setAttribute('transform', `translate(${f1(Math.min(b.box.x + b.box.w - 14, Math.max(b.box.x + 14, x)))} ${f1(b.h - 7)})`);
+  b.pillX.setAttribute('transform', `translate(${f1(Math.min(b.box.x + b.box.w - 26, Math.max(b.box.x + 14, x)))} ${f1(b.h - 7)})`);
   b.tX.textContent = String(Math.round(rpm));
+  b.aX.textContent = ARROW[fix.rpm];
+  b.aY.textContent = ARROW[fix.nm];
   b.pillY.setAttribute('transform', `translate(${f1(b.box.x)} ${f1(Math.max(b.box.y + 7, Math.min(bottom - 7, y)))})`);
   b.tY.textContent = String(Math.round(nm));
   for (const [tx, n] of b.ticks.x) n.style.opacity = Math.abs(tx - x) < 20 ? '0' : '';
@@ -235,7 +261,8 @@ function placeDot(b, rpm, nm) {
 
 /**
  * Once a second: redraw the map if its size, FTP or target changed, then
- * move the dot and fill the equation and the hint. Does nothing if the page
+ * move the dot and fill the equation and the hint (read aloud by screen
+ * readers; on screen the pill arrows say it). Does nothing if the page
  * has no map; skips the drawing while the map is hidden.
  * @param {object} coach
  * @param {object|null} plan
@@ -255,7 +282,7 @@ export function renderOutputMap(coach, plan, live, bandOf) {
   if (w > 40 && h > 30) {
     const key = band ? band.join('-') : '';
     if (!built || built.w !== w || built.h !== h || built.ftp !== ftp || built.key !== key) built = build(svg, ftp, w, h, band);
-    placeDot(built, live.rpm, nm);
+    placeDot(built, live.rpm, nm, band ? fixArrows(live.watts, live.rpm, band[0], band[1]) : { rpm: '', nm: '' });
   }
 
   const fmt = (v) => (v === null || v === undefined || Number.isNaN(v) ? '--' : String(Math.round(v)));

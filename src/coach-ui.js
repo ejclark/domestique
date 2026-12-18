@@ -3,10 +3,12 @@
  * (kept on the phone so each mode remembers its own), max heart rate and
  * FTP for the effort dial's percent, the slim inline effort bar, and the
  * Adjust panel (full dial, coach by, band width, status cue interval).
+ * Every + and − keeps stepping while held (hold-repeat.js).
  */
 
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
+import { holdRepeat } from './hold-repeat.js';
 
 const KEY = 'ride-coach:coach';
 /** Starting guesses until the rider enters their own. */
@@ -127,9 +129,9 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     onSettle: (pct) => onSettle(effortCue(coach, pct)),
   });
   for (const [id, dir] of [['effort-down', -1], ['effort-up', 1], ['sheet-down', -1], ['sheet-up', 1]]) {
-    $(id).addEventListener('click', () => gauge.nudge(dir));
+    holdRepeat($(id), () => gauge.nudge(dir)); // hold to keep stepping
   }
-  wireAdjustPanel(coach, onChange);
+  wireAdjustPanel(coach, onChange, gauge);
   $('coach-mode').addEventListener('change', () => {
     const mode = $('coach-mode').value;
     coach.setBand(mode, ...coach.bands[mode]);
@@ -154,11 +156,14 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
 }
 
 /** Open and close the Adjust panel, and wire its choices. */
-function wireAdjustPanel(coach, onChange) {
+function wireAdjustPanel(coach, onChange, gauge) {
   const sheet = $('adjust');
   const open = () => {
     sheet.hidden = false;
-    requestAnimationFrame(() => (sheet.dataset.open = 'true'));
+    requestAnimationFrame(() => {
+      sheet.dataset.open = 'true';
+      gauge.teach(); // show the band can be dragged, until it has been
+    });
   };
   const close = () => {
     sheet.dataset.open = 'false';
@@ -174,7 +179,7 @@ function wireAdjustPanel(coach, onChange) {
     });
   }
   for (const [id, dir] of [['adj-narrow', -1], ['adj-widen', 1]]) {
-    $(id).addEventListener('click', () => {
+    holdRepeat($(id), () => {
       coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, dir), Date.now());
       onChange();
     });
