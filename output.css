@@ -21,7 +21,6 @@ body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
 body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-rows: minmax(0, 1fr); }
 body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .zlabel { display: none !important; }
 
-/* All: every tile, the map across the bottom, then this ride so far */
 /* All is the numbers lens: four live numbers, the equation as one slim row
    (the map itself lives in Focus), then this ride so far. The trend chart is
    the Trends view's job, so it stays there and the tiles keep their room. */
@@ -30,25 +29,22 @@ body[data-riding="true"][data-view="all"] .chart,
 body[data-riding="true"][data-view="all"] #tile-out .om-plot,
 body[data-riding="true"][data-view="all"] #tile-out .om-hint { display: none; }
 body[data-riding="true"][data-view="all"] #tile-out { padding: 6px 10px !important; }
-body[data-riding="true"][data-view="all"] #session > span,
-/* Each "so far" group is one row, so the stop button stays on screen. Labels
-   wrap onto a second line rather than being cut off on a narrow phone. */
-body[data-riding="true"][data-view="all"] #session { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-body[data-riding="true"][data-view="all"] .mini { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-body[data-riding="true"][data-view="all"] .mini > .stat,
-body[data-riding="true"][data-view="all"] #session > span { padding: 4px 2px; }
-body[data-riding="true"][data-view="all"] .mini .v,
-body[data-riding="true"][data-view="all"] #session b { font-size: clamp(14px, 2.2dvh, 19px); }
-body[data-riding="true"][data-view="all"] .mini .k,
-body[data-riding="true"][data-view="all"] #session small { font-size: 9px; letter-spacing: 0.04em; white-space: normal; line-height: 1.15; overflow: visible; }
 body[data-riding="true"] #tile-out { grid-column: 1 / -1; }
 body[data-riding="true"][data-view="focus"][data-hero="power"] #tile-out { grid-column: auto; }
 body[data-riding="true"][data-view="trend"] #tile-out,
 body[data-riding="true"][data-view="trend"] #session { display: none; }
 #session { display: none; }
-body[data-riding="true"][data-view="all"] #session { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.session > span { max-width: none; }
-.session b { font-size: clamp(16px, 2.6dvh, 22px); }
+/* Each "so far" group is one row of six, so the stop button stays on screen.
+   Labels wrap onto a second line rather than being cut off on a narrow phone. */
+body[data-riding="true"][data-view="all"] #session { display: grid; gap: 6px; margin-top: 8px; }
+body[data-riding="true"][data-view="all"] #session,
+body[data-riding="true"][data-view="all"] .mini { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+body[data-riding="true"][data-view="all"] .mini > .stat,
+body[data-riding="true"][data-view="all"] #session > span { padding: 4px 2px; max-width: none; }
+body[data-riding="true"][data-view="all"] .mini .v,
+body[data-riding="true"][data-view="all"] #session b { font-size: clamp(14px, 2.2dvh, 19px); }
+body[data-riding="true"][data-view="all"] .mini .k,
+body[data-riding="true"][data-view="all"] #session small { font-size: 9px; letter-spacing: 0.04em; white-space: normal; line-height: 1.15; overflow: visible; }
 
 /* Output map tile */
 .tile-out { display: none; justify-content: stretch; align-items: stretch; gap: 4px; padding: 8px 10px !important; cursor: default !important; }
