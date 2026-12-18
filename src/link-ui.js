@@ -159,7 +159,24 @@ function showState(state) {
  * in the tab title. Riders never see it.
  */
 async function selfTest() {
-  const say = (t) => { document.title = `selftest: ${t}`; };
+  const say = (t) => { document.title = `selftest: ${t}`; console.log('selftest', t); };
+  // Control: the same link with full session descriptions, no codes.
+  const raw = async () => {
+    const a = new RTCPeerConnection({ iceServers: [] });
+    const b = new RTCPeerConnection({ iceServers: [] });
+    const ch = a.createDataChannel('t');
+    const opened = new Promise((done) => { ch.onopen = () => done('open'); setTimeout(() => done(a.connectionState), 8000); });
+    await a.setLocalDescription(await a.createOffer());
+    await new Promise((r) => setTimeout(r, 1500));
+    await b.setRemoteDescription(a.localDescription);
+    await b.setLocalDescription(await b.createAnswer());
+    await new Promise((r) => setTimeout(r, 1500));
+    await a.setRemoteDescription(b.localDescription);
+    const cands = (a.localDescription.sdp.match(/a=candidate/g) || []).length;
+    return `raw ${await opened} cands ${cands}`;
+  };
+  let control = '';
+  try { control = await raw(); } catch (e) { control = `raw error ${e.message}`; }
   try {
     const a = createLink();
     const b = createLink();
@@ -170,9 +187,9 @@ async function selfTest() {
     await a.finish(reply);
     await Promise.race([opened, new Promise((_, no) => setTimeout(() => no(new Error('no link in 10 s')), 10000))]);
     a.send('ping');
-    say(`ok ${await got} ${offer.length}+${reply.length} chars`);
+    say(`ok ${await got} ${offer.length}+${reply.length} chars | ${control}`);
   } catch (e) {
-    say(`fail ${e.message}`);
+    say(`fail ${e.message} | ${control}`);
   }
 }
 
