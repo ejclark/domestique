@@ -69,8 +69,8 @@ function paint(kind, { tile, value, anchor, zones, colors, clock: zc, band, extr
   const bar = $(`zb-${kind}`);
   zc.shares().forEach((s, i) => bar?.style.setProperty(`--s${i}`, s.toFixed(1)));
   // The caption under the zone bar names the zone and how long you've spent in it
-  const inZone = z >= 0 && zc.ms[z] > 0 ? ` · ${clock(zc.ms[z])} in zone` : '';
-  set(`zt-${kind}`, z >= 0 ? `${zones[z].name}${extra}${inZone}` : 'time in zones');
+  const inZone = z >= 0 && zc.ms[z] > 0 ? ` ${clock(zc.ms[z])}` : '';
+  set(`zt-${kind}`, z >= 0 ? `${zones[z].name} zone${inZone}${extra}` : 'time in zones');
 }
 
 /**
@@ -93,7 +93,7 @@ export function renderZones({ live, snap, coach, now }) {
   paint('hr', {
     tile: 'tile-hr', value: live.hr, anchor: maxHr, zones: HR_ZONES, colors: HR_COLORS,
     clock: hrClock, band: coach.mode === 'hr' ? band : null,
-    extra: live.hr ? ` · now ${Math.round((live.hr / maxHr) * 100)}% max` : '',
+    extra: live.hr ? ` · now ${Math.round((live.hr / maxHr) * 100)}% of max HR` : '',
   });
   paint('power', {
     tile: 'tile-watts', value: live.watts, anchor: ftp, zones: POWER_ZONES, colors: ZONE_COLORS,

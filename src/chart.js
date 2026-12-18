@@ -182,7 +182,7 @@ export class LiveChart {
     g.fillText('▮ HR above usual', 120, 14);
     g.fillStyle = COLORS.label;
     g.textAlign = 'right';
-    g.fillText(`last ${this.windowSec / 60} min`, w - 6, 14);
+    g.fillText(`HR zones · last ${this.windowSec / 60} min`, w - 6, 14);
     g.textAlign = 'left';
   }
 
