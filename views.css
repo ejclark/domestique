@@ -58,3 +58,7 @@ body[data-riding="true"][data-view="lab"][data-group="on"] .duo:not([hidden]) {
 /* Data: an all-clear Watch line only repeats the trace's check mark, so it
    shows only when it has something to say (fresh-eyes read, Dec 18). */
 body[data-riding="true"][data-view="all"] #watch[data-tone="ok"] { display: none; }
+
+/* Data: the zone cards' captions wrap rather than cut off (zone, time in it, and where you are now) */
+body[data-riding="true"][data-view="all"] #zt-hr,
+body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-height: 1.35; }
