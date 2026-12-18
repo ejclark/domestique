@@ -123,8 +123,12 @@ export class LiveChart {
       g.fillStyle = HR_COLORS[i] + '14';
       g.fillRect(0, top, w, bottom - top);
       g.fillStyle = HR_COLORS[i] + '99';
-      // left edge: the newest point lives at the right, so labels stay clear of it
-      if (bottom - top > 12 && bottom > 30) g.fillText(`Z${i + 1}`, 6, bottom - 3);
+      // left edge: the newest point lives at the right, so labels stay clear of it;
+      // a band tucked under the lane title gets its label just after the title
+      if (bottom - top > 12) {
+        if (bottom > 30) g.fillText(`Z${i + 1}`, 6, bottom - 3);
+        else g.fillText(`Z${i + 1}`, 110, 13);
+      }
     });
   }
 

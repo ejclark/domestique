@@ -505,3 +505,4 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-pct::after { content: attr(data-of); display: block; margin-top: -2px; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.04em; text-align: center; -webkit-text-fill-color: var(--muted); }
 /* The plan chip is plan news, not an alarm: cyan (plan) with no glow; the arrow shows which way */
 .level-chip[data-dir="up"], .level-chip[data-dir="down"] { color: var(--accent); border: 1px solid transparent; background: rgba(34, 211, 238, 0.12); box-shadow: none; }
+.mchips .load small.sub { white-space: normal; margin-top: 1px; font-size: 0.85em; text-transform: none; letter-spacing: 0; opacity: 0.8; }
