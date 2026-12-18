@@ -97,7 +97,7 @@
       <!-- Output: power is cadence times resistance, as an equation and a map -->
       <div id="tile-out" class="tile tile-out" title="Power is cadence times resistance (torque at the crank)">
         <div class="om-eq"><span><b id="om-rpm">--</b><small>rpm</small></span><i>&times;</i><span><b id="om-nm">--</b><small>resistance N·m</small></span><i>=</i><span class="om-pw"><b id="om-w">--</b><small>watts</small></span></div>
-        <div class="om-plot"><svg id="om-map" class="om-map" aria-hidden="true"></svg><span class="om-ax om-y">&uarr; more resistance</span><span class="om-ax om-x">faster spin &rarr;</span></div>
+        <div class="om-plot"><svg id="om-map" class="om-map" role="img" aria-label="Cadence across, resistance up; the green stripe is your power target"></svg></div>
         <p id="om-hint" class="om-hint"></p>
       </div>
     </section>
@@ -147,7 +147,7 @@
       <div class="stat"><span id="ride-band" class="v">--</span><span id="ride-zonebar" class="zonebar" aria-hidden="true"></span><span class="k">in band</span></div>
       <div class="stat"><span id="ride-np" class="v">--</span><span class="k">norm W</span></div>
       <div class="stat"><span id="ride-kj" class="v">--</span><span class="k">kJ</span></div>
-      <div class="stat"><span id="fat-drift" class="v">10 min</span><span class="k">HR drift</span></div>
+      <div class="stat"><span id="fat-drift" class="v">at 10 min</span><span class="k">HR drift</span></div>
       <div class="stat"><span id="fat-balance" class="v">--</span><span class="k">L / R %</span></div>
       <div class="stat"><span id="ride-time" class="v">0:00</span><span class="k">moving</span></div>
     </section>

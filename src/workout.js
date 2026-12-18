@@ -384,7 +384,8 @@ export class Workout {
     for (const id of ['plan-level', 'level-chip']) {
       const el = $(id);
       if (!el) continue;
-      const text = id === 'level-chip' && dir === 'flat' ? '' : this.level.label();
+      const chip = id === 'level-chip'; // beside the effort %, so it says which percent it is
+      const text = chip && dir === 'flat' ? '' : `${chip ? 'level ' : ''}${this.level.label()}`;
       if (el.textContent !== text) el.textContent = text;
       el.dataset.dir = dir;
     }

@@ -11,6 +11,12 @@
 import { bandOf, stepName } from './plan.js';
 import { clock } from './metrics.js';
 
+/** How long a step lasts, said plainly: "35 s", "3 min". @param {number} ms */
+const span = (ms) => {
+  const s = Math.round(ms / 1000);
+  return s < 120 && s % 60 ? `${s} s` : `${Math.round(s / 60)} min`;
+};
+
 /** How each kind of step is said as an instruction. */
 const VERB = { work: 'Hold', rest: 'Ease to', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
 
@@ -38,7 +44,7 @@ export function doLine(kind, mode, low, high) {
 export function nextLine(step, reps, mode, anchor) {
   if (!step) return 'Next · Finish';
   const [lo, hi] = bandOf(step, mode, anchor);
-  return `Next · ${stepName(step, reps)} · ${clock(step.ms)} · ${lo}–${hi} ${unitOf(mode)}`;
+  return `Next · ${stepName(step, reps)} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
 }
 
 /**

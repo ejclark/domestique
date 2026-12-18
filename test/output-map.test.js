@@ -1,7 +1,7 @@
 /** Tests for the output map: power as cadence times resistance, and which control closes the gap. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isoTorque, torqueScale, xy, bandPath, fixHint, CAD } from '../src/output-map.js';
+import { isoTorque, torqueScale, xy, bandPath, fixHint, CAD, frame, torqueTicks, guideWatts } from '../src/output-map.js';
 
 test('equal power: twice the cadence needs half the resistance', () => {
   assert.ok(Math.abs(isoTorque(230, 97) - 22.64) < 0.05);
@@ -33,4 +33,25 @@ test('the hint names the control that closes the gap', () => {
   assert.equal(fixHint(400, 75, 212, 240), 'Ease the resistance');
   assert.equal(fixHint(225, 90, 212, 240), '');
   assert.equal(fixHint(null, 90, 212, 240), '');
+});
+
+test('the plot box leaves room for axis numbers and fills the rest', () => {
+  const b = frame(240, 90);
+  assert.ok(b.x >= 18 && b.y >= 0);
+  assert.equal(b.x + b.w, 234);
+  assert.equal(b.y + b.h, 76);
+  const [x, y] = xy(CAD[0], 0, [0, 50], b);
+  assert.deepEqual([x, y], [b.x, b.y + b.h]);
+});
+
+test('resistance ticks stay few and round', () => {
+  assert.deepEqual(torqueTicks(50), [20, 40]);
+  assert.deepEqual(torqueTicks(30), [10, 20]);
+  assert.deepEqual(torqueTicks(40), [10, 20, 30]);
+});
+
+test('round-watt guides skip the one the target stripe would crowd', () => {
+  assert.deepEqual(guideWatts(200, null), [100, 200, 300]);
+  assert.deepEqual(guideWatts(200, [210, 238]), [100, 300]);
+  assert.deepEqual(guideWatts(200, [80, 110]), [200, 300]);
 });

@@ -65,16 +65,55 @@ body[data-riding="true"] .tile-out { display: flex; }
 .om-eq .om-pw b { color: #eafff3; }
 .om-plot { position: relative; flex: 1 1 0; min-height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--edge); overflow: hidden; }
 .om-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.om-ax { position: absolute; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; opacity: 0.75; }
-.om-y { top: 4px; left: 6px; }
-.om-x { bottom: 3px; right: 6px; }
-.om-sweet { fill: rgba(255, 255, 255, 0.045); }
-.om-iso { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-.om-band { fill: color-mix(in srgb, var(--ok) 26%, transparent); stroke: var(--ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: d 0.6s; }
-.om-trail { fill: none; stroke: #22d3ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; vector-effect: non-scaling-stroke; }
-.om-dot { fill: #fff; stroke: #22d3ee; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px #22d3ee); transition: cx 0.9s ease-out, cy 0.9s ease-out; }
+.om-sweet { fill: rgba(255, 255, 255, 0.05); }
+.om-grid { stroke: rgba(255, 255, 255, 0.06); stroke-width: 1; }
+.om-axis { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.om-tick { fill: var(--muted); font-size: 9px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.om-title { fill: #c9d3e0; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; paint-order: stroke; stroke: #11161d; stroke-width: 3px; }
+.om-tag { fill: var(--muted); font-size: 8px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+.om-iso { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; stroke-dasharray: 3 4; }
+.om-iso-k { fill: var(--muted); font-size: 9px; font-weight: 600; paint-order: stroke; stroke: #11161d; stroke-width: 3px; }
+.om-band-k { fill: var(--ok); font-size: 9px; font-weight: 800; letter-spacing: 0.04em; paint-order: stroke; stroke: #11161d; stroke-width: 3px; }
+.om-cross { fill: none; stroke: #22d3ee; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.55; }
+.om-pill rect { fill: #0e3a44; stroke: #22d3ee; stroke-width: 1; }
+.om-pill text { fill: #eafcff; font-size: 9px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tile-out[data-zone="in"] .om-pill rect { fill: #0f3a25; stroke: var(--ok); }
+.om-band { fill: color-mix(in srgb, var(--ok) 30%, transparent); stroke: var(--ok); stroke-width: 1.5; }
+.om-trail { fill: none; stroke: #22d3ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; }
+.om-dot { fill: #fff; stroke: #22d3ee; stroke-width: 2; filter: drop-shadow(0 0 4px #22d3ee); transition: cx 0.9s ease-out, cy 0.9s ease-out; }
+.om-cross { transition: d 0.9s ease-out; }
+.om-pill { transition: transform 0.9s ease-out; }
 .tile-out[data-zone="in"] .om-dot { stroke: var(--ok); filter: drop-shadow(0 0 5px var(--glow-ok)); }
 .tile-out[data-zone="below"] .om-dot { stroke: var(--warn); filter: drop-shadow(0 0 5px var(--glow-warn)); }
 .tile-out[data-zone="above"] .om-dot { stroke: var(--bad); filter: drop-shadow(0 0 5px var(--glow-bad)); }
 .om-hint { margin: 0; min-height: 1.2em; text-align: center; font-size: 13px; font-weight: 700; color: var(--warn); }
 .tile-out[data-zone="above"] .om-hint { color: var(--bad); }
+
+/* Settling: heart rate is still following a new target the rider has
+   already met with their legs. Calm blue, never red: nothing to fix. */
+.tile[data-zone="settling"] { border-color: rgba(34, 211, 238, 0.55); box-shadow: 0 0 22px -8px rgba(34, 211, 238, 0.45); }
+.effort-bar[data-zone="settling"] { border-color: rgba(34, 211, 238, 0.5); }
+.effort-bar[data-zone="settling"] .track-band { background: var(--accent); }
+.gauge-svg[data-zone="settling"] .gauge-band { stroke: var(--accent); }
+.coach-state[data-zone="settling"] { color: var(--accent); }
+.watch[data-tone="calm"] { background: rgba(34, 211, 238, 0.1); border-color: rgba(34, 211, 238, 0.45); color: var(--accent); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="settling"] .dial .dgap { background: rgba(34, 211, 238, 0.2); color: var(--accent); box-shadow: none; }
+
+/* All, grouped by question: Now (heart rate and power, then the equation
+   that explains power, which carries cadence so its own tile goes), Next
+   (the workout), then everything So far together at the bottom. */
+body[data-riding="true"][data-view="all"] #tile-rpm { display: none; }
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) auto auto; }
+body[data-riding="true"][data-view="all"] #tile-mph { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 10px; }
+body[data-riding="true"][data-view="all"] #tile-mph .num { font-size: clamp(18px, 3.2dvh, 28px); }
+body[data-riding="true"][data-view="all"] #tile-mph .meta { display: none; }
+body[data-riding="true"][data-view="all"] .ride > #session { order: 2; }
+body[data-riding="true"][data-view="all"] .ride > .mini { order: 3; }
+body[data-riding="true"][data-view="all"] .ride > .controls { order: 4; }
+
+/* Trends: four small tiles in a row leave no room for the zone badge on
+   top of the number; the chart's zone stripes carry the zone instead. */
+body[data-riding="true"][data-view="trend"] .zlabel { display: none !important; }
+
+/* The no-Bluetooth warning matters before a ride, not during one. */
+body[data-riding="true"] #warn { display: none; }

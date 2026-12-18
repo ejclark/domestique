@@ -103,3 +103,36 @@ test('during a rest, riding under the band gets no "push", over it still gets "e
   const over = run(c, 121, 200, { hr: 120, watts: 160 });
   assert.match(over[0].cue, /^Ease/);
 });
+
+test('after a band change, heart rate already heading back is "settling": no nudge', () => {
+  const c = new Coach({ mode: 'hr', low: 105, high: 137 });
+  c.retarget(105, 137, 0); // a rest starts
+  let hr = 165;
+  const cues = [];
+  for (let s = 1; s <= 80; s++) {
+    hr -= 0.5; // coming down, as heart rate does after a hard interval
+    const { cue } = c.update(s * 1000, { hr, watts: 100 });
+    if (cue) cues.push(cue);
+    if (s === 20) assert.equal(c.settling, true);
+  }
+  assert.deepEqual(cues, []);
+});
+
+test('heart rate that stalls outside the band stops settling and gets its nudge', () => {
+  const c = new Coach({ mode: 'hr', low: 105, high: 137 });
+  c.retarget(105, 137, 0);
+  run(c, 1, 10, { hr: 160, watts: 100 });
+  assert.equal(c.settling, false);
+  const cues = run(c, 11, 60, { hr: 160, watts: 100 });
+  assert.equal(cues.length, 1);
+});
+
+test('the status line leaves out "over your band" right after a nudge said it', () => {
+  const c = new Coach({ mode: 'hr', low: 150, high: 160 });
+  const cues = run(c, 0, 40, { hr: 170, watts: 200 });
+  assert.equal(cues.length, 1);
+  assert.doesNotMatch(c.statusLine(), /Over your band/);
+  run(c, 41, 100, { hr: 170, watts: 200 }); // the next nudge comes at 75 s, so still fresh
+  run(c, 101, 140, { hr: 155, watts: 180 });
+  assert.match(c.statusLine(), /In your band/);
+});

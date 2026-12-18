@@ -25,8 +25,8 @@ const K = 60 / (2 * Math.PI); // torque = K * watts / rpm
 /** Cadence range across the map, and the comfortable spin range shaded on it. */
 export const CAD = [50, 120];
 export const SWEET = [80, 95];
-const W = 300;
-const H = 140;
+/** Default plot box: what tests and an unmeasured map use. */
+const BOX = { x: 0, y: 0, w: 300, h: 140 };
 const TRAIL = 20; // seconds of trail
 
 /**
@@ -45,11 +45,46 @@ export function torqueScale(ftp) {
   return [0, Math.max(30, Math.ceil(isoTorque(ftp * 1.5, 60) / 10) * 10)];
 }
 
-/** Map coordinates for a cadence and torque, clamped to the plot. */
-export function xy(rpm, nm, tq) {
-  const x = ((Math.min(CAD[1], Math.max(CAD[0], rpm)) - CAD[0]) / (CAD[1] - CAD[0])) * W;
-  const y = H - (Math.min(tq[1], Math.max(tq[0], nm)) / tq[1]) * H;
-  return [x, y];
+/** Map coordinates for a cadence and torque inside a plot box, clamped to it. */
+export function xy(rpm, nm, tq, box = BOX) {
+  const fx = (Math.min(CAD[1], Math.max(CAD[0], rpm)) - CAD[0]) / (CAD[1] - CAD[0]);
+  const fy = Math.min(tq[1], Math.max(tq[0], nm)) / tq[1];
+  return [box.x + fx * box.w, box.y + box.h - fy * box.h];
+}
+
+/**
+ * The plot box inside an SVG of a given pixel size, leaving a strip on the
+ * left for resistance numbers and one at the bottom for cadence numbers.
+ * @param {number} w svg width in CSS px
+ * @param {number} h svg height in CSS px
+ */
+export const frame = (w, h) => ({ x: 22, y: 4, w: Math.max(10, w - 28), h: Math.max(10, h - 18) });
+
+/** Resistance tick values: at most four, in steps of 10 or 20, above zero. */
+export function torqueTicks(top) {
+  const step = top / 10 <= 4 ? 10 : 20;
+  const out = [];
+  for (let v = step; v < top; v += step) out.push(v);
+  return out;
+}
+
+/** Cadence tick values across the map. */
+export const CAD_TICKS = [60, 80, 100];
+
+/**
+ * Round-watt guide curves to draw and label (100, 200, 300 W...), leaving
+ * out any so close to the target stripe that its label would crowd it.
+ * @param {number} ftp
+ * @param {[number, number]|null} band
+ */
+export function guideWatts(ftp, band) {
+  const mid = band ? (band[0] + band[1]) / 2 : null;
+  const out = [];
+  for (let w = 100; w <= ftp * 1.6; w += 100) {
+    if (mid !== null && Math.abs(w - mid) < Math.max(35, mid * 0.18)) continue;
+    out.push(w);
+  }
+  return out;
 }
 
 /**
@@ -57,10 +92,11 @@ export function xy(rpm, nm, tq) {
  * @param {number} watts
  * @param {[number, number]} tq torque scale
  * @param {boolean} [reverse] right to left, to close a stripe
+ * @param {object} [box] plot box
  */
-function curve(watts, tq, reverse = false) {
+function curve(watts, tq, reverse = false, box = BOX) {
   const pts = [];
-  for (let rpm = CAD[0]; rpm <= CAD[1]; rpm += 5) pts.push(xy(rpm, isoTorque(watts, rpm), tq));
+  for (let rpm = CAD[0]; rpm <= CAD[1]; rpm += 2.5) pts.push(xy(rpm, isoTorque(watts, rpm), tq, box));
   if (reverse) pts.reverse();
   return pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L');
 }
@@ -70,10 +106,11 @@ function curve(watts, tq, reverse = false) {
  * @param {number} low watts
  * @param {number} high watts
  * @param {[number, number]} tq torque scale
+ * @param {object} [box] plot box
  * @returns {string} SVG path
  */
-export function bandPath(low, high, tq) {
-  return `M${curve(high, tq)} L${curve(low, tq, true)} Z`;
+export function bandPath(low, high, tq, box = BOX) {
+  return `M${curve(high, tq, false, box)} L${curve(low, tq, true, box)} Z`;
 }
 
 /**
@@ -104,35 +141,98 @@ function powerBand(coach, plan, bandOf) {
 }
 
 let built = null;
-let trail = [];
-let ftpAt = null;
+let trail = []; // [rpm, nm] for the last TRAIL seconds
 
-function el(tag, attrs, parent) {
+function el(tag, attrs, parent, text) {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
   parent.appendChild(n);
   return n;
 }
 
-/** Draw the map's fixed parts once (per FTP). */
-function build(svg, ftp) {
+const f1 = (v) => v.toFixed(1);
+
+/**
+ * Draw the map's fixed parts at the SVG's real pixel size, so text and
+ * curves are never stretched: grid, axis numbers and titles, the sweet
+ * spot column and labelled round-watt curves. Redrawn when the size, the
+ * FTP or the target band changes.
+ */
+function build(svg, ftp, w, h, band) {
   svg.textContent = '';
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const tq = torqueScale(ftp);
-  const [s0] = xy(SWEET[0], 0, tq);
-  const [s1] = xy(SWEET[1], 0, tq);
-  el('rect', { class: 'om-sweet', x: s0, y: 0, width: s1 - s0, height: H }, svg);
-  for (const f of [0.5, 1]) el('path', { class: 'om-iso', d: `M${curve(ftp * f, tq)}` }, svg);
-  const band = el('path', { class: 'om-band', d: '' }, svg);
+  const box = frame(w, h);
+  const g = el('g', { class: 'om-axes' }, svg);
+  const [s0] = xy(SWEET[0], 0, tq, box);
+  const [s1] = xy(SWEET[1], 0, tq, box);
+  el('rect', { class: 'om-sweet', x: f1(s0), y: box.y, width: f1(s1 - s0), height: box.h }, g);
+  el('text', { class: 'om-tag', x: f1((s0 + s1) / 2), y: box.y + 9, 'text-anchor': 'middle' }, g, 'sweet spot');
+  for (const r of CAD_TICKS) {
+    const [x] = xy(r, 0, tq, box);
+    el('line', { class: 'om-grid', x1: f1(x), x2: f1(x), y1: box.y, y2: box.y + box.h }, g);
+    el('text', { class: 'om-tick', x: f1(x), y: h - 4, 'text-anchor': 'middle' }, g, String(r));
+  }
+  for (const v of torqueTicks(tq[1])) {
+    const [, y] = xy(CAD[0], v, tq, box);
+    el('line', { class: 'om-grid', x1: box.x, x2: box.x + box.w, y1: f1(y), y2: f1(y) }, g);
+    el('text', { class: 'om-tick', x: box.x - 4, y: f1(y + 3), 'text-anchor': 'end' }, g, String(v));
+  }
+  el('line', { class: 'om-axis', x1: box.x, x2: box.x, y1: box.y, y2: box.y + box.h }, g);
+  el('line', { class: 'om-axis', x1: box.x, x2: box.x + box.w, y1: box.y + box.h, y2: box.y + box.h }, g);
+  el('text', { class: 'om-title', x: box.x + 4, y: box.y + 9 }, g, 'Resistance N·m');
+  el('text', { class: 'om-title', x: box.x + box.w - 2, y: box.y + box.h - 4, 'text-anchor': 'end' }, g, 'Cadence rpm');
+  for (const watts of guideWatts(ftp, band)) {
+    el('path', { class: 'om-iso', d: `M${curve(watts, tq, false, box)}` }, g);
+    const rpm = CAD[1] - 6;
+    const [x, y] = xy(rpm, isoTorque(watts, rpm), tq, box);
+    if (y > box.y + 12 && y < box.y + box.h - 14) el('text', { class: 'om-iso-k', x: f1(x), y: f1(y - 3), 'text-anchor': 'end' }, g, `${watts} W`);
+  }
+  const bandEl = el('path', { class: 'om-band', d: band ? bandPath(band[0], band[1], tq, box) : '' }, svg);
+  let bandK = null;
+  if (band) {
+    const rpm = CAD[0] + 4;
+    const [x, y] = xy(rpm, isoTorque(band[1], rpm), tq, box);
+    bandK = el('text', { class: 'om-band-k', x: f1(x), y: f1(Math.max(box.y + 20, y - 4)) }, svg, `target ${Math.round(band[0])}–${Math.round(band[1])} W`);
+  }
+  const cross = el('path', { class: 'om-cross', d: '' }, svg);
   const line = el('polyline', { class: 'om-trail', points: '' }, svg);
   const dot = el('circle', { class: 'om-dot', r: 5, cx: -20, cy: -20 }, svg);
-  return { tq, band, line, dot, bandKey: '' };
+  const pillX = el('g', { class: 'om-pill' }, svg);
+  el('rect', { x: -14, y: -7, width: 28, height: 13, rx: 6 }, pillX);
+  const tX = el('text', { y: 3, 'text-anchor': 'middle' }, pillX, '');
+  const pillY = el('g', { class: 'om-pill' }, svg);
+  el('rect', { x: -21, y: -7, width: 20, height: 13, rx: 6 }, pillY);
+  const tY = el('text', { x: -11, y: 3, 'text-anchor': 'middle' }, pillY, '');
+  return { tq, box, w, h, ftp, band: bandEl, bandK, cross, line, dot, pillX, tX, pillY, tY, key: band ? band.join('-') : '' };
+}
+
+/** Move the dot, its trail, the crosshair and the two axis pills to the rider's latest point. */
+function placeDot(b, rpm, nm) {
+  b.line.setAttribute('points', trail.map(([r, n]) => xy(r, n, b.tq, b.box).map(f1).join(',')).join(' '));
+  const show = nm !== null;
+  for (const n of [b.cross, b.pillX, b.pillY]) n.style.display = show ? '' : 'none';
+  if (!show) {
+    b.dot.setAttribute('cx', -20);
+    b.dot.setAttribute('cy', -20);
+    return;
+  }
+  const [x, y] = xy(rpm, nm, b.tq, b.box);
+  const bottom = b.box.y + b.box.h;
+  b.dot.setAttribute('cx', f1(x));
+  b.dot.setAttribute('cy', f1(y));
+  b.cross.setAttribute('d', `M${f1(b.box.x)} ${f1(y)} H${f1(x)} V${f1(bottom)}`);
+  b.pillX.setAttribute('transform', `translate(${f1(Math.min(b.box.x + b.box.w - 14, Math.max(b.box.x + 14, x)))} ${f1(b.h - 7)})`);
+  b.tX.textContent = String(Math.round(rpm));
+  b.pillY.setAttribute('transform', `translate(${f1(b.box.x)} ${f1(Math.max(b.box.y + 7, Math.min(bottom - 7, y)))})`);
+  b.tY.textContent = String(Math.round(nm));
 }
 
 /**
- * Once a second: move the dot, the trail and the target stripe, and fill
- * the equation and the hint. Does nothing if the page has no map.
+ * Once a second: redraw the map if its size, FTP or target changed, then
+ * move the dot and fill the equation and the hint. Does nothing if the page
+ * has no map; skips the drawing while the map is hidden.
  * @param {object} coach
  * @param {object|null} plan
  * @param {{watts: number|null, rpm: number|null}} live
@@ -142,24 +242,17 @@ export function renderOutputMap(coach, plan, live, bandOf) {
   const svg = $('om-map');
   if (!svg) return;
   const ftp = coach.anchors.power;
-  if (!built || ftpAt !== ftp) {
-    built = build(svg, ftp);
-    ftpAt = ftp;
-  }
-  const { tq } = built;
   const nm = torqueNm(live.watts, live.rpm);
   const band = powerBand(coach, plan, bandOf);
-  const key = band ? band.join('-') : '';
-  if (key !== built.bandKey) {
-    built.band.setAttribute('d', band ? bandPath(band[0], band[1], tq) : '');
-    built.bandKey = key;
-  }
-  if (nm !== null) trail.push(xy(live.rpm, nm, tq));
+  if (nm !== null) trail.push([live.rpm, nm]);
   if (trail.length > TRAIL) trail = trail.slice(-TRAIL);
-  built.line.setAttribute('points', trail.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
-  const [x, y] = nm === null ? [-20, -20] : trail[trail.length - 1];
-  built.dot.setAttribute('cx', x.toFixed(1));
-  built.dot.setAttribute('cy', y.toFixed(1));
+  const w = Math.round(svg.clientWidth || 0);
+  const h = Math.round(svg.clientHeight || 0);
+  if (w > 40 && h > 30) {
+    const key = band ? band.join('-') : '';
+    if (!built || built.w !== w || built.h !== h || built.ftp !== ftp || built.key !== key) built = build(svg, ftp, w, h, band);
+    placeDot(built, live.rpm, nm);
+  }
 
   const fmt = (v) => (v === null || v === undefined || Number.isNaN(v) ? '--' : String(Math.round(v)));
   const set = (id, text) => {

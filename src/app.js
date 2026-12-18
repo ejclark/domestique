@@ -124,7 +124,9 @@ function tick() {
   chart.push(live);
   const { phase, cue, dir } = coach.update(now, live);
   workout.tick({ now, live, phase });
-  const zone = phase === 'stopped' ? null : coach.zoneOf(coach.mode === 'hr' ? live.hr : live.watts); // after a step change's new band
+  const v = coach.mode === 'hr' ? live.hr : live.watts;
+  coach.settling = coach.isSettling(now, phase === 'stopped' ? null : coach.zoneOf(v), v); // against a step change's new band
+  const zone = phase === 'stopped' ? null : coach.settling ? 'settling' : coach.zoneOf(v); // what every output shows
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
   if (cue) {

@@ -16,11 +16,15 @@ const PEDALING_W = 40;
 /**
  * What to watch right now, most important first.
  * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string}} s
- * @returns {{key: string, target: string, tone: 'warn'|'bad', text: string}[]}
+ * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string}[]}
  */
 export function watchItems({ live, snap, mode, zone, phase }) {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
+  if (active && zone === 'settling') {
+    // heart rate following a new target: the rider has done their part
+    items.push({ key: 'band', target: 'tile-hr', tone: 'calm', text: 'Heart rate catching up to the new target' });
+  }
   if (active && (zone === 'below' || zone === 'above')) {
     items.push({
       key: 'band',

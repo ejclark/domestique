@@ -32,6 +32,7 @@ const DEFAULTS = {
   minGap: { hr: 3, power: 8 }, // a miss smaller than this isn't worth a word
   closing: 0.75, // gap down to this share of the last nudge's = they're on it
   backInGapMs: 15000,
+  settleMs: 90000, // heart rate can take this long to follow a new band
 };
 
 export class Coach {
@@ -58,6 +59,9 @@ export class Coach {
     this.gapAtCue = null; // gap and side when the last nudge was said
     this.cueZone = null;
     this.dir = null;
+    this.bandAt = null; // when the band last moved: heart rate needs time to follow
+    this.settling = false;
+    this.trail = []; // the coached value over the last few seconds
     this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, belowMs: 0, aboveMs: 0, stops: 0 };
   }
 
@@ -103,6 +107,25 @@ export class Coach {
     this.corrected = false;
     this.gapAtCue = null;
     this.lastCueAt = now;
+    this.bandAt = now;
+  }
+
+  /**
+   * Heart rate lags effort by a minute or more. Right after the band moves
+   * (a new step or the dial), a heart rate outside the band that's
+   * already heading toward it is "settling": the rider has done their part,
+   * so no screen goes red and no nudge is said. One judgment, read by every
+   * output.
+   * @param {number} now ms
+   * @param {string|null} zone
+   * @param {number|null} v
+   */
+  isSettling(now, zone, v) {
+    if (this.mode !== 'hr' || (zone !== 'below' && zone !== 'above') || v === null) return false;
+    if (this.bandAt === null || now - this.bandAt > this.opts.settleMs) return false;
+    const was = this.trail[0];
+    if (was === undefined) return false;
+    return zone === 'above' ? v < was : v > was;
   }
 
   /**
@@ -131,6 +154,8 @@ export class Coach {
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
+    this.settling = this.isSettling(now, zone, v);
+    if (v !== null && v !== undefined) this.trail = [...this.trail, v].slice(-6); // ~5 s back
 
     if (this.phase === 'stopped') this.totals.stoppedMs += dt;
     else {
@@ -185,7 +210,7 @@ export class Coach {
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
     if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
-    if (this.phase !== 'rolling' || zone === null) {
+    if (this.phase !== 'rolling' || zone === null || this.settling) {
       this.outSince = null;
       return null;
     }
@@ -220,7 +245,9 @@ export class Coach {
   statusLine() {
     if (this.phase === 'stopped') return 'On hold.';
     const mins = Math.round(this.totals.inBandMs / 60000);
-    const where = { in: 'In your band', below: 'Under your band', above: 'Over your band' }[this.zone] ?? '';
+    // a nudge said in the last minute already covers where you are: don't say it twice
+    const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
+    const where = nudged ? '' : ({ in: 'In your band', below: 'Under your band', above: 'Over your band' }[this.zone] ?? '');
     const time = mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : '';
     return [where && `${where}.`, time].filter(Boolean).join(' ');
   }

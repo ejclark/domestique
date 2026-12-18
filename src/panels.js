@@ -93,7 +93,7 @@ export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
  */
 export function renderFatigue(snap, prefix = 'fat') {
   cell(`${prefix}-balance`, balancePair(snap.avgLeftPct));
-  cell(`${prefix}-drift`, snap.driftPct === null ? '10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
+  cell(`${prefix}-drift`, snap.driftPct === null ? 'at 10 min' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
   cell(`${prefix}-ef`, num(snap.ef, 2));
 }
 
@@ -122,7 +122,7 @@ export function renderCoachBar(coach, zone, phase, riding) {
   if (riding) {
     if (phase === 'stopped') state = 'On hold, stopped';
     else if (phase === 'ramping') state = 'Easing back in';
-    else state = { in: 'In your band', below: 'Under your band', above: 'Over your band' }[zone] ?? 'Waiting for a reading';
+    else state = { in: 'In your band', below: 'Under your band', above: 'Over your band', settling: 'Heart rate catching up' }[zone] ?? 'Waiting for a reading';
   }
   $('coach-state').textContent = state;
   $('coach-state').dataset.zone = riding ? (phase === 'stopped' ? 'hold' : zone ?? '') : '';

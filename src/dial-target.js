@@ -36,13 +36,16 @@ export function gap(value, low, high) {
 }
 
 /**
- * Plain words for a gap: "Push 12 W", "On target", "Ease 8 bpm".
+ * Plain words for a gap: "Push 12 W", "On target", "Ease 8 bpm", or, while
+ * heart rate is still following a new target, "Coming down".
  * @param {{dir: string, by: number}|null} g
  * @param {'hr'|'power'} mode
+ * @param {boolean} [settling] heart rate already heading toward the band
  */
-export function gapText(g, mode) {
+export function gapText(g, mode, settling = false) {
   if (!g) return '';
   if (g.dir === 'in') return 'On target';
+  if (settling) return g.dir === 'up' ? 'Coming up' : 'Coming down';
   return `${g.dir === 'up' ? 'Push' : 'Ease'} ${g.by} ${unitOf(mode)}`;
 }
 
@@ -82,7 +85,7 @@ const TILE = { hr: 'tile-hr', power: 'tile-watts' };
 
 /**
  * Put the workout on the coached dial once a second.
- * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}} coach
+ * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}, settling?: boolean}} coach
  * @param {import('./plan.js').Plan|null} plan
  * @param {{hr: number|null, watts: number|null}} live
  */
@@ -97,12 +100,12 @@ export function renderDialTarget(coach, plan, live) {
   if (tile) {
     tile.dataset.kind = tag.kind;
     tile.dataset.soon = String(tag.soon);
-    tile.dataset.gap = g ? g.dir : '';
+    tile.dataset.gap = !g ? '' : coach.settling && g.dir !== 'in' ? 'settling' : g.dir;
   }
   const off = $(TILE[other]);
   if (off) delete off.dataset.gap;
   set(`dt-${mode}`, tag.text);
-  set(`dg-${mode}`, gapText(g, mode));
+  set(`dg-${mode}`, gapText(g, mode, coach.settling));
   set(`db-${mode}`, `target ${coach.low}–${coach.high}`);
   for (const k of ['dt', 'dg', 'db']) set(`${k}-${other}`, '');
 

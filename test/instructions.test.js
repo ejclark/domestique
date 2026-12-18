@@ -11,7 +11,7 @@ test('the instruction says what to do with the band', () => {
 
 test('the next step comes with its length and band', () => {
   const rest = { kind: 'rest', rep: 1, ms: 180000 };
-  assert.match(nextLine(rest, 5, 'power', 200), /^Next · Rest · 3:00 · \d+–\d+ W$/);
+  assert.match(nextLine(rest, 5, 'power', 200), /^Next · Rest · 3 min at \d+–\d+ W$/);
   assert.equal(nextLine(null, 5, 'power', 200), 'Next · Finish');
 });
 
