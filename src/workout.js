@@ -387,7 +387,7 @@ export class Workout {
       const chip = id === 'level-chip'; // beside the effort %, so it says which percent it is
       // The chip says what changed in plain words: the workout made harder or easier, by how much
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      const text = chip ? (dir === 'flat' ? '' : `workout ${dir === 'up' ? 'harder' : 'easier'} ${delta}%`) : this.level.label();
+      const text = chip ? (dir === 'flat' ? '' : `plan ${dir === 'up' ? 'raised' : 'eased'} ${delta}% for you`) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
       el.dataset.dir = dir;
     }
