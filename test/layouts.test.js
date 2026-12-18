@@ -14,12 +14,18 @@ test("today's dial fails the way Eric found: power's number sits inside heart ra
   assert.equal(checks.find((c) => c.m === 'hr').owned, false);
 });
 
-test('the new layouts pass every check, whatever the numbers', () => {
+test('value on its arc fails too: the heart rate arc rings the power number', () => {
+  const power = mappingChecks(LAYOUTS.find((l) => l.id === 'onarc').draw(RIDE).spec).find((c) => c.m === 'power');
+  assert.equal(power.owned, false);
+  assert.match(power.why, /inside the heart rate arc/);
+});
+
+test('split gauges, stacked bars and trace pass every check, whatever the numbers', () => {
   let r = 7;
   const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 40; i++) {
     const ride = sampleRide(rand);
-    for (const l of LAYOUTS.filter((x) => x.id !== 'dial')) {
+    for (const l of LAYOUTS.filter((x) => !['dial', 'onarc'].includes(x.id))) {
       for (const c of mappingChecks(l.draw(ride).spec)) assert.ok(pass(c), `${l.id} ${c.m} ${c.why} (${JSON.stringify(ride)})`);
     }
   }

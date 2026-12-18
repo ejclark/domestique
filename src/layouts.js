@@ -19,8 +19,8 @@
  * Each layout returns its SVG and a spec of where every value, label and
  * graphic sits (viewBox units), so mappingChecks can test the layout's
  * geometry the way a new rider reads it: is each number named, is it nearer
- * its own graphic than any other, and if a graphic encloses it, is the
- * innermost one its own? The pure parts are tested; layouts-page.js runs
+ * its own graphic than any other, and if graphics enclose it, are they
+ * all its own? The pure parts are tested; layouts-page.js runs
  * the gallery and the meaning test.
  */
 
@@ -305,7 +305,9 @@ export function encloses(g, [x, y]) {
 /**
  * A new rider's reading of a layout, as geometry. For each metric:
  *   named   its name or unit sits within half the number's size of it
- *   owned   if graphics enclose the number, the innermost is its own;
+ *   owned   if graphics enclose the number, every one is its own (a
+ *           rival's arc around it reads as its scale, as fresh-eyes
+ *           readers showed on the value-on-its-arc layout);
  *           otherwise its own graphic is the nearest, and every other is
  *           at least 1.5 times as far (plus 4 units), or it shares a
  *           colour with its own line and no other; a number with no
@@ -325,8 +327,9 @@ export function mappingChecks(spec, pxPerUnit = PX_PER_UNIT) {
     const around = spec.graphics.filter((g) => encloses(g, centre)).sort((a, b) => a.r - b.r);
     let owned;
     if (around.length) {
-      owned = around[0].m === v.m;
-      if (!owned) why.push(`sits inside the ${METRICS[around[0].m].toLowerCase()} arc`);
+      const rival = around.find((g) => g.m !== v.m);
+      owned = !rival;
+      if (!owned) why.push(`sits inside the ${METRICS[rival.m].toLowerCase()} arc`);
     } else {
       const own = spec.graphics.filter((g) => g.m === v.m).map((g) => graphicGap(v, g));
       const other = spec.graphics.filter((g) => g.m !== v.m).map((g) => graphicGap(v, g));
