@@ -33,8 +33,8 @@ test('dialTag: steady, a step, and the next step lined up', () => {
 });
 
 test('the leading dial that is not coached names the coached target', () => {
-  assert.equal(otherBand({ mode: 'power', low: 80, high: 110, ceilingOnly: true }), 'power under 110 W');
-  assert.equal(otherBand({ mode: 'hr', low: 162, high: 181 }), 'heart rate 162–181 bpm');
+  assert.equal(otherBand({ mode: 'power', low: 80, high: 110, ceilingOnly: true }), 'power ≤ 110');
+  assert.equal(otherBand({ mode: 'hr', low: 162, high: 181 }), 'HR 162–181');
 });
 
 test('gapParts: the gap in fixed slots, arrow, number, unit', () => {

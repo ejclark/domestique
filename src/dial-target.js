@@ -137,7 +137,9 @@ function setGap(id, p, label) {
 
 /**
  * The target line under a dial that isn't the coached one: the coached
- * band in words, as a ceiling during a rest ("power under 110 W").
+ * band, as a ceiling during a rest ("power ≤ 110"). Short enough to sit on
+ * one line between the side readings (persona audit: fit); the big dial
+ * already shows its own unit, and this band's unit is the label's.
  * @param {{mode: 'hr'|'power', low: number, high: number, ceilingOnly?: boolean}} coach
  */
 export function otherBand(coach) {
@@ -145,11 +147,10 @@ export function otherBand(coach) {
   return `${k} ${v}`;
 }
 
-/** otherBand split into its small label and its value ("power under", "110 W"). */
+/** otherBand split into its small label and its value ("power", "≤ 110"). */
 const otherBandParts = (coach) => {
-  const name = coach.mode === 'hr' ? 'heart rate' : 'power';
-  const unit = unitOf(coach.mode);
-  return coach.ceilingOnly ? [`${name} under`, `${coach.high} ${unit}`] : [name, `${coach.low}–${coach.high} ${unit}`];
+  const name = coach.mode === 'hr' ? 'HR' : 'power';
+  return coach.ceilingOnly ? [name, `≤ ${coach.high}`] : [name, `${coach.low}–${coach.high}`];
 };
 
 /**
