@@ -126,7 +126,7 @@ body[data-view="lab"] .views::before { transform: translateX(200%); }
 .effort-bar .effort-btn { min-height: 64px; font-size: 34px; }
 .effort-open { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-height: 64px; padding: 4px 12px; text-align: left; border: none; background: none; box-shadow: none; backdrop-filter: none; }
 .effort-pct { grid-row: 1 / span 2; min-width: 2.6em; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--accent), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.effort-band { font-size: clamp(12px, 3.6vw, 14px); font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.effort-band { font-size: clamp(12px, 3.6vw, 14px); font-weight: 700; color: var(--text); white-space: nowrap; }
 .effort-band::after { content: ' \2303'; color: var(--muted); }
 
 /* Adjust panel: slides up over the ride */
@@ -440,8 +440,8 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 /* Inside the panel the watch line is a status row, not a pill of its own */
 .plan .watch { display: flex; margin: 4px 0 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; }
 /* Ride level: a chip in the session control; reset lives in the Adjust panel */
-.effort-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.level-chip { font: 800 11px/1 inherit; font-variant-numeric: tabular-nums; padding: 3px 6px; border-radius: 999px; }
+.effort-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+.level-chip { white-space: nowrap; font: 800 11px/1 inherit; font-variant-numeric: tabular-nums; padding: 3px 6px; border-radius: 999px; }
 .level-chip:empty { display: none; }
 .level-chip[data-dir="up"], .plan-level[data-dir="up"] { color: #ff6a3d; border: 1px solid #ff6a3d; box-shadow: 0 0 10px -3px #ff6a3d; }
 .level-chip[data-dir="down"], .plan-level[data-dir="down"] { color: #3b82f6; border: 1px solid #3b82f6; box-shadow: 0 0 10px -3px #3b82f6; }
