@@ -17,6 +17,7 @@
  */
 
 import { PLANS, TARGETS, planSec } from './plan.js';
+import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const PLAN_KEY = 'ride-coach:plan';
@@ -63,14 +64,16 @@ function drawProfile(steps) {
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('class', 'wk-shape');
   svg.setAttribute('aria-hidden', 'true');
-  for (const b of profileBars(steps)) {
+  // Each bar in its power zone's color, as the workout strip shows it mid-ride
+  profileBars(steps).forEach((b, i) => {
     const p = document.createElementNS(NS, 'polygon');
     const k = Math.min(2.4, b.w / 3); // the Echelon slant, never wider than a third of the bar
     const top = 24 - b.h;
     p.setAttribute('points', `${(b.x + k).toFixed(2)},${top.toFixed(2)} ${(b.x + b.w - 0.6).toFixed(2)},${top.toFixed(2)} ${(b.x + b.w - 0.6 - k).toFixed(2)},24 ${b.x.toFixed(2)},24`);
     p.setAttribute('class', `wk-bar wk-${b.kind}`);
+    if (steps[i]) p.style.fill = stepColor(steps[i]);
     svg.appendChild(p);
-  }
+  });
   return svg;
 }
 

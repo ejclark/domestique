@@ -40,7 +40,7 @@ const aim = (steps, target, hrTarget) => steps.map((s) => (s.kind === 'work' ? {
  * a line what it is for, on the start screen's workout cards.
  */
 export const PLANS = {
-  steady: { name: 'Steady', short: 'Steady', blurb: 'Any length. You set the effort.', steps: [] },
+  steady: { name: 'Steady', short: 'Steady', blurb: 'Ride as long as you like at an effort you set.', steps: [] },
   tempo: { name: '20 min tempo', short: 'Tempo 20', blurb: 'Strong and steady. Builds endurance.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
   sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', blurb: 'Hard but sustainable. Lifts your FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
   threshold: { name: '3 × 8 min threshold', short: '3 × 8', blurb: 'Right at FTP. Teaches you to hold it.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
