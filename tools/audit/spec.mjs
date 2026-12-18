@@ -50,3 +50,22 @@ export const TARGETS = [
   { name: 'View pills', px: 48, src: 'legible.css .views button' },
   { name: 'Dial key (?)', px: 48, src: 'legible.css .key-btn' },
 ];
+
+/**
+ * Fit at 412 px: what shares a row with the side readings must fit between
+ * them. Widths use measured advance per character in em (Space Grotesk,
+ * from the 500 px screenshot: "TARGET 212–240" 184 px at 21 px = 0.62 em
+ * uppercase; "130" 168 px at 97 px = 0.58 em per digit).
+ *
+ * The side readings sit at the inner ring's ends: 69 units out at ±105°,
+ * so 66.65 units from the middle. Numerals (20.5 units, three digits) end
+ * 17.8 units in; their unit-and-zone line ("bpm Z2", 9 units) 16.2 in.
+ * Rows (from the screenshot): the pill shares the numerals' row, the
+ * target the unit line's; the step name sits below both.
+ */
+const DIGIT = 0.58;
+const inner = (halfUnits) => (66.65 - halfUnits) * PX_PER_UNIT;
+export const FIT = [
+  { name: 'Gap pill between the side numbers', px: 0.8 * 33 + 3 * DIGIT * 33 + 4 + 2 * 10, room: 2 * inner((3 * DIGIT * 20.5) / 2), src: 'legible.css .dgap: 0.8em + 3ch, padding 10' },
+  { name: 'Target line between the unit lines', px: 6 * 0.55 * 15 + 4 + (6 * DIGIT + 0.55) * 21, room: 2 * inner((6 * 0.6 * 9) / 2), src: 'legible.css .dband: "target" 15 px + "212–240" 21 px; max-width 142 px wraps it rather than overlap' },
+];

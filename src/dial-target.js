@@ -141,9 +141,32 @@ function setGap(id, p, label) {
  * @param {{mode: 'hr'|'power', low: number, high: number, ceilingOnly?: boolean}} coach
  */
 export function otherBand(coach) {
+  const [k, v] = otherBandParts(coach);
+  return `${k} ${v}`;
+}
+
+/** otherBand split into its small label and its value ("power under", "110 W"). */
+const otherBandParts = (coach) => {
   const name = coach.mode === 'hr' ? 'heart rate' : 'power';
   const unit = unitOf(coach.mode);
-  return coach.ceilingOnly ? `${name} under ${coach.high} ${unit}` : `${name} ${coach.low}–${coach.high} ${unit}`;
+  return coach.ceilingOnly ? [`${name} under`, `${coach.high} ${unit}`] : [name, `${coach.low}–${coach.high} ${unit}`];
+};
+
+/**
+ * Fill a target line as a small label and a big value, so the line fits
+ * between the side readings (persona audit: fit at 412 px).
+ * @param {string} id
+ * @param {[string, string]|null} parts
+ */
+function setBand(id, parts) {
+  const el = $(id);
+  if (!el) return;
+  const [k, v] = parts ?? ['', ''];
+  if (!el.firstElementChild) el.innerHTML = '<small class="bk"></small> <span class="bv"></span>';
+  const [kn, vn] = el.children ?? [];
+  if (!vn) return void (el.textContent = parts ? `${k} ${v}` : '');
+  if (kn.textContent !== k) kn.textContent = k;
+  if (vn.textContent !== v) vn.textContent = v;
 }
 
 /**
@@ -179,7 +202,7 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   set(`dt-${mode}`, hero === mode ? tag.text : '');
   if (recovering) setGap(`dg-${mode}`, recoveryParts(drop), recoveryText(drop));
   else setGap(`dg-${mode}`, gapParts(g, mode, coach.settling), gapText(g, mode, coach.settling));
-  set(`db-${mode}`, `target ${coach.low}–${coach.high}`);
+  setBand(`db-${mode}`, ['target', `${coach.low}–${coach.high}`]);
 
   const off = $(TILE[other]);
   const lead = hero === other;
@@ -191,7 +214,7 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   set(`dt-${other}`, lead ? tag.text : '');
   const rec = lead && other === 'hr' ? drop : null;
   setGap(`dg-${other}`, recoveryParts(rec), recoveryText(rec));
-  set(`db-${other}`, lead ? otherBand(coach) : '');
+  setBand(`db-${other}`, lead ? otherBandParts(coach) : null);
 
   const scale = (lo, hi) => [lo / anchor, hi / anchor];
   updateRingTime($(`zr-${hero}`), tag.frac, hero === mode && tag.next ? scale(...tag.next) : null);

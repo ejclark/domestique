@@ -11,6 +11,8 @@
  *              deutan and tritan vision; the target, which also has
  *              bracket caps, needs ΔE ≥ 6
  *   sweaty     every ride control at least 48 px (Material touch target)
+ *   fit        what shares a row with the side readings fits between
+ *              them at 412 px, with 8 px either side
  *   repeats    with a page snapshot (node run.mjs snapshot.txt), no
  *              reading's number shows more than once
  *
@@ -19,7 +21,7 @@
 
 import { readFileSync } from 'node:fs';
 import { arcmin, fontFor, contrast, deltaE, simulate } from './vision.mjs';
-import { THEMES, ZONES, READINGS, TARGETS } from './spec.mjs';
+import { THEMES, ZONES, READINGS, TARGETS, FIT } from './spec.mjs';
 
 const rows = [];
 const check = (persona, what, value, need, ok) => rows.push({ persona, what, value, need, ok });
@@ -57,6 +59,8 @@ for (const kind of ['protan', 'deutan', 'tritan']) {
 }
 
 for (const c of TARGETS) check('sweaty', c.name, `${c.px} px`, '48 px', c.px >= 48);
+
+for (const f of FIT) check('fit', f.name, `${f.px.toFixed(0)} px`, `≤ ${(f.room - 16).toFixed(0)} px`, f.px <= f.room - 16);
 
 const snap = process.argv[2];
 if (snap) {

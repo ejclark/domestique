@@ -21,7 +21,7 @@ export const SIM_WIND_MPH = 8;
 
 export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
-  { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends a ${SIM_WIND_MPH} mph headwind.` },
+  { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
 ];
 
 /** The switches as saved, every experiment off unless turned on. */
@@ -69,9 +69,8 @@ export function windReadout(live, sim) {
   if (!c) return null;
   const sign = c.deltaMph < 0 ? '−' : '+';
   const w = Math.round(Math.abs(c.wattsToWind));
-  const into = c.headwindMph >= 0 ? 'into the wind' : 'saved by the wind';
   return {
-    text: `${sign}${Math.abs(c.deltaMph).toFixed(1)} mph · ${w} W ${into}`,
+    text: `Wind ${sign}${Math.abs(c.deltaMph).toFixed(1)} mph · ${c.headwindMph >= 0 ? 'costs' : 'gives'} ${w} W`,
     note: sim ? `pretend ${SIM_WIND_MPH} mph headwind` : `about ${Math.round(Math.abs(c.headwindMph))} mph ${c.headwindMph >= 0 ? 'headwind' : 'tailwind'}`,
     level: Math.min(3, Math.round(Math.abs(c.headwindMph) / 5)),
   };

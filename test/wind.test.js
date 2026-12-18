@@ -35,11 +35,11 @@ test('no power or no speed gives no reading', () => {
 test('Lab wind readout: Simulate pretends a headwind; indoors without a wheel it says so', async () => {
   const { windReadout, SIM_WIND_MPH } = await import('../src/lab.js');
   const sim = windReadout({ watts: 200, mph: 20, speedSource: 'power' }, true);
-  assert.match(sim.text, /^−\d+\.\d mph · \d+ W into the wind$/);
+  assert.match(sim.text, /^Wind −\d+\.\d mph · costs \d+ W$/);
   assert.equal(sim.note, `pretend ${SIM_WIND_MPH} mph headwind`);
   assert.equal(windReadout({ watts: 200, mph: 20, speedSource: 'power' }, false).text, 'Wind: needs a wheel sensor');
   const out = windReadout({ watts: 200, mph: speedFor(200, -6), speedSource: 'wheel' }, false);
-  assert.match(out.text, /^\+.* saved by the wind$/);
+  assert.match(out.text, /^Wind \+.* gives \d+ W$/);
   assert.match(out.note, /tailwind/);
 });
 

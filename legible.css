@@ -39,8 +39,16 @@ body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(
 .zr-inner[data-act="true"] .zi-v, .zr-inner[data-act="true"] .zi-u { fill: var(--warn); }
 
 /* The middle column: the pill you act on, the target and step you check */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty) { font-size: 33px; padding: 2px 14px; margin-top: 6px; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { font-size: 21px; letter-spacing: 0.04em; color: var(--text); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty) { font-size: 33px; padding: 2px 10px; margin-top: 6px; }
+/* Fit (audit): the pill sits between the side readings, so it drops its
+   unit (the unit is printed just above it) and its slots shrink to an
+   arrow and three digits: about 108 px, inside the 135 px between them. */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap[data-shape] { grid-template-columns: 0.8em 3ch; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap .gu { display: none; }
+/* The target line: a small label and the range, wrapping inside the gap */
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband { max-width: 142px; margin-inline: auto; line-height: 1.15; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband .bk { font-size: 15px; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { font-size: 21px; letter-spacing: 0; color: var(--text); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:not(:empty) { font-size: 21px; max-width: 80%; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .unit { font-size: 15px; }
 body[data-riding="true"] .plan-next, body[data-riding="true"] .plan[data-soon="true"] .plan-next { font-size: 21px; white-space: normal; color: var(--text); }
