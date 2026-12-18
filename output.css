@@ -7,8 +7,10 @@
  * can hold, VO2, breathing) are a different lens and live in All.
  */
 
-/* Focus: big dial, then one row of two: body and output */
-body[data-riding="true"][data-view="focus"] .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) minmax(128px, 26dvh); }
+/* Focus: big dial, then one row of two: body and output. The two rows share
+   the height 3:2, so when the workout header takes room both give some back
+   and the dial never shrinks alone. */
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 3fr) minmax(118px, 2fr); }
 body[data-riding="true"][data-view="focus"] #tile-rpm,
 body[data-riding="true"][data-view="focus"] #tile-mph,
 body[data-riding="true"][data-view="focus"] #session { display: none; }
