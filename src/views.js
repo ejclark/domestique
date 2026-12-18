@@ -41,6 +41,7 @@ export function setupViews(storage) {
     body.dataset.view = view;
     storage.setItem(KEY, view);
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
+    if (main) main.scrollTop = 0; // each view opens at its top
     main?.classList.remove('view-enter');
     void main?.offsetWidth; // restart the entrance animation
     main?.classList.add('view-enter');
