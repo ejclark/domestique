@@ -222,5 +222,5 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
   renderPillars(coach, live, step?.kind ?? null, hero);
-  renderLab(live);
+  renderLab(live, coach);
 }

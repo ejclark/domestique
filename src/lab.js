@@ -8,12 +8,15 @@
  *           second from the saddle (glance.js, glance-ui.js)
  *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
+ *   partner a simulated riding partner with a different FTP (partner.js),
+ *           to learn which numbers two riders should share
  *
  * setupLab builds the switches; renderLab runs once a second from the
  * dial's render (dial-target.js).
  */
 
 import { speedFor, windCost } from './wind.js';
+import { renderPartner, PARTNER } from './partner.js';
 
 const KEY = 'ride-coach:lab';
 /** The pretend headwind Simulate rides into, in mph. */
@@ -22,6 +25,7 @@ export const SIM_WIND_MPH = 8;
 export const EXPERIMENTS = [
   { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
+  { id: 'partner', name: 'Riding partner (pretend)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, rides your effort beside you: a cyan mark on the dial and a line comparing you two. Shows which numbers two riders should share.` },
 ];
 
 /** The switches as saved, every experiment off unless turned on. */
@@ -78,10 +82,12 @@ export function windReadout(live, sim) {
 
 /**
  * Once a second: fill the Lab pieces that are switched on.
- * @param {{watts: number|null, mph: number|null, speedSource: string|null}} live
+ * @param {{watts: number|null, hr: number|null, mph: number|null, speedSource: string|null}} live
+ * @param {{anchors: {power: number, hr: number}}} [coach]
  */
-export function renderLab(live) {
+export function renderLab(live, coach) {
   const body = globalThis.document?.body;
+  if (body?.dataset?.labPartner === 'on' && coach) renderPartner(live, coach);
   if (body?.dataset?.labWind !== 'on') return;
   const el = document.getElementById('lab-wind');
   if (!el) return;
