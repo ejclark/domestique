@@ -68,6 +68,16 @@ test('a new rider can tell every number apart, whatever the numbers', () => {
   }
 });
 
+test('only the coached metric gets an arrow: heart rate lags power', () => {
+  const ahead = { power: [{ s0: 0, s1: 60, lo: 212, hi: 240 }], hr: [{ s0: 0, s1: 60, lo: 162, hi: 181 }] };
+  const live = { watts: 228, hr: 150, rpm: 95 };
+  const power = traceSvg({ live, history: [], now: 0, ftp: 200, maxHr: 190, ahead, lead: 'power' }).svg;
+  assert.equal((power.match(/class="tr-dir"/g) ?? []).length, 1);
+  assert.match(power, /data-dir="ok"/);
+  const hr = traceSvg({ live, history: [], now: 0, ftp: 200, maxHr: 190, ahead, lead: 'hr' }).svg;
+  assert.match(hr, /data-dir="up"/);
+});
+
 test('no readings yet: dashes, no lines, no arrows', () => {
   const { svg, spec } = traceSvg({ live: {}, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {} });
   assert.equal(spec.values.every((v) => v.text === '--'), true);

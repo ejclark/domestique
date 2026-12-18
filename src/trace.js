@@ -2,8 +2,10 @@
  * Trace and plan: the Focus view's main panel (Eric's pick, Dec 18).
  *
  * Top row: now's numbers, each in its line's colour and named, standing
- * apart from any trend or average. With a target, an arrow says which way
- * to go (amber) or a check says you're in it (lime).
+ * apart from any trend or average. On the coached metric an arrow says
+ * which way to go (amber) or a check says you're in it (lime). Heart rate
+ * lags power, so an interval's heart rate band shows as a guide with no
+ * arrow when power is coached.
  *
  * Below: one lane per metric on a shared clock. Left of the dashed "now"
  * line is your last 90 s, as on Trends; right of it the workout's targets
@@ -126,10 +128,10 @@ const f1 = (n) => n.toFixed(1);
 /**
  * Draw the panel.
  * @param {{live: object, history: {t: number, watts?: number, hr?: number, rpm?: number, band?: object}[],
- *   now: number, ftp: number, maxHr: number, ahead: object}} d
+ *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power' }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
@@ -151,7 +153,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead }) {
     text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
-    const dir = direction(v, nowBand[m]);
+    const dir = m === lead ? direction(v, nowBand[m]) : null;
     if (dir) {
       const ax = ub.x + ub.w + 6;
       const glyph = dir === 'up' ? '&#9650;' : dir === 'down' ? '&#9660;' : '&#10003;';
@@ -186,7 +188,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead }) {
     const first = ahead[m]?.[0];
     if (first) {
       const ly = Math.max(top + 11, yAt(m, first.hi, sc) - 4);
-      text('label', m, xNow + 5, ly, 11, `target ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
+      text('label', m, xNow + 5, ly, 11, `${m === lead ? 'target' : 'guide'} ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
     }
     const pts = history
       .filter((s) => s[KEY[m]] != null && (s.t - now) / 1000 >= -PAST_S)
@@ -230,7 +232,7 @@ export class TraceView {
     this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
     if (!this.el) return;
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode });
     this.el.innerHTML = svg;
   }
 }
