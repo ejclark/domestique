@@ -243,7 +243,10 @@ Under the dial sit the three pillars (`src/pillars.js`): heart rate, power
 and cadence, always in the same places, each with one arrow (▲ more, ▼
 less, • hold). The coached metric's arrow is the goal; cadence points at the
 easy fix when spinning faster or slower would close the gap; the pillar to
-act on pulses. Tap heart rate or power to put it on the dial.
+act on pulses. Tap heart rate or power to put it on the dial. Each pillar
+carries a small gauge (`src/meters.js`), like the oil or boost dials beside
+a car's speedometer: the target lit on a half circle and a needle for the
+reading, so every system shows its state without reading a number.
 
 The dial is a template, not a sentence: the step line, the gap pill and the
 target line always sit in the same places, and the gap is three fixed slots
@@ -376,7 +379,7 @@ shows the commit it is running.
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
-- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/stroke.js` where in the pedal stroke power lands
+- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/meters.js` their small gauges; `src/hold-repeat.js` hold + or − to keep stepping; `src/stroke.js` where in the pedal stroke power lands
 - `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/dial-target.js` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay

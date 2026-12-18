@@ -186,3 +186,15 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="settling"] .
 @media (prefers-reduced-motion: reduce) { .gauge-teach .gauge-grip path { animation: none; } }
 .effort-btn, .seg button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .effort-btn[data-held="true"], .seg button[data-held="true"] { border-color: var(--accent); box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.7); }
+
+/* Pillar gauges (meters.js): like the small dials beside a car's
+   speedometer. The track, the target lit on it, a needle for the reading;
+   the number sits in the gauge's bowl. */
+.pillar .pm { display: block; width: 100%; max-width: 104px; height: auto; aspect-ratio: 2 / 1; margin: 1px 0 -20px; overflow: visible; }
+.pm-track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 5; stroke-linecap: round; }
+.pm-band { fill: none; stroke: var(--ok); stroke-width: 5; stroke-linecap: round; opacity: 0.85; transition: d 0.3s ease-out; }
+.pm-needle { stroke: var(--text, #fff); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.7)); transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.4s; }
+.pillar[data-dir="up"] .pm-band,
+.pillar[data-dir="down"] .pm-band { stroke: var(--warn); }
+.pillar[data-calm="true"] .pm-band { stroke: var(--accent); }
+.pillar .pr { position: relative; }

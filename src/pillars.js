@@ -14,8 +14,14 @@
  *
  * The pillar to act on is marked so the page can pulse it.
  *
+ * Each pillar also carries a small gauge (meters.js): its target lit on a
+ * half-circle and a needle for the reading, so the state of every system
+ * shows without reading a number.
+ *
  * pillarArrows is pure and tested; renderPillars fills the page.
  */
+
+import { meterScale, meterBand, frac, drawMeter } from './meters.js';
 
 export const SPIN = { low: 70, high: 105 }; // where a cadence change is a fair ask
 export const SWEET = [80, 95];
@@ -132,5 +138,11 @@ export function renderPillars(coach, live, kind, hero) {
     set(`pv-${k}`, fmt(vals[k]));
     set(`pa-${k}`, a[k] ? GLYPH[a[k]] : '');
     set(`ps-${k}`, sub[k]);
+    const svg = $(`pm-${k}`);
+    if (svg) {
+      const scale = meterScale(k, coach);
+      const band = meterBand(k, coach, SWEET);
+      drawMeter(svg, frac(vals[k], scale), band && band.map((v) => frac(v, scale)));
+    }
   }
 }
