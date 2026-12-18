@@ -52,7 +52,7 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
 body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
 /* With the panel taking height, shrink the dial a little so the readings
    under its ends stay inside the tile. */
-body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 86cqh); }
+body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 79cqh); }
 body[data-riding="true"][data-view="focus"][data-lab-partner="on"] .duo:not([hidden]) {
   display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
