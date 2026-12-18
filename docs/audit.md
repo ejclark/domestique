@@ -33,3 +33,12 @@ for one second and asks what a reading said, with near-miss choices. Run it
 on the bike at your real distance; a reading that scores under 2 of 2
 means its pass mark is too low for that rider, and the audit's threshold
 should move up to match.
+
+## 3. Do the readings fit together?
+
+The first live check found the gap pill covering the heart rate number:
+each reading was big enough, but they collided. The audit now has a
+**fit** check: at 412 px, whatever shares a row with the side readings
+must fit between them with 8 px either side. Widths come from measured
+character advances (0.58 em per digit, 0.62 em uppercase). Before the
+fix the pill needed 206 px with 137 px of room; it now takes 108 px.
