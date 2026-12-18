@@ -27,7 +27,7 @@ test('recovery needs 30 s of history and a real drop', () => {
   assert.equal(recoveryDrop(s([[0, 170], [15, 162], [30, 156]]), 30000), 14);
   assert.equal(recoveryDrop(s([[0, 150], [30, 149]]), 30000), null);
   assert.equal(recoveryDrop(s([[0, 140], [30, 150]]), 30000), null);
-  assert.equal(recoveryText(14), 'Down 14 bpm in 30 s');
+  assert.equal(recoveryText(14), '▼ 14 bpm in 30 s');
   assert.equal(recoveryText(null), '');
 });
 

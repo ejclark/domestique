@@ -121,3 +121,29 @@ body[data-riding="true"] #warn { display: none; }
 /* Focus: no watch words. A rider glances now and then and would miss them;
    the lit tile shows where to look and the voice says what (spotlight.js). */
 body[data-riding="true"][data-view="focus"] .plan .watch { display: none; }
+
+/* The three pillars (pillars.js). Focus only: one row under the big dial,
+   heart rate, power and cadence always in the same places, each with one
+   arrow. The small heart rate tile and the equation give way to it. */
+.pillars { display: none; }
+body[data-riding="true"][data-view="focus"] .tiles { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) auto minmax(112px, 2fr); }
+body[data-riding="true"][data-view="focus"] #tile-hr:not(.is-hero),
+body[data-riding="true"][data-view="focus"] #tile-watts:not(.is-hero),
+body[data-riding="true"][data-view="focus"] #tile-out .om-eq { display: none; }
+body[data-riding="true"][data-view="focus"] #tile-out { grid-column: 1 / -1; }
+body[data-riding="true"][data-view="focus"] .pillars { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pillar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px 7px; border-radius: 14px; background: var(--panel, rgba(255, 255, 255, 0.04)); border: 1px solid var(--edge); cursor: pointer; transition: border-color 0.4s, box-shadow 0.4s; }
+.pillar .pk { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.pillar .pr { display: flex; align-items: baseline; gap: 5px; line-height: 1; }
+.pillar b { font-size: clamp(22px, 3.6dvh, 32px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.pillar .pa { font-style: normal; font-size: clamp(16px, 2.6dvh, 22px); font-weight: 800; color: var(--muted); }
+.pillar small { color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pillar[data-dir="hold"] .pa { color: var(--ok); }
+.pillar[data-dir="up"] .pa,
+.pillar[data-dir="down"] .pa { color: var(--warn); }
+.pillar[data-calm="true"] .pa { color: var(--accent); }
+.pillar[data-lead="true"] { border-color: rgba(255, 255, 255, 0.22); }
+.pillar[data-lead="true"]::before { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: var(--text, #fff); opacity: 0.5; }
+.pillar[data-act="true"] { border-color: var(--warn); box-shadow: 0 0 18px -6px var(--glow-warn); animation: pillar-pulse 1.6s ease-in-out infinite; }
+@keyframes pillar-pulse { 50% { box-shadow: 0 0 26px -4px var(--glow-warn); } }
+@media (prefers-reduced-motion: reduce) { .pillar[data-act="true"] { animation: none; } }

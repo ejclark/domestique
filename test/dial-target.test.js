@@ -11,9 +11,9 @@ test('gap: below, inside and above the band', () => {
 });
 
 test('gapText: plain words', () => {
-  assert.equal(gapText({ dir: 'up', by: 12 }, 'power'), 'Push 12 W');
+  assert.equal(gapText({ dir: 'up', by: 12 }, 'power'), '▲ 12 W');
   assert.equal(gapText({ dir: 'in', by: 0 }, 'hr'), 'On target');
-  assert.equal(gapText({ dir: 'down', by: 8 }, 'hr'), 'Ease 8 bpm');
+  assert.equal(gapText({ dir: 'down', by: 8 }, 'hr'), '▼ 8 bpm');
   assert.equal(gapText(null, 'hr'), '');
 });
 

@@ -45,7 +45,7 @@ export function recoveryDrop(samples, now) {
 }
 
 /** Plain words for a recovery drop. @param {number|null} drop */
-export const recoveryText = (drop) => (drop ? `Down ${drop} bpm in 30 s` : '');
+export const recoveryText = (drop) => (drop ? `▼ ${drop} bpm in 30 s` : '');
 
 let pick = null; // { hero, step }
 let current = null; // the step focusHero last saw

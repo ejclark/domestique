@@ -82,10 +82,12 @@ export function heroOn(hero, animate = false) {
 export function setupHero(initial) {
   markHero(HEROES.includes(initial) ? initial : 'hr');
   setupZones();
-  for (const [hero, id] of Object.entries(TILE)) {
+  const PILLAR = { hr: 'pl-hr', power: 'pl-power' };
+  for (const [hero, id] of [...Object.entries(TILE), ...Object.entries(PILLAR)]) {
     $(id)?.addEventListener('click', () => {
       if (document.body.dataset.view !== 'focus' || document.body.dataset.riding !== 'true') return;
       const cur = document.body.dataset.hero;
+      if (id.startsWith('pl-') && hero === cur) return; // a pillar tap only brings its metric up
       const next = hero === cur ? HEROES[(HEROES.indexOf(cur) + 1) % HEROES.length] : hero;
       pickHero(next);
       heroOn(next, true);

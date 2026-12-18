@@ -24,6 +24,7 @@ import { updateRingTime } from './ring.js';
 import { renderOutputMap } from './output-map.js';
 import { focusHero, noteHr, recoveryText } from './focus.js';
 import { heroOn } from './hero.js';
+import { renderPillars } from './pillars.js';
 
 /**
  * Where a live value sits against the target band.
@@ -40,8 +41,9 @@ export function gap(value, low, high) {
 }
 
 /**
- * Plain words for a gap: "Push 12 W", "On target", "Ease 8 bpm", or, while
- * heart rate is still following a new target, "Coming down".
+ * The gap as an arrow, the same one the pillars use: "▲ 12 W", "On
+ * target", "▼ 8 bpm", or, while heart rate is still following a new
+ * target, "▼ Coming down". The voice says it in words.
  * @param {{dir: string, by: number}|null} g
  * @param {'hr'|'power'} mode
  * @param {boolean} [settling] heart rate already heading toward the band
@@ -49,8 +51,8 @@ export function gap(value, low, high) {
 export function gapText(g, mode, settling = false) {
   if (!g) return '';
   if (g.dir === 'in') return 'On target';
-  if (settling) return g.dir === 'up' ? 'Coming up' : 'Coming down';
-  return `${g.dir === 'up' ? 'Push' : 'Ease'} ${g.by} ${unitOf(mode)}`;
+  if (settling) return g.dir === 'up' ? '▲ Coming up' : '▼ Coming down';
+  return `${g.dir === 'up' ? '▲' : '▼'} ${g.by} ${unitOf(mode)}`;
 }
 
 /**
@@ -145,4 +147,5 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   updateRingTime($(`zr-${hero === mode ? other : mode}`), null, null);
   document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
+  renderPillars(coach, live, step?.kind ?? null, hero);
 }
