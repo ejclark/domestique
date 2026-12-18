@@ -1,5 +1,5 @@
 /**
- * Trace and plan: the Focus view's main panel (Eric's pick, Dec 18).
+ * Trace and plan: the main panel of the Focus and All views (Eric's pick, Dec 18).
  *
  * Top row: now's numbers, each in its line's colour and named, standing
  * apart from any trend or average. On the coached metric an arrow says

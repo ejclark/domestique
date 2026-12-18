@@ -1,12 +1,15 @@
 /*
- * Trace and plan (trace.js): the Focus view's main panel. It takes the
- * place of the dial and the workout strip there; the All view keeps them.
+ * Trace and plan (trace.js): the main panel of the Focus and All views.
+ * In Focus it takes the place of the dial and the workout strip; in All
+ * it takes the dial's place, and the whole-workout strip and time in
+ * zones stay (Eric, Dec 18: "Swap it").
  * Colours: each metric keeps its Trends colour so the number, its lane
  * name and its line read as one thing; amber arrows mean act now, the
  * lime check means on target.
  */
 .trace { display: none; }
-body[data-riding="true"][data-view="focus"] .trace {
+body[data-riding="true"][data-view="focus"] .trace,
+body[data-riding="true"][data-view="all"] .trace {
   display: block;
   margin: 0 0 8px;
   padding: 10px 8px 4px;
@@ -14,7 +17,8 @@ body[data-riding="true"][data-view="focus"] .trace {
   border-radius: 14px;
   background: var(--panel);
 }
-body[data-riding="true"][data-view="focus"] .ride > .trace { order: 0; }
+body[data-riding="true"][data-view="focus"] .ride > .trace,
+body[data-riding="true"][data-view="all"] .ride > .trace { order: 0; }
 .trace-svg { display: block; width: 100%; height: auto; max-height: 62dvh; overflow: visible; font-family: var(--font-text); }
 .trace-svg text { font-weight: 700; letter-spacing: 0.02em; }
 .trace-svg .tr-num { font-family: var(--font-num); letter-spacing: -0.02em; }
@@ -53,3 +57,23 @@ body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not
 /* With no dial to sit on, Lab lines take their own row above the group panel. */
 body[data-riding="true"][data-view="focus"] .lab-chips { position: static; max-width: none; padding: 0 6px; }
 body[data-riding="true"][data-view="focus"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
+
+/* All: the dials go; each tile keeps its time in zones, named in its colour. */
+body[data-riding="true"][data-view="all"] #tile-hr .dialbox,
+body[data-riding="true"][data-view="all"] #tile-watts .dialbox,
+body[data-riding="true"][data-view="all"] .tiles > .pillars,
+body[data-riding="true"][data-view="all"] #key-btn,
+body[data-riding="true"][data-view="all"] #gauge-key,
+body[data-riding="true"][data-view="all"] #glance-btn { display: none !important; }
+body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: auto; min-height: 0; }
+body[data-riding="true"][data-view="all"] #tile-hr,
+body[data-riding="true"][data-view="all"] #tile-watts { padding: 8px 10px; min-height: 0; }
+body[data-riding="true"][data-view="all"] #tile-hr .meta::before,
+body[data-riding="true"][data-view="all"] #tile-watts .meta::before {
+  display: block; margin-bottom: 4px; font: 700 11px var(--font-text); letter-spacing: 0.12em;
+}
+body[data-riding="true"][data-view="all"] #tile-hr .meta::before { content: 'HEART RATE'; color: #ff4d6d; }
+body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: 'POWER'; color: #ffb020; }
+:root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-hr .meta::before { color: #b3123a; }
+:root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-watts .meta::before { color: #a35f00; }
+body[data-riding="true"][data-view="all"] .lab-chips { position: static; max-width: none; padding: 0 6px; grid-column: 1 / -1; }
