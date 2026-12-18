@@ -49,7 +49,8 @@ export const READINGS = [
   { name: 'Group: zone beside the share', role: 'label', px: 15, fg: 'muted', src: 'lab.css .duo-r em (was 13, failed Peloton)' },
   { name: "Group: a friend's watts and bpm", role: 'label', px: 15, fg: 'muted', src: 'lab.css .duo-r small (was 11, failed both); yours are on the dial, so not repeated' },
   { name: 'Group: column headers', role: 'label', px: 15, fg: 'muted', src: 'lab.css .duo-h span (was 10, failed both)' },
-  { name: 'Group: together note', role: 'reference', px: 21, fg: 'muted', src: 'lab.css .duo-note (was 13, failed both)' },
+  { name: "Group: a friend's zone, same as yours (lime)", role: 'label', px: 15, fg: 'ok', src: 'lab.css .duo-r em[data-match]; replaced the together note, which at 21 px clipped the dial at 500x915' },
+  { name: "Group: a friend's zone, not yours (amber)", role: 'label', px: 15, fg: 'warn', src: 'lab.css .duo-r em[data-match]' },
 ];
 
 /** Controls pressed during a ride, in CSS px (smallest side). */

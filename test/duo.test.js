@@ -70,3 +70,12 @@ test('Row markup escapes names', () => {
   assert.match(html, /A&#38;B/);
   assert.match(html, /<em>Z3<\/em>/);
 });
+
+test("The panel leaves out what the dial shows, and colours a friend's zone against yours", async () => {
+  const { rowHtml } = await import('../src/duo-ui.js');
+  const base = { name: 'X', stale: false, pct: '100%', watts: '200 W', hr: '70%', bpm: '133 bpm', rpm: '90' };
+  const you = rowHtml({ ...base, you: true, zone: 3 }, 3);
+  assert.doesNotMatch(you, /200 W|133 bpm|>90</);
+  assert.match(rowHtml({ ...base, you: false, zone: 3 }, 3), /data-match="same"/);
+  assert.match(rowHtml({ ...base, you: false, zone: 4 }, 3), /data-match="off".*200 W.*133 bpm/);
+});

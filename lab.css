@@ -47,12 +47,12 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
 
 /* Group ride panel (duo-ui.js): a small table under the dial, one row per
    rider, the three pillars as columns. Your marker is the needle's colour,
-   a partner's is cyan like their triangle on the ring. The note goes lime
-   when everyone rides in your zone, because lime means on target. */
+   a partner's is cyan like their triangle on the ring. A friend's zone
+   tag goes lime when it matches yours and amber when it doesn't. */
 body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto; }
 /* With the panel taking height, shrink the dial a little so the readings
    under its ends stay inside the tile. */
-body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --d: min(100cqw, 75cqh); }
+body[data-riding="true"][data-view="focus"][data-group="on"] .tiles:has(#duo:not([hidden])) .tile.is-hero .dial { --w: min(100cqw, calc(100cqh * 1.3)); }
 body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) {
   display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
@@ -69,8 +69,8 @@ body[data-riding="true"][data-view="focus"][data-group="on"] .duo:not([hidden]) 
 .duo-r small { display: block; font: 600 15px var(--font-text); color: var(--muted); }
 .duo-r[data-stale="true"] { opacity: 0.55; }
 .duo-lost { grid-column: 2 / -1; font: 600 14px var(--font-text); color: var(--warn); }
-.duo-note { margin: 0; min-height: 1.2em; font: 600 21px var(--font-text); color: var(--muted); }
-.duo[data-together="true"] .duo-note { color: var(--ok); }
+.duo-r em[data-match="same"] { color: var(--ok); }
+.duo-r em[data-match="off"] { color: var(--warn); }
 .lp-mark path { fill: var(--accent); stroke: var(--panel, #0a1428); stroke-width: 1; }
 .lp-mark { transition: transform 0.9s ease-out, opacity 0.4s; }
 body:not([data-lab-partner="on"]) .lp-mark { display: none; }
