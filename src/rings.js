@@ -22,7 +22,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const C = 100;
 const SPAN = 210;
 /** Radii of the two inner rings, middle then innermost. */
-export const INNER_R = [66, 55];
+export const INNER_R = [72, 63];
 const LABEL = { hr: 'HR', power: 'W', cadence: 'RPM' };
 const UNIT = [0, 1];
 

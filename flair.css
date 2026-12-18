@@ -42,6 +42,7 @@
 :root[data-theme="day"] .zr-flow { opacity: 0.22; }
 :root[data-theme="day"] .zr-dot, :root[data-theme="day"] .zr-dot circle, :root[data-theme="day"] .zr-seg[data-on="true"] { filter: none; }
 :root[data-theme="day"] .zr-band { opacity: 0.18; }
+:root[data-theme="day"] .zr-seg, :root[data-theme="day"] body[data-riding="true"][data-view="focus"] .zr-seg { opacity: 0.85; }
 
 /* Inner rings: slimmer, so the lead band carries the weight */
 .zi-track, .zi-band, .zi-tick { stroke-width: 4.5; }
@@ -71,7 +72,7 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero::after {
   -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
   mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
   -webkit-mask-composite: source-in; mask-composite: intersect;
-  opacity: 0.4;
+  opacity: 0.2;
   animation: wind var(--wind, 6s) linear infinite;
 }
 .tile.is-hero[data-flow="0"]::after { animation-play-state: paused; opacity: 0.18; }
@@ -80,11 +81,13 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero::after {
 .tile.is-hero[data-flow="3"] { --wind: 3.6s; }
 .tile.is-hero[data-flow="4"] { --wind: 2.2s; }
 .tile.is-hero[data-gap="in"]::after { --streak: color-mix(in srgb, var(--ok) 50%, transparent); }
-:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero::after { opacity: 0.3; }
+:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero::after { opacity: 0.16; }
 @keyframes wind { to { background-position: -260px 0, -290px 11px, -150px 27px; } }
 
-/* Depth on the dial panel: a pool of light in the meaning color */
-body[data-riding="true"][data-view="focus"] .tile.is-hero {
+/* Depth on the dial panel: a pool of light in the meaning color (over the
+   older zone-tinted panel, hence the [data-z] twin) */
+body[data-riding="true"][data-view="focus"] .tile.is-hero,
+body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] {
   background:
     radial-gradient(60% 55% at 50% 60%, color-mix(in srgb, var(--hero-c, var(--accent)) 12%, transparent), transparent 72%),
     linear-gradient(180deg, color-mix(in srgb, var(--strong) 3%, transparent), transparent 40%),
@@ -126,7 +129,7 @@ body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] {
 .start[data-riding="true"]::after { background: color-mix(in srgb, var(--bad) 35%, transparent); }
 
 /* ---------- Start screen: the paceline ---------- */
-.intro { position: relative; isolation: isolate; }
+.intro { position: relative; isolation: isolate; overflow: clip; }
 .mark.echelon { width: clamp(96px, 30vw, 132px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 35%, transparent)); }
 .echelon .rot { animation: rot 6.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; transform-box: view-box; }
 .echelon .r1 { animation-delay: -4.8s; }
