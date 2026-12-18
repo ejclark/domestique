@@ -14,14 +14,16 @@
  *
  * The pillar to act on is marked so the page can pulse it.
  *
- * Each pillar also carries a small gauge (meters.js): its target lit on a
- * half-circle and a needle for the reading, so the state of every system
- * shows without reading a number.
+ * Each pillar also carries its last minute as a trace with the target lit
+ * behind it (spark.js), and the two that are not on the big dial ride on
+ * it as inner rings (rings.js), so one instrument shows every system.
  *
  * pillarArrows is pure and tested; renderPillars fills the page.
  */
 
-import { meterScale, meterBand, frac, drawMeter } from './meters.js';
+import { meterScale, meterBand } from './meters.js';
+import { pushSample, drawSpark } from './spark.js';
+import { innerKeys, ringItem, drawInner } from './rings.js';
 
 export const SPIN = { low: 70, high: 105 }; // where a cadence change is a fair ask
 export const SWEET = [80, 95];
@@ -138,11 +140,19 @@ export function renderPillars(coach, live, kind, hero) {
     set(`pv-${k}`, fmt(vals[k]));
     set(`pa-${k}`, a[k] ? GLYPH[a[k]] : '');
     set(`ps-${k}`, sub[k]);
+    pushSample(TRACE[k], vals[k]);
     const svg = $(`pm-${k}`);
-    if (svg) {
-      const scale = meterScale(k, coach);
-      const band = meterBand(k, coach, SWEET);
-      drawMeter(svg, frac(vals[k], scale), band && band.map((v) => frac(v, scale)));
-    }
+    if (svg) drawSpark(svg, TRACE[k], meterScale(k, coach), meterBand(k, coach, SWEET));
   }
+  const items = innerKeys(hero).map((k) => ({ k, ...ringItem(k, coach, vals[k], SWEET), dir: a[k], act: a.act === k, calm: a.calm === k }));
+  drawInner($(`zr-${hero}`), true, items);
+  drawInner($(`zr-${hero === 'hr' ? 'power' : 'hr'}`), false);
+}
+
+/** A rolling minute of readings per pillar, for the traces. */
+const TRACE = { hr: [], power: [], cadence: [] };
+
+/** Start the traces over (a new ride). */
+export function resetPillars() {
+  for (const k of Object.keys(TRACE)) TRACE[k].length = 0;
 }

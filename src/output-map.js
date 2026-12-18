@@ -16,6 +16,7 @@
  * Pure helpers at the top are tested in node; renderOutputMap draws.
  */
 
+import { fixHint } from './fix.js';
 import { torqueNm } from './hero.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -113,25 +114,8 @@ export function bandPath(low, high, tq, box = BOX) {
   return `M${curve(high, tq, false, box)} L${curve(low, tq, true, box)} Z`;
 }
 
-/**
- * Which control closes the gap to a watts band, in plain words.
- * Spinning stays inside a sensible 70 to 105 rpm; past that, only the
- * resistance is suggested.
- * @param {number|null} watts
- * @param {number|null} rpm
- * @param {number} low
- * @param {number} high
- * @returns {string} '' when on target or unknown
- */
-export function fixHint(watts, rpm, low, high) {
-  if (!watts || !rpm || rpm < 30) return '';
-  if (watts >= low && watts <= high) return '';
-  const target = watts < low ? low : high;
-  const need = Math.round((rpm * target) / watts); // same resistance, new cadence
-  const d = need - rpm;
-  if (watts < low) return need <= 105 && d >= 1 ? `${d} rpm faster, or add resistance` : 'Add resistance';
-  return need >= 70 && d <= -1 ? `${-d} rpm slower, or ease resistance` : 'Ease the resistance';
-}
+/** Which control closes the gap, in words (fix.js; shared with the voice). */
+export { fixHint };
 
 /**
  * The same fix as fixHint, as arrows for the map's two pills: cadence when

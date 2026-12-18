@@ -2,7 +2,8 @@
  * The zone dial drawn around the big number: a 210-degree arc split into
  * zone colors, the live zone lit and glowing, a dot that springs to the
  * live value, and (when the coach is on this metric) the target band as a
- * white arc just inside the ring. A workout adds a time ring outside that
+ * lime arc just inside the ring. rings.js adds the other two pillars as
+ * thinner rings inside it, so one instrument reads all three. A workout adds a time ring outside that
  * runs down with the step, and ghosts the next band before it starts.
  *
  * Built once into an empty <svg> with buildRing, then moved each second
@@ -92,7 +93,7 @@ export function updateRing(svg, f, zone, band) {
   ring.segs.forEach((s, i) => s?.setAttribute('data-on', i === zone ? 'true' : 'false'));
   ring.dot.style.opacity = f ? '1' : '0';
   if (f) ring.dot.style.transform = `rotate(${ringAngle(f, ring.scale).toFixed(1)}deg)`;
-  ring.band.setAttribute('d', band ? ringArc(ringAngle(band[0], ring.scale), ringAngle(band[1], ring.scale), R - 16) : '');
+  ring.band.setAttribute('d', band ? ringArc(ringAngle(band[0], ring.scale), ringAngle(band[1], ring.scale), R - 10) : '');
 }
 
 /**
@@ -106,5 +107,5 @@ export function updateRingTime(svg, frac, next) {
   const ring = svg?.ring;
   if (!ring) return;
   ring.time.setAttribute('d', frac ? ringArc(-SPAN / 2, -SPAN / 2 + SPAN * frac, R + 12) : '');
-  ring.next.setAttribute('d', next ? ringArc(ringAngle(next[0], ring.scale), ringAngle(next[1], ring.scale), R - 16) : '');
+  ring.next.setAttribute('d', next ? ringArc(ringAngle(next[0], ring.scale), ringAngle(next[1], ring.scale), R - 10) : '');
 }

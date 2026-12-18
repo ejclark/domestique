@@ -12,8 +12,13 @@
  * - rolling again -> a short ease-back-in period before corrections resume
  * Easier and Harder taps shift the band by one step.
  *
+ * For power, a nudge also says which way to change: spin faster or add
+ * resistance (fix.js), so the words carry what the output map used to show.
+ *
  * It returns words; the page decides when to speak them.
  */
+
+import { spokenFix } from './fix.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -151,6 +156,7 @@ export class Coach {
     this.dir = null;
     const dt = this.lastNow === null ? 0 : Math.min(now - this.lastNow, 5000);
     this.lastNow = now;
+    this.rpm = live.rpm ?? null;
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
@@ -238,7 +244,8 @@ export class Coach {
     this.gapAtCue = by;
     this.cueZone = zone;
     this.dir = zone === 'below' ? 'up' : 'down';
-    return correctionText(this.mode, zone, by);
+    const how = this.mode === 'power' ? spokenFix(v, this.rpm, this.low, this.high) : '';
+    return `${correctionText(this.mode, zone, by)}${how ? ` ${how}` : ''}`;
   }
 
   /** @returns {string} short line for the periodic status cue */

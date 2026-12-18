@@ -1,0 +1,116 @@
+/*
+ * Wind Tunnel: the Domestique brand. Pit Wall's instruments with
+ * Slipstream's calm. Each color has one job, everywhere:
+ *   lime  = on target      amber = act now      cyan = the plan
+ * Space Grotesk for numbers, Manrope for words.
+ *
+ * Two lighting modes (theme.js sets html[data-theme]):
+ *   night: dim navy, no pure white, softened accents, for evening rides
+ *   day:   cool white with deeper accents that still read in sun
+ * Loaded after styles.css and output.css, so its tokens win.
+ */
+:root,
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #040a16;
+  --panel: rgba(12, 22, 44, 0.78);
+  --panel-solid: #0a1428;
+  --edge: rgba(150, 180, 230, 0.10);
+  --text: #c8d3e6;
+  --strong: #dbe4f2;
+  --muted: #6f81a3;
+  --accent: #1aa8be;
+  --ok: #a8d936;
+  --warn: #e09a1c;
+  --bad: #e0574f;
+  --on-accent: #040a16;
+  --track: rgba(150, 180, 230, 0.14);
+  --glow-ok: rgba(168, 217, 54, 0.35);
+  --glow-warn: rgba(224, 154, 28, 0.40);
+  --glow-bad: rgba(224, 87, 79, 0.45);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --font-num: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-text: Manrope, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-text);
+}
+:root[data-theme="day"] {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --panel: rgba(255, 255, 255, 0.92);
+  --panel-solid: #ffffff;
+  --edge: rgba(5, 11, 24, 0.10);
+  --text: #050b18;
+  --strong: #000000;
+  --muted: #3e4a63;
+  --accent: #006f84;
+  --ok: #3a6e00;
+  --warn: #a35f00;
+  --bad: #b3261e;
+  --on-accent: #ffffff;
+  --track: rgba(5, 11, 24, 0.10);
+  --glow-ok: rgba(58, 110, 0, 0.18);
+  --glow-warn: rgba(163, 95, 0, 0.22);
+  --glow-bad: rgba(179, 38, 30, 0.22);
+  --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
+}
+
+body {
+  font-family: var(--font-text);
+  background:
+    radial-gradient(900px 520px at 50% -12%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color 0.4s, color 0.4s;
+}
+.num, .clock, .pillar b, .effort-pct, .plan-left, .dgap .gn, .stat .v, .mchips b, #om-w, #om-rpm, #om-nm {
+  font-family: var(--font-num);
+  letter-spacing: -0.01em;
+}
+
+/* Glass panels, tuned per mode */
+.tile, .effort-bar, .stat, .chart, .summary, .views, .sheet-body, button {
+  box-shadow: var(--shadow);
+}
+:root[data-theme="day"] .tile, :root[data-theme="day"] .effort-bar, :root[data-theme="day"] .stat,
+:root[data-theme="day"] .chart, :root[data-theme="day"] .summary, :root[data-theme="day"] .views,
+:root[data-theme="day"] .sheet-body, :root[data-theme="day"] button { backdrop-filter: none; }
+
+/* Text that was hard-white or hard-black now follows the mode */
+.tile[data-zone="in"] .num { color: var(--strong); text-shadow: none; }
+.warn, .badge, .resume-go { color: var(--on-accent); }
+.sheet-done, .seg button[data-on="true"], .pf-seg button[data-on="true"], .pivot-go, .start { color: var(--on-accent); }
+.start, .sheet-done, .seg button[data-on="true"], .pf-seg button[data-on="true"] { background: var(--ok); }
+.start[data-riding="true"] { color: #fff; background: var(--bad); }
+.pivot-go { background: var(--accent); }
+#pivot-title { color: var(--accent); }
+.demo-go::before { color: var(--ok); }
+.demo-go:active { color: var(--text); }
+.mchips .reserve b, .om-eq .om-pw b { color: var(--strong); }
+.zlabel b { color: var(--on-accent); }
+
+/* Instruments: needles and dots in the text color, no white glows */
+.gauge-needle { stroke: var(--text); filter: none; }
+.gauge-hub { fill: var(--text); filter: none; }
+.gauge-grip path { filter: none; }
+.zr-track { stroke: var(--track); }
+.zr-band { stroke: var(--ok); filter: none; opacity: 1; }
+.zr-next { stroke: var(--accent); }
+.zr-dot circle { fill: var(--strong); stroke: var(--bg); filter: none; }
+.pm-track { stroke: var(--track); }
+.pm-needle { stroke: var(--strong); filter: none; }
+#m-stroke .peak { fill: var(--strong); }
+.om-dot { fill: var(--strong); stroke: var(--accent); filter: none; }
+.om-title { fill: var(--muted); }
+.om-iso-k, .om-band-k { stroke: var(--panel-solid); }
+.om-pill rect { fill: var(--panel-solid); stroke: var(--accent); }
+.om-pill text { fill: var(--text); }
+.om-cross, .om-trail { stroke: var(--accent); }
+.tile-out[data-zone="in"] .om-pill rect { fill: var(--panel-solid); stroke: var(--ok); }
+.pillar[data-lead="true"] { border-color: var(--edge); }
+
+/* Wordmark on the start screen: one ink, the name in the number face */
+.wordmark { font-family: var(--font-num); letter-spacing: -0.03em; background: none; -webkit-text-fill-color: currentColor; color: var(--strong); }
+.tagline { color: var(--muted); }
+
+/* The ride clock is also the day/night switch (theme.js) */
+.ride-clock { cursor: pointer; }

@@ -136,3 +136,13 @@ test('the status line leaves out "over your band" right after a nudge said it', 
   run(c, 101, 140, { hr: 155, watts: 180 });
   assert.match(c.statusLine(), /In your band/);
 });
+
+test('a power nudge also says which way to change: spin or resistance', () => {
+  const c = new Coach({ mode: 'power', low: 200, high: 220 });
+  let got = null;
+  for (let s = 0; s <= 20 && !got; s++) {
+    const r = c.update(s * 1000, { hr: 150, watts: 180, rpm: 85 });
+    if (r.cue) got = r;
+  }
+  assert.equal(got.cue, 'Push 20 watts. Spin 9 rpm faster, or add resistance.');
+});

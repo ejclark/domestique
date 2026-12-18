@@ -15,6 +15,7 @@ import { renderStroke } from './stroke.js';
 import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
 import { pickHero, resetFocus } from './focus.js';
+import { resetPillars } from './pillars.js';
 
 export { noteStroke, demoStroke } from './stroke.js';
 export const HEROES = ['hr', 'power'];
@@ -44,12 +45,13 @@ export const pos = (v, [min, max]) => Math.min(100, Math.max(0, ((v - min) / (ma
 let miles = 0;
 let lastAt = null;
 
-/** Start a new ride's distance. */
+/** Start a new ride: distance, zone times, the lead dial and the pillar traces. */
 export function resetHero() {
   miles = 0;
   lastAt = null;
   resetZones();
   resetFocus();
+  resetPillars();
 }
 
 /** Mark which tile is the big panel (body data-hero plus an is-hero class the layout keys on). @param {string} hero */
