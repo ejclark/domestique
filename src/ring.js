@@ -103,13 +103,12 @@ export function buildRing(svg, zones, scale, colors) {
   const flow = el('path', { class: 'zr-flow', d: '', stroke: `url(#${id})` }, svg);
   const caps = el('path', { class: 'zr-caps', d: '' }, svg);
   const next = el('path', { class: 'zr-next', d: '' }, svg);
-  const time = el('path', { class: 'zr-time', d: '' }, svg);
   const dot = el('g', { class: 'zr-dot' }, svg);
   el('path', { class: 'zr-needle', d: `M${C} ${C - R + 12}L${C} ${C - R - 12}` }, dot);
   el('circle', { cx: C, cy: C - R - 12, r: 2.6 }, dot);
   dot.style.transformOrigin = `${C}px ${C}px`;
   dot.style.transform = `rotate(${-SPAN / 2}deg)`;
-  svg.ring = { segs, band, sweep, flow, caps, next, time, dot, scale, colors, stride, strideDur: null };
+  svg.ring = { segs, band, sweep, flow, caps, next, dot, scale, colors, stride, strideDur: null };
 }
 
 /**
@@ -168,15 +167,15 @@ export function updateRing(svg, f, zone, band) {
 }
 
 /**
- * The workout on the ring: a thin outer arc that runs down with the step,
- * and the next step's band ghosted inside the ring before it starts.
+ * The next step's band, ghosted inside the ring in the seconds before it
+ * starts. (The countdown itself is spoken, and written under the number and
+ * on the workout strip, so the ring keeps to zones.)
  * @param {SVGElement} svg
- * @param {number|null} frac share of the step left, 0 to 1, or null for none
+ * @param {number|null} _frac unused; kept so callers need not change
  * @param {[number, number]|null} next next band as fractions, or null
  */
-export function updateRingTime(svg, frac, next) {
+export function updateRingTime(svg, _frac, next) {
   const ring = svg?.ring;
   if (!ring) return;
-  ring.time.setAttribute('d', frac ? ringArc(-SPAN / 2, -SPAN / 2 + SPAN * frac, R + 23) : '');
   ring.next.setAttribute('d', next ? ringArc(ringAngle(next[0], ring.scale), ringAngle(next[1], ring.scale), R - 10) : '');
 }

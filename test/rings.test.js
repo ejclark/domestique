@@ -1,14 +1,25 @@
 /** Tests for the nested pillar rings and the readout traces. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { innerKeys, ringItem } from '../src/rings.js';
+import { innerKey, ringItem, zoneArcs } from '../src/rings.js';
 import { pushSample, sparkPath } from '../src/spark.js';
 
 const coach = { mode: 'power', low: 200, high: 220, anchors: { hr: 190, power: 250 } };
 
-test('the two non-lead pillars ride inside, cadence innermost', () => {
-  assert.deepEqual(innerKeys('power'), ['hr', 'cadence']);
-  assert.deepEqual(innerKeys('hr'), ['power', 'cadence']);
+test('the other pillar rides inside the lead', () => {
+  assert.equal(innerKey('power'), 'hr');
+  assert.equal(innerKey('hr'), 'power');
+});
+
+test('the inner ring lays out its zones along the sweep, end to end', () => {
+  const hr = zoneArcs('hr', coach);
+  assert.equal(hr.length, 5);
+  assert.equal(hr[0].lo, 0);
+  assert.equal(hr.at(-1).hi, 1);
+  assert.ok(Math.abs(hr[1].lo - 0.2) < 1e-9); // 60% of max on a 50–100% scale
+  const power = zoneArcs('power', coach);
+  assert.equal(power[0].i, 0);
+  assert.ok(power.every((a, i) => i === 0 || Math.abs(a.lo - power[i - 1].hi) < 1e-9));
 });
 
 test('an inner ring places the reading and lights the target on its scale', () => {
@@ -44,4 +55,15 @@ test('the sweep stripes pass once per pedal stroke and stand still when stopped'
   assert.equal(strideSec(90), 0.667);
   assert.equal(strideSec(91), 0.667);
   assert.equal(strideSec(60), 1);
+});
+
+test('a pillar rail stacks the zones up the trace, and cadence shows its sweet spot', async () => {
+  const { railBands } = await import('../src/zone-rail.js');
+  const hr = railBands('hr', coach, [80, 95]);
+  assert.equal(hr.length, 5);
+  assert.ok(hr.every((b) => b.y1 < b.y0), 'each band runs upward');
+  assert.ok(hr[1].y0 <= hr[0].y0 && hr.at(-1).y1 < hr[0].y1, 'higher zones sit higher');
+  const cad = railBands('cadence', coach, [80, 95]);
+  assert.equal(cad.length, 1);
+  assert.equal(cad[0].color, null);
 });

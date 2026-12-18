@@ -376,7 +376,6 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty
 body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="in"] .dial .dgap { background: var(--ok); box-shadow: 0 0 14px -3px var(--glow-ok); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="down"] .dial .dgap { background: var(--bad); box-shadow: 0 0 14px -3px var(--glow-bad); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { display: block; margin-top: 3px; font-size: clamp(9px, calc(var(--d) * 0.04), 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
-.zr-time { fill: none; stroke: var(--tk); stroke-width: 4; stroke-linecap: round; opacity: 0.95; filter: drop-shadow(0 0 5px var(--tk)); transition: d 0.9s linear; }
 .zr-next { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; opacity: 0.7; animation: blink 1s ease-in-out infinite; }
 /* The dial carries "now", so the panel below keeps the map: watch, strip, next */
 body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan-now,

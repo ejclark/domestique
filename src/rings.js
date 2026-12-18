@@ -1,42 +1,61 @@
 /**
- * One instrument for all three pillars. The big dial's zone ring belongs
- * to the lead pillar; rings.js nests the other two inside it as thinner
- * rings on the same 210-degree sweep, cadence always innermost:
+ * The inner gauge: the second pillar's zones, layered inside the lead's.
  *
- *   lead     zone ring, outer (ring.js)
- *   second   middle ring: heart rate, or power when heart rate leads
- *   cadence  inner ring
+ *   lead     outer zone bezel, sweep and needle (ring.js)
+ *   second   inner zone bezel, sweep and dot: heart rate when power leads,
+ *            power when heart rate leads (in rests the dial follows heart rate)
+ *   cadence  a readout at the gauge's open right end, with its arrow
  *
- * Each inner ring has a faint track, its target lit in lime (amber when
- * it is the one to act on, cyan when the change is already under way),
- * a dot at the reading, and a short label under one of its open ends. So one glance
- * at one place says how every system is doing: dots on lime are good.
+ * The inner ring is drawn the way the outer one is: thin zone segments in
+ * the zones' own colors (the live zone lit), a sweep in that zone's color up
+ * to a dot at the reading, and the target lit in lime when that pillar is
+ * the one being coached. So both pillars read against their zones in one
+ * place, and the zone you're in is named under the ring's open left end.
  *
- * innerKeys and ringItem are pure and tested; drawInner fills the svg.
+ * innerKey, zoneArcs and ringItem are pure and tested; drawInner fills the svg.
  */
 
-import { ringArc, ringAngle } from './ring.js';
+import { ringArc, ringAngle, ZONE_COLORS, HR_COLORS } from './ring.js';
 import { meterScale, meterBand, frac } from './meters.js';
+import { HR_ZONES, POWER_ZONES, zoneIndex } from './zones.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const C = 100;
 const SPAN = 210;
-/** Radii of the two inner rings, middle then innermost. */
-export const INNER_R = [72, 63];
-const LABEL = { hr: 'HR', power: 'W', cadence: 'RPM' };
+/** Radii of the inner gauge: its zone segments, then its band and dot. */
+export const INNER_R = [76, 69];
+const LABEL = { hr: 'HR', power: 'W' };
 const UNIT = [0, 1];
+const GAP = 0.012; // share of the ring left dark between zone segments
+const GLYPH = { up: '▲', down: '▼', hold: '' };
 
 /**
- * The two pillars that ride inside the lead's ring, in order out to in.
+ * The pillar inside the lead's ring.
  * @param {'hr'|'power'} lead
- * @returns {['hr'|'power', 'cadence']}
+ * @returns {'hr'|'power'}
  */
-export function innerKeys(lead) {
-  return [lead === 'hr' ? 'power' : 'hr', 'cadence'];
+export function innerKey(lead) {
+  return lead === 'hr' ? 'power' : 'hr';
 }
 
 /**
- * What one inner ring shows.
+ * The pillar's zones as stretches of its ring, 0 to 1 along the sweep.
+ * @param {'hr'|'power'} k
+ * @param {{anchors: {hr: number, power: number}}} coach
+ * @returns {{lo: number, hi: number, color: string, i: number}[]} only zones on the scale
+ */
+export function zoneArcs(k, coach) {
+  const zones = k === 'hr' ? HR_ZONES : POWER_ZONES;
+  const colors = k === 'hr' ? HR_COLORS : ZONE_COLORS;
+  const scale = meterScale(k, coach);
+  const anchor = coach.anchors[k];
+  return zones
+    .map((z, i) => ({ lo: frac(z.lo * anchor, scale), hi: frac(Math.min(z.hi, 9) * anchor, scale), color: colors[i], i }))
+    .filter((a) => a.hi > a.lo);
+}
+
+/**
+ * What the inner ring shows.
  * @param {'hr'|'power'|'cadence'} k
  * @param {object} coach mode, low, high, anchors, ceilingOnly
  * @param {number|null} v the live reading
@@ -56,53 +75,82 @@ function el(tag, attrs, parent) {
   return n;
 }
 
-/** Build the two rings once, under the lead ring's dot so it stays on top. */
+/** A point on the ring at a share of the sweep, for labels. */
+function at(f, r, dy = 0) {
+  const a = (ringAngle(f, UNIT) * Math.PI) / 180;
+  return { x: (C + r * Math.sin(a)).toFixed(1), y: (C - r * Math.cos(a) + dy).toFixed(1) };
+}
+
+/** Build the gauge once, under the lead ring's needle so it stays on top. */
 function build(svg) {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'zr-inner');
   if (svg.insertBefore && svg.ring?.dot) svg.insertBefore(g, svg.ring.dot);
   else svg.appendChild(g);
-  const rings = INNER_R.map((r, i) => {
-    const ring = el('g', { class: 'zi' }, g);
-    el('path', { class: 'zi-track', d: ringArc(-SPAN / 2, SPAN / 2, r) }, ring);
-    for (let t = 1; t < 10; t++) {
-      const a = -SPAN / 2 + (SPAN * t) / 10;
-      el('path', { class: 'zi-tick', d: ringArc(a - 0.3, a + 0.3, r) }, ring);
-    }
-    const band = el('path', { class: 'zi-band', d: '' }, ring);
-    const dot = el('circle', { class: 'zi-dot', cx: C, cy: C - r, r: 3.4 }, ring);
-    dot.style.transformOrigin = `${C}px ${C}px`;
-    // Labels sit under the rings' open ends, the middle ring's on the left and
-    // the inner ring's on the right, so the two never touch.
-    const side = i ? 1 : -1;
-    const a = ((side * SPAN) / 2 * Math.PI) / 180;
-    const label = el('text', { class: 'zi-label', x: (C + r * Math.sin(a)).toFixed(1), y: (C - r * Math.cos(a) + 11).toFixed(1), 'text-anchor': 'middle' }, ring);
-    return { ring, band, dot, label, r };
+  const [rz, rb] = INNER_R;
+  const zones = el('g', { class: 'zi-zones' }, g);
+  el('path', { class: 'zi-track', d: ringArc(-SPAN / 2, SPAN / 2, rb) }, g);
+  const sweep = el('path', { class: 'zi-sweep', d: '' }, g);
+  const band = el('path', { class: 'zi-band', d: '' }, g);
+  const dot = el('circle', { class: 'zi-dot', cx: C, cy: C - rb, r: 3.4 }, g);
+  dot.style.transformOrigin = `${C}px ${C}px`;
+  const l = at(0, rb, 11);
+  const label = el('text', { class: 'zi-label', x: l.x, y: l.y, 'text-anchor': 'middle' }, g);
+  const c = at(1, rb, 12);
+  const cad = el('text', { class: 'zi-cad', x: c.x, y: c.y, 'text-anchor': 'middle' }, g);
+  const cadV = el('tspan', { class: 'zi-cad-v' }, cad);
+  const cadU = el('tspan', { class: 'zi-cad-u', dx: '1.5' }, cad);
+  svg.inner = { g, zones, sweep, band, dot, label, cad, cadV, cadU, rz, rb, sig: '', segs: [] };
+}
+
+/** Draw the zone segments again when the pillar or its anchor changes. */
+function paintZones(inner, k, coach) {
+  const sig = `${k}:${coach.anchors[k]}`;
+  if (inner.sig === sig) return;
+  inner.sig = sig;
+  inner.zones.textContent = '';
+  inner.segs = zoneArcs(k, coach).map((a) => {
+    const lo = a.lo + (a.lo > 0 ? GAP / 2 : 0);
+    const hi = a.hi - (a.hi < 1 ? GAP / 2 : 0);
+    const seg = el('path', { class: 'zi-seg', d: ringArc(ringAngle(lo, UNIT), ringAngle(hi, UNIT), inner.rz), stroke: a.color }, inner.zones);
+    return { seg, ...a };
   });
-  svg.inner = { g, rings };
 }
 
 /**
- * Show the two inner rings on the lead dial, or hide them (show false).
+ * Show the inner gauge on the lead dial, or hide it (show false).
  * @param {SVGElement|null} svg the lead's zring svg (after buildRing)
  * @param {boolean} show
- * @param {{k: string, f: number|null, band: [number, number]|null, dir: string, act: boolean, calm: boolean}[]} items
+ * @param {{k: 'hr'|'power', v: number|null, f: number|null, band: [number, number]|null, dir?: string, act?: boolean, calm?: boolean}} [item]
+ * @param {{v: number|null, dir?: string, act?: boolean, inBand?: boolean}} [cad]
+ * @param {object} [coach]
  */
-export function drawInner(svg, show, items = []) {
+export function drawInner(svg, show, item, cad, coach) {
   if (!svg?.ring) return;
   if (!svg.inner) build(svg);
-  svg.inner.g.style.display = show ? '' : 'none';
-  if (!show) return;
-  items.forEach((it, i) => {
-    const r = svg.inner.rings[i];
-    if (!r) return;
-    r.ring.dataset.k = it.k;
-    r.ring.dataset.dir = it.dir || '';
-    r.ring.dataset.act = String(!!it.act);
-    r.ring.dataset.calm = String(!!it.calm);
-    if (r.label.textContent !== LABEL[it.k]) r.label.textContent = LABEL[it.k];
-    r.band.setAttribute('d', it.band ? ringArc(ringAngle(it.band[0], UNIT), ringAngle(Math.max(it.band[1], it.band[0] + 0.01), UNIT), r.r) : '');
-    r.dot.style.opacity = it.f === null ? '0' : '1';
-    if (it.f !== null) r.dot.style.transform = `rotate(${ringAngle(it.f, UNIT).toFixed(1)}deg)`;
-  });
+  const inner = svg.inner;
+  inner.g.style.display = show ? '' : 'none';
+  if (!show || !item || !coach) return;
+  paintZones(inner, item.k, coach);
+  const z = zoneIndex(item.v, coach.anchors[item.k], item.k === 'hr' ? HR_ZONES : POWER_ZONES);
+  const lit = inner.segs.find((s) => s.i === z);
+  inner.segs.forEach((s) => s.seg.setAttribute('data-on', String(s === lit)));
+  inner.g.dataset.k = item.k;
+  inner.g.dataset.act = String(!!item.act);
+  inner.g.dataset.calm = String(!!item.calm);
+  inner.g.style.setProperty('--zi', lit ? lit.color : 'var(--muted)');
+
+  const a0 = -SPAN / 2;
+  inner.sweep.setAttribute('d', item.f ? ringArc(a0, ringAngle(item.f, UNIT), inner.rb) : '');
+  inner.band.setAttribute('d', item.band ? ringArc(ringAngle(item.band[0], UNIT), ringAngle(Math.max(item.band[1], item.band[0] + 0.01), UNIT), inner.rb) : '');
+  inner.dot.style.opacity = item.f === null ? '0' : '1';
+  if (item.f !== null) inner.dot.style.transform = `rotate(${ringAngle(item.f, UNIT).toFixed(1)}deg)`;
+  const text = lit ? `${LABEL[item.k]} Z${lit.i + 1}` : LABEL[item.k];
+  if (inner.label.textContent !== text) inner.label.textContent = text;
+
+  const v = cad?.v ? String(Math.round(cad.v)) : '--';
+  if (inner.cadV.textContent !== v) inner.cadV.textContent = v;
+  const u = `rpm${cad?.dir && GLYPH[cad.dir] ? ` ${GLYPH[cad.dir]}` : ''}`;
+  if (inner.cadU.textContent !== u) inner.cadU.textContent = u;
+  inner.cad.dataset.state = !cad?.v ? '' : cad.act ? 'act' : cad.inBand ? 'in' : 'out';
 }

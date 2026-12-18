@@ -35,16 +35,21 @@ export function doLine(kind, mode, low, high) {
 }
 
 /**
- * "Rest · 0:30 · 100–140 W", or the finish when nothing follows.
+ * "Next · Rest · 30 s at 100–140 W", or, with the time left in this step,
+ * "Rest in 0:34 · 30 s at 100–140 W", so the countdown sits with what it
+ * counts down to. "Finish in 0:34" (or "Next · Finish") when nothing follows.
  * @param {object|null} step the next step (with ms)
  * @param {number} reps work steps in the plan
  * @param {'hr'|'power'} mode
  * @param {number} anchor FTP or max heart rate
+ * @param {number} [leftMs] time left in the current step
  */
-export function nextLine(step, reps, mode, anchor) {
-  if (!step) return 'Next · Finish';
+export function nextLine(step, reps, mode, anchor, leftMs) {
+  const when = leftMs > 0 ? ` in ${clock(leftMs)}` : '';
+  if (!step) return when ? `Finish${when}` : 'Next · Finish';
   const [lo, hi] = bandOf(step, mode, anchor);
-  return `Next · ${stepName(step, reps)} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
+  const name = stepName(step, reps);
+  return `${when ? `${name}${when}` : `Next · ${name}`} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
 }
 
 /**
@@ -86,6 +91,6 @@ export function renderInstructions(coach, plan) {
   set('plan-step', stepName(step, reps));
   set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high));
   set('plan-left', clock(left));
-  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power));
+  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, left));
   panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
 }

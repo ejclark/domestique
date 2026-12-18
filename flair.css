@@ -37,16 +37,33 @@
 .zr-needle { stroke: var(--strong); stroke-width: 3.2; stroke-linecap: round; }
 .zr-dot circle { fill: var(--sw); stroke: none; filter: drop-shadow(0 0 4px var(--sw)); }
 .zr-dot { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sw) 70%, transparent)); }
-.zr-time { stroke-width: 3; }
 :root[data-theme="day"] .zr-sweep { filter: none; }
 :root[data-theme="day"] .zr-flow { opacity: 0.22; }
 :root[data-theme="day"] .zr-dot, :root[data-theme="day"] .zr-dot circle, :root[data-theme="day"] .zr-seg[data-on="true"] { filter: none; }
 :root[data-theme="day"] .zr-band { opacity: 0.18; }
 :root[data-theme="day"] .zr-seg, :root[data-theme="day"] body[data-riding="true"][data-view="focus"] .zr-seg { opacity: 0.85; }
 
-/* Inner rings: slimmer, so the lead band carries the weight */
-.zi-track, .zi-band, .zi-tick { stroke-width: 4.5; }
-.zi-label { font-size: 6.5px; }
+/* Inner gauge: the other pillar against its own zones, drawn like the
+   outer bezel but slimmer, so the lead carries the weight (rings.js) */
+.zi-seg { fill: none; stroke-width: 2.2; opacity: 0.45; stroke-linecap: butt; }
+.zi-seg[data-on="true"] { stroke-width: 3.6; opacity: 1; }
+.zi-track, .zi-band { stroke-width: 4.5; }
+.zi-sweep { fill: none; stroke: var(--zi); stroke-width: 4.5; opacity: 0.55; transition: d 0.9s cubic-bezier(0.34, 1.2, 0.64, 1), stroke 0.5s; }
+.zi-band { opacity: 0.9; }
+.zi-label { font-size: 6.5px; fill: var(--zi, var(--muted)); }
+.zi-cad { font-family: var(--font-num); font-weight: 700; fill: var(--text); }
+.zi-cad-v { font-size: 10px; }
+.zi-cad-u { font-size: 5.5px; letter-spacing: 0.06em; fill: var(--muted); }
+.zi-cad[data-state="in"] .zi-cad-v { fill: var(--ok); }
+.zi-cad[data-state="act"] .zi-cad-v, .zi-cad[data-state="act"] .zi-cad-u { fill: var(--warn); }
+:root[data-theme="day"] .zi-seg { opacity: 0.75; }
+
+/* Pillar rails: the same zones up the side of each trace (zone-rail.js) */
+.pz-zone { opacity: 0.35; }
+.pz-zone[data-on="true"] { opacity: 1; }
+.pz-sweet { fill: var(--ok); opacity: 0.35; }
+.pz-sweet[data-on="true"] { opacity: 1; }
+:root[data-theme="day"] .pz-zone { opacity: 0.6; }
 
 /* The number: lit by its meaning at night */
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { text-shadow: 0 0 30px color-mix(in srgb, var(--sw, var(--accent)) 40%, transparent); }

@@ -16,14 +16,16 @@
  *
  * Each pillar also carries its last minute as a trace with the target lit
  * behind it (spark.js), and the two that are not on the big dial ride on
- * it as inner rings (rings.js), so one instrument shows every system.
+ * it as an inner zone ring with cadence at its end (rings.js), so one
+ * instrument shows every system.
  *
  * pillarArrows is pure and tested; renderPillars fills the page.
  */
 
 import { meterScale, meterBand } from './meters.js';
 import { pushSample, drawSpark } from './spark.js';
-import { innerKeys, ringItem, drawInner } from './rings.js';
+import { innerKey, ringItem, drawInner } from './rings.js';
+import { drawRail } from './zone-rail.js';
 
 export const SPIN = { low: 70, high: 105 }; // where a cadence change is a fair ask
 export const SWEET = [80, 95];
@@ -143,9 +145,13 @@ export function renderPillars(coach, live, kind, hero) {
     pushSample(TRACE[k], vals[k]);
     const svg = $(`pm-${k}`);
     if (svg) drawSpark(svg, TRACE[k], meterScale(k, coach), meterBand(k, coach, SWEET));
+    drawRail(svg, k, coach, vals[k], SWEET);
   }
-  const items = innerKeys(hero).map((k) => ({ k, ...ringItem(k, coach, vals[k], SWEET), dir: a[k], act: a.act === k, calm: a.calm === k }));
-  drawInner($(`zr-${hero}`), true, items);
+  const k = innerKey(hero);
+  const item = { k, v: vals[k], ...ringItem(k, coach, vals[k], SWEET), dir: a[k], act: a.act === k, calm: a.calm === k };
+  const rpm = live.rpm;
+  const cad = { v: rpm, dir: a.cadence, act: a.act === 'cadence', inBand: !!rpm && rpm >= SWEET[0] && rpm <= SWEET[1] };
+  drawInner($(`zr-${hero}`), true, item, cad, coach);
   drawInner($(`zr-${hero === 'hr' ? 'power' : 'hr'}`), false);
 }
 
