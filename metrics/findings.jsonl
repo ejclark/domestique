@@ -390,3 +390,7 @@
 {"id":"F-66","at":"2026-12-19","status":"fixed","sha":"0b020bd","note":"Past rides empty line: 'Practice rides (Show me a ride, Simulate) and test presses under a minute don't.' (was 'Simulated rides'); re-test hv3-hist-02"}
 {"id":"P-236","kind":"opportunity","type":"question","at":"2026-12-19","where":"Show me a ride's voice opens with 'Quick demo, 3 short intervals' but the show stops at SHOW_SEC after interval 2's verdict; say 2, or let the show play the third (about 3:20)","source":"byproduct","from":"0b020bd","stream":null,"status":"open"}
 {"id":"P-237","kind":"opportunity","type":"question","at":"2026-12-19","where":"Group panel heads %FTP and %max sit near the HR column's width on a 412 px Pixel 6 (about 55 px beside the icon); check a deploy shot with a partner linked, day and night","source":"byproduct","from":"0b020bd","stream":null,"status":"open"}
+{"id":"F-63","at":"2026-12-19","status":"fixed","sha":"39f8dbe","note":"sha correction: the fix landed as 39f8dbe (push rebased 0b020bd); re-test start-01"}
+{"id":"F-64","at":"2026-12-19","status":"fixed","sha":"39f8dbe","note":"sha correction: the fix landed as 39f8dbe (push rebased 0b020bd); re-test live-09"}
+{"id":"F-65","at":"2026-12-19","status":"fixed","sha":"39f8dbe","note":"sha correction: the fix landed as 39f8dbe (push rebased 0b020bd); re-test hv3-group-01"}
+{"id":"F-66","at":"2026-12-19","status":"fixed","sha":"39f8dbe","note":"sha correction: the fix landed as 39f8dbe (push rebased 0b020bd); re-test hv3-hist-02"}
