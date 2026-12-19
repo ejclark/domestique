@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4150bb7",
+    "at": "2026-12-19T22:22:04.948Z",
+    "run": "50547246321",
+    "note": "Say interval results, status issues, zone strip and coach-by in words. Look at screens: focus, rest."
+  },
+  {
     "sha": "73a114f",
     "at": "2026-12-19T22:21:55.960Z",
     "run": "50547159403",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:43:02.673Z",
     "run": "50543370604",
     "note": "Log three pull-group sparks from the round-2 redraw. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ce91469",
-    "at": "2026-12-19T21:42:55.595Z",
-    "run": "50543297187",
-    "note": "Gate squat depth, add ribs-down and fix self-tests to four leg lifts; Log three leg-lift sparks from the round-2 redraw. Look at screens: stopped."
   }
 ]
