@@ -893,3 +893,20 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   assert.match(okTop, /against your FTP of 200 W, set Dec 3/);
   assert.match(summaryParts(ok).more, /FTP 200 W \(set Dec 3\) fits your rides: 95% of your best 20 min in 6 weeks is 195 W\./);
 });
+
+test('Q (Eric, Dec 19: "Intervals.icu is setup"): Can I connect my intervals.icu account so my key stays on my phone, and see my FTP, since when, and my power curve?', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  // a place to enter the athlete ID and key, a password box that the browser won't autofill, and words saying where the key goes
+  assert.match(html, /<input id="icu-athlete"[^>]*>/);
+  assert.match(html, /<input id="icu-key" type="password" autocomplete="off"[^>]*>/);
+  assert.match(html, /kept only on this phone and sent only to intervals\.icu/);
+  assert.match(html, /<button id="icu-connect"/);
+  assert.match(html, /<button id="icu-forget"/);
+  // the event log and ride files never carry the key
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/icu-ui.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /note\([^)]*\bkey\b/);
+  const { icuText } = await import('../src/icu.js');
+  assert.equal(icuText({ ok: true, ftp: 212, lthr: 172, ftpSince: '2026-11-20', curve: { bests: [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }] } }, 200),
+    'intervals.icu: FTP 212 W since Nov 20 (yours here is 200 W), threshold heart rate 172 bpm. Best 20 min in 6 weeks 215 W, best hour 195 W.');
+});

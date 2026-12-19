@@ -580,3 +580,8 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 /* Boot guard: shown only when the app failed to load twice */
 .boot-failed { display: none; margin: 12px; padding: 12px; border-radius: 10px; background: var(--panel-solid); color: var(--strong); border: 1px solid var(--warn); }
 :root[data-boot-failed="true"] .boot-failed { display: block; }
+
+/* intervals.icu connect block in Settings: set apart like the Garmin import above it */
+.icu { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--edge); }
+.icu-h { margin: 0 0 4px; font-weight: 800; }
+.icu-row { display: flex; gap: 8px; flex-wrap: wrap; }

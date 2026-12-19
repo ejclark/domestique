@@ -349,6 +349,15 @@
         <p id="fit-result" class="hint" aria-live="polite"></p>
         <button id="fit-use" class="fit-use" hidden>Use these</button>
       </div>
+      <div class="icu" id="icu">
+        <p class="icu-h">intervals.icu</p>
+        <p class="hint">Read your FTP, when it took effect, and your power curve from intervals.icu. In intervals.icu, open Settings, then Developer Settings, and copy your athlete ID and API key. The key is kept only on this phone and sent only to intervals.icu.</p>
+        <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty"></label>
+        <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <div class="icu-row"><button id="icu-connect">Connect and read</button> <button id="icu-forget" hidden>Forget key</button></div>
+        <p id="icu-result" class="hint" aria-live="polite"></p>
+        <button id="icu-use" class="fit-use" hidden>Use this FTP</button>
+      </div>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
       <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>

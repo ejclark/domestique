@@ -27,6 +27,7 @@ import { BreathRate, demoRr } from './breath.js';
 import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
+import { setupIcu } from './icu-ui.js';
 import { setupPreflight } from './preflight.js';
 import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
@@ -557,6 +558,7 @@ function setupCoach() {
       voice.say(said, 'step');
     },
   });
+  setupIcu({ coach, storage: localStorage, onChange: changed });
   changed();
 }
 

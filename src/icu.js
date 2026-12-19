@@ -1,0 +1,132 @@
+/**
+ * intervals.icu, read with the rider's own personal API key (Eric, Dec 19:
+ * "Intervals.icu is setup"; it syncs his Garmin rides as an official Garmin
+ * partner). First slice: FTP and threshold heart rate from his cycling sport
+ * settings, the day that FTP took effect, and his power curve for the last
+ * 6 weeks.
+ *
+ * The key: intervals.icu's API terms say credentials "must not be ...
+ * embedded in publicly distributed code or client-side assets". So the key
+ * is never in the app's code: the rider types it into Settings, it is kept
+ * only in this phone's storage under one name, sent only to intervals.icu
+ * in the Authorization header (basic auth, user API_KEY, as its guide says),
+ * never in an address, the event log, a ride file or memory, and Forget
+ * removes it.
+ *
+ * Browser calls: intervals.icu's developer said its /api/v1/ endpoints
+ * support CORS (forum, Feb 2023); the internal ones don't.
+ */
+
+export const ICU_KEY = 'ride-coach:icu';
+const BASE = 'https://intervals.icu/api/v1/athlete/';
+const DAY = 86400000;
+/** The app's curve lengths (summary.js BEST_WINDOWS), kept here to avoid an import cycle. */
+const LENGTHS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
+
+/** @param {Storage} storage @returns {{athlete: string, key: string}|null} */
+export function loadIcu(storage) {
+  try {
+    const v = JSON.parse(storage.getItem(ICU_KEY));
+    return v?.key ? { athlete: v.athlete || '0', key: v.key } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keep the athlete ID and key on this phone; an empty key keeps nothing. */
+export function saveIcu(storage, { athlete, key }) {
+  const k = String(key ?? '').trim();
+  if (!k) return forgetIcu(storage);
+  storage.setItem(ICU_KEY, JSON.stringify({ athlete: String(athlete ?? '').trim() || '0', key: k }));
+}
+
+/** @param {Storage} storage */
+export function forgetIcu(storage) {
+  storage.removeItem(ICU_KEY);
+}
+
+/** "•••• 6789": enough to recognise the key, not enough to use it. */
+export const maskKey = (key) => `•••• ${String(key).slice(-4)}`;
+
+/** Basic auth as intervals.icu documents it for a personal key. */
+export const authHeader = (key) => `Basic ${btoa(`API_KEY:${key}`)}`;
+
+/** FTP and threshold heart rate from the cycling sport settings. */
+export function parseAthlete(json) {
+  const ride = (json?.sportSettings ?? []).find((s) => (s.types ?? []).some((t) => /Ride/.test(t)));
+  const num = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+  return { ftp: num(ride?.ftp), lthr: num(ride?.lthr) };
+}
+
+/** The power curve at the app's lengths; values or watts, whichever it sends. */
+export function parseCurve(json) {
+  const c = json?.list?.[0];
+  if (!c?.secs) return { bests: [] };
+  const w = c.values ?? c.watts ?? [];
+  const bests = LENGTHS.map((sec) => ({ sec, w: w[c.secs.indexOf(sec)] })).filter((b) => Number.isFinite(b.w) && b.w > 0);
+  return { bests };
+}
+
+/**
+ * The day FTP took effect: the first ride of the newest unbroken run of rides
+ * that carry it (each intervals.icu ride keeps the FTP used for it).
+ * @param {{start_date_local: string, icu_ftp?: number}[]} acts
+ * @returns {string|null} YYYY-MM-DD
+ */
+export function ftpSince(acts, ftp) {
+  const rides = (acts ?? []).filter((a) => a?.start_date_local && Number.isFinite(a.icu_ftp)).sort((a, b) => b.start_date_local.localeCompare(a.start_date_local));
+  let since = null;
+  for (const a of rides) {
+    if (a.icu_ftp !== ftp) break;
+    since = a.start_date_local.slice(0, 10);
+  }
+  return since;
+}
+
+/** Plain words for a failed call; never the key. */
+function failure(status) {
+  if (status === 401 || status === 403) return 'intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings.';
+  if (status === 429) return 'intervals.icu asked to slow down. Try again in a minute.';
+  return `intervals.icu answered with an error (${status}). Try again later.`;
+}
+
+/**
+ * Read FTP, threshold heart rate, when FTP took effect, and the 6-week power curve.
+ * @param {{athlete: string, key: string}} creds
+ * @param {{fetchFn?: typeof fetch, now?: number}} [opts]
+ */
+export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, now = Date.now() } = {}) {
+  const get = async (path) => {
+    const res = await fetchFn(`${BASE}${encodeURIComponent(athlete || '0')}${path}`, { headers: { Authorization: authHeader(key), Accept: 'application/json' } });
+    if (!res.ok) throw Object.assign(new Error('http'), { status: res.status });
+    return res.json();
+  };
+  try {
+    const { ftp, lthr } = parseAthlete(await get(''));
+    const curve = parseCurve(await get('/power-curves.json?type=Ride&curves=42d'));
+    const oldest = new Date(now - 180 * DAY).toISOString().slice(0, 10);
+    const newest = new Date(now).toISOString().slice(0, 10);
+    const acts = await get(`/activities?oldest=${oldest}&newest=${newest}`);
+    const since = ftp ? ftpSince(acts, ftp) : null;
+    const rides = (acts ?? []).filter((a) => Number.isFinite(a?.icu_ftp));
+    const atLeast = !!since && rides.length > 0 && rides.every((a) => a.icu_ftp === ftp); // the run reaches back past the rides read
+    return { ok: true, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, curve };
+  } catch (err) {
+    return { ok: false, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
+  }
+}
+
+const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const len = (sec) => (sec === 3600 ? 'hour' : '20 min');
+
+/** One line for Settings. @param {Awaited<ReturnType<typeof readIcu>>} r @param {number} mine the FTP set here */
+export function icuText(r, mine) {
+  if (!r?.ok) return r?.error ?? '';
+  const parts = [];
+  if (r.ftp) parts.push(`FTP ${r.ftp} W${r.ftpSince ? ` since ${r.ftpAtLeast ? 'at least ' : ''}${day(r.ftpSince)}` : ''}${mine && mine !== r.ftp ? ` (yours here is ${mine} W)` : ''}`);
+  if (r.lthr) parts.push(`threshold heart rate ${r.lthr} bpm`);
+  const head = parts.length ? `intervals.icu: ${parts.join(', ')}.` : 'intervals.icu: no cycling FTP set there yet.';
+  const pick = (r.curve?.bests ?? []).filter((b) => b.sec === 1200 || b.sec === 3600);
+  const tail = pick.length ? ` ${pick.map((b, i) => `${i ? 'best' : 'Best'} ${len(b.sec)}${i ? '' : ' in 6 weeks'} ${b.w} W`).join(', ')}.` : ' No power curve for the last 6 weeks yet.';
+  return head + tail;
+}
