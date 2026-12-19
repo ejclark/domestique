@@ -18,6 +18,7 @@ import { speechFor, finishLine, startText } from './words.js';
 import { summarize } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
+import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { parseHeard } from './heard.js';
 import { programView, liveView, summaryView } from './render.js';
@@ -97,7 +98,7 @@ function drawPick() {
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${last.name}, ${new Date(last.at).toLocaleDateString()}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
   drawEdit();
   drawKit();
 }

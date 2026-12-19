@@ -40,8 +40,16 @@ test('durations in words and as a clock reading agree to the minute', () => {
 test('dates and clock times are written only in src/format.js, so they cannot drift again', async () => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
-  const waiting = new Set(['src/strength/main.js']); // strength stream's file, next in the migration plan
+  const waiting = new Set(); // empty: the strength page's "Last:" line moved over too
   const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
   const bad = walk('src').filter((f) => f !== join('src', 'format.js') && !waiting.has(f) && /toLocale(Date|Time)String\(/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(bad, []);
+});
+
+test('the strength page writes its "Last:" session day through dayLabel ("Dec 19"), not the device locale', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/strength/main.js', 'utf8');
+  assert.match(src, /import \{[^}]*\bdayLabel\b[^}]*\} from '\.\.\/format\.js'/);
+  assert.match(src, /Last: \$\{last\.name\}, \$\{dayLabel\(last\.at\)\}/);
+  assert.equal(dayLabel(Date.UTC(2026, 11, 19, 18), 'America/Chicago'), 'Dec 19');
 });
