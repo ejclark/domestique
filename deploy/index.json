@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e517592",
+    "at": "2026-12-19T18:32:27.885Z",
+    "run": "50524035913",
+    "note": "Fix gauge atoms that blind riders misread. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b2e2d29",
     "at": "2026-12-19T18:27:57.143Z",
     "run": "50523577633",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:01:34.394Z",
     "run": "50520753318",
     "note": "List ADRs and the no-ADR count in the agent kit map. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c2533cc",
-    "at": "2026-12-19T17:59:45.665Z",
-    "run": "50520546404",
-    "note": "Kit: record structural calls as ADRs; kit-check flags misses. Nothing to rate: docs/test/tooling only."
   }
 ]
