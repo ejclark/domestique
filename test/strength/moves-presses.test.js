@@ -168,24 +168,42 @@ test('round 3: skull crusher lowers toward the top of the head, never over the f
   assert.doesNotMatch(m.depth + m.cards.start.say, /forehead|tilt once/i);
   const start = scene(m, 'start');
   assert.ok(start.some((p) => p.k === 'line' && p.c === 'cyan' && p.dash) && start.some((p) => p.k === 'text' && /set this tilt/.test(p.s)), 'the tilt is drawn as an angle on Start');
-  assert.ok(start.some((p) => p.k === 'text' && p.s === 'inside shoulders'), 'inner angles, narrower than the shoulders');
-  assert.match(m.setup, /Bend your knees to lift the bar/);
-  assert.match(m.setup, /outer if elbows/);
+  assert.ok(start.some((p) => p.k === 'text' && p.s === 'inner bends,') && start.some((p) => p.k === 'text' && p.s === 'clips on'), 'the grip panel: inner bends, clips on');
+  assert.match(m.cards.start.say, /inner bends \(closest to the middle\); outer if elbows ache/);
+  assert.match(m.setup, /^Back pad flat \(0°\), clips on\. Lift the bar off the pad end, bar close/);
+  assert.match(m.finish, /Set it back on the bench pad end/);
+  assert.equal(m.mistake.fix, 'elbows shoulder-width, keep the tilt', 'the fix keeps the Start card\'s tilt');
+  assert.equal(m.tooHeavy, 'elbows flare or upper arms move: one pair of plates lighter.');
+  const clip = m.hold(J('skull-crusher', 'start'), 'start').near.filter((p) => p.k === 'line');
+  assert.equal(clip.length, 2, 'the bar end shows a spring clip (two handles)');
   for (const c of ['start', 'bottom', 'up']) assert.ok(m.cards[c].cues.some((q) => /elbows in/i.test(q.word.replace(/\n/g, ' '))), `${c}: pull the elbows in`);
   const lie = joints(m.cards.setup.frames[1].pose);
   assert.ok(Math.abs(lie.near.wrist[0] - lie.shoulder[0]) <= 1, 'set-up frame 2 presses the bar straight up over the chest');
   assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && p.s === 'sit up'), 'the way out: 2 sit up');
 });
 
-test('round 3: overhead triceps learns on the fixed dumbbell, back on the upright pad, palms cupped under the top end', () => {
+test('round 4: overhead triceps, fixed dumbbell only, in and out straight up and down in front, never swung across the face', () => {
   const m = MOVES.triceps;
-  assert.doesNotMatch(m.setup, /any dumbbell|\d+ lb/, 'no "any dumbbell", no weight number (the start line owns it)');
-  assert.match(m.setup, /fixed dumbbell/);
+  assert.doesNotMatch(m.setup + m.finish, /\d+ lb|SelectTech|adjustable|dial/, 'fixed dumbbells only, no weight number (the start line owns it)');
+  assert.match(m.setup, /^Fixed dumbbell only\. Back pad at 85°, seat at 10°\. Hold it at your chest/);
+  assert.match(m.setup, /press it straight up/);
+  assert.match(m.finish, /straight down in front to your chest; never swing it across your face/);
+  assert.doesNotMatch(m.depth, /pad/, 'depth by forearm angle only');
+  assert.match(m.depth, /forearms about level/);
   assert.match(m.setup + m.cards.start.say, /ribs down/i);
-  assert.match(m.finish, /dial fully clicked in/);
   const pad = m.kit().find((p) => p.k === 'cap');
   assert.ok(pad && (Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI > 80, 'the back pad is upright');
-  assert.equal(m.cards.setup.frames.length, 2);
+  // set up: at the chest, then pressed straight up (the arrow is vertical)
+  const [chest, up] = m.cards.setup.frames;
+  const c = joints(chest.pose);
+  assert.ok(c.near.wrist[1] > c.shoulder[1] && c.near.wrist[1] > c.head[1] + 20, 'frame 1 holds it at the chest, below the chin');
+  assert.ok(joints(up.pose).near.wrist[1] < c.shoulder[1] - 48, 'frame 2 is overhead');
+  for (const a of [...up.arrows, ...m.cards.finish.arrows]) {
+    assert.equal(a.a[0], a.b[0], 'the way in and out is straight up and down, no arc');
+    assert.ok(a.a[0] < c.head[0] - 20, 'the path is in front of the face');
+  }
+  const f = joints(m.cards.finish.pose);
+  assert.ok(f.near.wrist[1] > f.shoulder[1] && m.cards.finish.ghost === 'start', 'finish: from arms straight overhead (ghost) down to the chest');
   const j = J('triceps', 'start');
   const bell = m.hold(j, 'start').near;
   assert.ok(bell.every((p) => (p.pts ?? [p.at ?? [0, Infinity]]).every((q) => q[1] >= j.near.wrist[1] - 1)), 'the dumbbell hangs below the cupped palms');
