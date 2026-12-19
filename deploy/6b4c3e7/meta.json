@@ -19,22 +19,17 @@
     "day"
   ],
   "ms": {
-    "screens": 10479,
-    "total": 10566
+    "screens": 13834,
+    "total": 13914
   },
   "skipped": [],
   "screens": [
     {
       "screen": "start",
       "theme": "day",
-      "kept": true,
-      "changed": 2492,
-      "box": {
-        "x0": 59,
-        "y0": 243,
-        "x1": 710,
-        "y1": 1541
-      }
+      "kept": false,
+      "changed": 0,
+      "box": null
     },
     {
       "screen": "focus",
@@ -77,9 +72,14 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "box": null
+      "kept": true,
+      "changed": 2992,
+      "box": {
+        "x0": 25,
+        "y0": 919,
+        "x1": 743,
+        "y1": 2427
+      }
     },
     {
       "screen": "strength",
@@ -90,8 +90,8 @@
     }
   ],
   "kept": [
-    "start-day:changed",
     "focus-day:changed",
-    "rest-day:changed"
+    "rest-day:changed",
+    "settings-day:changed"
   ]
 }

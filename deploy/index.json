@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6b4c3e7",
+    "at": "2026-12-19T17:58:00.095Z",
+    "run": "50520376269",
+    "note": "Show one zone on Focus and lead drift with the action. Look at screens: focus, rest, settings."
+  },
+  {
     "sha": "746a38b",
     "at": "2026-12-19T17:57:40.208Z",
     "run": "50520336659",
@@ -34,11 +40,5 @@
     "at": "2026-12-19T17:54:01.200Z",
     "run": "50519973727",
     "note": "Add deploy shots: before/after artifacts for each deploy. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6b4c3e7",
-    "at": "2026-12-19T17:53:46.054Z",
-    "run": "50519959090",
-    "note": "Show one zone on Focus and lead drift with the action. Look at screens: start, focus, rest."
   }
 ]
