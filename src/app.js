@@ -32,6 +32,9 @@ import { renderDialTarget } from './dial-target.js';
 import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 import { applyHrThreshold } from './zones.js';
+import { zoneOf } from './zone-style.js';
+import { bandOf } from './plan.js';
+import { factFor } from './facts.js';
 import { rideSummary, summaryHtml, loadBests, saveBests } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -117,7 +120,7 @@ const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
 /** Lab experiments the ride state reads each second. */
-const LAB_IDS = ['drift', 'ghost', 'lanes'];
+const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts'];
 
 /**
  * Surfaces drawn from the one ride state (ride-state.js), in order. A new
@@ -164,8 +167,34 @@ function tick() {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
   }
+  factsEngine(state);
   lastState = state;
   drawSurfaces(state);
+}
+
+/** Lab engine: one sourced zone fact on an easy stretch (facts.js). It reads only the ride state. */
+const facts = { said: new Set(), zone: null, since: 0 };
+function factsEngine(s) {
+  if (!s.lab.facts) return;
+  const ftp = coach.anchors.power;
+  const plan = s.plan && !s.plan.done ? s.plan : null;
+  const step = plan?.current() ?? null;
+  const z = zoneOf('power', s.live.watts, ftp)?.i ?? null;
+  if (z !== facts.zone) {
+    facts.zone = z;
+    facts.since = s.now;
+  }
+  const next = plan ? plan.steps.slice(plan.idx + 1).find((st) => st.kind === 'work') : null;
+  const nb = next ? bandOf(next, 'power', ftp) : null;
+  const f = factFor({
+    on: true, kind: plan ? step?.kind ?? null : null, inStepMs: step ? step.ms - plan.left() : 0,
+    nextWorkZone: nb ? zoneOf('power', (nb[0] + nb[1]) / 2, ftp)?.i ?? null : null,
+    freeZone: z, freeZoneMs: s.now - facts.since, said: facts.said,
+  });
+  if (f && voice.say(f.text, 'info')) {
+    facts.said.add(f.zone);
+    note('zone-fact', { zone: f.zone + 1 });
+  }
 }
 
 /** The state last drawn, so a view switch redraws at once instead of a second later. */
@@ -190,6 +219,7 @@ function statusTick() {
  */
 function startRide(resumeData = null, { demo = false, plan } = {}) {
   unlockAudio();
+  facts.said.clear(); // each zone's fact once a ride
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = 'Hold to stop';

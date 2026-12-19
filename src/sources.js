@@ -58,6 +58,7 @@ export const CUES = {
   'after-ride-effort': 'ride-intensity',
   'after-ride-recovery': 'ride-intensity',
   'best-efforts': 'mean-max-power',
+  'zone-facts': 'power-levels',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

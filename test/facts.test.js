@@ -1,0 +1,29 @@
+/** Lab: sourced zone facts on easy stretches (facts.js). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { factFor, FACTS, SOURCE } from '../src/facts.js';
+import { SOURCES } from '../src/sources.js';
+
+const base = { on: true, kind: 'rest', inStepMs: 10000, nextWorkZone: 4, freeZone: null, freeZoneMs: 0, said: new Set() };
+
+test('in a rest, the next interval zone is explained once', () => {
+  assert.match(factFor(base).text, /^Zone 5 is VO2 max/);
+  assert.equal(factFor({ ...base, said: new Set([4]) }), null);
+  assert.equal(factFor({ ...base, inStepMs: 2000 }), null); // the step's own call first
+  assert.equal(factFor({ ...base, kind: 'work' }), null); // never mid-effort
+  assert.equal(factFor({ ...base, on: false }), null);
+});
+
+test('on a free ride, a zone held two minutes is explained', () => {
+  const free = { ...base, kind: null, nextWorkZone: null, freeZone: 3, freeZoneMs: 120000 };
+  assert.match(factFor(free).text, /^Zone 4 is threshold/);
+  assert.equal(factFor({ ...free, freeZoneMs: 60000 }), null);
+});
+
+test('every fact rests on a named source and says only what it says', () => {
+  assert.ok(SOURCES[SOURCE]);
+  assert.equal(FACTS.length, 7);
+  assert.match(FACTS[3], /10 to 30 minutes/);
+  assert.match(FACTS[4], /3 to 8 minutes/);
+  assert.match(FACTS[5], /30 seconds to 3 minutes/);
+});
