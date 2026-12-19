@@ -66,6 +66,13 @@ export function roundsOf(rows, keep) {
 const isHeldOut = (r) => /^ho-/.test(r.task);
 /** A findings row is a problem unless it is an opportunity (kind: opportunity). */
 const isProblem = (f) => f.kind !== 'opportunity';
+/**
+ * Severity rule (docs/loop.md): a severity 3 that one rider found is logged
+ * `status: "candidate"` and counts toward the bar only once a second rider
+ * or a reviewer confirms it (a row with the same id, `status: "open"`,
+ * `confirmed_by`). Candidates show on the card but never block shipping.
+ */
+export const isCandidate = (f) => isProblem(f) && f.status === 'candidate';
 const COST = { S: 1, M: 3, L: 8 };
 
 /** Rank an opportunity like an idea: points it may move x confidence / cost. */
@@ -111,6 +118,7 @@ export function measures(s) {
   const open = (sev) => (findings.length ? findings.filter((f) => f.status === 'open' && Number(f.severity) >= sev).length : null);
   const open34 = open(3);
   const open2 = open(2);
+  const candidates34 = findings.length ? findings.filter((f) => isCandidate(f) && Number(f.severity) >= 3).length : null;
   const sigs = ownerSignals(s.signals);
   const judged = sigs.filter((g) => ['rating', 'ride', 'demo'].includes(g.kind) && g.basis !== 'none' && g.verdict).slice(-5);
   const notWorse = judged.length ? judged.filter((g) => g.verdict !== 'worse').length / judged.length : null;
@@ -120,7 +128,7 @@ export function measures(s) {
       'tuned.pass': at(tuned, -1, 'pass'), 'tuned.seq': at(tuned, -1, 'seq'),
       'heldout.pass': at(held, -1, 'pass'), 'heldout.seq': at(held, -1, 'seq'),
       'eyesoff.pass': at(eyes, -1, 'pass'),
-      'sev34.open': open34, 'sev2.open': open2,
+      'sev34.open': open34, 'sev34.candidates': candidates34, 'sev2.open': open2,
       'owner.notWorse': notWorse, 'owner.rides': sigs.filter((g) => g.kind === 'ride').length,
     },
     prev: {
@@ -189,8 +197,9 @@ export function width(headroom) {
  * fix (unguarded incidents, open severity 4-3, owner reactions not yet
  * answered, bar gaps) and grow (owner and our ideas, logged opportunities,
  * and bright spots: changes the owner liked on the bike or a device, to
- * build on). Severity 3-4 blocks shipping, not exploring.
- * @returns {{fix: object[], grow: object[]}}
+ * build on). Severity 3-4 blocks shipping, not exploring. Candidates
+ * (one rider's severity 3, unconfirmed) are listed apart and block nothing.
+ * @returns {{fix: object[], grow: object[], candidates: object[]}}
  */
 export function queue(s, m, status) {
   const fix = [];
@@ -198,6 +207,9 @@ export function queue(s, m, status) {
   const open = latestById(s.findings).filter((f) => isProblem(f) && f.status === 'open' && Number(f.severity) >= 3)
     .sort((a, b) => b.severity - a.severity);
   for (const f of open) fix.push({ why: `severity ${f.severity} open (blocks ship)`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'finding' });
+  const candidates = latestById(s.findings).filter((f) => isCandidate(f) && Number(f.severity) >= 3)
+    .sort((a, b) => b.severity - a.severity)
+    .map((f) => ({ why: `severity ${f.severity} candidate: one rider; needs a second rider or a reviewer`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'candidate' }));
   const sigs = ownerSignals(s.signals).filter((x) => !x.resolvedBy);
   for (const g of sigs.filter((x) => ['worse', 'mixed'].includes(x.verdict)))
     fix.push({ why: `owner said ${g.verdict} (${g.basis})`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: g.note || 'your last reaction', kind: 'owner' });
@@ -214,7 +226,7 @@ export function queue(s, m, status) {
     grow.push({ rank, why: `opportunity (${o.source || 'unsourced'}), rank ${rank ?? 'not scored'}`, what: `${o.id} ${o.where}${o.task ? ` [${o.task}]` : ''}`, stream: o.stream, plain: o.where, kind: 'opportunity' });
   }
   grow.sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
-  return { fix, grow };
+  return { fix, grow, candidates };
 }
 
 const fmt = (v) => (v === null || v === undefined ? 'no data' : Number.isInteger(v) ? String(v) : v.toFixed(2));
@@ -270,7 +282,7 @@ export function lap(s, headroom = null) {
 export function text(l) {
   const b = l.bar;
   const out = [`Bar: rung ${b.index + 1}, ${b.rung?.name ?? '?'} (${b.reached} reached)${b.top ? '; top rung held: add a harder one (retro)' : ''}`];
-  for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}`);
+  for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
   if (b.earned) out.push('  Earned: run --promote to raise the bar.');
   if (!l.findingsLogged) out.push('  Note: metrics/findings.jsonl is empty, so open severity is unknown, not zero.');
   if (!l.hasPrivate) out.push('  Note: no private folder here, so owner signals are not counted.');
@@ -280,6 +292,11 @@ export function text(l) {
     xs.slice(0, 6).forEach((x, i) => out.push(`  ${i + 1}. ${x.what}  ← ${x.why}${x.stream ? `, ${x.stream}` : ''}`));
   };
   lane('Fix lane (blocks shipping when severity 3-4)', l.queue.fix);
+  const cand = l.queue.candidates || [];
+  if (cand.length) {
+    out.push('', `Candidates (${cand.length}, not counted toward the bar until a second rider or a reviewer confirms; confirm or drop them in the next round):`);
+    cand.slice(0, 6).forEach((x, i) => out.push(`  ${i + 1}. ${x.what}${x.stream ? `, ${x.stream}` : ''}`));
+  }
   lane('Grow lane (every lap takes at least one, whatever the fix lane holds)', l.queue.grow);
   const k = l.backlog;
   out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}${k.warming ? '. Under a week of sparks, so no dry flag yet' : ''}`);

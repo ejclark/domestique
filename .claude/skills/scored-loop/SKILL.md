@@ -34,6 +34,15 @@ there, Nielsen severity (0 none, 1 cosmetic, 2 minor, 3 major, 4 catastrophe;
 judge frequency x impact x persistence), the owning stream by files. Severity
 3-4 blocks shipping; file it on the owner's issue.
 
+**Severity rule.** A severity 3 that one rider found goes in
+`metrics/findings.jsonl` as `status: "candidate"`; it counts toward the bar
+only once a second rider (another persona, or the same persona in a later
+round) or a reviewer (the sensei, a judge) confirms it: append the same id
+with `status: "open"` and `confirmed_by`. A held-out blind miss, or two
+riders in the same round, is open from the start; so is any severity 4.
+Each round, re-test open candidates: confirm, lower the severity, or mark
+them `wontfix` with why. `npm run loop` lists candidates apart.
+
 ## Sensei review (system level, after the numbers)
 One reviewer who did not build the change reads the before/after screens and
 scores and answers:

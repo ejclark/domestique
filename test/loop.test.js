@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { csv, roundsOf, parseIdeas, measures, barStatus, criteriaOf, queue, calibration, width, latestById, ownerSignals, lap } from '../tools/loop/next.mjs';
+import { csv, roundsOf, parseIdeas, measures, barStatus, criteriaOf, queue, calibration, width, latestById, ownerSignals, lap, text, isCandidate } from '../tools/loop/next.mjs';
 import { row, outsideRepo } from '../tools/loop/signal.mjs';
 import { spark, nextId } from '../tools/loop/spark.mjs';
 import { backlog } from '../tools/loop/next.mjs';
@@ -144,4 +144,32 @@ test('backlog flags work that stops queueing up work and surfaces a provocation'
   assert.equal(backlog(f, 2, [], now).dry, false);
   assert.equal(backlog(f, null, [], now).yield, null);
   assert.equal(backlog([f[0]], 10, [], now).dry, false, 'a habit under a week old is warming up, not dry');
+});
+
+test('severity rule: one rider\'s severity 3 is a candidate; it counts only once confirmed', () => {
+  const cand = { id: 'F-7', where: 'zone word too small', severity: 3, status: 'candidate', source: 'expert', stream: 'W2' };
+  const s = state({ findings: [{ id: 'F-1', where: 'confirmed bug', severity: 3, status: 'open' }, cand, { id: 'F-8', where: 'minor', severity: 2, status: 'candidate' }] });
+  const m = measures(s);
+  assert.equal(m.now['sev34.open'], 1, 'the candidate does not count toward the bar');
+  assert.equal(m.now['sev34.candidates'], 1, 'severity 2 candidates are not listed with the 3-4s');
+  const q = queue(s, m, barStatus(bar, m));
+  assert.deepEqual(q.fix.filter((x) => x.kind === 'finding').map((x) => x.what), ['F-1 confirmed bug']);
+  assert.deepEqual(q.candidates.map((x) => x.what), ['F-7 zone word too small']);
+  const card = text(lap(s));
+  assert.match(card, /No severity 3-4 open: 1 \(<= 0\) confirmed; 1 more as candidates/);
+  assert.match(card, /Candidates \(1, not counted toward the bar[^\n]*\n {2}1\. F-7 zone word too small, W2/);
+
+  const confirmed = [...s.findings, { id: 'F-7', status: 'open', confirmed_by: 'second rider, round 9' }];
+  const m2 = measures(state({ findings: confirmed }));
+  assert.equal(m2.now['sev34.open'], 2, 'a second rider or a reviewer confirms it: now it blocks');
+  assert.equal(m2.now['sev34.candidates'], 0);
+  assert.equal(isCandidate({ kind: 'opportunity', status: 'candidate' }), false, 'opportunities are never severity');
+});
+
+test('a fixed or dropped candidate leaves the card; no candidates means no section', () => {
+  const s = state({ findings: [{ id: 'F-7', where: 'x', severity: 3, status: 'candidate' }, { id: 'F-7', status: 'wontfix' }] });
+  const m = measures(s);
+  assert.equal(m.now['sev34.candidates'], 0);
+  assert.equal(queue(s, m, barStatus(bar, m)).candidates.length, 0);
+  assert.doesNotMatch(text(lap(s)), /Candidates/);
 });

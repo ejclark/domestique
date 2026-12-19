@@ -51,9 +51,16 @@ One line per time main went red or the live site broke:
 Agents read it before planning; every incident needs a guard.
 
 ## findings.jsonl
-`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit", "sha": commit seen at, "status": "open" | "fixed" | "verified" | "wontfix", "note": "short"}`.
+`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit", "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "note": "short"}`.
 Status changes append a row with the same id (latest row wins; `fixed` adds
-the sha, `verified` means blind riders passed it after the fix). No numbers
+the sha, `verified` means blind riders passed it after the fix).
+Severity rule (`docs/loop.md`): a severity 3 one rider found starts as
+`candidate`; a second rider or a reviewer confirms it by appending
+`status: "open"` with `confirmed_by` (for example "second rider, round 9",
+"sensei"). Only `open` counts as `sev34.open`; candidates count apart as
+`sev34.candidates`. Held-out blind misses, two riders in one round and any
+severity 4 start `open`. Rows before Dec 19 with no candidate step read as
+confirmed. No numbers
 from the owner's real account. `tools/loop/next.mjs` counts open severity
 from here; an empty file reads as unknown, not zero.
 

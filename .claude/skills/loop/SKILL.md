@@ -11,8 +11,9 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
 ## A lap
 1. `npm run loop -- --headroom <0-1>` (usage left before the weekly reset).
    Read the whole card: bar checks, queue, calibration, width.
-2. Take the top of **both lanes**. Fix lane: severity 3-4 and unanswered
-   owner reactions are not skippable. Grow lane: at least one item every lap,
+2. Take the top of **both lanes**. Fix lane: confirmed severity 3-4 and
+   unanswered owner reactions are not skippable; each candidate gets a second
+   look in this lap's round (confirm, lower or drop). Grow lane: at least one item every lap,
    even while fixes are open (severity blocks shipping, not exploring). One
    slice per stream by files (`stream-pickup`); an open design question goes
    to `fan-out-reconcile` at the card's width.
@@ -21,8 +22,12 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
    O-n idea or a P-n opportunity row, ranked.
 4. Evaluate with `scored-loop`. Held-out rows keep task ids `ho-*` and their
    bank stays in the project folder (`score.mjs --bank`); held-out is the
-   bank the bar counts. Every miss with severity 2+ is a row in
-   `metrics/findings.jsonl` (a fix appends the same id, `status: fixed`, sha);
+   bank the bar counts. Every two rounds a separate judge rotates in a fresh
+   held-out set (keys written before any builder or rider sees it). Every
+   miss with severity 2+ is a row in `metrics/findings.jsonl` (a fix appends
+   the same id, `status: fixed`, sha); a severity 3 from one rider is
+   `status: candidate` until a second rider or a reviewer confirms it
+   (severity rule, `docs/loop.md`); the card lists candidates apart;
    every opening riders or experts name is a P-n row with `kind: opportunity`.
 5. Ship by the push rule; deploy shots go on the owner's rating card.
 6. Close: `node tools/metrics/rounds.mjs`, variants rows, ideas' outcome,

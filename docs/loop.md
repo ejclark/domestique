@@ -35,6 +35,16 @@ both. Severity 3-4 blocks **shipping**, never **exploring**.
 3 (`metrics/findings.jsonl`); owner reactions marked worse or mixed that
 nothing has answered; gaps in the current rung of the bar.
 
+**Severity rule** (Dec 19, for the owner): a severity 3 that one rider found
+is logged `status: "candidate"`. It counts toward the bar, and blocks
+shipping, only once a second rider (another persona, or the same persona in
+a later round) or a reviewer (the sensei or a judge) confirms it, by a row
+with the same id, `status: "open"` and `confirmed_by`. A held-out blind miss,
+two riders in one round, and any severity 4 are open from the start. The
+card lists candidates apart (`sev34.candidates`); each lap's round confirms,
+lowers or drops them (ADR 0015), so one rider's quirk can't hold the bar and a real
+problem can't hide for long.
+
 **Grow lane**, by rank: bright spots (changes the owner liked on the bike or
 a device: build on them first), then the owner's ideas (I-n), ours (O-n) and
 logged opportunities (P-n) in one list, so they compete.
@@ -129,9 +139,10 @@ means work has stopped queueing up work, and the retro asks why.
 `metrics/bar.json` holds rungs: Ride-ready, Voice alone, Real road, Effortless.
 Each carries the checks below it. **The held-out bank is what counts**; the
 tuned bank (whose keys builders have seen) is only a floor that must not
-slip, so the loop can't climb by teaching to the test. On each promotion the
-retro moves the held-out bank into the tuned one and a separate judge writes
-a fresh held-out set before any builder sees it. A rung is reached when every check holds
+slip, so the loop can't climb by teaching to the test. **Every two rounds**
+(and on each promotion) the held-out bank moves into the tuned one and a
+separate judge rotates in a fresh held-out set before any builder or rider
+sees it, so held-out keys never get old enough to teach to. A rung is reached when every check holds
 now and at the previous round; then the next rung is the bar. Targets are
 never lowered and rungs never deleted except by an ADR. Past the top rung the
 retro adds a harder one (candidates: minutes from open to riding, the
