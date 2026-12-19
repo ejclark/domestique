@@ -116,3 +116,8 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) ~ .chart { 
 
 /* Only Data tells the story (it leaked into Lab through Lab's own rules) */
 body:not([data-view="all"]) .story { display: none !important; }
+
+/* Lab: ghost of your last interval, faint and dashed so it never reads as a second rider */
+.trace-svg .tr-ghost { fill: none; stroke: #a78bfa; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.6; }
+.trace-svg .tr-ghost-k { fill: var(--muted); font-weight: 700; }
+:root[data-theme="day"] .trace-svg .tr-ghost { stroke: #6d28d9; }

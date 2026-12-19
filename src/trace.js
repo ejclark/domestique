@@ -136,7 +136,7 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
@@ -211,6 +211,11 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       const ly = Math.max(top + 11, yAt(m, first.hi, sc) - 4);
       text('label', m, xNow + 5, ly, 11, `${m === lead ? 'target' : 'guide'} ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
     }
+    // Lab, ghost of your last interval: its power behind yours, aligned to the step's start
+    if (m === 'power' && ghost?.pts?.length) {
+      const gp = ghost.pts.filter((p) => p[1] != null).map((p) => [xAt((p[0] - ghost.at) / 1000), yAt('power', p[1], sc)]).filter(([gx]) => gx > PLOT.x0 && gx < PLOT.x1);
+      if (gp.length > 1) parts.push(`<polyline class="tr-ghost" points="${gp.map(([gx, gy]) => `${f1(gx)},${f1(gy)}`).join(' ')}"/><text class="tr-ghost-k" x="${f1(gp[gp.length - 1][0] + 3)}" y="${f1(Math.max(top + 10, gp[gp.length - 1][1] - 3))}" font-size="10">last interval</text>`);
+    }
     const pts = history
       .filter((s) => s[KEY[m]] != null && (s.t - now) / 1000 >= -PAST_S)
       .map((s) => [xAt((s.t - now) / 1000), yAt(m, s[KEY[m]], sc)]);
@@ -248,12 +253,12 @@ export class TraceView {
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */
-  update({ live, coach, plan, now = Date.now(), drift = null }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null }) {
     const ahead = bandsAhead({ plan, coach });
     this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
     if (!this.el) return;
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });
     this.el.innerHTML = svg;
   }
 }

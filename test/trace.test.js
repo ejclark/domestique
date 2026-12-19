@@ -116,3 +116,13 @@ test('heart rate creeping up at the same power takes over the heart-rate line, w
   const { spokenFor } = await import('../src/spotlight.js');
   assert.match(spokenFor({ key: 'drift' }, {}, { driftPct: 6.4 }), /Same power, heart rate up 6 percent/);
 });
+
+test('Lab ghost: the last interval runs behind yours, aligned to the step start', async () => {
+  const { traceSvg } = await import('../src/trace.js');
+  const pts = Array.from({ length: 60 }, (_, i) => [i * 1000, 225, 170]);
+  const { svg } = traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power', ghost: { pts, at: 20000 } });
+  assert.match(svg, /class="tr-ghost"/);
+  assert.match(svg, /last interval/);
+  const none = traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power' }).svg;
+  assert.doesNotMatch(none, /tr-ghost/);
+});

@@ -131,7 +131,7 @@ function tick() {
   const zone = phase === 'stopped' ? null : coach.settling ? 'settling' : coach.zoneOf(v); // what every output shows
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
-  trace.update({ live, coach, plan: workout.plan, now, drift: stats.drift() });
+  trace.update({ live, coach, plan: workout.plan, now, drift: stats.drift(), ghost: document.body.dataset.labGhost === 'on' ? workout.ghost() : null });
   if (cue) {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));

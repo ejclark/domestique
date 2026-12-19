@@ -176,6 +176,20 @@ export class Workout {
     this.say(`${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.${gained}`);
   }
 
+  /**
+   * The ghost (Lab): the previous interval's power, by ms into the step, and how
+   * far into this interval you are. Null outside an interval or on the first.
+   * @returns {{pts: [number, number|null, number|null][], at: number}|null}
+   */
+  ghost() {
+    const step = this.plan?.current();
+    if (!step || step.kind !== 'work' || !this.log) return null;
+    let prev = -1;
+    for (let i = this.plan.idx - 1; i >= 0; i--) if (this.plan.steps[i].kind === 'work') { prev = i; break; }
+    if (prev < 0) return null;
+    return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
+  }
+
   /** Target watts for the demo rider to follow, or null with no plan. */
   targetWatts() {
     const step = this.plan?.current();
