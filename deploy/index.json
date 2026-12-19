@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b219725",
+    "at": "2026-12-19T20:02:57.058Z",
+    "run": "50533249366",
+    "note": "Draw close-grip press and kickback technique cards; Log 3 sparks from the press technique cards (P-103..P-105). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "fde7766",
     "at": "2026-12-19T20:02:24.081Z",
     "run": "50533159498",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:41:02.178Z",
     "run": "50531087315",
     "note": "Log 2 sparks from the technique cards: more lifts, blind re-judge. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "728cb03",
-    "at": "2026-12-19T19:40:47.519Z",
-    "run": "50530999083",
-    "note": "Draw lift technique as numbered cards from one file per lift; Show lifts as picture cards with a technique sheet and set demo. Look at screens: stopped, strength, strength (night)."
   }
 ]
