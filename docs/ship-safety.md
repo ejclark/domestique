@@ -33,6 +33,13 @@ failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
 A running ship always finishes (smoke and revert included) before the next
 starts; only the newest waiting push runs next, carrying every commit before it.
 
+## Stall watch
+`.github/workflows/stall-watch.yml` checks every 15 minutes that no site
+change on main has waited more than 30 minutes to go live (`tools/ci/stall.mjs`,
+ADR 0016). A failed watch run is the alert. To clear a stall: look at the
+newest test-and-deploy run; cancel it if it hangs, then re-run the head of
+main (Actions, test-and-deploy, Run workflow with no sha). Log the incident.
+
 ## Roll back by hand (one step)
 ```
 tools/rollback.sh            # newest green build before what's live

@@ -1,0 +1,31 @@
+# Deploy stall watch (docs/adr/0016): every 15 minutes, check that no site
+# change on main has gone undeployed for more than 30 minutes. A stall fails
+# this run, which alerts the repo owner like any failed workflow; the fix is
+# in docs/ship-safety.md. Reads only: version.json and the GitHub API.
+name: stall-watch
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check main's site changes are live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/stall.mjs --url https://ejclark.github.io/domestique/ --limit 30 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}

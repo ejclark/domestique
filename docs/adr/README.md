@@ -52,3 +52,4 @@ What gets easier, what gets harder, what to watch.
 | [0013](0013-technique-pictures.md) | Lift technique pictures: one engine, one file per lift, picture first | accepted |
 | [0014](0014-pwa-or-native-shell.md) | Stay a web app now (it covers the owner's Pixel 6); a thin native shell only when evidence asks | proposed |
 | [0015](0015-severity-candidates-and-heldout-rotation.md) | One rider's severity 3 is a candidate until confirmed; held-out sets rotate every two rounds | accepted |
+| [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | accepted |
