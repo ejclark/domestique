@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d8c54d4",
+    "at": "2026-12-19T21:06:23.410Z",
+    "run": "50539652221",
+    "note": "Add src/format.js, one writer for dates, times and lengths. Look at screens: stopped."
+  },
+  {
     "sha": "d1168ca",
     "at": "2026-12-19T21:05:28.301Z",
     "run": "50539531741",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:04:30.216Z",
     "run": "50533416521",
     "note": "Draw glute bridge, bodyweight squat and both calf raise cards. Look at screens: stopped."
-  },
-  {
-    "sha": "129cfb7",
-    "at": "2026-12-19T20:03:33.973Z",
-    "run": "50533325386",
-    "note": "Draw the bent-over row and both Romanian deadlift technique cards; Draw push-up, band row and face pull technique cards. Look at screens: stopped."
   }
 ]
