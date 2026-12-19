@@ -294,3 +294,24 @@ test('front view: standing legs are straight and hip-width, never knock-kneed (c
     }
   }
 });
+
+test('two-step set-up: setup.frames draws two small numbered figures with their words, an arrow between, no cues', async () => {
+  const { FRAME, inFrame, describe, PIC } = await import('../../src/strength/card.js');
+  const b = MOVES['db-bench'];
+  const lieBack = { ...b.cards.start.pose };
+  const m = { ...b, cards: { ...b.cards, setup: { ...b.cards.setup, frames: [
+    { pose: b.cards.setup.pose, say: 'Sit, dumbbells on thighs' },
+    { pose: lieBack, say: 'Lie back, knees drive them up' }] } } };
+  const P = scene(m, 'setup');
+  const said = P.filter((p) => p.k === 'text' && p.size === 10).map((p) => p.s).join(' ');
+  assert.equal(said, 'Sit, dumbbells on thighs Lie back, knees drive them up');
+  assert.deepEqual(P.filter((p) => p.k === 'text' && p.c === 'ink' && p.size === 11).map((p) => p.s), ['1', '2'], 'numbered 1 and 2');
+  assert.equal(P.filter((p) => p.k === 'line' && p.c === 'rule' && p.w === 1.5).length, 2, 'each frame has its own floor, the card floor goes');
+  assert.ok(!P.some((p) => p.k === 'circle' && p.c === 'text' && p.stroke === 'bg'), 'no cue leaders: the frames\' words are the cues');
+  assert.ok(P.some((p) => p.k === 'poly' && p.c === 'cyan'), 'an arrow from 1 to 2');
+  assert.deepEqual(inFrame(1, [0, FLOOR]), [FRAME.w, FRAME.floor]);
+  for (const p of P.filter((q) => q.k === 'text' && q.size === 10)) assert.ok(p.at[1] <= PIC - 2 && p.at[0] + p.s.length * 6 <= PIC, `"${p.s}" inside the picture`);
+  assert.match(describe(m, 'setup'), /1: Sit, dumbbells on thighs\. 2: Lie back/);
+  assert.equal(poseOf({ ...m, cards: { ...m.cards, setup: { frames: m.cards.setup.frames } } }, 'setup'), lieBack, 'with no pose of its own, a framed set-up reads its last frame');
+  assert.ok(scene(b, 'setup').some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR), 'a move without frames draws as before');
+});

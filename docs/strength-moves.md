@@ -38,6 +38,8 @@ export default {
   cards: {
     setup: { pose: start, cues: [{ word: 'Laces on\nthe bench', part: 'foot', side: 'far', at: [8, 100] }],
       behind: (j) => [], extra: (j) => [] },       // optional extra marks behind / in front
+    // or a two-step set-up: frames: [{ pose: seated, say: 'Sit, dumbbells on thighs' },
+    //   { pose: lying, say: 'Lie back, knees drive them up' }]  (2 small figures, say <= 4 x 14 chars, no cues)
     start: { pose: start, say: 'Lower over 2 s.', cues: [...],
       arrows: [{ a: [36, 52], b: [36, 96], label: 'down\n2 s', at: [46, 70] }] }, // must say down tempo
     bottom: { pose: bottomPose, depthAt: { x0: 64, x1: 104, y: 177 }, cues: [...] },

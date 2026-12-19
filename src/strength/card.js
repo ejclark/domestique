@@ -10,6 +10,8 @@
  * 0.8) shrinks the figure, its kit and marks toward the floor's middle so
  * a standing overhead press fits under the title (cue boxes and all text
  * keep their place and size; cue leaders follow the body).
+ * A Set up card may be two small frames (cards.setup.frames: [{ pose,
+ * say }, { pose, say }]): "1 sit" -> "2 lie back", numbered, words under.
  * A move may add a 4 Finish card (the safe way out after the last rep,
  * captioned with its finish words) before the Don't card.
  * A card's verb / title words replace Up, Down or Top (a face pull reads
@@ -116,7 +118,8 @@ export function caption(move, id) {
 /** The pose a card (or a rep frame t in 0..1) draws. */
 export function poseOf(move, id) {
   if (typeof id === 'number') return blend(move.cards.start.pose, move.cards[farCard(move)].pose, id);
-  return move.cards[id].pose;
+  const card = move.cards[id];
+  return card.pose ?? card.frames?.at(-1).pose; // a two-step set-up: its last frame
 }
 
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
@@ -126,7 +129,8 @@ const viewOf = (move, id) => (move.cards[typeof id === 'number' ? 'start' : id]?
 export function lyingOf(move, id) {
   const card = move.cards[id];
   if (card.inset?.lying != null) return card.inset.lying;
-  return viewOf(move, id) === 'side' && (card.pose.face ?? 1) === -1 && Math.abs(card.pose.lean ?? 0) >= 80;
+  const pose = poseOf(move, id);
+  return viewOf(move, id) === 'side' && (pose.face ?? 1) === -1 && Math.abs(pose.lean ?? 0) >= 80;
 }
 
 /** Joint positions for a card or rep frame, in the card's view (before any scale). */
@@ -144,8 +148,11 @@ export function toCard(move, pt) {
 /** Primitives drawn in pose units, scaled for the card (text keeps its size). */
 function scaled(move, prims) {
   const k = move.scale ?? 1;
-  if (k === 1) return prims;
-  const T = (pt) => toCard(move, pt);
+  return k === 1 ? prims : xform(prims, (pt) => toCard(move, pt), k);
+}
+
+/** Primitives moved by T (a point map) that shrinks by k (text keeps its size unless sizeToo). */
+function xform(prims, T, k, { sizeToo = false } = {}) {
   return prims.map((p) => {
     const q = { ...p };
     if (p.a) { q.a = T(p.a); q.b = T(p.b); }
@@ -155,10 +162,40 @@ function scaled(move, prims) {
       if (p.w != null) q.w = p.w * k;
       if (p.r != null) q.r = p.r * k;
       if (p.sw != null) q.sw = p.sw * k;
-    }
+    } else if (sizeToo) q.size = p.size * k;
     if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
     return q;
   });
+}
+
+/** Two-step set-up: each small frame's scale and floor line (picture units). */
+export const FRAME = { k: 0.5, floor: 146, w: PIC / 2, sayChars: 14, sayLines: 4 };
+/** Where frame i (0 or 1) of a two-step set-up draws a pose point. */
+export const inFrame = (i, pt) => [i * FRAME.w + pt[0] * FRAME.k, FRAME.floor - (FLOOR - pt[1]) * FRAME.k];
+
+/**
+ * A two-step set-up (cards.setup.frames: [{ pose, say, arrows? }, x2]):
+ * two small figures side by side, each with the move's kit and hold, its
+ * own floor, a numbered badge and a few words under it, an arrow between.
+ */
+function setupFrames(move, card) {
+  const out = [];
+  card.frames.forEach((f, i) => {
+    const j = f.view === 'front' ? frontJoints(f.pose) : joints(f.pose);
+    const b = f.view === 'front' ? frontBody(j) : body(j);
+    const hold = move.hold(j, 'setup');
+    const P = [...move.kit(j, 'setup'), ...b.farArm, ...hold.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...hold.near, ...b.nearArm];
+    for (const a of f.arrows ?? []) P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
+    const x0 = i * FRAME.w;
+    out.push({ k: 'line', pts: [[x0 + 6, FRAME.floor], [x0 + FRAME.w - 6, FRAME.floor]], w: 1.5, c: 'rule' });
+    out.push(...xform(P, (pt) => inFrame(i, pt), FRAME.k));
+    const lines = wrap(f.say, FRAME.sayChars);
+    out.push({ k: 'circle', at: [x0 + 14, 46], r: 8, c: 'cyan' }, { k: 'text', at: [x0 + 14, 50], s: String(i + 1), size: 11, c: 'ink', anchor: 'middle', weight: 800 });
+    lines.forEach((s, n) => out.push({ k: 'text', at: [x0 + 6, FRAME.floor + 15 + n * 12], s, size: 10, c: 'text', anchor: 'start', weight: 800 }));
+  });
+  out.push({ k: 'line', pts: [[FRAME.w, 44], [FRAME.w, FRAME.floor + 4]], w: 1, c: 'rule', dash: [3, 3] });
+  out.push(...arrow([FRAME.w - 9, 96], [FRAME.w + 9, 96], { w: 4 }));
+  return out;
 }
 
 /** Label box of a cue (multi-line with \n), kept inside the picture. */
@@ -255,12 +292,14 @@ export function scene(move, id, { mode = 'full' } = {}) {
       a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const out = [...frame, ...scaled(move, P), ...words];
+  const framed = key === 'setup' && card.frames && t === null && mode === 'full';
+  if (framed) frame.pop(); // each small frame has its own floor
+  const out = framed ? [...frame, ...setupFrames(move, card)] : [...frame, ...scaled(move, P), ...words];
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
-  if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
+  if (mode === 'full' && t === null && !framed) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
   if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
   if (mode === 'full' && t === null) out.push(...captionBand(move, key));
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
@@ -305,7 +344,8 @@ export function describe(move, id) {
   const cues = (card.cues ?? []).map((c) => c.word.replace(/\n/g, ' ')).join('. ');
   const arrows = (card.arrows ?? []).map((a) => a.label.replace(/\n/g, ' ')).join(', ');
   const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${badge(move, id)}, ${title(move, id)}`;
-  return [head, cues, arrows, caption(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  const frames = (card.frames ?? []).map((f, i) => `${i + 1}: ${f.say}`).join('. ');
+  return [head, frames, cues, arrows, caption(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
 }
 
 /** The sheet's words, in the cards' order (text second, under the pictures). */
