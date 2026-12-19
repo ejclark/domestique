@@ -47,6 +47,13 @@ const probes = await Promise.all(['r.2026-01-01.2026-03-31', '84d,1y', 'r.2026-0
   const l = r.json?.list ?? [];
   return { id, status: r.status, curves: l.length, secs: l.map((c) => (c?.secs ?? []).length), keys: keysOf(l[0]).filter((k) => /date|label|id|days/.test(k)) };
 }));
+// Wellness (sleep, HRV, resting HR from Garmin): days returned and which fields carry values. Names only.
+const well = await get(`/wellness?oldest=${day(now - 365 * 86400000)}&newest=${day(now)}`);
+const wellDays = Array.isArray(well.json) ? well.json : [];
+const wellHits = {};
+for (const d of wellDays) for (const [k, v] of Object.entries(d ?? {})) if (v !== null && v !== undefined && v !== 0 && k !== 'id') wellHits[k] = (wellHits[k] ?? 0) + 1;
+const wellMonths = {};
+for (const d of wellDays) if (d?.hrv || d?.sleepSecs) { const m = String(d.id ?? '').slice(0, 7); wellMonths[m] = (wellMonths[m] ?? 0) + 1; }
 const list = Array.isArray(acts.json) ? acts.json : [];
 const bySource = {};
 const byMonth = {};
@@ -89,6 +96,8 @@ console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
 console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
 console.log(`**History probes (status, curves, lengths per curve):** ${JSON.stringify(probes)}`);
 console.log(`**Rides carrying a rolling FTP estimate:** ${list.filter((a) => Number.isFinite(a?.icu_rolling_ftp) && a.icu_rolling_ftp > 0).length}; with a power-model FTP: ${list.filter((a) => Number.isFinite(a?.icu_pm_ftp) && a.icu_pm_ftp > 0).length}`);
+console.log(`**Wellness:** status ${well.status}; days ${wellDays.length}; days carrying each field ${JSON.stringify(wellHits)}`);
+console.log(`**Wellness days with sleep or HRV, by month:** ${JSON.stringify(wellMonths)}`);
 console.log(`**Sport settings fields:** ${ride ? keysOf(ride).join(', ') : 'none'}`);
 console.log(`**Activity field names seen:** ${fieldNames.join(', ')}`);
 process.exit(checks.every(([, p]) => p) ? 0 : 1);
