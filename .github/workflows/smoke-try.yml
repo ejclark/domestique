@@ -10,6 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: .github/workflows/build-site.sh . _site "$GITHUB_SHA"
       - run: (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
-      - run: google-chrome --version; time node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
-      - if: always()
-        run: google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=60000 --dump-dom "http://localhost:8765/?smoke=1" | head -c 600
+      - run: node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
+      - name: broken demo button must fail
+        run: |
+          sed -i 's/startDemo(new DemoRide()))/startDemo(null))/' _site/src/app.js
+          ! node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
+      - name: missing module must fail
+        run: |
+          rm _site/src/chart.js
+          ! node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"

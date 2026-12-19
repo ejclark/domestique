@@ -122,7 +122,9 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
     await waitForVersion(base, sha7, waitMs);
     report.assets = await checkAssets(base, sha7);
     if (browser) {
+      const tb = Date.now();
       report.smoke = await browserRide(base, chrome);
+      report.browserMs = Date.now() - tb;
       if (report.smoke !== 'pass') throw new Error(`demo ride: ${report.smoke}`);
     }
     report.ok = true;
