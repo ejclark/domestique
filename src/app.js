@@ -586,7 +586,7 @@ function offerResume() {
 async function main() {
   if (!navigator.bluetooth) {
     $('warn').hidden = false;
-    $('warn').textContent = 'This browser has no Web Bluetooth. Open this page in Chrome on Android.';
+    $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
   }
   try {
     const res = await fetch('version.json', { cache: 'no-store' });

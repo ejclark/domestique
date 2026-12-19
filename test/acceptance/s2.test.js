@@ -96,6 +96,7 @@ test('Q7 "Can I tell you what I thought?" Quick feedback: tasks from the bank, e
   assert.deepEqual(rec.rows, [`2026-12-20,abc1234,${FEEDBACK_TASKS[0].id},owner,1,6,live`, `2026-12-20,abc1234,${FEEDBACK_TASKS[1].id},owner,0,7,live`]);
   assert.equal(rec.open, 'Strava sync');
   assert.equal(feedbackRecord({ answers: {}, trains: false, date: 'd', commit: 'c' }).persona, 'new');
+  assert.equal(feedbackRecord({ answers: {}, date: 'd', commit: '11085eb 2026-12-19T14:55Z' }).commit, '11085eb', 'the footer build line: the sha alone, so the row stays seven columns');
   const mem = new Map();
   const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
   saveFeedback(storage, rec);

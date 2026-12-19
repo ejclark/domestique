@@ -43,7 +43,8 @@ const EASE_ENDS = ['Very hard', 'Very easy'];
  * @returns {{format: string, date: string, commit: string, method: string, persona: string, header: string,
  *   rows: string[], tasks: object[], open: string}}
  */
-export function feedbackRecord({ answers, open = '', trains = false, date, commit }) {
+export function feedbackRecord({ answers, open = '', trains = false, date, commit: build }) {
+  const commit = String(build).trim().split(/[\s,]+/)[0] || 'unknown'; // the footer's "11085eb 2026-12-19T14:55Z": the sha alone
   const persona = trains ? 'owner' : 'new';
   const tasks = FEEDBACK_TASKS.filter((t) => typeof answers[t.id]?.done === 'boolean').map((t) => {
     const e = Number(answers[t.id].ease);
@@ -87,11 +88,11 @@ function sheetHtml() {
     <small class="fb-ends"><span>${EASE_ENDS[0]}</span><span>${EASE_ENDS[1]}</span></small></fieldset>`).join('');
   return `<form method="dialog" class="fb-form">
     <h2>Quick feedback</h2>
-    <p class="fb-lead">Try each one on this phone, then mark it. About a minute. Answers stay on this phone.</p>
+    <p class="fb-lead">Try each one on this phone, then mark it. For the summary ones, tap Back to the summary; your marks stay. About a minute, and answers stay on this phone.</p>
     ${rows}
     <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
     <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
-    <div class="fb-actions"><button type="submit" value="cancel" class="fb-quiet">Not now</button><button type="submit" value="save" class="fb-save">Save answers</button></div>
+    <div class="fb-actions"><button type="submit" value="back" class="fb-quiet">Back to the summary</button><button type="submit" value="save" class="fb-save">Save answers</button></div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
@@ -137,8 +138,9 @@ function setupFeedback() {
   offer.hidden = true;
   $('summary')?.prepend(offer);
 
+  // marks stay while the tester goes back to look at the summary; a saved sheet starts fresh for the next tester
   const open = () => {
-    form.reset();
+    if (form.hidden) form.reset();
     form.hidden = false;
     out.hidden = true;
     dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
@@ -146,7 +148,7 @@ function setupFeedback() {
   offer.addEventListener('click', open);
   form.addEventListener('submit', (e) => {
     const why = e.submitter?.value;
-    if (why !== 'save') return; // "Not now" closes the dialog (method="dialog")
+    if (why !== 'save') return; // "Back to the summary" closes the dialog (method="dialog"), marks kept
     e.preventDefault();
     const rec = feedbackRecord({ ...readForm(form), date: today(), commit: $('version')?.textContent?.trim() || 'unknown' });
     saveFeedback(localStorage, rec);
