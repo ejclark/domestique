@@ -1,0 +1,104 @@
+{
+  "before": "e51759291d45f1a50e7a112ca0d86390b0a08e0e",
+  "after": "a3e5bf409366f2bde8aa18c089b89c970f23bd09",
+  "paths": 16,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": true,
+    "other": [
+      "LESSONS.md",
+      "test/acceptance.test.js",
+      "test/acceptance/hsum.test.js",
+      "test/acceptance/r3-3b.test.js",
+      "test/acceptance/tru.test.js",
+      "test/acceptance/w6-trust.test.js",
+      "test/acceptance/y4.test.js",
+      "test/baseline.test.js",
+      "test/summary.test.js",
+      "test/ux/render.test.js",
+      "test/ux/screens.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 20271,
+    "total": 20342
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 471762,
+      "strong": 233257,
+      "dh": 52,
+      "box": {
+        "x0": 50,
+        "y0": 126,
+        "x1": 720,
+        "y1": 2207
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "summary-day:changed"
+  ]
+}

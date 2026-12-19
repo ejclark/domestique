@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a3e5bf4",
+    "at": "2026-12-19T18:34:50.447Z",
+    "run": "50524250769",
+    "note": "Make the summary's trust, FTP and verdict lines agree (F-15..F-20, F-4). Look at screens: summary."
+  },
+  {
     "sha": "e517592",
     "at": "2026-12-19T18:32:27.885Z",
     "run": "50524035913",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:02:03.737Z",
     "run": "50520784298",
     "note": "Put today's readiness on the start screen, above Show me a ride. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "b1da419",
-    "at": "2026-12-19T18:01:34.394Z",
-    "run": "50520753318",
-    "note": "List ADRs and the no-ADR count in the agent kit map. Nothing to rate: docs/test/tooling only."
   }
 ]
