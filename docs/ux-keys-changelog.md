@@ -167,3 +167,11 @@ Re-keyed by an independent judge from the screen alone after the simulated heart
 Also: `test/acceptance/live10.test.js` (H26/H28, landed after the patch was cut) given the same `heart` state as live-12 for its threshold rest, and the VO2 status line's 189 → 188, as the patch did for guard, live8 and live9.
 
 Screen notes (not keyed around): live-08/09 say "power fading 7.2% at the same heart rate" on the Check line and "heart rate +7% at the same power" under Drink: one drift, two framings, a glancing rider may read two problems (copy, severity 1).
+
+## 2026-12-19, independent judge 12: held-out v3 keys too narrow on wording
+
+Ruled from the screens alone (rendered at b939a1c), without rider answers or scores; key text stays outside the repo. Tested against 6-10 correct paraphrases and 6-8 wrong answers per task: old keys misgraded 15, new keys 0. After: held-out v3 evidence 15/15, key lock 15/15, samples 66/66 right pass and 47/47 wrong fail.
+
+- 2026-12-19, hv3-live-05 (held-out v3): widened paraphrase group (`must[0]`). Reason: ordinal phrasings of the interval count, and a few words between the ordinal and the total, failed correct answers; no wrong answer passed.
+- 2026-12-19, hv3-sum-03 (held-out v3): widened paraphrase group (`must[1]`); `mustNot` adds a stated better/worse comparison with last time unless framed as unknown. Reason: correct ways to say the summary gives no comparison failed; an answer that claimed a comparison after a "no comparison" idiom passed.
+- 2026-12-19, hv3-hist-01 (held-out v3): widened paraphrase group (`must[1]`); `mustNot` also refuses a hedged fitness verdict. Reason: correct "aren't/isn't enough" and "insufficient" wordings failed; once they pass, a hedged verdict after them would have passed too.
