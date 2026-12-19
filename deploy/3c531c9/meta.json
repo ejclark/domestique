@@ -1,21 +1,22 @@
 {
-  "before": "129cfb728cb078e2fc75bb3102e1d0e7205cc05b",
-  "after": "5682f6f66066d1c909cb2e5296818606af873024",
-  "paths": 7,
+  "before": "d8c54d4d4f46f6da7b82d1493cb0b36c76844c50",
+  "after": "3c531c90761ff07cf8fd5dc3286576bd36b11a64",
+  "paths": 10,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/moves-legs.test.js"
+      "test/strength/engine.test.js",
+      "test/strength/moves-presses.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 18555,
-    "total": 18658
+    "screens": 20711,
+    "total": 20865
   },
   "skipped": [],
   "screens": [
@@ -50,14 +51,14 @@
       "screen": "stopped",
       "theme": "day",
       "kept": true,
-      "changed": 352,
-      "strong": 171,
+      "changed": 599,
+      "strong": 317,
       "dh": 0,
       "box": {
-        "x0": 635,
-        "y0": 998,
-        "x1": 661,
-        "y1": 1019
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
       }
     },
     {
@@ -73,10 +74,15 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4311,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 33,
+        "y0": 1205,
+        "x1": 972,
+        "y1": 3131
+      }
     },
     {
       "screen": "strength",
