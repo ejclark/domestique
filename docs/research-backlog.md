@@ -109,6 +109,21 @@ What Eric pictured: a session built around beating a segment PR. What it takes:
 - **Cheaper first step (no API):** Eric types the segment's length, grade and PR time; the app builds the workout. If he likes it, the API comes later.
 - Pitfalls: real segments vary in grade, wind and drafting, so the target is an estimate; say so.
 
+## Brand (Eric, Dec 19)
+Rubric and today's score (12 of 27) are in [brand-rubric.md](brand-rubric.md). Ranked by how much each raises the rubric for the cost. Logo choice stays deferred (Eric).
+
+| # | Opportunity | Raises | Value | Cost | Note |
+|---|---|---|---|---|---|
+| B1 | **Same mark everywhere**: the page's Echelon mark draws all four bars in hard-coded cyan; the app icon lights the lead rider lime. Use the icon's version, colored from tokens | R2, R3 | High | S | Cheap, clearly good. Matches Eric's Echelon pick (domestique on front lit lime) |
+| B2 | **Link preview**: page description and a preview image (the mark on navy) so a link sent to a coworker isn't a bare title | R7, R2 | Medium-high | S | Cheap, clearly good. `<meta name="description">` plus Open Graph tags; no app behavior changes |
+| B3 | **One color, one job, on the ride screen too**: green is both zone 3 and "on target", blue zone 2 sits beside cyan "the plan"; power and heart rate use purple and crimson from outside the brand | R4, R3, R2 | High | M | Do it inside the rebuild's step 2 (tokens plus one sheet per screen). About 64 hard-coded colors sit outside theme.css. Zone colors may need their own scale that avoids lime and cyan |
+| B4 | **Freeze the core assets** in writing: name, Echelon mark (lime lead), navy night, lime/amber/cyan jobs, Space Grotesk numerals, the voice. Evolve, don't replace | R9, R2 | Medium-high | S (docs) | Romaniuk: 3 to 5 core assets kept for years. Stops round-to-round restyling of the brand itself |
+| B5 | **After-ride share card**: one image with the mark, the effort word, what it trained and the power curve, made on the phone | R7, R1 | High | M | Strava's recap drew 2.6M shares. Needs top idea 2 for the "trained" line |
+| B6 | **Make "sourced" visible**: a small source tap on facts and takeaways; it becomes the brand's proof point | R6, R5 | Medium | S | Trust explained ~52% of desirability in NN/g's tone study |
+| B7 | **Voice chart in the code**: the draft chart in brand-rubric.md checked against every spoken and written line; jargon like "in guide" goes | R5, R3 | Medium | S | |
+| B8 | **A signature sound**: one chime that means "ready" and "record", used nowhere else | R2, R8 | Low-medium | S | Sounds count as brand assets (Romaniuk); fits a voice-led app |
+| B9 | **Logo test when the time comes**: show candidates without the name beside Strava's and Peloton's marks and ask which app each is | R2 | Later | S | Fame and uniqueness test, before Eric picks |
+
 ## Not a fit (now)
 ERG trainer control (Peloton resistance isn't app-controllable), routes and virtual worlds (Zwift, Rouvy), recovery and readiness scores (need 24/7 or morning HRV: WHOOP [8], Garmin), leaderboards and live classes.
 
@@ -122,6 +137,7 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 
 ## Changelog
 - v1 (Dec 19): first ranking.
+- v1.4 (Dec 19): added the Brand section (B1-B9) and docs/brand-rubric.md at Eric's ask.
 - v1.3 (Dec 19): folded in the builder's earlier sweep (/mnt/project-files/domestique-scorecard/feature-map-draft.md): live load vs your typical ride (6a), interval stars (add-on to idea 3), drink reminder (14a). Top 5 unchanged. Wahoo RGT closed Oct 2023, so it isn't a reference.
 - v1.2 (Dec 19): deeper pass on the top items confirmed specs (CTL 42 days; offset compensation in the Cycling Power Profile). Top 5 unchanged, so the research pass stops here until the builder or Eric adds a question.
 - v1.1 (Dec 19): added the "Build now: table stakes" tier (T1-T7) above the ranked ideas, at Eric's ask. Lap button, rider weight and pause were missing from the map; FIT export and ride history moved up from items 10 and 4.
