@@ -64,7 +64,7 @@ test('no bench: bench press becomes a floor press, split squat a plain split squ
 });
 
 test('a slot can name its own first swap', () => {
-  const w = fitKit({ items: [{ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }] }, kit);
+  const w = fitKit({ items: [{ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }] }, { ...kit, legcurl: false });
   assert.equal(w.items[0].ex, 'sl-rdl');
 });
 

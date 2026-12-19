@@ -232,7 +232,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.match(text('today-title'), /^Today · Day C/);
 });
 
-test('Equipment: unticking the bench swaps bench lifts; ticking leg curl brings the leg curl back', () => {
+test('Equipment: unticking the bench swaps bench lifts; unticking leg curl swaps it, ticking brings it back', () => {
   find($('week'), 'Day A').click();
   const box = (label) => $('kit-boxes').children.find((l) => l.textContent.includes(label)).children[0];
   const bench = box('Adjustable bench');
@@ -243,9 +243,12 @@ test('Equipment: unticking the bench swaps bench lifts; ticking leg curl brings 
   box('Adjustable bench').checked = true;
   box('Adjustable bench').change();
   find($('week'), 'Day B').click();
-  assert.match(text('plan'), /leg curl instead if your leg attachment has it/);
+  assert.match(text('plan'), /Lying leg curl/, 'the home kit has the leg curl (owner, Dec 19)');
   const curl = box('leg curl');
-  curl.checked = true;
+  curl.checked = false;
   curl.change();
+  assert.match(text('plan'), /leg curl instead if your leg attachment has it/);
+  box('leg curl').checked = true;
+  box('leg curl').change();
   assert.match(text('plan'), /Lying leg curl/);
 });

@@ -87,7 +87,7 @@ test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', ()
 });
 
 test('Q8 "Am I doing enough for each muscle?" Hard sets per muscle a week against about 10', () => {
-  has('pick', /Hard sets per muscle a week \(aim about 10; a row counts half for biceps\): quads 14, hamstrings 11, glutes 21, chest 9, back 9, shoulders 8, rear delts 9, biceps 11, triceps 10/);
+  has('pick', /Hard sets per muscle a week \(aim about 10; a row counts half for biceps\): quads 14, hamstrings 11, glutes 18, chest 9, back 9, shoulders 8, rear delts 9, biceps 11, triceps 10/);
 });
 
 test('Q9 "What changes when I lean out later?" Same lifts and sets; one line why; no food numbers', () => {

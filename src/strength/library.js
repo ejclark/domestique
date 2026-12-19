@@ -98,13 +98,14 @@ export const BANDS = ['no band', 'medium band', 'heavy band', 'both bands'];
 /**
  * The home kit, as the page's default. ezBar is an estimate: Olympic EZ bars
  * weigh about 16 to 35 lb (ez-bar-weight), so weigh yours and fix it here.
- * legcurl and preacher are off until the lifter ticks them: the lifts that
- * use them are "if your bench has it" upgrades, never required.
+ * legcurl is on: the owner's attachment loads plates on pegs and does both
+ * extension and curl (Dec 19). preacher stays off until ticked: its lifts are
+ * "if your bench has it" upgrades, never required.
  */
 export const DEFAULT_KIT = {
   dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true,
   ezbar: true, ezBar: 20, plates: PLATES,
-  bench: true, legext: true, legcurl: false, preacher: false, bands: true,
+  bench: true, legext: true, legcurl: true, preacher: false, bands: true,
 };
 
 /** Kit pieces the lifter can tick, in the order the Equipment panel lists them. */
