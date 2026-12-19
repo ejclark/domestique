@@ -172,3 +172,30 @@ test('Q: I rode 30 minutes with only my heart rate strap. Does it count my movin
   for (let i = 0; i < 60; i++) p.add({ t: i * 1000, hr: 150, watts: 0 });
   assert.equal(p.snapshot().movingMs, 0);
 });
+
+test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, and does it say why not?', () => {
+  // TrainingPeaks: threshold is about the most you can hold for an hour, so 90 min at or over it says it is set low
+  const s = rideSummary({ samples: ride(5400, { hr: 174, watts: 190 }), np: 190, movingMs: 5400000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.equal(s.trust[0].kind, 'lthr');
+  const html = summaryHtml(s);
+  assert.match(html, /Can you trust these numbers\?/);
+  assert.match(html, /at or above your threshold heart rate \(173\) for 90:00/);
+  assert.equal(html.match(/threshold heart rate may be set low/g).length, 1); // said once, not twice
+});
+
+test('Q: My strap cut out for two minutes and the pedals threw a spike. Does the summary tell me, worst first, and only three lines?', () => {
+  const samples = ride(1200, { hr: 150, watts: 200 });
+  for (let i = 300; i < 420; i++) samples[i] = { ...samples[i], hr: null }; // 2 min, 10% of the ride, at minutes 5 to 7
+  samples[900] = { ...samples[900], watts: 3000 };
+  const s = rideSummary({ samples, np: 200, movingMs: 1200000, ftp: 200, maxHr: 190, speedEst: true });
+  assert.deepEqual(s.trust.map((l) => l.kind), ['gap-hr', 'spike', 'estimated']);
+  const html = summaryHtml(s);
+  assert.match(html, /Heart rate dropped out for 2:00 \(10% of the ride\), mostly around 5 min in\./);
+  assert.match(html, /1 power spike over 2500 W was left out\./);
+  assert.match(html, /Speed and distance are estimated from power, not measured\./);
+});
+
+test('Q: A clean ride: does it say so in one line instead of crying wolf?', () => {
+  const s = rideSummary({ samples: ride(1200, { hr: 150, watts: 200 }), np: 200, movingMs: 1200000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.deepEqual(s.trust, [{ kind: 'clean', text: 'Sensors steady: no dropouts or spikes.' }]);
+});

@@ -195,3 +195,8 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 /* past rides */
 .history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .history-ride { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 15px; font-weight: 600; }
+/* Can you trust these numbers: a quiet panel, one line each */
+.sm-trust { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }
+.sm-trust-h { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.sm-trust ul { margin: 0; padding-left: 18px; }
+.sm-trust li { margin: 2px 0; line-height: 1.35; }

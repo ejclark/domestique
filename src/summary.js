@@ -10,6 +10,7 @@
 import { lapsHtml } from './laps.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 import { wkg } from './weight.js';
+import { trustLines, trustHtml } from './trust.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -181,6 +182,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
   return {
+    trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
     laps,
     hrLoad: byHr,
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
@@ -288,7 +290,8 @@ export function summaryHtml(s) {
   let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
-    const tooHigh = s.moveHours > 1.05 && s.hrLoad.value / s.moveHours >= 100;
+    // said once: the trust block already says so when the ride sat over threshold for more than an hour
+    const tooHigh = s.moveHours > 1.05 && s.hrLoad.value / s.moveHours >= 100 && !s.trust?.some((l) => l.kind === 'lthr');
     const note = tooHigh ? ' That is more than an hour at threshold, which by definition can only last about an hour, so your threshold heart rate may be set low.' : '';
     load = `<p class="sm-load"><b>Load ${s.hrLoad.value}</b> from heart rate · ${recoveryLine(s.hrLoad.value)}.${note}</p>`;
   } else if (s.tss === null && s.hasHr) {
@@ -317,5 +320,5 @@ export function summaryHtml(s) {
     : '';
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
-  return `${head}${load}${hard}${numbers}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
+  return `${head}${load}${hard}${numbers}${trustHtml(s.trust)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }
