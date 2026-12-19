@@ -13,14 +13,17 @@
  *   Eric's words).
  * - push: a free ride with two or more hard efforts; whether they held up.
  *
- * Growth compares with the newest past ride of the same kind: the share in
- * band for easy and steady rides, watts per interval for a workout ridden
- * before, the average effort for a pushing ride with efforts of similar
- * length. Facts from the rider's own rides only; no verdict beyond more,
+ * Growth compares with the rider's own past: the share in band against the
+ * newest easy or steady ride, watts per interval for a workout ridden
+ * before, and for a pushing ride today's best at the efforts' length against
+ * the last 6 weeks of the power curve (or, before there is one, the average
+ * effort of the last pushing ride of similar length). Facts from the rider's own rides only; no verdict beyond more,
  * less or the same, and no threshold of our own.
  */
 import { HR_ZONES, POWER_ZONES } from './zones.js';
 import { stepVerdict } from './story.js';
+import { BEST_WINDOWS } from './summary.js';
+import { RECENT_DAYS } from './power-curve.js';
 
 const pct = (part, all) => Math.round((part / all) * 100);
 const dateOf = (at, timeZone) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
@@ -84,11 +87,36 @@ function fade(first, last) {
 const change = (now, was) => (Math.abs(now - was) < 2 ? null : now > was ? 'more' : 'less');
 
 /**
+ * Today's best at the efforts' length against your own power curve of the
+ * last 6 weeks (Eric, Dec 19: how long you can hold each power level is one
+ * of the best measures; mean-maximal power, sources.js mean-max-power). The
+ * length is the longest curve point that fits inside the efforts.
+ * @param {{rides: {at: number, bests?: {sec: number, w: number}[]}[], today: {sec: number, w: number}[], now: number}|null} curve
+ */
+function curveLine(curve, effortSec, timeZone) {
+  if (!curve) return '';
+  const sec = [...BEST_WINDOWS].reverse().find((w) => w <= effortSec);
+  const today = curve.today?.find((b) => b.sec === sec)?.w;
+  if (!sec || !today) return '';
+  let best = null;
+  for (const r of curve.rides ?? []) {
+    if (r.at > curve.now || curve.now - r.at > RECENT_DAYS * 86400000) continue;
+    for (const b of r.bests ?? []) if (b.sec === sec && b.w > 0 && (!best || b.w > best.w)) best = { w: b.w, at: r.at };
+  }
+  if (!best) return '';
+  const len = sec < 60 ? `${sec} s` : `${sec / 60} min`;
+  const when = dateOf(best.at, timeZone);
+  if (today > best.w) return `Your best ${len} today, ${today} W, beats your best ${len} in the last 6 weeks (${best.w} W, ${when}).`;
+  if (today === best.w) return `Your best ${len} today, ${today} W, matches your best ${len} in the last 6 weeks (${when}).`;
+  return `Your best ${len} today, ${today} W, is ${pct(today, best.w)}% of your best ${len} in the last 6 weeks (${when}).`;
+}
+
+/**
  * The headline, a growth line, and what to save with the ride for the next one.
  * @param {{aim?: {mode: 'hr'|'power', low: number, high: number, inBandMs: number, belowMs: number, aboveMs: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], lastRun?: {at: number, avgDiff: number}|null, past?: {at: number, purpose?: object|null}[], maxHr: number, ftp: number, timeZone?: string}} p
  * @returns {{kind: string, headline: string, growth: string, mode?: string, share?: number, effortW?: number, effortSec?: number}|null}
  */
-export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], maxHr, ftp, timeZone }) {
+export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], curve = null, maxHr, ftp, timeZone }) {
   const kind = purposeKind({ aim, checks, efforts, maxHr, ftp });
   if (!kind) return null;
   const mine = (past ?? []).filter((r) => r?.purpose?.kind === kind);
@@ -126,8 +154,8 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
   const effortW = Math.round(efforts.reduce((a, e) => a + e.watts, 0) / efforts.length);
   const effortSec = Math.round(efforts.reduce((a, e) => a + e.sec, 0) / efforts.length);
   const prev = newest(mine.filter((r) => Number.isFinite(r.purpose.effortW) && Math.abs(r.purpose.effortSec - effortSec) <= effortSec * 0.25));
-  let growth = '';
-  if (prev) {
+  let growth = curveLine(curve, effortSec, timeZone);
+  if (!growth && prev) {
     const d = effortW - prev.purpose.effortW;
     growth = d === 0 ? `Your efforts averaged the same as your last pushing ride (${dateOf(prev.at, timeZone)}).` : `Your efforts averaged ${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} than your last pushing ride (${dateOf(prev.at, timeZone)}).`;
   }

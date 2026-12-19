@@ -6,6 +6,7 @@
  * Every + and − keeps stepping while held (hold-repeat.js).
  */
 
+import { stampAnchor } from './baseline.js';
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 import { holdRepeat } from './hold-repeat.js';
@@ -34,13 +35,14 @@ export function loadCoach(storage) {
   const coach = new Coach({ mode, low: bands[mode][0], high: bands[mode][1] });
   coach.bands = bands;
   coach.anchors = { ...DEFAULT_ANCHORS, ...saved.anchors };
+  coach.anchorsAt = { ...saved.anchorsAt }; // the day FTP and threshold heart rate were last set (baseline.js)
   return coach;
 }
 
 /** @param {Storage} storage @param {Coach} coach */
 export function saveCoach(storage, coach) {
   coach.bands[coach.mode] = [coach.low, coach.high];
-  storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors }));
+  storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
 }
 
 /** The dial's 100%: max heart rate or FTP. @param {Coach} coach */
@@ -163,12 +165,16 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
   $('lthr').addEventListener('change', () => {
     const v = Number($('lthr').value);
     coach.anchors.lthr = v >= 80 ? v : 0; // empty clears it: zones go back to max heart rate
+    stampAnchor((coach.anchorsAt ??= {}), 'lthr', Date.now());
     onChange();
   });
   for (const [id, mode] of [['max-hr', 'hr'], ['ftp', 'power']]) {
     $(id).addEventListener('change', () => {
       const v = Number($(id).value);
-      if (v >= 60) coach.anchors[mode] = v;
+      if (v >= 60) {
+        coach.anchors[mode] = v;
+        stampAnchor((coach.anchorsAt ??= {}), mode, Date.now());
+      }
       onChange();
     });
   }

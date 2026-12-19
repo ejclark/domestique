@@ -115,3 +115,19 @@ test('intervals and efforts: a rise, a single interval, mixed lengths, and the s
   assert.equal(round.effortW, 231); // 230.5 rounds up
   assert.equal(round.effortSec, 201);
 });
+
+test('pushing ride against your own power curve: today\'s best at the efforts\' length vs your best of the last 6 weeks', () => {
+  const efforts = [236, 236, 235, 237, 226, 217].map((watts) => ({ watts, sec: 240 }));
+  const now = day + 7 * 86400000;
+  const rides = [{ at: day, bests: [{ sec: 180, w: 250 }, { sec: 600, w: 220 }] }, { at: day - 50 * 86400000, bests: [{ sec: 180, w: 300 }] }]; // 50 days back: outside 6 weeks
+  const p = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 240 }], now }, timeZone: 'UTC' });
+  assert.equal(p.growth, 'Your best 3 min today, 240 W, is 96% of your best 3 min in the last 6 weeks (Dec 12).');
+  const beat = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 260 }], now }, timeZone: 'UTC' });
+  assert.equal(beat.growth, 'Your best 3 min today, 260 W, beats your best 3 min in the last 6 weeks (250 W, Dec 12).');
+  const none = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides: [], today: [{ sec: 180, w: 260 }], now }, past: [{ at: day, purpose: { kind: 'push', effortW: 225, effortSec: 240 } }], timeZone: 'UTC' });
+  assert.equal(none.growth, 'Your efforts averaged 6 W more than your last pushing ride (Dec 12).'); // no curve yet: the last pushing ride
+  const tie = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 250 }], now }, timeZone: 'UTC' });
+  assert.equal(tie.growth, 'Your best 3 min today, 250 W, matches your best 3 min in the last 6 weeks (Dec 12).');
+  const ten = ridePurpose({ efforts: [{ watts: 210, sec: 720 }, { watts: 208, sec: 720 }], maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 600, w: 209 }], now }, timeZone: 'UTC' });
+  assert.equal(ten.growth, 'Your best 10 min today, 209 W, is 95% of your best 10 min in the last 6 weeks (Dec 12).');
+});

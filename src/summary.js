@@ -19,9 +19,10 @@ import { relativeLoad, relativeWhy, relativeDays } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 import { ridePurpose } from './purpose.js';
+import { baselineCheck } from './baseline.js';
 
-/** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
-export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
+/** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
+export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
 const BESTS_KEY = 'domestique:bests';
 /** A reading past this is a sensor glitch, not a rider. */
 const MAX_SANE_W = 2500;
@@ -179,7 +180,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, now = Date.now() }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -246,7 +247,14 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   };
   out.hrAtPower = hrAtPower(out.hrAt, pastHrAt);
   // what the ride was meant to do, and how it went against that and your own past rides (purpose.js)
-  out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, maxHr, ftp, timeZone });
+  // are FTP and threshold heart rate still right? Checked against the last 6 weeks, today included (baseline.js)
+  if (baselineRides) {
+    const b = baselineCheck({ ftp, ftpAt, lthr, lthrAt, rides: [...baselineRides, { at: now, bests: out.bests }], now, timeZone });
+    out.baseline = b;
+    out.ftpSet = Number.isFinite(ftpAt) ? new Date(ftpAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone }) : null;
+    out.trust = [...out.trust, { kind: b.ftp.problem ? 'ftp-drift' : 'baseline', text: b.ftp.text }, ...(b.lthr ? [{ kind: 'baseline-hr', text: b.lthr.text }] : [])];
+  }
+  out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone });
   return out;
 }
 
@@ -304,7 +312,7 @@ function hrMost(s) {
 }
 
 /** Trust problems that a rider should see before the numbers (trust.js kinds). */
-const TRUST_PROBLEMS = ['lthr', 'ftp', 'gap-hr', 'gap-power', 'spike'];
+const TRUST_PROBLEMS = ['lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spike'];
 
 /**
  * The summary in two parts (round 11: the old summary showed about 45
@@ -350,7 +358,7 @@ export function summaryParts(s) {
     trust = `<p class="sm-trust1" data-ok="false"><b>Check the numbers:</b> ${problems[0].text}${problems.length > 1 ? ` (and ${problems.length - 1} more below)` : ''}</p>`;
   } else if (s.hasHr || Number.isFinite(s.np)) {
     const rest = Number.isFinite(s.np) && Number.isFinite(s.intensityPct)
-      ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
+      ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${s.ftpSet ? ` (set ${s.ftpSet})` : ''}${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
       : s.effortBy === 'hr' || s.hrLoad ? `; load from heart rate and your threshold of ${s.lthr}, close on steady riding` : '';
     trust = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
   }

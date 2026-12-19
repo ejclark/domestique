@@ -67,7 +67,7 @@ test('recovery line: TrainingPeaks TSS ranges (150 / 300 / 450)', () => {
 });
 
 test('best efforts: Garmin power curve lengths, mean-maximal power, glitches dropped', () => {
-  assert.deepEqual(BEST_WINDOWS, [10, 30, 60, 180, 600, 1800, 3600]);
+  assert.deepEqual(BEST_WINDOWS, [10, 30, 60, 180, 600, 1200, 1800, 3600]); // 20 min added: the FTP estimate's length (TrainingPeaks help)
   assert.equal(meanMax([100, 300, 300, 100], 2), 300);
   assert.equal(meanMax([101, 100, 100], 2), 101); // rounds, not floors: (101 + 100) / 2 = 100.5
   assert.equal(meanMax([100], 2), null);

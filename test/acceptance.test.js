@@ -876,3 +876,19 @@ test('Q (Eric, Dec 19: zones are "the key mechanic when crafting workouts at sca
     }
   }
 });
+
+test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities are known and accurate"): Is my FTP still right, and when did I set it?', async () => {
+  const { summaryParts } = await import('../src/summary.js');
+  const now = Date.UTC(2026, 11, 19, 14);
+  // 30 minutes at 225 W today: 95% of the best 20 minutes is 214 W, above an FTP of 200 W set Dec 3
+  const samples = [...Array.from({ length: 1800 }, (_, i) => ({ t: i * 1000, watts: 225, hr: 165, rpm: 90 })), ...Array.from({ length: 600 }, (_, i) => ({ t: (1800 + i) * 1000, watts: 120, hr: 130, rpm: 85 }))];
+  const s = rideSummary({ samples, np: 205, movingMs: 2400000, ftp: 200, maxHr: 190, lthr: 173, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), lthrAt: null, now, timeZone: 'UTC' });
+  const { top, more } = summaryParts(s);
+  assert.match(top, /<b>Check the numbers:<\/b> Your FTP may be set low: you held 225 W for 20 min on Dec 19, and 95% of that is 214 W, above your FTP of 200 W \(set Dec 3\)\./);
+  assert.match(more, /Threshold heart rate 173 bpm \(date not recorded\)\./);
+  // with rides that fit, the top still says when FTP was set
+  const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
+  const okTop = summaryParts(ok).top;
+  assert.match(okTop, /against your FTP of 200 W \(set Dec 3\)/);
+  assert.match(summaryParts(ok).more, /FTP 200 W \(set Dec 3\) fits your rides: 95% of your best 20 min in 6 weeks is 195 W\./);
+});

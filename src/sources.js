@@ -83,6 +83,10 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/applying-the-numbers-part-2-training-stress-score/',
     note: "Fitness is the average daily load over the last 42 days. Friel's ballpark for one workout against it: easy about 25% under, moderate about 25% over, hard 50 to 100% over; not carved in stone.",
   },
+  'ftp-estimate': {
+    url: 'https://help.trainingpeaks.com/hc/en-us/articles/204071934-How-to-Calculate-Threshold-Values-for-Power-Heart-Rate-or-Pace',
+    note: 'Estimate FTP from your best recent 20-minute power times 95% (a test, or a hard enough effort in a race or workout), or from a recent best 45 to 60 minute power; threshold heart rate is the average heart rate of a recent 45 to 60 minute all-out effort.',
+  },
   'hr-at-power': {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/',
     note: 'Buchheit 2014: heart rate in submaximal exercise settles in 3 to 4 minutes and is read over the last 30 to 60 seconds of a 4 to 5 minute bout; it varies about 3% day to day; a lower heart rate at the same work goes with better fitness, a higher one does not on its own mean worse.',
