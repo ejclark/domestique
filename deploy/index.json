@@ -1,5 +1,11 @@
 [
   {
+    "sha": "33d4198",
+    "at": "2026-12-19T19:16:28.354Z",
+    "run": "50528544211",
+    "note": "Ask one first question on the start screen, then one setup screen. Look at screens: start, start (night), stopped, stopped (night), summary, summary (night), settings, settings (night)."
+  },
+  {
     "sha": "2e1726b",
     "at": "2026-12-19T19:14:57.532Z",
     "run": "50528415809",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:25:11.639Z",
     "run": "50523301213",
     "note": "Log ten opportunities from the readiness and comeback work. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ee657c2",
-    "at": "2026-12-19T18:20:10.615Z",
-    "run": "50522753594",
-    "note": "Give the loop a grow lane and make the held-out bank count. Nothing to rate: docs/test/tooling only."
   }
 ]
