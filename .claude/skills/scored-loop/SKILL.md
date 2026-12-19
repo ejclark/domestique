@@ -14,7 +14,9 @@ better, not just the score. Method details: `docs/ux-eval.md`.
   3 blind personas (new rider, owner, fader) on the tasks for the area touched:
   `node tools/ux-eval/render.mjs --area <live|start|settings|summary|history>`.
 - **Full round** (every 3 features, or before a real ride): all tasks, blind,
-  `render.mjs --batch 10`, one fresh rider per batch, plus `npm run audit`
+  `render.mjs --batch 10 --ask`, one fresh rider per batch (`--ask` adds the
+  open "what would make this more useful right now?" question; log the good
+  ideas with `tools/loop/spark.mjs --source rider|expert`), plus `npm run audit`
   and `node tools/replay/run.mjs --all --md` for voice.
 
 ## Blind riders

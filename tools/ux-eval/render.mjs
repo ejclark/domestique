@@ -13,6 +13,9 @@
  * so every batch meets several people. --bank-personas rides every task as
  * the bank's own persona (new, owner, fader), as rounds before Dec 19 did.
  * Without --batch or --personas, tasks ride as the bank's persona.
+ * --ask adds the open question (ASK) and an "idea" field: what would make
+ * this more useful right now. Log good ideas with tools/loop/spark.mjs
+ * --source rider|expert.
  *
  * --mode expert: the rider also names each friction point with its Nielsen
  * heuristic and severity 0-4 (a short primer comes with the prompt);
@@ -77,17 +80,23 @@ export function promptFor(task, personas, { as = null, mode = null } = {}) {
 /** The instruction above a batch: answer each task blind, reply with JSON only. */
 export const BATCH_HEAD = 'You are a blind test rider for a cycling app. Below are separate tasks. For each, read only that task\'s screen and voice lines, answer its question in one or two sentences as that rider would, using only what is shown, and rate how easy the answer was to find (1 very hard to 7 very easy). If the screen does not say, answer what you would conclude and rate it low. Do not read any other files or the app\'s code. Reply with only a JSON array: [{"id": "<task id>", "answer": "...", "ease": <1-7>}]';
 
+/** The open question every round asks besides the task (owner, Dec 19): opportunities, not only friction. */
+export const ASK = 'Also, staying in this rider\'s shoes: what would make this screen more useful right now? Think of a moment it could delight you, save you a step, teach you something, or that another app you know does better. One short idea in your own words, or "" if nothing comes to mind.';
+
 /**
- * The instruction above a batch, for a mode and whether tasks name a rider.
- * @param {{mode?: 'expert'|null, riders?: boolean}} [o]
+ * The instruction above a batch, for a mode, whether tasks name a rider and
+ * whether to ask the open opportunity question.
+ * @param {{mode?: 'expert'|null, riders?: boolean, ask?: boolean}} [o]
  */
-export function batchHead({ mode = null, riders = false } = {}) {
-  if (!mode && !riders) return BATCH_HEAD; // unchanged, so older rounds compare
+export function batchHead({ mode = null, riders = false, ask = false } = {}) {
+  if (!mode && !riders && !ask) return BATCH_HEAD; // unchanged, so older rounds compare
   const who = riders ? ' Each task names its rider; be that person, including what annoys them.' : '';
   const fields = ['"id": "<task id>"', ...(riders ? ['"persona": "<rider>"'] : []), '"answer": "..."', '"ease": <1-7>',
-    ...(mode === 'expert' ? ['"friction": [{"heuristic": "H1-H10", "severity": <0-4>, "where": "...", "note": "..."}]'] : [])];
+    ...(mode === 'expert' ? ['"friction": [{"heuristic": "H1-H10", "severity": <0-4>, "where": "...", "note": "..."}]'] : []),
+    ...(ask ? ['"idea": "..."'] : [])];
   const head = BATCH_HEAD.replace(/ Reply with only.*$/, `${who} Reply with only a JSON array: [{${fields.join(', ')}}]`);
-  return mode === 'expert' ? `${head}\n\n${EXPERT_PRIMER}` : head;
+  const withAsk = ask ? `${head}\n\n${ASK}` : head;
+  return mode === 'expert' ? `${withAsk}\n\n${EXPERT_PRIMER}` : withAsk;
 }
 
 /**
@@ -118,7 +127,7 @@ function main(argv) {
   for (const pr of pairs) writeFileSync(`${out}/${pr[0].id}${pr[1] ? `--${pr[1]}` : ''}.md`, `${prompt(pr)}\n`);
   for (let i = 0; n > 0 && i * n < pairs.length; i++) {
     const part = pairs.slice(i * n, i * n + n).map(prompt);
-    writeFileSync(`${out}/batch-${i + 1}.md`, `${batchHead({ mode, riders })}\n\n${part.join('\n\n==================\n\n')}\n`);
+    writeFileSync(`${out}/batch-${i + 1}.md`, `${batchHead({ mode, riders, ask: argv.includes('--ask') })}\n\n${part.join('\n\n==================\n\n')}\n`);
   }
   const who = riders ? `, riders ${[...new Set(pairs.map(([, p]) => p))].join(', ')}` : '';
   console.log(`Wrote ${pairs.length} prompts to ${out}${n > 0 ? ` in ${Math.ceil(pairs.length / n)} batches` : ''}${who}${mode ? ', expert mode' : ''}`);

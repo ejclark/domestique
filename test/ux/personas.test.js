@@ -54,6 +54,9 @@ test('batches mix personas by default: every batch of 10 meets at least 4 people
 
 test('the batch head asks for the persona when riders are named, and is unchanged otherwise', () => {
   assert.equal(batchHead(), BATCH_HEAD);
+  assert.match(batchHead({ ask: true }), /more useful right now/);
+  assert.match(batchHead({ ask: true }), /"idea": "\.\.\."/);
+  assert.match(batchHead({ mode: 'expert', ask: true }), /more useful[\s\S]*Nielsen/);
   assert.match(batchHead({ riders: true }), /"persona": "<rider>"/);
   assert.doesNotMatch(batchHead({ riders: true }), /friction/);
 });
