@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dcf9deb",
+    "at": "2026-12-19T22:45:51.086Z",
+    "run": "50549564718",
+    "note": "Take the EZ bar off the bench pad, clips drawn; single-leg RDL in and out. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "fb2426e",
     "at": "2026-12-19T22:44:36.129Z",
     "run": "50549487259",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:08:41.226Z",
     "run": "50545859801",
     "note": "Redraw five pulls for round 3: true starts, get in and out, kit as owned. Look at screens: stopped."
-  },
-  {
-    "sha": "209af31",
-    "at": "2026-12-19T22:07:41.322Z",
-    "run": "50545764527",
-    "note": "Audit earlier arm lifts against the r3 global fixes; Fix split squat, leg extension and leg curl setups (round 3). Look at screens: stopped, strength."
   }
 ]
