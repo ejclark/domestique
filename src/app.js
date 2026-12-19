@@ -608,6 +608,7 @@ async function main() {
     if (!document.hidden) holdWakeLock(() => riding, note);
   });
   requestAnimationFrame(render);
+  window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }
 
 main();

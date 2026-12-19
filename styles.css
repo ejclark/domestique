@@ -576,3 +576,7 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 /* Share card (C1): the picture shows under its button once made */
 #sum-share-box { margin-top: 12px; }
 .share-img { display: block; width: 100%; max-width: 420px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--edge); }
+
+/* Boot guard: shown only when the app failed to load twice */
+.boot-failed { display: none; margin: 12px; padding: 12px; border-radius: 10px; background: var(--panel-solid); color: var(--strong); border: 1px solid var(--warn); }
+:root[data-boot-failed="true"] .boot-failed { display: block; }

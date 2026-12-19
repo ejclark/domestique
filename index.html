@@ -34,12 +34,42 @@
   <link rel="stylesheet" href="trace.css">
   <link rel="stylesheet" href="views.css">
   <link rel="stylesheet" href="story.css">
+  <!-- Boot guard: if the app's code fails to load (a file missing for a moment
+       while a new version publishes), reload once; if that fails too, say so.
+       Inline, so it needs no file of its own, and before the modules. -->
+  <script id="boot-guard">
+    (function () {
+      var KEY = 'domestique:boot-retry';
+      var done = false;
+      function retry() {
+        if (done) return;
+        done = true;
+        var n = Number(sessionStorage.getItem(KEY) || 0);
+        if (n < 1) {
+          sessionStorage.setItem(KEY, String(n + 1));
+          location.reload();
+        } else {
+          document.documentElement.dataset.bootFailed = 'true';
+        }
+      }
+      var timer = setTimeout(retry, 8000);
+      window.addEventListener('error', function (e) {
+        if (e && e.target && e.target.tagName === 'SCRIPT') retry();
+      }, true);
+      window.addEventListener('domestique:booted', function () {
+        done = true;
+        clearTimeout(timer);
+        sessionStorage.removeItem(KEY);
+      });
+    })();
+  </script>
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/lab-boot.js"></script>
 </head>
 <body>
+  <p id="boot-failed" class="boot-failed" role="alert">Domestique didn't finish loading. Pull down or reload the page to try again.</p>
   <!--
     Two layouts on one page. Before and after a ride: the preflight list,
     Start, the last ride's summary; tools and settings folded away below. During a ride

@@ -414,3 +414,51 @@ test('Q: Does each ride get a short title that says what it was, built from the 
   // and past rides list the title
   assert.match(listLine({ id: Date.parse('2026-12-19T15:00:00'), sum: free }, 'America/Chicago'), /^Sat, Dec 19 · 6 hard efforts, mostly Z5 · 90:00 · Load \d+ · Hard ride, tempo to intervals$/);
 });
+
+test('Q: If I open the app while a new version is still publishing and a file fails to load, does it fix itself?', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const guard = page.match(/<script id="boot-guard">([\s\S]*?)<\/script>/);
+  assert.ok(guard, 'index.html has an inline boot guard that needs no file of its own');
+  // it runs before any module script, so a module that fails can't stop it
+  assert.ok(page.indexOf('id="boot-guard"') < page.indexOf('type="module"'));
+  const run = (retries, { boot = false, scriptError = false } = {}) => {
+    const store = new Map(retries ? [['domestique:boot-retry', String(retries)]] : []);
+    const listeners = {};
+    const timers = [];
+    const env = {
+      reloads: 0,
+      sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
+      setTimeout: (fn, ms) => timers.push({ fn, ms }) && timers.length,
+      clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = () => {}; },
+      document: { documentElement: { dataset: {} } },
+      addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+    };
+    env.location = { reload: () => { env.reloads += 1; } };
+    env.window = env;
+    vm.runInNewContext(guard[1], env);
+    if (scriptError) for (const fn of listeners.error ?? []) fn({ target: { tagName: 'SCRIPT' } });
+    if (boot) for (const fn of listeners['domestique:booted'] ?? []) fn();
+    for (const t of timers) t.fn();
+    return { reloads: env.reloads, failed: env.document.documentElement.dataset.bootFailed, store, wait: timers[0]?.ms };
+  };
+  // the app started: nothing happens, and the retry count is cleared for next time
+  let r = run(1, { boot: true });
+  assert.equal(r.reloads, 0);
+  assert.equal(r.store.has('domestique:boot-retry'), false);
+  // the app never started: one reload, after a wait long enough for a slow phone
+  r = run(0);
+  assert.equal(r.reloads, 1);
+  assert.ok(r.wait >= 6000);
+  // a script failed to load: reload once, right away rather than after the wait
+  r = run(0, { scriptError: true });
+  assert.equal(r.reloads, 1);
+  // still broken after the reload: stop retrying and show a message instead of looping
+  r = run(1);
+  assert.equal(r.reloads, 0);
+  assert.equal(r.failed, 'true');
+  assert.match(page, /id="boot-failed"[^>]*>[^<]*reload/i);
+  // and the app says when it has started
+  assert.match(readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /dispatchEvent\(new Event\('domestique:booted'\)\)/);
+});
