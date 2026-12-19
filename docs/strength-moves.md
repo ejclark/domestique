@@ -34,6 +34,7 @@ export default {
   supports: [{ x0: 6, x1: 70, y: 140 }],           // surfaces a foot may stand on besides the floor
   sources: [],                                     // ids in sources.js; [] = standard coaching cues
   bail: 'press',  // no spotter: 'press'|'skull'|'overhead'|'hinge' adds "Stuck? ..." (far card), load rule (Don't)
+  tooHeavy: 'elbows flare or the dumbbells wobble: go 2.5 lb lighter.', // optional: this lift's own sign of too much weight, in place of the shared load rule
   kit: (j, card) => bench({ x0: 6, x1: 70, y: 140 }),          // drawn behind the body
   hold: (j, card) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) }),
   cards: {

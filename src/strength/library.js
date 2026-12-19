@@ -64,7 +64,7 @@ export const EXERCISES = Object.fromEntries([
   X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row', harder: 'ez-row' }),
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
-  X('face-pull', 'Band face pull (band anchored at face height)', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
+  X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['lightdb'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 8 }),
   X('ez-curl', 'EZ-bar curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'curl' }),
   X('curl', 'Dumbbell curl', ['dumbbells'], 'each', 'isolation', ['biceps'], { alt: 'band-curl', start: 20 }),
@@ -105,7 +105,7 @@ export const BANDS = ['no band', 'medium band', 'heavy band', 'both bands'];
 export const DEFAULT_KIT = {
   dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true,
   ezbar: true, ezBar: 20, plates: PLATES,
-  bench: true, legext: true, legcurl: true, preacher: false, bands: true,
+  bench: true, legext: true, legcurl: true, preacher: false, bands: true, anchor: false,
 };
 
 /** Kit pieces the lifter can tick, in the order the Equipment panel lists them. */
@@ -118,6 +118,7 @@ export const KIT_PIECES = [
   ['legcurl', 'Leg attachment: leg curl (if yours has it)'],
   ['preacher', 'Preacher pad (if you have it)'],
   ['bands', 'Resistance bands (medium and heavy)'],
+  ['anchor', 'Door anchor strap for the bands'],
 ];
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */

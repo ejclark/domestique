@@ -99,7 +99,7 @@ export const fullH = (move) => PIC + capLines(move) * LINE + 10;
 export function safety(move, id) {
   if (!move.bail) return '';
   if (id === farCard(move)) return `Stuck? ${BAIL[move.bail]}`;
-  if (id === 'mistake') return `Too heavy? ${LOAD_RULE}`;
+  if (id === 'mistake') return `Too heavy? ${move.tooHeavy ?? LOAD_RULE}`;
   return '';
 }
 /** Rough glyph width of bold text, per unit of font size (for wrapping and label boxes). */
@@ -409,7 +409,7 @@ export function steps(move) {
       { label: 'How deep', text: `${move.depth}.` }, up];
   if (move.finish) list.push({ label: 'When the set is done', text: move.finish });
   if (move.perSide) list.push({ label: 'Each side', text: move.perSide });
-  if (move.bail) list.push({ label: 'Stuck? (no spotter)', text: cap1(BAIL[move.bail]) }, { label: 'Too heavy?', text: cap1(LOAD_RULE) });
+  if (move.bail) list.push({ label: 'Stuck? (no spotter)', text: cap1(BAIL[move.bail]) }, { label: 'Too heavy?', text: cap1(move.tooHeavy ?? LOAD_RULE) });
   list.push({ label: `Don't: ${move.mistake.fault.toLowerCase()}`, text: `Fix: ${move.mistake.fix}.` });
   return list;
 }

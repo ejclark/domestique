@@ -33,14 +33,17 @@ export function startText(step, kit = DEFAULT_KIT) {
 
 /**
  * An EZ-bar total as the bar and the plates on each side, short enough for a
- * picture's start line (P-197): "bar + 5 a side", "bar + 25, 5 a side", "empty bar".
+ * picture's start line (P-197): "20 lb bar + 5 each side", "20 lb bar + 10+5 each side", "empty 20 lb bar".
+ * Round 4: "bar + 10, 5 a side" was read as bar + 10 lb in all, so the bar's
+ * weight and the per-side plates are both spelled out.
  * The beginners read "30 lb on the EZ bar" as 30 lb of plates on top of the bar.
  */
 function barPlates(total, kit) {
-  const side = (total - (kit.ezBar ?? 20)) / 2;
-  if (side <= 0) return 'empty bar';
+  const bar = kit.ezBar ?? 20;
+  const side = (total - bar) / 2;
+  if (side <= 0) return `empty ${bar} lb bar`;
   const used = perSide(side, kit.plates ?? PLATES);
-  return used ? `bar + ${used.join(', ')} a side` : 'bar + plates';
+  return used ? `${bar} lb bar + ${used.join('+')} each side` : `${bar} lb bar + plates`;
 }
 
 /** Weight as the voice says it. */

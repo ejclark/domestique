@@ -81,9 +81,9 @@ test('wrap-up line', () => {
 test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {
   const { startText } = await import('../../src/strength/words.js');
   const { startLine } = await import('../../src/strength/card.js');
-  assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: 30 lb total (bar + 5 a side)', 'beginners read "30 lb on the EZ bar" as plates only');
-  assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: 20 lb total (empty bar)');
-  assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: 85 lb total (bar + 25, 5, 2.5 a side)');
+  assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: 30 lb total (20 lb bar + 5 each side)', 'beginners read "30 lb on the EZ bar" as plates only');
+  assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: 20 lb total (empty 20 lb bar)');
+  assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: 85 lb total (20 lb bar + 25+5+2.5 each side)');
   assert.equal(startText({ load: 'plates', weight: 10 }), 'Start: 5 lb on each peg');
   assert.equal(startText({ load: 'plates', weight: 0 }), 'Start: 0 lb of plates');
   assert.equal(startText({ load: 'each', weight: 15 }), 'Start: 15 lb each hand');
@@ -94,6 +94,18 @@ test('P-197: picture start lines spell out the EZ-bar total and the plates on ea
 
 test('P-197: a saved kit without a plates list still gets plate words', async () => {
   const { startText } = await import('../../src/strength/words.js');
-  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: 30 lb total (bar + 5 a side)');
+  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: 30 lb total (20 lb bar + 5 each side)');
   assert.equal(startText({ load: 'plates', weight: 10 }, {}), 'Start: 5 lb on each peg');
+});
+
+test('round 4: a move can name its own too-heavy sign; the face pull waits for a door anchor', async () => {
+  const { safety, LOAD_RULE } = await import('../../src/strength/card.js');
+  const base = { bail: 'press' };
+  assert.equal(safety(base, 'mistake'), `Too heavy? ${LOAD_RULE}`);
+  assert.equal(safety({ ...base, tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter.' }, 'mistake'), 'Too heavy? elbows flare or the dumbbells wobble: 2.5 lb lighter.');
+  const { resolveDay } = await import('../../src/strength/program.js');
+  const { DEFAULT_KIT } = await import('../../src/strength/library.js');
+  const b = resolveDay('f3b', { kit: DEFAULT_KIT }).items.map((i) => i.ex);
+  assert.ok(!b.includes('face-pull') && b.includes('rear-delt-fly'), 'no anchor strap in the kit: rear-delt fly instead');
+  assert.ok(resolveDay('f3b', { kit: { ...DEFAULT_KIT, anchor: true } }).items.some((i) => i.ex === 'face-pull'));
 });
