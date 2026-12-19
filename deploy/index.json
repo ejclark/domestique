@@ -1,5 +1,11 @@
 [
   {
+    "sha": "deb2cb9",
+    "at": "2026-12-19T22:12:43.063Z",
+    "run": "50546284270",
+    "note": "Fix hip thrust, goblet squat and reverse lunge pictures (round 3); Log two legs-group sparks (P-184, P-185). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "35a8218",
     "at": "2026-12-19T22:11:10.652Z",
     "run": "50546099490",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:39:54.427Z",
     "run": "50543039433",
     "note": "Log the stash-pop conflict lesson and a push-guard spark; Redraw seven leg lifts to the round-2 fix list; Keep the split squat's pinned fix words; match T1 to the new set-up. Look at screens: strength."
-  },
-  {
-    "sha": "a7d1ecd",
-    "at": "2026-12-19T21:39:19.508Z",
-    "run": "50542950386",
-    "note": "Fix rows and hinges from the round-2 coach review; Kickstand sl-RDL back leg and two-step push-up set-up; Door anchor, kickstand bands and anti-shrug cues on band pulls. Look at screens: stopped."
   }
 ]
