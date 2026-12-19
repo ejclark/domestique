@@ -15,7 +15,7 @@ test('a step is judged against its target, a rest only against its ceiling', asy
 test('rows show what was ridden, what is being ridden and what is next', async () => {
   const { StepLog, storyRows, storyHead, storyHtml } = await import('../src/story.js');
   const { Plan } = await import('../src/plan.js');
-  const plan = new Plan([{ kind: 'warmup', sec: 60 }, { kind: 'work', sec: 60, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }, { kind: 'work', sec: 60, rep: 2 }]);
+  const plan = new Plan([{ kind: 'warmup', sec: 180 }, { kind: 'work', sec: 180, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }, { kind: 'work', sec: 180, rep: 2 }]);
   const log = new StepLog();
   for (let i = 0; i < 60; i++) log.add(0, { watts: 130, hr: 120 }, [112, 150], 'warmup');
   plan.advance();
@@ -34,8 +34,9 @@ test('rows show what was ridden, what is being ridden and what is next', async (
   assert.match(html, /ON TARGET SO FAR/);
   assert.match(html, /<b>231<\/b> W/); // the step being ridden shows the live number
   assert.match(html, /polyline/); // and the ride as a line in its lane
-  assert.match(html, /guide \d+\u2013\d+/); // each ridden step has a heart-rate guide
+  assert.match(html, /guide \d+\u2013\d+/); // each ridden step of 3 min or more has a heart-rate guide
   assert.equal(rows[1].hrVerdict === null, false);
+  assert.equal(rows[2].hrBand, null); // a 1-minute rest has none
 });
 
 test('the head counts intervals on target once one is done', async () => {

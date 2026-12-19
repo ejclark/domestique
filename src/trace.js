@@ -18,7 +18,7 @@
  * keeps the 90 s of history and puts the SVG on the page.
  */
 
-import { bandOf } from './plan.js';
+import { bandOf, hrGuided } from './plan.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
@@ -91,6 +91,11 @@ export function bandsAhead({ plan, coach }) {
     for (let i = plan.idx; i < plan.steps.length && s < AHEAD_S; i++) {
       const step = plan.steps[i];
       const len = (i === plan.idx ? plan.left() : step.ms) / 1000;
+      // a step too short for heart rate to settle gets no guide (plan.js hrGuided): its time passes, unmarked
+      if (m === 'hr' && !hrGuided(step, coach.mode)) {
+        s += len;
+        continue;
+      }
       let [lo, hi] = bandOf(step, m, anchor[m]);
       if (i === plan.idx && m === coach.mode && coach.low != null) [lo, hi] = [coach.low, coach.high];
       list.push({ s0: s, s1: Math.min(AHEAD_S, s + len), lo, hi });
@@ -108,7 +113,7 @@ export const NEXT_LEAD_S = 15;
 export function bandsNext(ahead) {
   const out = {};
   for (const [m, list] of Object.entries(ahead)) {
-    if (list.length > 1 && list[0].s1 <= NEXT_LEAD_S) out[m] = [list[1].lo, list[1].hi];
+    if (list.length > 1 && list[0].s0 === 0 && list[0].s1 <= NEXT_LEAD_S) out[m] = [list[1].lo, list[1].hi];
   }
   return Object.keys(out).length ? out : null;
 }
@@ -116,7 +121,7 @@ export function bandsNext(ahead) {
 /** The bands in force right now, for history and arrows. @returns {{power?: number[], hr?: number[]}} */
 export function bandsNow(ahead) {
   const now = {};
-  for (const m of ['power', 'hr']) if (ahead[m]?.[0]) now[m] = [ahead[m][0].lo, ahead[m][0].hi];
+  for (const m of ['power', 'hr']) if (ahead[m]?.[0] && ahead[m][0].s0 === 0) now[m] = [ahead[m][0].lo, ahead[m][0].hi];
   return now;
 }
 
@@ -223,7 +228,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       text('label', m, PLOT.label, Math.min(bottom, Math.max(top + 9, y + 4)), 11, m === 'power' && v === ftp ? `FTP ${v}` : v, { cls: 'tr-scale', anchor: 'end' });
       if (m === 'power' && v === ftp) parts.push(`<line class="tr-ftp" x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${f1(y)}" y2="${f1(y)}"/>`);
     }
-    const first = ahead[m]?.[0];
+    const first = ahead[m]?.[0]?.s0 === 0 ? ahead[m][0] : null;
     if (first) {
       const ly = Math.max(top + 11, yAt(m, first.hi, sc) - 4);
       text('label', m, xNow + 5, ly, 11, `${m === lead ? 'target' : 'guide'} ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });

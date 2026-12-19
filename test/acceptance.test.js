@@ -311,11 +311,12 @@ test('Q: What does Domestique promise, and can I check where its advice comes fr
   const links = [...html.matchAll(/<a href="(https:[^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.length, Object.keys(SOURCES).length);
   for (const s of Object.values(SOURCES)) assert.ok(links.includes(s.url.replace(/&/g, '&amp;')));
-  // it lives under More, and the tagline on the start screen opens it
+  // its own row on the start screen (round 11: no tester found it inside More), and the tagline opens it
   const { readFileSync } = await import('node:fs');
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(page, /<details id="why" class="settings why"><summary>Why Domestique<\/summary>/);
   const more = page.slice(page.indexOf('<summary>More</summary>'), page.indexOf('<summary>Settings</summary>'));
-  assert.match(more, /id="why"/);
+  assert.doesNotMatch(more, /id="why"/);
   assert.match(page, /<a [^>]*href="#why"[^>]*>Rides beside you\. Speaks when it counts\.<\/a>/);
 });
 
@@ -689,4 +690,42 @@ test('Q: After a ride, does the summary just tell me about a new record, and lea
   // no record, no line
   const none = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190, saved: { 10: 900, 30: 900, 60: 900, 180: 900, 600: 900 } });
   assert.doesNotMatch(summaryHtml(none), /sm-rec/);
+});
+
+test('Q: On a short interval, does the heart-rate row stop telling me to chase a guide I can\u2019t reach in time?', async () => {
+  const { Plan, hrGuided, HR_GUIDE_MIN_MS } = await import('../src/plan.js');
+  const { bandsAhead, bandsNow } = await import('../src/trace.js');
+  const { zoneBarsSvg } = await import('../src/zone-bars.js');
+  const coach = { mode: 'power', anchors: { power: 200, hr: 190 }, low: 212, high: 240 };
+  // the quick demo's 35 s interval: power has its target, heart rate has no guide, so no "below guide" and no box
+  const short = new Plan([{ kind: 'work', sec: 35, rep: 1 }, { kind: 'rest', sec: 30, rep: 1 }]);
+  const band = bandsNow(bandsAhead({ plan: short, coach }));
+  assert.ok(band.power && !band.hr);
+  const svg = zoneBarsSvg({ live: { watts: 230, hr: 135, rpm: 96 }, ftp: 200, maxHr: 190, band, lead: 'power' }).svg;
+  assert.match(svg, /on target/);
+  assert.doesNotMatch(svg, /guide/);
+  assert.doesNotMatch(svg, /zb-target" data-m="hr"/);
+  // a real 3-minute VO2 interval keeps its guide; so does any step when heart rate is what's coached
+  assert.equal(HR_GUIDE_MIN_MS, 180000);
+  assert.equal(hrGuided({ ms: 180000 }), true);
+  assert.equal(hrGuided({ ms: 179000 }), false);
+  assert.equal(hrGuided({ ms: 35000 }, 'hr'), true);
+});
+
+test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of, and from which settings?', () => {
+  // an hour mostly at threshold heart rate, no power: the load gives the effort word (TSS = h x IF^2 x 100)
+  const strap = rideSummary({ samples: ride(3600, { hr: 170 }), np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.equal(strap.effortBy, 'hr');
+  const html = summaryHtml(strap);
+  assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>60:00 moving<\/span>/);
+  assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
+  // under 20 minutes there is too little to call it
+  assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
+  // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
+  const p = rideSummary({ samples: ride(1800, { watts: 184, hr: 150 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190, lthr: 173 });
+  const ph = summaryHtml(p);
+  assert.match(ph, /Hard ride · 92% of FTP <span>weighted average 184 W · 30:00 moving<\/span>/);
+  assert.match(ph, /Worked out from your FTP 200 W and threshold heart rate 173, set in Settings\./);
+  // no threshold heart rate set: only the FTP is named
+  assert.match(summaryHtml(rideSummary({ samples: ride(1800, { watts: 184 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190 })), /Worked out from your FTP 200 W, set in Settings\./);
 });

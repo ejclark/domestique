@@ -13,7 +13,7 @@ export function sampleCurveRides(now) {
   return [
     { at: now - 60 * DAY, bests: [r(10, 520), r(30, 410), r(60, 330), r(180, 262), r(600, 214), r(1800, 192), r(3600, 178)] },
     { at: now - 25 * DAY, bests: [r(10, 505), r(30, 420, true, 410), r(60, 325), r(180, 270, true, 262), r(600, 209), r(1800, 187)] },
-    { at: now - 3 * DAY, bests: [r(10, 480), r(30, 395), r(60, 318), r(180, 258), r(600, 207), r(1800, 184), r(3600, 171)] },
+    { at: now - 3 * DAY, bests: [r(10, 430), r(30, 360), r(60, 290), r(180, 232), r(600, 196), r(1800, 176)] }, // a 45-minute ride, well under the bests, so its dashed line reads apart
   ];
 }
 

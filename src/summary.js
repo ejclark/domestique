@@ -215,8 +215,13 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     lthrSet: lthr > 0,
     moveHours: movingMs / 3600000,
     steady,
-    effort: effortWord(ifactor),
+    // with no power, how hard comes from the heart-rate load: TSS = hours x IF squared x 100 (TrainingPeaks),
+    // so a load per hour gives an intensity the same effort words can read; 20 min or more, as the load check asks
+    effort: effortWord(Number.isFinite(ifactor) ? ifactor : byHr && movingMs >= 1200000 ? Math.sqrt(byHr.value / (movingMs / 3600000) / 100) : null),
+    effortBy: Number.isFinite(ifactor) ? 'power' : byHr && movingMs >= 1200000 ? 'hr' : null,
     intensityPct: Number.isFinite(ifactor) ? Math.round(ifactor * 100) : null,
+    np: Number.isFinite(ifactor) && np > 0 ? Math.round(np) : null,
+    lthr: lthr > 0 ? lthr : null,
     moving: clock(movingMs),
     tss: Number.isFinite(tss) ? Math.round(tss) : null,
     recovery: recoveryLine(tss),
@@ -292,8 +297,10 @@ export function zoneBar(m, secs) {
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const title = s.title ? `<p class="sm-title">${s.title}</p>` : '';
-  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP` : '';
-  const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')}${pct} <span>${time}</span></p>`;
+  // the share of FTP is of the weighted average (normalized power), named beside it so it isn't read as the plain average
+  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP` : s.effort && s.effortBy === 'hr' ? ' · by heart rate' : '';
+  const weighted = s.effort && Number.isFinite(s.intensityPct) && Number.isFinite(s.np) ? `weighted average ${s.np} W · ` : '';
+  const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')}${pct} <span>${weighted}${time}</span></p>`;
   let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> (an hour at FTP is 100) · ${s.recovery}.</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
@@ -335,7 +342,10 @@ export function summaryHtml(s) {
   // how hard (and against your own riding), what it trained, the load, then whether to trust the numbers
   const relative = s.relative ? `<p class="sm-relative">${relativeText(s.relative)}</p>` : '';
   const hardOrTrained = trained || hard; // the Z5-or-higher line only when the trained line says nothing
-  const trust = trustHtml([...(s.trust ?? []).filter((l) => l.kind !== 'estimated' || s.miles != null || s.avgMph != null), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : [])]);
+  // what the numbers were worked out from, so a rider can check them against their own settings
+  const from = [Number.isFinite(s.np) && s.ftp ? `FTP ${s.ftp} W` : null, s.lthr && (s.hrLoad || s.effortBy === 'hr' || s.loadCheck) ? `threshold heart rate ${s.lthr}` : null].filter(Boolean);
+  const basis = from.length ? [{ kind: 'basis', text: `Worked out from your ${from.join(' and ')}, set in Settings.` }] : [];
+  const trust = trustHtml([...(s.trust ?? []).filter((l) => l.kind !== 'estimated' || s.miles != null || s.avgMph != null), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : []), ...basis]);
   const last = s.lastRun ? `<p class="sm-last">${lastTimeText(s.lastRun)}</p>` : '';
   const hrat = s.hrAtPower ? `<p class="sm-hrat">${hrAtPowerText(s.hrAtPower)}</p>` : '';
   return `${head}${relative}${hardOrTrained}${load}${recLine}${trust}${last}${hrat}${numbers}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${notes}${practiceLine}`;

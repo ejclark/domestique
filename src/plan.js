@@ -168,6 +168,21 @@ export function targetOf(step, mode) {
   return [Math.min(hrShare(lo * k), cap - 0.02), Math.min(hrShare(hi * k), cap)];
 }
 
+/** Shortest step that gets a heart-rate guide when power leads: 3 minutes. */
+export const HR_GUIDE_MIN_MS = 180000;
+
+/**
+ * Whether a step shows a heart-rate guide beside the power target. Coggan's
+ * power levels give no heart-rate figure for efforts of 3 minutes or less
+ * (levels 6 and 7, "N/A"): heart rate is still climbing, or falling, when
+ * the step ends, so a guide only says "below" or "above" and invites a chase
+ * the rider shouldn't make. When heart rate is what's coached, it stays.
+ * @param {{ms?: number}} step @param {'hr'|'power'} [mode] the coached metric
+ */
+export function hrGuided(step, mode = 'power') {
+  return mode === 'hr' || !(step?.ms < HR_GUIDE_MIN_MS);
+}
+
 /**
  * The band to coach for a step, in bpm or watts.
  * @param {Step} step

@@ -46,6 +46,7 @@ import { steadyHr } from './hr-at-power.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
 import { setupCurve, renderCurve } from './curve-ui.js';
+import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
@@ -251,6 +252,7 @@ async function openPast(id) {
   if (r.snap) {
     renderRide(gridSnap(r.snap, r.sum), r.inBand ?? null, 'sum', r.totals ?? null);
     renderFatigue(gridSnap(r.snap, r.sum), 'sum');
+    tidySummaryTiles();
   }
   $('sum-note').textContent = '';
   showExport({ samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
@@ -297,6 +299,7 @@ function showSample(kind) {
   $('sum-story').innerHTML = summaryHtml(sum);
   renderRide(gridSnap(snap, sum), null, 'sum', null);
   renderFatigue(gridSnap(snap, sum), 'sum');
+  tidySummaryTiles();
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
@@ -318,6 +321,7 @@ function showWorkoutSample() {
   $('sum-story').innerHTML = summaryHtml(sum);
   renderRide(gridSnap(snap, sum), null, 'sum', null);
   renderFatigue(gridSnap(snap, sum), 'sum');
+  tidySummaryTiles();
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
@@ -461,6 +465,7 @@ function stopRide() {
   if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));
   renderRide(gridSnap(snap, sum), inBandPct(), 'sum', coach.totals);
   renderFatigue(gridSnap(snap, sum), 'sum');
+  tidySummaryTiles();
   const stops = coach.totals.stops;
   $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;

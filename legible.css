@@ -80,3 +80,5 @@ body[data-riding="true"] .views button { min-height: 48px; }
    what it measures. */
 
 
+/* round 11: two of three riders missed "1 of 3" at a glance; the step name is the plan's anchor, so it reads at the same size as its target's unit */
+body[data-riding="true"] .plan-step { font-size: 15px; letter-spacing: 0.08em; }

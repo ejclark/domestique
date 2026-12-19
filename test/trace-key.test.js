@@ -55,8 +55,15 @@ test('trace key: ahead stops at 60 s, and the coach band replaces only the curre
   assert.deepEqual(a.power[0], { s0: 0, s1: 30, lo: 222, hi: 233 });
   const [rlo, rhi] = bandOf(plan.steps[1], 'power', 200);
   assert.deepEqual(a.power[1], { s0: 30, s1: 60, lo: rlo, hi: rhi });
-  const [hlo, hhi] = bandOf(plan.steps[0], 'hr', 190);
-  assert.deepEqual(a.hr[0], { s0: 0, s1: 30, lo: hlo, hi: hhi }); // not coached: the plan's own band
+  // not coached and too short for heart rate to settle: no guide (Coggan gives none at 3 min or less)
+  assert.deepEqual(a.hr, []);
+  const three = new Plan([{ kind: 'work', sec: 180, rep: 1 }]);
+  const [hlo, hhi] = bandOf(three.steps[0], 'hr', 190);
+  assert.deepEqual(bandsAhead({ plan: three, coach: coach('power', 222, 233) }).hr[0], { s0: 0, s1: 60, lo: hlo, hi: hhi }); // 3 min: the plan's own band
+  // a short step ahead of a long one leaves a gap, never the long step's guide as "now"
+  const gap = bandsAhead({ plan: new Plan([{ kind: 'rest', sec: 30, rep: 1 }, { kind: 'work', sec: 180, rep: 2 }]), coach: coach('power', 80, 110) });
+  assert.equal(gap.hr[0].s0, 30);
+  assert.deepEqual(bandsNow(gap).hr, undefined);
   const long = bandsAhead({ plan: new Plan([{ kind: 'work', sec: 90, rep: 1 }]), coach: coach() });
   assert.equal(long.power[0].s1, 60); // a long step is cut at the window
 });
@@ -69,7 +76,8 @@ test('trace key: where to be next shows only in a step\u2019s last 15 s, and onl
 });
 
 test('trace key: the band now comes from the first stretch ahead of each metric', () => {
-  assert.deepEqual(bandsNow({ power: [{ lo: 1, hi: 2 }, { lo: 3, hi: 4 }], hr: [] }), { power: [1, 2] });
+  assert.deepEqual(bandsNow({ power: [{ s0: 0, lo: 1, hi: 2 }, { s0: 5, lo: 3, hi: 4 }], hr: [] }), { power: [1, 2] });
+  assert.deepEqual(bandsNow({ hr: [{ s0: 30, lo: 1, hi: 2 }] }), {}); // a band that starts later isn't now
   assert.deepEqual(bandsNow({}), {});
 });
 

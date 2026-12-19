@@ -14,7 +14,7 @@
  * Zones are the backbone (Eric, Dec 19).
  */
 
-import { bandOf, stepName } from './plan.js';
+import { bandOf, stepName, hrGuided } from './plan.js';
 import { clock } from './zones.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, shareIn, ZONES, ENGINE } from './zone-style.js';
@@ -106,7 +106,7 @@ export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
     t0 += step.ms;
     const state = i < plan.idx || plan.done ? 'done' : i === plan.idx ? 'now' : 'next';
     const band = bandOf(step, 'power', ftp);
-    const hrBand = maxHr ? bandOf(step, 'hr', maxHr) : null;
+    const hrBand = maxHr && hrGuided(step) ? bandOf(step, 'hr', maxHr) : null;
     const { watts, hr, inPct } = state === 'next' ? { watts: null, hr: null, inPct: null } : log.avg(i);
     return {
       name: stepName(step, plan.reps()), state, kind: step.kind, band, hrBand, lift: step.lift ?? 1, ms: step.ms, t0: start,
