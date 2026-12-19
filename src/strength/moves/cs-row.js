@@ -17,8 +17,13 @@ const pose = (near, more = {}) => ({ hip: [77, 125], lean: LEAN, head: -6, legs:
 const top = pose([92, 130]);
 const hang = pose([111, 145.5]); // arms straight down from the shoulders
 const pair = (j) => ({ near: dbEnd(j.near.wrist), far: dbEnd(j.far.wrist, { faint: true }) });
-/** Step 1 of the set-up: standing behind the seat, a dumbbell in each hand, arms long. */
+/** Where the dumbbells wait: on the floor under the front of the pad (a SelectTech head is about 9 in tall: centre 10 up). */
+const FLOOR_DB = [118, 171];
+/** Set up 1: standing behind the seat, hands empty, the dumbbells already on the floor under the pad's front. */
 const standing = { hip: [24, 99], lean: 2, head: 0, legs: { near: leg([26, 177], 0, -1), far: leg([22, 177], 0, -1) }, arms: { near: arm([28, 104], 1), far: arm([25, 103], 1) } };
+/** Set up 2 and the Finish: chest on the pad, one dumbbell in hand (just lifted, or about to go down), the other on the floor. */
+const oneUp = pose([111, 145.5]);
+const isStanding = (j) => j.hip[1] < 110;
 
 export default {
   id: 'cs-row',
@@ -27,16 +32,20 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 45°. Dumbbells in hand first (or light, picked up one at a time). Lie chest-down, chest at the top edge, head clear.',
+  setup: 'Back pad at 45°, dumbbells on the floor under its front. Lie chest-down, head clear, toes down; pick them up one at a time.',
   depth: 'elbows back past your ribs, chest still on the pad',
   up: 'pull both elbows back past your ribs and squeeze your shoulder blades together.',
   down: 'let your arms hang straight down again, chest still on the pad.',
-  finish: 'Set the dumbbells down on the floor first, then climb off the bench.',
+  finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest down; if it lifts, go lighter', parts: ['chest'] },
   supports: [],
   sources: [],
-  kit: () => bench(BENCH),
+  // set up and finish: the dumbbells that aren't in a hand sit on the floor under the pad's front
+  kit: (j, card) => [...bench(BENCH),
+    ...(card === 'setup' || card === 'finish' ? dbEnd(FLOOR_DB, { faint: true }) : []),
+    ...(card === 'setup' && isStanding(j) ? dbEnd(add(FLOOR_DB, [-14, 0])) : [])],
   hold: (j, card) => {
+    if (card === 'setup' || card === 'finish') return { near: isStanding(j) ? [] : dbEnd(j.near.wrist), far: [] };
     const p = pair(j);
     return { near: [...paint(j, card, ['back']), ...p.near], far: p.far };
   },
@@ -44,13 +53,13 @@ export default {
     setup: {
       // getting on is the hard part: dumbbells in hand first, then lean onto the pad
       frames: [
-        { pose: standing, say: 'Dumbbells in hand, behind the seat' },
-        { pose: hang, say: 'Chest on top edge, head clear' },
+        { pose: standing, say: 'Dumbbells on floor, by pad front' },
+        { pose: oneUp, say: 'Lie down, lift one, then other' },
       ],
     },
     start: {
       pose: hang,
-      say: 'Arms hang straight down, palms facing in. Chest stays on the pad the whole set.',
+      say: 'Arms hang straight down, palms in, chest on the pad all set. Pick a weight that leaves 2-3 reps in the tank.',
       cues: [
         { word: 'Arms hang\nstraight', part: 'hands', at: [130, 110] },
         { word: 'Chest on\nthe pad', part: 'chest', at: [8, 52] },
@@ -62,8 +71,8 @@ export default {
       ghost: 'start',
       depthAt: { x0: 64, x1: 100, y: 108 },
       cues: [
-        { word: 'Elbows back\nby your ribs', part: 'elbow', at: [8, 52] },
-        { word: 'Shoulders\naway from ears', part: 'shoulder', at: [112, 44] },
+        { word: 'Elbows back\npast your ribs', part: 'elbow', at: [8, 52] },
+        { word: 'Shoulders\ndown', part: 'shoulder', at: [126, 44] },
         { word: 'Chest stays\non the pad', part: 'chest', at: [124, 112] },
       ],
       arrows: [{ a: [178, 168], b: [178, 120], label: 'row\n1 s', at: [170, 150], anchor: 'end' }],
@@ -74,6 +83,15 @@ export default {
       ghost: 'top',
       cues: [{ word: 'Slow, arms\nget long', part: 'hands', at: [130, 104] }, { word: 'Chest still\non the pad', part: 'chest', at: [8, 52] }],
       arrows: [{ a: [178, 120], b: [178, 168], label: 'lower\n2 s', at: [170, 150], anchor: 'end' }],
+    },
+    finish: {
+      pose: oneUp,
+      title: 'Put them down',
+      cues: [
+        { word: 'One at\na time', part: 'hands', at: [138, 104] },
+        { word: 'Chest stays\non the pad', part: 'chest', at: [8, 52] },
+      ],
+      arrows: [{ a: [150, 128], b: [150, 160], label: '', at: [150, 128] }],
     },
     mistake: {
       // the chest comes up off the pad to swing the weight; ghost: where the chest should stay

@@ -138,3 +138,65 @@ export function benchEnd(x, y) {
     { k: 'rect', x: x - 13, y, w: 26, h: 9, rx: 3, c: 'panel', stroke: 'kit', sw: 2.6 },
   ];
 }
+
+/**
+ * The EZ bar seen end-on with a small plate (a 10 lb Olympic plate is about
+ * 0.6 of a 45's width): the starting load, so the picture matches the start
+ * line ("bar + 10 a side") instead of drawing a big 45 (fix list r3).
+ */
+export function ezEndSmall(at, { faint = false, r = 10.5 } = {}) {
+  const c = faint ? 'far' : 'kit';
+  return [
+    { k: 'circle', at, r, c: 'none', stroke: c, sw: 3.2 },
+    { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.2 },
+    { k: 'circle', at, r: 3.4, c },
+  ];
+}
+
+/** A numbered step badge (1, 2) for a set-up card drawn as two moments in one picture. */
+export function stepBadge(x, y, n) {
+  return [
+    { k: 'circle', at: [x, y], r: 8, c: 'cyan' },
+    { k: 'text', at: [x, y + 4], s: String(n), size: 11, c: 'ink', anchor: 'middle', weight: 800 },
+  ];
+}
+
+/** The EZ bar's grip from the front in a small panel: hands on the outer angles (top-left x, y). */
+export function gripPanel(x, y, { w = 78, h = 62, label = 'outer angles' } = {}) {
+  return [
+    { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    { k: 'text', at: [x + w / 2, y + 14], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+    ...outerGrip(x + w / 2, y + h / 2 + 3, w - 10),
+    { k: 'text', at: [x + w / 2, y + h - 5], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+  ];
+}
+
+/**
+ * The EZ bar from the front with the hands on the OUTER angles (about
+ * shoulder-width): figure.js ezFront puts them on the inner ones. Small plates.
+ */
+export function outerGrip(cx, cy, w) {
+  const h = w / 2;
+  const z = w * 0.07;
+  const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
+    [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
+  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  for (const s of [-1, 1]) {
+    p.push({ k: 'rect', x: cx + s * h * 0.8 - 2.5, y: cy - 9, w: 5, h: 18, rx: 1.5, c: 'panel', stroke: 'kit', sw: 1.8 });
+    // the fist sits on the outer slope (between the outer bend and the middle of the angle)
+    p.push({ k: 'rect', x: cx + s * h * 0.36 - 5, y: cy - 6, w: 10, h: 12, rx: 4, c: 'body' });
+  }
+  return p;
+}
+
+/**
+ * A band anchor with no door strap: a sturdy upright post (a banister, a
+ * rack upright) with the band's middle looped round it at y. The owner has
+ * no door anchor strap (kit-facts.md, confirmed Dec 19).
+ */
+export function postAnchor(x, y) {
+  return [
+    { k: 'rect', x: x - 5, y: 34, w: 10, h: 148, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 },
+    { k: 'rect', x: x - 7, y: y - 4, w: 14, h: 8, rx: 4, c: 'none', stroke: 'kit', sw: 3 },
+  ];
+}
