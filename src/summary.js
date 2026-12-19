@@ -168,9 +168,10 @@ export function saveSteady(storage, ride, date) {
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
 export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null }) {
-  const watts = samples.map((s) => s.watts ?? null);
-  const hrs = samples.map((s) => s.hr ?? null);
-  const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
+  const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
+  const watts = ridden.map((s) => s.watts ?? null);
+  const hrs = ridden.map((s) => s.hr ?? null);
+  const rpms = ridden.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
   const pw = watts.filter((w) => Number.isFinite(w) && w > 0 && w < MAX_SANE_W);
   const { tss, ifactor } = stress(np, ftp, movingMs);
   const power = zoneSeconds(watts, ftp, POWER_ZONES);

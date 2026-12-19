@@ -153,7 +153,7 @@ const surfaces = new Surfaces()
  */
 function tick() {
   const now = Date.now();
-  log.sample(now, { ...live, rr: rrSinceSample });
+  log.sample(now, { ...live, rr: rrSinceSample, ...(coach.paused ? { held: true } : {}) });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live, held: coach.paused });

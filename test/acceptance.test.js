@@ -147,3 +147,13 @@ test('Q: I hop off for two minutes mid-ride. If I tap Pause, do the workout, my 
   assert.equal(coach.totals.stoppedMs, 120000);
   assert.deepEqual(said, ['Paused. Tap Resume when you\u2019re back.', 'Resuming. Ease back in over the next half minute.']);
 });
+
+test('Q: After a paused ride, do the summary\u2019s zones, bests and averages leave out the paused minutes?', () => {
+  const ridden = ride(600, { watts: 200, hr: 150 });
+  const paused = Array.from({ length: 300 }, (_, i) => ({ t: 600000 + i * 1000, watts: 400, hr: 100, held: true }));
+  const s = rideSummary({ samples: [...ridden, ...paused], np: 200, movingMs: 600000, ftp: 200, maxHr: 190 });
+  assert.equal(s.avgW, 200);
+  assert.equal(s.maxW, 200);
+  assert.equal(s.power[5] ?? 0, 0); // no Z6 time from knocking the pedals while paused
+  assert.equal(s.bests.find((b) => b.sec === 60).w, 200);
+});
