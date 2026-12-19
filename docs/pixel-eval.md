@@ -48,9 +48,12 @@ own clock.
 
 ## Checking a shot is the right state
 A screenshot of the wrong state is worse than none. Each manifest entry has
-the ride clock, the voice lines and `checks`: the task's `evidence` regexes
-run on the page's own visible text (builder only; never in a prompt). Look
-at a few PNGs yourself too.
+the ride clock, the voice lines, `checks` (the task's `evidence` regexes on
+the page's visible text) and `inView` (the same on the first screen only, no
+scrolling: an answer below the fold is one a glancing rider doesn't see).
+Both are for the builder, never in a prompt. The run log prints one JSON
+line per shot (clock, voice lines, first-screen text), so a run can be
+checked without its artifact. Look at a few PNGs yourself too.
 
 ## Coverage
 Live-ride tasks only (`screen: "live"`). Not built yet, listed in the

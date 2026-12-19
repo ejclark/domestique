@@ -148,7 +148,7 @@ export function manifest({ commit, tasks, skipped, shots }) {
     commit,
     viewport: VIEWPORT,
     timeZone: TZ,
-    about: 'Phone screenshots of each task\'s screen state from the real app (tools/pixel-eval). One PNG per task and theme; `checks` is the page\'s own text against the task\'s evidence, for the builder only (never shown to riders).',
+    about: 'Phone screenshots of each task\'s screen state from the real app (tools/pixel-eval). One PNG per task and theme. `checks` is the task\'s evidence against the whole page\'s text, `inView` against the text on the first screen (no scrolling); both for the builder only, never shown to riders.',
     skipped,
     tasks: tasks.flatMap((t) => shots.filter((s) => s.tasks.includes(t.id)).map((s) => ({
       id: t.id,
@@ -159,6 +159,7 @@ export function manifest({ commit, tasks, skipped, shots }) {
       clock: s.clock ?? null,
       heard: s.heard ?? [],
       checks: s.text == null ? null : evidenceOn(t, s.text),
+      inView: s.inView == null ? null : { ...evidenceOn(t, s.inView), text: s.inView },
       error: s.error ?? null,
       ms: s.ms ?? null,
     }))),
@@ -220,6 +221,30 @@ async function connect(url) {
   return { ws, send, listeners };
 }
 
+/**
+ * The text a rider can see without scrolling: each visible text node whose box
+ * sits at least half inside the phone's first screen, in page order.
+ */
+const IN_VIEW = `(() => {
+  const out = [];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const r = document.createRange();
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.textContent.trim();
+    if (!t) continue;
+    const el = n.parentElement;
+    const cs = el && getComputedStyle(el);
+    if (!cs || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+    r.selectNodeContents(n);
+    const b = r.getBoundingClientRect();
+    if (!b.width || !b.height) continue;
+    const mid = b.top + b.height / 2;
+    if (mid < 0 || mid > innerHeight || b.right < 0 || b.left > innerWidth) continue;
+    out.push(t);
+  }
+  return out.join(' ');
+})()`;
+
 /** Ride one state in a fresh profile and photograph it. */
 async function shoot(cdp, base, shot, out) {
   const t0 = Date.now();
@@ -252,11 +277,12 @@ async function shoot(cdp, base, shot, out) {
     const rode = await evaluate(`window.__px.ride(${JSON.stringify(rideSpec(shot.state))})`);
     await new Promise((r) => setTimeout(r, 300)); // paint
     const text = await evaluate('document.body.innerText');
+    const inView = await evaluate(IN_VIEW);
     const { data } = await s('Page.captureScreenshot', { format: 'png' });
     const png = Buffer.from(data, 'base64');
     for (const f of shot.files) writeFileSync(join(out, f), png);
     const pageErrors = [...errors, ...(await evaluate('window.__px.errors'))];
-    return { ...shot, ok: pageErrors.length === 0, clock: rode.clock, heard: rode.heard, text, error: pageErrors[0] ?? null, ms: Date.now() - t0 };
+    return { ...shot, ok: pageErrors.length === 0, clock: rode.clock, heard: rode.heard, text, inView, error: pageErrors[0] ?? null, ms: Date.now() - t0 };
   } catch (err) {
     return { ...shot, ok: false, error: err.message, ms: Date.now() - t0 };
   } finally {
@@ -320,10 +346,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(0);
   }
   for (const t of r.manifest.tasks) {
-    const ev = t.checks ? (t.checks.ok ? 'evidence on page' : `evidence missing: ${t.checks.missing.map((g) => g[0]).join('; ')}`) : '';
+    const where = (c, label) => (c.ok ? `evidence ${label}` : `evidence not ${label}: ${c.missing.map((g) => g[0]).join('; ')}`);
+    const ev = t.checks ? `${where(t.checks, 'on page')}, ${where(t.inView, 'on first screen')}` : '';
     console.log(`${t.ok ? 'shot' : 'FAIL'}  ${t.file}  clock ${t.clock ?? '-'}  ${ev}${t.error ? `  ${t.error}` : ''}`);
   }
   for (const s of r.manifest.skipped) console.log(`skip  ${s.id}  ${s.why}`);
+  // one JSON line per shot, so a run's log alone says what each screen showed and said
+  for (const t of r.manifest.tasks) console.log(JSON.stringify({ file: t.file, clock: t.clock, heard: t.heard, firstScreen: t.inView?.text ?? null }));
   console.log(`${r.manifest.tasks.length} shots in ${r.ms} ms -> ${r.out}`);
   process.exit(r.ok ? 0 : 1);
 }

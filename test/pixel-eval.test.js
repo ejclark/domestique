@@ -84,13 +84,15 @@ test('evidence is checked against the page text, group by group', () => {
 
 test('the manifest lists one entry per task and theme, with its checks', () => {
   const { tasks, skipped } = selectTasks(bank, ['live-03', 'live-10']);
-  const shots = shotPlan(tasks, ['day']).map((s) => ({ ...s, ok: true, clock: '11:40', heard: [{ ago: 3, text: 'Hold it.' }], text: 'Z5 target  1:20 left' }));
+  const shots = shotPlan(tasks, ['day']).map((s) => ({ ...s, ok: true, clock: '11:40', heard: [{ ago: 3, text: 'Hold it.' }], text: 'Z5 target  1:20 left', inView: 'Z5 target' }));
   const m = manifest({ commit: 'abc1234', tasks, skipped, shots });
   assert.equal(m.version, 1);
   assert.deepEqual(m.viewport, { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   assert.deepEqual(m.tasks.map((e) => [e.id, e.file]), [['live-03', 'live-03-day.png'], ['live-10', 'live-10-day.png']]);
   for (const e of m.tasks) for (const k of ['id', 'theme', 'file', 'state', 'ok', 'clock', 'heard', 'checks', 'error']) assert.ok(k in e, `${e.id} has ${k}`);
   assert.equal(m.tasks[0].checks.ok, true);
+  assert.equal(m.tasks[0].inView.ok, false, 'live-03\'s 1:20 is on the page but not on the first screen');
+  assert.equal(m.tasks[0].inView.text, 'Z5 target');
 });
 
 test('a prompt names the image and the question, never the key or the screen text', () => {
