@@ -239,10 +239,11 @@ export class Workout {
       const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
       const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
       // Say what to do, not only the numbers: ease off into a rest, build into an interval
-      const range = next.kind === 'rest' ? `ease off to under ${hi} ${unit}` : `${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
+      // "then" ties the action to the change, so nobody eases off 10 s early (round 4 check)
+      const range = `then ${next.kind === 'rest' ? 'ease off to' : next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
       this.tone('heads');
       buzz('heads');
-      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds: ${range}.`);
+      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
     }
     const sec = Math.ceil(left / 1000);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
