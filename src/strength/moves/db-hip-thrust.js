@@ -7,8 +7,8 @@
  * results (no source in sources.js covers form).
  */
 import { leg } from '../figure.js';
-import { dbEnd, ghostPose } from '../figure-legs.js';
-import { thrust, onHips, top, sit, repCards, benchKit } from './ez-hip-thrust.js';
+import { dbEnd, ghostPose, towel } from '../figure-legs.js';
+import { thrust, onHips, top, low, sit, repCards, benchKit } from './ez-hip-thrust.js';
 
 export default {
   id: 'db-hip-thrust',
@@ -16,19 +16,23 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bench long side against a wall. Sit with your back to it. Lay one dumbbell across your hip crease, a hand on each end. Feet flat.',
-  depth: 'body flat from knees to shoulders, not arched past it',
-  up: 'drive through your heels until your body is flat from knees to shoulders. Squeeze your glutes.',
+  setup: 'Bench long side against a wall. Sit, back to it. Lay one dumbbell across your hips on a folded towel, a hand on each end.',
+  depth: 'knees, hips and shoulders in one line, no higher',
+  up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
   mistake: { fault: 'Feet too far out', fix: 'feet closer, shins upright on top', parts: ['shin'] },
   supports: [],
   sources: [],
   kit: benchKit,
-  hold: (j) => ({ near: dbEnd(onHips(j, 12), { r: 11 }), far: [] }),
+  hold: (j) => ({ near: [...towel(j), ...dbEnd(onHips(j, 17), { r: 11 })], far: [] }),
   cards: {
+    // the dumbbell goes on (on a towel) while sitting, then the back goes onto the edge
     setup: {
-      pose: sit,
-      cues: [{ word: 'Dumbbell on\nhip crease', part: 'hands', at: [104, 92] }, { word: 'Back to\nthe bench', part: 'back', at: [52, 48] }],
+      pose: low,
+      frames: [
+        { pose: sit, say: 'Sit, dumbbell on a towel on hips' },
+        { pose: low, say: 'Shoulder blades on the bench edge' },
+      ],
     },
     ...repCards,
     mistake: {

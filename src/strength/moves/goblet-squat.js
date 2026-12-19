@@ -13,18 +13,19 @@ const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, ...more, le
 const start = pose([101, 99], 2, [117, 55]);
 // the goblet squat's point: an upright chest, elbows between the knees
 const bottom = pose([84, 141], 18, [118, 92], { head: -10 });
-// the bell hangs below the hands, upright, its bottom head near the chest
-const bell = (w, faint) => dumbbell(add(w, [2, 14]), { deg: 90, faint });
+// held upright by its handle in both hands (the SelectTech's plates are held by a
+// selector, so never cup a plate end): the hands sit at the bell's middle
+const bell = (w, faint) => dumbbell(add(w, [2, 3]), { deg: 90, faint });
 
 export default {
   id: 'goblet-squat',
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Stand the dumbbell on end. Cup its top head in both hands, on your chest. Feet a bit wider than shoulders, toes out a little.',
-  depth: 'thighs level with the floor or lower, chest up, knees out over your toes',
+  setup: 'Hold the dumbbell upright by its handle, both hands around it, at your chest. Feet a bit wider than shoulders, toes out.',
+  depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
-  mistake: { fault: 'Chest drops, back rounds', fix: 'elbows down, chest up', parts: ['back'] },
+  mistake: { fault: 'Chest drops, back rounds', fix: 'chest up, elbows down; drops? go lighter', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -33,14 +34,14 @@ export default {
     setup: {
       pose: start,
       cues: [{ word: 'Bell on\nyour chest', part: 'hands', at: [134, 46] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
-      // front view of the grip: both hands cup the top head
+      // front view of the grip: both hands wrapped around the handle, the bell upright
       extra: () => [
         { k: 'rect', x: 4, y: 34, w: 70, h: 76, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-        ...dumbbell([39, 74], { deg: 90 }),
-        { k: 'rect', x: 24, y: 64, w: 12, h: 10, rx: 4, c: 'body' },
-        { k: 'rect', x: 42, y: 64, w: 12, h: 10, rx: 4, c: 'body' },
+        ...dumbbell([39, 72], { deg: 90, scale: 1.15 }),
+        { k: 'rect', x: 26, y: 62, w: 13, h: 14, rx: 4, c: 'body' },
+        { k: 'rect', x: 39, y: 62, w: 13, h: 14, rx: 4, c: 'body' },
         { k: 'text', at: [39, 46], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
-        { k: 'text', at: [39, 104], s: 'cup the top', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+        { k: 'text', at: [39, 104], s: 'by the handle', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
       ],
     },
     start: {
@@ -58,7 +59,7 @@ export default {
         { word: 'Chest\nup', part: 'chest', at: [142, 96] },
       ],
       // from the front: knees out over the toes, not caving in
-      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees over toes' }),
+      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees follow toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),

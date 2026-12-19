@@ -5,7 +5,7 @@
  * results (no source in sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add, joints } from '../figure.js';
-import { ghostPose, kneeInset } from '../figure-legs.js';
+import { ghostPose, kneeInset, tracksInset } from '../figure-legs.js';
 
 const FRONT = [140, 177];
 const BACK = [62, 168]; // back foot on its ball
@@ -30,7 +30,7 @@ export default {
   depth: 'back knee just above the floor',
   up: 'push the floor away through the front heel. Your feet stay where they are.',
   perSide: 'All reps on one leg, then switch.',
-  mistake: { fault: 'Chest folds forward', fix: 'chest tall, drop straight down', parts: ['back'] },
+  mistake: { fault: 'Chest folds forward', fix: 'chest tall; must fold? go lighter', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -38,7 +38,9 @@ export default {
   cards: {
     setup: {
       pose: start,
-      cues: [{ word: 'Back heel\nup', part: 'heel', side: 'far', at: [8, 120] }, { word: 'Arms long,\nat sides', part: 'hands', at: [124, 70] }],
+      cues: [{ word: 'Heel\nup', part: 'heel', side: 'far', at: [6, 150] }, { word: 'Arms long,\nat sides', part: 'hands', at: [124, 70] }],
+      // from above: the back foot steps straight back on its own hip-width track
+      extra: () => tracksInset(4, 34),
     },
     start: {
       pose: start,
@@ -54,7 +56,7 @@ export default {
         { word: 'Heel\ndown', part: 'heel', at: [155, 150] },
       ],
       // from the front: the knee follows the toes, it doesn't cave in
-      extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee over toes' }),
+      extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee follows toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),

@@ -13,12 +13,13 @@ import { lever, hangs, pivotMark } from '../figure-legs.js';
 const BENCH = { x0: 10, x1: 120, y: 140 };
 const HIP = [86, 129];
 // hands grip the seat beside the hips
-const seat = (near, far, more = {}) => ({ hip: HIP, lean: -6, head: 2, ...more, legs: { near, far }, arms: { near: arm([93, 134], 1), far: arm([90, 133], 1) } });
+const seat = (near, far, more = {}) => ({ hip: HIP, lean: -2, head: 2, ...more, legs: { near, far }, arms: { near: arm([93, 134], 1), far: arm([90, 133], 1) } });
 
-const top = seat(leg([165.5, 123], -75, -1), leg([161.5, 123], -75, -1));
-const low = seat(leg([128, 170], 12, -1), leg([124, 170], 12, -1));
-// the pad rides on the front of the lower shin; the lever pivots beside the knee
-const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.86), mul([d[1], -d[0]], 9)); };
+const top = seat(leg([165.5, 123], -95, -1), leg([161.5, 123], -95, -1));
+// toes pulled up toward the shins, so the pad stays on the shin, not the foot
+const low = seat(leg([128, 170], -14, -1), leg([124, 170], -14, -1));
+// the pad rides on the front of the shin just above the ankle; the lever pivots beside the knee
+const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.74), mul([d[1], -d[0]], 9)); };
 const pivot = (j) => add(j.near.knee, [1, 2]);
 
 const cards = {
@@ -26,7 +27,7 @@ const cards = {
     pose: low,
     cues: [
       { word: 'Knee lines up\nwith pivot', part: 'knee', at: [100, 44] },
-      { word: 'Pad on\nlower shin', part: 'shin', at: [146, 96] },
+      { word: 'Pad just\nabove ankle', part: 'shin', at: [140, 96] },
       { word: 'Grip the\nseat', part: 'hands', at: [8, 96] },
     ],
     extra: (j) => pivotMark(pivot(j), 'pivot', [146, 130]),
@@ -39,7 +40,7 @@ const cards = {
   top: {
     pose: top,
     depthAt: { x0: 150, x1: 196, y: 112 },
-    cues: [{ word: 'Squeeze\nthighs', part: 'thigh', at: [96, 84] }, { word: 'No snap\nat the top', part: 'knee', at: [122, 44] }],
+    cues: [{ word: 'Squeeze\nthighs', part: 'thigh', at: [96, 84] }, { word: 'No snap\nat the top', part: 'knee', at: [122, 44] }, { word: 'Sit tall,\nhips glued', part: 'hips', at: [8, 96] }],
     arrows: [{ a: [150, 174], b: [182, 134], bow: 14, label: 'up\n1 s', at: [194, 168], anchor: 'end' }],
   },
   down: {
@@ -59,11 +60,11 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  setup: 'Load the same plates on each weight peg. Sit with your knees in line with the pivot, the pad on your lower shins. Grip the seat.',
+  setup: 'Load plates on the attachment, 5-10 lb a side to start. Knees at the pivot, pad just above the ankles. Grip the seat.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',
-  mistake: { fault: 'Hips lift, weight swings', fix: 'hold the seat, lift slower', parts: ['hips'] },
+  mistake: { fault: 'Hips lift, weight swings', fix: 'hold the seat; hips lift? fewer plates', parts: ['hips'] },
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   kit: (j) => [...bench(BENCH), ...lever({ pivot: pivot(j), pad: pad(j.near), post: [BENCH.x1 - 6, 172], side: -1 })],

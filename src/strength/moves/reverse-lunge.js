@@ -22,10 +22,10 @@ export default {
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track, not behind the front foot.',
-  depth: 'back knee just above the floor, front shin about upright, knee over the toes',
-  up: 'push through the front heel and bring the back foot in beside it.',
+  depth: 'back knee hovers just above the floor (tap, never slam). Front shin about upright, knee in line with your toes',
+  up: 'push through the front heel, not the back toes, and bring the back foot in beside it.',
   perSide: 'All reps on one leg, then switch (or alternate legs once it feels steady).',
-  mistake: { fault: 'Step back too short', fix: 'step back further, front heel down', parts: ['heel'] },
+  mistake: { fault: 'Step back too short', fix: 'front heel down; lifts? step further back', parts: ['heel'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -60,12 +60,12 @@ export default {
         { word: 'Shin about\nupright', part: 'shin', at: [122, 140] },
       ],
       // from the front: the knee follows the toes, it doesn't cave in
-      extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee over toes' }),
+      extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee follows toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Push the\nfront heel', part: 'heel', at: [128, 150] }, { word: 'Stand\ntall', part: 'chest', at: [134, 56] }],
+      cues: [{ word: 'Push the\nfront heel', part: 'heel', at: [128, 150] }, { word: 'Stand\ntall', part: 'chest', at: [134, 56] }, { word: 'Back toes\nbalance', part: 'foot', side: 'far', at: [4, 60] }],
       arrows: [{ a: [158, 132], b: [158, 84], label: 'up\n1 s', at: [164, 100] }],
     },
     mistake: {

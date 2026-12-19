@@ -6,7 +6,7 @@
  * purpose (leg extension, leg curl, the tucked foot of a one-leg calf
  * raise). Same primitives and color roles as figure.js.
  */
-import { FLOOR, THICK, joints, blend, body, add, sub, mul, unit, lerp2, rad } from './figure.js';
+import { FLOOR, THICK, joints, blend, body, front, add, sub, mul, unit, lerp2, rad } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -124,17 +124,18 @@ export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost',
     if (ok) P.push({ k: 'line', pts: [[l.knee[0], l.knee[1] - 7], [l.toe[0], floor + 2]], w: 1.8, c: 'cyan', dash: [2.5, 2] });
   }
   P.push({ k: 'line', pts: [[x + 6, floor], [x + W - 6, floor]], w: 1, c: 'rule' });
-  P.push({ k: 'text', at: [cx, y + H - 4], s: label, size: 9, c: tone === 'amber' ? 'amber' : 'sub', anchor: 'middle', weight: 700 });
+  // a longer label ("knee follows toes") steps down a size so it stays inside the panel
+  P.push({ k: 'text', at: [cx, y + H - 4], s: label, size: label.length > 15 ? 8 : 9, c: tone === 'amber' ? 'amber' : 'sub', anchor: 'middle', weight: 700 });
   return P;
 }
 
 /**
- * Feet seen from above (top-left at x, y; 72 x 84, label just under): two hip-width "train
+ * Feet seen from above (top-left at x, y; w (72) x 84, label just under): two hip-width "train
  * tracks", the front foot on one and the back foot stepping straight back
  * on the other (never onto a tightrope behind the front foot).
  */
-export function tracksInset(x, y, { label = 'hip-width' } = {}) {
-  const W = 72;
+export function tracksInset(x, y, { label = 'hip-width', w = 72 } = {}) {
+  const W = w; // narrower (56) where an arrow needs the room beside it
   const H = 84;
   const cx = x + W / 2;
   const foot = (fx, fy, c) => ({ k: 'cap', a: [fx, fy + 12], b: [fx, fy], w: 8, c });
@@ -146,6 +147,21 @@ export function tracksInset(x, y, { label = 'hip-width' } = {}) {
   for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 68], [cx + s * 10, y + 76]], w: 1.6, c: 'cyan' });
   P.push({ k: 'text', at: [cx, y + H - 1], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
+}
+
+/**
+ * A folded towel on the hips under a hip-thrust bar or dumbbell: a short
+ * padded strip lying on the belly side of the hips (r out from the hip
+ * joint, the body's surface), so a beginner sees the pad, not bare bar on bone.
+ */
+export function towel(j, r = 13) {
+  const f = front(j);
+  const along = unit(sub(j.shoulder, j.hip));
+  const c = add(j.hip, mul(f, r));
+  const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
+  // on the belly side of the hips, longer than the bar end is wide so it shows past it
+  return [{ k: 'poly', pts: [corner(-12, -3.5), corner(22, -3.5), corner(22, 3.5), corner(-12, 3.5)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-12, 0), corner(22, 0)], w: 1, c: 'kit' }];
 }
 
 /** A cyan ring on the attachment's pivot, with its name: "line your knee up with this". */

@@ -8,7 +8,7 @@
  * poses are shared with the dumbbell hip thrust (db-hip-thrust.js).
  */
 import { bench, ezEnd, leg, arm, blend, add, front, mul } from '../figure.js';
-import { ghostPose, wall } from '../figure-legs.js';
+import { ghostPose, wall, towel } from '../figure-legs.js';
 
 export const BENCH = { x0: 8, x1: 46, y: 143 };
 const FEET = { near: leg([128, 177], 0, -1), far: leg([124, 177], 0, -1) };
@@ -26,13 +26,13 @@ export const sit = thrust([62, 168], -10, [76, 165], { head: 5 });
 export const repCards = {
   start: {
     pose: low,
-    say: 'Hips down near the floor, the bench edge just below your shoulder blades, chin tucked.',
-    cues: [{ word: 'Edge under\nshoulder blades', part: 'shoulder', at: [6, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 140] }],
+    say: 'Hips down, bench edge just under your shoulder blades. Feet hip-width, set so your shins are upright at the top.',
+    cues: [{ word: 'Edge under\nshoulder blades', part: 'shoulder', at: [6, 92] }, { word: 'Feet: shins\nupright on top', part: 'foot', at: [96, 60] }],
   },
   top: {
     pose: top,
     depthAt: { x0: 34, x1: 136, y: 116 },
-    cues: [{ word: 'Chin\ntucked', part: 'head', at: [6, 82] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [76, 44] }, { word: 'Shins\nupright', part: 'shin', at: [148, 120] }],
+    cues: [{ word: 'Ribs down,\ntuck tailbone', part: 'chest', at: [6, 70] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [100, 44] }, { word: 'Shins\nupright', part: 'shin', at: [148, 120] }],
     arrows: [{ a: [150, 104], b: [150, 56], label: 'up\n1 s', at: [194, 72], anchor: 'end' }],
   },
   down: {
@@ -49,19 +49,23 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bench long side against a wall. Sit with your back to it. Lift the bar over your legs onto your hip crease, a towel under it.',
-  depth: 'body flat from knees to shoulders, not arched past it',
-  up: 'drive through your heels until your body is flat from knees to shoulders. Squeeze your glutes.',
+  setup: 'Bench long side against a wall. Sit, back to it. Lift the bar (don\'t roll it) onto a folded towel on your hips.',
+  depth: 'knees, hips and shoulders in one line, no higher',
+  up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
-  mistake: { fault: 'Low back arches', fix: 'chin tucked, stop when flat', parts: ['back'] },
+  mistake: { fault: 'Low back arches', fix: 'ribs down; stop at a straight line', parts: ['back'] },
   supports: [],
   sources: [],
   kit: benchKit,
-  hold: (j) => ({ near: ezEnd(onHips(j, 15)), far: [] }),
+  hold: (j) => ({ near: [...towel(j), ...ezEnd(onHips(j, 18))], far: [] }),
   cards: {
+    // getting in is the hard part: the bar goes on (on a towel) while sitting, then the back goes onto the edge
     setup: {
-      pose: sit,
-      cues: [{ word: 'Bar lifted\nonto hip crease', part: 'hands', at: [100, 92] }, { word: 'Back to\nthe bench', part: 'back', at: [52, 48] }],
+      pose: low,
+      frames: [
+        { pose: sit, say: 'Sit, bar on a towel on your hips' },
+        { pose: low, say: 'Shoulder blades on the bench edge' },
+      ],
     },
     ...repCards,
     mistake: {

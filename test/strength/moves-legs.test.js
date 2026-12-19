@@ -104,7 +104,13 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.match(m.setup, /against a wall/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
-  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar over your legs/, 'small plates won\'t roll over the thighs');
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar \(don't roll it\) onto a folded towel/, 'small plates won\'t roll over the thighs; the curved bar sits on a pad');
+  // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
+  for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
+    const f = MOVES[id].cards.setup.frames;
+    assert.ok(f && /towel/.test(f[0].say) && /bench edge/.test(f[1].say), `${id}: two-step set-up, towel then the edge`);
+    assert.ok(scene(MOVES[id], 'setup').some((p) => p.k === 'poly' && p.stroke === 'kit'), `${id}: the towel is drawn`);
+  }
 });
 
 test('split squat 1½ keeps the plain version\'s stance and shows the path: half up, down, all the way up', () => {

@@ -17,8 +17,9 @@ const prone = (near, far, more = {}) => ({ face: -1, hip: [96, 129], lean: -90, 
 // as far as the pad allows: the heels well past vertical, toward the glutes
 const curled = prone(leg([118, 95], -30, 1), leg([122, 95], -30, 1));
 const straight = prone(leg([175, 132], 80, 1), leg([171, 132], 80, 1));
-// the pad sits on the backs of the ankles; the lever pivots beside the knee
-const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.86), mul([d[1], -d[0]], 9)); };
+// the pad sits on the back of the lower calf, just above the heel (not on the
+// Achilles tendon); the lever pivots beside the knee
+const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.76), mul([d[1], -d[0]], 9)); };
 const pivot = (j) => add(j.near.knee, [0, 3]);
 
 const cards = {
@@ -26,15 +27,15 @@ const cards = {
     pose: straight,
     cues: [
       { word: 'Knees line up\nwith pivot', part: 'knee', at: [100, 48] },
-      { word: 'Pad on\nback of ankles', part: 'heel', at: [96, 92] },
+      { word: 'Pad just\nabove heels', part: 'shin', at: [110, 92] },
       { word: 'Hold the\nbench', part: 'hands', at: [8, 100] },
     ],
     extra: (j) => pivotMark(pivot(j), 'pivot', [146, 166]),
   },
   start: {
     pose: straight,
-    say: 'Legs long, hips pressed into the pad, hands holding the bench.',
-    cues: [{ word: 'Hips\npressed down', part: 'hips', at: [84, 92] }, { word: 'Hold the\nbench', part: 'hands', at: [8, 100] }],
+    say: 'Legs long. Brace, press your hips and belly into the pad, hands holding the bench.',
+    cues: [{ word: 'Hips, belly\ninto the pad', part: 'hips', at: [84, 88] }, { word: 'Brace,\nhold bench', part: 'hands', at: [8, 100] }],
   },
   top: {
     pose: curled,
@@ -60,11 +61,11 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Same plates on both weight pegs. Lie face down, kneecaps just off the end (knees in line with the pivot), pad on your ankles.',
+  setup: 'Move the pad to its curl spot. Load plates on the attachment, light to start. Lie face down, knees at the pivot, pad above the heels.',
   depth: 'heels up as far as the pad allows, hips still down',
   up: 'curl your heels up as far as the pad allows, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again, plates not resting.',
-  mistake: { fault: 'Hips lift off the pad', fix: 'hips down, lighter plates', parts: ['hips'] },
+  mistake: { fault: 'Hips lift off the pad', fix: 'hips down; hips lift? fewer plates', parts: ['hips'] },
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   kit: (j) => [...bench(BENCH), ...lever({ pivot: pivot(j), pad: pad(j.near), post: [BENCH.x1 - 6, 172] })],
