@@ -55,3 +55,6 @@ Moving lines into a collapsed section dropped two answers testers had before (re
 
 ## Separating hue isn't the same as separating attention (Dec 19, round 13)
 I moved zone 4 away from amber by hue and the test passed, but the new lemon yellow became the brightest block on the night screen and a new rider still half-read it as a caution. A colour check should also ask which element draws the eye first, and whether that element is the instruction.
+
+## A verdict word costs more than the number it sits on (Dec 19, round 14)
+"Easy ride as planned" was chosen by largest share, so 55% in and 46% over earned "as planned". A new rider stopped reading at the verdict. When a rule picks a verdict word without a sourced threshold, state the numbers and leave the verdict out.
