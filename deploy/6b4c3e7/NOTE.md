@@ -4,5 +4,5 @@ Show one zone on Focus and lead drift with the action. Look at screens: focus, r
 
 Range: 1c7d14a..6b4c3e7 (1 commit)
 
-- focus (day): middle, 3.3% of pixels
+- focus (day): middle, 3.2% of pixels
 - rest (day): middle, 3.1% of pixels
