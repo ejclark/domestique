@@ -1,0 +1,99 @@
+{
+  "before": "c941e506c00fb8b9464ae32da0a66eed4b01af3e",
+  "after": "d1a998a8ac89ff55162a7cb274967adc8fc18b6f",
+  "paths": 15,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/strength.md",
+      "test/acceptance/strength.test.js",
+      "test/strength/library.test.js",
+      "test/strength/page.test.js",
+      "test/strength/words.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 12912,
+    "total": 12998
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 843526,
+      "strong": 311507,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 47,
+        "x1": 747,
+        "y1": 1687
+      }
+    }
+  ],
+  "kept": [
+    "strength-day:changed"
+  ]
+}

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d1a998a",
+    "at": "2026-12-19T19:54:07.831Z",
+    "run": "50532385492",
+    "note": "Put today first on the strength page: big first lift, then Start. Look at screens: strength."
+  },
+  {
     "sha": "c941e50",
     "at": "2026-12-19T19:52:54.562Z",
     "run": "50532291884",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:16:28.354Z",
     "run": "50528544211",
     "note": "Ask one first question on the start screen, then one setup screen. Look at screens: start, start (night), stopped, stopped (night), summary, summary (night), settings, settings (night)."
-  },
-  {
-    "sha": "2e1726b",
-    "at": "2026-12-19T19:14:57.532Z",
-    "run": "50528415809",
-    "note": "Add ring gauges, a bento layout and product-line moods. Nothing to rate: no screen or spoken line differs."
   }
 ]
