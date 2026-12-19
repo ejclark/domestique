@@ -4,7 +4,7 @@
  * picture can be trusted and says what every beginner in the judging round
  * was missing: set-up, how deep, the way up with its tempo, only the cues
  * that apply to each card, and a Don't card that names the fault and the
- * fix. Geometry: limbs never stretch, hands and feet land where the pose
+ * fix (and the looping demo shows the same working muscle). Geometry: limbs never stretch, hands and feet land where the pose
  * puts them, feet stand on the floor or the bench, and lift-specific
  * positions (bar over mid-foot, back knee near the floor, forearm upright).
  */
@@ -160,6 +160,17 @@ test('lime marks only muscles the library says the lift works, never on the set-
     assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'lime'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
     assert.ok(!scene(MOVES[id], 'setup').some((p) => p.c === 'lime'), `${id} set-up has no lime`);
     if (MOVES[id].cards.finish) assert.ok(!scene(MOVES[id], 'finish').some((p) => p.c === 'lime'), `${id} finish has no lime`);
+  }
+});
+
+test('the looping demo shows the same working muscles as the still cards it passes through (calves, delts, arms, back)', () => {
+  const lime = (m, id, mode) => scene(m, id, { mode }).filter((p) => p.c === 'lime');
+  for (const id of ids) {
+    const m = MOVES[id];
+    assert.equal(lime(m, 0, 'demo').length, lime(m, 'start', 'full').length, `${id}: demo at the start`);
+    assert.equal(lime(m, 1, 'demo').length, lime(m, farCard(m), 'full').length, `${id}: demo at the ${farCard(m)}`);
+    assert.equal(lime(m, farCard(m), 'demo').length, lime(m, farCard(m), 'full').length, `${id}: the still demo (reduced motion)`);
+    assert.ok(lime(m, 0.5, 'demo').length > 0, `${id}: mid-rep`);
   }
 });
 

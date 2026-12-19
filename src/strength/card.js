@@ -21,7 +21,8 @@
  *
  * Modes: 'full' (the technique sheet: cues and caption), 'thumb' (today's
  * list: picture only, bigger arrow words), 'demo' (the set screen: figure,
- * depth line and arrow, no title). A number 0..1 instead of a card id is a
+ * depth line and arrow, no title; a card's lime muscle marks from its
+ * extra stay, its insets and notes don't). A number 0..1 instead of a card id is a
  * frame of the rep, start (0) to bottom (1), for the looping demo.
  */
 import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
@@ -235,6 +236,7 @@ export function scene(move, id, { mode = 'full' } = {}) {
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
+  else if (card.extra && key !== 'setup') P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
   const words = []; // arrow words: placed with the figure, kept at their size
