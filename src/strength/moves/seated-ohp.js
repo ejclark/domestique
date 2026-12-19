@@ -44,7 +44,7 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad all the way up (85°), seat one notch up (10°). Kick one up, then the other. First time: practice at 5 lb.',
+  setup: 'Back pad all the way up (85°), seat one notch up (10°). Kick one up, then the other. First set at 5 lb to practice.',
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press to straight arms. Once the dumbbells pass your forehead, move your head forward a little.',
   down: 'lower to chin height or just below, forearms upright. Stop while you could still do 2-3 more good reps.',

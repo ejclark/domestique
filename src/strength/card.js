@@ -84,7 +84,7 @@ export const FULL_H = PIC + CAP_LINES * LINE + 10;
  */
 export const BAIL = {
   press: 'lower them to your chest, hold them tight, knees up, rock up to sitting.',
-  skull: 'bend your elbows, bring the bar to your chest, not your face.',
+  skull: 'push your elbows forward and lower the bar to your chest, like a close-grip press.',
   overhead: 'lower to your shoulders, then your thighs.',
   hinge: 'bend your knees and set the weight down; never round your back to finish.',
 };

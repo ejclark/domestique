@@ -137,7 +137,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.match(m.cards.start.say, /elbows about 45° from your sides/);
     assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
-    assert.match(m.setup, /First time: practice at 5 lb\./, `${id}: practice the way in and out light first (r5)`);
+    assert.match(m.setup, /First set at 5 lb to practice\./, `${id}: one light practice set, then the start weight (r6)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
     assert.match(m.finish, /hold them tight, knees up, rock up to sitting/, `${id}: how to roll up holding two dumbbells (r5)`);
     // r5: the dumbbell on the knee is drawn in front (not hidden behind the thigh or forearm), halo and all
@@ -152,14 +152,14 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
   assert.match(MOVES['db-bench'].setup, /^Back pad and seat flat\./);
   const pad = MOVES['incline-press'].kit().find((p) => p.k === 'cap');
   assert.ok(Math.abs((Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI - 30) < 3, 'the back pad is drawn at about 30°');
-  assert.match(MOVES['incline-press'].setup, /^Back pad 3rd notch up from flat \(30°\), seat one notch up \(10°\)/, 'bench settings as notches (r5)');
+  assert.match(MOVES['incline-press'].setup, /^Back pad 2nd notch up from flat \(30°\), seat one notch up \(10°\)/, 'bench settings as notches: 15° is the 1st (r6)');
   const seat = MOVES['incline-press'].kit().find((p) => p.k === 'poly');
   assert.ok(seat && seat.pts[0][1] < seat.pts[1][1] - 8, 'the seat is drawn tilted up at the front (10°)');
 });
 
 test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Kick one up, then the other\. First time: practice at 5 lb\./);
+  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Kick one up, then the other\. First set at 5 lb to practice\./);
   assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
   // r5: the kick is one full-size picture: the near knee up, its dumbbell standing on it, drawn over the body
   assert.ok(!m.cards.setup.frames && m.cards.setup.title === 'Get in');
@@ -193,8 +193,8 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   assert.ok(start.some((p) => p.k === 'text' && p.s === 'inner bends') && !start.some((p) => p.k === 'text' && /clips/.test(p.s)), 'the grip panel: inner bends, no clips at an empty bar');
   assert.doesNotMatch(m.setup + m.finish + m.cards.start.say, /clips/i);
   assert.match(m.cards.start.say, /inner bends \(closest to the middle\); outer if elbows ache/);
-  assert.match(m.setup, /^Back pad flat\. Sit, bar held on your chest\. Lie back, then press it up\. First time: practice with the empty bar\./);
-  assert.match(m.finish, /bar to your chest\. Hold it there and sit up/);
+  assert.match(m.setup, /^Back pad flat\. Sit, bar held on your chest\. Lie back, then press it up\.$/);
+  assert.match(m.finish, /lower the bar to your chest, like a close-grip press\. Hold it there and sit up/, 'never back across the face (coach r6)');
   assert.equal(m.mistake.fix, 'elbows point up, no wider than hands');
   assert.equal(m.tooHeavy, 'elbows flare or upper arms move: use two 10 lb dumbbells instead.');
   assert.match(m.up, /Stop while you could still do 2-3 more good reps\./);
@@ -211,12 +211,12 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
 test('round 4: overhead triceps, fixed dumbbell only, in and out straight up and down in front, never swung across the face', () => {
   const m = MOVES.triceps;
   assert.doesNotMatch(m.setup + m.finish, /SelectTech|adjustable|dial/, 'fixed dumbbells only');
-  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Press it up in front of your face\. First time: practice with 5 lb\./);
+  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Press it up in front of your face\.$/);
   assert.equal(m.tooHeavy, 'elbows flare or your back arches: use the 5 lb dumbbell.');
   assert.match(m.cards.start.say, /Palms flat under the top end, thumbs around the handle/);
-  assert.match(m.depth, /If it touches the pad, set the pad one notch down/);
+  assert.match(m.depth, /if it touches the back pad, lower the back pad one notch \(75°\)/);
   assert.match(m.up, /Stop while you could still do 2-3 more good reps\./);
-  assert.match(m.finish, /straight down in front to your chest; never swing it across your face/);
+  assert.match(m.finish, /lower it to your chest with your arms nearly straight, a forearm length from your face/);
   assert.match(m.depth, /forearms about level/);
   assert.match(m.setup + m.cards.start.say, /ribs down/i);
   const pad = m.kit().find((p) => p.k === 'cap');

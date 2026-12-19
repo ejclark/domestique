@@ -50,7 +50,7 @@ export default {
   short: 'Incline press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad 3rd notch up from flat (30°), seat one notch up (10°). Lie back as knees push them up. First time: practice at 5 lb.',
+  setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Lie back as knees push them up. First set at 5 lb to practice.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',
   finish: 'Lower them to your chest, hold them tight, knees up, rock up to sitting; they land on your thighs. Never drop them out to the sides.',

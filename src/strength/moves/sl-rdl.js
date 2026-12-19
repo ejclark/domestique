@@ -61,7 +61,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'First time: practice with the dial on 5 lb. Weight on the standing heel. Stop while you could still do 2-3 more good reps.',
+      say: 'First set: no dumbbell, fingertips on a wall. Weight on the standing heel. Stop with 2-3 good reps left.',
       cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 152] }, { word: 'Standing\nknee soft', part: 'knee', at: [128, 110] }],
       arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n2 s', at: [30, 62] }],
     },

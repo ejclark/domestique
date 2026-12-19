@@ -284,7 +284,7 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     const m = MOVES['ez-hip-thrust'];
     // first session: bar + 10 a side, so the step down is the empty bar; a practice line on the scary lift
     assert.match(m.tooHeavy, /take off the 10s and use the empty 20 lb bar/);
-    assert.match(m.cards.start.say, /^First time: practice with the empty bar\. Pad edge just under your shoulder blades/);
+    assert.match(m.cards.start.say, /^First set with the empty bar to practice\. Pad edge just under your shoulder blades/);
     assert.match(m.setup, /wheels against a wall/);
     // set-up step 1 draws the bar on the thighs, above where it sits on the hips
     const f = m.cards.setup.frames[0];
@@ -312,7 +312,7 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
     assert.match(m.cards.setup.frames[1].say, /right foot back/);
-    assert.match(m.cards.start.say, /^First time: practice with the lightest dial/);
+    assert.match(m.cards.start.say, /^First set: no dumbbells, hand on a wall/);
     // "front knee over the middle of your foot": the shin tilts forward at the bottom, the knee near mid-foot
     const b = joints(m.cards.bottom.pose);
     const tilt = (Math.atan2(b.near.knee[0] - b.near.ankle[0], b.near.ankle[1] - b.near.knee[1]) * 180) / Math.PI;

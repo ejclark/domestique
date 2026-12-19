@@ -46,7 +46,7 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad on the 4th notch up from flat (45°), as for the chest-supported row. Lie chest-down; lift one, then the other.',
+  setup: 'Back pad on the 3rd notch up from flat (45°), as for the chest-supported row. Lie chest-down; lift one, then the other.',
   depth: 'arms out wide, hands about level with your back',
   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
   down: 'lower slowly until the dumbbells hang under your shoulders again.',

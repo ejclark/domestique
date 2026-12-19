@@ -81,7 +81,7 @@ export default {
     ...repCards,
     start: {
       ...repCards.start,
-      say: 'First time: practice with the empty bar. Pad edge just under your shoulder blades, hands just outside your hips.',
+      say: 'First set with the empty bar to practice. Pad edge just under your shoulder blades, hands just outside your hips.',
       cues: [...repCards.start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
     },
     finish: {

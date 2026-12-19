@@ -53,10 +53,10 @@ export default {
   scale: 0.88,
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad all the way up (85°), seat one notch up (10°). Press it up in front of your face. First time: practice with 5 lb.',
-  depth: 'forearms about level behind your head. If it touches the pad, set the pad one notch down',
+  setup: 'Back pad all the way up (85°), seat one notch up (10°). Press it up in front of your face.',
+  depth: 'forearms about level behind your head. if it touches the back pad, lower the back pad one notch (75°)',
   up: 'straighten the elbows until it is overhead; elbows point up. Stop while you could still do 2-3 more good reps.',
-  finish: 'Straighten your arms overhead, then lower it straight down in front to your chest; never swing it across your face.',
+  finish: 'Straighten your arms overhead, then lower it to your chest with your arms nearly straight, a forearm length from your face.',
   tooHeavy: 'elbows flare or your back arches: use the 5 lb dumbbell.', // the start is the 8 lb fixed one
   mistake: { fault: 'Elbows flare out wide', fix: 'elbows point up, shoulder-width', parts: [] },
   supports: [SEAT],

@@ -91,7 +91,7 @@ test('chest-supported row: the chest stays on the pad through the rep, and leave
   // set up (fix list r4): step 2, chest on the pad lifting the first dumbbell, is the big figure; step 1 a small panel
   assert.equal(m.cards.setup.pose.lean, 45, 'set up: the big figure is already on the pad');
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'stand behind'), 'set up: step 1, standing behind the seat, in its panel');
-  assert.match(m.setup, /^Back pad on the 4th notch up from flat \(45°\), seat flat/, 'back pad as a notch (fix list r5)');
+  assert.match(m.setup, /^Back pad on the 3rd notch up from flat \(45°\), seat flat/, 'back pad as a notch (fix list r5)');
   assert.ok(scene(m, 'top').some((p) => p.k === 'text' && p.s === 'stops here'), 'the dashed line is named: elbow stops here');
   assert.match(m.setup, /45°/);
   assert.match(m.setup, /head clear/);
@@ -171,7 +171,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
   assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
-  assert.match(m.cards.start.say, /^First time: practice with the dial on 5 lb/);
+  assert.match(m.cards.start.say, /^First set: no dumbbell, fingertips on a wall/);
 });
 
 test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {
@@ -275,7 +275,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40 && Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12, 'top: arms out wide, about level');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the Start card also shows it from the side');
   assert.ok(m.cards.top.cues.some((q) => /Out wide,\nnot back/.test(q.word)), 'out wide, not back');
-  assert.match(m.setup, /4th notch up from flat \(45°\)/, 'back pad as a notch');
+  assert.match(m.setup, /3rd notch up from flat \(45°\)/, 'back pad as a notch');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
   assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');
@@ -304,7 +304,7 @@ test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, kn
   const rdl = MOVES['ez-rdl'];
   assert.ok(scene(rdl, 'bottom').some((p) => p.k === 'text' && p.s === 'at hip height'), 'ez-rdl bottom: the phone side-check');
   assert.match(rdl.depth, /^most people stop around the knee/);
-  assert.match(rdl.cards.start.say, /^First time: practice with the empty bar/);
+  assert.match(rdl.cards.start.say, /^First set with the empty bar to practice/);
   assert.ok(scene(rdl, 'setup').some((p) => p.k === 'text' && p.s === 'outer bends'), 'ez-rdl: hands on the outer bends');
   assert.ok(!/3 s/.test(MOVES['ez-rdl'].cards.start.say));
 });
