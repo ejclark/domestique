@@ -124,6 +124,26 @@ Rubric and today's score (12 of 27) are in [brand-rubric.md](brand-rubric.md). R
 | B8 | **A signature sound**: one chime that means "ready" and "record", used nowhere else | R2, R8 | Low-medium | S | Sounds count as brand assets (Romaniuk); fits a voice-led app |
 | B9 | **Logo test when the time comes**: show candidates without the name beside Strava's and Peloton's marks and ask which app each is | R2 | Later | S | Fame and uniqueness test, before Eric picks |
 
+## Brand ideas: content and identity (Eric, Dec 19: "ideate on more ways to build the brand")
+Each idea was dreamed up, wargamed against the rubric in [brand-rubric.md](brand-rubric.md), and kept only for its useful piece. The brand's truth to build from: a domestique is the teammate who works for the leader, and here the rider is the leader. It shelters you, sets the pace, speaks only when it counts, and backs every word.
+
+| # | Idea | Raises | Cost | Wargame and verdict |
+|---|---|---|---|---|
+| C1 | **Ride art share card.** Indoor rides have no map to show off, so the ride's own shape is the art: the power trace drawn as wind streaks in zone colors, with the Echelon mark, date, effort word and what it trained | R7, R2 | M | Strava's route art and orange screens spread on social feeds, and its recap drew 2.6M shares. Risk: pretty but empty. Fix: every line on the card is a real number from the ride. **Keep, top pick** |
+| C2 | **Fixed opening and closing voice lines**, plain and the same every ride (e.g. "Rolling. I'll call the changes." and "Ride done. Your summary is ready.") | R2, R5 | S | A spoken phrase heard every ride becomes a sound asset. Risk: corny; NN/g found playful copy cost trust in serious fields. Fix: matter-of-fact wording, no jokes. **Keep, cheap** |
+| C3 | **Ride titles in the brand's voice**, made from the story ("Six hard efforts at threshold", "90 steady minutes, low drift") | R5, R7 | S (after top idea 3) | Gives history, summary and share card a headline. Risk: generic. Fix: built only from the ride's facts. **Keep** |
+| C4 | **"Why Domestique" screen** under More: what a domestique does, the three promises (sets your pace, speaks only when it counts, every cue sourced) and where sources live | R1, R6 | S | Rapha built on a true story about the sport; this is ours. Risk: nobody opens it. Fix: link it from the tagline and the source taps. **Keep, cheap** |
+| C5 | **Show mode** for demos: a 60-second guided Simulate ride with voice, made for handing the phone to a coworker | R7, R1 | S-M | Eric shows Domestique to coworkers; today Simulate starts cold. Risk: a demo path that rots. Fix: it runs the real ride code on scripted data, like Simulate does now. **Keep** |
+| C6 | **"Pulls" for hard efforts on free rides** ("6 pulls, the last one 8% down") | R2, R5 | S (with top idea 3) | A word that's true to the name gives a verbal asset. Risk: jargon to a new rider breaks "name things by what they do". Fix: "6 hard efforts (pulls)" until testers show it reads. **Keep, test first** |
+| C7 | **Field notes**: the sourced facts library published as short notes on the site (e.g. why heart rate lags a 30-second sprint), the same text the voice uses | R6, R1 | M (writing) | Rapha's films and magazine are content as brand; ours is sourced know-how, which matches Eric's ask to learn in the saddle. Risk: content upkeep. Fix: generate from `sources.js` entries, one note per fact. **Keep, later** |
+| C8 | **Paceline rotation in group ride**: riders take turns "on the front"; the app says whose turn it is and tracks each rider's pulls | R1, R2 | M-L (stage 3) | The name, the mark and the feature become one idea. Zwift grew from the group riding its founder missed. **Keep for stage 3** |
+| C9 | **Month and year recap** ("Your year in the wind") from ride history | R7 | M (needs T3) | Strava's Year in Sport: 2.6M shares in 2024. **Keep, after history** |
+
+Dropped after wargaming:
+- **A mascot or cartoon rider** (Duolingo-style). Playful characters cost trust in serious fields (NN/g), and it adds an asset instead of strengthening the core.
+- **The logo as a live on-target light.** It would show on-target twice. Revisit only if it replaces an existing indicator.
+- **Merch, social accounts, an influencer roster.** Need accounts and money; Eric's call, not a build item.
+
 ## Not a fit (now)
 ERG trainer control (Peloton resistance isn't app-controllable), routes and virtual worlds (Zwift, Rouvy), recovery and readiness scores (need 24/7 or morning HRV: WHOOP [8], Garmin), leaderboards and live classes.
 
@@ -137,6 +157,7 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 
 ## Changelog
 - v1 (Dec 19): first ranking.
+- v1.5 (Dec 19): brand ideas C1-C9 after wargaming; three dropped.
 - v1.4 (Dec 19): added the Brand section (B1-B9) and docs/brand-rubric.md at Eric's ask.
 - v1.3 (Dec 19): folded in the builder's earlier sweep (/mnt/project-files/domestique-scorecard/feature-map-draft.md): live load vs your typical ride (6a), interval stars (add-on to idea 3), drink reminder (14a). Top 5 unchanged. Wahoo RGT closed Oct 2023, so it isn't a reference.
 - v1.2 (Dec 19): deeper pass on the top items confirmed specs (CTL 42 days; offset compensation in the Cycling Power Profile). Top 5 unchanged, so the research pass stops here until the builder or Eric adds a question.
