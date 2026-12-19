@@ -159,6 +159,11 @@ body[data-ready="true"] .echelon .r3 { animation-delay: -0.8s; }
 
 @media (prefers-reduced-motion: reduce) {
   body[data-riding="true"][data-view="focus"] .tile.is-hero::after, .echelon .rot { animation: none; }
+  /* still, the mark matches the app icon: the paceline with the rider in front lit lime (it was four bars stacked into one) */
+  .echelon .r0 { transform: none; fill: var(--lime); }
+  .echelon .r1 { transform: translate(-14px, 17px); fill: var(--cyan); }
+  .echelon .r2 { transform: translate(-28px, 34px); fill: var(--cyan); opacity: 0.62; }
+  .echelon .r3 { transform: translate(-42px, 51px); fill: var(--cyan); opacity: 0.34; }
 }
 
 /* The number sits low in the arc, under the inner rings' crowns, with the

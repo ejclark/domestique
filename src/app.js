@@ -36,6 +36,7 @@ import { zoneOf } from './zone-style.js';
 import { bandOf } from './plan.js';
 import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
+import { Laps, lapLine } from './laps.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -154,6 +155,7 @@ function tick() {
   stats.add({ t: now, ...live });
   chart.push(live);
   const { phase, cue, dir } = coach.update(now, live);
+  if (phase !== 'stopped') laps.add(live); // moving seconds only
   workout.tick({ now, live, phase });
   const v = coach.mode === 'hr' ? live.hr : live.watts;
   coach.settling = coach.isSettling(now, phase === 'stopped' ? null : coach.zoneOf(v), v); // against a step change's new band
@@ -199,6 +201,19 @@ function factsEngine(s) {
   }
 }
 
+/** Laps: a tap closes the lap being ridden, says how it went and starts the next (laps.js). */
+let laps = new Laps();
+function markLap() {
+  if (!riding) return;
+  const lap = laps.mark();
+  if (!lap) return;
+  const line = lapLine(lap);
+  note('lap', { text: line, lap: lap.n, ms: lap.ms, watts: lap.watts, hr: lap.hr });
+  voice.say(line, 'step');
+  buzz('tick');
+  $('lap').textContent = `Lap ${laps.done.length + 1}`;
+}
+
 /** Lab engine: a new best said as it happens (records.js), against saved bests (Simulate: pretend ones). */
 let records = new RecordWatch();
 function recordsEngine(s) {
@@ -235,6 +250,8 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
   records = new RecordWatch(demo ? SIM_BESTS : loadBests(localStorage));
+  laps = new Laps();
+  $('lap').textContent = 'Lap';
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = 'Hold to stop';
@@ -296,7 +313,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage) });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all() });
   $('sum-story').innerHTML = summaryHtml(sum);
   if (!demoRide) saveBests(localStorage, sum.bests);
   if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));
@@ -452,6 +469,7 @@ async function main() {
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();
+  $('lap').addEventListener('click', markLap);
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));

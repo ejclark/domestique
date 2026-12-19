@@ -549,3 +549,7 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-band::before { content: 'THIS STEP\2019S TARGET'; }
 .effort-bar .track { display: none; }
 .effort-btn .effort-u { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; margin-top: 2px; opacity: 0.8; }
+/* Lap beside Hold to stop: a tap, no hold, since an extra lap costs nothing */
+body[data-riding="true"] .controls { grid-template-columns: minmax(96px, 1fr) 2fr; }
+body[data-riding="true"] .controls .lap { min-height: 72px; font-size: 17px; font-weight: 800; letter-spacing: 0.06em; border-radius: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); touch-action: manipulation; }
+body[data-riding="true"] .controls .lap:active { transform: scale(0.96); }

@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#040a16">
   <title>Domestique</title>
+  <meta name="description" content="A voice ride coach for your phone: power and heart rate zones at a glance, spoken cues, and an honest after-ride story.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Domestique">
+  <meta property="og:title" content="Domestique: rides beside you, speaks when it counts">
+  <meta property="og:description" content="A voice ride coach for your phone: power and heart rate zones at a glance, spoken cues, and an honest after-ride story.">
+  <meta property="og:url" content="https://ejclark.github.io/domestique/">
+  <meta property="og:image" content="https://ejclark.github.io/domestique/icons/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="The Domestique mark: four slanted riders in a paceline, the one in front lit lime, on navy">
+  <meta name="twitter:card" content="summary">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -191,6 +202,7 @@
     <canvas id="chart" class="chart ride-only"></canvas>
 
     <section class="controls">
+      <button id="lap" class="lap ride-only" aria-label="Mark a lap">Lap</button>
       <button id="start" class="start">Start ride</button>
       <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
     </section>

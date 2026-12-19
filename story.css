@@ -186,3 +186,9 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .story .st-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); }
 /* the next step's target, dashed, in its last 15 s */
 :root .trace-svg.zb rect.zb-next[data-m] { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 4; }
+/* after-ride laps */
+.sm-laps { margin-top: 12px; }
+.sm-laps table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; margin-top: 4px; }
+.sm-laps th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
+.sm-laps td { padding: 5px 6px; border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+.sm-laps tr[data-best="true"] td { font-weight: 800; color: var(--ok); }

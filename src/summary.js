@@ -7,6 +7,7 @@
  * power levels, and best efforts on mean-maximal power. Garmin's 0 to 5
  * training effect is their own model, so it isn't imitated.
  */
+import { lapsHtml } from './laps.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
@@ -144,7 +145,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [] }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [] }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
   const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
@@ -156,6 +157,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const steady = steadyRide({ power, heart, movingMs, driftPct });
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   return {
+    laps,
     steady,
     effort: effortWord(ifactor),
     moving: clock(movingMs),
@@ -278,5 +280,5 @@ export function summaryHtml(s) {
     : '';
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
-  return `${head}${load}${hard}${numbers}${zones}${bests}${notes}`;
+  return `${head}${load}${hard}${numbers}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }
