@@ -1,0 +1,97 @@
+{
+  "before": "1c7d14ac62b61e87b9c6f70d72df6a249e0cb7cb",
+  "after": "6b4c3e758b888554ef58a86566942c7ebb6bc45d",
+  "paths": 10,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/acceptance/r2-1a.test.js",
+      "test/acceptance/r5-b.test.js",
+      "test/acceptance/w2.test.js",
+      "test/acceptance/x4.test.js",
+      "test/zone-bars-key.test.js",
+      "test/zone-bars.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 10479,
+    "total": 10566
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": true,
+      "changed": 2492,
+      "box": {
+        "x0": 59,
+        "y0": 243,
+        "x1": 710,
+        "y1": 1541
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 109068,
+      "box": {
+        "x0": 24,
+        "y0": 571,
+        "x1": 755,
+        "y1": 1019
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 106283,
+      "box": {
+        "x0": 24,
+        "y0": 607,
+        "x1": 755,
+        "y1": 1075
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "start-day:changed",
+    "focus-day:changed",
+    "rest-day:changed"
+  ]
+}
