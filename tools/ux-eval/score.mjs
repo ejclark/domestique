@@ -1,0 +1,83 @@
+/**
+ * Grade blind-rider answers against the frozen task bank (test/ux/tasks.json)
+ * and log one row per task to docs/ux-scores.csv, so rounds compare.
+ *
+ *   node tools/ux-eval/score.mjs answers.json [--commit abc1234] [--date 2026-12-19] [--dry]
+ *
+ * answers.json: [{ "id": "live-01", "answer": "...", "ease": 6 }, ...]
+ * (ease is the Single Ease Question, 1 very hard to 7 very easy).
+ * Prints overall task success, mean ease and each miss.
+ */
+import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+
+export const CSV_HEADER = 'date,commit,task,persona,pass,ease';
+
+/**
+ * Does one answer meet its task's key?
+ * @param {{must?: string[][], mustNot?: string[]}} task
+ * @param {string} answer
+ * @returns {{pass: boolean, missing: string[][], forbidden: string[]}}
+ */
+export function grade(task, answer) {
+  const text = String(answer ?? '');
+  const hit = (re) => new RegExp(re, 'i').test(text);
+  const missing = (task.must ?? []).filter((group) => !group.some(hit));
+  const forbidden = (task.mustNot ?? []).filter(hit);
+  return { pass: text.trim() !== '' && !missing.length && !forbidden.length, missing, forbidden };
+}
+
+/**
+ * Grade a round. A task with no answer counts as a fail with no ease.
+ * @param {object[]} tasks the bank's tasks
+ * @param {{id: string, answer: string, ease?: number}[]} answers
+ * @returns {{rows: object[], successPct: number, ease: number|null}}
+ */
+export function scoreRound(tasks, answers) {
+  const byId = new Map(answers.map((a) => [a.id, a]));
+  const rows = tasks.map((t) => {
+    const a = byId.get(t.id);
+    const g = grade(t, a?.answer);
+    const ease = Number.isFinite(Number(a?.ease)) && a?.ease !== '' && a?.ease != null ? Math.max(1, Math.min(7, Number(a.ease))) : null;
+    return { task: t.id, persona: t.persona, area: t.area, pass: g.pass, ease, answer: a?.answer ?? '', missing: g.missing, forbidden: g.forbidden };
+  });
+  const eases = rows.map((r) => r.ease).filter((e) => e != null);
+  return {
+    rows,
+    successPct: rows.length ? Math.round((rows.filter((r) => r.pass).length / rows.length) * 100) : 0,
+    ease: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null,
+  };
+}
+
+/** CSV lines for a graded round. @param {object[]} rows @param {string} date @param {string} commit */
+export function csvLines(rows, date, commit) {
+  return rows.map((r) => [date, commit, r.task, r.persona, r.pass ? 1 : 0, r.ease ?? ''].join(','));
+}
+
+function main(argv) {
+  const file = argv.find((a) => !a.startsWith('--'));
+  if (!file) {
+    console.error('usage: node tools/ux-eval/score.mjs answers.json [--commit sha] [--date YYYY-MM-DD] [--dry]');
+    process.exit(2);
+  }
+  const opt = (k) => argv[argv.indexOf(`--${k}`) + 1];
+  const root = new URL('../../', import.meta.url);
+  const bank = JSON.parse(readFileSync(new URL('test/ux/tasks.json', root), 'utf8'));
+  const answers = JSON.parse(readFileSync(file, 'utf8'));
+  const ids = new Set(answers.map((a) => a.id));
+  const tasks = argv.includes('--all') ? bank.tasks : bank.tasks.filter((t) => ids.has(t.id));
+  const commit = argv.includes('--commit') ? opt('commit') : execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
+  const date = argv.includes('--date') ? opt('date') : new Date().toISOString().slice(0, 10);
+  const r = scoreRound(tasks, answers);
+  console.log(`Task success ${r.successPct}% (${r.rows.filter((x) => x.pass).length}/${r.rows.length}), ease ${r.ease ?? '-'} / 7`);
+  for (const x of r.rows.filter((x) => !x.pass || (x.ease ?? 7) < 6)) {
+    console.log(`- ${x.task} ${x.pass ? 'pass' : 'FAIL'} ease ${x.ease ?? '-'}${x.missing.length ? ` · missing ${x.missing.map((g) => g[0]).join(' / ')}` : ''}${x.forbidden.length ? ` · said ${x.forbidden.join(' / ')}` : ''}\n    "${String(x.answer).slice(0, 200)}"`);
+  }
+  if (argv.includes('--dry')) return;
+  const csv = new URL('docs/ux-scores.csv', root);
+  if (!existsSync(csv)) writeFileSync(csv, `${CSV_HEADER}\n`);
+  appendFileSync(csv, `${csvLines(r.rows, date, commit).join('\n')}\n`);
+  console.log(`Logged ${r.rows.length} rows to docs/ux-scores.csv`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
