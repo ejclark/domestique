@@ -87,5 +87,5 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Variants: a grow lane served every lap; opportunity rows beside findings.
   Ours: O-4, O-5 compete in that lane.
 - Outcome: kept. next.mjs ranks fix and grow lanes; P-n opportunity rows in
-  metrics/findings.jsonl; ADR 0010 amended.
+  metrics/findings.jsonl; ADR 0011 amended.
 

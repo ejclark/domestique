@@ -47,3 +47,4 @@ What gets easier, what gets harder, what to watch.
 | [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
 | [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | accepted |
+| [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |

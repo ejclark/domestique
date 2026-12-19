@@ -13,7 +13,7 @@ V=${SHA::7}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
-for f in layouts.html pulse.html pulse.js strength.html metrics; do
+for f in layouts.html parts.html pulse.html pulse.js strength.html metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
 # Mock mode (?mock=icu, src/mock.js) reads the sanitized intervals.icu fixtures.

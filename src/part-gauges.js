@@ -1,0 +1,215 @@
+/**
+ * Gauges: one metric, its target band and its state, in competing variants
+ * (bar, arc, number, zone ladder). Every gauge comes from one spec through
+ * makeGauge, so a new metric (a lift's reps, protein today) is a spec, not
+ * new drawing code, and a fix to a variant lands on every metric at once.
+ *
+ * Each spec names the data keys it reads (src/parts.js DATA) and how to get
+ * its value, band and scale from them. Words always ride with the marks:
+ * a state word (atom.state) and, where there is a band, the band in words.
+ * Colour jobs (theme.css): metric colour on the number, lime on target,
+ * amber outside the band, cyan for the band itself (the plan).
+ */
+import { stateOf, stateWords } from './parts.js';
+import { esc, fmt } from './part-atoms.js';
+import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
+
+/** Mock states every gauge is shown in (src/part-mock.js). */
+export const GAUGE_STATES = ['on', 'under', 'over', 'missing'];
+
+/**
+ * Where a value sits on a scale, 0 to 1, clamped.
+ * @param {number} v @param {[number, number]} scale
+ */
+export const at = (v, [lo, hi]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+
+/**
+ * The gauge specs.
+ * value/band/scale: functions of the piece's data view. say: optional
+ * override of the state and its words, for gauges whose state isn't a band.
+ */
+export const SPECS = [
+  {
+    id: 'gauge.power', title: 'Power now', question: 'Am I making the power the coach asks for?', m: 'power', unit: 'W',
+    reads: ['live.power', 'live.powerTrend', 'target.power', 'rider.ftp'],
+    value: (d) => d.live.power, band: (d) => d.target.power, scale: (d) => [0, Math.round(d.rider.ftp * 1.5)],
+    trend: (d) => ({ delta: d.live.powerTrend, unit: 'W', over: '10 s' }),
+    zones: { table: POWER_ZONES, anchor: (d) => d.rider.ftp },
+  },
+  {
+    id: 'gauge.hr', title: 'Heart rate now', question: 'Is my heart rate where the coach wants it?', m: 'hr', unit: 'bpm',
+    reads: ['live.hr', 'live.hrTrend', 'target.hr', 'rider.maxHr'],
+    value: (d) => d.live.hr, band: (d) => d.target.hr, scale: (d) => [Math.round(d.rider.maxHr * 0.5), d.rider.maxHr],
+    trend: (d) => ({ delta: d.live.hrTrend, unit: 'bpm', over: '30 s' }),
+    zones: { table: HR_ZONES, anchor: (d) => d.rider.maxHr },
+  },
+  {
+    id: 'gauge.cadence', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm',
+    reads: ['live.cadence', 'target.cadence'],
+    value: (d) => d.live.cadence, band: (d) => d.target.cadence, scale: () => [40, 130],
+  },
+  {
+    id: 'gauge.hrv', title: 'HRV last night', question: 'Has my body recovered overnight?', m: 'plain', unit: 'ms', line: 'recovery',
+    reads: ['recovery.hrv', 'recovery.hrvNormal'],
+    value: (d) => d.recovery.hrv, band: (d) => d.recovery.hrvNormal, scale: (d) => spread(d.recovery.hrvNormal, 0.5),
+    words: { under: 'below your normal', over: 'above your normal', on: 'in your normal range' },
+  },
+  {
+    id: 'gauge.resting-hr', title: 'Resting heart rate', question: 'Is my resting heart rate normal this morning?', m: 'hr', unit: 'bpm', line: 'recovery',
+    reads: ['recovery.restingHr', 'recovery.restingNormal'],
+    value: (d) => d.recovery.restingHr, band: (d) => d.recovery.restingNormal, scale: (d) => spread(d.recovery.restingNormal, 0.4),
+    words: { under: 'below your normal', over: 'above your normal', on: 'in your normal range' },
+  },
+  {
+    id: 'gauge.sleep', title: 'Sleep last night', question: 'Did I sleep enough?', m: 'plain', unit: 'h', line: 'recovery',
+    reads: ['recovery.sleep', 'recovery.sleepNeed'],
+    value: (d) => d.recovery.sleep, band: (d) => d.recovery.sleepNeed, scale: () => [0, 11],
+    words: { under: 'short of your aim', over: 'more than your aim', on: 'in your range' },
+  },
+  {
+    id: 'gauge.reps', title: 'Reps this set', question: 'Did this set land in the rep range?', m: 'plain', unit: 'reps', line: 'strength',
+    reads: ['strength.reps', 'strength.repTarget'],
+    value: (d) => d.strength.reps, band: (d) => d.strength.repTarget, scale: (d) => [0, (d.strength.repTarget?.[1] ?? 12) + 4],
+    words: { under: 'short of the range', over: 'past the range: add weight next set', on: 'in the range', missing: 'set not logged' },
+  },
+  {
+    id: 'gauge.rest', title: 'Rest', question: 'Can I start the next set?', m: 'plain', unit: 's', line: 'strength',
+    reads: ['strength.restLeft', 'strength.restTarget'],
+    value: (d) => d.strength.restLeft, band: () => null, scale: (d) => [0, d.strength.restTarget ?? 90],
+    say: (d) => {
+      const left = d.strength.restLeft;
+      if (!Number.isFinite(left)) return { state: 'missing', words: 'not resting' };
+      return left > 0 ? { state: 'plan', words: `${fmt(left)} s more` } : { state: 'on', words: 'go: next set' };
+    },
+  },
+  {
+    id: 'gauge.protein', title: 'Protein today', question: 'Am I eating enough protein to build muscle?', m: 'plain', unit: 'g', line: 'fuel',
+    reads: ['fuel.protein', 'fuel.proteinTarget'],
+    value: (d) => d.fuel.protein, band: (d) => d.fuel.proteinTarget, scale: (d) => [0, Math.round((d.fuel.proteinTarget?.[1] ?? 160) * 1.25)],
+    words: { under: 'to go', over: 'over the range', on: 'in the range', missing: 'nothing logged yet' },
+  },
+  {
+    id: 'gauge.kcal', title: 'Energy today', question: 'Am I eating for the goal (build or lean out)?', m: 'plain', unit: 'kcal', line: 'fuel',
+    reads: ['fuel.kcal', 'fuel.kcalTarget'],
+    value: (d) => d.fuel.kcal, band: (d) => d.fuel.kcalTarget, scale: (d) => [0, Math.round((d.fuel.kcalTarget?.[1] ?? 2800) * 1.25)],
+    words: { under: 'to go', over: 'over the range', on: 'in the range', missing: 'nothing logged yet' },
+  },
+  {
+    id: 'gauge.push-to-live', title: 'Push to live', question: 'How fast does a change reach the phone?', m: 'plain', unit: 's', line: 'team',
+    reads: ['ship.pushToLive', 'ship.target'],
+    value: (d) => d.ship.pushToLive, band: (d) => (Number.isFinite(d.ship.target) ? [0, d.ship.target] : null), scale: (d) => [0, (d.ship.target ?? 40) * 3],
+    words: { over: 'slower than target', on: 'within target', missing: 'no timed pushes' },
+  },
+];
+
+/** A scale around a normal range, widened by a share of its middle on each side. */
+function spread(band, share) {
+  if (!band) return [0, 100];
+  const mid = (band[0] + band[1]) / 2;
+  return [Math.max(0, Math.round(band[0] - mid * share)), Math.round(band[1] + mid * share)];
+}
+
+/** The state and words for a gauge from its view. */
+function judge(spec, d) {
+  if (spec.say) return spec.say(d);
+  const v = spec.value(d);
+  const band = spec.band(d);
+  return { state: stateOf(v, band), words: stateWords(v, band, { unit: spec.unit, ...spec.words }) };
+}
+
+/** "target 180–200 W", or the normal range in words. */
+function bandWords(spec, band) {
+  if (!band) return '';
+  const range = band[0] === 0 ? `up to ${fmt(band[1])}` : `${fmt(band[0])}–${fmt(band[1])}`;
+  const what = spec.line === 'recovery' ? 'your normal' : spec.line === 'fuel' ? 'aim' : spec.line === 'strength' ? 'range' : 'target';
+  return `<span class="pt-target">${what} ${range} ${esc(spec.unit)}</span>`;
+}
+
+/** The name row: the gauge's name and its state word. */
+const head = (spec, j, ctx) => `<span class="pt-head"><span class="pt-name">${esc(spec.title)}</span>${ctx.atom('atom.state', j)}</span>`;
+const number = (spec, v, ctx, size) => ctx.atom('atom.number', { value: v, unit: spec.unit, m: spec.m, size });
+const trend = (spec, d, ctx) => (spec.trend ? ctx.atom('atom.trend', spec.trend(d)) : '');
+const wrap = (spec, variant, j, size, body) => `<div class="pt-gauge pt-${variant} pt-${size}" data-part="${spec.id}" data-state="${j.state}" data-m="${spec.m}">${body}</div>`;
+
+/** Horizontal track; the band as a cyan span; a marker at the value. */
+function bar(spec) {
+  return (d, ctx, { size = 'big' } = {}) => {
+    const v = spec.value(d);
+    const band = spec.band(d);
+    const scale = spec.scale(d);
+    const j = judge(spec, d);
+    const x = (n) => (at(n, scale) * 296 + 2).toFixed(1);
+    const bandRect = band ? `<rect class="pt-band" x="${x(band[0])}" y="6" width="${(x(band[1]) - x(band[0])).toFixed(1)}" height="16" rx="3"/>` : '';
+    const mark = Number.isFinite(v) ? `<rect class="pt-marker" x="${(x(v) - 3).toFixed(1)}" y="1" width="6" height="26" rx="3"/>` : '';
+    const fill = !band && Number.isFinite(v) ? `<rect class="pt-fill" x="2" y="10" width="${(x(v) - 2).toFixed(1)}" height="8" rx="4"/>` : '';
+    const svg = `<svg class="pt-svg" viewBox="0 0 300 28" aria-hidden="true"><rect class="pt-track" x="2" y="10" width="296" height="8" rx="4"/>${bandRect}${fill}${mark}</svg>`;
+    return wrap(spec, 'bar', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${svg}${bandWords(spec, band)}`);
+  };
+}
+
+/** Half circle: the band as a thick cyan arc, a dot at the value, the number inside. */
+function arc(spec) {
+  const pt = (f, r) => {
+    const a = Math.PI * (1 - f);
+    return [(100 + r * Math.cos(a)).toFixed(1), (100 - r * Math.sin(a)).toFixed(1)];
+  };
+  const path = (f0, f1, r) => {
+    const [x0, y0] = pt(f0, r);
+    const [x1, y1] = pt(f1, r);
+    return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`;
+  };
+  return (d, ctx, { size = 'big' } = {}) => {
+    const v = spec.value(d);
+    const band = spec.band(d);
+    const scale = spec.scale(d);
+    const j = judge(spec, d);
+    const bandArc = band ? `<path class="pt-band-arc" d="${path(at(band[0], scale), at(band[1], scale), 80)}"/>` : '';
+    const fillArc = !band && Number.isFinite(v) && at(v, scale) > 0 ? `<path class="pt-fill-arc" d="${path(0, at(v, scale), 80)}"/>` : '';
+    const dot = Number.isFinite(v) ? (([cx, cy]) => `<circle class="pt-marker" cx="${cx}" cy="${cy}" r="9"/>`)(pt(at(v, scale), 80)) : '';
+    const svg = `<svg class="pt-svg" viewBox="0 0 200 108" aria-hidden="true"><path class="pt-track-arc" d="${path(0, 1, 80)}"/>${bandArc}${fillArc}${dot}</svg>`;
+    return wrap(spec, 'arc', j, size, `${head(spec, j, ctx)}<span class="pt-dial">${svg}<span class="pt-in">${number(spec, v, ctx, size)}</span></span><span class="pt-row">${bandWords(spec, band)}${trend(spec, d, ctx)}</span>`);
+  };
+}
+
+/** No graphic: the number, the state word and the band in words. */
+function plain(spec) {
+  return (d, ctx, { size = 'big' } = {}) => {
+    const v = spec.value(d);
+    const j = judge(spec, d);
+    return wrap(spec, 'number', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${bandWords(spec, spec.band(d))}`);
+  };
+}
+
+/** The zone scale as cells; the rider's zone lit in its zone colour, the band's zones bracketed in cyan. */
+function ladder(spec) {
+  return (d, ctx, { size = 'big' } = {}) => {
+    const v = spec.value(d);
+    const band = spec.band(d);
+    const j = judge(spec, d);
+    const { table } = spec.zones;
+    const anchor = spec.zones.anchor(d);
+    const zi = zoneIndex(v, anchor, table);
+    const [b0, b1] = band ? [zoneIndex(band[0], anchor, table), zoneIndex(band[1], anchor, table)] : [-1, -2];
+    const cells = table.map((z, i) => `<span class="pt-cell${i === zi ? ' pt-lit' : ''}${i >= b0 && i <= b1 ? ' pt-in-band' : ''}" data-z="${i + 1}">Z${i + 1}</span>`).join('');
+    const where = zi >= 0 ? `<span class="pt-zone">Z${zi + 1} ${esc(table[zi].name)}</span>` : '';
+    return wrap(spec, 'ladder', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${where}</span><span class="pt-cells">${cells}</span>${bandWords(spec, band)}`);
+  };
+}
+
+/**
+ * A gauge piece from its spec: bar, arc and number for every metric; the
+ * zone ladder where the metric has zones.
+ * @param {object} spec one of SPECS
+ */
+export function makeGauge(spec) {
+  const variants = {
+    bar: { label: 'Bar with band', render: bar(spec) },
+    arc: { label: 'Half dial', render: arc(spec) },
+    number: { label: 'Number only', render: plain(spec) },
+  };
+  if (spec.zones) variants.ladder = { label: 'Zone ladder', render: ladder(spec) };
+  return { id: spec.id, level: 'gauge', title: spec.title, question: spec.question, line: spec.line ?? 'ride', reads: spec.reads, default: 'bar', states: GAUGE_STATES, variants };
+}
+
+/** @type {Record<string, object>} */
+export const GAUGES = Object.fromEntries(SPECS.map((s) => [s.id, makeGauge(s)]));
