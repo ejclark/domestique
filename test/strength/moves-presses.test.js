@@ -147,3 +147,36 @@ test('round 3: seated press uses the most upright pad (85°), head neutral, head
   assert.ok(t.head[0] < t.near.elbow[0] - 3, 'the head shows in front of the arm at the top');
   assert.ok(m.cards.start.cues.some((q) => /Head\nneutral/.test(q.word)));
 });
+
+test('round 3: skull crusher lowers toward the top of the head, never over the face, with the tilt drawn and elbows in', () => {
+  const m = MOVES['skull-crusher'];
+  const b = J('skull-crusher', 'bottom');
+  assert.ok(b.near.wrist[0] >= b.head[0] + THICK.head, 'the bar ends past the top of the head, not over the face');
+  assert.match(m.depth, /top of your head/);
+  assert.doesNotMatch(m.depth + m.cards.start.say, /forehead|tilt once/i);
+  const start = scene(m, 'start');
+  assert.ok(start.some((p) => p.k === 'line' && p.c === 'cyan' && p.dash) && start.some((p) => p.k === 'text' && /set this tilt/.test(p.s)), 'the tilt is drawn as an angle on Start');
+  assert.ok(start.some((p) => p.k === 'text' && p.s === 'inside shoulders'), 'inner angles, narrower than the shoulders');
+  assert.match(m.setup, /Bend your knees to lift the bar/);
+  assert.match(m.setup, /outer if elbows/);
+  for (const c of ['start', 'bottom', 'up']) assert.ok(m.cards[c].cues.some((q) => /elbows in/i.test(q.word.replace(/\n/g, ' '))), `${c}: pull the elbows in`);
+  const lie = joints(m.cards.setup.frames[1].pose);
+  assert.ok(Math.abs(lie.near.wrist[0] - lie.shoulder[0]) <= 1, 'set-up frame 2 presses the bar straight up over the chest');
+  assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && p.s === 'sit up'), 'the way out: 2 sit up');
+});
+
+test('round 3: overhead triceps learns on the fixed dumbbell, back on the upright pad, palms cupped under the top end', () => {
+  const m = MOVES.triceps;
+  assert.doesNotMatch(m.setup, /any dumbbell|\d+ lb/, 'no "any dumbbell", no weight number (the start line owns it)');
+  assert.match(m.setup, /fixed dumbbell/);
+  assert.match(m.setup + m.cards.start.say, /ribs down/i);
+  assert.match(m.finish, /dial fully clicked in/);
+  const pad = m.kit().find((p) => p.k === 'cap');
+  assert.ok(pad && (Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI > 80, 'the back pad is upright');
+  assert.equal(m.cards.setup.frames.length, 2);
+  const j = J('triceps', 'start');
+  const bell = m.hold(j, 'start').near;
+  assert.ok(bell.every((p) => (p.pts ?? [p.at ?? [0, Infinity]]).every((q) => q[1] >= j.near.wrist[1] - 1)), 'the dumbbell hangs below the cupped palms');
+  assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'cup the top'), 'the grip from the front');
+  assert.ok(m.cards.bottom.cues.some((q) => /don't flare/.test(q.word.replace(/\n/g, ' '))));
+});

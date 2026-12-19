@@ -223,10 +223,11 @@ export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () 
 }
 
 /**
- * The upper arm's tilt drawn on the arm: a dashed line straight up from
- * the shoulder, an arc to the upper arm, and a short label (cyan, the plan).
+ * The arm's tilt: a dashed line straight up from the shoulder (up units
+ * long), an arc at radius r from it to the arm, and a short label (cyan,
+ * the plan). Drawn on top, so the line shows beside the arm.
  */
-export function tiltMark(j, { r = 22, label = 'set this tilt', at = null } = {}) {
+export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = null, anchor = 'start' } = {}) {
   const s = j.shoulder;
   const e = j.near.elbow;
   const a1 = -Math.PI / 2;
@@ -237,10 +238,12 @@ export function tiltMark(j, { r = 22, label = 'set this tilt', at = null } = {})
     arc.push([s[0] + r * Math.cos(a), s[1] + r * Math.sin(a)]);
   }
   const P = [
-    { k: 'line', pts: [s, [s[0], s[1] - r - 12]], w: 1.6, c: 'cyan', dash: [3, 3] },
-    { k: 'line', pts: arc, w: 2, c: 'cyan' },
+    { k: 'line', pts: [[s[0], s[1] - 16], [s[0], s[1] - up]], w: 2, c: 'cyan', dash: [4, 3] },
+    { k: 'line', pts: arc, w: 3, c: 'cyan' },
   ];
-  if (label) P.push({ k: 'text', at: at ?? [s[0] + r + 3, s[1] - r - 2], s: label, size: 10, c: 'cyan', anchor: 'start', weight: 800 });
+  const where = at ?? [s[0] + r + 3, s[1] - r - 2];
+  // label: one line, or several (\n), 11 units apart
+  if (label) label.split('\n').forEach((t, i) => P.push({ k: 'text', at: [where[0], where[1] + i * 11], s: t, size: 10, c: 'cyan', anchor, weight: 800 }));
   return P;
 }
 
@@ -255,22 +258,22 @@ export function cupped(at, { scale = 0.6, faint = false } = {}) {
 }
 
 /**
- * The cupped grip from the front (top-left x, y; 64 x 58 panel): the top
- * end of the dumbbell resting on both palms, thumbs and fingers making a
- * diamond around the handle.
+ * The cupped grip from the front (top-left x, y; 76 x 66 panel): the top
+ * end of the dumbbell resting on both flat palms, thumbs and fingers
+ * making a diamond around the handle, which hangs down between them.
  */
-export function cupGrip(x, y, { label = 'palms under top' } = {}) {
-  const cx = x + 32;
-  const P = [{ k: 'rect', x, y, w: 64, h: 58, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
-  // the top plate (end-on, as a wide block), the handle down from it, the lower plate
-  P.push({ k: 'rect', x: cx - 13, y: y + 8, w: 26, h: 8, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
-  P.push({ k: 'line', pts: [[cx, y + 16], [cx, y + 34]], w: 3.5, c: 'kit' });
-  P.push({ k: 'rect', x: cx - 11, y: y + 34, w: 22, h: 6, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
-  // two palms under the top plate, thumbs and index fingers meeting in a diamond round the handle
+export function cupGrip(x, y, { label = 'cup the top' } = {}) {
+  const cx = x + 38;
+  const P = [{ k: 'rect', x, y, w: 76, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  // the top plate (a wide block), the handle down from it, the lower plate
+  P.push({ k: 'rect', x: cx - 18, y: y + 7, w: 36, h: 11, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 });
+  P.push({ k: 'line', pts: [[cx, y + 18], [cx, y + 44]], w: 4, c: 'kit' });
+  P.push({ k: 'rect', x: cx - 15, y: y + 44, w: 30, h: 8, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 });
+  // two flat palms under the top plate, thumbs and index fingers meeting in a diamond round the handle
   for (const s of [-1, 1]) {
-    P.push({ k: 'poly', pts: [[cx + s * 3, y + 17], [cx + s * 14, y + 17], [cx + s * 13, y + 26], [cx + s * 3, y + 24]], c: 'body' });
+    P.push({ k: 'poly', pts: [[cx + s * 3, y + 19], [cx + s * 20, y + 19], [cx + s * 19, y + 31], [cx + s * 4, y + 29]], c: 'body' });
   }
-  P.push({ k: 'line', pts: [[cx, y + 17], [cx - 4, y + 21], [cx, y + 25], [cx + 4, y + 21], [cx, y + 17]], w: 1.4, c: 'bg' });
-  P.push({ k: 'text', at: [cx, y + 52], s: label, size: 8, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'line', pts: [[cx, y + 19], [cx - 5, y + 24], [cx, y + 29], [cx + 5, y + 24], [cx, y + 19]], w: 1.6, c: 'bg' });
+  P.push({ k: 'text', at: [cx, y + 62], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
