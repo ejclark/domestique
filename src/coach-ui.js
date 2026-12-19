@@ -93,9 +93,10 @@ export function renderEffort(gauge, coach, value, zone) {
   const tap = Math.max(1, Math.round(anchor / 100));
   for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {
     const btn = $(id);
-    const text = `${sign}${tap} ${unit}`;
+    // the unit small under the number, so "−2 bpm" fits the button as "−2 W" does
+    const text = `${sign}${tap}${unit}`;
     if (btn && btn.textContent !== text) {
-      btn.textContent = text;
+      btn.innerHTML = `${sign}${tap}<span class="effort-u">${unit}</span>`;
       btn.setAttribute('aria-label', `This step only, ${tap} ${unit} ${sign === '+' ? 'harder' : 'easier'}`);
     }
   }

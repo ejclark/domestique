@@ -548,3 +548,4 @@ body[data-pivot="on"] #watch { visibility: hidden; }
    the unlabelled slider (the pills and the trace already show where you are). */
 .effort-band::before { content: 'THIS STEP\2019S TARGET'; }
 .effort-bar .track { display: none; }
+.effort-btn .effort-u { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; margin-top: 2px; opacity: 0.8; }
