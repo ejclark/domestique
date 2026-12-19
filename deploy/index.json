@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f20386d",
+    "at": "2026-12-19T21:46:24.772Z",
+    "run": "50543670405",
+    "note": "Log the independent lens review: 6 findings fixed, 5 reviews. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5279f2e",
     "at": "2026-12-19T21:45:30.797Z",
     "run": "50543604798",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:31:32.214Z",
     "run": "50542147323",
     "note": "Two-step set-ups and press-path fixes for four lying presses; Set up both floor presses in two steps; lift the EZ bar, don't roll it. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "71c6ec1",
-    "at": "2026-12-19T21:31:28.087Z",
-    "run": "50542222043",
-    "note": "Kit: UX research method layer and expert review lenses. Nothing to rate: docs/test/tooling only."
   }
 ]
