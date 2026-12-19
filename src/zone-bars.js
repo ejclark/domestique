@@ -11,12 +11,12 @@
  *
  * Text uses the trace's classes, so the page audit measures it the same way.
  */
-import { ZONES, zoneOf, meaningOf } from './zone-style.js';
+import { ZONES, zoneOf, meaningOf, plainWord, driftLine, driftWhy } from './zone-style.js';
 import { direction } from './trace.js';
 import { clock } from './zones.js';
 
 export const W = 400;
-export const H = 340;
+export const H = 306;
 const X0 = 12;
 const X1 = 388;
 const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
@@ -86,12 +86,15 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null}} d
  *   leftMs: time left in the workout step, for the coached row's countdown words
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
   const order = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
-  const rows = { [order[0]]: 8, [order[1]]: 128 };
+  // one zone on screen (round 5 B): the other row is a number and a plain word, no bar, so it sits
+  // closer, under a full-width slot kept for the drift line (kept empty, so rows never jump)
+  const rows = { [order[0]]: 8, [order[1]]: 150 };
+  const drifting = live.hr != null && driftLine(drift) != null;
   for (const m of order) {
     const top = rows[m];
     const v = m === 'power' ? live.watts : live.hr;
@@ -109,21 +112,19 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     // in a step's last seconds the coached row's meaning line gives way to what's next, in the plan's
     // cyan: the dashed box alone didn't say what it was or when (W2 round 2)
     const upcoming = m === lead && next?.[m] ? next[m] : null;
-    if (z) {
+    // the row that isn't coached: its number and a plain word on the zone tag's line, never a zone name
+    // (heart rate's 1-5 beside power's 1-7 read as two answers to "which zone?", live-10)
+    if (z && m !== lead) parts.push(`<text class="tr-mean" data-m="${m}" data-plain="true" x="${tx}" y="${top + 16}" font-size="17">${plainWord(m, z.i)}</text>`);
+    if (z && m === lead) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
-      const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
-      // on the coached row the meaning line names the zone the step asks for, so "is this the right zone?"
-      // reads off the screen (live-10); a drift warning outranks it
-      const tz = m === lead && !drifting ? targetZone(m, band[m], anchor) : null;
+      // the meaning line names the zone the step asks for, so "is this the right zone?" reads off the
+      // screen (live-10); drift has its own line now, so the target stays in view
+      const tz = targetZone(m, band[m], anchor);
       // in a workout step the target line ends with the time left, worded as a countdown: a bare "1:20"
       // beside "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
       const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
-      // the other row, when it has a guide and the coached one a target: its zone is a guide, on a scale of
-      // its own (heart rate 1-5 beside power 1-7 read as two answers to "which zone?", live-10); with no
-      // guide (a short interval) it keeps its zone's meaning and never says "guide"
-      const guided = m !== lead && !drifting && band[m] && band[lead];
-      const mean = tz ? `target ${tz.key}${tail ? ` \u00B7 ${tail}` : ''}` : guided ? `guide only \u00B7 ${FOLLOW[lead]} zone counts` : meaningOf(m, z.i, drift);
-      if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
+      const mean = tz ? `target ${tz.key}${tail ? ` \u00B7 ${tail}` : ''}` : meaningOf(m, z.i);
+      if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}" x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
     }
     if (upcoming) {
       const nz = zoneOf(m, (upcoming[0] + upcoming[1]) / 2, anchor);
@@ -145,7 +146,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       if (coached && dir !== 'ok') parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
     }
-    // the zone bar: equal-width zones, the one you're in lit
+    // the zone bar, on the coached row only: equal-width zones, the one you're in lit
+    if (m !== lead) continue;
     const by = top + 80; // clear of the push cue above, so the pointer never touches its words
     const bh = 22;
     const n = ZONES[m].length;
@@ -175,16 +177,23 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       parts.push(`<path class="zb-mark" data-m="${m}" d="M${f1(x)},${by - 1} l-7,-11 l14,0 z M${f1(x)},${by + bh + 1} l-7,11 l14,0 z"/>`);
     }
   }
+  // drift, action first, full width between the rows (live-09); the why is one tap away (below the
+  // panel) and spoken once (spotlight.js). An outline, not the filled pill: the band's pill acts first
+  if (drifting) {
+    const dl = driftLine(drift);
+    parts.push(`<rect class="zb-drift-box" x="${X0 - 4}" y="125" width="${f1(dl.length * 15.5 * 0.58 + 12)}" height="23" rx="6"/>`);
+    parts.push(`<text class="tr-mean" data-m="hr" data-drift="true" x="${X0 + 2}" y="142" font-size="15.5">${dl}</text>`);
+  }
   // cadence as a tip: one line
   const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
-  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="276" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text>`);
-  if (live.rpm == null) parts.push(`<text class="tr-mean" data-m="rpm" data-empty="true" x="${X0 + 92}" y="280" font-size="17">no cadence reading</text>`);
-  else parts.push(`<text class="tr-num" data-m="rpm" x="${X0 + 92}" y="280" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="280" font-size="15">rpm</text>`);
+  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="250" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text>`);
+  if (live.rpm == null) parts.push(`<text class="tr-mean" data-m="rpm" data-empty="true" x="${X0 + 92}" y="254" font-size="17">no cadence reading</text>`);
+  else parts.push(`<text class="tr-num" data-m="rpm" x="${X0 + 92}" y="254" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="254" font-size="15">rpm</text>`);
   said.push(`cadence ${rpm}`);
   // current speed on the same row; from power indoors, so marked as an estimate
   if (Number.isFinite(live.mph)) {
     const est = live.speedSource === 'power' ? ' est.' : '';
-    parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="280" font-size="34" text-anchor="end" fill="${COLOR.rpm}">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="300" font-size="14.5" text-anchor="end">mph${est}</text>`);
+    parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="254" font-size="34" text-anchor="end" fill="${COLOR.rpm}">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="274" font-size="14.5" text-anchor="end">mph${est}</text>`);
   }
   // the ride's story so far: time in the hard zones
   // on a heart rate ride (Eric's free rides) the story counts the zones being coached
@@ -197,7 +206,11 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     // stopped: the story gives way to what a stop holds; the ride bar's clock is elapsed time and runs on,
     // the workout and moving time wait (metrics.js), so it says both (live-11)
     const line = held ? 'Stopped: workout waits, ride clock runs' : hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : (byHr ? `${head}: no Z4 or Z5 yet` : `${head}: no time in Z4 or harder yet`);
-    parts.push(`<text class="tr-mean zb-story" x="${X0}" y="322" font-size="17">${line}</text>`);
+    parts.push(`<text class="tr-mean zb-story" x="${X0}" y="296" font-size="17">${line}</text>`);
   }
-  return { svg: `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>` };
+  if (drifting) said.push(driftLine(drift));
+  const svg = `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+  // the reason behind the drift line, a tap away: why, whether it's bad, what to do (live-09)
+  const why = drifting ? `<details class="zb-why"${whyOpen ? ' open' : ''}><summary>Why drink?</summary><p>${driftWhy(drift)}</p></details>` : '';
+  return { svg, html: svg + why };
 }

@@ -22,7 +22,7 @@ test('the layout says zone, meaning and which way, with a story line, and passes
   const { svg } = zoneBarsSvg({ live: { watts: 198, hr: 168, rpm: 92 }, ftp: 200, maxHr: 190, band: { power: [212, 240] }, lead: 'power', hrHeading: 178, zoneMs: { power: [0, 0, 0, 720000, 180000, 0, 0], hr: [0, 0, 0, 0, 0] } });
   assert.match(svg, />Z4 Threshold</);
   assert.match(svg, />▲ 14 W more</);
-  assert.match(svg, /class="zb-heading"/);
+  assert.doesNotMatch(svg, /class="zb-heading"/); // heart rate isn't coached: no bar, so no heading arrow (r5-b)
   assert.match(svg, />This ride: Z4 12 min · Z5 3 min</);
   for (const r of [...layoutChecks(svg, { power: 198, hr: 168, rpm: 92 }), ...sizeChecks(svg)]) assert.ok(r.ok, `${r.what}: ${r.value}`);
 });

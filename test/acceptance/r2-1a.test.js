@@ -32,7 +32,7 @@ test('step time left: the same clock as the workout panel, only on a step with a
 
 test('Q: It says my heart rate is up 7% at the same power. What does that mean? A: drift from heat or thirst, not a harder effort (live-09)', () => {
   const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new' });
-  assert.match(main(screen), /same power, \+7% vs 1st half: drink/); // wording since x4: against what, and the action
+  assert.match(main(screen), /Drink: heart rate \+7% at the same power/); // action first since r5-b
   // two-digit drift still fits the line (audit: text inside the frame)
   assert.equal(meaningOf('hr', 3, 12.4), 'same power, +12% vs 1st half: drink');
   assert.equal(meaningOf('hr', 3, 4.9), 'hard, lactate likely building'); // under the 5% mark, the zone's meaning as before
@@ -43,12 +43,12 @@ test('Q: Which zone am I in, and is it the right one? A: power Z5, the target; t
   assert.match(screen, /POWER Z5 VO2 max/);
   assert.match(screen, /target Z5/);
   assert.match(screen, /✓ on target/);
-  // the heart-rate row's 1–5 zone says it is a guide and which zone counts
-  assert.match(main(screen), /HEART RATE Z5 Max\nguide only · power zone counts/);
+  // one zone on screen since r5-b: the heart-rate row is a number and a plain word, no zone of its own
+  assert.match(main(screen), /HEART RATE\s+very hard, near max/);
   // on a heart-rate step, the other way round
   const hr = zoneBarsSvg({ live: { watts: 150, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, band: { hr: [145, 160], power: [120, 160] }, lead: 'hr' }).svg;
-  assert.match(hr, /class="tr-mean" data-m="power"[^>]*>guide only · HR zone counts</);
-  // no target (a free ride): each row keeps its zone's meaning
+  assert.match(hr, /class="tr-mean" data-m="power" data-plain="true"[^>]*>all-day pace</);
+  // no target (a free ride): the other row still gives its plain word
   const free = zoneBarsSvg({ live: { watts: 150, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, lead: 'power' }).svg;
   assert.match(free, /class="tr-mean" data-m="hr"[^>]*>aerobic, steady</);
 });

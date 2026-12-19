@@ -293,6 +293,21 @@ export class TraceView {
     this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
   }
 
+  /**
+   * Focus redraws once a second, so the drift "Why drink?" panel's open state lives here, not in the
+   * DOM; a tap on the drift line opens it too. Listens once, on the panel itself.
+   */
+  watchWhy() {
+    if (this.whyWired || !this.el?.addEventListener) return;
+    this.whyWired = true;
+    this.el.addEventListener('toggle', (e) => { if (e.target?.classList?.contains('zb-why')) this.whyOpen = e.target.open; }, true);
+    this.el.addEventListener('click', (e) => {
+      if (!e.target?.closest?.('[data-drift], .zb-drift-box')) return;
+      const d = this.el.querySelector('.zb-why');
+      if (d) d.open = !d.open;
+    });
+  }
+
   clear() {
     this.history = [];
     this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
@@ -318,7 +333,8 @@ export class TraceView {
     const held = coach.phase === 'stopped';
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null }).svg;
+      this.watchWhy();
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen }).html;
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held });

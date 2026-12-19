@@ -68,3 +68,12 @@ body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-
 :root .trace-svg.zb rect.zb-seg[data-z][data-empty] { opacity: 0.12; }
 .trace-svg .tr-num[data-empty="true"] { fill: var(--muted); opacity: 0.6; } /* the dash steps back; the words above say why */
 .trace-svg .tr-next { fill: var(--accent); font-weight: 800; } /* cyan = the plan: what is next and when */
+
+/* Round 5 B, one zone on screen: the uncoached row's plain word is quiet (it's not the instruction);
+   drift is an amber outline under the band's filled pill (act, but second), and its why is one tap away */
+.trace-svg.zb .tr-mean[data-plain="true"] { fill: var(--muted); font-weight: 700; }
+.trace-svg.zb .zb-drift-box { fill: none; stroke: var(--warn); stroke-width: 1.5; cursor: pointer; }
+.trace-svg.zb .tr-mean[data-drift] { cursor: pointer; }
+.zb-why { margin: 4px 12px 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.zb-why > summary { color: var(--warn); font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.zb-why[open] > p { margin: 0 0 8px; color: var(--strong); }

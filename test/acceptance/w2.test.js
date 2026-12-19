@@ -17,7 +17,8 @@ test('Q: On a heart-rate ride with no power meter, what do I do, and is power be
   assert.match(svg, /▼ 5 bpm less/);
   // a missing sensor says so in words, not a bare "--" over an empty bar
   assert.match(svg, /data-m="power"[^>]*>no power reading</);
-  assert.match(svg, /class="zb-bar-empty" data-m="power"/);
+  // one zone on screen (r5-b): the uncoached row has no bar, so no dimmed bar either; the words carry it
+  assert.doesNotMatch(svg, /data-m="power" data-z=/);
   // cadence missing reads as missing too, not as a number
   assert.match(svg, /no cadence reading/);
 });

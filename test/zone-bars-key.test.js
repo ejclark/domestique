@@ -55,11 +55,11 @@ test('zone bars key: the coached cue rounds how far to go; the other metric only
   assert.equal(state(svg({ live: { watts: 190 } }), 'power'), undefined); // no band, no cue
 });
 
-test('zone bars key: exactly one zone is lit, the one you are in', () => {
+test('zone bars key: exactly one zone is lit, the one you are in, on the coached bar only', () => {
   const s = svg({ live: { watts: 200, hr: 160 } }); // power Z4 (100% FTP), heart rate Z4 (84% max)
   assert.deepEqual([...s.matchAll(/class="zb-seg" data-m="power" data-z="(\d)" data-lit/g)].map((m) => m[1]), ['4']);
-  assert.deepEqual([...s.matchAll(/class="zb-seg" data-m="hr" data-z="(\d)" data-lit/g)].map((m) => m[1]), ['4']);
-  assert.equal([...s.matchAll(/class="zb-key" data-lit/g)].length, 2);
+  assert.doesNotMatch(s, /class="zb-seg" data-m="hr"/); // one zone on screen (r5-b): heart rate is a number and a word
+  assert.equal([...s.matchAll(/class="zb-key" data-lit/g)].length, 1);
   assert.doesNotMatch(svg({}), /data-lit/);
   assert.match(s, /class="tr-num" data-m="power"[^>]*>200</);
   assert.match(svg({ live: { watts: 229.5 } }), /class="tr-num" data-m="power"[^>]*>230</);
@@ -83,9 +83,10 @@ test('zone bars key: the target bracket and your pointer sit at their zone posit
 });
 
 test('zone bars key: the heading arrow shows only for a 2 bpm change that moves the pointer', () => {
-  assert.match(svg({ live: { hr: 150 }, hrHeading: 160 }), /zb-heading/);
-  assert.doesNotMatch(svg({ live: { hr: 150 }, hrHeading: 151.9 }), /zb-heading/);
-  assert.doesNotMatch(svg({ live: { hr: 80 }, hrHeading: 90 }), /zb-heading/); // both below the bar: no move
+  // on the coached heart-rate bar (the only bar heart rate has since r5-b; trace.js shows it only then)
+  assert.match(svg({ lead: 'hr', live: { hr: 150 }, hrHeading: 160 }), /zb-heading/);
+  assert.doesNotMatch(svg({ lead: 'hr', live: { hr: 150 }, hrHeading: 151.9 }), /zb-heading/);
+  assert.doesNotMatch(svg({ lead: 'hr', live: { hr: 80 }, hrHeading: 90 }), /zb-heading/); // both below the bar: no move
 });
 
 const story = (s) => s.match(/zb-story"[^>]*>([^<]*)</)?.[1];

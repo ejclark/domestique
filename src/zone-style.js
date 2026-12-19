@@ -17,7 +17,7 @@ import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 export const ENGINE = ['easy, recovering', 'aerobic, all day', 'aerobic, steady', 'hard, lactate likely building', 'very hard, near your max'];
 export const HOLD = ['active recovery', 'all-day pace', 'tempo, steady', '10–30 min efforts', '3–8 min efforts', '30 s–3 min efforts', 'very short, all out'];
 /** Which source in sources.js backs each list of words. */
-export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels' };
+export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels', PLAIN_HR: 'hr-engine', DRIFT_BANDS: 'decoupling', DRIFT_WHY: 'heat-thirst' };
 
 /**
  * The plain-words line under a zone. Heart rate that creeps up at the same
@@ -36,6 +36,45 @@ export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels' };
 export function meaningOf(m, i, drift = null) {
   if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `same power, +${Math.round(drift)}% vs 1st half: drink`;
   return (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
+}
+
+/**
+ * Focus's one-zone screen (round 5 B): the row that isn't coached shows its
+ * number and a plain word, never a zone name, so only one "Z5" is on screen
+ * (two zone tags on 1-5 and 1-7 scales read as two answers, live-10). Heart
+ * rate's words are ENGINE's, trimmed to a glance (same source); power's are HOLD.
+ */
+const PLAIN_HR = ['easy', 'aerobic, all day', 'aerobic, steady', 'hard', 'very hard, near max'];
+/** @param {'power'|'hr'} m @param {number} i zone index */
+export function plainWord(m, i) {
+  return (m === 'power' ? HOLD[i] : PLAIN_HR[i]) ?? '';
+}
+
+/** Drift at or over this share is worth acting on (decoupling: under 5% good). */
+export const DRIFT_ACT = 5;
+
+/**
+ * Drift as the action first, then what and against what: "Drink: heart rate
+ * +7% at the same power". The bare "+7% vs 1st half" left riders guessing why,
+ * whether it was bad and what to do (live-09, ease 4); the why is driftWhy,
+ * one tap away on Focus, and spoken (spotlight.js). Fits the panel width.
+ * @param {number|null} drift percent, second half against first (metrics.js)
+ * @returns {string|null}
+ */
+export function driftLine(drift) {
+  return Number.isFinite(drift) && drift >= DRIFT_ACT ? `Drink: heart rate +${Math.round(drift)}% at the same power` : null;
+}
+
+/**
+ * The reason behind the drift line, in plain words, inside each source's scope:
+ * against what (metrics.js), why (heat-thirst: heart rate rose in step with
+ * dehydration), how much (decoupling's bands) and what to do.
+ * @param {number} drift percent
+ */
+export function driftWhy(drift) {
+  const pct = Math.round(drift);
+  const band = drift > 10 ? 'over 10% is a lot' : '5–10% is some drift, over 10% a lot';
+  return `Your heart rate is ${pct}% higher than in the first half of this ride, at the same power. It is not a harder effort: as you heat up and lose fluid, your heart works harder for the same watts. Under 5% is good; ${band}. Drinking slows it.`;
 }
 
 /**
