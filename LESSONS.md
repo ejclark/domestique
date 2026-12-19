@@ -49,3 +49,6 @@ The summary called every length a "new record" on a first ride (5 at once), whic
 
 ## Features checked one at a time hid a severity 4 all night
 Ten features each passed their own live check, but only a whole-app test with a new rider found the heart-rate guide sending them to push harder on short intervals. Run the full method (key, blind riders, heuristics, sensei) after every few features, not only per change.
+
+## Cutting can bury answers
+Moving lines into a collapsed section dropped two answers testers had before (recovery, the VO2 dose) and garbled others when reworded. Retest the same questions after a cut, against the earlier score, before calling it better.
