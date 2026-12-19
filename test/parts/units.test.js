@@ -120,7 +120,7 @@ test('gallery options narrow to pieces, a level and states', () => {
   assert.deepEqual(piecesFor(o).map((p) => p.id), ['gauge.power', 'cluster.bests']);
   assert.ok(piecesFor({ level: 'page' }).every((p) => p.level === 'page'));
   const one = galleryHtml({ only: ['gauge.power'], states: ['missing'] }, {});
-  assert.equal((one.match(/class="gal-state"/g) ?? []).length, 4, 'one state in each of four variants');
+  assert.equal((one.match(/class="gal-state"/g) ?? []).length, 5, 'one state in each of five variants');
 });
 
 test('round edges: 10.4 is whole, 1.16 rounds to 1.2, not down', () => {

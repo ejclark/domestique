@@ -54,6 +54,14 @@
   --mark-lime: #c6ff3d;
   --mark-cyan: #22d3ee;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* Product-line moods (parts.css [data-line]): identity only, on titles and
+     a side rule, never on numbers or state, so status colours keep one job.
+     Each sits >= 20 dE from every status, zone and metric colour
+     (test/parts/mood.test.js). Ride keeps the Wind Tunnel sand. */
+  --mood-ride: var(--power);
+  --mood-recovery: #7fb7a4; /* calm sage */
+  --mood-strength: #ff5fa0; /* high-energy raspberry */
+  --mood-fuel: #d4b06a; /* warm grain */
   --font-num: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-text: Manrope, ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-text);
@@ -87,6 +95,9 @@
   --mark-lime: #3a6e00;
   --mark-cyan: #006f84;
   --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
+  --mood-recovery: #2f6f5c;
+  --mood-strength: #b02a5a;
+  --mood-fuel: #6e5a12;
 }
 
 body {

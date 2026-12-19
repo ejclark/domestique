@@ -157,7 +157,7 @@ function bandWords(spec, band) {
 const head = (spec, j, ctx) => `<span class="pt-head"><span class="pt-name">${esc(spec.title)}</span>${ctx.atom('atom.state', j)}</span>`;
 const number = (spec, v, ctx, size) => ctx.atom('atom.number', { value: v, unit: spec.unit, m: spec.m, size });
 const trend = (spec, d, ctx) => (spec.trend ? ctx.atom('atom.trend', spec.trend(d)) : '');
-const wrap = (spec, variant, j, size, body) => `<div class="pt-gauge pt-${variant} pt-${size}" data-part="${spec.id}" data-state="${j.state}" data-m="${spec.m}">${body}</div>`;
+const wrap = (spec, variant, j, size, body) => `<div class="pt-gauge pt-${variant} pt-${size}" data-part="${spec.id}" data-line="${spec.line ?? 'ride'}" data-state="${j.state}" data-m="${spec.m}">${body}</div>`;
 
 /** Horizontal track; the band as a cyan span; a marker at the value. */
 function bar(spec) {
@@ -199,6 +199,34 @@ function arc(spec) {
   };
 }
 
+/**
+ * Full ring, like an activity ring: the band as a thin cyan arc on the
+ * outside, a fill from the scale's start to the value in the state colour,
+ * the number in the middle. Reads at a glance for progress-to-goal metrics
+ * (protein, sleep, reps) and live ones alike.
+ */
+function ring(spec) {
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  const arcAt = (f0, f1, r) => {
+    const a0 = -Math.PI / 2 + f0 * 2 * Math.PI;
+    const a1 = -Math.PI / 2 + f1 * 2 * Math.PI;
+    const p = (a) => `${(70 + r * Math.cos(a)).toFixed(1)} ${(70 + r * Math.sin(a)).toFixed(1)}`;
+    return `M${p(a0)}A${r} ${r} 0 ${f1 - f0 > 0.5 ? 1 : 0} 1 ${p(a1)}`;
+  };
+  return (d, ctx, { size = 'big' } = {}) => {
+    const v = spec.value(d);
+    const band = spec.band(d);
+    const scale = scaleFor(spec, d, band);
+    const j = judge(spec, d);
+    const f = Number.isFinite(v) ? at(v, scale) : 0;
+    const bandArc = band ? `<path class="pt-band-ring" d="${arcAt(at(band[0], scale), Math.max(at(band[0], scale) + 0.005, at(band[1], scale)), R + 11)}"/>` : '';
+    const fill = f > 0 ? `<circle class="pt-ring-fill" cx="70" cy="70" r="${R}" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>` : '';
+    const svg = `<svg class="pt-svg" viewBox="0 0 140 140" aria-hidden="true"><circle class="pt-ring-track" cx="70" cy="70" r="${R}"/>${bandArc}${fill}</svg>`;
+    return wrap(spec, 'ring', j, size, `${head(spec, j, ctx)}<span class="pt-dial pt-ringbox">${svg}<span class="pt-in pt-mid">${number(spec, v, ctx, size)}</span></span>${bandWords(spec, band)}${fix(spec, j)}`);
+  };
+}
+
 /** No graphic: the number, the state word and the band in words. */
 function plain(spec) {
   return (d, ctx, { size = 'big' } = {}) => {
@@ -233,6 +261,7 @@ export function makeGauge(spec) {
   const variants = {
     bar: { label: 'Bar with band', render: bar(spec) },
     arc: { label: 'Half dial', render: arc(spec) },
+    ring: { label: 'Ring', render: ring(spec) },
     number: { label: 'Number only', render: plain(spec) },
   };
   if (spec.zones) variants.ladder = { label: 'Zone ladder', render: ladder(spec) };

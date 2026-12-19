@@ -14,16 +14,17 @@
 .pt-number b { font-weight: 700; line-height: 1; }
 .pt-number small { font: 600 16px var(--font-text); color: var(--muted); }
 .pt-number.pt-big b { font-size: 46px; }
-.pt-number.pt-small b { font-size: 30px; }
+.pt-number.pt-small b { font-size: 34px; } /* >= 32 px from the saddle (tools/audit spec) */
 .pt-number.pt-stacked { flex-direction: column; align-items: flex-start; gap: 0; }
 .pt-number[data-m="power"] b { color: var(--power); }
 .pt-number[data-m="hr"] b { color: var(--hr); }
 .pt-number[data-m="cadence"] b { color: var(--cadence); }
 .pt-number[data-m="plain"] b { color: var(--strong); }
 
-.pt-state { font: 700 14px var(--font-text); overflow-wrap: anywhere; }
+.pt-state { font: 700 15px var(--font-text); overflow-wrap: anywhere; }
 .pt-chip { padding: 3px 9px; border-radius: 12px; color: var(--on-bright); background: var(--track); }
 .pt-chip[data-state="on"] { background: var(--ok); }
+:root[data-theme="day"] .pt-chip[data-state="on"] { color: var(--on-accent); } /* dark ink on day lime was 3.1:1 */
 .pt-chip[data-state="under"], .pt-chip[data-state="over"] { background: var(--warn); color: var(--on-warn); }
 .pt-chip[data-state="plan"] { background: var(--accent); color: var(--on-accent); }
 .pt-chip[data-state="lost"] { background: var(--bad); color: var(--on-warn); }
@@ -37,7 +38,7 @@
 .pt-dot i { width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
 .pt-trend { font: 600 15px var(--font-num); color: var(--muted); }
 .pt-source { font: 500 13px var(--font-text); color: var(--muted); }
-.pt-target { font: 600 14px var(--font-text); color: var(--accent); }
+.pt-target { font: 600 15px var(--font-text); color: var(--accent); }
 .pt-zone { font: 600 15px var(--font-text); color: var(--text); }
 
 .pt-svg { display: block; width: 100%; height: auto; }
@@ -57,7 +58,7 @@
 .pt-in { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
 
 .pt-cells { display: flex; gap: 3px; }
-.pt-cell { flex: 1; text-align: center; font: 600 13px var(--font-num); padding: 6px 0; border-radius: 5px; background: var(--track); color: var(--muted); }
+.pt-cell { flex: 1; text-align: center; font: 600 15px var(--font-num); padding: 7px 0; border-radius: 5px; background: var(--track); color: var(--muted); }
 .pt-cell.pt-in-band { box-shadow: inset 0 -4px 0 var(--accent); }
 .pt-cell.pt-lit { color: var(--on-bright); }
 .pt-cell.pt-lit[data-z="1"] { background: var(--z1); }
@@ -94,7 +95,7 @@
 .gal p { line-height: 1.45; margin: 0 0 8px; }
 .gal a { color: var(--accent); }
 .gal-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
-.gal button { font: 700 15px var(--font-text); min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); }
+.gal button { font: 700 15px var(--font-text); min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); }
 .gal button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .gal-copied { font-size: 14px; color: var(--muted); }
 .gal-line { display: block; font: 500 13px var(--font-num); color: var(--muted); word-break: break-all; margin: 0 0 10px; }
@@ -121,9 +122,38 @@
 .gal-tag { font: 600 12px var(--font-text); color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
 .gal-holes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
 .gal-hole { display: flex; flex-direction: column; gap: 4px; font: 600 13px var(--font-text); color: var(--muted); }
-.gal select, .gal input { font: 600 15px var(--font-text); min-height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); padding: 0 8px; }
+.gal select, .gal input { font: 600 16px var(--font-text); min-height: 48px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); padding: 0 8px; }
 .gal-preview { max-width: 420px; margin: 0 0 10px; }
 .gal-views { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; }
 #builder { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
 .gal-tag[data-fidelity="standard"] { color: var(--ok); border-color: var(--ok); }
 .gal-tag[data-fidelity="bespoke"] { color: var(--accent); border-color: var(--accent); }
+
+/* ring gauge */
+.pt-ring-track { fill: none; stroke: var(--track); stroke-width: 14; }
+.pt-ring-fill { fill: none; stroke: var(--strong); stroke-width: 14; stroke-linecap: round; }
+.pt-gauge[data-state="on"] .pt-ring-fill { stroke: var(--ok); }
+.pt-gauge[data-state="under"] .pt-ring-fill, .pt-gauge[data-state="over"] .pt-ring-fill { stroke: var(--warn); }
+.pt-gauge[data-state="plan"] .pt-ring-fill { stroke: var(--accent); }
+.pt-band-ring { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.pt-ringbox { max-width: 200px; }
+.pt-small .pt-ringbox { max-width: 140px; }
+.pt-mid { top: 0; align-items: center; }
+
+/* bento layout: a tall tile beside two small ones, then a wide one */
+.pt-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt-bento > :nth-child(1) { grid-row: span 2; }
+.pt-bento > :nth-child(4) { grid-column: 1 / -1; }
+
+/* product-line moods (theme.css --mood-*): identity on titles and a side
+   rule only; numbers and state keep their own colour jobs */
+[data-line="ride"] { --mood: var(--mood-ride); }
+[data-line="recovery"] { --mood: var(--mood-recovery); }
+[data-line="strength"] { --mood: var(--mood-strength); }
+[data-line="fuel"] { --mood: var(--mood-fuel); }
+[data-line="team"] { --mood: var(--muted); }
+.pt-cluster[data-line] > .pt-title { color: var(--mood); }
+.pt-cluster[data-line]:not(.pt-bespoke) { border-left: 3px solid var(--mood); padding-left: 9px; }
+.pt-cluster[data-line="strength"] > .pt-title, .pt-cluster[data-line="strength"] .pt-lift b { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; }
+.pt-cluster[data-line="recovery"] > .pt-title { font-weight: 600; }
+.pt-gauge[data-line="recovery"] .pt-name, .pt-gauge[data-line="strength"] .pt-name, .pt-gauge[data-line="fuel"] .pt-name { color: var(--mood); }
