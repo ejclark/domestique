@@ -1,10 +1,10 @@
 /*
- * Focus and Data, separate jobs (roadmap epic 1, Dec 18).
- * Focus: now and next at a glance (trace, workout card, step controls).
- * Data: the ride's story. It opens on how each step went (story.js), then
- * the last 10 minutes, time in zones and the ride's totals. Data no longer
- * repeats Focus's trace, workout card or controls; tapping the live row
- * goes back to Focus. A choice (pivot) still shows here, since it waits
+ * Focus and Workout, separate jobs (Eric, Dec 19: Focus is the compact
+ * data view, Workout the visuals of where you are and where you need to be).
+ * Focus: the numbers, each on its zone bar (zone-bars.js), workout card,
+ * step controls. Workout ("all" in code): the 90-second lanes with targets
+ * coming up, then how each step went (story.js), then time in zones and the
+ * ride's totals; tapping the live row goes back to Focus. A choice (pivot) still shows here, since it waits
  * on the rider.
  */
 .story { display: none; }
@@ -12,7 +12,8 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) {
   display: block; order: 0; flex: 0 0 auto; margin: 0 0 8px; padding: 10px 12px 6px;
   border: 1px solid var(--edge); border-radius: 14px; background: var(--panel);
 }
-body[data-riding="true"][data-view="all"] .ride > .trace,
+/* Workout (Dec 19): the 90-second lanes, where you are against where you're going, lead it */
+body[data-riding="true"][data-view="all"] .ride > .trace { order: -1; }
 body[data-riding="true"][data-view="all"] .ride > .effort-bar { display: none !important; }
 body[data-riding="true"][data-view="all"]:not([data-pivot="on"]) .ride > .plan { display: none; }
 body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }

@@ -2,7 +2,7 @@
  * Ride views (Eric, Dec 18: one glance view, one view for everything
  * else, one for experiments):
  * - focus: the trace and plan on one screen, nothing to scroll
- * - all (shown as "Data"): the ride's story in one scroll, nothing twice:
+ * - all (shown as "Workout"): the lanes, then the ride's story in one scroll:
  *   interval by interval, the last 10 minutes, time in zones, ride totals.
  *   Focus keeps the trace, the workout card and the controls.
  * - lab: the experiments, their switches and readouts
