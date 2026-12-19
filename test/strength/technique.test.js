@@ -183,7 +183,9 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
       for (const side of ['near', 'far']) {
         const s = j[side];
         const at = `${id} ${c} ${side}`;
-        assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
+        // from the front a bent knee comes toward you, so the leg foreshortens: it never stretches past full length
+        if (j.view === 'front') assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${at} leg length`);
+        else assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
         // from the front an arm pointing partly at you foreshortens (figure-views.js), so only the side view pins arm length
         if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
         assert.ok(dist(s.ankle, pose.legs[side].ankle) < 0.3, `${at}: the foot reaches its spot (no stretched leg)`);

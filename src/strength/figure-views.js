@@ -8,7 +8,8 @@
  * fields, read from the front: hip = the middle of the pelvis, lean = how
  * far the torso bends toward you (0 upright, 90 flat: it foreshortens),
  * head = the head's tilt, legs/arms = where each foot and hand lands on
- * screen. 'near' is the lifter's side on the right of the picture, 'far'
+ * screen (legs draw straight, hip to ankle: put each ankle under its hip
+ * joint, FRONT.hip from mid-pelvis, for hip-width). 'near' is the lifter's side on the right of the picture, 'far'
  * the left; both are drawn bright (both are equally close). An arm with
  * bend 0 is straight, pointing partly at you, so it foreshortens instead
  * of bending (arms straight in front). frontJoints() returns the same
@@ -18,7 +19,7 @@
 import { SEG, THICK, add, sub, mul, lerp2, unit, len, rad, ik } from './figure.js';
 
 /** Half the shoulder width and half the hip width, from the front. */
-export const FRONT = { shoulder: 15, hip: 8, foot: 8, torso: 30 };
+export const FRONT = { shoulder: 15, hip: 13, foot: 8, torso: 30 };
 
 /** Joint positions for a front-view pose (same fields as a side pose). */
 export function frontJoints(pose) {
@@ -33,7 +34,11 @@ export function frontJoints(pose) {
     const A = pose.arms[side];
     const hipAt = add(hip, [s * FRONT.hip, 0]);
     const sh = add(shoulder, [s * FRONT.shoulder, 0]);
-    const [knee, ankle] = ik(hipAt, L.ankle, SEG.thigh, SEG.shin, L.bend);
+    // from the front a bent knee comes toward you, so the leg foreshortens
+    // instead of bowing: the knee stays on the hip-ankle line (no knock-knees,
+    // no bow-legs); ankles under the hip joints draw straight legs hip-width
+    const ankle = ik(hipAt, L.ankle, SEG.thigh, SEG.shin, L.bend)[1];
+    const knee = lerp2(hipAt, ankle, SEG.thigh / (SEG.thigh + SEG.shin));
     const fd = [Math.cos(rad(L.foot)), Math.sin(rad(L.foot))];
     const reach = len(sub(A.wrist, sh));
     // a straight arm (bend 0) or a hand out of reach points partly at you: foreshortened, elbow halfway
@@ -75,13 +80,14 @@ export function frontBody(j, { tone = 'body' } = {}) {
   const armP = (s) => edged([cap(s.shoulder, s.elbow, THICK.upper), cap(s.elbow, s.wrist, THICK.fore + (s.ahead ? 2 : 0)), { k: 'circle', at: s.wrist, r: THICK.fist * (s.ahead ? 1.4 : 1), c }]);
   const w = FRONT.torso;
   const trunk = [
-    { k: 'poly', pts: [add(j.near.hip, [5, 4]), add(j.near.shoulder, [3, -3]), add(j.far.shoulder, [-3, -3]), add(j.far.hip, [-5, 4])], c },
+    { k: 'poly', pts: [add(j.near.hip, [3, 4]), add(j.near.shoulder, [3, -3]), add(j.far.shoulder, [-3, -3]), add(j.far.hip, [-3, 4])], c },
     cap(j.near.shoulder, j.far.shoulder, 12),
     cap(lerp2(j.hip, j.mid, 0.2), lerp2(j.mid, j.shoulder, 0.6), w * 0.8),
     cap(j.shoulder, j.head, THICK.neck),
     { k: 'circle', at: j.head, r: THICK.head, c },
   ];
-  return { farArm: [], farLeg: legP(j.far), trunk, nearLeg: legP(j.near), nearArm: [...armP(j.far), ...armP(j.near)] };
+  // both legs go under the trunk: from the front neither is nearer, and a leg's edge drawn over the hip cut a notch
+  return { farArm: [], farLeg: [...legP(j.far), ...legP(j.near)], trunk, nearLeg: [], nearArm: [...armP(j.far), ...armP(j.near)] };
 }
 
 /** Lime on a working muscle seen from the front (both sides). */

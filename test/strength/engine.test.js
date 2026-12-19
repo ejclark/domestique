@@ -153,7 +153,7 @@ test('front view: two shoulders, hands and feet on their marks, legs keep length
     for (const side of ['near', 'far']) {
       const s = j[side];
       assert.ok(dist(s.wrist, pose.arms[side].wrist) < 0.6 && dist(s.ankle, pose.legs[side].ankle) < 0.3, `${c} ${side} reaches`);
-      assert.ok(Math.abs(dist(s.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${c} ${side} leg`);
+      assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${c} ${side} leg: foreshortens from the front, never stretches`);
       const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
       assert.ok(low <= FLOOR + 0.5 && low >= FLOOR - 4, `${c} ${side} foot on the floor (${low})`);
     }
@@ -278,4 +278,19 @@ test('the strength page\'s own classes are prefixed st- so none collides with th
     used.push(...[...js.matchAll(/class="([^"$]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
   }
   for (const c of used.filter(Boolean)) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
+});
+
+test('front view: standing legs are straight and hip-width, never knock-kneed (coach review round 2)', () => {
+  for (const m of Object.values(MOVES)) for (const c of cardsOf(m)) {
+    const j = jointsOf(m, c);
+    if (j.view !== 'front') continue;
+    for (const s of ['near', 'far']) {
+      const L = j[s];
+      const off = (p) => Math.abs(p[0] - j.hip[0]);
+      assert.ok(off(L.knee) >= Math.min(off(L.hip), off(L.ankle)) - 0.01, `${m.id} ${c} ${s}: the knee isn't closer in than the hip and the foot`);
+      const cross = (L.ankle[0] - L.hip[0]) * (L.knee[1] - L.hip[1]) - (L.ankle[1] - L.hip[1]) * (L.knee[0] - L.hip[0]);
+      assert.ok(Math.abs(cross) < 1, `${m.id} ${c} ${s}: hip, knee and ankle in one straight line`);
+      assert.ok(Math.abs(L.ankle[0] - L.hip[0]) <= 2.5, `${m.id} ${c} ${s}: the foot under the hip (hip-width), off by ${(L.ankle[0] - L.hip[0]).toFixed(1)}`);
+    }
+  }
 });
