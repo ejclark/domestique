@@ -27,6 +27,7 @@ const onChest = lying([108, 112], add([108, 112], DEPTH));
 
 export default {
   id: 'db-bench',
+  bail: 'press',
   short: 'Bench press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },

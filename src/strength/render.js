@@ -13,7 +13,7 @@
  */
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
-import { steps as moveSteps, sheetCards, thumbLabel, tempoLine } from './card.js';
+import { steps as moveSteps, sheetCards, thumbLabel, tempoLine, LOAD_RULE } from './card.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
 import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
@@ -151,6 +151,7 @@ export function programView(s) {
     },
     guess: guessLine(w),
     effort: EFFORT_LINE,
+    load: `Too heavy: ${LOAD_RULE}`,
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,
     superset: s.superset,
@@ -252,6 +253,7 @@ export function toText(vm, { open = [] } = {}) {
     push(`[Big button] ${vm.start}`);
     push(vm.guess);
     push(vm.effort);
+    push(vm.load);
     for (const g of vm.today.groups) {
       push(`${g.label} · ${g.rest}`);
       for (const l of g.lifts) lift(l, false);

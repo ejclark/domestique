@@ -36,6 +36,7 @@ const grip = () => {
 
 export default {
   id: 'skull-crusher',
+  bail: 'skull',
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },

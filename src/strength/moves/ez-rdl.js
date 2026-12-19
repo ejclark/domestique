@@ -17,6 +17,7 @@ const pickup = { hip: [70, 108], lean: 66, head: -6, legs: FEET, arms: { near: a
 
 export default {
   id: 'ez-rdl',
+  bail: 'hinge',
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },

@@ -27,6 +27,7 @@ const pickup = { hip: [90, 108], lean: 50, head: -8, legs: { near: leg([101, 177
 
 export default {
   id: 'ez-ohp',
+  bail: 'overhead',
   short: 'EZ overhead press',
   scale: 0.78,
   starts: 'bottom',

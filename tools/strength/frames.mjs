@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { MOVES } from '../../src/strength/technique.js';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { cardsOf, farCard, FULL_H, PIC, scene } from '../../src/strength/card.js';
+import { cardsOf, farCard, fullH, PIC, scene } from '../../src/strength/card.js';
 import { PALETTE } from '../../src/strength/figure.js';
 
 const args = process.argv.slice(2);
@@ -32,7 +32,7 @@ mkdirSync(out, { recursive: true });
 const frames = [];
 for (const move of extra.length ? extra : Object.values(MOVES)) {
   if (only && move.id !== only) continue;
-  for (const c of cardsOf(move)) frames.push({ file: join(out, `${move.id}-${c}.png`), h: FULL_H, prims: scene(move, c, { start }) });
+  for (const c of cardsOf(move)) frames.push({ file: join(out, `${move.id}-${c}.png`), h: fullH(move), prims: scene(move, c, { start }) });
   if (args.includes('--thumb')) for (const c of ['start', farCard(move)]) frames.push({ file: join(out, `${move.id}-${c}-thumb.png`), h: PIC, prims: scene(move, c, { mode: 'thumb' }) });
   if (args.includes('--morph')) for (const t of [0, 0.25, 0.5, 0.75, 1]) frames.push({ file: join(out, `${move.id}-m${t * 100}.png`), h: PIC, prims: scene(move, t, { mode: 'demo', start }) });
 }

@@ -29,6 +29,7 @@ const thighs = (more) => seated([66, 120], [71, 116], { arms: { near: arm([66, 1
 
 export default {
   id: 'seated-ohp',
+  bail: 'overhead',
   short: 'Seated press',
   scale: 0.86,
   starts: 'bottom',

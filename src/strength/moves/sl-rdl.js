@@ -21,6 +21,7 @@ const lifted = { hip: [84, 108], lean: 72, head: -2, legs: { near: leg([121, 177
 
 export default {
   id: 'sl-rdl',
+  bail: 'hinge',
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },

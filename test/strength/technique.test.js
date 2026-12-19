@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
-import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
+import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, safety, capLines, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
 import { frontPart } from '../../src/strength/figure-views.js';
 import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -70,6 +70,10 @@ test('set-up, depth, the way up and the fix are in words, and every caption fits
     assert.ok(m.cards.start.say, `${id} start words`);
     if (m.cards.finish) assert.ok(m.finish?.length > 20, `${id}: a Finish card needs finish words`);
     for (const c of cardsOf(m)) assert.ok(wrap(caption(m, c), CAP_CHARS).length <= CAP_LINES, `${id} ${c}: "${caption(m, c)}" fits ${CAP_LINES} lines`);
+    for (const c of cardsOf(m)) {
+      const n = wrap(caption(m, c), CAP_CHARS).length + (safety(m, c) ? wrap(safety(m, c), CAP_CHARS).length : 0);
+      assert.ok(n <= capLines(m), `${id} ${c}: caption and safety words fit ${capLines(m)} lines (${n})`);
+    }
   }
 });
 
@@ -278,7 +282,7 @@ test('every color is a theme role; thumbnails drop the cue labels and captions; 
 
 test('the sheet\'s words follow the cards: set up, down, how deep, up, finish, then the Don\'t', () => {
   const s = steps(MOVES['db-bench']).map((x) => x.label);
-  assert.deepEqual(s, ['Set up', 'Down in 2 s', 'How deep', 'Up in 1 s', 'When the set is done', "Don't: dumbbells drift over face"]);
+  assert.deepEqual(s, ['Set up', 'Down in 2 s', 'How deep', 'Up in 1 s', 'When the set is done', 'Stuck? (no spotter)', 'Too heavy?', "Don't: dumbbells drift over face"]);
   assert.ok(steps(MOVES['rfe-split-squat']).some((x) => x.label === 'Each side'));
 });
 

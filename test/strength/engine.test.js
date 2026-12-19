@@ -342,3 +342,41 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavier band');
   assert.match(toText(techView('db-bench', 'Start: 25 lb each hand')), /Under the Set up picture: Start: 25 lb each hand/);
 });
+
+test('no spotter: a bail flag draws the way out on the far card and the load rule on the Don\'t card, in the sheet too', async () => {
+  const { BAIL, LOAD_RULE, safety, fullH, FULL_H, PIC } = await import('../../src/strength/card.js');
+  const want = { press: ['db-bench', 'floor-press', 'ez-floor-press', 'incline-press', 'close-press'], skull: ['skull-crusher'], overhead: ['ohp', 'seated-ohp', 'ez-ohp'], hinge: ['rdl', 'ez-rdl', 'sl-rdl'] };
+  for (const [kind, list] of Object.entries(want)) for (const id of list) assert.equal(MOVES[id].bail, kind, id);
+  assert.match(BAIL.press, /lower to your chest, then roll up to sitting/);
+  assert.match(BAIL.skull, /bend your elbows, bring the bar to your chest, not your face/);
+  assert.match(BAIL.overhead, /lower to your shoulders, then your thighs/);
+  assert.equal(LOAD_RULE, 'stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step.');
+  const b = MOVES['db-bench'];
+  const words = (P) => P.filter((p) => p.k === 'text' && p.at[1] > PIC).map((p) => (p.lead ?? '') + p.s).join(' ').replace(/\u00a0/g, ' ');
+  assert.match(words(scene(b, 'bottom')), /Stuck\? lower to your chest, then roll up to sitting\./);
+  assert.match(words(scene(b, 'mistake')), /Too heavy\? stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step\./);
+  assert.equal(safety(b, 'start'), '');
+  assert.equal(safety(MOVES.ohp, farCard(MOVES.ohp)).slice(0, 6), 'Stuck?', 'a rep that starts low: on its Top card');
+  assert.ok(scene(b, 'bottom').some((p) => p.lead === 'Stuck?' && p.lc === 'cyan') && scene(b, 'mistake').some((p) => p.lead === 'Too heavy?' && p.lc === 'amber'));
+  for (const c of cardsOf(b)) assert.match(cardSvg(b, c), new RegExp(`viewBox="0 0 ${PIC} ${fullH(b)}"`), 'every card of the move the same height');
+  assert.ok(fullH(b) > FULL_H && fullH(MOVES['push-up']) === FULL_H, 'only flagged moves grow');
+  const sheet = steps(b).map((s) => s.label);
+  assert.ok(sheet.includes('Stuck? (no spotter)') && sheet.includes('Too heavy?'));
+  assert.ok(!steps(MOVES['push-up']).some((s) => s.label === 'Too heavy?'));
+});
+
+test('the load rule is on the strength page once', async () => {
+  const { programView, toText } = await import('../../src/strength/render.js');
+  const { DEFAULT_KIT } = await import('../../src/strength/library.js');
+  const vm = programView({ days: 3, phase: 'build', short: false, superset: false, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: Date.UTC(2026, 11, 14), now: Date.UTC(2026, 11, 16) });
+  assert.match(vm.load, /stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step/);
+  assert.equal(toText(vm).split('go down one step').length - 1, 1, 'once');
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /id="load"/);
+});
+
+test('a taller (bail) card carries its own aspect ratio, so the sheet\'s 200 / 275 rule doesn\'t squash it', async () => {
+  const { fullH } = await import('../../src/strength/card.js');
+  assert.match(cardSvg(MOVES['db-bench'], 'bottom'), new RegExp(`style="aspect-ratio: 200 / ${fullH(MOVES['db-bench'])}"`));
+  assert.doesNotMatch(cardSvg(MOVES['push-up'], 'bottom'), /style=/);
+});

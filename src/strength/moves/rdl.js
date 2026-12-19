@@ -17,6 +17,7 @@ const bottom = stand([64, 107], 64, [109, 140], { head: -2 }); // neck long: eye
 
 export default {
   id: 'rdl',
+  bail: 'hinge',
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },

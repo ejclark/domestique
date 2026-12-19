@@ -87,6 +87,7 @@ function drawPick() {
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
+  labeled($('load'), vm.load);
   $('short').checked = vm.short;
   $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;

@@ -20,6 +20,7 @@ const bottom = lying([103, 107]);
 
 export default {
   id: 'close-press',
+  bail: 'press',
   short: 'Close-grip press',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },

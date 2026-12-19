@@ -75,6 +75,33 @@ const LINE = 13;
 const CAP_SIZE = 11;
 /** Height of a full card: the picture plus a caption band of CAP_LINES lines. */
 export const FULL_H = PIC + CAP_LINES * LINE + 10;
+
+/**
+ * No spotter at home: a move's bail flag ('press' | 'skull' | 'overhead' |
+ * 'hinge') draws the way out of a stuck rep on its far card (Bottom, or
+ * Top) and the load rule on its Don't card, under their own words; every
+ * card of that move gets SAFE_LINES more caption lines so the row stays even.
+ */
+export const BAIL = {
+  press: 'lower to your chest, then roll up to sitting.',
+  skull: 'bend your elbows, bring the bar to your chest, not your face.',
+  overhead: 'lower to your shoulders, then your thighs.',
+  hinge: 'bend your knees and set the weight down; never round your back to finish.',
+};
+/** The load rule, the same words on the cards, the sheet and once on the page. */
+export const LOAD_RULE = 'stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step.';
+export const SAFE_LINES = 3;
+/** Caption lines a move's cards hold (more with a bail flag). */
+export const capLines = (move) => CAP_LINES + (move.bail ? SAFE_LINES : 0);
+/** A move's full card height. */
+export const fullH = (move) => PIC + capLines(move) * LINE + 10;
+/** The safety words under a card's caption ("Stuck? ...", "Too heavy? ..."), or ''. */
+export function safety(move, id) {
+  if (!move.bail) return '';
+  if (id === farCard(move)) return `Stuck? ${BAIL[move.bail]}`;
+  if (id === 'mistake') return `Too heavy? ${LOAD_RULE}`;
+  return '';
+}
 /** Rough glyph width of bold text, per unit of font size (for wrapping and label boxes). */
 export const EM = 0.6;
 /** Caption characters a line (wrapping is a little cautious: fonts differ). */
@@ -244,6 +271,14 @@ function captionBand(move, id) {
     const hasLead = i === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead);
     P.push({ k: 'text', at: [6, y], s: hasLead ? s.slice(lead.length) : s, ...(hasLead ? { lead, lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
   });
+  const safe = safety(move, id);
+  if (safe) {
+    const q = safe.indexOf('?') + 1; // the lead, in the card's color: "Stuck?" (cyan, the plan) / "Too heavy?" (amber)
+    wrap(safe, CAP_CHARS).forEach((s, i) => {
+      const y = PIC + 15 + (lines.length + i) * LINE + 4;
+      P.push({ k: 'text', at: [6, y], s: i === 0 ? s.slice(q) : s, ...(i === 0 ? { lead: safe.slice(0, q), lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
+    });
+  }
   return P;
 }
 
@@ -270,7 +305,7 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   const j = jointsOf(move, id);
   const f = front ? frontBody(j) : body(j);
   const hold = move.hold(j, key);
-  const H = mode === 'full' && t === null ? FULL_H : PIC;
+  const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = [];
   frame.push({ k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 });
   frame.push({ k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' });
@@ -344,9 +379,11 @@ export function toSvg(p) {
 /** A card as an SVG element string, with the card's words as its label. */
 export function cardSvg(move, id, opts = {}) {
   const mode = opts.mode ?? 'full';
-  const H = mode === 'full' && typeof id !== 'number' ? FULL_H : PIC;
+  const H = mode === 'full' && typeof id !== 'number' ? fullH(move) : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
-  return `<svg class="st-fig" viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
+  const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
+  return `<svg class="st-fig"${ratio} viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */
@@ -356,7 +393,7 @@ export function describe(move, id) {
   const arrows = (card.arrows ?? []).map((a) => a.label.replace(/\n/g, ' ')).join(', ');
   const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${badge(move, id)}, ${title(move, id)}`;
   const frames = (card.frames ?? []).map((f, i) => `${i + 1}: ${f.say}`).join('. ');
-  return [head, frames, cues, arrows, caption(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  return [head, frames, cues, arrows, caption(move, id), safety(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
 }
 
 /** The sheet's words, in the cards' order (text second, under the pictures). */
@@ -370,6 +407,7 @@ export function steps(move) {
       { label: 'How deep', text: `${move.depth}.` }, up];
   if (move.finish) list.push({ label: 'When the set is done', text: move.finish });
   if (move.perSide) list.push({ label: 'Each side', text: move.perSide });
+  if (move.bail) list.push({ label: 'Stuck? (no spotter)', text: cap1(BAIL[move.bail]) }, { label: 'Too heavy?', text: cap1(LOAD_RULE) });
   list.push({ label: `Don't: ${move.mistake.fault.toLowerCase()}`, text: `Fix: ${move.mistake.fix}.` });
   return list;
 }

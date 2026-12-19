@@ -25,6 +25,7 @@ const bounce = (j) => [-1, 0, 1].map((s) => ({ k: 'line', pts: [add(j.near.elbow
 
 export default {
   id: 'floor-press',
+  bail: 'press',
   short: 'Floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },

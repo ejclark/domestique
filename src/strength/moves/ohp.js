@@ -25,6 +25,7 @@ const sides = stand([100, 104.5], [97, 104.5], { arms: { near: arm([100, 104.5],
 
 export default {
   id: 'ohp',
+  bail: 'overhead',
   short: 'Standing press',
   scale: 0.78,
   starts: 'bottom',

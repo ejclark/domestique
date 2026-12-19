@@ -25,6 +25,7 @@ const bottom = reclined([100, 88]);
 
 export default {
   id: 'incline-press',
+  bail: 'press',
   short: 'Incline press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
