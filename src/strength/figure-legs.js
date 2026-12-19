@@ -15,8 +15,8 @@ export function calf(j, c = 'lime') {
   const n = j.near;
   const d = unit(sub(n.ankle, n.knee));
   const perp = [-d[1], d[0]];
-  const off = mul(perp[0] * j.face > 0 ? mul(perp, -1) : perp, 3); // toward the back of the leg
-  return [{ k: 'cap', a: add(lerp2(n.knee, n.ankle, 0.12), off), b: add(lerp2(n.knee, n.ankle, 0.62), off), w: THICK.shin - 4, c }];
+  const off = mul(perp[0] * j.face > 0 ? mul(perp, -1) : perp, 2.5); // toward the back of the leg
+  return [{ k: 'cap', a: add(lerp2(n.knee, n.ankle, 0.12), off), b: add(lerp2(n.knee, n.ankle, 0.66), off), w: THICK.shin - 3, c }];
 }
 
 /**

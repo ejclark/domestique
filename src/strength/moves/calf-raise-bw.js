@@ -1,0 +1,69 @@
+/**
+ * Bodyweight calf raise, both feet: rise onto the balls of the feet, knees
+ * straight, lower the heels back to the floor under control. The calves
+ * are marked with calf() (figure-legs.js): figure.js's muscle() has no
+ * calf, so the lime goes on as an extra on the rep cards. Move file
+ * format: docs/strength-moves.md. Cues are standard coaching cues, not
+ * trial results (no source in sources.js covers form).
+ */
+import { leg, arm, blend, add } from '../figure.js';
+import { calf, ghostPose } from '../figure-legs.js';
+
+/** Up on the balls of the feet: the ankle rises so the toes stay on the floor. */
+export const TOES = 40;
+export const RISE = 9.6; // 15 sin 40°: how far the ankle (and the body) rises
+const hang = (hip) => add(hip, [5, 6]); // hands hang at the sides
+const pose = (hip, ankleY, foot, more = {}) => ({
+  hip, lean: 2, head: 0, ...more,
+  legs: { near: leg([104, ankleY], foot, -1), far: leg([100, ankleY], foot, -1) },
+  arms: { near: arm(hang(hip), -1), far: arm(add(hang(hip), [-3, -1]), -1) },
+});
+
+const flat = pose([102, 97.2], 177, 0);
+const up = pose([102, 97.2 - RISE], 177 - RISE, TOES);
+const lime = (j) => calf(j);
+
+export default {
+  id: 'calf-raise-bw',
+  short: 'Calf raise',
+  muscles: [],
+  tempo: { down: 2, up: 1 },
+  setup: 'Stand tall, feet hip-width, toes pointing ahead. Rest a fingertip on a wall for balance if you need it.',
+  depth: 'heels touch the floor (on a step, just below it)',
+  up: 'rise as high as you can onto the balls of your feet and squeeze your calves.',
+  mistake: { fault: 'Knees bend to push up', fix: 'knees straight, rise slowly', parts: ['knee'] },
+  supports: [],
+  sources: [],
+  kit: () => [],
+  hold: () => ({ near: [], far: [] }),
+  cards: {
+    setup: {
+      pose: flat,
+      cues: [{ word: 'Feet\nhip-width', part: 'foot', at: [134, 150] }, { word: 'Stand\ntall', part: 'chest', at: [140, 60] }],
+    },
+    start: {
+      pose: up,
+      say: 'Lower your heels over 2 s, knees straight.',
+      cues: [{ word: 'Knees\nstraight', part: 'knee', at: [140, 110] }, { word: 'Balls of\nfeet', part: 'foot', at: [136, 150] }],
+      arrows: [{ a: [60, 130], b: [60, 168], label: 'down\n2 s', at: [16, 142] }],
+      extra: lime,
+    },
+    bottom: {
+      pose: flat,
+      depthAt: { x0: 80, x1: 130, y: 182 },
+      cues: [{ word: 'Heels\ndown', part: 'heel', at: [24, 150] }, { word: 'Knees\nstraight', part: 'knee', at: [140, 110] }],
+      extra: lime,
+    },
+    up: {
+      pose: blend(up, flat, 0.45),
+      ghost: 'bottom',
+      cues: [{ word: 'Up high,\nsqueeze', part: 'heel', at: [8, 64] }, { word: 'Knees\nstraight', part: 'knee', at: [140, 110] }],
+      arrows: [{ a: [60, 170], b: [60, 124], label: 'up\n1 s', at: [24, 140] }],
+      extra: lime,
+    },
+    mistake: {
+      behind: () => ghostPose(up),
+      pose: { ...pose([96, 112], 177 - RISE, TOES), lean: 12 },
+    },
+  },
+};

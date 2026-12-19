@@ -7,6 +7,9 @@
 export { default as bandCurl } from './band-curl.js';
 export { default as bandLateralRaise } from './band-lateral-raise.js';
 export { default as bandRow } from './band-row.js';
+export { default as bodyweightSquat } from './bodyweight-squat.js';
+export { default as calfRaiseBw } from './calf-raise-bw.js';
+export { default as calfRaise } from './calf-raise.js';
 export { default as closePress } from './close-press.js';
 export { default as csRow } from './cs-row.js';
 export { default as curl } from './curl.js';
@@ -20,6 +23,7 @@ export { default as ezReverseCurl } from './ez-reverse-curl.js';
 export { default as ezRow } from './ez-row.js';
 export { default as facePull } from './face-pull.js';
 export { default as floorPress } from './floor-press.js';
+export { default as gluteBridge } from './glute-bridge.js';
 export { default as hammerCurl } from './hammer-curl.js';
 export { default as inclinePress } from './incline-press.js';
 export { default as kickback } from './kickback.js';

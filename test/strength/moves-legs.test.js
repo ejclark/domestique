@@ -115,3 +115,34 @@ test('split squat: back heel up and back foot fixed, back knee just above the fl
   const b = joints(m.cards.bottom.pose);
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
 });
+
+test('calf raises: up on the balls of the feet, heels down at the bottom, knees straight, calves in lime on the rep cards', () => {
+  for (const id of ['calf-raise', 'calf-raise-bw'].filter(has)) {
+    const m = MOVES[id];
+    assert.ok(m.cards.start.pose.legs.near.foot > 30, `${id}: starts up on the toes`);
+    assert.equal(m.cards.bottom.pose.legs.near.foot, 0, `${id}: heel down at the bottom`);
+    for (const c of ['start', 'bottom', 'up']) {
+      const j = joints(m.cards[c].pose);
+      assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) > 170, `${id} ${c}: knee straight`);
+      assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}: calf marked`);
+    }
+    const w = joints(m.cards.mistake.pose);
+    assert.ok(angleAt(w.hip, w.near.knee, w.near.ankle) < 160, `${id}: the Don't card bends the knee`);
+  }
+});
+
+test('glute bridge and bodyweight squat: shoulders stay down / heels stay down, the depth each names', () => {
+  if (has('glute-bridge')) {
+    const m = MOVES['glute-bridge'];
+    for (const c of CARDS) assert.ok(joints(m.cards[c].pose).shoulder[1] > FLOOR - 16, `bridge ${c}: shoulders on the floor`);
+    const t = joints(m.cards.start.pose);
+    const k = angleAt(t.hip, t.near.knee, t.near.ankle);
+    assert.ok(k > 60 && k < 100, `bridge top knee ${k.toFixed(0)}°`);
+    assert.ok(joints(m.cards.bottom.pose).hip[1] > FLOOR - 16, 'bridge bottom: hips just off the floor');
+  }
+  if (has('bodyweight-squat')) {
+    const b = joints(MOVES['bodyweight-squat'].cards.bottom.pose);
+    assert.ok(b.hip[1] >= b.near.knee[1] - 2, 'squat bottom: thighs level or lower');
+    assert.ok(MOVES['bodyweight-squat'].cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the heels');
+  }
+});
