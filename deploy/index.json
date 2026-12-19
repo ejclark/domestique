@@ -1,5 +1,11 @@
 [
   {
+    "sha": "20f98d3",
+    "at": "2026-12-19T20:18:42.983Z",
+    "run": "50534841971",
+    "note": "Weigh last night's sleep into today's readiness call. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "52e6609",
     "at": "2026-12-19T20:17:26.550Z",
     "run": "50534770829",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:56:13.765Z",
     "run": "50532605290",
     "note": "Style the first lift's pair label like the other pair labels. Look at screens: strength."
-  },
-  {
-    "sha": "ee10804",
-    "at": "2026-12-19T19:55:28.650Z",
-    "run": "50532522432",
-    "note": "Give the recovery loop its measure: followed and agreed. Nothing to rate: docs/test/tooling only."
   }
 ]
