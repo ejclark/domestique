@@ -1,5 +1,11 @@
 [
   {
+    "sha": "544b5ea",
+    "at": "2026-12-19T23:00:19.608Z",
+    "run": "50550955248",
+    "note": "Day C rows with one arm, not the EZ bar; log strength round 5 (0.62). Look at screens: stopped, demo-end."
+  },
+  {
     "sha": "ea90aef",
     "at": "2026-12-19T22:59:26.375Z",
     "run": "50550877703",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:23:18.679Z",
     "run": "50547391467",
     "note": "Log the security-privacy review of 06c2277's ledger rows. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "06c2277",
-    "at": "2026-12-19T22:22:36.578Z",
-    "run": "50547319467",
-    "note": "Log F-48 fixed, six lens reviews and three sparks for 4150bb7. Nothing to rate: docs/test/tooling only."
   }
 ]
