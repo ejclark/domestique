@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dc9b69e",
+    "at": "2026-12-19T19:41:02.178Z",
+    "run": "50531087315",
+    "note": "Log 2 sparks from the technique cards: more lifts, blind re-judge. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "728cb03",
     "at": "2026-12-19T19:40:47.519Z",
     "run": "50530999083",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:47:48.701Z",
     "run": "50525577529",
     "note": "Say what to ride by when a sensor drops or heart rate nears max. Look at screens: focus; voice: 139 spoken lines differ in 8 rides (voice-diff.md)."
-  },
-  {
-    "sha": "3888773",
-    "at": "2026-12-19T18:47:29.116Z",
-    "run": "50525638990",
-    "note": "Log F-1, F-2, F-3, F-21, F-29 fixed in f585559. Nothing to rate: docs/test/tooling only."
   }
 ]
