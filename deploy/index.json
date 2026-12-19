@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7de2218",
+    "at": "2026-12-19T23:56:24.397Z",
+    "run": "50556369184",
+    "note": "Redraw kickback as the one-arm bench version; r6 press fixes; Log three sparks from the press round 6 fixes. Look at screens: demo-effort."
+  },
+  {
     "sha": "f83530b",
     "at": "2026-12-19T23:55:04.853Z",
     "run": "50556275426",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:13:41.074Z",
     "run": "50552330939",
     "note": "Draw the press way in and out with the dumbbell in front of the knee. Look at screens: demo-effort."
-  },
-  {
-    "sha": "a136d27",
-    "at": "2026-12-19T23:12:42.062Z",
-    "run": "50552204347",
-    "note": "Draw the rear-delt fly chest-down on the pad; name the row's sides. Look at screens: demo-effort, demo-end."
   }
 ]
