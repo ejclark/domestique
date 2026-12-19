@@ -31,11 +31,13 @@ test('EZ bar: a 20 lb estimated bar plus one plate of each size a side, 20 to 19
 });
 
 test('how to load the EZ bar and the leg attachment', () => {
-  assert.equal(platesText(85, kit), 'bar + 25 + 5 + 2.5 a side');
-  assert.equal(platesText(115, kit), 'bar + 45 + 2.5 a side');
+  assert.equal(platesText(85, kit), 'a 25, a 5 and a 2.5 on each side');
+  assert.equal(platesText(115, kit), 'a 45 and a 2.5 on each side');
+  assert.equal(platesText(25, kit), 'a 2.5 on each side');
   assert.equal(platesText(20, kit), 'empty bar');
   assert.equal(platesText(60, kit), null);
-  assert.equal(hornText(25, kit), '10 + 2.5 a side');
+  assert.equal(hornText(25, kit), 'a 10 and a 2.5 on each horn');
+  assert.equal(hornText(20, kit), 'a 10 on each horn');
   assert.equal(hornText(0, kit), 'no plates');
 });
 

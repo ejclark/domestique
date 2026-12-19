@@ -17,30 +17,53 @@ import { DEFAULT_KIT } from '../../src/strength/library.js';
 const screens = strengthScreens();
 const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 const has = (screen, ...res) => res.forEach((re) => assert.match(screens[screen], re, `${screen} shows ${re}`));
-const today = (screen) => screens[screen].split('## Today')[1].split('## How it moves up')[0];
+const today = (screen) => screens[screen].split(/^# Today|^# Viewing/m)[1].split('## How it moves up')[0];
+const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[AB]? /.test(l));
+
+test('the first screen is today: header, two compact rows, the first lift\'s pictures with its numbers, Start, then the rest', () => {
+  const p = screens.pick;
+  const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
+  const order = [/^# Today · Day A · about 36 min$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Rear-foot-elevated split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^\[Big button\] Start Day A$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
+  assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 8, 'Start is within the first screen');
+  assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
+  has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 36 min · supersets on/);
+});
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /## Today: Day A · Split squat, bench, row/, /about 36 min · 22 sets/);
-  has('pick', /1\. Superset · rest 15 s between, 75 s after each pair/);
+  has('pick', /^# Today · Day A · about 36 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
+  has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
   has('pick', /1A Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 25 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 40 lb dumbbell/);
   has('pick', /2A Dumbbell bench press: 3 × 8-12 \(aim 10\) · 40 lb each hand/);
-  assert.equal(today('pick').match(/^ {2}\d[AB]? /gm).length, 8, 'eight lifts listed');
+  assert.equal(liftLines('pick').length, 8, 'eight lifts listed');
 });
 
-test('Q2 "How heavy on split squats?" 25 lb in each hand to start, a guess to adjust after the first set, 8-12 each leg stopping 1-3 short', () => {
-  has('pick', /Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 25 lb each hand \(starting guess: adjust after set 1\)/);
-  has('pick', /big lifts stop with 1 to 3 reps left/);
+test('Q2 / P-37 "How heavy on split squats?" 25 lb each hand; said once that weights are guesses, with the rule for after set 1', () => {
+  has('pick', /1A Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 25 lb each hand/);
+  has('pick', /How heavy: weights are starting guesses\. After set 1: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\. A step is the next dumbbell setting, or a pair of 2\.5s \(\+5 lb\) on a bar\. The program's own rule, not from a study\./);
+  assert.equal(screens.pick.match(/starting guess/gi).length, 1, 'the guess is said once, not on every line');
+  has('pick', /How hard: big lifts stop with 1 to 3 reps left/);
+  has('set', /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\./);
 });
 
-test('Q3 "How do I put 85 on the EZ bar?" It says which plates go on each side', () => {
-  has('pick', /EZ-bar Romanian deadlift: 3 × 8-12 \(aim 10\) · 85 lb on the EZ bar \(bar \+ 25 \+ 5 \+ 2\.5 a side\)/);
+test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and the bar\'s own weight as an estimate', () => {
+  has('pick', /2B EZ-bar Romanian deadlift: 3 × 8-12 \(aim 10\) · 85 lb on the EZ bar: bar \(about 20 lb, an estimate\) \+ a 25, a 5 and a 2\.5 on each side/);
+  has('pick', /3A Leg extension \(bench attachment\): 3 × 12-15 \(aim 14\) · 20 lb of plates: a 10 on each horn/);
 });
 
-test('Q4 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and fits', () => {
-  has('pick-short', /\[Switch on\] Short on time: 25-minute version \(main lifts only\)/, /## Today: Day B/, /about 20 min · 12 sets/);
+test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and the switch and plan show the same minutes', () => {
+  has('pick-short', /\[Switch on\] Short day: about 20 min, main lifts only/, /# Today · Day B · about 20 min/, /12 sets/);
   has('pick-short', /skipped Goblet squat, Seated dumbbell shoulder press, EZ-bar skull crusher, Band face pull/, /They come back next time/);
-  assert.equal(today('pick-short').match(/^ {2}\d[AB] /gm).length, 4);
+  assert.equal(liftLines('pick-short').length, 4);
+  const base = { days: 3, phase: 'build', kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW, now: BATCH_NOW };
+  for (const superset of [true, false]) {
+    const off = programView({ ...base, superset, short: false });
+    const on = programView({ ...base, superset, short: true });
+    const min = (t) => Number(t.match(/about (\d+) min/)[1]);
+    assert.equal(min(off.shortLine), min(on.today.header), `switch says the minutes the plan shows (supersets ${superset})`);
+    assert.equal(min(on.shortLine), min(on.today.header));
+  }
 });
 
 test('Q5 "My 52.5s are too easy for presses, now what?" The summary names the next rung; the rules give the whole ladder', () => {
@@ -49,13 +72,18 @@ test('Q5 "My 52.5s are too easy for presses, now what?" The summary names the ne
 });
 
 test('Q6 "When do I go up in weight, and by how much?" Top of the range at the planned effort; the next real setting', () => {
-  has('pick', /when every set reaches the top of the range at that effort, use the next weight \(dumbbells go up 2\.5 lb to 25, then 5 lb; the EZ bar by a pair of plates\)/, /Otherwise keep the weight and get one more rep/);
+  has('pick', /when every set reaches the top of the range at that effort, use the next weight \(dumbbells go up 2\.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2\.5s, \+5 lb\)/, /Otherwise keep the weight and get one more rep/);
   has('summary', /Rear-foot-elevated split squat.*Up next time: 25 lb each hand → 30 lb each hand, aim for 8 reps/);
 });
 
 test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setting for 2, 3 or 4 days', () => {
-  has('pick', /Days a week: \[ \] 2 days, full body \[x\] 3 days, full body \[ \] 4 days, upper and lower/, /Suggested week: Mon Day A, Wed Day B, Fri Day C/);
+  has('pick-short', /Days a week: \[ \] 2 days, full body \[x\] 3 days, full body \[ \] 4 days, upper and lower/, /Suggested week: Mon Day A, Wed Day B, Fri Day C/);
   has('pick-4day', /\[x\] 4 days, upper and lower/, /Mon · Upper 1/, /Tue · Lower 1/, /Thu · Upper 2/, /Fri · Lower 2/);
+});
+
+test('P-39 plain names: no lifting shorthand like "bar hinge" on any screen', () => {
+  for (const [name, text] of Object.entries(screens)) assert.doesNotMatch(text, /\bhinge|(?<!EZ-)bar row\b|\bRIR\b|AMRAP/i, name);
+  has('pick-4day', /Tue · Lower 1 · Split squat, Romanian deadlift/);
 });
 
 test('Q8 "Am I doing enough for each muscle?" Hard sets per muscle a week against about 10', () => {
@@ -67,17 +95,33 @@ test('Q9 "What changes when I lean out later?" Same lifts and sets; one line why
   const build = programView({ ...base, phase: 'build' });
   const lean = programView({ ...base, phase: 'lean' });
   assert.deepEqual(lean.today.groups, build.today.groups);
-  assert.match(toText(lean), /Lean out: same lifts, same sets and reps, keep pushing the weights/);
+  assert.deepEqual(lean.today.lead, build.today.lead);
+  assert.match(toText(lean, { open: ['settings'] }), /Lean out: same lifts, same sets and reps, keep pushing the weights/);
   assert.doesNotMatch(toText(lean), /calorie|kcal|protein/i);
 });
 
 test('Q10 "Did Day A Monday without the coach. What now?" It marks Day A done and Day B is next', () => {
+  has('pick-short', /\[Row ⌄ open\] This week: Mon Day A \(done ✓\) · Wed Day B \(next up\) · Fri Day C/);
   has('pick-short', /\[ \] Mon · Day A · Split squat, bench, row · done ✓/, /\[x\] Wed · Day B .* · next up/);
   has('pick', /\[Button\] I did Day A without the coach/);
 });
 
 test('Q11 "What exactly do I do right now?" (coach) The lift, reps each side x weight, how close to failure, one Done button', () => {
-  has('set', /HUGE: Rear-foot-elevated split squat/, /10 reps each side × 25 lb each hand/, /Stop with 1 to 3 left in the tank/, /Giant button.*Done/);
+  has('set', /HUGE: Rear-foot-elevated split squat/, /10 reps each side × 25 lb each hand/, /Giant button.*Done/);
+});
+
+test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each set starts', () => {
+  has('set', /^Big: Stop with 1 to 3 reps left in the tank$/m);
+  assert.equal(speechFor({ type: 'go', step: { kind: 'work', rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 reps left in the tank.');
+});
+
+test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
+  has('tech', /^# Rear-foot-elevated split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · ✕ Front heel lifts/);
+  has('tech', /1\. Set up: Stand a long stride \(about 2 shin lengths\) in front of the bench\. Reach one foot back, laces on the bench\./);
+});
+
+test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {
+  has('tech', /Don't: front heel lifts: Fix: heel down, longer stride\./);
 });
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {
@@ -101,7 +145,7 @@ test('Q14 "Can I see it work without lifting?" Show me runs a made-up workout to
 
 test('the repo copy stays generic: the home kit, no owner name', () => {
   for (const s of Object.values(screens)) assert.doesNotMatch(s, /Eric|Bowflex|REP Nighthawk|Peloton/);
-  has('pick', /Home kit: adjustable dumbbells to 52\.5 lb, EZ bar and plates, bench with leg attachment, bands\./);
+  has('pick-short', /Home kit: adjustable dumbbells to 52\.5 lb, EZ bar and plates, bench with leg attachment, bands\./);
 });
 
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {

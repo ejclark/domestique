@@ -8,8 +8,14 @@ week; ideas S1 between-sets loop, S2 double progression, S3 weekly sets,
 S4 short day).
 
 The need it answers: "structure in what lifts to do, how many reps". The
-start screen is the program, and today's workout reads as a plain list you
-can follow without starting the coach.
+start screen is today first (the owner: a wall of text doesn't help, visuals
+first): a header with the minutes ("Today · Day A · about 36 min"), the
+first lift as a big picture card with sets x reps x weight, Start, then one
+"How heavy / How hard" note (weights are guesses, said once, with the
+program's own rule for adjusting after set 1) and the rest of today as
+picture cards you can follow without the coach. The week and the plan
+settings (days, phase, short day, supersets, hands-free, equipment) sit
+behind two compact rows that open in place.
 
 ## The kit it is built for
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb

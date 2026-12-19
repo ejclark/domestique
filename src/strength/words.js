@@ -46,8 +46,8 @@ export function nextSetText(step) {
 export function rirText(step) {
   if (step.kind === 'warmup') return 'Easy: stop well short';
   const [a, b] = step.rir;
-  if (a === 0) return `Go close: 0 to ${b} left in the tank`;
-  return `Stop with ${a} to ${b} left in the tank`;
+  if (a === 0) return `Go close: 0 to ${b} reps left in the tank`;
+  return `Stop with ${a} to ${b} reps left in the tank`;
 }
 
 /** Seconds as the rest clock shows them: 1:30, 0:09. */
@@ -74,7 +74,8 @@ export function speechFor(ev) {
     case 'tick':
       return { p: 'info', chime: 'tick', buzz: 'tick' };
     case 'go':
-      return { say: 'Go.', p: 'step', chime: 'go', buzz: 'work' };
+      // Every set start says how close to stop (P-41), not only the first.
+      return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'go', buzz: 'work' };
     case 'ask-last':
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
     case 'rest-added':

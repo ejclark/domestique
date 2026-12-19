@@ -127,3 +127,6 @@ Inverse kinematics clamps an out-of-reach hand or foot instead of stretching the
 
 ## Two builders, one ADR number (Dec 19, ADR 0014)
 I wrote ADR 0013 from a fetch a few minutes old; another builder pushed their own 0013 first, and the rebase conflicted on the index (and my commit message, trailer and spark text all said 0013). Rule: pick the ADR number after the last `git pull --rebase`, and when a rebase conflicts on `docs/adr/README.md`, renumber yours and grep commit messages, trailers and sparks for the old number before pushing.
+
+## A label and a plan computed two ways (Dec 19, strength P-38)
+The short-day switch said "25-minute version" (the cut-off constant) while the plan it produced said "about 20 min" (the estimate), so blind lifters saw two answers to "how long". Rule: a control that promises a number shows the number the result will show, from the same function, and a test flips the control and compares the two.

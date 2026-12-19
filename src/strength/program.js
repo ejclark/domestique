@@ -36,7 +36,7 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 50), S('seated-ohp', 3, 8, 12, 30),
     S('skull-crusher', 2, 10, 15, 40), S('face-pull', 2, 15, 20, 1),
   ] },
-  f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, bar row, bench, arms', items: [
+  f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, EZ-bar row, bench, arms', items: [
     S('reverse-lunge', 3, 8, 12, 25), S('ez-row', 3, 8, 12, 85),
     S('db-bench', 3, 8, 12, 40), S('sl-rdl', 3, 10, 12, 35),
     S('leg-extension', 2, 15, 20, 20), S('hammer-curl', 3, 10, 12, 25),
@@ -60,7 +60,7 @@ export const DAYS = {
     S('ez-curl', 3, 10, 12, 45), S('skull-crusher', 3, 10, 15, 40),
     S('lateral-raise', 3, 12, 20, 15), S('band-pull-apart', 2, 15, 20, 1),
   ] },
-  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, bar hinge', items: [
+  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, Romanian deadlift', items: [
     S('rfe-split-squat', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 20, { alt: 'sl-rdl' }),
     S('ez-rdl', 3, 8, 12, 85), S('leg-extension', 3, 12, 15, 20),
     S('calf-raise', 3, 10, 15, 40),

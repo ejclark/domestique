@@ -176,21 +176,24 @@ function perSide(side, plates) {
   return Math.abs(left) < 1e-9 ? used : null;
 }
 
-/** How to load a total on the EZ bar: "bar + 25 + 5 a side", or null if it can't be made. */
+/** Plates as words: "a 25, a 5 and a 2.5". */
+const plateWords = (used) => {
+  const a = used.map((p) => `a ${p}`);
+  return a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0];
+};
+/** The plates for an EZ-bar total, beyond the bar: "a 25, a 5 and a 2.5 on each side", or null if it can't be made. */
 export function platesText(total, kit) {
   const side = (total - (kit.ezBar ?? 20)) / 2;
   if (side === 0) return 'empty bar';
   const used = perSide(side, kit.plates ?? PLATES);
-  return used ? `bar + ${used.join(' + ')} a side` : null;
+  return used ? `${plateWords(used)} on each side` : null;
 }
-
-/** Plates on the leg attachment's two horns: "10 + 2.5 a side". */
+/** Plates on the leg attachment's two horns: "a 10 and a 2.5 on each horn". */
 export function hornText(total, kit) {
   if (!total) return 'no plates';
   const used = perSide(total / 2, kit.plates ?? PLATES);
-  return used ? `${used.join(' + ')} a side` : null;
+  return used ? `${plateWords(used)} on each horn` : null;
 }
-
 /**
  * A starting guess when one lift replaces another with a different kind of
  * load (a design estimate, shown as a guess): two dumbbells move to the bar

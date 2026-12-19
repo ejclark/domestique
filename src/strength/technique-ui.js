@@ -26,8 +26,11 @@ const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const PLAYS = ['start', 'bottom', 'up'];
 const FPS_MS = 33;
 
-/** A lift of today's list ({id, tag, name, line, note}) as a picture card. */
-export function liftCard(l) {
+/**
+ * A lift of today's list ({id, tag, name, line, note}) as a picture card.
+ * lead: the first lift, drawn bigger above the Start button.
+ */
+export function liftCard(l, { lead = false } = {}) {
   const move = moveFor(l.id);
   const pics = move
     ? el('span', { className: 'thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, 'bottom', { mode: 'thumb' }) })
@@ -39,8 +42,13 @@ export function liftCard(l) {
       el('span', { className: 'line', textContent: l.line }),
       l.note ? el('span', { className: 'note', textContent: l.note }) : null,
       move ? el('span', { className: 'how', textContent: 'Tap: how to do it' }) : null));
-  if (!move) return el('div', { className: 'lift-card' }, pics, words);
-  const b = el('button', { type: 'button', className: 'lift-card' }, pics, words);
+  const card = (tag, props) => {
+    const n = el(tag, { className: 'lift-card', ...props }, pics, words);
+    if (lead) n.classList.add('lead');
+    return n;
+  };
+  if (!move) return card('div', {});
+  const b = card('button', { type: 'button' });
   b.dataset.lift = l.id;
   b.addEventListener('click', () => openSheet(l.id));
   return b;

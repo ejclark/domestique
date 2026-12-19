@@ -22,8 +22,23 @@ body.lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .week .name { font: 700 18px var(--font-num); }
 .week .blurb { color: var(--muted); font: 500 13px/1.3 var(--font-text); }
 .week button.is-done .blurb { color: var(--ok); font-weight: 700; }
-.lift h2.today { color: var(--strong); text-transform: none; letter-spacing: 0; font: 700 21px/1.25 var(--font-num); margin-top: 22px; }
-.meta-line { color: var(--accent); font: 600 16px var(--font-num); margin: 2px 0 8px; }
+.lift h1.today { font: 700 25px/1.2 var(--font-num); margin: 4px 0 2px; }
+.meta-line { color: var(--accent); font: 600 15px var(--font-num); margin: 2px 0 8px; }
+
+/* Today first: the week and plan settings as two compact rows that open in place */
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
+.lift button.row-btn { display: grid; gap: 1px; text-align: left; padding: 7px 12px; min-height: 52px; font-size: 15px; }
+.row-btn b { color: var(--strong); }
+.row-btn span { color: var(--muted); font: 600 13px/1.25 var(--font-text); }
+.row-btn[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.panel { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 2px 12px 8px; margin: 8px 0; }
+.panel h2 { margin-top: 12px; }
+.lead-group { margin: 12px 0 6px; }
+.lift .lift-card.lead .lift-row b { font-size: 21px; line-height: 1.2; }
+.lift .lift-card.lead .lift-row .line { font-size: 17px; }
+.lift #pick button.huge { margin: 12px 0 8px; }
+.guide { border-left: 3px solid var(--mark-cyan); padding: 2px 0 2px 12px; margin: 6px 0 12px; }
+.guide p { color: var(--text); font-size: 15px; line-height: 1.45; margin: 6px 0; }
 .plan { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
 .plan > li { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
 .plan .group { color: var(--muted); font: 600 13px var(--font-text); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -88,7 +103,8 @@ summary { cursor: pointer; font-weight: 700; color: var(--strong); min-height: 3
 .label { font: 700 20px var(--font-num); color: var(--accent); margin: 14px 0 0; }
 .exercise { font: 700 clamp(34px, 10vw, 52px)/1.05 var(--font-num); color: var(--strong); margin: 4px 0; }
 .target { font: 700 clamp(26px, 7.5vw, 36px)/1.15 var(--font-num); color: var(--strong); margin: 6px 0; }
-.rir { font-size: 19px; font-weight: 700; color: var(--text); margin: 6px 0; }
+/* How close to stop: as big as the target, so it reads from the floor (P-41) */
+.rir { font: 700 clamp(24px, 7vw, 32px)/1.2 var(--font-num); color: var(--mark-cyan); margin: 8px 0; }
 .note { font-size: 15px; color: var(--warn); margin: 4px 0; }
 .clock { font: 700 clamp(88px, 30vw, 150px)/1 var(--font-num); color: var(--strong); letter-spacing: -0.03em; margin: 8px 0 0; }
 .clock.soon { color: var(--ok); }

@@ -9,7 +9,7 @@ import { buildSteps } from './planner.js';
 import { resolveDay } from './program.js';
 import { Session } from './session.js';
 import { summarize } from './summary.js';
-import { programView, liveView, summaryView, toText } from './render.js';
+import { programView, liveView, summaryView, techView, toText } from './render.js';
 
 const kit = DEFAULT_KIT;
 /** A Monday noon, so "this week" and the suggested days read the same every run. */
@@ -40,9 +40,12 @@ function runTo(workout, upTo) {
 export function strengthScreens() {
   const out = {};
   out.pick = toText(programView(base));
-  // Wednesday after Day A on Monday, 25-minute version on
-  out['pick-short'] = toText(programView({ ...base, short: true, now: BATCH_NOW + 2 * DAY, sessions: [{ dayId: 'f3a', at: BATCH_NOW }] }));
-  out['pick-4day'] = toText(programView({ ...base, days: 4 }));
+  // Wednesday after Day A on Monday, short day switched on in Plan settings (both rows opened)
+  const both = { open: ['week', 'settings'] };
+  out['pick-short'] = toText(programView({ ...base, short: true, now: BATCH_NOW + 2 * DAY, sessions: [{ dayId: 'f3a', at: BATCH_NOW }] }), both);
+  out['pick-4day'] = toText(programView({ ...base, days: 4 }), both);
+  // one tap on the first lift's pictures
+  out.tech = toText(techView(programView(base).today.lead.lift.id));
 
   const dayA = resolveDay('f3a', { kit });
   const first = new Session(buildSteps(dayA, { kit, superset: true }));

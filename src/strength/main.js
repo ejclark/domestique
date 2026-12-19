@@ -1,6 +1,7 @@
 /**
  * The strength page. Thin DOM over the pure modules: the program screen
- * (render.programView: settings, this week, today's plain list), the live
+ * (render.programView: today first, the first lift as a big picture card
+ * and Start, the week and plan settings behind two rows), the live
  * loop (session.js on the real clock, words.js for what is said), the
  * summary (summary.js), saved with store.js. Voice and chimes reuse the
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
@@ -53,6 +54,11 @@ function seg(host, items, onPick) {
 
 function drawPick() {
   vm = view();
+  $('today-title').textContent = vm.today.header;
+  $('today-meta').textContent = vm.today.meta;
+  $('dropped').textContent = vm.today.dropped;
+  $('week-sub').textContent = vm.weekSub;
+  $('settings-sub').textContent = vm.settingsSub;
   $('kit-line').textContent = vm.kitLine;
   seg($('days'), vm.daysOptions.map((d) => ({ label: d.label, on: d.on, value: d.n })), (n) => { store.setPrefs({ days: n }); drawPick(); });
   seg($('phase'), vm.phases.map((p) => ({ label: p.name, on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); drawPick(); });
@@ -70,13 +76,14 @@ function drawPick() {
     return b;
   }));
   $('suggest').textContent = vm.suggest;
-  $('today-title').textContent = vm.today.title;
-  $('today-meta').textContent = vm.today.meta;
-  $('dropped').textContent = vm.today.dropped;
+  $('lead-group').textContent = vm.today.lead.label;
+  $('lead').replaceChildren(liftCard(vm.today.lead.lift, { lead: true }));
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('div', { className: 'group', textContent: `${g.label} · ${g.rest}` }),
-    ...g.lifts.map(liftCard))));
-  $('effort').textContent = vm.effort;
+    ...g.lifts.map((l) => liftCard(l)))));
+  labeled($('guess'), vm.guess);
+  $('guess').hidden = !vm.guess;
+  labeled($('effort'), vm.effort);
   $('short').checked = vm.short;
   $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;
@@ -89,6 +96,21 @@ function drawPick() {
   $('last').textContent = last ? `Last: ${last.name}, ${new Date(last.at).toLocaleDateString()}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
   drawEdit();
   drawKit();
+}
+
+/** "How heavy: ..." with its label bold, so the line scans. */
+function labeled(node, text) {
+  const i = text.indexOf(': ');
+  node.replaceChildren(...(i > 0 ? [el('b', { textContent: text.slice(0, i + 1) }), text.slice(i + 1)] : [text]));
+}
+
+/** A compact row that opens its panel in place (This week, Plan settings). */
+function wireRow(rowId, panelId) {
+  $(rowId).addEventListener('click', () => {
+    const open = $(panelId).hidden;
+    $(panelId).hidden = !open;
+    $(rowId).setAttribute('aria-expanded', String(open));
+  });
 }
 
 function drawEdit() {
@@ -132,6 +154,8 @@ function markDone() {
 }
 
 function wirePick() {
+  wireRow('week-row', 'week-panel');
+  wireRow('settings-row', 'settings-panel');
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
   for (const input of document.querySelectorAll('[data-kit]')) {

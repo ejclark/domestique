@@ -19,27 +19,45 @@
 <body class="lift">
   <main>
     <section id="pick">
-      <h1 id="title">Your strength program</h1>
-      <p id="kit-line" class="sub"></p>
-      <div class="settings">
-        <div id="days" class="seg" role="radiogroup" aria-label="Days a week"></div>
-        <div id="phase" class="seg" role="radiogroup" aria-label="Phase"></div>
-        <p id="phase-line" class="sub"></p>
-      </div>
-
-      <h2>This week</h2>
-      <p id="week-line" class="sub"></p>
-      <div id="week" class="week" role="radiogroup" aria-label="Day"></div>
-      <p id="suggest" class="sub"></p>
-
-      <h2 id="today-title" class="today"></h2>
+      <!-- Today first (picture first, text second): header, two compact
+           rows (the week, plan settings) that open in place, the first lift
+           as a big picture card, Start, then the rest of today. -->
+      <h1 id="today-title" class="today"></h1>
       <p id="today-meta" class="meta-line"></p>
       <p id="dropped" class="sub"></p>
-      <ol id="plan" class="plan"></ol>
-      <p id="effort" class="sub"></p>
-      <label class="switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
-      <label class="switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
+      <div class="rows">
+        <button id="week-row" class="row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
+        <button id="settings-row" class="row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
+      </div>
+      <div id="week-panel" class="panel" hidden>
+        <p id="week-line" class="sub"></p>
+        <div id="week" class="week" role="radiogroup" aria-label="Day"></div>
+        <p id="suggest" class="sub"></p>
+      </div><!-- /week-panel -->
+      <div id="settings-panel" class="panel" hidden>
+        <h2>Days a week</h2>
+        <div id="days" class="seg" role="radiogroup" aria-label="Days a week"></div>
+        <h2>Phase</h2>
+        <div id="phase" class="seg" role="radiogroup" aria-label="Phase"></div>
+        <p id="phase-line" class="sub"></p>
+        <label class="switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
+        <label class="switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
+        <label class="switch"><input type="checkbox" id="listen"> <span>Hands-free: say "done", then a number for reps left (Chrome)</span></label>
+        <p id="kit-line" class="sub"></p>
+        <details id="kit"><summary>Equipment</summary>
+          <div class="kit">
+            <div id="kit-boxes" class="kit"></div>
+            <label>EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
+            <p class="sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
+          </div>
+        </details>
+      </div><!-- /settings-panel -->
+
+      <p id="lead-group" class="group lead-group"></p>
+      <div id="lead"></div>
       <button id="start" class="primary huge" type="button">Start</button>
+      <div class="guide"><p id="guess"></p><p id="effort"></p></div>
+      <ol id="plan" class="plan"></ol>
       <button id="mark" class="ghost wide" type="button">Mark done</button>
       <p id="last" class="sub"></p>
 
@@ -48,14 +66,6 @@
       <p id="weekly" class="sub"></p>
 
       <details id="edit"><summary>Edit weights</summary><div id="edit-body"></div></details>
-      <details id="kit"><summary>Equipment</summary>
-        <div class="kit">
-          <div id="kit-boxes" class="kit"></div>
-          <label>EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
-          <p class="sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
-        </div>
-      </details>
-      <label class="switch"><input type="checkbox" id="listen"> <span>Hands-free: say "done", then a number for reps left (Chrome)</span></label>
       <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="why"></ul></details>
       <button id="show" class="ghost wide" type="button">Show me: a 1-minute made-up workout, no input</button>
       <p class="sub"><a href="./">Ride coach</a></p>

@@ -18,8 +18,8 @@ test('the screen says what the weight number means', () => {
 });
 
 test('reps-in-reserve aims: compounds stop short, isolation may go close', () => {
-  assert.equal(rirText({ ...step, rir: [1, 3] }), 'Stop with 1 to 3 left in the tank');
-  assert.equal(rirText(step), 'Go close: 0 to 1 left in the tank');
+  assert.equal(rirText({ ...step, rir: [1, 3] }), 'Stop with 1 to 3 reps left in the tank');
+  assert.equal(rirText(step), 'Go close: 0 to 1 reps left in the tank');
   assert.match(rirText({ kind: 'warmup' }), /easy/i);
 });
 
@@ -36,8 +36,15 @@ test('every session event the page plays has a line or a sound', () => {
   assert.match(speechFor({ type: 'rest-start', sec: 15, ask: true, next: { ...next, name: 'Row' }, move: true }).say, /^Now Row\. Set 3 of 3/);
   assert.equal(speechFor({ type: 'tick', n: 3 }).chime, 'tick');
   assert.equal(speechFor({ type: 'go' }).chime, 'go');
+  assert.equal(speechFor({ type: 'go' }).say, 'Go.');
   assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Go close/);
   assert.equal(speechFor({ type: 'nope' }), null);
+});
+
+test('P-41: every set start says how close to stop, not only the first (Go plus the reps-left aim)', () => {
+  assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 reps left in the tank.');
+  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Go close: 0 to 1 reps left in the tank.');
+  assert.equal(speechFor({ type: 'go', step: { kind: 'warmup' } }).say, 'Go. Easy: stop well short.');
 });
 
 test('next-time words for up, hold and maxed lifts', () => {

@@ -65,41 +65,67 @@ const text = (id) => $(id).textContent;
 const advance = (ms) => { for (let t = 0; t < ms; t += 250) mock.timers.tick(250); };
 const find = (root, label) => root.all().find((e) => e.tagName === 'BUTTON' && e.textContent.includes(label));
 
-test('the program screen: 3 days, Day A today as a plain list, supersets on, rules and weekly sets', () => {
+test('the first screen is today: header, This week and Plan settings rows, the first lift card, Start, then the rest (strength.html order)', () => {
+  const pos = (id) => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
+  const order = ['today-title', 'week-row', 'settings-row', 'lead', 'start', 'guess', 'plan', 'mark'].map(pos);
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  const panel = (id) => html.slice(html.indexOf(`<div id="${id}"`), html.indexOf('</div><!-- /' + id + ' -->'));
+  for (const id of ['days', 'phase', 'short', 'superset', 'listen', 'kit']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
+  for (const id of ['week', 'week-line', 'suggest']) assert.match(panel('week-panel'), new RegExp(`id="${id}"`), `${id} sits in This week`);
+  assert.equal($('settings-panel').hidden, true, 'closed until tapped');
+  assert.equal($('week-panel').hidden, true);
+});
+
+test('the program screen: Day A today, header with minutes, first lift then Start, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
+  assert.equal(text('today-title'), 'Today · Day A · about 36 min');
+  assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets · supersets');
+  assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
+  assert.equal($('lead').childElementCount, 1, 'one big card before Start');
+  assert.match(text('lead'), /Rear-foot-elevated split squat3 × 8-12 each side \(aim 10\) · 25 lb each hand/);
+  assert.equal(text('start'), 'Start Day A');
+  assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
+  assert.match(text('effort'), /^How hard: big lifts stop with 1 to 3 reps left/);
+  assert.equal($('plan').childElementCount, 4, 'the rest of pair 1, then three pairs');
+  assert.match(text('plan'), /1\. Superset, continued · rest 15 s between, 75 s after each pair(Picture coming)?1BOne-arm dumbbell row/);
+  assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
+  assert.match(text('week-sub'), /Day A next/);
+  assert.match(text('settings-sub'), /3 days · Build · supersets/);
   assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
   assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent, '3 days, full body');
   assert.equal($('week').childElementCount, 3);
-  assert.match(text('today-title'), /^Today: Day A/);
-  assert.match(text('today-meta'), /about 36 min · 22 sets · supersets/);
-  assert.equal($('plan').childElementCount, 4, 'four superset pairs');
-  assert.match(text('plan'), /1\. Superset · rest 15 s between, 75 s after each pair/);
-  assert.match(text('plan'), /Rear-foot-elevated split squat3 × 8-12 each side \(aim 10\) · 25 lb each hand/);
   assert.equal($('superset').checked, true);
   assert.equal($('rules').childElementCount, 3);
   assert.match(text('weekly'), /quads 14/);
-  assert.equal(text('start'), 'Start the coach for Day A');
 });
 
-test('today\'s lifts are picture cards: Start and Bottom first, words under; no picture yet means a plain placeholder', () => {
-  const cards = $('plan').all().filter((e) => (e.tagName === 'BUTTON' || e.tagName === 'DIV') && e.children.some((c) => typeof c !== 'string' && /thumbs/.test(c.className ?? '')));
-  const squat = cards.find((c) => c.dataset.lift === 'rfe-split-squat');
-  assert.equal(squat.tagName, 'BUTTON', 'a drawn lift opens its sheet');
-  assert.equal(squat.children[0].className, 'thumbs', 'pictures first');
-  assert.equal((squat.children[0].innerHTML.match(/<svg /g) ?? []).length, 2, 'Start and Bottom');
-  assert.match(squat.children[0].innerHTML, /1, Start.*2, Bottom/s);
-  assert.match(squat.textContent, /Tap: how to do it/);
-  const plain = cards.filter((c) => c.tagName === 'DIV');
-  assert.ok(plain.length > 0, 'Day A has lifts not drawn yet');
-  for (const c of plain) {
-    assert.equal(c.children[0].textContent, 'Picture coming');
-    assert.ok(!c.children[0].innerHTML, 'never a broken image');
-  }
+test('the This week and Plan settings rows open and close their panels in place', () => {
+  $('settings-row').click();
+  assert.equal($('settings-panel').hidden, false);
+  assert.equal($('settings-row').attrs['aria-expanded'], 'true');
+  $('week-row').click();
+  assert.equal($('week-panel').hidden, false);
+  $('settings-row').click();
+  $('week-row').click();
+  assert.equal($('settings-panel').hidden, true);
+  assert.equal($('week-panel').hidden, true);
+  assert.equal($('week-row').attrs['aria-expanded'], 'false');
+});
+
+test('the short-day switch and the plan show the same minutes', () => {
+  const min = (t) => t.match(/about (\d+) min/)[1];
+  const promised = min(text('short-line'));
+  $('short').checked = true;
+  $('short').change();
+  assert.equal(min(text('today-title')), promised);
+  assert.equal(min(text('short-line')), promised);
+  $('short').checked = false;
+  $('short').change();
 });
 
 test('tapping a lift opens its technique sheet: five cards in order, then the steps in words; Close comes back', () => {
-  const squat = $('plan').all().find((e) => e.dataset.lift === 'rfe-split-squat');
+  const squat = $('lead').all().find((e) => e.dataset.lift === 'rfe-split-squat');
   squat.click();
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
@@ -166,7 +192,8 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('skip').click();
   assert.equal(text('label'), 'Set 1 of 3 · superset A');
   assert.equal(text('target'), '10 reps each side × 25 lb each hand');
-  assert.match(text('note'), /starting guess/);
+  assert.match(text('note'), /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set/);
+  assert.equal(text('rir'), 'Stop with 1 to 3 reps left in the tank');
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:15');
@@ -191,7 +218,7 @@ test('Finish saves the session by day, moves the logged lift on, and Day B is ne
   assert.deepEqual(saved.lifts['rfe-split-squat'], { weight: 22.5, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this phone/);
   $('again').click();
-  assert.match(text('today-title'), /^Today: Day B/);
+  assert.match(text('today-title'), /^Today · Day B/);
   assert.match(text('week'), /done ✓/);
 });
 
@@ -202,7 +229,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.equal(saved.sessions[0].dayId, 'f3b');
   assert.equal(saved.sessions[0].coached, false);
   assert.equal(JSON.stringify(saved.lifts), before);
-  assert.match(text('today-title'), /^Today: Day C/);
+  assert.match(text('today-title'), /^Today · Day C/);
 });
 
 test('Equipment: unticking the bench swaps bench lifts; ticking leg curl brings the leg curl back', () => {
