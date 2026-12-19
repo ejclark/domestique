@@ -62,7 +62,7 @@ body {
   background-attachment: fixed;
   transition: background-color 0.4s, color 0.4s;
 }
-.num, .clock, .pillar b, .effort-pct, .plan-left, .dgap .gn, .stat .v, .mchips b, #om-w, #om-rpm, #om-nm {
+.num, .clock, .effort-pct, .plan-left, .dgap .gn, .stat .v, .mchips b, #om-w, #om-rpm, #om-nm {
   font-family: var(--font-num);
   letter-spacing: -0.01em;
 }
@@ -96,8 +96,8 @@ body {
 .zr-band { stroke: var(--ok); filter: none; opacity: 1; }
 .zr-next { stroke: var(--accent); }
 .zr-dot circle { fill: var(--strong); stroke: var(--bg); filter: none; }
-.pm-track { stroke: var(--track); }
-.pm-needle { stroke: var(--strong); filter: none; }
+
+
 #m-stroke .peak { fill: var(--strong); }
 .om-dot { fill: var(--strong); stroke: var(--accent); filter: none; }
 .om-title { fill: var(--muted); }
@@ -106,7 +106,7 @@ body {
 .om-pill text { fill: var(--text); }
 .om-cross, .om-trail { stroke: var(--accent); }
 .tile-out[data-zone="in"] .om-pill rect { fill: var(--panel-solid); stroke: var(--ok); }
-.pillar[data-lead="true"] { border-color: var(--edge); }
+
 
 /* Wordmark on the start screen: one ink, the name in the number face */
 .wordmark { font-family: var(--font-num); letter-spacing: -0.03em; background: none; -webkit-text-fill-color: currentColor; color: var(--strong); }

@@ -9,30 +9,22 @@
 .lab-x b { display: block; color: var(--text); }
 .lab-x small { display: block; margin-top: 2px; line-height: 1.4; }
 
-.glance-btn, .glance, .lab-wind, .duo { display: none; }
+.lab-wind, .duo { display: none; }
 
 /* Glance test: the Test button beside the key, and the cover over the dial */
-body[data-riding="true"][data-view="focus"][data-lab-glance="on"] .glance-btn {
-  display: block; position: absolute; top: 10px; right: 66px; z-index: 3; height: 48px; padding: 0 16px;
-  border-radius: 999px; border: 1px solid var(--accent); background: var(--panel-solid); color: var(--accent);
-  font: 700 15px var(--font-text); letter-spacing: 0.04em;
-}
-body[data-riding="true"][data-view="focus"] .glance:not([hidden]) {
-  display: flex; flex-direction: column; justify-content: center; gap: 14px; position: absolute; inset: 0; z-index: 4;
-  padding: 18px; border-radius: 18px; background: var(--panel-solid); border: 1px solid var(--accent); text-align: center;
-  color: var(--text); font-size: 17px;
-}
+
+
 /* The one second the dial shows through */
-body[data-riding="true"][data-view="focus"] .glance[data-state="flash"] { background: transparent; border-color: transparent; pointer-events: none; }
-.glance .gl-q { margin: 0; font: 700 22px var(--font-text); color: var(--strong); }
-.glance p { margin: 0; }
-.glance .gl-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.glance button { min-height: 56px; border-radius: 14px; border: 1px solid var(--edge); background: var(--panel); color: var(--strong); font: 700 24px var(--font-num); }
-.glance .gl-skip { min-height: 48px; font: 600 15px var(--font-text); color: var(--muted); }
-.glance ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
-.glance li { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: var(--panel); font-size: 17px; }
-.glance li[data-ok="true"] { color: var(--ok); }
-.glance li[data-ok="false"] { color: var(--warn); }
+
+
+
+
+
+
+
+
+
+
 
 /* Lab chips: one or two short lines stacked at the top left of the dial */
 .lab-chips { display: none; }

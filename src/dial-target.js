@@ -27,7 +27,6 @@ import { flowLevel } from './flow.js';
 import { renderOutputMap } from './output-map.js';
 import { focusHero, noteHr, recoveryText } from './focus.js';
 import { heroOn } from './hero.js';
-import { renderPillars } from './pillars.js';
 import { renderLab } from './lab.js';
 import { renderIcons } from './icons.js';
 
@@ -223,7 +222,6 @@ export function renderDialTarget(coach, plan, live, now = Date.now()) {
   updateRingTime($(`zr-${hero === mode ? other : mode}`), null, null);
   document.body.dataset.dialed = 'true';
   renderOutputMap(coach, plan, live, bandOf);
-  renderPillars(coach, live, step?.kind ?? null, hero);
   renderLab(live, coach);
   renderIcons(live);
 }

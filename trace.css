@@ -48,10 +48,6 @@ body[data-riding="true"][data-view="lab"] .ride > .trace { order: 0; }
 /* In Focus the trace replaces the dial, its key and its test, the pillar
    row (same three numbers) and the workout strip (now inside the trace). */
 body[data-riding="true"][data-view="focus"] .tiles > .tile,
-body[data-riding="true"][data-view="focus"] .tiles > .pillars,
-body[data-riding="true"][data-view="focus"] #key-btn,
-body[data-riding="true"][data-view="focus"] #gauge-key,
-body[data-riding="true"][data-view="focus"] #glance-btn,
 body[data-riding="true"][data-view="focus"] #plan-strip { display: none !important; }
 body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: auto; }
 body[data-riding="true"][data-view="focus"] .tiles,
@@ -62,11 +58,7 @@ body[data-riding="true"][data-view="focus"] .lab-chips:not(:has(:not([hidden])))
 
 /* All: the dials go; each tile keeps its time in zones, named in its colour. */
 body[data-riding="true"][data-view="all"] #tile-hr .dialbox,
-body[data-riding="true"][data-view="all"] #tile-watts .dialbox,
-body[data-riding="true"][data-view="all"] .tiles > .pillars,
-body[data-riding="true"][data-view="all"] #key-btn,
-body[data-riding="true"][data-view="all"] #gauge-key,
-body[data-riding="true"][data-view="all"] #glance-btn { display: none !important; }
+body[data-riding="true"][data-view="all"] #tile-watts .dialbox { display: none !important; }
 /* The trace is taller than the dials were, so All scrolls: the trace, the
    workout and the ± controls come first; the detail tiles, the ride totals
    and Stop follow below. Focus stays one screen. */

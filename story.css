@@ -71,3 +71,6 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 :root[data-theme="day"] .st-dot, :root[data-theme="day"] .st-w b { background-color: #6d28d9; color: #6d28d9; }
 :root[data-theme="day"] .st-w b { background: none; }
 :root[data-theme="day"] .st-hr b { color: #b3123a; }
+
+/* Only Data tells the story (it leaked into Lab through Lab's own rules) */
+body:not([data-view="all"]) .story { display: none !important; }

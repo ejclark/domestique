@@ -112,28 +112,19 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] {
 .tile.is-hero[data-gap="up"], .tile.is-hero[data-gap="down"] { --hero-c: var(--warn); }
 
 /* ---------- Readouts ---------- */
-.pillar .pm { color: var(--muted); }
-.pillar[data-dir="up"] .pm, .pillar[data-dir="down"] .pm { color: var(--warn); }
-.pillar[data-dir="hold"] .pm { color: var(--ok); }
-.pillar[data-calm="true"] .pm { color: var(--accent); }
+
+
+
+
 .sp-area { fill: currentColor; opacity: 0.16; }
 .sp-line { stroke: currentColor !important; stroke-width: 1.8; }
 .sp-dot { fill: currentColor; }
 /* Each card wears a slanted rider bar in its state color, the lead card two */
-body[data-riding="true"][data-view="focus"] .pillar { position: relative; overflow: hidden; }
-body[data-riding="true"][data-view="focus"] .pillar::after {
-  content: ""; position: absolute; top: 0; right: 14px; width: 18px; height: 4px;
-  background: currentColor; color: var(--edge); transform: skewX(-24deg); border-radius: 0 0 2px 2px;
-}
-body[data-riding="true"][data-view="focus"] .pillar[data-dir="hold"]::after { color: var(--ok); }
-body[data-riding="true"][data-view="focus"] .pillar[data-dir="up"]::after,
-body[data-riding="true"][data-view="focus"] .pillar[data-dir="down"]::after { color: var(--warn); }
-body[data-riding="true"][data-view="focus"] .pillar[data-lead="true"] {
-  box-shadow: inset 0 2px 0 var(--accent);
-  background:
-    repeating-linear-gradient(104deg, transparent 0 9px, color-mix(in srgb, var(--accent) 6%, transparent) 9px 11px),
-    var(--panel);
-}
+
+
+
+
+
 
 /* ---------- Stop: present, never shouting ---------- */
 .start[data-riding="true"] {

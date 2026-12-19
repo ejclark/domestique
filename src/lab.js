@@ -4,8 +4,6 @@
  * screen, remembered on this phone, and mirrored on <body> as
  * data-lab-<id>="on" so its pieces can show only when it's on.
  *
- *   glance  a two-minute test of which dial readings you can read in one
- *           second from the saddle (glance.js, glance-ui.js)
  *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
  *   partner group ride, with a pretend partner standing in for a rider who
@@ -33,7 +31,6 @@ const KEY = 'ride-coach:lab';
 export const SIM_WIND_MPH = 8;
 
 export const EXPERIMENTS = [
-  { id: 'glance', name: 'Glance test', purpose: 'Which readings can you read in one second from the saddle? A Test button shows on the dial during a ride: ten quick rounds, about two minutes.' },
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.` },
   { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel in Focus and Lab. Stands in when no friend's phone is linked.` },
   { id: 'stroke', name: 'Pedal stroke', purpose: 'Where in each pedal stroke you push hardest, in degrees past the top. The green arc is where most riders peak, about 80 to 120 degrees. Shows only with pedals that send stroke angles, or in Simulate.' },
@@ -52,11 +49,8 @@ export function loadLab(storage = globalThis.localStorage) {
 
 const attr = (id) => `lab${id[0].toUpperCase()}${id.slice(1)}`;
 
-/**
- * Experiments whose switch no longer shows: the glance test timed readings
- * on the dial, and the dial is gone (Dec 18). Its saved state is kept.
- */
-export const RETIRED = new Set(['glance']);
+/** Experiments whose switch no longer shows (the glance test went with the dial, Dec 18). */
+export const RETIRED = new Set();
 
 /**
  * Build the Lab's switches into every .lab-list (the start screen's Lab

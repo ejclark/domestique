@@ -26,7 +26,6 @@
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
-  <script type="module" src="src/gauge-key.js"></script>
   <script type="module" src="src/lab-boot.js"></script>
 </head>
 <body>
@@ -113,12 +112,7 @@
     </section>
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
-      <!-- What each part of the dial means (gauge-key.js) -->
-      <button id="key-btn" class="key-btn" aria-expanded="false" aria-controls="gauge-key" aria-label="What the dial shows">?</button>
-      <div id="gauge-key" class="gauge-key" hidden></div>
       <!-- Lab pieces, shown only when switched on (lab.js, glance-ui.js) -->
-      <button id="glance-btn" class="glance-btn">Test</button>
-      <div id="glance" class="glance" hidden aria-live="polite"></div>
       <div class="lab-chips">
         <p id="lab-wind" class="lab-wind" hidden><b></b><small></small></p>
         <p id="chip-stroke" class="lab-stroke" hidden><svg id="m-stroke" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="38"/><path class="guide" d="M87.42 43.40 A38 38 0 0 1 82.91 69.00"/><path id="m-phase" class="phase" d=""/><line class="tdc" x1="50" y1="5" x2="50" y2="19"/><circle id="m-peak" class="peak" cx="87" cy="50" r="6"/></svg><small id="m-stroke-note">pedal stroke</small></p>
@@ -142,8 +136,6 @@
       </div>
       <!-- Group ride: every rider's pillars, under the dial (duo-ui.js) -->
       <div id="duo" class="duo" hidden aria-label="Group ride riders"></div>
-      <!-- The three pillars (Focus): heart rate, power, cadence, each with one arrow (pillars.js) -->
-      <div id="pillars" class="pillars" aria-label="Heart rate, power and cadence"><div id="pl-hr" class="pillar"><span class="pk">Heart rate</span><svg id="pm-hr" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-hr">--</b><i id="pa-hr" class="pa"></i></span><small id="ps-hr"></small></div><div id="pl-power" class="pillar"><span class="pk">Power</span><svg id="pm-power" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-power">--</b><i id="pa-power" class="pa"></i></span><small id="ps-power"></small></div><div id="pl-cadence" class="pillar"><span class="pk">Cadence</span><svg id="pm-cadence" class="pm" aria-hidden="true"></svg><span class="pr"><b id="pv-cadence">--</b><i id="pa-cadence" class="pa"></i></span><small id="ps-cadence"></small></div></div>
       <!-- Output: power is cadence times resistance, as an equation and a map -->
       <div id="tile-out" class="tile tile-out" title="Power comes from cadence and how hard you push on the pedals (turning force at the crank)">
         <div class="om-eq" aria-label="Cadence at a turning force makes your power"><span><b id="om-rpm">--</b><small>rpm</small></span><i>at</i><span><b id="om-nm">--</b><small>force <span class="u">N·m</span></small></span><i>makes</i><span class="om-pw"><b id="om-w">--</b><small>watts</small></span></div>
@@ -297,7 +289,6 @@
         <div class="link-btns"><button id="link-host">Host a ride</button><button id="link-join">Join a ride</button><button id="link-off">Unlink</button></div>
         <p id="link-status" class="hint">Both phones need to be on the same Wi-Fi.</p>
       </div>
-      <p id="glance-last" class="hint"></p>
     </details>
 
     <dialog id="link-sheet" class="link-sheet" aria-labelledby="ls-title">

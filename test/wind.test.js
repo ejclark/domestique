@@ -46,7 +46,7 @@ test('Lab wind readout: Simulate pretends a headwind; indoors without a wheel it
 test('Lab switches load off by default and ignore junk', async () => {
   const { loadLab } = await import('../src/lab.js');
   const mem = (v) => ({ getItem: () => v });
-  assert.deepEqual(loadLab(mem(null)), { glance: false, wind: false, partner: false, stroke: false, link: false });
-  assert.deepEqual(loadLab(mem('{"wind":true}')), { glance: false, wind: true, partner: false, stroke: false, link: false });
-  assert.deepEqual(loadLab(mem('nope')), { glance: false, wind: false, partner: false, stroke: false, link: false });
+  assert.deepEqual(loadLab(mem(null)), { wind: false, partner: false, stroke: false, link: false });
+  assert.deepEqual(loadLab(mem('{"wind":true}')), { wind: true, partner: false, stroke: false, link: false });
+  assert.deepEqual(loadLab(mem('nope')), { wind: false, partner: false, stroke: false, link: false });
 });

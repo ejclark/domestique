@@ -17,7 +17,7 @@
  */
 
 /* One instrument: the pillar cards repeated the dial, so Focus drops them */
-body[data-riding="true"][data-view="focus"] .pillars { display: none; }
+
 body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(0, 1fr); position: relative; }
 
 /*
@@ -63,25 +63,16 @@ body[data-riding="true"] .plan-next, body[data-riding="true"] .plan[data-soon="t
 body[data-riding="true"] .views button { min-height: 48px; }
 
 /* The "?" and the key it opens */
-.key-btn, .gauge-key { display: none; }
-body[data-riding="true"][data-view="focus"] .key-btn {
-  display: grid; place-items: center; position: absolute; top: 10px; right: 10px; z-index: 3;
-  width: 48px; height: 48px; padding: 0; border-radius: 50%;
-  border: 1px solid var(--edge); background: var(--panel-solid, var(--panel)); color: var(--muted);
-  font: 700 18px var(--font-num);
-}
-body[data-riding="true"][data-view="focus"] .key-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
-body[data-riding="true"][data-view="focus"] .gauge-key:not([hidden]) {
-  display: block; position: absolute; inset: 0; z-index: 2; overflow: auto;
-  padding: 14px 14px 10px; border-radius: 18px;
-  background: color-mix(in srgb, var(--panel-solid, #0b0f1a) 94%, transparent); border: 1px solid var(--accent);
-}
-.gauge-key ul { list-style: none; margin: 0; padding: 0 34px 0 0; display: grid; gap: 10px; }
-.gauge-key li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
-.gauge-key svg { width: 44px; height: 26px; }
-.gauge-key p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text); }
-.gauge-key b { display: block; color: var(--strong); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.gauge-key .gk-tip { margin-top: 12px; color: var(--muted); font-size: 12px; }
+
+
+
+
+
+
+
+
+
+
 
 /* The inner ring's own scale (rings.js), like km/h inside mph: figures the
    same size as the outer ring's (10 units failed the Peloton persona; it
