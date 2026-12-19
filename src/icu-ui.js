@@ -11,6 +11,10 @@ import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
 import { historyView } from './icu-history-view.js';
 import { readinessView } from './readiness.js';
+import { comebackOffer, comebackState } from './comeback.js';
+
+/** Comeback zones in use or set aside on this phone: {from, to, at} or {skip: 'day:watts'}. */
+export const COMEBACK = 'ride-coach:comeback';
 import { stampAnchor } from './baseline.js';
 
 export const ICU_LAST = 'ride-coach:icu-last';
@@ -119,6 +123,7 @@ export function setupIcu({ coach, storage, onChange }) {
     renderHistory(historyView(last.good, Date.now()));
     renderReadiness(last.good, Date.now());
     renderReadyToday(last.good, Date.now());
+    renderComeback();
     return s;
   };
 
@@ -191,6 +196,61 @@ export function setupIcu({ coach, storage, onChange }) {
     if (ftpBox) ftpBox.value = String(coach.anchors.power);
     const lthrBox = $('lthr');
     if (lthrBox) lthrBox.value = coach.anchors.lthr ? String(coach.anchors.lthr) : '';
+  }
+
+  /** The comeback offer or its state, under today's readiness on the start screen. */
+  const cbBox = $('comeback');
+  const cbLoad = () => { try { return JSON.parse(storage.getItem(COMEBACK)) ?? {}; } catch { return {}; } };
+  function renderComeback() {
+    if (!cbBox) return;
+    const cb = cbLoad();
+    const btn = { use: $('comeback-use'), skip: $('comeback-skip'), undo: $('comeback-undo') };
+    if (cb.to && coach.anchors.power === cb.to) {
+      const st = comebackState(cb, Date.now());
+      $('comeback-text').textContent = st.text;
+      btn.use.hidden = btn.skip.hidden = true;
+      btn.undo.hidden = false;
+      btn.undo.textContent = `Back to ${cb.from} W`;
+      cbBox.hidden = false;
+      return;
+    }
+    const o = last.good ? comebackOffer({ ftp: coach.anchors.power, eftp: last.good.eftp, now: Date.now() }) : null;
+    if (!o || cb.skip === `${o.lastDay}:${o.estimate}`) { cbBox.hidden = true; return; }
+    $('comeback-text').textContent = o.text;
+    btn.use.textContent = o.label;
+    btn.skip.textContent = o.keep;
+    btn.use.hidden = btn.skip.hidden = false;
+    btn.undo.hidden = true;
+    cbBox.hidden = false;
+    cbBox.dataset.offer = JSON.stringify(o);
+  }
+  if (cbBox) {
+    $('comeback-use').addEventListener('click', () => {
+      const o = JSON.parse(cbBox.dataset.offer ?? 'null');
+      if (!o) return;
+      storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), prevAt: coach.anchorsAt?.power ?? null }));
+      coach.anchors.power = o.estimate;
+      stampAnchor((coach.anchorsAt ??= {}), 'power', Date.parse(`${o.lastDay}T12:00:00Z`));
+      syncBoxes();
+      onChange();
+      render();
+    });
+    $('comeback-skip').addEventListener('click', () => {
+      const o = JSON.parse(cbBox.dataset.offer ?? 'null');
+      if (o) storage.setItem(COMEBACK, JSON.stringify({ skip: `${o.lastDay}:${o.estimate}` }));
+      renderComeback();
+    });
+    $('comeback-undo').addEventListener('click', () => {
+      const cb = cbLoad();
+      if (!cb.from) return;
+      coach.anchors.power = cb.from;
+      coach.anchorsAt ??= {};
+      if (cb.prevAt) coach.anchorsAt.power = cb.prevAt;
+      storage.removeItem(COMEBACK);
+      syncBoxes();
+      onChange();
+      render();
+    });
   }
 
   render();

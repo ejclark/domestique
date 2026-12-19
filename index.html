@@ -119,6 +119,11 @@
     <summary><span class="rt-from">Today, from Garmin</span> <b id="ready-today-sum"></b></summary>
     <ul id="ready-today-lines"></ul>
   </details>
+  <!-- Comeback zones (comeback.js via icu-ui.js): offered, never switched on its own, with Undo and a retest date -->
+  <section id="comeback" class="comeback setup-only" hidden aria-live="polite">
+    <p id="comeback-text"></p>
+    <div class="comeback-do"><button id="comeback-use"></button><button id="comeback-skip"></button><button id="comeback-undo" hidden></button></div>
+  </section>
 
   <!-- Practice: two ways to see a ride with no bike, each named by what it does.
        Show me (show.js) is the first tap: a 2-minute guided ride that plays

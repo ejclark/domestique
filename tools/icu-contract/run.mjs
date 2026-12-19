@@ -16,6 +16,7 @@
  */
 import { readIcu, authHeader, viaStrava } from '../../src/icu.js';
 import { readinessView } from '../../src/readiness.js';
+import { comebackOffer } from '../../src/comeback.js';
 
 const athlete = process.env.ICU_ATHLETE_ID?.trim() || '0';
 const key = process.env.ICU_API_KEY?.trim();
@@ -100,6 +101,7 @@ console.log(`**Rides carrying a rolling FTP estimate:** ${list.filter((a) => Num
 // Readiness: whether the screen has something to show and how many lines; never the HRV state or values (health data, public log).
 const rv = readinessView(app.wellness ?? [], now, app.ridesWithPower90 ?? 0);
 console.log(`**App readiness:** wellness days read ${app.wellness?.length ?? 0}; view shown ${yes(rv)}; enough readings for a normal range ${yes(rv && rv.state !== 'thin')}; lines ${rv?.lines.length ?? 0}`);
+console.log(`**Comeback offer against a 200 W setting:** ${yes(comebackOffer({ ftp: 200, eftp: app.eftp, now }))}`);
 console.log(`**Wellness:** status ${well.status}; days ${wellDays.length}; days carrying each field ${JSON.stringify(wellHits)}`);
 console.log(`**Wellness days with sleep or HRV, by month:** ${JSON.stringify(wellMonths)}`);
 console.log(`**Sport settings fields:** ${ride ? keysOf(ride).join(', ') : 'none'}`);
