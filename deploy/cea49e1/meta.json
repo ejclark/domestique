@@ -1,0 +1,140 @@
+{
+  "before": "fc1f01b507dd447680f6df0a09d021acd98870a4",
+  "after": "cea49e120860f1a43b3c708e7a066ce81998a7d5",
+  "paths": 5,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/findings.jsonl",
+      "test/strength/moves-pulls.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 25016,
+    "total": 25107
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 4551,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 48,
+        "y0": 292,
+        "x1": 1013,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 5592,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 5165,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 75,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 4827,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 48,
+        "y0": 292,
+        "x1": 1013,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 18281,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 67,
+        "y0": 46,
+        "x1": 985,
+        "y1": 3140
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": []
+}
