@@ -118,3 +118,9 @@ The FTP check said "Don't lower it: yours is at least 184 W" on a 200 W FTP. A l
 
 ## A longer spoken line crowded out an urgent one (Dec 19, W6, F-42)
 The first "still counts" line for a missed interval made the rest's step line about 3 s longer, and the warning for a rest ridden hot never got a turn (w4's replay test caught it). Rule: an addition to a spoken step line fits the time of what it replaces (speechMs), or it moves to the screen; run the replay suite after any voice wording change.
+
+## Two builders, one /tmp (Dec 19, technique variants)
+Variant B's review contact sheet came out stale because the parallel builder wrote its own `/tmp/sheet.py` over mine. Rule: in a fan-out round, keep scratch files in a directory named for your variant (`/tmp/<variant>/`), and look at a regenerated picture's timestamp before judging it.
+
+## A clamped limb looks fine and lies (Dec 19, technique cards)
+Inverse kinematics clamps an out-of-reach hand or foot instead of stretching the limb, so a pose with the bench far hand 3 units out of reach drew a plausible arm that wasn't where the move file said (and a bar that wasn't over mid-foot). Separately, a thumbnail's bigger arrow words ran off the card edge, seen only in the phone mock. Rule: test that every hand and foot reaches its mark on each card, and size-check text in the largest type each display mode uses, not just the default.

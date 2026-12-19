@@ -1,0 +1,57 @@
+# Lift technique pictures: the move file
+
+One lift = one file, `src/strength/moves/<lift-id>.js` (the id from
+`src/strength/library.js`), plus one line in `src/strength/moves/index.js`
+(alphabetical; on a rebase conflict keep both lines). Nothing else changes:
+`figure.js` draws (body, bench, dumbbell, EZ bar, band, arrows, measures),
+`card.js` lays out the cards, the page picks the move up by id. Lifts with no
+file show a "picture coming" card. ADR: `docs/adr/0013-technique-pictures.md`.
+
+Cards, left to right: **0 Set up, 1 Start, 2 Bottom, 3 Up, Don't**. Each is a
+200 x 200 picture (floor at y 182, figure faces +x unless `face: -1`) over a
+caption band. Colors: lime = working muscle, cyan = plan (arrow, tempo,
+depth), amber = the mistake only. Cues: 2-3 per card, only what applies to
+that card, a few words, each on a body part (`PARTS` in figure.js).
+
+```js
+import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
+const start = { hip: [106, 106], lean: 4, head: -4,          // pose: hip, torso lean (deg)
+  legs: { near: leg([140, 177], 0, -1), far: leg([64, 135], 182, -1) }, // ankle, foot angle, knee side
+  arms: { near: arm([112, 112], -1), far: arm([109, 111], -1) } };     // wrist, elbow side
+export default {
+  id: 'rfe-split-squat', short: 'Split squat',   // name comes from library.js
+  muscles: ['quads', 'glutes'],                    // lime; must be in the library's muscles/also
+  tempo: { down: 2, up: 1 },                       // seconds; arrows and the loop use it
+  setup: 'Stand a long stride ... laces on the bench.', // 0 Set up caption
+  depth: 'back knee just above the floor',         // 2 Bottom caption: "How deep: ..."
+  up: 'push the floor away through the front heel and stand tall.', // 3 Up caption
+  finish: '...', perSide: '...',                   // optional, sheet words only
+  mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
+  supports: [{ x0: 6, x1: 70, y: 140 }],           // surfaces a foot may stand on besides the floor
+  sources: [],                                     // ids in sources.js; [] = standard coaching cues
+  kit: (j, card) => bench({ x0: 6, x1: 70, y: 140 }),          // drawn behind the body
+  hold: (j, card) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) }),
+  cards: {
+    setup: { pose: start, cues: [{ word: 'Laces on\nthe bench', part: 'foot', side: 'far', at: [8, 100] }],
+      behind: (j) => [], extra: (j) => [] },       // optional extra marks behind / in front
+    start: { pose: start, say: 'Lower over 2 s.', cues: [...],
+      arrows: [{ a: [36, 52], b: [36, 96], label: 'down\n2 s', at: [46, 70] }] }, // must say down tempo
+    bottom: { pose: bottomPose, depthAt: { x0: 64, x1: 104, y: 177 }, cues: [...] },
+    up: { pose: blend(start, bottomPose, 0.45), ghost: 'bottom', cues: [...],
+      arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }] },   // must say up tempo
+    mistake: { pose: wrongPose },                  // title = fault, caption = "Fix: ..."
+  },
+};
+```
+
+Cue `at` is the label's top-left text position; it must stay inside the
+picture, below the title bar (y 32+), clear of other labels and the head.
+
+## Check it
+```sh
+node --test test/strength/technique.test.js   # format, cues, geometry, colors
+node tools/strength/frames.mjs /tmp/<you> --only <lift-id> --thumb --morph
+```
+Look at every PNG before pushing (LESSONS: look at the picture, not the test).
+The tests also pin: limbs keep length, hands and feet reach their marks, feet
+on the floor or a support, captions fit 5 lines.

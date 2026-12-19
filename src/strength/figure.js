@@ -1,0 +1,345 @@
+/**
+ * The shared drawing engine for lift technique pictures: a parametric body,
+ * the home kit (bench, dumbbell, EZ bar, band), and marks (arrows, measures,
+ * depth lines). Everything returns plain primitives ({k: 'cap' | 'line' |
+ * 'poly' | 'circle' | 'rect' | 'text', ...}) in a 200-wide view box, so one
+ * list feeds the page's SVG (card.js) and the PNG review frames
+ * (tools/strength/frames.mjs). One lift's poses and words live in its own
+ * file under moves/ (docs/strength-moves.md); nothing lift-specific is here.
+ *
+ * The figure: a pose gives the hip, the torso lean and where the hands and
+ * feet go; two-link inverse kinematics places knees and elbows, so every
+ * limb keeps its length in every frame (tests pin this). Near-side limbs
+ * bright, far-side limbs dim, ghosts (where you came from) dimmer still.
+ *
+ * Colors, one job each (theme.css tokens): lime = the muscle doing the work,
+ * cyan = the plan (which way, how fast, how deep), amber = the mistake.
+ */
+
+/** Segment lengths in view-box units (floor at y 182). */
+export const SEG = { torso: 24, neck: 15, thigh: 40, shin: 40, foot: 15, upper: 28, fore: 27 };
+/** Thickness of each body part: the silhouette. */
+export const THICK = { torso: 25, neck: 10, head: 10.5, thigh: 16, shin: 12, foot: 7, upper: 11, fore: 9, fist: 5.5 };
+export const FLOOR = 182;
+
+/** Role -> theme token and its night hex (the PNG frames use the hex). */
+export const PALETTE = {
+  bg: ['--bg', '#040a16'],
+  panel: ['--panel-solid', '#0a1428'],
+  body: ['--strong', '#dbe4f2'],
+  far: ['--muted', '#6f81a3'],
+  ghost: ['--fig-ghost', '#26365a'],
+  kit: ['--text', '#c8d3e6'],
+  rule: ['--muted', '#6f81a3'],
+  text: ['--strong', '#dbe4f2'],
+  sub: ['--muted', '#6f81a3'],
+  lime: ['--mark-lime', '#c6ff3d'],
+  cyan: ['--mark-cyan', '#22d3ee'],
+  amber: ['--warn', '#e09a1c'],
+  ink: ['--on-bright', '#0b0f1a'],
+};
+
+/** Body parts a cue may point at. */
+export const PARTS = ['head', 'chest', 'back', 'hips', 'glutes', 'knee', 'foot', 'heel', 'hands', 'elbow', 'shoulder', 'shin', 'thigh'];
+
+export const rad = (d) => (d * Math.PI) / 180;
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+export const mul = (a, k) => [a[0] * k, a[1] * k];
+export const len = (a) => Math.hypot(a[0], a[1]);
+export const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+/** Direction of a lean angle: 0 = straight up, 90 = toward +x. */
+const dirOf = (deg) => [Math.sin(rad(deg)), -Math.cos(rad(deg))];
+
+/** Pose helpers for move files: a leg (ankle, foot angle, knee side) and an arm. */
+export const leg = (ankle, foot, bend) => ({ ankle, foot, bend });
+export const arm = (wrist, bend) => ({ wrist, bend });
+
+/**
+ * Two-link inverse kinematics: from root a toward target, links l1 and l2,
+ * the middle joint bent to one side (bend +1 or -1). An out-of-reach target
+ * is clamped along the line, so limbs never stretch (tests flag a clamp:
+ * a foot or hand that misses its mark).
+ */
+export function ik(a, target, l1, l2, bend) {
+  const v = sub(target, a);
+  const d = Math.min(Math.max(len(v), Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.01);
+  const u = unit(v);
+  const x = (d * d + l1 * l1 - l2 * l2) / (2 * d);
+  const h = Math.sqrt(Math.max(l1 * l1 - x * x, 0));
+  const mid = add(add(a, mul(u, x)), mul([-u[1], u[0]], h * bend));
+  return [mid, add(a, mul(u, d))];
+}
+
+/**
+ * Joint positions for a pose.
+ * pose: { hip, lean, upper?, head?, face?, legs: {near, far}, arms: {near, far} }
+ *   lean/upper: lower and upper torso angle (deg from vertical, + = toward +x)
+ *   head: head angle relative to the upper torso
+ *   face: +1 the belly faces +x when upright, -1 mirrored
+ *   leg: { ankle, foot (deg on screen: 0 = +x, 90 = down), bend }; arm: { wrist, bend }
+ */
+export function joints(pose) {
+  const face = pose.face ?? 1;
+  const hip = pose.hip;
+  const mid = add(hip, mul(dirOf(pose.lean), SEG.torso));
+  const shoulder = add(mid, mul(dirOf(pose.upper ?? pose.lean), SEG.torso));
+  const head = add(shoulder, mul(dirOf((pose.upper ?? pose.lean) + (pose.head ?? 0) * face), SEG.neck));
+  const limb = (side) => {
+    const L = pose.legs[side];
+    const A = pose.arms[side];
+    const [knee, ankle] = ik(hip, L.ankle, SEG.thigh, SEG.shin, L.bend);
+    const fd = [Math.cos(rad(L.foot)), Math.sin(rad(L.foot))];
+    const [elbow, wrist] = ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.bend);
+    return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), elbow, wrist };
+  };
+  return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
+}
+
+/** The belly side of the torso (unit vector). */
+export function front(j) {
+  const d = unit(sub(j.shoulder, j.hip));
+  return mul([-d[1], d[0]], j.face);
+}
+
+/** Where a named body part sits on a posed figure (side: 'near' | 'far'). */
+export function partPoint(j, part, side = 'near') {
+  const f = front(j);
+  const n = j[side];
+  switch (part) {
+    case 'head': return j.head;
+    case 'chest': return add(lerp2(j.mid, j.shoulder, 0.55), mul(f, THICK.torso / 2));
+    case 'back': return add(j.mid, mul(f, -THICK.torso / 2));
+    case 'hips': return j.hip;
+    case 'glutes': return add(j.hip, mul(f, -THICK.torso / 2 + 2));
+    case 'shoulder': return j.shoulder;
+    case 'knee': return n.knee;
+    case 'thigh': return lerp2(j.hip, n.knee, 0.55);
+    case 'shin': return lerp2(n.knee, n.ankle, 0.5);
+    case 'foot': return lerp2(n.ankle, n.toe, 0.5);
+    case 'heel': return n.heel;
+    case 'hands': return n.wrist;
+    case 'elbow': return n.elbow;
+    default: throw new Error(`unknown body part ${part}`);
+  }
+}
+
+/** Blend two poses (t 0..1); limbs are re-solved, so lengths hold. */
+export function blend(a, b, t) {
+  const lg = (x, y) => ({ ankle: lerp2(x.ankle, y.ankle, t), foot: lerp(x.foot, y.foot, t), bend: x.bend });
+  const am = (x, y) => ({ wrist: lerp2(x.wrist, y.wrist, t), bend: x.bend });
+  return {
+    face: a.face, hip: lerp2(a.hip, b.hip, t), lean: lerp(a.lean, b.lean, t),
+    upper: lerp(a.upper ?? a.lean, b.upper ?? b.lean, t), head: lerp(a.head ?? 0, b.head ?? 0, t),
+    legs: { near: lg(a.legs.near, b.legs.near), far: lg(a.legs.far, b.legs.far) },
+    arms: { near: am(a.arms.near, b.arms.near), far: am(a.arms.far, b.arms.far) },
+  };
+}
+
+/**
+ * A figure's body as primitive groups, drawn far side first. tone 'ghost'
+ * draws the whole body in the ghost color (a faded earlier position).
+ */
+export function body(j, { tone = 'body' } = {}) {
+  const near = tone === 'ghost' ? 'ghost' : 'body';
+  const far = tone === 'ghost' ? 'ghost' : 'far';
+  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
+  // near limbs get a thin navy edge so they part from the body behind them
+  const edged = (list) => (tone === 'ghost' || list[0].c === far ? list
+    : [...list.map((p) => (p.k === 'cap' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, r: p.r + 1.75, c: 'bg' })), ...list]);
+  const legP = (s, c) => edged([cap(j.hip, s.knee, THICK.thigh, c), cap(s.knee, s.ankle, THICK.shin, c), cap(s.heel, s.toe, THICK.foot, c)]);
+  const armP = (s, c) => edged([cap(j.shoulder, s.elbow, THICK.upper, c), cap(s.elbow, s.wrist, THICK.fore, c), { k: 'circle', at: s.wrist, r: THICK.fist, c }]);
+  return {
+    farArm: armP(j.far, far),
+    farLeg: legP(j.far, far),
+    trunk: [
+      cap(j.hip, j.mid, THICK.torso, near),
+      cap(j.mid, j.shoulder, THICK.torso, near),
+      cap(j.shoulder, j.head, THICK.neck, near),
+      { k: 'circle', at: j.head, r: THICK.head, c: near },
+    ],
+    nearLeg: legP(j.near, near),
+    nearArm: armP(j.near, near),
+  };
+}
+
+/** Lime highlight on a working muscle (amber on a mistake card). */
+export function muscle(j, name, c = 'lime') {
+  const n = j.near;
+  const f = front(j);
+  const thigh = (s) => {
+    const d = unit(sub(n.knee, j.hip));
+    const off = mul([d[1], -d[0]], j.face * s * 3.2);
+    return { k: 'cap', a: add(lerp2(j.hip, n.knee, 0.18), off), b: add(lerp2(j.hip, n.knee, 0.86), off), w: THICK.thigh - 7, c };
+  };
+  switch (name) {
+    case 'quads': return [thigh(1)];
+    case 'hamstrings': return [thigh(-1)];
+    case 'glutes': return [{ k: 'circle', at: add(j.hip, mul(f, -5)), r: 7, c }];
+    case 'chest': return [{ k: 'cap', a: add(lerp2(j.mid, j.shoulder, 0.35), mul(f, 6.5)), b: add(lerp2(j.mid, j.shoulder, 0.85), mul(f, 6.5)), w: 9, c }];
+    case 'triceps': return [{ k: 'cap', a: lerp2(j.shoulder, n.elbow, 0.25), b: lerp2(j.shoulder, n.elbow, 0.85), w: 5, c }];
+    default: throw new Error(`unknown muscle ${name}`);
+  }
+}
+
+/** A faulty body part marked in amber on the mistake card. */
+export function fault(j, part) {
+  const n = j.near;
+  switch (part) {
+    case 'heel': return [
+      { k: 'line', pts: [[n.heel[0] - 2, n.heel[1] + 6], [n.heel[0] - 2, FLOOR - 1]], w: 2, c: 'amber', dash: [3, 2] },
+      { k: 'cap', a: n.heel, b: n.toe, w: THICK.foot + 1, c: 'amber' },
+    ];
+    case 'knee': return [{ k: 'circle', at: n.knee, r: 8.5, c: 'amber' }];
+    case 'hips': return [{ k: 'cap', a: j.hip, b: lerp2(j.hip, j.mid, 0.6), w: THICK.torso - 4, c: 'amber' }];
+    case 'back': {
+      const f = front(j);
+      const q = (u) => lerp2(lerp2(j.hip, j.mid, u), lerp2(j.mid, j.shoulder, u), u);
+      return [{ k: 'line', pts: [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => add(q(u), mul(f, -10))), w: 7, c: 'amber' }];
+    }
+    case 'hands': return [{ k: 'circle', at: n.wrist, r: 14, c: 'none', stroke: 'amber', sw: 3 }];
+    default: return [{ k: 'circle', at: partPoint(j, part), r: 7, c: 'amber' }];
+  }
+}
+
+// ---- equipment --------------------------------------------------------------
+
+const KIT_W = 2.6;
+
+/**
+ * Bench (REP-style frame, two feet). Pad from x0 to x1 with its top at y.
+ * incline: degrees the back pad rises from hinge (x) toward x1.
+ * attach: 'left' | 'right' adds the leg attachment's post and roller pads
+ * at that end (for leg extensions and curls).
+ */
+export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
+  const p = [];
+  const legY = FLOOR - 3;
+  for (const x of [x0 + 12, x1 - 12]) {
+    p.push({ k: 'line', pts: [[x, y + 7], [x, legY]], w: 5, c: 'kit' });
+    p.push({ k: 'line', pts: [[x - 11, legY], [x + 11, legY]], w: 5, c: 'kit' });
+  }
+  p.push({ k: 'line', pts: [[x0 + 12, y + 16], [x1 - 12, y + 16]], w: 4, c: 'kit' });
+  if (incline) {
+    const h = hinge ?? (x0 + x1) / 2;
+    const L = x1 - h;
+    const tip = [h + L * Math.cos(rad(incline)), y - L * Math.sin(rad(incline))];
+    p.push({ k: 'rect', x: x0, y, w: h - x0, h: 8, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
+    p.push({ k: 'cap', a: [h, y + 4], b: tip, w: 10, c: 'kit' }, { k: 'cap', a: [h, y + 4], b: tip, w: 5, c: 'panel' });
+    p.push({ k: 'line', pts: [[x1 - 12, y + 7], lerp2([h, y], tip, 0.6)], w: 3, c: 'kit' });
+  } else {
+    p.push({ k: 'rect', x: x0, y, w: x1 - x0, h: 8, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
+  }
+  if (attach) {
+    const x = attach === 'left' ? x0 + 2 : x1 - 2;
+    const s = attach === 'left' ? -1 : 1;
+    p.push({ k: 'line', pts: [[x, y + 8], [x + s * 6, y + 30]], w: 4, c: 'kit' });
+    p.push({ k: 'circle', at: [x + s * 6, y + 2], r: 4.5, c: 'panel', stroke: 'kit', sw: KIT_W });
+    p.push({ k: 'circle', at: [x + s * 7, y + 32], r: 4.5, c: 'panel', stroke: 'kit', sw: KIT_W });
+  }
+  return p;
+}
+
+/**
+ * Dumbbell: a handle with a head at each end, drawn along deg (0 = level).
+ * scale < 1 foreshortens it when its handle points partly at you (bench
+ * press), so it still reads as a dumbbell, not a plate. faint = far hand.
+ */
+export function dumbbell(at, { deg = 0, scale = 1, faint = false } = {}) {
+  const d = [Math.cos(rad(deg)), Math.sin(rad(deg))];
+  const n = [-d[1], d[0]];
+  const c = faint ? 'far' : 'kit';
+  const half = 10 * scale;
+  const head = (o, w) => {
+    const ctr = add(at, mul(d, o));
+    const pts = [[-w, -8.5], [w, -8.5], [w, 8.5], [-w, 8.5]].map(([a, b]) => add(ctr, add(mul(d, a), mul(n, b))));
+    return { k: 'poly', pts, c: 'panel', stroke: c, sw: KIT_W };
+  };
+  const hw = Math.max(2.6, 4 * scale);
+  return [
+    { k: 'line', pts: [add(at, mul(d, -half)), add(at, mul(d, half))], w: 3.5, c },
+    head(-half - hw, hw), head(half + hw, hw),
+  ];
+}
+
+/**
+ * EZ bar seen end-on: the near plate as a ring (open, so the hand and
+ * forearm show through it), the bar end, and a fist wrapped around the bar.
+ */
+export function ezEnd(at, { faint = false } = {}) {
+  const c = faint ? 'far' : 'kit';
+  return [
+    { k: 'circle', at, r: 17, c: 'none', stroke: c, sw: KIT_W + 0.8 },
+    { k: 'circle', at, r: 11.5, c: 'none', stroke: 'far', sw: 1.2 },
+    { k: 'circle', at, r: 3.4, c },
+  ];
+}
+
+/** EZ bar seen from the front (the zig-zag), with plates and hand marks. */
+export function ezFront(cx, cy, w, { hands = true } = {}) {
+  const h = w / 2;
+  const z = w * 0.07;
+  const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
+    [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
+  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  for (const s of [-1, 1]) {
+    p.push({ k: 'rect', x: cx + s * h * 0.78 - 3, y: cy - 14, w: 6, h: 28, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
+    p.push({ k: 'rect', x: cx + s * h * 0.66 - 2, y: cy - 9, w: 4, h: 18, rx: 1.5, c: 'panel', stroke: 'kit', sw: 1.6 });
+    if (hands) p.push({ k: 'rect', x: cx + s * h * 0.3 - 5, y: cy - 6, w: 10, h: 12, rx: 4, c: 'body' });
+  }
+  return p;
+}
+
+/** A resistance band from a to b, sagging by sag (a gentle curve). */
+export function band(a, b, sag = 6) {
+  return [{ k: 'line', pts: curve(a, b, sag), w: 4, c: 'kit' }];
+}
+
+// ---- marks ------------------------------------------------------------------
+
+/** Points along a quadratic curve from a to b, bowed by bow (+ = left of a->b). */
+export function curve(a, b, bow = 0, steps = 12) {
+  const d = sub(b, a);
+  const ctrl = add(lerp2(a, b, 0.5), mul(unit([-d[1], d[0]]), bow));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return add(add(mul(a, (1 - t) ** 2), mul(ctrl, 2 * t * (1 - t))), mul(b, t * t));
+  });
+}
+
+/** Arrow from a to b (straight, or bowed): thick shaft and a triangle head. */
+export function arrow(a, b, { c = 'cyan', w = 6, bow = 0, dash } = {}) {
+  const pts = bow ? curve(a, b, bow) : [a, b];
+  const tail = pts[pts.length - 2];
+  const d = unit(sub(b, tail));
+  const n = [-d[1], d[0]];
+  const base = sub(b, mul(d, 11));
+  const shaft = bow ? [...pts.slice(0, -1).filter((q) => len(sub(q, b)) > 11), base] : [a, base];
+  return [
+    { k: 'line', pts: shaft, w, c, ...(dash ? { dash } : {}) },
+    { k: 'poly', pts: [b, add(base, mul(n, 9)), add(base, mul(n, -9))], c },
+  ];
+}
+
+/** A dimension line with end ticks (how far, e.g. bench to front foot). */
+export function measure(a, b, c = 'cyan') {
+  const d = unit(sub(b, a));
+  const n = mul([-d[1], d[0]], 5);
+  return [
+    { k: 'line', pts: [a, b], w: 2, c, dash: [4, 3] },
+    { k: 'line', pts: [add(a, n), sub(a, n)], w: 2, c },
+    { k: 'line', pts: [add(b, n), sub(b, n)], w: 2, c },
+  ];
+}
+
+/** A dashed cyan line marking how deep to go. */
+export function depthLine(x0, x1, y) {
+  return [{ k: 'line', pts: [[x0, y], [x1, y]], w: 2, c: 'cyan', dash: [5, 3] }];
+}
+
+/** Recolor primitives as a ghost (a faded position, a wrong path). */
+export function ghost(prims, c = 'ghost') {
+  return prims.map((p) => ({ ...p, c: p.c === 'none' || p.c === 'panel' ? p.c : c, ...(p.stroke ? { stroke: c } : {}) }));
+}
