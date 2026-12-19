@@ -40,7 +40,7 @@ export function stepVerdict(kind, avg, [lo, hi]) {
 
 /** What a verdict says on screen: final once a step is done, provisional while it's ridden. */
 export const VERDICT = { ok: '\u2713 ON TARGET', under: '\u25BC UNDER', over: '\u25B2 OVER', hot: '\u25B2 TOO HARD' };
-export const SO_FAR = { ok: 'ON TRACK', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
+export const SO_FAR = { ok: 'ON TARGET SO FAR', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
 
 /** Sums per step, kept by the workout once a second. */
 export class StepLog {
@@ -171,7 +171,7 @@ export function engineLine(hrs, maxHr) {
   if (!ok.length || !maxHr) return '';
   const counts = ZONES.hr.map((_, i) => shareIn(ok, 'hr', maxHr, i) ?? 0);
   const top = counts.indexOf(Math.max(...counts));
-  return `mostly ${ENGINE[top]} (${Math.round(counts[top] * 100)}% in Z${top + 1})`;
+  return `heart rate mostly in Z${top + 1} (${Math.round(counts[top] * 100)}%): ${ENGINE[top]}`;
 }
 
 /** Position on the shared power scale, 0 to 100. @param {number} w @param {number} ftp */
@@ -200,9 +200,9 @@ export function rideSvg(rows, ftp, maxHr) {
   const now = rows.find((r) => r.state === 'now');
   const live = now?.now ?? {};
   const parts = [
-    zoneStripes('power', ftp, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], py, 0, CW, zoneOf('power', live.watts, ftp)?.i ?? -1),
+    zoneStripes('power', ftp, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], py, 0, CW, zoneOf('power', live.watts, ftp)?.i ?? -1, CW - 4),
   ];
-  if (maxHr) parts.push(zoneStripes('hr', maxHr, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], hy, 0, CW, zoneOf('hr', live.hr, maxHr)?.i ?? -1));
+  if (maxHr) parts.push(zoneStripes('hr', maxHr, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], hy, 0, CW, zoneOf('hr', live.hr, maxHr)?.i ?? -1, CW - 4));
   parts.push(`<line class="sl-ftp" x1="0" x2="${CW}" y1="${f(py(ftp))}" y2="${f(py(ftp))}"/>`);
   const segs = (key, y, lane) => rows.filter((r) => r[key]).map((r) => ({
     x0: x(r.t0), x1: x(r.t0 + r.ms), top: y(r[key][1]), bottom: Math.max(y(r[key][1]) + 2, y(r[key][0])), // a rest shows its own band too, so the shape flows
@@ -267,7 +267,7 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
     const inZ = tz ? shareIn(r.pts.map((p) => p[1]), 'power', ftp, tz.i) : null;
     const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
-    const inWords = inZ === null || r.kind === 'rest' ? '' : ` \u00b7 ${Math.round(inZ * 100)}% of it in ${tz.key}`;
+    const inWords = inZ === null || r.kind === 'rest' ? '' : ` \u00b7 power in ${tz.key} for ${Math.round(inZ * 100)}% of it`;
     return `<li class="st-row" data-state="${r.state}" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>${chip}`
       + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
       + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
@@ -276,6 +276,6 @@ export function storyHtml(rows, ftp, maxHr = 0) {
   const free = rows[0]?.kind === 'free';
   return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
     + rideSvg(rows, ftp, maxHr)
-    + `<p class="st-key">${free ? '' : '<span><i class="st-box-k"></i>target</span>'}<span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones Z1 to Z7</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
+    + `<p class="st-key">${free ? '' : '<span><i class="st-box-k"></i>target</span>'}<span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones (the one you're in is lit)</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
     + `<ol class="st-list">${rows.map(row).join('')}</ol>`;
 }

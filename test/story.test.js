@@ -31,7 +31,7 @@ test('rows show what was ridden, what is being ridden and what is next', async (
   assert.match(html, /now · /);
   assert.match(html, /under 110 W/); // a rest shows its ceiling
   assert.match(html, /avg so far/); // the step being ridden says its numbers are so far
-  assert.match(html, /ON TRACK/);
+  assert.match(html, /ON TARGET SO FAR/);
   assert.match(html, /<b>231<\/b> W/); // the step being ridden shows the live number
   assert.match(html, /polyline/); // and the ride as a line in its lane
   assert.match(html, /guide \d+\u2013\d+/); // each ridden step has a heart-rate guide
@@ -65,10 +65,10 @@ test('zones run through the story: chart stripes, zone chips, target named by zo
   const log = new StepLog();
   for (let i = 0; i < 20; i++) log.add(0, { watts: 225, hr: 172 }, [212, 240], 'work', i * 1000);
   const html = storyHtml(storyRows(plan, log, 200, 190, { watts: 226, hr: 172 }), 200, 190);
-  assert.match(html, /class="zs"/); // zone stripes behind the chart
+  assert.match(html, /class="zbar"/); // a zone scale on the chart
   assert.match(html, /class="st-z" data-m="power" data-z="5">Z5</); // your power's zone beside the number
   assert.match(html, /target Z5 VO2 max/); // the step's target named by its zone
-  assert.match(html, /% of it in Z5/); // time in the target zone
+  assert.match(html, /power in Z5 for \d+% of it/); // time in the target zone, metric named
 });
 
 test('a free ride tells its story ten minutes at a time, by engine', async () => {
@@ -81,7 +81,7 @@ test('a free ride tells its story ten minutes at a time, by engine', async () =>
   const html = storyHtml(rows, 200, 190);
   assert.match(html, /ten minutes at a time/);
   assert.match(html, /0 to 10 min/);
-  assert.match(html, /mostly lactate building \(100% in Z4\)/);
+  assert.match(html, /heart rate mostly in Z4 \(100%\): lactate building/);
   assert.match(html, /12:00 so far/);
   assert.doesNotMatch(html, /ON TARGET|target /); // no plan, so no verdicts to chase
 });

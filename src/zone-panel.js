@@ -69,8 +69,9 @@ function paint(kind, { tile, value, anchor, zones, colors, clock: zc, band, extr
   const bar = $(`zb-${kind}`);
   zc.shares().forEach((s, i) => bar?.style.setProperty(`--s${i}`, s.toFixed(1)));
   // The caption under the zone bar names the zone and how long you've spent in it
-  const inZone = z >= 0 && zc.ms[z] > 0 ? ` ${clock(zc.ms[z])}` : '';
-  set(`zt-${kind}`, z >= 0 ? `${zones[z].name} zone${inZone}${extra}` : 'time in zones');
+  // "Z5 VO2 max, 0:36 so far": the time reads as time spent, never as time left (round 8 review)
+  const inZone = z >= 0 && zc.ms[z] > 0 ? `, ${clock(zc.ms[z])} so far` : '';
+  set(`zt-${kind}`, z >= 0 ? `now Z${z + 1} ${zones[z].name}${inZone}` : 'time in zones');
 }
 
 /**

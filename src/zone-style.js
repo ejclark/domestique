@@ -51,24 +51,29 @@ export function zoneOf(m, v, anchor) {
 }
 
 /**
- * Stripes for a lane: one per zone, clipped to the lane's value range.
+ * Zones for a lane, calm: a thin coloured scale at the lane's edge (every zone,
+ * in order) and only the zone you're in lit faintly across the lane. Full
+ * rainbow stripes read as noise and sat behind the labels (round 8 review).
  * @param {'power'|'hr'} m
  * @param {number} anchor
  * @param {[number, number]} scale lane value range
  * @param {(v: number) => number} y value to pixel y
  * @param {number} x0
  * @param {number} x1
- * @param {number} [lit] index of the zone to light (the one you're in)
+ * @param {number} [lit] index of the zone you're in
+ * @param {number} [barX] x of the zone scale (defaults to the lane's right edge)
  * @returns {string} SVG
  */
-export function zoneStripes(m, anchor, [lo, hi], y, x0, x1, lit = -1) {
+export function zoneStripes(m, anchor, [lo, hi], y, x0, x1, lit = -1, barX = x1 + 1) {
   return ZONES[m].map((z, i) => {
     const a = Math.max(lo, z.lo * anchor);
     const b = Math.min(hi, Number.isFinite(z.hi) ? z.hi * anchor : hi);
     if (b <= a) return '';
-    const top = y(b);
-    const h = y(a) - top;
-    return `<rect class="zs" data-m="${m}" data-z="${i + 1}"${i === lit ? ' data-lit="true"' : ''} x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${h.toFixed(1)}"/>`;
+    const top = y(b).toFixed(1);
+    const h = (y(a) - y(b)).toFixed(1);
+    const bar = `<rect class="zbar" data-m="${m}" data-z="${i + 1}" x="${barX.toFixed(1)}" y="${top}" width="4" height="${h}"/>`;
+    const band = i === lit ? `<rect class="zs" data-m="${m}" data-z="${i + 1}" data-lit="true" x="${x0.toFixed(1)}" y="${top}" width="${(x1 - x0).toFixed(1)}" height="${h}"/>` : '';
+    return band + bar;
   }).join('');
 }
 

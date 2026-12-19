@@ -86,16 +86,15 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 :root[data-theme="day"] .st-line-k { background: #6d28d9; }
 
 /* Zone colours, one palette for Focus and Data. Stripes are faint; the zone you're in is lit. */
-.zs { fill-opacity: 0.12; }
-.zs[data-lit="true"] { fill-opacity: 0.3; }
+.zs { fill-opacity: 0.2; }
+.zbar { fill: var(--zc) !important; stroke: none !important; }
 [data-z="1"] { --zc: #7c8db5; } [data-z="2"] { --zc: #3b82f6; } [data-z="3"] { --zc: #3ddc84; } [data-z="4"] { --zc: #ffb020; }
 [data-z="5"] { --zc: #ff6a3d; } [data-z="6"] { --zc: #ff4d6d; } [data-z="7"] { --zc: #c084fc; }
 [data-m="hr"][data-z="5"] { --zc: #ff4d6d; }
 .zs { fill: var(--zc) !important; stroke: none !important; }
 .st-z { background: var(--zc); }
 .trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.06em; }
-:root[data-theme="day"] .zs { fill-opacity: 0.16; }
-:root[data-theme="day"] .zs[data-lit="true"] { fill-opacity: 0.34; }
+:root[data-theme="day"] .zs { fill-opacity: 0.22; }
 /* day text in zone colours, dark enough for white */
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="1"] { fill: #4a5878; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="2"] { fill: #1d4ed8; }
