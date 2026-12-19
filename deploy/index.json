@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8e7913a",
+    "at": "2026-12-19T22:38:15.609Z",
+    "run": "50548809063",
+    "note": "Keep near max quiet inside the plan's own heart-rate band; Pull the latest CI runs into the ledger. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "0a9589d",
     "at": "2026-12-19T22:34:14.357Z",
     "run": "50548466545",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:51:55.508Z",
     "run": "50544238671",
     "note": "Log strength round 3: 25 of 42 beginners could do a lift safely (0.60). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "9f9a9ea",
-    "at": "2026-12-19T21:50:08.081Z",
-    "run": "50544039716",
-    "note": "Draw the ride story's verdicts with the parts chip; fix overlap. Nothing to rate: no screen or spoken line differs."
   }
 ]

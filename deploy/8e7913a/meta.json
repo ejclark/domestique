@@ -1,21 +1,23 @@
 {
-  "before": "f20386dde09ed93a8681a8ba50834c5ce2eb3cb2",
-  "after": "9f9a9ea02d7ba4968972caa034781d981f7412c3",
-  "paths": 4,
+  "before": "0a9589d62cfeb12bb3403e0c0add0b082dcc1bc8",
+  "after": "8e7913adca1e5950f1f214475cec3f40f454380b",
+  "paths": 6,
   "kinds": {
     "visual": true,
-    "voice": false,
-    "numbers": true,
+    "voice": true,
+    "numbers": false,
     "other": [
-      "test/parts/contract.test.js"
+      "metrics/ci.jsonl",
+      "test/acceptance/evals.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 10968,
-    "total": 11085
+    "screens": 27818,
+    "voice": 44773,
+    "total": 45014
   },
   "skipped": [],
   "screens": [
@@ -83,5 +85,13 @@
       "box": null
     }
   ],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "kept": []
 }
