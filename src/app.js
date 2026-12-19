@@ -47,7 +47,7 @@ import { setupWhy } from './why-ui.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
-import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
+import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -246,8 +246,8 @@ async function openPast(id) {
   $('sum-title').textContent = `Ride on ${new Date(id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
   $('sum-story').innerHTML = summaryHtml(r.sum);
   if (r.snap) {
-    renderRide(r.snap, r.inBand ?? null, 'sum', r.totals ?? null);
-    renderFatigue(r.snap, 'sum');
+    renderRide(gridSnap(r.snap, r.sum), r.inBand ?? null, 'sum', r.totals ?? null);
+    renderFatigue(gridSnap(r.snap, r.sum), 'sum');
   }
   $('sum-note').textContent = '';
   showExport({ samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
@@ -287,8 +287,8 @@ function showSample(kind) {
   const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, speedEst: kind !== 'strap', driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: true, recent: kind === 'strap' ? null : SAMPLE_RECENT });
   $('sum-title').textContent = kind === 'strap' ? 'Sample: an hour, heart rate strap only' : 'Sample: 90-minute free ride';
   $('sum-story').innerHTML = summaryHtml(sum);
-  renderRide(snap, null, 'sum', null);
-  renderFatigue(snap, 'sum');
+  renderRide(gridSnap(snap, sum), null, 'sum', null);
+  renderFatigue(gridSnap(snap, sum), 'sum');
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
@@ -308,8 +308,8 @@ function showWorkoutSample() {
   const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past) });
   $('sum-title').textContent = 'Sample: a workout, second time';
   $('sum-story').innerHTML = summaryHtml(sum);
-  renderRide(snap, null, 'sum', null);
-  renderFatigue(snap, 'sum');
+  renderRide(gridSnap(snap, sum), null, 'sum', null);
+  renderFatigue(gridSnap(snap, sum), 'sum');
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
@@ -451,8 +451,8 @@ function stopRide() {
   }
   if (!demoRide) saveBests(localStorage, sum.bests);
   if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));
-  renderRide(snap, inBandPct(), 'sum', coach.totals);
-  renderFatigue(snap, 'sum');
+  renderRide(gridSnap(snap, sum), inBandPct(), 'sum', coach.totals);
+  renderFatigue(gridSnap(snap, sum), 'sum');
   const stops = coach.totals.stops;
   $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;

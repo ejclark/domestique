@@ -584,3 +584,31 @@ test('Q: I did this workout before. Did I beat last time, interval by interval?'
   assert.match(html, /<p class="sm-last">Last time on this workout \(.+\): 200, 199, 197 W\. Today: 205, 204, 202 W, 5 W more on average\.<\/p>/);
   assert.ok(html.indexOf('sm-last') > html.indexOf('sm-trust'));
 });
+
+test('Q: After an interval workout, does the stats grid leave out heart-rate drift, which only means something on a steady ride?', async () => {
+  const { vo2Workout } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const { gridSnap } = await import('../src/summary.js');
+  const { samples } = vo2Workout(0, 200);
+  const st = new RideStats();
+  for (const x of samples) st.add(x);
+  const snap = st.snapshot();
+  assert.ok(Number.isFinite(snap.driftPct)); // the raw number exists
+  const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, driftPct: snap.driftPct, free: false, planName: '5 × 3 min VO2' });
+  assert.equal(s.steady, null);
+  assert.equal(gridSnap(snap, s).driftPct, null); // so the grid shows "--"
+  assert.equal(gridSnap(snap, s).np, snap.np); // and keeps everything else
+  // a steady ride keeps its drift
+  const steadySamples = ride(3600, { watts: 140, hr: 140, rpm: 90 }).map((x, i) => ({ ...x, hr: 140 + (i > 1800 ? 3 : 0) }));
+  const st2 = new RideStats();
+  for (const x of steadySamples) st2.add(x);
+  const snap2 = st2.snapshot();
+  const s2 = rideSummary({ samples: steadySamples, np: snap2.np, movingMs: snap2.movingMs, ftp: 200, maxHr: 190, driftPct: snap2.driftPct, free: true });
+  assert.ok(s2.steady);
+  assert.equal(gridSnap(snap2, s2).driftPct, snap2.driftPct);
+  // every summary the app draws goes through it
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.equal((app.match(/render(Ride|Fatigue)\([^;]*'sum'/g) ?? []).filter((c) => !c.includes('gridSnap(')).length, 0);
+  assert.ok((app.match(/renderFatigue\(gridSnap/g) ?? []).length >= 3);
+});

@@ -359,3 +359,13 @@ export function summaryHtml(s) {
   const last = s.lastRun ? `<p class="sm-last">${lastTimeText(s.lastRun)}</p>` : '';
   return `${head}${relative}${hardOrTrained}${load}${trust}${last}${numbers}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }
+
+/**
+ * The ride's numbers as the summary's stats grid shows them: heart-rate drift
+ * only on a steady ride, since decoupling compares the halves of a steady
+ * effort (TrainingPeaks); on intervals it reads the rests and efforts instead.
+ * @param {object} snap RideStats snapshot  @param {{steady: object|null}|null} sum
+ */
+export function gridSnap(snap, sum) {
+  return sum?.steady ? snap : { ...snap, driftPct: null };
+}
