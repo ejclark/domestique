@@ -651,6 +651,7 @@ async function main() {
   $('sample-strap').addEventListener('click', () => showSample('strap'));
   $('sample-workout').addEventListener('click', () => showSample('workout'));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));
+  window.addEventListener('domestique:show', (e) => !riding && startDemo(e.detail.source, e.detail.plan)); // Show me (show.js)
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();
     if (!saved?.samples?.length) return note('no-log-yet');

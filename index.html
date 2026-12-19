@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="trace.css">
   <link rel="stylesheet" href="views.css">
   <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="feedback.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
        Inline, so it needs no file of its own, and before the modules. -->
@@ -66,6 +67,8 @@
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
+  <script type="module" src="src/show.js"></script>
+  <script type="module" src="src/feedback.js"></script>
   <script type="module" src="src/lab-boot.js"></script>
 </head>
 <body>
@@ -107,6 +110,15 @@
     <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
     <button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate</button>
   </header>
+
+  <!-- Show me: a 2-minute guided ride on made-up data, for someone holding the
+       phone for the first time with no sensors (show.js). The line under it
+       says what practice rides are and that they aren't saved (task start-04). -->
+  <section class="show setup-only" aria-label="See it ride first">
+    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>2-minute preview with the voice coach · no sensors needed</small></button>
+    <p class="show-why">Show me and Simulate are practice rides: made-up sensor data, so you can watch and hear the coach without a bike. Practice rides are not saved to your history.</p>
+  </section>
+  <p id="show-note" class="show-note" aria-live="polite"></p>
 
   <!-- Three steps before a ride, one job each (start-steps.js) -->
   <nav id="steps" class="steps setup-only" aria-label="Before you ride">

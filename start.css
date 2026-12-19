@@ -134,3 +134,23 @@ body:not([data-riding="true"])[data-step="3"] .controls { margin-top: 0; }
 /* Step 1 with nothing connected: the summary offers Simulate, a plan choice
    (cyan), not a warning (amber is for act now) */
 .preflight[data-idle="true"] .pf-summary { color: var(--accent); text-align: right; }
+
+/* ---------- Show me: the 2-minute preview, first thing a new rider sees ----------
+ * Cyan, the plan colour: it plays a plan for you. The stripes are the practice
+ * mark (as on the simulate note): made-up data, nothing saved. */
+.show { margin-top: 12px; }
+.show-go {
+  display: grid; gap: 4px; width: 100%; min-height: 56px; padding: 12px 16px; text-align: left;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--text-strong, var(--text));
+  background: repeating-linear-gradient(-56deg, color-mix(in srgb, var(--accent) 14%, transparent) 0 8px, transparent 8px 16px), var(--panel);
+}
+.show-go b { font: 700 18px/1.1 var(--font-text); color: var(--accent); }
+.show-go small { font-size: 13px; color: var(--muted); }
+.show-why { margin: 8px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+/* While the show plays: say it's a sped-up preview, above the live screen */
+.show-note { display: none; }
+body[data-show="true"] .show-note {
+  display: block; margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; color: var(--text);
+  background: repeating-linear-gradient(-56deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 8px, transparent 8px 16px), var(--panel);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}

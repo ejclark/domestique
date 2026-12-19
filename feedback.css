@@ -1,0 +1,36 @@
+/*
+ * Quick feedback sheet after a show ride (src/feedback.js): four tasks, each
+ * done / not done and ease 1 to 7, one open question, then the answers to
+ * copy or share. Plain and roomy: the tester is new and holding someone
+ * else's phone. Lime marks a chosen answer (done, picked), as on target.
+ */
+.fb-offer {
+  width: 100%; min-height: 48px; margin: 0 0 12px; border-radius: 12px; font: 700 15px/1.2 var(--font-text);
+  color: var(--accent); background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.fb-sheet {
+  width: min(560px, 100vw); max-height: 92vh; margin: auto auto 0; padding: 16px; border: none; border-radius: 18px 18px 0 0;
+  background: var(--panel-solid, #0b1220); color: var(--text);
+}
+.fb-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+.fb-sheet h2 { margin: 0 0 4px; font: 700 20px/1.2 var(--font-text); }
+.fb-lead { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.fb-task { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--edge); }
+.fb-task legend { padding: 0 4px; font-size: 15px; line-height: 1.35; }
+.fb-done, .fb-ease { display: flex; gap: 6px; margin-top: 8px; }
+.fb-done label, .fb-ease label { flex: 1; }
+.fb-done input, .fb-ease input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-done span, .fb-ease span {
+  display: grid; place-items: center; min-height: 44px; border-radius: 10px; border: 1px solid var(--edge);
+  font: 700 14px/1 var(--font-text); color: var(--muted); background: var(--panel);
+}
+.fb-done input:checked + span, .fb-ease input:checked + span { color: #03140a; background: var(--ok); border-color: transparent; }
+.fb-done input:focus-visible + span, .fb-ease input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fb-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.fb-open { display: grid; gap: 6px; margin: 4px 0 10px; font-size: 15px; }
+.fb-open textarea, .fb-json { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); font: 14px/1.4 var(--font-text); }
+.fb-json { font: 12px/1.4 ui-monospace, monospace; }
+.fb-trains { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.fb-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.fb-actions button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; font: 700 15px/1 var(--font-text); background: var(--ok); color: #03140a; }
+.fb-actions .fb-quiet { background: none; color: var(--muted); border: 1px solid var(--edge); }
