@@ -45,6 +45,7 @@ export function setupViews(storage) {
     main?.classList.remove('view-enter');
     void main?.offsetWidth; // restart the entrance animation
     main?.classList.add('view-enter');
+    globalThis.dispatchEvent?.(new Event('ride-view')); // views that draw on demand draw now, not a second later
   };
   pills.forEach((p) => p.addEventListener('click', () => set(p.dataset.viewPill)));
   // Data's live row goes back to Focus, where the step's controls are

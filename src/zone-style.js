@@ -1,0 +1,60 @@
+/**
+ * Zones as the shared language of Focus and Data (Eric, Dec 19: "power
+ * zones and heart rate zones feel completely missing and so vital").
+ * One place for each zone's short and full name, and the stripes drawn
+ * behind a lane, so every view speaks zones the same way. Colours come
+ * from CSS (data-z), so day mode can darken them for contrast.
+ */
+import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
+
+/** Zones per metric. */
+export const ZONES = { power: POWER_ZONES, hr: HR_ZONES };
+
+/**
+ * The zone a value sits in: index, "Z5", "VO2 max".
+ * @param {'power'|'hr'} m
+ * @param {number|null} v
+ * @param {number} anchor FTP or max heart rate
+ * @returns {{i: number, key: string, name: string}|null}
+ */
+export function zoneOf(m, v, anchor) {
+  if (!Number.isFinite(v) || !anchor) return null;
+  const i = zoneIndex(v, anchor, ZONES[m]);
+  if (i < 0) return null;
+  return { i, key: `Z${i + 1}`, name: ZONES[m][i].name };
+}
+
+/**
+ * Stripes for a lane: one per zone, clipped to the lane's value range.
+ * @param {'power'|'hr'} m
+ * @param {number} anchor
+ * @param {[number, number]} scale lane value range
+ * @param {(v: number) => number} y value to pixel y
+ * @param {number} x0
+ * @param {number} x1
+ * @param {number} [lit] index of the zone to light (the one you're in)
+ * @returns {string} SVG
+ */
+export function zoneStripes(m, anchor, [lo, hi], y, x0, x1, lit = -1) {
+  return ZONES[m].map((z, i) => {
+    const a = Math.max(lo, z.lo * anchor);
+    const b = Math.min(hi, Number.isFinite(z.hi) ? z.hi * anchor : hi);
+    if (b <= a) return '';
+    const top = y(b);
+    const h = y(a) - top;
+    return `<rect class="zs" data-m="${m}" data-z="${i + 1}"${i === lit ? ' data-lit="true"' : ''} x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${h.toFixed(1)}"/>`;
+  }).join('');
+}
+
+/**
+ * Share of a step's samples in a zone.
+ * @param {number[]} values
+ * @param {'power'|'hr'} m
+ * @param {number} anchor
+ * @param {number} i zone index
+ */
+export function shareIn(values, m, anchor, i) {
+  const ok = values.filter((v) => Number.isFinite(v));
+  if (!ok.length) return null;
+  return ok.filter((v) => zoneIndex(v, anchor, ZONES[m]) === i).length / ok.length;
+}

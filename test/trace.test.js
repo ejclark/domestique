@@ -88,3 +88,12 @@ test('no readings yet: dashes, no lines, no arrows', () => {
   assert.equal(spec.graphics.length, 0);
   assert.doesNotMatch(svg, /tr-state/);
 });
+
+test('the trace speaks zones: stripes behind each lane and the zone you are in', async () => {
+  const { traceSvg } = await import('../src/trace.js');
+  const { svg } = traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: { power: [{ s0: 0, s1: 30, lo: 212, hi: 240 }] }, lead: 'power' });
+  assert.match(svg, /class="zs" data-m="power"/);
+  assert.match(svg, /class="zs" data-m="hr"/);
+  assert.match(svg, /class="tr-zone" data-m="power" data-z="5"[^>]*>Z5 VO2 MAX</);
+  assert.match(svg, /<path class="tr-band"/); // targets as a corridor, not blocks
+});

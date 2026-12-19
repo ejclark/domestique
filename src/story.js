@@ -7,16 +7,17 @@
  * ridden shows the same numbers so far, marked "now". Steps still to come
  * show only their target and length, dimmed.
  *
- * Each row is a small copy of Focus's trace, in the same visual language:
- * a power lane and a heart-rate lane, the target and guide as boxes, your
- * ride as a line across the step, each lane's number beside it. Every row
- * uses the same scales (power 40 to 140% of FTP, heart rate 50 to 100% of
- * max), so reading down the column compares steps (small multiples).
- * Steps still to come show only their boxes: the plan ahead.
+ * One ride chart on top, in Focus's language: power and heart-rate lanes
+ * striped by zone, the workout as a flowing corridor, your ride as a line,
+ * now as a dashed mark. Under it, one compact row per step: its target zone,
+ * your average and the zone it sat in, time in the target zone, a verdict.
+ * Zones are the backbone (Eric, Dec 19).
  */
 
 import { bandOf, stepName } from './plan.js';
 import { clock } from './zones.js';
+import { corridorPath } from './corridor.js';
+import { zoneOf, zoneStripes, shareIn } from './zone-style.js';
 
 const LO = 0.4; // share of FTP at the left of every bar
 const HI = 1.4; // and at the right
@@ -99,13 +100,16 @@ export class StepLog {
  * @returns {{name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null}[]}
  */
 export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
+  let t0 = 0;
   return plan.steps.map((step, i) => {
+    const start = t0;
+    t0 += step.ms;
     const state = i < plan.idx || plan.done ? 'done' : i === plan.idx ? 'now' : 'next';
     const band = bandOf(step, 'power', ftp);
     const hrBand = maxHr ? bandOf(step, 'hr', maxHr) : null;
     const { watts, hr, inPct } = state === 'next' ? { watts: null, hr: null, inPct: null } : log.avg(i);
     return {
-      name: stepName(step, plan.reps()), state, kind: step.kind, band, hrBand, lift: step.lift ?? 1, ms: step.ms,
+      name: stepName(step, plan.reps()), state, kind: step.kind, band, hrBand, lift: step.lift ?? 1, ms: step.ms, t0: start,
       left: state === 'now' ? plan.left() : 0,
       pts: state === 'next' ? [] : log.points(i),
       now: state === 'now' && live ? { watts: Number.isFinite(live.watts) ? live.watts : null, hr: Number.isFinite(live.hr) ? live.hr : null } : null,
@@ -131,74 +135,93 @@ export function storyHead(rows) {
 /** Position on the shared power scale, 0 to 100. @param {number} w @param {number} ftp */
 export const barPct = (w, ftp) => Math.max(0, Math.min(100, ((w / ftp - LO) / (HI - LO)) * 100));
 
-const HR_LO = 0.5; // share of max heart rate at the bottom of every heart-rate lane
 const round = (v) => (v === null || v === undefined ? '--' : String(Math.round(v)));
-const W = 240; // lane width in SVG units
-const PH = 26; // power lane height
-const HH = 14; // heart-rate lane height
-const GAP = 6;
+const CW = 360; // chart width, SVG units
+const P = [6, 92]; // power lane top and bottom
+const HRL = [104, 150]; // heart-rate lane
+const P_SCALE = [0, 1.5]; // share of FTP, as in Focus
+const H_SCALE = [0.5, 1]; // share of max heart rate
+const f = (n) => n.toFixed(1);
 
 /**
- * One step's two lanes, as SVG: boxes for the target and guide, lines for the ride.
- * @param {ReturnType<typeof storyRows>[number]} r
+ * The whole ride as one chart: zone stripes, the workout corridor, your lines.
+ * @param {ReturnType<typeof storyRows>} rows
  * @param {number} ftp
  * @param {number} maxHr
  */
-export function laneSvg(r, ftp, maxHr) {
-  const py = (w) => PH - (barPct(w, ftp) / 100) * PH;
-  const hy = (h) => PH + GAP + HH - Math.max(0, Math.min(1, (h / maxHr - HR_LO) / (1 - HR_LO))) * HH;
-  const x = (ms) => Math.max(0, Math.min(W, (ms / (r.ms || 1)) * W));
-  const f = (n) => n.toFixed(1);
-  const pLo = r.kind === 'rest' ? PH : py(r.band[0]);
+export function rideSvg(rows, ftp, maxHr) {
+  const total = rows.reduce((t, r) => t + r.ms, 0) || 1;
+  const x = (ms) => (ms / total) * CW;
+  const ly = ([top, bottom], [lo, hi], v) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
+  const py = (w) => ly(P, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], w);
+  const hy = (h) => ly(HRL, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], h);
+  const now = rows.find((r) => r.state === 'now');
+  const live = now?.now ?? {};
   const parts = [
-    `<rect class="sl-lane" x="0" y="0" width="${W}" height="${PH}"/>`,
-    `<rect class="sl-lane" x="0" y="${PH + GAP}" width="${W}" height="${HH}"/>`,
-    `<rect class="sl-box" data-m="power" x="0" y="${f(py(r.band[1]))}" width="${W}" height="${f(pLo - py(r.band[1]))}"/>`,
-    `<line class="sl-ftp" x1="0" x2="${W}" y1="${f(py(ftp))}" y2="${f(py(ftp))}"/>`,
+    zoneStripes('power', ftp, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], py, 0, CW, zoneOf('power', live.watts, ftp)?.i ?? -1),
   ];
-  if (r.hrBand && maxHr) {
-    const hLo = r.kind === 'rest' ? PH + GAP + HH : hy(r.hrBand[0]);
-    parts.push(`<rect class="sl-box" data-m="hr" x="0" y="${f(hy(r.hrBand[1]))}" width="${W}" height="${f(hLo - hy(r.hrBand[1]))}"/>`);
-  }
-  const line = (k, y) => {
-    const pts = r.pts.filter((p) => p[k] !== null).map((p) => `${f(x(p[0]))},${f(y(p[k]))}`);
-    return pts.length > 1 ? `<polyline class="sl-line" data-m="${k === 1 ? 'power' : 'hr'}" points="${pts.join(' ')}"/>` : '';
+  if (maxHr) parts.push(zoneStripes('hr', maxHr, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], hy, 0, CW, zoneOf('hr', live.hr, maxHr)?.i ?? -1));
+  parts.push(`<line class="sl-ftp" x1="0" x2="${CW}" y1="${f(py(ftp))}" y2="${f(py(ftp))}"/>`);
+  const segs = (key, y, lane) => rows.filter((r) => r[key]).map((r) => ({
+    x0: x(r.t0), x1: x(r.t0 + r.ms), top: y(r[key][1]), bottom: r.kind === 'rest' ? lane[1] : Math.max(y(r[key][1]) + 2, y(r[key][0])),
+  }));
+  parts.push(`<path class="sl-box" data-m="power" d="${corridorPath(segs('band', py, P), 4)}"/>`);
+  if (maxHr) parts.push(`<path class="sl-box" data-m="hr" d="${corridorPath(segs('hrBand', hy, HRL), 4)}"/>`);
+  const line = (k, y, m) => {
+    const pts = rows.flatMap((r) => r.pts.filter((p) => p[k] !== null).map((p) => `${f(x(r.t0 + p[0]))},${f(y(p[k]))}`));
+    return pts.length > 1 ? `<polyline class="sl-line" data-m="${m}" points="${pts.join(' ')}"/>` : '';
   };
-  if (r.pts.length) {
-    parts.push(line(1, py));
-    if (maxHr) parts.push(line(2, hy));
+  parts.push(line(1, py, 'power'));
+  if (maxHr) parts.push(line(2, hy, 'hr'));
+  // each interval's number over its stretch, with its verdict once it's done
+  for (const r of rows.filter((q) => q.kind === 'work')) {
+    const mark = r.state === 'done' ? (r.verdict === 'ok' ? ' \u2713' : ' !') : '';
+    parts.push(`<text class="sl-rep" data-v="${r.state === 'done' ? r.verdict : ''}" x="${f(x(r.t0 + r.ms / 2))}" y="${P[0] + 11}" text-anchor="middle">${r.name.replace(/Interval (\d+) of \d+/, '$1')}${mark}</text>`);
   }
-  if (r.state === 'now') parts.push(`<line class="sl-now" x1="${f(x(r.ms - r.left))}" x2="${f(x(r.ms - r.left))}" y1="0" y2="${PH + GAP + HH}"/>`);
-  return `<svg class="st-lanes" viewBox="0 0 ${W} ${PH + GAP + HH}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
+  if (now) parts.push(`<line class="sl-now" x1="${f(x(now.t0 + now.ms - now.left))}" x2="${f(x(now.t0 + now.ms - now.left))}" y1="${P[0]}" y2="${HRL[1]}"/>`);
+  parts.push(`<text class="sl-lname" data-m="power" x="3" y="${P[1] - 4}">POWER</text>`);
+  if (maxHr) parts.push(`<text class="sl-lname" data-m="hr" x="3" y="${HRL[1] - 4}">HEART RATE</text>`);
+  return `<svg class="st-ride" viewBox="0 0 ${CW} ${HRL[1]}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
 }
 
 /**
- * The card's markup.
+ * The card's markup: the ride chart, then one compact row per step.
  * @param {ReturnType<typeof storyRows>} rows
  * @param {number} ftp
  * @param {number} [maxHr]
  */
 export function storyHtml(rows, ftp, maxHr = 0) {
+  const zchip = (m, v, anchor) => {
+    const z = zoneOf(m, v, anchor);
+    return z ? `<span class="st-z" data-z="${z.i + 1}">${z.key}</span>` : '';
+  };
   const row = (r) => {
     const moved = r.kind === 'work' && Math.round((r.lift - 1) * 100);
     const by = moved ? ` \u00b7 coach ${moved > 0 ? 'raised' : 'eased'} ${Math.abs(moved)}%` : '';
-    const target = r.kind === 'rest' ? `under ${r.band[1]} W` : `${r.band[0]}\u2013${r.band[1]} W${by}`;
+    // a step's target, named by its zone first
+    const tz = zoneOf('power', r.kind === 'rest' ? r.band[1] * 0.9 : (r.band[0] + r.band[1]) / 2, ftp);
+    const zword = tz ? `${tz.key} ${tz.name}` : '';
+    const target = r.kind === 'rest' ? `${zword}, under ${r.band[1]} W` : `${zword}, ${r.band[0]}\u2013${r.band[1]} W${by}`;
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
     const chip = r.verdict ? `<span class="st-chip" data-v="${r.verdict}" data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : '';
-    // the step being ridden shows what you're doing now, with the average so far under it
-    const big = (live, avg) => (r.state === 'now' && live !== null ? live : avg);
-    const sub = (avg) => (r.state === 'now' ? `avg so far ${round(avg)}` : 'avg');
-    const nums = r.state === 'next'
-      ? `<span class="st-n" data-m="power"><small>${target}</small></span><span class="st-n" data-m="hr"><small>${guide}</small></span>`
-      : `<span class="st-n" data-m="power"><b>${round(big(r.now?.watts ?? null, r.watts))}</b> W <small>${sub(r.watts)}</small></span>`
-        + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(big(r.now?.hr ?? null, r.hr))}</b> bpm <small>${sub(r.hr)}</small></span>`;
-    const notes = r.state === 'next' ? '' : `<span class="st-target">target ${target} \u00b7 ${guide}</span>`;
+    if (r.state === 'next') {
+      return `<li class="st-row" data-state="next" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>`
+        + `<span class="st-target">target ${target}</span></li>`;
+    }
+    const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
+    const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
+    const inZ = tz ? shareIn(r.pts.map((p) => p[1]), 'power', ftp, tz.i) : null;
+    const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
+    const inWords = inZ === null || r.kind === 'rest' ? '' : ` \u00b7 ${Math.round(inZ * 100)}% of it in ${tz.key}`;
     return `<li class="st-row" data-state="${r.state}" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>${chip}`
-      + `${laneSvg(r, ftp, maxHr)}<span class="st-nums">${nums}</span>${notes}</li>`;
+      + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
+      + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
+      + `<span class="st-target">target ${target} \u00b7 ${guide}</span></li>`;
   };
   return `<header class="st-head"><span class="st-title">Interval by interval</span><span class="st-sum">${storyHead(rows)}</span></header>`
-    + `<ol class="st-list">${rows.map(row).join('')}</ol>`
-    + `<p class="st-key"><span><i class="st-box-k"></i>target or guide</span><span><i class="st-line-k"></i>you</span><span><i class="st-ftp-k"></i>FTP ${ftp} W, the power you can hold for an hour</span></p>`;
+    + rideSvg(rows, ftp, maxHr)
+    + `<p class="st-key"><span><i class="st-box-k"></i>target</span><span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones Z1 to Z7</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
+    + `<ol class="st-list">${rows.map(row).join('')}</ol>`;
 }

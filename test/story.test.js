@@ -57,3 +57,16 @@ test('a target the coach moved says so in its row', async () => {
   const html = storyHtml(storyRows(plan, new StepLog(), 200, 190), 200);
   assert.match(html, /coach raised 4%/);
 });
+
+test('zones run through the story: chart stripes, zone chips, target named by zone', async () => {
+  const { StepLog, storyRows, storyHtml } = await import('../src/story.js');
+  const { Plan } = await import('../src/plan.js');
+  const plan = new Plan([{ kind: 'work', sec: 60, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }]);
+  const log = new StepLog();
+  for (let i = 0; i < 20; i++) log.add(0, { watts: 225, hr: 172 }, [212, 240], 'work', i * 1000);
+  const html = storyHtml(storyRows(plan, log, 200, 190, { watts: 226, hr: 172 }), 200, 190);
+  assert.match(html, /class="zs"/); // zone stripes behind the chart
+  assert.match(html, /class="st-z" data-z="5">Z5</); // your power's zone beside the number
+  assert.match(html, /target Z5 VO2 max/); // the step's target named by its zone
+  assert.match(html, /% of it in Z5/); // time in the target zone
+});

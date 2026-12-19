@@ -23,10 +23,26 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-sum { font: 700 14px var(--font-text); color: var(--strong); }
 .st-list { list-style: none; margin: 0; padding: 0; }
 
-/* One step: name, length, verdict; then its two lanes with their numbers beside them; then the target in words */
+/* The ride chart: zones behind, the workout as a corridor, your lines through it */
+.st-ride { display: block; width: 100%; height: 150px; margin: 2px 0 4px; }
+.sl-box { stroke: none; }
+.sl-box[data-m="power"] { fill: color-mix(in srgb, #ffffff 30%, transparent); }
+.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ffffff 24%, transparent); }
+.sl-ftp { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sl-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sl-line[data-m="power"] { stroke: #a78bfa; }
+.sl-line[data-m="hr"] { stroke: #ff4d6d; }
+.sl-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.sl-rep { font: 800 10px var(--font-text); fill: var(--strong); }
+.sl-rep[data-v="under"], .sl-rep[data-v="over"] { fill: var(--warn); }
+.sl-lname { font: 800 8px var(--font-text); letter-spacing: 0.12em; }
+.sl-lname[data-m="power"] { fill: #a78bfa; }
+.sl-lname[data-m="hr"] { fill: #ff4d6d; }
+
+/* One compact row per step: name, length, verdict; numbers with their zones; the target named by zone */
 .st-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "lanes nums" "target target";
-  column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 0; border-top: 1px solid var(--edge);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "nums nums" "target target";
+  column-gap: 10px; row-gap: 2px; align-items: center; padding: 7px 0; border-top: 1px solid var(--edge);
 }
 .st-row:first-child { border-top: 0; }
 .st-name { grid-area: name; font: 800 16px var(--font-text); color: var(--strong); }
@@ -35,51 +51,62 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-chip[data-v="ok"] { color: var(--ok); }
 .st-chip[data-v="under"], .st-chip[data-v="over"], .st-chip[data-v="hot"] { color: var(--warn); }
 .st-chip[data-final="false"] { border-style: dashed; }
-
-/* The lanes: Focus's trace in small (same boxes, lines and colours) */
-.st-lanes { grid-area: lanes; display: block; width: 100%; height: 46px; overflow: visible; }
-.sl-lane { fill: color-mix(in srgb, var(--strong) 5%, transparent); }
-.sl-box[data-m="power"] { fill: color-mix(in srgb, #a78bfa 28%, transparent); stroke: #a78bfa; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ff4d6d 22%, transparent); stroke: #ff4d6d; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sl-ftp { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sl-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.sl-line[data-m="power"] { stroke: #a78bfa; }
-.sl-line[data-m="hr"] { stroke: #ff4d6d; }
-.sl-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
-
-/* Each lane's number sits beside its own lane: power on top, heart rate below */
-.st-nums { grid-area: nums; display: grid; grid-template-rows: 26px 20px; align-items: center; min-width: 118px; }
+.st-nums { grid-area: nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .st-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
-.st-n b { font: 700 19px var(--font-num); }
+.st-n b { font: 700 20px var(--font-num); }
 .st-n[data-m="power"] b { color: #a78bfa; }
-.st-n[data-m="hr"] b { color: #ff4d6d; font-size: 16px; }
-.st-n small { font: 600 11px var(--font-text); color: var(--muted); }
-.st-n[data-m="hr"][data-v="over"] small, .st-n[data-m="hr"][data-v="hot"] small { color: var(--warn); }
+.st-n[data-m="hr"] b { color: #ff4d6d; }
+.st-sub { flex-basis: 100%; font: 600 12px var(--font-text); color: var(--muted); }
 .st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
 
-/* The step being ridden reads as live. Steps to come keep full-contrast text (WCAG AA); only their boxes are lighter. */
-.st-row[data-state="now"] { margin: 0 -8px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
-.st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
-.st-row[data-state="next"] { grid-template-areas: "name when" "lanes nums"; }
-.st-row[data-state="next"] .st-when { justify-self: end; }
-.st-row[data-state="next"] .st-name { font-size: 15px; font-weight: 700; }
-.st-row[data-state="next"] .sl-box { fill-opacity: 0.5; }
-.st-row[data-state="next"] .st-n small { color: var(--strong); font-weight: 600; }
+/* Zone chips: the zone's own colour, filled, dark text (readable by night and day) */
+.st-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: #0a1428; vertical-align: 2px; }
 
-.st-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font: 600 12px var(--font-text); color: var(--muted); }
+.st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
+.st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
+.st-row[data-state="next"] { grid-template-areas: "name when" "target target"; padding: 5px 0; }
+.st-row[data-state="next"] .st-when { justify-self: end; }
+.st-row[data-state="next"] .st-name { font-size: 14px; font-weight: 700; }
+
+.st-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font: 600 12px var(--font-text); color: var(--muted); }
 .st-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
 .st-ftp-k { width: 14px; height: 0; border-top: 1px dashed var(--muted); vertical-align: 3px !important; }
-.st-box-k { width: 18px; height: 10px; background: color-mix(in srgb, #a78bfa 28%, transparent); border: 1px solid #a78bfa; }
+.st-box-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--strong) 28%, transparent); }
 .st-line-k { width: 18px; height: 2px; background: #a78bfa; vertical-align: 3px !important; }
+.st-zone-k { width: 18px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #3b82f6, #3ddc84, #ffb020, #ff6a3d, #ff4d6d); }
 
-/* Day: the same hues, dark enough for white */
-:root[data-theme="day"] .sl-box[data-m="power"], :root[data-theme="day"] .st-box-k { fill: color-mix(in srgb, #6d28d9 18%, transparent); stroke: #6d28d9; background: color-mix(in srgb, #6d28d9 18%, transparent); border-color: #6d28d9; }
-:root[data-theme="day"] .sl-box[data-m="hr"] { fill: color-mix(in srgb, #b3123a 14%, transparent); stroke: #b3123a; }
+/* Day */
+:root[data-theme="day"] .sl-box { fill: color-mix(in srgb, #000000 16%, transparent); }
 :root[data-theme="day"] .sl-line[data-m="power"] { stroke: #6d28d9; }
 :root[data-theme="day"] .sl-line[data-m="hr"] { stroke: #b3123a; }
-:root[data-theme="day"] .st-n[data-m="power"] b, :root[data-theme="day"] .st-line-k { color: #6d28d9; background-color: transparent; }
-:root[data-theme="day"] .st-line-k { background: #6d28d9; }
+:root[data-theme="day"] .sl-lname[data-m="power"] { fill: #6d28d9; }
+:root[data-theme="day"] .sl-lname[data-m="hr"] { fill: #b3123a; }
+:root[data-theme="day"] .st-n[data-m="power"] b { color: #6d28d9; }
 :root[data-theme="day"] .st-n[data-m="hr"] b { color: #b3123a; }
+:root[data-theme="day"] .st-line-k { background: #6d28d9; }
+
+/* Zone colours, one palette for Focus and Data. Stripes are faint; the zone you're in is lit. */
+.zs { fill-opacity: 0.12; }
+.zs[data-lit="true"] { fill-opacity: 0.3; }
+[data-z="1"] { --zc: #7c8db5; } [data-z="2"] { --zc: #3b82f6; } [data-z="3"] { --zc: #3ddc84; } [data-z="4"] { --zc: #ffb020; }
+[data-z="5"] { --zc: #ff6a3d; } [data-z="6"] { --zc: #ff4d6d; } [data-z="7"] { --zc: #c084fc; }
+[data-m="hr"][data-z="5"] { --zc: #ff4d6d; }
+.zs { fill: var(--zc) !important; stroke: none !important; }
+.st-z { background: var(--zc); }
+.trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.06em; }
+:root[data-theme="day"] .zs { fill-opacity: 0.16; }
+:root[data-theme="day"] .zs[data-lit="true"] { fill-opacity: 0.34; }
+/* day text in zone colours, dark enough for white */
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="1"] { fill: #4a5878; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="2"] { fill: #1d4ed8; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="3"] { fill: #15803d; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="4"] { fill: #a35f00; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="5"] { fill: #c2410c; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="6"], :root[data-theme="day"] .trace-svg .tr-zone[data-m="hr"][data-z="5"] { fill: #b3123a; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="7"] { fill: #7e22ce; }
+
+/* Focus's corridors: soft, no outline */
+.trace-svg .tr-band, :root[data-theme="day"] .trace-svg .tr-band { stroke: none; }
 
 /* With a plan, the story is Data's trend, so the 10-minute chart steps aside (it stays for Steady rides) */
 body[data-riding="true"][data-view="all"][data-plan="on"] .ride > .chart { display: none; }

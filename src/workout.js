@@ -54,6 +54,7 @@ export class Workout {
     this.strip = $('plan-strip') ? new PlanStrip($('plan-strip')) : null;
     this.wire();
     this.showPicker();
+    globalThis.addEventListener?.('ride-view', () => this.renderStory(false, this.lastLive));
   }
 
   /** Plan picker buttons in the Adjust panel, and the pivot buttons. */
@@ -403,6 +404,7 @@ export class Workout {
       el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
+    this.lastLive = live;
     this.renderStory(false, live);
   }
 

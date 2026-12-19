@@ -20,6 +20,8 @@
 
 import { bandOf } from './plan.js';
 import { textBox } from './layouts.js';
+import { corridorPath } from './corridor.js';
+import { zoneOf, zoneStripes } from './zone-style.js';
 
 export const W = 400;
 export const H = 330;
@@ -152,7 +154,10 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     const [x, size] = cols[m];
     const v = live[KEY[m]];
     const shown = v == null ? '--' : Math.round(v);
-    text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
+    const nb = text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
+    // The zone you're in, beside the name, in that zone's colour (zones are the shared language)
+    const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
+    if (z) parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${f1(nb.x + nb.w + 6)}" y="22" font-size="12">${z.key}${m === 'power' ? ` ${z.name.toUpperCase()}` : ''}</text>`);
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
     // State under the number, as a pill a rider can read at a glance: filled lime or
@@ -176,15 +181,17 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     const [top, bottom] = LANES[m];
     const sc = scales[m];
     parts.push(`<rect class="tr-lane" x="${PLOT.x0}" y="${top}" width="${PLOT.x1 - PLOT.x0}" height="${bottom - top}" rx="3"/>`);
-    const bands = [...pastBands(history, m, now).map((b) => ({ ...b, past: true })), ...(ahead[m] ?? [])];
-    for (const b of bands) {
-      const x0 = xAt(b.s0);
-      const x1 = xAt(b.s1 + (b.past ? 1 : 0));
-      const y0 = yAt(m, b.hi, sc);
-      const y1 = yAt(m, b.lo, sc);
-      if (x1 - x0 < 0.5) continue;
-      parts.push(`<rect class="tr-band${b.past ? ' tr-past' : ''}" data-m="${m}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1 - x0)}" height="${f1(Math.max(2, y1 - y0))}" fill="${COLOR[m]}"/>`);
+    // Zone stripes behind the lane, the zone you're in lit
+    if (m !== 'rpm') {
+      const anchor = m === 'power' ? ftp : maxHr;
+      parts.push(zoneStripes(m, anchor, sc, (v) => yAt(m, v, sc), PLOT.x0, PLOT.x1, zoneOf(m, live[KEY[m]], anchor)?.i ?? -1));
     }
+    // Targets as flowing corridors: past and ahead, each eased between steps
+    const seg = (b, past) => ({ x0: xAt(b.s0), x1: xAt(b.s1 + (past ? 1 : 0)), top: yAt(m, b.hi, sc), bottom: Math.max(yAt(m, b.hi, sc) + 2, yAt(m, b.lo, sc)) });
+    const past = pastBands(history, m, now).map((b) => seg(b, true));
+    const next = (ahead[m] ?? []).map((b) => seg(b, false));
+    if (past.length) parts.push(`<path class="tr-band tr-past" data-m="${m}" d="${corridorPath(past)}" fill="${COLOR[m]}"/>`);
+    if (next.length) parts.push(`<path class="tr-band" data-m="${m}" d="${corridorPath(next)}" fill="${COLOR[m]}"/>`);
     text('label', m, PLOT.x0 + 6, top + 13, 11, NAME[m], { cls: 'tr-lname', color: COLOR[m] });
     // Its own scale on the right: top and bottom of the lane, and FTP.
     const ticks = m === 'power' ? [sc[1], ftp, sc[0]] : [sc[1], sc[0]];
