@@ -1,0 +1,23 @@
+{
+  "before": "9f9a9ea02d7ba4968972caa034781d981f7412c3",
+  "after": "b86d3b918ddd2f14582aff87a60e4c5d677a8622",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/strength-scores.csv",
+      "metrics/loops.jsonl",
+      "test/loops.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
