@@ -186,6 +186,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     laps,
     hrLoad: byHr,
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
+    lthrSet: lthr > 0,
     moveHours: movingMs / 3600000,
     steady,
     effort: effortWord(ifactor),
@@ -294,7 +295,7 @@ export function summaryHtml(s) {
     const tooHigh = s.moveHours > 1.05 && s.hrLoad.value / s.moveHours >= 100 && !s.trust?.some((l) => l.kind === 'lthr');
     const note = tooHigh ? ' That is more than an hour at threshold, which by definition can only last about an hour, so your threshold heart rate may be set low.' : '';
     load = `<p class="sm-load"><b>Load ${s.hrLoad.value}</b> from heart rate · ${recoveryLine(s.hrLoad.value)}.${note}</p>`;
-  } else if (s.tss === null && s.hasHr) {
+  } else if (s.tss === null && s.hasHr && !s.lthrSet) {
     load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
   }
   const est = s.speedEst ? ', est.' : '';

@@ -199,3 +199,9 @@ test('Q: A clean ride: does it say so in one line instead of crying wolf?', () =
   const s = rideSummary({ samples: ride(1200, { hr: 150, watts: 200 }), np: 200, movingMs: 1200000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.deepEqual(s.trust, [{ kind: 'clean', text: 'Sensors steady: no dropouts or spikes.' }]);
 });
+
+test('Q: My threshold heart rate is set, but the ride was too short for a load. Does it still tell me to set it?', () => {
+  const s = rideSummary({ samples: ride(30, { hr: 150, watts: null }), np: null, movingMs: 30000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.equal(s.hrLoad, null);
+  assert.doesNotMatch(summaryHtml(s), /Set your threshold heart rate/);
+});
