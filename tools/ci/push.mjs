@@ -82,7 +82,7 @@ function main(dry) {
     console.error(`Refusing: untracked code files. Commit them, or move scratch out of the repo:\n  ${loose.join('\n  ')}`);
     return 1;
   }
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
     sh('git pull --rebase -q origin main', { cwd: root });
     const dirty = hygiene(root);
     if (dirty.length) {
@@ -108,7 +108,7 @@ function main(dry) {
     } catch (e) {
       if (!movedOn(String(e.stderr)) && !/429/.test(String(e.stderr))) { console.error(String(e.stderr)); return 1; }
       console.log(`main moved on (attempt ${attempt}); rebasing and testing again`);
-      execSync('sleep 5');
+      execSync(`sleep ${3 + Math.floor(Math.random() * 6)}`); // jitter, so racing builders don't collide again in lockstep
     }
   }
   console.error('main kept moving: try again in a minute');
