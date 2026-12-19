@@ -1,5 +1,11 @@
 [
   {
+    "sha": "390643f",
+    "at": "2026-12-19T20:30:12.292Z",
+    "run": "50536049559",
+    "note": "Prefix the strength page's classes with st- (P-100). Look at screens: stopped."
+  },
+  {
     "sha": "ecbed92",
     "at": "2026-12-19T20:29:38.702Z",
     "run": "50535972561",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:00:15.786Z",
     "run": "50532971222",
     "note": "Draw EZ curl, EZ reverse curl and band curl technique cards. Look at screens: stopped."
-  },
-  {
-    "sha": "02415e6",
-    "at": "2026-12-19T19:59:04.450Z",
-    "run": "50532889768",
-    "note": "Log round 8 and the first held-out v2 round; v2 gets its own round row. Nothing to rate: docs/test/tooling only."
   }
 ]
