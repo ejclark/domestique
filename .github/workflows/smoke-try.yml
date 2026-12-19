@@ -1,0 +1,15 @@
+# Temporary: prove the headless-Chrome smoke ride on a branch, against a local server.
+name: smoke-try
+on:
+  push:
+    branches: ['ship/smoke-try']
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/workflows/build-site.sh . _site "$GITHUB_SHA"
+      - run: (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
+      - run: google-chrome --version; time node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
+      - if: always()
+        run: google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=60000 --dump-dom "http://localhost:8765/?smoke=1" | head -c 600
