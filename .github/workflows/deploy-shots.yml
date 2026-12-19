@@ -23,6 +23,10 @@ on:
       before:
         description: 'Commit to compare against (empty = the parent of after)'
         required: false
+      control:
+        description: 'Noise check: shoot every screen even if no path calls for it (use before = after; must keep nothing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,7 +58,7 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: node tools/deploy-shots/run.mjs range | tee -a "$GITHUB_OUTPUT"
       - name: Shoot before and after
-        run: node tools/deploy-shots/run.mjs --before ${{ steps.range.outputs.before }} --after ${{ steps.range.outputs.after }} --out "out/${{ steps.range.outputs.short }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node tools/deploy-shots/run.mjs --before ${{ steps.range.outputs.before }} --after ${{ steps.range.outputs.after }} --out "out/${{ steps.range.outputs.short }}" ${{ inputs.control && '--control' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       - uses: actions/upload-artifact@v4
         with:
@@ -64,6 +68,7 @@ jobs:
 
   publish:
     needs: shoot
+    if: ${{ !inputs.control }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

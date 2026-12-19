@@ -35,6 +35,10 @@ export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'o
 export const AT = { focus: 690, rest: 870 };
 /** The tallest clip, in CSS pixels, for screens shot whole (summary, settings). */
 const MAX_CLIP = 3200;
+/** Finish finite animations, park endless ones (spinners) at their first frame, hide the caret. */
+const FREEZE = `(() => { for (const a of document.getAnimations()) { try { if (a.effect?.getComputedTiming?.().iterations === Infinity) { a.pause(); a.currentTime = 0; } else a.finish(); } catch {} }
+  if (!document.getElementById('ds-freeze')) { const st = document.createElement('style'); st.id = 'ds-freeze'; st.textContent = '*{caret-color:transparent !important;scroll-behavior:auto !important}'; document.head.append(st); }
+  return true; })()`;
 const SEEDED_RANDOM = '(() => { let s = 20261218; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); })();';
 
 /**
@@ -153,9 +157,12 @@ async function tab(cdp, theme, storage) {
     }
     throw new Error('the app did not boot in 15 s');
   };
+  /** Fonts in, and every CSS animation or transition at a fixed point (they run on real time, not the harness clock). */
   const settle = async () => {
     await evaluate('document.fonts ? document.fonts.ready.then(() => true) : true').catch(() => {});
+    await evaluate(FREEZE).catch(() => {});
     await sleep(250);
+    await evaluate(FREEZE).catch(() => {});
   };
   /** Screenshot the viewport, or the element matched by `sel` whole (from the top of the page). */
   const shot = async (sel) => {
@@ -188,7 +195,7 @@ const JOBS = {
       b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       await window.__px.advance(1300, 50);
       b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-      await window.__px.advance(1500, 50); scrollTo(0, 0); await window.__px.advance(200, 16); return true; })()`);
+      await window.__px.advance(1500, 50); scrollTo({ top: 0, behavior: 'instant' }); await window.__px.advance(200, 16); return true; })()`);
     out.stopped = await t.shot();
     out.summary = await t.shot('#summary');
     out.numbers = await t.evaluate(NUMBERS);
@@ -210,7 +217,7 @@ const JOBS = {
       while (d) { d.open = true; top = d; d = d.parentElement?.closest('details'); }
       if (!top) return null;
       top.id ||= 'ds-settings';
-      top.scrollIntoView();
+      top.scrollIntoView({ behavior: 'instant' });
       return '#' + top.id; })()`);
     await sleep(2500); // the mock intervals.icu read
     return { settings: sel ? await t.shot(sel) : null };

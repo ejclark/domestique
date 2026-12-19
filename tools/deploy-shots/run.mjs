@@ -4,6 +4,7 @@
  * owner to rate it from (docs/deploy-shots.md).
  *
  *   node tools/deploy-shots/run.mjs --before <sha> --after <sha> --out <dir>
+ *   node tools/deploy-shots/run.mjs --before X --after X --out dir --control   # noise check: must keep nothing
  *   node tools/deploy-shots/run.mjs range     # CI: before=, after=, short= for $GITHUB_OUTPUT
  *   node tools/deploy-shots/run.mjs index <index.json> <sha> <run>   # CI: add, print folders to drop
  *
@@ -48,9 +49,10 @@ async function voices(roots) {
 
 /**
  * Make the folder for a range.
- * @param {{before: string, after: string, out: string, chrome?: string|null}} o
+ * @param {{before: string, after: string, out: string, chrome?: string|null, control?: boolean}} o
+ *   control: shoot and ride every screen even if no path calls for it (run it with before = after to measure noise)
  */
-export async function deployShots({ before, after, out, chrome = findChrome() }) {
+export async function deployShots({ before, after, out, chrome = findChrome(), control = false }) {
   const t0 = Date.now();
   before = git('rev-parse', before);
   after = git('rev-parse', after);
@@ -58,8 +60,9 @@ export async function deployShots({ before, after, out, chrome = findChrome() })
   const paths = git('diff', '--name-only', before, after).split('\n').filter(Boolean);
   const subjects = git('log', '--format=%s', '--reverse', `${before}..${after}`).split('\n').filter(Boolean);
   const kinds = classify(paths);
+  if (control) Object.assign(kinds, { visual: true, voice: true }); // a self-check: the same commit both sides must keep nothing
   const styled = paths.filter((p) => /\.(css|html)$/.test(p) || p === 'src/theme.js');
-  const themes = themesFor(paths, styled.length ? git('diff', before, after, '--', ...styled) : '');
+  const themes = control ? ['day', 'night'] : themesFor(paths, styled.length ? git('diff', before, after, '--', ...styled) : '');
   const meta = { before, after, paths: paths.length, kinds, themes, ms: {}, skipped: [] };
   let pairs = [];
   let voice = null;
@@ -179,8 +182,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     writeFileSync(file, `${JSON.stringify(r.index, null, 2)}\n`);
     for (const d of r.drop) console.log(d);
   } else {
-    const r = await deployShots({ before: opt('--before'), after: opt('--after') ?? 'HEAD', out: opt('--out') ?? join(ROOT, 'tools/deploy-shots/out') });
+    const r = await deployShots({ before: opt('--before'), after: opt('--after') ?? 'HEAD', out: opt('--out') ?? join(ROOT, 'tools/deploy-shots/out'), control: args.includes('--control') });
     console.log(r.note);
     console.log(JSON.stringify({ ms: r.meta.ms, kept: r.meta.kept, skipped: r.meta.skipped }));
+    // readable from the API as a check-run annotation, without the artifact host
+    if (process.env.GITHUB_ACTIONS) console.log(`::notice title=deploy shots::${r.note.split('\n')[2]} kept=${r.meta.kept.join(',') || 'none'} ms=${r.meta.ms.total}`);
   }
 }
