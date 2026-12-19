@@ -32,7 +32,7 @@ export function runFacts(run, jobs) {
   const deploy = find(/^(Deploy|Run actions\/deploy-pages@v\d)$/);
   const smoke = find(/^Smoke$/);
   const revert = find(/^Revert$/);
-  const started = jobs.map((j) => j.started_at).filter(Boolean).sort()[0];
+  const started = jobs.filter((j) => j.conclusion !== 'skipped').map((j) => j.started_at).filter(Boolean).sort()[0];
   const step_s = {};
   for (const s of steps) {
     const name = s.name.replace(/^Run /, '');

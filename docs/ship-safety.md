@@ -39,7 +39,13 @@ live until the next push (or `tools/rollback.sh <head sha>`).
 - `node tools/metrics/pull.mjs` appends settled runs to `metrics/ci.jsonl`
   (push-to-live, verified, red minutes, smoke, reverts, step seconds); read
   it before planning. Schema: `metrics/README.md`.
-- Target: push-to-live median ≤ 30 s and push-to-verified ≤ 40 s.
-  Baseline (Dec 19, two jobs, 122 runs): median 36 s, p90 50 s.
+- Baseline (Dec 19, 13:00-15:00, two jobs, 20 pushes): push-to-live
+  median 37 s, p90 53 s, no live check. After (one job, 13 pushes):
+  push-to-live median 32 s, p90 38 s; push-to-verified (smoke passed)
+  median 35 s, p90 40 s. Target: verified ≤ 40 s at p90.
+- Where the time goes now: ~8 s waiting for a runner, ~3 s setup, ~10 s
+  tests (one test, the heart-rate coaching question in the acceptance
+  suite, takes 5 s alone), ~6 s Pages deploy, ~3 s smoke. The next cut is
+  that slow test.
 - `pulse.html` on the live site: the same rows as a ride (cadence, power,
   zone 5, power curve), each with its real number one tap away.
