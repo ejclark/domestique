@@ -52,7 +52,7 @@ function column(p, name, picks, states) {
   const head = `<div class="gal-colhead"><span><b>${esc(p.variants[name].label)}</b><span class="gal-badge">${badge || '&nbsp;'}</span></span><button type="button" data-pick="${esc(p.id)}" data-variant="${esc(name)}" aria-pressed="${chosen}">${chosen ? 'Picked' : 'Pick'}</button></div>`;
   const body = p.level === 'atom'
     ? `<div class="gal-atom">${p.samples.map((s) => draw(p.id, s, { picks, variant: name })).join('')}</div>`
-    : (states ? p.states.filter((s) => states.includes(s)) : p.states).map((s) => `<p class="gal-state">${esc(MOCK_LABELS[s] ?? s)}</p>${draw(p.id, mockData(s), { picks, variant: name, opts: p.demo ? { fill: p.demo } : {} })}`).join('');
+    : (states ? p.states.filter((s) => states.includes(s)) : p.states).map((s) => `<p class="gal-state">${esc(MOCK_LABELS[s] ?? s)}</p>${draw(p.id, mockData(s), { picks, variant: name })}`).join('');
   return `<div class="gal-col" data-chosen="${chosen}">${head}${body}</div>`;
 }
 
@@ -83,17 +83,18 @@ export function galleryHtml(opts, picks) {
 export function builderHtml(draft, picks, state, views) {
   const t = CATALOG['template.view'];
   const pieces = Object.values(CATALOG).filter((p) => fits(t, p));
-  const options = (sel) => `<option value=""${sel ? '' : ' selected'}>Empty</option>${Object.entries(LINES).map(([line, label]) => {
-    const here = pieces.filter((p) => (p.line ?? 'ride') === line);
+  const sizes = t.sizes[draft.layout];
+  const options = (sel, size) => `<option value=""${sel ? '' : ' selected'}>Empty</option>${Object.entries(LINES).map(([line, label]) => {
+    const here = pieces.filter((p) => (p.line ?? 'ride') === line && fits(t, p, size));
     return here.length ? `<optgroup label="${label}">${here.map((p) => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.title)}${p.level === 'organism' ? ' (group)' : ''}</option>`).join('')}</optgroup>` : '';
   }).join('')}`;
   const layouts = Object.entries(t.variants).map(([k, v]) => `<button type="button" data-layout="${esc(k)}" aria-pressed="${k === draft.layout}">${esc(v.label)}</button>`).join('');
-  const holes = draft.fill.map((id, i) => `<label class="gal-hole">Space ${i + 1} <select data-hole="${i}">${options(id)}</select></label>`).join('');
+  const holes = draft.fill.map((id, i) => `<label class="gal-hole">Space ${i + 1}, ${sizes[i] === 'small' ? 'small tile' : 'full width'} <select data-hole="${i}">${options(id, sizes[i])}</select></label>`).join('');
   const states = Object.entries(MOCK_LABELS).map(([k, v]) => `<button type="button" data-preview="${k}" aria-pressed="${k === state}">${esc(v)}</button>`).join('');
   const reads = readsOf(t, CATALOG, draft.fill);
   const saved = views.length ? `<ul class="gal-views">${views.map((v, i) => `<li><b>${esc(v.name)}</b> <span class="gal-badge">${esc(t.variants[v.layout].label)}</span> <button type="button" data-open="${i}">Open</button> <button type="button" data-delete="${i}">Delete</button></li>`).join('')}</ul>` : '<p class="gal-badge">No saved views yet.</p>';
   return `<h2 class="gal-level">Build your own view</h2>
-<p>Choose a layout, then put any part in each space: a single gauge or a whole group, from any product line. The parts keep their own data and your picks.</p>
+<p>Choose a layout, then put a part in each space: a single gauge fits any space, a whole group needs a full-width one. Parts come from any product line and keep their own data and your picks.</p>
 <div class="gal-bar">${layouts}</div>
 <div class="gal-holes">${holes}</div>
 <div class="gal-bar"><span class="gal-badge">Preview</span>${states}</div>

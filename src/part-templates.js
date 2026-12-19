@@ -18,12 +18,14 @@ import { traceSvg } from './trace.js';
 import { NOW } from './part-mock.js';
 
 const hole = (ctx, id, opts) => (id ? ctx.slot(id, opts) : '<div class="pt-hole">Empty: pick a part for this space</div>');
-const page = (variant, body) => `<div class="pt-screen pt-view pt-${variant}" data-part="template.view">${body}</div>`;
+const page = (variant, body) => `<div class="pt-screen pt-view pt-view-${variant}" data-part="template.view">${body}</div>`; // pt-view-*: a bare pt-grid or pt-bento here would pick up the inner grid's rules
 
 const view = {
   id: 'template.view', level: 'template', line: 'base', fidelity: 'draft', title: 'Your view', question: 'What do I want to see, my way?',
   reads: [], holes: 4, accepts: ['molecule', 'organism'], default: 'hero', states: GAUGE_STATES,
   demo: ['gauge.power', 'gauge.hr', 'gauge.cadence', 'cluster.recovery-today'],
+  /** Each layout's space sizes, in order: what fits where (src/parts.js sizesOf). */
+  sizes: { hero: ['wide', 'small', 'small', 'wide'], bento: ['small', 'small', 'small', 'wide'], stack: ['wide', 'wide', 'wide', 'wide'], grid: ['small', 'small', 'small', 'small'] },
   variants: {
     hero: {
       label: 'One big, then pairs',
@@ -35,11 +37,11 @@ const view = {
     },
     bento: {
       label: 'Bento: tall, two small, wide',
-      render: (d, ctx, { fill = view.demo } = {}) => page('bento', `<div class="pt-bento">${hole(ctx, fill[0])}${hole(ctx, fill[1], { size: 'small' })}${hole(ctx, fill[2], { size: 'small' })}${hole(ctx, fill[3])}</div>`),
+      render: (d, ctx, { fill = ['gauge.power', 'gauge.hr', 'gauge.cadence', 'cluster.recovery-today'] } = {}) => page('bento', `<div class="pt-bento">${hole(ctx, fill[0])}${hole(ctx, fill[1], { size: 'small' })}${hole(ctx, fill[2], { size: 'small' })}${hole(ctx, fill[3])}</div>`),
     },
     grid: {
       label: 'Grid of tiles',
-      render: (d, ctx, { fill = view.demo } = {}) => page('grid', `<div class="pt-grid pt-grid4">${fill.map((id) => hole(ctx, id, { size: 'small' })).join('')}</div>`),
+      render: (d, ctx, { fill = ['gauge.power', 'gauge.hr', 'gauge.cadence', 'gauge.sleep'] } = {}) => page('grid', `<div class="pt-grid pt-grid4">${fill.map((id) => hole(ctx, id, { size: 'small' })).join('')}</div>`),
     },
   },
 };

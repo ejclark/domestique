@@ -30,7 +30,7 @@ export function closest(rows) {
 
 /** Product line of each organism and page, filled once the pieces exist below. */
 const LINE_OF = {};
-const section = (id, variant, title, body, extra = '') => `<section class="pt-cluster pt-${variant}" data-part="${id}" data-line="${LINE_OF[id] ?? 'ride'}">${title ? `<h3 class="pt-title">${title}${extra}</h3>` : ''}${body}</section>`;
+const section = (id, variant, title, body, extra = '') => `<section class="pt-cluster pt-c-${variant}" data-part="${id}" data-line="${LINE_OF[id] ?? 'ride'}">${title ? `<h3 class="pt-title">${title}${extra}</h3>` : ''}${body}</section>`;
 const pair = (a, b) => `<div class="pt-pair">${a}${b}</div>`;
 
 /** The coached metric's gauge first, then the other. */
@@ -173,7 +173,7 @@ const ship = {
 export const CLUSTERS = Object.fromEntries([effortNow, recoveryToday, bests, strengthSet, fuelToday, ship].map((p) => [p.id, p]));
 for (const p of Object.values(CLUSTERS)) LINE_OF[p.id] = p.line;
 
-const screen = (id, variant, body) => `<div class="pt-screen pt-${variant}" data-part="${id}" data-line="${LINE_OF[id] ?? 'ride'}">${body}</div>`;
+const screen = (id, variant, body) => `<div class="pt-screen pt-s-${variant}" data-part="${id}" data-line="${LINE_OF[id] ?? 'ride'}">${body}</div>`;
 
 const ride = {
   id: 'screen.ride', level: 'page', fidelity: 'draft', line: 'ride', title: 'Ride: live', question: 'Mid-ride, at a glance: am I doing what was asked?',

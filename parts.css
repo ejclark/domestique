@@ -21,7 +21,7 @@
 .pt-number[data-m="cadence"] b { color: var(--cadence); }
 .pt-number[data-m="plain"] b { color: var(--strong); }
 
-.pt-state { font: 700 15px var(--font-text); overflow-wrap: anywhere; }
+.pt-state { font: 700 15px var(--font-text); overflow-wrap: break-word; }
 .pt-chip { padding: 3px 9px; border-radius: 12px; color: var(--on-bright); background: var(--track); }
 .pt-chip[data-state="on"] { background: var(--ok); }
 :root[data-theme="day"] .pt-chip[data-state="on"] { color: var(--on-accent); } /* dark ink on day lime was 3.1:1 */

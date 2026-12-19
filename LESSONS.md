@@ -105,3 +105,5 @@ The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a
 
 ## The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
 The blind-rider start screen stacked all three setup steps at once, while the page showed one step at a time and hid Start until step 3; it also dropped the cards' load the page showed. So "Start without power" was asked about on a screen where the rider could see the pedal row, which the page never allowed, and "no load on the cards" was a renderer gap. Rule: the screen builder renders the page's state for the task (which parts show, in which order), and a new page word lands in screens.mjs in the same push; read both side by side before trusting a finding about layout.
+## A variant name became a layout class (Dec 19, parts)
+Pieces tagged their outer element `pt-${variant}`, so a variant called "grid" or "bento" picked up the inner grid's layout rules and squeezed everything into half the width; it took a screenshot to see it. Rule: name a piece's own classes with a prefix no layout class uses (`pt-c-`, `pt-s-`, `pt-view-`), and test that no outer element carries a layout class.

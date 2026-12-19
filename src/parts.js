@@ -211,10 +211,10 @@ export function variantFor(piece, picks = {}) {
  */
 export function renderPiece(id, data, env) {
   const { catalog, picks = {}, variant, opts = {} } = env;
-  if (opts.fill && catalog[id]?.level === 'template') opts.fill.forEach((f) => { if (f && !fits(catalog[id], catalog[f])) throw new Error(`${f} doesn't fit ${id}`); });
   const piece = catalog[id];
   if (!piece) throw new Error(`no part ${id}`);
   const name = variant && piece.variants[variant] ? variant : variantFor(piece, picks);
+  if (opts.fill && piece.level === 'template') opts.fill.forEach((f, i) => { if (f && !fits(piece, catalog[f], piece.sizes?.[name]?.[i])) throw new Error(`${f} doesn't fit space ${i + 1} of ${id} (${name})`); });
   const ctx = {
     slot: (child, childOpts = {}) => renderPiece(child, data, { catalog, picks, opts: childOpts }),
     atom: (atomId, args) => renderPiece(atomId, args, { catalog, picks }),
@@ -224,10 +224,18 @@ export function renderPiece(id, data, env) {
 }
 
 /**
- * Whether a piece can go in a template's holes.
- * @param {object} template @param {object|undefined} piece
+ * The space sizes a piece can fill: a gauge reads in a small tile or a wide
+ * row; a group of gauges needs a wide one (squeezed into half a phone, its
+ * own tiles collapse into a column of letters: Dec 19 bento shots).
+ * @param {object} piece @returns {string[]}
  */
-export const fits = (template, piece) => Boolean(piece && template.accepts?.includes(piece.level));
+export const sizesOf = (piece) => piece.sizes ?? (piece.level === 'molecule' ? ['small', 'wide'] : ['wide']);
+
+/**
+ * Whether a piece can go in a template's space, of a given size if named.
+ * @param {object} template @param {object|undefined} piece @param {string} [size] 'small' | 'wide'
+ */
+export const fits = (template, piece, size) => Boolean(piece && template.accepts?.includes(piece.level) && (!size || sizesOf(piece).includes(size)));
 
 /**
  * A view: the rider's own page, a template's layout with its holes filled.
@@ -239,7 +247,7 @@ export const fits = (template, piece) => Boolean(piece && template.accepts?.incl
 export function cleanView(v, catalog, templateId = 'template.view') {
   const t = catalog[templateId];
   const layout = t.variants[v?.layout] ? v.layout : t.default;
-  const fill = Array.from({ length: t.holes }, (_, i) => (fits(t, catalog[v?.fill?.[i]]) ? v.fill[i] : null));
+  const fill = Array.from({ length: t.holes }, (_, i) => (fits(t, catalog[v?.fill?.[i]], t.sizes?.[layout]?.[i]) ? v.fill[i] : null));
   return { name: String(v?.name ?? 'My view').slice(0, 40), layout, fill };
 }
 

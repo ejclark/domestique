@@ -52,7 +52,7 @@ test('"Does the library cap fidelity?" No: the live trace is one organism drawn 
 });
 
 test('picks and views travel in one line; the v1 line still reads', () => {
-  const views = [{ name: 'Morning', layout: 'grid', fill: ['gauge.hrv', 'gauge.sleep', 'gauge.resting-hr', 'cluster.bests'] }];
+  const views = [{ name: 'Morning', layout: 'hero', fill: ['gauge.hrv', 'gauge.sleep', 'gauge.resting-hr', 'cluster.bests'] }];
   const line = encode({ 'gauge.power': 'arc' }, views);
   assert.match(line, /^parts-picks v2 /);
   assert.deepEqual(decodeAll(line, CATALOG), { picks: { 'gauge.power': 'arc' }, views });
@@ -72,15 +72,18 @@ test('views are kept on the phone, at most 8, and survive a broken store', () =>
 });
 
 test('the builder offers every molecule and organism by product line, shows the preview and the saved views', () => {
-  const draft = cleanView({ name: 'Mine', layout: 'grid', fill: ['gauge.protein', null, null, null] }, CATALOG);
+  const draft = cleanView({ name: 'Mine', layout: 'hero', fill: ['gauge.protein', null, null, null] }, CATALOG);
   const html = builderHtml(draft, {}, 'under', [draft]);
   for (const id of [...idsAt('molecule'), ...idsAt('organism')]) assert.ok(html.includes(`value="${id}"`), id);
+  const grid = builderHtml(cleanView({ name: 'G', layout: 'grid', fill: [] }, CATALOG), {}, 'on', []);
+  for (const id of idsAt('organism')) assert.ok(!grid.includes(`value="${id}"`), `${id} offered for a small tile`);
+  assert.match(grid, /Space 1, small tile/);
   for (const id of ['atom.state', 'template.view', 'screen.ride']) assert.ok(!html.includes(`value="${id}"`), id);
   for (const g of ['Ride', 'Recovery', 'Strength', 'Fuel', 'Team']) assert.ok(html.includes(`<optgroup label="${g}">`), g);
   assert.match(html, /value="gauge\.protein" selected/);
-  assert.match(html, /data-layout="grid" aria-pressed="true"/);
+  assert.match(html, /data-layout="hero" aria-pressed="true"/);
   assert.match(html, /data-preview="under" aria-pressed="true"/);
-  assert.match(html, /class="pt-screen pt-view pt-grid"/);
+  assert.match(html, /class="pt-screen pt-view pt-view-hero"/);
   assert.match(html, /<b>Mine<\/b>/);
 });
 
@@ -89,4 +92,23 @@ test('every piece says how finished it is; only blind-tested pieces are standard
   for (const id of ['gauge.power', 'gauge.hr', 'gauge.cadence', 'cluster.effort-now', 'atom.state']) assert.ok(standard.includes(id), id);
   assert.equal(CATALOG['gauge.protein'].fidelity, 'draft');
   assert.match(builderHtml(cleanView({}, CATALOG), {}, 'on', []), /pt-view/);
+});
+
+test('"Why did that group turn into a column of letters?" A group needs a full-width space: small tiles take single gauges only, and a layout switch empties a space that no longer fits', () => {
+  assert.throws(() => draw('template.view', mockData('on'), { variant: 'bento', opts: { fill: ['cluster.recovery-today', null, null, null] } }), /doesn't fit space 1/);
+  assert.match(draw('template.view', mockData('on'), { variant: 'bento', opts: { fill: ['gauge.sleep', 'gauge.protein', 'gauge.reps', 'cluster.strength-set'] } }), /data-part="cluster\.strength-set"/);
+  const v = cleanView({ layout: 'grid', fill: ['gauge.hr', 'cluster.bests', null, null] }, CATALOG);
+  assert.deepEqual(v.fill, ['gauge.hr', null, null, null]);
+  for (const layout of Object.keys(t.variants)) assert.doesNotThrow(() => draw('template.view', mockData('on'), { variant: layout }), layout);
+});
+
+test('a piece\'s own variant class never reuses a layout class (a section named pt-grid took the inner grid\'s rules)', () => {
+  for (const p of Object.values(CATALOG)) {
+    if (p.level === 'atom') continue;
+    for (const v of Object.keys(p.variants)) {
+      const html = draw(p.id, mockData('on'), { variant: v });
+      const outer = html.match(/^<[a-z]+ class="([^"]+)"/)[1].split(' ');
+      for (const bad of ['pt-grid', 'pt-bento', 'pt-pair']) assert.ok(!outer.includes(bad), `${p.id} ${v}: outer element has ${bad}`);
+    }
+  }
 });
