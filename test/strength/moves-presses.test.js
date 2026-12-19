@@ -47,16 +47,19 @@ test('shoulder presses: start at the shoulders (forearm upright, hands at chin h
   }
 });
 
-test('skull crusher: the elbow stays put from top to bottom; the Don\'t card lets it drift toward the feet', () => {
+test('skull crusher: light plates, the elbow stays put from top to bottom, the flared-elbow fault seen from the feet', () => {
   const s = J('skull-crusher', 'start');
   const b = J('skull-crusher', 'bottom');
   const u = J('skull-crusher', 'up');
-  assert.ok(dist(b.near.elbow, u.near.elbow) < 3, 'the Up card keeps the elbow where the Bottom card had it');
+  assert.ok(dist(b.near.elbow, u.near.elbow) < 3 && dist(b.near.elbow, s.near.elbow) < 3, 'only the forearm turns: the elbow stays where it was');
   assert.ok(b.near.elbow[1] < b.shoulder[1] - 20, 'elbow points up at the bottom');
-  assert.ok(Math.abs(b.near.elbow[0] - b.shoulder[0]) < 8, 'upper arm near vertical');
-  assert.ok(s.near.wrist[1] < s.shoulder[1] - 45, 'arms straight up at the top');
+  assert.ok(b.near.elbow[0] - b.shoulder[0] > 2 && b.near.elbow[0] - b.shoulder[0] < 8, 'upper arm tilted a little back toward the head, not straight up or toward the feet');
+  assert.ok(s.near.wrist[1] < s.shoulder[1] - 50, 'arms long at the top');
   assert.ok(b.near.wrist[0] > b.head[0], 'bar ends at the head end, past the forehead');
-  assert.ok(J('skull-crusher', 'mistake').near.elbow[0] < b.near.elbow[0] - 12, 'the Don\'t card moves the elbow toward the hips');
+  const ring = scene(MOVES['skull-crusher'], 'start').filter((x) => x.k === 'circle' && x.c === 'none' && x.stroke === 'kit');
+  assert.ok(ring.length && ring.every((x) => x.r <= 11), 'small plates: a light load near the face');
+  const p = scene(MOVES['skull-crusher'], 'mistake');
+  assert.ok(p.some((x) => x.k === 'text' && x.s === 'from your feet') && p.filter((x) => x.c === 'amber' && x.k === 'circle' && x.r === 5).length === 2, 'both flared elbows marked, seen from the feet');
 });
 
 test('overhead triceps: seated with the back on the pad, elbows up and still, the flared-elbow fault in a front-view inset', () => {
@@ -90,28 +93,26 @@ test('close-grip press: dumbbells touch the lower chest with the elbows tucked; 
   assert.ok(p.some((x) => x.k === 'text' && x.s === 'from above'), 'view-from-above inset');
 });
 
-test('kickback: hinged with the upper arm high and still; only the forearm swings; the Don\'t drops the elbow', () => {
+test('kickback: starts with the forearms hanging, upper arm high and still; only the forearm swings; the Don\'t drops the elbow', () => {
+  assert.equal(MOVES.kickback.starts, 'bottom');
   const s = J('kickback', 'start');
-  const b = J('kickback', 'bottom');
-  const u = J('kickback', 'up');
-  assert.ok(dist(b.near.elbow, u.near.elbow) < 3 && dist(b.near.elbow, s.near.elbow) < 6, 'the elbow stays put through the rep');
-  assert.ok(b.near.elbow[1] < b.hip[1] - 10, 'elbow up by the side, above the hips');
-  assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3, 'forearm hangs straight down at the bottom');
-  assert.ok(dist(s.shoulder, s.near.wrist) > 52 && s.near.wrist[0] < s.hip[0], 'arm straight back past the hip at the top');
+  const t = J('kickback', 'top');
+  const d = J('kickback', 'down');
+  assert.ok(dist(s.near.elbow, d.near.elbow) < 3 && dist(s.near.elbow, t.near.elbow) < 6, 'the elbow stays put through the rep');
+  assert.ok(s.near.elbow[1] < s.hip[1] - 10, 'elbow up by the side, above the hips');
+  assert.ok(Math.abs(s.near.wrist[0] - s.near.elbow[0]) <= 3, 'forearm hangs straight down at the start');
+  assert.ok(dist(t.shoulder, t.near.wrist) > 52 && t.near.wrist[0] < t.hip[0], 'arm straight back past the hip at the top');
   const m = J('kickback', 'mistake');
-  assert.ok(m.near.elbow[1] > b.near.elbow[1] + 15, 'the Don\'t card drops the elbow');
+  assert.ok(m.near.elbow[1] > s.near.elbow[1] + 15, 'the Don\'t card drops the elbow');
 });
 
-// lifts still being redrawn this round (removed as each lands)
-const later = new Set(['skull-crusher', 'triceps']);
-
 test('every press ends with straight arms over the shoulder joints, and has a Finish card (the safe way out)', () => {
-  for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has).filter((x) => !later.has(x))) {
+  for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
     const m = MOVES[id];
     const t = J(id, m.starts === 'bottom' ? 'top' : 'start');
     assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top (soft lockout)`);
     assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands right over the shoulder joints`);
     assert.ok(cardsOf(m).includes('finish'), `${id}: a Finish card`);
   }
-  for (const id of ['skull-crusher', 'triceps'].filter((x) => !later.has(x))) assert.ok(cardsOf(MOVES[id]).includes('finish'), `${id}: a Finish card`);
+  for (const id of ['skull-crusher', 'triceps']) assert.ok(cardsOf(MOVES[id]).includes('finish'), `${id}: a Finish card`);
 });

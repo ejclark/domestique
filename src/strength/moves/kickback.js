@@ -1,28 +1,33 @@
 /**
  * Dumbbell kickback: hinged forward with a flat back, upper arms pinned
- * by the sides, only the forearms swing back until the arms are straight.
- * Move file format: docs/strength-moves.md. Cues are standard coaching
- * cues, not trial results (no source in sources.js covers form).
+ * high by the sides, only the forearms swing back until the arms are
+ * straight. Move file format: docs/strength-moves.md. Cues are standard
+ * coaching cues, not trial results (no source in sources.js covers form).
+ *
+ * The rep starts at the bottom (starts: 'bottom'): forearms hanging
+ * straight down, elbows high. Light fixed dumbbells, drawn small.
  */
 import { dumbbell, leg, arm, add, arrow } from '../figure.js';
 import { triceps, lime } from '../figure-presses.js';
 
 const FEET = { near: leg([100, 177], 0, -1), far: leg([96, 177], 0, -1) };
-const hinged = (near, bend = 1, more = {}) => ({ hip: [92, 106], lean: 58, head: -18, legs: FEET, arms: { near: arm(near, bend), far: arm(add(near, [1, -1]), bend) }, ...more });
+// neck in line with the back: eyes on the floor a few feet ahead
+const hinged = (near, bend = 1, more = {}) => ({ hip: [92, 106], lean: 58, head: -6, legs: FEET, arms: { near: arm(near, bend), far: arm(add(near, [1, -1]), bend) }, ...more });
 // palms facing in: the handle points at you, so the dumbbell shows short
 const held = (at, faint = false) => dumbbell(at, { scale: 0.55, faint });
-const start = hinged([80, 96], -1);
-const bottom = hinged([107, 115]);
+const back = hinged([80, 96], -1);
+const hang = hinged([107, 115]);
 
 export default {
   id: 'kickback',
   short: 'Kickback',
+  starts: 'bottom',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells at your sides, palms in. Soft knees, hinge forward with a flat back, then lift your elbows to your sides.',
-  depth: 'forearms hang straight down, elbows still high by your sides',
+  setup: 'Start light: the fixed 5 or 8 lb dumbbells. Soft knees, big breath, brace; hinge forward, back flat. Lift elbows to your sides.',
+  depth: 'arms straight back, in line with your body',
   up: 'swing only the forearms back until the arms are straight; squeeze.',
-  finish: 'Lower the dumbbells and stand up tall.',
+  down: 'let the forearms swing down until they hang straight; elbows stay high.',
   mistake: { fault: 'Upper arms swing down', fix: 'elbows high, pinned to sides', parts: ['elbow'] },
   supports: [],
   sources: [],
@@ -35,30 +40,31 @@ export default {
       extra: () => [...arrow([118, 40], [156, 72], { bow: -14 }), { k: 'text', at: [154, 96], s: 'hinge', size: 11, c: 'cyan', anchor: 'start', weight: 800 }],
     },
     start: {
-      pose: start,
-      say: 'Bend only the elbows; let the forearms swing down over 2 s.',
-      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [20, 64] }, { word: 'Flat\nback', part: 'back', at: [160, 50] }],
-      arrows: [{ a: [70, 108], b: [100, 140], bow: 12, label: 'down\n2 s', at: [40, 140] }],
+      pose: hang,
+      say: 'Elbows high by your sides, forearms hanging straight down, back flat, eyes on the floor a few feet ahead.',
+      cues: [{ word: 'Elbows high\nby sides', part: 'elbow', at: [6, 52] }, { word: 'Eyes a few\nfeet ahead', part: 'head', at: [124, 112] }],
       extra: lime(triceps),
     },
-    bottom: {
-      pose: bottom,
-      depthAt: { x0: 92, x1: 124, y: 126 },
-      cues: [{ word: 'Elbows high\nby sides', part: 'elbow', at: [6, 52] }, { word: 'Forearms\nstraight down', part: 'hands', at: [6, 150] }],
+    top: {
+      pose: back,
+      depthAt: { x0: 52, x1: 92, y: 98 },
+      ghost: 'start',
+      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [20, 64] }, { word: 'Flat\nback', part: 'back', at: [128, 43] }],
+      arrows: [{ a: [100, 142], b: [70, 110], bow: -12, label: 'up\n1 s', at: [40, 140] }],
       extra: lime(triceps),
     },
-    up: {
+    down: {
       // halfway: the elbow stays where it was, only the forearm turns
       pose: hinged([90, 110]),
-      ghost: 'bottom',
-      cues: [{ word: 'Only the\nforearm moves', part: 'hands', at: [6, 56] }, { word: 'Flat\nback', part: 'back', at: [160, 50] }],
-      arrows: [{ a: [100, 142], b: [70, 110], bow: -12, label: 'up\n1 s', at: [40, 140] }],
+      ghost: 'top',
+      cues: [{ word: 'Only the\nforearm moves', part: 'hands', at: [6, 56] }, { word: 'Flat\nback', part: 'back', at: [128, 43] }],
+      arrows: [{ a: [70, 108], b: [100, 140], bow: 12, label: 'down\n2 s', at: [40, 140] }],
       extra: lime(triceps),
     },
     mistake: {
       // the upper arm drops and swings: momentum, not triceps
       pose: hinged([110, 122], -1),
-      ghost: 'bottom',
+      ghost: 'start',
     },
   },
 };

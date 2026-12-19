@@ -1,18 +1,30 @@
 /**
  * EZ-bar skull crusher (lying triceps extension) on a flat bench: upper
- * arms stay still and point up, the elbows bend so the bar comes down to
- * just above the forehead. Move file format: docs/strength-moves.md. Cues
- * are standard coaching cues, not trial results (no source in sources.js
- * covers form).
+ * arms stay still, tilted back a little toward the head, and the elbows
+ * bend so the bar comes down to just past the forehead. Move file format:
+ * docs/strength-moves.md. Cues are standard coaching cues, not trial
+ * results (no source in sources.js covers form).
+ *
+ * Light plates (figure-presses.js ezEndLight): the bar travels toward the
+ * face, so the picture shows a learning load. The common fault, elbows
+ * flaring out, only shows from the feet, so the Don't card adds that view;
+ * a Finish card shows the bar back to the chest, then sitting up.
  */
-import { bench, leg, arm, add, ezEnd, ezFront } from '../figure.js';
-import { triceps, lime } from '../figure-presses.js';
+import { bench, leg, arm, add, rad, ezFront } from '../figure.js';
+import { triceps, lime, ezEndLight, elbowsFromFeet } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
-const lying = (near, more = {}) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(add(near, [3, -2]), -1) }, ...more });
-const start = lying([131, 75]);
-const bottom = lying([153, 106]);
+const lying = (near, far = add(near, [3, -2])) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) } });
+// the shoulder joint lying here (hip + two torso segments); upper arms tilt 10° back toward the head
+const SH = [126, 128];
+const TILT = rad(10);
+const ELBOW = add(SH, [28 * Math.sin(TILT), -28 * Math.cos(TILT)]);
+const fore = (deg) => add(ELBOW, [27 * Math.cos(rad(deg)), 27 * Math.sin(rad(deg))]);
+const top = add(SH, [54.7 * Math.sin(TILT), -54.7 * Math.cos(TILT)]);
+const start = lying(top, add(top, [-3, 1]));
+const bottom = lying(fore(30));
+const half = lying(fore(-28));
 // front view of the grip: hands on the inner angles of the bar
 const grip = () => {
   const p = ezFront(157, 68, 68, { hands: false });
@@ -27,15 +39,15 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the end, bar on your thighs, hands on the inner angles. Lie back and press the bar up over your shoulders.',
-  depth: 'bar just past your forehead, elbows still pointing up',
+  setup: 'Start light. Lift the bar with a flat back, sit on the bench end, bar on thighs, hands on inner angles. Lie back, press up.',
+  depth: 'bar just past your forehead, upper arms still',
   up: 'straighten your elbows only; the upper arms stay still.',
   finish: 'Bring the bar down to your chest, then sit up with it on your thighs.',
-  mistake: { fault: 'Elbows drift toward feet', fix: 'upper arms stay still', parts: ['elbow'] },
+  mistake: { fault: 'Elbows flare out', fix: 'elbows shoulder-width, pointing up', parts: [] },
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
-  hold: (j) => ({ near: ezEnd(j.near.wrist), far: [] }),
+  hold: (j) => ({ near: ezEndLight(j.near.wrist), far: [] }),
   cards: {
     setup: {
       pose: {
@@ -43,35 +55,41 @@ export default {
         legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
         arms: { near: arm([48, 116], 1), far: arm([52, 112], 1) },
       },
-      cues: [{ word: 'Bar on\nthighs', part: 'hands', at: [6, 60] }, { word: 'Feet\nflat', part: 'foot', at: [6, 150] }],
+      cues: [{ word: 'Bar on\nthighs', part: 'hands', at: [6, 60] }, { word: 'Feet\nflat', part: 'foot', at: [56, 162] }],
       extra: () => grip(),
       arrows: [{ a: [104, 104], b: [150, 128], bow: -10, label: 'lie\nback', at: [160, 112] }],
     },
     start: {
       pose: start,
-      say: 'Bend only the elbows; lower the bar over 2 s.',
-      cues: [{ word: 'Arms over\nshoulders', part: 'hands', at: [40, 56] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
-      arrows: [{ a: [150, 64], b: [176, 100], bow: -10, label: 'down\n2 s', at: [154, 46] }],
+      say: 'Start light: the bar comes toward your head. Bend only the elbows; lower over 2 s.',
+      cues: [{ word: 'Arms tilt\nback slightly', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
+      arrows: [{ a: [152, 60], b: [178, 98], bow: -10, label: 'down\n2 s', at: [158, 46] }],
       extra: lime(triceps),
     },
     bottom: {
       pose: bottom,
-      depthAt: { x0: 134, x1: 180, y: 106 },
-      cues: [{ word: 'Elbows\npoint up', part: 'elbow', at: [40, 60] }, { word: 'Upper arms\nstill', part: 'shoulder', at: [96, 164] }],
+      depthAt: { x0: 138, x1: 182, y: bottom.arms.near.wrist[1] },
+      cues: [{ word: 'Upper arms\nstay put', part: 'elbow', at: [6, 56] }, { word: 'Bar past\nforehead', part: 'hands', at: [128, 60] }],
       extra: lime(triceps),
     },
     up: {
       // halfway up: the elbow stays where it was, only the forearm turns
-      pose: lying([150, 87]),
+      pose: half,
       ghost: 'bottom',
-      cues: [{ word: 'Only the\nelbows move', part: 'elbow', at: [30, 56] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
-      arrows: [{ a: [178, 102], b: [154, 66], bow: 10, label: 'up\n1 s', at: [160, 46] }],
+      cues: [{ word: 'Only the\nelbows move', part: 'elbow', at: [6, 56] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
+      arrows: [{ a: [180, 106], b: [158, 66], bow: 10, label: 'up\n1 s', at: [162, 50] }],
       extra: lime(triceps),
     },
+    finish: {
+      pose: lying([108, 112]),
+      title: 'Finish safely',
+      cues: [{ word: 'Bar to\nchest', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
+      arrows: [{ a: [150, 104], b: [100, 54], bow: 16, label: 'sit\nup', at: [128, 46] }],
+    },
     mistake: {
-      // the upper arms swing toward the hips: a press, not a triceps lift
-      pose: lying([118, 82]),
-      ghost: 'bottom',
+      // the side view looks right; the fault shows from the feet: elbows flared wide (amber)
+      pose: bottom,
+      extra: () => elbowsFromFeet(6, 40, { wide: true }),
     },
   },
 };
