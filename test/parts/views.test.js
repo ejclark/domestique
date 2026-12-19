@@ -4,6 +4,7 @@
  * and a high-fidelity organism drawn whole is a first-class part.
  */
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { CATALOG, draw, idsAt } from '../../src/part-catalog.js';
 import { fits, cleanView, readsOf } from '../../src/parts.js';
@@ -111,4 +112,24 @@ test('a piece\'s own variant class never reuses a layout class (a section named 
       for (const bad of ['pt-grid', 'pt-bento', 'pt-pair']) assert.ok(!outer.includes(bad), `${p.id} ${v}: outer element has ${bad}`);
     }
   }
+});
+
+test('"Does the dashed line mean the same on both curves?" The parts curve draws the last 6 weeks faint, not dashed, since the app\'s own curve dashes the last ride', () => {
+  const html = draw('cluster.bests', mockData('on'), { variant: 'curve' });
+  assert.match(html, /faint line: last 6 weeks/);
+  assert.doesNotMatch(html, /dashed/);
+  const css = readFileSync(new URL('../../parts.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css.match(/\.pt-curve \.pt-recent \{[^}]*\}/)[0], /dasharray/);
+});
+
+test('the ship cluster carries auto-reverts, so pulse.html can be rebuilt from it with nothing missing', () => {
+  assert.match(draw('cluster.ship', mockData('over'), {}), /Auto-reverts, 24 h<\/span><span class="pt-number[^>]*><b>2<\/b>/);
+});
+
+test('recovery data says what it really is: HRV is the 7-day average readiness judges, and keys with no real source yet say so', async () => {
+  const { DATA } = await import('../../src/parts.js');
+  assert.match(DATA['recovery.hrv'].what, /7-day average/);
+  assert.match(DATA['recovery.sleepNeed'].from, /not a setting yet/);
+  assert.match(DATA['recovery.restingNormal'].from, /not built yet/);
+  assert.equal(CATALOG['gauge.hrv'].title, 'HRV, 7-day average');
 });

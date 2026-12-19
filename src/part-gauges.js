@@ -52,7 +52,7 @@ export const SPECS = [
     act: { under: 'spin faster', over: 'spin slower' }, lost: { what: 'cadence', fix: 'Check the cadence sensor is paired.' },
   },
   {
-    id: 'gauge.hrv', title: 'HRV last night', question: 'Has my body recovered overnight?', m: 'plain', unit: 'ms', line: 'recovery',
+    id: 'gauge.hrv', title: 'HRV, 7-day average', question: 'Is my body absorbing the training?', m: 'plain', unit: 'ms', line: 'recovery',
     reads: ['recovery.hrv', 'recovery.hrvNormal'],
     value: (d) => d.recovery.hrv, band: (d) => d.recovery.hrvNormal, scale: (d) => spread(d.recovery.hrvNormal, 0.5),
     words: { under: 'below your normal', over: 'above your normal', on: 'in your normal range' },

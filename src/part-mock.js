@@ -30,7 +30,7 @@ const BASE = {
   recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingNormal: [48, 56], sleep: 7.6, sleepNeed: [7, 9], source: 'Garmin' },
   strength: { lift: 'Dumbbell bench press', set: [2, 3], load: 40, reps: 10, repTarget: [8, 12], restLeft: 45, restTarget: 90 },
   fuel: { protein: 150, proteinTarget: [140, 170], kcal: 2550, kcalTarget: [2400, 2800] },
-  ship: { pushToLive: 34, target: 40, perHour: 6, redMin: 0 },
+  ship: { pushToLive: 34, target: 40, perHour: 6, redMin: 0, reverts: 0 },
 };
 
 /** Per state, the groups that change from BASE. */
@@ -43,7 +43,7 @@ const CHANGES = {
     recovery: { hrv: 38, restingHr: 59, sleep: 5.9 },
     strength: { reps: 6, restLeft: 0 },
     fuel: { protein: 96, kcal: 1850 },
-    ship: { pushToLive: 31, perHour: 2, redMin: 0 },
+    ship: { pushToLive: 31, perHour: 2, redMin: 0, reverts: 0 },
   },
   over: {
     coach: { lead: 'hr' },
@@ -52,7 +52,7 @@ const CHANGES = {
     recovery: { hrv: 71, restingHr: 45, sleep: 9.6 },
     strength: { reps: 14, restLeft: 70 },
     fuel: { protein: 188, kcal: 3150 },
-    ship: { pushToLive: 92, perHour: 9, redMin: 14 },
+    ship: { pushToLive: 92, perHour: 9, redMin: 14, reverts: 2 },
   },
   missing: {
     live: { power: null, powerTrend: null, hr: null, hrTrend: null, cadence: null, history: [] },
@@ -61,7 +61,7 @@ const CHANGES = {
     recovery: { hrv: null, restingHr: null, sleep: null, source: null },
     strength: { lift: null, set: null, load: null, reps: null, restLeft: null },
     fuel: { protein: null, kcal: null },
-    ship: { pushToLive: null, perHour: null, redMin: null },
+    ship: { pushToLive: null, perHour: null, redMin: null, reverts: null },
   },
 };
 

@@ -81,7 +81,7 @@
 .pt-lift b { font: 700 24px var(--font-num); color: var(--strong); }
 .pt-lift span { font: 600 16px var(--font-text); color: var(--text); }
 .pt-curve .pt-best { fill: none; stroke: var(--power); stroke-width: 2.5; }
-.pt-curve .pt-recent { fill: none; stroke: var(--power); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.75; }
+.pt-curve .pt-recent { fill: none; stroke: var(--power); stroke-width: 4; opacity: 0.4; }
 .pt-curve .pt-axis { stroke: var(--rule); }
 .pt-curve .pt-tick { fill: var(--muted); font: 500 11px var(--font-num); }
 .pt-table { width: 100%; border-collapse: collapse; font: 500 15px var(--font-num); color: var(--text); }

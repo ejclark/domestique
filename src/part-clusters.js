@@ -73,7 +73,7 @@ const recoveryToday = {
   },
 };
 
-/** Best ever (solid) and last 6 weeks (dashed) by length, on a log time axis. */
+/** Best ever (bright) and last 6 weeks (faint) by length, on a log time axis. Not dashed: the app's own curve (power-curve.js) uses dashed for the last ride. */
 function curveSvg(rows) {
   const W = 300;
   const H = 120;
@@ -106,7 +106,7 @@ const bests = {
       render: (d) => {
         const rows = bestsRows(d.bests.curve, d.bests.recent);
         if (!rows.length) return section(bests.id, 'curve', 'Best power', '<p class="pt-note">Your best power for each length builds here from your rides.</p>');
-        return section(bests.id, 'curve', 'Best power', `${curveSvg(rows)}<p class="pt-key"><span class="pt-k-best">solid: best ever</span> · <span class="pt-k-recent">dashed: last 6 weeks</span></p>${chaseLine(rows)}`);
+        return section(bests.id, 'curve', 'Best power', `${curveSvg(rows)}<p class="pt-key"><span class="pt-k-best">bright line: best ever</span> · <span class="pt-k-recent">faint line: last 6 weeks</span></p>${chaseLine(rows)}`);
       },
     },
     share: {
@@ -162,9 +162,9 @@ const tile = (label, value, unit) => `<div class="pt-tile"><span class="pt-name"
 
 const ship = {
   id: 'cluster.ship', level: 'organism', fidelity: 'draft', line: 'team', title: 'How we ship', question: 'Is the team shipping fast and safely?',
-  reads: ['ship.perHour', 'ship.redMin'], slots: ['gauge.push-to-live'], default: 'tiles', states: GAUGE_STATES,
+  reads: ['ship.perHour', 'ship.redMin', 'ship.reverts'], slots: ['gauge.push-to-live'], default: 'tiles', states: GAUGE_STATES,
   variants: {
-    tiles: { label: 'Tiles', render: (d, ctx) => section(ship.id, 'tiles', 'How we ship', `${ctx.slot('gauge.push-to-live')}${pair(tile('Live last hour', d.ship.perHour, 'changes'), tile('Main red, 24 h', d.ship.redMin, 'min'))}`) },
+    tiles: { label: 'Tiles', render: (d, ctx) => section(ship.id, 'tiles', 'How we ship', `${ctx.slot('gauge.push-to-live')}<div class="pt-grid">${tile('Live last hour', d.ship.perHour, 'changes')}${tile('Main red, 24 h', d.ship.redMin, 'min')}${tile('Auto-reverts, 24 h', d.ship.reverts, '')}</div>`) },
     stack: { label: 'Gauge only', render: (d, ctx) => section(ship.id, 'stack', 'How we ship', ctx.slot('gauge.push-to-live', { size: 'small' })) },
   },
 };
