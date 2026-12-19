@@ -33,7 +33,7 @@ export default {
   depth: 'back knee just above the floor',
   up: 'push the floor away through the front heel and stand tall.',
   perSide: 'All reps on one leg, then switch. Learn it with no weight first.',
-  mistake: { fault: 'Front heel lifts', fix: 'heel down; heel pops? step further out', parts: ['heel'] },
+  mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
   supports: [BENCH],
   sources: [],
   kit: (j) => [...bench(BENCH), ...(j.hip.empty ? dumbbell(FLOOR_DB) : [])],
