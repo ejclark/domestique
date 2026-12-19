@@ -33,3 +33,9 @@ test('current speed sits beside cadence, marked est. when it comes from power', 
   assert.match(svg, />mph est\.</);
   for (const r of layoutChecks(svg, { power: 200, hr: 150, rpm: 90 })) assert.ok(r.ok, `${r.what}: ${r.value}`);
 });
+
+test('the interval average shows as a ring on the power bar', () => {
+  const { svg } = zoneBarsSvg({ live: { watts: 230, hr: 170, rpm: 95 }, ftp: 200, maxHr: 190, band: { power: [212, 240] }, stepAvg: 221 });
+  assert.match(svg, /<circle class="zb-avg"/);
+  assert.doesNotMatch(zoneBarsSvg({ live: { watts: 230, hr: 170, rpm: 95 }, ftp: 200, maxHr: 190 }).svg, /zb-avg/);
+});

@@ -24,7 +24,7 @@ import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
-import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS } from './story.js';
+import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ride-coach:plan';
@@ -292,13 +292,25 @@ export class Workout {
     }
   }
 
+  /** The current interval's average power so far, or null outside an interval. */
+  stepAvg() {
+    const step = this.plan?.current();
+    if (!step || step.kind !== 'work' || this.plan.done) return null;
+    return this.log?.avg(this.plan.idx).watts ?? null;
+  }
+
   /** A step just ended: an interval's average nudges the level. */
   finishStep(step) {
     if (step?.kind !== 'work') return;
     this.creditVo2(step);
     if (!this.repN) return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
-    this.bump(repVerdict(this.repSum / this.repN, band));
+    const avg = this.repSum / this.repN;
+    this.bump(repVerdict(avg, band));
+    // the interval's average, said with the next line, as TrainerRoad shows after each interval
+    const v = stepVerdict('work', avg, band);
+    const how = { ok: ', on target', under: ', under target', over: ', over target' }[v] ?? '';
+    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${this.gained ?? ''}`;
   }
 
   /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */

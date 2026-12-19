@@ -31,6 +31,14 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/power-training-levels/',
     note: 'Best efforts as best average power over a set time, the measure the power levels are built on.',
   },
+  'glance-time': {
+    url: 'https://www.transportation.gov/briefing-room/us-dot-releases-guidelines-minimize-vehicle-distractions',
+    note: "NHTSA's distraction guidelines: no single glance over two seconds, twelve seconds in all for a task. Focus is built so each question is answered in one glance.",
+  },
+  'interval-display': {
+    url: 'https://support.trainerroad.com/hc/en-us/articles/201974500-Live-Workout-Display-Explained',
+    note: "TrainerRoad's live workout display: current and target power, time left in the interval, a dot for the interval's average power, and a summary after each interval.",
+  },
   decoupling: {
     url: 'https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/',
     note: 'Heart rate against power, first half vs second half of a steady ride: under 5% good, 5 to 10% some, over 10% a lot.',
@@ -59,6 +67,8 @@ export const CUES = {
   'after-ride-recovery': 'ride-intensity',
   'best-efforts': 'mean-max-power',
   'zone-facts': 'power-levels',
+  'interval-average': 'interval-display',
+  'focus-glance': 'glance-time',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */
