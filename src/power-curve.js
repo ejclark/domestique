@@ -71,6 +71,11 @@ export function recentRecords(rides, now) {
   return recentOf(rides, now).reduce((n, r) => n + (r.bests ?? []).filter((b) => b.best && b.was).length, 0);
 }
 
+/** The lengths whose record the last 6 weeks set, shortest first. */
+export function recentRecordSecs(rides, now) {
+  return [...new Set(recentOf(rides, now).flatMap((r) => (r.bests ?? []).filter((b) => b.best && b.was).map((b) => b.sec)))].sort((a, b) => a - b);
+}
+
 /** All-time line with record dots and watts, last ride dashed. Lengths on a log scale. */
 function curveSvg(curve, last) {
   const W = 360;
@@ -94,15 +99,17 @@ function curveSvg(curve, last) {
 
 /**
  * The power curve page, or '' with no bests yet.
- * @param {{curve: Record<number, {w: number, at: number|null}>, last: {sec: number, w: number}[], chase: object|null, records: number, timeZone?: string}} p
+ * @param {{curve: Record<number, {w: number, at: number|null}>, last: {sec: number, w: number}[], chase: object|null, records: number, recordSecs?: number[], timeZone?: string}} p
  */
-export function powerCurveHtml({ curve, last, chase, records, timeZone }) {
+export function powerCurveHtml({ curve, last, chase, records, recordSecs = [], timeZone }) {
   const secs = BEST_WINDOWS.filter((sec) => curve[sec]);
   if (!secs.length) return '';
   const day = (at) => (at == null ? 'date not kept' : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone }));
-  const rows = secs.map((sec) => `<li><b>${label(sec)}</b> ${curve[sec].w} W · ${day(curve[sec].at)}</li>`).join('');
+  // a record still standing from the last 6 weeks is marked in the list, so the count names its rides' work
+  const rows = secs.map((sec) => `<li${recordSecs.includes(sec) ? ' data-recent="true"' : ''}><b>${label(sec)}</b> ${curve[sec].w} W · ${day(curve[sec].at)}</li>`).join('');
   const key = last?.length ? '<p class="pc-key">Solid: your best ever. Dashed: your last ride.</p>' : '';
-  const count = records ? `<p class="pc-count">${records === 1 ? '1 record' : `${records} records`} in the last 6 weeks.</p>` : '';
+  const which = recordSecs.length && recordSecs.length <= 3 ? `: ${recordSecs.map(label).join(recordSecs.length === 2 ? ' and ' : ', ')}` : '';
+  const count = records ? `<p class="pc-count">${records === 1 ? '1 record' : `${records} records`} in the last 6 weeks${which}.</p>` : '';
   const chaseLine = chase ? `<p class="pc-chase">${chaseText(chase)}</p>` : '';
   return `${count}${chaseLine}${curveSvg(curve, last)}${key}<ol class="pc-list">${rows}</ol>`;
 }

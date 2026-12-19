@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { curveFromRides, chaseRecord, recentRecords, powerCurveHtml, label, CHASE_MIN_SEC } from '../src/power-curve.js';
+import { curveFromRides, chaseRecord, recentRecords, recentRecordSecs, powerCurveHtml, label, CHASE_MIN_SEC } from '../src/power-curve.js';
 import { sampleCurveRides, renderCurve } from '../src/curve-ui.js';
 
 const DAY = 86400000;
@@ -17,7 +17,15 @@ test('the sample shows two recent records and a sustained record to chase', () =
   const c = chaseRecord(curve, rides, now);
   assert.deepEqual(c, { sec: 600, record: 214, recent: 209, short: 5 });
   assert.ok(c.sec >= CHASE_MIN_SEC);
-  assert.match(powerCurveHtml({ curve, last: rides[2].bests, chase: c, records: 2 }), /2 records in the last 6 weeks/);
+  // the count names which lengths, and the list marks them
+  const secs = recentRecordSecs(rides, now);
+  assert.deepEqual(secs, [30, 180]);
+  const html = powerCurveHtml({ curve, last: rides[2].bests, chase: c, records: 2, recordSecs: secs });
+  assert.match(html, /2 records in the last 6 weeks: 30 s and 3 min\./);
+  assert.match(html, /<li data-recent="true"><b>3 min<\/b> 270 W/);
+  assert.match(html, /<li><b>10 min<\/b>/);
+  assert.match(powerCurveHtml({ curve, last: [], chase: null, records: 3, recordSecs: [10, 30, 180] }), /: 10 s, 30 s, 3 min\./);
+  assert.match(powerCurveHtml({ curve, last: [], chase: null, records: 4, recordSecs: [10, 30, 60, 180] }), /4 records in the last 6 weeks\.</);
 });
 
 test('a ride older than 6 weeks neither counts as recent nor sets the chase', () => {

@@ -3,7 +3,7 @@
  * offers a made-up sample while it's empty, and opens it from the summary's
  * "See your power curve" link.
  */
-import { curveFromRides, chaseRecord, recentRecords, powerCurveHtml } from './power-curve.js';
+import { curveFromRides, chaseRecord, recentRecords, recentRecordSecs, powerCurveHtml } from './power-curve.js';
 
 const DAY = 86400000;
 const r = (sec, w, best = false, was = null) => ({ sec, w, best, was });
@@ -29,7 +29,7 @@ export function renderCurve(rides, saved, { now = Date.now(), sample = false, do
   if (!body || !empty) return;
   const curve = curveFromRides(rides, saved);
   const last = [...rides].sort((a, b) => b.at - a.at)[0]?.bests ?? [];
-  const html = powerCurveHtml({ curve, last, chase: chaseRecord(curve, rides, now), records: recentRecords(rides, now) });
+  const html = powerCurveHtml({ curve, last, chase: chaseRecord(curve, rides, now), records: recentRecords(rides, now), recordSecs: recentRecordSecs(rides, now) });
   body.innerHTML = html && sample ? `${html}<p class="hint">Made-up rides, to show what this says. Nothing is saved.</p>` : html;
   empty.hidden = Boolean(html);
 }

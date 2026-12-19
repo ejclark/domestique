@@ -220,3 +220,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-last { margin: 8px 0; color: var(--text); }
 .sm-hrat { margin: 8px 0; color: var(--text); }
 .linkish { background: none; border: 0; padding: 0; color: var(--strong); text-decoration: underline; font: inherit; cursor: pointer; }
+.pc-list li[data-recent="true"] b { color: var(--ok); } /* a record from the last 6 weeks: the count above names it */
