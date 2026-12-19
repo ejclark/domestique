@@ -30,21 +30,21 @@ export const at = (v, [lo, hi]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo))
  */
 export const SPECS = [
   {
-    id: 'gauge.power', title: 'Power now', question: 'Am I making the power the coach asks for?', m: 'power', unit: 'W',
+    id: 'gauge.power', title: 'Power now', question: 'Am I making the power the coach asks for?', m: 'power', unit: 'W', focus: true,
     reads: ['live.power', 'live.powerTrend', 'target.power', 'rider.ftp'],
     value: (d) => d.live.power, band: (d) => d.target.power, scale: (d) => [0, Math.round(d.rider.ftp * 1.5)],
     trend: (d) => ({ delta: d.live.powerTrend, unit: 'W', over: '10 s' }),
     zones: { table: POWER_ZONES, anchor: (d) => d.rider.ftp },
   },
   {
-    id: 'gauge.hr', title: 'Heart rate now', question: 'Is my heart rate where the coach wants it?', m: 'hr', unit: 'bpm',
+    id: 'gauge.hr', title: 'Heart rate now', question: 'Is my heart rate where the coach wants it?', m: 'hr', unit: 'bpm', focus: true,
     reads: ['live.hr', 'live.hrTrend', 'target.hr', 'rider.maxHr'],
     value: (d) => d.live.hr, band: (d) => d.target.hr, scale: (d) => [Math.round(d.rider.maxHr * 0.5), d.rider.maxHr],
     trend: (d) => ({ delta: d.live.hrTrend, unit: 'bpm', over: '30 s' }),
     zones: { table: HR_ZONES, anchor: (d) => d.rider.maxHr },
   },
   {
-    id: 'gauge.cadence', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm',
+    id: 'gauge.cadence', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm', focus: true,
     reads: ['live.cadence', 'target.cadence'],
     value: (d) => d.live.cadence, band: (d) => d.target.cadence, scale: () => [40, 130],
   },
@@ -64,7 +64,7 @@ export const SPECS = [
     id: 'gauge.sleep', title: 'Sleep last night', question: 'Did I sleep enough?', m: 'plain', unit: 'h', line: 'recovery',
     reads: ['recovery.sleep', 'recovery.sleepNeed'],
     value: (d) => d.recovery.sleep, band: (d) => d.recovery.sleepNeed, scale: () => [0, 11],
-    words: { under: 'short of your aim', over: 'more than your aim', on: 'in your range' },
+    words: { under: 'short of your aim', over: 'more than your aim', on: 'in your range' }, bandName: 'aim',
   },
   {
     id: 'gauge.reps', title: 'Reps this set', question: 'Did this set land in the rep range?', m: 'plain', unit: 'reps', line: 'strength',
@@ -109,6 +109,20 @@ function spread(band, share) {
   return [Math.max(0, Math.round(band[0] - mid * share)), Math.round(band[1] + mid * share)];
 }
 
+/**
+ * The scale a bar or dial draws on. Live ride gauges (focus) zoom to the
+ * band plus a margin (a quarter of its middle, at least its width) so the
+ * band is wide enough to see with the marker on it; the absolute scale
+ * still caps it. Without a band, the absolute scale.
+ * @param {object} spec @param {object} d @param {[number, number]|null} band
+ */
+export function scaleFor(spec, d, band) {
+  const abs = spec.scale(d);
+  if (!spec.focus || !band) return abs;
+  const m = Math.max(band[1] - band[0], ((band[0] + band[1]) / 2) * 0.25);
+  return [Math.max(abs[0], Math.round(band[0] - m)), Math.min(abs[1], Math.round(band[1] + m))];
+}
+
 /** The state and words for a gauge from its view. */
 function judge(spec, d) {
   if (spec.say) return spec.say(d);
@@ -121,7 +135,7 @@ function judge(spec, d) {
 function bandWords(spec, band) {
   if (!band) return '';
   const range = band[0] === 0 ? `up to ${fmt(band[1])}` : `${fmt(band[0])}–${fmt(band[1])}`;
-  const what = spec.line === 'recovery' ? 'your normal' : spec.line === 'fuel' ? 'aim' : spec.line === 'strength' ? 'range' : 'target';
+  const what = spec.bandName ?? (spec.line === 'recovery' ? 'your normal' : spec.line === 'fuel' ? 'aim' : spec.line === 'strength' ? 'range' : 'target');
   return `<span class="pt-target">${what} ${range} ${esc(spec.unit)}</span>`;
 }
 
@@ -136,7 +150,7 @@ function bar(spec) {
   return (d, ctx, { size = 'big' } = {}) => {
     const v = spec.value(d);
     const band = spec.band(d);
-    const scale = spec.scale(d);
+    const scale = scaleFor(spec, d, band);
     const j = judge(spec, d);
     const x = (n) => (at(n, scale) * 296 + 2).toFixed(1);
     const bandRect = band ? `<rect class="pt-band" x="${x(band[0])}" y="6" width="${(x(band[1]) - x(band[0])).toFixed(1)}" height="16" rx="3"/>` : '';
@@ -161,7 +175,7 @@ function arc(spec) {
   return (d, ctx, { size = 'big' } = {}) => {
     const v = spec.value(d);
     const band = spec.band(d);
-    const scale = spec.scale(d);
+    const scale = scaleFor(spec, d, band);
     const j = judge(spec, d);
     const bandArc = band ? `<path class="pt-band-arc" d="${path(at(band[0], scale), at(band[1], scale), 80)}"/>` : '';
     const fillArc = !band && Number.isFinite(v) && at(v, scale) > 0 ? `<path class="pt-fill-arc" d="${path(0, at(v, scale), 80)}"/>` : '';

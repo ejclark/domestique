@@ -9,6 +9,7 @@
  *   ?states=on,missing                   fewer mock states
  *   ?picks=<json>                        start from these picks (not saved)
  *   ?theme=day|night                     (read by parts.html)
+ *   ?bare                                pieces only, no intro (pictures)
  *
  * galleryHtml is pure (test/parts/page.test.js); the rest wires the DOM.
  */
@@ -27,7 +28,7 @@ const LEVEL_NAMES = { atom: 'Atoms: single marks', gauge: 'Gauges: one metric an
 export function readOptions(search) {
   const q = new URLSearchParams(search);
   const list = (k) => (q.get(k) ? q.get(k).split(',').map((s) => s.trim()).filter(Boolean) : null);
-  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks') };
+  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare') };
 }
 
 /** The pieces to show, in level order. */
@@ -70,6 +71,7 @@ function main() {
   const fromUrl = opts.picks !== null;
   let picks = fromUrl ? decode(opts.picks, CATALOG) : load(localStorage, CATALOG);
   const $ = (id) => document.getElementById(id);
+  document.body.classList.toggle('gal-bare', opts.bare);
   const bar = () => {
     const n = Object.keys(picks).length;
     $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;

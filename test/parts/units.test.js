@@ -114,6 +114,8 @@ test('gallery options narrow to pieces, a level and states', () => {
   assert.deepEqual(o.only, ['gauge.power', 'cluster.bests']);
   assert.deepEqual(o.states, ['on', 'missing']);
   assert.equal(o.picks, '{}');
+  assert.equal(o.bare, false);
+  assert.equal(readOptions('?bare').bare, true);
   assert.deepEqual(piecesFor(o).map((p) => p.id), ['gauge.power', 'cluster.bests']);
   assert.ok(piecesFor({ level: 'screen' }).every((p) => p.level === 'screen'));
   const one = galleryHtml({ only: ['gauge.power'], states: ['missing'] }, {});
@@ -160,4 +162,22 @@ test('the catalog check names a missing title or question, a bad slot level and 
   assert.equal(bad.filter((b) => b.includes('needs a title')).length, 2);
   assert.ok(bad.some((b) => b.startsWith('t.c: an atom reads no data')));
   assert.ok(bad.some((b) => b.startsWith("t.d: a gauge can't hold a cluster")));
+});
+
+test('shot specs: name, query, height and width, with phone defaults; odd names refused', async () => {
+  const { parseShot } = await import('../../tools/parts/shoot.mjs');
+  assert.deepEqual(parseShot('a-1:only=gauge.power'), { name: 'a-1', query: 'only=gauge.power', height: 1600, width: 412 });
+  assert.deepEqual(parseShot('b:x=1:900:1300'), { name: 'b', query: 'x=1', height: 900, width: 1300 });
+  assert.throws(() => parseShot('../x:y'), /bad shot name/);
+});
+
+test('live gauges zoom to the band: 180-200 W on a 200 W FTP draws 133-248 W, so the band is a fifth of the bar, not a fifteenth', async () => {
+  const { scaleFor, SPECS } = await import('../../src/part-gauges.js');
+  const power = SPECS.find((s) => s.id === 'gauge.power');
+  const d = { rider: { ftp: 200 } };
+  assert.deepEqual(scaleFor(power, d, [180, 200]), [133, 248]);
+  assert.deepEqual(scaleFor(power, d, null), [0, 300], 'no band: the absolute scale');
+  assert.deepEqual(scaleFor(power, d, [20, 40]), [0, 60], 'capped at the absolute scale');
+  const sleep = SPECS.find((s) => s.id === 'gauge.sleep');
+  assert.deepEqual(scaleFor(sleep, {}, [7, 9]), [0, 11], 'recovery gauges keep their absolute scale');
 });

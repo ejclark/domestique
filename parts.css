@@ -21,8 +21,8 @@
 .pt-number[data-m="cadence"] b { color: var(--cadence); }
 .pt-number[data-m="plain"] b { color: var(--strong); }
 
-.pt-state { font: 700 14px var(--font-text); white-space: nowrap; }
-.pt-chip { padding: 3px 9px; border-radius: 999px; color: var(--on-bright); background: var(--track); }
+.pt-state { font: 700 14px var(--font-text); overflow-wrap: anywhere; }
+.pt-chip { padding: 3px 9px; border-radius: 12px; color: var(--on-bright); background: var(--track); }
 .pt-chip[data-state="on"] { background: var(--ok); }
 .pt-chip[data-state="under"], .pt-chip[data-state="over"] { background: var(--warn); color: var(--on-warn); }
 .pt-chip[data-state="plan"] { background: var(--accent); color: var(--on-accent); }
@@ -106,3 +106,8 @@
 .gal-badge { font: 600 12px var(--font-text); color: var(--muted); display: block; }
 .gal-state { font: 600 12px var(--font-text); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 4px 0 -2px; }
 .gal-atom { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.gal-bare > h1, .gal-bare > p, .gal-bare .gal-bar, .gal-bare .gal-line, .gal-bare .gal-level { display: none; }
+.gal-bare .gal-piece { border-top: 0; padding-top: 0; }
+.pt-share { display: flex; flex-direction: column; gap: 2px; }
+.pt-share .pt-fill { fill: var(--power); }
+.pt-share.pt-chase .pt-zone { color: var(--strong); font-weight: 700; }

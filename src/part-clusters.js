@@ -79,12 +79,14 @@ function curveSvg(rows) {
   const secs = rows.map((r) => r.sec);
   const lx = (s) => Math.log(s);
   const [x0, x1] = [lx(Math.min(...secs)), lx(Math.max(...secs))];
-  const top = Math.max(...rows.map((r) => r.best)) * 1.1;
+  const top = Math.max(...rows.map((r) => r.best)) * 1.05;
+  const vals = rows.flatMap((r) => [r.best, r.recent]).filter(Number.isFinite);
+  const floor = Math.min(...vals) * 0.85; // a zero floor flattens the long lengths where records are won
   const x = (s) => (pad.l + ((lx(s) - x0) / (x1 - x0 || 1)) * (W - pad.l - pad.r)).toFixed(1);
-  const y = (w) => (H - pad.b - (w / top) * (H - pad.t - pad.b)).toFixed(1);
+  const y = (w) => (H - pad.b - ((w - floor) / (top - floor)) * (H - pad.t - pad.b)).toFixed(1);
   const line = (key, cls) => `<polyline class="${cls}" points="${rows.filter((r) => Number.isFinite(r[key])).map((r) => `${x(r.sec)},${y(r[key])}`).join(' ')}"/>`;
   const ticks = rows.map((r) => `<text class="pt-tick" x="${x(r.sec)}" y="${H - 6}" text-anchor="middle">${lengthLabel(r.sec)}</text>`).join('');
-  return `<svg class="pt-svg pt-curve" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="pt-axis" x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}"/>${line('best', 'pt-best')}${line('recent', 'pt-recent')}<text class="pt-tick" x="2" y="${pad.t + 8}">${fmt(Math.round(top))} W</text>${ticks}</svg>`;
+  return `<svg class="pt-svg pt-curve" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="pt-axis" x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}"/>${line('best', 'pt-best')}${line('recent', 'pt-recent')}<text class="pt-tick" x="2" y="${pad.t + 8}">${fmt(Math.round(top))} W</text><text class="pt-tick" x="2" y="${H - pad.b - 2}">${fmt(Math.round(floor))} W</text>${ticks}</svg>`;
 }
 
 const chaseLine = (rows) => {
@@ -103,6 +105,20 @@ const bests = {
         const rows = bestsRows(d.bests.curve, d.bests.recent);
         if (!rows.length) return section(bests.id, 'curve', 'Best power', '<p class="pt-note">Your best power for each length builds here from your rides.</p>');
         return section(bests.id, 'curve', 'Best power', `${curveSvg(rows)}<p class="pt-key"><span class="pt-k-best">solid: best ever</span> · <span class="pt-k-recent">dashed: last 6 weeks</span></p>${chaseLine(rows)}`);
+      },
+    },
+    share: {
+      label: 'Share of best',
+      render: (d) => {
+        const rows = bestsRows(d.bests.curve, d.bests.recent);
+        if (!rows.length) return section(bests.id, 'share', 'Best power', '<p class="pt-note">Your best power for each length builds here from your rides.</p>');
+        const c = closest(rows);
+        const line = (r) => {
+          const pct = Number.isFinite(r.recent) ? Math.round((r.recent / r.best) * 100) : null;
+          const w = Number.isFinite(pct) ? Math.min(100, pct) * 2.96 : 0;
+          return `<div class="pt-share${c && r.sec === c.sec ? ' pt-chase' : ''}"><span class="pt-head"><span class="pt-name">${lengthLabel(r.sec)}</span><span class="pt-zone">${Number.isFinite(pct) ? `${pct}% of your best` : 'no ride in 6 weeks'}</span></span><svg class="pt-svg" viewBox="0 0 300 12" aria-hidden="true"><rect class="pt-track" x="2" y="2" width="296" height="8" rx="4"/><rect class="pt-fill" x="2" y="2" width="${w.toFixed(1)}" height="8" rx="4"/></svg></div>`;
+        };
+        return section(bests.id, 'share', 'Best power, last 6 weeks', `${rows.map(line).join('')}${chaseLine(rows)}`);
       },
     },
     table: {
