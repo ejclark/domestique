@@ -23,6 +23,9 @@ import { parseHeard } from './heard.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
+import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
+import { load as loadPicks } from '../part-picks.js';
+import { CATALOG } from '../part-catalog.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -255,6 +258,7 @@ function draw() {
     $('question').textContent = vm.ask.question;
     $('hint').textContent = vm.ask.hint;
     $('logged').textContent = vm.ask.logged;
+    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(globalThis.localStorage, CATALOG));
     if (!$('rir-row').childElementCount) {
       $('rir-row').replaceChildren(...vm.ask.options.map((o, n) => {
         const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });

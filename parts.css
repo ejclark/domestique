@@ -157,3 +157,5 @@
 .pt-cluster[data-line="strength"] > .pt-title, .pt-cluster[data-line="strength"] .pt-lift b { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; }
 .pt-cluster[data-line="recovery"] > .pt-title { font-weight: 600; }
 .pt-gauge[data-line="recovery"] .pt-name, .pt-gauge[data-line="strength"] .pt-name, .pt-gauge[data-line="fuel"] .pt-name { color: var(--mood); }
+.pt-verdict { margin: 0; }
+.pt-verdict .pt-state { font-size: 17px; }

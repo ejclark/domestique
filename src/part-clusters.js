@@ -58,17 +58,20 @@ const effortNow = {
   },
 };
 
+/** The day's suggestion as a big state word; with no normal range yet, says what's missing. */
+const verdictLine = (d, ctx) => `<p class="pt-verdict">${d.recovery.verdict ? ctx.atom('atom.state', d.recovery.verdict) : '<span class="pt-note">No suggestion yet: Domestique is still learning your normal HRV range.</span>'}</p>`;
+
 const recoveryToday = {
   id: 'cluster.recovery-today', level: 'organism', fidelity: 'draft', line: 'recovery', title: 'Recovery today', question: 'Is my body ready for a hard day?',
-  reads: ['recovery.source'], slots: ['gauge.hrv', 'gauge.resting-hr', 'gauge.sleep'], default: 'tiles', states: GAUGE_STATES,
+  reads: ['recovery.source', 'recovery.verdict'], slots: ['gauge.hrv', 'gauge.resting-hr', 'gauge.sleep'], default: 'tiles', states: GAUGE_STATES,
   variants: {
     tiles: {
       label: 'Tiles',
-      render: (d, ctx) => section(recoveryToday.id, 'tiles', 'Recovery today', `<div class="pt-grid">${recoveryToday.slots.map((id) => ctx.slot(id, { size: 'small' })).join('')}</div>`, ` ${ctx.atom('atom.source', { name: d.recovery.source })}`),
+      render: (d, ctx) => section(recoveryToday.id, 'tiles', 'Recovery today', `${verdictLine(d, ctx)}<div class="pt-grid">${recoveryToday.slots.map((id) => ctx.slot(id, { size: 'small' })).join('')}</div>`, ` ${ctx.atom('atom.source', { name: d.recovery.source })}`),
     },
     stack: {
       label: 'Full rows',
-      render: (d, ctx) => section(recoveryToday.id, 'stack', 'Recovery today', recoveryToday.slots.map((id) => ctx.slot(id)).join(''), ` ${ctx.atom('atom.source', { name: d.recovery.source })}`),
+      render: (d, ctx) => section(recoveryToday.id, 'stack', 'Recovery today', verdictLine(d, ctx) + recoveryToday.slots.map((id) => ctx.slot(id)).join(''), ` ${ctx.atom('atom.source', { name: d.recovery.source })}`),
     },
   },
 };
@@ -186,10 +189,10 @@ const ride = {
 
 const morning = {
   id: 'screen.morning', level: 'page', fidelity: 'draft', line: 'recovery', title: 'Morning check', question: 'Before training: how ready am I, and what\u2019s in reach?',
-  reads: [], slots: ['cluster.recovery-today', 'cluster.bests'], default: 'recovery-first', states: ['on', 'under', 'missing'],
+  reads: [], slots: ['cluster.recovery-today', 'cluster.power-curve'], default: 'recovery-first', states: ['on', 'under', 'missing'],
   variants: {
-    'recovery-first': { label: 'Recovery first', render: (d, ctx) => screen(morning.id, 'recovery-first', `${ctx.slot('cluster.recovery-today')}${ctx.slot('cluster.bests')}`) },
-    'bests-first': { label: 'Bests first', render: (d, ctx) => screen(morning.id, 'bests-first', `${ctx.slot('cluster.bests')}${ctx.slot('cluster.recovery-today')}`) },
+    'recovery-first': { label: 'Recovery first', render: (d, ctx) => screen(morning.id, 'recovery-first', `${ctx.slot('cluster.recovery-today')}${ctx.slot('cluster.power-curve')}`) },
+    'bests-first': { label: 'Bests first', render: (d, ctx) => screen(morning.id, 'bests-first', `${ctx.slot('cluster.power-curve')}${ctx.slot('cluster.recovery-today')}`) },
   },
 };
 
