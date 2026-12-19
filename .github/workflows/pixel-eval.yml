@@ -1,0 +1,38 @@
+# Pixel riders: phone screenshots of each task's screen state from the real
+# app (tools/pixel-eval/shoot.mjs: local server, headless Chrome, 390 x 844 at
+# DPR 2, day and night), plus image-based blind-rider prompts. The PNGs,
+# manifest and prompts upload as the artifact "pixel-eval" for riders to
+# answer from. Read-only; kept apart from deploy so it never slows a push.
+name: pixel-eval
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/pixel-eval/**'
+
+permissions:
+  contents: read
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shoot each task's screen
+        run: node tools/pixel-eval/shoot.mjs --out pixel-out | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - name: Write image prompts
+        if: always()
+        run: node tools/pixel-eval/prompts.mjs --manifest pixel-out/manifest.json --out pixel-out/prompts --batch 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixel-eval
+          path: pixel-out/
+          retention-days: 14

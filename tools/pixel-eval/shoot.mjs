@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+/**
+ * Pixel riders, step 1: phone screenshots of each task's screen state, taken
+ * from the real app (index.html served from this checkout) in headless
+ * Chrome, so blind riders can answer the same tasks from images instead of
+ * the text render (tools/ux-eval/render.mjs), which can't show hierarchy,
+ * colour jobs, size, contrast or crowding.
+ *
+ *   node tools/pixel-eval/shoot.mjs [--ids live-01,live-03] [--out dir] [--themes day,night] [--bank tasks.json]
+ *
+ * Writes <out>/<task>-<theme>.png (390 × 844 CSS px at DPR 2, Android
+ * Chrome) and <out>/manifest.json: per shot the state, the ride clock, the
+ * voice lines heard in the last 45 s, whether the task's evidence shows on
+ * the page (as text), and any page error. Default out: tools/pixel-eval/out/
+ * (not committed). Without Chrome it prints a "skipped" line and exits 0,
+ * like npm run e2e; exits 1 when a shot fails.
+ *
+ * How a state is reached, with no change to app code: harness.mjs seeds
+ * localStorage (profile, mode, workout, theme, view, two known sensors),
+ * fakes Web Bluetooth and speech, and runs the page on virtual time; the
+ * ride is a replay rider (same persona and seed as the text screens) feeding
+ * the real sensor path from Start to the task's second. Live-ride tasks only
+ * for now; other screens are listed in the manifest as skipped.
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findChrome, serve } from '../e2e/run.mjs';
+import { loadBank } from '../ux-eval/bank.mjs';
+import { PROFILES } from '../ux-eval/screens.mjs';
+import { DEFAULT_BAND } from '../../src/coach.js';
+import { harnessSource } from './harness.mjs';
+
+/** The first five, proven end to end before breadth. */
+export const STARTER_IDS = ['live-01', 'live-03', 'live-08', 'live-10', 'live-11'];
+export const THEMES = ['day', 'night'];
+/** A phone: CSS size, pixel ratio, Android Chrome (Web Bluetooth's home). */
+export const VIEWPORT = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
+const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+/** Virtual time at load: 5 PM Central on Dec 18, 2026, the text screens' day. */
+export const EPOCH = Date.UTC(2026, 11, 18, 23, 0);
+export const TZ = 'America/Chicago';
+/** Live state options the harness can't reach yet (a sensor going silent, a linked partner). */
+const UNSUPPORTED = ['drop', 'partner'];
+
+/**
+ * Pick the tasks to shoot and say why any are left out.
+ * @param {{tasks: object[]}} bank
+ * @param {string[]} [ids] default STARTER_IDS
+ * @returns {{tasks: object[], skipped: Array<{id: string, why: string}>}}
+ */
+export function selectTasks(bank, ids = STARTER_IDS) {
+  const tasks = [];
+  const skipped = [];
+  for (const id of ids) {
+    const t = bank.tasks.find((x) => x.id === id);
+    const extra = UNSUPPORTED.filter((k) => t?.state?.[k]);
+    if (!t) skipped.push({ id, why: 'not in the bank' });
+    else if (t.screen !== 'live') skipped.push({ id, why: `screen "${t.screen}" not built yet (live only)` });
+    else if (!Number.isFinite(t.state?.at)) skipped.push({ id, why: 'no ride second (state.at)' });
+    else if (extra.length) skipped.push({ id, why: `state option ${extra.join(', ')} not built yet` });
+    else tasks.push(t);
+  }
+  return { tasks, skipped };
+}
+
+/**
+ * The live state with the text screens' defaults filled in (screens.mjs liveScreen).
+ * @param {object} state a task's state
+ */
+export function liveState(state) {
+  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7 } = state;
+  return { plan, mode, persona, at, profile, view, seed };
+}
+
+/** One key per distinct state, so two tasks on the same screen share one ride. @param {object} state */
+export const stateKey = (state) => JSON.stringify(liveState(state));
+
+/**
+ * localStorage seeds that put the app in this state before it boots.
+ * @param {object} state a task's state
+ * @param {'day'|'night'} theme
+ * @returns {Record<string, string>}
+ */
+export function seedStorage(state, theme) {
+  const s = liveState(state);
+  const p = PROFILES[s.profile];
+  const anchors = { hr: p.maxHr, power: p.ftp, ...(p.lthr ? { lthr: p.lthr } : {}) };
+  // the owner's numbers are his own (dated); the new rider's are the app's starting guesses (no date)
+  const anchorsAt = s.profile === 'owner' ? { power: '2026-12-01', lthr: '2026-12-01' } : {};
+  return {
+    'ride-coach:coach': JSON.stringify({ mode: s.mode, bands: { ...DEFAULT_BAND }, anchors, anchorsAt }),
+    'ride-coach:plan': s.plan,
+    'ride-coach:theme': theme,
+    'ride-coach:view': s.view === 'workout' ? 'all' : 'focus',
+    'ride-coach:device:hr': 'px-hr',
+    'ride-coach:device:power': 'px-power',
+  };
+}
+
+/** What the harness rides: persona, plan, second, profile numbers and the coached band. @param {object} state */
+export function rideSpec(state) {
+  const s = liveState(state);
+  const p = PROFILES[s.profile];
+  return { at: s.at, persona: s.persona, seed: s.seed, plan: s.plan, mode: s.mode, ftp: p.ftp, maxHr: p.maxHr, band: DEFAULT_BAND[s.mode] };
+}
+
+/**
+ * The shots to take: one ride per distinct state and theme, each written
+ * under every task that uses it.
+ * @param {object[]} tasks @param {string[]} themes
+ * @returns {Array<{key: string, theme: string, state: object, files: string[], tasks: string[]}>}
+ */
+export function shotPlan(tasks, themes = THEMES) {
+  const out = new Map();
+  for (const t of tasks) {
+    for (const theme of themes) {
+      const key = `${stateKey(t.state)}|${theme}`;
+      if (!out.has(key)) out.set(key, { key, theme, state: liveState(t.state), files: [], tasks: [] });
+      const shot = out.get(key);
+      shot.tasks.push(t.id);
+      shot.files.push(`${t.id}-${theme}.png`);
+    }
+  }
+  return [...out.values()];
+}
+
+/**
+ * Which of a task's evidence groups show in the page's text (one alternative
+ * per group, case-insensitive), as tools/ux-eval/evidence.mjs checks the text render.
+ * @param {object} task @param {string} text the page's visible text
+ * @returns {{ok: boolean, missing: string[][]}}
+ */
+export function evidenceOn(task, text) {
+  const missing = (task.evidence ?? []).filter((group) => !group.some((re) => new RegExp(re, 'i').test(text)));
+  return { ok: missing.length === 0, missing };
+}
+
+/**
+ * The manifest: what was shot, from which commit, and how each shot checked.
+ * @param {{commit: string, tasks: object[], skipped: object[], shots: object[]}} o
+ */
+export function manifest({ commit, tasks, skipped, shots }) {
+  return {
+    version: 1,
+    commit,
+    viewport: VIEWPORT,
+    timeZone: TZ,
+    about: 'Phone screenshots of each task\'s screen state from the real app (tools/pixel-eval). One PNG per task and theme; `checks` is the page\'s own text against the task\'s evidence, for the builder only (never shown to riders).',
+    skipped,
+    tasks: tasks.flatMap((t) => shots.filter((s) => s.tasks.includes(t.id)).map((s) => ({
+      id: t.id,
+      theme: s.theme,
+      file: s.files[s.tasks.indexOf(t.id)],
+      state: s.state,
+      ok: Boolean(s.ok),
+      clock: s.clock ?? null,
+      heard: s.heard ?? [],
+      checks: s.text == null ? null : evidenceOn(t, s.text),
+      error: s.error ?? null,
+      ms: s.ms ?? null,
+    }))),
+  };
+}
+
+// --- driving Chrome (minimal copy of tools/e2e/run.mjs's launch and DevTools client) ---
+
+function launch(chrome) {
+  const profile = mkdtempSync(join(tmpdir(), 'domestique-px-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const exited = new Promise((r) => proc.once('exit', r));
+  const stop = async () => {
+    proc.kill('SIGKILL');
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      /* a temp folder left behind is harmless */
+    }
+  };
+  return new Promise((resolve, reject) => {
+    let err = '';
+    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    proc.stderr.on('data', (d) => {
+      err += d;
+      const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
+      if (m) {
+        clearTimeout(t);
+        resolve({ ws: m[1], stop });
+      }
+    });
+    proc.on('exit', (code) => reject(new Error(`Chrome exited (${code}): ${err.slice(-300)}`)));
+  });
+}
+
+async function connect(url) {
+  const ws = new WebSocket(url);
+  let next = 1;
+  const pending = new Map();
+  const listeners = [];
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+    } else if (msg.method) listeners.forEach((fn) => fn(msg));
+  };
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = () => reject(new Error('DevTools socket failed'));
+  });
+  const send = (method, params = {}, sessionId) => {
+    const id = next++;
+    ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+  };
+  return { ws, send, listeners };
+}
+
+/** Ride one state in a fresh profile and photograph it. */
+async function shoot(cdp, base, shot, out) {
+  const t0 = Date.now();
+  const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
+  try {
+    const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
+    const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+    const s = (m, p) => cdp.send(m, p, sessionId);
+    const errors = [];
+    cdp.listeners.push((m) => {
+      if (m.sessionId === sessionId && m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
+    });
+    await Promise.all(['Runtime.enable', 'Page.enable'].map((m) => s(m)));
+    await s('Emulation.setDeviceMetricsOverride', VIEWPORT);
+    await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await s('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'Linux armv8l' });
+    await s('Emulation.setTimezoneOverride', { timezoneId: TZ });
+    await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await s('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: seedStorage(shot.state, shot.theme) }) });
+    const evaluate = async (expression) => {
+      const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+      return r.result.value;
+    };
+    await s('Page.navigate', { url: base });
+    for (let i = 0; !(await evaluate('Boolean(window.__px?.booted)').catch(() => false)); i++) {
+      if (i > 100) throw new Error('the app did not boot in 20 s');
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const rode = await evaluate(`window.__px.ride(${JSON.stringify(rideSpec(shot.state))})`);
+    await new Promise((r) => setTimeout(r, 300)); // paint
+    const text = await evaluate('document.body.innerText');
+    const { data } = await s('Page.captureScreenshot', { format: 'png' });
+    const png = Buffer.from(data, 'base64');
+    for (const f of shot.files) writeFileSync(join(out, f), png);
+    const pageErrors = [...errors, ...(await evaluate('window.__px.errors'))];
+    return { ...shot, ok: pageErrors.length === 0, clock: rode.clock, heard: rode.heard, text, error: pageErrors[0] ?? null, ms: Date.now() - t0 };
+  } catch (err) {
+    return { ...shot, ok: false, error: err.message, ms: Date.now() - t0 };
+  } finally {
+    await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+  }
+}
+
+/** Run `fn` over `items`, `n` at a time. */
+async function pool(items, n, fn) {
+  const out = [];
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) {
+      const k = i++;
+      out[k] = await fn(items[k]);
+    }
+  }));
+  return out;
+}
+
+/**
+ * Shoot the selected tasks.
+ * @param {{ids?: string[], out?: string, themes?: string[], bank?: string, chrome?: string|null, concurrency?: number}} o
+ */
+export async function shootAll({ ids, out = fileURLToPath(new URL('./out/', import.meta.url)), themes = THEMES, bank: bankFile, chrome = findChrome(), concurrency = 4 } = {}) {
+  if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was shot' };
+  const bank = loadBank(bankFile ? resolve(bankFile) : undefined);
+  const { tasks, skipped } = selectTasks(bank, ids);
+  mkdirSync(out, { recursive: true });
+  const t0 = Date.now();
+  const local = await serve();
+  const browser = await launch(chrome);
+  const cdp = await connect(browser.ws);
+  try {
+    const shots = await pool(shotPlan(tasks, themes), concurrency, (shot) => shoot(cdp, local.url, shot, out));
+    const m = manifest({ commit: await commitOf(), tasks, skipped, shots });
+    writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(m, null, 2)}\n`);
+    return { ok: shots.every((x) => x.ok), out, ms: Date.now() - t0, manifest: m };
+  } finally {
+    cdp.ws.close();
+    await browser.stop();
+    local.close();
+  }
+}
+
+async function commitOf() {
+  const { execFileSync } = await import('node:child_process');
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const args = process.argv.slice(2);
+  const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  const r = await shootAll({ ids: opt('--ids')?.split(','), out: opt('--out'), themes: opt('--themes')?.split(','), bank: opt('--bank') });
+  if (r.skipped) {
+    console.log(`pixel-eval skipped: ${r.skipped}.`);
+    process.exit(0);
+  }
+  for (const t of r.manifest.tasks) {
+    const ev = t.checks ? (t.checks.ok ? 'evidence on page' : `evidence missing: ${t.checks.missing.map((g) => g[0]).join('; ')}`) : '';
+    console.log(`${t.ok ? 'shot' : 'FAIL'}  ${t.file}  clock ${t.clock ?? '-'}  ${ev}${t.error ? `  ${t.error}` : ''}`);
+  }
+  for (const s of r.manifest.skipped) console.log(`skip  ${s.id}  ${s.why}`);
+  console.log(`${r.manifest.tasks.length} shots in ${r.ms} ms -> ${r.out}`);
+  process.exit(r.ok ? 0 : 1);
+}
