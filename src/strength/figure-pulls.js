@@ -32,9 +32,9 @@ export function pullMuscle(j, name, c = 'lime') {
   }
 }
 
-/** The lime marks for a card: rep cards only (not Set up, not Don't). */
+/** The lime marks for a card: rep cards only (not Set up, Finish or Don't). */
 export function paint(j, card, names) {
-  if (card === 'setup' || card === 'mistake') return [];
+  if (card === 'setup' || card === 'finish' || card === 'mistake') return [];
   return names.flatMap((m) => pullMuscle(j, m));
 }
 

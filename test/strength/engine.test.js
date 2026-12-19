@@ -83,3 +83,20 @@ test('the picture label on today\'s list names the two thumbnails', () => {
   assert.equal(thumbLabel(row), '1 Start, 2 Bottom');
   assert.equal(thumbLabel(flip), '1 Start, 2 Top');
 });
+
+const bench = MOVES['db-bench'];
+// the bench press with a Finish card: dumbbells to the chest, then the thighs, then sit up
+const fin = { ...bench, cards: { ...bench.cards, finish: { pose: bench.cards.bottom.pose, cues: bench.cards.bottom.cues } } };
+
+test('finish: an optional card after the rep and before the Don\'t, numbered 4, captioned with the move\'s finish words', () => {
+  assert.deepEqual(cardsOf(fin), ['setup', 'start', 'bottom', 'up', 'finish', 'mistake']);
+  assert.deepEqual(cardsOf(bench), CARDS, 'no finish card unless the move draws one');
+  assert.equal(badge(fin, 'finish'), '4');
+  assert.equal(title(fin, 'finish'), 'Finish');
+  assert.equal(caption(fin, 'finish'), bench.finish);
+  assert.deepEqual(sheetCards(fin).slice(4), ['4 Finish', '✕ Dumbbells drift over face']);
+  assert.ok(!scene(fin, 'finish').some((p) => p.c === 'lime'), 'the set is over: no working muscle');
+  assert.ok(scene(fin, 'finish').some((p) => p.k === 'text' && p.s === '4'));
+  assert.deepEqual(cardsOf({ ...flip, cards: { ...flip.cards, finish: fin.cards.finish } }), ['setup', 'start', 'top', 'down', 'finish', 'mistake']);
+  assert.deepEqual(steps(fin), steps(bench), 'the sheet already says how to finish');
+});

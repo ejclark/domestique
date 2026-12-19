@@ -4,6 +4,8 @@
  *   0 Set up, 1 Start, 2 Bottom, 3 Up, then the Don't card last;
  *   with starts: 'bottom' (rows, curls, raises: the rep begins low)
  *   0 Set up, 1 Start (the low pose), 2 Top, 3 Down, then Don't.
+ * A move may add a 4 Finish card (the safe way out after the last rep,
+ * captioned with its finish words) before the Don't card.
  * A card's verb / title words replace Up, Down or Top (a face pull reads
  * "Pull", "Arms out"), so every card says what the lifter does.
  * Each card is a 200 x 200 picture (title bar, figure, cues, arrows) over a
@@ -20,8 +22,8 @@ import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depth
 
 /** The default order (the rep starts at the top: squats, presses, hinges). */
 export const CARDS = ['setup', 'start', 'bottom', 'up', 'mistake'];
-export const BADGE = { setup: '0', start: '1', bottom: '2', up: '3', top: '2', down: '3', mistake: '✕' };
-const TITLE = { setup: 'Set up', start: 'Start', bottom: 'Bottom', top: 'Top' };
+export const BADGE = { setup: '0', start: '1', bottom: '2', up: '3', top: '2', down: '3', finish: '4', mistake: '✕' };
+const TITLE = { setup: 'Set up', start: 'Start', bottom: 'Bottom', top: 'Top', finish: 'Finish' };
 
 /** True when the move's rep begins at the bottom (starts: 'bottom'). */
 const low = (move) => move.starts === 'bottom';
@@ -31,9 +33,9 @@ export const farCard = (move) => (low(move) ? 'top' : 'bottom');
 export const backCard = (move) => (low(move) ? 'down' : 'up');
 /** The cards that play the rep when tapped. */
 export const repCards = (move) => ['start', farCard(move), backCard(move)];
-/** A move's cards, left to right. */
+/** A move's cards, left to right (a Finish card, the safe way out after the last rep, when drawn). */
 export function cardsOf(move) {
-  return ['setup', 'start', farCard(move), backCard(move), 'mistake'];
+  return ['setup', 'start', farCard(move), backCard(move), ...(move.cards.finish ? ['finish'] : []), 'mistake'];
 }
 /** Seconds of the rep's first half (start -> far end) and second half. */
 export const firstHalf = (move) => (low(move) ? move.tempo.up : move.tempo.down);
@@ -97,6 +99,7 @@ export function caption(move, id) {
     case 'bottom': return `How deep: ${move.depth}.`;
     case 'up': case 'top': return `${cap1(verbs(move).up)} in ${move.tempo.up} s: ${move.up}`;
     case 'down': return `${cap1(verbs(move).down)} in ${move.tempo.down} s: ${move.down}`;
+    case 'finish': return move.finish;
     case 'mistake': return `Fix: ${move.mistake.fix}.`;
     default: throw new Error(`unknown card ${id}`);
   }
@@ -182,7 +185,7 @@ export function scene(move, id, { mode = 'full' } = {}) {
   if (card.behind && t === null) P.push(...card.behind(j));
   P.push(...move.kit(j, key));
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...f.nearLeg);
-  if (!mist && key !== 'setup') for (const m of move.muscles) P.push(...muscle(j, m)); // muscles work in the rep, not the set-up
+  if (!mist && key !== 'setup' && key !== 'finish') for (const m of move.muscles) P.push(...muscle(j, m)); // muscles work in the rep, not the set-up or the way out
   P.push(...hold.near, ...f.nearArm);
   if (mist) for (const part of move.mistake.parts) P.push(...fault(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));

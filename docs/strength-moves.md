@@ -29,7 +29,7 @@ export default {
   setup: 'Stand a long stride ... laces on the bench.', // 0 Set up caption
   depth: 'back knee just above the floor',         // 2 Bottom caption: "How deep: ..."
   up: 'push the floor away through the front heel and stand tall.', // 3 Up caption
-  finish: '...', perSide: '...',                   // optional, sheet words only
+  finish: '...', perSide: '...',                   // optional sheet words; finish also captions cards.finish
   mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
   supports: [{ x0: 6, x1: 70, y: 140 }],           // surfaces a foot may stand on besides the floor
   sources: [],                                     // ids in sources.js; [] = standard coaching cues
@@ -43,6 +43,7 @@ export default {
     bottom: { pose: bottomPose, depthAt: { x0: 64, x1: 104, y: 177 }, cues: [...] },
     up: { pose: blend(start, bottomPose, 0.45), ghost: 'bottom', cues: [...],
       arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }] },   // must say up tempo
+    finish: { pose: dbsOnThighs, cues: [...] },    // optional 4 Finish: the safe way out after the last rep
     mistake: { pose: wrongPose },                  // title = fault, caption = "Fix: ..."
   },
 };

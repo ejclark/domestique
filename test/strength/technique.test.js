@@ -67,6 +67,7 @@ test('set-up, depth, the way up and the fix are in words, and every caption fits
     assert.ok(m.cards[farCard(m)].depthAt, `${id}: the ${farCard(m)} card marks the depth`);
     assert.ok(m.up.length > 10, `${id} up`);
     assert.ok(m.cards.start.say, `${id} start words`);
+    if (m.cards.finish) assert.ok(m.finish?.length > 20, `${id}: a Finish card needs finish words`);
     for (const c of cardsOf(m)) assert.ok(wrap(caption(m, c), CAP_CHARS).length <= CAP_LINES, `${id} ${c}: "${caption(m, c)}" fits ${CAP_LINES} lines`);
   }
 });
@@ -157,6 +158,7 @@ test('lime marks only muscles the library says the lift works, never on the set-
     for (const m of MOVES[id].muscles) assert.ok([...ex.muscles, ...ex.also].includes(m), `${id}: ${m}`);
     assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'lime'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
     assert.ok(!scene(MOVES[id], 'setup').some((p) => p.c === 'lime'), `${id} set-up has no lime`);
+    if (MOVES[id].cards.finish) assert.ok(!scene(MOVES[id], 'finish').some((p) => p.c === 'lime'), `${id} finish has no lime`);
   }
 });
 
