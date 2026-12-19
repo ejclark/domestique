@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4699eb1",
+    "at": "2026-12-19T19:57:48.492Z",
+    "run": "50532747227",
+    "note": "Log 2 sparks from the today-first strength screen (P-87, P-88). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "02cabfe",
     "at": "2026-12-19T19:57:10.266Z",
     "run": "50532689900",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:27:43.182Z",
     "run": "50529714848",
     "note": "Keep status and countdown colours by day; spell out the hold. Look at screens: focus, focus (night), rest, rest (night)."
-  },
-  {
-    "sha": "13f6b54",
-    "at": "2026-12-19T19:23:29.140Z",
-    "run": "50529239595",
-    "note": "Ease to a number near max; direction first; countdown biggest. Look at screens: focus, rest, stopped, settings; voice: 204 spoken lines differ in 12 rides (voice-diff.md)."
   }
 ]
