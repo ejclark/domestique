@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e2395f1",
+    "at": "2026-12-19T19:42:10.070Z",
+    "run": "50531224632",
+    "note": "Add lesson: pick the ADR number after the last rebase. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "dc9b69e",
     "at": "2026-12-19T19:41:02.178Z",
     "run": "50531087315",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:50:41.024Z",
     "run": "50525951218",
     "note": "Log 12 sparks from round 6 riders and the two fix streams. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "f585559",
-    "at": "2026-12-19T18:47:48.701Z",
-    "run": "50525577529",
-    "note": "Say what to ride by when a sensor drops or heart rate nears max. Look at screens: focus; voice: 139 spoken lines differ in 8 rides (voice-diff.md)."
   }
 ]
