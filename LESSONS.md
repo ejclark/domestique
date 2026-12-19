@@ -156,3 +156,6 @@ The bail line made flagged moves' cards three caption lines taller, and the PNG 
 I logged ten sparks, then pulled: another builder had appended P-150..P-152 meanwhile, so `metrics/findings.jsonl` conflicted and my ids clashed (the audit doc and commit message named them too). Rule: log sparks and findings after the last `git pull --rebase`, right before the push; on a findings conflict keep main's lines, rerun `spark.mjs` for yours (never renumber by hand), and grep docs and the message for the old ids.
 ## A new file nobody staged (Dec 19, parts state words)
 `git commit -a` stages changes to tracked files only. The vocabulary commit imported a brand-new src/state-words.js that stayed untracked, so every local test passed (the file was on disk) while main could not load it; the deploy gate held the site. Run the tests on a clean checkout (`git worktree add /tmp/clean HEAD`) or refuse to push with untracked files under src/, test/ and tools/.
+
+## A stash pop can conflict silently inside a chained command (Dec 19, loop board)
+`git stash; git pull --rebase; git stash pop; git add; git commit` committed `metrics/loops.jsonl` with merge markers, and the full test run passed because nothing parses the metrics files. Check `git diff --check` (or grep for `^<<<<<<<`) before committing after a stash pop, and stop the chain on a non-zero pop.
