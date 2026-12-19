@@ -277,5 +277,20 @@ export function storyHtml(rows, ftp, maxHr = 0) {
   return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
     + rideSvg(rows, ftp, maxHr)
     + `<p class="st-key">${free ? '' : '<span><i class="st-box-k"></i>target</span>'}<span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones (the one you're in is lit)</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
-    + `<ol class="st-list">${rows.map(row).join('')}</ol>`;
+    + `<ol class="st-list">${feed(rows).map((r) => (r === DIVIDER ? '<li class="st-div">Still to come</li>' : row(r))).join('')}</ol>`;
+}
+
+const DIVIDER = Symbol('still to come');
+
+/**
+ * The order the rows read in: like a feed, newest on top (Eric, Dec 19:
+ * "most recent intervals are at the top of the stack"). The one under way,
+ * then the finished ones newest first, then what's still to come, in order.
+ * @param {object[]} rows in ride order
+ */
+export function feed(rows) {
+  const now = rows.filter((r) => r.state === 'now');
+  const done = rows.filter((r) => r.state === 'done').reverse();
+  const next = rows.filter((r) => r.state === 'next');
+  return [...now, ...done, ...(next.length ? [DIVIDER, ...next] : [])];
 }

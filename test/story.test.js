@@ -85,3 +85,11 @@ test('a free ride tells its story ten minutes at a time, by engine', async () =>
   assert.match(html, /12:00 so far/);
   assert.doesNotMatch(html, /ON TARGET|target /); // no plan, so no verdicts to chase
 });
+
+test('the list reads like a feed: the one under way, then newest finished first, then still to come', async () => {
+  const { feed } = await import('../src/story.js');
+  const rows = [{ name: 'a', state: 'done' }, { name: 'b', state: 'done' }, { name: 'c', state: 'now' }, { name: 'd', state: 'next' }, { name: 'e', state: 'next' }];
+  const order = feed(rows).map((r) => (typeof r === 'symbol' ? '|' : r.name));
+  assert.deepEqual(order, ['c', 'b', 'a', '|', 'd', 'e']);
+  assert.deepEqual(feed(rows.slice(0, 2)).map((r) => r.name), ['b', 'a']); // ride over: newest first, nothing to come
+});

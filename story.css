@@ -176,3 +176,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .zb .zb-heading line { stroke: var(--strong); stroke-width: 2.5; }
 .zb .zb-heading path { fill: var(--strong); }
 .zb .zb-story { fill: var(--strong); font-weight: 700; }
+.story .st-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); }
