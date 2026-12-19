@@ -1,0 +1,78 @@
+# End-to-end tests without the owner in the loop
+
+Eric, Dec 19: "We need a more effective way to enable you to connect and
+perform e2e tests." The intervals.icu slice stalled on screenshots from his
+phone, password forms and a busy shared browser. This is the kit that
+replaces them.
+
+## One command
+```sh
+npm run e2e                                                  # this checkout, local server
+npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
+npm run e2e -- --only icu                                    # scenarios matching "icu"
+```
+Headless Chrome, a fresh empty profile per scenario, all side by side
+(~15 s, the demo ride is the long pole). No packages: `tools/e2e/run.mjs`
+drives Chrome over the DevTools protocol with Node's own WebSocket. Without
+Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
+
+| Scenario | What it proves |
+|---|---|
+| first run | a new rider's start screen: steps, preflight line, Simulate |
+| demo ride | `?smoke=1` rides the demo to the summary (`src/smoke.js`) |
+| icu connect (mock) | Settings → intervals.icu reads the fixture account, the table shows it, no request reaches intervals.icu, Copy diagnostics gives a clean blob |
+| icu refused (mock) | a turned-down key says so in words |
+
+Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,
+against a local server and the live site) and from any session with Chrome.
+Not on deploy: push-to-live stays under ~40 s, and the post-deploy smoke
+(`tools/smoke/check.mjs`) already rides the demo on every ship.
+
+## Mock mode: `?mock=icu`
+`src/mock.js` answers every intervals.icu call from `test/fixtures/icu/`
+before the network, so any key typed is never sent (even a real saved one).
+Scenarios: `icu` (full account), `icu-empty` (no curve, no rides),
+`icu-401` (key refused). Fixture dates move forward with today. A corner
+label says "Mock data" so a screenshot is never mistaken for a real account.
+Works on the live site too (the build ships the fixtures). In a real
+browser, press Forget key afterwards: the fake key stays in that profile.
+
+## Fixtures and the drift check
+- `test/fixtures/icu/*.json`: athlete (cycling FTP 230 W, threshold heart
+  rate 165), 42-day and 1-year power curves, a year of activities (one
+  Strava copy of a Garmin ride, one Strava-only ride). Fake values only.
+  `test/icu-fixtures.test.js` fails on anything key-, id- or e-mail-shaped.
+- `tools/icu-contract/fields.mjs`: the fields `src/icu.js` reads, with types.
+  When icu.js reads a new field, add it there and to the fixture together.
+- `tools/icu-contract/shape.mjs`: compares the live answers' keys and types
+  with those fields (values never printed). Runs in `icu-contract.yml` after
+  the Ride coach contract check, once the repo secrets are set.
+
+## Copy diagnostics
+Settings, under the intervals.icu block. Copies JSON: build, user agent,
+screen, Bluetooth/speech/wake-lock support, mode, FTP, max and threshold
+heart rate, cue interval, mock scenario, whether a key is saved, the last
+read (presence and counts, no values) and each intervals.icu call since the
+page opened (path with `{id}`, status, ms, field shapes). Every string is
+redacted for key, athlete-id and e-mail patterns (`src/shape.js`). Ask the
+owner to paste it instead of sending screenshots.
+
+## Browser hygiene
+- Prefer `npm run e2e` (headless, throwaway profile) over the shared remote
+  browser. Use the shared browser only for what headless can't do.
+- A session that opens a shared browser window closes it when done and never
+  holds one idle.
+- One window is always left free for the owner's sign-ins.
+- Never type the owner's password or key anywhere; mock mode needs neither.
+
+## Would a dedicated test intervals.icu account help?
+Yes, modestly. Creating it is the owner's step (an account is his to open).
+1. Mock mode already covers the app's whole read path; a test account adds
+   what fixtures can't: real CORS from a browser page, real auth refusals,
+   rate limits, and new fields intervals.icu adds before we model them.
+2. Its key could live in repo secrets for nightly e2e against the real API
+   (`?mock` off), without ever touching his own rides or health data.
+3. We could seed it with known rides (FIT uploads) and assert exact FTP
+   dates, curve values and Strava-copy counts end to end.
+4. Writes (future: pushing a planned workout) could be tested safely there.
+5. Until then: mock mode for e2e, the drift check on his account for honesty.

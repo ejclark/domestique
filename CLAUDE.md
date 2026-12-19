@@ -50,6 +50,15 @@ Test-first: write the rider's question and answer key as a failing test in
 it), build until it passes, then check the live page in both coaching modes
 (power and heart rate), day and night.
 
+## End-to-end and the browser
+`npm run e2e` (headless Chrome, ~15 s): first run, demo ride, intervals.icu
+connect in mock mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never
+a real key), diagnostics. Settings → Copy diagnostics gives a no-secrets blob
+to ask for instead of screenshots. Details: `docs/e2e.md`.
+- Prefer headless runs over the shared remote browser.
+- If you open a shared browser window, close it when done; never hold one idle.
+- Always leave one window free for the owner's sign-ins.
+
 ## Push rule (many builders push to main at once)
 ```sh
 git pull --rebase origin main && npm test && git push origin HEAD:main
