@@ -4,7 +4,7 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
-import { BANDS, DEFAULT_KIT, perSide } from './library.js';
+import { BANDS, DEFAULT_KIT, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -25,7 +25,7 @@ export function weightText(step) {
 export function startText(step, kit = DEFAULT_KIT) {
   if (step.load === 'ez') return `Start: ${step.weight} lb total (${barPlates(step.weight, kit)})`;
   if (step.load === 'plates') {
-    const used = step.weight ? perSide(step.weight / 2, kit.plates) : [];
+    const used = step.weight ? perSide(step.weight / 2, kit.plates ?? PLATES) : [];
     return used?.length ? `Start: ${used.join(' + ')} lb on each peg` : `Start: ${weightText(step)}`;
   }
   return `Start: ${weightText(step)}`;
@@ -39,7 +39,7 @@ export function startText(step, kit = DEFAULT_KIT) {
 function barPlates(total, kit) {
   const side = (total - (kit.ezBar ?? 20)) / 2;
   if (side <= 0) return 'empty bar';
-  const used = perSide(side, kit.plates);
+  const used = perSide(side, kit.plates ?? PLATES);
   return used ? `bar + ${used.join(', ')} a side` : 'bar + plates';
 }
 

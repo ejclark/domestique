@@ -91,3 +91,9 @@ test('P-197: picture start lines spell out the EZ-bar total and the plates on ea
   assert.ok(long.size < 11 && long.size * 0.6 * 44 <= 184, 'a long line shrinks to fit the 200-wide card');
   assert.equal(startLine('Start: 15 lb each hand').size, 11);
 });
+
+test('P-197: a saved kit without a plates list still gets plate words', async () => {
+  const { startText } = await import('../../src/strength/words.js');
+  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: 30 lb total (bar + 5 a side)');
+  assert.equal(startText({ load: 'plates', weight: 10 }, {}), 'Start: 5 lb on each peg');
+});
