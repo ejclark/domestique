@@ -10,6 +10,7 @@
  * - lime(): wraps a card's extra marks so the working muscle shows on the
  *   Start, Bottom and Up cards (never Set up or the Don't card).
  * - lyingFloor(): a pose lying on the floor, knees up, feet flat.
+ * - flareFromAbove(): an inset seen from above, for flared elbows.
  *
  * Every mark is a figure.js primitive in a theme color.
  */
@@ -52,4 +53,25 @@ export function lyingFloor(near, far, more = {}) {
     arms: { near: arm(near, -1), far: arm(far, -1) },
     ...more,
   };
+}
+
+/**
+ * A small view from above of a lifter lying on their back (head up the
+ * card), for faults that only show from above: elbows flared out to the
+ * sides (amber) over elbows tucked by the ribs (ghost). Top-left corner
+ * at (x, y), 72 x 92.
+ */
+export function flareFromAbove(x, y) {
+  const cx = x + 36;
+  const sh = y + 34;
+  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
+  const P = [{ k: 'rect', x, y, w: 72, h: 92, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  for (const s of [-1, 1]) P.push(cap([cx + s * 9, sh], [cx + s * 15, sh + 24], 6, 'ghost'), cap([cx + s * 15, sh + 24], [cx + s * 4, sh + 14], 5, 'ghost'));
+  P.push(cap([cx, sh + 2], [cx, sh + 34], 20, 'body'), { k: 'circle', at: [cx, sh - 12], r: 7, c: 'body' });
+  for (const s of [-1, 1]) {
+    P.push(cap([cx + s * 9, sh], [cx + s * 28, sh + 2], 6, 'body'), cap([cx + s * 28, sh + 2], [cx + s * 6, sh + 6], 5, 'body'));
+    P.push({ k: 'circle', at: [cx + s * 28, sh + 2], r: 5, c: 'amber' });
+  }
+  P.push({ k: 'text', at: [cx, y + 87], s: 'from above', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  return P;
 }

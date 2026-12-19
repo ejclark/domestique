@@ -77,3 +77,23 @@ test('floor presses: back on the floor, the upper arm rests on it at the bottom,
     assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3, `${id}: wrist stacked over the elbow`);
   }
 });
+
+test('close-grip press: dumbbells touch the lower chest with the elbows tucked; the flare shows from above', () => {
+  const b = J('close-press', 'bottom');
+  assert.ok(b.near.elbow[0] < b.shoulder[0] - 20, 'elbow tucked toward the hips, not out level with the shoulder');
+  assert.ok(b.near.wrist[1] > b.shoulder[1] - 24, 'dumbbells down at the chest');
+  const p = scene(MOVES['close-press'], 'mistake');
+  assert.ok(p.some((x) => x.k === 'text' && x.s === 'from above'), 'view-from-above inset');
+});
+
+test('kickback: hinged with the upper arm high and still; only the forearm swings; the Don\'t drops the elbow', () => {
+  const s = J('kickback', 'start');
+  const b = J('kickback', 'bottom');
+  const u = J('kickback', 'up');
+  assert.ok(dist(b.near.elbow, u.near.elbow) < 3 && dist(b.near.elbow, s.near.elbow) < 6, 'the elbow stays put through the rep');
+  assert.ok(b.near.elbow[1] < b.hip[1] - 10, 'elbow up by the side, above the hips');
+  assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3, 'forearm hangs straight down at the bottom');
+  assert.ok(dist(s.shoulder, s.near.wrist) > 52 && s.near.wrist[0] < s.hip[0], 'arm straight back past the hip at the top');
+  const m = J('kickback', 'mistake');
+  assert.ok(m.near.elbow[1] > b.near.elbow[1] + 15, 'the Don\'t card drops the elbow');
+});
