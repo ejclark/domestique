@@ -34,6 +34,7 @@ export const SPECS = [
     reads: ['live.power', 'live.powerTrend', 'target.power', 'rider.ftp'],
     value: (d) => d.live.power, band: (d) => d.target.power, scale: (d) => [0, Math.round(d.rider.ftp * 1.5)],
     trend: (d) => ({ delta: d.live.powerTrend, unit: 'W', over: '10 s' }),
+    act: { under: 'push', over: 'ease off' }, lost: { what: 'power', fix: 'Check the power meter is awake and paired.' },
     zones: { table: POWER_ZONES, anchor: (d) => d.rider.ftp },
   },
   {
@@ -41,12 +42,14 @@ export const SPECS = [
     reads: ['live.hr', 'live.hrTrend', 'target.hr', 'rider.maxHr'],
     value: (d) => d.live.hr, band: (d) => d.target.hr, scale: (d) => [Math.round(d.rider.maxHr * 0.5), d.rider.maxHr],
     trend: (d) => ({ delta: d.live.hrTrend, unit: 'bpm', over: '30 s' }),
+    act: { under: 'push', over: 'ease off' }, lost: { what: 'heart rate', fix: 'Check the heart-rate strap is on and paired.' },
     zones: { table: HR_ZONES, anchor: (d) => d.rider.maxHr },
   },
   {
     id: 'gauge.cadence', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm', focus: true,
     reads: ['live.cadence', 'target.cadence'],
     value: (d) => d.live.cadence, band: (d) => d.target.cadence, scale: () => [40, 130],
+    act: { under: 'spin faster', over: 'spin slower' }, lost: { what: 'cadence', fix: 'Check the cadence sensor is paired.' },
   },
   {
     id: 'gauge.hrv', title: 'HRV last night', question: 'Has my body recovered overnight?', m: 'plain', unit: 'ms', line: 'recovery',
@@ -123,13 +126,24 @@ export function scaleFor(spec, d, band) {
   return [Math.max(abs[0], Math.round(band[0] - m)), Math.min(abs[1], Math.round(band[1] + m))];
 }
 
-/** The state and words for a gauge from its view. */
-function judge(spec, d) {
+/**
+ * The state and words for a gauge from its view. Live sensors that stop
+ * reporting are 'lost' (red, the brand's sensor-lost colour) and say so by
+ * name; live gauges add the action to the gap ("17 W under: push"), since
+ * amber alone doesn't say which way (blind round 1, Dec 19).
+ */
+export function judge(spec, d) {
   if (spec.say) return spec.say(d);
   const v = spec.value(d);
   const band = spec.band(d);
-  return { state: stateOf(v, band), words: stateWords(v, band, { unit: spec.unit, ...spec.words }) };
+  const state = stateOf(v, band);
+  if (state === 'missing' && spec.lost) return { state: 'lost', words: `no ${spec.lost.what} reading` };
+  const words = stateWords(v, band, { unit: spec.unit, ...spec.words });
+  return { state, words: spec.act?.[state] ? `${words}: ${spec.act[state]}` : words };
 }
+
+/** The next step when a live sensor is lost. */
+const fix = (spec, j) => (j.state === 'lost' ? `<span class="pt-fix">${esc(spec.lost.fix)}</span>` : '');
 
 /** "target 180–200 W", or the normal range in words. */
 function bandWords(spec, band) {
@@ -157,7 +171,7 @@ function bar(spec) {
     const mark = Number.isFinite(v) ? `<rect class="pt-marker" x="${(x(v) - 3).toFixed(1)}" y="1" width="6" height="26" rx="3"/>` : '';
     const fill = !band && Number.isFinite(v) ? `<rect class="pt-fill" x="2" y="10" width="${(x(v) - 2).toFixed(1)}" height="8" rx="4"/>` : '';
     const svg = `<svg class="pt-svg" viewBox="0 0 300 28" aria-hidden="true"><rect class="pt-track" x="2" y="10" width="296" height="8" rx="4"/>${bandRect}${fill}${mark}</svg>`;
-    return wrap(spec, 'bar', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${svg}${bandWords(spec, band)}`);
+    return wrap(spec, 'bar', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${svg}${bandWords(spec, band)}${fix(spec, j)}`);
   };
 }
 
@@ -181,7 +195,7 @@ function arc(spec) {
     const fillArc = !band && Number.isFinite(v) && at(v, scale) > 0 ? `<path class="pt-fill-arc" d="${path(0, at(v, scale), 80)}"/>` : '';
     const dot = Number.isFinite(v) ? (([cx, cy]) => `<circle class="pt-marker" cx="${cx}" cy="${cy}" r="9"/>`)(pt(at(v, scale), 80)) : '';
     const svg = `<svg class="pt-svg" viewBox="0 0 200 108" aria-hidden="true"><path class="pt-track-arc" d="${path(0, 1, 80)}"/>${bandArc}${fillArc}${dot}</svg>`;
-    return wrap(spec, 'arc', j, size, `${head(spec, j, ctx)}<span class="pt-dial">${svg}<span class="pt-in">${number(spec, v, ctx, size)}</span></span><span class="pt-row">${bandWords(spec, band)}${trend(spec, d, ctx)}</span>`);
+    return wrap(spec, 'arc', j, size, `${head(spec, j, ctx)}<span class="pt-dial">${svg}<span class="pt-in">${number(spec, v, ctx, size)}</span></span><span class="pt-row">${bandWords(spec, band)}${trend(spec, d, ctx)}</span>${fix(spec, j)}`);
   };
 }
 
@@ -190,7 +204,7 @@ function plain(spec) {
   return (d, ctx, { size = 'big' } = {}) => {
     const v = spec.value(d);
     const j = judge(spec, d);
-    return wrap(spec, 'number', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${bandWords(spec, spec.band(d))}`);
+    return wrap(spec, 'number', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${trend(spec, d, ctx)}</span>${bandWords(spec, spec.band(d))}${fix(spec, j)}`);
   };
 }
 
@@ -206,7 +220,7 @@ function ladder(spec) {
     const [b0, b1] = band ? [zoneIndex(band[0], anchor, table), zoneIndex(band[1], anchor, table)] : [-1, -2];
     const cells = table.map((z, i) => `<span class="pt-cell${i === zi ? ' pt-lit' : ''}${i >= b0 && i <= b1 ? ' pt-in-band' : ''}" data-z="${i + 1}">Z${i + 1}</span>`).join('');
     const where = zi >= 0 ? `<span class="pt-zone">Z${zi + 1} ${esc(table[zi].name)}</span>` : '';
-    return wrap(spec, 'ladder', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${where}</span><span class="pt-cells">${cells}</span>${bandWords(spec, band)}`);
+    return wrap(spec, 'ladder', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}${where}</span><span class="pt-cells">${cells}</span>${bandWords(spec, band)}${fix(spec, j)}`);
   };
 }
 

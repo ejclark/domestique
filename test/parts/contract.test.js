@@ -83,7 +83,7 @@ test('"Is that dash a zero?" With no reading a gauge shows a dash and says so, n
       const html = draw(p.id, mockData('missing'), { variant: name });
       assert.match(html, /<b>–<\/b>/, `${p.id} ${name}`);
       assert.doesNotMatch(html, /<b>0<\/b>/, `${p.id} ${name}`);
-      assert.match(html, /class="pt-state[^"]*" data-state="missing"/, `${p.id} ${name} names the missing reading`);
+      assert.match(html, /class="pt-state[^"]*" data-state="(missing|lost)"/, `${p.id} ${name} names the missing reading`);
     }
   }
 });
@@ -115,6 +115,29 @@ test('the coached metric leads: coaching by heart rate puts heart rate first and
   const html = draw('cluster.effort-now', mockData('over'), {});
   assert.ok(html.indexOf('data-part="gauge.hr"') < html.indexOf('data-part="gauge.power"'));
   assert.match(html, /pt-big" data-part="gauge\.hr"/);
+});
+
+test('"My strap died: does it look like it still works?" A lost live sensor says which one in red-state words, greys the graphic and gives the next step', () => {
+  for (const [id, what] of [['gauge.power', 'power'], ['gauge.hr', 'heart rate'], ['gauge.cadence', 'cadence']]) {
+    for (const name of Object.keys(CATALOG[id].variants)) {
+      const html = draw(id, mockData('missing'), { variant: name });
+      assert.match(html, new RegExp(`data-state="lost">no ${what} reading<`), `${id} ${name}`);
+      assert.match(html, /class="pt-fix">Check the [^<]+ paired\.</, `${id} ${name}`);
+    }
+  }
+  assert.doesNotMatch(draw('gauge.sleep', mockData('missing'), {}), /data-state="lost"/, 'recovery data missing is not a lost sensor');
+});
+
+test('"Under or over: which way do I go?" Live gaps carry the action: push, ease off, spin faster', () => {
+  assert.match(draw('gauge.power', mockData('under'), {}), />17 W under: push</);
+  assert.match(draw('gauge.power', mockData('over'), {}), />38 W over: ease off</);
+  assert.match(draw('gauge.cadence', mockData('under'), {}), />9 rpm under: spin faster</);
+  assert.match(draw('gauge.power', mockData('on'), {}), />on target</);
+});
+
+test('"Is ▲ 4 W an order?" The trend is hidden by default and comes back only as a pick', () => {
+  assert.doesNotMatch(draw('gauge.power', mockData('on'), {}), /pt-trend/);
+  assert.match(draw('gauge.power', mockData('on'), { picks: { 'atom.trend': 'words' } }), /up 4 W in 10 s/);
 });
 
 test('mock states are the four the gallery promises', () => {

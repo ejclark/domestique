@@ -10,6 +10,7 @@
  *   ?picks=<json>                        start from these picks (not saved)
  *   ?theme=day|night                     (read by parts.html)
  *   ?bare                                pieces only, no intro (pictures)
+ *   ?variants=bar,arc                    only those variant columns
  *
  * galleryHtml is pure (test/parts/page.test.js); the rest wires the DOM.
  */
@@ -28,7 +29,7 @@ const LEVEL_NAMES = { atom: 'Atoms: single marks', gauge: 'Gauges: one metric an
 export function readOptions(search) {
   const q = new URLSearchParams(search);
   const list = (k) => (q.get(k) ? q.get(k).split(',').map((s) => s.trim()).filter(Boolean) : null);
-  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare') };
+  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare'), variants: list('variants') };
 }
 
 /** The pieces to show, in level order. */
@@ -50,7 +51,7 @@ function column(p, name, picks, states) {
 
 /**
  * The gallery's HTML for some pieces and picks.
- * @param {{only?: string[]|null, level?: string|null, states?: string[]|null}} opts
+ * @param {{only?: string[]|null, level?: string|null, states?: string[]|null, variants?: string[]|null}} opts
  * @param {Record<string, string>} picks
  */
 export function galleryHtml(opts, picks) {
@@ -60,7 +61,7 @@ export function galleryHtml(opts, picks) {
     lastLevel = p.level;
     const reads = readsOf(p, CATALOG);
     const chips = reads.length ? `<ul class="gal-reads" aria-label="Data it reads">${reads.map((k) => `<li title="${esc(DATA[k].what)} (${esc(DATA[k].unit)}), from ${esc(DATA[k].from)}">${esc(k)}</li>`).join('')}</ul>` : '';
-    const cols = Object.keys(p.variants).map((name) => column(p, name, picks, opts.states)).join('');
+    const cols = Object.keys(p.variants).filter((v) => !opts.variants || opts.variants.includes(v)).map((name) => column(p, name, picks, opts.states)).join('');
     return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}</h2><p class="gal-q">${esc(p.question)}</p>${chips}<div class="gal-cols">${cols}</div></section>`;
   }).join('');
 }

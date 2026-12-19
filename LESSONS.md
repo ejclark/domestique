@@ -90,3 +90,6 @@ A rest ridden 7 W over its ceiling never got a word: power noise dipped to 110 W
 
 ## Two renders of the same commit aren't pixel-identical (Dec 19, deploy shots)
 The first deploy-shots runs kept "changed" screens the commit never touched: a spinner mid-turn, then, with animations frozen, still 2-7k faint pixels (text edges, a hairline divider) from sub-pixel layout. Rule: any pixel comparison gets a control run (same commit both sides, must keep nothing) before its results are trusted, and keeps a pair only on a visible change, not any change.
+
+## A file name told blind riders the answer (Dec 19, parts)
+The first blind prompts pointed at images named `arc-over.png`; caught before any rider ran. Rule: anything a blind rider can read (paths, alt text, captions) is part of the test; give images opaque names and keep the key in a file they're never shown.

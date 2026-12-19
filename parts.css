@@ -26,11 +26,13 @@
 .pt-chip[data-state="on"] { background: var(--ok); }
 .pt-chip[data-state="under"], .pt-chip[data-state="over"] { background: var(--warn); color: var(--on-warn); }
 .pt-chip[data-state="plan"] { background: var(--accent); color: var(--on-accent); }
+.pt-chip[data-state="lost"] { background: var(--bad); color: var(--on-warn); }
 .pt-chip[data-state="missing"], .pt-chip[data-state="none"] { background: transparent; color: var(--muted); border: 1px solid var(--rule); }
 .pt-text[data-state="on"], .pt-dot[data-state="on"] { color: var(--ok); }
 .pt-text[data-state="under"], .pt-text[data-state="over"], .pt-dot[data-state="under"], .pt-dot[data-state="over"] { color: var(--warn); }
 .pt-text[data-state="plan"], .pt-dot[data-state="plan"] { color: var(--accent); }
 .pt-text[data-state="missing"], .pt-dot[data-state="missing"] { color: var(--muted); }
+.pt-text[data-state="lost"], .pt-dot[data-state="lost"] { color: var(--bad); }
 .pt-dot { display: inline-flex; align-items: center; gap: 6px; }
 .pt-dot i { width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
 .pt-trend { font: 600 15px var(--font-num); color: var(--muted); }
@@ -111,3 +113,5 @@
 .pt-share { display: flex; flex-direction: column; gap: 2px; }
 .pt-share .pt-fill { fill: var(--power); }
 .pt-share.pt-chase .pt-zone { color: var(--strong); font-weight: 700; }
+.pt-fix { font: 700 15px var(--font-text); color: var(--strong); }
+.pt-gauge[data-state="lost"] .pt-svg, .pt-gauge[data-state="lost"] .pt-cells, .pt-gauge[data-state="lost"] .pt-target { opacity: 0.3; }

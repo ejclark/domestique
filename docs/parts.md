@@ -1,0 +1,38 @@
+# Parts: metric displays as LEGO pieces
+
+Why and the shape: `docs/adr/0011-metric-parts-library.md`. Gallery: `parts.html`.
+
+## Add a metric
+Add a spec to `SPECS` in `src/part-gauges.js`: id, title, the rider question,
+`reads` (keys from `DATA` in `src/parts.js`; add a key there first, with its
+unit, meaning, producing module and product line), and `value`, `band`,
+`scale` from those keys. Optional: `words` (what under/over mean here),
+`act` (live gaps: "push"), `lost` (live sensor: what and the fix), `focus`
+(zoom to the band), `zones` (adds the zone ladder). It gets every gauge
+variant and shows in the gallery. `npm test` checks it reads exactly what it
+declares, renders in every state with words, and writes no colour.
+
+## Add a variant
+A new function beside `bar`/`arc` in `src/part-gauges.js` (every metric gets
+it), or a new entry under a cluster's or atom's `variants`. Clusters draw
+children only through `ctx.slot`, atoms through `ctx.atom`, so a pick at any
+level shows everywhere.
+
+## Crystallise a winner
+The owner taps Pick, copies the line (`parts-picks v1 {...}`) and pastes it.
+Set that piece's `default` to the picked variant; stored picks that match a
+default fold away by themselves (`src/part-picks.js`).
+
+## Pictures and blind riders
+`node tools/parts/shoot.mjs <dir> name:only=gauge.power&states=under&bare&variants=arc:560:412`
+(needs Chrome; set `CHROME=`). Give images to riders under opaque names: a
+file called `arc-over.png` tells them the answer.
+
+## Results so far (Dec 19)
+- Round 1, 4 riders, power gauge: every variant read right in every state with
+  data; rank followed the state, not the variant. Shared atoms were the
+  problem: 4 of 4 read the trend arrow as an order, and no-data gave no next
+  step. Trend now hidden by default; live gaps carry the action; a lost
+  sensor is red, named, greyed, with the fix.
+- Round 2, 2 fresh riders, night and day: 6 of 6 right, no-data ease 4-5
+  (was 2-4). Open: gaps count from the band edge (P-20).

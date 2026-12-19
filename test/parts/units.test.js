@@ -116,6 +116,7 @@ test('gallery options narrow to pieces, a level and states', () => {
   assert.equal(o.picks, '{}');
   assert.equal(o.bare, false);
   assert.equal(readOptions('?bare').bare, true);
+  assert.equal((galleryHtml({ only: ['gauge.power'], variants: ['arc'] }, {}).match(/class="gal-col"/g) ?? []).length, 1, 'one variant column');
   assert.deepEqual(piecesFor(o).map((p) => p.id), ['gauge.power', 'cluster.bests']);
   assert.ok(piecesFor({ level: 'screen' }).every((p) => p.level === 'screen'));
   const one = galleryHtml({ only: ['gauge.power'], states: ['missing'] }, {});

@@ -26,6 +26,7 @@ const STATES = [
   { state: 'under', words: '18 W under' },
   { state: 'over', words: '12 W over' },
   { state: 'missing', words: 'no reading' },
+  { state: 'lost', words: 'no power reading' },
 ];
 
 /** @type {Record<string, object>} */
@@ -66,9 +67,15 @@ export const ATOMS = {
     level: 'atom',
     title: 'Trend',
     question: 'Which way is it going?',
-    default: 'arrow',
+    default: 'none',
     samples: [{ delta: 14, unit: 'W', over: '10 s' }, { delta: -6, unit: 'bpm', over: '30 s' }, { delta: 0, unit: 'W', over: '10 s' }, { delta: null, unit: 'W', over: '10 s' }],
     variants: {
+      none: {
+        // Blind round 1 (Dec 19): 4 of 4 riders read "▲ 4 W" as an order or a
+        // second gap ("add 4?", "9 or 17?"). Off by default; a pick brings it back.
+        label: 'Hidden',
+        render: () => '',
+      },
       arrow: {
         label: 'Arrow and amount',
         render: ({ delta, unit }) => (Number.isFinite(delta) ? `<span class="pt-trend">${delta > 0 ? '▲' : delta < 0 ? '▼' : '▶'} ${fmt(Math.abs(delta))} ${esc(unit)}</span>` : ''),
