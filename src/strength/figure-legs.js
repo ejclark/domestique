@@ -79,3 +79,70 @@ export function ghostPose(pose) {
   const g = body(joints(pose), { tone: 'ghost' });
   return [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...g.nearArm];
 }
+
+/**
+ * A small front view of the bottom of a squat or lunge (top-left at x, y;
+ * 72 x 84): the lifter seen from the front, knees bent, with a cyan dashed
+ * line from each working knee down to its toes ("knees follow your toes").
+ * kind 'squat' bends both legs, knees out over turned-out toes; 'lunge'
+ * shows the front leg bright and the back knee dim near the floor.
+ * wrong: also draw the knee caving in behind it (dim; amber with tone
+ * 'amber' on a Don't card, where ok: false drops the right line).
+ */
+export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost', label = 'from the front', ok = true } = {}) {
+  const W = 72;
+  const H = 84;
+  const cx = x + W / 2;
+  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
+  const floor = y + 70;
+  const hipY = y + 38;
+  const sq = kind === 'squat';
+  // one leg from the front: s = +1 the panel's right; knee kx out from the middle
+  const legAt = (s, kx, c) => {
+    const hip = [cx + s * 7, hipY];
+    const knee = [cx + s * kx, hipY + (sq ? 9 : 12)];
+    const ank = [cx + s * (sq ? 16 : 13), floor - 5];
+    const toe = [ank[0] + s * (sq ? 4 : 1), floor - 1];
+    return { P: [cap(hip, knee, 10, c), cap(knee, ank, 8, c), cap(ank, toe, 7, c)], knee, toe };
+  };
+  const bad = tone === 'amber' ? 'amber' : 'ghost';
+  const sides = sq ? [-1, 1] : [1];
+  if (wrong) for (const s of sides) P.push(...legAt(s, 1, bad).P);
+  if (!sq) P.push(cap([cx - 7, hipY], [cx - 9, floor - 6], 10, 'far')); // the back thigh, its knee near the floor
+  for (const s of [-1, 1]) {
+    const sh = [cx + s * 10, y + 19];
+    if (sq) P.push(cap(sh, [cx + s * 13, y + 31], 6, 'body'), cap([cx + s * 13, y + 31], [cx + s * 3, y + 27], 5.5, 'body')); // hands together at the chest
+    else P.push(cap(sh, [cx + s * 14, hipY + 4], 6, 'body')); // arms long at the sides
+  }
+  P.push(cap([cx, hipY - 2], [cx, y + 21], 16, 'body'), cap([cx - 10, y + 19], [cx + 10, y + 19], 9, 'body'), { k: 'circle', at: [cx, y + 10], r: 6.5, c: 'body' });
+  P.push(cap([cx - 7, hipY], [cx + 7, hipY], 10, 'body'));
+  for (const s of sides) {
+    const l = legAt(s, sq ? 18 : 13, 'body');
+    P.push(...l.P, { k: 'circle', at: l.knee, r: 4.2, c: 'panel', stroke: 'body', sw: 2 }); // the kneecap: the leg is bent toward you
+    if (ok) P.push({ k: 'line', pts: [[l.knee[0], l.knee[1] - 7], [l.toe[0], floor + 2]], w: 1.8, c: 'cyan', dash: [2.5, 2] });
+  }
+  P.push({ k: 'line', pts: [[x + 6, floor], [x + W - 6, floor]], w: 1, c: 'rule' });
+  P.push({ k: 'text', at: [cx, y + H - 4], s: label, size: 9, c: tone === 'amber' ? 'amber' : 'sub', anchor: 'middle', weight: 700 });
+  return P;
+}
+
+/**
+ * Feet seen from above (top-left at x, y; 72 x 84, label just under): two hip-width "train
+ * tracks", the front foot on one and the back foot stepping straight back
+ * on the other (never onto a tightrope behind the front foot).
+ */
+export function tracksInset(x, y, { label = 'hip-width' } = {}) {
+  const W = 72;
+  const H = 84;
+  const cx = x + W / 2;
+  const foot = (fx, fy, c) => ({ k: 'cap', a: [fx, fy + 12], b: [fx, fy], w: 8, c });
+  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 8], [cx + s * 10, y + 68]], w: 1.4, c: 'rule', dash: [3, 3] });
+  P.push(foot(cx - 10, y + 14, 'ghost'), foot(cx + 10, y + 14, 'body'), foot(cx - 10, y + 50, 'body'));
+  P.push({ k: 'line', pts: [[cx - 10, y + 30], [cx - 10, y + 41]], w: 3, c: 'cyan' }, { k: 'poly', pts: [[cx - 10, y + 48], [cx - 15, y + 40], [cx - 5, y + 40]], c: 'cyan' });
+  P.push({ k: 'line', pts: [[cx - 10, y + 72], [cx + 10, y + 72]], w: 1.6, c: 'cyan' });
+  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 68], [cx + s * 10, y + 76]], w: 1.6, c: 'cyan' });
+  P.push({ k: 'text', at: [cx, y + H - 1], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}
