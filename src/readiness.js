@@ -69,18 +69,26 @@ const hm = (secs) => { const min = Math.round(secs / 60); return `${Math.floor(m
 export function readinessView(days, now, ridesWithPower = 0) {
   if (!days.length) return null;
   const h = hrvState(days, now);
+  // Blind round Dec 19 (variants A sentence, B verdict first; 4 riders, 16/16 right): B's verdict headline
+  // made "hard or easy" a glance; A's range-next-to-value read faster. Both stumbled on "our own floor".
   let head;
-  if (h.state === 'thin') head = `Not enough HRV readings for a normal range yet: ${h.readings} in the last 60 days, and Domestique waits for ${MIN_BASELINE} (our own floor).`;
-  else if (h.state === 'below') head = `HRV is below your normal range this week (${h.week} ms, usual ${h.low} to ${h.high}). In an HRV-guided training study, a drop like this meant an easy day or rest.`;
-  else head = `HRV is ${h.state === 'above' ? 'above' : 'in'} your normal range this week (${h.week} ms, usual ${h.low} to ${h.high}). In an HRV-guided training study, that meant a hard session was on.`;
-  const lines = [];
+  const hrvLine = [];
+  if (h.state === 'thin') head = `No suggestion yet: Domestique needs ${MIN_BASELINE} HRV readings in 60 days to learn your normal range (a minimum we set), and has ${h.readings}.`;
+  else if (h.state === 'below') {
+    head = 'Suggested today: an easy ride or rest.';
+    hrvLine.push(`HRV: this week's average ${h.week} ms, below your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, a drop like this meant an easy day or rest.`);
+  } else {
+    head = 'Suggested today: a hard session is fine.';
+    hrvLine.push(`HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
+  }
+  const lines = [...hrvLine];
   const last = [...days].reverse().find((d) => d.sleepSecs);
   if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${new Date(dayOf(last.day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}.`);
   const rhrWeek = within(days, 'rhr', 7, now).map((d) => d.rhr);
   const rhrBase = within(days, 'rhr', 60, now).map((d) => d.rhr);
-  if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate this week ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
+  if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: this week's average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
   lines.push(ridesWithPower >= PAIR_FLOOR
     ? `Compared with how your rides went: coming next, with ${ridesWithPower} rides with power to learn from.`
-    : `Comparing readiness with how your rides went needs ${PAIR_FLOOR} rides with power alongside it (our own floor); there are ${ridesWithPower} in the last 90 days.`);
+    : `Not yet compared with how your rides went: that needs ${PAIR_FLOOR} rides with power (a minimum we set), and there are ${ridesWithPower} in the last 90 days.`);
   return { head, lines, state: h.state };
 }

@@ -33,16 +33,18 @@ test('this week against your own 60-day normal, by the AIS method: below, in, ab
 test('the screen says what the drop meant in the HRV-guided study, sleep last night, resting HR, and why rides are not compared yet', () => {
   const low = parseWellness(days((a) => ({ hrv: a < 7 ? 38 : 48 + ((a % 5) - 2), restingHR: a < 7 ? 55 : 50, sleepSecs: a === 0 ? 23400 : 27000, sleepScore: a === 0 ? 68 : 80 })));
   const v = readinessView(low, NOW, 2);
-  assert.match(v.head, /^HRV is below your normal range this week \(38 ms, usual \d+ to \d+\)\. In an HRV-guided training study, a drop like this meant an easy day or rest\.$/);
-  assert.deepEqual(v.lines, [
+  assert.equal(v.head, 'Suggested today: an easy ride or rest.');
+  assert.match(v.lines[0], /^HRV: this week's average 38 ms, below your normal range of \d+ to \d+\. In an HRV-guided training study, a drop like this meant an easy day or rest\.$/);
+  assert.deepEqual(v.lines.slice(1), [
     'Sleep last night: 6 h 30 min, score 68.',
-    'Resting heart rate this week 55 bpm, usual 51.',
-    'Comparing readiness with how your rides went needs 10 rides with power alongside it (our own floor); there are 2 in the last 90 days.',
+    "Resting heart rate: this week's average 55 bpm, usual 51.",
+    'Not yet compared with how your rides went: that needs 10 rides with power (a minimum we set), and there are 2 in the last 90 days.',
   ]);
   const ok = readinessView(parseWellness(days((a) => ({ hrv: 48 + ((a % 5) - 2) }))), NOW, 12);
-  assert.match(ok.head, /in your normal range this week .* a hard session was on\.$/);
+  assert.equal(ok.head, 'Suggested today: a hard session is fine.');
+  assert.match(ok.lines[0], /, in your normal range of .* a hard session was on\.$/);
   assert.equal(ok.lines.at(-1), 'Compared with how your rides went: coming next, with 12 rides with power to learn from.');
-  assert.match(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).head, /^Not enough HRV readings/);
+  assert.match(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).head, /^No suggestion yet: Domestique needs 14 HRV readings in 60 days .* and has 5\.$/);
   assert.equal(readinessView([], NOW), null);
 });
 
@@ -79,18 +81,18 @@ test('the normal band is the 60-day mean of ln HRV plus or minus half its sample
 test('sleep, resting HR and the ride count read exactly', () => {
   const d = parseWellness(days((a) => ({ hrv: 48, restingHR: a < 7 ? (a < 3 ? 51 : 50) : 49, sleepSecs: a === 2 ? 25529 : null, sleepScore: a === 2 ? 77 : null })));
   const v = readinessView(d, NOW, 10);
-  assert.equal(v.lines[0], 'Sleep on Dec 17: 7 h 05 min, score 77.');
-  assert.equal(v.lines[1], 'Resting heart rate this week 50 bpm, usual 49.'); // (3x51+4x50)/7 = 50.4; 60-day 49.4
-  assert.equal(v.lines[2], 'Compared with how your rides went: coming next, with 10 rides with power to learn from.');
+  assert.equal(v.lines[1], 'Sleep on Dec 17: 7 h 05 min, score 77.');
+  assert.equal(v.lines[2], "Resting heart rate: this week's average 50 bpm, usual 49."); // (3x51+4x50)/7 = 50.4; 60-day 49.4
+  assert.equal(v.lines[3], 'Compared with how your rides went: coming next, with 10 rides with power to learn from.');
   const noScore = readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 0 ? 27000 : null }))), NOW, 9);
-  assert.equal(noScore.lines[0], 'Sleep last night: 7 h 30 min.');
-  assert.match(noScore.lines[1], /needs 10 rides .* there are 9/);
-  assert.equal(readinessView(parseWellness(days((a) => ({ hrv: 48, restingHR: a < 2 ? 50 : null }))), NOW).lines.length, 1); // 2 resting HR readings this week: no line
-  assert.match(readinessView(parseWellness(days(() => ({ hrv: 48 }))), NOW).lines[0], /there are 0 in the last 90 days/);
+  assert.equal(noScore.lines[1], 'Sleep last night: 7 h 30 min.');
+  assert.match(noScore.lines[2], /needs 10 rides .* there are 9/);
+  assert.equal(readinessView(parseWellness(days((a) => ({ hrv: 48, restingHR: a < 2 ? 50 : null }))), NOW).lines.length, 2); // 2 resting HR readings this week: no line
+  assert.match(readinessView(parseWellness(days(() => ({ hrv: 48 }))), NOW).lines[1], /there are 0 in the last 90 days/);
 });
 
 test('sleep rounds to whole minutes without showing 60 min; resting HR needs 3 readings this week and 14 in 60 days', () => {
-  const sleep = (secs) => readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 0 ? secs : null }))), NOW).lines[0];
+  const sleep = (secs) => readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 0 ? secs : null }))), NOW).lines[1];
   assert.equal(sleep(25170), 'Sleep last night: 7 h 00 min.'); // 6 h 59.5 min
   assert.equal(sleep(25140), 'Sleep last night: 6 h 59 min.');
   assert.equal(sleep(22230), 'Sleep last night: 6 h 11 min.'); // 6 h 10.5 min rounds up
