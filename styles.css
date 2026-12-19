@@ -569,6 +569,6 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .why-promises { padding-left: 1.2em; }
 .why-promises li { margin: 6px 0; }
 .why-promises b { color: var(--text); }
-.why-sources ol { padding-left: 1.2em; font-size: 13px; color: var(--muted); }
+.why-sources ol { padding-left: 2.2em; font-size: 13px; color: var(--muted); }
 .why-sources li { margin: 6px 0; overflow-wrap: anywhere; }
 .why-sources a { color: var(--text); }
