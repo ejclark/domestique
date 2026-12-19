@@ -49,8 +49,8 @@ test('heart rate zones by threshold heart rate: Coggan (68/84/95/106% of thresho
   applyHrThreshold(0, 190);
 });
 
-test('effort word: TrainingPeaks intensity factor ranges', () => {
-  const key = [[0.749, 'Easy ride'], [0.75, 'Endurance ride'], [0.849, 'Endurance ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Harder than threshold']];
+test('effort word: TrainingPeaks intensity factor ranges, said on one plain scale (F-39)', () => {
+  const key = [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Very hard ride']];
   for (const [f, w] of key) assert.equal(effortWord(f), w, `IF ${f}`);
   assert.equal(effortWord(null), null);
 });

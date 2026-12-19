@@ -50,6 +50,8 @@ function bestAt(rides, sec) {
 export const ALL_OUT_FLOOR = POWER_ZONES[3].lo * 0.95;
 /** "About an hour": the trust check's own margin (trust.js ABOUT_HOUR_S, 63 min). */
 const ABOUT_HOUR_MS = 3780 * 1000;
+/** The next step when the rides can't confirm FTP (F-37): the test that does (sources.js ftp-estimate). */
+const SETTLE = 'A 20-minute all-out test settles whether to lower it: 95% of its average is your FTP.';
 
 /**
  * @param {{ftp: number, ftpAt?: number|null, lthr?: number|null, lthrAt?: number|null, rides: {at: number, bests?: {sec: number, w: number}[]}[], now: number, timeZone?: string, today?: {np?: number|null, movingMs?: number}|null}} p
@@ -114,12 +116,20 @@ export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, r
     doubt = null; // the rides just checked it, whatever its age
     answer = `Yes, ${ftp} W fits your rides: ${fromWhat}.`;
     text = `${yours} and fits your rides, so your zones should be right: ${fromWhat}.`;
-  } else if (held) {
-    // F-19: the same ride argues against the lower number, so no nudge to lower it
+  } else if (held && held >= ftp) {
+    // F-19, F-37: the ride held the set FTP or more for over an hour, so FTP is at least that: the only case that
+    // supports keeping it. Held 3% or more over it (FIT), the set value may itself be low
     status = 'unconfirmed';
-    doubt = null;
-    const from = fromHour >= fromTwenty ? `your best hour` : `your best 20 minutes (95% of its ${twenty.w} W average)`;
-    answer = `Don't lower it: this ride held ${held} W for ${Math.round(today.movingMs / 60000)} minutes, weighted for surges, and FTP is about the most you can hold for an hour, so yours is at least ${held} W. The ${estimate} W from ${from} doesn't mean it dropped.`;
+    const over = held >= ftp * (1 + FIT);
+    doubt = over ? 'which may be low' : null;
+    answer = `Don't lower it: this ride held ${held} W for ${Math.round(today.movingMs / 60000)} minutes, weighted for surges, and FTP is about the most you can hold for an hour, so yours is at least ${held} W, ${held === ftp ? 'the same as' : 'above'} your ${ftp} W.${over ? ` ${ftp} W may even be set low. ${test}` : ''}`;
+    detail = `${rule} A ride held longer than an hour shows FTP is at least what it held. ${test}`;
+  } else if (held) {
+    // F-37: a floor below the set FTP proves a floor, not the set value; say what it proves and how to settle it
+    status = 'unconfirmed';
+    doubt = 'not confirmed by your rides';
+    const from = fromHour >= fromTwenty ? `Your best hour gives ${estimate} W` : `Your best 20 minutes gives ${estimate} W (95% of its ${twenty.w} W average)`;
+    answer = `Can't confirm ${ftp} W: this ride held ${held} W for ${Math.round(today.movingMs / 60000)} minutes, weighted for surges, which proves your FTP is at least ${held} W, not that it is ${ftp} W. ${from}, which is your FTP only if you went all out. ${SETTLE}`;
     detail = `${rule} A ride held longer than an hour shows FTP is at least what it held. ${test}`;
   } else if (estimate < ftp * ALL_OUT_FLOOR) {
     // F-19: no all-out effort, so no lower number to offer
@@ -127,9 +137,11 @@ export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, r
     answer = `Can't tell from your rides: none in the last 6 weeks had an all-out effort to check ${ftp} W against. ${hardest}, well under it.${age}`;
     detail = `${rule} An all-out 20 minutes is about 105% of FTP, so a best that never reached threshold can't move it. ${test}`;
   } else {
-    // H8: never "keep" on a ride that can't confirm it; don't lower it from one ride either (review overrule), so say both
+    // H8: never "keep" on a ride that can't confirm it; F-37: nor "don't lower it" on evidence under the set FTP,
+    // so say what the rides show, that they can't confirm it, and how to settle it
     status = 'unconfirmed';
-    answer = `Don't lower it yet: ${fromWhat}, which is your FTP only if you went all out.${age}`;
+    doubt = 'not confirmed by your rides';
+    answer = `Can't confirm ${ftp} W: ${fromWhat}, which is your FTP only if you went all out.${age}${startsAt ? '' : ` ${SETTLE}`}`;
     detail = `${rule} A lower number proves nothing unless the effort was all-out. If yours was, lower FTP in Settings so your zones fit. ${test}`;
   }
   text ??= `${yours}. ${answer}`;

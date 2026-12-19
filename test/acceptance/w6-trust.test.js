@@ -35,16 +35,16 @@ test('F-17: I only wore a strap. What did the load rest on? A: threshold heart r
 
 test('F-18: an easy ride with steady sensors. Is the app broken? A: no warning; the verdict stands and the trust line says what was measured', () => {
   const s = screen({ ride: 'easy', profile: 'new' });
-  assert.match(answerTo(s, 'How hard was it?'), /^Easy ride · 55% of FTP/);
+  assert.match(answerTo(s, 'How hard was it?'), /^Easy ride \(whole ride 55% of FTP\)/);
   const t = answerTo(s, 'Can I trust the numbers?');
   assert.match(t, /^Sensors steady: no dropouts or spikes; /);
   assert.doesNotMatch(t, /Check|settings/i);
   assert.ok(s.indexOf('How hard was it?') < s.indexOf('Can I trust the numbers?'), 'the verdict comes first');
 });
 
-test('F-19: should I lower my FTP after a ride that held 92% of it for 90 minutes? A: no, and the 183 W is named as 95% of a 193 W best', () => {
+test('F-19, F-37: should I lower my FTP after a ride that held 92% of it for 90 minutes? A: it proves at least 184 W, can\'t confirm 200 W, and the 183 W is named as 95% of a 193 W best', () => {
   const a = answerTo(screen({ ride: 'pushing', profile: 'owner' }), 'Is my FTP still right?');
-  assert.equal(a, "Don't lower it: this ride held 184 W for 90 minutes, weighted for surges, and FTP is about the most you can hold for an hour, so yours is at least 184 W. The 183 W from your best 20 minutes (95% of its 193 W average) doesn't mean it dropped.");
+  assert.equal(a, "Can't confirm 200 W: this ride held 184 W for 90 minutes, weighted for surges, which proves your FTP is at least 184 W, not that it is 200 W. Your best 20 minutes gives 183 W (95% of its 193 W average), which is your FTP only if you went all out. A 20-minute all-out test settles whether to lower it: 95% of its average is your FTP.");
 });
 
 test('F-19: a ride with no all-out effort. A: it can\'t tell, and offers no lower number', () => {
@@ -57,30 +57,30 @@ test('F-19 edges: the all-out floor (95% of Coggan\'s threshold start, 91%) and 
   assert.equal(ALL_OUT_FLOOR, 0.91 * 0.95);
   const at = (w, today) => baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w }] }], now: 0, today }).ftp;
   // 95% of 182 W is 172.9: 173 W, at the floor of 172.9 W: a possible drop, said with "only if"
-  assert.match(at(182).answer, /^Don't lower it yet: .* is 173 W, which is your FTP only if you went all out\.$/);
+  assert.match(at(182).answer, /^Can't confirm 200 W: .* is 173 W, which is your FTP only if you went all out\. A 20-minute all-out test/);
   assert.equal(at(182).status, 'unconfirmed');
   // 95% of 181 W is 172 W, under it: no all-out effort
   assert.match(at(181).answer, /^Can't tell from your rides/);
   assert.equal(at(181).status, 'unknown');
   // a ride over 63 minutes whose weighted power reached the estimate rules the drop out; one watt short, or exactly 63 minutes, doesn't
-  assert.match(at(190, { np: 181, movingMs: 3780001 }).answer, /^Don't lower it: this ride held 181 W for 63 minutes/);
-  assert.match(at(190, { np: 180.4, movingMs: 3780001 }).answer, /^Don't lower it yet:/);
-  assert.match(at(190, { np: 181, movingMs: 3780000 }).answer, /^Don't lower it yet:/);
+  assert.match(at(190, { np: 181, movingMs: 3780001 }).answer, /^Can't confirm 200 W: this ride held 181 W for 63 minutes/);
+  assert.match(at(190, { np: 180.4, movingMs: 3780001 }).answer, /^Can't confirm 200 W: your best 20 minutes/);
+  assert.match(at(190, { np: 181, movingMs: 3780000 }).answer, /^Can't confirm 200 W: your best 20 minutes/);
   assert.match(at(190, { np: 180.6, movingMs: 3780001 }).answer, /held 181 W/); // weighted power rounds to the watt, as shown
   // exactly at the floor counts as a possible drop: 2000 W x 0.8645 is 1729 W, 95% of 1820 W
   assert.equal(baselineCheck({ ftp: 2000, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 1820 }] }], now: 0 }).ftp.status, 'unconfirmed');
   // a tie between the hour and 95% of the 20 minutes names the hour, in every answer
   const tie = (ftp, today) => baselineCheck({ ftp, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 160 }, { sec: 3600, w: 152 }] }], now: 0, today }).ftp.answer;
   assert.match(tie(250), /Your hardest hour averaged 152 W, well under it/);
-  assert.match(tie(170, { np: 153, movingMs: 4000000 }), /The 152 W from your best hour doesn't mean it dropped/);
+  assert.match(tie(170, { np: 153, movingMs: 4000000 }), /Your best hour gives 152 W, which is your FTP only if you went all out/);
 });
 
-test('F-20: past rides. Is the tempo ride called easy, and do the labels match each summary\'s headline? A: no; each says what it trained or its share of FTP', () => {
+test('F-20, F-39: past rides. Is the tempo ride called easy, and do the labels match each summary\'s headline? A: no; each leads with the same plain effort word on its basis', () => {
   const rows = historyScreen({ profile: 'owner' }).screen.split('\n').filter((l) => l.startsWith('[button:'));
-  assert.deepEqual(rows.map((r) => r.split(' · ').at(-1)), ['Tempo work (33 min in Z3)]', 'VO2 max work (14 min in Z5)]', 'VO2 max work (21 min in Z5)]', 'Easy ride (55% of FTP)]']);
+  assert.deepEqual(rows.map((r) => r.split(' · ')[1]), ['Moderate ride (feels 3–4 of 10)', 'Very hard ride (feels 6–7 of 10)', 'Very hard ride (feels 6–7 of 10)', 'Easy ride (whole ride 55% of FTP)']);
   for (const [ride, row] of [['steady', rows[0]], ['pushing', rows[2]], ['easy', rows[3]]]) {
     const head = answerTo(screen({ ride, profile: 'owner' }), 'How hard was it?');
-    assert.ok(head.startsWith(row.split(' · ').at(-1).replace(/ \(.*$/, '')), `${ride}: "${head}" vs "${row}"`);
+    assert.ok(head.startsWith(row.split(' · ')[1]), `${ride}: "${head}" vs "${row}"`);
   }
 });
 
@@ -96,7 +96,8 @@ test('F-4: a 5 x 3 VO2 workout stopped after 3, fading. A: the planned count, th
   assert.equal(plannedIntervals('Steady'), null);
   assert.equal(plannedIntervals(null), null);
   const job = answerTo(screen({ ride: 'workout', reps: 3, fade: 0.05 }), 'Did it do its job?');
-  assert.equal(job, 'Workout: stopped after 3 of 5 planned intervals; 2 of those 3 on target, 1 just under; the last was 12% under the first, a possible sign of tiring. Pacing tip: start the first one a little easier, near 212 W, so the last can hold it.');
+  // F-42: the one just under says it still counts, and what it averaged, before the pacing tip
+  assert.equal(job, 'Workout: stopped after 3 of 5 planned intervals; 2 of those 3 on target, 1 just under; the last was 12% under the first, a possible sign of tiring. Interval 3 still counts, though it averaged threshold power (Z4), not VO2 max; no need to redo it. Pacing tip: start the first one a little easier, near 212 W, so the last can hold it.');
   // the whole workout says nothing of a plan cut short
   assert.match(answerTo(screen({ ride: 'workout' }), 'Did it do its job?'), /^Workout: all 5 intervals on target/);
   const full = summaryParts(rideSummary({ samples: [], np: null, movingMs: 0, ftp: 200, maxHr: 190, free: false, planName: '5 × 3 min VO2', checks: [] })).top;
@@ -120,5 +121,5 @@ test('F-4 edges: pacing advice only when the first was in its band\'s top quarte
   assert.match(head([[220, B], [220, B]], 3), /^Workout: stopped after 2 of 3 planned intervals; both on target/);
   // one interval ridden (deploy shot a3e5bf4 read "all 1 on target")
   assert.equal(head([[220, B]], 5), 'Workout: stopped after 1 of 5 planned intervals; it was on target.');
-  assert.match(head([[150, B]], 5), /^Workout: stopped after 1 of 5 planned intervals; it was (?!on target)[a-z ]+\.$/);
+  assert.match(head([[150, B]], 5), /^Workout: stopped after 1 of 5 planned intervals; it was (?!on target)[a-z ]+\. Interval 1 still counts/);
 });

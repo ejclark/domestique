@@ -42,7 +42,8 @@ test('steady ride at threshold: time held in the band, by power or heart rate', 
 test('intervals: how many hit their target, and whether the last held up against the first', () => {
   const band = [212, 240];
   const p = ridePurpose({ checks: [226, 228, 224, 214, 200].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 5 }, timeZone: 'UTC' });
-  assert.equal(p.headline, 'Workout: 4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring.');
+  // F-42: 200 W on a 212–240 W band is 100% of FTP, Coggan's Z4: it still counts, as threshold
+  assert.equal(p.headline, 'Workout: 4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring. Interval 5 still counts, though it averaged threshold power (Z4), not VO2 max; no need to redo it.');
   assert.equal(p.growth, '5 W more per interval than last time (Dec 12).');
   const all = ridePurpose({ checks: [226, 228, 226].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200 });
   assert.equal(all.headline, 'Workout: all 3 intervals on target, and they held steady first to last.');

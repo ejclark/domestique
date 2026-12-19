@@ -112,3 +112,9 @@ After the last step the watch line judged a heart rate near max as a steady ride
 
 ## The prompt builder drew drift the app hides (Dec 19, live8, not fixed)
 screens.mjs passes raw drift to Focus and the spotlight, but the app shows drift only through driftCue (no plan, Lab drift tip on, 20 moving minutes). live-08 and live-09 (steady heart-rate ride, 15 min, no Lab) show a drift line and a "drink" voice line no default app ride shows. Fixing the builder would bury live-09's answer and re-key live-08, so it waits for a decision (ungate drift on heart-rate rides, or re-key both at 20 min with Lab on). Rule: when a surface reads a gated value in the app, the prompt builder reads it through the same gate, or the task names the gate in its state.
+
+## A floor below the value isn't support for it (Dec 19, W6, F-37)
+The FTP check said "Don't lower it: yours is at least 184 W" on a 200 W FTP. A lower bound under the set value argues for neither keeping nor lowering. Rule: a verdict that keeps a setting needs evidence at or above it; under it, say what the evidence proves, that it can't confirm the setting, and the test that would, with both sides of each edge tested.
+
+## A longer spoken line crowded out an urgent one (Dec 19, W6, F-42)
+The first "still counts" line for a missed interval made the rest's step line about 3 s longer, and the warning for a rest ridden hot never got a turn (w4's replay test caught it). Rule: an addition to a spoken step line fits the time of what it replaces (speechMs), or it moves to the screen; run the replay suite after any voice wording change.

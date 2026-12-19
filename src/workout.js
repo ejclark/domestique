@@ -31,6 +31,7 @@ import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
+import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
@@ -436,19 +437,23 @@ export class Workout {
     const kind = repVerdict(avg, band);
     // an interval's verdict moves the plan within the caps; two strong ones earn a kept raise (difficulty.js)
     const delta = this.bump(kind, null, reasonText(kind, avg, band), true);
-    const credit = (this.gained ?? '').replace(' That one', ' It');
+    const ftp = this.coach.anchors.power;
+    // F-27, F-42: under its band, say whether it still counts and what to do next (missed.js), so a rough one isn't left hanging
+    const miss = missSpoken(avg, band, ftp, missAfter(this.plan.steps, this.plan.idx, (st) => bandOf(st, 'power', ftp)));
+    // the VO2 credit's "stayed under, so it added little" says what the miss line just said
+    const credit = miss && /stayed under/.test(this.gained ?? '') ? '' : (this.gained ?? '').replace(' That one', ' It');
     const more = this.plan.steps.slice(this.plan.idx + 1).some((s) => s.kind === 'work');
     if (delta && more) {
       // the plan moved: say why, in the interval's own numbers, as the change happens (task live-14)
       const pct = Math.round(Math.abs(delta) * 100);
       const why = `${kind === 'strong' ? 'Strong one' : 'Missed one'}: ${reasonText(kind, avg, band, 'voice')}, so targets ${delta > 0 ? 'go up' : 'ease'} ${pct} percent.`;
-      this.gained = ` ${why}${credit}`;
+      this.gained = ` ${why}${miss}${credit}`;
       return;
     }
     // the interval's average, said with the next line, as TrainerRoad shows after each interval
     const v = stepVerdict('work', avg, band);
     const how = { ok: ', on target', low: ', just under target', high: ', just over target', under: ', under target', over: ', over target' }[v] ?? '';
-    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${credit}`;
+    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${miss}${credit}`;
   }
 
   /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */

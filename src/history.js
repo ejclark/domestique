@@ -70,12 +70,15 @@ export class History {
   }
 }
 
-/** One line for the list: "Tue, Dec 22 · 60 steady minutes · 60:00 · Load 64 · Tempo work (33 min in Z3)". @param {{id: number, sum: object}} r @param {string} [timeZone] */
+/** One line for the list: "Fri, Dec 18 · Moderate ride (feels 3–4 of 10) · Load 53 · 60:00 · 60 steady minutes · brisk group-ride pace · 33 min in Z3, tempo". @param {{id: number, sum: object}} r @param {string} [timeZone] */
 export function listLine({ id, sum }, timeZone) {
   const day = new Date(id).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone });
   const load = Number.isFinite(sum.tss) ? `Load ${sum.tss}` : sum.hrLoad ? `Load ${sum.hrLoad.value}` : null;
-  // the title says what the ride was (rides saved before titles have none); the verdict is the summary
-  // headline's own word with what it rests on (F-20), or the plain effort word on a ride saved before verdicts
-  const verdict = sum.verdict ? `${sum.verdict.word} (${sum.verdict.basis})` : sum.effort;
+  const v = sum.verdict;
+  // F-39: the plain effort word on its basis leads, so easy and hard rides tell apart at a glance; then load and
+  // time, the title, what it trained in plain words, zone detail last, the summary headline's own parts
+  if (v?.label) return [day, `${v.word} (${v.basis})`, load, sum.moving, listTitle(sum.title), v.what, v.zone].filter(Boolean).join(' · ');
+  // a ride saved before plain verdicts: its word with what it rests on (F-20), or the plain effort word before verdicts
+  const verdict = v ? `${v.word} (${v.basis})` : sum.effort;
   return [day, listTitle(sum.title), sum.moving, load, verdict].filter(Boolean).join(' · ');
 }

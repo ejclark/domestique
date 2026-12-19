@@ -22,6 +22,7 @@
  */
 import { HR_ZONES, POWER_ZONES } from './zones.js';
 import { stepVerdict, NEAR } from './story.js';
+import { missJudge, missWords } from './missed.js';
 import { BEST_WINDOWS } from './summary.js';
 import { RECENT_DAYS } from './power-curve.js';
 
@@ -165,12 +166,19 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
     const pace = n >= 2 && checks[0].watts >= top(checks[0]) && checks[n - 1].watts < checks[n - 1].band[0]
       ? ` Pacing tip: start the first one a little easier, near ${checks[0].band[0]} W, so the last can hold it.` : '';
     const tail = n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last';
+    // F-27, F-42: each interval under its band says whether it still counts, and that it needs no redo (missed.js)
+    const misses = checks.map((c, i) => ({ n: i + 1, m: missJudge(c.watts, c.band, ftp) })).filter((x) => x.m);
+    const nums = (xs) => (xs.length === 1 ? `Interval ${xs[0].n}` : `Intervals ${xs.slice(0, -1).map((x) => x.n).join(', ')} and ${xs.at(-1).n}`);
+    // intervals that came out the same are said together: "Intervals 2 and 3 still count as threshold work (Z4)"
+    const groups = [...new Set(misses.map((x) => x.m.words))].map((w) => misses.filter((x) => x.m.words === w));
+    const missed = groups.map((g) => `${nums(g)} ${missWords(g[0].m, g.length > 1)}`);
+    const redo = missed.length ? ` ${missed.join('. ')}; no need to redo ${misses.length === 1 ? 'it' : 'them'}.` : '';
     let growth = '';
     if (lastRun) {
       const d = lastRun.avgDiff;
       growth = `${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${dateOf(lastRun.at, timeZone)}).`;
     }
-    return { kind, headline: `Workout: ${head.charAt(0).toLowerCase()}${head.slice(1)}${tail}.${pace}`, growth };
+    return { kind, headline: `Workout: ${head.charAt(0).toLowerCase()}${head.slice(1)}${tail}.${redo}${pace}`, growth };
   }
 
   // push: a free ride with hard efforts

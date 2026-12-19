@@ -7,10 +7,10 @@ import { POWER_ZONES } from '../src/zones.js';
 
 test('effort follows intensity factor in TrainingPeaks ranges', () => {
   assert.equal(effortWord(0.7), 'Easy ride');
-  assert.equal(effortWord(0.8), 'Endurance ride');
+  assert.equal(effortWord(0.8), 'Moderate ride');
   assert.equal(effortWord(0.9), 'Hard ride');
   assert.equal(effortWord(1.0), 'Very hard ride');
-  assert.equal(effortWord(1.1), 'Harder than threshold');
+  assert.equal(effortWord(1.1), 'Very hard ride');
   assert.equal(effortWord(null), null);
 });
 
@@ -49,9 +49,9 @@ test('records: a first ride sets them, a better effort beats them', () => {
 test('a hard 25-minute ride reads as hard, with time in Z5 and a best minute', () => {
   const samples = [...Array(300).fill({ watts: 130, hr: 120 }), ...Array(600).fill({ watts: 235, hr: 175 }), ...Array(600).fill({ watts: 150, hr: 140 })];
   const s = rideSummary({ samples, np: 195, movingMs: 1500000, ftp: 200, maxHr: 190 });
-  // F-20: named for what it trained, with its basis; TrainingPeaks' word for its share of FTP (97%) would be "Very hard ride"
-  assert.equal(s.effort, 'VO2 max work');
-  assert.deepEqual(s.verdict, { word: 'VO2 max work', basis: '10 min in Z5', by: 'trained' });
+  // F-20, F-39: VO2 max feels 6–7 of 10 (Coggan), the same word TrainingPeaks gives its share of FTP (97%)
+  assert.equal(s.effort, 'Very hard ride, short intervals for top-end fitness');
+  assert.deepEqual(s.verdict, { word: 'Very hard ride', basis: 'feels 6–7 of 10', what: 'short intervals for top-end fitness', zone: '10 min in Z5, VO2 max', label: 'Very hard ride, short intervals for top-end fitness', by: 'trained' });
   assert.equal(effortWord(0.975), 'Very hard ride');
   assert.equal(s.hardSec, 600);
   assert.equal(s.topHrSec, 600); // 175 of 190 is 92%: Z5

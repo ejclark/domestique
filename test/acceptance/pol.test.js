@@ -51,5 +51,6 @@ test('Q (sum-02): what did it train? The headline and the trained line agree on 
   const head = lines[lines.indexOf('How hard was it?') + 1];
   assert.match(screen, /Trained, by power zones: tempo, 33 min in Z3/);
   assert.doesNotMatch(head, /\b(Easy|Endurance)\b/, head);
-  assert.match(head, /^Tempo work · 73% of FTP overall\b/, head);
+  // F-39: the plain effort word on its basis, then what tempo trains in plain words; the minutes stay on the trained line
+  assert.match(head, /^Moderate ride \(feels 3–4 of 10\) · brisk group-ride pace · 73% of FTP overall\b/, head);
 });

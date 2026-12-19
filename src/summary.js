@@ -8,7 +8,7 @@
  * training effect is their own model, so it isn't imitated.
  */
 import { lapsHtml } from './laps.js';
-import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
+import { POWER_ZONES, POWER_RPE, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 import { wkg } from './weight.js';
 import { trustLines, trustHtml } from './trust.js';
 import { trainedLine } from './trained.js';
@@ -35,12 +35,11 @@ const MAX_SANE_W = 2500;
  */
 export function effortWord(ifactor) {
   if (!Number.isFinite(ifactor)) return null;
-  // plain words; the share of FTP beside them carries the detail the old tags did ("tempo to intervals")
+  // F-39: one plain scale everywhere (easy, moderate, hard, very hard), on TrainingPeaks' whole-ride ranges
   if (ifactor < 0.75) return 'Easy ride';
-  if (ifactor < 0.85) return 'Endurance ride';
+  if (ifactor < 0.85) return 'Moderate ride';
   if (ifactor < 0.95) return 'Hard ride';
-  if (ifactor < 1.05) return 'Very hard ride';
-  return 'Harder than threshold';
+  return 'Very hard ride';
 }
 
 /**
@@ -183,25 +182,54 @@ export function plannedIntervals(name) {
   return n || null;
 }
 
+/** The plain effort scale, easiest first (F-39). */
+const EFFORTS = ['Easy ride', 'Moderate ride', 'Hard ride', 'Very hard ride'];
 /**
- * The ride's verdict word and what it rests on (F-20: a tempo ride listed as
- * "Easy ride", and loads of 65 and 126 both "Hard ride"). A ride that trained
- * tempo or harder (Coggan's level 3 and up, trained.js) is named for what it
- * trained, by its time in that zone: the share of FTP is a whole-ride
- * average, so a warm-up and cool-down can make 33 minutes of tempo read
- * "easy". Otherwise TrainingPeaks' word for the share of FTP (effortWord),
- * or for the heart-rate load. The summary headline and past rides both read it.
+ * How each power level feels, as a plain word: Coggan's perceived exertion
+ * per level (zones.js POWER_RPE: L1 under 2, L2 2-3, L3 3-4, L4 4-5, L5 6-7,
+ * L6 over 7, L7 maximal) read on the 10-point scale's own words (3 moderate,
+ * 5 hard, 7 very hard).
+ */
+const LEVEL_EFFORT = ['Easy ride', 'Easy ride', 'Moderate ride', 'Hard ride', 'Very hard ride', 'Very hard ride', 'Very hard ride'];
+/** What each trained level works, in plain words (trained.js, Coggan's descriptions). */
+const PLAIN_TRAINED = {
+  endurance: 'all-day pace',
+  tempo: 'brisk group-ride pace',
+  threshold: 'long efforts near your hour limit',
+  'VO2 max': 'short intervals for top-end fitness',
+  'anaerobic capacity': 'short all-out bursts',
+};
+
+/**
+ * The ride's verdict: a plain effort word on a stated basis, then what it
+ * trained in plain words, zone detail last (F-39: "Tempo work" and "VO2 max
+ * work" left a beginner unable to tell easy rides from hard; F-20: a tempo
+ * ride listed as "Easy ride"). A ride that trained tempo or harder (Coggan's
+ * level 3 and up, trained.js) is judged by how that level feels on Coggan's
+ * 10-point scale (zones.js POWER_RPE), since a warm-up and cool-down can make
+ * 33 minutes of tempo read easy as a whole-ride average; else, or when the
+ * whole-ride share of FTP is harder still, TrainingPeaks' whole-ride ranges
+ * (effortWord); with no power, the heart-rate load. The summary headline,
+ * past rides, the share card and the closing voice line all read it.
  * @param {{trained: {level: number, name: string, sec: number}|null, effort: string|null, effortBy: string|null, intensityPct: number|null}} s
- * @returns {{word: string, basis: string, by: 'trained'|'power'|'hr'}|null}
+ * @returns {{word: string, basis: string, what: string|null, zone: string|null, label: string, by: 'trained'|'power'|'hr'}|null}
+ *   label: word and what, the one phrase said and shown everywhere ("Moderate ride, brisk group-ride pace")
  */
 export function rideVerdict(s) {
   const t = s.trained;
-  if (t?.level >= 3 && s.effortBy === 'power') {
-    const time = t.sec < 60 ? `${Math.round(t.sec)} s` : `${Math.round(t.sec / 60)} min`;
-    return { word: `${t.name[0].toUpperCase()}${t.name.slice(1)} work`, basis: `${time} in Z${t.level}`, by: 'trained' };
-  }
+  const power = s.effortBy === 'power';
+  const what = power && t ? PLAIN_TRAINED[t.name] ?? null : null;
+  const zone = power && t ? `${t.sec < 60 ? `${Math.round(t.sec)} s` : `${Math.round(t.sec / 60)} min`} in Z${t.level}, ${t.name}` : null;
+  const make = (word, basis, by) => ({ word, basis, what, zone, label: what ? `${word}, ${what}` : word, by });
+  const byLevel = power && t?.level >= 3 ? LEVEL_EFFORT[t.level - 1] : null;
+  if (byLevel && EFFORTS.indexOf(byLevel) >= EFFORTS.indexOf(s.effort)) return make(byLevel, `feels ${POWER_RPE[t.level - 1]} of 10`, 'trained');
   if (!s.effort) return null;
-  return s.effortBy === 'power' ? { word: s.effort, basis: `${s.intensityPct}% of FTP`, by: 'power' } : { word: s.effort, basis: 'by heart rate', by: 'hr' };
+  return power ? make(s.effort, `whole ride ${s.intensityPct}% of FTP`, 'power') : make(s.effort, 'by heart rate', 'hr');
+}
+
+/** The verdict as one line: "Moderate ride (feels 3–4 of 10) · brisk group-ride pace · 33 min in Z3, tempo". @param {ReturnType<typeof rideVerdict>} v */
+export function verdictLine(v) {
+  return [`${v.word} (${v.basis})`, v.what, v.zone].filter(Boolean).join(' · ');
 }
 
 /**
@@ -289,7 +317,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   }
   out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone, planned: free ? null : plannedIntervals(planName) });
   out.verdict = rideVerdict(out);
-  out.effort = out.verdict?.word ?? null; // the one verdict word: headline, history label, share card and voice all read it (F-20)
+  out.effort = out.verdict?.label ?? null; // the one verdict phrase: headline, history label, share card and voice all read it (F-20, F-39)
   return out;
 }
 
@@ -355,7 +383,7 @@ function hrMost(s, paced = false) {
  * Sources: power-levels (Coggan's levels), training-load (an hour at FTP is 100).
  */
 const KEY_OPEN = '<details class="sm-key"><summary>What FTP, load and the zones mean</summary>';
-const KEY_BODY = '<p><b>FTP:</b> the power you can hold for about an hour. Your power zones and how hard a ride counts come from it.</p><p><b>Load:</b> how much the ride asked of you. An hour at FTP scores 100.</p><p><b>Zones:</b> power zones run Z1, easy, to Z7, all-out sprints; Z4 is about your hour effort, Z5 the very hard 3 to 8 minute efforts. Heart-rate zones run Z1 to Z5.</p>';
+const KEY_BODY = '<p><b>Easy to very hard:</b> how its main work feels on Coggan\'s 10-point scale: easy under 3, moderate 3 to 4 (tempo), hard 4 to 5 (threshold), very hard 6 and up. A ride that trained nothing harder than endurance, or whose whole-ride share of FTP reads harder, goes by that share (TrainingPeaks): easy under 75%, moderate to 85%, hard to 95%, very hard above.</p><p><b>FTP:</b> the power you can hold for about an hour. Your power zones and how hard a ride counts come from it.</p><p><b>Load:</b> how much the ride asked of you. An hour at FTP scores 100.</p><p><b>Zones:</b> power zones run Z1, easy, to Z7, all-out sprints; Z4 is about your hour effort, Z5 the very hard 3 to 8 minute efforts. Heart-rate zones run Z1 to Z5.</p>';
 /**
  * The key on a ride with no power (blind round, sum-06: FTP lines confused a
  * rider who wore only a strap). Source: hr-load (Friel: about 100 an hour at
@@ -431,8 +459,12 @@ export function summaryParts(s) {
   const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${lifted ? ' overall' : ''}${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? (hrLoadOnly && !s.relative ? '' : ' · by heart rate') : ''; // the load part says "from heart rate" itself
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
-  const word = s.verdict ? s.verdict.word : lifted ? `${s.trained.name[0].toUpperCase()}${s.trained.name.slice(1)} work` : s.effort;
-  const head = `<p class="sm-head">${word ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
+  // F-39: the plain effort word on its basis, what it trained, zone detail last; the whole-ride share only when the basis isn't it
+  // the heart-rate basis goes unsaid only where the load beside it already says "from heart rate" (sum-06: said once)
+  const plain = s.verdict?.label ? (s.verdict.by === 'hr' && loadPart.includes('from heart rate') ? s.verdict.word : verdictLine({ ...s.verdict, zone: null })) : null; // the zone minutes are the trained line's, just above (said once)
+  const word = plain ?? (s.verdict ? s.verdict.word : lifted ? `${s.trained.name[0].toUpperCase()}${s.trained.name.slice(1)} work` : s.effort);
+  const shownPct = plain && s.verdict.by !== 'trained' ? '' : pct;
+  const head = `<p class="sm-head">${word ?? (s.title ? s.title : 'Ride done')}${shownPct} <span>${loadPart}${time}</span></p>`;
 
   // 1. did it do its job, or, with no job set, what did it train
   // a ride paced by heart rate is credited by heart rate (round 14: "60 min in Z2" by power hid a heart-rate miss)

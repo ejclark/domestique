@@ -29,15 +29,14 @@ test('Q: How hard was that ride, and will I be recovered for tomorrow? A: easy, 
   assert.match(rec, /^Most likely/, 'the first words answer the question');
 });
 
-test('Q: Based on this ride, should I lower my FTP? A: no; the same ride held more than 95% of its best 20 minutes for 90 minutes (sum-05, F-19)', () => {
+test('Q: Based on this ride, should I lower my FTP? A: the ride proves at least 184 W, can\'t confirm 200 W; 183 W is FTP only if all-out (sum-05, F-19, F-37)', () => {
   const lines = topLines('pushing', 'owner');
   const a = answerTo(lines, 'Is my FTP still right?');
-  // the first words answer the question, and never nudge toward the lower number the ride itself argues against
-  assert.match(a, /^Don't lower it: this ride held 184 W for 90 minutes, weighted for surges/);
-  assert.match(a, /so yours is at least 184 W/);
+  // F-37: a floor of 184 W is under the set 200 W, so it supports neither keeping nor lowering
+  assert.match(a, /^Can't confirm 200 W: this ride held 184 W for 90 minutes, weighted for surges, which proves your FTP is at least 184 W, not that it is 200 W\./);
   // the 183 W is named as what it is: 95% of the best 20 minutes' 193 W average
-  assert.match(a, /The 183 W from your best 20 minutes \(95% of its 193 W average\) doesn't mean it dropped\./);
-  assert.doesNotMatch(a, /only if you went all out|not yours/);
+  assert.match(a, /Your best 20 minutes gives 183 W \(95% of its 193 W average\), which is your FTP only if you went all out\./);
+  assert.doesNotMatch(a, /don't lower|not yours/i);
 });
 
 test('the questions come in the rider\'s order, each answered in its first line, the working folded under it', async () => {
@@ -79,12 +78,12 @@ test('answer keys: recovery verdict on both sides of each TrainingPeaks band edg
   assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [], now: 0 }).ftp.answer, "Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check 200 W against.");
   // 95% of 190 W is 180.5: 181 W, more than 3% under 200 W, so the lower verdict; F-19: it says which number is which
   const low = baselineCheck({ ftp: 200, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 });
-  assert.match(low.ftp.answer, /^Don't lower it yet: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out\. 200 W has no date recorded/);
-  assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 }).ftp.answer, "Don't lower it yet: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out.");
+  assert.match(low.ftp.answer, /^Can't confirm 200 W: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out\. 200 W has no date recorded/);
+  assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 }).ftp.answer, "Can't confirm 200 W: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out. A 20-minute all-out test settles whether to lower it: 95% of its average is your FTP.");
   assert.match(low.ftp.detail, /proves nothing unless the effort was all-out/);
   // a tie between the hour and 95% of the 20 minutes (190 W each) names the hour
   const tie = baselineCheck({ ftp: 210, rides: [{ at: 0, bests: [{ sec: 1200, w: 200 }, { sec: 3600, w: 190 }] }], now: 0 });
-  assert.match(tie.ftp.answer, /^Don't lower it yet: your best hour in the last 6 weeks averaged 190 W, which is your FTP only if you went all out\. 210 W has no date recorded\.$/);
+  assert.match(tie.ftp.answer, /^Can't confirm 210 W: your best hour in the last 6 weeks averaged 190 W, which is your FTP only if you went all out\. 210 W has no date recorded\. A 20-minute all-out test settles whether to lower it: 95% of its average is your FTP\.$/);
   assert.match(tie.ftp.text, /your best hour in the last 6 weeks averaged 190 W/);
 });
 

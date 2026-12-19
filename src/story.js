@@ -14,6 +14,7 @@
  * Zones are the backbone (Eric, Dec 19).
  */
 
+import { missJudge, missNext } from './missed.js';
 import { bandOf, stepName, hrGuided } from './plan.js';
 import { clock } from './zones.js';
 import { corridorPath } from './corridor.js';
@@ -318,7 +319,17 @@ export function storyHtml(rows, ftp, maxHr = 0) {
       + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
       + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
       + `<span class="st-target">target ${target} \u00b7 ${guide}</span>`
-      + (r.state === 'done' && stepDetail(r) ? `<span class="st-detail">${stepDetail(r)}</span>` : '') + '</li>';
+      + (r.state === 'done' && stepDetail(r) ? `<span class="st-detail">${stepDetail(r)}</span>` : '') + missRow(r) + '</li>';
+  };
+  // F-27, F-42: an interval under its band says whether it still counts (missed.js); in the rest right after it, what to do next
+  const missRow = (r) => {
+    const m = r.kind === 'work' && r.state === 'done' && (r.verdict === 'low' || r.verdict === 'under') ? missJudge(r.watts, r.band, ftp) : null;
+    if (!m) return '';
+    const i = rows.indexOf(r);
+    const after = rows[i + 1];
+    const nextRep = Number(rows.slice(i + 1).find((x) => x.kind === 'work')?.name.match(/^Interval (\d+)/)?.[1]) || null;
+    const next = after?.state === 'now' && after.kind === 'rest' ? ` \u00b7 now ${missNext({ restHi: after.band[1], nextRep })}` : '';
+    return `<span class="st-detail st-miss">${m.words}${next}</span>`;
   };
   const free = rows[0]?.kind === 'free';
   return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
