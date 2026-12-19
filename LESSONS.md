@@ -78,3 +78,6 @@ The heart-rate replays had a rider chasing the power target, so heart rate sat n
 
 ## Graded in a unit the rider wasn't shown (Dec 19, W4)
 Coached by heart rate, the rest line said "averaged 179 watts, under target" to a rider who held the heart-rate band, and eased the plan for it. Rule: a verdict or number spoken about the rider's effort uses the unit the screen is coaching; the replay check flags a verdict in the other unit.
+
+## An empty answer with no reason (Dec 19, intervals.icu)
+The first intervals.icu read said "No power curve for the last 6 weeks yet" and silently dropped the FTP date it promised, so the rider couldn't tell a bug from missing data or know what to do. Rule: when a read comes back empty, count what was there (rides, their source, which carry the field) and say the likely reason and the next step; show "date unknown" rather than leaving a promised field out.
