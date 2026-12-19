@@ -1,0 +1,23 @@
+{
+  "before": "7a038ae633918a72fb6c840d3145f74e3b442ab1",
+  "after": "b1163ef730f5e66cd4f23fe35ed8dd9bacd325f6",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/ux-research-audit.md",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}
