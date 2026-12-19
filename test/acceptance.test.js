@@ -798,3 +798,9 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     applyHrThreshold(null, 190);
   }
 });
+
+test('Q (round 12): How long was I in each zone, without decoding colours?', async () => {
+  const { zoneBar } = await import('../src/summary.js');
+  const html = zoneBar('power', [180, 2100, 1680, 0, 1260, 180, 20]);
+  assert.match(html, /<p class="sm-bar-k">Z1 3 min · Z2 35 min · Z3 28 min · Z5 21 min · Z6 3 min<\/p>/); // under a minute left out
+});

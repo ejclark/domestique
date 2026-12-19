@@ -228,3 +228,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-trained-why { margin: 4px 0 8px; color: var(--text); }
 .sm-more { margin: 10px 0 4px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); padding-top: 8px; }
 .sm-more > summary { cursor: pointer; font-weight: 700; color: var(--strong); padding: 6px 0; }
+.sm-bar-k { margin: 4px 0 8px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }

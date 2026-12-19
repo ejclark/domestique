@@ -286,7 +286,9 @@ export function zoneBar(m, secs) {
   const segs = secs
     .map((s, i) => (s ? `<span class="sm-seg" data-m="${m}" data-z="${i + 1}" style="flex:${s}" title="Z${i + 1} ${span(s)}"></span>` : ''))
     .join('');
-  return `<div class="sm-bar" role="img" aria-label="${m === 'power' ? 'power' : 'heart rate'} time in zones">${segs}</div>`;
+  // the times in words under the bar, so the colours aren't the only way to read it (round 12: no tester could read zone times)
+  const said = secs.map((t, i) => (t >= 60 ? `Z${i + 1} ${span(t)}` : null)).filter(Boolean).join(' · ');
+  return `<div class="sm-bar" role="img" aria-label="${m === 'power' ? 'power' : 'heart rate'} time in zones">${segs}</div><p class="sm-bar-k">${said}</p>`;
 }
 
 /** With no power zones to name what it trained, where heart rate spent most of the ride. @param {{heart: number[]}} s */
