@@ -109,3 +109,19 @@ test('round 4: a move can name its own too-heavy sign; the face pull waits for a
   assert.ok(!b.includes('face-pull') && b.includes('rear-delt-fly'), 'no anchor strap in the kit: rear-delt fly instead');
   assert.ok(resolveDay('f3b', { kit: { ...DEFAULT_KIT, anchor: true } }).items.some((i) => i.ex === 'face-pull'));
 });
+
+test('round 4 engine: own too-heavy line without a bail flag; a long EZ start splits onto the caption', async () => {
+  const { safety, capLines, CAP_LINES, SAFE_LINES, splitStart, scene } = await import('../../src/strength/card.js');
+  const { MOVES } = await import('../../src/strength/technique.js');
+  const m = { tooHeavy: 'hips lift: fewer plates on the pegs.' };
+  assert.equal(safety(m, 'mistake'), 'Too heavy? hips lift: fewer plates on the pegs.');
+  assert.equal(safety(m, 'start'), '');
+  assert.equal(capLines(m), CAP_LINES + SAFE_LINES);
+  assert.deepEqual(splitStart('Start: 50 lb total (20 lb bar + 10+5 each side)'), { total: 'Start: 50 lb total', plates: '20 lb bar + 10+5 each side' });
+  assert.equal(splitStart('Start: 15 lb each hand'), null);
+  const texts = scene(MOVES['ez-curl'], 'setup', { start: 'Start: 30 lb total (20 lb bar + 5 each side)' }).filter((p) => p.k === 'text');
+  const startP = texts.find((p) => p.lead === 'Start:');
+  const plates = texts.find((p) => p.lead === 'Plates:');
+  if (plates) { assert.equal(startP.s.trim(), '30 lb total'); assert.equal(startP.size, 11); assert.match(plates.s, /20 lb bar \+ 5 each side/); }
+  else assert.match(startP.s, /20 lb bar/, 'no room in the caption: the whole line, shrunk');
+});
