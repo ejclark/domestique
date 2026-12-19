@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2b82fb2",
+    "at": "2026-12-19T22:14:24.362Z",
+    "run": "50546424519",
+    "note": "Name the bands medium and heavy, as printed on Eric's Peloton bands. Look at screens: stopped."
+  },
+  {
     "sha": "deb2cb9",
     "at": "2026-12-19T22:12:43.063Z",
     "run": "50546284270",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:41:26.088Z",
     "run": "50543131177",
     "note": "Shoulder presses and overhead triceps: knee-kick set-up, one elbow cue. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "826e4f7",
-    "at": "2026-12-19T21:39:54.427Z",
-    "run": "50543039433",
-    "note": "Log the stash-pop conflict lesson and a push-guard spark; Redraw seven leg lifts to the round-2 fix list; Keep the split squat's pinned fix words; match T1 to the new set-up. Look at screens: strength."
   }
 ]
