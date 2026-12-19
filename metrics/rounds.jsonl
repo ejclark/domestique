@@ -1,0 +1,1 @@
+{"round":"2026-12-19|1ba48d5|screen","date":"2026-12-19","commit":"1ba48d5","method":"screen","tasks":30,"pass_rate":0.933,"seq_mean":null,"by_persona":{"owner":{"n":13,"pass":13},"new":{"n":16,"pass":14},"fader":{"n":1,"pass":1}},"source":"docs/ux-scores.csv"}
