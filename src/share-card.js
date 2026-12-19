@@ -49,7 +49,9 @@ export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }) {
   return {
     by: byPower ? 'power' : 'heart rate',
     bars: byPower ? slices(watts, ftp, POWER_ZONES) : slices(hrs, maxHr, HR_ZONES),
-    title: sum.effort ?? 'Ride done',
+    // the ride's title leads; the effort word says how hard, under it
+    title: sum.title ?? sum.effort ?? 'Ride done',
+    verdict: sum.title ? sum.effort ?? null : null,
     // a made-up ride says so on the picture, in place of a date it never happened on
     date: sample ? 'Sample ride' : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
     stats,

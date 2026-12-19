@@ -14,6 +14,7 @@ import { trustLines, trustHtml } from './trust.js';
 import { trainedLine } from './trained.js';
 import { findEfforts, effortsHtml } from './efforts.js';
 import { loadCheck, loadCheckText } from './load-check.js';
+import { rideTitle } from './titles.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -171,7 +172,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -190,6 +191,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     ? loadCheck({ tss: Math.round(tss), hr: hrLoad(hrs, lthr)?.value ?? null, movingMs, hardEfforts: efforts.filter((e) => e.watts > ftp).length })
     : null;
   return {
+    title: rideTitle({ movingMs, planName: free ? null : planName, free, efforts, steady, power, heart }),
     trained: trainedLine(power),
     efforts: free ? efforts : [],
     trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
@@ -298,7 +300,8 @@ export function zoneBar(m, secs) {
  */
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
-  const head = `<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
+  const title = s.title ? `<p class="sm-title">${s.title}</p>` : '';
+  const head = `${title}<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
   const checked = s.loadCheck ? `. ${loadCheckText(s.loadCheck)}` : '';
   let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}${checked}</p>`;
   if (s.tss === null && s.hrLoad) {

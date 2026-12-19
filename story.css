@@ -207,3 +207,6 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-efforts ol { margin: 0; padding-left: 0; list-style: none; font-variant-numeric: tabular-nums; }
 .sm-efforts li { margin: 2px 0; }
 .sm-efforts li b { display: inline-block; min-width: 1.4em; color: var(--muted); }
+
+/* Ride title (C3): what the ride was, above how hard it was */
+.sm-title { margin: 0 0 2px; font-size: 18px; font-weight: 700; color: var(--strong); }

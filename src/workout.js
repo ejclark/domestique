@@ -119,6 +119,11 @@ export class Workout {
     return true;
   }
 
+  /** The running workout's name ("3 × 8 min threshold"), or null on a free ride. */
+  planName() {
+    return this.plan && this.running ? PLANS[this.running]?.name ?? null : null;
+  }
+
   /** The ride ended: put the rider's own band back. */
   stop() {
     if (this.coach) this.restoreBand(Date.now());

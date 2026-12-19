@@ -11,6 +11,8 @@
 import { POWER_ZONES, zoneIndex } from './zones.js';
 
 /** Hard means threshold and up: Coggan level 4 starts at 91% of FTP. */
+import { mainZone } from './titles.js';
+
 export const HARD_SHARE = 0.91;
 /** Shorter than this is a spike or a surge, not an effort. */
 export const MIN_EFFORT_S = 20;
@@ -70,9 +72,7 @@ export function effortsStory(efforts) {
   const avg = secs.reduce((a, b) => a + b, 0) / n;
   const same = hi - lo <= hi * 0.1 || span(lo) === span(hi); // "4 min to 4 min" reads as each
   const length = n === 1 ? span(hi) : same ? `${span(avg)} each` : `${span(lo)} to ${span(hi)}`;
-  const count = new Map();
-  for (const e of efforts) count.set(e.zone, (count.get(e.zone) ?? 0) + 1);
-  const zone = [...count].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  const zone = mainZone(efforts);
   const parts = [`${n} hard effort${n === 1 ? '' : 's'}, ${length}, ${n === 1 ? '' : 'mostly '}Z${zone}.`];
   if (n >= 2) {
     const pct = Math.round(((efforts[n - 1].watts - efforts[0].watts) / efforts[0].watts) * 100);

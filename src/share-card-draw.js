@@ -73,6 +73,12 @@ export function drawCard(ctx, m) {
     ctx.fillText(line, pad, y);
     y += 80;
   }
+  if (m.verdict) {
+    ctx.fillStyle = TEXT;
+    ctx.font = `500 36px ${WORDS}`;
+    ctx.fillText(m.verdict, pad, y + 6);
+    y += 52;
+  }
   if (m.trained) {
     ctx.fillStyle = CYAN;
     ctx.font = `500 36px ${WORDS}`;

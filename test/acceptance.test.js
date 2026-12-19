@@ -50,7 +50,7 @@ test('Q: After two rides, can I find both, newest first, and reopen the first on
   const list = await h.list();
   assert.equal(list.length, 2);
   assert.ok(list[0].id > list[1].id); // newest first
-  assert.match(listLine(list[1], 'America/Chicago'), /^Tue, Dec 22 · 60:00 · Load 64 · Endurance ride/);
+  assert.match(listLine(list[1], 'America/Chicago'), /^Tue, Dec 22 · 60 minutes, mostly Z3 · 60:00 · Load 64 · Endurance ride$/);
   const first = await h.get(list[1].id);
   assert.match(summaryHtml(first.sum), /Load 64/);
   assert.equal((await h.get(12345)), null);
@@ -371,7 +371,8 @@ test('Q: Can I share a picture of my ride made only from the ride itself?', asyn
   assert.ok(m.bars.every((b) => b.h >= 0 && b.h <= 1));
   assert.equal(Math.max(...m.bars.map((b) => b.h)), 1);
   // every word on it is the ride's own: its verdict, date, time, load, power and what it trained
-  assert.equal(m.title, sum.effort);
+  assert.equal(m.title, sum.title); // the ride's own title leads, the effort word under it
+  assert.equal(m.verdict, sum.effort);
   assert.equal(m.date, 'Sat, Dec 19');
   assert.deepEqual(m.stats, [['moving', '90:00'], ['load', String(sum.tss)], ['avg power', `${sum.avgW} W`]]);
   assert.equal(m.trained, 'Trained: VO2 max, with 21 min in Z5');
@@ -385,4 +386,31 @@ test('Q: Can I share a picture of my ride made only from the ride itself?', asyn
   const { readFileSync } = await import('node:fs');
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(page, /id="sum-share"/);
+});
+
+test('Q: Does each ride get a short title that says what it was, built from the ride?', async () => {
+  const { freeRide, strapOnlyRide } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const { listLine } = await import('../src/history.js');
+  const build = (samples, extra = {}) => {
+    const st = new RideStats();
+    for (const x of samples) st.add(x);
+    const snap = st.snapshot();
+    return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, ...extra });
+  };
+  // a free ride with a set of hard efforts is named for them
+  const free = build(freeRide(0, 200));
+  assert.equal(free.title, '6 hard efforts, mostly Z5');
+  assert.match(summaryHtml(free), /<p class="sm-title">6 hard efforts, mostly Z5<\/p>/);
+  // a workout keeps its own name
+  assert.equal(build(freeRide(0, 200), { free: false, planName: '3 × 8 min threshold' }).title, '3 × 8 min threshold');
+  // a steady ride says how long it held steady and in which heart-rate zone
+  const steady = build(ride(3600, { watts: 140, hr: 140, rpm: 90 }).map((s, i) => ({ ...s, hr: 140 + (i > 1800 ? 2 : 0) })));
+  assert.equal(steady.title, '60 steady minutes, heart rate Z3');
+  // a strap-only ride is named for where its heart rate spent the most time
+  assert.equal(build(strapOnlyRide(0)).title, '60 minutes, mostly heart rate Z4');
+  // a test press gets no title
+  assert.equal(build(ride(120, { watts: 150, hr: 120 })).title, null);
+  // and past rides list the title
+  assert.match(listLine({ id: Date.parse('2026-12-19T15:00:00'), sum: free }, 'America/Chicago'), /^Sat, Dec 19 · 6 hard efforts, mostly Z5 · 90:00 · Load \d+ · Hard ride, tempo to intervals$/);
 });

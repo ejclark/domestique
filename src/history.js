@@ -68,9 +68,10 @@ export class History {
   }
 }
 
-/** One line for the list: "Tue, Dec 22 · 60:00 · Load 64 · Endurance ride". @param {{id: number, sum: object}} r @param {string} [timeZone] */
+/** One line for the list: "Tue, Dec 22 · 60 steady minutes, heart rate Z2 · 60:00 · Load 64 · Endurance ride". @param {{id: number, sum: object}} r @param {string} [timeZone] */
 export function listLine({ id, sum }, timeZone) {
   const day = new Date(id).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone });
   const load = Number.isFinite(sum.tss) ? `Load ${sum.tss}` : sum.hrLoad ? `Load ${sum.hrLoad.value}` : null;
-  return [day, sum.moving, load, sum.effort].filter(Boolean).join(' · ');
+  // the title says what the ride was (rides saved before titles have none), the effort word how hard
+  return [day, sum.title ?? null, sum.moving, load, sum.effort].filter(Boolean).join(' · ');
 }
