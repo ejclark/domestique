@@ -4,13 +4,16 @@
  * them out to the sides in a wide arc. Set up is drawn from the side (the
  * hinge); the rep is drawn from the front (the arms go out to the sides,
  * which a side view can't show), bent toward you. The rep starts with the
- * arms hanging (starts: 'bottom'). Move file format:
+ * arms hanging (starts: 'bottom'). Since r4 it is Day B's rear-delt lift (no
+ * door anchor for the face pull): the Set up card shows the dumbbells coming
+ * off the floor (knees bent, back flat) and the Finish card puts them back
+ * the same way. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results.
  */
 import { leg, arm, add, arrow, ghost } from '../figure.js';
 import { frontJoints, frontBody } from '../figure-views.js';
-import { dbEnd, miniSide } from '../figure-pulls.js';
+import { dbEnd, miniSide, floorPick, stepBadge } from '../figure-pulls.js';
 
 // side view (set up): the hinge
 const SIDE_FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
@@ -25,6 +28,8 @@ const hang = bent([118, 134]); // arms hang under the shoulders, elbows soft
 const wide = bent([164, 92]); // arms out wide, hands about level with the back
 const half = bent([150, 116]);
 const bells = (j) => ({ near: dbEnd(j.near.wrist, { r: 8 }), far: dbEnd(j.far.wrist, { r: 8 }) });
+/** Off the floor and back: knees bent, back flat, the small dumbbells beside the feet. */
+const pick = floorPick({ hip: [76, 130], lean: 75, wrist: [124, 172] });
 
 export default {
   id: 'rear-delt-fly',
@@ -32,11 +37,13 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Light fixed dumbbells (3, 5 or 8 lb), palms in. Soft knees; push the hips back until your chest is near level. Back flat.',
+  setup: 'Fixed dumbbells (3, 5 or 8 lb): knees bend to lift them. Then palms in, knees soft, hips back until your chest is near level.',
   depth: 'arms out wide, hands about level with your back',
   up: 'raise your arms out to the sides in a wide arc, elbows a little bent. Shoulders away from your ears.',
   down: 'lower the dumbbells slowly until they hang under your shoulders again.',
-  mistake: { fault: 'Torso swings up to lift', fix: 'chest stays down; swinging means go lighter', parts: ['back'] },
+  finish: 'After the last rep, stand tall. Then bend your knees and set the dumbbells on the floor, back flat.',
+  mistake: { fault: 'Torso swings up to lift', fix: 'chest stays down, or a lighter pair', parts: ['back'] },
+  tooHeavy: 'the chest swings up or the elbows bend more: the next lighter pair (8 to 5, 5 to 3 lb).',
   supports: [],
   sources: [],
   kit: () => [],
@@ -45,15 +52,21 @@ export default {
     setup: {
       pose: hinge,
       cues: [
-        { word: 'Flat back,\neyes down', part: 'back', at: [24, 50] },
+        { word: 'Flat back,\neyes down', part: 'back', at: [96, 44] },
         { word: 'Knees\nsoft', part: 'knee', at: [8, 140] },
-        { word: '3-8 lb\ndumbbells', part: 'hands', at: [134, 130] },
+        { word: 'Palms in', part: 'hands', at: [134, 150] },
+      ],
+      // 1, small: off the floor with the knees bent and the back flat; 2, the big figure: the hinge
+      extra: () => [
+        ...miniSide(pick, 4, 34, 70, 84, { label: 'knees bend', src: [40, 80, 150, 182], more: (j) => dbEnd(j.near.wrist, { r: 8 }) }),
+        ...stepBadge(14, 44, 1),
+        ...stepBadge(70, 128, 2),
       ],
     },
     start: {
       view: 'front',
       pose: hang,
-      say: 'Arms hang under your shoulders, elbows a little bent. Big breath, brace your belly.',
+      say: 'Arms hang under your shoulders, elbows a little bent. Stop each set while you could still do 1 more good rep.',
       cues: [
         { word: 'Arms\nhang', part: 'hands', side: 'far', at: [8, 120] },
         { word: 'Chest near\nlevel', part: 'chest', at: [128, 50] },
@@ -83,6 +96,14 @@ export default {
         { word: 'Chest\nstays down', part: 'chest', side: 'far', at: [8, 44] },
       ],
       arrows: [{ a: [180, 108], b: [146, 150], bow: -10, label: 'down 2 s', at: [194, 172], anchor: 'end' }],
+    },
+    finish: {
+      pose: pick,
+      title: 'Set them down',
+      cues: [
+        { word: 'Knees bend', part: 'knee', at: [8, 150] },
+        { word: 'Back flat', part: 'back', at: [40, 64] },
+      ],
     },
     mistake: {
       view: 'front',

@@ -1,15 +1,18 @@
 /**
- * One-arm dumbbell row: one knee and the same-side hand on the flat bench,
- * the other foot on the floor, back flat; the dumbbell rows to the hip.
- * The rep starts with the arm long (starts: 'bottom'): row (1 s),
- * then lower (2 s). Move file format:
+ * One-arm dumbbell row: one knee and the same-side hand on the flat bench
+ * (back pad 0°), the other foot on the floor, back flat; the dumbbell rows
+ * to the hip. The rep starts with the arm long (starts: 'bottom'): row
+ * (1 s), then lower (2 s). Getting in and out is drawn (fix list r4): the
+ * dumbbell waits on the floor beside the bench under the working shoulder;
+ * the Set up card bends the standing knee to reach it with a flat back, and
+ * the Finish card sets it back down the same way. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
 import { bench, leg, arm, blend, add, arrow, ghost } from '../figure.js';
 import { paint, dbEnd } from '../figure-pulls.js';
 
-const BENCH = { x0: 6, x1: 150, y: 140 };
+const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // near foot on the floor under the hip, knee soft (a slight bend, not locked); far knee on the bench
 const LEGS = { near: leg([93, 177], 0, -1), far: leg([24, 134], 180, -1) };
 const FAR_HAND = arm([134, 134], -1); // far hand flat on the bench, under the shoulder
@@ -29,6 +32,12 @@ const flatEdge = (j) => {
 
 const long = pose([127, 148]); // arm hangs long under the shoulder
 const top = pose([94, 112]); // dumbbell beside the hip pocket (not the armpit), forearm about upright, elbow past the back
+/** Where the dumbbell waits: on the floor beside the bench, under the working shoulder (its head is about 9 in tall). */
+const ON_FLOOR = [146, 170];
+// getting it and putting it back: knee and hand stay on the bench; the STANDING knee bends and the back stays
+// flat, so the shoulder drops low enough for a long arm to reach the floor (never a rounded reach down)
+const reach = { hip: [98, 113], lean: 93, head: 0, legs: { near: leg([111, 177], 0, -1), far: leg([24, 134], 180, -1) },
+  arms: { near: arm(ON_FLOOR, 1), far: arm([160, 134], -1) } };
 const bell = (at) => dbEnd(at);
 
 export default {
@@ -38,29 +47,31 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Knee and same-side hand on the bench, hand under your shoulder. Other foot flat, out wide. All reps on one side, then switch.',
+  setup: 'Flat bench (back pad 0°), dumbbell on the floor beside it. Knee and hand on the pad; bend the standing knee, back flat, lift it.',
   depth: 'elbow past your back, dumbbell beside your hip pocket',
   up: 'drive your elbow back; the dumbbell arcs to your hip pocket, not your armpit.',
   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
+  finish: 'Bend the standing knee and set the dumbbell on the floor under your shoulder, back flat. Stand up, then switch sides.',
   perSide: 'Do all the reps on one arm, then switch knee, hand and arm.',
-  mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square; if chest turns, go lighter', parts: ['shoulder'] },
+  mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square, or 2.5 lb lighter', parts: ['shoulder'] },
+  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter on the dial.',
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
   hold: (j, card) => ({ near: [...paint(j, card, ['back']), ...bell(j.near.wrist)], far: [] }),
   cards: {
     setup: {
-      pose: long,
+      pose: reach,
       cues: [
         { word: 'Knee + hand\non bench', part: 'knee', side: 'far', at: [8, 54] },
-        { word: 'Foot out\nwide, flat', part: 'foot', at: [112, 160] },
-        { word: 'Flat back,\neyes down', part: 'back', at: [96, 44] },
+        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
+        { word: 'Dumbbell under\nyour shoulder', part: 'hands', at: [96, 62] },
       ],
       extra: flatEdge,
     },
     start: {
       pose: long,
-      say: 'Arm long under your shoulder, palm facing in. Brace your belly. Pick a weight that leaves 2-3 reps in the tank.',
+      say: 'Arm long under your shoulder, palm facing in. Brace your belly. Stop each set while you could still do 2-3 more good reps.',
       cues: [
         { word: 'Arm long', part: 'hands', at: [140, 172] },
         { word: 'Back flat,\nhip to head', part: 'back', at: [96, 44] },
@@ -87,6 +98,16 @@ export default {
       ghost: 'top',
       cues: [{ word: 'Slow, arm\ngets long', part: 'hands', at: [140, 160] }, { word: 'Chest\nstays down', part: 'chest', at: [8, 50] }],
       arrows: [{ a: [186, 96], b: [186, 144], label: 'lower\n2 s', at: [178, 126], anchor: 'end' }],
+    },
+    finish: {
+      pose: reach,
+      title: 'Set it down',
+      cues: [
+        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
+        { word: 'Back flat', part: 'back', at: [40, 60] },
+        { word: 'Down to\nthe floor', part: 'hands', at: [128, 86] },
+      ],
+      extra: (j) => [...flatEdge(j), ...arrow([176, 128], [176, 164], { w: 4 })],
     },
     mistake: {
       // the chest swings up and open to heave the weight; ghost: where the back should stay

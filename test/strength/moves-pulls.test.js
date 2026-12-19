@@ -74,8 +74,11 @@ test('chest-supported row: the chest stays on the pad through the rep, and leave
   const m = MOVES['cs-row'];
   const lean = (c) => m.cards[c].pose.lean;
   for (const c of cardsOf(m).filter((c) => c !== 'mistake' && c !== 'setup')) assert.equal(lean(c), 45, `${c}: torso along the 45° pad`);
-  assert.equal(m.cards.setup.frames.length, 2, 'two-step set-up: dumbbells in hand first, then onto the pad');
-  assert.equal(m.cards.setup.frames[1].pose.lean, 45);
+  // set up (fix list r4): step 2, chest on the pad lifting the first dumbbell, is the big figure; step 1 a small panel
+  assert.equal(m.cards.setup.pose.lean, 45, 'set up: the big figure is already on the pad');
+  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'stand behind'), 'set up: step 1, standing behind the seat, in its panel');
+  assert.match(m.setup, /seat flat \(0°\)/);
+  assert.ok(scene(m, 'top').some((p) => p.k === 'text' && p.s === 'stops here'), 'the dashed line is named: elbow stops here');
   assert.match(m.setup, /45°/);
   assert.match(m.setup, /head clear/);
   assert.ok(lean('mistake') < 40);

@@ -3,11 +3,14 @@
  * a dumbbell in each hand hanging straight down; row both to the sides of
  * the ribs. The pad stops the torso from heaving, so the back does the
  * work. The rep starts with the arms hanging (starts: 'bottom'): row (1 s),
- * then lower (2 s). Move file format: docs/strength-moves.md. Cues
- * are standard coaching cues, not trial results.
+ * then lower (2 s). Set up (fix list r4): step 2, lying on the pad and
+ * lifting the first dumbbell, is the big figure; step 1, standing behind
+ * the seat with the dumbbells on the floor, sits small in a panel. Move
+ * file format: docs/strength-moves.md. Cues are standard coaching cues,
+ * not trial results.
  */
-import { bench, leg, arm, blend, add, ghost } from '../figure.js';
-import { paint, dbEnd } from '../figure-pulls.js';
+import { bench, leg, arm, blend, add, ghost, arrow } from '../figure.js';
+import { paint, dbEnd, miniSide, stepBadge } from '../figure-pulls.js';
 
 const BENCH = { x0: 30, x1: 142, y: 140, incline: 45, hinge: 80 }; // back pad on its 45° notch
 const LEGS = { near: leg([14, 167], 50, -1), far: leg([20, 167], 50, -1) }; // up on the toes behind the bench
@@ -32,12 +35,13 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 45°, dumbbells on the floor under its front. Lie chest-down, head clear, toes down; pick them up one at a time.',
+  setup: 'Back pad 45°, seat flat (0°), dumbbells on the floor under the pad. Lie chest-down, head clear; lift them one at a time.',
   depth: 'elbows back past your ribs, chest still on the pad',
   up: 'pull both elbows back past your ribs and squeeze your shoulder blades together.',
   down: 'let your arms hang straight down again, chest still on the pad.',
   finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
-  mistake: { fault: 'Chest lifts off the pad', fix: 'chest down; if it lifts, go lighter', parts: ['chest'] },
+  mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, or 2.5 lb lighter', parts: ['chest'] },
+  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter on the dial.',
   supports: [],
   sources: [],
   // set up and finish: the dumbbells that aren't in a hand sit on the floor under the pad's front
@@ -51,15 +55,24 @@ export default {
   },
   cards: {
     setup: {
-      // getting on is the hard part: dumbbells in hand first, then lean onto the pad
-      frames: [
-        { pose: standing, say: 'Dumbbells on floor, by pad front' },
-        { pose: oneUp, say: 'Lie down, lift one, then other' },
+      // 2, the big figure: chest on the pad, the first dumbbell just lifted, the other still on the floor
+      pose: oneUp,
+      cues: [
+        { word: 'Chest on pad,\nhead clear', part: 'chest', at: [96, 44] },
+        { word: 'One, then\nthe other', part: 'hands', at: [124, 112] },
+      ],
+      // 1, small: standing behind the seat, the dumbbells waiting on the floor under the pad's front
+      extra: () => [
+        ...miniSide(standing, 4, 34, 76, 86, { label: 'stand behind', src: [-22, 20, 150, 182],
+          more: () => [...bench(BENCH), ...dbEnd(FLOOR_DB, { faint: true }), ...dbEnd(add(FLOOR_DB, [-14, 0]))] }),
+        ...stepBadge(14, 44, 1),
+        ...arrow([62, 124], [76, 136], { w: 3 }),
+        ...stepBadge(90, 112, 2),
       ],
     },
     start: {
       pose: hang,
-      say: 'Arms hang straight down, palms in, chest on the pad all set. Pick a weight that leaves 2-3 reps in the tank.',
+      say: 'Arms hang straight down, palms in, chest on the pad. Stop each set while you could still do 2-3 more good reps.',
       cues: [
         { word: 'Arms hang\nstraight', part: 'hands', at: [130, 110] },
         { word: 'Chest on\nthe pad', part: 'chest', at: [8, 52] },
@@ -70,6 +83,11 @@ export default {
       verb: 'row',
       ghost: 'start',
       depthAt: { x0: 64, x1: 100, y: 108 },
+      // name the dashed line: where the elbow stops
+      extra: () => [
+        { k: 'text', at: [60, 104], s: 'elbow', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
+        { k: 'text', at: [60, 114], s: 'stops here', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
+      ],
       cues: [
         { word: 'Elbows back\npast your ribs', part: 'elbow', at: [8, 52] },
         { word: 'Shoulders\ndown', part: 'shoulder', at: [126, 44] },

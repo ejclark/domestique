@@ -21,7 +21,7 @@ const live = MOVES.row;
 // the live file so the fixture survives the row's own move to starts: 'bottom' (no verbs, plain titles)
 const plain = ({ verb, title: t, ...c }) => c;
 const row = live.starts !== 'bottom' ? live : {
-  ...live, starts: undefined, down: undefined,
+  ...live, starts: undefined, down: undefined, finish: undefined, tooHeavy: undefined,
   cards: {
     setup: live.cards.setup,
     start: { ...plain(live.cards.top), depthAt: undefined, ghost: undefined, say: 'Row it up first, then lower over 2 s.',

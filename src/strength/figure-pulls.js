@@ -200,3 +200,17 @@ export function postAnchor(x, y) {
     { k: 'rect', x: x - 7, y: y - 4, w: 14, h: 8, rx: 4, c: 'none', stroke: 'kit', sw: 3 },
   ];
 }
+
+/**
+ * Picking dumbbells up off the floor (and setting them down) with the knees
+ * bent and the back flat (fix list r4): hips sit back and down, chest about
+ * 30° above level, hands beside the feet at handle height. A pose for the
+ * standing dumbbell lifts' set-up panel and their Finish card.
+ */
+export function floorPick({ wrist = [117, 172], hip = [70, 142], lean = 62, head = -14, feet = [101, 97] } = {}) {
+  return {
+    hip, lean, head,
+    legs: { near: { ankle: [feet[0], 177], foot: 0, bend: -1 }, far: { ankle: [feet[1], 177], foot: 0, bend: -1 } },
+    arms: { near: { wrist, bend: 1 }, far: { wrist: add(wrist, [-3, 0]), bend: 1 } },
+  };
+}
