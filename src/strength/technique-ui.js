@@ -49,7 +49,7 @@ export function liftCard(l, { lead = false } = {}) {
   if (!move) return card('div', {});
   const b = card('button', { type: 'button' });
   b.dataset.lift = l.id;
-  b.addEventListener('click', () => openSheet(l.id));
+  b.addEventListener('click', () => openSheet(l.id, { start: l.start }));
   return b;
 }
 
@@ -87,8 +87,8 @@ function tapCard(node, move, card) {
   playing.raf = raf(frame);
 }
 
-/** Open the technique sheet for a lift. */
-export function openSheet(id) {
+/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card). */
+export function openSheet(id, { start = null } = {}) {
   const move = moveFor(id);
   if (!move) return;
   stopCard();
@@ -97,7 +97,7 @@ export function openSheet(id) {
   const plays0 = repCards(move);
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
     const plays = plays0.includes(card);
-    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card) + (plays ? '<span class="st-play-tag">Tap to play</span>' : '') });
+    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card, { start }) + (plays ? '<span class="st-play-tag">Tap to play</span>' : '') });
     node.dataset.card = card;
     if (plays) {
       node.type = 'button';
@@ -131,23 +131,25 @@ let demo = null; // { id, raf }
 /**
  * The set screen's demo: loops the lift's rep above Done (a still Bottom
  * with reduced motion, or where frames can't run). id null hides it.
+ * start: the set's weight in words ("Start: 25 lb each hand"), under the floor.
  */
-export function showDemo(id) {
+export function showDemo(id, start = null) {
   const host = $('demo-fig');
   const move = id ? moveFor(id) : null;
-  if (demo?.id === (move ? id : null)) return;
+  const key = move ? `${id}|${start ?? ''}` : null;
+  if (demo?.id === key) return;
   if (demo) unraf(demo.raf);
-  demo = { id: move ? id : null, raf: 0 };
+  demo = { id: key, raf: 0 };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo' }); return; }
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', start }); return; }
   const mine = demo;
   const t0 = performance.now();
   let last = 0;
   const frame = (now) => {
     if (demo !== mine) return;
-    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000, move.starts), { mode: 'demo' }); }
+    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000, move.starts), { mode: 'demo', start }); }
     mine.raf = raf(frame);
   };
   mine.raf = raf(frame);

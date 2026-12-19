@@ -169,7 +169,7 @@ function xform(prims, T, k, { sizeToo = false } = {}) {
 }
 
 /** Two-step set-up: each small frame's scale and floor line (picture units). */
-export const FRAME = { k: 0.5, floor: 146, w: PIC / 2, sayChars: 14, sayLines: 4 };
+export const FRAME = { k: 0.5, floor: 142, w: PIC / 2, sayChars: 14, sayLines: 3 }; // the line under them: the start weight
 /** Where frame i (0 or 1) of a two-step set-up draws a pose point. */
 export const inFrame = (i, pt) => [i * FRAME.w + pt[0] * FRAME.k, FRAME.floor - (FLOOR - pt[1]) * FRAME.k];
 
@@ -248,10 +248,20 @@ function captionBand(move, id) {
 }
 
 /**
- * A card as primitives. id: a card name or a rep frame 0..1.
- * mode: 'full' | 'thumb' | 'demo'.
+ * The lifter's starting weight under the floor ("Start: 25 lb each hand",
+ * from the plan: words.js startText), so the picture and the plan agree.
  */
-export function scene(move, id, { mode = 'full' } = {}) {
+export function startLine(text) {
+  const lead = text.startsWith('Start:') ? 'Start:' : '';
+  return { k: 'text', at: [8, PIC - 5], s: text.slice(lead.length), ...(lead ? { lead, lc: 'cyan' } : {}), size: 11, c: 'text', anchor: 'start', weight: 800 };
+}
+
+/**
+ * A card as primitives. id: a card name or a rep frame 0..1.
+ * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
+ * words, drawn under the floor on the Set up card and the demo.
+ */
+export function scene(move, id, { mode = 'full', start = null } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = move.cards[key];
@@ -302,6 +312,7 @@ export function scene(move, id, { mode = 'full' } = {}) {
   if (mode === 'full' && t === null && !framed) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
   if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
   if (mode === 'full' && t === null) out.push(...captionBand(move, key));
+  if (start && ((key === 'setup' && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(start));
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 

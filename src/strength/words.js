@@ -17,6 +17,13 @@ export function weightText(step) {
   return `${step.weight} lb on the bar`;
 }
 
+/**
+ * The weight to start a lift at, as its Set up picture and the set
+ * screen's demo say it: "Start: 25 lb each hand", "Start: lighter band"
+ * (bands by name, in plain words), "Start: bodyweight".
+ */
+export const startText = (step) => `Start: ${weightText(step)}`;
+
 /** Weight as the voice says it. */
 function spokenWeight(step) {
   if (step.load === 'body') return ', bodyweight';

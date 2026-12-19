@@ -315,3 +315,30 @@ test('two-step set-up: setup.frames draws two small numbered figures with their 
   assert.equal(poseOf({ ...m, cards: { ...m.cards, setup: { frames: m.cards.setup.frames } } }, 'setup'), lieBack, 'with no pose of its own, a framed set-up reads its last frame');
   assert.ok(scene(b, 'setup').some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR), 'a move without frames draws as before');
 });
+
+test('starting weight: the Set up card and the set screen demo say the plan\'s start weight under the floor; band lifts name the band', async () => {
+  const { startText } = await import('../../src/strength/words.js');
+  const { PIC } = await import('../../src/strength/card.js');
+  const { liftLine, techView, toText } = await import('../../src/strength/render.js');
+  const { DEFAULT_KIT, EXERCISES } = await import('../../src/strength/library.js');
+  assert.equal(startText({ load: 'each', weight: 25 }), 'Start: 25 lb each hand');
+  assert.equal(startText({ load: 'band', weight: 1 }), 'Start: lighter band');
+  assert.equal(startText({ load: 'band', weight: 3 }), 'Start: both bands');
+  assert.equal(startText({ load: 'body', weight: 0 }), 'Start: bodyweight');
+  const said = (P) => P.filter((p) => p.k === 'text' && p.lead === 'Start:').map((p) => p.lead + p.s);
+  const b = MOVES['db-bench'];
+  assert.deepEqual(said(scene(b, 'setup', { start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand']);
+  assert.deepEqual(said(scene(b, 0.4, { mode: 'demo', start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand'], 'the set screen\'s loop');
+  assert.deepEqual(said(scene(b, 'bottom', { mode: 'demo', start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand'], 'the still demo (reduced motion)');
+  for (const c of ['start', 'bottom', 'mistake']) assert.deepEqual(said(scene(b, c, { start: 'Start: 25 lb each hand' })), [], `${c}: only the Set up card`);
+  assert.deepEqual(said(scene(b, 'setup', { mode: 'thumb', start: 'x' })), []);
+  const p = said(scene(b, 'setup', { start: 'Start: 40 lb on the EZ bar' }));
+  const line = scene(b, 'setup', { start: 'Start: 40 lb on the EZ bar' }).find((q) => q.lead === 'Start:');
+  assert.ok(line.at[1] > FLOOR + 8 && line.at[1] < PIC && 8 + p[0].length * 11 * 0.6 <= PIC - 2, 'under the floor, inside the picture');
+  const it = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 25 };
+  assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand', 'the plan\'s weight, the same one its line shows');
+  assert.match(liftLine(it, DEFAULT_KIT).line, /25 lb each hand/);
+  const band = Object.values(EXERCISES).find((e) => e.load === 'band');
+  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavier band');
+  assert.match(toText(techView('db-bench', 'Start: 25 lb each hand')), /Under the Set up picture: Start: 25 lb each hand/);
+});

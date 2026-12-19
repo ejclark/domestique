@@ -14,7 +14,7 @@ import { holdWakeLock, releaseWakeLock } from '../wake.js';
 import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { Session } from './session.js';
-import { speechFor, finishLine } from './words.js';
+import { speechFor, finishLine, startText } from './words.js';
 import { summarize } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
@@ -245,7 +245,7 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.note : '';
   $('done').hidden = !isSet;
-  showDemo(isSet ? v.step.ex : null);
+  showDemo(isSet ? v.step.ex : null, isSet ? startText(v.step) : null);
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen === 'rest') {

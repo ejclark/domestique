@@ -16,7 +16,7 @@ import { moveFor } from './technique.js';
 import { steps as moveSteps, sheetCards, thumbLabel, tempoLine } from './card.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
-import { targetText, rirText, nextSetText, clock, weightText } from './words.js';
+import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
 
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
@@ -76,7 +76,7 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
   else if (markGuess && isGuess(it)) notes.push('guess');
   if (it.last === 'up') notes.push('up from last time');
-  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '' };
+  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: startText({ load: ex.load, weight: it.weight }) };
 }
 
 /** A day's workout as the plain list: groups in order, each with its rest. */
@@ -165,8 +165,8 @@ export function programView(s) {
   };
 }
 
-/** The technique sheet for a lift, as the page shows it (technique-ui.js openSheet). */
-export function techView(id) {
+/** The technique sheet for a lift, as the page shows it (technique-ui.js openSheet); start: the plan's weight in words. */
+export function techView(id, start = null) {
   const move = moveFor(id);
   if (!move) return null;
   return {
@@ -174,6 +174,7 @@ export function techView(id) {
     title: move.name,
     meta: `${tempoLine(move)}. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`,
     cards: sheetCards(move),
+    start,
     steps: moveSteps(move),
   };
 }
@@ -266,6 +267,7 @@ export function toText(vm, { open = [] } = {}) {
     push(`# ${vm.title} [Close]`);
     push(vm.meta);
     push(`Pictures, left to right: ${vm.cards.join(' · ')}`);
+    if (vm.start) push(`Under the Set up picture: ${vm.start}`);
     push('## In words');
     vm.steps.forEach((st, k) => push(`${k + 1}. ${st.label}: ${st.text}`));
     push('Standard coaching cues, not results from a study. Drawings are our own.');

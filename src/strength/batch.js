@@ -45,7 +45,8 @@ export function strengthScreens() {
   out['pick-short'] = toText(programView({ ...base, short: true, now: BATCH_NOW + 2 * DAY, sessions: [{ dayId: 'f3a', at: BATCH_NOW }] }), both);
   out['pick-4day'] = toText(programView({ ...base, days: 4 }), both);
   // one tap on the first lift's pictures
-  out.tech = toText(techView(programView(base).today.lead.lift.id));
+  const lead = programView(base).today.lead.lift;
+  out.tech = toText(techView(lead.id, lead.start));
 
   const dayA = resolveDay('f3a', { kit });
   const first = new Session(buildSteps(dayA, { kit, superset: true }));
