@@ -18,59 +18,71 @@ body[data-riding="true"][data-view="all"]:not([data-pivot="on"]) .ride > .plan {
 body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
 body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
-.st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .st-title { font: 800 13px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .st-sum { font: 700 14px var(--font-text); color: var(--strong); }
 .st-list { list-style: none; margin: 0; padding: 0; }
 
-/* One step: name, length, verdict; then the shared bar; then target and averages */
+/* One step: name, length, verdict; then its two lanes with their numbers beside them; then the target in words */
 .st-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas:
-    "name chip" "when when" "bar bar" "target nums";
-  column-gap: 8px; row-gap: 3px; padding: 7px 0; border-top: 1px solid var(--edge);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "lanes nums" "target target";
+  column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 0; border-top: 1px solid var(--edge);
 }
 .st-row:first-child { border-top: 0; }
 .st-name { grid-area: name; font: 800 16px var(--font-text); color: var(--strong); }
 .st-when { grid-area: when; font: 600 12px var(--font-text); color: var(--muted); }
-.st-chip { grid-area: chip; align-self: center; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
+.st-chip { grid-area: chip; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
 .st-chip[data-v="ok"] { color: var(--ok); }
 .st-chip[data-v="under"], .st-chip[data-v="over"], .st-chip[data-v="hot"] { color: var(--warn); }
-/* while a step is ridden its verdict is provisional: dashed, no tick */
 .st-chip[data-final="false"] { border-style: dashed; }
-.st-bar { grid-area: bar; position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 7%, transparent); }
-.st-band { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, #a78bfa 45%, transparent); }
-.st-ftp { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--muted); opacity: 0.7; }
-.st-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #a78bfa; border: 2px solid var(--strong); }
-.st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
-.st-w, .st-hr { font: 600 12px var(--font-text); color: var(--muted); }
-.st-w b, .st-hr b { font: 700 18px var(--font-num); color: var(--strong); }
-.st-w b { color: #a78bfa; }
-.st-hr b { color: #ff4d6d; }
-.st-nums { grid-area: nums; justify-self: end; display: flex; gap: 12px; align-items: baseline; }
-.st-hr small { display: block; font: 600 11px var(--font-text); color: var(--muted); text-align: right; }
-.st-hr[data-v="over"] small, .st-hr[data-v="hot"] small { color: var(--warn); }
-.st-row { grid-template-areas: "name chip" "when when" "bar bar" "target nums"; align-items: start; }
 
-/* The step being ridden reads as live; steps still to come recede */
-.st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); border-top-color: transparent; cursor: pointer; }
+/* The lanes: Focus's trace in small (same boxes, lines and colours) */
+.st-lanes { grid-area: lanes; display: block; width: 100%; height: 46px; overflow: visible; }
+.sl-lane { fill: color-mix(in srgb, var(--strong) 5%, transparent); }
+.sl-box[data-m="power"] { fill: color-mix(in srgb, #a78bfa 28%, transparent); stroke: #a78bfa; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ff4d6d 22%, transparent); stroke: #ff4d6d; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sl-ftp { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sl-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sl-line[data-m="power"] { stroke: #a78bfa; }
+.sl-line[data-m="hr"] { stroke: #ff4d6d; }
+.sl-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+
+/* Each lane's number sits beside its own lane: power on top, heart rate below */
+.st-nums { grid-area: nums; display: grid; grid-template-rows: 26px 20px; align-items: center; min-width: 118px; }
+.st-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
+.st-n b { font: 700 19px var(--font-num); }
+.st-n[data-m="power"] b { color: #a78bfa; }
+.st-n[data-m="hr"] b { color: #ff4d6d; font-size: 16px; }
+.st-n small { font: 600 11px var(--font-text); color: var(--muted); }
+.st-n[data-m="hr"][data-v="over"] small, .st-n[data-m="hr"][data-v="hot"] small { color: var(--warn); }
+.st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
+
+/* The step being ridden reads as live. Steps to come keep full-contrast text (WCAG AA); only their boxes are lighter. */
+.st-row[data-state="now"] { margin: 0 -8px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
 .st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
-.st-row[data-state="next"] { opacity: 0.55; grid-template-areas: "name when" "bar bar" "target target"; }
+.st-row[data-state="next"] { grid-template-areas: "name when" "lanes nums"; }
 .st-row[data-state="next"] .st-when { justify-self: end; }
-.st-row[data-state="next"] .st-name { font-size: 14px; font-weight: 700; }
+.st-row[data-state="next"] .st-name { font-size: 15px; font-weight: 700; }
+.st-row[data-state="next"] .sl-box { fill-opacity: 0.5; }
+.st-row[data-state="next"] .st-n small { color: var(--strong); font-weight: 600; }
 
 .st-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font: 600 12px var(--font-text); color: var(--muted); }
 .st-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
-.st-ftp-k { width: 2px; height: 11px; background: var(--muted); }
-.st-band-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, #a78bfa 45%, transparent); }
-.st-dot-k { width: 10px; height: 10px; border-radius: 50%; background: #a78bfa; border: 2px solid var(--strong); }
-:root[data-theme="day"] .st-row[data-state="next"] { opacity: 0.7; }
-:root[data-theme="day"] .st-band-k { background: color-mix(in srgb, #6d28d9 30%, transparent); }
-:root[data-theme="day"] .st-dot-k { background: #6d28d9; }
+.st-ftp-k { width: 14px; height: 0; border-top: 1px dashed var(--muted); vertical-align: 3px !important; }
+.st-box-k { width: 18px; height: 10px; background: color-mix(in srgb, #a78bfa 28%, transparent); border: 1px solid #a78bfa; }
+.st-line-k { width: 18px; height: 2px; background: #a78bfa; vertical-align: 3px !important; }
 
-:root[data-theme="day"] .st-band { background: color-mix(in srgb, #6d28d9 30%, transparent); }
-:root[data-theme="day"] .st-dot, :root[data-theme="day"] .st-w b { background-color: #6d28d9; color: #6d28d9; }
-:root[data-theme="day"] .st-w b { background: none; }
-:root[data-theme="day"] .st-hr b { color: #b3123a; }
+/* Day: the same hues, dark enough for white */
+:root[data-theme="day"] .sl-box[data-m="power"], :root[data-theme="day"] .st-box-k { fill: color-mix(in srgb, #6d28d9 18%, transparent); stroke: #6d28d9; background: color-mix(in srgb, #6d28d9 18%, transparent); border-color: #6d28d9; }
+:root[data-theme="day"] .sl-box[data-m="hr"] { fill: color-mix(in srgb, #b3123a 14%, transparent); stroke: #b3123a; }
+:root[data-theme="day"] .sl-line[data-m="power"] { stroke: #6d28d9; }
+:root[data-theme="day"] .sl-line[data-m="hr"] { stroke: #b3123a; }
+:root[data-theme="day"] .st-n[data-m="power"] b, :root[data-theme="day"] .st-line-k { color: #6d28d9; background-color: transparent; }
+:root[data-theme="day"] .st-line-k { background: #6d28d9; }
+:root[data-theme="day"] .st-n[data-m="hr"] b { color: #b3123a; }
+
+/* With a plan, the story is Data's trend, so the 10-minute chart steps aside (it stays for Steady rides) */
+body[data-riding="true"][data-view="all"][data-plan="on"] .ride > .chart { display: none; }
 
 /* Only Data tells the story (it leaked into Lab through Lab's own rules) */
 body:not([data-view="all"]) .story { display: none !important; }

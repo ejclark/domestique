@@ -218,7 +218,7 @@ export class Workout {
       const f = live.watts !== null && live.watts !== undefined ? live.watts / anchors.power : live.hr ? (live.hr / anchors.hr) * 1.2 : null;
       if (f !== null) this.trace.push({ t: this.plan.elapsed(), f, step: this.plan.idx });
     }
-    if (moving && step && !this.plan.done) this.log.add(this.plan.idx, live, bandOf(step, 'power', anchors.power), step.kind);
+    if (moving && step && !this.plan.done) this.log.add(this.plan.idx, live, bandOf(step, 'power', anchors.power), step.kind, step.ms - this.plan.left());
     this.watchHot(now, live, step);
     if (!this.offer && moving && !this.plan.done) {
       const hotMs = this.hotSince === null ? 0 : now - this.hotSince;
@@ -403,15 +403,16 @@ export class Workout {
       el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
-    this.renderStory();
+    this.renderStory(false, live);
   }
 
   /** Data's story card, drawn only while Data is showing (it rebuilds each second). */
-  renderStory(force = false) {
+  renderStory(force = false, live = null) {
     const el = $('story');
     if (!el || !this.plan || !this.log || !this.coach) return;
     if (!force && document.body.dataset.view !== 'all') return;
-    el.innerHTML = storyHtml(storyRows(this.plan, this.log, this.coach.anchors.power, this.coach.anchors.hr), this.coach.anchors.power);
+    const { power, hr } = this.coach.anchors;
+    el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
   }
 }
 

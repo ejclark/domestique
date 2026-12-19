@@ -19,19 +19,21 @@ test('rows show what was ridden, what is being ridden and what is next', async (
   const log = new StepLog();
   for (let i = 0; i < 60; i++) log.add(0, { watts: 130, hr: 120 }, [112, 150], 'warmup');
   plan.advance();
-  for (let i = 0; i < 30; i++) log.add(1, { watts: 230, hr: 160 }, [212, 240], 'work');
-  const rows = storyRows(plan, log, 200, 190);
+  for (let i = 0; i < 30; i++) log.add(1, { watts: 230, hr: 160 }, [212, 240], 'work', i * 1000);
+  const rows = storyRows(plan, log, 200, 190, { watts: 231, hr: 161 });
   assert.deepEqual(rows.map((r) => r.state), ['done', 'now', 'next', 'next']);
   assert.equal(rows[0].verdict, 'ok');
   assert.equal(Math.round(rows[1].watts), 230);
   assert.equal(rows[2].watts, null);
   assert.equal(storyHead(rows), '2 intervals planned');
-  const html = storyHtml(rows, 200);
+  const html = storyHtml(rows, 200, 190);
   assert.match(html, /Interval by interval/);
   assert.match(html, /now · /);
   assert.match(html, /under 110 W/); // a rest shows its ceiling
   assert.match(html, /avg so far/); // the step being ridden says its numbers are so far
   assert.match(html, /ON TRACK/);
+  assert.match(html, /<b>231<\/b> W/); // the step being ridden shows the live number
+  assert.match(html, /polyline/); // and the ride as a line in its lane
   assert.match(html, /guide \d+\u2013\d+/); // each ridden step has a heart-rate guide
   assert.equal(rows[1].hrVerdict === null, false);
 });
