@@ -129,10 +129,14 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="280" font-size="34" text-anchor="end" fill="${COLOR.rpm}">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="300" font-size="14.5" text-anchor="end">mph${est}</text>`);
   }
   // the ride's story so far: time in the hard zones
+  // on a heart rate ride (Eric's free rides) the story counts the zones being coached
   if (zoneMs) {
     const p = zoneMs.power;
-    const hard = [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]].filter(([, ms]) => ms >= 5000);
-    const line = hard.length ? `This ride: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : 'This ride: no time in Z4 or harder yet';
+    const h = zoneMs.hr ?? [];
+    const byHr = lead === 'hr';
+    const hard = (byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]]).filter(([, ms]) => ms >= 5000);
+    const head = byHr ? 'Heart rate this ride' : 'This ride';
+    const line = hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : `${head}: no time in Z4 or harder yet`;
     parts.push(`<text class="tr-mean zb-story" x="${X0}" y="322" font-size="17">${line}</text>`);
   }
   return { svg: `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>` };

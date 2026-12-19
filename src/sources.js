@@ -68,6 +68,8 @@ export const CUES = {
   'best-efforts': 'mean-max-power',
   'zone-facts': 'power-levels',
   'interval-average': 'interval-display',
+  'after-ride-drift': 'decoupling',
+  'live-records': 'mean-max-power',
   'focus-glance': 'glance-time',
 };
 

@@ -103,12 +103,48 @@ export function saveBests(storage, efforts) {
   storage.setItem(BESTS_KEY, JSON.stringify(saved));
 }
 
+const STEADY_KEY = 'domestique:steady';
+const STEADY_MIN_MS = 20 * 60000;
+
+/**
+ * A steady ride, or null: 20 moving minutes or more with 70% of the pedalling
+ * time in two neighbouring power zones, and a drift reading. Its zone is the
+ * heart rate zone it spent most time in, which says whether TrainingPeaks'
+ * 5% mark applies (it is for steady rides at easy aerobic pace).
+ * @param {{power: number[], heart: number[], movingMs: number, driftPct: number|null}} r
+ */
+export function steadyRide({ power, heart, movingMs, driftPct }) {
+  if (!Number.isFinite(driftPct) || movingMs < STEADY_MIN_MS) return null;
+  const all = power.reduce((a, b) => a + b, 0);
+  if (!all) return null;
+  const pair = Math.max(...power.slice(0, -1).map((s, i) => s + power[i + 1]));
+  if (pair / all < 0.7) return null;
+  const zone = heart.indexOf(Math.max(...heart)) + 1;
+  return { zone, drift: Math.round(driftPct * 10) / 10, minutes: Math.round(movingMs / 60000) };
+}
+
+/** Steady rides kept for comparing drift ride to ride, newest last. @param {Storage} storage */
+export function loadSteady(storage) {
+  try {
+    const v = JSON.parse(storage?.getItem(STEADY_KEY) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Keep this steady ride, the last 20. @param {Storage} storage @param {{zone: number, drift: number, minutes: number}} ride @param {string} date */
+export function saveSteady(storage, ride, date) {
+  const list = [...loadSteady(storage), { ...ride, date }].slice(-20);
+  storage.setItem(STEADY_KEY, JSON.stringify(list));
+}
+
 /**
  * The summary as plain facts, ready to draw or say.
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [] }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
   const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
@@ -117,7 +153,10 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const power = zoneSeconds(watts, ftp, POWER_ZONES);
   const heart = zoneSeconds(hrs, maxHr, HR_ZONES);
   const best = Object.fromEntries(BEST_WINDOWS.map((sec) => [sec, meanMax(watts, sec)]));
+  const steady = steadyRide({ power, heart, movingMs, driftPct });
+  if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   return {
+    steady,
     effort: effortWord(ifactor),
     moving: clock(movingMs),
     tss: Number.isFinite(tss) ? Math.round(tss) : null,
@@ -150,6 +189,17 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
  */
 export function takeaways(s) {
   const out = [];
+  const d = s.steady;
+  if (d) {
+    const rose = `Heart rate ${d.drift >= 0 ? 'rose' : 'fell'} ${Math.abs(d.drift)}% against your power from the first half to the second.`;
+    const last = d.prev ? ` Your last steady Z${d.zone} ride: ${d.prev.drift}% over ${d.prev.minutes} min.` : '';
+    if (d.zone <= 2) {
+      const read = d.drift < 5 ? 'TrainingPeaks reads under 5% as strong aerobic endurance at that effort.' : d.drift <= 10 ? 'TrainingPeaks reads 5 to 10% as some fatigue or a limit at that effort; heat and thirst raise it too.' : 'TrainingPeaks reads over 10% as an effort above easy aerobic pace or past what you are built for yet; heat and thirst raise it too.';
+      out.push({ source: 'decoupling', text: `${rose} ${read}${last}` });
+    } else {
+      out.push({ source: 'decoupling', text: `${rose} Your heart rate sat mostly in Z${d.zone}, above easy aerobic pace, where TrainingPeaks expects more drift, so its 5% mark doesn't apply. Compare it with your own steady Z${d.zone} rides.${last}` });
+    }
+  }
   const vo2 = s.power[4];
   if (vo2 >= 60) out.push({ source: 'power-levels', text: `You spent ${span(vo2)} in Z5, VO2 max power. Coggan's guide says more than 30 to 40 minutes of it in one session is hard to manage.` });
   if (s.power[5] + s.power[6] >= 10) out.push({ source: 'hr-engine', text: `Your hardest bursts (Z6 and up, ${span(s.power[5] + s.power[6])}) are judged by power: heart rate lags too much to guide efforts that short.` });

@@ -35,7 +35,8 @@ import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
 import { bandOf } from './plan.js';
 import { factFor } from './facts.js';
-import { rideSummary, summaryHtml, loadBests, saveBests } from './summary.js';
+import { RecordWatch, recordLine } from './records.js';
+import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -120,7 +121,7 @@ const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
 /** Lab experiments the ride state reads each second. */
-const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts'];
+const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
 
 /**
  * Surfaces drawn from the one ride state (ride-state.js), in order. A new
@@ -168,6 +169,7 @@ function tick() {
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
   }
   factsEngine(state);
+  recordsEngine(state);
   lastState = state;
   drawSurfaces(state);
 }
@@ -197,6 +199,15 @@ function factsEngine(s) {
   }
 }
 
+/** Lab engine: a new best said as it happens (records.js); real rides only, against saved bests. */
+let records = new RecordWatch();
+function recordsEngine(s) {
+  records.push(s.live.watts);
+  if (!s.lab.records || !log.storage) return;
+  const r = records.check(s.now);
+  if (r && voice.say(recordLine(r), 'info')) note('record', { text: recordLine(r) });
+}
+
 /** The state last drawn, so a view switch redraws at once instead of a second later. */
 let lastState = null;
 const drawSurfaces = (state) => surfaces.draw(state, (name, err) => {
@@ -220,6 +231,7 @@ function statusTick() {
 function startRide(resumeData = null, { demo = false, plan } = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
+  records = new RecordWatch(loadBests(localStorage));
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = 'Hold to stop';
@@ -281,9 +293,10 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power' });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage) });
   $('sum-story').innerHTML = summaryHtml(sum);
   if (!demoRide) saveBests(localStorage, sum.bests);
+  if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));
   renderRide(snap, inBandPct(), 'sum', coach.totals);
   renderFatigue(snap, 'sum');
   const stops = coach.totals.stops;

@@ -41,3 +41,9 @@ test('the ride story counts a first short hard interval at once', () => {
   assert.match(zoneBarsSvg({ ...base, zoneMs: zoneMs(180000) }).svg, /This ride: Z5 3 min/);
   assert.match(zoneBarsSvg({ ...base, zoneMs: zoneMs(2000) }).svg, /no time in Z4 or harder yet/);
 });
+
+test('on a heart rate ride the story counts heart rate zones', () => {
+  const zoneMs = { power: [0, 0, 0, 0, 0, 0, 0], hr: [0, 0, 0, 5100000, 180000] };
+  const { svg } = zoneBarsSvg({ live: { watts: 180, hr: 174, rpm: 88 }, ftp: 200, maxHr: 190, lead: 'hr', zoneMs });
+  assert.match(svg, /Heart rate this ride: Z4 85 min · Z5 3 min/);
+});

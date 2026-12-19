@@ -1,7 +1,7 @@
 /** After-ride summary: sourced effort and recovery words, zones, best efforts and records. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { effortWord, recoveryLine, meanMax, zoneSeconds, compareBests, rideSummary, summaryHtml, saveBests, loadBests, takeaways } from '../src/summary.js';
+import { effortWord, recoveryLine, meanMax, zoneSeconds, compareBests, rideSummary, summaryHtml, saveBests, loadBests, takeaways, steadyRide, saveSteady, loadSteady } from '../src/summary.js';
 import { SOURCES } from '../src/sources.js';
 import { POWER_ZONES } from '../src/zones.js';
 
@@ -95,4 +95,35 @@ test('distance, average speed and total time join the summary, marked when estim
   assert.match(html, /30:00 moving · 33:00 in all/);
   assert.match(html, /<b>9\.6<\/b> mi<span class="sm-k">distance, est\./);
   assert.match(html, /<b>19\.2<\/b> mph<span class="sm-k">avg speed, est\./);
+});
+
+const mem = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
+const min = (n) => n * 60000;
+
+test('a steady free ride is found; an interval ride or a short one is not', () => {
+  const steady = { power: [0, 0, 1800, 3300, 300, 0, 0], heart: [0, 60, 300, 4800, 240], movingMs: min(90), driftPct: 8.24 };
+  assert.deepEqual(steadyRide(steady), { zone: 4, drift: 8.2, minutes: 90 });
+  assert.equal(steadyRide({ ...steady, power: [600, 900, 300, 900, 1200, 600, 300] }), null); // intervals spread over zones
+  assert.equal(steadyRide({ ...steady, movingMs: min(15) }), null);
+  assert.equal(steadyRide({ ...steady, driftPct: null }), null);
+});
+
+test('drift takeaway: the 5% mark only for easy aerobic rides, and the last like ride', () => {
+  const above = takeaways({ power: [0, 0, 0, 0, 0, 0, 0], steady: { zone: 4, drift: 8.2, minutes: 90, prev: { zone: 4, drift: 9.6, minutes: 85 } } });
+  assert.equal(above[0].source, 'decoupling');
+  assert.match(above[0].text, /rose 8.2%/);
+  assert.match(above[0].text, /5% mark doesn't apply/);
+  assert.match(above[0].text, /last steady Z4 ride: 9.6% over 85 min/);
+  const easy = takeaways({ power: [0, 0, 0, 0, 0, 0, 0], steady: { zone: 2, drift: 3.1, minutes: 120, prev: null } });
+  assert.match(easy[0].text, /under 5% as strong aerobic endurance/);
+  const fell = takeaways({ power: [0, 0, 0, 0, 0, 0, 0], steady: { zone: 2, drift: -1.5, minutes: 40, prev: null } });
+  assert.match(fell[0].text, /fell 1.5%/);
+});
+
+test('steady rides are kept, the last 20', () => {
+  const st = mem();
+  for (let i = 0; i < 22; i++) saveSteady(st, { zone: 4, drift: i, minutes: 60 }, `2026-12-${String(i + 1).padStart(2, '0')}`);
+  const list = loadSteady(st);
+  assert.equal(list.length, 20);
+  assert.equal(list.at(-1).drift, 21);
 });
