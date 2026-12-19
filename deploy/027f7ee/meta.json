@@ -1,20 +1,20 @@
 {
-  "before": "832d2815bbe00677bab490da22df5d92a8f66493",
-  "after": "72b25e20e50063bf0d6bc93851ae1896906e65d7",
+  "before": "e2395f16a32c0b07510fbdec85e14960fc504a08",
+  "after": "027f7ee90ac6087b4224af18f0479b552133ae9a",
   "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl"
+      "docs/ux-keys-changelog.md"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 9
+    "total": 8
   },
   "skipped": [],
   "kept": []

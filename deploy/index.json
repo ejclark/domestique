@@ -1,5 +1,11 @@
 [
   {
+    "sha": "027f7ee",
+    "at": "2026-12-19T19:48:07.470Z",
+    "run": "50531813316",
+    "note": "Log independent re-key of 9 held-out keys after screen changes. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "763d0e6",
     "at": "2026-12-19T19:42:15.649Z",
     "run": "50531171420",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:52:31.235Z",
     "run": "50526132008",
     "note": "Ask riders what would make a screen more useful (render --ask). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "72b25e2",
-    "at": "2026-12-19T18:51:28.276Z",
-    "run": "50526043270",
-    "note": "Log 12 opportunities from key lock, eyes-off, pixel and strength work. Nothing to rate: docs/test/tooling only."
   }
 ]
