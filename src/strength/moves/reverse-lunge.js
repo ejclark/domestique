@@ -1,0 +1,79 @@
+/**
+ * Reverse lunge, dumbbells at the sides: from standing, one long step
+ * back, the back knee lowers to just above the floor, then the front leg
+ * pushes you back to standing. Move file format: docs/strength-moves.md.
+ * Cues are standard coaching cues, not trial results (no source in
+ * sources.js covers form).
+ */
+import { dumbbell, leg, arm, blend, add, arrow, SEG, THICK } from '../figure.js';
+
+const FRONT = [104, 177];
+const BACK = [32, 166]; // back foot on its ball, a long step behind
+const hang = (sh) => add(sh, [3, 54]); // hands hang straight under the shoulders
+const stand = (wrist) => ({ hip: [100, 99], lean: 2, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm(wrist, -1), far: arm(add(wrist, [-3, -1]), -1) } });
+
+const start = stand(hang([101.7, 51]));
+const bottom = { hip: [74, 129], lean: 10, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) }, arms: { near: arm([86, 135], -1), far: arm([83, 134], -1) } };
+
+export default {
+  id: 'reverse-lunge',
+  short: 'Reverse lunge',
+  muscles: ['quads', 'glutes'],
+  tempo: { down: 2, up: 1 },
+  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing in.',
+  depth: 'back knee just above the floor, front shin about upright',
+  up: 'push through the front heel and bring the back foot in beside it.',
+  perSide: 'Alternate legs each rep, or do all the reps on one leg, then switch.',
+  mistake: { fault: 'Step back too short', fix: 'step back further, front heel down', parts: ['heel'] },
+  supports: [],
+  sources: [],
+  kit: () => [],
+  hold: (j) => ({ near: dumbbell(add(j.near.wrist, [0, 4])), far: dumbbell(add(j.far.wrist, [2, 3]), { faint: true }) }),
+  cards: {
+    setup: {
+      pose: start,
+      cues: [{ word: 'Dumbbells\nat sides', part: 'hands', at: [128, 92] }, { word: 'Feet\nhip-width', part: 'foot', at: [134, 146] }],
+      extra: () => [
+        // where the back foot will go: a ghost foot a long step behind
+        { k: 'cap', a: [BACK[0] - 2.6, BACK[1] - 3], b: [BACK[0] + 9.6, BACK[1] + 11.5], w: THICK.foot, c: 'ghost' },
+        ...arrow([90, 158], [46, 158], { bow: -10 }),
+        { k: 'text', at: [24, 136], s: 'one long', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
+        { k: 'text', at: [24, 147], s: 'step back', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
+      ],
+    },
+    start: {
+      pose: start,
+      say: 'Step one foot back and lower straight down over 2 s.',
+      cues: [{ word: 'Chest\ntall', part: 'chest', at: [140, 56] }, { word: 'Front foot\nstays flat', part: 'foot', at: [128, 146] }],
+      arrows: [
+        { a: [40, 54], b: [40, 100], label: 'down\n2 s', at: [50, 70] },
+        { a: [86, 166], b: [40, 166], label: 'step\nback', at: [14, 132] },
+      ],
+    },
+    bottom: {
+      pose: bottom,
+      depthAt: { x0: 50, x1: 96, y: 177 },
+      cues: [
+        { word: 'Back knee\nnear floor', part: 'knee', side: 'far', at: [6, 104] },
+        { word: 'Front shin\nupright', part: 'shin', at: [134, 104] },
+        { word: 'Chest\ntall', part: 'chest', at: [118, 50] },
+      ],
+    },
+    up: {
+      pose: blend(start, bottom, 0.45),
+      ghost: 'bottom',
+      cues: [{ word: 'Push the\nfront heel', part: 'heel', at: [128, 150] }, { word: 'Stand\ntall', part: 'chest', at: [134, 56] }],
+      arrows: [{ a: [158, 132], b: [158, 84], label: 'up\n1 s', at: [164, 100] }],
+    },
+    mistake: {
+      // where the back foot should land: a ghost foot further back
+      behind: () => [{ k: 'cap', a: [BACK[0] - 2.6, BACK[1] - 3], b: [BACK[0] + 9.6, BACK[1] + 11.5], w: THICK.foot, c: 'ghost' }],
+      pose: {
+        hip: [88, 132], lean: 22, head: -8,
+        legs: { near: leg([122, 168], 38, -1), far: leg([64, 167], 45, -1) },
+        arms: { near: arm([104, 136], -1), far: arm([101, 135], -1) },
+      },
+      extra: () => [...arrow([60, 150], [36, 150], { c: 'amber', w: 3, dash: [4, 3] })],
+    },
+  },
+};
