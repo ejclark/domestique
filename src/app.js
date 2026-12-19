@@ -40,6 +40,7 @@ import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupWeight } from './weight-ui.js';
+import { setupWhy } from './why-ui.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
@@ -566,6 +567,7 @@ async function main() {
   setupFitImport();
   setupFitExport(note);
   setupWeight(localStorage);
+  setupWhy();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();

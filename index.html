@@ -74,7 +74,7 @@
        Simulate is a mode for the whole app (start-steps.js), so it sits up here. -->
   <header class="brandbar setup-only" aria-label="Domestique">
     <h1 class="wordmark lockup"><svg class="mark echelon" viewBox="6 14 86 70" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg><span>Domestique</span></h1>
-    <p class="tagline">Rides beside you. Speaks when it counts.</p>
+    <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
     <button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate</button>
   </header>
 
@@ -276,6 +276,7 @@
         <button id="sample-strap">Sample summary: an hour, strap only</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
+      <details id="why" class="why"><summary>Why Domestique</summary><div id="why-body"></div></details>
     </details>
 
     <details class="settings">

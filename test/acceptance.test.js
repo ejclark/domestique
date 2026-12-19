@@ -299,3 +299,22 @@ test('Q: Do I hear the same plain opening and closing every ride, without a list
   assert.doesNotMatch(app, /Coach is ready|summaryCue\(/);
   assert.match(readFileSync(new URL('../src/workout.js', import.meta.url), 'utf8'), /workoutStartLead\(/);
 });
+
+test('Q: What does Domestique promise, and can I check where its advice comes from?', async () => {
+  const { whyHtml, PROMISES } = await import('../src/why.js');
+  const { SOURCES } = await import('../src/sources.js');
+  assert.deepEqual(PROMISES.map((p) => p.name), ['Sets your pace', 'Speaks only when it counts', 'Every cue has a source']);
+  const html = whyHtml(SOURCES);
+  assert.match(html, /domestique rides for the team leader/i);
+  for (const p of PROMISES) assert.ok(html.includes(p.name));
+  // every source is listed once, as a link to the page it came from
+  const links = [...html.matchAll(/<a href="(https:[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(links.length, Object.keys(SOURCES).length);
+  for (const s of Object.values(SOURCES)) assert.ok(links.includes(s.url.replace(/&/g, '&amp;')));
+  // it lives under More, and the tagline on the start screen opens it
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const more = page.slice(page.indexOf('<summary>More</summary>'), page.indexOf('<summary>Settings</summary>'));
+  assert.match(more, /id="why"/);
+  assert.match(page, /<a [^>]*href="#why"[^>]*>Rides beside you\. Speaks when it counts\.<\/a>/);
+});
