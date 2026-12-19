@@ -59,7 +59,8 @@ export function heading(history, sec = 20) {
   return ys[ys.length - 1] + (num / den) * sec; // a short horizon: heart rate bends as it nears its level
 }
 
-const mins = (ms) => `${Math.round(ms / 60000)} min`;
+// under a minute in seconds, so a first short interval counts at once (a 35 s effort is not 'no time')
+const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
 
 /**
  * @param {{live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,
@@ -130,7 +131,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // the ride's story so far: time in the hard zones
   if (zoneMs) {
     const p = zoneMs.power;
-    const hard = [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]].filter(([, ms]) => ms >= 60000);
+    const hard = [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]].filter(([, ms]) => ms >= 5000);
     const line = hard.length ? `This ride: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : 'This ride: no time in Z4 or harder yet';
     parts.push(`<text class="tr-mean zb-story" x="${X0}" y="322" font-size="17">${line}</text>`);
   }

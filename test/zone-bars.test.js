@@ -33,3 +33,11 @@ test('current speed sits beside cadence, marked est. when it comes from power', 
   assert.match(svg, />mph est\.</);
   for (const r of layoutChecks(svg, { power: 200, hr: 150, rpm: 90 })) assert.ok(r.ok, `${r.what}: ${r.value}`);
 });
+
+test('the ride story counts a first short hard interval at once', () => {
+  const base = { live: { watts: 100, hr: 120, rpm: 90 }, ftp: 200, maxHr: 190 };
+  const zoneMs = (p5) => ({ power: [0, 0, 0, 0, p5, 0, 0], hr: [0, 0, 0, 0, 0] });
+  assert.match(zoneBarsSvg({ ...base, zoneMs: zoneMs(35000) }).svg, /This ride: Z5 35 s/);
+  assert.match(zoneBarsSvg({ ...base, zoneMs: zoneMs(180000) }).svg, /This ride: Z5 3 min/);
+  assert.match(zoneBarsSvg({ ...base, zoneMs: zoneMs(2000) }).svg, /no time in Z4 or harder yet/);
+});
