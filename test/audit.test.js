@@ -73,5 +73,10 @@ test('page audit catches a zone colour that fades on the day panel', () => {
 test('text widths follow the screenshot measure', () => {
   // "hard, lactate likely building" at 11.5 units measured about 150 units wide
   assert.ok(Math.abs(width('hard, lactate likely building', 11.5) - 150) < 15);
-  assert.equal(texts('<svg><text class="a" x="10" y="20" font-size="10">AB</text></svg>')[0].x1.toFixed(1), (10 + 13.4).toFixed(1));
+  assert.equal(texts('<svg><text class="a" x="10" y="20" font-size="10">AB</text></svg>')[0].x1.toFixed(1), (10 + 15).toFixed(1));
+});
+
+test('page audit catches the Dec 19 live bug: two zone tags in capitals running together', () => {
+  const caps = clean().replace(/(class="tr-zone"[^>]*>)[^<]+</g, '$1Z4 THRESHOLD<');
+  assert.ok(failsOn(layoutChecks(caps, live), 'header text'));
 });

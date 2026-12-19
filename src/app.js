@@ -244,7 +244,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage) });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide });
   $('sum-story').innerHTML = summaryHtml(sum);
   if (!demoRide) saveBests(localStorage, sum.bests);
   renderRide(snap, inBandPct(), 'sum', coach.totals);

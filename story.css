@@ -93,7 +93,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 [data-m="hr"][data-z="5"] { --zc: #ff4d6d; }
 .zs { fill: var(--zc) !important; stroke: none !important; }
 .st-z { background: var(--zc); }
-.trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.06em; }
+.trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.01em; } /* sentence case: in caps at 17 units the two zone tags collided (Dec 19) */
 :root[data-theme="day"] .zs { fill-opacity: 0.22; }
 /* day text in zone colours, dark enough for white */
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="1"] { fill: #4a5878; }
@@ -150,8 +150,19 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-k { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
 .sm-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 1px; }
 .sm-seg { background: var(--zc); min-width: 2px; }
-.sm-bests { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sm-bests li { display: grid; gap: 2px; }
-.sm-bests b { font-size: 20px; color: var(--strong); font-family: var(--font-num); }
-.sm-bests em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--ok); }
 .sm-take p { font-size: 15px; color: var(--text); line-height: 1.4; margin-top: 4px; }
+.sm-nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sm-nums li { font-size: 13px; color: var(--muted); }
+.sm-nums b { font-size: 20px; color: var(--strong); font-family: var(--font-num); }
+.sm-nums .sm-k { margin: 2px 0 0; font-size: 12px; }
+.sm-curve { display: block; width: 100%; height: auto; overflow: visible; }
+.sm-curve .sm-saved { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.sm-curve .sm-ride { fill: none; stroke: #a78bfa; stroke-width: 3; }
+:root[data-theme="day"] .sm-curve .sm-ride { stroke: #6d28d9; }
+.sm-curve .sm-dot { fill: #a78bfa; }
+:root[data-theme="day"] .sm-curve .sm-dot { fill: #6d28d9; }
+.sm-curve .sm-dot[data-best="true"] { fill: var(--ok); stroke: var(--panel-solid); stroke-width: 2; }
+.sm-curve .sm-cv { font-size: 13px; font-weight: 700; fill: var(--strong); font-family: var(--font-num); }
+.sm-curve .sm-ct { font-size: 13px; font-weight: 600; fill: var(--muted); }
+.sm-rec { font-size: 15px; color: var(--text); }
+.sm-rec[data-best="true"] b { color: var(--ok); }

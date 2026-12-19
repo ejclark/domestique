@@ -9,8 +9,8 @@
  */
 import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 
-/** Best-effort windows, in seconds: a minute, five, twenty. */
-export const BEST_WINDOWS = [60, 300, 1200];
+/** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
+export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
 const BESTS_KEY = 'domestique:bests';
 /** A reading past this is a sensor glitch, not a rider. */
 const MAX_SANE_W = 2500;
@@ -82,8 +82,8 @@ export function zoneSeconds(values, anchor, zones) {
  * @param {Record<number, number>} saved
  * @returns {{sec: number, w: number, best: boolean, was: number|null}[]}
  */
-export function compareBests(now, saved = {}) {
-  return BEST_WINDOWS.filter((sec) => now[sec]).map((sec) => ({ sec, w: now[sec], was: saved[sec] ?? null, best: !saved[sec] || now[sec] > saved[sec] }));
+export function compareBests(now, saved = {}, practice = false) {
+  return BEST_WINDOWS.filter((sec) => now[sec]).map((sec) => ({ sec, w: now[sec], was: saved[sec] ?? null, best: !practice && (!saved[sec] || now[sec] > saved[sec]) }));
 }
 
 /** Saved bests, or none. @param {Storage|null} storage */
@@ -108,9 +108,11 @@ export function saveBests(storage, efforts) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {} }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
+  const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
+  const pw = watts.filter((w) => Number.isFinite(w) && w > 0 && w < MAX_SANE_W);
   const { tss, ifactor } = stress(np, ftp, movingMs);
   const power = zoneSeconds(watts, ftp, POWER_ZONES);
   const heart = zoneSeconds(hrs, maxHr, HR_ZONES);
@@ -124,7 +126,14 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {} }) {
     heart,
     hardSec: power.slice(4).reduce((a, b) => a + b, 0), // Z5 and up: VO2 max, anaerobic, sprint
     topHrSec: heart[4],
-    bests: compareBests(best, saved),
+    bests: compareBests(best, saved, practice),
+    saved,
+    practice,
+    // pedalling time only, as Garmin counts averages
+    avgW: pw.length ? Math.round(pw.reduce((a, b) => a + b, 0) / pw.length) : null,
+    maxW: pw.length ? Math.round(Math.max(...pw)) : null,
+    avgRpm: rpms.length ? Math.round(rpms.reduce((a, b) => a + b, 0) / rpms.length) : null,
+    maxRpm: rpms.length ? Math.round(Math.max(...rpms)) : null,
   };
 }
 
@@ -144,7 +153,35 @@ export function takeaways(s) {
 }
 
 const span = (sec) => (sec >= 3600 ? `${Math.floor(sec / 3600)} h ${Math.round((sec % 3600) / 60)} min` : sec >= 60 ? `${Math.round(sec / 60)} min` : `${sec} s`);
-const label = (sec) => ({ 60: '1 min', 300: '5 min', 1200: '20 min' })[sec];
+const label = (sec) => (sec < 60 ? `${sec} s` : `${sec / 60} min`);
+const tick = (sec) => (sec < 60 ? `${sec}s` : `${sec / 60}m`);
+
+/**
+ * The power curve: best power held for each length of effort, this ride's
+ * line over the all-time bests, records lit. Lengths sit on a log scale so
+ * 10 seconds and an hour both get room.
+ * @param {ReturnType<typeof rideSummary>} s
+ */
+export function curveSvg(s) {
+  if (!s.bests.length) return '';
+  const W = 360;
+  const H = 150;
+  const x0 = 18;
+  const x1 = W - 18;
+  const top = 26;
+  const bottom = H - 26;
+  const all = [...s.bests.map((b) => b.w), ...BEST_WINDOWS.map((sec) => s.saved[sec]).filter(Boolean)];
+  const hi = Math.max(...all) * 1.08;
+  const lo = Math.min(...all) * 0.85;
+  const lx = (sec) => x0 + ((Math.log(sec) - Math.log(10)) / (Math.log(3600) - Math.log(10))) * (x1 - x0);
+  const ly = (w) => bottom - ((w - lo) / (hi - lo)) * (bottom - top);
+  const line = (pts, cls) => (pts.length > 1 ? `<polyline class="${cls}" points="${pts.map(([sec, w]) => `${lx(sec).toFixed(1)},${ly(w).toFixed(1)}`).join(' ')}"/>` : '');
+  const savedPts = BEST_WINDOWS.filter((sec) => s.saved[sec]).map((sec) => [sec, s.saved[sec]]);
+  const ridePts = s.bests.map((b) => [b.sec, b.w]);
+  const dots = s.bests.map((b) => `<circle class="sm-dot"${b.best ? ' data-best="true"' : ''} cx="${lx(b.sec).toFixed(1)}" cy="${ly(b.w).toFixed(1)}" r="${b.best ? 5 : 3.5}"/><text class="sm-cv" x="${lx(b.sec).toFixed(1)}" y="${(ly(b.w) - 9).toFixed(1)}" text-anchor="middle">${b.w}</text>`).join('');
+  const ticks = BEST_WINDOWS.map((sec) => `<text class="sm-ct" x="${lx(sec).toFixed(1)}" y="${H - 6}" text-anchor="middle">${tick(sec)}</text>`).join('');
+  return `<svg class="sm-curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="best power held for each length of effort">${line(savedPts, 'sm-saved')}${line(ridePts, 'sm-ride')}${dots}${ticks}</svg>`;
+}
 
 /** Zone bar: one segment per zone, sized by time. @param {'power'|'hr'} m @param {number[]} secs */
 export function zoneBar(m, secs) {
@@ -163,16 +200,27 @@ export function zoneBar(m, secs) {
  */
 export function summaryHtml(s) {
   const head = s.effort ? `<p class="sm-head">${s.effort} <span>${s.moving} moving</span></p>` : `<p class="sm-head">Ride done <span>${s.moving} moving</span></p>`;
-  const load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> ${s.recovery}</p>`;
+  const load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
+  const nums = [['avg power', s.avgW, 'W'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm']]
+    .filter(([, v]) => v !== null)
+    .map(([k, v, u]) => `<li><b>${v}</b> ${u}<span class="sm-k">${k}</span></li>`)
+    .join('');
+  const numbers = nums ? `<ul class="sm-nums">${nums}</ul>` : '';
   const hard = s.hardSec ? `<p class="sm-hard"><b>${span(s.hardSec)}</b> in Z5 power or higher, the hardest efforts</p>` : '';
   const zones = [
     s.power.some(Boolean) ? `<div class="sm-zones"><span class="sm-k">Power zones</span>${zoneBar('power', s.power)}</div>` : '',
     s.heart.some(Boolean) ? `<div class="sm-zones"><span class="sm-k">Heart rate zones${s.topHrSec ? ` · ${span(s.topHrSec)} in Z5` : ''}</span>${zoneBar('hr', s.heart)}</div>` : '',
   ].join('');
+  const records = s.bests.filter((b) => b.best);
+  const recLine = s.practice
+    ? '<p class="sm-rec">Simulate rides set no records.</p>'
+    : records.length
+      ? `<p class="sm-rec" data-best="true"><b>${records.length === 1 ? 'New record' : `${records.length} new records`}:</b> ${records.map((b) => `${label(b.sec)} ${b.w} W${b.was ? ` (was ${b.was})` : ''}`).join(', ')}</p>`
+      : '';
   const bests = s.bests.length
-    ? `<ul class="sm-bests">${s.bests.map((b) => `<li${b.best ? ' data-best="true"' : ''}><span class="sm-k">best ${label(b.sec)}</span><b>${b.w} W</b>${b.best ? `<em>${b.was ? `new best, was ${b.was}` : 'first record'}</em>` : ''}</li>`).join('')}</ul>`
+    ? `<div class="sm-power"><span class="sm-k">Best power you held, by length of effort${Object.keys(s.saved).length ? ' · dashed: your all-time best' : ''}</span>${curveSvg(s)}${recLine}</div>`
     : '';
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
-  return `${head}${load}${hard}${zones}${bests}${notes}`;
+  return `${head}${load}${hard}${numbers}${zones}${bests}${notes}`;
 }

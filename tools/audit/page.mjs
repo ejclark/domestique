@@ -41,15 +41,16 @@ export const ROLES = {
 };
 
 /** Estimated width of a string in trace units. */
-export const width = (str, size) => [...str].reduce((t, ch) => t + size * (ch === ' ' ? 0.27 : /[0-9]/.test(ch) ? 0.6 : /[A-Z▲▼✓]/.test(ch) ? 0.67 : 0.46), 0);
+export const width = (str, size) => [...str].reduce((t, ch) => t + size * (ch === ' ' ? 0.3 : /[0-9]/.test(ch) ? 0.6 : /[A-Z▲▼✓]/.test(ch) ? 0.75 : 0.46), 0);
 
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 /**
  * The text elements of an SVG, with a box estimated from font size.
- * Character widths measured off a deploy screenshot (Dec 19): Space Grotesk
- * capitals with the zone tag's letter spacing about 0.67 em, lower case about
- * 0.46 em, digits 0.6 em, spaces 0.27 em.
+ * Character widths measured off deploy screenshots (Dec 19): Space Grotesk
+ * capitals with the zone tag's letter spacing about 0.75 em (first measure,
+ * 0.67, missed the zone tags colliding at 17 units), lower case about
+ * 0.46 em, digits 0.6 em, spaces 0.3 em.
  * @param {string} svg
  */
 export function texts(svg) {

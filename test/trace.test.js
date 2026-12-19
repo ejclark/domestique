@@ -98,7 +98,7 @@ test('the trace speaks zones: stripes behind each lane and the zone you are in',
   assert.match(svg, /class="zscale" data-m="power"/);
   assert.match(svg, /class="zs" data-m="power" data-z="5" data-lit="true"/);
   assert.match(svg, /class="zscale" data-m="hr"/);
-  assert.match(svg, /class="tr-zone" data-m="power" data-z="5"[^>]*>Z5 VO2 MAX</);
+  assert.match(svg, /class="tr-zone" data-m="power" data-z="5"[^>]*>Z5 VO2 max</);
   assert.match(svg, /<path class="tr-band"/); // targets as a corridor, not blocks
 });
 

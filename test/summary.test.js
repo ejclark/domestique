@@ -54,8 +54,11 @@ test('a hard 25-minute ride reads as hard, with time in Z5 and a best minute', (
   assert.equal(s.topHrSec, 600); // 175 of 190 is 92%: Z5
   const html = summaryHtml(s);
   assert.match(html, /10 min<\/b> in Z5 power or higher/);
-  assert.match(html, /best 1 min<\/span><b>235 W<\/b><em>first record/);
-  assert.match(html, /Load \d+<\/b> low: usually recovered by tomorrow/);
+  assert.match(html, /new record/i);
+  assert.match(html, /1 min 235 W/);
+  assert.match(html, /Load \d+<\/b> · low: usually recovered by tomorrow/);
+  assert.match(html, /<svg class="sm-curve"/);
+  assert.match(html, /<b>235<\/b> W<span class="sm-k">max power/);
 });
 
 test('takeaways tie the rider numbers to a named source', () => {
@@ -66,4 +69,18 @@ test('takeaways tie the rider numbers to a named source', () => {
   assert.match(t[0].text, /10 min in Z5/);
   for (const x of t) assert.ok(SOURCES[x.source], x.source);
   assert.deepEqual(takeaways(rideSummary({ samples: Array(600).fill({ watts: 120 }), np: 120, movingMs: 600000, ftp: 200, maxHr: 190 })), []);
+});
+
+test('the power curve covers Garmin lengths, and Simulate sets no records', () => {
+  const samples = Array.from({ length: 700 }, (_, i) => ({ watts: i < 10 ? 600 : 220, hr: 160, rpm: 90 }));
+  const s = rideSummary({ samples, np: 230, movingMs: 700000, ftp: 200, maxHr: 190, saved: { 10: 650, 60: 200 } });
+  assert.deepEqual(s.bests.map((b) => b.sec), [10, 30, 60, 180, 600]);
+  assert.equal(s.bests[0].best, false); // 600 under the saved 650
+  assert.equal(s.bests[2].best, true); // beats 200
+  assert.equal(s.maxW, 600);
+  assert.equal(s.avgRpm, 90);
+  assert.match(summaryHtml(s), /1 min \d+ W \(was 200\)/);
+  const sim = rideSummary({ samples, np: 230, movingMs: 700000, ftp: 200, maxHr: 190, practice: true });
+  assert.ok(sim.bests.every((b) => !b.best));
+  assert.match(summaryHtml(sim), /Simulate rides set no records/);
 });

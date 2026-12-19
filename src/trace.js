@@ -160,7 +160,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
     const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
     if (z) {
-      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="121" font-size="17">${z.key} ${z.name.toUpperCase()}</text>`);
+      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="121" font-size="17">${z.key} ${z.name}</text>`);
       // what the zone means: which engine (heart rate), how long it can be held (power)
       const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
       parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${x}" y="141" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
