@@ -22,9 +22,9 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Lie on your back, knees bent, feet flat about a hand\'s length from your glutes, arms on the floor by your sides.',
   depth: 'knees, hips and shoulders in one line, not arched past it',
-  up: 'drive through your heels until knees, hips and shoulders line up. Squeeze your glutes.',
+  up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, squeeze your glutes.',
   down: 'lower your hips until they almost touch the floor.',
-  mistake: { fault: 'Pushing through the toes', fix: 'heels down, drive through heels', parts: ['heel'] },
+  mistake: { fault: 'Pushing through the toes', fix: 'heels down; toes push? feet closer', parts: ['heel'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -44,7 +44,7 @@ export default {
       depthAt: { x0: 80, x1: 106, y: 146 },
       // knees, hips and shoulders on one line
       extra: (j) => [{ k: 'line', pts: [add(j.shoulder, mul(sub(j.near.knee, j.shoulder), -0.12)), add(j.shoulder, mul(sub(j.near.knee, j.shoulder), 1.1))], w: 2, c: 'cyan', dash: [5, 3] }],
-      cues: [{ word: 'Don\'t arch\nyour back', part: 'chest', at: [10, 92] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [72, 60] }, { word: 'Heels\ndown', part: 'heel', at: [156, 140] }],
+      cues: [{ word: 'Ribs down,\ndon\'t arch', part: 'chest', at: [10, 92] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [72, 60] }, { word: 'Heels\ndown', part: 'heel', at: [156, 140] }],
       arrows: [{ a: [150, 118], b: [150, 72], label: 'up\n1 s', at: [194, 88], anchor: 'end' }],
     },
     down: {

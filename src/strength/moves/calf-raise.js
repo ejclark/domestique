@@ -63,7 +63,7 @@ export default {
   up: 'rise as high as you can onto the ball of your foot and squeeze your calf.',
   perSide: 'All reps on one leg, then switch.',
   down: 'lower your heel until it touches the floor (on a step, just below it).',
-  mistake: { fault: 'Knee bends to push up', fix: 'knee straight, rise slowly', parts: ['knee'] },
+  mistake: { fault: 'Knee bends to push up', fix: 'knee straight; bends? go lighter', parts: ['knee'] },
   supports: hangs(cards, 'far'),
   sources: [],
   kit: () => [{ k: 'rect', x: WALL, y: 30, w: 8, h: 152, rx: 1, c: 'panel', stroke: 'kit', sw: 2.6 }],

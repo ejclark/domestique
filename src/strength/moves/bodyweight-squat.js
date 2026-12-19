@@ -19,9 +19,9 @@ export default {
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   setup: 'Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance.',
-  depth: 'thighs level with the floor or lower, heels down, knees out over your toes',
+  depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall.',
-  mistake: { fault: 'Heels come up', fix: 'sit back, weight on mid-foot', parts: ['heel'] },
+  mistake: { fault: 'Heels come up', fix: 'weight mid-foot; heels lift? go shallower', parts: ['heel'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -42,7 +42,7 @@ export default {
       depthAt: { x0: 62, x1: 132, y: 140 },
       cues: [{ word: 'Knees follow\nyour toes', part: 'knee', at: [100, 52] }, { word: 'Heels\ndown', part: 'heel', at: [150, 156] }],
       // from the front: knees out over the toes, not caving in
-      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees over toes' }),
+      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees follow toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),
