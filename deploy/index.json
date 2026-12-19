@@ -1,5 +1,11 @@
 [
   {
+    "sha": "52c1c02",
+    "at": "2026-12-19T22:39:55.674Z",
+    "run": "50549015406",
+    "note": "Draw the way in and out for the one-arm and chest-supported rows. Look at screens: stopped."
+  },
+  {
     "sha": "8e7913a",
     "at": "2026-12-19T22:38:15.609Z",
     "run": "50548809063",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:55:51.824Z",
     "run": "50544546728",
     "note": "Spell out EZ-bar totals and peg plates on the start lines; lighter first loads. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "b86d3b9",
-    "at": "2026-12-19T21:51:55.508Z",
-    "run": "50544238671",
-    "note": "Log strength round 3: 25 of 42 beginners could do a lift safely (0.60). Nothing to rate: docs/test/tooling only."
   }
 ]
