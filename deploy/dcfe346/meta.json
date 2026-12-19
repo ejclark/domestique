@@ -1,0 +1,26 @@
+{
+  "before": "8dc9253aa1b996378b64e3d683972e9813393a7a",
+  "after": "dcfe3464037b0293084fc7b131b45727e39a8748",
+  "paths": 6,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/ux-scores.csv",
+      "metrics/findings.jsonl",
+      "metrics/incidents.jsonl",
+      "metrics/rounds.jsonl",
+      "test/ship/ledgers.test.js",
+      "tools/ci/push.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 9
+  },
+  "skipped": [],
+  "kept": []
+}

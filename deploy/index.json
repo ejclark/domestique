@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dcfe346",
+    "at": "2026-12-19T21:41:39.094Z",
+    "run": "50543230004",
+    "note": "Log round 9: held-out v2 82% (96% once two fixed screens are re-keyed), 26 fixes verified; Refuse conflict markers and broken ledger rows before a push. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "8dc9253",
     "at": "2026-12-19T21:41:26.088Z",
     "run": "50543131177",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:14:33.761Z",
     "run": "50540473240",
     "note": "Show the plan's starting weight on the Set up card and demo. Look at screens: stopped."
-  },
-  {
-    "sha": "dcb053c",
-    "at": "2026-12-19T21:12:27.179Z",
-    "run": "50540262300",
-    "note": "Allow a two-step set-up as two small frames on one card. Nothing to rate: no screen or spoken line differs."
   }
 ]
