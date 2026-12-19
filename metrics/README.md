@@ -12,6 +12,8 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `variants.jsonl` | the agent that tried it, by hand | one variant of a change, tried or shipped |
 | `findings.jsonl` | whoever reads a round's misses, by hand | one usability finding, or a later status change to it |
 | `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
+| `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
+| `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),

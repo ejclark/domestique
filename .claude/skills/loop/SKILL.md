@@ -29,7 +29,8 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
    LESSONS entry per miss, stream log line with `skills=loop`, and 1-3 sparks
    from the lap (`tools/loop/spark.mjs`). The card's Backlog line flags a dry
    spell (under 0.3 sparks per commit over 7 days).
-7. `npm run loop -- --promote` if the card says earned. Past the top rung,
+7. `node tools/loop/loops.mjs --record` (a snapshot per loop), and
+   `npm run loop -- --promote` if the card says earned. Past the top rung,
    hand `retro` the job of writing a harder rung.
 
 ## Owner reaction (rating tap or a remark on the app)

@@ -29,6 +29,10 @@ and are weighted by basis: on the bike 3, tried 2, from shots 1, unseen 0.5.
   problem. Severity 3-4 blocks shipping, not exploring.
 - Opportunities are rows in `metrics/findings.jsonl` with `kind:
   opportunity` (P-n), ranked with ideas, never counted as severity.
+- Loops everywhere: every area that learns registers a loop with one
+  number (`metrics/loops.json`); a board tracks whether each is moving and
+  the retro changes or retires flat ones (the owner: "multiple areas could
+  improve by adding learning loops and/or iterating said loops").
 - The held-out bank counts for the bar; the tuned bank is a floor only.
   Round 6 showed why: tuned 100% / ease 6.2 against held-out 82% / ease 3.9.
 

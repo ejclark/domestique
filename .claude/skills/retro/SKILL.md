@@ -40,6 +40,9 @@ Then read `metrics/rounds.jsonl`, `variants.jsonl`, `ci.jsonl` (schema in
       do? Which warnings guard against mistakes no recent run made? Replace
       procedure with the outcome and the check that proves it; delete
       warnings with no miss in the last ~20 rounds (LESSONS keeps the history).
+- [ ] **Loop board** (`node tools/loop/loops.mjs`): any loop flat over 3
+      snapshots? Change how it decides or retire it. Slipping? Fix lane.
+      At target? Raise the target. An area learning by hand? Propose a loop.
 - [ ] **Owner time**: did we ask the owner anything the check-in rule didn't
       require? Did he have to re-brief anyone? Fix the doc that was missing.
 

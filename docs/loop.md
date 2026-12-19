@@ -90,6 +90,30 @@ message, word for word, and logs his answer with `signal.mjs --kind ride`:
 - **Demo** (someone else rides): the owner's notes or a watcher's, logged as
   `kind: demo` signals; each stumble becomes a finding with `source: demo`.
 
+## Loops everywhere
+The same anatomy (signal, measure, decide, change, evaluate, raise the bar)
+runs in every area that learns, each with **one number** that says whether
+the loop works. Registry: `metrics/loops.json`. Board: `node tools/loop/loops.mjs`.
+
+| Loop | Its number | Moves it |
+|---|---|---|
+| ux | held-out task success | this page |
+| voice | voice-alone task success | eyes-off riders, replay |
+| ship | median seconds push to live | retro, W1 |
+| panel | share of owner verdicts the panel agreed with | calibration |
+| ideas | sparks per commit | spark.mjs, idea-intake |
+| kit | CLAUDE.md lines | retro |
+| loops | share of running loops that are moving | retro |
+| strength, recovery | proposed: each needs a measure before it runs | product lines |
+
+Each lap ends with `node tools/loop/loops.mjs --record` (a snapshot per loop
+in `metrics/loops.jsonl`). The retro reads the board: a loop **flat** over its
+last 3 snapshots gets changed or retired, a **slipping** one goes to the fix
+lane, one **at target** gets a harder target. A new loop starts as
+`proposed` in the registry and runs once it has a measure; nobody adds a loop
+without saying which number it moves. The loops loop is the meta-loop: it is
+how we know the pattern is working, area by area.
+
 ## Work queues up work
 Doing the work is the best source of the next work (the owner, Dec 19). So
 every piece of work, a builder's slice, a rider round, a lap, ends by logging
