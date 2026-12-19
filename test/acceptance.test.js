@@ -729,3 +729,17 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   // no threshold heart rate set: only the FTP is named
   assert.match(summaryHtml(rideSummary({ samples: ride(1800, { watts: 184 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190 })), /Worked out from your FTP 200 W, set in Settings\./);
 });
+
+test('Q (round 11 retest): With power leading, does the heart-rate bar skip the unlabelled arrow, and does the curve date the last ride?', async () => {
+  const { headingShown } = await import('../src/trace.js');
+  const history = Array.from({ length: 30 }, (_, i) => ({ t: i * 1000, hr: 120 + i }));
+  assert.equal(headingShown('power', history), null);
+  assert.ok(Number.isFinite(headingShown('hr', history)));
+  const { powerCurveHtml } = await import('../src/power-curve.js');
+  const html = powerCurveHtml({ curve: { 60: { w: 300, at: 0 } }, last: [{ sec: 60, w: 280 }, { sec: 600, w: 200 }], lastAt: 86400000 * 3, chase: null, records: 0, timeZone: 'UTC' });
+  assert.match(html, /Dashed: your last ride, Jan 4\./);
+  // the workout sample reports its time in target, as a real workout does
+  const { vo2Workout } = await import('../src/sample-rides.js');
+  const pct = vo2Workout(0, 200).inTargetPct;
+  assert.ok(pct > 50 && pct <= 100);
+});

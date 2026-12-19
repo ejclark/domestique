@@ -28,8 +28,9 @@ export function renderCurve(rides, saved, { now = Date.now(), sample = false, do
   const empty = doc.getElementById('curve-empty');
   if (!body || !empty) return;
   const curve = curveFromRides(rides, saved);
-  const last = [...rides].sort((a, b) => b.at - a.at)[0]?.bests ?? [];
-  const html = powerCurveHtml({ curve, last, chase: chaseRecord(curve, rides, now), records: recentRecords(rides, now), recordSecs: recentRecordSecs(rides, now) });
+  const newest = [...rides].sort((a, b) => b.at - a.at)[0];
+  const last = newest?.bests ?? [];
+  const html = powerCurveHtml({ curve, last, lastAt: newest?.at ?? null, chase: chaseRecord(curve, rides, now), records: recentRecords(rides, now), recordSecs: recentRecordSecs(rides, now) });
   body.innerHTML = html && sample ? `${html}<p class="hint">Made-up rides, to show what this says. Nothing is saved.</p>` : html;
   empty.hidden = Boolean(html);
 }

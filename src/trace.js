@@ -106,6 +106,17 @@ export function bandsAhead({ plan, coach }) {
   return out;
 }
 
+/**
+ * Where heart rate is heading, drawn as an arrow on its bar, only when heart
+ * rate is what's coached. With power leading, round 11's testers read the
+ * unlabelled arrow as "raise your heart rate" (three of four readings), which
+ * fights the power target; power riders get the zone and its words instead.
+ * @param {'hr'|'power'} mode @param {object[]} history
+ */
+export function headingShown(mode, history) {
+  return mode === 'hr' ? heading(history) : null;
+}
+
 /** Seconds before a step change that Focus shows where to be next. */
 export const NEXT_LEAD_S = 15;
 
@@ -303,7 +314,7 @@ export class TraceView {
     if (!this.el) return;
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead) }).svg;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead) }).svg;
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });

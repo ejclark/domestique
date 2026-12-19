@@ -310,7 +310,7 @@ function showSample(kind) {
 
 /** The workout sample: 5 × 3 min VO2, raced against a made-up last time ten days ago. */
 function showWorkoutSample() {
-  const { samples, intervals } = vo2Workout(Date.now() - 3600000, coach.anchors.power);
+  const { samples, intervals, inTargetPct } = vo2Workout(Date.now() - 3600000, coach.anchors.power);
   const sim = new RideStats();
   for (const s of samples) sim.add(s);
   const snap = sim.snapshot();
@@ -319,7 +319,7 @@ function showWorkoutSample() {
   const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past) });
   $('sum-title').textContent = 'Sample: a workout, second time';
   $('sum-story').innerHTML = summaryHtml(sum);
-  renderRide(gridSnap(snap, sum), null, 'sum', null);
+  renderRide(gridSnap(snap, sum), inTargetPct, 'sum', null);
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';

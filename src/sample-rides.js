@@ -7,6 +7,7 @@
  *
  * Deterministic: a fixed seed, so the same button shows the same summary.
  */
+import { TARGETS } from './plan.js';
 
 /** A small seeded random, so every run of a sample is identical. */
 function rng(seed) {
@@ -85,6 +86,10 @@ export function vo2Workout(t0, ftp = 200) {
   plan.push([600, () => ftp * 0.5, false]);
   const samples = [];
   const intervals = [];
+  // time in target, as a real workout counts it: interval seconds inside the work target (plan.js TARGETS)
+  const [lo, hi] = TARGETS.work.power.map((k) => k * ftp);
+  let workS = 0;
+  let inS = 0;
   let hr = 95;
   let t = t0;
   for (const [len, w, work] of plan) {
@@ -92,11 +97,15 @@ export function vo2Workout(t0, ftp = 200) {
     for (let i = 0; i < len; i++) {
       const watts = Math.round(w(i) + (r() - 0.5) * 14);
       sum += watts;
+      if (work) {
+        workS += 1;
+        if (watts >= lo && watts <= hi) inS += 1;
+      }
       hr = heart(watts, ftp, hr, samples.length / 60);
       samples.push({ t, watts, hr: Math.round(hr), rpm: Math.round(90 + (r() - 0.5) * 6) });
       t += 1000;
     }
     if (work) intervals.push(Math.round(sum / len));
   }
-  return { samples, intervals };
+  return { samples, intervals, inTargetPct: workS ? (inS / workS) * 100 : null };
 }
