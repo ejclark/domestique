@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1a11b1c",
+    "at": "2026-12-19T21:11:18.567Z",
+    "run": "50540154337",
+    "note": "Write every date through src/format.js; fix two zone-less dates. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "77be6a6",
     "at": "2026-12-19T21:10:33.216Z",
     "run": "50540054815",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:11:55.508Z",
     "run": "50534155464",
     "note": "Show distance, calories and a fitness line (F-44, F-45); Log F-44 and F-45 fixed, 3 sparks and a lesson. Look at screens: summary."
-  },
-  {
-    "sha": "a354f3a",
-    "at": "2026-12-19T20:11:31.437Z",
-    "run": "50534103519",
-    "note": "Show distance, calories and a fitness line (F-44, F-45). Look at screens: summary."
   }
 ]
