@@ -1,0 +1,107 @@
+{
+  "before": "d6d2a37e279eb885b768b9e00a27fc54c360badf",
+  "after": "248ba0e6237c0d9e068ce3c2effa9a21f6612213",
+  "paths": 6,
+  "kinds": {
+    "visual": true,
+    "voice": true,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/ux-keys-changelog.md",
+      "test/acceptance/eyes-off.test.js",
+      "test/ux/keys.test.js",
+      "test/ux/tasks.json"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 32575,
+    "voice": 48354,
+    "total": 48559
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 868553,
+      "strong": 382480,
+      "dh": 0,
+      "box": {
+        "x0": 24,
+        "y0": 11,
+        "x1": 767,
+        "y1": 3623
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    }
+  ],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 41
+  },
+  "kept": [
+    "settings-day:changed"
+  ]
+}
