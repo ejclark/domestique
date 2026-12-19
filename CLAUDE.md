@@ -62,10 +62,9 @@ to ask for instead of screenshots. Details: `docs/e2e.md`.
 
 ## Push rule (many builders push to main at once)
 ```sh
-git pull --rebase origin main && npm test && git push origin HEAD:main
+node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checkout; pushes
 ```
-- Full `npm test` after every rebase. Never push red or force-push. On HTTP 429
-  wait 5 s and retry once, else wait a minute.
+- Never push another way, never push red or force-push (ADR 0019).
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).

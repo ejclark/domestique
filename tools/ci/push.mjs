@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+/**
+ * The shared push for every builder (CLAUDE.md push rule, ADR 0019):
+ * refuse untracked code files, rebase on main, run the full tests on a
+ * clean checkout of the commit (so a file that was never committed fails
+ * here, not on main), then push; if main moved meanwhile, repeat.
+ * Two near-misses on Dec 19 (an import renamed in parallel; an imported
+ * file never staged) passed the builder's own `npm test` and broke main.
+ *
+ *   node tools/ci/push.mjs          rebase, clean-test, push HEAD to main
+ *   node tools/ci/push.mjs --dry    everything but the push
+ */
+import { execSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+/** Paths that can be imported or served; untracked ones mean a commit is missing something. */
+const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
+/** Untracked paths that are never code (append-only data, notes). */
+const NOT_CODE = /^(docs|metrics)\//;
+
+/** The untracked code files in a `git ls-files --others --exclude-standard` listing. */
+export function untrackedCode(listing) {
+  return listing.split('\n').map((s) => s.trim()).filter((p) => p && CODE.test(p) && !NOT_CODE.test(p));
+}
+
+/** A rejected push because main moved on (worth a fresh rebase and test), not a real failure. */
+export const movedOn = (stderr) => /non-fast-forward|fetch first|rejected/.test(stderr);
+
+const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+
+/** Run npm test on a clean worktree of HEAD; returns the tail of the output or throws. */
+function cleanTest(root) {
+  const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
+  sh(`git worktree add --detach -q "${dir}" HEAD`, { cwd: root });
+  try {
+    return sh('npm test 2>&1', { cwd: dir, timeout: 300000 }).split('\n').filter((l) => /^# (pass|fail)/.test(l)).join(', ');
+  } finally {
+    sh(`git worktree remove --force "${dir}"`, { cwd: root });
+    rmSync(dirname(dir), { recursive: true, force: true });
+  }
+}
+const dirname = (p) => p.replace(/\/[^/]+$/, '');
+
+function main(dry) {
+  const root = sh('git rev-parse --show-toplevel').trim();
+  const loose = untrackedCode(sh('git ls-files --others --exclude-standard', { cwd: root }));
+  if (loose.length) {
+    console.error(`Refusing: untracked code files. Commit them, or move scratch out of the repo:\n  ${loose.join('\n  ')}`);
+    return 1;
+  }
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    sh('git pull --rebase -q origin main', { cwd: root });
+    const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
+    try {
+      console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
+    } catch (e) {
+      console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
+      return 1;
+    }
+    if (dry) { console.log(`dry run: would push ${head} to main`); return 0; }
+    try {
+      sh('git push -q origin HEAD:main', { cwd: root });
+      console.log(`pushed ${head}`);
+      return 0;
+    } catch (e) {
+      if (!movedOn(String(e.stderr)) && !/429/.test(String(e.stderr))) { console.error(String(e.stderr)); return 1; }
+      console.log(`main moved on (attempt ${attempt}); rebasing and testing again`);
+      execSync('sleep 5');
+    }
+  }
+  console.error('main kept moving: try again in a minute');
+  return 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = main(process.argv.includes('--dry'));

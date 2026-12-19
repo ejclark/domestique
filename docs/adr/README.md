@@ -55,3 +55,4 @@ What gets easier, what gets harder, what to watch.
 | [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | accepted |
 | [0017](0017-expert-review-lenses.md) | Expert reviewers as lenses: a file router, one skill, checklists on demand | accepted |
 | [0018](0018-dual-audience.md) | Dual audience: agents read first, people still traverse | accepted |
+| [0019](0019-shared-push-clean-checkout.md) | One shared push that tests a clean checkout | accepted |

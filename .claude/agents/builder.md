@@ -13,8 +13,8 @@ don't own.
 
 - Edit only the files your issue or brief lists. Need another file: say so.
 - Failing test first; answer keys from the source or the documented rule.
-- Push rule: `git pull --rebase origin main && npm test && git push origin
-  HEAD:main`; full tests after every rebase; never push red or force-push.
+- Push only with `node tools/ci/push.mjs` (refuses untracked code, tests a
+  clean checkout of the commit after rebasing); never push red or force-push.
   A fan-out variant never pushes: commit on its local branch and report.
 - Before each push: `node tools/loop/reviewers.mjs --show`, walk the lenses
   it names and log them (skill `review`); a lens marked independent needs a
