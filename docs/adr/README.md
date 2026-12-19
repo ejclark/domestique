@@ -6,6 +6,12 @@ structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
 changes by a new record that supersedes the old; the old one stays, with its
 status set to `superseded by NNNN`.
 
+Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
+`.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
+folder or `.html` page, or carries a `Structural: yes` trailer
+(`Structural: no` opts a routine edit out). It passes when it touches
+`docs/adr/` or names the covering record with an `ADR: NNNN` trailer.
+
 Public repo: no names, keys, account IDs or health numbers in a record.
 
 ## Template

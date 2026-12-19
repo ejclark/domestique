@@ -69,6 +69,9 @@ git pull --rebase origin main && npm test && git push origin HEAD:main
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - On HTTP 429 wait 5 s and retry once, else wait a minute.
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
+- A structural call (workflow, ride state, `package.json`, new top-level folder
+  or page, data source, test method, ownership) writes or updates an ADR in
+  `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
 - After it deploys, run `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after
   live) and put `/mnt/project-files/deploy-shots/<short-sha>/` in your deploy
   report: before/after screens, voice diff, NOTE.md for the owner's rating.
@@ -100,6 +103,7 @@ Promote explore to exploit once it has shipped and been repeated twice.
 | `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
 | `absorb` | the owner gives an example or reference to learn from |
 | `retro` | end of a round or every ~5 pushes: find and fix kit waste |
+| `adr` | a structural judgment call: record why in `docs/adr/` |
 
 Agents in `.claude/agents/`: `builder`, `blind-rider`, `judge`. Subagents have
 no subagent tool: only the session holding the Agent tool can spawn riders
