@@ -1,0 +1,158 @@
+{
+  "before": "f91ac494f0f4fd3ec56810ef8a281bfa3ecc2fa9",
+  "after": "f91ac494f0f4fd3ec56810ef8a281bfa3ecc2fa9",
+  "paths": 0,
+  "kinds": {
+    "visual": true,
+    "voice": true,
+    "numbers": false,
+    "other": []
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 43613,
+    "voice": 60160,
+    "total": 60343
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
+  "kept": []
+}
