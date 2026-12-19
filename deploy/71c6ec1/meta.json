@@ -1,0 +1,50 @@
+{
+  "before": "5cc208228e13e20fe62b0ac4098085a80ebdbca5",
+  "after": "71c6ec1abd0014272459fe83667dc4e09d842eeb",
+  "paths": 30,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/blind-rider.md",
+      ".claude/agents/builder.md",
+      ".claude/agents/reviewer.md",
+      ".claude/skills/loop/SKILL.md",
+      ".claude/skills/review/SKILL.md",
+      ".claude/skills/review/lenses.json",
+      ".claude/skills/review/lenses.md",
+      ".claude/skills/scored-loop/SKILL.md",
+      ".claude/skills/ux-research/SKILL.md",
+      "CLAUDE.md",
+      "docs/adr/0005-blind-measurement.md",
+      "docs/adr/0017-expert-review-lenses.md",
+      "docs/adr/0018-dual-audience.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/loop.md",
+      "docs/ux-eval.md",
+      "metrics/README.md",
+      "metrics/loops.json",
+      "test/research.test.js",
+      "test/ux/bank.test.js",
+      "tools/loop/loops.mjs",
+      "tools/loop/next.mjs",
+      "tools/loop/research.mjs",
+      "tools/loop/reviewers.mjs",
+      "tools/metrics/rounds.mjs",
+      "tools/ux-eval/render.mjs",
+      "tools/ux-eval/score.mjs",
+      "tools/ux-eval/seq.mjs",
+      "tools/ux-eval/stats.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}

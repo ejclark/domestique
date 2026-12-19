@@ -1,5 +1,11 @@
 [
   {
+    "sha": "71c6ec1",
+    "at": "2026-12-19T21:31:28.087Z",
+    "run": "50542222043",
+    "note": "Kit: UX research method layer and expert review lenses. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "ab5e443",
     "at": "2026-12-19T21:30:28.844Z",
     "run": "50542074450",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:26:47.053Z",
     "run": "50535697048",
     "note": "Show each card's muscle marks in the looping demo too. Look at screens: stopped."
-  },
-  {
-    "sha": "91e949b",
-    "at": "2026-12-19T20:25:41.812Z",
-    "run": "50535554856",
-    "note": "Add front view, from-above inset and figure scale to technique cards. Look at screens: stopped."
   }
 ]
