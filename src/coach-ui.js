@@ -89,6 +89,13 @@ export function renderEffort(gauge, coach, value, zone) {
   pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
   $('effort-band').textContent = `${coach.low}–${coach.high} ${unit}`;
+  // One tap moves the step's target 1% of FTP (or max HR): say it in the target's own unit
+  const tap = Math.max(1, Math.round(anchor / 100));
+  for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {
+    const btn = $(id);
+    const text = `${sign}${tap} ${unit}`;
+    if (btn && btn.textContent !== text) btn.textContent = text;
+  }
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100

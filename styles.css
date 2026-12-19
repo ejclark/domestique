@@ -524,3 +524,11 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .plan .level-chip:empty { display: none; }
 /* Rest countdown and progress keep 4.5:1 in day mode */
 :root[data-theme="day"] .plan[data-kind="rest"] { --kc: #3e4a63; }
+
+/* Round 3: the step card shows its target once, in watts; the buttons say
+   what a tap does in the same unit (−2 W / +2 W), so no percent to decode.
+   % FTP stays in the Adjust panel. State lives in the pills, so the card's
+   border no longer changes color. */
+.effort-bar .effort-pct { display: none; }
+.effort-bar .effort-btn { font-size: 20px; }
+.effort-bar[data-zone="in"], .effort-bar[data-zone="below"], .effort-bar[data-zone="above"], .effort-bar[data-zone="settling"] { border-color: var(--edge); }

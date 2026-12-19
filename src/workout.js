@@ -277,10 +277,11 @@ export class Workout {
   }
 
   /** Move the level and the intervals still to come; said when the next one starts. */
-  bump(kind) {
+  bump(kind, label) {
     const delta = this.level.nudge(kind);
     if (!delta) return;
     this.why = kind; // the plan note says why the plan moved
+    this.whyLabel = label ?? null; // and names the choice, so the rider can place it
     this.plan.setLevel(this.level.level);
     this.shift += delta;
   }
@@ -347,10 +348,10 @@ export class Workout {
   choose(i, timedOut = false, byLegs = false) {
     const offer = this.offer;
     if (!offer || !this.plan) return;
-    const { key, effort } = offer.options[i];
+    const { key, effort, label } = offer.options[i];
     const step = this.plan.current()?.kind;
     this.clearOffer();
-    if (!timedOut) this.bump(effort);
+    if (!timedOut) this.bump(effort, label);
     buzz('tap');
     if (key === 'extend') {
       this.plan.extend(60);
@@ -391,7 +392,7 @@ export class Workout {
       // The note says who moved the plan, by how much and why, away from the step buttons
       // so it never reads as the result of a tap (scorecard round 1)
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      const text = chip ? planNote(dir, delta, this.why) : this.level.label();
+      const text = chip ? planNote(dir, delta, this.why, this.whyLabel) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
       el.dataset.dir = dir;
     }
@@ -408,9 +409,11 @@ const WHY = { strong: 'after a strong interval', weak: 'after a missed interval'
  * @param {'up'|'down'|'flat'} dir
  * @param {number} delta whole percent from the plan as written
  * @param {string|null|undefined} why the last nudge's kind
+ * @param {string|null} [label] the choice's button label, named so the rider can place it
  */
-export function planNote(dir, delta, why) {
+export function planNote(dir, delta, why, label = null) {
   if (dir === 'flat' || !delta) return '';
-  const reason = WHY[why] ? ` ${WHY[why]}` : '';
+  const picked = (why === 'harder' || why === 'easier') && label ? `after you picked "${label}"` : WHY[why];
+  const reason = picked ? ` ${picked}` : '';
   return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
 }
