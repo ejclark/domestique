@@ -69,6 +69,55 @@ export function effortKind(step) {
   return 'steady';
 }
 
+/** Seconds of power that make "now" for a free-ride surge (freeEffort): long enough to be meant, not a pedal stab. */
+export const SURGE_SEC = 20;
+/** The rider's steady power: the middle pedaling reading from 6 min to 1 min ago (freeEffort). */
+export const STEADY_FROM_SEC = 360;
+export const STEADY_TO_SEC = 60;
+/** How long heart rate is still coming down after a surge ends: 90-120 s to answer an effort (TrainerRoad). */
+export const SURGE_EASE_SEC = 120;
+
+/**
+ * What kind of effort a free ride (no plan step) is right now, for a heart
+ * rate near max (P-209). A ride with no plan reads as steady, so the free
+ * Simulate ride's 60 s surge to 145% of FTP said "ease to about 150 watts"
+ * at heart rate 187 for most of a minute each loop; to a cyclist a short,
+ * meant surge with a rising heart rate is normal, as in a VO2 interval.
+ * 'hard' when the last SURGE_SEC average is at Coggan's level 5 or over
+ * (106% of FTP, as effortKind judges a work block) AND at least 15% of FTP
+ * over the rider's steady power, one whole Coggan level (they are about 15%
+ * wide: 76-90, 91-105, 106-120) above how they had been riding. Steady power
+ * is the middle (median) pedaling reading from 6 min to 1 min ago, so an
+ * earlier surge or a stop at a light doesn't move it. Once hard, it holds
+ * down to 100% of FTP, so wobble at the line doesn't flip the screen.
+ * A ride that sits near max at its steady power still gets "ease off": past
+ * about 6 min, a held effort becomes the steady power (no jump left), close
+ * to the longest Coggan level-5 effort (3-8 min, sources.js power-levels).
+ * 'easing' for SURGE_EASE_SEC after a surge ends: heart rate still coming down.
+ * @param {{t: number, w: number}[]} log pedaling readings (ms, W), oldest first; stops left out
+ * @param {{now: number, ftp?: number|null, was?: 'steady'|'hard'|'easing', surgeAt?: number|null}} s
+ *   was: the judgment a second ago; surgeAt: the last second judged hard (ms)
+ * @returns {'steady'|'hard'|'easing'}
+ */
+export function freeEffort(log, { now, ftp = null, was = 'steady', surgeAt = null }) {
+  if (ftp > 0 && log?.length) {
+    const recent = [];
+    const before = [];
+    for (const { t, w } of log) {
+      if (t > now - SURGE_SEC * 1000) recent.push(w);
+      else if (t > now - STEADY_FROM_SEC * 1000 && t <= now - STEADY_TO_SEC * 1000) before.push(w);
+    }
+    // three quarters of the window read, and a minute of riding to call steady
+    if (recent.length >= SURGE_SEC * 0.75 && before.length >= 60) {
+      const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+      const sorted = before.sort((a, b) => a - b);
+      const steady = sorted[Math.floor(sorted.length / 2)];
+      if (avg >= (was === 'hard' ? 1 : 1.06) * ftp && avg - steady >= 0.15 * ftp) return 'hard';
+    }
+  }
+  return surgeAt !== null && now - surgeAt <= SURGE_EASE_SEC * 1000 ? 'easing' : 'steady';
+}
+
 /**
  * Where to ease to with heart rate near max on a steady effort: a number to
  * ride to, never the interval's band (F-35: "ease off" with no number, over
@@ -111,10 +160,12 @@ export function easeTarget({ ftp = null, watts = null } = {}) {
  * Pass `was`, the judgment a second ago (coach.hot), so a heart rate that
  * was near max stays so until it is NEAR_MAX_RELEASE_BPM under the line;
  * every surface passes the coach's, so they all let go on the same second.
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null}} s
- * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>}|null}
+ * `free`: a ride with no plan step, so a 'spike' is the rider's own surge (freeEffort), said as a hard
+ * effort, not an interval.
+ * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null, free?: boolean}} s
+ * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>, free?: boolean}|null}
  */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null }) {
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false }) {
   // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
   const top = effort === 'steady' && step?.kind === 'work' && anchors?.hr > 0 && !(anchors.lthr > 0) ? bandOf(step, 'hr', anchors.hr)[1] : null;
   const entry = nearMaxBpm(anchors, top);
@@ -126,6 +177,7 @@ export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = 
   const bpm = Math.round(hr);
   const out = { kind, hr: bpm, max, over: bpm > max };
   if (kind === 'ease') out.to = easeTarget({ ftp: anchors.power, watts });
+  if (kind === 'spike' && free) out.free = true;
   return out;
 }
 
@@ -144,6 +196,8 @@ export function hotLine(h) {
   const near = `${h.over ? 'over' : 'near'} your max ${h.max}`;
   const nearSaid = `${h.over ? 'over' : 'near'} your max of ${h.max}`;
   if (h.kind === 'spike') {
+    // a free ride's surge has no power to keep to: it's the rider's own hard effort (freeEffort, P-209)
+    if (h.free) return { text: `Heart rate ${h.hr}, ${near}: normal in a hard effort`, tone: 'calm', say: `Heart rate ${h.hr}, ${nearSaid}. That's normal in a hard effort.` };
     return {
       text: `Heart rate ${h.hr}, ${near}: normal in a hard interval`,
       tone: 'calm',

@@ -23,7 +23,7 @@ import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 import { zoneBarsSvg, heading } from './zone-bars.js';
-import { pillWords } from './state-words.js';
+import { pillWords, REBUILD } from './state-words.js';
 
 export const W = 400;
 export const H = 376;
@@ -165,7 +165,7 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null, capped = false }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   if (lost.includes('hr') || lost.includes('power')) drift = null; // heart rate against power: stale once either is gone (ho-08)
@@ -221,13 +221,16 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
         ? (dir === 'ok' ? '\u2713 on target' : pillWords(dir, gap, u))
         : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
       let said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
+      // heart rate came down from near max at this band: the coach asks no push, nor does the pill (P-210)
+      const rebuild = coached && dir === 'up' && capped;
+      if (rebuild) [word, said] = [REBUILD.short, REBUILD.screen(m === 'hr').toLowerCase()];
       // heart rate near max (heart-guard.js): ease off on a steady effort, expected in a hard interval (F-21)
       if (hotHere) {
         // near max, the power cue names where to ease to (heart-guard.js easeTarget, F-35)
         word = m === 'power' ? hot.to?.pill ?? 'ease off' : { ease: 'ease off', spike: 'normal now', easing: 'let it drop' }[hot.kind];
         said = m === 'power' ? 'ease off, heart rate near max' : { ease: 'heart rate near max, ease off', spike: 'heart rate near max, normal in a hard interval', easing: 'heart rate near max, let it come down' }[hot.kind];
       }
-      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${rebuild ? 'ok' : dir ?? 'none'}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
     }
   }
 
@@ -351,10 +354,10 @@ export class TraceView {
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
       return;
     }
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld) });
     this.el.innerHTML = svg;
   }
 }

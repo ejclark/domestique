@@ -37,8 +37,9 @@
  */
 
 import { fixHint } from './fix.js';
-import { hotHeart } from './heart-guard.js';
+import { hotHeart, freeEffort, STEADY_FROM_SEC } from './heart-guard.js';
 import { DRIFT_ACT } from './zone-style.js';
+import { REBUILD } from './state-words.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -71,6 +72,9 @@ export class Coach {
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
     // what kind of effort this is, for a heart rate near max (heart-guard.js effortKind; workout.js sets it per step)
     this.effort = 'steady';
+    // the effort near max is judged by this second: this.effort, or on a free ride (no step) the rider's own
+    // surge (heart-guard.js freeEffort, P-209); every surface reads this one (spotlight.js watchItems effort)
+    this.effortNow = 'steady';
     this.step = null; // the workout step on screen (workout.js), so near max reads its band (heart-guard.js)
     this.hr = null;
     this.hot = null; // heart rate near max this second (heart-guard.js hotHeart), whatever is coached
@@ -90,6 +94,9 @@ export class Coach {
     this.lowSince = null;
     this.outSince = null;
     this.pushHeld = null; // a band near max ran at: no push back up to it (update, P-192)
+    this.effortNow = this.effort;
+    this.powerLog = []; // pedaling readings {t, w}, last STEADY_FROM_SEC, for a free ride's surge (freeEffort)
+    this.surgeAt = null; // the last second a free ride read as a surge
     this.rampUntil = 0;
     this.lastCueAt = -Infinity;
     this.corrected = false;
@@ -201,7 +208,14 @@ export class Coach {
     this.watts = live.watts ?? null;
     this.hr = live.hr ?? null;
     const wasEase = this.hot?.kind === 'ease';
-    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts, step: this.step, was: this.hot }); // held until clearly down (P-192)
+    if (Number.isFinite(this.watts) && this.watts >= this.opts.stopWatts) this.powerLog.push({ t: now, w: this.watts });
+    while (this.powerLog.length && this.powerLog[0].t <= now - STEADY_FROM_SEC * 1000) this.powerLog.shift();
+    if (this.step || this.effort !== 'steady') this.effortNow = this.effort;
+    else {
+      this.effortNow = freeEffort(this.powerLog, { now, ftp: this.anchors?.power, was: this.effortNow, surgeAt: this.surgeAt });
+      if (this.effortNow === 'hard') this.surgeAt = now;
+    }
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effortNow, watts: this.watts, step: this.step, was: this.hot, free: !this.step }); // held until clearly down (P-192)
     // near max on a steady effort has let go: no "push" back up to this band until the band changes (the
     // next step, or the rider moves it). Heart rate that reached near max at this band will again, and a
     // push 30 s later put it back near max within the minute, so the coach alternated "ease to 150" and
@@ -404,6 +418,8 @@ export class Coach {
       return `Heart rate ${this.hot.hr}, still ${this.hot.over ? 'over' : 'near'} your max. ${to[0].toUpperCase()}${to.slice(1)}.`;
     }
     const mins = Math.round(this.totals.inBandMs / 60000);
+    // under the band near max ran at: no push, the words the coached row shows (state-words.js REBUILD, P-210)
+    if (this.zone === 'below' && this.pushHeld) return [REBUILD.say, mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : ''].filter(Boolean).join(' ');
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
     // names what it judges: on a power ride "In your band" over a heart rate of 186 read as the heart rate (ho-11)

@@ -129,10 +129,11 @@ export function zoneLine({ now, target, tail, clockTail = true }) {
  * @param {string[]} [d.lost] sensors gone quiet (sensors.js SensorWatch)
  * @param {{by: 'power'|'hr'|'feel', detail: string}|null} [d.fallback] what to ride by while the coached sensor is lost
  * @param {{kind: 'ease'|'spike'|'easing', to?: object}|null} [d.hot] heart rate near max (heart-guard.js hotHeart)
+ * @param {boolean} [d.capped] heart rate came down from near max at this band (coach.pushHeld): no push asked (state-words.js REBUILD, P-210)
  * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
  * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -195,13 +196,13 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const tx = 172;
     const u = m === 'power' ? 'W' : 'bpm';
     if (counting && m === lead) {
-      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot, ceiling: stepKind === 'rest' || stepKind === 'cooldown' }) });
+      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) });
       continue;
     }
     // an action due: the push cue is the biggest thing on the row (F-43, blind round Dec 19: glance ease 7.0 vs 3.75)
     if (m === lead && v != null && !held && !leadLost && z) {
       const easing = hot?.kind === 'ease';
-      const w = coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown' });
+      const w = coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped });
       if (w?.act && w.pill) {
         const up = next?.[m];
         const nz = up ? zoneOf(m, (up[0] + up[1]) / 2, anchor) : null;
@@ -241,7 +242,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (z && m !== lead) parts.push(`<text class="tr-mean" data-m="${m}" data-plain="true" x="${tx}" y="${top + 16}" font-size="17">${plainWord(m, z.i)}</text>`);
     // what the coached row says: one plain direction on the top line, the zones under it (F-40)
     const easing = hot?.kind === 'ease' && !held && !leadLost && v != null;
-    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown' }) : null;
+    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
     if (z && m === lead) {
       if (words) parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${tx}" y="${top + 16}" font-size="17">${words.say}</text>`);
       else parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
@@ -426,7 +427,7 @@ function countdownRow({ parts, m, top, shown, u, upcoming, now, nextIn, nextKind
   parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${y}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
   const ux = nx + shown.length * 34 * 0.6 + 4;
   parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(ux)}" y="${y}" font-size="15">${u}</text>`);
-  const word = words?.pill ?? (words?.sayDir === 'ok' ? '\u2713 on target' : null);
+  const word = words?.pill ?? words?.short ?? (words?.sayDir === 'ok' ? '\u2713 on target' : null);
   if (!word) return;
   const px = ux + textW(u, 15) + 14;
   if (words.act) parts.push(`<rect class="tr-act" x="${f1(px - 6)}" y="${y - 16}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);

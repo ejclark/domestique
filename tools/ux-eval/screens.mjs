@@ -177,7 +177,7 @@ export function liveScreen(o) {
       if ((!workout.plan || workout.plan.done) && sec % 60 === 0) say(`${statusCue(live)} ${coach.statusLine(fallback)}`.trim(), 'info');
       // the spotlight speaks as the app's does (spotlight.js showSpotlight): a near-max line, drift, balance
       const vNow = mode === 'hr' ? live.hr : live.watts;
-      const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot });
+      const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow });
       spotlightSpeech(itemsNow, spot, vt, live, stats.snapshot(), say);
       if (sec === at) trace.el = { innerHTML: '' };
       trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout', lost, fallback });
@@ -188,7 +188,7 @@ export function liveScreen(o) {
     workout.render(workout.plan?.current(), live);
     const v = mode === 'hr' ? live.hr : live.watts;
     const zone = shownZone(phase, coach.settling, coach.zoneOf(v));
-    const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase, lost: lostNow(at), planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot });
+    const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase, lost: lostNow(at), planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow });
     const txt = (id) => htmlToText(String(el(id).textContent || el(id).innerHTML || ''));
     const watch = watchText(items);
     const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
