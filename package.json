@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node --test test/*.test.js test/*/*.test.js",
     "serve": "python3 -m http.server 8000",
-    "audit": "node tools/audit/run.mjs"
+    "audit": "node tools/audit/run.mjs",
+    "e2e": "node tools/e2e/run.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,286 @@
+#!/usr/bin/env node
+/**
+ * End-to-end check of Domestique's core paths in headless Chrome, with no
+ * owner, phone, account or shared browser in the loop.
+ *
+ *   npm run e2e                                  # local static server + headless Chrome
+ *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
+ *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+ *
+ * Scenarios (each in a fresh, empty browser profile, run side by side):
+ *   first run      the start screen a new rider sees: steps, preflight, Simulate
+ *   demo ride      ?smoke=1 rides the demo to the summary (src/smoke.js)
+ *   icu connect    ?mock=icu: Settings → intervals.icu connect and read from
+ *                  the fixtures, no request reaches intervals.icu, then Copy
+ *                  diagnostics gives a clean blob
+ *   icu refused    ?mock=icu-401: a turned-down key says so in words
+ *
+ * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
+ * packages. Without Chrome it prints a "skipped" line and exits 0 (set
+ * CHROME=/path/to/chrome). Prints one line per scenario and a JSON summary;
+ * exits 1 when any scenario fails.
+ */
+import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findSecrets } from '../../src/shape.js';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
+
+/**
+ * The Chrome to drive: $CHROME if set (even when missing, so a test can force
+ * a skip), else the first of the usual names on PATH. Null when none.
+ * @param {NodeJS.ProcessEnv} [env] @returns {string|null}
+ */
+export function findChrome(env = process.env) {
+  if (env.CHROME !== undefined) return env.CHROME && existsSync(env.CHROME) ? env.CHROME : null;
+  for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome']) {
+    try {
+      const path = execFileSync('which', [name], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      if (path) return path;
+    } catch {
+      /* not on PATH */
+    }
+  }
+  return null;
+}
+
+/**
+ * A static file server for the repo root on a free port (no build step: the
+ * page runs from source; version.json, which the build writes, is made up
+ * from the checkout's commit). Refuses paths outside the root.
+ * @param {string} [root] @returns {Promise<{url: string, close: () => void}>}
+ */
+export function serve(root = ROOT) {
+  const server = createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = normalize(join(root, rel));
+    if (!file.startsWith(normalize(root + sep)) && file !== normalize(root)) return res.writeHead(403).end();
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
+    if (!existsSync(file)) return res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+}
+
+/** The checkout's short commit, for the local build stamp. */
+function localSha(root) {
+  try {
+    return execFileSync('git', ['-C', root, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+/** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
+function launch(chrome) {
+  const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const stop = () => {
+    proc.kill('SIGKILL');
+    rmSync(profile, { recursive: true, force: true });
+  };
+  return new Promise((resolve, reject) => {
+    let err = '';
+    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    proc.stderr.on('data', (d) => {
+      err += d;
+      const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
+      if (m) {
+        clearTimeout(t);
+        resolve({ ws: m[1], stop });
+      }
+    });
+    proc.on('exit', (code) => reject(new Error(`Chrome exited (${code}): ${err.slice(-300)}`)));
+  });
+}
+
+/** A minimal DevTools protocol client over one browser socket (flat sessions). */
+class Cdp {
+  static open(url) {
+    const c = new Cdp();
+    c.ws = new WebSocket(url);
+    c.next = 1;
+    c.pending = new Map();
+    c.listeners = [];
+    c.ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.id && c.pending.has(msg.id)) {
+        const { resolve, reject } = c.pending.get(msg.id);
+        c.pending.delete(msg.id);
+        msg.error ? reject(new Error(`${msg.error.message}`)) : resolve(msg.result);
+      } else if (msg.method) c.listeners.forEach((fn) => fn(msg));
+    };
+    return new Promise((resolve, reject) => {
+      c.ws.onopen = () => resolve(c);
+      c.ws.onerror = () => reject(new Error('DevTools socket failed'));
+    });
+  }
+
+  send(method, params = {}, sessionId) {
+    const id = this.next++;
+    this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+  }
+
+  /** A fresh, empty browser context with one page, its errors and requests collected. */
+  async page() {
+    const { browserContextId } = await this.send('Target.createBrowserContext', { disposeOnDetach: true });
+    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
+    const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
+    const errors = [];
+    const requests = [];
+    this.listeners.push((m) => {
+      if (m.sessionId !== sessionId) return;
+      if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
+      if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+    });
+    await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
+    const evaluate = async (expression) => {
+      const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+      return r.result.value;
+    };
+    const waitFor = async (expression, what, ms = 15000) => {
+      const t0 = Date.now();
+      for (;;) {
+        try {
+          const v = await evaluate(expression);
+          if (v) return v;
+        } catch {
+          /* page still loading */
+        }
+        if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}`);
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    };
+    return {
+      errors,
+      requests,
+      evaluate,
+      waitFor,
+      go: (url) => this.send('Page.navigate', { url }, sessionId),
+      close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
+    };
+  }
+}
+
+const check = (ok, why) => {
+  if (!ok) throw new Error(why);
+};
+const visible = (id) => `(() => { const e = document.getElementById('${id}'); return !!e && e.getClientRects().length > 0; })()`;
+const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').trim()`;
+
+/** Open Settings' intervals.icu block, type a fake key and read. */
+const connect = `(() => {
+  const d = document.getElementById('icu').closest('details'); if (d) d.open = true;
+  document.getElementById('icu-athlete').value = 'mock';
+  document.getElementById('icu-key').value = 'mock-key-not-real';
+  document.getElementById('icu-connect').click();
+  return true; })()`;
+
+/** The scenarios: name and steps, given a page and the site's base URL. */
+export const SCENARIOS = [
+  {
+    name: 'first run',
+    async run(p, base) {
+      await p.go(base);
+      await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
+      for (const id of ['steps', 'preflight', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the start screen`);
+      return { preflight: await p.evaluate(text('pf-summary')) };
+    },
+  },
+  {
+    name: 'demo ride',
+    async run(p, base) {
+      await p.go(`${base}?smoke=1`);
+      const verdict = await p.waitFor(`document.documentElement.dataset.smoke`, 'the smoke verdict', 50000);
+      check(verdict === 'pass', `smoke said ${verdict}`);
+      return { smoke: verdict };
+    },
+  },
+  {
+    name: 'icu connect (mock)',
+    async run(p, base) {
+      await p.go(`${base}?mock=icu`);
+      await p.waitFor(`document.documentElement.dataset.mock === 'icu' && ${text('icu-head')}.length > 0`, 'Settings to render');
+      await p.evaluate(connect);
+      const state = await p.waitFor(`(s => s !== 'busy' && s !== 'none' && s)(document.getElementById('icu-head').dataset.state)`, 'the read to finish');
+      const shown = await p.evaluate(`({ head: ${text('icu-head')}, rows: (document.getElementById('icu-rows')?.innerText ?? ''), table: ${visible('icu-table')}, curve: ${text('icu-curve')} })`);
+      check(state === 'ok', `state ${state}: ${shown.head}`);
+      check(shown.table && /230/.test(shown.rows) && /165/.test(shown.rows), `fixture FTP 230 W and threshold 165 bpm not in the table: ${shown.rows}`);
+      check(!p.requests.some((u) => u.startsWith('https://intervals.icu')), 'a request reached intervals.icu in mock mode');
+      await p.evaluate(`document.getElementById('diag-copy').click()`);
+      const blobText = await p.waitFor(`document.getElementById('diag-text').value`, 'the diagnostics blob');
+      const blob = JSON.parse(blobText);
+      check(blob.settings.mock === 'icu' && blob.icu.keySaved && blob.icu.lastRead?.ok, 'diagnostics miss the mock read');
+      check(blob.icu.calls.filter((c) => c.status === 200).length >= 3, `diagnostics saw ${blob.icu.calls.length} intervals.icu calls`);
+      check(!findSecrets(blobText).length && !blobText.includes('mock-key'), 'diagnostics hold something secret-looking');
+      return { head: shown.head, calls: blob.icu.calls.length, blobBytes: blobText.length };
+    },
+  },
+  {
+    name: 'icu refused (mock)',
+    async run(p, base) {
+      await p.go(`${base}?mock=icu-401`);
+      await p.waitFor(`${text('icu-head')}.length > 0`, 'Settings to render');
+      await p.evaluate(connect);
+      await p.waitFor(`document.getElementById('icu-head').dataset.state === 'error'`, 'the refusal');
+      const head = await p.evaluate(text('icu-head'));
+      check(/turned the key down/.test(head), `refusal said: ${head}`);
+      return { head };
+    },
+  },
+];
+
+/** Run every scenario (or those matching `only`) against `url`, or a local server. */
+export async function e2e({ url, only, chrome = findChrome() } = {}) {
+  if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
+  const t0 = Date.now();
+  const local = url ? null : await serve();
+  const base = url ? (url.endsWith('/') ? url : `${url}/`) : local.url;
+  const browser = await launch(chrome);
+  const cdp = await Cdp.open(browser.ws);
+  try {
+    const picked = SCENARIOS.filter((s) => !only || s.name.includes(only));
+    const results = await Promise.all(
+      picked.map(async (s) => {
+        const p = await cdp.page();
+        const ts = Date.now();
+        try {
+          const detail = await s.run(p, base);
+          if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
+          return { name: s.name, ok: true, ms: Date.now() - ts, detail };
+        } catch (err) {
+          return { name: s.name, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
+        } finally {
+          await p.close();
+        }
+      }),
+    );
+    return { ok: results.every((r) => r.ok), base: url ? base : 'local', ms: Date.now() - t0, results };
+  } finally {
+    cdp.ws.close();
+    browser.stop();
+    local?.close();
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const args = process.argv.slice(2);
+  const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  const report = await e2e({ url: opt('--url'), only: opt('--only') });
+  if (report.skipped) {
+    console.log(`e2e skipped: ${report.skipped}.`);
+    process.exit(0);
+  }
+  for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms${r.ok ? '' : `  ${r.why}`}`);
+  console.log(JSON.stringify(report));
+  process.exit(report.ok ? 0 : 1);
+}
