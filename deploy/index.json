@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5279f2e",
+    "at": "2026-12-19T21:45:30.797Z",
+    "run": "50543604798",
+    "note": "Route expert lenses by what a change is, not by every file it brushes; Give a push five tries with jitter when main keeps moving. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "410806a",
     "at": "2026-12-19T21:44:41.178Z",
     "run": "50543514926",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:31:28.087Z",
     "run": "50542222043",
     "note": "Kit: UX research method layer and expert review lenses. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ab5e443",
-    "at": "2026-12-19T21:30:28.844Z",
-    "run": "50542074450",
-    "note": "Give every screen one vocabulary for on target, under and over; Add src/state-words.js, missing from the vocabulary commit. Look at screens: stopped."
   }
 ]

@@ -1,0 +1,25 @@
+{
+  "before": "410806a41cdb681ea7743fa28a13ce8ca9ffecf2",
+  "after": "5279f2eef1613ab87d5139063a8b6c46e54cddcf",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/review/lenses.json",
+      "docs/adr/0017-expert-review-lenses.md",
+      "test/research.test.js",
+      "tools/ci/push.mjs",
+      "tools/loop/reviewers.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
