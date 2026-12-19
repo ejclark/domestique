@@ -75,3 +75,39 @@ test('the top-down view draws a T at 90 degrees and arms forward at 0', () => {
   const [l0, r0] = hands(0);
   assert.ok(Math.abs(r0[0] - l0[0] - 24) < 1e-9, 'forward, shoulder-width');
 });
+
+const shinDeg = (s) => (Math.atan2(s.knee[0] - s.ankle[0], s.ankle[1] - s.knee[1]) * 180) / Math.PI;
+/** Angle at the knee, hip-knee-ankle: 180 = locked straight. */
+const kneeDeg = (j, s) => {
+  const u = [j.hip[0] - s.knee[0], j.hip[1] - s.knee[1]];
+  const v = [s.ankle[0] - s.knee[0], s.ankle[1] - s.knee[1]];
+  return (Math.acos((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v))) * 180) / Math.PI;
+};
+
+test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot, knees soft, not a squat', () => {
+  for (const id of ['rdl', 'sl-rdl', 'ez-row']) {
+    const m = MOVES[id];
+    for (const c of ['start', 'bottom', 'up']) {
+      const j = joints(m.cards[c].pose);
+      const midFoot = (j.near.heel[0] + j.near.toe[0]) / 2;
+      const hand = id === 'sl-rdl' ? j.far.wrist : j.near.wrist;
+      assert.ok(Math.abs(hand[0] - midFoot) <= 8, `${id} ${c}: weight ${hand[0].toFixed(1)} over mid-foot ${midFoot.toFixed(1)}`);
+      const k = kneeDeg(j, j.near);
+      assert.ok(k > 135 && k < 176, `${id} ${c}: knee soft (${k.toFixed(1)}°), not locked or squatting`);
+    }
+  }
+  const sq = joints(MOVES.rdl.cards.mistake.pose);
+  assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
+  assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');
+});
+
+test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell is in the other hand', () => {
+  const m = MOVES['sl-rdl'];
+  for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
+    const j = joints(m.cards[c].pose);
+    assert.ok(j.far.ankle[0] < j.near.ankle[0] - 25, `${c}: back foot behind`);
+    assert.ok(j.far.heel[1] < j.far.toe[1] - 8, `${c}: back heel up, toes down`);
+  }
+  assert.match(m.setup, /opposite the standing leg/);
+  assert.match(m.perSide, /lift the back foot/);
+});
