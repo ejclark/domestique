@@ -791,7 +791,8 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     // about seven numbers, none twice
     const nums = text.replace(/VO2/g, 'VO').match(/\d+(?:[.:]\d+)?/g) ?? []; // "VO2 max" is a name, not a number
     // F-39: the effort word's basis ("feels 6–7 of 10") adds its scale, 3 numbers a beginner reads as meaning, not data (was 13)
-    assert.ok(nums.length <= 15, `top shows ${nums.length} numbers: ${nums}`);
+    // F-44: distance and calories join the top on one line under the verdict, the two totals every rider from a bike or watch app looked for (was 15)
+    assert.ok(nums.length <= 17, `top shows ${nums.length} numbers: ${nums}`);
     // nothing is lost: the full lines sit in the collapsed part
     for (const re of [/class="sm-relative"/, /class="sm-load"/, /class="sm-trust"/]) assert.match(top.match(/<details\b.*?<\/details>/g).join(''), re); // folded under their question
     for (const re of [/class="sm-nums"/, /class="sm-efforts"/, /class="sm-zones"/, /Practice and sample rides/]) assert.match(more, re);

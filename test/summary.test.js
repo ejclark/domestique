@@ -97,7 +97,8 @@ test('distance, average speed and total time join the summary, marked when estim
   assert.equal(s.total, '33:00');
   const html = summaryHtml(s);
   assert.match(html, /30:00 moving · 33:00 in all/);
-  assert.match(html, /<b>9\.6<\/b> mi<span class="sm-k">distance, est\./);
+  assert.match(html, /<p class="sm-totals"><b>About 9\.6 miles · about 360 calories<\/b> \(both estimated from your power; miles as if on a flat road\)/); // F-44: on the top, said once
+  assert.doesNotMatch(html, /distance, est\./);
   assert.match(html, /<b>19\.2<\/b> mph<span class="sm-k">avg speed, est\./);
 });
 

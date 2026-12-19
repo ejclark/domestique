@@ -21,6 +21,7 @@ import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 import { ridePurpose } from './purpose.js';
 import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 import { PLANS } from './plan.js';
+import { workKj, totalsLine } from './ride-totals.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -305,6 +306,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     miles: Number.isFinite(miles) && miles >= 0.05 ? miles.toFixed(1) : null,
     avgMph: Number.isFinite(miles) && movingMs > 60000 ? (miles / (movingMs / 3600000)).toFixed(1) : null,
     speedEst,
+    kj: workKj(samples), // work at the pedals; calories from it (ride-totals.js)
   };
   out.hrAtPower = hrAtPower(out.hrAt, pastHrAt);
   // what the ride was meant to do, and how it went against that and your own past rides (purpose.js)
@@ -496,7 +498,10 @@ export function summaryParts(s) {
   const hardFoldPower = s.effort || s.trained ? `${KEY_OPEN}${KEY_BODY}${relative}</details>` : folded('Against your own riding', relative);
   const caveat = hrLoadOnly ? `<p class="sm-hr-caveat">${HR_LOAD_CAVEAT}</p>` : '';
   const hardFold = noPower && (s.effort || s.trained) ? `${KEY_OPEN_HR}${KEY_BODY_HR}${relative}</details>` : hardFoldPower;
-  const hard = question('hard', 'How hard was it?', [head, caveat], hardFold);
+  // F-44: distance and calories, the totals bike and watch apps lead with, under the verdict so it stays first
+  // a ride saved before kJ was kept (history.js reopens it) has no line rather than a wrong "needs power"
+  const totals = 'kj' in s ? `<p class="sm-totals">${totalsLine(s)}</p>` : '';
+  const hard = question('hard', 'How hard was it?', [head, caveat, totals], hardFold);
 
   // 3. recovered tomorrow: TrainingPeaks' band for the load, the whole scale folded
   let recAnswer = '';
@@ -577,8 +582,9 @@ export function summaryHtml(s) {
 /** More: averages, zones, each effort (index.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */
 function moreHtml(s, trust = '') {
   const est = s.speedEst ? ', est.' : '';
+  // distance is on the top's totals line (F-44); a ride saved before that line keeps it here
   const perKilo = Number.isFinite(s.avgWkg) ? s.avgWkg.toFixed(1) : null;
-  const nums = [['avg power', s.avgW, 'W'], ['avg power per kilo', perKilo, 'W/kg'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
+  const nums = [['avg power', s.avgW, 'W'], ['avg power per kilo', perKilo, 'W/kg'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, 'kj' in s ? null : s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
     .filter(([, v]) => v !== null)
     .map(([k, v, u]) => `<li><b>${v}</b> ${u}<span class="sm-k">${k}</span></li>`)
     .join('');

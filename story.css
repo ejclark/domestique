@@ -192,6 +192,8 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-laps td { padding: 5px 6px; border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
 .sm-laps tr[data-best="true"] td { font-weight: 800; color: var(--ok); }
 /* past rides */
+.history-trend { margin: 8px 0 0; color: var(--text); font-size: 15px; line-height: 1.35; }
+.sm-totals { margin: 6px 0 0; color: var(--text); }
 .history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .history-ride { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 15px; font-weight: 600; }
 /* Can you trust these numbers: a quiet panel, one line each */

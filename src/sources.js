@@ -103,6 +103,14 @@ export const SOURCES = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/',
     note: 'Buchheit 2014: heart rate in submaximal exercise settles in 3 to 4 minutes and is read over the last 30 to 60 seconds of a 4 to 5 minute bout; it varies about 3% day to day; a lower heart rate at the same work goes with better fitness, a higher one does not on its own mean worse.',
   },
+  'kj-calories': {
+    url: 'https://trainingpeaks.com/blog/how-accurate-is-that-calorie-reading',
+    note: 'TrainingPeaks: the body turns only about 20-25% of food energy into work at the pedals, and one Calorie is 4.184 kJ, so "generally 1 kilojoule equating to 1 Calorie is widely accepted in cycling"; power-based calorie estimates run about 5% accurate, heart-rate-based ones 10-20%.',
+  },
+  'road-power-model': {
+    url: 'https://scilit.com/publications/4d91ee7a424ea6330a325a7e9e4ff0f5',
+    note: 'Martin, Milliken, Cobb, McFadden and Coggan 1998, J Appl Biomech, Validation of a mathematical model for road cycling power: modelled power matched measured power (R squared 0.97, standard error 2.7 W). On flat ground air drag dominates, so speed grows with about the cube root of power; the indoor speed estimate (rates.js) follows that shape with typical rider values.',
+  },
 };
 
 /** The guidance a rider meets by default, and the source behind each. */
@@ -130,6 +138,9 @@ export const CUES = {
   'load-check-heat': 'heat-thirst',
   'relative-load': 'load-vs-fitness',
   'hr-at-power': 'hr-at-power',
+  'summary-calories': 'kj-calories',
+  'summary-distance': 'road-power-model',
+  'fitness-trend': 'hr-at-power',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

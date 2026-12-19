@@ -52,6 +52,7 @@ import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
+import { fitnessTrend, trendText } from './trend.js';
 import { rideSummary, summaryParts, rideHeading, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -267,6 +268,10 @@ async function renderHistory() {
       ol.append(li);
     }
     $('history-empty').hidden = rows.length > 0;
+    // F-45: am I getting fitter, in one plain line above the list (trend.js)
+    const trend = trendText(fitnessTrend(rows, Date.now()));
+    $('history-trend').textContent = trend;
+    $('history-trend').hidden = !trend;
   } catch (err) {
     note('history-error', { error: String(err) });
   }

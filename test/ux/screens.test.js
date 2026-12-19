@@ -42,6 +42,7 @@ test('past rides take a count and a gap; none shows the empty hint', () => {
   assert.equal(base.match(/\[button:/g).length, 4);
   const gap = historyScreen({ rides: 2, gapDays: 30 }).screen;
   assert.equal(gap.match(/\[button:/g).length, 2);
-  assert.notEqual(gap.split('\n')[2], base.split('\n')[2]);
+  const first = (screen) => screen.split('\n').find((l) => l.startsWith('[button:')); // under the fitness line (F-45)
+  assert.notEqual(first(gap), first(base));
   assert.match(historyScreen({ rides: 0 }).screen, /Each ride lands here when you stop/);
 });

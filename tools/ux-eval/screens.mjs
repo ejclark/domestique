@@ -34,6 +34,8 @@ import { TraceView } from '../../src/trace.js';
 import { applyHrThreshold } from '../../src/zones.js';
 import { rideSummary, summaryParts } from '../../src/summary.js';
 import { listLine } from '../../src/history.js';
+import { fitnessTrend, trendText } from '../../src/trend.js';
+import { virtualMph } from '../../src/rates.js';
 import { freeRide, strapOnlyRide, vo2Workout } from '../../src/sample-rides.js';
 import { TARGETS } from '../../src/plan.js';
 import { lastTime } from '../../src/last-time.js';
@@ -269,7 +271,9 @@ function summaryFor(ride, profile, opts = {}) {
   for (const s of r.samples) sim.add(s);
   const snap = sim.snapshot();
   const { samples, ...rest } = r;
-  return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: p.ftp, maxHr: p.maxHr, lthr: p.lthr, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, speedEst: true, baselineRides: [], timeZone: TZ, now: T0 + samples.length * 1000, ...rest });
+  // the miles the app adds up live (hero.js): its speed estimate from power, second by second, when no wheel sensor
+  const miles = r.speedEst === false ? null : samples.reduce((m, s) => m + (s.held ? 0 : virtualMph(s.watts ?? null) ?? 0) / 3600, 0);
+  return rideSummary({ samples, miles, np: snap.np, movingMs: snap.movingMs, ftp: p.ftp, maxHr: p.maxHr, lthr: p.lthr, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, speedEst: true, baselineRides: [], timeZone: TZ, now: T0 + samples.length * 1000, ...rest });
 }
 
 /**
@@ -284,16 +288,18 @@ export function summaryScreen({ ride, profile = 'owner', ...opts }) {
 const PAST = ['steady', 'workout', 'pushing', 'easy'];
 
 /**
- * The past-rides list on the start screen, newest first, two days apart.
- * @param {{profile?: string, rides?: number, gapDays?: number}} [o] rides: how many (the four kinds repeat);
- *   gapDays: days since the newest ride. With none, the list's empty hint (index.html) shows.
+ * The past-rides list on the start screen, newest first, two days apart, under
+ * its fitness line (trend.js, F-45) as the page draws it (app.js renderHistory).
+ * @param {{profile?: string, rides?: number, gapDays?: number, spacing?: number}} [o] rides: how many (the four kinds repeat);
+ *   gapDays: days since the newest ride; spacing: days between rides (2). With none, the list's empty hint (index.html) shows.
  */
-export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0 } = {}) {
-  const rides = Array.from({ length: n }, (_, i) => ({ id: T0 - (gapDays + i * 2) * 86400000, sum: summaryFor(PAST[i % PAST.length], profile) }));
+export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, spacing = 2 } = {}) {
+  const rides = Array.from({ length: n }, (_, i) => ({ id: T0 - (gapDays + i * spacing) * 86400000, sum: summaryFor(PAST[i % PAST.length], profile) }));
   const html = page();
   const empty = htmlToText(/<p id="history-empty"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '');
+  const trend = trendText(fitnessTrend(rides, T0), TZ);
   const list = rides.length ? rides.map((r) => `[button: ${listLine(r, TZ)}]`).join('\n') : empty;
-  return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${list}` };
+  return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${trend ? `${trend}\n` : ''}${list}` };
 }
 
 const page = () => readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
