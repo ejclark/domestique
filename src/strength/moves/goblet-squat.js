@@ -25,12 +25,12 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dial fully clicked in: plates locked. Squat, back flat, lift it to your chest, palms under the top plate. Feet wide, toes out.',
-  depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
+  setup: 'Dial fully clicked in, then shake-test it: plates must not move. Feet a bit wider than shoulders, toes turned out a little.',
+  depth: 'as deep as you can with heels down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
-  finish: 'After the last rep, stand tall. Then bend your knees, back flat, and set the bell on the floor between your feet. Never drop it.',
-  tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter on the dial.',
-  mistake: { fault: 'Chest drops, back rounds', fix: 'chest up; drops? lighter on the dial', parts: ['back'] },
+  finish: 'Stop while you could still do 2-3 more good reps. Stand tall, then knees bent, back flat, set the bell down. Never drop it.',
+  tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
+  mistake: { fault: 'Chest drops, back rounds', fix: 'chest up; stop before your back rounds', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -39,13 +39,13 @@ export default {
     setup: {
       pose: start,
       frames: [
-        { pose: floorPick, say: 'Knees bent, back flat, lift' },
+        { pose: floorPick, say: 'Shake-test dial, lift back flat' },
         { pose: start, say: 'Bell on chest, palms under top' },
       ],
     },
     start: {
       pose: start,
-      say: 'Big breath, brace your belly, then sit down between your heels over 2 s. Bell stays on your chest.',
+      say: 'Palms under the top plate. Loose? Hold the handle across your chest, both hands. Sit down between your heels over 2 s.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
       // front view of the grip: the bell upright, both palms cupped under its top plate

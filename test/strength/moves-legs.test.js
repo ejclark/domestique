@@ -109,11 +109,11 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.match(m.setup, /against a wall/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
-  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Clips on\. Lift the bar \(don't roll it\) onto a thick pad, its straight middle on your hips/, 'small plates won\'t roll over the thighs; the bar\'s straight middle sits on a thick pad');
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /wheels against a wall\. Clips on\. Thick pad on your hips, the bar's straight middle over your hip bones/, 'the bar\'s straight middle sits on a thick pad over the hip bones');
   // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
   for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
     const f = MOVES[id].cards.setup.frames;
-    assert.ok(f && /towel|pad/.test(f[0].say) && /bench edge/.test(f[1].say), `${id}: two-step set-up, a pad on the hips then the edge`);
+    assert.ok(f && /towel|pad|thighs/.test(f[0].say) && /(bench|pad) edge/.test(f[1].say), `${id}: two-step set-up, the load on then the edge`);
     assert.ok(scene(MOVES[id], 'setup').some((p) => p.k === 'poly' && p.stroke === 'kit'), `${id}: the towel is drawn`);
   }
 });
@@ -178,7 +178,7 @@ test('glute bridge and bodyweight squat: shoulders stay down / heels stay down, 
 test('round 3 legs: hip thrust says where the hands hold and the chin at the top; plain-language load words', () => {
   if (has('ez-hip-thrust')) {
     const m = MOVES['ez-hip-thrust'];
-    assert.match(m.cards.start.say, /hands holding the bar just outside your hips/);
+    assert.match(m.cards.start.say, /hands just outside your hips/);
     assert.ok(m.cards.top.cues.some((q) => /Chin tucked/.test(q.word)), 'chin tucked, eyes forward at the top');
     // a small plate at the start load (bar + 10 a side), not a 45
     const ring = scene(m, 'top').filter((p) => p.k === 'circle' && p.stroke === 'kit').map((p) => p.r);
@@ -234,11 +234,11 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   if (has('ez-hip-thrust')) {
     const m = MOVES['ez-hip-thrust'];
     assert.ok(scene(m, 'top').some((p) => p.k === 'circle' && p.stroke === 'cyan' && p.r < 6), 'clips drawn on the bar');
-    assert.match(m.cards.setup.frames[0].say, /towel or cushion/);
+    assert.match(m.cards.setup.frames[0].say, /Sit, bar on thighs, slide to hips/);
   }
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
-    assert.match(m.setup, /Dial fully clicked in: plates locked/);
+    assert.match(m.setup, /Dial fully clicked in, then shake-test it: plates must not move/);
     // the pick-up: knees bent, the bell on the floor
     const f = m.cards.setup.frames[0].pose;
     const j = joints(f);
@@ -254,7 +254,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
 });
 
 test('round 5 legs: exact lighter step, effort rule, getting on the leg attachment drawn', () => {
-  const LEGS = ['leg-extension', 'leg-curl'].filter(has);
+  const LEGS = ['leg-extension', 'leg-curl', 'ez-hip-thrust', 'goblet-squat'].filter(has);
   // one effort rule everywhere: stop with 2-3 good reps left (said where the set ends)
   for (const id of LEGS) assert.match(MOVES[id].finish, /^Stop while you could still do 2-3 more good reps\./, `${id}: effort rule`);
   for (const id of ['leg-extension', 'leg-curl'].filter(has)) {
@@ -279,5 +279,25 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     assert.ok(Math.abs(k.near.knee[1] - 134) < 3 && k.near.knee[0] < 128, 'kneeling: the knee on the bench, near its end');
     assert.deepEqual(m.cards.finish.pose, kneel.pose, 'the way off is the way on, backwards');
     assert.match(m.cards.start.say, /front of the pad \(or the bench legs\)/);
+  }
+  if (has('ez-hip-thrust')) {
+    const m = MOVES['ez-hip-thrust'];
+    // first session: bar + 10 a side, so the step down is the empty bar; a practice line on the scary lift
+    assert.match(m.tooHeavy, /take off the 10s and use the empty 20 lb bar/);
+    assert.match(m.cards.start.say, /^First time: practice with the empty bar\. Pad edge just under your shoulder blades/);
+    assert.match(m.setup, /wheels against a wall/);
+    // set-up step 1 draws the bar on the thighs, above where it sits on the hips
+    const f = m.cards.setup.frames[0];
+    const bar = m.hold(joints(f.pose), 'setup').near.find((p) => p.k === 'circle' && p.stroke === 'kit' && p.r > 8);
+    const onHip = m.hold(joints(m.cards.start.pose), 'setup').near.find((p) => p.k === 'circle' && p.stroke === 'kit' && p.r > 8);
+    assert.ok(bar.at[1] < joints(f.pose).hip[1] - 20 && bar.at[0] > joints(f.pose).hip[0] + 15, 'bar drawn on the thighs');
+    assert.ok(onHip, 'bar on the hips once the back is on the pad');
+  }
+  if (has('goblet-squat')) {
+    const m = MOVES['goblet-squat'];
+    assert.match(m.cards.start.say, /Loose\? Hold the handle across your chest, both hands/);
+    assert.match(m.setup, /Feet a bit wider than shoulders, toes turned out a little/);
+    assert.match(m.depth, /stop before your back rounds/);
+    assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }
 });
