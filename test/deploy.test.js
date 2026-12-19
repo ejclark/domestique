@@ -1,4 +1,7 @@
-/** Every stylesheet the page links is copied by the deploy (story.css once wasn't). */
+/**
+ * Every stylesheet the page links is copied by the deploy (story.css once wasn't),
+ * and gets the build stamp, so a stream can add its own sheet without editing the workflow.
+ */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +10,13 @@ test('the deploy copies every local stylesheet index.html links', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   const copied = yml.split('\n').find((l) => l.includes('cp -r index.html')) ?? '';
-  const linked = [...html.matchAll(/href="([a-z-]+\.css)"/g)].map((m) => m[1]);
+  const linked = [...html.matchAll(/href="([a-z0-9-]+\.css)"/g)].map((m) => m[1]);
   assert.ok(linked.length > 5);
-  for (const css of linked) assert.ok(copied.split(/\s+/).includes(css), `${css} is linked but not deployed`);
+  const words = copied.split(/\s+/);
+  for (const css of linked) assert.ok(words.includes('*.css') || words.includes(css), `${css} is linked but not deployed`);
+});
+
+test('the build stamp matches sheet names with digits and hyphens', () => {
+  const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.match(yml, /href=\\"\(\[a-z0-9-\]\+\\\.css\)\\"/);
 });

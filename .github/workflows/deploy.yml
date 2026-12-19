@@ -39,13 +39,13 @@ jobs:
       - name: Build site folder
         run: |
           mkdir -p _site
-          cp -r index.html layouts.html styles.css output.css theme.css distill.css flair.css start.css legible.css lab.css icons.css trace.css views.css story.css manifest.webmanifest sw.js icons src _site/
+          cp -r index.html layouts.html *.css manifest.webmanifest sw.js icons src _site/
           # Stamp the commit onto every style sheet, script and module import, so
           # no browser ever mixes files from two builds (Pages lets browsers keep
           # files for ten minutes, and a module from the last build can lack an
           # export the new one needs).
           V=${GITHUB_SHA::7}
-          sed -i -E "s#href=\"([a-z]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" _site/index.html _site/layouts.html
+          sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" _site/index.html _site/layouts.html
           sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$V'#g" _site/src/*.js
           echo "{\"version\":\"${GITHUB_SHA::7} $(date -u +%Y-%m-%dT%H:%MZ)\"}" > _site/version.json
       - uses: actions/configure-pages@v5
