@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1f839d3",
+    "at": "2026-12-19T22:40:55.247Z",
+    "run": "50549102831",
+    "note": "Draw bench and incline get-in full size; bench settings, own load signs. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "52c1c02",
     "at": "2026-12-19T22:39:55.674Z",
     "run": "50549015406",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:56:32.747Z",
     "run": "50544631587",
     "note": "Start lines fall back to the home plate set when a saved kit has none. Look at screens: stopped."
-  },
-  {
-    "sha": "cfffd27",
-    "at": "2026-12-19T21:55:51.824Z",
-    "run": "50544546728",
-    "note": "Spell out EZ-bar totals and peg plates on the start lines; lighter first loads. Nothing to rate: no screen or spoken line differs."
   }
 ]

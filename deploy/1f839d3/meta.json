@@ -1,23 +1,22 @@
 {
-  "before": "b86d3b918ddd2f14582aff87a60e4c5d677a8622",
-  "after": "cfffd27ef6488c7e40e84ce384b8c219a9530d91",
-  "paths": 8,
+  "before": "52c1c02cc2976e30089bf368944eaaf0a92c43d9",
+  "after": "1f839d37a9b1388ed3285df3b9c5017c8217b84c",
+  "paths": 6,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/acceptance/strength.test.js",
-      "test/strength/library.test.js",
-      "test/strength/words.test.js"
+      "test/strength/engine.test.js",
+      "test/strength/moves-presses.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 23512,
-    "total": 23624
+    "screens": 21534,
+    "total": 21646
   },
   "skipped": [],
   "screens": [
