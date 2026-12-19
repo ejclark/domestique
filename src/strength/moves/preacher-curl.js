@@ -1,6 +1,8 @@
 /**
  * Preacher curl: seated on the bench, upper arms flat on the preacher pad
- * (in the bench's leg attachment), EZ bar on the angled grips, palms up.
+ * (an add-on: kit-facts found none listed for the Nighthawk, so the planner
+ * only picks this lift when the lifter ticks a preacher pad), EZ bar on the
+ * outer angles, palms up.
  * The pad pins the elbows, so only the forearms move. The rep starts at
  * the bottom, a soft bend left in the arms; light plates (small rings). Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
@@ -29,11 +31,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Preacher pad in the leg attachment. Light plates. Sit, armpits snug on top of the pad, EZ bar on the angled grips, palms up.',
+  setup: 'If you have a preacher pad: light plates, clips on. Sit, armpits snug on the pad, hands on the outer angles, palms up.',
   depth: 'curl the bar up toward your chin',
   up: 'curl the bar toward your chin. Upper arms stay flat on the pad.',
   down: 'lower slowly until your arms are almost straight. Stop before the elbow locks.',
-  mistake: { fault: 'Elbows lift off the pad', fix: 'armpits snug, arms flat', parts: ['elbow'] },
+  mistake: { fault: 'Elbows lift off the pad', fix: 'armpits snug; elbows lift? Go lighter', parts: ['elbow'] },
   supports: [BENCH],
   sources: [],
   kit: () => [...bench(BENCH), ...preacherPad(PAD.a, PAD.b, PAD.px, { cushion: false })],
@@ -44,7 +46,7 @@ export default {
       pose: bottom,
       cues: [
         { word: 'Armpits\non pad', part: 'shoulder', at: [6, 60] },
-        { word: 'Palms up,\nangled grips', part: 'hands', at: [118, 60] },
+        { word: 'Palms up,\nouter angles', part: 'hands', at: [118, 60] },
         { word: 'Feet\nflat', part: 'foot', at: [150, 152] },
       ],
     },

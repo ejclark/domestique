@@ -73,3 +73,65 @@ test('EZ-bar curls show the safe pickup, light plates, and a set-down to finish'
     assert.ok(rings.length && rings.every((p) => p.r <= 12), `${id}: light plates (small rings)`);
   }
 });
+
+// ---- fix list round 2 (coach review r2 + beginners) ----
+const deg = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+
+test('r2 raises: start with the weight against the thighs, a set elbow bend, pinky not above thumb, shoulders away from the ears', () => {
+  for (const id of ['lateral-raise', 'band-lateral-raise']) {
+    const m = MOVES[id];
+    const s = jointsOf(m, 'start');
+    for (const side of ['near', 'far']) assert.ok(Math.abs(s[side].wrist[0] - 100) <= 21, `${id} ${side}: the hand starts by the thigh, not out to the side (${s[side].wrist[0].toFixed(1)})`);
+  }
+  for (const id of RAISES) {
+    const m = MOVES[id];
+    const text = allText(m);
+    assert.match(text, /pinky (no higher|not above) (than )?thumb/i, `${id}: no "pouring the jug" at the top`);
+    assert.match(text, /away from (your )?ears?/i, `${id}: the anti-shrug cue says how`);
+    assert.match(`${m.cards.start.say} ${text}`, /bend/i, `${id}: the elbow bend is set once and kept`);
+  }
+});
+
+test('r2: every arm Don\'t fix names a body cue and a self-test for the load', () => {
+  for (const id of drawn) assert.match(MOVES[id].mistake.fix, /^[a-z][^?]+; [a-z ]+\? (Go lighter|Drop 5 lb|Lighter band)$/, `${id}: "${MOVES[id].mistake.fix}"`);
+});
+
+test('r2: two-arm lifts say both arms work together; the one-arm lift says all reps on one side, then switch', () => {
+  for (const id of drawn.filter((x) => x !== 'lean-lateral-raise' && !/^ez-|preacher/.test(x))) {
+    const m = MOVES[id];
+    assert.match(cardsOf(m).map((c) => caption(m, c)).join(' '), /both arms/i, id);
+  }
+  assert.match(MOVES['lean-lateral-raise'].cards.start.say, /all reps on one arm, then switch/i);
+});
+
+test('r2 EZ curls: two-step pickup, outer angles named and drawn, the top stops with the forearms near upright', () => {
+  for (const id of ['ez-curl', 'ez-reverse-curl']) {
+    const m = MOVES[id];
+    assert.equal(m.cards.setup.frames?.length, 2, `${id}: hinge to the bench end, then stand tall`);
+    assert.match(m.setup, /outer angles/, `${id}: which bend to hold`);
+    assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'outer angles'), `${id}: the grip panel says it too`);
+    const t = jointsOf(m, 'top');
+    const a = deg(t.near.elbow, t.near.wrist);
+    assert.ok(a < -55 && a > -100, `${id}: forearm near upright at the top (${a.toFixed(0)}°), so no swing to reach the chest`);
+    assert.match(m.depth, /forearms are nearly upright/, id);
+  }
+  assert.match(MOVES['ez-curl'].mistake.fix, /elbows pinned/);
+});
+
+test('r2 hammer curl: the good top keeps the upper arm upright, plainly unlike the Don\'t; lockout at the bottom', () => {
+  const m = MOVES['hammer-curl'];
+  const t = jointsOf(m, 'top');
+  const w = jointsOf(m, 'mistake');
+  assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 3, 'top: elbow under the shoulder');
+  assert.ok(w.near.elbow[0] - w.shoulder[0] > 10, "Don't: the elbow clearly forward");
+  assert.match(m.down, /straight\. No bounce/);
+  assert.match(m.setup, /12 times, no swing/);
+});
+
+test('r2 incline curl: a real back-pad notch, and a two-step sit then lie back', () => {
+  const m = MOVES['incline-curl'];
+  assert.match(m.setup, /Back pad at (15|30|45|60|75|85)°/);
+  assert.equal(m.cards.setup.frames?.length, 2);
+  const s = jointsOf(m, 'start');
+  assert.ok(Math.abs(deg(s.hip, s.shoulder) + 60) < 1.5, `the torso lies along the 60° pad (${deg(s.hip, s.shoulder).toFixed(1)})`);
+});

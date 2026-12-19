@@ -10,7 +10,7 @@
 import { biceps, hammerDb, standSide, gripInset, curlHand } from '../figure-arms.js';
 
 const bottom = standSide(curlHand(84));
-const top = standSide(curlHand(-55, { upperDeg: 10 }));
+const top = standSide(curlHand(-58)); // upper arm upright: clearly not the Don't card's drift
 const lime = (j) => biceps(j);
 
 export default {
@@ -19,11 +19,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other.',
+  setup: 'Feet hip-width, a dumbbell in each hand at your sides, palms facing each other. Pick a weight you can curl 12 times, no swing.',
   depth: 'curl until the dumbbells reach your shoulders, palms still facing each other',
-  up: 'curl to your shoulders, palms facing each other. Elbows stay close to your sides.',
-  down: 'lower slowly until your arms are straight again.',
-  mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your sides', parts: ['elbow'] },
+  up: 'curl both arms together to your shoulders, palms facing each other. Elbows stay by your sides.',
+  down: 'lower slowly all the way, until your arms are straight. No bounce at the bottom.',
+  mistake: { fault: 'Elbows drift forward', fix: 'elbows by your sides; drifting? Go lighter', parts: ['elbow'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -39,7 +39,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arms straight at your sides, palms facing each other, elbows close to your ribs.',
+      say: 'Arms straight at your sides, palms facing each other, elbows by your ribs. Both arms work together.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', at: [134, 126] },
         { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
@@ -62,7 +62,7 @@ export default {
       pose: standSide(curlHand(22)),
       ghost: 'top',
       cues: [
-        { word: 'Slow, all\nthe way', part: 'hands', at: [128, 140] },
+        { word: 'Arms straight,\nno bounce', part: 'hands', at: [104, 150] },
         { word: 'Body\nstill', part: 'back', at: [6, 110] },
       ],
       arrows: [{ a: [152, 56], b: [142, 108], bow: -18, label: 'down\n2 s', at: [162, 80] }],

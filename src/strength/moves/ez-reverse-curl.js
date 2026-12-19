@@ -7,21 +7,16 @@
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
-import { add, ghost, bench, ezFront } from '../figure.js';
-import { biceps, standSide, curlHand, ezLight, pickupPose, PICK_BENCH } from '../figure-arms.js';
+import { add, ghost, bench } from '../figure.js';
+import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, PICK_BENCH } from '../figure-arms.js';
 
 const bottom = standSide(curlHand(84), { farOff: [-2, 0] });
-const top = standSide(curlHand(-45, { upperDeg: 10 }), { farOff: [-2, 0] });
+const top = standSide(curlHand(-62, { upperDeg: 10 }), { farOff: [-2, 0] }); // forearms near vertical
 const pick = pickupPose();
 const lime = (j) => biceps(j);
 const DROP = [2, 12]; // where the fist sags to when the wrist bends
 const onBench = (card) => card === 'setup' || card === 'finish';
-const gripPanel = () => [
-  { k: 'rect', x: 118, y: 34, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-  ...ezFront(157, 66, 68),
-  { k: 'text', at: [157, 47], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
-  { k: 'text', at: [157, 90], s: 'palms down', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
-];
+const gripPanel = () => ezGripPanel(118, 34, 'palms down');
 
 export default {
   id: 'ez-reverse-curl',
@@ -29,12 +24,12 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Light plates, bar across the bench end. Back flat, knees soft: grab it palms down, hands shoulder-width, stand up.',
-  depth: 'curl the bar up to your upper chest',
-  up: 'curl the bar to your upper chest, knuckles up, wrists straight. Elbows close to your sides.',
+  setup: 'Light plates, clips on, bar across the bench end. Hips back, back flat: grab the outer angles palms down, then stand tall.',
+  depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
+  up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',
   down: 'lower slowly until your arms are straight, the bar back at your thighs.',
   finish: 'Bar to your thighs. Then soft knees, back flat, and set it back on the bench. No rounding to the floor.',
-  mistake: { fault: 'Wrists bend down', fix: 'knuckles up, wrists straight', parts: ['hands'] },
+  mistake: { fault: 'Wrists bend down', fix: 'knuckles up; wrists bend? Drop 5 lb', parts: ['hands'] },
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
@@ -42,11 +37,10 @@ export default {
   hold: (j, card) => ({ near: ezLight(add(j.near.wrist, card === 'mistake' ? DROP : [1, 1])), far: [] }),
   cards: {
     setup: {
-      pose: pick,
-      cues: [
-        { word: 'Back\nflat', part: 'back', at: [6, 60] },
-        { word: 'Knees\nsoft', part: 'knee', at: [6, 130] },
-        { word: 'Bar on the\nbench end', part: 'hands', at: [118, 100] },
+      // two steps: the hinge pickup off the bench end, then stand tall with it
+      frames: [
+        { pose: pick, say: 'Hinge, flat back, grab' },
+        { pose: bottom, say: 'Stand tall, bar at thighs' },
       ],
     },
     start: {
@@ -61,7 +55,7 @@ export default {
     top: {
       pose: top,
       ghost: 'start',
-      depthAt: { x0: 134, x1: 166, y: 64 },
+      depthAt: { x0: 132, x1: 164, y: 54 },
       cues: [
         { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
         { word: 'Wrists\nstraight', part: 'hands', at: [128, 148] },

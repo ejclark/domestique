@@ -13,7 +13,7 @@
  *   with palms up and raises seen from the front), a band from under the
  *   foot to the hand, a door frame to lean away from, a preacher pad.
  */
-import { body, arrow, dumbbell, front, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
+import { body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -277,4 +277,27 @@ export function pickupPose(wrist = PICK_BAR) {
     legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) },
     arms: { near: arm(wrist, 1), far: arm(add(wrist, [-2, 0]), 1) },
   };
+}
+
+/**
+ * A front-view panel of the EZ bar grip (top-left at x, y; 78 x 70): the
+ * bar with both hands on its outer angles (the bends farther from the
+ * middle, about shoulder-width), each hand ringed cyan, and two lines
+ * of words: which bend, then the palms. Fix list r2: "which bend" was the
+ * question the old panel left open.
+ */
+export function ezGripPanel(x, y, palms) {
+  const w = 78;
+  const cx = x + w / 2;
+  const cy = y + 32;
+  const bw = 70;
+  const P = [{ k: 'rect', x, y, w, h: 70, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...ezFront(cx, cy, bw, { hands: false })];
+  for (const s of [-1, 1]) {
+    const hx = cx + s * (bw / 2) * 0.3;
+    P.push({ k: 'rect', x: hx - 5.5, y: cy - 7.5, w: 11, h: 14, rx: 4, c: 'body', stroke: 'cyan', sw: 1.8 });
+  }
+  P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + 56], s: 'outer angles', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [cx, y + 66], s: palms, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
 }

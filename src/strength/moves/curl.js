@@ -21,9 +21,9 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing forward. Start light.',
   depth: 'curl until the dumbbells reach your shoulders',
-  up: 'curl the dumbbells to your shoulders. Only the forearms move; elbows stay close to your sides.',
-  down: 'lower slowly until your arms are straight again.',
-  mistake: { fault: 'Swinging with your back', fix: 'stand still, lighter weight', parts: ['back'] },
+  up: 'curl both arms together to your shoulders. Elbows stay close to your sides; the body stays still.',
+  down: 'lower slowly all the way, until your arms are straight. No bounce at the bottom.',
+  mistake: { fault: 'Swinging with your back', fix: 'stand still; swinging? Go lighter', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -39,7 +39,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arms straight at your sides, palms forward, elbows close to your ribs.',
+      say: 'Arms straight at your sides, palms forward, elbows by your ribs. Both arms work together.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', at: [132, 120] },
         { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },

@@ -29,10 +29,10 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Light dumbbell: 3, 5 or 8 lb. Stand side-on to a door frame, feet close to it, hold it at shoulder height and lean away.',
   depth: 'raise until your hand is level with your shoulder',
-  up: 'lead with the elbow out to the side and stop at shoulder height.',
+  up: 'lead with the elbow out to the side, pinky no higher than thumb; stop at shoulder height.',
   down: 'lower slowly until the arm hangs straight down again.',
   perSide: 'Do all the reps on one arm, then turn around and switch.',
-  mistake: { fault: 'Shrugging up high', fix: 'shoulder down, stop level', parts: [] }, // marked by the shrug arrow
+  mistake: { fault: 'Shrugging up high', fix: 'shoulder away from ear; shrugging? Go lighter', parts: [] }, // marked by the shrug arrow
   supports: [],
   sources: [],
   kit: () => doorFrame(DOOR, 40),
@@ -49,7 +49,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arm hanging straight down, body leaning away, still. All reps on one arm, then switch.',
+      say: 'Arm hangs long, elbow unlocked a touch: keep that bend. Body leans away, still. All reps on one arm, then switch.',
       cues: [
         { word: 'Arm\nhangs', part: 'hands', at: [140, 126] },
         { word: 'Body\nstays still', part: 'hips', at: [6, 140] },
@@ -62,7 +62,7 @@ export default {
       depthAt: { x0: 128, x1: 190, y: 56 },
       cues: [
         { word: 'Lead with\nthe elbow', part: 'elbow', at: [112, 132] },
-        { word: 'Shoulder\ndown', part: 'shoulder', at: [6, 100] },
+        { word: 'Shoulder\naway from\nyour ear', part: 'shoulder', at: [6, 94] },
       ],
       arrows: [{ a: [180, 174], b: [190, 108], bow: 8, label: 'up\n1 s', at: [146, 164] }],
       extra: (j) => [...lime(j), ...FRONT],
