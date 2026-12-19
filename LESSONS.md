@@ -148,3 +148,6 @@ The first front-view figure passed "both delts lime" (two lime primitives in the
 
 ## A piped test run pushed red (Dec 19, legs technique round 2)
 `npm test 2>&1 | grep -E "^# (pass|fail)"; git push` printed "fail 1" and pushed anyway: the pipe hid npm's exit code, and an acceptance test (test/acceptance/strength.test.js) pins the split squat's set-up words verbatim, so a caption rewrite turned main red for a few minutes. Rule: gate the push on npm's own exit code (`npm test > log && git push`, never through a pipe), and grep test/acceptance for a caption before rewording it.
+
+## A taller card meets a fixed CSS ratio (Dec 19, technique v4)
+The bail line made flagged moves' cards three caption lines taller, and the PNG renderer drew them right, but strength.css pins `.st-tech-card svg` to `aspect-ratio: 200 / 275`, so the page would have squashed them. Caught by grepping the CSS before pushing, not by a test or the PNGs. Rule: when a picture's size changes, grep the page CSS for a fixed width, height or aspect ratio on it, and carry the new ratio on the element itself (tested) rather than trusting the renderer.
