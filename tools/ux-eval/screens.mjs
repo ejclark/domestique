@@ -6,10 +6,14 @@
  * - live: rides the real Coach, Workout and Director on a virtual clock with
  *   a replay persona (tools/replay/riders.mjs) up to a chosen second, then
  *   reads the workout panel, the watch line and the Focus zone bars (or the
- *   Workout view's lanes and story) as the page draws them.
+ *   Workout view's lanes and story) as the page draws them. Options: a
+ *   sensor that goes silent from a given second (`drop`), and a linked
+ *   riding partner shown in the group ride panel (`partner`).
  * - summary: rideSummary + summaryParts on a made-up ride (sample-rides.js
  *   or a plain synthetic one), the same call the app's sample buttons make.
- * - history: the past-rides list lines.
+ *   The workout ride takes `fade` and `reps` to vary how it went.
+ * - history: the past-rides list lines; `rides` and `gapDays` vary how many
+ *   and how long ago.
  * - start / settings: index.html's own markup for those parts, with the
  *   preflight rows and workout cards filled in as their modules word them.
  */
@@ -36,6 +40,11 @@ import { lastTime } from '../../src/last-time.js';
 import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
 import { clock } from '../../src/zones.js';
+import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
+import { rowHtml } from '../../src/duo-ui.js';
+import { createPartner, stepPartner } from '../../src/partner.js';
+import { FRIEND } from '../../src/link-sim.js';
+import { seeded } from '../replay/riders.mjs';
 import { htmlToText } from './text.mjs';
 
 const START = Date.UTC(2026, 0, 1, 12);
@@ -48,12 +57,36 @@ export const PROFILES = {
   new: { ftp: 200, maxHr: 190, lthr: null },
 };
 
+/** A sensor's dot on the ride bar: lit, or blinking amber once it has gone silent (styles.css .dot[data-status]). */
+const SENSOR_DOTS = { hr: 'HR', power: 'PWR' };
+
+/**
+ * The group ride panel's text: each rider's row as duo-ui.js draws it, with
+ * a friend's zone tag colour named (lime same zone as you, amber not).
+ * @param {ReturnType<typeof createRoom>} room
+ * @param {number} now ms
+ */
+function duoText(room, now) {
+  const list = duoRows(room, now);
+  const yours = list.find((r) => r.you)?.zone ?? -1;
+  const html = list.map((r) => rowHtml(r, yours))
+    .join('')
+    .replace(/<em data-match="(same|off)">([^<]*)<\/em>/g, (m, k, z) => `<em>${z} (${k === 'same' ? 'lime' : 'amber'})</em>`)
+    .replace(/<\/span>/g, '</span> ');
+  return `[Group ride riders]\nRiders   Power   HR   RPM\n${htmlToText(html)}`;
+}
+
 /**
  * The live ride at one second.
- * @param {{plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number}} o
+ * @param {{plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,
+ *   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number}}} o
+ *   drop: the second from which that sensor sends nothing (power pedals carry cadence, so it goes too).
+ *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
+ *   the second their packets stop arriving.
  */
 export function liveScreen(o) {
-  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7 } = o;
+  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null } = o;
+  const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
   applyHrThreshold(p.lthr, p.maxHr);
   const restore = installFakeDom();
@@ -81,6 +114,8 @@ export function liveScreen(o) {
     const trace = new TraceView(null); // drawn only on the last second; earlier ones just count history and zone time
     let live = null;
     let phase = 'rolling';
+    const room = createRoom('me');
+    const mateState = mate ? createPartner(seeded(seed + 1), mate) : null;
     for (let sec = 1; sec <= at; sec++) {
       vt += 1000;
       const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
@@ -88,6 +123,17 @@ export function liveScreen(o) {
       live = rider.next(t ?? { watts: coach.mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42), kind: 'steady', ms: 0 });
       // the replay rider's heart rate can run past max; a real heart can't, so a prompt never shows it
       if (live.hr != null) live = { ...live, hr: Math.min(live.hr, p.maxHr - 1) };
+      if (drop.hr && sec >= drop.hr) live = { ...live, hr: null };
+      if (drop.power && sec >= drop.power) live = { ...live, watts: null, rpm: null };
+      if (mate) {
+        room.hear(makePacket('me', 'You', live, coach.anchors, vt), vt);
+        if (!mate.lostAt || sec < mate.lostAt) {
+          const yourPct = live.watts && p.ftp ? live.watts / p.ftp : null;
+          stepPartner(mateState, yourPct, 1, live.rpm, mate);
+          const on = Boolean(yourPct);
+          room.hear(readPacket({ v: VERSION, id: mate.id, n: mate.name, t: vt, p: on ? Math.round(mateState.pct * 100) / 100 : null, w: on ? mateState.watts : null, h: Math.round((mateState.hr / mate.maxHr) * 100) / 100, b: Math.round(mateState.hr), c: mateState.rpm || null }), vt);
+        }
+      }
       stats.add({ t: vt, ...live });
       const u = coach.update(vt, live);
       phase = u.phase;
@@ -106,14 +152,16 @@ export function liveScreen(o) {
     const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase });
     const txt = (id) => htmlToText(String(el(id).textContent || el(id).innerHTML || ''));
     const watch = items.length ? items[0].text + (items.length > 1 ? `  +${items.length - 1}` : '') : 'All clear';
+    const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
     const out = [
-      `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: HR PWR`,
+      `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: ${dots}`,
       `[Workout panel] ${txt('plan-step')}   ${txt('plan-do')}   ${txt('plan-left')}`,
       `Watch: ${watch}`,
       txt('plan-next') && `Next: ${txt('plan-next')}`,
       txt('level-chip') && `Plan note: ${txt('level-chip')}`,
       '[Main panel]',
       htmlToText(trace.el.innerHTML),
+      mate && duoText(room, vt),
       view === 'workout' && `[Interval by interval]\n${htmlToText(String(el('story').innerHTML || ''))}`,
       `[Effort control] −1%   target ${coach.low}–${coach.high} ${mode === 'hr' ? 'bpm' : 'W'}   +1%`,
       '[Buttons] Lap   Pause   Hold to stop',
@@ -142,25 +190,49 @@ function blocks(list, ftp, t0 = T0) {
   return out;
 }
 
+/**
+ * The 5 × 3 min VO2 workout ridden another way: each interval's target share
+ * falls by `fade` per rep, and the ride stops after `reps` intervals with a
+ * short spin home.
+ * @param {number} ftp
+ * @param {{fade?: number, reps?: number}} o
+ */
+function variedVo2(ftp, { fade = 0, reps = 5 }) {
+  const list = [[600, 0.62]];
+  for (let k = 0; k < reps; k++) {
+    list.push([180, (1.19 - k * 0.01) * (1 - fade * k)]);
+    if (k < reps - 1) list.push([180, 0.5]);
+  }
+  list.push([reps < 5 ? 300 : 600, 0.5]);
+  const samples = blocks(list, ftp);
+  const intervals = [];
+  let i = 0;
+  for (const [len, k] of list) {
+    if (len === 180 && k > 0.5) intervals.push(Math.round(samples.slice(i, i + len).reduce((a, s) => a + s.watts, 0) / len));
+    i += len;
+  }
+  return { samples, intervals };
+}
+
 /** The made-up rides a summary task can name. */
 const RIDES = {
   easy: (p) => ({ samples: blocks([[3600, 0.55]], p.ftp), free: true }),
   steady: (p) => ({ samples: blocks([[600, 0.6], [2400, 0.78], [600, 0.55]], p.ftp), free: true }),
   pushing: (p) => ({ samples: freeRide(T0, p.ftp), free: true }),
   strap: () => ({ samples: strapOnlyRide(T0), free: true, speedEst: false }),
-  workout: (p) => {
-    const { samples, intervals } = vo2Workout(T0, p.ftp);
+  workout: (p, o = {}) => {
+    const { samples, intervals } = o.fade || (o.reps ?? 5) < 5 ? variedVo2(p.ftp, o) : vo2Workout(T0, p.ftp);
     const plan = '5 × 3 min VO2';
     const past = [{ at: T0 - 10 * 86400000, plan, intervals: intervals.map((w, i) => w - [6, 6, 6, 7, 9][i]) }];
     return { samples, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past), checks: intervals.map((watts) => ({ watts, band: TARGETS.work.power.map((k) => Math.round(k * p.ftp)) })) };
   },
 };
 
-/** Build a summary for one made-up ride. */
-function summaryFor(ride, profile) {
+/** Build a summary for one made-up ride. @param {object} [opts] the ride's own options (RIDES) */
+function summaryFor(ride, profile, opts = {}) {
   const p = PROFILES[profile];
   applyHrThreshold(p.lthr, p.maxHr);
-  const r = RIDES[ride](p);
+  const r = RIDES[ride](p, opts);
   const sim = new RideStats();
   for (const s of r.samples) sim.add(s);
   const snap = sim.snapshot();
@@ -170,17 +242,26 @@ function summaryFor(ride, profile) {
 
 /**
  * The after-ride summary: what shows, then what is folded under its More.
- * @param {{ride: keyof RIDES, profile?: string}} o
+ * @param {{ride: keyof RIDES, profile?: string, fade?: number, reps?: number}} o
  */
-export function summaryScreen({ ride, profile = 'owner' }) {
-  const { top, more } = summaryParts(summaryFor(ride, profile));
+export function summaryScreen({ ride, profile = 'owner', ...opts }) {
+  const { top, more } = summaryParts(summaryFor(ride, profile, opts));
   return { screen: `[After-ride summary]\n${htmlToText(top)}\n\n▸ More (folded; the rider can tap to open)\n${htmlToText(more)}` };
 }
 
-/** The past-rides list on the start screen. */
-export function historyScreen({ profile = 'owner' } = {}) {
-  const rides = ['steady', 'workout', 'pushing', 'easy'].map((k, i) => ({ id: T0 - i * 2 * 86400000, sum: summaryFor(k, profile) }));
-  return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${rides.map((r) => `[button: ${listLine(r, TZ)}]`).join('\n')}` };
+const PAST = ['steady', 'workout', 'pushing', 'easy'];
+
+/**
+ * The past-rides list on the start screen, newest first, two days apart.
+ * @param {{profile?: string, rides?: number, gapDays?: number}} [o] rides: how many (the four kinds repeat);
+ *   gapDays: days since the newest ride. With none, the list's empty hint (index.html) shows.
+ */
+export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0 } = {}) {
+  const rides = Array.from({ length: n }, (_, i) => ({ id: T0 - (gapDays + i * 2) * 86400000, sum: summaryFor(PAST[i % PAST.length], profile) }));
+  const html = page();
+  const empty = htmlToText(/<p id="history-empty"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '');
+  const list = rides.length ? rides.map((r) => `[button: ${listLine(r, TZ)}]`).join('\n') : empty;
+  return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${list}` };
 }
 
 const page = () => readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
