@@ -1,0 +1,162 @@
+/**
+ * The between-sets loop as a pure state machine on an injected clock, so
+ * the page, the demo and the tests all run the same rules.
+ *
+ *   set ──Done──▶ rest (clock runs; reps-in-reserve check-in open) ──0 s──▶ set ...
+ *                 last set ──Done──▶ checkin ──answer──▶ done
+ *
+ * Every method returns events ({type, ...}); words.js turns each into what
+ * is said, chimed and buzzed. Rest calls fire once each, on the way down:
+ * "30 seconds" (rests of 45 s or more), a heads-up with the next set's
+ * target at 10 s (rests over 20 s; a superset's short move already named
+ * the next lift), then ticks at 3, 2, 1 and go. If the clock jumps past
+ * several (a sleeping phone), only the latest is fired.
+ */
+
+export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
+
+export class Session {
+  /**
+   * @param {object[]} steps from planner.buildSteps
+   * @param {{calls?: typeof REST_CALLS}} [o]
+   */
+  constructor(steps, { calls = REST_CALLS } = {}) {
+    this.steps = steps;
+    this.calls = calls;
+    this.phase = 'ready';
+    this.i = 0;
+    this.log = [];
+    this.pending = null; // index in log awaiting a reps-in-reserve answer
+    this.restEnd = 0;
+    this.restSec = 0;
+    this.fired = new Set();
+    this.startedAt = null;
+    this.endedAt = null;
+  }
+
+  get step() {
+    return this.steps[this.i] ?? null;
+  }
+
+  get next() {
+    return this.steps[this.i + 1] ?? null;
+  }
+
+  /** Start the first set. */
+  start(now) {
+    this.startedAt = now;
+    this.phase = 'set';
+    return [{ type: 'set-start', step: this.step, first: true }];
+  }
+
+  /** The set on screen is finished. */
+  done(now) {
+    if (this.phase !== 'set') return [];
+    const s = this.step;
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now });
+    const ask = s.kind === 'work';
+    if (ask) this.pending = this.log.length - 1;
+    if (!this.next) {
+      if (!ask) return this.finish(now);
+      this.phase = 'checkin';
+      return [{ type: 'ask-last', step: s }];
+    }
+    this.phase = 'rest';
+    this.restSec = s.restSec;
+    this.restEnd = now + s.restSec * 1000;
+    this.fired = new Set();
+    return [{ type: 'rest-start', step: s, next: this.next, sec: s.restSec, ask, move: this.next.ex !== s.ex }];
+  }
+
+  /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
+  rir(n, now) {
+    if (this.pending == null) return [];
+    this.log[this.pending].rir = Math.max(0, Math.min(4, n));
+    this.pending = null;
+    if (this.phase === 'checkin') return this.finish(now);
+    return [{ type: 'rir-logged', n }];
+  }
+
+  /** Correct the reps or weight of the set being checked in (or the last set). */
+  adjust({ reps, weight }) {
+    const row = this.log[this.pending ?? this.log.length - 1];
+    if (!row) return;
+    if (reps != null) row.reps = Math.max(0, reps);
+    if (weight != null) row.weight = Math.max(0, weight);
+  }
+
+  /** Move the clock on; fires rest calls and starts the next set at 0. */
+  tick(now) {
+    if (this.phase !== 'rest') return [];
+    const left = this.restEnd - now;
+    const { callSec, headsUpSec, ticks } = this.calls;
+    const marks = [];
+    if (this.restSec >= callSec + 15) marks.push(['call', callSec]);
+    if (this.restSec > headsUpSec * 2) marks.push(['heads-up', headsUpSec]);
+    for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
+    if (left <= 0) {
+      for (const [k] of marks) this.fired.add(k);
+      return this.go();
+    }
+    let latest = null;
+    for (const [k, sec] of marks) {
+      if (left <= sec * 1000 && !this.fired.has(k)) {
+        this.fired.add(k);
+        latest = { k, sec };
+      }
+    }
+    if (!latest) return [];
+    if (latest.k === 'call') return [{ type: 'rest-call', sec: latest.sec }];
+    if (latest.k === 'heads-up') return [{ type: 'heads-up', next: this.next, sec: latest.sec }];
+    return [{ type: 'tick', n: latest.sec }];
+  }
+
+  /** Rest is over: the next set is on. */
+  go() {
+    this.i += 1;
+    this.phase = 'set';
+    return [{ type: 'go', step: this.step }];
+  }
+
+  /** Add time to the rest. */
+  addRest(sec, now) {
+    if (this.phase !== 'rest') return [];
+    this.restEnd += sec * 1000;
+    this.restSec += sec;
+    const left = this.restEnd - now;
+    const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
+    for (const k of [...this.fired]) if (left > (at[k] ?? Number(k.slice(5))) * 1000) this.fired.delete(k);
+    return [{ type: 'rest-added', sec }];
+  }
+
+  /** Cut the rest short. */
+  skipRest() {
+    if (this.phase !== 'rest') return [];
+    return this.go();
+  }
+
+  /** End the workout now (early or after the last check-in). */
+  finish(now) {
+    if (this.phase === 'done') return [];
+    this.phase = 'done';
+    this.endedAt = now;
+    this.pending = null;
+    return [{ type: 'finished' }];
+  }
+
+  /** What the screen needs, at a moment. */
+  view(now) {
+    const work = this.steps.filter((s) => s.kind === 'work').length;
+    return {
+      phase: this.phase,
+      step: this.step,
+      next: this.next,
+      restLeftSec: this.phase === 'rest' ? Math.max(0, Math.ceil((this.restEnd - now) / 1000)) : 0,
+      restSec: this.restSec,
+      asking: this.pending != null ? this.log[this.pending] : null,
+      elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt) / 1000),
+      setsDone: this.log.filter((l) => l.kind === 'work').length,
+      setsTotal: work,
+    };
+  }
+}
