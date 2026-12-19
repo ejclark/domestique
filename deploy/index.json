@@ -1,5 +1,11 @@
 [
   {
+    "sha": "09f96e9",
+    "at": "2026-12-19T18:05:26.925Z",
+    "run": "50521099711",
+    "note": "Surface near-max heart rate, sensor-loss fallbacks, honest HR lines. Look at screens: focus, rest; voice: 162 spoken lines differ in 9 rides (voice-diff.md)."
+  },
+  {
     "sha": "6b4c3e7",
     "at": "2026-12-19T18:05:04.843Z",
     "run": "50521111460",
