@@ -21,10 +21,18 @@
  *   flared out wide (the fault, amber).
  * - kneeDrive(): frame 2 of a two-step set-up: lying back, the near knee
  *   up under the weight (one knee at a time lifts it), the far foot flat.
+ * - kneesUp(): both knees drawn up under the weights (lie back with the
+ *   dumbbells on end; the knees push them up to the chest).
+ * - mini(): a small numbered panel with a whole figure in it, for a card
+ *   that needs a second step (the Finish card's "2 sit up").
+ * - tiltMark(): an angle drawn between straight up and a tilted upper arm
+ *   (skull crusher: "set this tilt before rep 1").
+ * - cupped(): a short dumbbell hanging from both palms cupped under its
+ *   top end (overhead triceps); cupGrip(): that grip from the front.
  *
  * Every mark is a figure.js primitive in a theme color.
  */
-import { add, mul, sub, unit, lerp2, front, leg, arm, joints, FLOOR, THICK } from './figure.js';
+import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, FLOOR, THICK } from './figure.js';
 import { fromAbove } from './figure-views.js';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
@@ -164,5 +172,105 @@ export function elbowsUpFromAbove(x, y, { wide = false } = {}) {
   }
   P.push({ k: 'line', pts: [[cx - 22, barY], [cx + 22, barY]], w: 3, c: 'kit' });
   ['seen from above,', 'lying down'].forEach((t, i) => P.push({ k: 'text', at: [cx, y + 73 + i * 8.5], s: t, size: 8, c: 'sub', anchor: 'middle', weight: 700 }));
+  return P;
+}
+
+/**
+ * Lying back with both knees drawn up under the weights (feet off the
+ * floor, shins level), the hands at wrist with the dumbbells on end: the
+ * moment the knees push them up to the chest. ankle places the near shin.
+ */
+export function kneesUp(base, wrist, { ankle = [50, 100], foot = 180, far = [5, -2], bend = -1 } = {}) {
+  return {
+    ...base,
+    legs: { near: leg(ankle, foot, 1), far: leg(add(ankle, [5, -2]), foot, 1) },
+    arms: { near: arm(wrist, bend), far: arm(add(wrist, far), bend) },
+  };
+}
+
+/** Points moved by T, line widths and radii by k (text keeps its size). */
+function moved(prims, T, k) {
+  return prims.map((p) => {
+    const q = { ...p };
+    if (p.a) { q.a = T(p.a); q.b = T(p.b); }
+    if (p.pts) q.pts = p.pts.map(T);
+    if (p.at) q.at = T(p.at);
+    if (p.k !== 'text') for (const f of ['w', 'r', 'sw']) if (p[f] != null) q[f] = p[f] * k;
+    if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
+    return q;
+  });
+}
+
+/**
+ * A second step drawn small on a card (box: { x, y, w, h }): a panel with
+ * a numbered badge, a few words beside it, and the whole figure posed as
+ * pose with its kit and hold, scaled by k so pose point `from` lands on
+ * box point `to`. kit/hold are functions of the joints.
+ */
+export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () => ({ near: [], far: [] }), n = '2', say = '' }) {
+  const j = joints(pose);
+  const b = body(j);
+  const h = hold(j);
+  const P = [...kit(j), ...b.farArm, ...h.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...h.near, ...b.nearArm];
+  const T = (pt) => [to[0] + (pt[0] - from[0]) * k, to[1] + (pt[1] - from[1]) * k];
+  return [
+    { k: 'rect', x: box.x, y: box.y, w: box.w, h: box.h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    ...moved(P, T, k),
+    { k: 'circle', at: [box.x + 9, box.y + 9], r: 6.5, c: 'cyan' },
+    { k: 'text', at: [box.x + 9, box.y + 12.5], s: n, size: 9, c: 'ink', anchor: 'middle', weight: 800 },
+    { k: 'text', at: [box.x + 19, box.y + 12.5], s: say, size: 9, c: 'text', anchor: 'start', weight: 800 },
+  ];
+}
+
+/**
+ * The upper arm's tilt drawn on the arm: a dashed line straight up from
+ * the shoulder, an arc to the upper arm, and a short label (cyan, the plan).
+ */
+export function tiltMark(j, { r = 22, label = 'set this tilt', at = null } = {}) {
+  const s = j.shoulder;
+  const e = j.near.elbow;
+  const a1 = -Math.PI / 2;
+  const a2 = Math.atan2(e[1] - s[1], e[0] - s[0]);
+  const arc = [];
+  for (let i = 0; i <= 8; i++) {
+    const a = a1 + ((a2 - a1) * i) / 8;
+    arc.push([s[0] + r * Math.cos(a), s[1] + r * Math.sin(a)]);
+  }
+  const P = [
+    { k: 'line', pts: [s, [s[0], s[1] - r - 12]], w: 1.6, c: 'cyan', dash: [3, 3] },
+    { k: 'line', pts: arc, w: 2, c: 'cyan' },
+  ];
+  if (label) P.push({ k: 'text', at: at ?? [s[0] + r + 3, s[1] - r - 2], s: label, size: 10, c: 'cyan', anchor: 'start', weight: 800 });
+  return P;
+}
+
+/**
+ * A short dumbbell hanging straight down from the hands: both palms cupped
+ * flat under its top end, the handle and lower end below them. On the
+ * near hand at j.near.wrist; faint draws it dim (behind the head).
+ */
+export function cupped(at, { scale = 0.6, faint = false } = {}) {
+  const half = 10 * scale + Math.max(2.6, 4 * scale);
+  return dumbbell(add(at, [0, half + 2]), { deg: 90, scale, faint });
+}
+
+/**
+ * The cupped grip from the front (top-left x, y; 64 x 58 panel): the top
+ * end of the dumbbell resting on both palms, thumbs and fingers making a
+ * diamond around the handle.
+ */
+export function cupGrip(x, y, { label = 'palms under top' } = {}) {
+  const cx = x + 32;
+  const P = [{ k: 'rect', x, y, w: 64, h: 58, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  // the top plate (end-on, as a wide block), the handle down from it, the lower plate
+  P.push({ k: 'rect', x: cx - 13, y: y + 8, w: 26, h: 8, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
+  P.push({ k: 'line', pts: [[cx, y + 16], [cx, y + 34]], w: 3.5, c: 'kit' });
+  P.push({ k: 'rect', x: cx - 11, y: y + 34, w: 22, h: 6, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
+  // two palms under the top plate, thumbs and index fingers meeting in a diamond round the handle
+  for (const s of [-1, 1]) {
+    P.push({ k: 'poly', pts: [[cx + s * 3, y + 17], [cx + s * 14, y + 17], [cx + s * 13, y + 26], [cx + s * 3, y + 24]], c: 'body' });
+  }
+  P.push({ k: 'line', pts: [[cx, y + 17], [cx - 4, y + 21], [cx, y + 25], [cx + 4, y + 21], [cx, y + 17]], w: 1.4, c: 'bg' });
+  P.push({ k: 'text', at: [cx, y + 52], s: label, size: 8, c: 'sub', anchor: 'middle', weight: 700 });
   return P;
 }

@@ -1,6 +1,6 @@
 /**
- * Seated dumbbell shoulder press: back pad one notch below upright, back
- * against it, feet flat; press the dumbbells from the shoulders to straight
+ * Seated dumbbell shoulder press: back pad at 85°, the most upright notch
+ * (one default), back against it, feet flat; press the dumbbells from the shoulders to straight
  * arms overhead. Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
@@ -17,17 +17,19 @@
 import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
 import { delts, lime, overShoulder } from '../figure-presses.js';
 
-const BENCH = { x0: 40, x1: 180, y: 150, incline: 80, hinge: 110 };
+const BENCH = { x0: 40, x1: 180, y: 150, incline: 85, hinge: 110 };
 const SEAT = { x0: 40, x1: 110, y: 150 };
 const FEET = { near: leg([52, 177], 0, 1), far: leg([58, 177], 0, 1) };
 const DEPTH = [5, -2];
-const seated = (near, far = add(near, DEPTH), more = {}) => ({ face: -1, hip: [95, 137], lean: 10, upper: 10, head: 0, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
+const seated = (near, far = add(near, DEPTH), more = {}) => ({ face: -1, hip: [95, 137], lean: 5, upper: 5, head: 0, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
 const held = (at, faint = false) => dumbbell(at, { deg: -15, scale: 0.7, faint });
 const up = overShoulder(seated([0, 0]));
-const top = seated(up, add(up, [4, 0]));
-const low = seated([83, 82]);
+// at the top the head comes slightly through, forward of the arms (head turned a touch forward)
+// and the soft lockout's elbow sits a touch back (bend +1) so the head shows in front of the arm
+const top = seated(up, add(up, [4, 0]), { head: 22, arms: { near: arm(up, 1), far: arm(add(up, [4, 0]), 1) } });
+const low = seated([80, 82]);
 // frame 2 of the set-up: the near knee lifts and kicks that dumbbell to the shoulder; the other waits on the thigh
-const kickOne = seated([83, 82], [71, 116], { legs: { near: leg([60, 155], 80, 1), far: FEET.far }, arms: { near: arm([83, 82], -1), far: arm([71, 116], 1) } });
+const kickOne = seated([80, 82], [71, 116], { legs: { near: leg([60, 155], 80, 1), far: FEET.far }, arms: { near: arm([80, 82], -1), far: arm([71, 116], 1) } });
 const thighs = (more) => seated([66, 120], [71, 116], { arms: { near: arm([66, 120], 1), far: arm([71, 116], 1) }, ...more });
 
 export default {
@@ -38,9 +40,9 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 75° or 85°. Sit back, dumbbells on thighs. Lift one knee at a time to kick each dumbbell to your shoulder, palms forward.',
+  setup: 'Back pad at 85°, most upright. Dumbbells on thighs; one knee at a time kicks each to your shoulder, palms forward.',
   depth: 'arms straight, the dumbbells over your shoulders',
-  up: 'press straight up to straight arms, biceps by your ears.',
+  up: 'press straight up to straight arms. Head neutral; at the top, head slightly through.',
   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
   finish: 'Lower the dumbbells to your shoulders, then to your thighs, one at a time. Never drop them from overhead.',
   mistake: { fault: 'Back arches off the pad', fix: 'ribs down, glutes tight, back on pad', parts: ['back'] },
@@ -62,19 +64,19 @@ export default {
     start: {
       pose: low,
       say: 'Dumbbells at your shoulders, palms forward, forearms upright, elbows a little in front of your body.',
-      cues: [{ word: 'Elbows a bit\nin front', part: 'elbow', at: [4, 48] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
+      cues: [{ word: 'Elbows a bit\nin front', part: 'elbow', at: [4, 48] }, { word: 'Head\nneutral', part: 'head', at: [138, 54] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
       extra: lime(delts),
     },
     top: {
       pose: top,
       depthAt: { x0: 84, x1: 124, y: up[1] },
       ghost: 'start',
-      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 46] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
+      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 44] }, { word: 'Head a bit\nthrough', part: 'head', at: [124, 82] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 118] }],
       arrows: [{ a: [36, 98], b: [36, 50], label: 'up\n1 s', at: [46, 66] }],
       extra: lime(delts),
     },
     down: {
-      pose: blend(top, low, 0.45),
+      pose: blend(low, top, 0.55),
       ghost: 'top',
       cues: [{ word: 'Forearms\nupright', part: 'elbow', at: [6, 110] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
       arrows: [{ a: [30, 28], b: [30, 76], label: 'down\n2 s', at: [40, 44] }],
