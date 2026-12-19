@@ -13,7 +13,7 @@
  * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { bench } from '../figure.js';
-import { biceps, hammerDb, standSide, gripInset, curlHand, dbPickPose, dbFlat, PICK_BENCH } from '../figure-arms.js';
+import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbPickPose, dbFlat, PICK_BENCH } from '../figure-arms.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }));
 const top = standSide(curlHand(-64, { upperDeg: 0 })); // upper arm upright, forearm nearly upright: plainly not the Don't card's drift
@@ -27,11 +27,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells on the end of the bench. Stand close, bend your knees, back flat, grab them palms in, stand tall.',
+  setup: 'Dumbbells on the end of the bench. Stand close so your back stays flat, bend your knees, grab them palms in, stand tall.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides, palms still facing each other',
   up: 'curl both arms together until your forearms are nearly upright, palms in. Elbows at your sides.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench. Never drop them.',
+  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench pad. Never drop them.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
   mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your ribs', parts: ['elbow'] },
   tooHeavy: 'your elbows drift or your body swings. Go 2.5 lb lighter: back in their cradles, turn the dials.',
@@ -62,21 +62,22 @@ export default {
       ghost: 'start',
       depthAt: { x0: 130, x1: 162, y: 54 },
       cues: [
-        { word: 'Elbows at\nyour sides', part: 'elbow', at: [6, 92] },
+        { word: 'Elbows at\nyour sides', part: 'elbow', at: [6, 114] },
         { word: 'Wrists straight,\npalms in', part: 'hands', at: [96, 150] },
       ],
       arrows: [{ a: [150, 122], b: [162, 70], bow: 16, label: 'up\n1 s', at: [170, 98] }],
-      extra: lime,
+      // r6: the grip from the front too (the coach read the side view as palms down)
+      extra: (j) => [...lime(j), ...hammerInset(6, 34)],
     },
     down: {
       pose: standSide(curlHand(22, { upperDeg: 0 })),
       ghost: 'top',
       cues: [
         { word: 'Arms straight,\nno bounce', part: 'hands', at: [104, 150] },
-        { word: 'Body\nstill', part: 'back', at: [6, 110] },
+        { word: 'Body\nstill', part: 'hips', at: [6, 112] },
       ],
       arrows: [{ a: [152, 56], b: [142, 108], bow: -18, label: 'down\n2 s', at: [162, 80] }],
-      extra: lime,
+      extra: (j) => [...lime(j), ...gripInset(6, 34, 'in', 'palms stay in')],
     },
     finish: {
       title: 'Set them down',

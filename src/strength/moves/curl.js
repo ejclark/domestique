@@ -24,11 +24,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells on the end of the bench. Stand close, bend your knees, back flat, grab them, stand tall, palms forward.',
+  setup: 'Dumbbells on the end of the bench. Stand close so your back stays flat, bend your knees, grab them, stand tall, palms forward.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides',
   up: 'curl both arms together until your forearms are nearly upright. Elbows at your sides, body still.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench. Never drop them.',
+  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench pad. Never drop them.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
   mistake: { fault: 'Swinging with your back', fix: 'stand still, elbows at your sides', parts: ['back'] },
   tooHeavy: 'you lean back or swing to get them up. Go 2.5 lb lighter: back in their cradles, turn the dials.',

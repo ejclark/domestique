@@ -313,3 +313,30 @@ test('r5 hammer curl Don\'t: the cyan mark is the right place (by the ribs, unde
   assert.ok(p.some((x) => x.k === 'text' && x.c === 'cyan' && /by your ribs/.test(x.s)));
   assert.ok(p.some((x) => x.k === 'text' && x.c === 'amber' && /not out/.test(x.s)));
 });
+
+test('r6 hammer curl: every rep card says the grip from the front (palms in / thumbs up), so the side view never reads as palms down', () => {
+  const m = MOVES['hammer-curl'];
+  const say = { start: /palms face in/, top: /thumbs up/, down: /palms stay in/ };
+  for (const [card, re] of Object.entries(say)) {
+    const p = scene(m, card);
+    assert.ok(p.some((x) => x.k === 'text' && x.s === 'front view'), `${card}: a front-view panel`);
+    assert.ok(p.some((x) => x.k === 'text' && x.c === 'cyan' && re.test(x.s)), `${card}: ${re}`);
+  }
+  // the top panel's dumbbells stand on end (handle up and down), the way a hammer is held
+  const handles = scene(m, 'top').filter((x) => x.k === 'line' && x.c === 'kit' && x.pts.length === 2 && x.pts[0][0] === x.pts[1][0] && x.pts[0][0] < 90);
+  assert.equal(handles.length, 2, 'two upright handles in the front view');
+});
+
+test('r6 arms: no practice line, one effort rule, the setup says why you stand close, words and labels agree on "pad"', () => {
+  for (const id of ['hammer-curl', 'curl', 'ez-curl']) {
+    const m = MOVES[id];
+    const words = `${m.setup} ${allText(m)} ${m.tooHeavy}`;
+    assert.doesNotMatch(words, /practice/i, id);
+    assert.match(m.down, /Stop while you could still do 2-3 more good reps\.$/, id);
+    assert.equal(words.match(/Stop while/g).length, 1, `${id}: the effort rule once`);
+  }
+  for (const id of ['hammer-curl', 'curl']) {
+    assert.match(MOVES[id].setup, /stand close so your back stays flat/i, id);
+    assert.match(MOVES[id].finish, /bench pad/, `${id}: the words say "pad" like the label`);
+  }
+});

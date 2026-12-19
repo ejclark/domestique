@@ -358,3 +358,28 @@ export function ezGripPanel(x, y, palms, { bends = 'outer angles' } = {}) {
   P.push({ k: 'text', at: [cx, y + 66], s: palms, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
+
+/**
+ * A small front-view panel of the hammer grip at the top of the curl
+ * (top-left at x, y; 78 x 62): two forearms upright, each dumbbell standing
+ * on end in the fist like a hammer, a thumb on top. Fix list r6: the coach
+ * read the side-view dumbbells as palms down, so the Top and Down cards
+ * also say the grip from the front, the way the Start card's panel does.
+ */
+export function hammerInset(x, y, label = 'thumbs up') {
+  const w = 78;
+  const cx = x + w / 2;
+  const cy = y + 31;
+  const P = [{ k: 'rect', x, y, w, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  for (const s of [-1, 1]) {
+    const hx = cx + s * 20;
+    P.push({ k: 'cap', a: [hx, cy + 4], b: [hx, y + 46], w: 7, c: 'body' }); // forearm, upright, below the fist
+    P.push({ k: 'line', pts: [[hx, cy - 11], [hx, cy + 11]], w: 3, c: 'kit' }); // handle, standing on end
+    for (const dy of [-12.5, 12.5]) P.push({ k: 'rect', x: hx - 7, y: cy + dy - 2.5, w: 14, h: 5, rx: 1.5, c: 'panel', stroke: 'kit', sw: 1.8 });
+    P.push({ k: 'rect', x: hx - 4, y: cy - 4, w: 8, h: 9, rx: 3, c: 'body' }); // fist round the handle
+    P.push({ k: 'cap', a: [hx - s * 2, cy - 3], b: [hx - s * 2, cy - 7.5], w: 3, c: 'body' }); // thumb on top
+  }
+  P.push({ k: 'text', at: [cx, y + 13], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + 57], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}
