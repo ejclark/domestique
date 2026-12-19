@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3cdfe58",
+    "at": "2026-12-19T18:55:39.180Z",
+    "run": "50526467522",
+    "note": "Log round 7: tuned 93%/6.2, held-out 87%/5.2; 4 findings verified, 8 new. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "cc37ed9",
     "at": "2026-12-19T18:52:31.235Z",
     "run": "50526132008",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:14:11.205Z",
     "run": "50522087394",
     "note": "Fix the ride debrief's three questions in one wording. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6570b83",
-    "at": "2026-12-19T18:12:19.229Z",
-    "run": "50521922669",
-    "note": "Add the learning loop: decide step, findings, ratcheting bar. Nothing to rate: docs/test/tooling only."
   }
 ]
