@@ -1,5 +1,11 @@
 [
   {
+    "sha": "832d281",
+    "at": "2026-12-19T18:50:41.024Z",
+    "run": "50525951218",
+    "note": "Log 12 sparks from round 6 riders and the two fix streams. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "f585559",
     "at": "2026-12-19T18:47:48.701Z",
     "run": "50525577529",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:10:02.238Z",
     "run": "50521597366",
     "note": "Show one zone on Focus and lead drift with the action. Look at screens: focus, rest."
-  },
-  {
-    "sha": "f91ac49",
-    "at": "2026-12-19T18:09:41.441Z",
-    "run": "50521623195",
-    "note": "Tell sub-pixel text shifts from real changes in deploy shots. Nothing to rate: docs/test/tooling only."
   }
 ]
