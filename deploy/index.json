@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5cc2082",
+    "at": "2026-12-19T21:31:32.214Z",
+    "run": "50542147323",
+    "note": "Two-step set-ups and press-path fixes for four lying presses; Set up both floor presses in two steps; lift the EZ bar, don't roll it. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "71c6ec1",
     "at": "2026-12-19T21:31:28.087Z",
     "run": "50542222043",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:29:38.702Z",
     "run": "50535972561",
     "note": "Speak unheeded near max, keep the plan, show band time, coach-by on Start. Look at screens: stopped (night)."
-  },
-  {
-    "sha": "0c31a4b",
-    "at": "2026-12-19T20:26:47.053Z",
-    "run": "50535697048",
-    "note": "Show each card's muscle marks in the looping demo too. Look at screens: stopped."
   }
 ]
