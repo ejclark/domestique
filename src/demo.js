@@ -41,7 +41,12 @@ function aim(t) {
 }
 
 export class DemoRide {
-  constructor() {
+  /**
+   * @param {{aim?: (target: object) => number}} [o] aim: watts to ride for a
+   *   workout step; the default tells the couch demo's story (show.js scripts its own)
+   */
+  constructor({ aim: aimFor = aim } = {}) {
+    this.aimFor = aimFor;
     this.sec = 0;
     this.hr = 95;
     this.target = null;
@@ -62,7 +67,7 @@ export class DemoRide {
   /** @returns {{hr: number, watts: number, rpm: number, leftPct: number|null}} the next 1 s reading */
   next() {
     const t0 = this.target;
-    const { watts, rpm } = t0 ? { watts: aim(t0), rpm: t0.kind === 'work' ? 98 : 86 } : demoScript(this.sec);
+    const { watts, rpm } = t0 ? { watts: this.aimFor(t0), rpm: t0.kind === 'work' ? 98 : 86 } : demoScript(this.sec);
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
     const w = watts ? Math.max(0, watts + wobble) : 0;
     const drift = Math.min(this.sec / 60, 20) * 0.9; // heart rate creeps up ~1 bpm a minute: cardiac drift

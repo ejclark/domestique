@@ -34,6 +34,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  * @typedef {object} ReplayOptions
  * @property {string} [persona] simulated rider, from PERSONAS
  * @property {{samples: object[]}} [log] a saved ride log instead of a rider
+ * @property {{next: Function, hear: Function}} [source] a scripted rider instead of a persona (show.js ShowRide)
  * @property {keyof PLANS} [plan] workout: steady, vo2 or threshold
  * @property {'hr'|'power'} [mode] what the coach steers by
  * @property {object} [opts] coach settings to try (coach.js DEFAULTS)
@@ -58,7 +59,7 @@ export function replay(o = {}) {
   try {
     const lines = [];
     const chimes = [];
-    const rider = log ? null : new Rider(persona, { seed, maxHr });
+    const rider = log ? null : o.source ?? new Rider(persona, { seed, maxHr });
     const readings = log ? logReadings(log) : null;
     const director = new Director({ speak() {}, chime: (kind) => chimes.push({ t: vt - START, kind }), now: () => vt });
     const say = (text, kind = 'info') => {
@@ -83,6 +84,7 @@ export function replay(o = {}) {
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
       const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach));
+      if (!live) break; // a scripted rider that has finished
       const { phase, cue } = coach.update(vt, live);
       if (phase !== 'stopped') movingMs += 1000;
       renderZones({ live, snap: { movingMs }, coach, now: vt });
