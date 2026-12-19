@@ -1,13 +1,12 @@
 {
-  "before": "8324a0d19bb403ad7b0b7cfb165efdc8747bacb7",
-  "after": "c14fc6e231b5bc23069ac0f1191a101403ac437c",
-  "paths": 2,
+  "before": "a95cc38cc5148ad94f8e656ced1d9d5ab2265d67",
+  "after": "410806a41cdb681ea7743fa28a13ce8ca9ffecf2",
+  "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
       "metrics/findings.jsonl"
     ]
   },
@@ -15,7 +14,7 @@
     "day"
   ],
   "ms": {
-    "total": 8
+    "total": 9
   },
   "skipped": [],
   "kept": []
