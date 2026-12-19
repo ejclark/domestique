@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a4b18e4",
+    "at": "2026-12-19T17:58:11.789Z",
+    "run": "50520374585",
+    "note": "Put today's readiness on the start screen, above Show me a ride. Look at screens: summary (night), settings."
+  },
+  {
     "sha": "6b4c3e7",
     "at": "2026-12-19T17:58:00.095Z",
     "run": "50520376269",
@@ -28,12 +34,6 @@
     "at": "2026-12-19T17:54:44.614Z",
     "run": "50520070615",
     "note": "Fold cyclist research into the ranked research backlog. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a4b18e4",
-    "at": "2026-12-19T17:54:05.249Z",
-    "run": "50519957491",
-    "note": "Put today's readiness on the start screen, above Show me a ride. Look at screens: focus (night), rest (night), stopped (night), summary (night)."
   },
   {
     "sha": "9b39249",

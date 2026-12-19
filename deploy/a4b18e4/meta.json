@@ -16,8 +16,8 @@
     "night"
   ],
   "ms": {
-    "screens": 30110,
-    "total": 30202
+    "screens": 27035,
+    "total": 27113
   },
   "skipped": [],
   "screens": [
@@ -45,14 +45,9 @@
     {
       "screen": "focus",
       "theme": "night",
-      "kept": true,
-      "changed": 2968,
-      "box": {
-        "x0": 68,
-        "y0": 73,
-        "x1": 722,
-        "y1": 1632
-      }
+      "kept": false,
+      "changed": 0,
+      "box": null
     },
     {
       "screen": "rest",
@@ -64,14 +59,9 @@
     {
       "screen": "rest",
       "theme": "night",
-      "kept": true,
-      "changed": 2880,
-      "box": {
-        "x0": 56,
-        "y0": 73,
-        "x1": 727,
-        "y1": 1632
-      }
+      "kept": false,
+      "changed": 0,
+      "box": null
     },
     {
       "screen": "stopped",
@@ -83,14 +73,9 @@
     {
       "screen": "stopped",
       "theme": "night",
-      "kept": true,
-      "changed": 3493,
-      "box": {
-        "x0": 51,
-        "y0": 243,
-        "x1": 729,
-        "y1": 1613
-      }
+      "kept": false,
+      "changed": 0,
+      "box": null
     },
     {
       "screen": "summary",
@@ -103,20 +88,25 @@
       "screen": "summary",
       "theme": "night",
       "kept": true,
-      "changed": 11251,
+      "changed": 2732,
       "box": {
         "x0": 50,
-        "y0": 34,
+        "y0": 841,
         "x1": 729,
-        "y1": 2146
+        "y1": 908
       }
     },
     {
       "screen": "settings",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "box": null
+      "kept": true,
+      "changed": 2992,
+      "box": {
+        "x0": 25,
+        "y0": 919,
+        "x1": 743,
+        "y1": 2427
+      }
     },
     {
       "screen": "settings",
@@ -141,9 +131,7 @@
     }
   ],
   "kept": [
-    "focus-night:changed",
-    "rest-night:changed",
-    "stopped-night:changed",
-    "summary-night:changed"
+    "summary-night:changed",
+    "settings-day:changed"
   ]
 }
