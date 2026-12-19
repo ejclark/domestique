@@ -64,13 +64,15 @@ Eric rides free-form HIIT. Today a free ride gets drift and a steady-ride compar
 - **The story:** "6 efforts, 3 to 4 min, Z5. Effort 6 was 8% under effort 1" (fade), and how quickly HR came down between them.
 - **Live (second, Lab):** number each effort as it starts ("effort 4"), and put the ghost of effort 1 behind it. This reuses the Lab ghost of your last interval for free rides.
 
+Add-on (S): a star for each interval on target and "7 of 8 on target" in the summary, as Zwift's workout mode does per segment (builder's sweep, DC Rainmaker). Works for workout steps too.
+
 Pitfalls: thresholds that split one effort into three; keep the merge rule tunable and test it on the demo ride. HR recovery after one effort is noisy (typical error ~25%); use it within a ride, not as a fitness marker [24].
 
 ### 4. Ride history, then fitness and form  (value: high, cost: M to L)
 "Productive" means more once it's measured against Eric's own recent riding, which is how Friel sizes a workout (coaching-research.md). Also unlocks items 5, 6 and 9.
 - **Ride history** on the phone (IndexedDB): one summary row per ride (date, length, TSS, HR load, zone seconds, bests, anchors at the time) and the 1 Hz log for recent rides. Roadmap stage 2, item 8.
 - **Seed it from Garmin:** `fit.js` already reads Garmin's Export Original .zip for FTP; the same import can fill months of history on day one.
-- **Fitness, fatigue, form:** the Banister impulse-response model that Coggan applied to cycling, as Strava [7] and intervals.icu [11] show it. Fitness is a slow average of daily load, fatigue a fast one, form the difference. TrainingPeaks' fitness (CTL) is an exponentially weighted average of daily load over 42 days [25]; fatigue's usual 7 days wasn't confirmed on a page read, and intervals.icu makes both configurable [11].
+- **Fitness, fatigue, form:** the Banister impulse-response model that Coggan applied to cycling, as Strava [7] and intervals.icu [11] show it. Fitness is a slow average of daily load, fatigue a fast one, form the difference. TrainingPeaks' fitness (CTL) is an exponentially weighted average of daily load over 42 days [25]; fatigue is 7 days in TrainingPeaks' Performance Management Chart per the builder's sweep (https://www.trainingpeaks.com/learn/articles/what-is-the-performance-management-chart/), and intervals.icu makes both configurable [11].
 - **The one line that pays off:** "Today's load was about 1.5 times your usual day" in the summary.
 
 Pitfalls: phone storage can be cleared; offer an export of the history. Don't show a fitness number until there are a few weeks of data.
@@ -87,6 +89,7 @@ Pitfalls: a ghost line can read as a second rider (wargame already noted: faint 
 
 | # | Item | Value | Cost | Evidence and note |
 |---|---|---|---|---|
+| 6a | **Live load against your typical ride**: on a free ride, load so far beside "your usual 90-min ride: 140" | High | S (needs T3) | Peloton shows Typical Strive for similar classes and grows it live; WHOOP tracks strain toward a target (builder's sweep, feature-map-draft.md). Gives a free ride a goal without a workout |
 | 6 | **Zone levels, 1 to 10 per zone**, climbing when you finish work above your level, easing after a struggle or time off | High | M (needs 4) | TrainerRoad Progression Levels [12]. Turns zones into the game: "Threshold level 4.2". Needs workout levels first |
 | 7 | **Learning library**: grow `facts.js` past zone facts (pacing, cadence, HR lag, drift, why rests matter), each sourced; list what was said in the summary | Medium-high | S per batch | TrainerRoad timed workout text with an alert sound [21]; users ask to reread tips after the ride [21] |
 | 8 | **Fit W' (and CP) from your rides** so the reserve chip stops assuming 20 kJ | Medium (accuracy) | M (needs 4) | intervals.icu fits Morton 3P and Monod-Scherrer [3]; W' ranged 25-39 kJ across riders (coaching-research.md) |
@@ -96,6 +99,7 @@ Pitfalls: a ghost line can read as a second rider (wargame already noted: faint 
 | 12 | **Strava segment PRs as training targets** (Eric's idea, Dec 19, low priority) | Low (per Eric) | L via Strava; S-M without | See below |
 | 13 | **Four-number power profile** (5 s, 1 min, 5 min, 20 min) and rider type | Low-medium | S | Wahoo 4DP [13]; the power curve already holds these windows |
 | 14 | **Milestones and streaks** | Low | S | Peloton milestone and streak badges [16]; attendance rewards fade [17] |
+| 14a | **Drink reminder on long rides** | Low-medium | S | Garmin Edge eat and drink alerts by time or conditions (builder's sweep). Fits 90-min threshold rides; source the interval before speaking it |
 | 15 | **Workout builder or .zwo import** | Low-medium | M | Free-form riding plus item 3 covers most of Eric's use |
 
 ### Item 12 in detail: Strava segment PRs
@@ -118,5 +122,6 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 
 ## Changelog
 - v1 (Dec 19): first ranking.
+- v1.3 (Dec 19): folded in the builder's earlier sweep (/mnt/project-files/domestique-scorecard/feature-map-draft.md): live load vs your typical ride (6a), interval stars (add-on to idea 3), drink reminder (14a). Top 5 unchanged. Wahoo RGT closed Oct 2023, so it isn't a reference.
 - v1.2 (Dec 19): deeper pass on the top items confirmed specs (CTL 42 days; offset compensation in the Cycling Power Profile). Top 5 unchanged, so the research pass stops here until the builder or Eric adds a question.
 - v1.1 (Dec 19): added the "Build now: table stakes" tier (T1-T7) above the ranked ideas, at Eric's ask. Lap button, rider weight and pause were missing from the map; FIT export and ride history moved up from items 10 and 4.
