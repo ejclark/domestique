@@ -12,8 +12,8 @@
  * flaring out, only shows from above, so the Don't card adds that view;
  * a Finish card shows the bar back to the chest, then (panel 2) sitting up.
  */
-import { bench, leg, arm, add, rad, ezFront } from '../figure.js';
-import { triceps, lime, ezEndClipped, ezFrontClips, elbowsUpFromAbove, overShoulder, tiltMark, mini } from '../figure-presses.js';
+import { bench, leg, arm, add, rad, ghost } from '../figure.js';
+import { triceps, lime, ezEndEmpty, ezFrontBare, elbowsUpFromAbove, overShoulder, tiltMark, mini } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
@@ -25,26 +25,23 @@ const ELBOW = add(SH, [28 * Math.sin(TILT), -28 * Math.cos(TILT)]);
 const fore = (deg) => add(ELBOW, [27 * Math.cos(rad(deg)), 27 * Math.sin(rad(deg))]);
 const top = add(SH, [54.7 * Math.sin(TILT), -54.7 * Math.cos(TILT)]);
 const start = lying(top, add(top, [-3, 1]));
-const bottom = lying(fore(30));
+const bottom = lying(fore(22)); // a hand's width (about 11 units) past the top of the head
 const half = lying(fore(-28));
-// front view of the grip, top-left panel: hands on the inner bends (closest to the middle), clips on
-const grip = () => {
-  const cx = 46;
-  const p = [...ezFront(cx, 54, 76, { hands: false }), ...ezFrontClips(cx, 54, 76)];
-  for (const s of [-1, 1]) p.push({ k: 'rect', x: cx + s * 38 * 0.12 - 5, y: 48, w: 10, h: 12, rx: 4, c: 'body' });
-  return [{ k: 'rect', x: 4, y: 32, w: 84, h: 60, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...p,
-    { k: 'text', at: [cx, 80], s: 'inner bends,', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
-    { k: 'text', at: [cx, 89], s: 'clips on', size: 9, c: 'cyan', anchor: 'middle', weight: 800 }];
-};
-// sitting on the bench end, the bar across the thighs
+// front view of the grip, top-left panel: the empty bar (no plates, no clips at the start load), hands on the inner bends
+const grip = () => [{ k: 'rect', x: 4, y: 32, w: 84, h: 56, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...ezFrontBare(46, 54, 76),
+  { k: 'text', at: [46, 80], s: 'inner bends', size: 9, c: 'cyan', anchor: 'middle', weight: 800 }];
+// sitting on the bench end, the bar held to the chest (fix list r5: hold it on your chest, lie back, then press it up)
 const seated = {
   face: -1, hip: [76, 130], lean: 10, head: 0,
   legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
-  arms: { near: arm([48, 116], 1), far: arm([52, 112], 1) },
+  arms: { near: arm([66, 92], -1), far: arm([69, 90], -1) },
 };
-// frame 2 of the set-up: lying back, the bar pressed straight up over the chest (not yet tilted)
+// lying back, the bar still on the chest: the next step presses it straight up (ghost) over the chest
+const onChest = lying([108, 112]);
 const over = overShoulder(lying([0, 0]));
 const pressed = lying(over, add(over, [-3, 1]));
+const bar = (j) => ({ near: ezEndEmpty(j.near.wrist), far: [] });
+const panel = (n, say) => mini(seated, { box: { x: 4, y: 34, w: 74, h: 74 }, k: 0.42, from: [76, 130], to: [44, 82], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: bar, n, say });
 
 export default {
   id: 'skull-crusher',
@@ -52,24 +49,26 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad flat (0°), clips on. Lift the bar off the pad end, bar close; sit, bar on thighs. Lie back, press it up.',
-  depth: 'bar toward the top of your head, never over your face; upper arms still',
-  up: 'straighten your elbows only; the upper arms stay still.',
-  finish: 'Bend your elbows, bar to your chest, then rock up to sit with it on your thighs. Set it back on the bench pad end.',
-  tooHeavy: 'elbows flare or upper arms move: one pair of plates lighter.',
-  mistake: { fault: 'Elbows flare out', fix: 'elbows shoulder-width, keep the tilt', parts: [] },
+  setup: 'Back pad flat. Sit, bar held on your chest. Lie back, then press it up. First time: practice with the empty bar.',
+  depth: 'the bar stops a hand\'s width above your head, never over your face; upper arms still',
+  up: 'straighten your elbows only; the upper arms stay still. Stop while you could still do 2-3 more good reps.',
+  finish: 'Bend your elbows, bar to your chest. Hold it there and sit up, then set it down.',
+  tooHeavy: 'elbows flare or upper arms move: use two 10 lb dumbbells instead.', // the start is the empty bar: no plates to take off
+  mistake: { fault: 'Elbows flare out', fix: 'elbows point up, no wider than hands', parts: [] },
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
-  hold: (j) => ({ near: ezEndClipped(j.near.wrist), far: [] }),
+  hold: (j) => bar(j),
   cards: {
     setup: {
-      // two steps: sit with the bar on the thighs, then lie back and press it up
-      pose: seated,
-      frames: [
-        { pose: seated, say: 'Sit, bar on thighs' },
-        { pose: pressed, say: 'Lie back, press it over chest' },
-      ],
+      // full size (fix list r5): 2, lying back with the bar still on the chest, then pressed straight up (ghost);
+      // panel 1, sitting with the bar held to the chest
+      title: 'Get in',
+      pose: onChest,
+      cues: [{ word: '2 Lie back\nholding it', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
+      ghost: 'start', // arms straight up: where the press ends
+      arrows: [{ a: [142, 106], b: [142, 72], label: 'press\nup', at: [152, 84] }],
+      extra: () => panel('1', 'sit'),
     },
     start: {
       pose: start,
@@ -82,7 +81,7 @@ export default {
     bottom: {
       pose: bottom,
       depthAt: { x0: 138, x1: 182, y: bottom.arms.near.wrist[1] },
-      cues: [{ word: 'Elbows in,\nhold the tilt', part: 'elbow', at: [6, 56] }, { word: 'Toward top\nof head', part: 'hands', at: [124, 60] }],
+      cues: [{ word: 'Elbows in,\nhold the tilt', part: 'elbow', at: [6, 56] }, { word: 'Hand\'s width\nabove head', part: 'hands', at: [106, 60] }],
       extra: lime(triceps),
     },
     up: {
@@ -94,12 +93,12 @@ export default {
       extra: lime(triceps),
     },
     finish: {
-      pose: lying([108, 112]),
+      pose: onChest,
       title: 'Finish safely',
-      // 1 (the big figure): bar to the chest; 2 (the panel): sat up, bar on the thighs
-      cues: [{ word: '1 Bar to\nchest', part: 'hands', at: [4, 76] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
-      arrows: [{ a: [100, 94], b: [116, 66], bow: -6, label: 'rock\nup', at: [84, 46] }],
-      extra: () => mini(seated, { box: { x: 120, y: 34, w: 76, h: 74 }, k: 0.42, from: [76, 130], to: [154, 82], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: (j) => ({ near: ezEndClipped(j.near.wrist), far: [] }), say: 'sit up' }),
+      // 1 (the big figure): bar to the chest, held there; 2 (the panel): sat up, bar still on the chest
+      cues: [{ word: '1 Hold bar\non chest', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
+      arrows: [{ a: [104, 98], b: [84, 80], bow: -3, label: '', at: [0, 0] }],
+      extra: () => panel('2', 'sit up'),
     },
     mistake: {
       // the side view looks right; the fault shows from above: elbows flared wide (amber)

@@ -350,3 +350,30 @@ export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' 
     { k: 'circle', at: w, r: THICK.fist, c: 'body' },
   ];
 }
+
+/**
+ * The EMPTY EZ bar end-on (no plates, no clips: skull crusher at its start
+ * load, fix list r5). A bar seen exactly end-on is a dot the fist hides,
+ * so a short stub of the bar pokes out toward the viewer (3/4), ending in
+ * the plain sleeve.
+ */
+export function ezEndEmpty(at, { faint = false } = {}) {
+  const c = faint ? 'far' : 'kit';
+  const end = add(at, [8, 6]);
+  return [
+    { k: 'line', pts: [at, end], w: 4, c },
+    { k: 'circle', at: end, r: 4.2, c: 'panel', stroke: c, sw: 2.2 },
+  ];
+}
+
+/** The empty EZ bar from the front (zig-zag middle, bare sleeves, no plates), hands on the inner bends. */
+export function ezFrontBare(cx, cy, w) {
+  const h = w / 2;
+  const z = w * 0.07;
+  const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
+    [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
+  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  for (const s of [-1, 1]) p.push({ k: 'rect', x: s < 0 ? cx - h : cx + h * 0.66, y: cy - 3, w: h * 0.34, h: 6, rx: 2, c: 'panel', stroke: 'kit', sw: 1.6 });
+  for (const s of [-1, 1]) p.push({ k: 'rect', x: cx + s * h * 0.12 - 5, y: cy - 6, w: 10, h: 12, rx: 4, c: 'body' });
+  return p;
+}

@@ -53,11 +53,11 @@ export default {
   scale: 0.88,
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Fixed dumbbell only. Back pad at 85°, seat at 10°. Hold it at your chest, both palms cupping the top end; press it straight up.',
-  depth: 'forearms about level behind your head; no back arch',
-  up: 'straighten the elbows until the dumbbell is overhead; elbows point up, don\'t flare out.',
+  setup: 'Back pad all the way up (85°), seat one notch up (10°). Press it up in front of your face. First time: practice with 5 lb.',
+  depth: 'forearms about level behind your head. If it touches the pad, set the pad one notch down',
+  up: 'straighten the elbows until it is overhead; elbows point up. Stop while you could still do 2-3 more good reps.',
   finish: 'Straighten your arms overhead, then lower it straight down in front to your chest; never swing it across your face.',
-  tooHeavy: 'elbows flare or your back arches: the next lighter fixed dumbbell.',
+  tooHeavy: 'elbows flare or your back arches: use the 5 lb dumbbell.', // the start is the 8 lb fixed one
   mistake: { fault: 'Elbows flare out wide', fix: 'elbows point up, shoulder-width', parts: [] },
   supports: [SEAT],
   sources: [],
@@ -66,16 +66,17 @@ export default {
   hold: (j, card) => ({ near: cupped(j.near.wrist, { faint: card === 'bottom' || card === 'mistake' }), far: [] }),
   cards: {
     setup: {
-      // two steps: hold it at the chest, then press it straight up (never a swing past the face)
-      pose: start,
-      frames: [
-        { pose: atChest, say: 'Sit, hold it at your chest' },
-        { pose: start, say: 'Press it straight up', arrows: [{ a: [66, 100], b: [66, 46] }] },
-      ],
+      // full size (fix list r5): held at the chest, pressed straight up in front of the face to arms overhead (ghost);
+      // the Finish card is the same picture run backwards
+      title: 'Get in',
+      pose: atChest,
+      ghost: 'start',
+      cues: [{ word: '1 Hold it\nat chest', part: 'hands', at: [4, 150] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 112] }],
+      arrows: [{ a: [64, 96], b: [64, 44], label: '2 press\nup in\nfront', at: [6, 56] }],
     },
     start: {
       pose: start,
-      say: 'Arms straight up, palms cupped under the top end, ribs down. Bend only the elbows; lower it behind your head over 2 s.',
+      say: 'Palms flat under the top end, thumbs around the handle. Ribs down; lower it behind your head over 2 s.',
       cues: [{ word: 'Arms\nstraight up', part: 'elbow', at: [6, 116] }, { word: 'Ribs down', part: 'chest', at: [6, 146] }],
       arrows: [{ a: [150, 46], b: [150, 94], label: 'down\n2 s', at: [160, 60] }],
       // the move's scale shrinks extra marks toward (100, floor): placed so the panel lands at (4, 34) on the card
@@ -84,7 +85,7 @@ export default {
     bottom: {
       pose: bottom,
       depthAt: { x0: 104, x1: 150, y: 55 },
-      cues: [{ word: 'Elbows up,\ndon\'t flare', part: 'elbow', at: [6, 52] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 120] }],
+      cues: [{ word: 'Elbows up,\ndon\'t flare', part: 'elbow', at: [6, 52] }, { word: 'Clears\nthe pad', part: 'hands', at: [140, 120] }],
       extra: lime(tri),
     },
     up: {
