@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ba41912",
+    "at": "2026-12-19T20:31:41.468Z",
+    "run": "50536203536",
+    "note": "Log F-46..F-49 fixed, P-33 assessment and three sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "6e38f29",
     "at": "2026-12-19T20:30:50.182Z",
     "run": "50536130619",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:02:24.081Z",
     "run": "50533159498",
     "note": "Draw band lateral raise and lean-away raise technique cards. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "5c770e8",
-    "at": "2026-12-19T20:01:11.674Z",
-    "run": "50533039918",
-    "note": "Draw split squat and split squat 1½ technique cards; Inventory every display and fix the parts' own drift. Nothing to rate: no screen or spoken line differs."
   }
 ]
