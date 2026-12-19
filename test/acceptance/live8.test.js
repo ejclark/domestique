@@ -111,10 +111,10 @@ test('F-38: over the band while drifting, the voice and the screen give the same
 // Key: hold the button about a second; the ride so far is saved.
 test('F-6: next to Hold to stop, how long to hold and that the ride so far is saved', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
-  assert.match(line(screen, '[Buttons]'), /Hold 1 s to stop \(Your ride so far is saved\)$/);
+  assert.match(line(screen, '[Buttons]'), /Hold 1 second to stop \(Your ride so far is saved\)$/);
   assert.equal(HOLD_MS, 900);
-  assert.equal(holdWords, '1 s');
-  assert.equal(stopLabel(true), 'Hold 1 s to stop');
+  assert.equal(holdWords, '1 second');
+  assert.equal(stopLabel(true), 'Hold 1 second to stop');
   assert.equal(stopNote(true), 'Practice ride: not saved'); // a practice ride never promises saving
 });
 

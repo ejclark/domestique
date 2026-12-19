@@ -6,8 +6,13 @@
 
 export const HOLD_MS = 900;
 
-/** The hold, in the words the button uses: "1 s" (HOLD_MS rounded to whole seconds). */
-export const holdWords = `${Math.max(1, Math.round(HOLD_MS / 1000))} s`;
+/**
+ * The hold, in the words the button uses: "1 second" (HOLD_MS rounded to
+ * whole seconds), spelled out because the button is in capitals and "1 S"
+ * read as a letter in the deploy shots.
+ */
+const holdSec = Math.max(1, Math.round(HOLD_MS / 1000));
+export const holdWords = `${holdSec} second${holdSec === 1 ? '' : 's'}`;
 
 /**
  * The button's words while riding: how long to hold, said up front (F-6: a

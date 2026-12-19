@@ -85,3 +85,8 @@ body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-
 .trace-svg .tr-dir[data-dir="ok"] { fill: var(--ok); }
 .trace-svg .tr-count { fill: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .effort-bar[data-hot="true"] .effort-band::before { content: 'HEART RATE NEAR MAX'; color: var(--warn); }
+/* Day paints every data-m mark in its metric's colour (trace.css); the status, the countdown and the next
+   step keep their jobs' colours (amber act, lime on target, cyan plan) */
+:root[data-theme="day"] .trace-svg text.tr-dir { fill: var(--warn); stroke: none; }
+:root[data-theme="day"] .trace-svg text.tr-dir[data-dir="ok"] { fill: var(--ok); }
+:root[data-theme="day"] .trace-svg text.tr-count, :root[data-theme="day"] .trace-svg text.tr-next { fill: var(--accent); stroke: none; }

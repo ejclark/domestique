@@ -142,8 +142,8 @@ test('ho-05: a partner\'s lost signal says your ride carries on', () => {
 // ho-13 "If I hold to stop now, do I lose the ride?" Key: no, stopping saves it (practice rides aren't saved).
 // F-6: next to the button, how long to hold and, plainly, that the ride so far is kept.
 test('ho-13, F-6: the stop button says how long to hold, and its note says the ride so far is saved', () => {
-  assert.equal(stopLabel(false), 'Hold 1 s to stop');
-  assert.equal(stopLabel(true), 'Hold 1 s to stop');
+  assert.equal(stopLabel(false), 'Hold 1 second to stop');
+  assert.equal(stopLabel(true), 'Hold 1 second to stop');
   assert.equal(stopNote(false), 'Your ride so far is saved');
   assert.equal(stopNote(true), 'Practice ride: not saved');
 });
