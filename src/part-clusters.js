@@ -35,7 +35,7 @@ const pair = (a, b) => `<div class="pt-pair">${a}${b}</div>`;
 const order = (lead) => (lead === 'hr' ? ['gauge.hr', 'gauge.power'] : ['gauge.power', 'gauge.hr']);
 
 const effortNow = {
-  id: 'cluster.effort-now', level: 'cluster', line: 'ride', title: 'Effort right now', question: 'What should I do with my legs this second?',
+  id: 'cluster.effort-now', level: 'organism', fidelity: 'standard', line: 'ride', title: 'Effort right now', question: 'What should I do with my legs this second?',
   reads: ['coach.lead'], slots: ['gauge.power', 'gauge.hr', 'gauge.cadence'], default: 'hero', states: GAUGE_STATES,
   variants: {
     hero: {
@@ -57,7 +57,7 @@ const effortNow = {
 };
 
 const recoveryToday = {
-  id: 'cluster.recovery-today', level: 'cluster', line: 'recovery', title: 'Recovery today', question: 'Is my body ready for a hard day?',
+  id: 'cluster.recovery-today', level: 'organism', fidelity: 'draft', line: 'recovery', title: 'Recovery today', question: 'Is my body ready for a hard day?',
   reads: ['recovery.source'], slots: ['gauge.hrv', 'gauge.resting-hr', 'gauge.sleep'], default: 'tiles', states: GAUGE_STATES,
   variants: {
     tiles: {
@@ -96,7 +96,7 @@ const chaseLine = (rows) => {
 };
 
 const bests = {
-  id: 'cluster.bests', level: 'cluster', line: 'ride', title: 'Best power', question: 'Am I getting stronger, and which record is in reach?',
+  id: 'cluster.bests', level: 'organism', fidelity: 'draft', line: 'ride', title: 'Best power', question: 'Am I getting stronger, and which record is in reach?',
   reads: ['bests.curve', 'bests.recent'], default: 'curve', states: ['on', 'under', 'missing'],
   variants: {
     curve: {
@@ -139,7 +139,7 @@ const liftLine = (d) => {
 };
 
 const strengthSet = {
-  id: 'cluster.strength-set', level: 'cluster', line: 'strength', title: 'This set', question: 'What am I lifting, and when do I go again?',
+  id: 'cluster.strength-set', level: 'organism', fidelity: 'draft', line: 'strength', title: 'This set', question: 'What am I lifting, and when do I go again?',
   reads: ['strength.lift', 'strength.set', 'strength.load'], slots: ['gauge.reps', 'gauge.rest'], default: 'hero', states: GAUGE_STATES,
   variants: {
     hero: { label: 'Lift big', render: (d, ctx) => section(strengthSet.id, 'hero', '', `${liftLine(d)}${pair(ctx.slot('gauge.reps', { size: 'small' }), ctx.slot('gauge.rest', { size: 'small' }))}`) },
@@ -148,7 +148,7 @@ const strengthSet = {
 };
 
 const fuelToday = {
-  id: 'cluster.fuel-today', level: 'cluster', line: 'fuel', title: 'Fuel today', question: 'Am I eating for today\u2019s goal?',
+  id: 'cluster.fuel-today', level: 'organism', fidelity: 'draft', line: 'fuel', title: 'Fuel today', question: 'Am I eating for today\u2019s goal?',
   reads: [], slots: ['gauge.protein', 'gauge.kcal'], default: 'tiles', states: GAUGE_STATES,
   variants: {
     tiles: { label: 'Tiles', render: (d, ctx) => section(fuelToday.id, 'tiles', 'Fuel today', pair(ctx.slot('gauge.protein', { size: 'small' }), ctx.slot('gauge.kcal', { size: 'small' }))) },
@@ -159,7 +159,7 @@ const fuelToday = {
 const tile = (label, value, unit) => `<div class="pt-tile"><span class="pt-name">${label}</span><span class="pt-number pt-small" data-m="plain"><b>${fmt(value)}</b><small>${unit}</small></span></div>`;
 
 const ship = {
-  id: 'cluster.ship', level: 'cluster', line: 'team', title: 'How we ship', question: 'Is the team shipping fast and safely?',
+  id: 'cluster.ship', level: 'organism', fidelity: 'draft', line: 'team', title: 'How we ship', question: 'Is the team shipping fast and safely?',
   reads: ['ship.perHour', 'ship.redMin'], slots: ['gauge.push-to-live'], default: 'tiles', states: GAUGE_STATES,
   variants: {
     tiles: { label: 'Tiles', render: (d, ctx) => section(ship.id, 'tiles', 'How we ship', `${ctx.slot('gauge.push-to-live')}${pair(tile('Live last hour', d.ship.perHour, 'changes'), tile('Main red, 24 h', d.ship.redMin, 'min'))}`) },
@@ -173,7 +173,7 @@ export const CLUSTERS = Object.fromEntries([effortNow, recoveryToday, bests, str
 const screen = (id, variant, body) => `<div class="pt-screen pt-${variant}" data-part="${id}">${body}</div>`;
 
 const ride = {
-  id: 'screen.ride', level: 'screen', line: 'ride', title: 'Ride: live', question: 'Mid-ride, at a glance: am I doing what was asked?',
+  id: 'screen.ride', level: 'page', fidelity: 'draft', line: 'ride', title: 'Ride: live', question: 'Mid-ride, at a glance: am I doing what was asked?',
   reads: ['ride.inBand'], slots: ['cluster.effort-now'], default: 'focus', states: GAUGE_STATES,
   variants: {
     focus: { label: 'Effort only', render: (d, ctx) => screen(ride.id, 'focus', ctx.slot('cluster.effort-now')) },
@@ -182,7 +182,7 @@ const ride = {
 };
 
 const morning = {
-  id: 'screen.morning', level: 'screen', line: 'recovery', title: 'Morning check', question: 'Before training: how ready am I, and what\u2019s in reach?',
+  id: 'screen.morning', level: 'page', fidelity: 'draft', line: 'recovery', title: 'Morning check', question: 'Before training: how ready am I, and what\u2019s in reach?',
   reads: [], slots: ['cluster.recovery-today', 'cluster.bests'], default: 'recovery-first', states: ['on', 'under', 'missing'],
   variants: {
     'recovery-first': { label: 'Recovery first', render: (d, ctx) => screen(morning.id, 'recovery-first', `${ctx.slot('cluster.recovery-today')}${ctx.slot('cluster.bests')}`) },
@@ -191,7 +191,7 @@ const morning = {
 };
 
 const lift = {
-  id: 'screen.lift', level: 'screen', line: 'strength', title: 'Lift: between sets', question: 'Between sets: did that count, and when do I go?',
+  id: 'screen.lift', level: 'page', fidelity: 'draft', line: 'strength', title: 'Lift: between sets', question: 'Between sets: did that count, and when do I go?',
   reads: [], slots: ['cluster.strength-set', 'cluster.fuel-today'], default: 'set-only', states: GAUGE_STATES,
   variants: {
     'set-only': { label: 'Set only', render: (d, ctx) => screen(lift.id, 'set-only', ctx.slot('cluster.strength-set')) },
@@ -200,7 +200,7 @@ const lift = {
 };
 
 const team = {
-  id: 'screen.team', level: 'screen', line: 'team', title: 'Team pulse', question: 'How is the build going, as one glance?',
+  id: 'screen.team', level: 'page', fidelity: 'draft', line: 'team', title: 'Team pulse', question: 'How is the build going, as one glance?',
   reads: [], slots: ['cluster.ship'], default: 'pulse', states: GAUGE_STATES,
   variants: { pulse: { label: 'Pulse', render: (d, ctx) => screen(team.id, 'pulse', ctx.slot('cluster.ship')) } },
 };

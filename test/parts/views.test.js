@@ -1,0 +1,92 @@
+/**
+ * Templates, views and the bespoke organism (ADR 0011): templates take any
+ * molecule or organism in their open spaces, views travel with the picks,
+ * and a high-fidelity organism drawn whole is a first-class part.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CATALOG, draw, idsAt } from '../../src/part-catalog.js';
+import { fits, cleanView, readsOf } from '../../src/parts.js';
+import { mockData } from '../../src/part-mock.js';
+import { encode, decodeAll, loadViews, saveViews, VIEWS_KEY } from '../../src/part-picks.js';
+import { builderHtml } from '../../src/parts-page.js';
+
+const t = CATALOG['template.view'];
+
+test('every level has parts: atoms, molecules, organisms, a template and pages', () => {
+  for (const l of ['atom', 'molecule', 'organism', 'template', 'page']) assert.ok(idsAt(l).length > 0, l);
+});
+
+test('a template takes molecules and organisms, not atoms, templates or pages', () => {
+  assert.ok(fits(t, CATALOG['gauge.protein']));
+  assert.ok(fits(t, CATALOG['cluster.trace']));
+  for (const id of ['atom.state', 'template.view', 'screen.ride']) assert.equal(fits(t, CATALOG[id]), false, id);
+  assert.throws(() => draw('template.view', mockData('on'), { opts: { fill: ['screen.ride', null, null, null] } }), /doesn't fit/);
+});
+
+test('a view fills each space with its own part; an empty space says so', () => {
+  const html = draw('template.view', mockData('on'), { variant: 'stack', opts: { fill: ['gauge.sleep', null, 'cluster.fuel-today', 'gauge.power'] } });
+  assert.match(html, /data-part="gauge\.sleep"/);
+  assert.match(html, /data-part="cluster\.fuel-today"/);
+  assert.match(html, /class="pt-hole">Empty: pick a part/);
+  assert.ok(html.indexOf('gauge.sleep') < html.indexOf('cluster.fuel-today'));
+});
+
+test('a view reads what fills it', () => {
+  const r = readsOf(t, CATALOG, ['gauge.sleep', null, 'gauge.protein', null]);
+  assert.deepEqual(r, ['fuel.protein', 'fuel.proteinTarget', 'recovery.sleep', 'recovery.sleepNeed']);
+});
+
+test('cleanView keeps four spaces, a real layout, fitting parts and a short name', () => {
+  assert.deepEqual(cleanView({ name: 'x'.repeat(60), layout: 'nope', fill: ['gauge.hr', 'atom.state'] }, CATALOG), { name: 'x'.repeat(40), layout: 'hero', fill: ['gauge.hr', null, null, null] });
+  assert.equal(cleanView(null, CATALOG).name, 'My view');
+});
+
+test('"Does the library cap fidelity?" No: the live trace is one organism drawn whole, in every state, with a lost sensor named', () => {
+  const p = CATALOG['cluster.trace'];
+  assert.equal(p.fidelity, 'bespoke');
+  assert.equal(p.slots, undefined, 'no slots: drawn as one picture');
+  assert.match(draw(p.id, mockData('on'), {}), /<svg class="trace-svg"/);
+  assert.match(draw(p.id, mockData('missing'), {}), /data-dir="lost"/);
+  assert.match(draw('template.view', mockData('on'), { variant: 'stack', opts: { fill: ['cluster.trace', null, null, null] } }), /trace-svg/, 'and it drops into a view like any part');
+});
+
+test('picks and views travel in one line; the v1 line still reads', () => {
+  const views = [{ name: 'Morning', layout: 'grid', fill: ['gauge.hrv', 'gauge.sleep', 'gauge.resting-hr', 'cluster.bests'] }];
+  const line = encode({ 'gauge.power': 'arc' }, views);
+  assert.match(line, /^parts-picks v2 /);
+  assert.deepEqual(decodeAll(line, CATALOG), { picks: { 'gauge.power': 'arc' }, views });
+  assert.deepEqual(decodeAll('parts-picks v1 {"gauge.power":"arc"}', CATALOG), { picks: { 'gauge.power': 'arc' }, views: [] });
+  assert.deepEqual(decodeAll('{"picks":{},"views":"x"}', CATALOG), { picks: {}, views: [] });
+  assert.equal(encode({}), 'parts-picks v2 {"picks":{}}');
+});
+
+test('views are kept on the phone, at most 8, and survive a broken store', () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  saveViews(storage, Array.from({ length: 10 }, (_, i) => ({ name: `v${i}`, layout: 'stack', fill: [] })));
+  assert.equal(loadViews(storage, CATALOG).length, 8);
+  mem.set(VIEWS_KEY, '{oops');
+  assert.deepEqual(loadViews(storage, CATALOG), []);
+  saveViews({ setItem: () => { throw new Error('full'); } }, []);
+});
+
+test('the builder offers every molecule and organism by product line, shows the preview and the saved views', () => {
+  const draft = cleanView({ name: 'Mine', layout: 'grid', fill: ['gauge.protein', null, null, null] }, CATALOG);
+  const html = builderHtml(draft, {}, 'under', [draft]);
+  for (const id of [...idsAt('molecule'), ...idsAt('organism')]) assert.ok(html.includes(`value="${id}"`), id);
+  for (const id of ['atom.state', 'template.view', 'screen.ride']) assert.ok(!html.includes(`value="${id}"`), id);
+  for (const g of ['Ride', 'Recovery', 'Strength', 'Fuel', 'Team']) assert.ok(html.includes(`<optgroup label="${g}">`), g);
+  assert.match(html, /value="gauge\.protein" selected/);
+  assert.match(html, /data-layout="grid" aria-pressed="true"/);
+  assert.match(html, /data-preview="under" aria-pressed="true"/);
+  assert.match(html, /class="pt-screen pt-view pt-grid"/);
+  assert.match(html, /<b>Mine<\/b>/);
+});
+
+test('every piece says how finished it is; only blind-tested pieces are standard', () => {
+  const standard = Object.values(CATALOG).filter((p) => p.fidelity === 'standard').map((p) => p.id);
+  for (const id of ['gauge.power', 'gauge.hr', 'gauge.cadence', 'cluster.effort-now', 'atom.state']) assert.ok(standard.includes(id), id);
+  assert.equal(CATALOG['gauge.protein'].fidelity, 'draft');
+  assert.match(builderHtml(cleanView({}, CATALOG), {}, 'on', []), /pt-view/);
+});

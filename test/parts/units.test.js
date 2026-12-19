@@ -106,7 +106,7 @@ test('the gallery shows every piece by level with a Pick button per variant, the
   }
   assert.match(html, /data-pick="gauge\.power" data-variant="arc" aria-pressed="true"/);
   assert.match(html, /data-pick="gauge\.power" data-variant="bar" aria-pressed="false"/);
-  assert.ok(html.indexOf('Atoms:') < html.indexOf('Gauges:') && html.indexOf('Gauges:') < html.indexOf('Clusters:') && html.indexOf('Clusters:') < html.indexOf('Screens:'));
+  assert.ok(['Atoms:', 'Molecules:', 'Organisms:', 'Templates:', 'Pages:'].every((h, i, a) => html.indexOf(h) >= 0 && (i === 0 || html.indexOf(a[i - 1]) < html.indexOf(h))));
 });
 
 test('gallery options narrow to pieces, a level and states', () => {
@@ -118,7 +118,7 @@ test('gallery options narrow to pieces, a level and states', () => {
   assert.equal(readOptions('?bare').bare, true);
   assert.equal((galleryHtml({ only: ['gauge.power'], variants: ['arc'] }, {}).match(/class="gal-col"/g) ?? []).length, 1, 'one variant column');
   assert.deepEqual(piecesFor(o).map((p) => p.id), ['gauge.power', 'cluster.bests']);
-  assert.ok(piecesFor({ level: 'screen' }).every((p) => p.level === 'screen'));
+  assert.ok(piecesFor({ level: 'page' }).every((p) => p.level === 'page'));
   const one = galleryHtml({ only: ['gauge.power'], states: ['missing'] }, {});
   assert.equal((one.match(/class="gal-state"/g) ?? []).length, 4, 'one state in each of four variants');
 });
@@ -154,15 +154,15 @@ test('the catalog check names a missing title or question, a bad slot level and 
   const { checkCatalog } = await import('../../src/parts.js');
   const v = { a: { label: 'a', render: () => '' } };
   const bad = checkCatalog({
-    't.a': { id: 't.a', level: 'gauge', title: 'T', question: '', default: 'a', variants: v, states: ['on'] },
-    't.b': { id: 't.b', level: 'gauge', title: '', question: 'Q?', default: 'a', variants: v, states: ['on'] },
+    't.a': { id: 't.a', level: 'molecule', fidelity: 'draft', title: 'T', question: '', default: 'a', variants: v, states: ['on'] },
+    't.b': { id: 't.b', level: 'molecule', title: '', question: 'Q?', default: 'a', variants: v, states: ['on'] },
     't.c': { id: 't.c', level: 'atom', title: 'T', question: 'Q?', default: 'a', variants: v, reads: ['live.power'] },
-    't.d': { id: 't.d', level: 'gauge', title: 'T', question: 'Q?', default: 'a', variants: v, states: ['on'], slots: ['t.e'] },
-    't.e': { id: 't.e', level: 'cluster', title: 'T', question: 'Q?', default: 'a', variants: v, states: ['on'] },
+    't.d': { id: 't.d', level: 'molecule', title: 'T', question: 'Q?', default: 'a', variants: v, states: ['on'], slots: ['t.e'] },
+    't.e': { id: 't.e', level: 'organism', title: 'T', question: 'Q?', default: 'a', variants: v, states: ['on'] },
   });
   assert.equal(bad.filter((b) => b.includes('needs a title')).length, 2);
   assert.ok(bad.some((b) => b.startsWith('t.c: an atom reads no data')));
-  assert.ok(bad.some((b) => b.startsWith("t.d: a gauge can't hold a cluster")));
+  assert.ok(bad.some((b) => b.startsWith("t.d: molecule can't hold organism")));
 });
 
 test('shot specs: name, query, height and width, with phone defaults; odd names refused', async () => {

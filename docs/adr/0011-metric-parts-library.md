@@ -13,10 +13,20 @@ display is its own module drawing straight into shared files (`index.html`,
 change to one display can move another and two builders collide.
 
 ## Decision
-- Four levels in `src/parts.js`: atom (a mark from arguments), gauge (one
-  metric, its band, its state), cluster (gauges for one subsystem, through
-  slots), screen (clusters assembled). Catalog: `src/part-catalog.js`;
-  levels in `src/part-atoms.js`, `src/part-gauges.js`, `src/part-clusters.js`.
+- The system enforces the contract, not the shape (owner, Dec 19: a library
+  "can also become a restriction on higher fidelity design"). Every piece:
+  declared data, every state drawn, words beside every mark, theme colours.
+  Layout and fidelity stay free; a curated screen is never forced into slots.
+- Atomic design's five levels in `src/parts.js`: atom (a mark from
+  arguments), molecule (a gauge: one metric, band, state), organism (one
+  subsystem, from gauges through slots or drawn whole, like the live trace),
+  template (a layout with open spaces taking any molecule or organism),
+  page (curated screens, and the rider's own views: a template filled).
+  Catalog: `src/part-catalog.js`; levels in `src/part-atoms.js`,
+  `src/part-gauges.js`, `src/part-clusters.js`, `src/part-templates.js`.
+- Each piece carries a fidelity: draft (from the library, unproven),
+  standard (blind-tested), bespoke (hand-designed for a curated screen).
+  Pieces start draft and are promoted when they earn a place.
 - Every piece declares the data keys it reads from one vocabulary (`DATA`:
   unit, meaning, producing module, product line). It is rendered through
   `view()`, which hands it only those keys; `test/parts/contract.test.js`
@@ -24,8 +34,8 @@ change to one display can move another and two builders collide.
 - Pieces are pure (data in, HTML string out) and write no colour; colour
   jobs live in `parts.css` on theme tokens.
 - A piece has variants and one crystallised `default`. The rider's picks
-  (`src/part-picks.js`, on the phone, copied out as one line) choose a
-  variant per piece; a pick shows everywhere the piece is used.
+  and views (`src/part-picks.js`, on the phone, copied out as one line)
+  choose a variant per piece and fill templates; a pick shows everywhere.
 - `parts.html` is the gallery: every piece, its variants side by side, in
   four mock states (`src/part-mock.js`, invented numbers only, ADR 0003).
   `tools/parts/shoot.mjs` takes phone screenshots of it for the owner and
@@ -39,7 +49,8 @@ change to one display can move another and two builders collide.
 - Keep per-module displays and only add a gallery: no data contract, no swap.
 
 ## Consequences
-A display change is local and tested in isolation; screens assemble from
+A display change is local and tested in isolation; a redesign or a
+promotion to bespoke swaps one piece without touching its callers; screens assemble from
 pieces instead of edits to hotspot files; the owner judges pictures of
 variants, and winners become defaults in code. Costs: two ways to draw a
 metric until live screens migrate; the DATA vocabulary must be kept in step

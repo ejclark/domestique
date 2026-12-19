@@ -7,9 +7,10 @@ import { renderPiece } from './parts.js';
 import { ATOMS } from './part-atoms.js';
 import { GAUGES } from './part-gauges.js';
 import { CLUSTERS, SCREENS } from './part-clusters.js';
+import { TEMPLATES, BESPOKE } from './part-templates.js';
 
 /** @type {Record<string, object>} */
-export const CATALOG = { ...ATOMS, ...GAUGES, ...CLUSTERS, ...SCREENS };
+export const CATALOG = { ...ATOMS, ...GAUGES, ...CLUSTERS, ...BESPOKE, ...TEMPLATES, ...SCREENS };
 
 /**
  * Draw a piece from the catalog with the rider's picks.

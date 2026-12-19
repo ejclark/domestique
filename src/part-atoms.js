@@ -34,6 +34,7 @@ export const ATOMS = {
   'atom.number': {
     id: 'atom.number',
     level: 'atom',
+    fidelity: 'standard',
     title: 'Number',
     question: 'How much, and in what unit?',
     default: 'inline',
@@ -52,6 +53,7 @@ export const ATOMS = {
   'atom.state': {
     id: 'atom.state',
     level: 'atom',
+    fidelity: 'standard',
     title: 'State word',
     question: 'Am I where I should be?',
     default: 'chip',
@@ -65,6 +67,7 @@ export const ATOMS = {
   'atom.trend': {
     id: 'atom.trend',
     level: 'atom',
+    fidelity: 'standard',
     title: 'Trend',
     question: 'Which way is it going?',
     default: 'none',
@@ -89,6 +92,7 @@ export const ATOMS = {
   'atom.source': {
     id: 'atom.source',
     level: 'atom',
+    fidelity: 'standard',
     title: 'Source',
     question: 'Where did this number come from?',
     default: 'tag',

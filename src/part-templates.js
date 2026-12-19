@@ -1,0 +1,62 @@
+/**
+ * Templates: layouts with open holes, and the bespoke organism that proves
+ * the library doesn't cap fidelity.
+ *
+ * template.view is the rider's own page builder: pick a layout (a variant),
+ * drop any molecule or organism into each hole (opts.fill), save it as a
+ * view (src/part-picks.js). The holes take any piece whose level the
+ * template accepts; the pieces keep their own data contract.
+ *
+ * cluster.trace wraps the live ride trace (src/trace.js, owned by the live
+ * ride stream) as one organism: a high-fidelity picture that weaves power,
+ * heart rate, cadence and the plan together, drawn whole. It obeys the
+ * same contract as any part (declared reads, every state, words), and
+ * nothing about it is slots. Contract and levels: src/parts.js.
+ */
+import { GAUGE_STATES } from './part-gauges.js';
+import { traceSvg } from './trace.js';
+import { NOW } from './part-mock.js';
+
+const hole = (ctx, id, opts) => (id ? ctx.slot(id, opts) : '<div class="pt-hole">Empty: pick a part for this space</div>');
+const page = (variant, body) => `<div class="pt-screen pt-view pt-${variant}" data-part="template.view">${body}</div>`;
+
+const view = {
+  id: 'template.view', level: 'template', line: 'base', fidelity: 'draft', title: 'Your view', question: 'What do I want to see, my way?',
+  reads: [], holes: 4, accepts: ['molecule', 'organism'], default: 'hero', states: GAUGE_STATES,
+  demo: ['gauge.power', 'gauge.hr', 'gauge.cadence', 'cluster.recovery-today'],
+  variants: {
+    hero: {
+      label: 'One big, then pairs',
+      render: (d, ctx, { fill = view.demo } = {}) => page('hero', `${hole(ctx, fill[0])}<div class="pt-pair">${hole(ctx, fill[1], { size: 'small' })}${hole(ctx, fill[2], { size: 'small' })}</div>${hole(ctx, fill[3])}`),
+    },
+    stack: {
+      label: 'Stack, full width',
+      render: (d, ctx, { fill = view.demo } = {}) => page('stack', fill.map((id) => hole(ctx, id)).join('')),
+    },
+    grid: {
+      label: 'Grid of tiles',
+      render: (d, ctx, { fill = view.demo } = {}) => page('grid', `<div class="pt-grid pt-grid4">${fill.map((id) => hole(ctx, id, { size: 'small' })).join('')}</div>`),
+    },
+  },
+};
+
+const trace = {
+  id: 'cluster.trace', level: 'organism', line: 'ride', fidelity: 'bespoke', title: 'Live trace', question: 'Where have I been, where am I, and what is coming next?',
+  reads: ['live.power', 'live.hr', 'live.cadence', 'live.history', 'plan.ahead', 'rider.ftp', 'rider.maxHr', 'coach.lead'], default: 'trace', states: GAUGE_STATES,
+  variants: {
+    trace: {
+      label: 'Drawn whole',
+      render: (d) => {
+        const live = { watts: d.live.power, hr: d.live.hr, rpm: d.live.cadence };
+        const lost = [['power', 'watts'], ['hr', 'hr'], ['rpm', 'rpm']].filter(([, k]) => live[k] == null).map(([m]) => m);
+        const { svg } = traceSvg({ live, history: d.live.history ?? [], now: NOW, ftp: d.rider.ftp, maxHr: d.rider.maxHr, ahead: d.plan.ahead ?? {}, lead: d.coach.lead ?? 'power', lost });
+        return `<section class="pt-cluster pt-bespoke" data-part="cluster.trace"><div class="pt-trace">${svg}</div></section>`;
+      },
+    },
+  },
+};
+
+/** @type {Record<string, object>} */
+export const TEMPLATES = { [view.id]: view };
+/** @type {Record<string, object>} */
+export const BESPOKE = { [trace.id]: trace };

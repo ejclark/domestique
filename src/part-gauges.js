@@ -30,7 +30,7 @@ export const at = (v, [lo, hi]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo))
  */
 export const SPECS = [
   {
-    id: 'gauge.power', title: 'Power now', question: 'Am I making the power the coach asks for?', m: 'power', unit: 'W', focus: true,
+    id: 'gauge.power', fidelity: 'standard', title: 'Power now', question: 'Am I making the power the coach asks for?', m: 'power', unit: 'W', focus: true,
     reads: ['live.power', 'live.powerTrend', 'target.power', 'rider.ftp'],
     value: (d) => d.live.power, band: (d) => d.target.power, scale: (d) => [0, Math.round(d.rider.ftp * 1.5)],
     trend: (d) => ({ delta: d.live.powerTrend, unit: 'W', over: '10 s' }),
@@ -38,7 +38,7 @@ export const SPECS = [
     zones: { table: POWER_ZONES, anchor: (d) => d.rider.ftp },
   },
   {
-    id: 'gauge.hr', title: 'Heart rate now', question: 'Is my heart rate where the coach wants it?', m: 'hr', unit: 'bpm', focus: true,
+    id: 'gauge.hr', fidelity: 'standard', title: 'Heart rate now', question: 'Is my heart rate where the coach wants it?', m: 'hr', unit: 'bpm', focus: true,
     reads: ['live.hr', 'live.hrTrend', 'target.hr', 'rider.maxHr'],
     value: (d) => d.live.hr, band: (d) => d.target.hr, scale: (d) => [Math.round(d.rider.maxHr * 0.5), d.rider.maxHr],
     trend: (d) => ({ delta: d.live.hrTrend, unit: 'bpm', over: '30 s' }),
@@ -46,7 +46,7 @@ export const SPECS = [
     zones: { table: HR_ZONES, anchor: (d) => d.rider.maxHr },
   },
   {
-    id: 'gauge.cadence', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm', focus: true,
+    id: 'gauge.cadence', fidelity: 'standard', title: 'Cadence now', question: 'Am I pedalling at the speed the step asks for?', m: 'cadence', unit: 'rpm', focus: true,
     reads: ['live.cadence', 'target.cadence'],
     value: (d) => d.live.cadence, band: (d) => d.target.cadence, scale: () => [40, 130],
     act: { under: 'spin faster', over: 'spin slower' }, lost: { what: 'cadence', fix: 'Check the cadence sensor is paired.' },
@@ -236,7 +236,7 @@ export function makeGauge(spec) {
     number: { label: 'Number only', render: plain(spec) },
   };
   if (spec.zones) variants.ladder = { label: 'Zone ladder', render: ladder(spec) };
-  return { id: spec.id, level: 'gauge', title: spec.title, question: spec.question, line: spec.line ?? 'ride', reads: spec.reads, default: 'bar', states: GAUGE_STATES, variants };
+  return { id: spec.id, level: 'molecule', fidelity: spec.fidelity ?? 'draft', title: spec.title, question: spec.question, line: spec.line ?? 'ride', reads: spec.reads, default: 'bar', states: GAUGE_STATES, variants };
 }
 
 /** @type {Record<string, object>} */

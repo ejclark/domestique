@@ -72,6 +72,9 @@
 .pt-title { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 2px 0 0; font: 700 17px var(--font-num); color: var(--strong); }
 .pt-pair, .pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pt-grid > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.pt-grid4 > :first-child:nth-last-child(odd) { grid-column: auto; }
+.pt-hole { border: 2px dashed var(--rule); border-radius: 12px; padding: 18px 12px; color: var(--muted); font: 600 14px var(--font-text); text-align: center; }
+.pt-bespoke .pt-trace svg { display: block; width: 100%; height: auto; }
 .pt-note, .pt-key { margin: 0; font: 500 14px var(--font-text); color: var(--muted); line-height: 1.4; }
 .pt-lift { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .pt-lift b { font: 700 24px var(--font-num); color: var(--strong); }
@@ -115,3 +118,12 @@
 .pt-share.pt-chase .pt-zone { color: var(--strong); font-weight: 700; }
 .pt-fix { font: 700 15px var(--font-text); color: var(--strong); }
 .pt-gauge[data-state="lost"] .pt-svg, .pt-gauge[data-state="lost"] .pt-cells, .pt-gauge[data-state="lost"] .pt-target { opacity: 0.3; }
+.gal-tag { font: 600 12px var(--font-text); color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
+.gal-holes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.gal-hole { display: flex; flex-direction: column; gap: 4px; font: 600 13px var(--font-text); color: var(--muted); }
+.gal select, .gal input { font: 600 15px var(--font-text); min-height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); padding: 0 8px; }
+.gal-preview { max-width: 420px; margin: 0 0 10px; }
+.gal-views { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; }
+#builder { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+.gal-tag[data-fidelity="standard"] { color: var(--ok); border-color: var(--ok); }
+.gal-tag[data-fidelity="bespoke"] { color: var(--accent); border-color: var(--accent); }

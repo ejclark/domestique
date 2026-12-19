@@ -2,14 +2,21 @@
  * Metric parts: the contract behind Domestique's composable displays
  * (ADR 0011, gallery at parts.html).
  *
- * Four levels, like atomic design:
- *   atom     one mark from explicit arguments: a number, a unit, a trend,
- *            a state word, a source tag. Reads no data.
- *   gauge    one metric with its target band and its state, e.g. power now
- *            against the coach's band. Reads named data keys.
- *   cluster  gauges grouped for one subsystem ("effort right now",
- *            "recovery today"), through slots.
- *   screen   clusters assembled into a page.
+ * The five levels of atomic design (Brad Frost):
+ *   atom      one mark from explicit arguments: a number, a unit, a trend,
+ *             a state word, a source tag. Reads no data.
+ *   molecule  one metric with its band and its state: a gauge, e.g. power
+ *             now against the coach's band. Reads named data keys.
+ *   organism  one subsystem ("effort right now", "recovery today"): gauges
+ *             through slots, or a bespoke picture drawn whole (the live
+ *             trace), which is just as much a part.
+ *   template  a layout with open holes that take any molecule or organism.
+ *   page      curated, hand-designed screens; and the rider's own views,
+ *             a template with its holes filled.
+ *
+ * The system enforces the contract, not the shape: declared data, every
+ * state drawn, words beside every mark, theme colours. Layout and fidelity
+ * stay free, so a high-fidelity screen is never forced into slots.
  *
  * Every piece declares the data keys it reads (DATA below names each one,
  * its unit, the module that produces it and its product line). A piece is
@@ -25,7 +32,16 @@
  */
 
 /** The levels, smallest first. */
-export const LEVELS = ['atom', 'gauge', 'cluster', 'screen'];
+export const LEVELS = ['atom', 'molecule', 'organism', 'template', 'page'];
+
+/**
+ * How finished a piece is, shown in the gallery so the speed-vs-fidelity
+ * balance is visible: draft (fast, from the library, unproven), standard
+ * (blind-tested, safe to use anywhere), bespoke (hand-designed for one
+ * curated screen; promoted when a piece earns it). Callers depend only on
+ * the data contract, so promoting or redesigning a piece stays local.
+ */
+export const FIDELITY = ['draft', 'standard', 'bespoke'];
 
 /**
  * The data vocabulary: every key a piece may read.
@@ -65,6 +81,8 @@ export const DATA = {
   'fuel.proteinTarget': { unit: 'g', what: 'the protein range for today', from: 'meal plan', line: 'fuel' },
   'fuel.kcal': { unit: 'kcal', what: 'energy eaten today', from: 'meal log', line: 'fuel' },
   'fuel.kcalTarget': { unit: 'kcal', what: 'the energy range for today', from: 'meal plan', line: 'fuel' },
+  'live.history': { unit: 'samples', what: 'the last 90 s, one sample a second: watts, bpm, rpm, band', from: 'ride-state.js', line: 'ride' },
+  'plan.ahead': { unit: 'bands', what: 'the targets coming up, by seconds from now', from: 'trace.js bandsAhead', line: 'ride' },
   'ship.pushToLive': { unit: 's', what: 'median push-to-live time, last 24 h', from: 'pulse.js', line: 'team' },
   'ship.target': { unit: 's', what: 'the push-to-live target', from: 'pulse.js', line: 'team' },
   'ship.perHour': { unit: 'changes/h', what: 'changes that went live in the last hour', from: 'pulse.js', line: 'team' },
@@ -158,12 +176,14 @@ export function tracked(data) {
 
 /**
  * Every key a piece reads: its own plus, through its slots, its children's.
- * @param {object} piece @param {Record<string, object>} catalog
+ * A template reads what fills its holes (its demo fill unless given one).
+ * @param {object} piece @param {Record<string, object>} catalog @param {(string|null)[]} [fill]
  * @returns {string[]} sorted, unique
  */
-export function readsOf(piece, catalog) {
+export function readsOf(piece, catalog, fill) {
   const all = new Set(piece.reads ?? []);
-  for (const id of piece.slots ?? []) for (const k of readsOf(catalog[id], catalog)) all.add(k);
+  const kids = piece.level === 'template' ? (fill ?? piece.demo).filter(Boolean) : piece.slots ?? [];
+  for (const id of kids) for (const k of readsOf(catalog[id], catalog)) all.add(k);
   return [...all].sort();
 }
 
@@ -191,6 +211,7 @@ export function variantFor(piece, picks = {}) {
  */
 export function renderPiece(id, data, env) {
   const { catalog, picks = {}, variant, opts = {} } = env;
+  if (opts.fill && catalog[id]?.level === 'template') opts.fill.forEach((f) => { if (f && !fits(catalog[id], catalog[f])) throw new Error(`${f} doesn't fit ${id}`); });
   const piece = catalog[id];
   if (!piece) throw new Error(`no part ${id}`);
   const name = variant && piece.variants[variant] ? variant : variantFor(piece, picks);
@@ -203,24 +224,46 @@ export function renderPiece(id, data, env) {
 }
 
 /**
+ * Whether a piece can go in a template's holes.
+ * @param {object} template @param {object|undefined} piece
+ */
+export const fits = (template, piece) => Boolean(piece && template.accepts?.includes(piece.level));
+
+/**
+ * A view: the rider's own page, a template's layout with its holes filled.
+ * Unknown pieces and pieces that don't fit become empty holes.
+ * @param {{name?: string, layout?: string, fill?: string[]}} v
+ * @param {Record<string, object>} catalog @param {string} [templateId]
+ * @returns {{name: string, layout: string, fill: (string|null)[]}}
+ */
+export function cleanView(v, catalog, templateId = 'template.view') {
+  const t = catalog[templateId];
+  const layout = t.variants[v?.layout] ? v.layout : t.default;
+  const fill = Array.from({ length: t.holes }, (_, i) => (fits(t, catalog[v?.fill?.[i]]) ? v.fill[i] : null));
+  return { name: String(v?.name ?? 'My view').slice(0, 40), layout, fill };
+}
+
+/**
  * Check a catalog's shape; returns the problems, empty when sound.
  * @param {Record<string, object>} catalog
  * @returns {string[]}
  */
 export function checkCatalog(catalog) {
   const bad = [];
-  const below = { gauge: ['atom'], cluster: ['gauge', 'cluster'], screen: ['cluster', 'gauge'] };
+  const below = { molecule: ['atom'], organism: ['molecule', 'organism'], page: ['organism', 'molecule'] };
   for (const [id, p] of Object.entries(catalog)) {
     if (p.id !== id) bad.push(`${id}: id field is ${p.id}`);
     if (!LEVELS.includes(p.level)) bad.push(`${id}: unknown level ${p.level}`);
     if (!p.title || !p.question) bad.push(`${id}: needs a title and the rider question it answers`);
+    if (!FIDELITY.includes(p.fidelity)) bad.push(`${id}: fidelity must be one of ${FIDELITY.join(', ')}`);
     if (!p.variants?.[p.default]) bad.push(`${id}: default ${p.default} is not a variant`);
     for (const k of p.reads ?? []) if (!DATA[k]) bad.push(`${id}: reads ${k}, which DATA doesn't name`);
     if (p.level === 'atom' && p.reads?.length) bad.push(`${id}: an atom reads no data`);
     if (p.level !== 'atom' && !p.states?.length) bad.push(`${id}: needs mock states to show`);
+    if (p.level === 'template' && !(p.holes > 0 && p.accepts?.length && p.demo?.length === p.holes)) bad.push(`${id}: a template needs holes, what they accept and a demo fill`);
     for (const s of p.slots ?? []) {
       if (!catalog[s]) bad.push(`${id}: slot ${s} is not a part`);
-      else if (!below[p.level]?.includes(catalog[s].level)) bad.push(`${id}: a ${p.level} can't hold a ${catalog[s].level}`);
+      else if (!below[p.level]?.includes(catalog[s].level)) bad.push(`${id}: ${p.level} can't hold ${catalog[s].level}`);
     }
   }
   return bad;

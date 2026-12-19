@@ -15,12 +15,19 @@
  * galleryHtml is pure (test/parts/page.test.js); the rest wires the DOM.
  */
 import { CATALOG, draw } from './part-catalog.js';
-import { LEVELS, DATA, readsOf } from './parts.js';
+import { LEVELS, DATA, readsOf, cleanView, fits } from './parts.js';
 import { esc } from './part-atoms.js';
 import { mockData, MOCK_LABELS } from './part-mock.js';
-import { load, save, withPick, encode, decode } from './part-picks.js';
+import { load, save, withPick, encode, decodeAll, loadViews, saveViews } from './part-picks.js';
 
-const LEVEL_NAMES = { atom: 'Atoms: single marks', gauge: 'Gauges: one metric and its band', cluster: 'Clusters: one subsystem', screen: 'Screens: assembled from your picks' };
+const LEVEL_NAMES = {
+  atom: 'Atoms: single marks',
+  molecule: 'Molecules: one metric and its band',
+  organism: 'Organisms: one subsystem, from gauges or drawn whole',
+  template: 'Templates: layouts with open spaces',
+  page: 'Pages: curated screens, built from your picks',
+};
+const LINES = { ride: 'Ride', recovery: 'Recovery', strength: 'Strength', fuel: 'Fuel', team: 'Team', base: 'Shared' };
 
 /**
  * The options from a query string.
@@ -45,7 +52,7 @@ function column(p, name, picks, states) {
   const head = `<div class="gal-colhead"><span><b>${esc(p.variants[name].label)}</b><span class="gal-badge">${badge || '&nbsp;'}</span></span><button type="button" data-pick="${esc(p.id)}" data-variant="${esc(name)}" aria-pressed="${chosen}">${chosen ? 'Picked' : 'Pick'}</button></div>`;
   const body = p.level === 'atom'
     ? `<div class="gal-atom">${p.samples.map((s) => draw(p.id, s, { picks, variant: name })).join('')}</div>`
-    : (states ? p.states.filter((s) => states.includes(s)) : p.states).map((s) => `<p class="gal-state">${esc(MOCK_LABELS[s] ?? s)}</p>${draw(p.id, mockData(s), { picks, variant: name })}`).join('');
+    : (states ? p.states.filter((s) => states.includes(s)) : p.states).map((s) => `<p class="gal-state">${esc(MOCK_LABELS[s] ?? s)}</p>${draw(p.id, mockData(s), { picks, variant: name, opts: p.demo ? { fill: p.demo } : {} })}`).join('');
   return `<div class="gal-col" data-chosen="${chosen}">${head}${body}</div>`;
 }
 
@@ -62,22 +69,57 @@ export function galleryHtml(opts, picks) {
     const reads = readsOf(p, CATALOG);
     const chips = reads.length ? `<ul class="gal-reads" aria-label="Data it reads">${reads.map((k) => `<li title="${esc(DATA[k].what)} (${esc(DATA[k].unit)}), from ${esc(DATA[k].from)}">${esc(k)}</li>`).join('')}</ul>` : '';
     const cols = Object.keys(p.variants).filter((v) => !opts.variants || opts.variants.includes(v)).map((name) => column(p, name, picks, opts.states)).join('');
-    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}</h2><p class="gal-q">${esc(p.question)}</p>${chips}<div class="gal-cols">${cols}</div></section>`;
+    const tag = ` <span class="gal-tag" data-fidelity="${p.fidelity}">${p.fidelity}${p.fidelity === 'bespoke' ? ', drawn whole' : ''}</span>`;
+    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}${tag}</h2><p class="gal-q">${esc(p.question)}</p>${chips}<div class="gal-cols">${cols}</div></section>`;
   }).join('');
+}
+
+/**
+ * The view builder: layout choice, a picker per open space, the preview in
+ * one mock state, and the saved views.
+ * @param {{name: string, layout: string, fill: (string|null)[]}} draft
+ * @param {Record<string, string>} picks @param {string} state @param {object[]} views
+ */
+export function builderHtml(draft, picks, state, views) {
+  const t = CATALOG['template.view'];
+  const pieces = Object.values(CATALOG).filter((p) => fits(t, p));
+  const options = (sel) => `<option value=""${sel ? '' : ' selected'}>Empty</option>${Object.entries(LINES).map(([line, label]) => {
+    const here = pieces.filter((p) => (p.line ?? 'ride') === line);
+    return here.length ? `<optgroup label="${label}">${here.map((p) => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.title)}${p.level === 'organism' ? ' (group)' : ''}</option>`).join('')}</optgroup>` : '';
+  }).join('')}`;
+  const layouts = Object.entries(t.variants).map(([k, v]) => `<button type="button" data-layout="${esc(k)}" aria-pressed="${k === draft.layout}">${esc(v.label)}</button>`).join('');
+  const holes = draft.fill.map((id, i) => `<label class="gal-hole">Space ${i + 1} <select data-hole="${i}">${options(id)}</select></label>`).join('');
+  const states = Object.entries(MOCK_LABELS).map(([k, v]) => `<button type="button" data-preview="${k}" aria-pressed="${k === state}">${esc(v)}</button>`).join('');
+  const reads = readsOf(t, CATALOG, draft.fill);
+  const saved = views.length ? `<ul class="gal-views">${views.map((v, i) => `<li><b>${esc(v.name)}</b> <span class="gal-badge">${esc(t.variants[v.layout].label)}</span> <button type="button" data-open="${i}">Open</button> <button type="button" data-delete="${i}">Delete</button></li>`).join('')}</ul>` : '<p class="gal-badge">No saved views yet.</p>';
+  return `<h2 class="gal-level">Build your own view</h2>
+<p>Choose a layout, then put any part in each space: a single gauge or a whole group, from any product line. The parts keep their own data and your picks.</p>
+<div class="gal-bar">${layouts}</div>
+<div class="gal-holes">${holes}</div>
+<div class="gal-bar"><span class="gal-badge">Preview</span>${states}</div>
+<div class="gal-preview">${draw('template.view', mockData(state), { picks, variant: draft.layout, opts: { fill: draft.fill } })}</div>
+${reads.length ? `<ul class="gal-reads" aria-label="Data this view reads">${reads.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+<div class="gal-bar"><label class="gal-hole">Name <input id="view-name" maxlength="40" value="${esc(draft.name)}"></label><button type="button" id="view-save">Save view</button></div>
+${saved}`;
 }
 
 /** Wire the page. */
 function main() {
   const opts = readOptions(location.search);
   const fromUrl = opts.picks !== null;
-  let picks = fromUrl ? decode(opts.picks, CATALOG) : load(localStorage, CATALOG);
+  const fromLink = fromUrl ? decodeAll(opts.picks, CATALOG) : null;
+  let picks = fromLink ? fromLink.picks : load(localStorage, CATALOG);
+  let views = fromLink?.views.length ? fromLink.views : loadViews(localStorage, CATALOG);
+  let draft = views[0] ?? cleanView({ name: 'My view', fill: CATALOG['template.view'].demo }, CATALOG);
+  let previewState = 'on';
+  const showBuilder = !opts.only && !opts.level;
   const $ = (id) => document.getElementById(id);
   document.body.classList.toggle('gal-bare', opts.bare);
   const bar = () => {
     const n = Object.keys(picks).length;
-    $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
+    $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n}${views.length ? ` and ${views.length} view${views.length === 1 ? '' : 's'}` : ''})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
     $('copy').onclick = async () => {
-      const text = encode(picks);
+      const text = encode(picks, views);
       $('line').textContent = text;
       $('line').hidden = false;
       try {
@@ -89,6 +131,11 @@ function main() {
     };
     $('reset').onclick = () => update({});
   };
+  const build = () => {
+    const el = $('builder');
+    el.hidden = !showBuilder;
+    if (showBuilder) el.innerHTML = builderHtml(draft, picks, previewState, views);
+  };
   const paint = () => {
     const y = scrollY;
     const xs = [...document.querySelectorAll('.gal-cols')].map((el) => [el.closest('.gal-piece').id, el.scrollLeft]);
@@ -99,12 +146,38 @@ function main() {
     }
     scrollTo(0, y);
     bar();
+    build();
   };
   const update = (next) => {
     picks = next;
     save(localStorage, picks);
     paint();
   };
+  $('builder').addEventListener('change', (e) => {
+    const sel = e.target.closest('select[data-hole]');
+    if (!sel) return;
+    const fill = [...draft.fill];
+    fill[Number(sel.dataset.hole)] = sel.value || null;
+    draft = cleanView({ ...draft, fill }, CATALOG);
+    build();
+  });
+  $('builder').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.layout) draft = cleanView({ ...draft, layout: b.dataset.layout }, CATALOG);
+    if (b.dataset.preview) previewState = b.dataset.preview;
+    if (b.dataset.open) draft = views[Number(b.dataset.open)];
+    if (b.dataset.delete) {
+      views = views.filter((_, i) => i !== Number(b.dataset.delete));
+      saveViews(localStorage, views);
+    }
+    if (b.id === 'view-save') {
+      draft = cleanView({ ...draft, name: $('view-name').value.trim() || 'My view' }, CATALOG);
+      views = [...views.filter((v) => v.name !== draft.name), draft].slice(-8);
+      saveViews(localStorage, views);
+    }
+    paint();
+  });
   $('gallery').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-pick]');
     if (b) update(withPick(picks, b.dataset.pick, b.dataset.variant, CATALOG));

@@ -2,6 +2,21 @@
 
 Why and the shape: `docs/adr/0011-metric-parts-library.md`. Gallery: `parts.html`.
 
+Levels (atomic design): atom → molecule (a gauge) → organism (a subsystem,
+from gauges or drawn whole) → template (open spaces) → page (curated, or the
+rider's own view). The contract is enforced (data, states, words, tokens);
+the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
+
+## Build a view
+In the gallery: choose a layout, pick a part for each space (any molecule or
+organism, grouped by product line), Save view. Views travel in the copied
+line with the picks (`parts-picks v2 {"picks":…,"views":…}`).
+
+## Add a bespoke organism
+A piece with one variant that draws the whole picture (see `cluster.trace`
+in `src/part-templates.js`), `fidelity: 'bespoke'`, its full `reads` list,
+and every mock state. No slots required.
+
 ## Add a metric
 Add a spec to `SPECS` in `src/part-gauges.js`: id, title, the rider question,
 `reads` (keys from `DATA` in `src/parts.js`; add a key there first, with its

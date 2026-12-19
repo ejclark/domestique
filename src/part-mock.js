@@ -13,10 +13,16 @@ export const MOCK_LABELS = { on: 'On target', under: 'Under', over: 'Over', miss
 const CURVE = [5, 60, 300, 1200, 3600];
 const curve = (ws) => CURVE.map((sec, i) => ({ sec, w: ws[i] }));
 
+/** 90 s of one sample a second ending at NOW, wobbling around a level. */
+export const NOW = Date.UTC(2026, 11, 19, 18, 0);
+const history = (w, h, r) => Array.from({ length: 91 }, (_, k) => ({ t: NOW - (90 - k) * 1000, watts: Math.round(w + 9 * Math.sin(k / 4)), hr: Math.round(h - (90 - k) / 12), rpm: r, band: { power: [180, 200] } }));
+const AHEAD = { power: [{ s0: 0, s1: 25, lo: 180, hi: 200 }, { s0: 25, s1: 85, lo: 100, hi: 130 }] };
+
 /** Everything a part could read, filled for the on-target state. */
 const BASE = {
   coach: { lead: 'power' },
-  live: { power: 191, powerTrend: 4, hr: 151, hrTrend: 2, cadence: 89 },
+  live: { power: 191, powerTrend: 4, hr: 151, hrTrend: 2, cadence: 89, history: history(191, 151, 89) },
+  plan: { ahead: AHEAD },
   target: { power: [180, 200], hr: [142, 158], cadence: [85, 95] },
   rider: { ftp: 200, maxHr: 190 },
   ride: { inBand: 74 },
@@ -31,7 +37,7 @@ const BASE = {
 const CHANGES = {
   on: {},
   under: {
-    live: { power: 163, powerTrend: -9, hr: 131, hrTrend: -3, cadence: 76 },
+    live: { power: 163, powerTrend: -9, hr: 131, hrTrend: -3, cadence: 76, history: history(163, 131, 76) },
     ride: { inBand: 41 },
     bests: { recent: curve([610, 330, 228, 190, 160]) },
     recovery: { hrv: 38, restingHr: 59, sleep: 5.9 },
@@ -41,7 +47,7 @@ const CHANGES = {
   },
   over: {
     coach: { lead: 'hr' },
-    live: { power: 238, powerTrend: 16, hr: 171, hrTrend: 5, cadence: 104 },
+    live: { power: 238, powerTrend: 16, hr: 171, hrTrend: 5, cadence: 104, history: history(238, 171, 104) },
     ride: { inBand: 58 },
     recovery: { hrv: 71, restingHr: 45, sleep: 9.6 },
     strength: { reps: 14, restLeft: 70 },
@@ -49,7 +55,7 @@ const CHANGES = {
     ship: { pushToLive: 92, perHour: 9, redMin: 14 },
   },
   missing: {
-    live: { power: null, powerTrend: null, hr: null, hrTrend: null, cadence: null },
+    live: { power: null, powerTrend: null, hr: null, hrTrend: null, cadence: null, history: [] },
     ride: { inBand: null },
     bests: { curve: [], recent: [] },
     recovery: { hrv: null, restingHr: null, sleep: null, source: null },

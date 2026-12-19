@@ -78,7 +78,7 @@ test('every piece renders in every state and variant: no NaN, no "undefined", ta
 });
 
 test('"Is that dash a zero?" With no reading a gauge shows a dash and says so, never 0', () => {
-  for (const p of pieces.filter((x) => x.level === 'gauge')) {
+  for (const p of pieces.filter((x) => x.level === 'molecule')) {
     for (const name of Object.keys(p.variants)) {
       const html = draw(p.id, mockData('missing'), { variant: name });
       assert.match(html, /<b>–<\/b>/, `${p.id} ${name}`);
@@ -90,7 +90,7 @@ test('"Is that dash a zero?" With no reading a gauge shows a dash and says so, n
 
 test('"Am I on target?" Every gauge state comes with words, and the words match the state', () => {
   const words = { plan: /more/, on: /on target|in your|in the range|within target|go: next set/, under: /under|below|short|to go|go: next set/, over: /over|above|more than|past|slower|s more/ };
-  for (const p of pieces.filter((x) => x.level === 'gauge')) {
+  for (const p of pieces.filter((x) => x.level === 'molecule')) {
     for (const s of ['on', 'under', 'over']) {
       const html = draw(p.id, mockData(s), { variant: 'number' });
       const m = html.match(/class="pt-state[^"]*" data-state="([a-z]+)">([^<]+)</);
