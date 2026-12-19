@@ -33,14 +33,17 @@ test('incline press: straight arms over the shoulders at the top, forearm uprigh
   assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '45°'), 'the Bottom card shows 45° from above');
 });
 
-test('shoulder presses: arms near straight overhead at the top, forearm upright at chin height at the bottom', () => {
-  for (const id of ['seated-ohp', 'ohp'].filter(has)) {
-    const s = J(id, 'start');
-    assert.ok(dist(s.shoulder, s.near.wrist) > 52, `${id}: arms near straight at the top`);
-    assert.ok(Math.abs(s.near.wrist[0] - s.shoulder[0]) <= 6, `${id}: hands over the shoulders`);
-    const b = J(id, 'bottom');
+test('shoulder presses: start at the shoulders (forearm upright, hands at chin height), arms straight over the shoulders at the top', () => {
+  for (const id of ['seated-ohp', 'ohp', 'ez-ohp'].filter(has)) {
+    assert.equal(MOVES[id].starts, 'bottom', `${id}: every rep starts at the shoulders`);
+    const t = J(id, 'top');
+    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top`);
+    assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands over the shoulders`);
+    const b = J(id, 'start');
     assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3 && b.near.wrist[1] < b.near.elbow[1], `${id}: forearm upright`);
     assert.ok(Math.abs(b.near.wrist[1] - (b.head[1] + 8)) <= 8, `${id}: hands at about chin height`);
+    // the figure (scaled) stays under the title bar at the top of the press
+    assert.ok(toCard(MOVES[id], t.near.wrist)[1] - 9 > 24, `${id}: the dumbbells clear the top edge`);
   }
 });
 
@@ -100,7 +103,7 @@ test('kickback: hinged with the upper arm high and still; only the forearm swing
 });
 
 // lifts still being redrawn this round (removed as each lands)
-const later = new Set(['seated-ohp', 'ohp', 'ez-ohp', 'skull-crusher', 'triceps']);
+const later = new Set(['skull-crusher', 'triceps']);
 
 test('every press ends with straight arms over the shoulder joints, and has a Finish card (the safe way out)', () => {
   for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has).filter((x) => !later.has(x))) {
