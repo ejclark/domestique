@@ -58,3 +58,12 @@ I moved zone 4 away from amber by hue and the test passed, but the new lemon yel
 
 ## A verdict word costs more than the number it sits on (Dec 19, round 14)
 "Easy ride as planned" was chosen by largest share, so 55% in and 46% over earned "as planned". A new rider stopped reading at the verdict. When a rule picks a verdict word without a sourced threshold, state the numbers and leave the verdict out.
+
+## A guess shown as a fact (Dec 19, W3 first run)
+The start screen showed FTP 200 W and max HR 190, our starting guesses, as if they were the rider's own, and a new rider who didn't know their FTP had no way to tell or to fix it. Rule: any default that shapes coaching says it's a guess until the rider sets it, and says how to get a real one.
+
+## `?.` hid a wrong id (Dec 19, W3 first run)
+Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even when coaching by heart rate; optional chaining turned the typo into a silent wrong answer. Rule: build screen lines in a pure function tested in both coaching modes, and pass it values, not lookups.
+
+## No route for the rider without the gear (Dec 19, W3 first run)
+With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.

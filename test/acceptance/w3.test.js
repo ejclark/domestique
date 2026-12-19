@@ -77,3 +77,13 @@ test('Q6 "I have no sensors with me. How do I see a ride?" Step 1 points to Simu
   // once one sensor is live, the rider is pairing: say progress, not Simulate
   assert.doesNotMatch(readiness({ hr: 'live', power: 'off', speed: 'off' }).summary, /Simulate/);
 });
+
+test('Q7 "Steady says an effort I set. What will it hold me to, and how do I change it?" Step 3 says the band and the control', () => {
+  const line = goLine({ plan: PLANS.steady, mode: 'hr', ftp: 200, maxHr: 190, own: { power: false, hr: false }, band: { low: 145, high: 160 } });
+  assert.match(line, /heart rate 145 to 160 bpm/);
+  assert.match(line, /\+1%/);
+  const pw = goLine({ plan: PLANS.steady, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } });
+  assert.match(pw, /power 140 to 170 W/);
+  // a workout sets its own targets step by step, so no fixed band is promised
+  assert.doesNotMatch(goLine({ plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } }), /140 to 170/);
+});

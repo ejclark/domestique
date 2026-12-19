@@ -109,10 +109,12 @@ function renderCards() {
  * whether that number is the rider's own or our starting guess. It names
  * the number the coach really uses (heart rate or power), not always FTP.
  * @param {{plan: {name: string, steps: object[]}, mode: 'hr'|'power', ftp: number|string,
- *   maxHr: number|string, own: {power: boolean, hr: boolean}, sim?: boolean}} o
+ *   maxHr: number|string, own: {power: boolean, hr: boolean}, sim?: boolean,
+ *   band?: {low: number|string, high: number|string}}} o
+ *   band: the coach's band, said for Steady only (a workout sets its own per step)
  * @returns {string}
  */
-export function goLine({ plan, mode, ftp, maxHr, own, sim = false }) {
+export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }) {
   const guess = own[mode] ? '' : ' (a starting guess)';
   const by = mode === 'hr' ? `coached by heart rate, max ${maxHr} bpm${guess}` : `coached by power, FTP ${ftp} W${guess}`;
   // Simulate plays a cut-down version (plan.js quickSteps), so say so:
@@ -122,7 +124,12 @@ export function goLine({ plan, mode, ftp, maxHr, own, sim = false }) {
     const reps = quick.filter((s) => s.kind === 'work').length;
     return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}`;
   }
-  return `${plan.name} · ${lengthText(plan.steps)} · ${by}`;
+  // Steady's blurb says "an effort you set": say which, and where to change it
+  // (the effort bar's −1% and +1%), so the rider isn't left guessing
+  const holds = !plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0
+    ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}; \u22121% and +1% change it as you ride`
+    : '';
+  return `${plan.name} · ${lengthText(plan.steps)} · ${by}${holds}`;
 }
 
 /** "76 to 90%" for a power zone (its top edge belongs to the next zone). */
@@ -156,6 +163,7 @@ function summary() {
     maxHr: $('max-hr')?.value,
     own: ownNumbers(localStorage),
     sim: document.body.dataset.sim === 'true',
+    band: { low: $('band-low')?.value, high: $('band-high')?.value },
   });
 }
 
