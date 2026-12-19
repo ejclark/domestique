@@ -87,8 +87,18 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
 `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
-blind lifters). DOM: `main.js` only; reuses `voice.js`, `haptics.js`,
-`wake.js` read-only.
+blind lifters). DOM: `main.js` and `technique-ui.js`; reuses `voice.js`,
+`haptics.js`, `wake.js` read-only.
+
+## Technique pictures
+Today's list is picture cards (each lift's Start and Bottom, big, then sets x
+reps x weight); a tap opens the lift's sheet: 0 Set up, 1 Start, 2 Bottom,
+3 Up, Don't, left to right, then the same steps in words. The set screen loops
+the lift's rep above Done (a still with reduced motion). Engine: `figure.js`
+(body, kit, marks) and `card.js` (layout, SVG); one file per lift in
+`moves/` (format: `docs/strength-moves.md`, ADR 0013). Review PNGs:
+`node tools/strength/frames.mjs <dir> --thumb --morph`. Cues are standard
+coaching cues, not trial results, and the sheet says so.
 
 ```sh
 node --test test/strength/*.test.js test/acceptance/strength.test.js

@@ -28,9 +28,40 @@ body.lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .plan > li { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
 .plan .group { color: var(--muted); font: 600 13px var(--font-text); text-transform: uppercase; letter-spacing: 0.04em; }
 .lift-row { display: grid; grid-template-columns: 2.2em 1fr; gap: 8px; align-items: start; }
-.lift-row b { color: var(--strong); font-size: 17px; }
+.lift-words { display: grid; gap: 2px; }
+.lift-row b { color: var(--strong); font-size: 18px; }
 .lift-row .line { color: var(--text); font: 600 16px/1.4 var(--font-num); }
 .lift-row .note { color: var(--warn); font-size: 14px; }
+.lift-row .how { color: var(--mark-cyan); font: 700 14px var(--font-text); }
+
+/* Picture cards: the lift's Start and Bottom, big, then its words (technique-ui.js) */
+:root { --fig-ghost: #26365a; }
+:root[data-theme="day"] { --fig-ghost: #c9d3e4; }
+.lift .lift-card { display: grid; gap: 8px; width: 100%; padding: 8px; text-align: left; border-radius: 14px; background: var(--bg); border: 1px solid var(--edge); color: inherit; font: inherit; }
+.lift button.lift-card { min-height: 0; padding: 8px; }
+.lift button.lift-card:active { border-color: var(--mark-cyan); }
+.thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.thumbs svg { display: block; width: 100%; height: auto; }
+.thumbs.ph { display: grid; place-items: center; min-height: 120px; border: 1px dashed var(--rule); border-radius: 10px; color: var(--muted); font: 700 16px var(--font-text); }
+
+/* Technique sheet: cards left to right (swipe), then the steps in words */
+.sheet .sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet .sheet-bar h1 { font-size: 22px; margin: 4px 0; }
+.lift .sheet-bar button { flex: none; min-width: 88px; }
+.tech-cards { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 400px); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; margin: 0 -16px; padding-left: 16px; scroll-padding-left: 16px; }
+.tech-card { position: relative; scroll-snap-align: start; display: block; padding: 0; border: 0; background: none; border-radius: 12px; }
+.lift button.tech-card { min-height: 0; padding: 0; border: 0; background: none; }
+.tech-card svg { display: block; width: 100%; height: auto; aspect-ratio: 200 / 275; }
+.tech-card:focus-visible { outline: 3px solid var(--mark-cyan); outline-offset: 2px; }
+.play-tag { position: absolute; right: 8px; bottom: 8px; font: 800 14px var(--font-text); color: var(--mark-cyan); background: var(--bg); border: 1px solid var(--mark-cyan); border-radius: 999px; padding: 6px 12px; pointer-events: none; }
+.play-tag.on { color: var(--on-accent); background: var(--mark-cyan); }
+.tech-steps { margin: 6px 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; line-height: 1.45; color: var(--text); }
+.tech-steps b { color: var(--strong); }
+.sheet-foot { position: sticky; bottom: 0; background: var(--bg); padding: 6px 0 10px; }
+
+/* Set screen: the lift's rep, looping, above the Done button */
+.demo-fig { display: flex; justify-content: center; margin: 4px 0 0; }
+.demo-fig svg { height: min(28vh, 240px); width: auto; }
 .ptag { color: var(--accent); font: 700 16px var(--font-num); padding-top: 1px; }
 .rules { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--text); }
 

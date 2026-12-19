@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#040a16">
   <title>Domestique · Strength program</title>
   <!-- Home free-weight program and coach between sets (explore): the week's
-       workouts as a plain list, and a coach that talks you through rests.
+       workouts as picture cards (technique: src/strength/card.js, moves/,
+       docs/strength-moves.md), and a coach that talks you through rests.
        Logic lives in src/strength/*.js; docs/strength.md. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -67,6 +68,7 @@
       <p id="target" class="target"></p>
       <p id="rir" class="rir"></p>
       <p id="note" class="note"></p>
+      <div id="demo-fig" class="demo-fig" role="img" hidden></div>
       <div id="rest" hidden>
         <div id="clock" class="clock" aria-live="off"></div>
         <p id="next" class="next"></p>
@@ -84,6 +86,16 @@
       <div id="rest-ctl" class="row" hidden><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="primary done" type="button">Done</button>
       <p id="voice-note" class="sub" hidden></p>
+    </section>
+
+    <section id="tech" class="sheet" role="dialog" aria-labelledby="tech-title" hidden>
+      <div class="sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="ghost" type="button">Close</button></div>
+      <p id="tech-meta" class="sub"></p>
+      <div id="tech-cards" class="tech-cards" aria-label="How to do it, in order"></div>
+      <h2>In words</h2>
+      <ol id="tech-steps" class="tech-steps"></ol>
+      <p class="sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
+      <div class="sheet-foot"><button id="tech-done" class="primary wide" type="button">Back to the workout</button></div>
     </section>
 
     <section id="summary" hidden>

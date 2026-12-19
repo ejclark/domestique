@@ -4,7 +4,8 @@
  * loop (session.js on the real clock, words.js for what is said), the
  * summary (summary.js), saved with store.js. Voice and chimes reuse the
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
- * stays awake with wake.js.
+ * stays awake with wake.js. Lifts show as picture cards and the set screen
+ * loops the lift's rep (technique-ui.js).
  */
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
@@ -20,6 +21,7 @@ import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { parseHeard } from './heard.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
+import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -73,9 +75,7 @@ function drawPick() {
   $('dropped').textContent = vm.today.dropped;
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('div', { className: 'group', textContent: `${g.label} · ${g.rest}` }),
-    ...g.lifts.map((l) => el('div', { className: 'lift-row' },
-      el('span', { className: 'ptag', textContent: l.tag }),
-      el('div', {}, el('b', { textContent: l.name }), el('div', { className: 'line', textContent: l.line }), l.note ? el('div', { className: 'note', textContent: l.note }) : null))))));
+    ...g.lifts.map(liftCard))));
   $('effort').textContent = vm.effort;
   $('short').checked = vm.short;
   $('short-line').textContent = vm.shortLine;
@@ -218,6 +218,7 @@ function draw() {
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.note : '';
   $('done').hidden = !isSet;
+  showDemo(isSet ? v.step.ex : null);
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen === 'rest') {
@@ -294,6 +295,7 @@ function end() {
   $('sum-saved').textContent = vm.saved;
   $('sum-why').textContent = vm.why;
   $('rir-row').replaceChildren();
+  showDemo(null);
   $('live').hidden = true;
   $('summary').hidden = false;
 }
@@ -337,5 +339,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
 wirePick();
 wireLive();
+wireTechnique();
 drawPick();
 document.documentElement.dataset.ready = 'strength';

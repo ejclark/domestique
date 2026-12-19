@@ -1,0 +1,146 @@
+/**
+ * Technique pictures on the strength page (picture first, text second):
+ *  - liftCard(): a lift in today's list as a card: its Start and Bottom
+ *    pictures big, then name and sets x reps x weight. Tap opens the sheet.
+ *    A lift with no move file yet gets a plain "picture coming" card, never
+ *    a broken image.
+ *  - the technique sheet (#tech): every card left to right (0 Set up,
+ *    1 Start, 2 Bottom, 3 Up, Don't), then the same steps in words. Tap a
+ *    Start, Bottom or Up card to loop the rep at its tempo; with reduced
+ *    motion a tap flips between the still Start and Bottom instead.
+ *  - showDemo(): the set screen's looping rep above the Done button.
+ * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
+ */
+import { moveFor } from './technique.js';
+import { CARDS, cardSvg, repPhase, steps, title } from './card.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter((k) => k != null));
+  return n;
+};
+const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+const raf = (fn) => (globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(fn) : 0);
+const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
+const PLAYS = ['start', 'bottom', 'up'];
+const FPS_MS = 33;
+
+/** A lift of today's list ({id, tag, name, line, note}) as a picture card. */
+export function liftCard(l) {
+  const move = moveFor(l.id);
+  const pics = move
+    ? el('span', { className: 'thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, 'bottom', { mode: 'thumb' }) })
+    : el('span', { className: 'thumbs ph', textContent: 'Picture coming' });
+  const words = el('span', { className: 'lift-row' },
+    el('span', { className: 'ptag', textContent: l.tag }),
+    el('span', { className: 'lift-words' },
+      el('b', { textContent: l.name }),
+      el('span', { className: 'line', textContent: l.line }),
+      l.note ? el('span', { className: 'note', textContent: l.note }) : null,
+      move ? el('span', { className: 'how', textContent: 'Tap: how to do it' }) : null));
+  if (!move) return el('div', { className: 'lift-card' }, pics, words);
+  const b = el('button', { type: 'button', className: 'lift-card' }, pics, words);
+  b.dataset.lift = l.id;
+  b.addEventListener('click', () => openSheet(l.id));
+  return b;
+}
+
+let playing = null; // { node, move, card, raf, t0 }
+
+function stopCard() {
+  if (!playing) return;
+  unraf(playing.raf);
+  playing.node.innerHTML = cardSvg(playing.move, playing.card) + '<span class="play-tag">Tap to play</span>';
+  playing.node.setAttribute('aria-pressed', 'false');
+  playing = null;
+}
+
+function tapCard(node, move, card) {
+  if (still()) {
+    const next = node.dataset.shown === 'bottom' ? 'start' : 'bottom';
+    node.dataset.shown = next;
+    node.innerHTML = cardSvg(move, next) + '<span class="play-tag">Tap to flip</span>';
+    return;
+  }
+  const was = playing?.node === node;
+  stopCard();
+  if (was) return;
+  const lead = card === 'bottom' ? move.tempo.down : card === 'up' ? move.tempo.down + 0.5 : 0;
+  playing = { node, move, card, raf: 0, t0: performance.now() - lead * 1000, last: 0 };
+  node.setAttribute('aria-pressed', 'true');
+  const frame = (now) => {
+    if (!playing || playing.node !== node) return;
+    if (now - playing.last >= FPS_MS) {
+      playing.last = now;
+      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000), { mode: 'demo' }) + '<span class="play-tag on">Playing · tap to stop</span>';
+    }
+    playing.raf = raf(frame);
+  };
+  playing.raf = raf(frame);
+}
+
+/** Open the technique sheet for a lift. */
+export function openSheet(id) {
+  const move = moveFor(id);
+  if (!move) return;
+  stopCard();
+  $('tech-title').textContent = move.name;
+  $('tech-meta').textContent = `Down ${move.tempo.down} s, up ${move.tempo.up} s. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`;
+  $('tech-cards').replaceChildren(...CARDS.map((card) => {
+    const plays = PLAYS.includes(card);
+    const node = el(plays ? 'button' : 'div', { className: `tech-card${card === 'mistake' ? ' dont' : ''}`, innerHTML: cardSvg(move, card) + (plays ? '<span class="play-tag">Tap to play</span>' : '') });
+    node.dataset.card = card;
+    if (plays) {
+      node.type = 'button';
+      node.setAttribute('aria-pressed', 'false');
+      node.setAttribute('aria-label', `${title(move, card)}: tap to play the rep`);
+      node.addEventListener('click', () => tapCard(node, move, card));
+    }
+    return node;
+  }));
+  $('tech-steps').replaceChildren(...steps(move).map((s) => el('li', {}, el('b', { textContent: s.label }), el('span', { textContent: ` ${s.text}` }))));
+  $('tech').hidden = false;
+  $('pick').hidden = true;
+  globalThis.scrollTo?.(0, 0);
+}
+
+/** Close the sheet, back to the program. */
+export function closeSheet() {
+  stopCard();
+  $('tech').hidden = true;
+  $('pick').hidden = false;
+}
+
+/** Wire the sheet's close buttons (call once). */
+export function wireTechnique() {
+  $('tech-close').addEventListener('click', closeSheet);
+  $('tech-done').addEventListener('click', closeSheet);
+}
+
+let demo = null; // { id, raf }
+
+/**
+ * The set screen's demo: loops the lift's rep above Done (a still Bottom
+ * with reduced motion, or where frames can't run). id null hides it.
+ */
+export function showDemo(id) {
+  const host = $('demo-fig');
+  const move = id ? moveFor(id) : null;
+  if (demo?.id === (move ? id : null)) return;
+  if (demo) unraf(demo.raf);
+  demo = { id: move ? id : null, raf: 0 };
+  host.hidden = !move;
+  if (!move) { host.innerHTML = ''; return; }
+  host.setAttribute('aria-label', `${move.name}: down ${move.tempo.down} s, up ${move.tempo.up} s`);
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, 'bottom', { mode: 'demo' }); return; }
+  const mine = demo;
+  const t0 = performance.now();
+  let last = 0;
+  const frame = (now) => {
+    if (demo !== mine) return;
+    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000), { mode: 'demo' }); }
+    mine.raf = raf(frame);
+  };
+  mine.raf = raf(frame);
+}

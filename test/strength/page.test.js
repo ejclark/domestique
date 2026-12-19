@@ -82,6 +82,37 @@ test('the program screen: 3 days, Day A today as a plain list, supersets on, rul
   assert.equal(text('start'), 'Start the coach for Day A');
 });
 
+test('today\'s lifts are picture cards: Start and Bottom first, words under; no picture yet means a plain placeholder', () => {
+  const cards = $('plan').all().filter((e) => (e.tagName === 'BUTTON' || e.tagName === 'DIV') && e.children.some((c) => typeof c !== 'string' && /thumbs/.test(c.className ?? '')));
+  const squat = cards.find((c) => c.dataset.lift === 'rfe-split-squat');
+  assert.equal(squat.tagName, 'BUTTON', 'a drawn lift opens its sheet');
+  assert.equal(squat.children[0].className, 'thumbs', 'pictures first');
+  assert.equal((squat.children[0].innerHTML.match(/<svg /g) ?? []).length, 2, 'Start and Bottom');
+  assert.match(squat.children[0].innerHTML, /1, Start.*2, Bottom/s);
+  assert.match(squat.textContent, /Tap: how to do it/);
+  const plain = cards.filter((c) => c.tagName === 'DIV');
+  assert.ok(plain.length > 0, 'Day A has lifts not drawn yet');
+  for (const c of plain) {
+    assert.equal(c.children[0].textContent, 'Picture coming');
+    assert.ok(!c.children[0].innerHTML, 'never a broken image');
+  }
+});
+
+test('tapping a lift opens its technique sheet: five cards in order, then the steps in words; Close comes back', () => {
+  const squat = $('plan').all().find((e) => e.dataset.lift === 'rfe-split-squat');
+  squat.click();
+  assert.equal($('tech').hidden, false);
+  assert.equal($('pick').hidden, true);
+  assert.equal(text('tech-title'), 'Rear-foot-elevated split squat');
+  assert.deepEqual($('tech-cards').children.map((c) => c.dataset.card), ['setup', 'start', 'bottom', 'up', 'mistake']);
+  assert.deepEqual($('tech-cards').children.map((c) => c.tagName), ['DIV', 'BUTTON', 'BUTTON', 'BUTTON', 'DIV'], 'Start, Bottom and Up play on tap');
+  assert.match($('tech-cards').children[4].innerHTML, /Front heel lifts/);
+  assert.match(text('tech-steps'), /Set up.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't: front heel lifts Fix: heel down, longer stride\./s);
+  $('tech-close').click();
+  assert.equal($('tech').hidden, true);
+  assert.equal($('pick').hidden, false);
+});
+
 test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () => {
   find($('days'), '4 days').click();
   assert.equal($('week').childElementCount, 4);
@@ -125,7 +156,10 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(2000);
   assert.equal(text('exercise'), 'Rear-foot-elevated split squat');
   assert.equal(text('label'), 'Warm-up 1 of 2');
+  assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
+  assert.match($('demo-fig').innerHTML, /<svg /);
   $('done').click(); // warm-up 1
+  assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
   $('skip').click();
   $('done').click(); // warm-up 2

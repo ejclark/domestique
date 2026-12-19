@@ -52,7 +52,7 @@ export function liftLine(it, kit) {
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
   else if (it.guess && ex.load !== 'body' && ex.load !== 'band') notes.push('starting guess: adjust after set 1');
   if (it.last === 'up') notes.push('up from last time');
-  return { name: ex.name, line, note: notes.join('; ') };
+  return { id: ex.id, name: ex.name, line, note: notes.join('; ') };
 }
 
 /** A day's workout as the plain list: groups in order, each with its rest. */
