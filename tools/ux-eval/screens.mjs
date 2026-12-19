@@ -223,7 +223,8 @@ const RIDES = {
   workout: (p, o = {}) => {
     const { samples, intervals } = o.fade || (o.reps ?? 5) < 5 ? variedVo2(p.ftp, o) : vo2Workout(T0, p.ftp);
     const plan = '5 × 3 min VO2';
-    const past = [{ at: T0 - 10 * 86400000, plan, intervals: intervals.map((w, i) => w - [6, 6, 6, 7, 9][i]) }];
+    // last time was the plain ride, so a faded or cut-short one compares against a clean run
+    const past = [{ at: T0 - 10 * 86400000, plan, intervals: vo2Workout(T0, p.ftp).intervals.map((w, i) => w - [6, 6, 6, 7, 9][i]) }];
     return { samples, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past), checks: intervals.map((watts) => ({ watts, band: TARGETS.work.power.map((k) => Math.round(k * p.ftp)) })) };
   },
 };
