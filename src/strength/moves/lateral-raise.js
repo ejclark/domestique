@@ -1,8 +1,9 @@
 /**
  * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
  * the arms move out to the sides, which a side view can't show). The rep
- * starts at the bottom, hands by the thighs, with the light fixed
- * dumbbells (3, 5 or 8 lb). The arms rise a little in front of straight
+ * starts at the bottom, dumbbells at the sides of the thighs, with the
+ * light fixed dumbbells (no weight number in the words: the start line
+ * under the Set up picture owns it, fix list r3). The arms rise a little in front of straight
  * out (about 30 degrees forward, the scapular plane), shown in an inset
  * from above. Move file format: docs/strength-moves.md. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
@@ -21,7 +22,7 @@ const both = (p, b = 1) => stand(p, mirror(p), b);
 // the hand on its arc about the shoulder (shoulders at y 52): deg from hanging straight down
 const R = 53; // a touch short of the full 55: elbows soft
 const at = (deg) => [115 + R * Math.sin((deg * Math.PI) / 180), 52 + R * Math.cos((deg * Math.PI) / 180)];
-const sides = both(at(6), 0); // a slight forward elbow bend doesn't show from the front // dumbbells against the sides of the thighs
+const sides = both(at(10), 0); // dumbbells at the sides of the thighs; a slight elbow bend doesn't show from the front
 const top = both(at(85)); // hands level with the shoulders, elbows a touch higher
 const F = 'front';
 
@@ -31,9 +32,9 @@ export default {
   starts: 'bottom',
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  setup: 'Take the light fixed dumbbells: 3, 5 or 8 lb. Stand tall, feet hip-width, one against each thigh, palms facing in.',
+  setup: 'Stand tall, a light fixed dumbbell at the side of each thigh, palms in. Pick a weight that leaves 2-3 reps in the tank.',
   depth: 'raise until your hands are level with your shoulders, a little in front of you',
-  up: 'both arms together, out and a little forward. Pinky no higher than thumb; stop at shoulder height.',
+  up: 'both arms together, out and a little forward, elbows leading. Pinky no higher than thumb; stop at shoulder height.',
   down: 'lower slowly until your hands are back by your thighs.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulders away from ears; shrugging? Go lighter', parts: ['shoulder'] },
   supports: [],
@@ -45,7 +46,7 @@ export default {
       view: F,
       pose: sides,
       cues: [
-        { word: 'Light:\n3-8 lb', part: 'hands', at: [134, 70] },
+        { word: 'Light fixed\ndumbbells', part: 'hands', at: [128, 70] },
         { word: 'Palms\nface in', part: 'hands', side: 'far', at: [6, 70] },
         { word: 'Feet\nhip-width', part: 'foot', at: [132, 140] },
       ],
@@ -53,7 +54,7 @@ export default {
     start: {
       view: F,
       pose: sides,
-      say: 'Dumbbells against your thighs, palms in, arms long. Unlock the elbows a touch and keep that bend all set.',
+      say: 'Dumbbells at the sides of your thighs, palms in, arms long. Unlock the elbows a touch; keep that small bend.',
       cues: [
         { word: 'Shoulders\naway from\nyour ears', part: 'shoulder', at: [130, 70] },
         { word: 'By your\nthighs', part: 'hands', side: 'far', at: [6, 84] },
@@ -64,8 +65,8 @@ export default {
       pose: top,
       depthAt: { x0: 20, x1: 180, y: 54 },
       cues: [
-        { word: 'Elbows: slight\nbend, locked', part: 'elbow', side: 'far', at: [6, 76] },
-        { word: 'Pinky not\nabove thumb', part: 'hands', at: [118, 72] },
+        { word: 'Elbows: keep\nthe small bend', part: 'elbow', side: 'far', at: [6, 76] },
+        { word: 'Lead with\nthe elbows', part: 'elbow', at: [122, 72] },
       ],
       arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
       extra: () => planeInset(126, 106, 30),

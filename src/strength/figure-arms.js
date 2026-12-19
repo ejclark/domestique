@@ -265,16 +265,18 @@ export const lightDb = (at) => dbEnd(at, { size: 1.1 });
 
 /**
  * Picking the EZ bar up off the end of the bench (and setting it back):
- * the bar rests across the pad's near end, the lifter hinges with a flat
- * back and soft knees, arms straight down to it. Safer for a beginner
- * than a pull from the floor, where light plates leave the bar low.
+ * the bar rests across the pad's near end; the lifter bends the knees and
+ * sits the hips back with a flat back, arms straight down to it, the way a
+ * deadlift starts (fix list r3: knees bend to take the bar, never a
+ * stiff-legged reach to bench height). Safer for a beginner than a pull
+ * from the floor, where light plates leave the bar low.
  */
-export const PICK_BENCH = { x0: 124, x1: 194, y: 138 };
-export const PICK_BAR = [132, 135];
+export const PICK_BENCH = { x0: 130, x1: 196, y: 138 };
+export const PICK_BAR = [138, 135];
 export function pickupPose(wrist = PICK_BAR) {
   return {
-    hip: [90, 108], lean: 55, head: -6,
-    legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) },
+    hip: [84, 121], lean: 45, head: -14,
+    legs: { near: leg([97, 177], 0, -1), far: leg([93, 177], 0, -1) },
     arms: { near: arm(wrist, 1), far: arm(add(wrist, [-2, 0]), 1) },
   };
 }

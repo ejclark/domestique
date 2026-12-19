@@ -1,7 +1,7 @@
 /**
  * EZ-bar reverse curl, standing, palms down (knuckles up), seen side-on: the
  * light plate shows as a small ring at the hands. Set up picks the bar up
- * off the end of the bench with a flat back (figure-arms.js pickupPose),
+ * off the end of the bench by bending the knees, back flat (pickupPose),
  * the rep starts at the bottom (arms straight, bar at the thighs), and the
  * Finish card sets it back down the same way. Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
@@ -11,7 +11,7 @@ import { add, ghost, bench } from '../figure.js';
 import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, PICK_BENCH } from '../figure-arms.js';
 
 const bottom = standSide(curlHand(84), { farOff: [-2, 0] });
-const top = standSide(curlHand(-62, { upperDeg: 10 }), { farOff: [-2, 0] }); // forearms near vertical
+const top = standSide(curlHand(-62, { upperDeg: 3 }), { farOff: [-2, 0] }); // forearms near vertical, elbows by the sides
 const pick = pickupPose();
 const lime = (j) => biceps(j);
 const DROP = [2, 12]; // where the fist sags to when the wrist bends
@@ -24,12 +24,12 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Light plates, clips on, bar across the bench end. Hips back, back flat: grab the outer angles palms down, then stand tall.',
+  setup: 'Clips on. Bend your knees, back flat, grab the outer angles palms down, stand. Pick a weight that leaves 2-3 reps in the tank.',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',
   down: 'lower slowly until your arms are straight, the bar back at your thighs.',
-  finish: 'Bar to your thighs. Then soft knees, back flat, and set it back on the bench. No rounding to the floor.',
-  mistake: { fault: 'Wrists bend down', fix: 'knuckles up; wrists bend? Drop 5 lb', parts: ['hands'] },
+  finish: 'Bar to your thighs. Then bend your knees, back flat, and set it back on the bench.',
+  mistake: { fault: 'Wrists bend down', fix: 'knuckles up; wrists bend? Go lighter', parts: ['hands'] },
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
@@ -37,9 +37,9 @@ export default {
   hold: (j, card) => ({ near: ezLight(add(j.near.wrist, card === 'mistake' ? DROP : [1, 1])), far: [] }),
   cards: {
     setup: {
-      // two steps: the hinge pickup off the bench end, then stand tall with it
+      // two steps: knees bend to take the bar off the bench end, then stand tall with it
       frames: [
-        { pose: pick, say: 'Hinge, flat back, grab' },
+        { pose: pick, say: 'Bend knees, grab the bar' },
         { pose: bottom, say: 'Stand tall, bar at thighs' },
       ],
     },

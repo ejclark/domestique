@@ -19,9 +19,9 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Feet hip-width, a dumbbell in each hand at your sides, palms facing each other. Pick a weight you can curl 12 times, no swing.',
+  setup: 'Pick a weight that leaves 2-3 reps in the tank. Feet hip-width, a dumbbell in each hand at your sides, palms facing in.',
   depth: 'curl until the dumbbells reach your shoulders, palms still facing each other',
-  up: 'curl both arms together to your shoulders, palms facing each other. Elbows stay by your sides.',
+  up: 'curl both arms together to your shoulders, palms facing in, wrists straight. Elbows by your sides.',
   down: 'lower slowly all the way, until your arms are straight. No bounce at the bottom.',
   mistake: { fault: 'Elbows drift forward', fix: 'elbows by your sides; drifting? Go lighter', parts: ['elbow'] },
   supports: [],
@@ -39,7 +39,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arms straight at your sides, palms facing each other, elbows by your ribs. Both arms work together.',
+      say: 'Arms straight at your sides, palms facing in, elbows by your ribs. Both arms move together.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', at: [134, 126] },
         { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
@@ -53,7 +53,7 @@ export default {
       depthAt: { x0: 130, x1: 162, y: 56 },
       cues: [
         { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
-        { word: 'Palms face\neach other', part: 'hands', at: [118, 150] },
+        { word: 'Wrists straight,\npalms in', part: 'hands', at: [96, 150] },
       ],
       arrows: [{ a: [150, 122], b: [162, 70], bow: 16, label: 'up\n1 s', at: [170, 98] }],
       extra: lime,
