@@ -7,6 +7,10 @@ from gauges or drawn whole) → template (open spaces) → page (curated, or the
 rider's own view). The contract is enforced (data, states, words, tokens);
 the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
 
+## For agents: the catalogue as data
+
+`npm run parts:catalog` prints every piece as JSON: level, fidelity, question, variants, states and each key it reads with that key's meaning. It comes from the same code as the gallery, so it can't drift. `--level molecule` narrows it; `--picks '<copied picks line>'` adds which variant each piece draws for that rider. Every part on a page also carries `data-part` and `data-state`, so an agent can read a screen as well as a person can.
+
 ## Build a view
 In the gallery: choose a layout, pick a part for each space (any molecule or
 organism, grouped by product line), Save view. Views travel in the copied
