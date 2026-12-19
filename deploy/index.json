@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a3e5136",
+    "at": "2026-12-19T22:05:18.057Z",
+    "run": "50545506039",
+    "note": "Fix r3 arm pictures: knee-bent bar pickup, effort rule, no load numbers. Look at screens: stopped."
+  },
+  {
     "sha": "3c28ad1",
     "at": "2026-12-19T21:56:32.747Z",
     "run": "50544631587",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:35:11.283Z",
     "run": "50542539295",
     "note": "Add a lesson: log sparks after the last rebase. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "cd69d04",
-    "at": "2026-12-19T21:35:05.834Z",
-    "run": "50542587146",
-    "note": "Point the unstaged-import incident at ADR 0019; log a push-speed spark. Nothing to rate: docs/test/tooling only."
   }
 ]

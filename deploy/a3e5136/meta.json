@@ -1,0 +1,99 @@
+{
+  "before": "3c28ad19a84a63c951a00f571ac3fcc66b1a1320",
+  "after": "a3e5136016272208d334b7776cb3f20e2895688a",
+  "paths": 6,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/strength/moves-arms.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 22664,
+    "total": 22804
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": true,
+      "changed": 599,
+      "strong": 317,
+      "dh": 0,
+      "box": {
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 11874,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 84,
+        "x1": 999,
+        "y1": 2388
+      }
+    }
+  ],
+  "kept": [
+    "stopped-day:changed"
+  ]
+}
