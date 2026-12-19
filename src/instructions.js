@@ -94,8 +94,7 @@ export function renderInstructions(coach, plan) {
   set('plan-step', stepName(step, reps));
   set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high));
   set('plan-left', clock(left));
-  // Data shows the countdown big beside the step, so its next line leaves the time out
-  const counted = document.body.dataset.view === 'all' ? 0 : left;
-  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, counted));
+  // The countdown shows big beside the step in every view, so the next line leaves the time out
+  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
   panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
 }

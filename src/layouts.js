@@ -195,7 +195,7 @@ function bars(d) {
 }
 
 /** Trends' two line colours: heart rate red, power amber (chart.js). */
-const LINE = { power: '#ffb020', hr: '#ff4d6d' };
+const LINE = { power: '#a78bfa', hr: '#ff4d6d' };
 
 /**
  * The workout around now for the trace layout: the warm-up behind, the

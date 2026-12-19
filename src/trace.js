@@ -25,7 +25,9 @@ export const W = 400;
 export const H = 330;
 export const PAST_S = 90;
 export const AHEAD_S = 60;
-export const COLOR = { power: '#ffb020', hr: '#ff4d6d', rpm: '#c8d3e6' };
+// Power is violet, not amber: amber means act now, so an amber power number always
+// looked like a warning (scorecard round 0). Lime and amber are kept for state.
+export const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
 const NAME = { power: 'POWER', hr: 'HEART RATE', rpm: 'CADENCE' };
 const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
@@ -153,12 +155,18 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
-    const dir = m === lead ? direction(v, nowBand[m]) : null;
-    if (dir) {
-      const ax = ub.x + ub.w + 6;
-      const glyph = dir === 'up' ? '&#9650;' : dir === 'down' ? '&#9660;' : '&#10003;';
-      const said = dir === 'up' ? 'go up' : dir === 'down' ? 'ease off' : 'on target';
-      parts.push(`<text class="tr-dir" data-dir="${dir}" x="${f1(ax)}" y="72" font-size="16" fill="${dir === 'ok' ? OK : ACT}"><title>${said}</title>${glyph}</text>`);
+    // State under the number, as a pill a rider can read at a glance: filled lime or
+    // amber for the metric being coached, an outline for the other (a guide only).
+    const dir = direction(v, nowBand[m]);
+    if (dir && (m === 'power' || m === 'hr')) {
+      const coached = m === lead;
+      const word = coached
+        ? { up: '\u25B2 PUSH', down: '\u25BC EASE OFF', ok: '\u2713 ON TARGET' }[dir]
+        : { up: 'BELOW GUIDE', down: 'ABOVE GUIDE', ok: 'IN GUIDE' }[dir];
+      const said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word.toLowerCase()}`;
+      const pw = word.length * 7.4 + 16;
+      const fill = coached ? (dir === 'ok' ? OK : ACT) : 'none';
+      parts.push(`<g class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}"><title>${said}</title><rect x="${x}" y="82" width="${f1(pw)}" height="18" rx="9" fill="${fill}"/><text x="${f1(x + pw / 2)}" y="95" font-size="11" text-anchor="middle">${word}</text></g>`);
     }
   }
 

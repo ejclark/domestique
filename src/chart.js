@@ -7,7 +7,7 @@
 import { HR_ZONES } from './zones.js';
 import { HR_COLORS } from './ring.js';
 
-const COLORS = { hr: '#ff4d6d', power: '#ffb020', band: 'rgba(61, 220, 132, 0.14)', grid: 'rgba(255, 255, 255, 0.06)', label: '#8592a6' };
+const COLORS = { hr: '#ff4d6d', power: '#a78bfa', band: 'rgba(61, 220, 132, 0.14)', grid: 'rgba(255, 255, 255, 0.06)', label: '#8592a6' };
 
 /**
  * Value to canvas y, top = max.

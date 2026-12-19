@@ -377,9 +377,9 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="in"] .dial .
 body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="down"] .dial .dgap { background: var(--bad); box-shadow: 0 0 14px -3px var(--glow-bad); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { display: block; margin-top: 3px; font-size: clamp(9px, calc(var(--d) * 0.04), 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
 .zr-next { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; opacity: 0.7; animation: blink 1s ease-in-out infinite; }
-/* The dial carries "now", so the panel below keeps the map: watch, strip, next */
-body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan-now,
-body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan-prog { display: none; }
+/* Focus names the step you're in (name, what to do, time left) above what's next:
+   with only the next step showing, riders read a rest against the next
+   interval's target (scorecard round 0, Dec 19). */
 body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan .watch { margin-top: 0; }
 .zr-dot { transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.4s; }
 .zr-dot circle { fill: #fff; stroke: rgba(11, 15, 26, 0.9); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)); }
@@ -506,3 +506,8 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 /* The plan chip is plan news, not an alarm: cyan (plan) with no glow; the arrow shows which way */
 .level-chip[data-dir="up"], .level-chip[data-dir="down"] { color: var(--accent); border: 1px solid transparent; background: rgba(34, 211, 238, 0.12); box-shadow: none; }
 .mchips .load small.sub { white-space: normal; margin-top: 1px; font-size: 0.85em; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+/* The step buttons say what a tap does */
+.effort-bar .effort-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.effort-btn small { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+/* The coach's plan change is a sentence with its actor, so the arrow would only repeat "raised" */
+.level-chip[data-dir="up"]::before, .level-chip[data-dir="down"]::before { content: none; }

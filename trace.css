@@ -38,7 +38,7 @@ body[data-riding="true"][data-view="lab"] .ride > .trace { order: 0; }
 .trace-svg .tr-dir:not([data-dir="ok"]) { fill: var(--warn); }
 
 /* Day: the same hues, dark enough to read on white. */
-:root[data-theme="day"] .trace-svg [data-m="power"] { fill: #a35f00; stroke: #a35f00; }
+:root[data-theme="day"] .trace-svg [data-m="power"] { fill: #6d28d9; stroke: #6d28d9; }
 :root[data-theme="day"] .trace-svg [data-m="hr"] { fill: #b3123a; stroke: #b3123a; }
 :root[data-theme="day"] .trace-svg [data-m="rpm"] { fill: #3e4a63; stroke: #3e4a63; }
 :root[data-theme="day"] .trace-svg .tr-line { fill: none; }
@@ -84,8 +84,14 @@ body[data-riding="true"][data-view="all"] #tile-watts .meta::before {
   display: block; margin-bottom: 4px; font: 700 11px var(--font-text); letter-spacing: 0.12em;
 }
 body[data-riding="true"][data-view="all"] #tile-hr .meta::before { content: 'HEART RATE'; color: #ff4d6d; }
-body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: 'POWER'; color: #ffb020; }
+body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: 'POWER'; color: #a78bfa; }
 :root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-hr .meta::before { color: #b3123a; }
 :root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-watts .meta::before { color: #a35f00; }
 body[data-riding="true"][data-view="all"] .lab-chips { position: static; max-width: none; padding: 0 6px; grid-column: 1 / -1; }
 body[data-riding="true"][data-view="all"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
+/* State pills under the numbers: filled for the coached metric, outline for a guide */
+.trace-svg .tr-state text { font-weight: 800; letter-spacing: 0.06em; fill: #0b0f1a; }
+.trace-svg .tr-state[data-coached="false"] rect { fill: none; stroke: var(--muted); stroke-width: 1; }
+.trace-svg .tr-state[data-coached="false"] text { fill: var(--muted); }
+:root[data-theme="day"] .trace-svg .tr-state[data-coached="false"] text { fill: var(--muted); stroke: none; }
+:root[data-theme="day"] .trace-svg .tr-state[data-coached="true"] text { fill: #0b0f1a; stroke: none; }
