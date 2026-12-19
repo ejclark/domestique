@@ -1,5 +1,11 @@
 [
   {
+    "sha": "37613f4",
+    "at": "2026-12-19T17:56:45.911Z",
+    "run": "50520269607",
+    "note": "Skip the deploy for docs-only pushes; record decisions as ADRs. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "1978bc4",
     "at": "2026-12-19T17:56:13.284Z",
     "run": "50520159736",

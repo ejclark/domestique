@@ -1,0 +1,38 @@
+{
+  "before": "1978bc4670aabc2bf5f9bf6d2fdbbe0964d4d9a1",
+  "after": "37613f404ebef6f7c620260a7ea6c8a5de436e1d",
+  "paths": 18,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/deploy.yml",
+      "CLAUDE.md",
+      "docs/adr/0001-ship-safety.md",
+      "docs/adr/0002-external-data-live-check.md",
+      "docs/adr/0003-no-personal-data-in-repo.md",
+      "docs/adr/0004-garmin-via-intervals-icu.md",
+      "docs/adr/0005-blind-measurement.md",
+      "docs/adr/0006-workstreams-own-files.md",
+      "docs/adr/0007-shared-base-product-lines.md",
+      "docs/adr/0008-static-site-no-build.md",
+      "docs/adr/0009-docs-only-pushes-skip-deploy.md",
+      "docs/adr/README.md",
+      "docs/ship-safety.md",
+      "metrics/README.md",
+      "test/ship/deploy-filter.test.js",
+      "test/ship/metrics.test.js",
+      "tools/ci/deploy-filter.mjs",
+      "tools/metrics/pull.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}
