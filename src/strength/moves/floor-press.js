@@ -3,6 +3,9 @@
  * floor stops the elbows, so the upper arms rest on it at the bottom. Move
  * file format: docs/strength-moves.md. Cues are standard coaching cues,
  * not trial results (no source in sources.js covers form).
+ *
+ * Set up in two steps: sit with the dumbbells on the thighs, then lie
+ * back with them on the chest.
  */
 import { dumbbell, leg, arm, blend, add, FLOOR } from '../figure.js';
 import { lyingFloor, overShoulder } from '../figure-presses.js';
@@ -19,6 +22,13 @@ const pair = (j) => ({
 const top = overShoulder(lying([0, 0]));
 const start = { ...lying(top), arms: { near: arm(top, -1), far: arm(add(top, [4, 0]), -1) } };
 const bottom = lying([91, 148.5]);
+const onChest = lying([100, 140]);
+// sitting on the floor, dumbbells standing on the thighs
+const sitting = {
+  face: -1, hip: [70, 169.5], lean: 28, head: -10,
+  legs: { near: leg([16, 177], 0, 1), far: leg([22, 177], 0, 1) },
+  arms: { near: arm([52, 136], 1), far: arm([57, 133], 1) },
+};
 // impact marks under the elbow: the bounce
 const bounce = (j) => [-1, 0, 1].map((s) => ({ k: 'line', pts: [add(j.near.elbow, [s * 7, 9]), add(j.near.elbow, [s * 12, 15])], w: 2.5, c: 'amber' }))
   .map((p) => ({ ...p, pts: p.pts.map(([x, y]) => [x, Math.min(y, FLOOR + 6)]) }));
@@ -42,14 +52,11 @@ export default {
     : pair(j)),
   cards: {
     setup: {
-      // sitting on the floor, dumbbells standing on the thighs
-      pose: {
-        face: -1, hip: [70, 169.5], lean: 28, head: -10,
-        legs: { near: leg([16, 177], 0, 1), far: leg([22, 177], 0, 1) },
-        arms: { near: arm([52, 136], 1), far: arm([57, 133], 1) },
-      },
-      cues: [{ word: 'Dumbbells\non thighs', part: 'hands', at: [6, 70] }, { word: 'Knees\nbent', part: 'knee', at: [6, 112] }],
-      arrows: [{ a: [112, 92], b: [156, 150], bow: -20, label: 'lie\nback', at: [160, 100] }],
+      pose: sitting,
+      frames: [
+        { pose: sitting, say: 'Sit, dumbbells on thighs' },
+        { pose: onChest, say: 'Lie back with them on chest' },
+      ],
     },
     start: {
       pose: start,
@@ -70,7 +77,7 @@ export default {
       arrows: [{ a: [152, 148], b: [152, 102], label: 'up\n1 s', at: [160, 120] }],
     },
     finish: {
-      pose: lying([100, 140]),
+      pose: onChest,
       title: 'Finish safely',
       cues: [{ word: 'Dumbbells\nto chest', part: 'hands', at: [6, 50] }, { word: 'Knees\nbent', part: 'knee', at: [6, 104] }],
       arrows: [{ a: [150, 140], b: [100, 92], bow: 14, label: 'roll up\nto sit', at: [128, 70] }],
