@@ -85,7 +85,7 @@ export default {
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',
   finish: 'Stop while you could still do 2-3 more good reps. Lower until the plates rest, slide your feet out, stand up.',
-  tooHeavy: 'your hips lift or the weight swings: take the plates off and use the attachment alone.',
+  tooHeavy: 'your hips lift or the weight swings: swap to 2.5 lb on each peg, then the attachment alone.',
   mistake: { fault: 'Hips lift, weight swings', fix: 'grip the handles, hips on the seat', parts: ['hips'] },
   supports: [SEAT, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],

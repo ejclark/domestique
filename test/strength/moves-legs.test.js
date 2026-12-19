@@ -47,6 +47,7 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     for (const c of cardsOf(m).filter((k) => !m.cards[k].frames)) {
       const j = joints(m.cards[c].pose);
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
+      if (j.hip.out) continue; // the way off: heels slid out from under the roller (round 6)
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);
     }
@@ -109,7 +110,11 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.match(m.setup, /against a wall/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
-  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /wheels against a wall\. Clips on\. Thick pad on your hips, the bar's straight middle over your hip bones/, 'the bar\'s straight middle sits on a thick pad over the hip bones');
+  if (has('ez-hip-thrust')) {
+    // round 6: the set-up names the easier lift first, so the straight-middle words moved to Start
+    assert.match(MOVES['ez-hip-thrust'].setup, /wheels against a wall\. Clips on\. Bar's middle on a thick hip pad/, 'the bar sits on a thick pad');
+    assert.match(MOVES['ez-hip-thrust'].cards.start.say, /Bar's straight middle over your hip bones/);
+  }
   // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
   for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
     const f = MOVES[id].cards.setup.frames;
@@ -186,7 +191,7 @@ test('round 3 legs: hip thrust says where the hands hold and the chin at the top
   }
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
-    assert.match(m.setup, /^Dumbbells in hand first/, 'weights first, then the back foot goes up');
+    assert.match(m.setup, /^After split squats feel easy\. Dumbbells in hand first/, 'the harder step; weights first, then the back foot goes up');
     assert.doesNotMatch(m.setup, /shins out/);
     assert.match(m.cards.start.say, /Right foot back on the bench/);
     assert.match(m.depth, /front knee over the middle of your foot is fine, front heel flat/);
@@ -260,7 +265,8 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   for (const id of ['leg-extension', 'leg-curl'].filter(has)) {
     const m = MOVES[id];
     // the first session starts at 5 lb a peg, so the step down is the attachment alone
-    assert.match(m.tooHeavy, /take the plates off and use the attachment alone/, `${id}: exact lighter step`);
+    // round 6: two stages down from 5 lb a peg
+    assert.match(m.tooHeavy, /swap to 2\.5 lb on each peg, then the attachment alone/, `${id}: exact lighter step`);
   }
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
@@ -272,12 +278,14 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   }
   if (has('leg-curl')) {
     const m = MOVES['leg-curl'];
-    const [kneel, lie] = m.cards.setup.frames;
-    assert.match(kneel.say, /Kneel, ankles under the roller/);
-    assert.match(lie.say, /Lie down/);
-    const k = joints(kneel.pose);
-    assert.ok(Math.abs(k.near.knee[1] - 134) < 3 && k.near.knee[0] < 128, 'kneeling: the knee on the bench, near its end');
-    assert.deepEqual(m.cards.finish.pose, kneel.pose, 'the way off is the way on, backwards');
+    // round 6: lie face down first, then slide the heels under the roller; off: heels out, legs off the side
+    const [lie, under] = m.cards.setup.frames;
+    assert.match(lie.say, /Lie face down/);
+    assert.match(under.say, /Slide heels under the roller/);
+    const k = joints(lie.pose);
+    assert.ok(Math.abs(k.near.knee[1] - 132) < 4 && Math.abs(k.near.knee[0] - 136) < 6, 'lying: the knee just off the pad\'s end');
+    assert.ok(k.near.ankle[1] > joints(under.pose).near.ankle[1] + 25, 'heels below the roller before they slide under it');
+    assert.deepEqual(m.cards.finish.pose, lie.pose, 'the way off is the way on, backwards');
     assert.match(m.cards.start.say, /front of the pad \(or the bench legs\)/);
   }
   if (has('ez-hip-thrust')) {
@@ -319,5 +327,57 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     assert.ok(tilt > 6 && tilt < 20, `front shin tilts forward ${tilt.toFixed(0)}°`);
     const mid = (b.near.heel[0] + b.near.toe[0]) / 2;
     assert.ok(Math.abs(b.near.knee[0] - mid) < 6, `knee ${b.near.knee[0].toFixed(0)} over mid-foot ${mid.toFixed(0)}`);
+  }
+});
+
+test('round 6 legs: the easier first lifts get the full treatment; the harder ones say when to move up', () => {
+  if (has('split-squat')) {
+    const m = MOVES['split-squat'];
+    // the true start: standing tall in the split stance, dumbbells at the sides, before rep 1
+    const s = joints(m.cards.start.pose);
+    assert.ok(angleAt(s.hip, s.near.knee, s.near.ankle) > 150, 'start: front leg nearly straight');
+    // set-up: the dumbbells start on the floor, picked up with knees bent and a flat back
+    const [pick, step] = m.cards.setup.frames;
+    const p = joints(pick.pose);
+    assert.ok(angleAt(p.hip, p.near.knee, p.near.ankle) < 100, 'knees bent to pick them up');
+    const dbs = m.hold(p, 'setup').near.filter((q) => q.k === 'poly');
+    assert.ok(dbs.every((q) => Math.max(...q.pts.map((pt) => pt[1])) <= FLOOR + 0.5 && Math.max(...q.pts.map((pt) => pt[1])) > FLOOR - 1), 'dumbbells resting on the floor');
+    assert.match(pick.say, /back flat/);
+    assert.match(m.setup, /^Dumbbells off the floor, knees bent, back flat\./);
+    assert.match(step.say, /long step forward/);
+    // sides named, then switch; balance help; one effort rule; its own lighter step
+    assert.match(m.cards.start.say, /^Right foot back/);
+    assert.match(m.cards.start.say, /Wobbly\? A hand on a wall/);
+    assert.match(m.perSide, /switch: left foot back/);
+    assert.match(m.finish, /^Stop while you could still do 2-3 more good reps\. Step the front foot back; switch legs\. Knees bent, back flat, set them down/);
+    assert.deepEqual(m.cards.finish.pose, pick.pose, 'they go down the way they came up');
+    assert.match(m.tooHeavy, /2\.5 lb lighter\. Put them back in their cradles and turn the dials/);
+    assert.equal(m.mistake.fix, 'chest tall, hips straight down', 'one fault, one fix');
+  }
+  if (has('db-hip-thrust')) {
+    const m = MOVES['db-hip-thrust'];
+    assert.match(m.setup, /^Back pad flat \(0°\), long side against a wall\. Shake-test the dial: plates must not move\. Dumbbell on the floor beside you/);
+    assert.match(m.cards.start.say, /^Pad edge just under your shoulder blades, a hand on each end, a folded towel under it/);
+    assert.ok(m.cards.start.cues.some((q) => /each end/.test(q.word)), 'hands on the ends, drawn as a cue');
+    assert.match(m.finish, /^Stop while you could still do 2-3 more good reps\. Hips to the floor, roll it down onto your thighs, sit up/);
+    // the way out is drawn: sitting, the dumbbell on the thighs, an arrow to where it rests on the floor
+    const f = joints(m.cards.finish.pose);
+    assert.ok(f.hip[1] > FLOOR - 16, 'hips on the floor');
+    const ends = m.hold(f, 'finish').near.filter((q) => q.k === 'circle' && q.r === 11);
+    assert.equal(ends.length, 2, 'on the thighs and its spot on the floor');
+    assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
+  }
+  if (has('leg-curl')) {
+    const m = MOVES['leg-curl'];
+    assert.match(m.setup, /Lie face down first/);
+    assert.match(m.finish, /slide your heels out, swing your legs off the side/);
+    assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /not past the roller/.test(p.s)), 'never climb down past the roller (from above)');
+  }
+  if (has('rfe-split-squat')) assert.match(MOVES['rfe-split-squat'].setup, /^After split squats feel easy/);
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /^After dumbbell hip thrusts feel easy/);
+  for (const id of ['split-squat', 'db-hip-thrust'].filter(has)) {
+    const m = MOVES[id];
+    const text = [m.setup, m.depth, m.up, m.down ?? '', m.finish, ...Object.values(m.cards).flatMap((c) => [c.say ?? '', ...(c.frames ?? []).map((x) => x.say)])].join(' ');
+    assert.doesNotMatch(text, /\d+(\.\d+)?\s?lb|practice|brace\b/i, `${id}: the start line owns the weight; no practice line, no slang`);
   }
 });

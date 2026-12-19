@@ -1,10 +1,15 @@
 /**
- * Split squat, dumbbells at the sides: a fixed long stance, back heel up,
- * straight down and up without stepping. Move file format:
+ * Split squat, dumbbells at the sides: the beginner's first squat. Both
+ * feet stay on the floor in a fixed long stance (right foot back, heel
+ * up), straight down and up without stepping; the rear-foot-elevated one
+ * is the harder step after it. Getting in and out is drawn: the dumbbells
+ * start on the floor (knees bent, back flat to pick them up), then the
+ * left foot takes a long step forward; at the end the front foot steps back beside it
+ * and the dumbbells go down the way they came up. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
-import { dumbbell, leg, arm, blend, add, joints } from '../figure.js';
+import { dumbbell, leg, arm, blend, add, joints, SEG, THICK } from '../figure.js';
 import { ghostPose, kneeInset, tracksInset } from '../figure-legs.js';
 
 const FRONT = [140, 177];
@@ -12,41 +17,59 @@ const BACK = [62, 168]; // back foot on its ball
 const legs = (front = leg(FRONT, 0, -1)) => ({ near: front, far: leg(BACK, 45, -1) });
 const arms = (w) => ({ near: arm(w, -1), far: arm(add(w, [-3, -1]), -1) });
 /** Arms long: the hands hang straight under the shoulders, beside the hips. */
-const stance = (hip, lean, head) => {
-  const p = { hip, lean, head, legs: legs(), arms: arms(hip) };
-  const sh = joints(p).shoulder;
-  return { ...p, arms: { near: arm(add(sh, [1, 54.4]), -1), far: arm(add(sh, [-2, 54.2]), -1) } };
-};
+const hanging = (p) => { const sh = joints({ ...p, arms: arms(p.hip) }).shoulder; return { near: arm(add(sh, [1, 54.4]), -1), far: arm(add(sh, [-2, 54.2]), -1) }; };
+const stance = (hip, lean, head) => { const p = { hip, lean, head, legs: legs() }; return { ...p, arms: hanging(p) }; };
 
 const start = stance([104, 106], 4, -4);
 const bottom = stance([100, 134], 8, -6);
+
+/** Where the fist is when its dumbbell rests on the floor (the handle sits 3 below the fist). */
+const ON_FLOOR = 182 - 8.5 - 3;
+/**
+ * Feet together at x (near ankle), knees bent, back flat, the hands down
+ * at the dumbbells resting on the floor just in front of the toes.
+ */
+const pickUp = (x) => ({
+  hip: [x - 24, 148], lean: 55, head: -8,
+  legs: { near: leg([x, 177], 0, -1), far: leg([x - 4, 177], 0, -1) },
+  arms: { near: arm([x + 32, ON_FLOOR], -1), far: arm([x + 29, ON_FLOOR], -1) },
+});
+// feet together where the back foot stays: the dumbbells come up here, and go down here at the end
+// (the front foot steps back beside the other first)
+const setDown = pickUp(BACK[0] + 8);
 
 export default {
   id: 'split-squat',
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Take a long step forward and stay there: back heel up, feet hip-width apart like train tracks, a dumbbell at each side.',
+  setup: 'Dumbbells off the floor, knees bent, back flat. A long step forward with your left foot, back heel up, a dumbbell at each side.',
   depth: 'back knee just above the floor',
   up: 'push the floor away through the front heel. Your feet stay where they are.',
-  perSide: 'All reps on one leg, then switch.',
-  mistake: { fault: 'Chest folds forward', fix: 'chest tall; must fold? go lighter', parts: ['back'] },
+  perSide: 'Right foot back for all reps, then switch: left foot back.',
+  finish: 'Stop while you could still do 2-3 more good reps. Step the front foot back; switch legs. Knees bent, back flat, set them down.',
+  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
+  mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
   hold: (j) => ({ near: dumbbell(add(j.near.wrist, [0, 3])), far: dumbbell(add(j.far.wrist, [0, 3]), { faint: true }) }),
   cards: {
+    // where the weights start and how to get into the stance: pick up, then the left foot steps forward
     setup: {
       pose: start,
-      cues: [{ word: 'Heel\nup', part: 'heel', side: 'far', at: [6, 150] }, { word: 'Arms long,\nat sides', part: 'hands', at: [124, 70] }],
-      // from above: the back foot steps straight back on its own hip-width track
-      extra: () => tracksInset(4, 34),
+      frames: [
+        { pose: setDown, say: 'Knees bent, back flat, lift' },
+        { pose: start, say: 'Left foot a long step forward', arrows: [{ a: [84, 160], b: [138, 160], bow: 14 }] },
+      ],
     },
     start: {
       pose: start,
-      say: 'Lower straight down over 2 s, like an elevator. Feet stay put.',
-      cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }, { word: 'Front foot\nflat', part: 'foot', at: [128, 150] }],
-      arrows: [{ a: [36, 52], b: [36, 96], label: 'down\n2 s', at: [46, 70] }],
+      say: 'Right foot back, heel up. Lower straight down over 2 s, feet stay put. Wobbly? A hand on a wall.',
+      cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }, { word: 'Back\nheel up', part: 'heel', side: 'far', at: [6, 140] }],
+      arrows: [{ a: [90, 38], b: [90, 70], label: 'down\n2 s', at: [87, 90], anchor: 'end' }],
+      // from above: the back foot steps straight back on its own hip-width track
+      extra: () => tracksInset(4, 34, { w: 50 }),
     },
     bottom: {
       pose: bottom,
@@ -63,6 +86,14 @@ export default {
       ghost: 'bottom',
       cues: [{ word: 'Drive\nfront heel', part: 'heel', at: [134, 150] }, { word: 'Stand\ntall', part: 'chest', at: [150, 64] }],
       arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }],
+    },
+    finish: {
+      pose: setDown,
+      title: 'Set them down',
+      // where the front foot was: flat, dim; it stepped back beside the other before the bend
+      behind: () => [{ k: 'cap', a: [FRONT[0] - 4, FRONT[1]], b: [FRONT[0] + SEG.foot, FRONT[1]], w: THICK.foot, c: 'ghost' }],
+      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 56] }, { word: 'Knees\nbent', part: 'knee', at: [8, 118] }],
+      arrows: [{ a: [152, 166], b: [126, 166], label: 'front foot\nsteps back', at: [196, 130], anchor: 'end' }],
     },
     mistake: {
       behind: () => ghostPose(bottom),

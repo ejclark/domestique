@@ -301,3 +301,42 @@ export function cupInset(x, y) {
   P.push({ k: 'text', at: [cx, y + 76], s: 'cup the top', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
+
+/**
+ * The way off a lying leg curl, seen from above (top-left at x, y; 72 x
+ * 84): the lifter face down on the bench (head left, the roller across the
+ * bench's right end), the lower legs swung off the bench's side (bright)
+ * from where they lay toward the roller (dim), with a cyan arrow. A small
+ * ✕ past the roller: never climb down over it. Labels under it.
+ */
+export function swingOffInset(x, y, { label = ['legs off the side,', 'not past the roller'], w = 72 } = {}) {
+  const W = w;
+  const kx = w / 72; // a wider panel stretches the drawing sideways
+  const X = (v) => x + v * kx;
+  const cap = (a, b, ww, c) => ({ k: 'cap', a: [X(a[0]), y + a[1]], b: [X(b[0]), y + b[1]], w: ww, c });
+  const P = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'text', at: [x + W / 2, y + 11], s: 'from above', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
+  // the bench pad (long, narrow) and the roller across its right end
+  P.push({ k: 'rect', x: X(5), y: y + 22, w: 48 * kx, h: 14, rx: 2, c: 'panel', stroke: 'kit', sw: 1.6 });
+  P.push(cap([60, 18], [60, 40], 5, 'kit'));
+  // where the legs lay (dim): straight along the bench toward the roller
+  P.push(cap([44, 26], [57, 26], 4.5, 'ghost'), cap([44, 32], [57, 32], 4.5, 'ghost'));
+  // the lifter from above: head, shoulders, trunk, thighs to the knees at the pad's end
+  P.push({ k: 'circle', at: [X(9), y + 29], r: 5, c: 'body' }, cap([15, 22], [15, 36], 6, 'body'), cap([16, 29], [34, 29], 11, 'body'));
+  P.push(cap([34, 26], [46, 26], 5.5, 'body'), cap([34, 32], [46, 32], 5.5, 'body'));
+  // the lower legs swung off the side (toward the bottom of the panel)
+  P.push(cap([46, 26], [42, 52], 4.5, 'body'), cap([46, 32], [48, 56], 4.5, 'body'));
+  P.push(...arrowHead([X(56), y + 38], [X(52), y + 55]));
+  P.push({ k: 'text', at: [X(67), y + 33], s: '✕', size: 9, c: 'sub', anchor: 'middle', weight: 800 });
+  label.forEach((s, i) => P.push({ k: 'text', at: [x + W / 2, y + 70 + i * 9], s, size: 8, c: 'cyan', anchor: 'middle', weight: 800 }));
+  return P;
+}
+
+/** A short curved cyan arrow from a to b (small, for insets). */
+function arrowHead(a, b) {
+  const d = unit(sub(b, a));
+  const n = [-d[1], d[0]];
+  const tip = b;
+  const base = sub(b, mul(d, 5));
+  return [{ k: 'line', pts: [a, base], w: 2, c: 'cyan' }, { k: 'poly', pts: [tip, add(base, mul(n, 3.5)), add(base, mul(n, -3.5))], c: 'cyan' }];
+}

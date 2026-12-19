@@ -57,7 +57,7 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bench flat (0°), wheels against a wall. Clips on. Thick pad on your hips, the bar\'s straight middle over your hip bones.',
+  setup: 'After dumbbell hip thrusts feel easy. Bench flat (0°), wheels against a wall. Clips on. Bar\'s middle on a thick hip pad.',
   depth: 'knees, hips and shoulders in one line, no higher',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
@@ -81,7 +81,7 @@ export default {
     ...repCards,
     start: {
       ...repCards.start,
-      say: 'Pad edge just under your shoulder blades, hands just outside your hips.',
+      say: 'Pad edge just under your shoulder blades, hands just outside your hips. Bar\'s straight middle over your hip bones.',
       cues: [...repCards.start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
     },
     finish: {
