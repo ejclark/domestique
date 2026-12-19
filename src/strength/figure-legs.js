@@ -156,3 +156,11 @@ export function pivotMark(at, label = 'pivot', labelAt = null) {
     { k: 'text', at: t, s: label, size: 10, c: 'cyan', anchor: 'start', weight: 800 },
   ];
 }
+
+/** A wall at the card's left edge (x0 to x1, top y), hatched, with its name. */
+export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70] } = {}) {
+  const P = [{ k: 'rect', x: x0, y, w: x1 - x0, h: FLOOR - y, rx: 1, c: 'panel', stroke: 'rule', sw: 1.4 }];
+  for (let yy = y + 8; yy < FLOOR - 2; yy += 10) P.push({ k: 'line', pts: [[x0, yy + 4], [x1, yy]], w: 1, c: 'rule' });
+  if (label) P.push({ k: 'text', at: labelAt, s: label, size: 10, c: 'sub', anchor: 'start', weight: 800 });
+  return P;
+}

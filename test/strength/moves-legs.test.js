@@ -87,20 +87,24 @@ test('reverse lunge: a long step back, back knee just above the floor, front shi
   assert.ok(m.cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the front heel');
 });
 
-test('hip thrusts: flat from knees to shoulders at the top, shins upright, upper back on the bench edge throughout', () => {
+test('hip thrusts: start hips down, flat from knees to shoulders on top, shins upright, upper back on the bench edge, bench against a wall', () => {
   for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
     const m = MOVES[id];
-    const t = joints(m.cards.start.pose);
+    assert.equal(m.starts, 'bottom', `${id}: the rep starts with the hips down`);
+    const t = joints(m.cards.top.pose);
     assert.ok(Math.abs(t.shoulder[1] - t.hip[1]) < 4, `${id}: torso level on top`);
     const shin = (Math.atan2(t.near.knee[0] - t.near.ankle[0], t.near.ankle[1] - t.near.knee[1]) * 180) / Math.PI;
     assert.ok(Math.abs(shin) < 10, `${id}: shin ${shin.toFixed(0)}° on top`);
-    for (const c of ['start', 'bottom', 'up']) {
+    for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
       assert.ok(Math.abs(j.shoulder[0] - 40) < 6 && Math.abs(j.shoulder[1] - 137) < 6, `${id} ${c}: shoulders on the bench edge`);
     }
-    const b = joints(m.cards.bottom.pose);
-    assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the bottom`);
+    const b = joints(m.cards.start.pose);
+    assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the start`);
+    assert.match(m.setup, /against a wall/);
+    assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar over your legs/, 'small plates won\'t roll over the thighs');
 });
 
 test('split squat 1½ keeps the plain version\'s stance and shows the path: half up, down, all the way up', () => {
@@ -146,10 +150,11 @@ test('glute bridge and bodyweight squat: shoulders stay down / heels stay down, 
   if (has('glute-bridge')) {
     const m = MOVES['glute-bridge'];
     for (const c of cardsOf(m)) assert.ok(joints(m.cards[c].pose).shoulder[1] > FLOOR - 16, `bridge ${c}: shoulders on the floor`);
-    const t = joints(m.cards.start.pose);
+    assert.equal(m.starts, 'bottom', 'bridge: the rep starts on the floor');
+    const t = joints(m.cards.top.pose);
     const k = angleAt(t.hip, t.near.knee, t.near.ankle);
     assert.ok(k > 60 && k < 100, `bridge top knee ${k.toFixed(0)}°`);
-    assert.ok(joints(m.cards.bottom.pose).hip[1] > FLOOR - 16, 'bridge bottom: hips just off the floor');
+    assert.ok(joints(m.cards.start.pose).hip[1] > FLOOR - 16, 'bridge start: hips just off the floor');
   }
   if (has('bodyweight-squat')) {
     const b = joints(MOVES['bodyweight-squat'].cards.bottom.pose);
