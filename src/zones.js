@@ -88,6 +88,14 @@ export const POWER_ZONES = [
   { key: 'z7', name: 'Sprint', lo: 1.51, hi: Infinity },
 ];
 
+/**
+ * How each power level feels, on a 10-point perceived-exertion scale, one
+ * entry per POWER_ZONES level: Coggan's levels table (sources.js
+ * power-levels, TrainingPeaks) gives L1 <2, L2 2-3, L3 3-4, L4 4-5, L5 6-7,
+ * L6 >7, L7 maximal. Heart-rate coaching steers intervals by this, since
+ * heart rate lags the effort (instructions.js effortWords).
+ */
+export const POWER_RPE = ['under 2', '2–3', '3–4', '4–5', '6–7', 'over 7', 'maximal'];
 
 /**
  * Index of the zone a value falls in.

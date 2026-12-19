@@ -52,9 +52,9 @@ test('no repeat while the gap is closing; a repeat when it stalls', () => {
   assert.deepEqual(first.map((x) => x.cue), ['Heart rate under 150. Pick it up.']);
   // climbing: 140 at the next chance is half the gap, so nothing is said
   assert.deepEqual(run(c, 31, 80, { hr: 140, watts: 150 }), []);
-  // stuck at 140: the next chance speaks again
+  // stuck at 140: the next chance speaks again, now with what to do
   const stuck = run(c, 81, 130, { hr: 140, watts: 150 });
-  assert.deepEqual(stuck.map((x) => x.cue), ['Heart rate under 150. Pick it up.']);
+  assert.deepEqual(stuck.map((x) => x.cue), ['Heart rate under 150. Add a gear.']);
 });
 
 test('says back in the band after a nudge', () => {
@@ -131,10 +131,10 @@ test('the status line leaves out "over your band" right after a nudge said it', 
   const c = new Coach({ mode: 'hr', low: 150, high: 160 });
   const cues = run(c, 0, 40, { hr: 170, watts: 200 });
   assert.equal(cues.length, 1);
-  assert.doesNotMatch(c.statusLine(), /Over your band/);
+  assert.doesNotMatch(c.statusLine(), /over your band/i);
   run(c, 41, 100, { hr: 170, watts: 200 }); // the next nudge comes at 75 s, so still fresh
   run(c, 101, 140, { hr: 155, watts: 180 });
-  assert.match(c.statusLine(), /In your band/);
+  assert.match(c.statusLine(), /^Heart rate in your band/);
 });
 
 test('a power nudge also says how: a cadence to spin at, or resistance', () => {

@@ -32,9 +32,9 @@ const mmss = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${Strin
 
 /** One persona's scores as a table row. */
 const row = (name, s) =>
-  [name.padEnd(8), s.perMin, s.busiestMinute, `${s.talkPct}%`, s.dropped, `${s.inBandPct}%`, s.nudges, s.nudgesWorkedPct ?? '-', `${s.silentOutSec}s`, s.contradictions].map(String).map((c) => c.padStart(7)).join(' ');
+  [name.padEnd(8), s.perMin, s.busiestMinute, `${s.talkPct}%`, s.dropped, `${s.inBandPct}%`, `${s.inBandSettledPct ?? '-'}%`, s.nudges, s.nudgesWorkedPct ?? '-', `${s.silentOutSec}s`, s.contradictions].map(String).map((c) => c.padStart(7)).join(' ');
 
-const HEAD = ['rider', 'lines/m', 'busiest', 'talk', 'dropped', 'inBand', 'nudges', 'worked%', 'silent', 'contra'].map((c) => c.padStart(7)).join(' ');
+const HEAD = ['rider', 'lines/m', 'busiest', 'talk', 'dropped', 'inBand', 'settled', 'nudges', 'worked%', 'silent', 'contra'].map((c) => c.padStart(7)).join(' ');
 
 const a = args(process.argv.slice(2));
 const base = {

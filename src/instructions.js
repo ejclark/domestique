@@ -8,8 +8,9 @@
  * renderInstructions fills the page.
  */
 
-import { bandOf, stepName } from './plan.js';
+import { bandOf, stepName, targetOf } from './plan.js';
 import { clock } from './metrics.js';
+import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
 
 /** How long a step lasts, said plainly: "35 s", "3 min". @param {number} ms */
 const span = (ms) => {
@@ -24,15 +25,39 @@ const VERB = { work: 'Hold', warmup: 'Build to', cooldown: 'Spin down to', stead
 export const unitOf = (mode) => (mode === 'hr' ? 'bpm' : 'W');
 
 /**
- * "Hold 212–235 W", or for a rest "Under 110 W"
+ * How hard a work step should feel, on a 10-point scale: the perceived
+ * exertion of the Coggan level its power target sits in (zones.js
+ * POWER_RPE), e.g. "6–7 of 10" for a VO2 interval. '' for a step with no
+ * power target.
+ * @param {object|null|undefined} step
+ */
+export function effortWords(step) {
+  if (!step) return '';
+  const [lo, hi] = targetOf(step, 'power');
+  const i = zoneIndex((lo + hi) / 2, 1, POWER_ZONES);
+  return i < 0 ? '' : `${POWER_RPE[i]} of 10`;
+}
+
+/**
+ * "Hold 212–235 W", or for a rest "Under 110 W". A work step coached by
+ * heart rate says how it should feel ("Feel 6–7 of 10"):
+ * heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart
+ * Rate) and may not reach its range early in an interval (Coggan, levels 4
+ * and 5), so the coach steers the interval by feel and time, with the band
+ * as where heart rate should end up and its top as the ceiling (coach.js).
  * @param {string} kind step kind, or 'steady' for a ride with no plan
  * @param {'hr'|'power'} mode
  * @param {number} low
  * @param {number} high
+ * @param {object} [step] the step itself, for its effort by feel
  */
-export function doLine(kind, mode, low, high) {
+export function doLine(kind, mode, low, high, step) {
   // a rest has a ceiling, not a band (easier is fine): the same target the voice says, "Ease under 110 watts" (task live-07)
   if (kind === 'rest') return `Under ${high} ${unitOf(mode)}`;
+  const feel = kind === 'work' && mode === 'hr' ? effortWords(step) : '';
+  // the feel alone: the line shares its row with the countdown and cuts off past ~16 characters
+  // (styles.css .plan-do nowrap); the bpm band and its ceiling are on the coached row and in the voice
+  if (feel) return `Feel ${feel}`;
   return `${VERB[kind] ?? 'Hold'} ${low}–${high} ${unitOf(mode)}`;
 }
 
@@ -116,7 +141,7 @@ export function renderInstructions(coach, plan) {
   panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
-  set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high));
+  set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high, step));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
   set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));

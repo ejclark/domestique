@@ -68,7 +68,7 @@ test('Q: Over my heart-rate band, do the voice and the screen give me the same n
   const nudges = r.lines.filter((l) => l.spoken && l.kind === 'nudge' && !/^Back in/.test(l.text));
   assert.ok(nudges.length > 0);
   for (const l of nudges) {
-    assert.match(l.text, /^Heart rate (over|under) \d+\. (Ease off|Pick it up)\.$/);
+    assert.match(l.text, /^Heart rate (over|under) \d+\. (Ease off|Pick it up|Drop two gears|Add a gear)\.$/);
     assert.equal(Number(/\d+/.exec(l.text)[0]), /over/.test(l.text) ? l.screen.high : l.screen.low, l.text);
   }
   assert.deepEqual(disagreeing(r), []);

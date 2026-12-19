@@ -80,6 +80,7 @@ export function replay(o = {}) {
     resetZones(); // VO2 time and the reserve tank, which the workout's lines and pivots read
     let movingMs = 0;
     const zones = [];
+    const settled = []; // the same seconds judged as a rider could be (score's inBandSettledPct)
     let drawn = 0; // lines already given the screen they were heard against
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
@@ -100,13 +101,35 @@ export function replay(o = {}) {
       if (steady && cueSec && sec % cueSec === 0) say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
       const z = phase === 'stopped' ? 'stopped' : coach.zoneOf(mode === 'hr' ? live.hr : live.watts);
       zones.push(z === 'below' && coach.ceilingOnly ? 'in' : z); // easier than a rest asks is fine
+      settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z, v)));
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
     }
-    return { lines, chimes, score: score(lines, zones, total) };
+    return { lines, chimes, score: score(lines, zones, total, settled) };
   } finally {
     Date.now = realNow;
     restoreDom();
   }
+}
+
+/** Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart Rate). */
+export const HR_LAG_MS = 120000;
+/** Misses the coach calls too small for a word (coach.js minGap): 3 bpm, 8 W. */
+const NEAR = { hr: 3, power: 8 };
+
+/**
+ * A second as a rider could be judged on it: by heart rate, the first 120 s
+ * after the band moves don't count (heart rate can't be there yet), and a
+ * miss the coach calls too small for a word counts as in.
+ * @param {string|null} z the second's zone
+ * @param {'hr'|'power'} mode
+ * @param {number} sinceBand ms since the band last moved
+ * @param {number|null} gap how far out, in units
+ * @returns {string|null} null = not counted
+ */
+export function settledZone(z, mode, sinceBand, gap) {
+  if (z !== 'below' && z !== 'above') return z;
+  if (mode === 'hr' && sinceBand < HR_LAG_MS) return null;
+  return gap !== null && gap < NEAR[mode] ? 'in' : z;
 }
 
 /**
@@ -178,8 +201,9 @@ export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 
  * @param {Array<{t: number, text: string, kind: string, spoken: boolean}>} lines
  * @param {Array<string|null>} zones zone each second: in, below, above, stopped or null
  * @param {number} total seconds ridden
+ * @param {Array<string|null>} [settled] zones as settledZone judges them; inBandSettledPct is null without
  */
-export function score(lines, zones, total) {
+export function score(lines, zones, total, settled = null) {
   const heard = lines.filter((l) => l.spoken);
   const spoken = heard.filter((l) => !l.chime); // words; a chime takes no airtime
   const byKind = {};
@@ -188,10 +212,10 @@ export function score(lines, zones, total) {
   const inBand = moving.filter((z) => z === 'in').length;
 
   // a nudge worked if the rider was back in the band within 30 s; heart rate
-  // trails a change in effort by a minute or more (the coach waits 90 s for it
-  // to settle after a band change), so a beats nudge gets 60 s
+  // takes 90-120 s to answer a change in effort (TrainerRoad, Power vs Heart
+  // Rate), so a beats nudge gets 120 s
   const nudges = spoken.filter((l) => askedWatts(l.text) !== 0);
-  const within = (l) => (/\bbeats?\b|\bHeart rate (over|under) \d/.test(l.text) ? 60 : 30);
+  const within = (l) => (/\bbeats?\b|\bHeart rate (over|under) \d/.test(l.text) ? HR_LAG_MS / 1000 : 30);
   const worked = nudges.filter((l) => zones.slice(l.t / 1000, l.t / 1000 + within(l)).includes('in')).length;
 
   // longest run out of the band with nothing spoken during it
@@ -217,6 +241,7 @@ export function score(lines, zones, total) {
     busiestMinute: busiest,
     talkPct: +((talkMs / (total * 1000)) * 100).toFixed(1),
     inBandPct: moving.length ? Math.round((inBand / moving.length) * 100) : null,
+    inBandSettledPct: settledPct(settled),
     nudges: nudges.length,
     nudgesWorkedPct: nudges.length ? Math.round((worked / nudges.length) * 100) : null,
     silentOutSec: silentOut,
@@ -225,4 +250,10 @@ export function score(lines, zones, total) {
     contradictions: contradicting.length,
     contradicting: contradicting.map((l) => ({ t: l.t, text: l.text, why: contradiction(l) })),
   };
+}
+
+/** Share in the band of the seconds settledZone counts. @param {Array<string|null>|null} settled */
+function settledPct(settled) {
+  const counted = (settled ?? []).filter((z) => z && z !== 'stopped');
+  return counted.length ? Math.round((counted.filter((z) => z === 'in').length / counted.length) * 100) : null;
 }

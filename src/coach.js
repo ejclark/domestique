@@ -16,6 +16,20 @@
  * - rolling again -> a short ease-back-in period before corrections resume
  * Easier and Harder taps shift the band by one step.
  *
+ * Heart rate lags the effort: "It takes 90-120 seconds for your Heart Rate
+ * to respond to a given effort" (TrainerRoad, Power vs Heart Rate), and in an
+ * interval it may not reach its range at all early on (Coggan's levels 4 and
+ * 5, TrainingPeaks power-training-levels). So by heart rate the coach steers
+ * an interval by feel and time (the screen says how hard it should feel,
+ * instructions.js) and uses heart rate as a lag-aware guide with a ceiling:
+ * - heart rate still heading for the band is the rider doing their part:
+ *   no nudge, however long it takes (settling): climbing to an interval's
+ *   band, or falling through a rest when there's no power to judge it by
+ * - in a rest, a rider already at recovery power (under 55% of FTP, Coggan
+ *   level 1) is resting right: heart rate over the ceiling is still coming
+ *   down, and isn't theirs to fix
+ * - a repeated nudge says what to do ("Drop two gears."), not the same words
+ *
  * For power, a nudge also says how: a cadence to spin at, or the resistance
  * (fix.js's rule, said as a target cadence rather than rpm faster or slower).
  *
@@ -41,7 +55,9 @@ const DEFAULTS = {
   minGap: { hr: 3, power: 8 }, // a miss smaller than this isn't worth a word
   closing: 0.75, // gap down to this share of the last nudge's = they're on it
   backInGapMs: 15000,
-  settleMs: 90000, // heart rate can take this long to follow a new band
+  settleMs: 90000, // heart rate can take this long to follow a new band: 90-120 s to answer an effort (TrainerRoad, Power vs Heart Rate)
+  closingBpm: 2, // heart rate this much nearer the band than 15 s ago is still on its way (settling)
+  restShare: 0.55, // recovery power: under 55% of FTP, Coggan level 1 (TrainingPeaks power-training-levels)
 };
 
 export class Coach {
@@ -72,6 +88,8 @@ export class Coach {
     this.bandAt = null; // when the band last moved: heart rate needs time to follow
     this.settling = false;
     this.trail = []; // the coached value over the last few seconds
+    this.longTrail = []; // and over the last 15 s, for heart rate still on its way to the band
+    this.watts = null;
     this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, belowMs: 0, aboveMs: 0, stops: 0 };
   }
 
@@ -132,10 +150,17 @@ export class Coach {
    */
   isSettling(now, zone, v) {
     if (this.mode !== 'hr' || (zone !== 'below' && zone !== 'above') || v === null) return false;
-    if (this.bandAt === null || now - this.bandAt > this.opts.settleMs) return false;
     const was = this.trail[0];
+    const toward = was !== undefined && (zone === 'above' ? v < was : v > was); // over the last 5 s
+    const long = this.longTrail[0];
+    // closing on the band over 5 s and by 2+ bpm over 15 s (a trend, not one drop) is on its way, however
+    // long since the band moved: heart rate still climbing to an interval's band (a "pick it up" now makes
+    // the rider overcook it), or falling through a rest with no power to judge it by (resting() does, with)
+    const onItsWay = zone === 'below' || (this.ceilingOnly && !Number.isFinite(this.watts));
+    if (onItsWay && toward && this.longTrail.length >= 16 && (zone === 'above' ? long - v : v - long) >= this.opts.closingBpm) return true;
+    if (this.bandAt === null || now - this.bandAt > this.opts.settleMs) return false;
     if (was === undefined) return true; // no reading yet (ride start): give it time
-    return zone === 'above' ? v < was : v > was;
+    return toward;
   }
 
   /**
@@ -162,10 +187,14 @@ export class Coach {
     const dt = this.lastNow === null ? 0 : Math.min(now - this.lastNow, 5000);
     this.lastNow = now;
     this.rpm = live.rpm ?? null;
+    this.watts = live.watts ?? null;
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
-    if (v !== null && v !== undefined) this.trail = [...this.trail, v].slice(-6); // this reading and ~5 s back
+    if (v !== null && v !== undefined) {
+      this.trail = [...this.trail, v].slice(-6); // this reading and ~5 s back
+      this.longTrail = [...this.longTrail, v].slice(-16); // and 15 s back
+    }
     // judged on the same readings the screen draws from (app.js asks again after the step), so a
     // nudge never plays over a screen that says "coming down"
     this.settling = this.isSettling(now, zone, v);
@@ -272,7 +301,10 @@ export class Coach {
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
     if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
-    if (this.phase !== 'rolling' || zone === null || this.settling) {
+    // resting right: heart rate over the ceiling is still coming down, nothing to fix, so the out-of-band
+    // clock starts over (as for settling) and a blip of power later waits its own 30 s
+    const resting = zone === 'above' && this.ceilingOnly && this.resting();
+    if (this.phase !== 'rolling' || zone === null || this.settling || resting) {
       this.outSince = null;
       return null;
     }
@@ -301,12 +333,25 @@ export class Coach {
       this.gapAtCue = by;
       return null;
     }
+    const again = this.corrected && zone === this.cueZone; // told once, and the gap isn't closing
     this.corrected = true;
     this.gapAtCue = by;
     this.cueZone = zone;
     this.dir = zone === 'below' ? 'up' : 'down';
     const how = this.mode === 'power' ? cadenceTarget(v, this.rpm, this.low, this.high) : '';
-    return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high)}${how ? ` ${how}` : ''}`;
+    return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high, again)}${how ? ` ${how}` : ''}`;
+  }
+
+  /**
+   * By heart rate in a rest: is the rider already at recovery power (under
+   * 55% of FTP, Coggan level 1, as zones.js POWER_ZONES)? Then a heart rate over the ceiling is the
+   * last effort wearing off, not theirs to fix. False with no power reading
+   * or no FTP.
+   */
+  resting() {
+    const ftp = this.anchors?.power;
+    // a share, as zones.js reads levels (level 1 is under 0.55 of FTP), so 110 W on 200 W is level 2
+    return this.mode === 'hr' && Number.isFinite(this.watts) && ftp > 0 && this.watts / ftp < this.opts.restShare;
   }
 
   /** @returns {string} short line for the periodic status cue */
@@ -315,7 +360,9 @@ export class Coach {
     const mins = Math.round(this.totals.inBandMs / 60000);
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
-    const where = nudged ? '' : ({ in: 'In your band', below: 'Under your band', above: 'Over your band' }[this.zone] ?? '');
+    // names what it judges: on a power ride "In your band" over a heart rate of 186 read as the heart rate (ho-11)
+    const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
+    const where = nudged ? '' : ({ in: `${what} in your band`, below: `${what} under your band`, above: `${what} over your band` }[this.zone] ?? '');
     const time = mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : '';
     return [where && `${where}.`, time].filter(Boolean).join(' ');
   }
@@ -347,9 +394,13 @@ export function cadenceTarget(watts, rpm, low, high) {
  * @param {'below'|'above'} zone
  * @param {number} by how far outside the band (kept for callers; the words don't say it)
  * @param {number} edge the band edge crossed (low when below, high when above)
+ * @param {boolean} [again] a repeat on the same side: heart rate says what to do, a gear, not the same words
  * @returns {string} e.g. "Ease under 110 watts." or "Heart rate over 160. Ease off."
  */
-export function correctionText(mode, zone, by, edge) {
-  if (mode === 'hr') return zone === 'below' ? `Heart rate under ${edge}. Pick it up.` : `Heart rate over ${edge}. Ease off.`;
+export function correctionText(mode, zone, by, edge, again = false) {
+  if (mode === 'hr') {
+    if (zone === 'below') return `Heart rate under ${edge}. ${again ? 'Add a gear.' : 'Pick it up.'}`;
+    return `Heart rate over ${edge}. ${again ? 'Drop two gears.' : 'Ease off.'}`;
+  }
   return zone === 'below' ? `Push above ${edge} watts.` : `Ease under ${edge} watts.`;
 }
