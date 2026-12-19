@@ -93,6 +93,14 @@ console.log(`\n**App read:** ok ${yes(app.ok)}; FTP present ${yes(app.ftp)}; FTP
 console.log(`**Power curve:** window ${app.curve?.window ?? 'none'}; lengths read ${app.curve?.bests?.length ?? 0} of 8`);
 console.log(`**Rides counted by the app:** recent ${r.recent ?? 0}, via Strava only ${r.strava ?? 0}, with power ${r.power ?? 0}, Garmin+Strava duplicates ${r.dupes ?? 0}`);
 console.log(`**Activities in the last year, by source:** ${JSON.stringify(bySource)}`);
+// Strength sessions (for easing ride targets after leg days): counts by type and which fields they carry, never values.
+const byType = {};
+for (const a of list) byType[a?.type ?? 'none'] = (byType[a?.type ?? 'none'] ?? 0) + 1;
+const strength = list.filter((a) => /weight|strength/i.test(a?.type ?? ''));
+const sFields = {};
+for (const a of strength) for (const [k, v] of Object.entries(a)) if (v !== null && v !== '' && v !== false) sFields[k] = (sFields[k] ?? 0) + 1;
+console.log(`**Activities in the last year, by type:** ${JSON.stringify(byType)}`);
+console.log(`**Strength sessions:** ${strength.length}; fields they carry (count): ${JSON.stringify(sFields)}`);
 console.log(`**By month and source:** ${JSON.stringify(byMonth)}`);
 console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
 console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
