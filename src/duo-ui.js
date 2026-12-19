@@ -2,7 +2,7 @@
  * Group ride panel: every rider's three pillars in one small table under
  * the Focus dial, so you can see at a glance who is working how hard.
  *
- *             Power        HR     Cadence
+ *             ⚡%FTP       ♥%MAX   RPM
  *   ▲ You     104%  Z4    87%     92
  *   ▲ Alex    110%  Z5    89%     88
  *
@@ -22,6 +22,15 @@
  */
 
 import { rows, together } from './duo.js';
+
+/**
+ * What the shares are a percent of (F-65: riders guessed). The column heads
+ * say it in the short form cyclists know (%FTP, %max beside the heart icon),
+ * short enough for the phone's columns; the panel's label says it in full.
+ */
+export const DUO_LABEL = "Group ride riders: power as % of each rider's own FTP, heart rate as % of their own max";
+/** Column heads, in order; the icons (icons.css) mark power, heart rate and cadence. */
+export const DUO_HEAD = ['Riders', '%FTP', '%max', 'RPM'];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -64,8 +73,9 @@ export function renderDuo(room, now = Date.now()) {
   el.hidden = list.length < 2;
   el.dataset.together = String(t.all);
   const yours = list.find((r) => r.you)?.zone ?? -1;
-  el.setAttribute?.('aria-label', `Group ride riders${t.text ? `. ${t.text}` : ''}`);
-  const html = `<div class="duo-h"><span>Riders</span><span>Power</span><span>HR</span><span>RPM</span></div>`
+  el.setAttribute?.('aria-label', `${DUO_LABEL}${t.text ? `. ${t.text}` : ''}`);
+  const [who, pw, hr, rpm] = DUO_HEAD;
+  const html = `<div class="duo-h"><span>${who}</span><span title="Power, % of each rider's own FTP">${pw}</span><span title="Heart rate, % of each rider's own max">${hr}</span><span>${rpm}</span></div>`
     + list.map((r) => rowHtml(r, yours)).join('');
   if (html === sig) return;
   sig = html;

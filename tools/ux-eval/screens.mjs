@@ -44,7 +44,7 @@ import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
 import { clock } from '../../src/zones.js';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
-import { rowHtml } from '../../src/duo-ui.js';
+import { rowHtml, DUO_LABEL, DUO_HEAD } from '../../src/duo-ui.js';
 import { createPartner, stepPartner } from '../../src/partner.js';
 import { FRIEND } from '../../src/link-sim.js';
 import { seeded } from '../replay/riders.mjs';
@@ -82,7 +82,9 @@ function duoText(room, now) {
     .join('')
     .replace(/<em data-match="(same|off)">([^<]*)<\/em>/g, (m, k, z) => `<em>${z} (${k === 'same' ? 'lime' : 'amber'})</em>`)
     .replace(/<\/span>/g, '</span> ');
-  return `[Group ride riders]\nRiders   Power   HR   RPM\n${htmlToText(html)}`;
+  // the heads as the screen reads them, each icon named (power, heart rate)
+  const [who, pw, hr, rpm] = DUO_HEAD;
+  return `[${DUO_LABEL}]\n${who}   Power ${pw}   HR ${hr}   ${rpm}\n${htmlToText(html)}`;
 }
 
 /**

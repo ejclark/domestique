@@ -125,13 +125,13 @@
   <!-- The first question (start-steps.js sets body[data-entry]; ADR 0012). A first visit
        ("choose") sees only this: try it now, or set up my bike. After either, or for a
        returning rider, the two answers shrink to the practice row and the setup shows.
-       Show me (show.js) plays a 2-minute guided ride; Simulate plays any workout. -->
+       Show me (show.js) plays about 2 minutes of the quick workout (SHOW_SEC); Simulate plays any workout. -->
   <section id="fork" class="show setup-only" aria-label="Start here">
     <h2 class="fork-q">What would you like to do?</h2>
-    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a 2-minute guided ride with the voice coach · no sensors or bike needed</small></button>
+    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed</small></button>
     <button id="setup-bike" class="fork-go"><b>Set up my bike</b><small>Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.</small></button>
     <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout and watch it play, sped up.</small></div>
-    <p class="show-why">Both are practice rides on made-up sensor data. Practice rides are not saved to your history.</p>
+    <p class="show-why">Show me a ride and Simulate any workout are practice rides on made-up sensor data. Practice rides are not saved to your history.</p>
   </section>
   <p id="show-note" class="show-note" aria-live="polite"></p>
   <p class="sim-note setup-only">Simulating: the sensors are played for you, so you can watch any workout and setting ride. Nothing is saved.</p>
@@ -201,7 +201,7 @@
         <div class="meta"><div class="mchips"><span><b id="m-dist">--</b><small id="m-dist-k">miles</small></span><span><b id="m-avgmph">--</b><small id="m-avgmph-k">avg mph</small></span></div></div>
       </div>
       <!-- Group ride: every rider's pillars, under the dial (duo-ui.js) -->
-      <div id="duo" class="duo" hidden aria-label="Group ride riders"></div>
+      <div id="duo" class="duo" hidden aria-label="Group ride riders: power as % of each rider's own FTP, heart rate as % of their own max"></div>
       <!-- Output: power is cadence times resistance, as an equation and a map -->
       <div id="tile-out" class="tile tile-out" title="Power comes from cadence and how hard you push on the pedals (turning force at the crank)">
         <div class="om-eq" aria-label="Cadence at a turning force makes your power"><span><b id="om-rpm">--</b><small>rpm</small></span><i>at</i><span><b id="om-nm">--</b><small>force <span class="u">N·m</span></small></span><i>makes</i><span class="om-pw"><b id="om-w">--</b><small>watts</small></span></div>
@@ -331,7 +331,7 @@
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
     <details class="settings history-box">
       <summary>Past rides</summary>
-      <p id="history-empty" class="hint">Each ride lands here when you stop. Simulated rides and test presses under a minute don't.</p>
+      <p id="history-empty" class="hint">Each ride lands here when you stop. Practice rides (Show me a ride, Simulate) and test presses under a minute don't.</p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
     </details>

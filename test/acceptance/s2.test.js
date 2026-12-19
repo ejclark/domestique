@@ -25,7 +25,7 @@ test('Q1 "I have no sensors. Is there one obvious tap to see what this does?" A 
   assert.ok(at > 0, 'a show-ride button');
   assert.ok(at < html.indexOf('id="preflight"'), 'above the setup (ADR 0012: the first answer on a first visit)');
   const label = /<button id="show-ride"[^>]*>([\s\S]*?)<\/button>/.exec(html)[1].replace(/<[^>]+>/g, ' ');
-  assert.match(label, /2-minute/);
+  assert.match(label, /about 2 minutes/); // the show plays SHOW_SEC (2:10), not the quick plan's 3:20
   assert.match(label, /no sensors/i);
   assert.match(html, /<script type="module" src="src\/show\.js/);
 });

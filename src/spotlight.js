@@ -17,6 +17,7 @@ import { flash } from './fx.js';
 import { bandOf } from './plan.js';
 import { feelCue, HR_SHORT_SEC } from './instructions.js';
 import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.js';
+import { driftLine, DRIFT_ACT } from './zone-style.js';
 
 export { nearMaxBpm } from './heart-guard.js';
 
@@ -195,9 +196,12 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   const drift = snap?.driftPct;
   // drift is heart rate against power: stale the moment either sensor is lost (ho-08)
   const blind = lost.includes('hr') || lost.includes('power');
-  if (!blind && drift !== null && drift !== undefined && drift >= 5) {
-    // by heart rate the rider holds heart rate and lets power move, so "same power" isn't true (H11)
-    const text = mode === 'hr' ? `Power fading ${drift.toFixed(1)}% at the same heart rate` : `Heart rate drifting ${drift.toFixed(1)}%`;
+  if (!blind && drift !== null && drift !== undefined && drift >= DRIFT_ACT) {
+    // one drift, said one way everywhere: the Check line is Focus's drift line word for word (F-64: "power
+    // fading at the same heart rate" beside "heart rate +N% at the same power" read as a contradiction).
+    // Drift is heart rate per watt, second half against first, so "heart rate up at the same power" holds in
+    // both modes; driftWhy (a tap away on Focus) says what it means and that drinking slows it
+    const text = driftLine(drift);
     items.push({ key: 'drift', target: 'fat-drift', tone: drift >= 10 ? 'bad' : 'warn', text });
   }
   const pedaling = active && live.watts !== null && live.watts > PEDALING_W;
@@ -228,7 +232,6 @@ export function spokenFor(item, live, snap) {
     const pct = snap?.driftPct;
     const by = Number.isFinite(pct) ? ` ${Math.round(pct)} percent` : '';
     // against what (metrics.js: second half against first) and the action, as the screen line says
-    if (item.text?.startsWith('Power fading')) return `Power down${by} at the same heart rate as the first half of the ride. Likely heat or thirst: drink.`;
     return `Heart rate up${by} at the same power as the first half of the ride. Likely heat or thirst: drink.`;
   }
   if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
@@ -302,7 +305,7 @@ export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, 
  * The status line's words: the top item whole, then any others by name
  * (heuristic review H26: a bare "+1" told the rider there was more without
  * saying what). Each other item is named by its words before a colon, first
- * letter lowered: "Heart rate over your band · also heart rate drifting 6.2%".
+ * letter lowered: "Heart rate over your band · also drink" (the drift line, "Drink: heart rate +6% at the same power").
  * @param {ReturnType<typeof watchItems>} items
  * @param {string} [idle] what the line says when nothing needs watching
  */
