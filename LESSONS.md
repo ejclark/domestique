@@ -46,3 +46,6 @@ The drift fix checked only renderRide calls, but renderFatigue is what sets drif
 
 ## A first value isn't a record
 The summary called every length a "new record" on a first ride (5 at once), which cheapens the word. A record now needs an earlier best to beat; the first ride says its bests are saved.
+
+## Features checked one at a time hid a severity 4 all night
+Ten features each passed their own live check, but only a whole-app test with a new rider found the heart-rate guide sending them to push harder on short intervals. Run the full method (key, blind riders, heuristics, sensei) after every few features, not only per change.
