@@ -81,7 +81,7 @@ export function zoneStripes(m, anchor, [lo, hi], y, x0, x1, lit = -1, barX = x1 
     if (b <= a) return '';
     const top = y(b).toFixed(1);
     const h = (y(a) - y(b)).toFixed(1);
-    const bar = `<rect class="zbar" data-m="${m}" data-z="${i + 1}" x="${barX.toFixed(1)}" y="${top}" width="4" height="${h}"/>`;
+    const bar = `<rect class="zscale" data-m="${m}" data-z="${i + 1}" x="${barX.toFixed(1)}" y="${top}" width="4" height="${h}"/>`;
     const band = i === lit ? `<rect class="zs" data-m="${m}" data-z="${i + 1}" data-lit="true" x="${x0.toFixed(1)}" y="${top}" width="${(x1 - x0).toFixed(1)}" height="${h}"/>` : '';
     return band + bar;
   }).join('');
