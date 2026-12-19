@@ -31,6 +31,7 @@ import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
 import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
+import { applyHrThreshold } from './zones.js';
 import { rideSummary, summaryHtml, loadBests, saveBests } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -306,6 +307,7 @@ function showEffort(zone = null) {
 function setupCoach() {
   coach = loadCoach(localStorage);
   const changed = () => {
+    applyHrThreshold(coach.anchors.lthr, coach.anchors.hr); // heart-rate zones follow threshold heart rate when set
     saveCoach(localStorage, coach);
     showCoachSettings(coach);
     chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr);

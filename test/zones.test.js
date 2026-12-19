@@ -46,3 +46,17 @@ test('zone dial spans -135 to 135 degrees and clamps', () => {
   assert.match(ringArc(-105, 105), / 0 1 1 /);
 });
 
+
+test('heart-rate zones follow threshold heart rate when the rider knows it', async () => {
+  const { applyHrThreshold, HR_ZONES, zoneIndex } = await import('../src/zones.js');
+  // Eric: 173-175 bpm held for 90 minutes; pulls back at 180-185
+  assert.equal(applyHrThreshold(173, 190), true);
+  assert.equal(zoneIndex(174, 190, HR_ZONES), 3); // Z4 threshold, not Z5
+  assert.equal(zoneIndex(182, 190, HR_ZONES), 3);
+  assert.equal(zoneIndex(185, 190, HR_ZONES), 4);
+  assert.equal(zoneIndex(140, 190, HR_ZONES), 1); // under 84% of 173
+  // cleared: back to % of max
+  assert.equal(applyHrThreshold(0, 190), false);
+  assert.equal(zoneIndex(174, 190, HR_ZONES), 4);
+  assert.deepEqual(HR_ZONES.map((z) => z.hi), [0.6, 0.7, 0.8, 0.9, Infinity]);
+});

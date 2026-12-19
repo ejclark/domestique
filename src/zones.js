@@ -23,6 +23,30 @@ export const HR_ZONES = [
   { key: 'z5', name: 'Max', lo: 0.9, hi: Infinity },
 ];
 
+/** Heart-rate zones as % of max: Garmin's default (sources.js hr-zones). */
+const HR_BY_MAX = HR_ZONES.map((z) => ({ ...z }));
+/** Coggan's heart-rate levels as shares of threshold heart rate: level 1 under 68%, 2 to 83%, 3 to 94%, 4 to 105% (sources.js power-levels). */
+export const HR_BY_THRESHOLD = [0.68, 0.84, 0.95, 1.06];
+
+/**
+ * Anchor heart-rate zones on threshold heart rate when the rider knows it
+ * (Eric, Dec 19: 173 bpm held for 90 minutes read as "near your max" on the
+ * %-of-max zones). The zones stay fractions of max heart rate, so every view
+ * that draws them keeps working; only their edges move. With no threshold,
+ * the %-of-max zones come back.
+ * @param {number|null|undefined} lthr threshold heart rate, bpm
+ * @param {number} maxHr
+ */
+export function applyHrThreshold(lthr, maxHr) {
+  const use = Number(lthr) >= 80 && Number(maxHr) > Number(lthr);
+  const edges = use ? HR_BY_THRESHOLD.map((f) => Math.min(0.99, (f * lthr) / maxHr)) : HR_BY_MAX.slice(0, -1).map((z) => z.hi);
+  HR_ZONES.forEach((z, i) => {
+    z.lo = i === 0 ? 0 : edges[i - 1];
+    z.hi = i === HR_ZONES.length - 1 ? Infinity : edges[i];
+  });
+  return use;
+}
+
 /** Power zones, as fractions of FTP. @type {Zone[]} */
 export const POWER_ZONES = [
   { key: 'z1', name: 'Recovery', lo: 0, hi: 0.55 },

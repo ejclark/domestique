@@ -123,6 +123,7 @@ export function showCoachSettings(coach) {
   $('band-high').value = coach.high;
   $('band-unit').textContent = coach.mode === 'hr' ? 'bpm' : 'watts';
   $('max-hr').value = coach.anchors.hr;
+  $('lthr').value = coach.anchors.lthr || '';
   $('ftp').value = coach.anchors.power;
 }
 
@@ -158,6 +159,11 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
       onChange();
     });
   }
+  $('lthr').addEventListener('change', () => {
+    const v = Number($('lthr').value);
+    coach.anchors.lthr = v >= 80 ? v : 0; // empty clears it: zones go back to max heart rate
+    onChange();
+  });
   for (const [id, mode] of [['max-hr', 'hr'], ['ftp', 'power']]) {
     $(id).addEventListener('change', () => {
       const v = Number($(id).value);
