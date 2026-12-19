@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ecd0c4e",
+    "at": "2026-12-19T23:00:54.936Z",
+    "run": "50551049949",
+    "note": "Log the UX research review of 75d0cb4 and its open re-test (P-211). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "544b5ea",
     "at": "2026-12-19T23:00:19.608Z",
     "run": "50550955248",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:29:11.094Z",
     "run": "50547939105",
     "note": "Round 4 engine: clearer EZ-bar loads, lighter presses, no anchor needed. Look at screens: stopped, strength."
-  },
-  {
-    "sha": "7b8902a",
-    "at": "2026-12-19T22:23:18.679Z",
-    "run": "50547391467",
-    "note": "Log the security-privacy review of 06c2277's ledger rows. Nothing to rate: docs/test/tooling only."
   }
 ]
