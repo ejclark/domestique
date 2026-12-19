@@ -68,18 +68,21 @@ test('a new rider can tell every number apart, whatever the numbers', () => {
   }
 });
 
-test('only the coached metric gets a filled action pill; the other shows where it sits against its guide', () => {
+test('only the coached metric says how far and which way; the other says where it sits against its guide', () => {
   const ahead = { power: [{ s0: 0, s1: 60, lo: 212, hi: 240 }], hr: [{ s0: 0, s1: 60, lo: 162, hi: 181 }] };
   const live = { watts: 228, hr: 150, rpm: 95 };
   const power = traceSvg({ live, history: [], now: 0, ftp: 200, maxHr: 190, ahead, lead: 'power' }).svg;
   assert.equal((power.match(/data-coached="true"/g) ?? []).length, 1);
   assert.match(power, /data-m="power" data-dir="ok" data-coached="true"/);
-  assert.match(power, /ON TARGET/);
+  assert.match(power, /on target/);
   assert.match(power, /data-m="hr" data-dir="up" data-coached="false"/);
-  assert.match(power, /BELOW GUIDE/);
+  assert.match(power, /below guide/);
   const hr = traceSvg({ live, history: [], now: 0, ftp: 200, maxHr: 190, ahead, lead: 'hr' }).svg;
   assert.match(hr, /data-m="hr" data-dir="up" data-coached="true"/);
-  assert.match(hr, /PUSH/);
+  assert.match(hr, /\u25B2 12 bpm under target/); // 162 - 150
+  const history = [{ t: -1000, watts: 228, hr: 150, rpm: 95, band: { hr: [162, 181] } }, { t: 0, watts: 228, hr: 150, rpm: 95, band: { hr: [162, 181] } }];
+  const withLine = traceSvg({ live, history, now: 0, ftp: 200, maxHr: 190, ahead, lead: 'hr' }).svg;
+  assert.match(withLine, /class="tr-nudge" data-dir="up"/); // and an arrow in the lane, from your line toward the corridor
 });
 
 test('no readings yet: dashes, no lines, no arrows', () => {

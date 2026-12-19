@@ -166,18 +166,20 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     }
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
-    // State under the number, as a pill a rider can read at a glance: filled lime or
-    // amber for the metric being coached, an outline for the other (a guide only).
+    // State under the number (Eric, Dec 19: the shouting PUSH pill worked but felt primitive).
+    // Now one calm line in sentence case that says how far and which way ("▲ 12 W under target"),
+    // coloured by state, and an arrow in the lane from your line to the corridor. Voice says the words.
     const dir = direction(v, nowBand[m]);
     if (dir && (m === 'power' || m === 'hr')) {
       const coached = m === lead;
+      const b = nowBand[m];
+      const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
+      const u = m === 'power' ? 'W' : 'bpm';
       const word = coached
-        ? { up: '\u25B2 PUSH', down: '\u25BC EASE OFF', ok: '\u2713 ON TARGET' }[dir]
-        : { up: 'BELOW GUIDE', down: 'ABOVE GUIDE', ok: 'IN GUIDE' }[dir];
-      const said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word.toLowerCase()}`;
-      const pw = word.length * 7.4 + 16;
-      const fill = coached ? (dir === 'ok' ? OK : ACT) : 'none';
-      parts.push(`<g class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}"><title>${said}</title><rect x="${x}" y="82" width="${f1(pw)}" height="18" rx="9" fill="${fill}"/><text x="${f1(x + pw / 2)}" y="95" font-size="11" text-anchor="middle">${word}</text></g>`);
+        ? { up: `\u25B2 ${gap} ${u} under target`, down: `\u25BC ${gap} ${u} over target`, ok: '\u2713 on target' }[dir]
+        : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
+      const said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${x}" y="96" font-size="13"><title>${said}</title>${word}</text>`);
     }
   }
 
@@ -224,6 +226,18 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       parts.push(`<polyline class="tr-line" data-m="${m}" data-role="graphic" points="${pts.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ')}" stroke="${COLOR[m]}"/>`);
       const [lx, ly] = pts[pts.length - 1];
       parts.push(`<circle class="tr-tip" data-m="${m}" cx="${f1(lx)}" cy="${f1(ly)}" r="3.5" fill="${COLOR[m]}"/>`);
+      const band = nowBand[m];
+      const v = live[KEY[m]];
+      const d = m === lead ? direction(v, band) : null;
+      if (d === 'up' || d === 'down') {
+        // the way to go, drawn where the eye already is: from you toward the corridor's near edge
+        const ey = yAt(m, d === 'up' ? band[0] : band[1], sc);
+        if (Math.abs(ey - ly) > 6) {
+          const tip = d === 'up' ? ey + 2 : ey - 2;
+          const s1 = d === 'up' ? 1 : -1;
+          parts.push(`<g class="tr-nudge" data-dir="${d}"><line x1="${f1(lx + 9)}" x2="${f1(lx + 9)}" y1="${f1(ly)}" y2="${f1(tip + s1 * 4)}"/><path d="M${f1(lx + 5)},${f1(tip + s1 * 6)} L${f1(lx + 9)},${f1(tip)} L${f1(lx + 13)},${f1(tip + s1 * 6)}"/></g>`);
+        }
+      }
     }
   }
 

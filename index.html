@@ -148,7 +148,7 @@
     <section id="session" class="session mchips ride-only" aria-label="This ride so far">
       <span class="reserve"><b id="m-hold">--</b><small>can hold this power</small><span id="tank" class="tank" role="img" aria-label="Reserve above FTP"><i></i></span><i id="m-reserve" class="sr"></i></span>
       <span class="load" title="Training load so far. An hour flat out at FTP scores 100."><b id="m-tss">--</b><small id="m-load">training load</small><small class="sub">1 h at FTP = 100</small><span id="load-bar" class="load-bar" role="img" aria-label="Training load out of 100"><i></i></span></span>
-      <span title="How hard the whole ride has been, against your FTP."><b id="m-if">--</b><small>whole ride, % FTP</small></span>
+      <span title="How hard the whole ride has been, against your FTP."><b id="m-if">--</b><small>ride so far, % of FTP</small></span>
       <span class="vo2" title="Time at 106% of FTP or more, the effort that builds VO2 max."><b id="m-vo2">0:00</b><small>time above 106% FTP<em id="m-vo2-last"></em></small></span>
       <span><b id="m-breath">--</b><small>breaths per min, est.</small></span>
     </section>
@@ -187,10 +187,10 @@
     <!-- This ride and Fatigue, compact while riding -->
     <section class="mini ride-only">
       <div class="stat"><span id="ride-band" class="v">--</span><span id="ride-zonebar" class="zonebar" aria-hidden="true"></span><span class="k">time in target</span></div>
-      <div class="stat"><span id="ride-np" class="v">--</span><span class="k">weighted avg W</span></div>
-      <div class="stat"><span id="ride-kj" class="v">--</span><span class="k">kJ</span></div>
-      <div class="stat"><span id="fat-drift" class="v">--</span><span class="k">HR drift, from 10 min</span></div>
-      <div class="stat"><span id="fat-balance" class="v">--</span><span class="k">L / R %</span></div>
+      <div class="stat"><span id="ride-np" class="v">--</span><span class="k">average power, weighted</span></div>
+      <div class="stat"><span id="ride-kj" class="v">--</span><span class="k">energy, kJ</span></div>
+      <div class="stat"><span id="fat-drift" class="v">--</span><span class="k">heart rate creep, same power</span></div>
+      <div class="stat"><span id="fat-balance" class="v">--</span><span class="k">left / right legs, %</span></div>
       <div class="stat"><span id="ride-time" class="v">0:00</span><span class="k">moving</span></div>
     </section>
 
