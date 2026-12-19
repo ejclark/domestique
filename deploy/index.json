@@ -1,5 +1,11 @@
 [
   {
+    "sha": "91e949b",
+    "at": "2026-12-19T20:25:41.812Z",
+    "run": "50535554856",
+    "note": "Add front view, from-above inset and figure scale to technique cards. Look at screens: stopped."
+  },
+  {
     "sha": "ab815b4",
     "at": "2026-12-19T20:19:20.518Z",
     "run": "50534934407",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:57:48.492Z",
     "run": "50532747227",
     "note": "Log 2 sparks from the today-first strength screen (P-87, P-88). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "02cabfe",
-    "at": "2026-12-19T19:57:10.266Z",
-    "run": "50532689900",
-    "note": "Draw overhead triceps, floor press and EZ floor press cards. Look at screens: stopped."
   }
 ]
