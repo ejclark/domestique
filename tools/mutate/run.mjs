@@ -60,6 +60,8 @@ lines.forEach((line, i) => {
     }
     return inTpl && depth === 0 ? ' ' : ch;
   }).join('');
+  // and a trailing // comment (quotes and templates are blank by now, so a URL in a string can't trip this)
+  code = code.replace(/\/\/.*$/, (m) => ' '.repeat(m.length));
   for (const [re, rep] of OPS) {
     for (const m of code.matchAll(new RegExp(re.source, 'g'))) {
       const swap = typeof rep === 'function' ? rep(m[0]) : rep;

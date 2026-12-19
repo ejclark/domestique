@@ -43,6 +43,10 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/estimating-training-stress-score-tss/',
     note: "Friel's table of TSS an hour by heart rate zone (zone 1 30, zone 2 50 to 60, zone 3 70, zone 4 80, zone 5a 100, 5b 120, 5c 140), and that a workout over an hour can't average 100 an hour.",
   },
+  'fit-activity': {
+    url: 'https://www.npmjs.com/package/@garmin/fitsdk',
+    note: "Garmin's FIT SDK: an activity file is file id, timer events, per-second records, laps, one session and one activity message; each export was decoded with the SDK's own decoder, which passed its integrity check.",
+  },
   'friel-hr-zones': {
     url: 'https://www.trainingpeaks.com/learn/articles/joe-friel-s-quick-guide-to-setting-zones/',
     note: "Friel's cycling heart rate zones as a share of threshold heart rate: under 81%, 81 to 89, 90 to 93, 94 to 99, 100 to 102, 103 to 106, over 106.",

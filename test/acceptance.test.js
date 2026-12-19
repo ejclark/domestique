@@ -62,3 +62,31 @@ test('Q: A simulated ride never lands in my history', async () => {
   assert.equal(shouldKeep({ demo: false, movingMs: 30000 }), false); // under a minute: a test press, not a ride
   assert.equal(shouldKeep({ demo: false, movingMs: 600000 }), true);
 });
+
+test('Q: Can I put tonight\u2019s ride into Garmin Connect and Strava, with my two laps?', async () => {
+  const { rideToFit } = await import('../src/fit-write.js');
+  const { parseFit } = await import('../src/fit.js');
+  const t0 = Date.UTC(2026, 11, 19, 1, 0, 0);
+  // 20 minutes: 10 at 150 W, 10 at 230 W, one Lap tap between them
+  const samples = Array.from({ length: 1200 }, (_, i) => ({ t: t0 + i * 1000, watts: i < 600 ? 150 : 230, hr: i < 600 ? 130 : 165, rpm: 88, mph: 18 }));
+  const events = [{ t: t0, type: 'ride-start' }, { t: t0 + 600000, type: 'lap', ms: 600000 }];
+  const fit = parseFit(rideToFit({ samples, events, movingMs: 1200000 }).buffer);
+  assert.equal(fit.sport, 'indoor cycling'); // Strava files it as an indoor ride
+  assert.equal(fit.start, t0);
+  assert.equal(fit.records.length, 1200); // every second's numbers
+  assert.deepEqual(fit.records[700], { t: fit.records[0].t + 700, hr: 165, watts: 230, rpm: 88 });
+  assert.equal(fit.laps.length, 2);
+  assert.deepEqual(fit.laps.map((l) => [l.watts, l.hr, l.minutes]), [[150, 130, 10], [230, 165, 10]]);
+  assert.equal(fit.crcOk, true); // Garmin Connect refuses a file whose check digits are wrong
+});
+
+test('Q: A ride with no Lap taps still exports as one lap, and a dropout second stays empty', async () => {
+  const { rideToFit } = await import('../src/fit-write.js');
+  const { parseFit } = await import('../src/fit.js');
+  const samples = Array.from({ length: 120 }, (_, i) => ({ t: 1e12 + i * 1000, watts: i === 50 ? null : 200, hr: null }));
+  const fit = parseFit(rideToFit({ samples, events: [] }).buffer);
+  assert.equal(fit.laps.length, 1);
+  assert.equal(fit.laps[0].watts, 200);
+  assert.equal(fit.laps[0].hr, null);
+  assert.deepEqual(fit.records[50], { t: fit.records[0].t + 50, hr: null, watts: null, rpm: null });
+});

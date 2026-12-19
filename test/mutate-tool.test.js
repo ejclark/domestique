@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const TOOL = new URL('../tools/mutate/run.mjs', import.meta.url).pathname;
-const SRC = "export const big = (x) => x > 10;\nexport const say = (n) => `over ${n > 1 ? 'two' : 'one'} <b>`;\n";
+const SRC = "export const big = (x) => x > 10; // since 1989\nexport const say = (n) => `over ${n > 1 ? 'two' : 'one'} <b>`;\n";
 
 const check = (testBody) => {
   const dir = mkdtempSync(join(tmpdir(), 'mut-'));

@@ -12,14 +12,31 @@
  * using the browser's own deflate.
  */
 
-const MSG = { record: 20, session: 18, zones: 7 };
+const MSG = { record: 20, session: 18, zones: 7, lap: 19 };
 // field numbers inside those messages
 const F = {
-  record: { time: 253, hr: 3, power: 7 },
-  session: { maxHr: 17, ftp: 45 },
+  record: { time: 253, hr: 3, power: 7, cadence: 4 },
+  session: { maxHr: 17, ftp: 45, sport: 5, subSport: 6 },
   zones: { maxHr: 1, ftp: 3 },
+  lap: { elapsed: 7, avgHr: 15, avgPower: 19 },
 };
+const SPORT = { 2: 'cycling' };
+const SUB_SPORT = { 6: 'indoor cycling', 58: 'virtual ride' };
 const FIT_EPOCH = 631065600; // 1989-12-31 in Unix seconds
+
+/** CRC-16 as the FIT protocol defines it (the CRC-16/ARC family). @param {Uint8Array} bytes @param {number} [crc] */
+export function fitCrc(bytes, crc = 0) {
+  const table = [0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400];
+  for (const b of bytes) {
+    let tmp = table[crc & 0xf];
+    crc = (crc >> 4) & 0x0fff;
+    crc = crc ^ tmp ^ table[b & 0xf];
+    tmp = table[crc & 0xf];
+    crc = (crc >> 4) & 0x0fff;
+    crc = crc ^ tmp ^ table[(b >> 4) & 0xf];
+  }
+  return crc;
+}
 
 /**
  * Read one unsigned field value, or null when it holds FIT's "invalid".
@@ -38,7 +55,8 @@ function uint(v, at, size, little) {
 /**
  * Parse a FIT file.
  * @param {ArrayBuffer} buf
- * @returns {{records: {t: number, hr: number|null, watts: number|null}[], settings: {ftp: number|null, maxHr: number|null}, start: number|null}}
+ * @returns {{records: {t: number, hr: number|null, watts: number|null, rpm: number|null}[], settings: {ftp: number|null, maxHr: number|null},
+ *   start: number|null, laps: {watts: number|null, hr: number|null, minutes: number|null}[], sport: string|null, crcOk: boolean|null}}
  */
 export function parseFit(buf) {
   const v = new DataView(buf);
@@ -50,6 +68,8 @@ export function parseFit(buf) {
   const defs = new Map();
   const records = [];
   const settings = { ftp: null, maxHr: null };
+  const laps = [];
+  let sport = null;
   let lastTime = null;
   let at = headerSize;
 
@@ -98,15 +118,21 @@ export function parseFit(buf) {
       }
       if (t === null) continue;
       lastTime = t;
-      records.push({ t, hr: vals[F.record.hr] ?? null, watts: vals[F.record.power] ?? null });
+      records.push({ t, hr: vals[F.record.hr] ?? null, watts: vals[F.record.power] ?? null, rpm: vals[F.record.cadence] ?? null });
     } else if (def.global === MSG.zones) {
       settings.ftp = vals[F.zones.ftp] ?? settings.ftp;
       settings.maxHr = vals[F.zones.maxHr] ?? settings.maxHr;
     } else if (def.global === MSG.session) {
       settings.ftp = settings.ftp ?? vals[F.session.ftp] ?? null;
+      sport = SUB_SPORT[vals[F.session.subSport]] ?? SPORT[vals[F.session.sport]] ?? sport;
+    } else if (def.global === MSG.lap) {
+      const ms = vals[F.lap.elapsed];
+      laps.push({ watts: vals[F.lap.avgPower] ?? null, hr: vals[F.lap.avgHr] ?? null, minutes: ms === null || ms === undefined ? null : Math.round(ms / 6000) / 10 });
     }
   }
-  return { records, settings, start: records.length ? (records[0].t + FIT_EPOCH) * 1000 : null };
+  // the file's own check digits, when it carries them: CRC over everything before them
+  const crcOk = v.byteLength >= end + 2 ? fitCrc(new Uint8Array(buf, 0, end)) === v.getUint16(end, true) : null;
+  return { records, settings, start: records.length ? (records[0].t + FIT_EPOCH) * 1000 : null, laps, sport, crcOk };
 }
 
 /**

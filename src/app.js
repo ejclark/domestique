@@ -37,6 +37,7 @@ import { bandOf } from './plan.js';
 import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
+import { setupFitExport, showExport } from './fit-export.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
@@ -238,6 +239,7 @@ async function openPast(id) {
     renderFatigue(r.snap, 'sum');
   }
   $('sum-note').textContent = '';
+  showExport({ samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
   $('summary').hidden = false;
   $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -357,6 +359,7 @@ function stopRide() {
   const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null });
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
+  showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
   if (pastRides && shouldKeep({ demo: demoRide, movingMs: snap.movingMs })) {
     const startedAt = Date.parse(log.data.startedAt ?? '') || Date.now();
     pastRides
@@ -516,6 +519,7 @@ async function main() {
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
+  setupFitExport(note);
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();
