@@ -164,3 +164,4 @@
 /* Start screen readiness panel (part-adapt.js mountReady) */
 .pt-ready { margin-top: 8px; }
 .pt-why { margin: 8px 0 0; color: var(--text); line-height: 1.45; }
+.pt-cue { font: 800 15px var(--font-num); color: var(--warn); }

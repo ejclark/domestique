@@ -132,11 +132,13 @@ test('"My strap died: does it look like it still works?" A lost live sensor says
   assert.doesNotMatch(draw('gauge.sleep', mockData('missing'), {}), /data-state="lost"/, 'recovery data missing is not a lost sensor');
 });
 
-test('"Under or over: which way do I go?" Live gaps carry the action: push, ease off, spin faster', () => {
-  assert.match(draw('gauge.power', mockData('under'), {}), />17 W under: push</);
-  assert.match(draw('gauge.power', mockData('over'), {}), />38 W over: ease off</);
+test('"Under or over: which way do I go?" Live gauges say what the live zone rows say: which way, then how far', () => {
+  const under = draw('gauge.power', mockData('under'), {});
+  assert.match(under, />below target: go harder</);
+  assert.match(under, /class="pt-cue" data-state="under">\u25B2 17 W more</);
+  assert.match(draw('gauge.power', mockData('over'), {}), />above target: ease off<[\s\S]*\u25BC 38 W less</);
   assert.match(draw('gauge.cadence', mockData('under'), {}), />9 rpm under: spin faster</);
-  assert.match(draw('gauge.power', mockData('on'), {}), />on target</);
+  assert.match(draw('gauge.power', mockData('on'), {}), />on target: hold it</);
 });
 
 test('"Is ▲ 4 W an order?" The trend is hidden by default and comes back only as a pick', () => {
@@ -167,4 +169,13 @@ test('the gallery page deploys: build-site.sh copies parts.html and stamps its a
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test('one vocabulary: the coach bar, the trace pill, the zone rows and the gauges use the same words for the same state', async () => {
+  const { coachedWords } = await import('../../src/state-words.js');
+  const cw = coachedWords({ dir: 'up', gap: 17, unit: 'W' });
+  const gauge = draw('gauge.power', mockData('under'), {});
+  assert.ok(gauge.includes(`>${cw.say}<`) && gauge.includes(cw.pill));
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['src/panels.js', 'src/trace.js', 'src/zone-bars.js']) assert.doesNotMatch(readFileSync(f, 'utf8'), /Under your band|Over your band|In your band'/, f);
 });

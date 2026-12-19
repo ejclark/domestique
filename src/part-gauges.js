@@ -10,10 +10,11 @@
  * Colour jobs (theme.css): metric colour on the number, lime on target,
  * amber outside the band, cyan for the band itself (the plan).
  */
-import { stateOf, stateWords, gapOf } from './parts.js';
+import { stateOf, stateWords, gapOf, round } from './parts.js';
 import { esc, fmt } from './part-atoms.js';
 import { clockDuration } from './format.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
+import { coachedWords } from './state-words.js';
 
 /** Mock states every gauge is shown in (src/part-mock.js). */
 export const GAUGE_STATES = ['on', 'under', 'over', 'missing'];
@@ -35,7 +36,7 @@ export const SPECS = [
     reads: ['live.power', 'live.powerTrend', 'target.power', 'rider.ftp'],
     value: (d) => d.live.power, band: (d) => d.target.power, scale: (d) => [0, Math.round(d.rider.ftp * 1.5)],
     trend: (d) => ({ delta: d.live.powerTrend, unit: 'W', over: '10 s' }),
-    act: { under: 'push', over: 'ease off' }, lost: { what: 'power', fix: 'Check the power meter is awake and paired.' },
+    coach: true, lost: { what: 'power', fix: 'Check the power meter is awake and paired.' },
     zones: { table: POWER_ZONES, anchor: (d) => d.rider.ftp },
   },
   {
@@ -43,7 +44,7 @@ export const SPECS = [
     reads: ['live.hr', 'live.hrTrend', 'target.hr', 'rider.maxHr'],
     value: (d) => d.live.hr, band: (d) => d.target.hr, scale: (d) => [Math.round(d.rider.maxHr * 0.5), d.rider.maxHr],
     trend: (d) => ({ delta: d.live.hrTrend, unit: 'bpm', over: '30 s' }),
-    act: { under: 'push', over: 'ease off' }, lost: { what: 'heart rate', fix: 'Check the heart-rate strap is on and paired.' },
+    coach: true, lost: { what: 'heart rate', fix: 'Check the heart-rate strap is on and paired.' },
     zones: { table: HR_ZONES, anchor: (d) => d.rider.maxHr },
   },
   {
@@ -160,12 +161,16 @@ export function judge(spec, d) {
     const gap = Math.round(v - u);
     return { state, words: gap === 0 ? 'same as your usual' : `${Math.abs(gap)} ${spec.unit} ${gap > 0 ? 'above' : 'below'} your usual` };
   }
+  if (spec.coach && ['on', 'under', 'over'].includes(state)) { // live power and heart rate say what the zone rows say (state-words.js)
+    const cw = coachedWords({ dir: { on: 'ok', under: 'up', over: 'down' }[state], gap: round(gapOf(v, band)), unit: spec.unit });
+    return { state, words: cw.say, cue: cw.pill };
+  }
   const words = stateWords(v, band, { unit: spec.unit, ...spec.words });
   return { state, words: spec.act?.[state] ? `${words}: ${spec.act[state]}` : words };
 }
 
 /** The next step when a live sensor is lost. */
-const fix = (spec, j) => (j.state === 'lost' ? `<span class="pt-fix">${esc(spec.lost.fix)}</span>` : '');
+const fix = (spec, j) => (j.state === 'lost' ? `<span class="pt-fix">${esc(spec.lost.fix)}</span>` : j.cue ? `<span class="pt-cue" data-state="${j.state}">${esc(j.cue)}</span>` : '');
 
 /** "target 180–200 W", the normal range in words, or "usual 54 bpm" when there is only an average. */
 function bandWords(spec, band, d) {

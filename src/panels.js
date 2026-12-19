@@ -7,6 +7,9 @@
  */
 
 import { clock } from './metrics.js';
+import { coachedWords } from './state-words.js';
+
+const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : null);
 
 const $ = (id) => document.getElementById(id);
 const num = (v, digits = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(digits));
@@ -124,7 +127,8 @@ export function renderCoachBar(coach, zone, phase, riding) {
     else if (phase === 'ramping') state = 'Easing back in';
     // heart rate near max on a steady effort (heart-guard.js): never "In your band" (held-out ho-11)
     else if (coach.hot?.kind === 'ease') state = 'Heart rate near max: ease off';
-    else state = { in: 'In your band', below: 'Under your band', above: 'Over your band', settling: 'Heart rate catching up' }[zone] ?? 'Waiting for a reading';
+    else if (zone === 'settling') state = 'Heart rate catching up';
+    else state = sentence(coachedWords({ dir: { in: 'ok', below: 'up', above: 'down' }[zone] })?.say) ?? 'Waiting for a reading'; // the zone rows' words (state-words.js)
   }
   $('coach-state').textContent = state;
   $('coach-state').dataset.zone = riding ? (phase === 'stopped' ? 'hold' : zone ?? '') : '';

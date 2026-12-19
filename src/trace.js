@@ -23,6 +23,7 @@ import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 import { zoneBarsSvg, heading } from './zone-bars.js';
+import { pillWords } from './state-words.js';
 
 export const W = 400;
 export const H = 376;
@@ -217,7 +218,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
       let word = coached
-        ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir]
+        ? (dir === 'ok' ? '\u2713 on target' : pillWords(dir, gap, u))
         : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
       let said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
       // heart rate near max (heart-guard.js): ease off on a steady effort, expected in a hard interval (F-21)
