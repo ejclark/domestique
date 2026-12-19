@@ -1,5 +1,11 @@
 [
   {
+    "sha": "746a38b",
+    "at": "2026-12-19T17:57:40.208Z",
+    "run": "50520336659",
+    "note": "Widen the blind-rider panel: personas, expert mode, group rides. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "37613f4",
     "at": "2026-12-19T17:56:45.911Z",
     "run": "50520269607",
