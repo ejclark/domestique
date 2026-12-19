@@ -20,6 +20,7 @@ import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 import { ridePurpose } from './purpose.js';
 import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
+import { PLANS } from './plan.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -175,6 +176,34 @@ export function saveSteady(storage, ride, date) {
   storage.setItem(STEADY_KEY, JSON.stringify(list));
 }
 
+/** How many intervals a workout plans, by its name (plan.js), or null. @param {string|null} name */
+export function plannedIntervals(name) {
+  const plan = name ? Object.values(PLANS).find((p) => p.name === name) : null;
+  const n = plan?.steps.filter((st) => st.kind === 'work').length ?? 0;
+  return n || null;
+}
+
+/**
+ * The ride's verdict word and what it rests on (F-20: a tempo ride listed as
+ * "Easy ride", and loads of 65 and 126 both "Hard ride"). A ride that trained
+ * tempo or harder (Coggan's level 3 and up, trained.js) is named for what it
+ * trained, by its time in that zone: the share of FTP is a whole-ride
+ * average, so a warm-up and cool-down can make 33 minutes of tempo read
+ * "easy". Otherwise TrainingPeaks' word for the share of FTP (effortWord),
+ * or for the heart-rate load. The summary headline and past rides both read it.
+ * @param {{trained: {level: number, name: string, sec: number}|null, effort: string|null, effortBy: string|null, intensityPct: number|null}} s
+ * @returns {{word: string, basis: string, by: 'trained'|'power'|'hr'}|null}
+ */
+export function rideVerdict(s) {
+  const t = s.trained;
+  if (t?.level >= 3 && s.effortBy === 'power') {
+    const time = t.sec < 60 ? `${Math.round(t.sec)} s` : `${Math.round(t.sec / 60)} min`;
+    return { word: `${t.name[0].toUpperCase()}${t.name.slice(1)} work`, basis: `${time} in Z${t.level}`, by: 'trained' };
+  }
+  if (!s.effort) return null;
+  return s.effortBy === 'power' ? { word: s.effort, basis: `${s.intensityPct}% of FTP`, by: 'power' } : { word: s.effort, basis: 'by heart rate', by: 'hr' };
+}
+
 /**
  * The summary as plain facts, ready to draw or say.
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
@@ -216,8 +245,6 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     ftp,
     maxHr,
     when,
-    // settings that are the app's own starting values, which the rider never set (LESSONS: a guess shown as a fact)
-    guessed: { ftp: !Number.isFinite(ftpAt) && ftp === GUESS.power, maxHr: !Number.isFinite(maxHrAt) && maxHr === GUESS.hr },
     relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
@@ -255,12 +282,14 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   // what the ride was meant to do, and how it went against that and your own past rides (purpose.js)
   // are FTP and threshold heart rate still right? Checked against the last 6 weeks, today included (baseline.js)
   if (baselineRides) {
-    const b = baselineCheck({ ftp, ftpAt, lthr, lthrAt, rides: [...baselineRides, { at: now, bests: out.bests }], now, timeZone });
+    const b = baselineCheck({ ftp, ftpAt, lthr, lthrAt, rides: [...baselineRides, { at: now, bests: out.bests }], now, timeZone, today: { np, movingMs } });
     out.baseline = b;
     out.ftpSet = Number.isFinite(ftpAt) ? new Date(ftpAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone }) : null;
     out.trust = [...out.trust, { kind: b.ftp.problem ? 'ftp-drift' : 'baseline', text: b.ftp.text }, ...(b.lthr ? [{ kind: 'baseline-hr', text: b.lthr.text }] : [])];
   }
-  out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone });
+  out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone, planned: free ? null : plannedIntervals(planName) });
+  out.verdict = rideVerdict(out);
+  out.effort = out.verdict?.word ?? null; // the one verdict word: headline, history label, share card and voice all read it (F-20)
   return out;
 }
 
@@ -397,11 +426,12 @@ export function summaryParts(s) {
   // The effort word is the whole ride's share of FTP (TrainingPeaks: under 75% easy, 75 to 85% endurance). A ride
   // that trained tempo or harder (Coggan level 3+, from 76% of FTP, trained.js) is headed by what it trained, with
   // the whole-ride share beside it, so the headline can't argue with the trained line (sum-02: "Easy overall" over 33 min of tempo)
-  const lifted = ['Easy ride', 'Endurance ride'].includes(s.effort) && s.trained?.level >= 3;
+  // a ride saved before verdicts existed (history.js reopens it) is lifted the old way
+  const lifted = s.verdict ? s.verdict.by === 'trained' : ['Easy ride', 'Endurance ride'].includes(s.effort) && s.trained?.level >= 3;
   const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${lifted ? ' overall' : ''}${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? (hrLoadOnly && !s.relative ? '' : ' · by heart rate') : ''; // the load part says "from heart rate" itself
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
-  const word = lifted ? `${s.trained.name[0].toUpperCase()}${s.trained.name.slice(1)} work` : s.effort;
+  const word = s.verdict ? s.verdict.word : lifted ? `${s.trained.name[0].toUpperCase()}${s.trained.name.slice(1)} work` : s.effort;
   const head = `<p class="sm-head">${word ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
 
   // 1. did it do its job, or, with no job set, what did it train
@@ -459,34 +489,36 @@ export function summaryParts(s) {
   // a ride saved before these answers existed keeps its full line (history.js reopens old summaries)
   const ftpQ = b && !noPower ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${b.ftp.status ? b.ftp.status === 'fits' || (b.ftp.status === 'unconfirmed' && !b.ftp.doubt) : !b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
 
-  // 5. can I trust the numbers: a problem first, by name; then settings in doubt; only then sound; the full list folded
+  // 5. can I trust the numbers: a problem first, by name; else what the numbers rest on; the full list folded
   const shown = (s.trust ?? []).filter((l) => !(b && BASELINE_KINDS.includes(l.kind)));
   const load = s.loadCheck ? { kind: 'load-check', text: loadCheckText(s.loadCheck), off: LOAD_PROBLEMS.includes(s.loadCheck.kind) } : null;
   const all = [...shown, ...(load ? [load] : [])];
   const problems = all.filter((l) => TRUST_PROBLEMS.includes(l.kind) || l.off);
-  // settings the summary can't vouch for (H8): FTP a guess, over 6 weeks old, undated or low (baseline.js); max heart rate a guess
-  const ftpDoubt = Number.isFinite(s.np) ? (b?.ftp.doubt !== undefined ? b.ftp.doubt : s.guessed?.ftp ? s.when.ftp : null) : null;
-  const guessedFtp = !!ftpDoubt && !!s.guessed?.ftp;
-  const guesses = [guessedFtp ? `FTP ${s.ftp} W` : null, s.hasHr && s.guessed?.maxHr ? `max heart rate ${s.maxHr}` : null].filter(Boolean);
-  const doubts = [
-    ftpDoubt && !guessedFtp ? `FTP ${s.ftp} W (${ftpDoubt})` : null,
-    guesses.length ? `${guesses.join(' and ')}, the app's starting value${guesses.length > 1 ? 's' : ''} with no change recorded` : null,
-  ].filter(Boolean);
-  const them = guesses.length + (ftpDoubt && !guessedFtp ? 1 : 0) > 1 ? 'them' : 'it';
+  // F-18: a caveat only for a real reason (sensors or settings disagree, a value past its limit, dropouts),
+  // named in its own line below the verdict; F-16, F-17: otherwise one line on what the numbers were worked
+  // out from, said once and correctly, with no claim about whose setting it is
+  const powered = Number.isFinite(s.np) && Number.isFinite(s.intensityPct);
+  const hrBased = !powered && (s.effortBy === 'hr' || !!s.hrLoad);
   let trust1 = '';
   if (problems.length) {
     trust1 = `<p class="sm-trust1" data-ok="false"><b>Check the numbers:</b> ${problems[0].text}${problems.length > 1 ? ` (and ${problems.length - 1} more below)` : ''}</p>`;
-  } else if (doubts.length) {
-    trust1 = `<p class="sm-trust1" data-ok="false"><b>Check your settings:</b> sensors steady, but these numbers rest on ${doubts.join(' and ')}. Check or set ${them} in Settings${ftpDoubt ? '; a 20-minute all-out test gives a real FTP' : ''}.</p>`;
   } else if (s.hasHr || Number.isFinite(s.np)) {
-    const rest = Number.isFinite(s.np) && Number.isFinite(s.intensityPct)
-      ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${s.ftpSet ? `, set ${s.ftpSet}` : ''}${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
-      : s.effortBy === 'hr' || s.hrLoad ? `; load from your threshold heart rate of ${s.lthr}` : '';
-    trust1 = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
+    const rest = powered
+      ? `the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${s.ftpSet ? `, set ${s.ftpSet}` : ''}${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
+      : hrBased ? `load from your threshold heart rate of ${s.lthr}`
+        : `heart-rate zones from your ${s.lthr ? `threshold heart rate of ${s.lthr}` : `max heart rate of ${s.maxHr}`}`;
+    // vouch for the numbers only when the setting behind them has a date and nothing doubts it (FTP out of date
+    // or looking low, baseline.js); else say what was measured and what it rests on, with no warning
+    const anchorWhen = powered ? s.when?.ftp : hrBased || s.lthr ? s.when?.lthr : s.when?.hr;
+    const dated = typeof anchorWhen === 'string' && anchorWhen.startsWith('set ');
+    const sure = powered && b?.ftp.status ? !b.ftp.doubt : dated;
+    trust1 = sure
+      ? `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady; ${rest}.</p>`
+      : `<p class="sm-trust1" data-ok="true"><b>Sensors steady:</b> no dropouts or spikes; ${rest}.</p>`;
   }
-  // what the numbers were worked out from, so a rider can check them against their own settings
-  const from = [Number.isFinite(s.np) && s.ftp ? `FTP ${s.ftp} W` : null, s.lthr && (s.hrLoad || s.effortBy === 'hr' || s.loadCheck) ? `threshold heart rate ${s.lthr}` : null].filter(Boolean);
-  const basis = from.length ? [{ kind: 'basis', text: `Worked out from your ${from.join(' and ')}, set in Settings.` }] : [];
+  // what the numbers were worked out from, said in the fold only when the answer above was a problem (F-17: once)
+  const from = [powered && s.ftp ? `FTP, ${s.ftp} W` : null, s.lthr && (s.hrLoad || s.effortBy === 'hr' || s.loadCheck) ? `threshold heart rate, ${s.lthr}` : null].filter(Boolean);
+  const basis = problems.length && from.length ? [{ kind: 'basis', text: `Worked out from your ${from.join(', and ')} (change ${from.length > 1 ? 'them' : 'it'} in Settings).` }] : [];
   // the first problem is the answer; the rest of the list sits under it, so nothing is said twice
   // "sensors steady" is the sound answer's own words, so the list doesn't say it again
   // the heart-rate load caveat sits beside the load already

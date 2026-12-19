@@ -21,11 +21,12 @@ test('hist-02: no past-rides row names a heart-rate zone beside its effort word'
   for (const row of rows()) assert.doesNotMatch(row, /heart rate Z\d/, row);
 });
 
-test('hist-02: the easy rides still read Easy ride, and each row still says what the ride was', () => {
+test('hist-02: the easy ride reads Easy ride; the tempo ride reads what it trained (F-20); each row still says what the ride was', () => {
   const screen = historyScreen({ profile: 'new' }).screen;
-  assert.match(screen, /Dec 12.{0,60}Easy ride/);
-  assert.match(screen, /Dec 18.{0,60}Easy ride/);
-  assert.match(screen, /Dec 18 · 60 steady minutes · /);
+  assert.match(screen, /Dec 12.{0,60}Easy ride \(55% of FTP\)/);
+  // Dec 18 held 33 min of tempo (its summary heads it "Tempo work"), so past rides no longer call it easy
+  assert.match(screen, /Dec 18 · 60 steady minutes · 60:00 · Load 53 · Tempo work \(33 min in Z3\)/);
+  assert.doesNotMatch(screen, /Dec 18.{0,60}Easy ride/);
 });
 
 const strap = () => summaryScreen({ ride: 'strap', profile: 'owner' }).screen;

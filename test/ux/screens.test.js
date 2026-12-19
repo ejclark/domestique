@@ -31,7 +31,7 @@ test('the workout summary can be ridden with a fade or cut short', () => {
   const plain = summaryScreen({ ride: 'workout' }).screen;
   const cut = summaryScreen({ ride: 'workout', reps: 3 }).screen;
   assert.notEqual(cut, plain);
-  assert.match(cut, /\b3 intervals/);
+  assert.match(cut, /stopped after 3 of 5 planned intervals/); // F-4: the planned count, not "3 intervals" as if that were all
   const faded = summaryScreen({ ride: 'workout', fade: 0.1 }).screen;
   assert.match(faded, /of 5 intervals on target/);
   assert.doesNotMatch(faded, /5 of 5 intervals on target/);

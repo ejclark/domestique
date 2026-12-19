@@ -29,12 +29,15 @@ test('Q: How hard was that ride, and will I be recovered for tomorrow? A: easy, 
   assert.match(rec, /^Most likely/, 'the first words answer the question');
 });
 
-test('Q: Based on this ride, should I lower my FTP? A: only if the hardest 20 minutes (183 W) was all-out (sum-05)', () => {
+test('Q: Based on this ride, should I lower my FTP? A: no; the same ride held more than 95% of its best 20 minutes for 90 minutes (sum-05, F-19)', () => {
   const lines = topLines('pushing', 'owner');
   const a = answerTo(lines, 'Is my FTP still right?');
-  assert.match(a, /183 W/);
-  assert.match(a, /only if you went all out/);
-  assert.match(a, /^Not confirmed: 200 W is the app's starting value/, 'the first words answer the question (hsum: a starting value is never "keep")');
+  // the first words answer the question, and never nudge toward the lower number the ride itself argues against
+  assert.match(a, /^Don't lower it: this ride held 184 W for 90 minutes, weighted for surges/);
+  assert.match(a, /so yours is at least 184 W/);
+  // the 183 W is named as what it is: 95% of the best 20 minutes' 193 W average
+  assert.match(a, /The 183 W from your best 20 minutes \(95% of its 193 W average\) doesn't mean it dropped\./);
+  assert.doesNotMatch(a, /only if you went all out|not yours/);
 });
 
 test('the questions come in the rider\'s order, each answered in its first line, the working folded under it', async () => {
@@ -69,18 +72,20 @@ test('answer keys: recovery verdict on both sides of each TrainingPeaks band edg
   assert.match(recoveryAnswer(300), /^Probably not: tiredness may last past 2 days/);
   assert.match(recoveryAnswer(449), /^Probably not:/);
   assert.match(recoveryAnswer(450), /^No: tiredness for several days is likely/);
+  // F-16: no stamp can't tell the rider's own 200 W from the app's, so neither is claimed
   const none = baselineCheck({ ftp: 200, rides: [], now: 0 });
-  assert.equal(none.ftp.answer, "Can't tell, and 200 W is the app's starting value, not yours: no ride in the last 6 weeks had a hard 20 minutes or hour to check it against.");
+  assert.equal(none.ftp.answer, "Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check 200 W against. 200 W has no date recorded and is also where the app starts: if you never set your FTP, a 20-minute all-out test gives your own.");
+  assert.doesNotMatch(none.ftp.answer, /not yours|starting value/);
   assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [], now: 0 }).ftp.answer, "Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check 200 W against.");
-  // 95% of 190 W is 180.5: 181 W, more than 3% under 200 W, so the lower verdict
+  // 95% of 190 W is 180.5: 181 W, more than 3% under 200 W, so the lower verdict; F-19: it says which number is which
   const low = baselineCheck({ ftp: 200, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 });
-  assert.equal(low.ftp.answer, "Not confirmed: 200 W is the app's starting value, not yours. Your hardest 20 minutes in the last 6 weeks points to 181 W, which is your FTP only if you went all out.");
-  assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 }).ftp.answer, "Don't lower it yet: your hardest 20 minutes in the last 6 weeks points to 181 W, which means FTP has dropped only if you went all out.");
+  assert.match(low.ftp.answer, /^Don't lower it yet: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out\. 200 W has no date recorded/);
+  assert.equal(baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 190 }] }], now: 0 }).ftp.answer, "Don't lower it yet: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out.");
   assert.match(low.ftp.detail, /proves nothing unless the effort was all-out/);
   // a tie between the hour and 95% of the 20 minutes (190 W each) names the hour
-  const tie = baselineCheck({ ftp: 220, rides: [{ at: 0, bests: [{ sec: 1200, w: 200 }, { sec: 3600, w: 190 }] }], now: 0 });
-  assert.match(tie.ftp.answer, /^Don't lower it yet, but 220 W has no date recorded\. Your hardest hour in the last 6 weeks points to 190 W/);
-  assert.match(tie.ftp.text, /Your hardest hour in the last 6 weeks points to 190 W/);
+  const tie = baselineCheck({ ftp: 210, rides: [{ at: 0, bests: [{ sec: 1200, w: 200 }, { sec: 3600, w: 190 }] }], now: 0 });
+  assert.match(tie.ftp.answer, /^Don't lower it yet: your best hour in the last 6 weeks averaged 190 W, which is your FTP only if you went all out\. 210 W has no date recorded\.$/);
+  assert.match(tie.ftp.text, /your best hour in the last 6 weeks averaged 190 W/);
 });
 
 test('the recovery scale marks the rider\'s own band, and only that one', async () => {

@@ -10,6 +10,7 @@
  * all-out, and the line says so rather than guess.
  */
 import { RECENT_DAYS } from './power-curve.js';
+import { POWER_ZONES } from './zones.js';
 
 const DAY = 86400000;
 /** Within 3% either way, the rides fit FTP: our own margin, so day-to-day noise does not flag a change. */
@@ -22,15 +23,15 @@ const dateOf = (at, timeZone) => new Date(at).toLocaleDateString('en-US', { mont
 const setWords = (at, timeZone) => (Number.isFinite(at) ? `set ${dateOf(at, timeZone)}` : 'date not recorded');
 
 /**
- * When a setting was last changed, in words: "set Dec 3", "the app's starting
- * value, no change recorded" (the default value, with no edit stamped; a rider
- * who typed the same number before dates were kept reads the same), or "no
- * date recorded".
- * @param {number} value @param {number|null} at @param {number|null} guess the default, if any @param {string} [timeZone]
+ * When a setting was last changed, in words: "set Dec 3" when Settings
+ * stamped the change (coach-ui.js stampAnchor), else "no date recorded".
+ * An unstamped value is never called the app's own (F-16): a rider who typed
+ * a number before dates were kept, or typed the same number the app starts
+ * at, has no stamp either, so the absence of one proves nothing.
+ * @param {number} value @param {number|null} at @param {number|null} _guess unused, kept for callers @param {string} [timeZone]
  */
-export function anchorWhen(value, at, guess, timeZone) {
-  if (Number.isFinite(at)) return `set ${dateOf(at, timeZone)}`;
-  return value === guess ? "the app's starting value, no change recorded" : 'no date recorded';
+export function anchorWhen(value, at, _guess, timeZone) {
+  return Number.isFinite(at) ? `set ${dateOf(at, timeZone)}` : 'no date recorded';
 }
 
 /** The best watts at one length among the rides, with its day. */
@@ -41,12 +42,22 @@ function bestAt(rides, sec) {
 }
 
 /**
- * @param {{ftp: number, ftpAt?: number|null, lthr?: number|null, lthrAt?: number|null, rides: {at: number, bests?: {sec: number, w: number}[]}[], now: number, timeZone?: string}} p
- *   rides: kept rides, today's included
- * @returns {{ftp: {text: string, answer: string, detail: string, problem: boolean, estimate: number|null, status: 'fits'|'low'|'unconfirmed'|'unknown', doubt: string|null}, lthr: {text: string}|null}}
- *   status: what the rides say; doubt: why the setting itself may be wrong (a guess, out of date, undated, or low), in words, or null
+ * An all-out 20 minutes is about 105% of FTP (FTP is 95% of it), and Coggan's
+ * threshold level starts at 91% of FTP (zones.js POWER_ZONES). An estimate
+ * under 95% of that floor means the hardest stretch never reached threshold
+ * for 20 minutes, so it was no all-out effort and can't speak to FTP (F-19).
  */
-export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, rides, now, timeZone }) {
+export const ALL_OUT_FLOOR = POWER_ZONES[3].lo * 0.95;
+/** "About an hour": the trust check's own margin (trust.js ABOUT_HOUR_S, 63 min). */
+const ABOUT_HOUR_MS = 3780 * 1000;
+
+/**
+ * @param {{ftp: number, ftpAt?: number|null, lthr?: number|null, lthrAt?: number|null, rides: {at: number, bests?: {sec: number, w: number}[]}[], now: number, timeZone?: string, today?: {np?: number|null, movingMs?: number}|null}} p
+ *   rides: kept rides, today's included; today: this ride's normalized power and moving time, when there is one
+ * @returns {{ftp: {text: string, answer: string, detail: string, problem: boolean, estimate: number|null, status: 'fits'|'low'|'unconfirmed'|'unknown', doubt: string|null}, lthr: {text: string}|null}}
+ *   status: what the rides say; doubt: why the setting itself may be wrong (out of date, undated, or low), in words, or null
+ */
+export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, rides, now, timeZone, today = null }) {
   const recent = (rides ?? []).filter((r) => r.at <= now && now - r.at <= RECENT_DAYS * DAY);
   const twenty = bestAt(recent, 1200);
   const hour = bestAt(recent, 3600);
@@ -56,52 +67,72 @@ export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, r
   const set = setWords(ftpAt, timeZone);
   // A new rider has never heard of FTP, so every line says what it is the first time (blind test, Dec 19: the bare word read as "the data is broken").
   const yours = `Your FTP, the power you can hold for about an hour, is ${ftp} W (${set})`;
-  let text;
+  let text = null; // the whole line, for the accuracy list (summaries saved before the questions); else yours + answer
   let answer; // the summary's "Is my FTP still right?" in one line, its first words the verdict
   let problem = false;
   // the rule and the next step, said under the answer (sources.js ftp-estimate)
   const rule = `FTP is the power you can hold for about an hour; yours is ${ftp} W (${set}). It is checked against your rides of the last 6 weeks by TrainingPeaks' rule: 95% of your best 20 minutes, or your best hour.`;
   let detail = rule;
   let status;
-  // Is the setting itself in doubt, whatever this ride says? A guess, a setting over 6 weeks old, or one with no date
-  const guess = !Number.isFinite(ftpAt) && ftp === GUESS.power;
   // FTP set more than 6 weeks ago may be out of date: the same 6 weeks TrainingPeaks' rule reads "recent" rides from (sources.js ftp-estimate)
   const old = Number.isFinite(ftpAt) && now - ftpAt > RECENT_DAYS * DAY;
-  const age = guess ? `${ftp} W is the app's starting value, not yours` : old ? `it may be out of date: ${ftp} W was set ${dateOf(ftpAt, timeZone)}, over 6 weeks ago` : !Number.isFinite(ftpAt) ? `${ftp} W has no date recorded` : null;
-  let doubt = guess ? "the app's starting value, no change recorded" : old ? `set ${dateOf(ftpAt, timeZone)}, over 6 weeks ago` : !Number.isFinite(ftpAt) ? 'no date recorded' : null;
+  const undated = !Number.isFinite(ftpAt);
+  // F-16: no stamp can't tell a rider's own 200 W from the app's, so say both plainly and claim neither
+  const startsAt = undated && ftp === GUESS.power;
+  const age = old
+    ? ` ${ftp} W was set ${dateOf(ftpAt, timeZone)}, over 6 weeks ago, so it may be out of date.`
+    : startsAt
+      ? ` ${ftp} W has no date recorded and is also where the app starts: if you never set your FTP, a 20-minute all-out test gives your own.`
+      : undated ? ` ${ftp} W has no date recorded.` : '';
+  let doubt = old ? `set ${dateOf(ftpAt, timeZone)}, over 6 weeks ago` : undated ? 'no date recorded' : null;
   // the way to a real number (sources.js ftp-estimate: best recent 20 minutes x 95%, from a test)
   const test = 'A 20-minute all-out test settles it: 95% of its average is your FTP (TrainingPeaks).';
+  // F-19: say which number it is, the best average or 95% of it
+  const fromWhat = fromHour >= fromTwenty
+    ? `your best hour in the last 6 weeks averaged ${fromHour} W`
+    : `your best 20 minutes in the last 6 weeks averaged ${twenty?.w} W, and 95% of that is ${fromTwenty} W`;
+  // the hardest stretch as ridden, with no FTP worked out of it, for a ride that can't speak to FTP
+  const hardest = fromHour >= fromTwenty ? `Your hardest hour averaged ${fromHour} W` : `Your hardest 20 minutes averaged ${twenty?.w} W`;
+  // this ride held more than the estimate for over an hour, so FTP is at least that (sources.js threshold-hour)
+  const held = estimate && Number.isFinite(today?.np) && today.movingMs > ABOUT_HOUR_MS && Math.round(today.np) >= estimate ? Math.round(today.np) : null;
   if (!estimate) {
     status = 'unknown';
-    text = `${yours}, and your zones are set from it. No ride in the last 6 weeks had a hard 20 minutes or hour to check it against.`;
-    answer = age
-      ? `Can't tell, and ${age}: no ride in the last 6 weeks had a hard 20 minutes or hour to check it against.`
-      : `Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check ${ftp} W against.`;
+    answer = `Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check ${ftp} W against.${age}`;
     detail = `${rule} ${test}`;
   } else if (estimate >= ftp * (1 + FIT)) {
     problem = true;
     status = 'low';
     doubt = 'which looks low';
-    const held = fromHour >= fromTwenty
+    const was = fromHour >= fromTwenty
       ? `you held ${hour.w} W for a whole hour on ${dateOf(hour.at, timeZone)}.`
       : `you held ${twenty.w} W for 20 minutes on ${dateOf(twenty.at, timeZone)}, which puts it nearer ${fromTwenty} W.`;
-    text = `${yours} and looks low: ${held} Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.`;
-    answer = `${ftp} W looks low: ${held}`;
+    text = `${yours} and looks low: ${was} Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.`;
+    answer = `${ftp} W looks low: ${was}`;
     detail = `${rule} Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.`;
   } else if (estimate >= ftp * (1 - FIT)) {
-    const how = fromHour >= fromTwenty ? `your best hour in the last 6 weeks is ${fromHour} W` : `95% of your best 20 minutes in the last 6 weeks is ${fromTwenty} W`;
     status = 'fits';
     doubt = null; // the rides just checked it, whatever its age
-    text = `${yours} and fits your rides, so your zones should be right: ${how}.`;
-    answer = `Yes, ${ftp} W fits your rides: ${how}.`;
+    answer = `Yes, ${ftp} W fits your rides: ${fromWhat}.`;
+    text = `${yours} and fits your rides, so your zones should be right: ${fromWhat}.`;
+  } else if (held) {
+    // F-19: the same ride argues against the lower number, so no nudge to lower it
+    status = 'unconfirmed';
+    doubt = null;
+    const from = fromHour >= fromTwenty ? `your best hour` : `your best 20 minutes (95% of its ${twenty.w} W average)`;
+    answer = `Don't lower it: this ride held ${held} W for ${Math.round(today.movingMs / 60000)} minutes, weighted for surges, and FTP is about the most you can hold for an hour, so yours is at least ${held} W. The ${estimate} W from ${from} doesn't mean it dropped.`;
+    detail = `${rule} A ride held longer than an hour shows FTP is at least what it held. ${test}`;
+  } else if (estimate < ftp * ALL_OUT_FLOOR) {
+    // F-19: no all-out effort, so no lower number to offer
+    status = 'unknown';
+    answer = `Can't tell from your rides: none in the last 6 weeks had an all-out effort to check ${ftp} W against. ${hardest}, well under it.${age}`;
+    detail = `${rule} An all-out 20 minutes is about 105% of FTP, so a best that never reached threshold can't move it. ${test}`;
   } else {
-    const hardest = `your hardest ${fromHour >= fromTwenty ? 'hour' : '20 minutes'} in the last 6 weeks points to ${estimate} W, which means FTP has dropped only if you went all out.`;
-    text = `${yours}. Your hardest ${fromHour >= fromTwenty ? 'hour' : '20 minutes'} in the last 6 weeks points to ${estimate} W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.`;
     // H8: never "keep" on a ride that can't confirm it; don't lower it from one ride either (review overrule), so say both
     status = 'unconfirmed';
-    answer = guess ? `Not confirmed: ${age}. Your hardest ${fromHour >= fromTwenty ? 'hour' : '20 minutes'} in the last 6 weeks points to ${estimate} W, which is your FTP only if you went all out.` : age ? `Don't lower it yet, but ${age}. ${hardest[0].toUpperCase()}${hardest.slice(1)}` : `Don't lower it yet: ${hardest}`;
+    answer = `Don't lower it yet: ${fromWhat}, which is your FTP only if you went all out.${age}`;
     detail = `${rule} A lower number proves nothing unless the effort was all-out. If yours was, lower FTP in Settings so your zones fit. ${test}`;
   }
+  text ??= `${yours}. ${answer}`;
   const hr = lthr > 0 ? { text: `Threshold heart rate, the heart rate you can hold for about an hour, is ${lthr} bpm (${setWords(lthrAt, timeZone)}).` } : null;
   return { ftp: { text, answer, detail, problem, estimate, status, doubt }, lthr: hr };
 }

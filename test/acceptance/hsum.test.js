@@ -40,12 +40,26 @@ test('Q: is my FTP still right, when it was set three months ago and this ride w
   assert.doesNotMatch(answer(top, 'trust'), /look sound/);
 });
 
-test('Q: FTP and max heart rate were never set. Can I trust the numbers? A: they rest on the app\'s starting values', () => {
+test('Q: FTP and max heart rate have no date recorded (F-16, F-18). Can I trust the numbers? A: sensors steady, worked out from FTP 200 W; nothing claims the value is not yours and no "check your settings" on an easy ride', () => {
   const top = ride({ samples: steady(3600, 110, 120), ftp: 200, maxHr: 190 });
-  assert.match(answer(top, 'ftp'), /starting value/);
+  const ftp = answer(top, 'ftp');
+  // an unstamped 200 W may be the rider's own, typed before dates were kept, so it says both plainly
+  assert.match(ftp, /200 W has no date recorded and is also where the app starts: if you never set your FTP, a 20-minute all-out test gives your own\./);
+  assert.doesNotMatch(top, /not yours|starting value|Check your settings|set in Settings/);
   const a = answer(top, 'trust');
-  assert.match(a, /^Check your settings:/);
-  assert.match(a, /FTP 200 W and max heart rate 190, the app's starting values with no change recorded/);
+  assert.equal(a, 'Sensors steady: no dropouts or spikes; the share of FTP weighs surges more than a plain average: 110 W against your FTP of 200 W.');
+  // a stamped FTP that nothing doubts is vouched for, with its date
+  const set = ride({ samples: steady(3600, 110, 120), ftp: 200, ftpAt: NOW - 3 * DAY, maxHr: 190, baselineRides: [{ at: NOW - 2 * DAY, bests: [{ sec: 1200, w: 210 }] }] });
+  assert.match(answer(set, 'trust'), /^Numbers look sound: sensors steady; .*against your FTP of 200 W, set Dec 16\.$/);
+});
+
+test('Q (F-18): an easy ride with a sensor problem. A: the caveat names the problem below the verdict, and says what it rests on in the fold, once', () => {
+  const s = steady(3600, 140, 145);
+  for (let i = 600; i < 900; i++) s[i].hr = null; // 5 minutes of heart rate missing: 8% of the ride
+  const top = ride({ samples: s, ftp: 200, ftpAt: NOW - 3 * DAY, maxHr: 186, maxHrAt: NOW - 3 * DAY, lthr: 173, lthrAt: NOW - 3 * DAY });
+  assert.ok(top.indexOf('data-q="hard"') < top.indexOf('data-q="trust"'), 'the verdict comes first');
+  assert.match(answer(top, 'trust'), /^Check the numbers: Heart rate dropped out for 5:00 \(8% of the ride\)/);
+  assert.equal((top.match(/Worked out from your FTP, 200 W, and threshold heart rate, 173 \(change them in Settings\)\./g) ?? []).length, 1);
 });
 
 test('Q: my heart rate went past my max. A: the summary says so, says the max is at least that, and to raise it', () => {

@@ -125,7 +125,7 @@ test('ho-14: a cut-short VO2 workout trains VO2 max and gets pacing advice', () 
   assert.equal(trainedLine(z({ 3: 200, 4: 150, 5: 48 })).name, 'VO2 max'); // one cut-short effort, its top spilled over
   assert.equal(trainedLine(z({ 4: 30, 5: 200 })).name, 'anaerobic capacity'); // most hard time over 121%: anaerobic
   const p = ridePurpose({ checks: [238, 212, 187].map((watts) => ({ watts, band: [212, 240] })), maxHr: 190, ftp: 200 });
-  assert.match(p.headline, /start the first near 212 W/);
+  assert.match(p.headline, /Pacing tip: start the first one a little easier, near 212 W, so the last can hold it\./);
 });
 
 // ho-05 "Sam's row says signal lost. Do I stop?" Key: no, only Sam's link dropped; your ride carries on.

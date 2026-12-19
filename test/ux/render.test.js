@@ -34,8 +34,12 @@ test('a live prompt shows the step, the target and what the voice just said', ()
 // answer on screen, add its id. Missing at baseline: live-10 (the live screen
 // never ties Z5 to the interval's target), start-04 (Simulate doesn't say
 // nothing is saved until it is switched on).
+// Out by an honest wording change, not a buried answer (Dec 19, F-19 and F-20): sum-05's
+// evidence wants "only if you went all out", but the same ride held more than that number for
+// 90 minutes, so the summary now says not to lower FTP; hist-02's wants the tempo ride (Dec 18)
+// labelled "Easy ride", which F-20 fixed. Both keys are flagged for a judge; keys are not edited here.
 const SHOWN = ['live-01', 'live-02', 'live-03', 'live-04', 'live-05', 'live-06', 'live-07', 'live-08', 'live-09', 'live-11', 'live-12', 'live-13', 'live-14',
-  'start-01', 'start-02', 'start-03', 'start-05', 'set-01', 'set-02', 'set-03', 'sum-01', 'sum-02', 'sum-03', 'sum-04', 'sum-05', 'sum-06', 'hist-01', 'hist-02'];
+  'start-01', 'start-02', 'start-03', 'start-05', 'set-01', 'set-02', 'set-03', 'sum-01', 'sum-02', 'sum-03', 'sum-04', 'sum-06', 'hist-01'];
 
 test('every answer that was on screen at the baseline still is', () => {
   const rows = new Map(evidence(bank).map((r) => [r.id, r]));

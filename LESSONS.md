@@ -93,3 +93,6 @@ The first deploy-shots runs kept "changed" screens the commit never touched: a s
 
 ## A file name told blind riders the answer (Dec 19, parts)
 The first blind prompts pointed at images named `arc-over.png`; caught before any rider ran. Rule: anything a blind rider can read (paths, alt text, captions) is part of the test; give images opaque names and keep the key in a file they're never shown.
+
+## No record isn't proof of a default (Dec 19, W6, F-16)
+The summary called 200 W "the app's starting value, not yours" whenever Settings held no date for it, and a fold below said "set in Settings". The owner had set 200 W himself; a value typed before dates were kept, or typed equal to the default, leaves no stamp either. Rule: a claim about who set a value needs a record that proves it; with none, say what is known ("no date recorded; the app also starts at 200 W") and claim neither, and state each setting a number rests on once, in one place.

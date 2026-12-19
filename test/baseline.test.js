@@ -29,20 +29,22 @@ test('an hour held above FTP counts too; the higher estimate wins', () => {
 test('rides that fit FTP say so; a lower one says only an all-out effort can show a drop', () => {
   const fit = baselineCheck({ ftp: 200, ftpAt: set, rides: [ride(5, { 1200: 212 })], now, timeZone: 'UTC' });
   assert.equal(fit.ftp.problem, false);
-  assert.equal(fit.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3) and fits your rides, so your zones should be right: 95% of your best 20 minutes in the last 6 weeks is 201 W.');
+  assert.equal(fit.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3) and fits your rides, so your zones should be right: your best 20 minutes in the last 6 weeks averaged 212 W, and 95% of that is 201 W.');
   const low = baselineCheck({ ftp: 200, ftpAt: null, rides: [ride(5, { 1200: 190 })], now, timeZone: 'UTC' });
   assert.equal(low.ftp.problem, false);
-  assert.equal(low.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded). Your hardest 20 minutes in the last 6 weeks points to 181 W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.');
+  // F-19: the number says what it is, the best average or 95% of it
+  assert.equal(low.ftp.answer, "Don't lower it yet: your best 20 minutes in the last 6 weeks averaged 190 W, and 95% of that is 181 W, which is your FTP only if you went all out. 200 W has no date recorded and is also where the app starts: if you never set your FTP, a 20-minute all-out test gives your own.");
+  assert.match(low.ftp.text, /^Your FTP, the power you can hold for about an hour, is 200 W \(date not recorded\)\. Don't lower it yet/);
 });
 
 test('the edges: 3% over is a problem, just under is not; rides older than 6 weeks do not count', () => {
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 206 })], now }).ftp.problem, true);
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 205 })], now }).ftp.problem, false);
-  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 194 })], now }).ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded) and fits your rides, so your zones should be right: your best hour in the last 6 weeks is 194 W.');
-  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 193 })], now }).ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded). Your hardest hour in the last 6 weeks points to 193 W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.');
+  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 194 })], now }).ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded) and fits your rides, so your zones should be right: your best hour in the last 6 weeks averaged 194 W.');
+  assert.match(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 193 })], now }).ftp.answer, /^Don't lower it yet: your best hour in the last 6 weeks averaged 193 W, which is your FTP only if you went all out\./);
   const old = baselineCheck({ ftp: 200, ftpAt: set, rides: [ride(43, { 1200: 260 })], now, timeZone: 'UTC' });
   assert.equal(old.ftp.problem, false);
-  assert.equal(old.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3), and your zones are set from it. No ride in the last 6 weeks had a hard 20 minutes or hour to check it against.');
+  assert.equal(old.ftp.answer, "Can't tell yet: no ride in the last 6 weeks had a hard 20 minutes or hour to check 200 W against.");
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(42, { 1200: 260 })], now }).ftp.problem, true); // day 42 still counts
 });
 
