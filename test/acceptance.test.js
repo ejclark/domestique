@@ -851,7 +851,7 @@ test('Q (Eric, Dec 19: "it depends"): Was this ride productive for what it was m
   const easy = rideSummary({ ...base, aim: { mode: 'hr', low: 120, high: 140, inBandMs: 52 * 60000, belowMs: 2 * 60000, aboveMs: 6 * 60000, activeMs: 3600000 }, pastPurpose: [{ at: Date.UTC(2026, 11, 12, 15), purpose: { kind: 'easy', mode: 'hr', share: 72 } }] });
   const top = summaryParts(easy).top;
   assert.ok(top.startsWith('<p class="sm-purpose">'), 'the purpose line leads the summary');
-  assert.match(top, /Easy ride as planned: heart rate in your 120–140 bpm band for 87% of the ride/);
+  assert.match(top, /Easy ride: heart rate in your 120–140 bpm band for 87% of the ride/);
   assert.match(top, /Up from 72% in band on Dec 1[12]\./);
   assert.equal(easy.purpose.kind, 'easy'); // saved with the ride, so the next easy ride compares
   // a workout says how the intervals did, and the old "last time" line is not repeated below it
@@ -886,9 +886,10 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   const { top, more } = summaryParts(s);
   assert.match(top, /<b>Check the numbers:<\/b> Your FTP may be set low: you held 225 W for 20 min on Dec 19, and 95% of that is 214 W, above your FTP of 200 W \(set Dec 3\)\./);
   assert.match(more, /Threshold heart rate 173 bpm \(date not recorded\)\./);
+  assert.match(top, /% of FTP, which may be set low <span>/); // round 14: the headline number must not stand unqualified above its own warning
   // with rides that fit, the top still says when FTP was set
   const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
   const okTop = summaryParts(ok).top;
-  assert.match(okTop, /against your FTP of 200 W \(set Dec 3\)/);
+  assert.match(okTop, /against your FTP of 200 W, set Dec 3/);
   assert.match(summaryParts(ok).more, /FTP 200 W \(set Dec 3\) fits your rides: 95% of your best 20 min in 6 weeks is 195 W\./);
 });

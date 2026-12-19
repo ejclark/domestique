@@ -49,11 +49,20 @@ function bandWords(aim) {
   return { what: aim.mode === 'hr' ? 'heart rate' : 'power', band: `${aim.low}–${aim.high} ${aim.mode === 'hr' ? 'bpm' : 'W'}` };
 }
 
+/** Whole-number shares that add up to 100 (largest remainder), so the line never reads 55% and 46%. */
+function shares(parts, all) {
+  const raw = Object.entries(parts).map(([k, v]) => [k, (v / all) * 100]);
+  const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)]));
+  let left = 100 - Object.values(out).reduce((a, b) => a + b, 0);
+  for (const [k] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) if (left-- > 0) out[k] += 1;
+  return out;
+}
+
 /** Easy and steady rides: the shares in, under and over the band. */
 function bandLine(kind, aim) {
   const all = aim.inBandMs + aim.belowMs + aim.aboveMs;
   if (!(all > 0)) return null;
-  const share = { in: pct(aim.inBandMs, all), under: pct(aim.belowMs, all), over: pct(aim.aboveMs, all) };
+  const share = shares({ in: aim.inBandMs, under: aim.belowMs, over: aim.aboveMs }, all);
   const { what, band } = bandWords(aim);
   const most = share.in >= share.under && share.in >= share.over ? 'in' : share.over >= share.under ? 'over' : 'under';
   const order = kind === 'easy' ? ['in', 'over', 'under'] : ['in', 'under', 'over']; // on an easy ride, going over matters most
@@ -62,7 +71,7 @@ function bandLine(kind, aim) {
   if (kind === 'easy') {
     const rest = others(most);
     headline = most === 'in'
-      ? `Easy ride as planned: ${what} in your ${band} band for ${share.in}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`
+      ? `Easy ride: ${what} in your ${band} band for ${share.in}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.` // no "as planned": round 14, 55% in and 46% over read as a success
       : most === 'over'
         ? `Harder than an easy ride: ${what} over your ${band} band for ${share.over}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`
         : `Easier than your band: ${what} under your ${band} band for ${share.under}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`;
