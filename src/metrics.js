@@ -29,6 +29,7 @@ export class RideStats {
     this.np4 = { sum: 0, n: 0 };
     this.pairs = []; // [watts, hr] per moving second, for drift
     this.lastT = null;
+    this.powerSeen = false; // any power reading at all: without one, power numbers are missing, not zero
   }
 
   /**
@@ -41,6 +42,7 @@ export class RideStats {
     this.lastT = t;
     this.elapsedMs += dt;
     if (held) return;
+    if (Number.isFinite(watts)) this.powerSeen = true;
     const w = watts ?? 0;
     this.joules += (w * dt) / 1000;
     const moving = w >= MOVING_WATTS;
@@ -78,14 +80,14 @@ export class RideStats {
   /** @returns {object} current values; null where there's not enough data yet */
   snapshot() {
     const mean = (x) => (x.n ? x.sum / x.n : null);
-    const np = this.np4.n ? (this.np4.sum / this.np4.n) ** 0.25 : null;
+    const np = this.np4.n && this.powerSeen ? (this.np4.sum / this.np4.n) ** 0.25 : null;
     const avgHr = mean(this.hr);
     return {
       elapsedMs: this.elapsedMs,
       movingMs: this.movingMs,
       avgWatts: mean(this.watts),
       np,
-      kj: this.joules / 1000,
+      kj: this.powerSeen ? this.joules / 1000 : null,
       avgHr,
       maxHr: this.hr.max,
       avgRpm: mean(this.rpm),

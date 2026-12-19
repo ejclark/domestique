@@ -271,3 +271,12 @@ test('Q: My free ride had six hard efforts. Does the summary still treat it as a
   assert.equal(s.steady, null);
   assert.doesNotMatch(summaryHtml(s), /against your power from the first half to the second/);
 });
+
+test('Q: On a strap-only ride, do power numbers read as missing rather than zero?', async () => {
+  const { RideStats } = await import('../src/metrics.js');
+  const st = new RideStats();
+  for (let i = 0; i < 120; i++) st.add({ t: i * 1000, hr: 150, watts: null });
+  const snap = st.snapshot();
+  assert.equal(snap.np, null);
+  assert.equal(snap.kj, null);
+});
