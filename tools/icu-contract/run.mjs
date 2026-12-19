@@ -96,10 +96,12 @@ console.log(`**Activities in the last year, by source:** ${JSON.stringify(bySour
 // Strength sessions (for easing ride targets after leg days): counts by type and which fields they carry, never values.
 const byType = {};
 for (const a of list) byType[a?.type ?? 'none'] = (byType[a?.type ?? 'none'] ?? 0) + 1;
-const strength = list.filter((a) => /weight|strength/i.test(a?.type ?? ''));
+const strength = list.filter((a) => /weight|strength|^workout$/i.test(a?.type ?? '')); // Garmin strength may arrive as Workout
 const sFields = {};
 for (const a of strength) for (const [k, v] of Object.entries(a)) if (v !== null && v !== '' && v !== false) sFields[k] = (sFields[k] ?? 0) + 1;
 console.log(`**Activities in the last year, by type:** ${JSON.stringify(byType)}`);
+const sMonths = {}; for (const a of strength) { const m = (a.start_date_local ?? "").slice(0, 7); sMonths[m] = (sMonths[m] ?? 0) + 1; }
+console.log(`**Strength or Workout sessions by month:** ${JSON.stringify(sMonths)}`);
 console.log(`**Strength sessions:** ${strength.length}; fields they carry (count): ${JSON.stringify(sFields)}`);
 console.log(`**By month and source:** ${JSON.stringify(byMonth)}`);
 console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
