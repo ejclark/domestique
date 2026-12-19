@@ -1,5 +1,11 @@
 [
   {
+    "sha": "adf04a6",
+    "at": "2026-12-19T18:26:32.219Z",
+    "run": "50523414182",
+    "note": "Make every piece of work leave sparks for the backlog. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "3a60162",
     "at": "2026-12-19T18:25:40.132Z",
     "run": "50523257645",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T17:57:40.208Z",
     "run": "50520336659",
     "note": "Widen the blind-rider panel: personas, expert mode, group rides. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "37613f4",
-    "at": "2026-12-19T17:56:45.911Z",
-    "run": "50520269607",
-    "note": "Skip the deploy for docs-only pushes; record decisions as ADRs. Nothing to rate: docs/test/tooling only."
   }
 ]
