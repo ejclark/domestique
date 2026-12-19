@@ -68,3 +68,5 @@ Log `--kind demo`; each stumble is a finding with `source: demo`.
 ## Never
 Owner words, ride logs or real-account numbers in the repo (ADR 0003).
 Creating routines or triggers: propose cadence to the coordinator.
+
+Board: when you pick a work item that has (or deserves) a GitHub issue, name it as #n in commits and close it when it ships; cards move themselves (ADR 0021).

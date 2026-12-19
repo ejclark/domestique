@@ -1,0 +1,64 @@
+# Move cards on the owner's project board from issue and PR events (ADR 0021).
+# Needs repo secret PROJECT_TOKEN (classic token with project scope); without
+# it the job logs one line and passes. The board is a view; the repo work list
+# stays the source of truth.
+name: board
+on:
+  issues:
+    types: [opened, reopened, assigned, closed]
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, closed]
+permissions:
+  contents: read
+concurrency:
+  group: board-${{ github.event.issue.number || github.event.pull_request.number }}
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+      PROJECT_OWNER: ejclark
+      PROJECT_NUMBER: 3
+    steps:
+      - name: No token, skip
+        if: env.PROJECT_TOKEN == ''
+        run: echo "PROJECT_TOKEN is not set; board left alone."
+      - uses: actions/checkout@v4
+        if: env.PROJECT_TOKEN != ''
+        with:
+          sparse-checkout: tools/board
+      - uses: actions/github-script@v7
+        if: env.PROJECT_TOKEN != ''
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const { wantedStatus, pickOption, issueRefs } = await import(`${process.env.GITHUB_WORKSPACE}/tools/board/map.mjs`);
+            const want = wantedStatus(context.eventName, context.payload);
+            if (!want) return core.info(`No board move for ${context.eventName}.${context.payload.action}`);
+            const p = await github.graphql(`query($o:String!,$n:Int!){user(login:$o){projectV2(number:$n){id fields(first:50){nodes{... on ProjectV2SingleSelectField{id name options{id name}}}}}}}`, { o: process.env.PROJECT_OWNER, n: Number(process.env.PROJECT_NUMBER) });
+            const proj = p.user.projectV2;
+            const field = proj.fields.nodes.find((f) => f && f.name === 'Status');
+            if (!field) return core.warning('Board has no Status field; nothing moved.');
+            const opt = pickOption(field.options, want);
+            if (!opt) return core.warning(`No board column fits "${want}" (have: ${field.options.map((o) => o.name).join(', ')}).`);
+            // Content to move: the issue itself, or the PR plus every issue it closes or names.
+            const ids = [];
+            if (context.eventName === 'issues') ids.push(context.payload.issue.node_id);
+            else {
+              const pr = context.payload.pull_request;
+              ids.push(pr.node_id);
+              const q = await github.graphql(`query($id:ID!){node(id:$id){... on PullRequest{closingIssuesReferences(first:10){nodes{id number}}}}}`, { id: pr.node_id });
+              const closing = q.node.closingIssuesReferences.nodes;
+              ids.push(...closing.map((i) => i.id));
+              const named = issueRefs(`${pr.title}\n${pr.body ?? ''}`).filter((n) => !closing.some((i) => i.number === n));
+              for (const n of named) {
+                try { const r = await github.rest.issues.get({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n }); if (!r.data.pull_request) ids.push(r.data.node_id); } catch { core.info(`#${n} not found; skipped.`); }
+              }
+            }
+            for (const contentId of ids) {
+              const add = await github.graphql(`mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`, { p: proj.id, c: contentId });
+              const itemId = add.addProjectV2ItemById.item.id;
+              await github.graphql(`mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){projectV2Item{id}}}`, { p: proj.id, i: itemId, f: field.id, o: opt.id });
+              core.info(`Moved ${contentId} to ${opt.name}.`);
+            }
