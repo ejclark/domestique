@@ -41,8 +41,8 @@ export function comebackOffer({ ftp, eftp, now }) {
     lastDay: last.day,
     gapDays,
     // Wording checked with two blind riders Dec 19 (8/8 right, ease 6.4): they asked whether heart rate
-    // zones move, whether a 3-month-old estimate is still right, and how to retest.
-    text: `Your last ride with power was ${words(noon(last.day))}, ${ago(gapDays)}. Your power targets are set from ${ftp} W, your FTP setting, but intervals.icu estimated ${last.w} W after that ride, so targets would likely feel too hard. Fitness drops within 4 weeks off the bike, so ${last.w} W may still be a little high: ride by feel too. Heart rate zones stay as they are.`,
+    // zones move, whether an old estimate is still right, and how to retest. Shortened after Eric saw it live.
+    text: `Your last ride with power was ${words(noon(last.day))}, ${ago(gapDays)}. intervals.icu estimated ${last.w} W after it, and your targets use ${ftp} W, so they'd likely feel too hard. ${last.w} W may still be a little high after the break. Heart rate zones don't change.`,
     label: `Use ${last.w} W for 2 to 3 weeks`,
     keep: `Keep ${ftp} W`,
   };

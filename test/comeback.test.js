@@ -16,7 +16,7 @@ test('after a long break with the estimate well under the setting, offer the est
   assert.equal(o.gapDays, 99);
   assert.equal(o.label, 'Use 154 W for 2 to 3 weeks');
   assert.equal(o.keep, 'Keep 200 W');
-  assert.equal(o.text, 'Your last ride with power was Sep 11, 3 months ago. Your power targets are set from 200 W, your FTP setting, but intervals.icu estimated 154 W after that ride, so targets would likely feel too hard. Fitness drops within 4 weeks off the bike, so 154 W may still be a little high: ride by feel too. Heart rate zones stay as they are.');
+  assert.equal(o.text, "Your last ride with power was Sep 11, 3 months ago. intervals.icu estimated 154 W after it, and your targets use 200 W, so they'd likely feel too hard. 154 W may still be a little high after the break. Heart rate zones don't change.");
 });
 
 test('no offer when riding recently, when the estimate is close, or with nothing to go on', () => {
