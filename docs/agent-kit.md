@@ -24,6 +24,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Kit self-measure | `node .claude/kit-check.mjs` | by retro |
 | Ideas and their fate | `docs/ideas.md` | by idea-intake |
 | Reverse-engineered references | `docs/absorb/` | by absorb |
+| Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
 | Numbers | `metrics/` (schema in `metrics/README.md`), `docs/ux-scores.csv` | by retro, scored-loop |
 
 Spawning: only the session with the Agent tool (the orchestrator) can spawn
@@ -46,6 +47,7 @@ severity 3-4 open (issues). Then cost, judged on **exploit** work only:
 | Turns (or tokens) per shipped change | session turns, and tokens where readable, / commits kept | `metrics/rounds.jsonl` |
 | Brief size | lines and words of CLAUDE.md, each skill and agent, growth over 5 versions; words of each brief an orchestrator sends | `kit-check.mjs`; `briefWords` in rounds rows |
 | Skill use | skills named per log line; unused skills flagged | stream logs |
+| Decisions recorded | structural commits with no ADR, since `docs/adr/` began | `kit-check.mjs` |
 | Owner touches | times the owner had to re-brief or answer a question the check-in rule didn't require | retro notes |
 
 Rows written by this kit add `phase` and, for rounds, `stream`, `turns`,
