@@ -67,3 +67,5 @@ Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even 
 
 ## No route for the rider without the gear (Dec 19, W3 first run)
 With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.
+## A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
+Heuristic walkthrough of Focus, not yet blind-checked: the next step showed as an unlabelled dashed box, a missing power meter as a huge "--" over an empty bar on the top row, and the uncoached heart-rate row as a bare "below guide". Each asks the rider to work out what it means. Rule: every mark that answers a rider question carries its answer in words (what, how much, when), the coached row sits on top, and a cue on a metric the rider shouldn't act on says which metric to follow.
