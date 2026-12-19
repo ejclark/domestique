@@ -1,0 +1,3 @@
+{
+  "_about": "Key-lock findings accepted on purpose: finding id (as check.mjs prints it) -> why a reader can still get there, or which stream owns the fix. An entry that no longer occurs fails the test, so remove it when the key or screen changes. See docs/key-lock.md."
+}
