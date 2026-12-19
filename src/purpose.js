@@ -21,7 +21,7 @@
  * less or the same, and no threshold of our own.
  */
 import { HR_ZONES, POWER_ZONES } from './zones.js';
-import { stepVerdict } from './story.js';
+import { stepVerdict, NEAR } from './story.js';
 import { BEST_WINDOWS } from './summary.js';
 import { RECENT_DAYS } from './power-curve.js';
 
@@ -145,9 +145,13 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
 
   if (kind === 'intervals') {
     const n = checks.length;
-    const ok = checks.filter((c) => stepVerdict('work', c.watts, c.band) === 'ok').length;
+    const vs = checks.map((c) => stepVerdict('work', c.watts, c.band));
+    const ok = vs.filter((v) => v === 'ok').length;
+    // on target means inside the band; a near miss is named, never counted as a hit (live-12)
+    const near = vs.filter((v) => NEAR[v]);
+    const close = near.length ? `, ${near.length} ${new Set(near).size === 1 ? NEAR[near[0]] : 'just off'}` : '';
     const f = n >= 2 ? fade(checks[0].watts, checks[n - 1].watts) : null;
-    const head = ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target`;
+    const head = ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target${close}`;
     const tail = n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last';
     let growth = '';
     if (lastRun) {

@@ -7,12 +7,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stepVerdict, StepLog, storyHead, freeRows, engineLine, barPct, stepDetail, BLOCK_MS, feed } from '../src/story.js';
 
-test('story key: an interval is on target within 3% of its band, a rest within 5% of its ceiling', () => {
-  assert.equal(stepVerdict('work', 97, [100, 200]), 'ok');
+test('story key: on target inside the band; within 3% of a band (5% over a rest ceiling) is just under/over', () => {
+  assert.equal(stepVerdict('work', 100, [100, 200]), 'ok');
+  assert.equal(stepVerdict('work', 99.9, [100, 200]), 'low');
+  assert.equal(stepVerdict('work', 97, [100, 200]), 'low');
   assert.equal(stepVerdict('work', 96.9, [100, 200]), 'under');
-  assert.equal(stepVerdict('work', 206, [100, 200]), 'ok');
+  assert.equal(stepVerdict('work', 200, [100, 200]), 'ok');
+  assert.equal(stepVerdict('work', 200.1, [100, 200]), 'high');
+  assert.equal(stepVerdict('work', 206, [100, 200]), 'high');
   assert.equal(stepVerdict('work', 206.1, [100, 200]), 'over');
-  assert.equal(stepVerdict('rest', 105, [50, 100]), 'ok');
+  assert.equal(stepVerdict('rest', 100, [50, 100]), 'ok');
+  assert.equal(stepVerdict('rest', 105, [50, 100]), 'high');
   assert.equal(stepVerdict('rest', 105.1, [50, 100]), 'hot');
   assert.equal(stepVerdict('rest', 0, [50, 100]), 'ok'); // a rest has no floor
   assert.equal(stepVerdict('work', NaN, [100, 200]), null);

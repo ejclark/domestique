@@ -365,7 +365,7 @@ export class Workout {
     }
     // the interval's average, said with the next line, as TrainerRoad shows after each interval
     const v = stepVerdict('work', avg, band);
-    const how = { ok: ', on target', under: ', under target', over: ', over target' }[v] ?? '';
+    const how = { ok: ', on target', low: ', just under target', high: ', just over target', under: ', under target', over: ', over target' }[v] ?? '';
     this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${credit}`;
   }
 

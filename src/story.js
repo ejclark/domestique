@@ -25,22 +25,31 @@ const HI = 1.4; // and at the right
 /**
  * How a step went, from its average against its target.
  * A rest only has a ceiling: easy enough, or too hard.
+ * "ok" (on target) means inside the band, edges included, and nothing else:
+ * 188 W against 190-210 W once read "on target" through an unsourced 3%
+ * grace (live-12). The grace stays, as its own words: up to 3% outside a
+ * work band (5% over a rest's ceiling) is "low"/"high", said "just under" /
+ * "just over", so the rider learns it was close without being told it hit.
  * @param {string} kind step kind
  * @param {number|null} avg average watts (or bpm)
  * @param {[number, number]} band target range, same unit
- * @returns {'ok'|'under'|'over'|'hot'|null}
+ * @returns {'ok'|'low'|'high'|'under'|'over'|'hot'|null}
  */
 export function stepVerdict(kind, avg, [lo, hi]) {
   if (avg === null || !Number.isFinite(avg)) return null;
-  if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : 'ok';
+  if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : avg > hi ? 'high' : 'ok';
   if (avg < lo * 0.97) return 'under';
   if (avg > hi * 1.03) return 'over';
+  if (avg < lo) return 'low';
+  if (avg > hi) return 'high';
   return 'ok';
 }
 
 /** What a verdict says on screen: final once a step is done, provisional while it's ridden. */
-export const VERDICT = { ok: '\u2713 ON TARGET', under: '\u25BC UNDER', over: '\u25B2 OVER', hot: '\u25B2 TOO HARD' };
-export const SO_FAR = { ok: 'ON TARGET SO FAR', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
+export const VERDICT = { ok: '\u2713 ON TARGET', low: '\u25BC JUST UNDER', high: '\u25B2 JUST OVER', under: '\u25BC UNDER', over: '\u25B2 OVER', hot: '\u25B2 TOO HARD' };
+export const SO_FAR = { ok: 'ON TARGET SO FAR', low: 'JUST UNDER SO FAR', high: 'JUST OVER SO FAR', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
+/** The words for a near miss, in the head and the voice. */
+export const NEAR = { low: 'just under', high: 'just over' };
 
 /** Sums per step, kept by the workout once a second. */
 export class StepLog {
@@ -132,8 +141,12 @@ export function storyHead(rows) {
   const done = work.filter((r) => r.state === 'done');
   if (!done.length) return `${work.length} interval${work.length === 1 ? '' : 's'} planned`;
   const ok = done.filter((r) => r.verdict === 'ok').length;
+  // near misses are named, not folded into "on target" (live-12)
+  const near = done.filter((r) => NEAR[r.verdict]);
+  const sides = new Set(near.map((r) => r.verdict));
+  const close = near.length ? ` \u00b7 ${near.length} ${sides.size === 1 ? NEAR[[...sides][0]] : 'just off'}` : '';
   const left = work.length - done.length;
-  return `${ok} of ${done.length} finished on target${left ? ` \u00b7 ${left} to go` : ''}`;
+  return `${ok} of ${done.length} finished on target${close}${left ? ` \u00b7 ${left} to go` : ''}`;
 }
 
 /** A free ride's story comes in ten-minute blocks. */
@@ -217,7 +230,7 @@ export function rideSvg(rows, ftp, maxHr) {
   if (maxHr) parts.push(line(2, hy, 'hr'));
   // each interval's number over its stretch, with its verdict once it's done
   for (const r of rows.filter((q) => q.kind === 'work')) {
-    const mark = r.state === 'done' ? (r.verdict === 'ok' ? ' \u2713' : ' !') : '';
+    const mark = r.state === 'done' ? (r.verdict === 'ok' ? ' \u2713' : r.verdict === 'low' ? ' \u25BC' : r.verdict === 'high' ? ' \u25B2' : ' !') : '';
     parts.push(`<text class="sl-rep" data-v="${r.state === 'done' ? r.verdict : ''}" x="${f(x(r.t0 + r.ms / 2))}" y="${P[0] + 11}" text-anchor="middle">${r.name.replace(/Interval (\d+) of \d+/, '$1')}${mark}</text>`);
   }
   if (now) parts.push(`<line class="sl-now" x1="${f(x(now.t0 + now.ms - now.left))}" x2="${f(x(now.t0 + now.ms - now.left))}" y1="${P[0]}" y2="${HRL[1]}"/>`);
