@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { promptFor } from '../../tools/ux-eval/render.mjs';
+import { evidence } from '../../tools/ux-eval/evidence.mjs';
 
 const bank = JSON.parse(readFileSync(new URL('./tasks.json', import.meta.url), 'utf8'));
 
@@ -26,4 +27,17 @@ test('a live prompt shows the step, the target and what the voice just said', ()
   assert.match(p, /Interval 1 of 5/);
   assert.match(p, /212–240 W/);
   assert.match(p, /Rest in 10 seconds/);
+});
+
+// Answers on screen at the baseline (Dec 19). A change that buries one fails
+// here (LESSONS.md, "Cutting can bury answers"). When a stream puts a missing
+// answer on screen, add its id. Missing at baseline: live-10 (the live screen
+// never ties Z5 to the interval's target), start-04 (Simulate doesn't say
+// nothing is saved until it is switched on).
+const SHOWN = ['live-01', 'live-02', 'live-03', 'live-04', 'live-05', 'live-06', 'live-07', 'live-08', 'live-09', 'live-11', 'live-12', 'live-13', 'live-14',
+  'start-01', 'start-02', 'start-03', 'start-05', 'set-01', 'set-02', 'set-03', 'sum-01', 'sum-02', 'sum-03', 'sum-04', 'sum-05', 'sum-06', 'hist-01', 'hist-02'];
+
+test('every answer that was on screen at the baseline still is', () => {
+  const rows = new Map(evidence(bank).map((r) => [r.id, r]));
+  for (const id of SHOWN) assert.ok(rows.get(id)?.shown, `${id} no longer shows: ${JSON.stringify(rows.get(id)?.missing)}`);
 });

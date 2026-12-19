@@ -36,8 +36,9 @@ test('a round adds up success and ease; an unanswered task is a fail with no eas
   assert.equal(r.successPct, 33);
   assert.equal(r.ease, 4.5);
   assert.deepEqual(r.rows.map((x) => [x.task, x.pass, x.ease]), [['t', true, 7], ['u', false, 2], ['v', false, null]]);
-  assert.deepEqual(csvLines(r.rows, '2026-12-19', 'abc1234'), ['2026-12-19,abc1234,t,new,1,7', '2026-12-19,abc1234,u,new,0,2', '2026-12-19,abc1234,v,new,0,']);
-  assert.equal(CSV_HEADER, 'date,commit,task,persona,pass,ease');
+  assert.deepEqual(csvLines(r.rows, '2026-12-19', 'abc1234'), ['2026-12-19,abc1234,t,new,1,7,blind', '2026-12-19,abc1234,u,new,0,2,blind', '2026-12-19,abc1234,v,new,0,,blind']);
+  assert.equal(CSV_HEADER, 'date,commit,task,persona,pass,ease,method');
+  assert.deepEqual(csvLines(r.rows.slice(0, 1), 'd', 'c', 'screen'), ['d,c,t,new,1,7,screen']);
 });
 
 test('ease is clamped to the 1 to 7 scale', () => {
@@ -53,6 +54,7 @@ test('the bank: unique ids, known personas and screens, keys that compile', () =
     assert.ok(bank.personas[t.persona], `${t.id} persona`);
     assert.ok(['live', 'start', 'settings', 'summary', 'history'].includes(t.screen), `${t.id} screen`);
     assert.ok(t.question && t.key && t.must?.length, `${t.id} needs a question, key and must`);
-    for (const re of [...t.must.flat(), ...(t.mustNot ?? [])]) new RegExp(re, 'i');
+    assert.ok(t.evidence?.length, `${t.id} needs evidence`);
+    for (const re of [...t.must.flat(), ...(t.mustNot ?? []), ...t.evidence.flat()]) new RegExp(re, 'i');
   }
 });
