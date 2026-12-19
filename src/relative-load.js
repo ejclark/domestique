@@ -56,5 +56,11 @@ export function relativeText(r) {
 /** The collapsed part's line: what the ratio at the top means, without repeating it. @param {ReturnType<typeof relativeLoad>} r */
 export function relativeWhy(r) {
   if (!r) return '';
-  return `For you, ${VERDICT[r.kind]}. Friel puts ${RANGE[r.kind]} your daily average; yours over the last ${r.days} days is ${r.perDay}.`;
+  return `Against your own recent riding, ${VERDICT[r.kind]}: Friel puts ${DAYS[r.kind]} of your daily average, which over the last ${r.days} days is ${r.perDay} (rest days count as zero).`;
 }
+
+/** The ratio said as days of your usual load (round 12: "times your daily average" read as "times your usual ride"). */
+const DAYS = { easy: 'an easy ride at about 0.75 days', moderate: 'a moderate one at about 1.25 days', hard: 'a hard one at 1.5 to 2 days', beyond: 'a hard one at 1.5 to 2 days' };
+
+/** The top's short form: "2.3 days of your recent riding". @param {ReturnType<typeof relativeLoad>} r */
+export const relativeDays = (r) => (r ? `${r.ratio.toFixed(1)} days of your recent riding` : '');

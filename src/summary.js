@@ -15,7 +15,7 @@ import { trainedLine } from './trained.js';
 import { findEfforts, effortsHtml } from './efforts.js';
 import { loadCheck, loadCheckText } from './load-check.js';
 import { rideTitle } from './titles.js';
-import { relativeLoad, relativeText, relativeWhy } from './relative-load.js';
+import { relativeLoad, relativeWhy, relativeDays } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 
@@ -318,7 +318,7 @@ export function summaryParts(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP` : s.effort && s.effortBy === 'hr' ? ' · by heart rate' : '';
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
-  const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${s.relative.ratio.toFixed(1)} times your daily average · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
+  const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
   const head = `<p class="sm-head">${s.effort ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
   const trained = s.trained ? `<p class="sm-trained">Trained: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : hrMost(s);
   // how the work went: the efforts on a free ride, last time on a workout ridden before
@@ -341,7 +341,7 @@ export function summaryParts(s) {
     trust = `<p class="sm-trust1" data-ok="false"><b>Check the numbers:</b> ${problems[0].text}${problems.length > 1 ? ` (and ${problems.length - 1} more below)` : ''}</p>`;
   } else if (s.hasHr || Number.isFinite(s.np)) {
     const rest = Number.isFinite(s.np) && Number.isFinite(s.intensityPct)
-      ? `; ${s.intensityPct}% is your weighted average, ${s.np} W, against your FTP of ${s.ftp} W`
+      ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
       : s.effortBy === 'hr' || s.hrLoad ? `; load from heart rate and your threshold of ${s.lthr}, close on steady riding` : '';
     trust = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
   }
@@ -369,13 +369,13 @@ function moreHtml(s) {
   const weighted = s.effort && Number.isFinite(s.intensityPct) && Number.isFinite(s.np) ? `weighted average ${s.np} W · ` : '';
   const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')}${pct} <span>${weighted}${time}</span></p>`;
   // the load's number is at the top; here, its scale and what it means for recovery
-  let load = s.tss === null ? '' : `<p class="sm-load">An hour at FTP scores 100 · ${s.recovery}.</p>`;
+  let load = s.tss === null ? '' : `<p class="sm-load">Load: an hour at FTP scores 100. Recovery, on TrainingPeaks' scale for a load of ${s.tss}: ${s.recovery}.</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
     // said once: the trust block already says so when the ride sat over threshold for more than an hour
     const tooHigh = s.moveHours > 1.05 && s.hrLoad.value / s.moveHours >= 100 && !s.trust?.some((l) => l.kind === 'lthr');
     const note = tooHigh ? ' That is more than an hour at threshold, which by definition can only last about an hour, so your threshold heart rate may be set low.' : '';
-    load = `<p class="sm-load">Load from heart rate · ${recoveryLine(s.hrLoad.value)}.${note}</p>`;
+    load = `<p class="sm-load">Load from heart rate. Recovery, on TrainingPeaks' scale for a load of ${s.hrLoad.value}: ${recoveryLine(s.hrLoad.value)}.${note}</p>`;
   } else if (s.tss === null && s.hasHr && !s.lthrSet) {
     load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
   }
@@ -403,10 +403,12 @@ function moreHtml(s) {
     : beats.length
       ? `<p class="sm-rec" data-best="true"><b>${beats.length === 1 ? 'New record' : `${beats.length} new records`}:</b> ${beats.map((b) => `${label(b.sec)} ${b.w} W (was ${b.was})`).join(', ')}. ${link}</p>`
       : `<p class="sm-rec">Your first bests are saved. ${link}</p>`;
-  const take = takeaways(s);
+  const take = takeaways(s).filter((t) => !(t.source === 'power-levels' && s.trained?.level === 5)); // said with the trained line
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
   // the top says what it trained and for how long; here, why that counts
-  const trained = s.trained ? `<p class="sm-trained-why">Why ${s.trained.name}: Coggan's level ${s.trained.level}, ${s.trained.why}.</p>` : '';
+  // with VO2 max trained, Coggan's dose sits with it, right under the top (round 12: at the bottom, no tester found it)
+  const dose = s.trained?.level === 5 ? '; his guide says more than 30 to 40 minutes of it in one session is hard to manage' : '';
+  const trained = s.trained ? `<p class="sm-trained-why">Why ${s.trained.name}: Coggan's level ${s.trained.level}, ${s.trained.why}${dose}.</p>` : '';
   // read top down, it answers "was that a productive, hard ride, and is it accurate?": what it was,
   // how hard (and against your own riding), what it trained, the load, then whether to trust the numbers
   const relative = s.relative ? `<p class="sm-relative">${relativeWhy(s.relative)}</p>` : '';

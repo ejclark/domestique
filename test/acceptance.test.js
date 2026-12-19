@@ -482,8 +482,8 @@ test('Q: Was today hard for me, compared with my own riding lately?', async () =
   const s = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: avg });
   assert.equal(s.tss, 74);
   assert.equal(s.relative.kind, 'beyond');
-  assert.match(summaryHtml(s), /load 74 · 2\.5 times your daily average/); // the ratio at the top
-  assert.match(summaryHtml(s), /For you, more than a hard ride\. Friel puts a hard one at 1\.5 to 2 times your daily average; yours over the last 42 days is 30\./); // its meaning below
+  assert.match(summaryHtml(s), /load 74 · 2\.5 days of your recent riding/); // the ratio at the top, as days of your usual load
+  assert.match(summaryHtml(s), /Against your own recent riding, more than a hard ride: Friel puts a hard one at 1\.5 to 2 days of your daily average, which over the last 42 days is 30 \(rest days count as zero\)\./); // its meaning below
   // the same ride for a rider averaging 60 a day is only a moderate one for them
   const fitter = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: { perDay: 60, days: 42 } });
   assert.equal(fitter.relative.kind, 'moderate');
@@ -513,9 +513,9 @@ test('Q: From the top of the summary, can I tell at a glance if it was hard, pro
     assert.deepEqual([...where].sort((a, b) => a - b), where);
     // no fixed-scale word that argues with "hard"
     assert.doesNotMatch(html, /\blow:|\bmedium:|\bhigh:/);
-    assert.match(html, /An hour at FTP scores 100 · most riders recover by tomorrow/);
+    assert.match(html, /Load: an hour at FTP scores 100\. Recovery, on TrainingPeaks' scale for a load of 126: most riders recover by tomorrow\./);
     // the comparison with your own riding: the ratio at the top, its meaning below
-    assert.match(html, /<p class="sm-relative">For you, more than a hard ride\. Friel puts a hard one at 1\.5 to 2 times your daily average; yours over the last 42 days is 55\.<\/p>/);
+    assert.match(html, /<p class="sm-relative">Against your own recent riding, more than a hard ride: Friel puts a hard one at 1\.5 to 2 days of your daily average, which over the last 42 days is 55 \(rest days count as zero\)\.<\/p>/);
     // the heart-rate cross-check sits with the other accuracy lines, and lag is explained once
     assert.ok(at(/Heart rate load says/) > at(/class="sm-trust"/));
     assert.equal((html.match(/lags/g) ?? []).length, 1);
@@ -733,7 +733,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const p = rideSummary({ samples: ride(1800, { watts: 184, hr: 150 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190, lthr: 173 });
   const ph = summaryHtml(p);
   assert.match(ph, /Hard ride · 92% of FTP <span>load \d+ \(an hour at FTP is 100\) · 30:00 moving<\/span>/);
-  assert.match(ph, /92% is your weighted average, 184 W, against your FTP of 200 W/);
+  assert.match(ph, /the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W/);
   assert.match(ph, /Worked out from your FTP 200 W and threshold heart rate 173, set in Settings\./);
   // no threshold heart rate set: only the FTP is named
   assert.match(summaryHtml(rideSummary({ samples: ride(1800, { watts: 184 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190 })), /Worked out from your FTP 200 W, set in Settings\./);
@@ -771,13 +771,13 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     const { top, more } = summaryParts(s);
     const text = top.replace(/<[^>]+>/g, ' ');
     // one "how hard" verdict: the effort word with its share of FTP, the load against your own average, the time
-    assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · 2\.3 times your daily average · 90:00 moving<\/span><\/p>/);
+    assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · 2\.3 days of your recent riding · 90:00 moving<\/span><\/p>/);
     assert.equal((text.match(/hard ride/gi) ?? []).length, 1);
     assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
     // what it trained, how the efforts went, whether to trust it: one short line each
     assert.match(top, /<p class="sm-trained">Trained: VO2 max, 21 min in Z5\.<\/p>/);
     assert.match(top, /<p class="sm-efforts1">6 hard efforts of 4 min; the last was 7% under the first\.<\/p>/);
-    assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; 92% is your weighted average, 184 W, against your FTP of 200 W\.<\/p>/);
+    assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W \(plain average 168 W\)\.<\/p>/);
     // about seven numbers, none twice
     const nums = text.match(/\d+(?:[.:]\d+)?/g) ?? [];
     assert.ok(nums.length <= 13, `top shows ${nums.length} numbers: ${nums}`);
