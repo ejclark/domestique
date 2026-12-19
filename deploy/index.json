@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cfffd27",
+    "at": "2026-12-19T21:55:51.824Z",
+    "run": "50544546728",
+    "note": "Spell out EZ-bar totals and peg plates on the start lines; lighter first loads. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b86d3b9",
     "at": "2026-12-19T21:51:55.508Z",
     "run": "50544238671",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:33:58.348Z",
     "run": "50542467058",
     "note": "Push only through a tool that tests a clean checkout. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b1163ef",
-    "at": "2026-12-19T21:33:51.911Z",
-    "run": "50542403223",
-    "note": "Log the UX research audit, its sparks and the first lens reviews. Nothing to rate: docs/test/tooling only."
   }
 ]
