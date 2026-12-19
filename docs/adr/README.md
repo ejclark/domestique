@@ -50,3 +50,4 @@ What gets easier, what gets harder, what to watch.
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
 | [0012](0012-start-screen-first-question.md) | The start screen asks one question first, then the setup on one screen | accepted |
 | [0013](0013-technique-pictures.md) | Lift technique pictures: one engine, one file per lift, picture first | accepted |
+| [0014](0014-pwa-or-native-shell.md) | Stay a web app now; a thin native shell (Capacitor) only when evidence asks | proposed |

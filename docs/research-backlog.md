@@ -225,6 +225,28 @@ Strava-only rides are unreadable and why R2 reads Garmin data only.
   can check. Score: ~15 pts on summary tasks x 0.5 / M = 2.5. W0/W6.
   ([ideas.md](ideas.md))
 
+## From the "standout fitness app" reference (Dec 19)
+The owner pasted a generic web answer on what makes a standout fitness app
+(not his spec). Weighed against our evidence and his goals ("maximize time",
+bulk and lean out, "make the process fun so it doesn't feel like work").
+Kept: sweaty-hand ergonomics, now standing criteria S1-S5 in
+[ux-eval.md](ux-eval.md) and the audit; mood per line, in
+[brand-rubric.md](brand-rubric.md); the platform question, in
+[ADR 0014](adr/0014-pwa-or-native-shell.md). Already built: rings and the
+bento layout in the parts library (ADR 0011), the 2-minute sensor-free first
+ride (ADR 0012), design tokens with day and night (`theme.css`). Not taken
+as givens: Figma, Rive or Lottie, React Native or Flutter. The rest:
+
+| id | Entry | Moves | Conf. | Cost | Score | Stream |
+|---|---|---|---|---|---|---|
+| F1 | **Forgiving streak and habit loop**: the streak counts active *weeks*, and a planned rest day or a recovery-suggested easy day keeps it, so a rest never reads as a miss; the loop is cue (start screen's one question), routine (today's ride or lift), reward (what it trained, item 2). Grows item 14 (milestones and streaks), whose risk stands: attendance rewards fade [17]. Spark P-66 | ~10 pts on new habit-* tasks; owner's "fun" goal | 0.4 | S-M | **2.0** | W3 #3, W6 #6 |
+| F2 | **Time to first pedal stroke, measured**: Show me a ride already starts in one tap; track taps and seconds from open to a moving ride (new rider, returning rider, strength page's first set) in the e2e run and the start tasks, and cut whatever adds a step | guards start-* tasks; push-to-ride as a tracked number | 0.6 | S | **3.0** | W3 #3, e2e |
+| F3 | **Celebration for real events only**: a new best, a finished block or a streak week gets one short moment (the chime B8, one haptic, the number lit once), never confetti loops or praise without a number (G1). Complements P-65 (state-change micro-interaction) | ~5 pts; R7 share moment | 0.4 | S | **2.0** | W2 #2, W4 #4 |
+| F4 | **Glanceable week, bento**: one screen for the week across lines (rides and their load, lifts and weekly sets, sleep and readiness), each tile one question answered in words, built from the parts library's bento template. Overlaps P-74 (week of effort dots) | ~10 pts on new week-* tasks | 0.4 | M | **1.3** | W6 #6, parts |
+| F5 | **Muscle-group heatmap for strength**: weekly sets per muscle group (the strength program's S3 weekly sets) drawn on a simple front and back body, shaded by sets against the target range, with the number in each region; answers "what have I neglected this week?" | ~10 pts on strength tasks | 0.4 | M | **1.3** | strength |
+| F6 | **Custom iconography**: a small set of drawn icons (each lift, each workout type, the four lines), one stroke weight, from tokens, each paired with its word; drop any icon a blind rider misreads. Raises R2, risk of sprawl (rubric) | ~3 pts; brand R2, R3 | 0.3 | M | **0.3** | brand |
+| F7 | **Line moods for colour-blind riders**: apply the searched mood set in [brand-rubric.md](brand-rubric.md) (day fuel and lime collapse for deutan riders today) after before/after screenshots | clears 4 sev-2 audit rows | 0.7 | S | **0.7** | parts |
+
 ## Not a fit (now)
 ERG trainer control (Peloton resistance isn't app-controllable), routes and virtual worlds (Zwift, Rouvy), recovery and readiness scores (need 24/7 or morning HRV: WHOOP [8], Garmin), leaderboards and live classes.
 
@@ -237,6 +259,7 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 24. Buchheit 2014, Monitoring training status with HR measures (Frontiers in Physiology). https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/
 
 ## Changelog
+- v1.7 (Dec 19): entries F1-F7 from the owner's pasted "standout fitness app" reference; sweaty-hand criteria, line moods and the platform ADR noted.
 - v1.6 (Dec 19): "What riders ask for" from three voice-of-rider passes (Reddit unreachable); new entries G1, R1-R5, ours O-2 and O-3; absorbs for adaptive plans with reasons and asking your own data.
 - v1 (Dec 19): first ranking.
 - v1.5 (Dec 19): brand ideas C1-C9 after wargaming; three dropped.
