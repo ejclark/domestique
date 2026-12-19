@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b939a1c",
+    "at": "2026-12-19T23:48:32.473Z",
+    "run": "50555671651",
+    "note": "Log round 10: held-out v3 rounds, 7 findings, 4 sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "0181f9b",
     "at": "2026-12-19T23:47:05.542Z",
     "run": "50555549419",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:59:26.375Z",
     "run": "50550877703",
     "note": "Log P-192 and P-193 fixed, six lens walks and two sparks for 6746b9f. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7006858",
-    "at": "2026-12-19T22:58:32.119Z",
-    "run": "50550806342",
-    "note": "Add evals: behavior cases scored over many samples. Nothing to rate: docs/test/tooling only."
   }
 ]
