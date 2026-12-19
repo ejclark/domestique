@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c14fc6e",
+    "at": "2026-12-19T21:20:38.889Z",
+    "run": "50541091475",
+    "note": "Log v4 sparks and a lesson on fixed CSS ratios. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "8324a0d",
     "at": "2026-12-19T21:20:01.817Z",
     "run": "50541032742",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:19:20.518Z",
     "run": "50534934407",
     "note": "Log five readiness sparks from the sleep round; mark P-115 taken; Add an optional Finish card to technique pictures. Look at screens: stopped."
-  },
-  {
-    "sha": "20f98d3",
-    "at": "2026-12-19T20:18:42.983Z",
-    "run": "50534841971",
-    "note": "Weigh last night's sleep into today's readiness call. Nothing to rate: no screen or spoken line differs."
   }
 ]
