@@ -69,3 +69,9 @@ Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even 
 With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.
 ## A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
 Heuristic walkthrough of Focus, not yet blind-checked: the next step showed as an unlabelled dashed box, a missing power meter as a huge "--" over an empty bar on the top row, and the uncoached heart-rate row as a bare "below guide". Each asks the rider to work out what it means. Rule: every mark that answers a rider question carries its answer in words (what, how much, when), the coached row sits on top, and a cue on a metric the rider shouldn't act on says which metric to follow.
+
+## Two readers of one judgment drift apart (Dec 19, W4)
+The coach judged "settling" before adding the newest heart rate, the screen after, so "Ease 6 beats" played over a calm "coming down" screen. A replay check that compares every spoken line with the screen at that second found it. Rule: a judgment shown and spoken is computed once, on the same readings; keep the line-vs-screen check in the replay score (contradictions must stay 0).
+
+## A replay that can't ride the mode can't score it (Dec 19, W4)
+The heart-rate replays had a rider chasing the power target, so heart rate sat near 210 (max 190) and nudges looked 4% effective; the zone clocks never ticked, so every interval "added little VO2 work". Rule: before trusting a harness score, read one full transcript per mode and check the simulated rider is doing what the screen asks, inside real limits.
