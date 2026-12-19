@@ -65,6 +65,7 @@
     })();
   </script>
   <script type="module" src="src/mock.js"></script><!-- ?mock=icu only: intervals.icu from test fixtures -->
+  <script type="module" src="src/diag.js"></script><!-- before app.js: notes intervals.icu calls for Copy diagnostics -->
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
@@ -382,6 +383,8 @@
           <p id="icu-next" class="hint" hidden></p>
         </div>
       </div>
+      <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
+      <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
       <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
