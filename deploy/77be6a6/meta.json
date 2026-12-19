@@ -1,12 +1,13 @@
 {
-  "before": "f52b4f6fa572a7416f3066c9268c38e8d26502ad",
-  "after": "4fd42385d3b67385b43ab5f5bf5ecabb74c4fe4a",
+  "before": "84259897fd97341c10dacd1642f9c00a488f1398",
+  "after": "77be6a63b0e7a469ee0a51aeed15f4da83e6325b",
   "paths": 3,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      "test/strength/engine.test.js",
       "test/strength/technique.test.js"
     ]
   },
@@ -14,8 +15,8 @@
     "day"
   ],
   "ms": {
-    "screens": 10925,
-    "total": 11039
+    "screens": 17195,
+    "total": 17311
   },
   "skipped": [],
   "screens": [
@@ -50,14 +51,14 @@
       "screen": "stopped",
       "theme": "day",
       "kept": true,
-      "changed": 352,
-      "strong": 171,
+      "changed": 599,
+      "strong": 317,
       "dh": 0,
       "box": {
-        "x0": 635,
-        "y0": 998,
-        "x1": 661,
-        "y1": 1019
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
       }
     },
     {
