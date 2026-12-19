@@ -112,6 +112,11 @@ export class Workout {
     const carry = !demo && document.body.dataset.labCarry === 'on';
     this.level = new Difficulty(carry ? Difficulty.load(this.storage, key) : 1);
     this.shift = 0;
+    // a carried level says so on screen, not only in the start line (H4)
+    this.why = this.level.level === 1 ? null : 'carried';
+    this.whyLabel = null;
+    this.whyText = null;
+    this.lastDelta = undefined;
     this.plan?.setLevel(this.level.level, true);
     document.body.dataset.plan = this.plan ? 'on' : 'off';
     if (!this.plan) {
@@ -354,7 +359,8 @@ export class Workout {
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;
     const kind = repVerdict(avg, band);
-    const delta = this.bump(kind, null, reasonText(kind, avg, band));
+    // an interval's verdict moves the plan within the caps; two strong ones earn a kept raise (difficulty.js)
+    const delta = this.bump(kind, null, reasonText(kind, avg, band), true);
     const credit = (this.gained ?? '').replace(' That one', ' It');
     const more = this.plan.steps.slice(this.plan.idx + 1).some((s) => s.kind === 'work');
     if (delta && more) {
@@ -390,10 +396,11 @@ export class Workout {
    * Move the level and the intervals still to come. A choice's shift is said
    * when the next interval starts; an interval's verdict (reason given) is
    * said by finishStep with its numbers, so it isn't said again.
+   * @param {boolean} [rep] an interval's verdict (counted for a kept raise), not a choice
    * @returns {number} the change applied
    */
-  bump(kind, label, reason = '') {
-    const delta = this.level.nudge(kind);
+  bump(kind, label, reason = '', rep = false) {
+    const delta = rep ? this.level.interval(kind) : this.level.nudge(kind);
     if (!delta) return 0;
     this.why = kind; // the plan note says why the plan moved
     this.lastDelta = delta; // and by how much this time, apart from the running total
@@ -551,6 +558,8 @@ const WHY = { strong: 'after a strong interval', weak: 'after a missed interval'
  */
 export function planNote(dir, delta, why, label = null, last = undefined, reason = null) {
   if (dir === 'flat' || !delta) return '';
+  // a level kept from the last ride (Lab): say where it came from and how to drop it (H4)
+  if (why === 'carried') return `Started ${delta}% ${dir}, carried from your last ride \u00b7 tap the level to ride it as written`;
   const total = `${dir === 'up' ? '+' : '\u2212'}${delta}%`;
   const lastPct = Math.round(Math.abs(last ?? 0) * 100);
   if (reason && lastPct && (why === 'strong' || why === 'weak')) {

@@ -95,17 +95,18 @@ test('strip colors: zone per step, red for a hot rest, amber for a short interva
 test('difficulty nudges, clamps, and remembers per plan', () => {
   const d = new Difficulty();
   assert.equal(d.nudge('harder'), 0.02);
-  assert.equal(d.nudge('strong'), 0.01);
+  assert.equal(d.nudge('strong'), 0); // already at this ride's +2% cap (H4)
   assert.equal(d.nudge(null), 0);
-  assert.equal(d.label(), '103%');
+  assert.equal(d.label(), '102%');
   assert.equal(d.nudge('easier'), -0.03);
   for (let i = 0; i < 20; i++) d.nudge('harder');
-  assert.equal(d.level, 1.15);
+  assert.equal(d.level, 1.02); // raises stop at +2% a ride (H4)
+  for (let i = 0; i < 2; i++) d.interval('strong');
   const store = new Map();
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   assert.equal(Difficulty.load(storage, 'vo2'), 1);
   d.save(storage, 'vo2');
-  assert.equal(Difficulty.load(storage, 'vo2'), 1.15);
+  assert.equal(Difficulty.load(storage, 'vo2'), 1.02);
   assert.equal(repVerdict(236, [212, 240]), 'strong');
   assert.equal(repVerdict(220, [212, 240]), null);
   assert.equal(repVerdict(190, [212, 240]), 'weak');

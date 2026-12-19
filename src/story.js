@@ -45,6 +45,34 @@ export function stepVerdict(kind, avg, [lo, hi]) {
   return 'ok';
 }
 
+/**
+ * A rest is judged on how it was ridden once the rider has eased off, not on
+ * the seconds coming down from the interval (heuristic review H5: the rest
+ * average held the first seconds at 190 W, so the row read "too hard so far"
+ * beside a live "on target" at 94 W). The first 30 s are the ease-down: the
+ * coach's own longest wait before calling a reading out of band
+ * (coach.js outAfterMs.hr, 30 s), so this row never judges a rest before the
+ * coach would. The last 15 s before an interval are for spinning up, as in
+ * workout.js's rest call-out, so they aren't judged either. Both scale with
+ * the plan's pace (the quick demo runs at a fifth).
+ */
+export const REST_EASE_MS = 30000;
+export const REST_SPIN_MS = 15000;
+
+/**
+ * Average watts over the judged part of a rest, or null while there is none yet.
+ * @param {[number, number|null, number|null][]} pts [ms into step, watts, bpm]
+ * @param {number} ms the rest's length
+ * @param {number} [pace] the plan's pace (1, or the quick demo's)
+ * @param {boolean} [spinUp] an interval follows, so its last seconds are for spinning up
+ */
+export function restAvg(pts, ms, pace = 1, spinUp = true) {
+  const from = REST_EASE_MS * pace;
+  const to = spinUp ? ms - REST_SPIN_MS * pace : Infinity;
+  const w = pts.filter((p) => p[0] >= from && p[0] < to && Number.isFinite(p[1])).map((p) => p[1]);
+  return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
+}
+
 /** What a verdict says on screen: final once a step is done, provisional while it's ridden. */
 export const VERDICT = { ok: '\u2713 ON TARGET', low: '\u25BC JUST UNDER', high: '\u25B2 JUST OVER', under: '\u25BC UNDER', over: '\u25B2 OVER', hot: '\u25B2 TOO HARD' };
 export const SO_FAR = { ok: 'ON TARGET SO FAR', low: 'JUST UNDER SO FAR', high: 'JUST OVER SO FAR', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
@@ -117,13 +145,18 @@ export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
     const band = bandOf(step, 'power', ftp);
     const hrBand = maxHr && hrGuided(step) ? bandOf(step, 'hr', maxHr) : null;
     const { watts, hr, inPct } = state === 'next' ? { watts: null, hr: null, inPct: null } : log.avg(i);
+    // one verdict per moment: a rest is judged after the ease-down (restAvg), and its heart rate
+    // not at all, since it is still falling through a rest (Buchheit 2014: heart rate takes 3 to 4
+    // minutes to settle); the row's detail says how far it came down instead (H5)
+    const rest = step.kind === 'rest';
+    const judged = rest && state !== 'next' ? restAvg(log.points(i), step.ms, plan.pace ?? 1, plan.steps[i + 1]?.kind === 'work') : watts;
     return {
       name: stepName(step, plan.reps()), state, kind: step.kind, band, hrBand, lift: step.lift ?? 1, ms: step.ms, t0: start,
       left: state === 'now' ? plan.left() : 0,
       pts: state === 'next' ? [] : log.points(i),
       now: state === 'now' && live ? { watts: Number.isFinite(live.watts) ? live.watts : null, hr: Number.isFinite(live.hr) ? live.hr : null } : null,
-      watts, hr, inPct, verdict: state === 'next' ? null : stepVerdict(step.kind, watts, band),
-      hrVerdict: state === 'next' || !hrBand ? null : stepVerdict(step.kind, hr, hrBand),
+      watts, hr, inPct, verdict: state === 'next' ? null : stepVerdict(step.kind, judged, band),
+      hrVerdict: state === 'next' || !hrBand || rest ? null : stepVerdict(step.kind, hr, hrBand),
     };
   });
 }
