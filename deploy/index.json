@@ -1,5 +1,11 @@
 [
   {
+    "sha": "db44470",
+    "at": "2026-12-19T19:58:33.032Z",
+    "run": "50532826391",
+    "note": "Draw EZ-bar and dumbbell hip thrust technique cards. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4699eb1",
     "at": "2026-12-19T19:57:48.492Z",
     "run": "50532747227",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:27:55.061Z",
     "run": "50529784179",
     "note": "Log F-6 wording in 26424c2; note the day data-m miss again. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "26424c2",
-    "at": "2026-12-19T19:27:43.182Z",
-    "run": "50529714848",
-    "note": "Keep status and countdown colours by day; spell out the hold. Look at screens: focus, focus (night), rest, rest (night)."
   }
 ]
