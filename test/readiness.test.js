@@ -36,7 +36,7 @@ test('the screen says what the drop meant in the HRV-guided study, sleep last ni
   assert.equal(v.head, 'Suggested today: an easy ride or rest.');
   assert.match(v.lines[0], /^HRV: this week's average 38 ms, below your normal range of \d+ to \d+\. In an HRV-guided training study, a drop like this meant an easy day or rest\.$/);
   assert.deepEqual(v.lines.slice(1), [
-    'Sleep last night: 6 h 30 min, score 68.',
+    'Sleep last night: 6 h 30 min, score 68; your usual is 7 h 30 min.',
     "Resting heart rate: this week's average 55 bpm, usual 51.",
     'Not yet compared with how your rides went: that needs 10 rides with power (a minimum we set), and there are 2 in the last 90 days.',
   ]);
@@ -117,4 +117,29 @@ test('the start-screen glance: verdict, HRV and last night\'s sleep closed; deta
   assert.equal(ok.glance.summary, 'Hard session is fine · HRV normal'); // sleep from two nights ago is not "slept"
   assert.equal(readinessView(parseWellness(days((a) => ({ hrv: a < 7 ? 60 : 48 + ((a % 5) - 2) }))), NOW).glance.summary, 'Hard session is fine · HRV high');
   assert.equal(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).glance, null);
+});
+
+test('sleep weighs into the call: HRV in range but short sleep means moderate; low HRV stays easy', async () => {
+  const { dayCall, sleepLastNight } = await import('../src/readiness.js');
+  const wk = (a) => 48 + ((a % 5) - 2);
+  const mk = (tonight, usual = 26400, hrvLow = false) => parseWellness(days((a) => ({ hrv: hrvLow && a < 7 ? 38 : wk(a), sleepSecs: a === 0 ? tonight : usual, sleepScore: a === 0 ? 55 : 80 })));
+  // 5 h 40 min against a usual of 7 h 20 min: short on both counts
+  const v = readinessView(mk(20400), NOW);
+  assert.equal(v.head, 'Suggested today: a moderate session (steady, no hard intervals), since you slept 5 h 40 min.');
+  assert.match(v.lines[0], /On its own that would allow a hard session; last night's short sleep is why today is moderate\.$/);
+  assert.equal(v.lines[1], 'Sleep last night: 5 h 40 min, score 55; your usual is 7 h 20 min.');
+  assert.equal(v.glance.summary, 'Moderate session · HRV normal, short sleep 5 h 40 min');
+  assert.deepEqual(dayCall(mk(20400), NOW), { call: 'moderate', words: 'Moderate session', state: 'under' });
+  // under 6 h is short even for someone who usually sleeps 6 h
+  assert.equal(dayCall(mk(21540, 21600), NOW).call, 'moderate'); // 5 h 59 min
+  assert.equal(dayCall(mk(21600, 21600), NOW).call, 'hard'); // 6 h 00 min, at the usual
+  // an hour under the usual is short even above 6 h
+  assert.equal(dayCall(mk(26400 - 3600, 26400), NOW).call, 'moderate');
+  assert.equal(dayCall(mk(26400 - 3599, 26400), NOW).call, 'hard');
+  // low HRV: easy whatever the sleep
+  assert.equal(dayCall(mk(30000, 26400, true), NOW).call, 'easy');
+  // no reading last night: HRV decides alone
+  assert.equal(dayCall(parseWellness(days((a) => ({ hrv: wk(a), sleepSecs: a === 0 ? null : 20000 }))), NOW).call, 'hard');
+  assert.equal(sleepLastNight(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 0 ? 27000 : null }))), NOW).usual, null); // too few nights for a usual
+  assert.equal(dayCall(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW), null);
 });

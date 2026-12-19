@@ -61,6 +61,37 @@ export function hrvState(days, now) {
 
 const hm = (secs) => { const min = Math.round(secs / 60); return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`; };
 
+const SHORT_ABS = 6 * 3600; // our own floor: a full hour under the 7 h line Walsh 2021 uses for sleep problems
+const SHORT_REL = 3600; // our own: an hour under your usual counts as short too (Walsh 2021: individualise)
+
+/**
+ * Last night's sleep against your own usual (30-day median). Source 'sleep-athlete' (sources.js).
+ * @returns {{secs: number, score: number|null, usual: number|null, short: boolean}|null} null without a reading last night
+ */
+export function sleepLastNight(days, now) {
+  const today = new Date(now).toISOString().slice(0, 10);
+  const last = days.find((d) => d.day === today && d.sleepSecs);
+  if (!last) return null;
+  const prior = within(days, 'sleepSecs', 30, now).filter((d) => d.day !== today).map((d) => d.sleepSecs).sort((a, b) => a - b);
+  const usual = prior.length >= MIN_BASELINE ? prior[Math.floor(prior.length / 2)] : null;
+  const short = last.sleepSecs < SHORT_ABS || (usual !== null && last.sleepSecs <= usual - SHORT_REL);
+  return { secs: last.sleepSecs, score: last.sleepScore, usual, short };
+}
+
+/**
+ * The day's call from HRV and last night's sleep (P-115, Dec 19: four blind riders doubted "hard
+ * session is fine" after 5 h 40 min of sleep). Low HRV means easy or rest whatever the sleep; HRV in
+ * range with short sleep means moderate.
+ * @returns {{call: 'easy'|'moderate'|'hard', words: string, state: 'under'|'on'}|null} null without a normal HRV range
+ */
+export function dayCall(days, now) {
+  const h = hrvState(days, now);
+  if (h.state === 'thin') return null;
+  if (h.state === 'below') return { call: 'easy', words: 'Easy ride or rest', state: 'under' };
+  if (sleepLastNight(days, now)?.short) return { call: 'moderate', words: 'Moderate session', state: 'under' };
+  return { call: 'hard', words: 'Hard session is fine', state: 'on' };
+}
+
 /**
  * The readiness lines for the screen.
  * @param {ReturnType<typeof parseWellness>} days @param {number} now @param {number} ridesWithPower rides with power in the same 90 days
@@ -73,17 +104,23 @@ export function readinessView(days, now, ridesWithPower = 0) {
   // made "hard or easy" a glance; A's range-next-to-value read faster. Both stumbled on "our own floor".
   let head;
   const hrvLine = [];
+  const call = dayCall(days, now);
+  const sl = sleepLastNight(days, now);
   if (h.state === 'thin') head = `No suggestion yet: Domestique needs ${MIN_BASELINE} HRV readings in 60 days to learn your normal range (a minimum we set), and has ${h.readings}.`;
   else if (h.state === 'below') {
     head = 'Suggested today: an easy ride or rest.';
     hrvLine.push(`HRV: this week's average ${h.week} ms, below your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, a drop like this meant an easy day or rest.`);
   } else {
-    head = 'Suggested today: a hard session is fine.';
-    hrvLine.push(`HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
+    // Blind round Dec 19 (A moderate vs B "hard but short"; 4 riders, all right): "hard is fine" beside
+    // 5 h 40 min read as a contradiction, and "a hard session was on" under a moderate headline did too.
+    head = call.call === 'moderate' ? `Suggested today: a moderate session (steady, no hard intervals), since you slept ${hm(sl.secs)}.` : 'Suggested today: a hard session is fine.';
+    hrvLine.push(call.call === 'moderate'
+      ? `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. On its own that would allow a hard session; last night's short sleep is why today is moderate.`
+      : `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
   }
   const lines = [...hrvLine];
   const last = [...days].reverse().find((d) => d.sleepSecs);
-  if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${new Date(dayOf(last.day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}.`);
+  if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${new Date(dayOf(last.day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl && sl.usual && last.day === new Date(now).toISOString().slice(0, 10) ? `; your usual is ${hm(sl.usual)}` : ''}.`);
   const rhrWeek = within(days, 'rhr', 7, now).map((d) => d.rhr);
   const rhrBase = within(days, 'rhr', 60, now).map((d) => d.rhr);
   if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: this week's average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
@@ -96,8 +133,8 @@ export function readinessView(days, now, ridesWithPower = 0) {
   if (h.state !== 'thin') {
     const today = new Date(now).toISOString().slice(0, 10);
     const slept = last?.day === today ? `, slept ${hm(last.sleepSecs)}` : '';
-    const verdict = h.state === 'below' ? 'Easy ride or rest' : 'Hard session is fine';
-    glance = { summary: `${verdict} · HRV ${{ below: 'low', normal: 'normal', above: 'high' }[h.state]}${slept}`, lines: lines.filter((l) => !/rides with power/.test(l)) };
+    const slept2 = call.call === 'moderate' ? `, short sleep ${hm(sl.secs)}` : slept;
+    glance = { summary: `${call.words} · HRV ${{ below: 'low', normal: 'normal', above: 'high' }[h.state]}${slept2}`, lines: lines.filter((l) => !/rides with power/.test(l)) };
   }
   return { head, lines, state: h.state, glance };
 }

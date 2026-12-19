@@ -10,7 +10,7 @@
  *   setCheckHtml  the rest screen's "how did that set land" gauge, or ''
  *   mountReady    the start screen's readiness panel: three gauges and the why
  */
-import { hrvState, readinessView } from './readiness.js';
+import { hrvState, readinessView, dayCall } from './readiness.js';
 import { draw, CATALOG } from './part-catalog.js';
 import { load as loadPicks } from './part-picks.js';
 
@@ -28,7 +28,8 @@ export function recoveryData(days, now) {
   const today = new Date(now).toISOString().slice(0, 10);
   const week = days.filter((d) => now - at(d.day) <= 7 * DAY && Number.isFinite(d.rhr));
   const slept = days.find((d) => d.day === today && Number.isFinite(d.sleepSecs));
-  const verdict = h.state === 'thin' ? null : h.state === 'below' ? { state: 'under', words: 'Easy ride or rest' } : { state: 'on', words: 'Hard session is fine' };
+  const c = dayCall(days, now); // HRV and last night's sleep (readiness.js, P-115)
+  const verdict = c ? { state: c.state, words: c.words } : null;
   const rhr = mean(week.map((d) => d.rhr));
   const base = days.filter((d) => now - at(d.day) <= 60 * DAY && Number.isFinite(d.rhr));
   const usual = base.length >= 14 ? Math.round(mean(base.map((d) => d.rhr))) : null; // readiness.js's 60-day mean and 14-reading floor

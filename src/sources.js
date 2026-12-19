@@ -7,6 +7,10 @@
  * Dec 19; the notes are our own summary, see coaching-research.md.
  */
 export const SOURCES = {
+  'sleep-athlete': {
+    url: 'https://experts.arizona.edu/en/publications/sleep-and-the-athlete-narrative-review-and-2021-expert-consensus-/',
+    note: 'Walsh et al. 2021, Br J Sports Med 55(7): athletes are prone to sleep problems, defined as habitually under 7 hours or poor quality; a night or more without sleep cuts performance; recommends an individualised approach over a fixed 7 to 9 hours. Readiness holds a hard call to moderate after under 6 h, or an hour under your usual (our own floors).',
+  },
   detraining: {
     url: 'https://pubmed.ncbi.nlm.nih.gov/10966148/',
     note: 'Mujika and Padilla 2000, Sports Med, Detraining Part I: in highly trained athletes, VO2max declines rapidly within 4 weeks of insufficient training, and endurance performance falls with it. Used for comeback zones after 28 days without a ride with power.',
