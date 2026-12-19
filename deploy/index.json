@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c941e50",
+    "at": "2026-12-19T19:52:54.562Z",
+    "run": "50532291884",
+    "note": "Log sparks: give the strength and recovery loops a measure. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "cb8f66e",
     "at": "2026-12-19T19:52:23.371Z",
     "run": "50532237992",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:14:57.532Z",
     "run": "50528415809",
     "note": "Add ring gauges, a bento layout and product-line moods. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "393029c",
-    "at": "2026-12-19T19:09:46.006Z",
-    "run": "50527906744",
-    "note": "Load the trace's zone colours in the parts gallery. Nothing to rate: docs/test/tooling only."
   }
 ]
