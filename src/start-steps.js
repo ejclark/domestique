@@ -127,7 +127,7 @@ export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }
   // Steady's blurb says "an effort you set": say which, and where to change it
   // (the effort bar's −1% and +1%), so the rider isn't left guessing
   const holds = !plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0
-    ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}; \u22121% and +1% change it as you ride`
+    ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}: set it in Settings, Band, before you start; \u22121% and +1% change it as you ride`
     : '';
   return `${plan.name} · ${lengthText(plan.steps)} · ${by}${holds}`;
 }

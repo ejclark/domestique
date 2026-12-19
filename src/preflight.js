@@ -65,7 +65,7 @@ const WORDS = {
  */
 export function rowView(kind, state, { value = null, device = null } = {}) {
   const need = CHECKS[kind].need;
-  if (state === 'nobt') return { value: 'Unavailable', hint: 'Needs Chrome on Android. Simulate works on any phone', tone: 'idle' };
+  if (state === 'nobt') return { value: 'Unavailable', hint: 'Needs Chrome on Android. Show me a ride works on any phone', tone: 'idle' };
   if (state === 'live') return { value: value ?? 'Live', hint: device ?? 'Reading', tone: 'ok' };
   if (state === 'connecting') return { value: 'Connecting…', hint: device ?? 'Looking for it', tone: 'warn' };
   const [v, hint] = WORDS[kind][state];
@@ -77,19 +77,24 @@ export function rowView(kind, state, { value = null, device = null } = {}) {
  * Is the rider good to go? Required sensors must be live.
  * @param {Record<string, string>} states checkState per kind
  * @returns {{ready: boolean, missing: string[], start: string, summary: string, idle?: boolean}}
- *   idle: no sensor is on or on its way, so the summary offers Simulate
+ *   idle: no sensor is on or on its way, so the summary offers Show me a ride
+ *   start: the button's label, then after " · " what that ride gives, if it needs saying
  */
 export function readiness(states) {
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
   const missing = need.filter((k) => states[k] !== 'live');
   const live = need.length - missing.length;
   if (!missing.length) return { ready: true, missing, start: 'Start ride', summary: 'All set. Ride.' };
-  const start = missing.length === need.length ? 'Start without sensors' : `Start without ${CHECKS[missing[0]].noun}`;
+  // With nothing to read, the ride is a clock and the workout's voice cues,
+  // and with no readings it never counts as moving, so history keeps none
+  // (history.js shouldKeep). Said on the button, after " · ", so a new rider
+  // knows what the tap gives (task start-01).
+  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun}`;
   const quiet = missing.find((k) => states[k] === 'quiet');
   // Nothing on and nothing coming: a rider with no sensors to hand needs the
   // way to see a ride at all, not a count (first-run walkthrough, Dec 19)
   const idle = Object.keys(CHECKS).every((k) => states[k] === 'off' || states[k] === 'nobt' || states[k] === undefined);
-  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Tap Simulate to watch a ride' : `${live} of ${need.length} ready`;
+  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Tap Show me a ride, above' : `${live} of ${need.length} ready`;
   return { ready: false, missing, start, summary, idle };
 }
 
@@ -176,7 +181,13 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     $('preflight').dataset.ready = String(r.ready);
     $('preflight').dataset.idle = String(Boolean(r.idle));
     if (!isRiding()) {
-      $('start').textContent = r.start;
+      const [label, note] = r.start.split(' \u00b7 ');
+      $('start').textContent = label;
+      if (note) {
+        const small = document.createElement('small');
+        small.textContent = note;
+        $('start').append(small);
+      }
       $('start').dataset.ready = String(r.ready);
     }
     if (r.ready && !wasReady) onReady();

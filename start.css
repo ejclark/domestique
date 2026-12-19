@@ -5,7 +5,7 @@
  *
  * body[data-sim="true"] is the app-wide simulate mode: the sensors are
  * played for you, so the sensor rows read as simulated, Start gives way
- * to "Watch it ride", and the brand bar's switch is lit.
+ * to "Watch it ride", and the Simulate switch under Show me is lit.
  *
  * Loaded after flair.css, so it can override the old intro and wordmark.
  */
@@ -35,7 +35,6 @@ body:not([data-riding="true"]) #demo-workout { display: none; }
 .lockup .mark.echelon { width: 1.25em; height: 1em; flex: none; overflow: visible; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent)); }
 :root[data-theme="day"] .lockup .mark.echelon { filter: none; }
 .brandbar .tagline { grid-column: 1; margin: 6px 0 0; font-size: 13px; }
-.brandbar .sim-toggle { grid-column: 2; grid-row: 1 / span 2; }
 
 /* Simulate: a pill switch, lit cyan when the app is playing the sensors */
 .sim-toggle {
@@ -146,6 +145,12 @@ body:not([data-riding="true"])[data-step="3"] .controls { margin-top: 0; }
 }
 .show-go b { font: 700 18px/1.1 var(--font-text); color: var(--accent); }
 .show-go small { font-size: 13px; color: var(--muted); }
+/* Simulate sits under Show me as the second practice path, its job in words beside it */
+.sim-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sim-row .sim-toggle { flex: none; }
+.sim-row small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+/* Start without sensors: what that ride gives, on a second line */
+.controls #start small { display: block; margin-top: 2px; font: 500 12px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; opacity: 0.85; }
 .show-why { margin: 8px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 /* While the show plays: say it's a sped-up preview, above the live screen */
 .show-note { display: none; }

@@ -40,7 +40,7 @@ test('Start names what is missing', () => {
   assert.equal(noHr.start, 'Start without heart rate');
   assert.equal(noHr.summary, '1 of 2 ready');
   assert.equal(readiness({ hr: 'quiet', power: 'live' }).summary, 'Heart rate strap: no numbers');
-  assert.equal(readiness({ hr: 'off', power: 'off' }).start, 'Start without sensors');
+  assert.equal(readiness({ hr: 'off', power: 'off' }).start, 'Start without sensors \u00b7 clock and voice cues only, not saved');
 });
 
 test('numbers line under the workout picker: theirs, guesses, or one of each', () => {

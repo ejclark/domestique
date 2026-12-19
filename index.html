@@ -106,20 +106,21 @@
   </section>
 
   <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
-       the lead lit. They rotate like a paceline, faster once every sensor is live.
-       Simulate is a mode for the whole app (start-steps.js), so it sits up here. -->
+       the lead lit. They rotate like a paceline, faster once every sensor is live. -->
   <header class="brandbar setup-only" aria-label="Domestique">
     <h1 class="wordmark lockup"><svg class="mark echelon" viewBox="6 14 86 70" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg><span>Domestique</span></h1>
     <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
-    <button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate</button>
   </header>
 
-  <!-- Show me: a 2-minute guided ride on made-up data, for someone holding the
-       phone for the first time with no sensors (show.js). The line under it
-       says what practice rides are and that they aren't saved (task start-04). -->
+  <!-- Practice: two ways to see a ride with no bike, each named by what it does.
+       Show me (show.js) is the first tap: a 2-minute guided ride that plays
+       itself. Simulate (start-steps.js) is a mode for the whole app: the
+       sensors are played for you, so any workout or setting can be watched.
+       The last line says neither is saved (task start-04). -->
   <section class="show setup-only" aria-label="See it ride first">
-    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>2-minute preview with the voice coach · no sensors needed</small></button>
-    <p class="show-why">Show me and Simulate are practice rides: made-up sensor data, so you can watch and hear the coach without a bike. Practice rides are not saved to your history.</p>
+    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Start here: a 2-minute guided ride with the voice coach · no sensors needed</small></button>
+    <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout below and watch it play, sped up.</small></div>
+    <p class="show-why">Both are practice rides on made-up sensor data, so you can watch and hear the coach without a bike. Practice rides are not saved to your history.</p>
   </section>
   <p id="show-note" class="show-note" aria-live="polite"></p>
 
@@ -358,6 +359,7 @@
       <label>Threshold heart rate <input id="lthr" type="number" min="80" max="220" placeholder="optional"> bpm</label>
       <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
       <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
+      <p class="hint">Saved on this phone as soon as you leave the box, like every number above. No save button.</p>
       <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
       <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
       <div class="fit-import">
