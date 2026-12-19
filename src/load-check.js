@@ -35,8 +35,8 @@ export function loadCheck({ tss, hr, movingMs, hardEfforts }) {
 /** The sentence that follows the load in the summary. @param {ReturnType<typeof loadCheck>} c */
 export function loadCheckText(c) {
   if (!c) return '';
-  if (c.kind === 'agree') return `Heart rate agrees: ${c.hr}.`;
-  if (c.kind === 'lags') return `Heart rate says ${c.hr}. It lags short, hard efforts, so it reads low on a ride like this; the power load is the one to go by.`;
-  if (c.kind === 'hr-low') return `Heart rate says ${c.hr}, lower than power on a steady ride. Your FTP may be set low, or your threshold heart rate high.`;
-  return `Heart rate says ${c.hr}, higher than power. Heat and dehydration raise heart rate, or your threshold heart rate may be set low, or your FTP high.`;
+  if (c.kind === 'agree') return `Heart rate load agrees with power: ${c.hr}.`;
+  if (c.kind === 'lags') return `Heart rate load says ${c.hr}: heart rate lags short, hard efforts, so go by the power load.`;
+  if (c.kind === 'hr-low') return `Heart rate load says ${c.hr}, lower than power on a steady ride. Your FTP may be set low, or your threshold heart rate high.`;
+  return `Heart rate load says ${c.hr}, higher than power. Heat and dehydration raise heart rate, or your threshold heart rate may be set low, or your FTP high.`;
 }

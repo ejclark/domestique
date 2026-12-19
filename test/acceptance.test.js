@@ -187,7 +187,7 @@ test('Q: My strap cut out for two minutes and the pedals threw a spike. Does the
   const samples = ride(1200, { hr: 150, watts: 200 });
   for (let i = 300; i < 420; i++) samples[i] = { ...samples[i], hr: null }; // 2 min, 10% of the ride, at minutes 5 to 7
   samples[900] = { ...samples[900], watts: 3000 };
-  const s = rideSummary({ samples, np: 200, movingMs: 1200000, ftp: 200, maxHr: 190, speedEst: true });
+  const s = rideSummary({ samples, np: 200, movingMs: 1200000, ftp: 200, maxHr: 190, speedEst: true, miles: 6 });
   assert.deepEqual(s.trust.map((l) => l.kind), ['gap-hr', 'spike', 'estimated']);
   const html = summaryHtml(s);
   assert.match(html, /Heart rate dropped out for 2:00 \(10% of the ride\), mostly around 5 min in\./);
@@ -327,22 +327,22 @@ test('Q: Do my power load and heart-rate load agree, and if not, which do I go b
   let s = sum(ride(3600, { watts: 180, hr: 165 }), 180);
   assert.equal(s.tss, 81);
   assert.deepEqual(s.loadCheck, { hr: 80, kind: 'agree' });
-  assert.match(summaryHtml(s), /Load 81<\/b>[^<]*Heart rate agrees: 80\./);
+  assert.match(summaryHtml(s), /Load 81<\/b>[\s\S]*class="sm-trust"[\s\S]*Heart rate load agrees with power: 80\./);
   // steady 150 W (load 56) at 140 bpm (zone 1, 30 an hour): one anchor is off
   s = sum(ride(3600, { watts: 150, hr: 140 }), 150);
   assert.equal(s.loadCheck.kind, 'hr-low');
-  assert.match(summaryHtml(s), /Heart rate says 30, lower than power on a steady ride\. Your FTP may be set low, or your threshold heart rate high\./);
+  assert.match(summaryHtml(s), /Heart rate load says 30, lower than power on a steady ride\. Your FTP may be set low, or your threshold heart rate high\./);
   // steady 150 W at 175 bpm (100 an hour): heart rate reads high
   s = sum(ride(3600, { watts: 150, hr: 175 }), 150);
   assert.equal(s.loadCheck.kind, 'hr-high');
-  assert.match(summaryHtml(s), /Heart rate says 100, higher than power\. Heat and dehydration raise heart rate, or your threshold heart rate may be set low, or your FTP high\./);
+  assert.match(summaryHtml(s), /Heart rate load says 100, higher than power\. Heat and dehydration raise heart rate, or your threshold heart rate may be set low, or your FTP high\./);
   // intervals above threshold: heart rate lags them, so it reads low and power is the one to go by
   const ints = [];
   for (let i = 0; i < 30; i++) ints.push(...ride(60, { watts: 300, hr: 150 }), ...ride(60, { watts: 100, hr: 145 }));
   const t = ints.map((x, i) => ({ ...x, t: i * 1000 }));
   s = rideSummary({ samples: t, np: 240, movingMs: hour, ftp: 200, maxHr: 190, lthr: 173 });
   assert.equal(s.loadCheck.kind, 'lags');
-  assert.match(summaryHtml(s), /It lags short, hard efforts, so it reads low on a ride like this; the power load is the one to go by\./);
+  assert.match(summaryHtml(s), /Heart rate load says \d+: heart rate lags short, hard efforts, so go by the power load\./);
   // no check without a threshold heart rate, or on a short ride
   assert.equal(rideSummary({ samples: ride(3600, { watts: 180, hr: 165 }), np: 180, movingMs: hour, ftp: 200, maxHr: 190 }).loadCheck, null);
   assert.equal(sum(ride(600, { watts: 180, hr: 140 }), 180).loadCheck, null);
@@ -476,11 +476,59 @@ test('Q: Was today hard for me, compared with my own riding lately?', async () =
   const s = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: avg });
   assert.equal(s.tss, 74);
   assert.equal(s.relative.kind, 'beyond');
-  assert.match(summaryHtml(s), /That’s 2\.5 times your daily average over the last 42 days \(30\)\. By Friel’s ballpark, a hard ride for you is 1\.5 to 2 times it, so this was more than that\./);
+  assert.match(summaryHtml(s), /For you, more than a hard ride: 2\.5 times your daily average load over the last 42 days \(30\)\. Friel puts a hard one at 1\.5 to 2 times\./);
   // the same ride for a rider averaging 60 a day is only a moderate one for them
   const fitter = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: { perDay: 60, days: 42 } });
   assert.equal(fitter.relative.kind, 'moderate');
   // with under two weeks of rides saved there's no average to compare against yet
   assert.equal(dailyAverage(past.filter((r) => r.at > now - 10 * day), now), null);
   assert.equal(rideSummary({ samples: ride(600, { watts: 140, hr: 150 }), np: 140, movingMs: 600000, ftp: 200, maxHr: 190 }).relative, null);
+});
+
+test('Q: From the top of the summary, can I tell at a glance if it was hard, productive and accurate, with nothing contradicting?', async () => {
+  const { freeRide } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const { applyHrThreshold } = await import('../src/zones.js');
+  applyHrThreshold(173, 190); // as the app does when threshold heart rate is set
+  try {
+    const samples = freeRide(0, 200);
+    const st = new RideStats();
+    for (const x of samples) st.add(x);
+    const snap = st.snapshot();
+    const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 } });
+    const html = summaryHtml(s);
+    const at = (re) => html.search(re);
+    // the order answers the question: what it was, how hard (against you too), what it trained, the load, then whether to trust it
+    const order = [/class="sm-title"/, /class="sm-head"/, /class="sm-relative"/, /class="sm-trained"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
+    const where = order.map(at);
+    assert.ok(where.every((p) => p >= 0), `missing a block: ${where}`);
+    assert.deepEqual([...where].sort((a, b) => a - b), where);
+    // no fixed-scale word that argues with "hard"
+    assert.doesNotMatch(html, /\blow:|\bmedium:|\bhigh:/);
+    assert.match(html, /Load 126<\/b> \(an hour at FTP is 100\) · most riders recover by tomorrow/);
+    // the comparison with your own riding is one short line
+    assert.match(html, /<p class="sm-relative">For you, more than a hard ride: 2\.3 times your daily average load over the last 42 days \(55\)\. Friel puts a hard one at 1\.5 to 2 times\.<\/p>/);
+    // the heart-rate cross-check sits with the other accuracy lines, and lag is explained once
+    assert.ok(at(/Heart rate load says/) > at(/class="sm-trust"/));
+    assert.equal((html.match(/lags/g) ?? []).length, 1);
+    // nothing said twice: the Z5-or-higher line repeats what the trained line says
+    assert.doesNotMatch(html, /in Z5 power or higher/);
+    assert.equal((html.match(/21 min in Z5/g) ?? []).length, 1);
+    // a caveat only about numbers on show: this ride shows no distance or speed
+    assert.doesNotMatch(html, /Speed and distance are estimated/);
+    assert.match(html, /Practice and sample rides don’t set records\./);
+  } finally {
+    applyHrThreshold(null, 190);
+  }
+});
+
+test('Q: On a strap-only ride, does the summary say how far to trust a load from heart rate?', async () => {
+  const { strapOnlyRide } = await import('../src/sample-rides.js');
+  const samples = strapOnlyRide(0);
+  const s = rideSummary({ samples, np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.ok(s.trust.some((l) => l.kind === 'hr-load'));
+  assert.match(summaryHtml(s), /class="sm-trust"[\s\S]*With no power, the load comes from heart rate: close on steady riding, low on short, hard efforts\./);
+  // a ride with power doesn't get that line
+  const p = rideSummary({ samples: ride(3600, { watts: 150, hr: 140 }), np: 150, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.ok(!p.trust.some((l) => l.kind === 'hr-load'));
 });

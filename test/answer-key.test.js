@@ -56,12 +56,13 @@ test('effort word: TrainingPeaks intensity factor ranges', () => {
 });
 
 test('recovery line: TrainingPeaks TSS ranges (150 / 300 / 450)', () => {
-  assert.match(recoveryLine(149), /^low/);
-  assert.match(recoveryLine(150), /^medium/);
-  assert.match(recoveryLine(299), /^medium/);
-  assert.match(recoveryLine(300), /^high/);
-  assert.match(recoveryLine(449), /^high/);
-  assert.match(recoveryLine(450), /^very high/);
+  // said as what to expect, not as low / medium / high, which argued with "hard ride"
+  assert.equal(recoveryLine(149), 'most riders recover by tomorrow');
+  assert.equal(recoveryLine(150), 'some tiredness tomorrow, gone in 2 days');
+  assert.equal(recoveryLine(299), 'some tiredness tomorrow, gone in 2 days');
+  assert.equal(recoveryLine(300), 'tiredness may last past 2 days');
+  assert.equal(recoveryLine(449), 'tiredness may last past 2 days');
+  assert.equal(recoveryLine(450), 'tiredness for several days is likely');
   assert.equal(recoveryLine(null), null);
 });
 
@@ -235,14 +236,17 @@ test('summary numbers: pedalling-only averages, glitches out, rounded, totals on
 });
 
 test('takeaways: VO2 note from a minute in Z5, burst note from 10 s in Z6+, two at most', () => {
-  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null };
+  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null, ftp: 200, bests: [{ sec: 30, w: 242 }] }; // a real 30-second burst in Z6
   const t = (power) => takeaways({ ...base, power });
   assert.equal(t([0, 0, 0, 0, 59, 0, 0]).length, 0);
   assert.equal(t([0, 0, 0, 0, 60, 0, 0])[0].source, 'power-levels');
   assert.equal(t([0, 0, 0, 0, 0, 5, 4]).length, 0); // 9 s of bursts
   assert.equal(t([0, 0, 0, 0, 0, 5, 5])[0].source, 'hr-engine'); // 10 s, Z6 and Z7 together
   assert.match(t([0, 0, 0, 0, 0, 0, 10])[0].text, /Z6 and up, 10 s/);
-  const three = takeaways({ power: [0, 0, 0, 0, 60, 5, 5], steady: { zone: 4, drift: 3, minutes: 30, prev: null } });
+  // seconds over Z6 with no 30 seconds that reach it are scattered spikes, not a burst
+  assert.equal(takeaways({ ...base, bests: [{ sec: 30, w: 241 }], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
+  assert.equal(takeaways({ ...base, bests: [], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
+  const three = takeaways({ ...base, power: [0, 0, 0, 0, 60, 5, 5], steady: { zone: 4, drift: 3, minutes: 30, prev: null } });
   assert.equal(three.length, 2);
   assert.equal(three[0].source, 'decoupling'); // the free ride's own line first
   assert.match(t([0, 0, 0, 0, 3600, 0, 0])[0].text, /1 h 0 min in Z5/);

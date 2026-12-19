@@ -33,7 +33,7 @@ function worstMinute(missing) {
  *   ftp: number, lthr?: number|null, speedEst?: boolean}} r  samples are the ridden seconds (paused ones left out)
  * @returns {{kind: string, text: string}[]}
  */
-export function trustLines({ samples, np, movingMs, ftp, lthr = null, speedEst = false }) {
+export function trustLines({ samples, np, movingMs, ftp, lthr = null, speedEst = false, hrOnlyLoad = false }) {
   const lines = [];
   const n = samples.length;
   // anchors the ride argues with
@@ -57,6 +57,8 @@ export function trustLines({ samples, np, movingMs, ftp, lthr = null, speedEst =
   if (spikes) lines.push({ kind: 'spike', text: `${spikes} power spike${spikes === 1 ? '' : 's'} over ${SPIKE_W} W ${spikes === 1 ? 'was' : 'were'} left out.` });
   const clean = !lines.length;
   if (speedEst) lines.push({ kind: 'estimated', text: 'Speed and distance are estimated from power, not measured.' });
+  // TrainingPeaks (TSS vs hrTSS): a load from heart rate suits steady rides and reads low on short, hard efforts
+  if (hrOnlyLoad) lines.push({ kind: 'hr-load', text: 'With no power, the load comes from heart rate: close on steady riding, low on short, hard efforts.' });
   if (clean) lines.unshift({ kind: 'clean', text: 'Sensors steady: no dropouts or spikes.' });
   return lines.slice(0, 3);
 }

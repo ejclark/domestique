@@ -42,15 +42,13 @@ export function relativeLoad(load, avg) {
   return { ratio, kind, perDay: avg.perDay, days: avg.days };
 }
 
-const SAYS = {
-  easy: 'By Friel’s ballpark, that was an easy ride for you: easy is about three quarters of it.',
-  moderate: 'By Friel’s ballpark, that was a moderate ride for you: moderate is about 1.25 times it.',
-  hard: 'By Friel’s ballpark, that was a hard ride for you: hard is 1.5 to 2 times it.',
-  beyond: 'By Friel’s ballpark, a hard ride for you is 1.5 to 2 times it, so this was more than that.',
-};
+// "For you" sets this apart from the effort word above it, which is on a fixed scale:
+// a "hard ride" can be more than a hard ride for someone who rides less
+const VERDICT = { easy: 'an easy ride', moderate: 'a moderate ride', hard: 'a hard ride', beyond: 'more than a hard ride' };
+const RANGE = { easy: 'an easy one at about 0.75 times', moderate: 'a moderate one at about 1.25 times', hard: 'a hard one at 1.5 to 2 times', beyond: 'a hard one at 1.5 to 2 times' };
 
 /** The summary's sentence. @param {ReturnType<typeof relativeLoad>} r */
 export function relativeText(r) {
   if (!r) return '';
-  return `That’s ${r.ratio.toFixed(1)} times your daily average over the last ${r.days} days (${r.perDay}). ${SAYS[r.kind]}`;
+  return `For you, ${VERDICT[r.kind]}: ${r.ratio.toFixed(1)} times your daily average load over the last ${r.days} days (${r.perDay}). Friel puts ${RANGE[r.kind]}.`;
 }

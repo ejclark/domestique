@@ -15,10 +15,10 @@ test('effort follows intensity factor in TrainingPeaks ranges', () => {
 });
 
 test('recovery follows training stress score in TrainingPeaks ranges', () => {
-  assert.match(recoveryLine(120), /^low/);
-  assert.match(recoveryLine(150), /^medium/);
-  assert.match(recoveryLine(320), /^high/);
-  assert.match(recoveryLine(500), /^very high/);
+  assert.match(recoveryLine(120), /by tomorrow/);
+  assert.match(recoveryLine(150), /2 days/);
+  assert.match(recoveryLine(320), /past 2 days/);
+  assert.match(recoveryLine(500), /several days/);
 });
 
 test('best efforts are the best rolling average, and ignore glitches', () => {
@@ -53,10 +53,10 @@ test('a hard 25-minute ride reads as hard, with time in Z5 and a best minute', (
   assert.equal(s.hardSec, 600);
   assert.equal(s.topHrSec, 600); // 175 of 190 is 92%: Z5
   const html = summaryHtml(s);
-  assert.match(html, /10 min<\/b> in Z5 power or higher/);
+  assert.match(html, /Trained: VO2 max, with 10 min in Z5/); // the trained line says it; the Z5-or-higher line would repeat it
   assert.match(html, /new record/i);
   assert.match(html, /1 min 235 W/);
-  assert.match(html, /Load \d+<\/b> · low: usually recovered by tomorrow/);
+  assert.match(html, /Load \d+<\/b> \(an hour at FTP is 100\) · most riders recover by tomorrow/);
   assert.match(html, /<svg class="sm-curve"/);
   assert.match(html, /<b>235<\/b> W<span class="sm-k">max power/);
 });
@@ -66,7 +66,9 @@ test('takeaways tie the rider numbers to a named source', () => {
   const s = rideSummary({ samples, np: 220, movingMs: 630000, ftp: 200, maxHr: 190 });
   const t = takeaways(s);
   assert.equal(t.length, 2);
-  assert.match(t[0].text, /10 min in Z5/);
+  assert.match(s.trained.text, /10 min in Z5/); // the trained line names the Z5 time
+  assert.match(t[0].text, /30 to 40 minutes of VO2 max work/); // so the takeaway doesn't repeat it
+  assert.match(takeaways({ ...s, trained: null })[0].text, /10 min in Z5/); // without that line it does say it
   for (const x of t) assert.ok(SOURCES[x.source], x.source);
   assert.deepEqual(takeaways(rideSummary({ samples: Array(600).fill({ watts: 120 }), np: 120, movingMs: 600000, ftp: 200, maxHr: 190 })), []);
 });
@@ -82,7 +84,7 @@ test('the power curve covers Garmin lengths, and Simulate sets no records', () =
   assert.match(summaryHtml(s), /1 min \d+ W \(was 200\)/);
   const sim = rideSummary({ samples, np: 230, movingMs: 700000, ftp: 200, maxHr: 190, practice: true });
   assert.ok(sim.bests.every((b) => !b.best));
-  assert.match(summaryHtml(sim), /Simulate rides set no records/);
+  assert.match(summaryHtml(sim), /Practice and sample rides don’t set records/);
 });
 
 test('distance, average speed and total time join the summary, marked when estimated from power', () => {

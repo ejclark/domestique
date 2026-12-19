@@ -43,10 +43,12 @@ export function effortWord(ifactor) {
  */
 export function recoveryLine(tss) {
   if (!Number.isFinite(tss)) return null;
-  if (tss < 150) return 'low: usually recovered by tomorrow';
-  if (tss < 300) return 'medium: some tiredness tomorrow, gone in 2 days';
-  if (tss < 450) return 'high: tiredness may last past 2 days';
-  return 'very high: tiredness for several days is likely';
+  // TrainingPeaks' recovery bands, said as what to expect: the band names (low, medium,
+  // high) read as a verdict on effort and argued with "hard ride" above them
+  if (tss < 150) return 'most riders recover by tomorrow';
+  if (tss < 300) return 'some tiredness tomorrow, gone in 2 days';
+  if (tss < 450) return 'tiredness may last past 2 days';
+  return 'tiredness for several days is likely';
 }
 
 /**
@@ -195,10 +197,11 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     title: rideTitle({ movingMs, planName: free ? null : planName, free, efforts, steady, power, heart }),
     trained: trainedLine(power),
     efforts: free ? efforts : [],
-    trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
+    trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst, hrOnlyLoad: !!byHr }),
     laps,
     hrLoad: byHr,
     loadCheck: check,
+    ftp,
     relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
@@ -249,8 +252,11 @@ export function takeaways(s) {
     }
   }
   const vo2 = s.power[4];
-  if (vo2 >= 60) out.push({ source: 'power-levels', text: `You spent ${span(vo2)} in Z5, VO2 max power. Coggan's guide says more than 30 to 40 minutes of it in one session is hard to manage.` });
-  if (s.power[5] + s.power[6] >= 10) out.push({ source: 'hr-engine', text: `Your hardest bursts (Z6 and up, ${span(s.power[5] + s.power[6])}) are judged by power: heart rate lags too much to guide efforts that short.` });
+  // when the trained line already names the Z5 time, don't say it twice
+  const said = s.trained?.level === 5;
+  if (vo2 >= 60) out.push({ source: 'power-levels', text: said ? 'Coggan’s guide says more than 30 to 40 minutes of VO2 max work in one session is hard to manage.' : `You spent ${span(vo2)} in Z5, VO2 max power. Coggan's guide says more than 30 to 40 minutes of it in one session is hard to manage.` });
+  // a real burst, not scattered seconds: the best 30 seconds reached Z6 (Coggan: 30 s to 3 min efforts)
+  if (s.power[5] + s.power[6] >= 10 && (s.bests?.find((b) => b.sec === 30)?.w ?? 0) >= POWER_ZONES[5].lo * s.ftp) out.push({ source: 'hr-engine', text: `Your hardest bursts (Z6 and up, ${span(s.power[5] + s.power[6])}) are judged by power: heart rate lags too much to guide efforts that short.` });
   return out.slice(0, 2);
 }
 
@@ -304,8 +310,7 @@ export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const title = s.title ? `<p class="sm-title">${s.title}</p>` : '';
   const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')} <span>${time}</span></p>`;
-  const checked = s.loadCheck ? `. ${loadCheckText(s.loadCheck)}` : '';
-  let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}${checked}</p>`;
+  let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> (an hour at FTP is 100) · ${s.recovery}.</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
     // said once: the trust block already says so when the ride sat over threshold for more than an hour
@@ -315,7 +320,6 @@ export function summaryHtml(s) {
   } else if (s.tss === null && s.hasHr && !s.lthrSet) {
     load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
   }
-  if (s.relative) load += `<p class="sm-relative">${relativeText(s.relative)}</p>`;
   const est = s.speedEst ? ', est.' : '';
   const perKilo = Number.isFinite(s.avgWkg) ? s.avgWkg.toFixed(1) : null;
   const nums = [['avg power', s.avgW, 'W'], ['avg power per kilo', perKilo, 'W/kg'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
@@ -330,7 +334,7 @@ export function summaryHtml(s) {
   ].join('');
   const records = s.bests.filter((b) => b.best);
   const recLine = s.practice
-    ? '<p class="sm-rec">Simulate rides set no records.</p>'
+    ? '<p class="sm-rec">Practice and sample rides don’t set records.</p>'
     : records.length
       ? `<p class="sm-rec" data-best="true"><b>${records.length === 1 ? 'New record' : `${records.length} new records`}:</b> ${records.map((b) => `${label(b.sec)} ${b.w} W${b.was ? ` (was ${b.was})` : ''}`).join(', ')}</p>`
       : '';
@@ -340,5 +344,10 @@ export function summaryHtml(s) {
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
   const trained = s.trained ? `<p class="sm-trained">${s.trained.text}</p>` : '';
-  return `${head}${trained}${load}${hard}${numbers}${trustHtml(s.trust)}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
+  // read top down, it answers "was that a productive, hard ride, and is it accurate?": what it was,
+  // how hard (and against your own riding), what it trained, the load, then whether to trust the numbers
+  const relative = s.relative ? `<p class="sm-relative">${relativeText(s.relative)}</p>` : '';
+  const hardOrTrained = trained || hard; // the Z5-or-higher line only when the trained line says nothing
+  const trust = trustHtml([...(s.trust ?? []).filter((l) => l.kind !== 'estimated' || s.miles != null || s.avgMph != null), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : [])]);
+  return `${head}${relative}${hardOrTrained}${load}${trust}${numbers}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }

@@ -44,10 +44,10 @@ test('each kind has its own words, with the ratio and the average', () => {
   const avg = { perDay: 40, days: 20 };
   const texts = [20, 45, 70, 100].map((l) => relativeText(relativeLoad(l, avg)));
   assert.equal(new Set(texts).size, 4);
-  assert.match(texts[0], /^That’s 0\.5 times your daily average over the last 20 days \(40\)\. .*easy ride for you/);
-  assert.match(texts[1], /moderate ride for you/);
-  assert.match(texts[2], /a hard ride for you: hard is/);
-  assert.match(texts[3], /more than that/);
+  assert.match(texts[0], /^For you, an easy ride: 0\.5 times your daily average load over the last 20 days \(40\)\. Friel puts an easy one at about 0\.75 times\.$/);
+  assert.match(texts[1], /^For you, a moderate ride: .*a moderate one at about 1\.25 times/);
+  assert.match(texts[2], /^For you, a hard ride: .*a hard one at 1\.5 to 2 times/);
+  assert.match(texts[3], /^For you, more than a hard ride: /);
 });
 
 test('edges: a ride at this very moment is not past, the average rounds to the nearest, an average of 1 counts', () => {
