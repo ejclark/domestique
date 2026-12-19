@@ -26,7 +26,7 @@ test('no band alert while stopped or easing back in', () => {
 });
 
 test('drift, uneven balance and low cadence each point at their number', () => {
-  const items = watchItems({ live: { ...live, leftPct: 44, rpm: 62 }, snap: { driftPct: 9 }, mode: 'hr', zone: 'in', phase: 'riding' });
+  const items = watchItems({ live: { ...live, leftPct: 44, rpm: 62 }, snap: { driftPct: 11 }, mode: 'hr', zone: 'in', phase: 'riding' });
   assert.deepEqual(items.map((i) => i.target), ['fat-drift', 'balance', 'tile-rpm']);
   assert.equal(items[0].tone, 'bad');
   assert.equal(items[1].text, 'Balance 44 / 56');
@@ -56,7 +56,7 @@ test('time in band splits into under, in and over shares', async () => {
 test('drift, balance and cadence are said out loud; the band is left to the coach', () => {
   const live = { rpm: 64, leftPct: 45.6 };
   assert.equal(spokenFor({ key: 'band' }, live, {}), null);
-  assert.equal(spokenFor({ key: 'drift' }, live, {}), 'Same power, heart rate up. Likely heat or thirst. Drink, or cool the room.');
+  assert.equal(spokenFor({ key: 'drift' }, live, {}), 'Same power, heart rate up. Often heat or thirst.');
   assert.equal(spokenFor({ key: 'balance' }, live, {}), 'Balance 46 54. Even out your stroke.');
   assert.equal(spokenFor({ key: 'cadence' }, live, {}), 'Cadence 64. Spin a little quicker.');
   assert.equal(spokenFor({ key: 'cadence' }, { rpm: 121 }, {}), 'Cadence 121. Ease the spin a little.');

@@ -25,8 +25,8 @@ export const HR_ZONES = [
 
 /** Power zones, as fractions of FTP. @type {Zone[]} */
 export const POWER_ZONES = [
-  { key: 'z1', name: 'Recovery', lo: 0, hi: 0.56 },
-  { key: 'z2', name: 'Endurance', lo: 0.56, hi: 0.76 },
+  { key: 'z1', name: 'Recovery', lo: 0, hi: 0.55 },
+  { key: 'z2', name: 'Endurance', lo: 0.55, hi: 0.76 },
   { key: 'z3', name: 'Tempo', lo: 0.76, hi: 0.91 },
   { key: 'z4', name: 'Threshold', lo: 0.91, hi: 1.06 },
   { key: 'z5', name: 'VO2 max', lo: 1.06, hi: 1.21 },
@@ -34,8 +34,8 @@ export const POWER_ZONES = [
   { key: 'z7', name: 'Sprint', lo: 1.51, hi: Infinity },
 ];
 
-/** Roughly how long each power zone can be held, fresh. */
-const POWER_HOLD = ['hours', 'hours', '1–3 h', '20–60 min', '3–8 min', '< 2 min', 'seconds'];
+/** How long efforts in each power zone last (Coggan's levels, sources.js). */
+const POWER_HOLD = ['hours', 'hours', 'hours', '10–30 min', '3–8 min', '30 s–3 min', 'seconds'];
 
 /**
  * Index of the zone a value falls in.
@@ -116,21 +116,6 @@ export function stress(np, ftp, movingMs) {
   if (!np || !ftp) return { tss: null, ifactor: null };
   const ifactor = np / ftp;
   return { tss: ((movingMs / 1000) * np * ifactor) / (ftp * 3600) * 100, ifactor };
-}
-
-/** Plain words for training load so far, from light to huge. */
-const LOAD_WORDS = [[20, 'light'], [50, 'medium'], [100, 'solid'], [150, 'hard']];
-
-/**
- * Plain word for a training load (TSS) so riders don't need the jargon.
- * 100 is an hour flat out at FTP.
- * @param {number|null} tss
- * @returns {string} light, medium, solid, hard or huge; '' when unknown
- */
-export function loadWord(tss) {
-  if (tss === null || tss === undefined) return '';
-  const hit = LOAD_WORDS.find(([max]) => tss < max);
-  return hit ? hit[1] : 'huge';
 }
 
 /** Time in each zone this ride. */

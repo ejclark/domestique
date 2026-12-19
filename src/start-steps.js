@@ -18,7 +18,6 @@
 
 import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
 import { plannedLoad } from './zone-style.js';
-import { loadWord } from './zones.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -58,11 +57,12 @@ export function stepOf(asked, ready, sim) {
 }
 
 /** "47 min", or "Any length" for Steady. */
-// Length and the stress the ride plans, so a rider can pick by load (Eric, Dec 19)
+// Length and the stress the ride plans, so a rider can pick by load (Eric, Dec 19).
+// No load words: their cut points had no source (coaching-research.md).
 const lengthText = (steps) => {
   if (!steps.length) return 'Any length';
   const load = plannedLoad(steps, TARGETS);
-  return `${Math.round(planSec(steps) / 60)} min \u00b7 ${loadWord(load)} load, about ${load}`;
+  return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load} (an hour at FTP is 100)`;
 };
 
 function drawProfile(steps) {

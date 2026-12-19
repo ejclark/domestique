@@ -103,7 +103,9 @@ export class Workout {
     const last = $('m-vo2-last');
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
-    this.level = new Difficulty(demo ? 1 : Difficulty.load(this.storage, key));
+    // the level carried from the last ride is a Lab idea until the rider is asked to accept it
+    const carry = !demo && document.body.dataset.labCarry === 'on';
+    this.level = new Difficulty(carry ? Difficulty.load(this.storage, key) : 1);
     this.shift = 0;
     this.plan?.setLevel(this.level.level, true);
     document.body.dataset.plan = this.plan ? 'on' : 'off';
@@ -253,7 +255,8 @@ export class Workout {
     }
     if (moving && step && !this.plan.done) this.log.add(this.plan.idx, live, bandOf(step, 'power', anchors.power), step.kind, step.ms - this.plan.left());
     this.watchHot(now, live, step);
-    if (!this.offer && moving && !this.plan.done) {
+    // mid-interval choices are unsourced coaching, so they wait in Lab
+    if (!this.offer && moving && !this.plan.done && document.body.dataset.labPivots === 'on') {
       const hotMs = this.hotSince === null ? 0 : now - this.hotSince;
       const offer = pivotFor({ plan: this.plan, live, anchors, reservePct: reservePct(), hotMs, offered: this.offered });
       if (offer) this.showOffer(offer, now);

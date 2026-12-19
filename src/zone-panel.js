@@ -8,7 +8,7 @@
  * glow, badge and number all speak the zone's color.
  */
 
-import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time, loadWord } from './zones.js';
+import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time } from './zones.js';
 import { ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const $ = (id) => document.getElementById(id);
@@ -102,7 +102,6 @@ export function renderZones({ live, snap, coach, now }) {
   set('m-hold', holdText(live.watts, ftp, reserve));
   const { tss, ifactor } = stress(snap.np, ftp, snap.movingMs);
   set('m-tss', tss === null ? '--' : Math.round(tss).toString());
-  set('m-load', loadWord(tss) ? `${loadWord(tss)} training load` : 'training load');
   // the bar fills toward 100, an hour at FTP, so the number has a scale to sit on
   const bar = $('load-bar');
   if (bar) bar.style.setProperty('--l', String(Math.min(100, Math.max(0, Math.round(tss ?? 0)))));

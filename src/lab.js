@@ -35,7 +35,9 @@ export const EXPERIMENTS = [
   { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel in Focus and Lab. Stands in when no friend's phone is linked.` },
   { id: 'stroke', name: 'Pedal stroke', purpose: 'Where in each pedal stroke you push hardest, in degrees past the top. The green arc is where most riders peak, about 80 to 120 degrees. Shows only with pedals that send stroke angles, or in Simulate.' },
   { id: 'ghost', name: 'Ghost of your last interval', purpose: 'From interval 2 on, the last interval\'s power runs as a faint dashed line behind yours in the trace, so you can pace against yourself. A ghost rider that needs no ride history.' },
-  { id: 'drift', name: 'Heart-rate creep tip', purpose: 'On a ride with no plan, after 20 minutes: when heart rate climbs 5% or more for the same power, say so with a tip (drink, cool the room). A coaching idea waiting on research, so it stays here for now.' },
+  { id: 'drift', name: 'Heart-rate creep tip', purpose: 'On a ride with no plan, after 20 minutes: when heart rate climbs 5% or more for the same power, say so with a tip. Coaching research (TrainingPeaks decoupling) compares the two halves of a long steady ride after it ends, so this live tip stays here.' },
+  { id: 'pivots', name: 'Mid-interval choices', purpose: 'Offers a choice at key moments: add a minute when strong, rest now when the reserve runs low, rest longer when heart rate stays high. Answer with your legs or a tap. Our own rules, not yet backed by a source.' },
+  { id: 'carry', name: 'Carry difficulty to next ride', purpose: 'Starts a workout at the level your last ride of it ended on (85 to 115%). Training apps that adapt ask you to accept the change after the ride; this one does not ask yet.' },
   { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in a panel in Focus and Lab." },
 ];
 

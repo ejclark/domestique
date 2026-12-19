@@ -12,14 +12,14 @@ const $ = (id) => document.getElementById(id);
 const num = (v, digits = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(digits));
 
 /**
- * Drift color: under 5% holding steady, 5 to 8% fading, over 8% fading fast.
+ * Drift color, in TrainingPeaks' decoupling bands: under 5% steady, 5 to 10% some, over 10% a lot.
  * @param {number|null} pct
  * @returns {'ok'|'warn'|'bad'|''}
  */
 export function driftTone(pct) {
   if (pct === null || pct === undefined) return '';
   if (pct < 5) return 'ok';
-  return pct < 8 ? 'warn' : 'bad';
+  return pct < 10 ? 'warn' : 'bad';
 }
 
 /**

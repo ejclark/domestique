@@ -1,7 +1,7 @@
 /** Tests for zones, the reserve above FTP, stress and the zone dial math. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, loadWord } from '../src/zones.js';
+import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock } from '../src/zones.js';
 import { ringAngle, ringArc } from '../src/ring.js';
 
 test('zone index by share of the anchor', () => {
@@ -46,10 +46,3 @@ test('zone dial spans -135 to 135 degrees and clamps', () => {
   assert.match(ringArc(-105, 105), / 0 1 1 /);
 });
 
-test('loadWord: plain words for training load', () => {
-  assert.equal(loadWord(null), '');
-  assert.equal(loadWord(5), 'light');
-  assert.equal(loadWord(49), 'medium');
-  assert.equal(loadWord(100), 'hard');
-  assert.equal(loadWord(180), 'huge');
-});

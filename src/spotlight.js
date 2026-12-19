@@ -41,7 +41,7 @@ export function watchItems({ live, snap, mode, zone, phase }) {
   }
   const drift = snap?.driftPct;
   if (drift !== null && drift !== undefined && drift >= 5) {
-    items.push({ key: 'drift', target: 'fat-drift', tone: drift >= 8 ? 'bad' : 'warn', text: `Heart rate drifting ${drift.toFixed(1)}%` });
+    items.push({ key: 'drift', target: 'fat-drift', tone: drift >= 10 ? 'bad' : 'warn', text: `Heart rate drifting ${drift.toFixed(1)}%` });
   }
   const pedaling = active && live.watts !== null && live.watts > PEDALING_W;
   if (pedaling && live.leftPct !== null && Math.abs(live.leftPct - 50) >= BALANCE_OFF) {
@@ -67,7 +67,7 @@ export function spokenFor(item, live, snap) {
     // say it plainly, with the likely cause and the fix: heart rate control drives the rest (Eric, Dec 19)
     const pct = snap?.driftPct;
     const by = Number.isFinite(pct) ? ` ${Math.round(pct)} percent` : '';
-    return `Same power, heart rate up${by}. Likely heat or thirst. Drink, or cool the room.`;
+    return `Same power, heart rate up${by}. Often heat or thirst.`;
   }
   if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
     const l = Math.round(live.leftPct);

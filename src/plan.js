@@ -41,10 +41,10 @@ const aim = (steps, target, hrTarget) => steps.map((s) => (s.kind === 'work' ? {
  */
 export const PLANS = {
   steady: { name: 'Steady', short: 'Steady', blurb: 'Ride as long as you like at an effort you set.', steps: [] },
-  tempo: { name: '20 min tempo', short: 'Tempo 20', blurb: 'Strong and steady. Builds endurance.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
-  sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', blurb: 'Hard but sustainable. Lifts your FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
-  threshold: { name: '3 × 8 min threshold', short: '3 × 8', blurb: 'Right at FTP. Teaches you to hold it.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
-  vo2: { name: '5 × 3 min VO2', short: '5 × 3', blurb: 'Short and very hard. Raises your ceiling.', steps: intervals(5, 180, 180) },
+  tempo: { name: '20 min tempo', short: 'Tempo 20', blurb: 'One steady 20 minutes in Z3 tempo.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
+  sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', blurb: 'Two 12-minute blocks just under FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
+  threshold: { name: '3 × 8 min threshold', short: '3 × 8', blurb: 'Three 8-minute blocks at FTP, in Z4.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
+  vo2: { name: '5 × 3 min VO2', short: '5 × 3', blurb: 'Five 3-minute efforts in Z5, very hard.', steps: intervals(5, 180, 180) },
 };
 
 /** A workout's whole length in seconds. @param {Step[]} steps */

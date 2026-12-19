@@ -81,7 +81,7 @@ test('a free ride tells its story ten minutes at a time, by engine', async () =>
   const html = storyHtml(rows, 200, 190);
   assert.match(html, /ten minutes at a time/);
   assert.match(html, /0 to 10 min/);
-  assert.match(html, /heart rate mostly in Z4 \(100%\): lactate building/);
+  assert.match(html, /heart rate mostly in Z4 \(100%\): hard, lactate likely building/);
   assert.match(html, /12:00 so far/);
   assert.doesNotMatch(html, /ON TARGET|target /); // no plan, so no verdicts to chase
 });
