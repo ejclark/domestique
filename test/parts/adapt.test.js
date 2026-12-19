@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recoveryData, strengthData, setCheckHtml } from '../../src/part-adapt.js';
+import { recoveryData, strengthData, setCheckHtml, mountReady } from '../../src/part-adapt.js';
 import { readinessView } from '../../src/readiness.js';
 import { draw } from '../../src/part-catalog.js';
 import { mockData, NOW } from '../../src/part-mock.js';
@@ -84,4 +84,49 @@ test('"Is the parts curve the app\'s curve?" Yes: the power curve organism draws
   assert.ok(draw('cluster.power-curve', mockData('on'), {}).includes(own));
   assert.match(draw('cluster.power-curve', mockData('missing'), {}), /builds here from your rides/);
   assert.match(draw('screen.morning', mockData('on'), {}), /data-part="cluster\.power-curve"/);
+});
+
+test('resting heart rate shows its usual, the same number the readiness line gives, and draws no bar that compares against nothing', () => {
+  const d = days(42, 58);
+  const r = recoveryData(d, now).recovery;
+  const line = readinessView(d, now).lines.find((l) => l.startsWith('Resting heart rate'));
+  assert.match(line, new RegExp(`usual ${r.restingUsual}\\b`));
+  const html = draw('gauge.resting-hr', { recovery: r }, {});
+  assert.match(html, /usual 51 bpm/);
+  assert.match(html, /class="pt-usual"/);
+  assert.doesNotMatch(html, /class="pt-fill"/);
+  assert.equal(recoveryData(d.slice(-10), now).recovery.restingUsual, null, 'under 14 readings there is no usual, as in readiness.js');
+});
+
+test('blind round 3 fixes: sleep reads in hours and minutes like the summary line, resting heart rate says it is a 7-day average and is not drawn in the alarm-looking heart colour', () => {
+  const r = { ...mockData('on').recovery, sleep: 5 + 40 / 60, restingHr: 58, restingUsual: 55 };
+  const sleep = draw('gauge.sleep', { recovery: r }, {});
+  assert.match(sleep, /<b>5:40<\/b>/);
+  assert.match(sleep, /1 h 20 min short of your aim/);
+  const rhr = draw('gauge.resting-hr', { recovery: r }, {});
+  assert.match(rhr, /Resting heart rate, 7-day average/);
+  assert.match(rhr, /data-m="plain"/);
+  assert.match(rhr, /3 bpm above your usual/);
+});
+
+test('readiness panel mount (won blind round 3, 4 of 4 riders): gauges plus the why line, and the old lines are hidden; nothing when there is no verdict yet', () => {
+  const box = { innerHTML: '' };
+  const lines = { hidden: false };
+  mountReady(box, lines, days(42, 58), now);
+  assert.match(box.innerHTML, /data-part="gauge.hrv"/);
+  assert.match(box.innerHTML, /data-part="gauge.resting-hr"/);
+  assert.match(box.innerHTML, /data-part="gauge.sleep"/);
+  assert.match(box.innerHTML, /Why: In an HRV-guided training study/);
+  assert.equal(lines.hidden, true);
+  mountReady(box, lines, days(42).slice(-5), now);
+  assert.equal(box.innerHTML, '');
+  assert.equal(lines.hidden, false);
+});
+
+test('the sleep gauge shows the same minutes as the readiness summary (no rounding to tenths of an hour)', () => {
+  const d = days(56).map((x, i, a) => (i === a.length - 1 ? { ...x, sleepSecs: 7 * 3600 + 25 * 60 } : x));
+  assert.match(readinessView(d, now).glance.summary, /7 h 25 min/);
+  const box = { innerHTML: '' };
+  mountReady(box, { hidden: false }, d, now);
+  assert.match(box.innerHTML, /<b>7:25<\/b>/);
 });

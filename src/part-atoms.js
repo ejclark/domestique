@@ -42,11 +42,11 @@ export const ATOMS = {
     variants: {
       inline: {
         label: 'Unit beside',
-        render: ({ value, unit, m = 'plain', size = 'big' }) => `<span class="pt-number pt-${size}" data-m="${esc(m)}"><b>${fmt(value)}</b><small>${esc(unit)}</small></span>`,
+        render: ({ value, unit, m = 'plain', size = 'big', text }) => `<span class="pt-number pt-${size}" data-m="${esc(m)}"><b>${text != null ? esc(text) : fmt(value)}</b><small>${esc(unit)}</small></span>`,
       },
       stacked: {
         label: 'Unit under',
-        render: ({ value, unit, m = 'plain', size = 'big' }) => `<span class="pt-number pt-stacked pt-${size}" data-m="${esc(m)}"><b>${fmt(value)}</b><small>${esc(unit)}</small></span>`,
+        render: ({ value, unit, m = 'plain', size = 'big', text }) => `<span class="pt-number pt-stacked pt-${size}" data-m="${esc(m)}"><b>${text != null ? esc(text) : fmt(value)}</b><small>${esc(unit)}</small></span>`,
       },
     },
   },

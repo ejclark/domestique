@@ -66,6 +66,7 @@ export const DATA = {
   'recovery.hrv': { unit: 'ms', what: 'heart-rate variability, 7-day average of overnight readings (what readiness.js judges)', from: 'readiness.js (Garmin)', line: 'recovery' },
   'recovery.hrvNormal': { unit: 'ms', what: 'your usual HRV range: 60-day mean plus or minus the smallest worthwhile change', from: 'readiness.js (Garmin)', line: 'recovery' },
   'recovery.restingHr': { unit: 'bpm', what: 'resting heart rate this morning', from: 'readiness.js (Garmin)', line: 'recovery' },
+  'recovery.restingUsual': { unit: 'bpm', what: 'your usual resting heart rate', from: 'readiness.js: the 60-day average its resting heart rate line gives', line: 'recovery' },
   'recovery.restingNormal': { unit: 'bpm', what: 'your normal resting heart rate range', from: 'not built yet: readiness.js keeps a mean, not a band', line: 'recovery' },
   'recovery.sleep': { unit: 'h', what: 'sleep last night', from: 'readiness.js (Garmin)', line: 'recovery' },
   'recovery.sleepNeed': { unit: 'h', what: 'the sleep range you aim for', from: 'not a setting yet: 7-9 h default', line: 'recovery' },

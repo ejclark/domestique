@@ -95,6 +95,10 @@ test('"Am I on target?" Every gauge state comes with words, and the words match 
       const html = draw(p.id, mockData(s), { variant: 'number' });
       const m = html.match(/class="pt-state[^"]*" data-state="([a-z]+)">([^<]+)</);
       assert.ok(m, `${p.id} ${s}: a state word`);
+      if (m[1] === 'none') { // an average but no range (resting heart rate): where it sits against the usual, no verdict
+        assert.match(m[2], /usual/, `${p.id} ${s}: words against the usual`);
+        continue;
+      }
       assert.match(m[2], words[m[1]] ?? /./, `${p.id} ${s} (${m[1]}): "${m[2]}"`);
     }
   }

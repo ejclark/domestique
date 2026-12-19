@@ -28,7 +28,7 @@ const BASE = {
   rider: { ftp: 200, maxHr: 190 },
   ride: { inBand: 74 },
   bests: { curve: curve([720, 390, 262, 221, 188]), recent: curve([690, 372, 254, 214, 176]), rides: sampleCurveRides(NOW), saved: {} },
-  recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingNormal: [48, 56], sleep: 7.6, sleepNeed: [7, 9], source: 'Garmin', verdict: { state: 'on', words: 'Hard session is fine' } },
+  recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingNormal: null, restingUsual: 52 /* the app keeps an average, not a range */, sleep: 7.6, sleepNeed: [7, 9], source: 'Garmin', verdict: { state: 'on', words: 'Hard session is fine' } },
   time: { now: NOW },
   strength: { lift: 'Dumbbell bench press', set: [2, 3], load: 40, reps: 10, repTarget: [8, 12], restLeft: 45, restTarget: 90 },
   fuel: { protein: 150, proteinTarget: [140, 170], kcal: 2550, kcalTarget: [2400, 2800] },

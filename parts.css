@@ -45,6 +45,7 @@
 .pt-track { fill: var(--track); }
 .pt-band { fill: var(--accent); opacity: 0.5; }
 .pt-fill { fill: var(--accent); }
+.pt-usual { fill: var(--muted); }
 .pt-marker { fill: var(--strong); }
 .pt-gauge[data-state="on"] .pt-marker { fill: var(--ok); }
 .pt-gauge[data-state="under"] .pt-marker, .pt-gauge[data-state="over"] .pt-marker { fill: var(--warn); }
@@ -159,3 +160,7 @@
 .pt-gauge[data-line="recovery"] .pt-name, .pt-gauge[data-line="strength"] .pt-name, .pt-gauge[data-line="fuel"] .pt-name { color: var(--mood); }
 .pt-verdict { margin: 0; }
 .pt-verdict .pt-state { font-size: 17px; }
+
+/* Start screen readiness panel (part-adapt.js mountReady) */
+.pt-ready { margin-top: 8px; }
+.pt-why { margin: 8px 0 0; color: var(--text); line-height: 1.45; }

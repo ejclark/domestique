@@ -16,6 +16,7 @@ import { comebackOffer, comebackState } from './comeback.js';
 /** Comeback zones in use or set aside on this phone: {from, to, at} or {skip: 'day:watts'}. */
 export const COMEBACK = 'ride-coach:comeback';
 import { stampAnchor } from './baseline.js';
+import { mountReady, storedPicks } from './part-adapt.js';
 
 export const ICU_LAST = 'ride-coach:icu-last';
 const $ = (id) => document.getElementById(id);
@@ -80,6 +81,7 @@ function renderReadyToday(read, now) {
   if (!g) return;
   $('ready-today-sum').textContent = g.summary;
   $('ready-today-lines').replaceChildren(...g.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, storedPicks(globalThis.localStorage)); // parts library, blind round 3
 }
 
 /**
