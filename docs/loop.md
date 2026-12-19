@@ -90,6 +90,17 @@ message, word for word, and logs his answer with `signal.mjs --kind ride`:
 - **Demo** (someone else rides): the owner's notes or a watcher's, logged as
   `kind: demo` signals; each stumble becomes a finding with `source: demo`.
 
+## Work queues up work
+Doing the work is the best source of the next work (the owner, Dec 19). So
+every piece of work, a builder's slice, a rider round, a lap, ends by logging
+1-3 **sparks**: a feature to build next, an opening nearby, or a provocation
+(a what-if worth playing with), even when the work went fine.
+`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>`
+appends a P-n row; ranked ones compete in the grow lane, and the newest open
+provocation shows on the lap card for anyone with spare usage to prototype.
+The lap card's Backlog line counts sparks per commit over 7 days; under 0.3
+means work has stopped queueing up work, and the retro asks why.
+
 ## The bar ratchets
 `metrics/bar.json` holds rungs: Ride-ready, Voice alone, Real road, Effortless.
 Each carries the checks below it. **The held-out bank is what counts**; the

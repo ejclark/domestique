@@ -18,6 +18,7 @@
  * Dependency-free; every function below is pure except load() and main().
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -218,6 +219,25 @@ export function queue(s, m, status) {
 
 const fmt = (v) => (v === null || v === undefined ? 'no data' : Number.isInteger(v) ? String(v) : v.toFixed(2));
 
+/** Commits on the checked-out branch in the last n days, or null where git can't say. */
+function commitsSince(root, days) {
+  try { return Number(execSync(`git rev-list --count --since="${days} days ago" HEAD`, { cwd: new URL(root).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { return null; }
+}
+
+/**
+ * Is work queueing up work? Sparks (P-n rows) logged in the last 7 days
+ * against commits in the same days, the open grow lane, and the newest open
+ * provocation to play with. Yield under 0.3 sparks per commit is flagged.
+ */
+export function backlog(findings, commits7d, grow, now = new Date()) {
+  const since = new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  const opps = latestById(findings).filter((f) => !isProblem(f));
+  const recent = opps.filter((o) => (o.at || '') >= since).length;
+  const yieldPer = commits7d ? recent / commits7d : null;
+  const provocation = opps.filter((o) => o.type === 'provocation' && (o.status || 'open') === 'open').at(-1) || null;
+  return { open: grow.length, sparks7d: recent, commits7d, yield: yieldPer, dry: yieldPer !== null && yieldPer < 0.3, provocation };
+}
+
 /** Read every source; missing files read as empty. */
 export function load(root = ROOT, privateDir = PRIVATE_DIR) {
   const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
@@ -232,6 +252,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
     hasPrivate: existsSync(privateDir),
+    commits7d: commitsSince(root, 7),
   };
 }
 
@@ -239,7 +260,8 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
 export function lap(s, headroom = null) {
   const m = measures(s);
   const status = barStatus(s.bar, m);
-  return { measures: m, bar: status, queue: queue(s, m, status), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  const q = queue(s, m, status);
+  return { measures: m, bar: status, queue: q, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
@@ -257,6 +279,9 @@ export function text(l) {
   };
   lane('Fix lane (blocks shipping when severity 3-4)', l.queue.fix);
   lane('Grow lane (every lap takes at least one, whatever the fix lane holds)', l.queue.grow);
+  const k = l.backlog;
+  out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}`);
+  if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
   out.push(`Fan-out: ${l.width ? `${l.width} variants per open design question` : 'pass --headroom 0-1 to size it'}`);
@@ -277,6 +302,7 @@ export function ownerText(l) {
     gap ? `Biggest gap: ${gap.label} (${fmt(gap.value)}, aiming for ${gap.target}).` : 'Every check held. Next round proves it twice, then the bar goes up.',
     `Next fixes: ${top(l.queue.fix)}.`,
     `Next opportunities: ${top(l.queue.grow)}.`,
+    `Backlog: ${l.backlog.open} openings waiting, ${l.backlog.sparks7d} new this week${l.backlog.dry ? ' (running dry)' : ''}.`,
     `Your reactions: ${l.calibration.compared ? `the test riders agreed with you on ${l.calibration.agree} of ${l.calibration.compared} changes` : 'none matched to a change yet'}.`,
   ].join('\n');
 }

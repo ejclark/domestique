@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csv, roundsOf, parseIdeas, measures, barStatus, criteriaOf, queue, calibration, width, latestById, ownerSignals, lap } from '../tools/loop/next.mjs';
 import { row, outsideRepo } from '../tools/loop/signal.mjs';
+import { spark, nextId } from '../tools/loop/spark.mjs';
+import { backlog } from '../tools/loop/next.mjs';
 
 const bar = JSON.parse(readFileSync(new URL('../metrics/bar.json', import.meta.url), 'utf8'));
 const scores = (rounds) => csv(['date,commit,task,persona,pass,ease,method',
@@ -117,4 +119,28 @@ test('opportunities rank with ideas in the grow lane and never count as severity
   const q = queue(s, m, barStatus(bar, m));
   assert.deepEqual(q.grow.map((x) => x.kind), ['bright', 'opportunity', 'idea', 'opportunity']);
   assert.equal(q.fix.some((x) => x.kind === 'opportunity'), false);
+});
+
+test('sparks become P-n opportunity rows with the next free id', () => {
+  const rows = [{ id: 'F-9' }, { id: 'P-2' }, { id: 'P-10' }];
+  assert.equal(nextId(rows), 'P-11');
+  const r = spark('What if the coach went quiet on target?', { type: 'provocation', from: 'abc1234' }, rows, new Date('2026-12-19T12:00:00Z'));
+  assert.deepEqual([r.id, r.kind, r.type, r.source, r.status, r.at], ['P-11', 'opportunity', 'provocation', 'byproduct', 'open', '2026-12-19']);
+  assert.throws(() => spark('', {}, rows), /surfaced/);
+  assert.throws(() => spark('x', { type: 'vibe' }, rows), /type/);
+});
+
+test('backlog flags work that stops queueing up work and surfaces a provocation', () => {
+  const now = new Date('2026-12-19T12:00:00Z');
+  const f = [
+    { id: 'P-1', kind: 'opportunity', type: 'feature', at: '2026-12-18', where: 'a' },
+    { id: 'P-2', kind: 'opportunity', type: 'provocation', at: '2026-12-01', where: 'old what-if' },
+    { id: 'F-1', severity: 3, at: '2026-12-19', where: 'bug' },
+  ];
+  const k = backlog(f, 10, [1, 2], now);
+  assert.equal(k.sparks7d, 1);
+  assert.equal(k.dry, true);
+  assert.equal(k.provocation.id, 'P-2');
+  assert.equal(backlog(f, 2, [], now).dry, false);
+  assert.equal(backlog(f, null, [], now).yield, null);
 });

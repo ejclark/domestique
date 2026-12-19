@@ -15,8 +15,7 @@ miss when you finish (what happened, then the rule that would have caught it).
 - **Single Ease Question 6+/7** on the same tasks.
 - **No Nielsen severity 3 or 4** open.
 - Measured blind (fresh riders who never saw the keys), not by the builder.
-  Method: `docs/ux-eval.md`.
-- **The bar ratchets** (rung 1 of `metrics/bar.json`); `npm run loop` says what's next.
+  Method: `docs/ux-eval.md`. It ratchets: `metrics/bar.json`; `npm run loop`.
 
 ## Principles (the owner's, in brief)
 - **Humans first.** The rider is mid-effort, sweaty, glancing. Prefer voice and
@@ -65,11 +64,12 @@ to ask for instead of screenshots. Details: `docs/e2e.md`.
 ```sh
 git pull --rebase origin main && npm test && git push origin HEAD:main
 ```
-- Full `npm test` after every rebase. Never push red. Never force-push.
+- Full `npm test` after every rebase. Never push red or force-push. On HTTP 429
+  wait 5 s and retry once, else wait a minute.
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
-- On HTTP 429 wait 5 s and retry once, else wait a minute.
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
+- **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
