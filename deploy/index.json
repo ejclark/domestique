@@ -1,5 +1,11 @@
 [
   {
+    "sha": "763d0e6",
+    "at": "2026-12-19T19:42:15.649Z",
+    "run": "50531171420",
+    "note": "Add sweaty-hand criteria to expert riders and the audit; Add mood per product line to the brand rubric; report CVD clash; Propose ADR 0014 web app vs native shell; backlog F1-F7; +1 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "e2395f1",
     "at": "2026-12-19T19:42:10.070Z",
     "run": "50531224632",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:51:28.276Z",
     "run": "50526043270",
     "note": "Log 12 opportunities from key lock, eyes-off, pixel and strength work. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "832d281",
-    "at": "2026-12-19T18:50:41.024Z",
-    "run": "50525951218",
-    "note": "Log 12 sparks from round 6 riders and the two fix streams. Nothing to rate: docs/test/tooling only."
   }
 ]
