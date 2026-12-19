@@ -21,7 +21,7 @@ const stance = (hip, lean, head, front) => { const p = { hip, lean, head, legs: 
 // the top of each rep (the true start): tall, front leg nearly straight, back foot on the pad
 const start = stance([107, 105], 4, -4);
 // the front knee travels forward to about the middle of the foot (fine), heel flat
-const bottom = stance([104, 133], 10, -6);
+const bottom = stance([108, 134], 10, -6); // shin tilted forward: the knee over the middle of the foot
 const MIDFOOT = FRONT[0] + 6; // the middle of the front foot (heel 136, toes 155)
 // set-up step 1: dumbbells already in hand, standing tall where the front foot goes, back to the bench
 const tall = (() => { const p = { hip: [138, 98], lean: 1, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([136, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
@@ -34,9 +34,9 @@ export default {
   setup: 'Dumbbells in hand first. Pad flat (0°). Stand a long stride in front, back to the bench. Reach one foot back, laces down.',
   depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',
   up: 'push the floor away through the front heel and stand tall.',
-  perSide: 'All reps on one leg, then switch. Back hip strains? Do it with both feet on the floor (the split squat).',
-  finish: 'After the last rep on this leg, step the back foot down off the pad beside the front one. Stand on both feet, then switch legs.',
-  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter on the dial.',
+  perSide: 'Right foot back for all reps, then switch: left foot back. Back hip strains? Do it with both feet on the floor (the split squat).',
+  finish: 'Stop while you could still do 2-3 more good reps. Step the back foot down beside the front one. Switch: left foot back.',
+  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
   mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
   supports: [BENCH],
   sources: [],
@@ -48,12 +48,12 @@ export default {
       pose: start,
       frames: [
         { pose: tall, say: 'A long stride from the bench', arrows: [{ a: [128, 166], b: [72, 128], bow: -16 }] },
-        { pose: start, say: 'Reach foot back, laces down' },
+        { pose: start, say: 'Reach right foot back, laces down' },
       ],
     },
     start: {
       pose: start,
-      say: 'Lower straight down over 2 s. A slight forward lean is fine. All reps on one leg, then switch.',
+      say: 'First time: practice with the lightest dial. Right foot back on the bench, lower over 2 s; a slight forward lean is fine.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }],
       arrows: [{ a: [86, 38], b: [86, 70], label: 'down\n2 s', at: [76, 86] }],
       // from the front: the feet stay on two hip-width tracks, never a tightrope

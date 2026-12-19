@@ -188,7 +188,7 @@ test('round 3 legs: hip thrust says where the hands hold and the chin at the top
     const m = MOVES['rfe-split-squat'];
     assert.match(m.setup, /^Dumbbells in hand first/, 'weights first, then the back foot goes up');
     assert.doesNotMatch(m.setup, /shins out/);
-    assert.match(m.cards.start.say, /All reps on one leg, then switch/);
+    assert.match(m.cards.start.say, /Right foot back on the bench/);
     assert.match(m.depth, /front knee over the middle of your foot is fine, front heel flat/);
     assert.ok(scene(m, 'start').some((p) => p.k === 'text' && /railroad tracks/.test(p.s)), 'railroad tracks drawn');
   }
@@ -229,7 +229,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     assert.ok(!cues.some((w) => /Shin about/.test(w)), 'one front-knee message: no "shin about upright" beside "knee can go forward"');
     assert.match(m.setup, /long stride in front/);
     assert.doesNotMatch(m.setup + m.perSide, /plain split squat/i);
-    assert.match(m.finish, /step the back foot down.*both feet, then switch/);
+    assert.match(m.finish, /Step the back foot down beside the front one\. Switch: left foot back/);
   }
   if (has('ez-hip-thrust')) {
     const m = MOVES['ez-hip-thrust'];
@@ -254,7 +254,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
 });
 
 test('round 5 legs: exact lighter step, effort rule, getting on the leg attachment drawn', () => {
-  const LEGS = ['leg-extension', 'leg-curl', 'ez-hip-thrust', 'goblet-squat'].filter(has);
+  const LEGS = ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl', 'goblet-squat', 'reverse-lunge'].filter(has);
   // one effort rule everywhere: stop with 2-3 good reps left (said where the set ends)
   for (const id of LEGS) assert.match(MOVES[id].finish, /^Stop while you could still do 2-3 more good reps\./, `${id}: effort rule`);
   for (const id of ['leg-extension', 'leg-curl'].filter(has)) {
@@ -299,5 +299,25 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     assert.match(m.setup, /Feet a bit wider than shoulders, toes turned out a little/);
     assert.match(m.depth, /stop before your back rounds/);
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
+  }
+  // one-sided lifts name the side the picture shows: the far (dim) leg is the lifter's right, the back one
+  for (const id of ['rfe-split-squat', 'reverse-lunge'].filter(has)) {
+    const m = MOVES[id];
+    assert.match(m.cards.start.say, /[Rr]ight foot back/, `${id}: side named on Start`);
+    assert.match(m.finish + m.cards.start.say, /switch: left foot back/i, `${id}: then the other side`);
+    assert.match(m.tooHeavy, /2\.5 lb lighter\. Put them back in their cradles and turn the dials/, `${id}: exact lighter step`);
+    const b = joints(m.cards.bottom.pose);
+    assert.ok(b.far.ankle[0] < b.near.ankle[0] - 40, `${id}: the far leg is the back one`);
+  }
+  if (has('rfe-split-squat')) {
+    const m = MOVES['rfe-split-squat'];
+    assert.match(m.cards.setup.frames[1].say, /right foot back/);
+    assert.match(m.cards.start.say, /^First time: practice with the lightest dial/);
+    // "front knee over the middle of your foot": the shin tilts forward at the bottom, the knee near mid-foot
+    const b = joints(m.cards.bottom.pose);
+    const tilt = (Math.atan2(b.near.knee[0] - b.near.ankle[0], b.near.ankle[1] - b.near.knee[1]) * 180) / Math.PI;
+    assert.ok(tilt > 6 && tilt < 20, `front shin tilts forward ${tilt.toFixed(0)}°`);
+    const mid = (b.near.heel[0] + b.near.toe[0]) / 2;
+    assert.ok(Math.abs(b.near.knee[0] - mid) < 6, `knee ${b.near.knee[0].toFixed(0)} over mid-foot ${mid.toFixed(0)}`);
   }
 });

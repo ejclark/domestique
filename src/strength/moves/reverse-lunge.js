@@ -26,9 +26,9 @@ export default {
   setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track. Wobbly? Start with no weights.',
   depth: 'back knee hovers just above the floor (tap, never slam). Front shin about upright, knee in line with your toes',
   up: 'push through the front heel, not the back toes. Bring your feet together, then do the next rep.',
-  perSide: 'All reps on one leg, then switch (or alternate legs once it feels steady).',
-  finish: 'After the last rep, feet together. Bend your knees, back flat, and set the dumbbells down beside your feet. Pick up the same way.',
-  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter on the dial.',
+  perSide: 'Right foot steps back for all reps, then switch: left foot back (or alternate once it feels steady).',
+  finish: 'Stop while you could still do 2-3 more good reps. Feet together, knees bent, back flat: dumbbells down beside your feet.',
+  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
   mistake: { fault: 'Short step, front heel lifts', fix: 'step back farther', parts: ['heel'] },
   supports: [],
   sources: [],
@@ -49,7 +49,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Step one foot back and lower straight down over 2 s. All reps on one leg, then switch.',
+      say: 'Step your right foot back and lower straight down over 2 s. All reps, then switch: left foot back.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [140, 56] }, { word: 'Front foot\nstays flat', part: 'foot', at: [128, 146] }],
       arrows: [
         { a: [40, 54], b: [40, 100], label: 'down\n2 s', at: [50, 70] },
