@@ -11,4 +11,6 @@ test('the plan note says who moved the plan, how much and why', async () => {
   assert.equal(choiceWords('extend', 'work'), 'after you added time to an interval');
   assert.equal(planNote('up', 2, undefined), 'Coach raised the plan 2%');
   assert.equal(planNote('flat', 0, 'strong'), '');
+  assert.equal(planNote('up', 3, 'easier', 'after you took more rest', -0.03), 'Coach eased the plan 3% after you took more rest \u00b7 now +3% overall');
+  assert.equal(planNote('up', 2, 'strong', null, 0.02), 'Coach raised the plan 2% after a strong interval');
 });

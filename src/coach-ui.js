@@ -94,7 +94,10 @@ export function renderEffort(gauge, coach, value, zone) {
   for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {
     const btn = $(id);
     const text = `${sign}${tap} ${unit}`;
-    if (btn && btn.textContent !== text) btn.textContent = text;
+    if (btn && btn.textContent !== text) {
+      btn.textContent = text;
+      btn.setAttribute('aria-label', `This step only, ${tap} ${unit} ${sign === '+' ? 'harder' : 'easier'}`);
+    }
   }
   const bar = document.querySelector('.effort-bar');
   if (bar) {

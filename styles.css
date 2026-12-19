@@ -540,3 +540,8 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .plan[data-soon="true"] .plan-left { color: var(--warn); text-shadow: 0 0 18px var(--glow-warn); }
 .plan[data-soon="true"][data-turn="down"] .plan-next::before { content: 'THEN \25BC EASE OFF · '; color: var(--warn); }
 .plan[data-soon="true"][data-turn="up"] .plan-next::before { content: 'THEN \25B2 BUILD · '; color: var(--warn); }
+
+/* Round 5: the step card says the buttons change this step only, and loses
+   the unlabelled slider (the pills and the trace already show where you are). */
+.effort-band::before { content: 'THIS STEP\2019S TARGET'; }
+.effort-bar .track { display: none; }

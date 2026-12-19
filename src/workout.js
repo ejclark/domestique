@@ -283,6 +283,7 @@ export class Workout {
     const delta = this.level.nudge(kind);
     if (!delta) return;
     this.why = kind; // the plan note says why the plan moved
+    this.lastDelta = delta; // and by how much this time, apart from the running total
     this.whyLabel = label ?? null; // and names the choice, so the rider can place it
     this.plan.setLevel(this.level.level);
     this.shift += delta;
@@ -394,7 +395,7 @@ export class Workout {
       // The note says who moved the plan, by how much and why, away from the step buttons
       // so it never reads as the result of a tap (scorecard round 1)
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      const text = chip ? planNote(dir, delta, this.why, this.whyLabel) : this.level.label();
+      const text = chip ? planNote(dir, delta, this.why, this.whyLabel, this.lastDelta) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
       el.dataset.dir = dir;
     }
@@ -406,18 +407,26 @@ export class Workout {
 const WHY = { strong: 'after a strong interval', weak: 'after a missed interval', harder: 'when you chose harder', easier: 'when you chose easier' };
 
 /**
- * The plan note: "Coach raised the plan 4% after a strong interval", or ''
- * when the plan is as written.
- * @param {'up'|'down'|'flat'} dir
- * @param {number} delta whole percent from the plan as written
+ * The plan note: what the coach did last and why, then the running total, so a
+ * rest that eased the plan never reads as "raised after you took more rest":
+ * "Coach eased the plan 3% after you took more rest · now +1% overall".
+ * @param {'up'|'down'|'flat'} dir the running total's direction
+ * @param {number} delta the running total, whole percent from the plan as written
  * @param {string|null|undefined} why the last nudge's kind
- * @param {string|null} [label] what the rider did, from choiceWords, so they can place it
+ * @param {string|null} [label] what the rider did, from choiceWords
+ * @param {number} [last] the last nudge as a share (0.02 = 2%); the total alone when missing
  */
-export function planNote(dir, delta, why, label = null) {
+export function planNote(dir, delta, why, label = null, last = undefined) {
   if (dir === 'flat' || !delta) return '';
   const picked = (why === 'harder' || why === 'easier') && label ? label : WHY[why];
   const reason = picked ? ` ${picked}` : '';
-  return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
+  if (last === undefined || last === null || !Math.round(Math.abs(last) * 100)) {
+    return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
+  }
+  const step = Math.round(Math.abs(last) * 100);
+  const total = `${dir === 'up' ? '+' : '\u2212'}${delta}%`;
+  const said = `Coach ${last > 0 ? 'raised' : 'eased'} the plan ${step}%${reason}`;
+  return step === delta && (last > 0) === (dir === 'up') ? said : `${said} \u00b7 now ${total} overall`;
 }
 
 /**
