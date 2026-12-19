@@ -44,18 +44,22 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const m = MOVES[id];
     assert.equal(m.starts, 'bottom', `${id}: the rep starts at the bottom (Start = the real starting position)`);
     const bench = m.supports.find((s) => !s.hang);
-    for (const c of cardsOf(m)) {
+    for (const c of cardsOf(m).filter((k) => !m.cards[k].frames)) {
       const j = joints(m.cards[c].pose);
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);
     }
-    // the set-up marks the pivot the knee lines up with
-    const ring = scene(m, 'setup').find((p) => p.k === 'circle' && p.stroke === 'cyan');
-    const k = joints(m.cards.setup.pose).near.knee;
+    // the set-up marks the pivot the knee lines up with (the Start card when the set-up is two small frames)
+    const at = m.cards.setup.frames ? 'start' : 'setup';
+    const ring = scene(m, at).find((p) => p.k === 'circle' && p.stroke === 'cyan');
+    const k = joints(m.cards[at].pose).near.knee;
     assert.ok(ring && Math.hypot(ring.at[0] - k[0], ring.at[1] - k[1]) < 5, `${id}: pivot ring on the knee`);
-    assert.match(m.setup, /pivot/);
+    assert.match(m.setup + m.cards.start.say, /pivot/);
     assert.doesNotMatch(JSON.stringify(m.cards) + m.setup, /horn/, `${id}: plain words (weight peg)`);
+    // the owner's attachment: a plate on each of its two side pegs; the weight number lives on the start line only
+    assert.match(m.setup, /each peg|both pegs|pivot/);
+    assert.doesNotMatch(m.setup + JSON.stringify(m.cards), /\d+(-\d+)? lb/, `${id}: no weight number in the card text`);
   }
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];

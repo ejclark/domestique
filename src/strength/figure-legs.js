@@ -25,18 +25,56 @@ export function calf(j, c = 'lime') {
  * the weight peg at the lever's middle. side (+1 or -1) picks which side of
  * the lever the peg sticks out on, so the plate clears the leg.
  */
-export function lever({ pivot, pad, post, plate = true, side = 1 }) {
+export function lever({ pivot, pad, post, plate = true, side = 1, both = false }) {
   const d = unit(sub(pad, pivot));
   // the weight peg sticks out of the lever's middle, on the side away from the leg
   const mid = lerp2(pivot, pad, 0.5);
   const horn = add(mid, mul([d[1], -d[0]], -side * 12));
   const p = [];
   if (post) p.push({ k: 'line', pts: [post, pivot], w: 5, c: 'kit' });
+  // both: the far peg's plate, a little behind the near one (a peg on each side, loaded the same)
+  if (plate && both) p.push({ k: 'circle', at: add(horn, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 });
   p.push({ k: 'line', pts: [pivot, pad], w: 4, c: 'kit' });
   if (plate) p.push({ k: 'line', pts: [mid, horn], w: 3, c: 'kit' }, { k: 'circle', at: horn, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: horn, r: 2.6, c: 'kit' });
   p.push({ k: 'circle', at: pad, r: 6, c: 'panel', stroke: 'kit', sw: KIT_W });
   p.push({ k: 'circle', at: pivot, r: 3.5, c: 'kit' });
   return p;
+}
+
+/** Where lever() puts the near peg's plate (for a label that points at it). */
+export function pegAt({ pivot, pad, side = 1 }) {
+  const d = unit(sub(pad, pivot));
+  return add(lerp2(pivot, pad, 0.5), mul([d[1], -d[0]], -side * 12));
+}
+
+/**
+ * The bench with its back pad up (leg extension): a flat seat from x0 to
+ * x1 with its top at y, the back pad rising from the seat's back end at
+ * deg (85 = the most upright notch) for len, and a frame on two feet.
+ */
+export function uprightBench({ x0, x1, y, deg = 85, len = 84 }) {
+  const legY = FLOOR - 3;
+  const p = [];
+  for (const x of [x0 + 6, x1 - 12]) p.push({ k: 'line', pts: [[x, y + 7], [x, legY]], w: 5, c: 'kit' }, { k: 'line', pts: [[x - 11, legY], [x + 11, legY]], w: 5, c: 'kit' });
+  p.push({ k: 'line', pts: [[x0 + 6, y + 16], [x1 - 12, y + 16]], w: 4, c: 'kit' });
+  const tip = [x0 - Math.cos(rad(deg)) * len, y - Math.sin(rad(deg)) * len];
+  p.push({ k: 'line', pts: [[x0 + 6, y + 14], lerp2([x0, y], tip, 0.45)], w: 3, c: 'kit' }); // the pad's strut
+  p.push({ k: 'cap', a: [x0 - 2, y + 2], b: tip, w: 10, c: 'kit' }, { k: 'cap', a: [x0 - 2, y + 2], b: tip, w: 5, c: 'panel' });
+  p.push({ k: 'rect', x: x0, y, w: x1 - x0, h: 8, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
+  return p;
+}
+
+/** A side handle under a fist (the attachment's built-in handles): a short bar on a stub. */
+export function handle(at) {
+  return [{ k: 'line', pts: [[at[0], at[1] + 4], [at[0] - 4, at[1] + 12]], w: 3, c: 'kit' }, { k: 'cap', a: [at[0] - 5, at[1] + 2], b: [at[0] + 6, at[1] + 2], w: 4, c: 'kit' }];
+}
+
+/** A short grey note with a thin leader line to what it names (kit, not a body part). */
+export function kitNote(at, lines, to, { anchor = 'start' } = {}) {
+  const P = [];
+  if (to) P.push({ k: 'line', pts: [[at[0] + (anchor === 'end' ? -2 : 2), at[1] + 2], to], w: 1.2, c: 'sub' });
+  lines.forEach((s, i) => P.push({ k: 'text', at: [at[0], at[1] + i * 11], s, size: 10, c: 'sub', anchor, weight: 800 }));
+  return P;
 }
 
 /** A stair step: a box from x0 to x1 with its tread at y (to the floor). */
@@ -180,3 +218,32 @@ export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70
   if (label) P.push({ k: 'text', at: labelAt, s: label, size: 10, c: 'sub', anchor: 'start', weight: 800 });
   return P;
 }
+
+/**
+ * A split stance seen from the front (top-left at x, y; w (60) x 84): the
+ * front foot flat on one rail, the back leg bent behind on the other, two
+ * cyan rails under the feet. "Feet on railroad tracks, not a tightrope":
+ * the feet stay hip-width apart sideways even though one is behind.
+ * bench: the back foot is up on a bench (a dim bar behind the back shin).
+ */
+export function tracksFront(x, y, { w = 68, bench: onBench = true, label = ['railroad tracks', 'not a tightrope'] } = {}) {
+  const cx = x + w / 2;
+  const floor = y + 56;
+  const cap = (a, b, ww, c) => ({ k: 'cap', a, b, w: ww, c });
+  const P = [{ k: 'rect', x, y, w, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'line', pts: [[x + 5, floor], [x + w - 5, floor]], w: 1, c: 'rule' });
+  // the two rails run from far behind (narrow, up) to the feet (wide, down)
+  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 7, y + 40], [cx + s * 14, floor + 9]], w: 2.4, c: 'cyan', dash: [3.5, 2] });
+  if (onBench) P.push({ k: 'line', pts: [[x + 6, y + 45], [cx + 1, y + 45]], w: 3.5, c: 'rule' }); // the bench, behind
+  // back leg (the picture's left), knee bent, the foot up behind on the bench
+  P.push(cap([cx - 6, y + 34], [cx - 10, y + 50], 9, 'far'), cap([cx - 10, y + 50], [cx - 9, y + 44], 7, 'far'));
+  // front leg (the right), nearly straight, foot flat on its rail
+  P.push(cap([cx + 6, y + 34], [cx + 10, y + 46], 9.5, 'body'), cap([cx + 10, y + 46], [cx + 11, floor - 3], 7.5, 'body'), cap([cx + 9, floor - 1], [cx + 15, floor - 1], 5.5, 'body'));
+  // trunk and head (no arms: they would hide the legs)
+  P.push(cap([cx, y + 32], [cx, y + 18], 14, 'body'), cap([cx - 8, y + 16], [cx + 8, y + 16], 7.5, 'body'), { k: 'circle', at: [cx, y + 8], r: 5.5, c: 'body' });
+  label.forEach((s, i) => P.push({ k: 'text', at: [cx, y + 74 + i * 9], s, size: 8, c: 'cyan', anchor: 'middle', weight: 800 }));
+  return P;
+}
+
+/** A plain dashed cyan check line (e.g. "front shin about upright") from a to b. */
+export const checkLine = (a, b) => [{ k: 'line', pts: [a, b], w: 1.8, c: 'cyan', dash: [3, 2.5] }];

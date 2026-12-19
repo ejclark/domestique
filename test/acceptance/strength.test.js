@@ -117,7 +117,7 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
   has('tech', /^# Rear-foot-elevated split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · ✕ Front heel lifts/);
-  has('tech', /1\. Set up: Stride 2 shins out, feet hip-width\. Back foot on the bench first, then pick up the dumbbells\./);
+  has('tech', /1\. Set up: Dumbbells in hand first\. Back to the bench, reach one foot back, laces down on the pad\./);
 });
 
 test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {
