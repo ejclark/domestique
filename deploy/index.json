@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6e0d4c0",
+    "at": "2026-12-19T21:35:11.283Z",
+    "run": "50542539295",
+    "note": "Add a lesson: log sparks after the last rebase. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "cd69d04",
     "at": "2026-12-19T21:35:05.834Z",
     "run": "50542587146",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:05:28.301Z",
     "run": "50539531741",
     "note": "Cap test, gate and ship times so a hung test can't block every deploy. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b73a56d",
-    "at": "2026-12-19T21:04:46.832Z",
-    "run": "50539460283",
-    "note": "Draw split squats and reverse lunge to the round-1 fix list; Log judge 10 re-key of 5 held-out keys that failed right answers; Draw band pull-apart and rear-delt fly from the front; +25 more. Look at screens: strength, strength (night)."
   }
 ]
