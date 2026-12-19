@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4dcb8b0",
+    "at": "2026-12-19T23:21:27.450Z",
+    "run": "50553116081",
+    "note": "Log P-209 and P-210 fixed, six lens walks and three sparks for 60e7917. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c9c1445",
     "at": "2026-12-19T23:21:12.272Z",
     "run": "50553021163",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:46:57.561Z",
     "run": "50549703040",
     "note": "Draw arm lifts' way in and out, clips, and matching tops (r4); Log three sparks from the arm lifts' round 4 pictures. Look at screens: stopped."
-  },
-  {
-    "sha": "dcf9deb",
-    "at": "2026-12-19T22:45:51.086Z",
-    "run": "50549564718",
-    "note": "Take the EZ bar off the bench pad, clips drawn; single-leg RDL in and out. Nothing to rate: no screen or spoken line differs."
   }
 ]
