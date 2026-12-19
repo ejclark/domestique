@@ -75,8 +75,9 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const s = joints(m.cards.start.pose);
     assert.ok(angleAt(s.hip, s.near.knee, s.near.ankle) > 160, 'curl starts with the legs long');
     const t = joints(m.cards.top.pose);
-    assert.ok(angleAt(t.hip, t.near.knee, t.near.ankle) < 70, 'curl top: heels well in, as the caption says');
-    assert.match(m.up, /as far as the pad allows/);
+    const shin = (Math.atan2(t.near.ankle[0] - t.near.knee[0], t.near.knee[1] - t.near.ankle[1]) * 180) / Math.PI;
+    assert.ok(Math.abs(shin) < 12, `curl top: shins about upright (${shin.toFixed(0)}° off), as the caption says`);
+    assert.match(m.up, /until your shins are about upright/);
   }
 });
 
@@ -188,7 +189,7 @@ test('round 3 legs: hip thrust says where the hands hold and the chin at the top
     assert.match(m.setup, /^Dumbbells in hand first/, 'weights first, then the back foot goes up');
     assert.doesNotMatch(m.setup, /shins out/);
     assert.match(m.cards.start.say, /All reps on one leg, then switch/);
-    assert.match(m.depth, /front shin about upright, front heel flat/);
+    assert.match(m.depth, /front knee over the middle of your foot is fine, front heel flat/);
     assert.ok(scene(m, 'start').some((p) => p.k === 'text' && /railroad tracks/.test(p.s)), 'railroad tracks drawn');
   }
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl', 'goblet-squat', 'reverse-lunge'].filter(has)) {

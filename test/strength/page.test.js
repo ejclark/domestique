@@ -130,9 +130,10 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Rear-foot-elevated split squat');
-  assert.deepEqual($('tech-cards').children.map((c) => c.dataset.card), ['setup', 'start', 'bottom', 'up', 'mistake']);
-  assert.deepEqual($('tech-cards').children.map((c) => c.tagName), ['DIV', 'BUTTON', 'BUTTON', 'BUTTON', 'DIV'], 'Start, Bottom and Up play on tap');
-  assert.match($('tech-cards').children[4].innerHTML, /Front heel lifts/);
+  // round 4: the way out (step the back foot down, then switch) is its own Finish card before the Don't
+  assert.deepEqual($('tech-cards').children.map((c) => c.dataset.card), ['setup', 'start', 'bottom', 'up', 'finish', 'mistake']);
+  assert.deepEqual($('tech-cards').children.map((c) => c.tagName), ['DIV', 'BUTTON', 'BUTTON', 'BUTTON', 'DIV', 'DIV'], 'Start, Bottom and Up play on tap');
+  assert.match($('tech-cards').children[5].innerHTML, /Front heel lifts/);
   assert.match(text('tech-steps'), /Set up.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't: front heel lifts Fix: heel down, longer stride\./s);
   $('tech-close').click();
   assert.equal($('tech').hidden, true);

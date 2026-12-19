@@ -20,7 +20,9 @@ const stance = (hip, lean, head, front) => { const p = { hip, lean, head, legs: 
 
 // the top of each rep (the true start): tall, front leg nearly straight, back foot on the pad
 const start = stance([107, 105], 4, -4);
-const bottom = stance([100, 133], 10, -6);
+// the front knee travels forward to about the middle of the foot (fine), heel flat
+const bottom = stance([104, 133], 10, -6);
+const MIDFOOT = FRONT[0] + 6; // the middle of the front foot (heel 136, toes 155)
 // set-up step 1: dumbbells already in hand, standing tall where the front foot goes, back to the bench
 const tall = (() => { const p = { hip: [138, 98], lean: 1, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([136, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
 
@@ -29,10 +31,12 @@ export default {
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells in hand first. Back to the bench, reach one foot back, laces down on the pad. Back hip strains? Plain split squat.',
-  depth: 'back knee just above the floor. Check: front shin about upright, front heel flat',
+  setup: 'Dumbbells in hand first. Pad flat (0°). Stand a long stride in front, back to the bench. Reach one foot back, laces down.',
+  depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',
   up: 'push the floor away through the front heel and stand tall.',
-  perSide: 'All reps on one leg, then switch. Back hip strains? Do the plain split squat (both feet on the floor).',
+  perSide: 'All reps on one leg, then switch. Back hip strains? Do it with both feet on the floor (the split squat).',
+  finish: 'After the last rep on this leg, step the back foot down off the pad beside the front one. Stand on both feet, then switch legs.',
+  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter on the dial.',
   mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
   supports: [BENCH],
   sources: [],
@@ -43,7 +47,7 @@ export default {
     setup: {
       pose: start,
       frames: [
-        { pose: tall, say: 'Dumbbells first, back to bench', arrows: [{ a: [128, 166], b: [72, 128], bow: -16 }] },
+        { pose: tall, say: 'A long stride from the bench', arrows: [{ a: [128, 166], b: [72, 128], bow: -16 }] },
         { pose: start, say: 'Reach foot back, laces down' },
       ],
     },
@@ -60,17 +64,25 @@ export default {
       depthAt: { x0: 64, x1: 104, y: 177 },
       cues: [
         { word: 'Back knee\nstraight down', part: 'knee', side: 'far', at: [4, 44] },
-        { word: 'Shin about\nupright', part: 'shin', at: [124, 96] },
+        { word: 'Knee to\nmid-foot', part: 'knee', at: [128, 44] },
         { word: 'Heel\ndown', part: 'heel', at: [158, 152] },
       ],
-      // the self-check: the front shin stands about upright over a flat heel
-      extra: (j) => checkLine([j.near.ankle[0] + 11, FRONT[1] - 4], [j.near.ankle[0] + 11, j.near.knee[1] - 4]),
+      // the self-check: the front knee may travel forward to about the middle of a flat foot
+      extra: (j) => checkLine([MIDFOOT, FRONT[1] - 2], [MIDFOOT, j.near.knee[1] - 12]),
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
       cues: [{ word: 'Drive\nheel', part: 'heel', at: [155, 150] }, { word: 'Stand\ntall', part: 'chest', at: [150, 64] }],
       arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }],
+    },
+    finish: {
+      pose: tall,
+      title: 'Step down',
+      // where the back foot was: up on the pad, dim; it steps down beside the front foot
+      behind: () => [{ k: 'cap', a: [BACK[0] - 2.6, BACK[1] - 3], b: [BACK[0] + 9.6, BACK[1] + 11.5], w: THICK.foot, c: 'ghost' }],
+      cues: [{ word: 'Both feet flat', part: 'foot', at: [40, 195] }, { word: 'Stand\ntall', part: 'chest', at: [154, 50] }],
+      arrows: [{ a: [64, 122], b: [126, 158], bow: -18, label: 'back foot\nsteps down', at: [8, 92] }],
     },
     mistake: {
       // where the foot should be: flat, as a ghost under the lifted one

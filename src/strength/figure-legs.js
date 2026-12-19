@@ -41,6 +41,11 @@ export function lever({ pivot, pad, post, plate = true, side = 1, both = false }
   return p;
 }
 
+/** A plate held edge-on in the hands (being slid onto a peg): a ring with its 2-inch hole. */
+export function plateInHand(at, r = 11) {
+  return [{ k: 'circle', at, r, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at, r: 2.6, c: 'none', stroke: 'kit', sw: 1.4 }];
+}
+
 /** Where lever() puts the near peg's plate (for a label that points at it). */
 export function pegAt({ pivot, pad, side = 1 }) {
   const d = unit(sub(pad, pivot));

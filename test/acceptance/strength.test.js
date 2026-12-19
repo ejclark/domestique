@@ -116,8 +116,8 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
-  has('tech', /^# Rear-foot-elevated split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · ✕ Front heel lifts/);
-  has('tech', /1\. Set up: Dumbbells in hand first\. Back to the bench, reach one foot back, laces down on the pad\./);
+  has('tech', /^# Rear-foot-elevated split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · 4 Step down · ✕ Front heel lifts/);
+  has('tech', /1\. Set up: Dumbbells in hand first\. Pad flat \(0°\)\. Stand a long stride in front, back to the bench\. Reach one foot back, laces down\./);
 });
 
 test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {

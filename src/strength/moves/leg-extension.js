@@ -10,7 +10,7 @@
  * pages (leg-attachment).
  */
 import { leg, arm, blend, add, sub, mul, unit, lerp2 } from '../figure.js';
-import { lever, hangs, pivotMark, uprightBench, handle, kitNote, pegAt } from '../figure-legs.js';
+import { lever, hangs, pivotMark, uprightBench, handle, kitNote, plateInHand, pegAt } from '../figure-legs.js';
 
 const SEAT = { x0: 65, x1: 118, y: 140 };
 const HIP = [80, 131]; // thigh flat on the seat, the back of the knee at its edge
@@ -24,21 +24,30 @@ const low = seat(leg([121, 171], -16, -1), leg([117, 171], -16, -1));
 const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.74), mul([d[1], -d[0]], 9)); };
 const pivot = (j) => add(j.near.knee, [1, 1]);
 const arm_ = (j) => ({ pivot: pivot(j), pad: pad(j.near), side: -1 });
+// nobody seated yet: the lever hangs with the plates resting on their stop
+// step 1 draws the bench SHIFT units left so the lifter standing beside it fits the small frame
+const SHIFT = -40;
+const REST = { pivot: [121 + SHIFT, 132], pad: [127 + SHIFT, 163], side: -1 };
+/** The lever at rest with its near peg bare (the plate is going on) and the far peg already loaded, dim. */
+const bare = (r) => { const pg = pegAt(r); const mid = lerp2(r.pivot, r.pad, 0.5); return [{ k: 'circle', at: add(pg, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: 3.2 }, { k: 'line', pts: [mid, add(pg, [4, -1])], w: 3, c: 'kit' }]; };
+// set-up step 1: standing beside the attachment, sliding a plate onto the near peg
+const loading = (() => { const hip = Object.assign([150, 100], { stand: true }); return { face: -1, hip, lean: -16, head: 10, legs: { near: leg([146, 177], 180, 1), far: leg([152, 177], 180, 1) }, arms: { near: arm([124, 104], 1), far: arm([127, 103], 1) } }; })();
+const PLATE_IN_HAND = (j) => add(j.near.wrist, [-12, 0]); // held by its rim, out in front of the hands
 
 const cards = {
   setup: {
     pose: low,
-    cues: [
-      { word: 'Knee lines up\nwith pivot', part: 'knee', at: [100, 44] },
-      { word: 'Pad just\nabove ankle', part: 'shin', at: [140, 96] },
-      { word: 'Thigh\nflat', part: 'thigh', at: [6, 104] },
+    frames: [
+      { pose: loading, say: 'Plate on each peg, clip on', arrows: [{ a: [110, 120], b: [99, 136], bow: 0 }] },
+      { pose: low, say: 'Sit, slide shins under roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },
     ],
-    extra: (j) => [...pivotMark(pivot(j), 'pivot', [134, 128]), ...kitNote([150, 160], ['plate on', 'each peg'], add(pegAt(arm_(j)), [5, 4]))],
   },
   start: {
     pose: low,
-    say: 'Sit tall against the pad, hold the handles, knees bent about 90°, plates just lifted.',
-    cues: [{ word: 'Hold the\nhandles', part: 'hands', at: [6, 150] }, { word: 'Sit\ntall', part: 'back', at: [16, 60] }, { word: 'Toes\npulled up', part: 'foot', at: [140, 110] }],
+    say: 'Knees in line with the pivot. Sit tall against the pad, hold the handles, knees bent about 90°, plates just lifted.',
+    cues: [{ word: 'Knee in line\nwith pivot', part: 'knee', at: [100, 44] }, { word: 'Hold the\nhandles', part: 'hands', at: [6, 150] }],
+    // the roller rides on the lower shin, just above the ankle (a kit note on the roller itself)
+    extra: (j) => [...pivotMark(pivot(j), 'pivot', [138, 120]), ...kitNote([196, 156], ['roller just', 'above ankle'], add(pad(j.near), [6, 0]), { anchor: 'end' })],
   },
   top: {
     pose: top,
@@ -49,13 +58,14 @@ const cards = {
   down: {
     pose: blend(top, low, 0.45),
     ghost: 'top',
-    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [6, 150] }, { word: 'Slow,\nunder control', part: 'shin', at: [96, 44] }],
+    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [6, 150] }, { word: 'Slow,\nunder control', part: 'shin', at: [96, 44] }, { word: 'Toes\npulled up', part: 'foot', at: [136, 182] }],
     arrows: [{ a: [186, 118], b: [162, 168], bow: -14, label: 'down\n2 s', at: [196, 98], anchor: 'end' }],
   },
   finish: {
     pose: low,
     title: 'Get out',
     cues: [{ word: 'Plates\nresting', part: 'shin', at: [140, 96] }, { word: 'Slide feet\nout', part: 'foot', at: [134, 150] }],
+    arrows: [{ a: [132, 176], b: [104, 176], label: '', at: [0, 0] }],
   },
   mistake: {
     // the hips come up off the seat and the back leaves the pad as the weight swings
@@ -69,15 +79,19 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad up. Knees at the seat edge, in line with the pivot. Pad just above the ankles. Leave 2-3 reps in the tank.',
+  setup: 'Back pad 85° (most upright), seat flat (0°). A plate on each peg, clips on. Knees at the seat edge, in line with the pivot.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',
-  finish: 'After the last rep, lower until the plates rest. Then slide your feet out from under the pad and stand up.',
+  finish: 'After the last rep, lower until the plates rest. Slide your feet back out from under the roller, then stand up.',
+  tooHeavy: 'your hips lift or the weight swings: fewer plates on the pegs.',
   mistake: { fault: 'Hips lift, weight swings', fix: 'hold the handles; lifts? fewer plates', parts: ['hips'] },
   supports: [SEAT, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
-  kit: (j) => [...uprightBench(SEAT), ...handle(HAND), ...lever({ ...arm_(j), post: [SEAT.x1 - 6, 172], both: true })],
-  hold: () => ({ near: [], far: [] }),
+  kit: (j) => (j.hip.stand
+    ? [...uprightBench({ ...SEAT, x0: SEAT.x0 + SHIFT, x1: SEAT.x1 + SHIFT }), ...lever({ ...REST, post: [SEAT.x1 + SHIFT - 6, 172], plate: false }), ...bare(REST)]
+    : [...uprightBench(SEAT), ...handle(HAND), ...lever({ ...arm_(j), post: [SEAT.x1 - 6, 172], both: true })]),
+  // set-up step 1: the plate in both hands, about to slide onto the peg (bare until then)
+  hold: (j) => ({ near: j.hip.stand ? plateInHand(PLATE_IN_HAND(j)) : [], far: [] }),
   cards,
 };
