@@ -24,6 +24,19 @@ test('the contradiction check reads a line against the screen it was heard with'
   assert.equal(readCue('It stayed under 212 watts, so it added little VO2 work.').ceiling, null); // the past, not an ask
 });
 
+test('Q: While my heart rate is already coming down (screen in blue), does the voice still tell me to ease?', () => {
+  // the noisy rider, VO2 by heart rate: at 23:21 the coach said "Ease 6 beats" over a screen showing "Coming down"
+  const r = replay({ persona: 'noisy', plan: 'vo2', mode: 'hr', seconds: 1420 });
+  assert.deepEqual(disagreeing(r), []);
+});
+
+test('Q: If I ride a rest too hard right after the coach finishes a long line, do I still hear about it?', () => {
+  // the ignorer rides rests hot; the warning came 8 s in, while the rest's own line still played, and was lost
+  const r = replay({ persona: 'ignorer', plan: 'vo2', mode: 'power', seconds: 800 });
+  assert.equal(r.score.droppedUrgent, 0, JSON.stringify(r.lines.filter((l) => !l.spoken)));
+  assert.ok(r.lines.some((l) => l.spoken && /^It's a rest\. Ease/.test(l.text)));
+});
+
 test('Q: On a short interval coached by heart rate, does the voice ever push me harder? (severity 4, Dec 19)', () => {
   // heart rate can't reach a new band in a 35 s interval; a push there sent new riders over 174-183
   for (const persona of ['steady', 'lagger', 'fader']) {

@@ -150,15 +150,15 @@ test('coach key: heart rate heading toward a band that just moved is settling fo
   assert.equal(p.isSettling(1000, 'above', 180), false); // power answers at once
 });
 
-test('coach key: settling compares with the oldest of the last six readings', () => {
+test('coach key: settling compares with the oldest of the last six readings, this one included', () => {
   const c = new Coach({ mode: 'hr', low: 150, high: 160 });
   for (const [t, hr] of [[0, 170], [1000, 171], [2000, 172], [3000, 173], [4000, 174], [5000, 175]]) c.update(t, { hr, watts: null });
   c.retarget(150, 160, 5000);
   assert.deepEqual(c.trail, [170, 171, 172, 173, 174, 175]);
-  c.update(6000, { hr: 170.5, watts: null }); // compared with the oldest kept reading, 170 (6 s back)
+  c.update(6000, { hr: 171.5, watts: null }); // compared with the oldest kept once this one is in, 171 (5 s back)
   assert.equal(c.settling, false);
-  assert.deepEqual(c.trail, [171, 172, 173, 174, 175, 170.5]);
-  c.update(7000, { hr: 170.9, watts: null }); // now the oldest is 171: heading down
+  assert.deepEqual(c.trail, [171, 172, 173, 174, 175, 171.5]);
+  c.update(7000, { hr: 171.9, watts: null }); // now the oldest is 172: heading down
   assert.equal(c.settling, true);
   c.update(8000, { hr: null, watts: null });
   assert.equal(c.trail.length, 6); // a dropout is not added

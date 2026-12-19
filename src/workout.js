@@ -43,7 +43,7 @@ export const mins = (ms) => {
 
 export class Workout {
   /**
-   * @param {{say: (text: string, kind?: string) => void, tone?: (kind: string) => void, onBand: () => void, storage: Storage}} hooks
+   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage}} hooks
    */
   constructor({ say, tone = () => {}, onBand, storage }) {
     this.say = say;
@@ -392,14 +392,15 @@ export class Workout {
     }
     this.hotSince ??= now;
     if (now - this.hotSince >= HOT_CUE_AFTER && now - this.lastHotCue >= HOT_CUE_GAP && !this.offer) {
+      const cap = bandOf(step, 'power', this.coach.anchors.power)[1];
+      const over = Number.isFinite(live.watts) ? Math.max(5, Math.round((live.watts - cap) / 5) * 5) : 0;
+      // only once it's heard: a longer line still playing drops it, and it tries again next second
+      if (!this.say(over > 0 ? `It's a rest. Ease ${over} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn')) return;
+      this.tone('warn');
+      buzz('ease');
       this.lastHotCue = now;
       this.coach.lastCueAt = now; // the coach's own correction waits its turn
       this.coach.corrected = true;
-      const cap = bandOf(step, 'power', this.coach.anchors.power)[1];
-      const over = Number.isFinite(live.watts) ? Math.max(5, Math.round((live.watts - cap) / 5) * 5) : 0;
-      this.tone('warn');
-      buzz('ease');
-      this.say(over > 0 ? `It's a rest. Ease ${over} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn');
     }
   }
 

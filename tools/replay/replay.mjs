@@ -208,7 +208,8 @@ export function score(lines, zones, total) {
     nudges: nudges.length,
     nudgesWorkedPct: nudges.length ? Math.round((worked / nudges.length) * 100) : null,
     silentOutSec: silentOut,
-    droppedUrgent: lines.filter((l) => !l.spoken && URGENT.includes(l.kind)).length,
+    // an urgent line that tries again and is heard within 10 s wasn't lost
+    droppedUrgent: lines.filter((l) => !l.spoken && URGENT.includes(l.kind) && !spoken.some((m) => m.kind === l.kind && m.t >= l.t && m.t <= l.t + 10000)).length,
     contradictions: contradicting.length,
     contradicting: contradicting.map((l) => ({ t: l.t, text: l.text, why: contradiction(l) })),
   };

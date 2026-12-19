@@ -161,8 +161,10 @@ export class Coach {
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
+    if (v !== null && v !== undefined) this.trail = [...this.trail, v].slice(-6); // this reading and ~5 s back
+    // judged on the same readings the screen draws from (app.js asks again after the step), so a
+    // nudge never plays over a screen that says "coming down"
     this.settling = this.isSettling(now, zone, v);
-    if (v !== null && v !== undefined) this.trail = [...this.trail, v].slice(-6); // ~5 s back
 
     if (this.phase === 'stopped') this.totals.stoppedMs += dt;
     else {
