@@ -15,6 +15,7 @@
  * contract check fails.
  */
 import { readIcu, authHeader, viaStrava } from '../../src/icu.js';
+import { readinessView } from '../../src/readiness.js';
 
 const athlete = process.env.ICU_ATHLETE_ID?.trim() || '0';
 const key = process.env.ICU_API_KEY?.trim();
@@ -96,6 +97,9 @@ console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
 console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
 console.log(`**History probes (status, curves, lengths per curve):** ${JSON.stringify(probes)}`);
 console.log(`**Rides carrying a rolling FTP estimate:** ${list.filter((a) => Number.isFinite(a?.icu_rolling_ftp) && a.icu_rolling_ftp > 0).length}; with a power-model FTP: ${list.filter((a) => Number.isFinite(a?.icu_pm_ftp) && a.icu_pm_ftp > 0).length}`);
+// Readiness: whether the screen has something to show and how many lines; never the HRV state or values (health data, public log).
+const rv = readinessView(app.wellness ?? [], now, app.ridesWithPower90 ?? 0);
+console.log(`**App readiness:** wellness days read ${app.wellness?.length ?? 0}; view shown ${yes(rv)}; enough readings for a normal range ${yes(rv && rv.state !== 'thin')}; lines ${rv?.lines.length ?? 0}`);
 console.log(`**Wellness:** status ${well.status}; days ${wellDays.length}; days carrying each field ${JSON.stringify(wellHits)}`);
 console.log(`**Wellness days with sleep or HRV, by month:** ${JSON.stringify(wellMonths)}`);
 console.log(`**Sport settings fields:** ${ride ? keysOf(ride).join(', ') : 'none'}`);
