@@ -1,21 +1,19 @@
 {
-  "before": "77be6a63b0e7a469ee0a51aeed15f4da83e6325b",
-  "after": "1a11b1c771ae046823fb2c81d1b7aa0f222c4c83",
-  "paths": 12,
+  "before": "826e4f797c54f48be9002a8724aae3274c0d27b2",
+  "after": "8dc9253aa1b996378b64e3d683972e9813393a7a",
+  "paths": 4,
   "kinds": {
     "visual": true,
     "voice": false,
-    "numbers": true,
-    "other": [
-      "test/parts/format.test.js"
-    ]
+    "numbers": false,
+    "other": []
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 20052,
-    "total": 20172
+    "screens": 19646,
+    "total": 19764
   },
   "skipped": [],
   "screens": [

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8dc9253",
+    "at": "2026-12-19T21:41:26.088Z",
+    "run": "50543131177",
+    "note": "Shoulder presses and overhead triceps: knee-kick set-up, one elbow cue. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "826e4f7",
     "at": "2026-12-19T21:39:54.427Z",
     "run": "50543039433",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:12:27.179Z",
     "run": "50540262300",
     "note": "Allow a two-step set-up as two small frames on one card. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "1a11b1c",
-    "at": "2026-12-19T21:11:18.567Z",
-    "run": "50540154337",
-    "note": "Write every date through src/format.js; fix two zone-less dates. Nothing to rate: no screen or spoken line differs."
   }
 ]
