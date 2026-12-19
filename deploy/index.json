@@ -1,5 +1,11 @@
 [
   {
+    "sha": "393029c",
+    "at": "2026-12-19T19:09:46.006Z",
+    "run": "50527906744",
+    "note": "Load the trace's zone colours in the parts gallery. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7335e2e",
     "at": "2026-12-19T19:09:02.580Z",
     "run": "50527812963",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:16:56.338Z",
     "run": "50522420397",
     "note": "Keep held-out scores as their own round row. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a0b6372",
-    "at": "2026-12-19T18:15:33.533Z",
-    "run": "50522273906",
-    "note": "Log round 6: tuned bank 100%/6.2, held-out 82%/3.9, 32 findings. Nothing to rate: docs/test/tooling only."
   }
 ]
