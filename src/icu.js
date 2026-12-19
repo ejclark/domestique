@@ -103,9 +103,17 @@ const hasPower = (a) => [a?.icu_average_watts, a?.average_watts, a?.icu_weighted
  */
 export function rideCounts(acts, now, days = 42) {
   const from = new Date(now - days * DAY).toISOString().slice(0, 10);
-  const recent = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
-  return { recent: recent.length, strava: recent.filter(viaStrava).length, power: recent.filter((a) => !viaStrava(a) && hasPower(a)).length };
+  const all = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
+  const readable = all.filter((a) => !viaStrava(a));
+  // The same ride can arrive twice (Eric's Peloton rides reach both Garmin and Strava): a Strava ride
+  // starting within 10 minutes of a readable one is that ride's copy, so it isn't counted again or as hidden.
+  const t = (a) => Date.parse(`${String(a.start_date_local ?? '').slice(0, 19)}Z`);
+  const twin = (a) => readable.some((r) => Math.abs(t(r) - t(a)) <= TWIN_MS);
+  const strava = all.filter(viaStrava);
+  const dupes = strava.filter(twin).length;
+  return { recent: all.length - dupes, strava: strava.length - dupes, power: readable.filter(hasPower).length, dupes };
 }
+const TWIN_MS = 10 * 60000;
 
 /** Plain words for a failed call; never the key. */
 function failure(status) {

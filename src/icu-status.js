@@ -47,7 +47,8 @@ function compareOne(name, unit, icu, icuAt, mine, mineAt, timeZone) {
 function curveWords(read) {
   const r = read.rides ?? { recent: 0, strava: 0, power: 0 };
   const bests = read.curve?.bests ?? [];
-  const left = r.strava ? ` ${plural(r.strava, 'ride')} came through Strava and ${r.strava === 1 ? 'is' : 'are'} left out.` : '';
+  const twins = r.dupes ? ` ${plural(r.dupes, 'ride')} also came through Strava; the Garmin or uploaded copy is used.` : '';
+  const left = (r.strava ? ` ${plural(r.strava, 'ride')} came through Strava only and ${r.strava === 1 ? 'is' : 'are'} left out.` : '') + twins;
   if (bests.length) {
     let pick = bests.filter((b) => b.sec === 1200 || b.sec === 3600);
     if (!pick.length) pick = bests.slice(-2);

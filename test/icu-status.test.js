@@ -75,7 +75,7 @@ test('no power curve says why, from the rides intervals.icu shared, and what to 
   assert.match(none.next, /Activities/);
   assert.equal(why({ recent: 3, strava: 0, power: 0 }).text, 'No power curve: none of the 3 rides from the last 6 weeks has power.');
   assert.equal(why({ recent: 3, strava: 0, power: 2 }).text, "No power curve, though 2 rides have power: Domestique couldn't read the curve intervals.icu sent. That one is ours to fix.");
-  assert.equal(why({ recent: 3, strava: 1, power: 2 }, [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }]).text, 'Last 6 weeks: best 20 minutes 215 W, best hour 195 W, from 2 rides with power. 1 ride came through Strava and is left out.');
+  assert.equal(why({ recent: 3, strava: 1, power: 2 }, [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }]).text, 'Last 6 weeks: best 20 minutes 215 W, best hour 195 W, from 2 rides with power. 1 ride came through Strava only and is left out.');
 });
 
 test('ride counts: last 6 weeks only, rides only, Strava by source or note, power only on readable rides', () => {
@@ -88,7 +88,7 @@ test('ride counts: last 6 weeks only, rides only, Strava by source or note, powe
     { start_date_local: '2026-10-01T07:00:00', type: 'Ride', source: 'UPLOAD', icu_average_watts: 150 },
     { start_date_local: '2026-12-14T07:00:00', type: 'Ride', source: 'UPLOAD' },
   ];
-  assert.deepEqual(rideCounts(acts, now), { recent: 4, strava: 2, power: 1 });
+  assert.deepEqual(rideCounts(acts, now), { recent: 4, strava: 2, power: 1, dupes: 0 });
   assert.equal(viaStrava({ source: 'GARMIN_CONNECT' }), false);
 });
 
@@ -119,4 +119,16 @@ test('curve words: one length only, or other lengths when 20 minutes and the hou
   assert.equal(words([{ sec: 1200, w: 215 }], undefined), 'Last 6 weeks: best 20 minutes 215 W, from 1 ride with power.');
   assert.equal(icuStatus(read({ rides: undefined }), here(), { now: NOW, timeZone: TZ, kept: true }).curve.text, 'No power curve: intervals.icu shared no rides from the last 6 weeks.');
   assert.equal(words([], { recent: 2, strava: 1, power: 0 }), "No power curve: intervals.icu has 2 rides from the last 6 weeks, but 1 came in through Strava, and Strava doesn't let intervals.icu pass those on to other apps.");
+});
+
+test('a ride that reached intervals.icu from both Garmin and Strava counts once, as the readable copy, and the line says so', () => {
+  const now = Date.UTC(2026, 11, 19);
+  const acts = [
+    { start_date_local: '2026-12-10T07:00:12', type: 'VirtualRide', source: 'GARMIN_CONNECT', icu_average_watts: 150 },
+    { start_date_local: '2026-12-10T07:01:00', type: 'VirtualRide', source: 'STRAVA' },
+    { start_date_local: '2026-12-12T18:00:00', type: 'Ride', source: 'STRAVA' },
+  ];
+  assert.deepEqual(rideCounts(acts, now), { recent: 2, strava: 1, power: 1, dupes: 1 });
+  const s = icuStatus(read({ rides: { recent: 2, strava: 1, power: 1, dupes: 1 }, curve: { bests: [{ sec: 1200, w: 215 }] } }), here(), { now: NOW, timeZone: TZ, kept: true });
+  assert.equal(s.curve.text, 'Last 6 weeks: best 20 minutes 215 W, from 1 ride with power. 1 ride came through Strava only and is left out. 1 ride also came through Strava; the Garmin or uploaded copy is used.');
 });
