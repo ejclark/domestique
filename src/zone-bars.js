@@ -67,7 +67,7 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null}} d
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -87,10 +87,18 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const tx = 172;
     // a sensor that never reported says so in words: "--" over an empty bar read as broken (W2 round 1)
     if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} reading</text>`);
+    // in a step's last seconds the coached row's meaning line gives way to what's next, in the plan's
+    // cyan: the dashed box alone didn't say what it was or when (W2 round 2)
+    const upcoming = m === lead && next?.[m] ? next[m] : null;
     if (z) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
       const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
-      parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
+      if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
+    }
+    if (upcoming) {
+      const nz = zoneOf(m, (upcoming[0] + upcoming[1]) / 2, anchor);
+      const when = Number.isFinite(nextIn) ? ` in ${Math.max(1, Math.round(nextIn))} s` : '';
+      parts.push(`<text class="tr-next" data-m="${m}" x="${tx}" y="${top + 36}" font-size="17">next ${nz ? `${nz.key} ` : ''}${Math.round(upcoming[0])}\u2013${Math.round(upcoming[1])} ${m === 'power' ? 'W' : 'bpm'}${when}</text>`);
     }
     const dir = direction(v, band[m]);
     if (dir) {

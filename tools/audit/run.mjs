@@ -13,7 +13,7 @@
  * eye in the deploy screenshots.
  */
 import { readFileSync } from 'node:fs';
-import { traceSvg, bandsAhead, bandsNow } from '../../src/trace.js';
+import { traceSvg, bandsAhead, bandsNow, bandsNext } from '../../src/trace.js';
 import { zoneBarsSvg, heading } from '../../src/zone-bars.js';
 import { Plan, PLANS } from '../../src/plan.js';
 import { deltaE, simulate } from './vision.mjs';
@@ -31,6 +31,7 @@ export const SITUATIONS = [
   { name: 'rest, heart rate still high', live: { watts: 100, hr: 168, rpm: 85 }, plan: planAt('vo2', 790000), c: coach({ low: 80, high: 110 }) },
   { name: 'steady ride coached by heart rate', live: { watts: 165, hr: 152, rpm: 88, mph: 17.8, speedSource: 'wheel' }, plan: null, c: coach({ mode: 'hr', low: 140, high: 155 }) },
   { name: 'free ride, heart rate creeping (Lab tip on)', live: { watts: 180, hr: 160, rpm: 90 }, plan: null, c: coach({ low: 170, high: 190 }), drift: 6.4 },
+  { name: 'interval ending, rest in 10 s', live: { watts: 228, hr: 178, rpm: 97 }, plan: planAt('vo2', 770000), c: coach() },
   { name: 'sensors not sending yet', live: { watts: null, hr: null, rpm: null }, plan: planAt('threshold', 60000), c: coach({ low: 112, high: 150 }) },
 ];
 
@@ -41,7 +42,8 @@ export function audit() {
     for (const r of [...sizeChecks(svg), ...layoutChecks(svg, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, where: s.name });
     // the Lab zone-bars layout, measured the same way, so the two can be compared
     const h = s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm);
-    const bars = zoneBarsSvg({ live: s.live, ftp: 200, maxHr: 190, band: bandsNow(bandsAhead({ plan: s.plan, coach: s.c })), lead: s.c.mode, hrHeading: heading(h), zoneMs: { power: [0, 0, 0, 600000, 240000, 0, 0], hr: [0, 0, 0, 0, 0] }, drift: s.drift ?? null }).svg;
+    const ahead = bandsAhead({ plan: s.plan, coach: s.c });
+    const bars = zoneBarsSvg({ live: s.live, ftp: 200, maxHr: 190, band: bandsNow(ahead), lead: s.c.mode, hrHeading: heading(h), zoneMs: { power: [0, 0, 0, 600000, 240000, 0, 0], hr: [0, 0, 0, 0, 0] }, drift: s.drift ?? null, next: bandsNext(ahead), nextIn: ahead[s.c.mode]?.[0]?.s1 ?? null }).svg;
     for (const r of [...sizeChecks(bars), ...layoutChecks(bars, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, persona: `bars ${r.persona}`, where: s.name });
   }
   for (const r of zoneContrast(css('story.css'), css('theme.css'))) rows.push({ ...r, where: 'zone words' });

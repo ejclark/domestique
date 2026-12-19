@@ -67,3 +67,4 @@ body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-
 .trace-svg.zb rect.zb-bar-empty { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
 :root .trace-svg.zb rect.zb-seg[data-z][data-empty] { opacity: 0.12; }
 .trace-svg .tr-num[data-empty="true"] { fill: var(--muted); opacity: 0.6; } /* the dash steps back; the words above say why */
+.trace-svg .tr-next { fill: var(--accent); font-weight: 800; } /* cyan = the plan: what is next and when */

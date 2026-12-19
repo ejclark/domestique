@@ -29,6 +29,7 @@ export const ROLES = {
   'tr-num': { role: 'primary', mm: 750, min: 16, sev: 4 },
   'tr-state': { role: 'reference', mm: 600, min: 10, sev: 3 },
   'tr-zone': { role: 'reference', mm: 600, min: 10, sev: 2 },
+  'tr-next': { role: 'reference', mm: 600, min: 10, sev: 3 },
   // The meaning line explains the zone for a rider still learning them: read once, on an easy
   // stretch, so it is held to the label floor (a deliberate trade for width, Dec 19).
   'tr-mean': { role: 'label', mm: 750, min: 7, sev: 2 },

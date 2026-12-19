@@ -27,3 +27,21 @@ test('Q: On a power ride, power stays the top row and a live reading shows no "n
   assert.ok(y(svg, 'power') < y(svg, 'hr'));
   assert.doesNotMatch(svg, /no (power|heart rate|cadence) reading/);
 });
+
+test('Q: Ten seconds before the step changes, am I on target now, and what comes next and when?', async () => {
+  const { TraceView } = await import('../../src/trace.js');
+  const svg = zoneBarsSvg({ ...base, live: { watts: 245, hr: 170, rpm: 92 }, band: { power: [230, 255] }, next: { power: [90, 120] }, nextIn: 9.6, lead: 'power' }).svg;
+  assert.match(svg, /✓ on target/); // now stays the verdict
+  // the plan's colour (cyan) names the next target, its zone and the seconds to go, in place of the zone's meaning line
+  const line = svg.match(/class="tr-next"[^>]*>([^<]*)</)?.[1];
+  assert.equal(line, 'next Z1 90–120 W in 10 s');
+  assert.doesNotMatch(svg, /3–8 min efforts/);
+  // outside the last seconds, no next line
+  assert.doesNotMatch(zoneBarsSvg({ ...base, live: { watts: 245 }, band: { power: [230, 255] }, lead: 'power' }).svg, /tr-next/);
+  // the live view passes the seconds left in the step
+  const el = { innerHTML: '' };
+  const view = new TraceView(el);
+  const plan = { done: false, idx: 0, steps: [{ kind: 'work', ms: 180000, target: [1.05, 1.15] }, { kind: 'rest', ms: 120000, target: [0.4, 0.55] }], left: () => 8000 };
+  view.update({ live: { watts: 240, hr: 165, rpm: 90 }, coach: { mode: 'power', anchors: { power: 220, hr: 190 }, low: 231, high: 253 }, plan, now: 1000, bars: true });
+  assert.match(el.innerHTML, /class="tr-next"[^>]*>next Z1 88–121 W in 8 s</);
+});
