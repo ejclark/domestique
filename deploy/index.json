@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fde7766",
+    "at": "2026-12-19T20:02:24.081Z",
+    "run": "50533159498",
+    "note": "Draw band lateral raise and lean-away raise technique cards. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "5c770e8",
     "at": "2026-12-19T20:01:11.674Z",
     "run": "50533039918",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:40:47.519Z",
     "run": "50530999083",
     "note": "Draw lift technique as numbered cards from one file per lift; Show lifts as picture cards with a technique sheet and set demo. Look at screens: stopped, strength, strength (night)."
-  },
-  {
-    "sha": "3831ae2",
-    "at": "2026-12-19T19:37:15.292Z",
-    "run": "50530689173",
-    "note": "Re-key live-06, live-12, sum-05, hist-02 after screen changes. Nothing to rate: docs/test/tooling only."
   }
 ]
