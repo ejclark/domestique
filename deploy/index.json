@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2e1726b",
+    "at": "2026-12-19T19:14:57.532Z",
+    "run": "50528415809",
+    "note": "Add ring gauges, a bento layout and product-line moods. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "393029c",
     "at": "2026-12-19T19:09:46.006Z",
     "run": "50527906744",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:20:10.615Z",
     "run": "50522753594",
     "note": "Give the loop a grow lane and make the held-out bank count. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "80deb1e",
-    "at": "2026-12-19T18:16:56.338Z",
-    "run": "50522420397",
-    "note": "Keep held-out scores as their own round row. Nothing to rate: docs/test/tooling only."
   }
 ]
