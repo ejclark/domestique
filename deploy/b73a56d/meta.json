@@ -1,0 +1,205 @@
+{
+  "before": "ba419128e7385b92f18ed37ca5c933b892c78efc",
+  "after": "b73a56da4c70b94c6843fefdf0fbf8fb5fa8409e",
+  "paths": 93,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/loop/SKILL.md",
+      ".claude/skills/scored-loop/SKILL.md",
+      ".github/workflows/nightly-ux.yml",
+      "CLAUDE.md",
+      "LESSONS.md",
+      "docs/adr/0007-shared-base-product-lines.md",
+      "docs/adr/0014-pwa-or-native-shell.md",
+      "docs/adr/0015-severity-candidates-and-heldout-rotation.md",
+      "docs/adr/README.md",
+      "docs/brand-rubric.md",
+      "docs/deploy-shots.md",
+      "docs/e2e.md",
+      "docs/eyes-off-scores.csv",
+      "docs/loop.md",
+      "docs/parts.md",
+      "docs/pixel-eval.md",
+      "docs/research-backlog.md",
+      "docs/ux-eval.md",
+      "docs/ux-keys-changelog.md",
+      "metrics/README.md",
+      "metrics/findings.jsonl",
+      "package.json",
+      "test/devices.test.js",
+      "test/loop.test.js",
+      "test/parts/catalog-json.test.js",
+      "test/pixel-eval.test.js",
+      "test/strength/engine.test.js",
+      "test/strength/moves-arms.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-presses.test.js",
+      "test/strength/moves-pulls.test.js",
+      "test/sweaty.test.js",
+      "tools/audit/page.mjs",
+      "tools/audit/run.mjs",
+      "tools/audit/vision.mjs",
+      "tools/deploy-shots/shots.mjs",
+      "tools/e2e/devices.mjs",
+      "tools/e2e/run.mjs",
+      "tools/loop/next.mjs",
+      "tools/parts/catalog.mjs",
+      "tools/pixel-eval/shoot.mjs",
+      "tools/ux-eval/sweaty.mjs"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 24033,
+    "total": 24176
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 47794,
+      "strong": 21134,
+      "dh": 0,
+      "box": {
+        "x0": 266,
+        "y0": 583,
+        "x1": 1007,
+        "y1": 2356
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": true,
+      "changed": 48447,
+      "strong": 20963,
+      "dh": 0,
+      "box": {
+        "x0": 266,
+        "y0": 583,
+        "x1": 1007,
+        "y1": 2356
+      }
+    }
+  ],
+  "kept": [
+    "strength-day:changed",
+    "strength-night:changed"
+  ]
+}
