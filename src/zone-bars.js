@@ -1,0 +1,132 @@
+/**
+ * Focus as zones in one dimension (Eric, Dec 19: "if we're managing heart
+ * rate, we care about zones which is one dimensional... is there other
+ * information that is objectively more valuable?"). A Lab layout to test
+ * against the trace: each metric is a big number over a bar of its zones,
+ * equal width each because a zone is a range you're in, not a distance.
+ * The bar carries the live marker, the target bracket and, for heart rate,
+ * an arrow to where it's heading in 30 s (it trails power by 30 to 90 s,
+ * the one thing the trace's time axis gave). The space saved tells the
+ * ride's story: time in the harder zones so far.
+ *
+ * Text uses the trace's classes, so the page audit measures it the same way.
+ */
+import { ZONES, zoneOf, meaningOf } from './zone-style.js';
+import { direction } from './trace.js';
+
+export const W = 400;
+export const H = 330;
+const X0 = 12;
+const X1 = 388;
+const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
+const NAME = { power: 'POWER', hr: 'HEART RATE' };
+/** Where each zone bar starts and ends, as a share of its anchor. */
+const ENDS = { power: [0, 2], hr: [0.5, 1.05] };
+const f1 = (n) => n.toFixed(1);
+
+/**
+ * Position 0 to 1 along a bar of equal-width zones.
+ * @param {'power'|'hr'} m @param {number} v @param {number} anchor
+ */
+export function barPos(m, v, anchor) {
+  const zones = ZONES[m];
+  const f = v / anchor;
+  const n = zones.length;
+  for (let i = 0; i < n; i++) {
+    const lo = i === 0 ? ENDS[m][0] : zones[i].lo;
+    const hi = i === n - 1 ? ENDS[m][1] : zones[i].hi;
+    if (f < hi || i === n - 1) return Math.max(0, Math.min(1, (i + Math.max(0, Math.min(1, (f - lo) / (hi - lo)))) / n));
+  }
+  return 1;
+}
+
+/**
+ * Where heart rate is heading in 30 s, from the slope of the last 30 s.
+ * @param {{t: number, hr: number|null}[]} history
+ * @returns {number|null}
+ */
+export function heading(history, sec = 30) {
+  const pts = history.filter((h) => Number.isFinite(h.hr)).slice(-sec);
+  if (pts.length < 10) return null;
+  const t0 = pts[0].t;
+  const xs = pts.map((p) => (p.t - t0) / 1000);
+  const ys = pts.map((p) => p.hr);
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const num = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0);
+  const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  if (!den) return null;
+  return ys[ys.length - 1] + (num / den) * sec;
+}
+
+const mins = (ms) => `${Math.round(ms / 60000)} min`;
+
+/**
+ * @param {{live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,
+ *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
+ *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null}} d
+ */
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null }) {
+  const parts = [];
+  const said = [];
+  const rows = { power: 8, hr: 128 };
+  for (const m of ['power', 'hr']) {
+    const top = rows[m];
+    const v = m === 'power' ? live.watts : live.hr;
+    const anchor = m === 'power' ? ftp : maxHr;
+    const z = zoneOf(m, v, anchor);
+    const shown = v == null ? '--' : String(Math.round(v));
+    said.push(`${NAME[m].toLowerCase()} ${shown}`);
+    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+    parts.push(`<text class="tr-num" data-m="${m}" x="${X0}" y="${top + 62}" font-size="50" fill="${COLOR[m]}">${shown}</text>`);
+    const numW = shown.length * 50 * 0.6;
+    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${m === 'power' ? 'W' : 'bpm'}</text>`);
+    const tx = 172;
+    if (z) {
+      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
+      const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
+      parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
+    }
+    const dir = direction(v, band[m]);
+    if (dir) {
+      const coached = m === lead;
+      const b = band[m];
+      const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
+      const u = m === 'power' ? 'W' : 'bpm';
+      const word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 62}" font-size="17">${word}</text>`);
+    }
+    // the zone bar: equal-width zones, the one you're in lit
+    const by = top + 74;
+    const bh = 22;
+    const n = ZONES[m].length;
+    const zw = (X1 - X0) / n;
+    for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
+    for (let i = 0; i < n; i++) parts.push(`<text class="zb-key" x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
+    if (band[m]) {
+      const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
+      const c = X0 + barPos(m, band[m][1], anchor) * (X1 - X0);
+      parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${by - 5} L${f1(a)},${by + bh + 5} M${f1(c)},${by - 5} L${f1(c)},${by + bh + 5} M${f1(a)},${by - 5} L${f1(c)},${by - 5} M${f1(a)},${by + bh + 5} L${f1(c)},${by + bh + 5}"/>`);
+    }
+    if (v != null) {
+      const x = X0 + barPos(m, v, anchor) * (X1 - X0);
+      if (m === 'hr' && Number.isFinite(hrHeading) && Math.abs(hrHeading - v) >= 2) {
+        const hx = X0 + barPos(m, hrHeading, anchor) * (X1 - X0);
+        if (Math.abs(hx - x) >= 6) parts.push(`<g class="zb-heading"><line x1="${f1(x)}" x2="${f1(hx)}" y1="${by + bh + 12}" y2="${by + bh + 12}"/><path d="M${f1(hx)},${by + bh + 12} l${hx > x ? -7 : 7},-5 l0,10 z"/></g>`);
+      }
+      parts.push(`<path class="zb-mark" data-m="${m}" d="M${f1(x)},${by - 2} l-7,-10 l14,0 z M${f1(x - 1.5)},${by} h3 v${bh} h-3 z"/>`);
+    }
+  }
+  // cadence as a tip: one line
+  const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
+  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="262" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text><text class="tr-num" data-m="rpm" x="${X0 + 92}" y="266" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="266" font-size="15">rpm</text>`);
+  said.push(`cadence ${rpm}`);
+  // the ride's story so far: time in the hard zones
+  if (zoneMs) {
+    const p = zoneMs.power;
+    const hard = [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]].filter(([, ms]) => ms >= 60000);
+    const line = hard.length ? `This ride: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : 'This ride: no time in Z4 or harder yet';
+    parts.push(`<text class="tr-mean zb-story" x="${X0}" y="306" font-size="17">${line}</text>`);
+  }
+  return { svg: `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>` };
+}

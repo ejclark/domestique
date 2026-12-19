@@ -1,0 +1,28 @@
+/** Lab: Focus as zones in one dimension (zone-bars.js). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { barPos, heading, zoneBarsSvg } from '../src/zone-bars.js';
+import { layoutChecks, sizeChecks } from '../tools/audit/page.mjs';
+
+test('zones get equal room on the bar, whatever their width in watts', () => {
+  assert.equal(barPos('power', 0, 200), 0);
+  assert.ok(Math.abs(barPos('power', 110, 200) - 1 / 7) < 1e-9); // top of Z1 (55%)
+  assert.ok(Math.abs(barPos('power', 212, 200) - 4 / 7) < 1e-9); // bottom of Z5 (106%)
+  assert.equal(barPos('power', 900, 200), 1); // clamped
+  assert.ok(Math.abs(barPos('hr', 171, 190) - 4 / 5) < 1e-9); // 90% of max starts Z5
+});
+
+test('heart rate heading follows the last 30 s slope', () => {
+  const rising = Array.from({ length: 30 }, (_, i) => ({ t: i * 1000, hr: 150 + i * 0.5 }));
+  assert.ok(Math.abs(heading(rising) - (164.5 + 15)) < 0.5);
+  assert.equal(heading(rising.slice(0, 5)), null);
+});
+
+test('the layout says zone, meaning and which way, with a story line, and passes the page audit', () => {
+  const { svg } = zoneBarsSvg({ live: { watts: 198, hr: 168, rpm: 92 }, ftp: 200, maxHr: 190, band: { power: [212, 240] }, lead: 'power', hrHeading: 178, zoneMs: { power: [0, 0, 0, 720000, 180000, 0, 0], hr: [0, 0, 0, 0, 0] } });
+  assert.match(svg, />Z4 Threshold</);
+  assert.match(svg, />▲ 14 W more</);
+  assert.match(svg, /class="zb-heading"/);
+  assert.match(svg, />This ride: Z4 12 min · Z5 3 min</);
+  for (const r of [...layoutChecks(svg, { power: 198, hr: 168, rpm: 92 }), ...sizeChecks(svg)]) assert.ok(r.ok, `${r.what}: ${r.value}`);
+});

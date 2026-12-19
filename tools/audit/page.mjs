@@ -37,6 +37,7 @@ export const ROLES = {
   'tr-lname': { role: 'label', mm: 750, min: 7, sev: 1 },
   'tr-unit': { role: 'label', mm: 750, min: 7, sev: 1 },
   'tr-target': { role: 'label', mm: 750, min: 7, sev: 1 },
+  'zb-key': { role: 'label', mm: 750, min: 7, sev: 1 },
   'tr-time': { role: 'label', mm: 750, min: 7, sev: 1 },
 };
 
@@ -110,7 +111,7 @@ export function layoutChecks(svg, live = {}) {
   const all = texts(svg);
   const out = all.filter((t) => t.x0 < 0 || t.x1 > VIEW.w || t.y0 < 0 || t.y1 > VIEW.h);
   rows.push({ persona: 'fit', what: 'text inside the 412 px frame', value: out.map((t) => t.str).join(', ') || 'all inside', need: 'all inside', ok: !out.length, sev: 3 });
-  const head = all.filter((t) => t.y1 <= HEADER_END + 4);
+  const head = svg.includes('trace-svg zb') ? all : all.filter((t) => t.y1 <= HEADER_END + 4); // zone bars: every text is header
   const hits = [];
   for (let i = 0; i < head.length; i++) for (let j = i + 1; j < head.length; j++) if (overlap(head[i], head[j])) hits.push(`${head[i].str} / ${head[j].str}`);
   rows.push({ persona: 'fit', what: 'header text clear of each other', value: hits.join('; ') || 'none touch', need: 'none touch', ok: !hits.length, sev: 3 });

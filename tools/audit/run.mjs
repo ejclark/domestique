@@ -13,7 +13,8 @@
  * eye in the deploy screenshots.
  */
 import { readFileSync } from 'node:fs';
-import { traceSvg, bandsAhead } from '../../src/trace.js';
+import { traceSvg, bandsAhead, bandsNow } from '../../src/trace.js';
+import { zoneBarsSvg, heading } from '../../src/zone-bars.js';
 import { Plan, PLANS } from '../../src/plan.js';
 import { deltaE, simulate } from './vision.mjs';
 import { sizeChecks, layoutChecks, zoneContrast } from './page.mjs';
@@ -38,6 +39,10 @@ export function audit() {
   for (const s of SITUATIONS) {
     const { svg } = traceSvg({ live: s.live, history: s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm), now, ftp: 200, maxHr: 190, ahead: bandsAhead({ plan: s.plan, coach: s.c }), drift: s.drift ?? null });
     for (const r of [...sizeChecks(svg), ...layoutChecks(svg, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, where: s.name });
+    // the Lab zone-bars layout, measured the same way, so the two can be compared
+    const h = s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm);
+    const bars = zoneBarsSvg({ live: s.live, ftp: 200, maxHr: 190, band: bandsNow(bandsAhead({ plan: s.plan, coach: s.c })), lead: s.c.mode, hrHeading: heading(h), zoneMs: { power: [0, 0, 0, 600000, 240000, 0, 0], hr: [0, 0, 0, 0, 0] }, drift: s.drift ?? null }).svg;
+    for (const r of [...sizeChecks(bars), ...layoutChecks(bars, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, persona: `bars ${r.persona}`, where: s.name });
   }
   for (const r of zoneContrast(css('story.css'), css('theme.css'))) rows.push({ ...r, where: 'zone words' });
   // neighbouring zones must stay apart for each kind of colour vision (ΔE ≥ 10)

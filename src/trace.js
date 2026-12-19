@@ -22,6 +22,7 @@ import { bandOf } from './plan.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
+import { zoneBarsSvg, heading } from './zone-bars.js';
 
 export const W = 400;
 export const H = 376;
@@ -259,21 +260,34 @@ export class TraceView {
   constructor(el) {
     this.el = el;
     this.history = [];
+    this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
   }
 
   clear() {
     this.history = [];
+    this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
     if (this.el) this.el.innerHTML = '';
   }
 
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */
-  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false }) {
     const ahead = bandsAhead({ plan, coach });
     this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
+    const prev = this.history[this.history.length - 2];
+    const dt = prev ? Math.min(5000, now - prev.t) : 0;
+    for (const [m, v, anchor] of [['power', live.watts, coach.anchors.power], ['hr', live.hr, coach.anchors.hr]]) {
+      const z = zoneOf(m, v, anchor);
+      if (z && dt) this.zoneMs[m][z.i] += dt;
+    }
     if (!this.el) return;
+    // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
+    if (bars) {
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift }).svg;
+      return;
+    }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });
     this.el.innerHTML = svg;
   }

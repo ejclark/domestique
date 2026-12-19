@@ -117,7 +117,7 @@ const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
 /** Lab experiments the ride state reads each second. */
-const LAB_IDS = ['drift', 'ghost'];
+const LAB_IDS = ['drift', 'ghost', 'bars'];
 
 /**
  * Surfaces drawn from the one ride state (ride-state.js), in order. A new
@@ -126,7 +126,7 @@ const LAB_IDS = ['drift', 'ghost'];
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
-  .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost }))
+  .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: s.lab.bars }))
   .add('ride panel', (s) => renderRide(s.snap, s.inBand, 'ride', coach.totals))
   .add('fatigue panel', (s) => renderFatigue(s.snap))
   .add('tile colours', (s) => colorTiles(s.mode, s.zone, s.phase))
