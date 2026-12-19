@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c56ba90",
+    "at": "2026-12-19T19:29:33.734Z",
+    "run": "50529901935",
+    "note": "Log F-37, F-39, F-42, F-27 fixed in 2b2bb3a; 3 sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "2b2bb3a",
     "at": "2026-12-19T19:29:18.849Z",
     "run": "50529861277",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:36:57.801Z",
     "run": "50524531031",
     "note": "Say a one-interval stop in plain words, not \"all 1 on target\". Look at screens: summary."
-  },
-  {
-    "sha": "f8aecc6",
-    "at": "2026-12-19T18:34:55.663Z",
-    "run": "50524318506",
-    "note": "Log F-4 and F-15..F-20 fixed in a3e5bf4. Nothing to rate: docs/test/tooling only."
   }
 ]
