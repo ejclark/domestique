@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ee10804",
+    "at": "2026-12-19T19:55:28.650Z",
+    "run": "50532522432",
+    "note": "Give the recovery loop its measure: followed and agreed. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "735c076",
     "at": "2026-12-19T19:54:54.877Z",
     "run": "50532449576",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:17:54.897Z",
     "run": "50528724463",
     "note": "Size template spaces so groups only go in full-width spaces. Look at screens: stopped (night)."
-  },
-  {
-    "sha": "21b53df",
-    "at": "2026-12-19T19:16:35.467Z",
-    "run": "50528629804",
-    "note": "Log F-23, F-41, F-25, F-33 fixed in 33d4198; F-24 traced to the default band. Nothing to rate: docs/test/tooling only."
   }
 ]
