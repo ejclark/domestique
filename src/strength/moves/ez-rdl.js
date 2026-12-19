@@ -4,12 +4,15 @@
  * the bar waits across the end of the REP bench's pad; the Set up card's
  * small panel (1) bends the knees to take it with the bar close and the
  * back flat, the big figure (2) stands tall with it, the true start, and
- * a front view draws the clips; the Finish card sets it back the same way. The bar carries small plates, the start load. Move file format:
+ * a front view draws the clips and the grip as two labels; the Finish card
+ * sets it back the same way. The bar carries small plates, the start load.
+ * Round 5: the Bottom card films the back from the side (phoneCheck) with a
+ * straight edge along it, since a beginner can't see their own back. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
 import { leg, arm, add, arrow } from '../figure.js';
-import { ezEndSmall, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge } from '../figure-pulls.js';
+import { ezEndSmall, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneCheck, flatEdge } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
@@ -27,12 +30,12 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'Clips on. Knees bend to take the bar. Outer angles: shoulder-width on the angled grips, palms facing you.',
-  depth: 'stop at a strong stretch behind your thighs or before your back rounds, even above the knees',
+  setup: 'Bar across the pad: load in turn, hand on it. Hands shoulder-width on the angled grips, palms facing you. Clips on.',
+  depth: 'most people stop around the knee, at a strong stretch behind the thighs, back still flat',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
   finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat.',
   mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
-  tooHeavy: 'the back rounds or the bar drifts off your legs: one pair of plates lighter.',
+  tooHeavy: 'the back rounds or the bar drifts off your legs: take off the 5s, 40 lb total.',
   supports: [],
   sources: [],
   kit: (j, card) => (card === 'finish' ? padEnd() : []), // set up: the pad is in the step-1 panel
@@ -40,7 +43,7 @@ export default {
   cards: {
     setup: {
       pose: start, // 2: the big figure, standing tall with the bar on the thighs (the true start)
-      cues: [{ word: 'Stand tall', part: 'shoulder', at: [124, 120] }, { word: 'Feet\nhip-width', part: 'foot', at: [128, 152] }],
+      cues: [{ word: 'Stand tall', part: 'shoulder', at: [128, 140] }, { word: 'Feet\nhip-width', part: 'foot', at: [128, 160] }],
       extra: () => [
         // 1: the knees bend to take the bar off the end of the bench pad, bar close; never a stiff-legged reach for it
         ...miniSide(pickup, 4, 34, 74, 86, { label: 'bar close', src: [62, 64, 200, 182], more: (j) => [...padEnd(), ...bar(j)] }),
@@ -52,7 +55,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Brace your belly. Hips back over 2 s, bar sliding down your thighs, knees soft. Stop while you could still do 2-3 more good reps.',
+      say: 'First time: practice with the empty bar. Brace, knees soft. Stop while you could still do 2-3 more good reps.',
       cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Bar on\nyour legs', part: 'hands', at: [128, 60] }],
       arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n2 s', at: [30, 66] }],
     },
@@ -64,6 +67,8 @@ export default {
         { word: 'Bar touches\nyour legs', part: 'hands', at: [130, 104] },
         { word: 'Shins near\nupright', part: 'shin', at: [126, 166] },
       ],
+      // see your own back: film the first set from the side, the back one straight line hip to head
+      extra: (j) => [...flatEdge(j), ...phoneCheck(12, 98, [68, 108])],
     },
     up: {
       // halfway up on the hinge: the knee stays where it was

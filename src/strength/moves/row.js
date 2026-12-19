@@ -6,7 +6,9 @@
  * dumbbell waits on the floor beside the bench under the working shoulder;
  * the Set up card bends the standing knee to reach it with a flat back, and
  * the Finish card sets it back down the same way. Move file format:
- * docs/strength-moves.md. Cues are standard coaching cues, not trial
+ * docs/strength-moves.md. Sides (fix list r5): the figure faces right, so
+ * the near side is the lifter's right: dumbbell in the right hand, left
+ * knee and hand on the bench. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
 import { bench, leg, arm, blend, add, arrow, ghost } from '../figure.js';
@@ -15,7 +17,7 @@ import { paint, dbEnd } from '../figure-pulls.js';
 const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // near foot on the floor under the hip, knee soft (a slight bend, not locked); far knee on the bench
 const LEGS = { near: leg([93, 177], 0, -1), far: leg([24, 134], 180, -1) };
-const FAR_HAND = arm([128, 134], -1); // far (right) hand flat on the bench, planted right under the shoulder (fix list r5)
+const FAR_HAND = arm([128, 134], -1); // far (left) hand flat on the bench, planted right under the shoulder (fix list r5)
 // torso about 9 degrees above level, head on the same line (neck long, eyes on the floor): hip to head straight
 const HIP = [80, 101.5];
 const LEAN = 81;
@@ -47,12 +49,12 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad flat. Right knee and hand on the bench, dumbbell in your left hand. Bend the standing knee to lift it.',
+  setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
   depth: 'elbow past your ribs, close to your side; dumbbell by your hip pocket',
   up: 'drive your elbow back past your ribs, close to your side; the dumbbell arcs to your hip pocket.',
   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
-  perSide: 'All reps with the left arm, then switch: left knee and hand on the bench, dumbbell in your right hand.',
+  perSide: 'All reps with the right arm, then switch: right knee and hand on the bench, dumbbell in your left hand.',
   mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square, or 2.5 lb lighter', parts: ['shoulder'] },
   tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   supports: [BENCH],
@@ -63,7 +65,7 @@ export default {
     setup: {
       pose: reach,
       cues: [
-        { word: 'Right knee,\nright hand', part: 'knee', side: 'far', at: [8, 54] },
+        { word: 'Left knee,\nleft hand', part: 'knee', side: 'far', at: [8, 54] },
         { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
         { word: 'Dumbbell under\nyour shoulder', part: 'hands', at: [96, 62] },
       ],

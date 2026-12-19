@@ -59,7 +59,7 @@ test('one-arm row: the dumbbell starts and ends on the floor under the working s
     const t = joints(m.cards.start.pose);
     assert.ok(j.hip[1] > t.hip[1] + 6, `${c}: the standing knee bends to get there, not a rounded reach`);
   }
-  assert.match(m.setup, /^Back pad flat. Right knee and hand on the bench, dumbbell in your left hand/, 'sides named (fix list r5)');
+  assert.match(m.setup, /^Back pad flat\. Left knee and hand on the bench, dumbbell in your right hand/, 'sides named (fix list r5)');
   assert.match(m.tooHeavy, /2.5 lb lighter. Put it back in its cradle and turn the dial/);
   assert.match(m.finish, /gently/);
 });
@@ -154,10 +154,15 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.match(m.setup, /opposite the standing leg/);
   for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${m.cards[c].say ?? ''} ${(m.cards[c].cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
   assert.match(m.setup, /All reps on one side, then switch/);
-  assert.match(m.finish, /Not yet/);
-  assert.match(m.finish, /lift the back foot/);
-  assert.ok(!m.cards.bottom.behind, 'the foot-up version is off the Bottom card');
-  assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'it has its own card');
+  // r5: the kickstand toe just behind the standing heel (not lunge-far), sides named, the hand-over standing tall
+  for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
+    const j = joints(m.cards[c].pose);
+    assert.ok(j.near.heel[0] - j.far.toe[0] > 0 && j.near.heel[0] - j.far.toe[0] < 16, `${c}: back toes just behind the standing heel (${(j.near.heel[0] - j.far.toe[0]).toFixed(1)})`);
+  }
+  assert.match(m.setup, /^Stand on your right foot, dumbbell in the left hand/);
+  assert.match(m.finish, /^Standing tall, pass the dumbbell to your other hand/);
+  assert.ok(!scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'no foot-up version on the way out');
+  assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hip height'), 'the phone side-check');
   // round 4: picked up and set down with bent knees, hips level drawn from above, its own too-heavy sign
   for (const pose of [m.cards.finish.pose]) {
     const j = joints(pose);
@@ -165,7 +170,8 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   }
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
-  assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter on the dial/);
+  assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
+  assert.match(m.cards.start.say, /^First time: practice with the dial on 5 lb/);
 });
 
 test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {
@@ -277,7 +283,7 @@ test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, kn
     const m = MOVES[id];
     const plates = scene(m, 'start').filter((p) => p.k === 'circle' && p.c === 'none' && p.stroke === 'kit');
     assert.ok(plates.length && plates.every((p) => p.r <= 11), `${id}: a small plate, not a 45`);
-    assert.match(m.setup, /Outer angles/);
+    assert.match(m.setup, /angled grips|outer bends/i);
     assert.equal(m.tempo.down, 2, `${id}: lowers in 2 s like the others`);
     const put = joints(m.cards.finish.pose);
     assert.ok(kneeDeg(put, put.near) < 120, `${id}: the bar goes back with the knees bent`);
@@ -286,10 +292,17 @@ test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, kn
     const w = joints(m.cards.finish.pose).near.wrist;
     assert.ok(Math.abs(w[0] - ON_PAD[0]) < 3 && Math.abs(w[1] - ON_PAD[1]) < 3, `${id} finish: hands on the bar on the pad end`);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'clips on'), `${id}: the clips are drawn and named`);
+    assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'the ends'), `${id}: clips label kept apart from the grip label (r5)`);
     assert.match(m.setup, /Clips on/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && /^bar close$/i.test(p.s ?? '')), `${id}: says bar close where it lifts the bar`);
-    assert.match(m.tooHeavy, /one pair of plates lighter/);
+    assert.match(m.tooHeavy, /: take off the 5s, 40 lb total\.$/, `${id}: the exact lighter step from the 50 lb start`);
   }
+  // r5: hinges film the back from the side; the first session's depth; practice first
+  const rdl = MOVES['ez-rdl'];
+  assert.ok(scene(rdl, 'bottom').some((p) => p.k === 'text' && p.s === 'at hip height'), 'ez-rdl bottom: the phone side-check');
+  assert.match(rdl.depth, /^most people stop around the knee/);
+  assert.match(rdl.cards.start.say, /^First time: practice with the empty bar/);
+  assert.ok(scene(rdl, 'setup').some((p) => p.k === 'text' && p.s === 'outer bends'), 'ez-rdl: hands on the outer bends');
   assert.ok(!/3 s/.test(MOVES['ez-rdl'].cards.start.say));
 });
 

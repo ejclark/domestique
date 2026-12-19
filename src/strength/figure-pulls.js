@@ -238,24 +238,53 @@ export function ezPick(wrist = [135, 135]) {
 }
 
 /**
- * The EZ bar from the front in a panel (top-left x, y; 80 x 74): hands on
- * the outer angles, small plates, a clip outside each plate, and two lines
- * of words under it ("clips on", then the grip). Fix list r4: the clips are
- * drawn, not just written.
+ * The EZ bar from the front in a panel (top-left x, y; 80 wide): hands on
+ * the outer bends, small plates, a cyan clip outside each plate, and the
+ * words under it, two short labels kept apart (fix list r5: "clips on" and
+ * the grip read as one phrase, "clips on outer angles"). lines: the
+ * label lines, '' for a gap between labels; a bare string is the grip's
+ * second label.
  */
-export function ezClipsPanel(x, y, grip = 'outer angles') {
+export function ezClipsPanel(x, y, lines = ['clips on', 'the ends', '', 'hands on the', 'outer bends']) {
+  if (typeof lines === 'string') lines = ['clips on', 'the ends', '', 'outer bends,', lines];
   const w = 80;
-  const h = 74;
   const cx = x + w / 2;
   const cy = y + 30;
   const bw = w - 10;
-  const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-    { k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+  const P = [{ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
     ...outerGrip(cx, cy, bw)];
   for (const s of [-1, 1]) P.push({ k: 'rect', x: cx + s * (bw / 2) * 0.91 - 2, y: cy - 6, w: 4, h: 12, rx: 1, c: 'cyan' });
-  P.push({ k: 'text', at: [cx, y + 56], s: 'clips on', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
-  P.push({ k: 'text', at: [cx, y + 68], s: grip, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  let ty = y + 52;
+  for (const s of lines) {
+    if (!s) { ty += 5; continue; }
+    P.push({ k: 'text', at: [cx, ty], s, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+    ty += 10;
+  }
+  return [{ k: 'rect', x, y, w, h: ty - y - 2, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...P];
+}
+
+/**
+ * See your own back (fix list r5): a phone propped at hip height off to the
+ * side, filming (a dashed sight line to the hip), and the words under it.
+ * Pairs with a straight cyan edge along the back (flatEdge). x, y: the
+ * phone's top-left; to: where the sight line ends (the hip).
+ */
+export function phoneCheck(x, y, to, lines = ['film it from', 'the side', 'at hip height']) {
+  const P = [
+    { k: 'line', pts: [[x + 13, y + 10], to], w: 1.6, c: 'cyan', dash: [3, 3] },
+    { k: 'rect', x, y, w: 12, h: 20, rx: 2.5, c: 'panel', stroke: 'cyan', sw: 2 },
+    { k: 'circle', at: [x + 6, y + 4.5], r: 1.6, c: 'cyan' },
+  ];
+  lines.forEach((s, i) => P.push({ k: 'text', at: [x - 2, y + 32 + i * 10], s, size: 9, c: 'cyan', anchor: 'start', weight: 800 }));
   return P;
+}
+
+/** A straight edge laid on the back, hip to head: what "back one straight line" looks like (cyan: the plan). */
+export function flatEdge(j, { off = 14.5 } = {}) {
+  const d = sub(j.head, j.hip);
+  const u = unit(d);
+  const n = [u[1], -u[0]]; // the back side (up, for a torso leaning toward +x)
+  return [{ k: 'line', pts: [add(add(j.hip, mul(n, off)), mul(u, -8)), add(add(j.head, mul(n, off)), mul(u, 4))], w: 2.2, c: 'cyan', dash: [5, 3] }];
 }
 
 /**
