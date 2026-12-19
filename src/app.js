@@ -35,7 +35,7 @@ import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
 import { bandOf } from './plan.js';
 import { factFor } from './facts.js';
-import { RecordWatch, recordLine } from './records.js';
+import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -82,7 +82,7 @@ function note(type, detail = {}) {
   const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   li.textContent = `${time} ${type}${detail.text ? `: ${detail.text}` : ''}${detail.name ? ` (${detail.name})` : ''}`;
   $('events').prepend(li);
-  while ($('events').children.length > 12) $('events').lastChild.remove();
+  while ($('events').children.length > 40) $('events').lastChild.remove();
 }
 
 let preflight = null; // the start screen's sensor checklist
@@ -199,13 +199,16 @@ function factsEngine(s) {
   }
 }
 
-/** Lab engine: a new best said as it happens (records.js); real rides only, against saved bests. */
+/** Lab engine: a new best said as it happens (records.js), against saved bests (Simulate: pretend ones). */
 let records = new RecordWatch();
 function recordsEngine(s) {
   records.push(s.live.watts);
-  if (!s.lab.records || !log.storage) return;
+  if (!s.lab.records) return;
   const r = records.check(s.now);
-  if (r && voice.say(recordLine(r), 'info')) note('record', { text: recordLine(r) });
+  if (r && voice.say(recordLine(r), 'nudge')) {
+    records.commit(r, s.now);
+    note('record', { text: recordLine(r) });
+  }
 }
 
 /** The state last drawn, so a view switch redraws at once instead of a second later. */
@@ -231,7 +234,7 @@ function statusTick() {
 function startRide(resumeData = null, { demo = false, plan } = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
-  records = new RecordWatch(loadBests(localStorage));
+  records = new RecordWatch(demo ? SIM_BESTS : loadBests(localStorage));
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = 'Hold to stop';

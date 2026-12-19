@@ -9,6 +9,8 @@
 
 /** Lengths called out live, in seconds. */
 export const LIVE_WINDOWS = [60, 180, 600, 1200, 3600];
+/** Pretend bests Simulate races against (its free ride beats each once), as Headwind cost pretends a wind. */
+export const SIM_BESTS = { 60: 250, 180: 185, 600: 160, 1200: 158 };
 const GAP_MS = 30000; // at most one record line every 30 s
 const MAX_SANE_W = 2500;
 
@@ -33,7 +35,8 @@ export class RecordWatch {
 
   /**
    * A record set just now, or null: the last N seconds beat the saved best
-   * for N. Each length once a ride, so the voice doesn't count up every second.
+   * for N. It stays a candidate until commit(), so a line the voice had no
+   * room for is offered again next second instead of lost.
    * @param {number} now ms
    */
   check(now) {
@@ -44,12 +47,14 @@ export class RecordWatch {
       let sum = 0;
       for (let i = this.w.length - sec; i < this.w.length; i++) sum += this.w[i];
       const avg = sum / sec;
-      if (avg > was) {
-        this.said.add(sec);
-        this.lastSay = now;
-        return { sec, w: Math.round(avg), was };
-      }
+      if (avg > was) return { sec, w: Math.round(avg), was };
     }
     return null;
+  }
+
+  /** The record was said: each length once a ride, then a gap. @param {{sec: number}} r @param {number} now */
+  commit(r, now) {
+    this.said.add(r.sec);
+    this.lastSay = now;
   }
 }
