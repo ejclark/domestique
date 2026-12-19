@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040a16">
+  <title>Domestique · Coach between sets</title>
+  <!-- Home free-weight coach (explore): talks you through rests so the phone
+       can sit on the floor. Logic lives in src/strength/*.js; docs/strength.md. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="strength.css">
+  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <script type="module" src="src/strength/main.js"></script>
+</head>
+<body class="lift">
+  <main>
+    <section id="pick">
+      <h1>Coach between sets</h1>
+      <p class="sub">Home free weights. Set the phone down: it counts your rests out loud and tells you the next set.</p>
+      <button id="show" class="ghost wide" type="button">Show me: a 1-minute made-up workout, no input</button>
+      <div id="cards" class="cards" role="radiogroup" aria-label="Workout"></div>
+      <label class="switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
+      <h2>Lifts</h2>
+      <ul id="lifts" class="lifts"></ul>
+      <details id="edit"><summary>Edit workout</summary><div id="edit-body"></div></details>
+      <details id="kit"><summary>Equipment</summary>
+        <div class="kit">
+          <label><input type="checkbox" data-kit="dumbbells"> Dumbbells</label>
+          <label>Heaviest dumbbell <input type="number" inputmode="numeric" data-kit="dbMax" min="5" step="5"> lb</label>
+          <label>Dumbbell step <input type="number" inputmode="numeric" data-kit="dbStep" min="1" step="0.5"> lb</label>
+          <label><input type="checkbox" data-kit="barbell"> Barbell</label>
+          <label>Smallest barbell jump <input type="number" inputmode="numeric" data-kit="barStep" min="1" step="0.5"> lb</label>
+          <label><input type="checkbox" data-kit="bench"> Bench</label>
+          <label><input type="checkbox" data-kit="pullup"> Pull-up bar</label>
+          <p class="sub">Lifts your kit can't do swap to one it can.</p>
+        </div>
+      </details>
+      <label class="switch"><input type="checkbox" id="listen"> <span>Hands-free: say "done", then a number for reps left (Chrome)</span></label>
+      <button id="start" class="primary huge" type="button">Start</button>
+      <p id="last" class="sub"></p>
+      <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="why"></ul></details>
+      <p class="sub"><a href="./">Ride coach</a></p>
+    </section>
+
+    <section id="live" hidden>
+      <div class="bar"><span id="progress"></span><span id="demo-tag" class="tag" hidden>Made-up workout</span><button id="finish" class="ghost" type="button">Finish</button></div>
+      <p id="label" class="label"></p>
+      <h2 id="exercise" class="exercise"></h2>
+      <p id="target" class="target"></p>
+      <p id="rir" class="rir"></p>
+      <p id="note" class="note"></p>
+      <div id="rest" hidden>
+        <div id="clock" class="clock" aria-live="off"></div>
+        <p id="next" class="next"></p>
+      </div>
+      <div id="ask" class="ask" hidden>
+        <p id="question" class="q"></p>
+        <div id="rir-row" class="rir-row"></div>
+        <p id="hint" class="sub"></p>
+        <p class="fix"><span id="logged"></span>
+          <span class="adj">Reps <button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="adj">Weight <button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
+        </p>
+      </div>
+      <p id="answered" class="sub"></p>
+      <div id="rest-ctl" class="row" hidden><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
+      <button id="done" class="primary done" type="button">Done</button>
+      <p id="voice-note" class="sub" hidden></p>
+    </section>
+
+    <section id="summary" hidden>
+      <h1 id="sum-title"></h1>
+      <p id="sum-facts" class="facts"></p>
+      <p id="sum-up" class="up"></p>
+      <ul id="sum-lifts" class="lifts"></ul>
+      <p id="sum-saved" class="sub"></p>
+      <p id="sum-why" class="sub"></p>
+      <button id="again" class="primary huge" type="button">Back to workouts</button>
+    </section>
+  </main>
+</body>
+</html>
