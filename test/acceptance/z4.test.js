@@ -46,7 +46,8 @@ test('Q3 "What do I get if I start without sensors?" (start-01) A clock and voic
   assert.equal(shouldKeep({ demo: false, movingMs: stats.snapshot ? stats.snapshot().movingMs : stats.movingMs }), false);
   // one sensor missing still rides on the other: no promise of "not saved" there
   assert.doesNotMatch(readiness({ hr: 'live', power: 'off' }).start, /not saved/);
-  assert.match(newRider(), /\[button: Start without sensors · clock and voice cues/);
+  // once setting up (ADR 0012: a first visit asks first), with nothing connected
+  assert.match(startScreen({ profile: 'new', entry: 'setup' }).screen, /\[button: Start without sensors · clock and voice cues/);
 });
 
 test('Q4 "No sensors and an iPhone: how do I see a ride?" Step 1 and the Unavailable hint point to Show me a ride', () => {

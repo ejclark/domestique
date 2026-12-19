@@ -87,3 +87,78 @@ test('Q7 "Steady says an effort I set. What will it hold me to, and how do I cha
   // a workout sets its own targets step by step, so no fixed band is promised
   assert.doesNotMatch(goLine({ plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } }), /140 to 170/);
 });
+
+// ---- Round 8 (F-23, F-41, F-25, F-33): one first question, then the setup ----
+import { guessNote } from '../../src/preflight.js';
+import { entryOf, cardFeel } from '../../src/start-steps.js';
+import { startScreen } from '../../tools/ux-eval/screens.mjs';
+
+const at = (screen, re) => screen.search(re);
+
+test('Q8 "I just opened it. What do I do first?" (F-23) A first visit asks one question with two answers, and the setup waits', () => {
+  assert.equal(entryOf({ choice: null, known: false, own: false }), 'choose');
+  const s = startScreen({ profile: 'new' }).screen;
+  assert.match(s, /What would you like to do\?/);
+  assert.match(s, /\[button: Show me a ride[^\n]*no sensors or bike/i);
+  assert.match(s, /\[button: Set up my bike[^\n]*strap[^\n]*spin the cranks[^\n]*tap/i);
+  assert.ok(at(s, /Show me a ride/) < at(s, /Set up my bike/), 'the demo path comes first');
+  // the setup itself (sensor rows, workout cards, the start button) is behind "Set up my bike"
+  assert.doesNotMatch(s, /\[button: Heart rate strap/);
+  assert.doesNotMatch(s, /\[card/);
+  assert.doesNotMatch(s, /\[button: Start /);
+});
+
+test('Q9 "I ride most days. How fast can I start the same ride?" (F-23) A returning rider gets Start first: one tap', () => {
+  assert.equal(entryOf({ choice: null, known: true, own: false }), 'ride');
+  assert.equal(entryOf({ choice: 'setup', known: false, own: false }), 'setup');
+  assert.equal(entryOf({ choice: null, known: false, own: true }), 'setup');
+  const s = startScreen({ hr: 'live', power: 'live', profile: 'owner', plan: 'threshold' }).screen;
+  assert.doesNotMatch(s, /What would you like to do/);
+  const start = at(s, /\[button: Start ride\]/);
+  assert.ok(start > 0, 'Start ride shows');
+  assert.ok(start < at(s, /\[button: Heart rate strap/) && start < at(s, /\[card/), 'before the sensor rows and the cards');
+  assert.ok(at(s, /3 × 8 min threshold/) < start, 'the ride it will start is named above it');
+});
+
+test('Q10 "It says Start without power. Why, and what do I do?" (F-41) The button says the pedals are asleep and to spin the cranks', () => {
+  const quiet = readiness({ hr: 'live', power: 'quiet', speed: 'off' });
+  assert.match(quiet.start, /^Start without power · /);
+  assert.match(quiet.start, /asleep/i);
+  assert.match(quiet.start, /spin the cranks/i);
+  const off = readiness({ hr: 'live', power: 'off', speed: 'off' });
+  assert.match(off.start, /^Start without power · [^·]*spin the cranks/i);
+  assert.match(readiness({ hr: 'off', power: 'live' }).start, /^Start without heart rate · [^·]*(strap|pads)/i);
+  // watts arrive: the button turns into plain Start ride
+  assert.equal(readiness({ hr: 'live', power: 'live', speed: 'off' }).start, 'Start ride');
+  const s = startScreen({ hr: 'live', power: 'quiet', profile: 'new' }).screen;
+  assert.match(s, /\[button: Start without power · Pedals asleep[^\]]*spin the cranks/i);
+});
+
+test('Q11 "Are 200 W and 190 mine?" (F-25) A short guess note sits beside Start, with a way to set them', () => {
+  const g = guessNote({ ftp: 200, maxHr: 190, own: { power: false, hr: false } });
+  assert.match(g, /FTP 200 W/);
+  assert.match(g, /max heart rate 190/);
+  assert.match(g, /starting guesses/);
+  assert.ok(g.length <= 110, `short: ${g.length} chars`);
+  assert.match(guessNote({ ftp: 250, maxHr: 190, own: { power: true, hr: false } }), /^Max heart rate 190 is a starting guess/);
+  assert.equal(guessNote({ ftp: 250, maxHr: 185, own: { power: true, hr: true } }), 'Your numbers: FTP 250 W, max heart rate 185.');
+  const s = startScreen({ hr: 'live', power: 'live', profile: 'new' }).screen;
+  const start = s.indexOf('[button: Start ride]');
+  const note = s.indexOf('are starting guesses');
+  assert.ok(start > 0 && note > start && note - start < 80, 'right under the start button');
+  assert.match(s.slice(note, note + 120), /\[button: Set my numbers\]/);
+});
+
+test('Q12 "Which workout did I pick, and how hard is each?" (F-33) The picked card is marked; every card has a load and a difficulty word', () => {
+  assert.equal(cardFeel(PLANS.steady), 'any effort');
+  assert.equal(cardFeel(PLANS.tempo), 'moderate'); // Z3 work: Coggan's effort 3-4 of 10
+  assert.equal(cardFeel(PLANS.threshold), 'hard'); // Z4: 4-5 of 10
+  assert.equal(cardFeel(PLANS.vo2), 'very hard'); // Z5: 6-7 of 10
+  const s = startScreen({ hr: 'live', power: 'live', profile: 'new' }).screen;
+  const cards = s.split('\n').filter((l) => l.startsWith('[card'));
+  assert.equal(cards.length, Object.keys(PLANS).length);
+  assert.equal(cards.filter((l) => /^\[card, picked ✓:/.test(l)).length, 1, 'exactly one picked');
+  assert.match(cards.find((l) => /picked/.test(l)), /Steady/);
+  for (const l of cards.slice(1)) assert.match(l, /min · load \d+ · (moderate|hard|very hard)/);
+  assert.match(s, /5 × 3 min VO2 · 47 min · load 48 · very hard/);
+});

@@ -102,3 +102,6 @@ The summary called 200 W "the app's starting value, not yours" whenever Settings
 
 ## A simulated heart that lives near max (Dec 19)
 The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a 153 W steady ride reads 179 and a threshold block 189 on a 190 max (threshold 173). Once near max started to overrule the band, two frozen keys moved (live-06, live-12). Rule: before trusting a simulated screen for a heart-rate rule, check the rider's heart rate against the profile's threshold heart rate at that power; a fix to the model belongs to the replay owner and re-keys tasks, so it is its own push.
+
+## The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
+The blind-rider start screen stacked all three setup steps at once, while the page showed one step at a time and hid Start until step 3; it also dropped the cards' load the page showed. So "Start without power" was asked about on a screen where the rider could see the pedal row, which the page never allowed, and "no load on the cards" was a renderer gap. Rule: the screen builder renders the page's state for the task (which parts show, in which order), and a new page word lands in screens.mjs in the same push; read both side by side before trusting a finding about layout.

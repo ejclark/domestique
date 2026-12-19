@@ -37,7 +37,8 @@ test('row text: live shows the reading; a quiet strap says what to do', () => {
 test('Start names what is missing', () => {
   assert.deepEqual(readiness({ hr: 'live', power: 'live', speed: 'off' }), { ready: true, missing: [], start: 'Start ride', summary: 'All set. Ride.' });
   const noHr = readiness({ hr: 'off', power: 'live', speed: 'off' });
-  assert.equal(noHr.start, 'Start without heart rate');
+  assert.equal(noHr.start, 'Start without heart rate \u00b7 Strap not reading: wet the pads, then tap Heart rate strap');
+  assert.equal(readiness({ hr: 'live', power: 'quiet' }).start, 'Start without power \u00b7 Pedals asleep: spin the cranks to wake them');
   assert.equal(noHr.summary, '1 of 2 ready');
   assert.equal(readiness({ hr: 'quiet', power: 'live' }).summary, 'Heart rate strap: no numbers');
   assert.equal(readiness({ hr: 'off', power: 'off' }).start, 'Start without sensors \u00b7 clock and voice cues only, not saved');

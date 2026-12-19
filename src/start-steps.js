@@ -1,10 +1,17 @@
 /**
- * The start screen as three steps, one job each:
+ * The start screen: one first question, then the setup on one screen.
  *
- *   1 Sensors   pair the strap and pedals (preflight.js paints the rows);
- *               once both read live, it moves on by itself
- *   2 Workout   pick from ready-made workouts, each card drawn as its shape
- *   3 Ride      what you're about to ride, and the one button to start it
+ *   choose  a first visit: "What would you like to do?" with two answers,
+ *           Show me a ride (try it now, no bike) or Set up my bike. The
+ *           sensor rows, workout cards and Start wait behind the second.
+ *   setup   after "Set up my bike" (or Simulate): sensors, then workouts,
+ *           then Start, top to bottom, the order a first ride takes.
+ *   ride    a returning rider (a strap or pedals paired on this phone):
+ *           the picked workout and Start come first, so the next ride is
+ *           one tap; sensors and cards sit under it to change.
+ * F-23 (round 6, sev 3): the old screen stacked both practice paths, a
+ * stepper, preflight, five cards, a glossary and a guess paragraph; riders
+ * asked for one clear first question. ADR 0012 records the choice.
  *
  * Simulate is a mode for the whole app, not a button bolted on: switch it
  * on and the sensors are played for you, so any workout and any setting
@@ -13,19 +20,22 @@
  *
  * Runs before app.js (module scripts run in page order), so the workout
  * cards exist when the workout picker wires every [data-plan] button.
- * profileBars, stepOf, goLine and wordsKey are pure and tested; the rest
- * wires the page.
+ * profileBars, entryOf, cardLen, cardFeel, goLine and wordsKey are pure and
+ * tested; the rest wires the page.
  */
 
 import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
 import { hrPlanNote } from './instructions.js';
 import { plannedLoad, ENGINE } from './zone-style.js';
-import { POWER_ZONES } from './zones.js';
+import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const PLAN_KEY = 'ride-coach:plan';
+/** The answer a rider gave to the first question, kept so it's asked once. */
+export const ENTRY_KEY = 'domestique:entry';
+const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => `ride-coach:device:${k}`); // sensor-ui.js deviceKey
 const $ = (id) => document.getElementById(id);
 
 /**
@@ -49,15 +59,16 @@ export function profileBars(steps, w = 100, h = 24) {
 }
 
 /**
- * Which step to show.
- * @param {string|null} asked the step the rider tapped, if any
- * @param {boolean} ready every required sensor is live
- * @param {boolean} sim simulate is on (sensors are played, so step 1 is done)
- * @returns {'1'|'2'|'3'}
+ * Which start screen to show.
+ * @param {{choice: string|null, known: boolean, own: boolean}} o
+ *   choice: the stored answer to the first question ('setup' once Set up my
+ *   bike or Simulate was tapped); known: a strap or pedals were paired on
+ *   this phone before; own: the rider set FTP or max heart rate themselves
+ * @returns {'choose'|'setup'|'ride'}
  */
-export function stepOf(asked, ready, sim) {
-  if (asked === '1' || asked === '2' || asked === '3') return asked;
-  return ready || sim ? '2' : '1';
+export function entryOf({ choice, known, own }) {
+  if (known) return 'ride';
+  return choice === 'setup' || own ? 'setup' : 'choose';
 }
 
 /**
@@ -72,6 +83,31 @@ export const cardLen = (steps) => {
   const load = plannedLoad(steps, TARGETS);
   return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load}`;
 };
+
+/**
+ * How hard Coggan's levels feel, as words: his effort scale per level
+ * (zones.js POWER_RPE, sources.js 'power-levels') read on the Borg CR10
+ * scale's own anchors (3 moderate, 5 hard, 7 very hard). Load alone ranks
+ * 3 × 8 above 5 × 3 VO2 (55 vs 48), so a rider asking "which is hardest"
+ * needs the feel too (F-33, task start-05).
+ */
+const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all out'];
+
+/**
+ * A card's difficulty word: how the hardest step feels (its power zone).
+ * @param {{steps: {kind: string, target?: number[]}[]}} plan
+ * @returns {string}
+ */
+export function cardFeel(plan) {
+  if (!plan.steps.length) return 'any effort';
+  const top = Math.max(...plan.steps.map((s) => {
+    const [lo, hi] = s.target ?? TARGETS[s.kind].power;
+    return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES); // whole percent, as the zones are stated
+  }));
+  return FEEL[top] ?? FEEL[FEEL.length - 1];
+}
+/** Checked against POWER_RPE's length, so a new level can't go unworded. */
+export const FEEL_LEVELS = FEEL.length === POWER_RPE.length;
 
 function drawProfile(steps) {
   const svg = document.createElementNS(NS, 'svg');
@@ -100,9 +136,11 @@ function renderCards() {
     const b = document.createElement('button');
     b.className = 'wk-card';
     b.dataset.plan = key;
-    b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-blurb"></span>`;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-feel"></span><span class="wk-pick">\u2713 Picked</span><span class="wk-blurb"></span>`;
     b.querySelector('.wk-name').textContent = plan.name;
     b.querySelector('.wk-len').textContent = cardLen(plan.steps);
+    b.querySelector('.wk-feel').textContent = cardFeel(plan);
     b.querySelector('.wk-blurb').textContent = plan.blurb;
     b.appendChild(drawProfile(plan.steps));
     box.appendChild(b);
@@ -110,7 +148,7 @@ function renderCards() {
 }
 
 /**
- * Step 3's line: what is about to be ridden, coached by which number, and
+ * The line above Start: what is about to be ridden, coached by which number, and
  * whether that number is the rider's own or our starting guess. It names
  * the number the coach really uses (heart rate or power), not always FTP.
  * @param {{plan: {name: string, steps: object[]}, mode: 'hr'|'power', ftp: number|string,
@@ -157,10 +195,12 @@ export function wordsKey() {
     + '<p><b>Load:</b> how much a ride asks of you. An hour at FTP scores 100.</p>'
     + `<p><b>Z3 tempo</b> (${pctOf(z3)} of FTP): ${ENGINE[2]}. <b>Sweet spot</b> (88 to 94%): just under FTP, between Z3 and Z4. `
     + `<b>Z4 threshold</b> (${pctOf(z4)}): about your hour effort, ${ENGINE[3]}. `
-    + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use.</p></details>`;
+    + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use.</p>`
+    // the rider's numbers and how to get a real FTP (preflight.js numbersLine paints it)
+    + '<p id="pf-base" class="wk-base"></p></details>';
 }
 
-/** Step 3's line, from the page. */
+/** The line above Start, from the page. */
 function summary() {
   const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
   return goLine({
@@ -183,45 +223,50 @@ function openNumbers() {
   box?.focus?.({ preventScroll: true });
 }
 
-function setupSteps() {
+/** Is a strap or pedal remembered on this phone (sensor-ui.js stores the device)? */
+const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
+
+function setupStart() {
   renderCards();
   const key = $('wk-key');
   if (key) key.innerHTML = wordsKey();
   $('pf-numbers')?.addEventListener('click', openNumbers);
   const body = document.body;
-  let asked = null;
-  const show = () => {
-    body.dataset.step = stepOf(asked, body.dataset.ready === 'true', body.dataset.sim === 'true');
-    const line = $('go-summary');
-    if (line) line.textContent = summary();
-    document.querySelectorAll('[data-go-step]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.goStep === body.dataset.step)));
+  const store = globalThis.localStorage;
+  const own = ownNumbers(store);
+  body.dataset.entry = entryOf({ choice: store.getItem(ENTRY_KEY), known: knownDevice(store), own: own.power || own.hr });
+  const line = () => {
+    const el = $('go-summary');
+    if (el) el.textContent = summary();
   };
-  const go = (step) => {
-    asked = step;
-    show();
-    $('steps')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  // The first question's second answer: keep it, and open the setup at the sensors
+  const setUp = () => {
+    store.setItem(ENTRY_KEY, 'setup');
+    if (body.dataset.entry === 'choose') body.dataset.entry = 'setup';
   };
-  document.querySelectorAll('[data-go-step]').forEach((b) => b.addEventListener('click', () => go(b.dataset.goStep)));
-  // Picking a workout is the step's whole job, so it moves on to Ride
-  $('wk-cards')?.addEventListener('click', (e) => e?.target?.closest?.('.wk-card') && setTimeout(() => go('3'), 220));
+  $('setup-bike')?.addEventListener('click', () => {
+    setUp();
+    $('preflight')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  });
+  // The picked card says so (F-33): workout.js marks data-on, this mirrors it for screen readers
+  const cards = $('wk-cards');
+  const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
+  if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
+  cards?.addEventListener('click', () => setTimeout(line, 0));
 
   const sim = $('sim');
   sim?.addEventListener('click', () => {
     const on = body.dataset.sim !== 'true';
     body.dataset.sim = String(on);
     sim.setAttribute('aria-pressed', String(on));
-    if (on && asked === '1') asked = null;
-    show();
+    if (on) setUp(); // watching a workout needs the cards
+    line();
   });
   // Watching a workout plays it through the demo sensors (app.js)
   $('sim-go')?.addEventListener('click', () => $('demo')?.click());
-
-  // Both sensors live: the first step is done, so move on (once per pairing)
-  new MutationObserver(() => {
-    if (body.dataset.ready === 'true' && asked === '1') asked = null;
-    show();
-  }).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding'] });
-  show();
+  ['coach-mode', 'ftp', 'max-hr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
+  new MutationObserver(line).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding'] });
+  line();
 }
 
-if (globalThis.document?.getElementById('steps')) setupSteps();
+if (globalThis.document?.getElementById('fork')) setupStart();

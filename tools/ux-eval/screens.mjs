@@ -292,34 +292,61 @@ export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0 } =
 
 const page = () => readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
+/** One element's markup from index.html, by its opening tag's start, up to its matching close. */
+const block = (html, open, tag) => {
+  const i = html.indexOf(open);
+  return i < 0 ? '' : html.slice(i, html.indexOf(`</${tag}>`, i) + tag.length + 3);
+};
+/** Drop the elements CSS hides (start.css), by an opening-tag pattern, from a slice of markup. */
+const hideAll = (html, res) => res.reduce((h, re) => h.replace(re, ''), html);
+
 /**
- * The start screen before a ride: steps, preflight rows, workout cards.
- * @param {{hr?: string, power?: string, speed?: string, profile?: string}} o sensor states (preflight.js checkState)
+ * The start screen before a ride, as start.css shows it for the rider's
+ * entry (start-steps.js entryOf; ADR 0012): a first visit sees one question
+ * with two answers; after "Set up my bike" the practice row, sensor rows,
+ * workout cards and Start, top to bottom; a returning rider (one who paired
+ * sensors, the owner) sees the ride and Start first.
+ * @param {{hr?: string, power?: string, speed?: string, profile?: string, plan?: string, entry?: string}} o
+ *   sensor states (preflight.js checkState); plan: the picked workout (Steady by default);
+ *   entry: force one, else owner rides, a new rider with a sensor on is setting up, else choosing
  */
-export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile = 'owner' } = {}) {
+export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile = 'owner', plan = 'steady', entry = null } = {}) {
   const p = PROFILES[profile];
   const states = { hr, power, speed };
+  const own = { power: profile === 'owner', hr: profile === 'owner' };
+  const at = entry ?? (profile === 'owner' ? 'ride' : Object.values(states).some((x) => x !== 'off') ? 'setup' : 'choose');
+  const html = page();
+  const head = htmlToText(block(html, '<header class="brandbar', 'header'));
+  let fork = block(html, '<section id="fork"', 'section');
+  if (at !== 'choose') {
+    fork = hideAll(fork, [/<h2 class="fork-q">[\s\S]*?<\/h2>/, /<button id="setup-bike"[\s\S]*?<\/button>/, /<p class="show-why">[\s\S]*?<\/p>/, /(?<=<\/b>)<small>[\s\S]*?<\/small>/]);
+  }
+  const practice = htmlToText(fork);
+  if (at === 'choose') {
+    return { screen: ['[Start screen]', head, practice, FOLDS].join('\n') };
+  }
   const rows = Object.entries(states).map(([k, s]) => {
     const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value} — ${v.hint}]`;
   });
   const ready = preflight.readiness(states);
-  const own = { power: profile === 'owner', hr: profile === 'owner' };
-  const numbers = preflight.numbersLine?.({ ftp: p.ftp, maxHr: p.maxHr, own }) ?? preflight.baseText?.(p.ftp, p.maxHr) ?? '';
-  const key = steps.wordsKey ? htmlToText(steps.wordsKey()) : '';
-  const cards = Object.values(PLANS).map((pl) => `[card: ${pl.name} · ${pl.steps.length ? `${Math.round(planSec(pl.steps) / 60)} min` : 'open-ended'} · ${pl.blurb}]`);
-  const html = page();
-  const head = htmlToText(html.slice(html.indexOf('<header class="brandbar'), html.indexOf('<p class="sim-note')));
-  return {
-    screen: [
-      '[Start screen]', head,
-      `Preflight   ${ready.summary}`, ...rows, '[button: Next: pick a workout]',
-      'Workout', ...cards, key, numbers,
-      `[button: ${ready.start}]`,
-      '▸ Past rides (tap to open)   ▸ Your power curve (tap to open)   ▸ Why Domestique (tap to open)   ▸ More (tap to open)   ▸ Settings (tap to open)   ▸ Lab (tap to open)',
-    ].join('\n'),
-  };
+  const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
+  const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
+  const feel = (pl) => (steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
+  const cards = Object.entries(PLANS).map(([k, pl]) => `[card${k === plan ? ', picked ✓' : ''}: ${pl.name} · ${steps.cardLen(pl.steps)}${feel(pl)} · ${pl.blurb}]`);
+  const ride = [
+    'Your ride',
+    steps.goLine({ plan: PLANS[plan], mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: 145, high: 160 } }),
+    `[button: ${ready.start}]`,
+    `${preflight.guessNote?.(numbers) ?? ''} [button: Set my numbers]`,
+  ];
+  const sensors = [`Preflight   ${ready.summary}`, ...rows];
+  const workouts = ['Workout', ...cards, key];
+  const parts = at === 'ride' ? [...ride, ...sensors, ...workouts, practice] : [practice, ...sensors, ...workouts, ...ride];
+  return { screen: ['[Start screen]', head, ...parts, FOLDS].join('\n') };
 }
+
+const FOLDS = '▸ Past rides (tap to open)   ▸ Your power curve (tap to open)   ▸ Why Domestique (tap to open)   ▸ More (tap to open)   ▸ Settings (tap to open)   ▸ Lab (tap to open)';
 
 /** Settings, opened, with the profile's numbers filled in. */
 export function settingsScreen({ profile = 'owner' } = {}) {

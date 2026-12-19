@@ -8,7 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *
  * Scenarios (each in a fresh, empty browser profile, run side by side):
- *   first run      the start screen a new rider sees: steps, preflight, Simulate
+ *   first run      the start screen a new rider sees: the first question, then the setup
  *   demo ride      ?smoke=1 rides the demo to the summary (src/smoke.js)
  *   icu connect    ?mock=icu: Settings → intervals.icu connect and read from
  *                  the fixtures, no request reaches intervals.icu, then Copy
@@ -199,8 +199,12 @@ export const SCENARIOS = [
     async run(p, base) {
       await p.go(base);
       await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
-      for (const id of ['steps', 'preflight', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the start screen`);
-      return { preflight: await p.evaluate(text('pf-summary')) };
+      // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike, with Simulate under them
+      for (const id of ['show-ride', 'setup-bike', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
+      check(!(await p.evaluate(visible('preflight'))), 'the sensor rows show before the rider chose Set up my bike');
+      await p.evaluate(`document.getElementById('setup-bike').click()`);
+      for (const id of ['preflight', 'wk-cards', 'start']) check(await p.evaluate(visible(id)), `#${id} is not on screen after Set up my bike`);
+      return { preflight: await p.evaluate(text('pf-summary')), start: await p.evaluate(text('start')) };
     },
   },
   {

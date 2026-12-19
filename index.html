@@ -120,29 +120,23 @@
     <ul id="ready-today-lines"></ul>
   </details>
 
-  <!-- Practice: two ways to see a ride with no bike, each named by what it does.
-       Show me (show.js) is the first tap: a 2-minute guided ride that plays
-       itself. Simulate (start-steps.js) is a mode for the whole app: the
-       sensors are played for you, so any workout or setting can be watched.
-       The last line says neither is saved (task start-04). -->
-  <section class="show setup-only" aria-label="See it ride first">
-    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Start here: a 2-minute guided ride with the voice coach · no sensors needed</small></button>
-    <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout below and watch it play, sped up.</small></div>
-    <p class="show-why">Both are practice rides on made-up sensor data, so you can watch and hear the coach without a bike. Practice rides are not saved to your history.</p>
+  <!-- The first question (start-steps.js sets body[data-entry]; ADR 0012). A first visit
+       ("choose") sees only this: try it now, or set up my bike. After either, or for a
+       returning rider, the two answers shrink to the practice row and the setup shows.
+       Show me (show.js) plays a 2-minute guided ride; Simulate plays any workout. -->
+  <section id="fork" class="show setup-only" aria-label="Start here">
+    <h2 class="fork-q">What would you like to do?</h2>
+    <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a 2-minute guided ride with the voice coach · no sensors or bike needed</small></button>
+    <button id="setup-bike" class="fork-go"><b>Set up my bike</b><small>Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.</small></button>
+    <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout and watch it play, sped up.</small></div>
+    <p class="show-why">Both are practice rides on made-up sensor data. Practice rides are not saved to your history.</p>
   </section>
   <p id="show-note" class="show-note" aria-live="polite"></p>
-
-  <!-- Three steps before a ride, one job each (start-steps.js) -->
-  <nav id="steps" class="steps setup-only" aria-label="Before you ride">
-    <button data-go-step="1"><b>1</b>Sensors</button>
-    <button data-go-step="2"><b>2</b>Workout</button>
-    <button data-go-step="3"><b>3</b>Ride</button>
-  </nav>
   <p class="sim-note setup-only">Simulating: the sensors are played for you, so you can watch any workout and setting ride. Nothing is saved.</p>
 
   <!-- Preflight: one line per sensor, green only once real numbers arrive,
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
-  <section id="preflight" class="preflight step-1 setup-only" aria-label="Preflight" data-ready="false">
+  <section id="preflight" class="preflight setup-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
@@ -151,11 +145,10 @@
       <p id="zero-result" class="hint" aria-live="polite">Unclip, let the cranks hang still, then tap. Takes about 5 seconds; best before every ride.</p>
     </div>
     <button id="connect-speed" class="sensor pf-row pf-optional"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
-    <button class="step-next" data-go-step="2">Next: pick a workout</button>
   </section>
 
   <!-- Step 2: ready-made workouts, each card drawn as its shape -->
-  <section id="workouts" class="workouts step-2 setup-only" aria-label="Workout">
+  <section id="workouts" class="workouts setup-only" aria-label="Workout">
     <header class="pf-head"><span class="pf-title">Workout</span></header>
     <!-- Comeback zones (comeback.js via icu-ui.js): offered, never switched on its own, with Undo and a retest date.
            In the Workout step, where the FTP changes the targets (Eric, Dec 19: it dominated the start screen). -->
@@ -164,14 +157,12 @@
       <div class="comeback-do"><button id="comeback-use"></button><button id="comeback-skip"></button><button id="comeback-undo" hidden></button></div>
     </section>
     <div id="wk-cards" class="wk-cards"></div>
-    <small id="pf-base" class="pf-hint wk-base"></small>
-    <button id="pf-numbers" class="wk-numbers" type="button">Set FTP and max heart rate</button>
     <div id="wk-key"></div>
   </section>
 
-  <!-- Step 3: what you're about to ride; Start sits under it (or Watch, when simulating) -->
-  <section class="go step-3 setup-only" aria-label="Ride">
-    <span class="pf-title">Ready</span>
+  <!-- What you're about to ride; Start sits under it (or Watch, when simulating) -->
+  <section class="go setup-only" aria-label="Ride">
+    <span class="pf-title">Your ride</span>
     <p id="go-summary" class="go-summary"></p>
     <button id="sim-go" class="start sim-go">Watch it ride</button>
   </section>
@@ -274,6 +265,8 @@
       <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
     </section>
   </main>
+  <!-- Beside Start: which numbers are still guesses, and the way to set them (F-25) -->
+  <p class="go-numbers setup-only"><span id="pf-guess"></span> <button id="pf-numbers" class="wk-numbers" type="button">Set my numbers</button></p>
 
   <!-- Adjust panel: the full effort dial and the other workout controls -->
   <div id="adjust" class="sheet" hidden>
@@ -298,7 +291,7 @@
     </section>
   </div>
 
-  <div class="setup-only">
+  <div class="setup-only start-tail">
     <!-- Last ride: frozen when the ride stops -->
     <section id="summary" class="panel summary" hidden>
       <h2 id="sum-title">Last ride</h2>

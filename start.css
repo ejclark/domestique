@@ -1,25 +1,51 @@
 /*
- * The start screen as three steps (src/start-steps.js sets body[data-step]):
- * a brand bar with the name and the Echelon inline, three slanted step
- * chips, then one panel at a time: sensors, workout cards, ride.
+ * The start screen (src/start-steps.js sets body[data-entry]; ADR 0012):
+ *   choose  first visit: the brand, then one question with two answers
+ *           (Show me a ride, Set up my bike) and the Simulate row
+ *   setup   practice row, sensors, workouts, Start: top to bottom
+ *   ride    a returning rider: the ride and Start first, then sensors,
+ *           workouts and the practice row, so the next ride is one tap
+ * No data-entry yet (the module hasn't run): neither shows, so a returning
+ * rider never sees the first-visit question flash past.
  *
  * body[data-sim="true"] is the app-wide simulate mode: the sensors are
  * played for you, so the sensor rows read as simulated, Start gives way
- * to "Watch it ride", and the Simulate switch under Show me is lit.
+ * to "Watch it ride", and the Simulate switch is lit.
  *
  * Loaded after flair.css, so it can override the old intro and wordmark.
  */
 
-/* ---------- One step at a time ---------- */
-body:not([data-riding="true"])[data-step="1"] :is(.step-2, .step-3),
-body:not([data-riding="true"])[data-step="2"] :is(.step-1, .step-3),
-body:not([data-riding="true"])[data-step="3"] :is(.step-1, .step-2) { display: none; }
-body:not([data-riding="true"]):not([data-step="3"]) .controls #start { display: none; }
+/* ---------- Which parts show ---------- */
+body:not([data-riding="true"]):not([data-entry]) :is(#fork, .preflight, .workouts, .go, .go-numbers, .controls) { display: none; }
+body:not([data-riding="true"])[data-entry="choose"] :is(.preflight, .workouts, .go, .go-numbers, .sim-note, .controls) { display: none; }
+body:not([data-entry="choose"]) :is(.fork-q, #setup-bike, .show-why, .show-go small) { display: none; }
 body:not([data-riding="true"])[data-sim="true"] .controls #start { display: none; }
 body:not([data-sim="true"]) .sim-go, body:not([data-sim="true"]) .sim-note { display: none; }
 body:not([data-riding="true"]) #demo-workout { display: none; }
-.step-1, .step-2, .step-3 { animation: step-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes step-in { from { opacity: 0; transform: translateX(14px); } }
+
+/* A returning rider: the ride and its Start first. Flex order needs a flex
+   parent, so the start screen's body is a column (riding has its own layout). */
+body:not([data-riding="true"]) { display: flex; flex-direction: column; }
+body:not([data-riding="true"])[data-entry="ride"] :is(.go, main.ride, .go-numbers) { order: 1; }
+body:not([data-riding="true"])[data-entry="ride"] :is(.preflight, .workouts) { order: 2; }
+body:not([data-riding="true"])[data-entry="ride"] :is(#fork, .show-note, .sim-note) { order: 3; }
+body:not([data-riding="true"]) .start-tail { order: 4; }
+body[data-entry="ride"]:not([data-riding="true"]) .go { margin-top: 12px; }
+body[data-entry="ride"]:not([data-riding="true"]) #fork { margin-top: 18px; }
+
+/* ---------- The first question: two answers, the demo first ---------- */
+.fork-q { margin: 14px 2px 10px; font: 700 20px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--text-strong, var(--text)); }
+:root[data-theme="day"] .fork-q { color: #050b18; }
+.fork-go {
+  display: grid; gap: 4px; width: 100%; min-height: 56px; margin-top: 10px; padding: 12px 16px; text-align: left;
+  border-radius: 14px; border: 1px solid var(--edge); background: var(--panel); color: var(--text);
+}
+.fork-go b { font: 700 18px/1.1 var(--font-text); color: var(--text-strong, var(--text)); }
+:root[data-theme="day"] .fork-go b { color: #050b18; }
+.fork-go small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+/* After the question: Show me a ride shrinks to one line of the practice row */
+body:not([data-entry="choose"]) .show-go { min-height: 48px; padding: 10px 14px; }
+body:not([data-entry="choose"]) .show-go b { font-size: 16px; }
 
 /* ---------- Brand bar: name with the Echelon inline ---------- */
 .brandbar {
@@ -53,72 +79,46 @@ body:not([data-riding="true"]) #demo-workout { display: none; }
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-/* ---------- Step chips: three slanted riders, the current one in front ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
-.steps button {
-  position: relative; min-height: 44px; padding: 6px 8px; border: none; border-radius: 0; background: none;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font: 700 13px/1 var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
-}
-.steps button::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-14deg); border-radius: 6px;
-  background: var(--panel); border: 1px solid var(--edge); transition: background 0.25s, border-color 0.25s;
-}
-.steps b { font: 700 15px/1 var(--font-num); }
-.steps button[aria-current="true"] { color: #03140a; }
-.steps button[aria-current="true"]::before { background: linear-gradient(100deg, var(--ok), var(--accent)); border-color: transparent; box-shadow: 0 6px 18px -8px var(--accent); }
-:root[data-theme="day"] .steps button[aria-current="true"] { color: #fff; }
-body[data-ready="true"] .steps [data-go-step="1"]:not([aria-current="true"]),
-body[data-sim="true"] .steps [data-go-step="1"]:not([aria-current="true"]) { color: var(--ok); }
-body[data-ready="true"] .steps [data-go-step="1"]:not([aria-current="true"])::before,
-body[data-sim="true"] .steps [data-go-step="1"]:not([aria-current="true"])::before { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
-body[data-step="3"] .steps [data-go-step="2"] { color: var(--ok); }
-
-/* ---------- Step 1 in simulate: the rows read as played ---------- */
+/* ---------- Sensors in simulate: the rows read as played ---------- */
 body[data-sim="true"] .preflight .pf-row { opacity: 0.55; }
 body[data-sim="true"] .preflight .pf-summary { color: var(--accent); }
-.step-next {
-  display: block; width: calc(100% - 24px); margin: 6px 12px 12px; min-height: 48px;
-  border: 1px solid var(--edge); background: transparent; color: var(--muted); font-weight: 700; letter-spacing: 0.04em;
-}
-body[data-ready="true"] .step-next, body[data-sim="true"] .step-next { color: #03140a; border: none; background: linear-gradient(100deg, var(--ok), var(--accent)); }
-:root[data-theme="day"] body[data-ready="true"] .step-next, :root[data-theme="day"] body[data-sim="true"] .step-next { color: #fff; }
 
-/* ---------- Step 2: workout cards, each drawn as its shape ---------- */
+/* ---------- Workout cards, each drawn as its shape ---------- */
 .workouts, .go { margin-top: 16px; }
 .workouts .pf-head, .go > .pf-title { padding: 0 2px 8px; display: block; }
-.wk-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wk-cards { display: grid; grid-template-columns: 1fr; gap: 8px; } /* one per row: names never wrap to four lines */
 .wk-card {
   position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 4px 8px;
-  min-height: 138px; padding: 12px 12px 54px; text-align: left; border-radius: var(--radius);
+  min-height: 0; padding: 12px 12px 44px; text-align: left; border-radius: var(--radius);
   background: var(--panel); border: 1px solid var(--edge); color: var(--text);
 }
-.wk-card:first-child { grid-column: 1 / -1; min-height: 112px; }
 .wk-name { font: 700 15px/1.2 var(--font-text); color: var(--text-strong, #fff); }
 :root[data-theme="day"] .wk-name { color: #050b18; }
 .wk-len { font: 600 12px/1.3 var(--font-num); color: var(--accent); white-space: nowrap; }
 .wk-blurb { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; color: var(--muted); }
-.wk-shape { position: absolute; left: 12px; right: 12px; bottom: 10px; width: calc(100% - 24px); height: 34px; }
+.wk-shape { position: absolute; left: 12px; right: 12px; bottom: 10px; width: calc(100% - 24px); height: 24px; }
 /* Bars are colored by power zone in start-steps.js, matching the ride's
    workout strip; Steady has no zone, so it's the plan color, cyan */
 .wk-bar { fill: var(--accent); opacity: 0.9; }
-.wk-card[data-on="true"] { border-color: color-mix(in srgb, var(--ok) 65%, transparent); box-shadow: 0 0 26px -12px var(--ok), inset 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); }
+/* The picked card (F-33): cyan, the plan colour, because it is the plan
+   Start will ride; a thicker edge, the corner stripe and the words "✓ Picked" */
+.wk-card[data-on="true"] { border-color: var(--accent); box-shadow: 0 0 26px -12px var(--accent), inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); }
 .wk-card[data-on="true"]::after {
   content: ""; position: absolute; top: 0; right: 0; width: 46px; height: 5px; transform: skewX(-14deg) translateX(6px);
-  background: var(--ok);
+  background: var(--accent);
 }
-.wk-base { display: block; padding: 10px 2px 0; }
+.wk-feel { font: 600 12px/1.3 var(--font-text); color: var(--text); }
+.wk-pick { display: none; justify-self: end; font: 700 12px/1.3 var(--font-text); color: var(--accent); white-space: nowrap; }
+.wk-card[data-on="true"] .wk-pick { display: block; }
+.wk-base { margin: 8px 0 0; }
 
-/* ---------- Step 3: what you're about to ride ---------- */
+/* ---------- Your ride: what Start will start ---------- */
 .go-summary { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); font: 600 15px/1.4 var(--font-text); color: var(--text-strong, #fff); }
 :root[data-theme="day"] .go-summary { color: #050b18; }
-body:not([data-riding="true"])[data-step="3"] .controls { margin-top: 0; }
+body:not([data-riding="true"]) .go + main .controls, body:not([data-riding="true"]) .controls { margin-top: 10px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .step-1, .step-2, .step-3 { animation: none; }
-}
 
-/* ---------- Step 2: the numbers the coach uses, and the words on the cards ---------- */
+/* ---------- The numbers the coach uses, and the words on the cards ---------- */
 /* A plan action (cyan): it changes what the ride will ask of you, not what to do now */
 .wk-numbers {
   display: block; margin: 10px 2px 0; min-height: 44px; padding: 8px 14px; border-radius: 999px;
@@ -159,3 +159,7 @@ body[data-show="true"] .show-note {
   background: repeating-linear-gradient(-56deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 8px, transparent 8px 16px), var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
+
+/* ---------- Beside Start: guesses, and the way to set them (F-25) ---------- */
+.go-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.go-numbers .wk-numbers { margin: 0; }

@@ -4,7 +4,8 @@
  * not worn (or left on the dresser) shows up before the ride, while
  * there's still time to fix it. The Start button says what's missing.
  *
- * The pure parts (checkState, rowView, readiness, ownNumbers, numbersLine)
+ * The pure parts (checkState, rowView, readiness, ownNumbers, numbersLine,
+ * guessNote)
  * are tested in node;
  * setupPreflight wires them to the page.
  */
@@ -73,6 +74,16 @@ export function rowView(kind, state, { value = null, device = null } = {}) {
   return { value: v, hint, tone };
 }
 
+/** Why a needed sensor isn't reading, and the fix, for the Start button's second line. */
+const FIX = {
+  power: (st) => (st === 'quiet' ? 'Pedals asleep: spin the cranks to wake them'
+    : st === 'nobt' ? 'this phone has no Bluetooth for the pedals'
+      : 'Pedals not reading: spin the cranks, then tap Power pedals'),
+  hr: (st) => (st === 'quiet' ? 'Strap not reading: wet the pads and snug the strap'
+    : st === 'nobt' ? 'this phone has no Bluetooth for the strap'
+      : 'Strap not reading: wet the pads, then tap Heart rate strap'),
+};
+
 /**
  * Is the rider good to go? Required sensors must be live.
  * @param {Record<string, string>} states checkState per kind
@@ -89,12 +100,16 @@ export function readiness(states) {
   // and with no readings it never counts as moving, so history keeps none
   // (history.js shouldKeep). Said on the button, after " · ", so a new rider
   // knows what the tap gives (task start-01).
-  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun}`;
+  // One missing: the button says why and the fix, on its second line (F-41:
+  // "Start without power" alone left a new rider guessing). Once the readings
+  // arrive the next paint turns it into plain "Start ride".
+  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun} \u00b7 ${FIX[missing[0]](states[missing[0]])}`;
   const quiet = missing.find((k) => states[k] === 'quiet');
   // Nothing on and nothing coming: a rider with no sensors to hand needs the
-  // way to see a ride at all, not a count (first-run walkthrough, Dec 19)
+  // way to see a ride at all, not a count (first-run walkthrough, Dec 19).
+  // No "above": a returning rider's screen puts Show me below Start.
   const idle = Object.keys(CHECKS).every((k) => states[k] === 'off' || states[k] === 'nobt' || states[k] === undefined);
-  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Tap Show me a ride, above' : `${live} of ${need.length} ready`;
+  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Show me a ride works without them' : `${live} of ${need.length} ready`;
   return { ready: false, missing, start, summary, idle };
 }
 
@@ -121,7 +136,8 @@ export function ownNumbers(storage) {
 }
 
 /**
- * The numbers the coaching rests on, under the workout cards. A new rider
+ * The numbers the coaching rests on, in the fold under the workout cards
+ * (guessNote is the short line beside Start). A new rider
  * meets FTP here first, so it says what FTP is, whether 200 W is theirs or
  * our guess, and how to get a real one (sources.js 'ftp-estimate'). The load
  * scale is said once here, not on every card (sources.js 'training-load').
@@ -138,6 +154,20 @@ export function numbersLine({ ftp, maxHr, own }) {
   const ftpHow = own.power ? '' : ' FTP is the power you can hold for about an hour, and workout targets are a share of it. Don\'t know yours? Keep the guess for now (targets may feel off), set it from your Garmin or intervals.icu rides, or use 95% of your best hard 20 minutes.';
   const hrHow = own.hr ? '' : ' Heart-rate zones come from max heart rate.';
   return `${head}${ftpHow}${hrHow} ${load}`;
+}
+
+/**
+ * The short line beside Start (F-25): which of the numbers the coaching rests
+ * on are still our starting guesses. The how-to (what FTP is, how to get one)
+ * is numbersLine's job, in the fold under the workout cards; the button next
+ * to this line opens Settings at FTP.
+ * @param {{ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}} n
+ * @returns {string}
+ */
+export function guessNote({ ftp, maxHr, own }) {
+  if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}.`;
+  if (!own.power && !own.hr) return `FTP ${ftp} W and max heart rate ${maxHr} are starting guesses, so targets may feel off.`;
+  return own.power ? `Max heart rate ${maxHr} is a starting guess; FTP ${ftp} W is yours.` : `FTP ${ftp} W is a starting guess, so targets may feel off.`;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -175,7 +205,9 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     const r = readiness(st);
     // Guide, don't list: only the next thing to fix shows its hint
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(kind === r.missing[0]);
-    $('pf-base').textContent = numbersLine({ ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) });
+    const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) };
+    if ($('pf-base')) $('pf-base').textContent = numbersLine(numbers);
+    if ($('pf-guess')) $('pf-guess').textContent = guessNote(numbers);
     document.body.dataset.ready = String(r.ready);
     $('pf-summary').textContent = document.body.dataset.sim === 'true' ? 'Simulated: played for you' : r.summary;
     $('preflight').dataset.ready = String(r.ready);

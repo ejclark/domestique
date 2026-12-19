@@ -23,7 +23,7 @@ const show = () => replay({ source: new ShowRide(), plan: 'vo2', mode: 'power', 
 test('Q1 "I have no sensors. Is there one obvious tap to see what this does?" A Show me button sits at the top of the start screen', () => {
   const at = html.indexOf('id="show-ride"');
   assert.ok(at > 0, 'a show-ride button');
-  assert.ok(at < html.indexOf('id="steps"'), 'above the three setup steps');
+  assert.ok(at < html.indexOf('id="preflight"'), 'above the setup (ADR 0012: the first answer on a first visit)');
   const label = /<button id="show-ride"[^>]*>([\s\S]*?)<\/button>/.exec(html)[1].replace(/<[^>]+>/g, ' ');
   assert.match(label, /2-minute/);
   assert.match(label, /no sensors/i);

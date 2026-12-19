@@ -15,7 +15,7 @@ const tool = (name) => new URL(`../../tools/ux-eval/${name}`, import.meta.url).p
 const dir = mkdtempSync(join(tmpdir(), 'bank-'));
 const bank = {
   personas: { p: 'You ride sometimes.' },
-  tasks: [{ id: 'x-01', area: 'start', where: 'Start screen, nothing connected', persona: 'p', screen: 'start', state: { profile: 'new' }, question: 'What do I press first?', key: '', evidence: [['Preflight']], must: [['connect']] }],
+  tasks: [{ id: 'x-01', area: 'start', where: 'Start screen, nothing connected', persona: 'p', screen: 'start', state: { profile: 'new', hr: 'live' }, question: 'What do I press first?', key: '', evidence: [['Preflight']], must: [['connect']] }],
 };
 const file = join(dir, 'tasks.json');
 writeFileSync(file, JSON.stringify(bank));
