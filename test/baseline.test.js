@@ -51,10 +51,11 @@ test('no threshold heart rate: nothing to say about it', () => {
   assert.equal(baselineCheck({ ftp: 200, lthr: 173, lthrAt: set, rides: [], now, timeZone: 'UTC' }).lthr.text, 'Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm (set Dec 3).');
 });
 
-test('changing FTP or threshold heart rate stamps the day it was set; other settings do not', () => {
+test('changing FTP, threshold heart rate or max heart rate stamps the day it was set; other settings do not', () => {
   const at = {};
   stampAnchor(at, 'power', now);
   stampAnchor(at, 'lthr', now);
   stampAnchor(at, 'hr', now);
-  assert.deepEqual(at, { power: now, lthr: now });
+  stampAnchor(at, 'band', now);
+  assert.deepEqual(at, { power: now, lthr: now, hr: now });
 });

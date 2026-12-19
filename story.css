@@ -241,6 +241,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-q:first-child { padding-top: 0; border-top: 0; }
 .sm-qh { margin: 0; font: 700 13px var(--font-text); letter-spacing: 0.06em; color: var(--muted); }
 .sm-next-day, .sm-ftp { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--strong); }
+.sm-ftp[data-ok="false"] { border-left: 3px solid var(--warn); padding-left: 8px; } /* not confirmed, low or out of date: caution amber, as the trust line's */
 .sm-qd { font-size: 14px; color: var(--muted); }
 .sm-qd summary { cursor: pointer; font-weight: 700; }
 .sm-qd p { margin: 4px 0; color: var(--text); }

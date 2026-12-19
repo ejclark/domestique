@@ -19,7 +19,7 @@ import { relativeLoad, relativeWhy, relativeDays } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 import { ridePurpose } from './purpose.js';
-import { baselineCheck } from './baseline.js';
+import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -180,7 +180,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, now = Date.now() }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, maxHrAt = null, now = Date.now() }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -195,6 +195,8 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const steady = efforts.length >= 2 ? null : steadyRide({ power, heart, movingMs, driftPct });
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
+  // the day each setting was last changed, said beside it wherever the summary doubts it (baseline.js)
+  const when = { ftp: anchorWhen(ftp, ftpAt, GUESS.power, timeZone), hr: anchorWhen(maxHr, maxHrAt, GUESS.hr, timeZone), lthr: anchorWhen(lthr, lthrAt, null, timeZone) };
   const check = Number.isFinite(tss)
     ? loadCheck({ tss: Math.round(tss), hr: hrLoad(hrs, lthr)?.value ?? null, movingMs, hardEfforts: efforts.filter((e) => e.watts > ftp).length })
     : null;
@@ -202,7 +204,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     title: rideTitle({ movingMs, planName: free ? null : planName, free, efforts, steady, power, heart }),
     trained: trainedLine(power),
     efforts: free ? efforts : [],
-    trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst, hrOnlyLoad: !!byHr }),
+    trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, maxHr, speedEst, hrOnlyLoad: !!byHr, when }),
     laps,
     hrLoad: byHr,
     loadCheck: check,
@@ -213,6 +215,9 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     hrAtPower: null,
     ftp,
     maxHr,
+    when,
+    // settings that are the app's own starting values, which the rider never set (LESSONS: a guess shown as a fact)
+    guessed: { ftp: !Number.isFinite(ftpAt) && ftp === GUESS.power, maxHr: !Number.isFinite(maxHrAt) && maxHr === GUESS.hr },
     relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
@@ -333,7 +338,9 @@ const KEY_BODY_HR = '<p><b>Load:</b> how much the ride asked of you. An hour at 
 const HR_LOAD_CAVEAT = 'Heart-rate load: close on steady riding, low on short, hard efforts.';
 
 /** Trust problems that a rider should see before the numbers (trust.js kinds). */
-const TRUST_PROBLEMS = ['lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spike'];
+const TRUST_PROBLEMS = ['zones-disagree', 'max-hr', 'lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spike'];
+/** Load-check verdicts that say a setting is off (load-check.js), so the numbers can't be called sound. */
+const LOAD_PROBLEMS = ['hr-low', 'hr-high'];
 /** Trust lines that answer "Is my FTP still right?" instead, when that question shows. */
 const BASELINE_KINDS = ['ftp-drift', 'baseline', 'baseline-hr'];
 
@@ -450,14 +457,27 @@ export function summaryParts(s) {
   // 4. is FTP still right: checked against the last 6 weeks (baseline.js), the rule and threshold heart rate folded
   const b = s.baseline;
   // a ride saved before these answers existed keeps its full line (history.js reopens old summaries)
-  const ftpQ = b && !noPower ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${!b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
+  const ftpQ = b && !noPower ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${b.ftp.status ? b.ftp.status === 'fits' || (b.ftp.status === 'unconfirmed' && !b.ftp.doubt) : !b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
 
-  // 5. can I trust the numbers: a problem first, by name; otherwise what they rest on; the full list folded
+  // 5. can I trust the numbers: a problem first, by name; then settings in doubt; only then sound; the full list folded
   const shown = (s.trust ?? []).filter((l) => !(b && BASELINE_KINDS.includes(l.kind)));
-  const problems = shown.filter((l) => TRUST_PROBLEMS.includes(l.kind));
+  const load = s.loadCheck ? { kind: 'load-check', text: loadCheckText(s.loadCheck), off: LOAD_PROBLEMS.includes(s.loadCheck.kind) } : null;
+  const all = [...shown, ...(load ? [load] : [])];
+  const problems = all.filter((l) => TRUST_PROBLEMS.includes(l.kind) || l.off);
+  // settings the summary can't vouch for (H8): FTP a guess, over 6 weeks old, undated or low (baseline.js); max heart rate a guess
+  const ftpDoubt = Number.isFinite(s.np) ? (b?.ftp.doubt !== undefined ? b.ftp.doubt : s.guessed?.ftp ? s.when.ftp : null) : null;
+  const guessedFtp = !!ftpDoubt && !!s.guessed?.ftp;
+  const guesses = [guessedFtp ? `FTP ${s.ftp} W` : null, s.hasHr && s.guessed?.maxHr ? `max heart rate ${s.maxHr}` : null].filter(Boolean);
+  const doubts = [
+    ftpDoubt && !guessedFtp ? `FTP ${s.ftp} W (${ftpDoubt})` : null,
+    guesses.length ? `${guesses.join(' and ')}, the app's starting value${guesses.length > 1 ? 's' : ''} with no change recorded` : null,
+  ].filter(Boolean);
+  const them = guesses.length + (ftpDoubt && !guessedFtp ? 1 : 0) > 1 ? 'them' : 'it';
   let trust1 = '';
   if (problems.length) {
     trust1 = `<p class="sm-trust1" data-ok="false"><b>Check the numbers:</b> ${problems[0].text}${problems.length > 1 ? ` (and ${problems.length - 1} more below)` : ''}</p>`;
+  } else if (doubts.length) {
+    trust1 = `<p class="sm-trust1" data-ok="false"><b>Check your settings:</b> sensors steady, but these numbers rest on ${doubts.join(' and ')}. Check or set ${them} in Settings${ftpDoubt ? '; a 20-minute all-out test gives a real FTP' : ''}.</p>`;
   } else if (s.hasHr || Number.isFinite(s.np)) {
     const rest = Number.isFinite(s.np) && Number.isFinite(s.intensityPct)
       ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${s.ftpSet ? `, set ${s.ftpSet}` : ''}${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
@@ -470,7 +490,7 @@ export function summaryParts(s) {
   // the first problem is the answer; the rest of the list sits under it, so nothing is said twice
   // "sensors steady" is the sound answer's own words, so the list doesn't say it again
   // the heart-rate load caveat sits beside the load already
-  const lines = [...shown.filter((l) => l !== problems[0] && !(caveat && l.kind === 'hr-load') && !(l.kind === 'clean' && !problems.length) && (l.kind !== 'estimated' || s.miles != null || s.avgMph != null)), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : []), ...basis];
+  const lines = [...all.filter((l) => l !== problems[0] && !(caveat && l.kind === 'hr-load') && !(l.kind === 'clean' && !problems.length) && (l.kind !== 'estimated' || s.miles != null || s.avgMph != null)), ...basis];
   const trustQ = question('trust', 'Can I trust the numbers?', [trust1], folded('What they rest on', lines.length ? trustHtml(lines).replace(/<p class="sm-trust-h">[^<]*<\/p>/, '') : ''));
   const list = trustQ ? '' : trustHtml([...(s.trust ?? []), ...basis]);
 

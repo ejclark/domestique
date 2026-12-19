@@ -400,7 +400,7 @@ test('Q: Does each ride get a short title that says what it was, built from the 
     const st = new RideStats();
     for (const x of samples) st.add(x);
     const snap = st.snapshot();
-    return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, ...extra });
+    return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, ftpAt: 0, maxHr: 190, maxHrAt: 0, lthr: 173, driftPct: snap.driftPct, free: true, ...extra });
   };
   // a free ride with a set of hard efforts is named for them
   const free = build(freeRide(0, 200));
@@ -731,7 +731,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   // under 20 minutes there is too little to call it
   assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
   // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
-  const p = rideSummary({ samples: ride(1800, { watts: 184, hr: 150 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190, lthr: 173 });
+  const p = rideSummary({ samples: ride(1800, { watts: 184, hr: 165 }), np: 184, movingMs: 1800000, ftp: 200, ftpAt: 0, maxHr: 190, maxHrAt: 0, lthr: 173 }); // set by the rider, and heart rate agreeing with power (hsum: disagreement or guesses aren't sound)
   const ph = summaryHtml(p);
   assert.match(ph, /Hard ride · 92% of FTP <span>load \d+ \(an hour at FTP is 100\) · 30:00 moving<\/span>/);
   assert.match(ph, /the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W/);
@@ -766,7 +766,7 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
       const st = new RideStats();
       for (const x of samples) st.add(x);
       const snap = st.snapshot();
-      return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 }, ...extra });
+      return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, ftpAt: 0, maxHr: 190, maxHrAt: 0, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 }, ...extra });
     };
     const s = build(freeRide(0, 200));
     const { top, more } = summaryParts(s);
@@ -893,7 +893,7 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   assert.doesNotMatch(more, /Your FTP/); // said once
   assert.match(top, /% of FTP, which may be set low \(about \d+% at 214 W\) <span>/); // round 14: the headline number must not stand unqualified above its own warning
   // with rides that fit, the top still says when FTP was set
-  const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
+  const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, maxHrAt: Date.UTC(2026, 11, 3, 12), free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
   const okTop = summaryParts(ok).top;
   assert.match(okTop, /against your FTP of 200 W, set Dec 3/);
   assert.match(okTop, /Yes, 200 W fits your rides: 95% of your best 20 minutes in the last 6 weeks is 195 W\./);
