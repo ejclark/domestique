@@ -65,3 +65,20 @@ harness imports from the local server, so it can't shoot the live site.
 `blind-rider.md` says to read one prompt file and nothing else. Image
 prompts open with a line saying that reading the images they name is part
 of the prompt; whoever spawns riders should pass the prompt path as usual.
+
+## First pixel round (Dec 19, 2026)
+
+Shots from run 50515562014 (main 79c9d2f), 3 fresh blind riders per theme,
+5 live tasks each, graded with the bank's keys:
+
+| Theme | Task success | Mean ease | Lowest |
+|---|---|---|---|
+| Day | 15/15 | 6.07 | live-10 (5, 5, 5) |
+| Night | 15/15 | 5.80 | live-10 (5, 4, 5) |
+
+Same pass rate as the text render on these tasks (round 4: 30/30, ease 6.1),
+so for these five the text render is a fair proxy. What only pixels showed:
+night reads a little harder, and live-10's two "Z5" labels (power and heart
+rate side by side) still cost a second look. The builder also saw the heart
+rate target box straddle Z4/Z5 (live-08) and the power target box span Z2/Z3
+(live-11).
