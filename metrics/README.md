@@ -14,6 +14,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
 | `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
+| `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),
@@ -34,8 +35,10 @@ shipped it, a red run for the run that turned main green.
 ## rounds.jsonl
 `round` (`date|commit|method`, plus `|heldout` or `|heldout-v2` for held-out rows), `date`,
 `commit`, `method` (`blind` · `screen`), `bank` (`tuned` · `heldout`: task ids
-`ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `seq_mean` (Single Ease Question,
-1-7, null if not asked), `by_persona` (`{persona: {n, pass}}`), `source`.
+`ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `pass_ci95` (`[lo, hi]`, 95% adjusted Wald,
+`tools/ux-eval/stats.mjs`; rows from Dec 19 on), `seq_mean` (Single Ease Question,
+1-7, null if not asked), `scale` (`seq` standard wording, `legacy` our older
+"how easy was it to find" wording; absent where not asked or unknown), `by_persona` (`{persona: {n, pass}}`), `source`.
 Bar before a real ride (docs/ux-eval.md): pass ≥ 0.9, SEQ ≥ 6, no severity
 3-4 open.
 
@@ -51,9 +54,11 @@ One line per time main went red or the live site broke:
 Agents read it before planning; every incident needs a guard.
 
 ## findings.jsonl
-`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit", "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "note": "short"}`.
+`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review", "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
 Status changes append a row with the same id (latest row wins; `fixed` adds
-the sha, `verified` means blind riders passed it after the fix).
+the sha, `verified` means blind riders passed it after the fix: append it with
+`node tools/loop/research.mjs --verify F-n --by "<round: result>"`, or `--reopen`
+when the fix didn't hold; `research.mjs` lists fixed findings awaiting a re-test).
 Severity rule (`docs/loop.md`): a severity 3 one rider found starts as
 `candidate`; a second rider or a reviewer confirms it by appending
 `status: "open"` with `confirmed_by` (for example "second rider, round 9",
@@ -68,3 +73,10 @@ Opportunities share the file: `{"id": "P-n", "kind": "opportunity", "at", "task"
 They never count as severity; `next.mjs` ranks them with ideas in the grow
 lane (`rank` if given, else moves x confidence / cost, S=1 M=3 L=8).
 
+## reviews.jsonl
+`{"at": ISO time, "sha": commit reviewed, "lens": "architect" | ... (ids in
+.claude/skills/review/lenses.json), "verdict": "pass" | "changes", "raised":
+["F-n", ...], "independent": true if a reviewer who didn't build it walked it}`.
+One row per lens walked, clean passes included (they are the denominator).
+`tools/loop/research.mjs` joins it with findings' `reviewer` field: per lens,
+reviews, raised, real (later fixed, verified, or confirmed), noise (wontfix).

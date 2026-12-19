@@ -1,0 +1,53 @@
+# 0017 Expert reviewers as lenses: a file router, one skill, checklists on demand
+
+- Status: accepted
+- Date: 2026-12-19
+
+## Context
+The owner wants UX research, a principal architect, systems engineering, data
+structures and product management (plus whatever else is missing) ingrained in
+how we work, in the lightest form that changes decisions, with proof that
+reviewers catch real problems. Until now the only experts were blind riders,
+the judge and the sensei, all about the rider's screen; nothing looked at
+ADR quality, CI and data flow, schemas, scope, leaks into the public repo or
+page weight before a push. CLAUDE.md is at its 120-line cap, and every skill's
+description is loaded into every session.
+
+## Decision
+- Nine lenses: ux-research, architect, systems, data, product, accessibility,
+  security-privacy, performance, dual-audience (ADR 0018). Registry with
+  triggers in `.claude/skills/review/lenses.json` (path regexes, added-line
+  regexes, areas spanned, and which paths need an independent reviewer);
+  checklists in `lenses.md`, one section each.
+- `node tools/loop/reviewers.mjs` routes a diff to lenses deterministically
+  (zero tokens); `--show` prints only the needed sections. One skill, `review`,
+  says how; one agent, `reviewer`, takes a lens id when independence is
+  required (ADR changes, task bank and scoring changes, fixtures, workflows,
+  keys). Elsewhere the pusher walks the checklist itself.
+- Findings use the rider ledger and scale (`metrics/findings.jsonl`,
+  `source: review`, `reviewer: <lens>`, ADR 0015 candidates). Every walked lens
+  logs a row in `metrics/reviews.jsonl`, passes included.
+- CLAUDE.md carries two lines (push rule) and two skill rows; nothing else.
+
+## Options weighed
+- One skill per expert: 9 descriptions always loaded (~900 words in every
+  session) and the model guesses which apply; no measurement.
+- One agent per expert, always spawned: independent but ~5-10k tokens and a
+  minute per lens per push; most pushes need 2-4 lenses, most of them routine.
+- Checklists inside the loop skill: cheapest, but the loop skill grows past
+  budget and the review never runs outside a lap.
+- Prose in CLAUDE.md: over the cap; can't route or measure.
+
+## Cost
+Routing: one git diff, under a second, no tokens. A self-walked lens: its
+section (100-200 words) plus a pass over the diff, roughly 1-3k tokens. An
+independent lens: one subagent, roughly 5-10k tokens and a minute, only where
+the registry says.
+
+## Consequences
+Measured by `tools/loop/research.mjs` (lap card "Reviewers" line): per lens,
+reviews, raised, real (later fixed, verified or confirmed by another source),
+noise (wontfix), precision and yield. The retro cuts or sharpens a lens with
+low precision or no catches in 20 reviews, and adds one where escapes (owner,
+ride, held-out findings) cluster in an area no lens covered. Harder: one more
+step before push, and the registry's regexes need upkeep (tests compile them).

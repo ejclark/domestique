@@ -1,0 +1,161 @@
+{
+  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review.",
+  "lenses": [
+    {
+      "id": "ux-research",
+      "name": "UX researcher",
+      "independent": [
+        "^test/ux/",
+        "^tools/ux-eval/(render|score|screens|personas|bank)\\.mjs$",
+        "^metrics/bar\\.json$",
+        "^docs/ux-keys",
+        "^\\.claude/agents/(blind-rider|judge)"
+      ],
+      "why": "evidence and method: does the measurement change, and will we know this worked",
+      "paths": [
+        "^tools/(ux-eval|eyes-off|pixel-eval|replay|loop)/",
+        "^test/ux/",
+        "^docs/ux-",
+        "^metrics/(findings|rounds|bar|loops)\\.",
+        "^\\.claude/(agents/(blind-rider|judge)|skills/(scored-loop|ux-research))"
+      ],
+      "content": []
+    },
+    {
+      "id": "architect",
+      "name": "Principal architect",
+      "independent": [
+        "^docs/adr/0",
+        "^package\\.json$",
+        "^[^/]+\\.html$"
+      ],
+      "why": "structure: ADRs, cross-stream changes, boundaries, the kit itself",
+      "paths": [
+        "^docs/adr/",
+        "^package\\.json$",
+        "^src/app\\.js$",
+        "^index\\.html$",
+        "^sw\\.js$",
+        "^CLAUDE\\.md$",
+        "^\\.claude/",
+        "^[^/]+\\.html$"
+      ],
+      "content": [],
+      "crossAreas": 3
+    },
+    {
+      "id": "systems",
+      "name": "Systems engineer",
+      "independent": [],
+      "why": "CI, deploy, data flow between devices, services and ledgers",
+      "paths": [
+        "^\\.github/",
+        "^tools/(ci|ship|smoke|rollback|deploy-shots|e2e|metrics|icu-contract)",
+        "^sw\\.js$",
+        "^src/(icu|ble|link|duo|fit|sync|store)[^/]*\\.js$",
+        "^metrics/ci\\."
+      ],
+      "content": []
+    },
+    {
+      "id": "data",
+      "name": "Data structures and algorithms engineer",
+      "independent": [],
+      "why": "state, schemas, ledgers, parsers and hot loops",
+      "paths": [
+        "^src/[^/]*(state|store|log|parse|fit|history|records|metrics)[^/]*\\.js$",
+        "^metrics/README\\.md$",
+        "^test/ux/tasks\\.json$",
+        "^tools/loop/",
+        "^tools/metrics/"
+      ],
+      "content": [
+        "localStorage",
+        "JSON\\.parse",
+        "indexedDB"
+      ]
+    },
+    {
+      "id": "product",
+      "name": "Product manager",
+      "independent": [],
+      "why": "roadmap, scope, sequencing across streams, the ranked backlog",
+      "paths": [
+        "^docs/(ideas|research-backlog|feature-map|loop|strength|vision)",
+        "^metrics/(bar|loops)\\.json$",
+        "^CLAUDE\\.md$",
+        "^[^/]+\\.html$"
+      ],
+      "content": []
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility specialist",
+      "independent": [],
+      "why": "any visual or spoken change: contrast, targets, reach, glance, voice",
+      "paths": [
+        "\\.css$",
+        "\\.html$",
+        "^icons/",
+        "^src/[^/]*(ui|view|screen|render|chart|gauge|card|story|focus|hero|summary|part|theme|icon|voice|coach|cue|haptics)[^/]*\\.js$"
+      ],
+      "content": []
+    },
+    {
+      "id": "security-privacy",
+      "name": "Security and privacy engineer",
+      "independent": [
+        "^test/fixtures/",
+        "^\\.github/",
+        "^src/(icu|diag)[^/]*\\.js$"
+      ],
+      "why": "keys, personal data, the public repo, anything that leaves the phone",
+      "paths": [
+        "^src/(icu|diag|link|feedback|share)[^/]*\\.js$",
+        "^\\.github/",
+        "^test/fixtures/",
+        "^tools/loop/signal\\.mjs$",
+        "^tools/icu-contract/",
+        "^metrics/findings\\.",
+        "\\.env"
+      ],
+      "content": [
+        "(api[_-]?key|secret|token|password|bearer|athlete[_-]?id)",
+        "fetch\\(",
+        "/mnt/project-files"
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Performance engineer",
+      "independent": [],
+      "why": "page weight, start time, frame budget mid-ride, battery",
+      "paths": [
+        "^index\\.html$",
+        "^sw\\.js$",
+        "^src/(app|ble-parse|coach|gauge|chart|fx)\\.js$",
+        "\\.(png|jpe?g|svg|woff2?)$"
+      ],
+      "content": [
+        "setInterval\\(",
+        "requestAnimationFrame"
+      ]
+    },
+    {
+      "id": "dual-audience",
+      "name": "Dual-audience (AI and human) reviewer",
+      "independent": [],
+      "why": "surfaces both AI and people read: docs, ADRs, CLI output, ledgers, dashboards",
+      "paths": [
+        "^docs/",
+        "^tools/.*\\.mjs$",
+        "^metrics/README\\.md$",
+        "^\\.claude/",
+        "^CLAUDE\\.md$",
+        "^README\\.md$",
+        "^pulse\\.(html|js)$"
+      ],
+      "content": []
+    }
+  ]
+}

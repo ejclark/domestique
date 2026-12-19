@@ -30,3 +30,14 @@ Bar: 90% task success, ease 6+/7, no severity 3-4 open. Method: `docs/ux-eval.md
 Rounds cost tokens, so quick checks use 3 personas and full rounds come every
 few features. Key changes are visible and can discount a score. Held-out
 results are the honest number when the two disagree.
+
+## Amended 2026-12-19 (UX research audit, `docs/ux-research-audit.md`)
+- Ease is the standard Single Ease Question wording (`tools/ux-eval/seq.mjs`:
+  "How easy or difficult was it to complete this task?", 1 very difficult to 7
+  very easy). Older rounds used "how easy it was to find the answer"; MeasuringU
+  found SEQ stem variants equivalent, so they stay comparable, and
+  `rounds.mjs` tags each round's `scale`. `render.mjs --seq legacy` reruns one.
+- Task success is reported with its 95% adjusted Wald interval
+  (`tools/ux-eval/stats.mjs`; Lewis and Sauro 2006) wherever it is printed.
+- A fix is `verified` only after a re-test on the same task
+  (`tools/loop/research.mjs --verify`).

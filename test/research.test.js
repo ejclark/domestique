@@ -1,0 +1,175 @@
+/**
+ * UX research layer: small-sample stats (tools/ux-eval/stats.mjs), the
+ * standard SEQ wording in rider prompts, the finding trace and reviewer
+ * yield (tools/loop/research.mjs), and the expert-lens router
+ * (tools/loop/reviewers.mjs). ADR 0017, docs/ux-research-audit.md.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { adjustedWald, successEstimate, meanCi, pct } from '../tools/ux-eval/stats.mjs';
+import { SEQ_STEM, SEQ_ENDS } from '../tools/ux-eval/seq.mjs';
+import { promptFor, batchHead, BATCH_HEAD, BATCH_HEAD_LEGACY } from '../tools/ux-eval/render.mjs';
+import { scoreRound, headline } from '../tools/ux-eval/score.mjs';
+import { roundsFromCsv } from '../tools/metrics/rounds.mjs';
+import { trace, reviewerStats, statusRow, text as researchText } from '../tools/loop/research.mjs';
+import { route, section, reviewRow, loadLenses, text as routeText } from '../tools/loop/reviewers.mjs';
+import { board } from '../tools/loop/loops.mjs';
+
+const close = (a, b, eps = 0.001) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
+
+test('adjusted Wald adds z²/2 successes and z² trials (Lewis and Sauro 2006)', () => {
+  // 9 of 10 by hand: p_adj = 10.9208 / 13.8416 = 0.78898; half = 1.96 * sqrt(p(1-p)/13.8416) = 0.21496
+  const a = adjustedWald(9, 10);
+  close(a.lo, 0.5740);
+  assert.equal(a.hi, 1, 'clamped at 1');
+  // 26 of 30: p_adj = 27.9208 / 33.8416 = 0.82504; half = 1.96 * sqrt(.82504 * .17496 / 33.8416) = 0.12808
+  const b = adjustedWald(26, 30);
+  close(b.lo, 0.6970);
+  close(b.hi, 0.9531);
+  assert.equal(adjustedWald(0, 5).lo, 0);
+  assert.ok(adjustedWald(5, 5).lo < 1, 'all passed is still uncertain');
+  assert.equal(adjustedWald(0, 0), null);
+  assert.equal(pct(b), '70-95%');
+});
+
+test('point estimate follows the observed rate: Laplace high, plain middle, Wilson low', () => {
+  assert.deepEqual(successEstimate(10, 10), { value: 11 / 12, method: 'laplace' });
+  assert.deepEqual(successEstimate(9, 10), { value: 10 / 12, method: 'laplace' }, '0.9 is the edge, Laplace side');
+  assert.equal(successEstimate(8, 10).method, 'mle');
+  assert.equal(successEstimate(5, 10).method, 'wilson', '0.5 is the edge, Wilson side');
+  assert.equal(successEstimate(6, 10).method, 'mle');
+});
+
+test('mean ease interval uses t for small samples', () => {
+  const c = meanCi([5, 6, 7]); // mean 6, sd 1, t(2) 4.303: half 2.484
+  close(c.mean, 6);
+  close(c.lo, 6 - 4.303 / Math.sqrt(3));
+  assert.equal(meanCi([6]), null);
+});
+
+test('rider prompts carry the standard SEQ by default; --seq legacy keeps old rounds reproducible', () => {
+  assert.equal(SEQ_STEM, 'How easy or difficult was it to complete this task?');
+  assert.match(SEQ_ENDS, /1 \(very difficult\) to 7 \(very easy\)/);
+  const bank = JSON.parse(readFileSync(new URL('./ux/tasks.json', import.meta.url), 'utf8'));
+  const t = bank.tasks[0];
+  assert.ok(promptFor(t, bank.personas).includes(SEQ_STEM));
+  assert.doesNotMatch(promptFor(t, bank.personas), /easy it was to find/);
+  assert.match(promptFor(t, bank.personas, { seq: 'legacy' }), /how easy it was to find the answer, 1 \(very hard\) to 7 \(very easy\)/);
+  assert.ok(BATCH_HEAD.includes(SEQ_STEM));
+  assert.equal(batchHead({ seq: 'legacy' }), BATCH_HEAD_LEGACY);
+  assert.match(batchHead({ riders: true, seq: 'legacy' }), /easy the answer was to find/);
+  assert.ok(batchHead({ mode: 'expert' }).includes(SEQ_STEM));
+});
+
+test('a round reports task success with its 95% interval', () => {
+  const tasks = [{ id: 't', must: [['yes']] }];
+  const r = scoreRound(tasks, [...Array(10)].map((_, i) => ({ id: 't', answer: i < 9 ? 'yes' : 'no', ease: 6 })));
+  assert.match(headline(r), /Task success 90% \(9\/10, 95% CI 57-100%\), ease 6 \/ 7/);
+  const rounds = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,a,new,1,6,blind\nd,c,b,new,0,4,blind\n', { scaleOf: () => 'seq' });
+  assert.equal(rounds[0].pass_ci95.length, 2);
+  assert.ok(rounds[0].pass_ci95[0] < 0.5 && rounds[0].pass_ci95[1] > 0.5);
+  assert.equal(rounds[0].scale, 'seq');
+  assert.equal(roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,a,new,1,,screen\n', { scaleOf: () => 'seq' })[0].scale, undefined, 'no ease asked, no scale');
+});
+
+const F = (o) => ({ at: '2026-12-19', where: 'x', stream: 'W2', source: 'blind', ...o });
+
+test('trace: a fix awaits a re-test until a verified row closes it', () => {
+  const rows = [
+    F({ id: 'F-1', task: 'live-01', severity: 3, status: 'open' }),
+    F({ id: 'F-1', status: 'fixed', sha: 'a' }),
+    F({ id: 'F-2', task: 'ho-03', severity: 2, status: 'fixed' }),
+    F({ id: 'F-3', task: null, severity: 2, status: 'fixed' }),
+    F({ id: 'F-4', task: 'sum-01', severity: 2, status: 'verified' }),
+    F({ id: 'F-5', task: 'sum-02', severity: 2, status: 'fixed' }),
+    F({ id: 'F-5', status: 'open' }),
+    { id: 'P-1', kind: 'opportunity', status: 'open', where: 'y' },
+  ];
+  const t = trace(rows);
+  assert.equal(t.found, 5);
+  assert.equal(t.fixed, 3);
+  assert.equal(t.verified, 1);
+  assert.equal(t.reopened, 1, 'a fix that did not hold');
+  assert.equal(t.closure, 1 / 4);
+  assert.deepEqual(t.retest.tuned, ['live-01']);
+  assert.deepEqual(t.retest.heldout, ['ho-03']);
+  assert.deepEqual(t.noTask, ['F-3']);
+  assert.equal(trace([]).closure, null);
+  assert.match(researchText(t, []), /re-test next round: node tools\/ux-eval\/render\.mjs --ids live-01/);
+  const v = statusRow(rows, 'verified', { id: 'F-2', by: 'round 9: 3 of 3' });
+  assert.equal(v.status, 'verified');
+  assert.throws(() => statusRow(rows, 'verified', { id: 'F-4', by: 'r' }), /only a fixed finding/);
+  assert.throws(() => statusRow(rows, 'verified', { id: 'F-2' }), /--by/);
+  assert.equal(trace([...rows, v]).verified, 2);
+});
+
+test('reviewer yield: real when later fixed or confirmed, noise when dropped', () => {
+  const findings = [
+    F({ id: 'F-10', reviewer: 'architect', source: 'review', severity: 2, status: 'open' }),
+    F({ id: 'F-10', status: 'fixed' }),
+    F({ id: 'F-11', reviewer: 'architect', source: 'review', severity: 2, status: 'wontfix' }),
+    F({ id: 'F-12', reviewer: 'security-privacy', source: 'review', severity: 3, status: 'candidate' }),
+    F({ id: 'F-13', reviewer: 'security-privacy', source: 'review', severity: 3, status: 'open', confirmed_by: 'second reviewer' }),
+  ];
+  const reviews = [{ lens: 'architect', verdict: 'changes', raised: ['F-10', 'F-11'] }, { lens: 'architect', verdict: 'pass', raised: [] }, { lens: 'systems', verdict: 'pass', raised: [] }];
+  const s = reviewerStats(findings, reviews);
+  const arch = s.find((x) => x.lens === 'architect');
+  assert.deepEqual([arch.reviews, arch.raised, arch.real, arch.noise, arch.passes], [2, 2, 1, 1, 1]);
+  assert.equal(arch.precision, 0.5);
+  assert.equal(arch.yield, 1);
+  const sec = s.find((x) => x.lens === 'security-privacy');
+  assert.deepEqual([sec.real, sec.pending], [1, 1]);
+  assert.equal(s.find((x) => x.lens === 'systems').yield, 0, 'a lens that never finds anything shows it');
+});
+
+const registry = loadLenses();
+
+test('every lens has a checklist, triggers that compile, and a name', () => {
+  const md = readFileSync(new URL('../.claude/skills/review/lenses.md', import.meta.url), 'utf8');
+  const ids = registry.lenses.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids unique');
+  for (const l of registry.lenses) {
+    assert.ok(l.name && l.why, l.id);
+    for (const re of [...l.paths, ...(l.content || []), ...l.independent]) new RegExp(re);
+    const sec = section(md, l.id);
+    assert.ok(sec.split('\n').filter((x) => x.startsWith('- ')).length >= 4, `${l.id}: a checklist of 4+ items`);
+  }
+  for (const want of ['ux-research', 'architect', 'systems', 'data', 'product', 'accessibility', 'security-privacy', 'performance', 'dual-audience'])
+    assert.ok(ids.includes(want), want);
+  assert.match(section(md, 'dual-audience'), /Structured data behind every view/);
+});
+
+test('router: files and added lines pull in the right lenses', () => {
+  const ids = (files, added = []) => route(files, added, registry).map((r) => r.id);
+  assert.deepEqual(ids(['docs/adr/0099-x.md']).sort(), ['architect', 'dual-audience']);
+  assert.ok(ids(['.github/workflows/deploy.yml']).includes('systems'));
+  assert.ok(ids(['.github/workflows/deploy.yml']).includes('security-privacy'));
+  assert.ok(ids(['src/ride-state.js']).includes('data'));
+  assert.ok(ids(['focus.css']).includes('accessibility'));
+  assert.ok(ids(['metrics/bar.json']).includes('product'));
+  assert.ok(ids(['test/ux/tasks.json']).includes('ux-research'));
+  assert.ok(ids(['src/plan.js'], ['const k = apiKey; // api_key']).includes('security-privacy'), 'content trigger');
+  assert.deepEqual(ids(['LESSONS.md']), [], 'a lessons entry needs no expert');
+  assert.ok(ids(['src/plan.js', 'tools/replay/run.mjs', 'test/plan.test.js']).includes('architect'), 'spans three areas');
+  const ux = route(['test/ux/tasks.json', 'tools/ux-eval/friction.mjs'], [], registry).find((r) => r.id === 'ux-research');
+  assert.deepEqual(ux.independent, ['test/ux/tasks.json'], 'only the bank change needs a fresh reviewer');
+  assert.match(routeText(route(['docs/adr/0099-x.md'], [], registry)), /architect \(independent: docs\/adr\/0099-x\.md\)/);
+  assert.match(routeText([]), /none needed/);
+});
+
+test('a review row names a known lens and a verdict', () => {
+  const r = reviewRow({ log: 'architect', verdict: 'changes', raised: 'F-60, F-61', sha: 'abc1234' }, registry);
+  assert.deepEqual(r.raised, ['F-60', 'F-61']);
+  assert.equal(r.independent, false);
+  assert.throws(() => reviewRow({ log: 'nobody', verdict: 'pass' }, registry), /unknown lens/);
+  assert.throws(() => reviewRow({ log: 'architect', verdict: 'maybe' }, registry), /verdict/);
+});
+
+test('UX research has a loop on the board, moved by the trace', () => {
+  const reg = JSON.parse(readFileSync(new URL('../metrics/loops.json', import.meta.url), 'utf8'));
+  const row = board(reg, { 'research.closed': 0.1, prev: {} }, []).find((r) => r.id === 'research');
+  assert.equal(row.measure, 'research.closed');
+  assert.equal(row.value, 0.1);
+  assert.equal(row.status, 'running');
+});

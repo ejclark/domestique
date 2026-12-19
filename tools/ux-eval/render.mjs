@@ -3,7 +3,7 @@
  * heard) plus the question, never the answer key.
  *
  *   node tools/ux-eval/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch 10]
- *                                 [--personas beginner,pro,...] [--bank-personas] [--mode expert]
+ *                                 [--personas beginner,pro,...] [--bank-personas] [--mode expert] [--seq legacy]
  *
  * --bank reads another task bank in the same format (default test/ux/tasks.json).
  *
@@ -22,6 +22,15 @@
  * friction.mjs ranks them across riders, score.mjs ignores them. The primer
  * also carries the standing sweaty-hand criteria S1-S5 (sweaty.mjs).
  *
+ * --seq legacy renders the ease question in our pre-Dec-19 words ("rate how
+ * easy it was to find the answer, 1 very hard to 7 very easy") for a
+ * like-for-like rerun of an old round. The default is the standard Single
+ * Ease Question (SEQ_STEM, SEQ_ENDS: MeasuringU's current wording, 7 points,
+ * 1 very difficult to 7 very easy), so our ease compares with published
+ * benchmarks (average about 5.5). MeasuringU found stem variants equivalent
+ * (0.07 points, n.s.), so old and new rounds stay comparable;
+ * tools/metrics/rounds.mjs tags each round's `scale`.
+ *
  * --batch N also writes batch-1.md, batch-2.md...: N prompts each under one
  * instruction asking for a JSON array, ready to hand to one fresh rider each;
  * their replies concatenated are score.mjs's answers.json.
@@ -33,6 +42,13 @@ import { SCREENS } from './screens.mjs';
 import { bankPath, loadBank } from './bank.mjs';
 import { personaText, fits, mixFor } from './personas.mjs';
 import { SWEATY_PRIMER } from './sweaty.mjs';
+import { SEQ_STEM, SEQ_ENDS } from './seq.mjs';
+
+export { SEQ_STEM, SEQ_ENDS };
+/** The ease line under a task, standard SEQ or our older wording (--seq legacy). */
+export const easeLine = (seq = 'standard') => (seq === 'legacy'
+  ? 'Answer the question in one or two sentences, using only what is on the screen and what you heard. Then rate how easy it was to find the answer, 1 (very hard) to 7 (very easy).'
+  : `Answer the question in one or two sentences, using only what is on the screen and what you heard. Then rate it: ${SEQ_STEM} ${SEQ_ENDS}.`);
 
 /** Nielsen's 10 usability heuristics, as an expert rider names them. */
 export const HEURISTICS = [
@@ -56,10 +72,11 @@ export const EXPERT_PRIMER = [
  * The prompt text for one task.
  * @param {object} task a tasks.json task
  * @param {Record<string, string>} personas the bank's personas block
- * @param {{as?: string|null, mode?: 'expert'|null}} [o] as: a library persona
- *   to ride as (personas.mjs), else the bank's own; mode expert adds friction
+ * @param {{as?: string|null, mode?: 'expert'|null, seq?: 'standard'|'legacy'}} [o] as: a library persona
+ *   to ride as (personas.mjs), else the bank's own; mode expert adds friction;
+ *   seq legacy uses the pre-Dec-19 ease wording
  */
-export function promptFor(task, personas, { as = null, mode = null } = {}) {
+export function promptFor(task, personas, { as = null, mode = null, seq = 'standard' } = {}) {
   const { screen, heard = [] } = SCREENS[task.screen](task.state ?? {});
   return [
     `# Task ${task.id}${as ? ` (rider: ${as})` : ''}`,
@@ -76,13 +93,15 @@ export function promptFor(task, personas, { as = null, mode = null } = {}) {
     '',
     `Your question: ${task.question}`,
     '',
-    'Answer the question in one or two sentences, using only what is on the screen and what you heard. Then rate how easy it was to find the answer, 1 (very hard) to 7 (very easy).',
+    easeLine(seq),
     ...(mode === 'expert' ? ['', EXPERT_PRIMER] : []),
   ].join('\n');
 }
 
-/** The instruction above a batch: answer each task blind, reply with JSON only. */
-export const BATCH_HEAD = 'You are a blind test rider for a cycling app. Below are separate tasks. For each, read only that task\'s screen and voice lines, answer its question in one or two sentences as that rider would, using only what is shown, and rate how easy the answer was to find (1 very hard to 7 very easy). If the screen does not say, answer what you would conclude and rate it low. Do not read any other files or the app\'s code. Reply with only a JSON array: [{"id": "<task id>", "answer": "...", "ease": <1-7>}]';
+/** The instruction above a batch (pre-Dec-19 ease wording), kept for --seq legacy reruns. */
+export const BATCH_HEAD_LEGACY = 'You are a blind test rider for a cycling app. Below are separate tasks. For each, read only that task\'s screen and voice lines, answer its question in one or two sentences as that rider would, using only what is shown, and rate how easy the answer was to find (1 very hard to 7 very easy). If the screen does not say, answer what you would conclude and rate it low. Do not read any other files or the app\'s code. Reply with only a JSON array: [{"id": "<task id>", "answer": "...", "ease": <1-7>}]';
+/** The instruction above a batch: answer each task blind, rate it with the standard SEQ, reply with JSON only. */
+export const BATCH_HEAD = BATCH_HEAD_LEGACY.replace('rate how easy the answer was to find (1 very hard to 7 very easy)', `rate it with the Single Ease Question, "${SEQ_STEM}" ${SEQ_ENDS}`);
 
 /** The open question every round asks besides the task (owner, Dec 19): opportunities, not only friction. */
 export const ASK = 'Also, staying in this rider\'s shoes: what would make this screen more useful right now? Think of a moment it could delight you, save you a step, teach you something, or that another app you know does better. One short idea in your own words, or "" if nothing comes to mind.';
@@ -90,15 +109,16 @@ export const ASK = 'Also, staying in this rider\'s shoes: what would make this s
 /**
  * The instruction above a batch, for a mode, whether tasks name a rider and
  * whether to ask the open opportunity question.
- * @param {{mode?: 'expert'|null, riders?: boolean, ask?: boolean}} [o]
+ * @param {{mode?: 'expert'|null, riders?: boolean, ask?: boolean, seq?: 'standard'|'legacy'}} [o]
  */
-export function batchHead({ mode = null, riders = false, ask = false } = {}) {
-  if (!mode && !riders && !ask) return BATCH_HEAD; // unchanged, so older rounds compare
+export function batchHead({ mode = null, riders = false, ask = false, seq = 'standard' } = {}) {
+  const base = seq === 'legacy' ? BATCH_HEAD_LEGACY : BATCH_HEAD;
+  if (!mode && !riders && !ask) return base;
   const who = riders ? ' Each task names its rider; be that person, including what annoys them.' : '';
   const fields = ['"id": "<task id>"', ...(riders ? ['"persona": "<rider>"'] : []), '"answer": "..."', '"ease": <1-7>',
     ...(mode === 'expert' ? ['"friction": [{"heuristic": "H1-H10", "severity": <0-4>, "where": "...", "note": "..."}]'] : []),
     ...(ask ? ['"idea": "..."'] : [])];
-  const head = BATCH_HEAD.replace(/ Reply with only.*$/, `${who} Reply with only a JSON array: [{${fields.join(', ')}}]`);
+  const head = base.replace(/ Reply with only.*$/, `${who} Reply with only a JSON array: [{${fields.join(', ')}}]`);
   const withAsk = ask ? `${head}\n\n${ASK}` : head;
   return mode === 'expert' ? `${withAsk}\n\n${EXPERT_PRIMER}` : withAsk;
 }
@@ -127,11 +147,12 @@ function main(argv) {
   const mode = opt('mode') === 'expert' ? 'expert' : null;
   const pairs = riderPairs(tasks, { personas: opt('personas')?.split(',') ?? null, mix: n > 0 && !argv.includes('--bank-personas') });
   const riders = pairs.some(([, p]) => p);
-  const prompt = ([t, as]) => promptFor(t, bank.personas, { as, mode });
+  const seq = opt('seq') === 'legacy' ? 'legacy' : 'standard';
+  const prompt = ([t, as]) => promptFor(t, bank.personas, { as, mode, seq });
   for (const pr of pairs) writeFileSync(`${out}/${pr[0].id}${pr[1] ? `--${pr[1]}` : ''}.md`, `${prompt(pr)}\n`);
   for (let i = 0; n > 0 && i * n < pairs.length; i++) {
     const part = pairs.slice(i * n, i * n + n).map(prompt);
-    writeFileSync(`${out}/batch-${i + 1}.md`, `${batchHead({ mode, riders, ask: argv.includes('--ask') })}\n\n${part.join('\n\n==================\n\n')}\n`);
+    writeFileSync(`${out}/batch-${i + 1}.md`, `${batchHead({ mode, riders, ask: argv.includes('--ask'), seq })}\n\n${part.join('\n\n==================\n\n')}\n`);
   }
   const who = riders ? `, riders ${[...new Set(pairs.map(([, p]) => p))].join(', ')}` : '';
   console.log(`Wrote ${pairs.length} prompts to ${out}${n > 0 ? ` in ${Math.ceil(pairs.length / n)} batches` : ''}${who}${mode ? ', expert mode' : ''}`);

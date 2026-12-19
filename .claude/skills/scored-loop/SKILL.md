@@ -7,7 +7,8 @@ description: Measure a Domestique change the same way every round - task bank, b
 
 Outcome: a comparable number (task success, ease) per task, the misses with a
 severity and an owner, and a verdict on whether the change made the whole app
-better, not just the score. Method details: `docs/ux-eval.md`.
+better, not just the score. Method details: `docs/ux-eval.md`; which method, sample and
+instrument for the question, and AI-rider bias controls: skill `ux-research`.
 
 ## Levels
 - **Quick check** (after a change): `node tools/ux-eval/evidence.mjs`, then

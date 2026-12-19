@@ -28,13 +28,14 @@ miss when you finish (what happened, then the rule that would have caught it).
 - **Wind Tunnel brand:** navy night, lime = on target, amber = caution,
   cyan = the plan. Rubric: `docs/brand-rubric.md`. Voice: calm, exact, brief.
 - **Garmin is the source of truth** (Eric, Dec 19: "All my data is in Garmin
-  ecosystem as the source of truth"). Where sources conflict (rides, FTP,
-  threshold heart rate, sleep and HRV), the Garmin-sourced value wins and the
-  screen names its source. Domestique's own rides export cleanly back to
-  Garmin (FIT) so his record stays whole.
+  ecosystem as the source of truth"). On conflict (rides, FTP, threshold HR,
+  sleep, HRV) the Garmin value wins and the screen names its source; our own
+  rides export back to Garmin (FIT) so his record stays whole.
 - **Judge at the system level.** A detail can look worse alone and be better
   in the whole. Examples from the owner are constructs to extract, not specs.
 - **Harsh evaluation.** Find what puts the work low, fix it, raise the bar.
+- **Two audiences** (ADR 0018). Agents read most non-UI surfaces first: every
+  view has a structured twin (`--json`, JSONL), stable ids, text that parses.
 
 ## Test and measure
 ```sh
@@ -42,7 +43,7 @@ npm test                                  # ~80 files, ~5 s; must be green
 npm run audit                             # page audit; severity 3+ fails
 node tools/ux-eval/evidence.mjs           # is each task's answer on screen
 node tools/ux-eval/render.mjs --batch 10  # blind-rider prompts, no keys
-node tools/ux-eval/score.mjs answers.json # grade, append docs/ux-scores.csv
+node tools/ux-eval/score.mjs answers.json # grade with 95% CI, append ux-scores
 node tools/replay/run.mjs --all --plan vo2  # voice coach vs simulated riders
 node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
 ```
@@ -56,9 +57,8 @@ it), build until it passes, then check the live page in both coaching modes
 connect in mock mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never
 a real key), diagnostics. Settings → Copy diagnostics gives a no-secrets blob
 to ask for instead of screenshots. Details: `docs/e2e.md`.
-- Prefer headless runs over the shared remote browser.
-- If you open a shared browser window, close it when done; never hold one idle.
-- Always leave one window free for the owner's sign-ins.
+- Prefer headless runs. Close any shared browser window when done (never hold
+  one idle), and always leave one free for the owner's sign-ins.
 
 ## Push rule (many builders push to main at once)
 ```sh
@@ -70,6 +70,8 @@ git pull --rebase origin main && npm test && git push origin HEAD:main
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
 - **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`).
+- **Expert review**: `node tools/loop/reviewers.mjs` names the lenses your diff
+  needs (architect, systems, data, product, security...); walk them (skill `review`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
@@ -84,16 +86,14 @@ lists its owned files and target. Labels `flow: queued|building|testing|live`
 track state. Roadmap and conflict notes, if present:
 `/mnt/project-files/domestique/parallel-roadmap.md`. Hotspots: `index.html`, `src/app.js`,
 `styles.css`, `story.css`; W5 and W7 touch shared files, so they run alone.
-New CSS goes in your own sheet. Touch a file you don't own only by asking its
-stream (comment on its issue).
+New CSS goes in your own sheet; ask a file's stream (on its issue) before editing.
 
 ## Explore vs exploit
-Tag every piece of work with a phase.
 - **explore**: a new capability. Goal: prove it works for a rider. Token and
   time cost are not a gate; width (several variants) is encouraged.
 - **exploit**: proven and repeated work. Goal: same outcome, less time and
   fewer tokens. Efficiency measures (`metrics/`) judge only exploit work.
-Promote explore to exploit once it has shipped and been repeated twice.
+Tag every piece of work with a phase; promote explore to exploit once shipped and repeated twice.
 
 ## Skills (load on demand from `.claude/skills/`)
 | Skill | Use when |
@@ -106,11 +106,11 @@ Promote explore to exploit once it has shipped and been repeated twice.
 | `loop` | a lap: what next, owner reactions, real-ride debriefs, demos |
 | `retro` | end of a round or every ~5 pushes: find and fix kit waste |
 | `adr` | a structural judgment call: record why in `docs/adr/` |
+| `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
+| `review` | before a push: walk the expert lenses the router names |
 
-Agents in `.claude/agents/`: `builder`, `blind-rider`, `judge`. Subagents have
-no subagent tool: only the session holding the Agent tool can spawn riders
-and judges, so builders write prompts to files and hand them back.
-
+Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`. Only the
+session holding the Agent tool spawns them; builders hand back prompt files.
 How the kit fits and how it is measured: `docs/agent-kit.md`.
 
 ## Talking to the owner

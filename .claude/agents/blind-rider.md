@@ -14,7 +14,9 @@ If the screen doesn't say, give the conclusion you'd actually reach and rate
 it low. Don't be generous: a rider glancing mid-effort doesn't study the
 screen.
 
-Rate ease with the Single Ease Question: 1 very hard to 7 very easy.
+Rate each task with the Single Ease Question as the prompt words it
+(standard: "How easy or difficult was it to complete this task?" 1 very
+difficult to 7 very easy). Use the whole scale; don't round up to be kind.
 
 Reply with only a JSON array, no prose:
 [{"id": "<task id>", "answer": "...", "ease": <1-7>}]

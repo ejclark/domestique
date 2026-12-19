@@ -22,6 +22,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { adjustedWald, pct } from '../ux-eval/stats.mjs';
+import { trace, reviewerStats, text as researchText } from './research.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const PRIVATE_DIR = process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop';
@@ -57,9 +59,11 @@ export function roundsOf(rows, keep) {
   }
   return [...groups].map(([key, rs]) => {
     const eases = rs.map((r) => Number(r.ease)).filter((n) => n > 0);
+    const x = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
     return {
-      key, commit: rs[0].commit, n: rs.length,
-      pass: rs.reduce((s, r) => s + (Number(r.pass) || 0), 0) / rs.length,
+      key, commit: rs[0].commit, n: rs.length, x,
+      pass: x / rs.length,
+      ci: adjustedWald(x, rs.length),
       seq: eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : null,
     };
   });
@@ -144,6 +148,8 @@ export function measures(s) {
       'strength.pass': at(lift, -2, 'pass'), 'strength.safe': at(pics, -2, 'pass'),
     },
     rounds: { tuned: tuned.length, heldout: held.length, eyesoff: eyes.length, strength: lift.length, pictures: pics.length },
+    // 95% adjusted Wald intervals for the latest pass rates (tools/ux-eval/stats.mjs)
+    ci: { 'tuned.pass': at(tuned, -1, 'ci'), 'heldout.pass': at(held, -1, 'ci'), 'eyesoff.pass': at(eyes, -1, 'ci'), 'strength.pass': at(lift, -1, 'ci'), 'strength.safe': at(pics, -1, 'ci') },
   };
 }
 
@@ -271,6 +277,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     findings: jsonl(r('metrics/findings.jsonl')),
     incidents: jsonl(r('metrics/incidents.jsonl')),
     variants: jsonl(r('metrics/variants.jsonl')),
+    reviews: jsonl(r('metrics/reviews.jsonl')),
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
     hasPrivate: existsSync(privateDir),
@@ -283,14 +290,16 @@ export function lap(s, headroom = null) {
   const m = measures(s);
   const status = barStatus(s.bar, m);
   const q = queue(s, m, status);
-  return { measures: m, bar: status, queue: q, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
+  return { measures: m, bar: status, queue: q, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
 export function text(l) {
   const b = l.bar;
   const out = [`Bar: rung ${b.index + 1}, ${b.rung?.name ?? '?'} (${b.reached} reached)${b.top ? '; top rung held: add a harder one (retro)' : ''}`];
-  for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
+  const ci = (c) => (l.measures.ci?.[c.measure] ? ` [95% CI ${pct(l.measures.ci[c.measure])}, n ${l.measures.ci[c.measure].n}]` : '');
+  for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)}${ci(c)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
   if (b.earned) out.push('  Earned: run --promote to raise the bar.');
   if (!l.findingsLogged) out.push('  Note: metrics/findings.jsonl is empty, so open severity is unknown, not zero.');
   if (!l.hasPrivate) out.push('  Note: no private folder here, so owner signals are not counted.');
@@ -309,6 +318,7 @@ export function text(l) {
   const k = l.backlog;
   out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}${k.warming ? '. Under a week of sparks, so no dry flag yet' : ''}`);
   if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
+  if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers));
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
   out.push(`Fan-out: ${l.width ? `${l.width} variants per open design question` : 'pass --headroom 0-1 to size it'}`);

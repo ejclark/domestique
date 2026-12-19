@@ -15,6 +15,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { bankPath, loadBank, positionals } from './bank.mjs';
+import { adjustedWald, meanCi, pct } from './stats.mjs';
 
 /** method: blind (fresh riders answered), or screen (evidence.mjs: the answer is on the screen at all; no ease). */
 export const CSV_HEADER = 'date,commit,task,persona,pass,ease,method';
@@ -40,7 +41,10 @@ export function grade(task, answer) {
  * rider's friction list) are ignored here; friction.mjs reads them.
  * @param {object[]} tasks the bank's tasks
  * @param {{id: string, answer: string, ease?: number, persona?: string}[]} answers
- * @returns {{rows: object[], successPct: number, ease: number|null}}
+ * successCi: 95% adjusted Wald interval (stats.mjs); easeCi: 95% t-interval
+ * of the ratings. Both treat each answer as independent (one rider's tasks
+ * are a cluster, so the honest interval is wider).
+ * @returns {{rows: object[], successPct: number, ease: number|null, successCi: object|null, easeCi: object|null}}
  */
 export function scoreRound(tasks, answers) {
   const byId = new Map();
@@ -53,6 +57,8 @@ export function scoreRound(tasks, answers) {
   const eases = rows.map((r) => r.ease).filter((e) => e != null);
   return {
     rows,
+    successCi: adjustedWald(rows.filter((r) => r.pass).length, rows.length),
+    easeCi: meanCi(eases),
     successPct: rows.length ? Math.round((rows.filter((r) => r.pass).length / rows.length) * 100) : 0,
     ease: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null,
   };
@@ -71,6 +77,17 @@ export function byPersona(rows) {
     const e = rs.map((r) => r.ease).filter((x) => x != null);
     return { persona, n: rs.length, successPct: Math.round((rs.filter((r) => r.pass).length / rs.length) * 100), ease: e.length ? Math.round((e.reduce((a, b) => a + b, 0) / e.length) * 10) / 10 : null };
   }).sort((a, b) => a.successPct - b.successPct || (a.ease ?? 0) - (b.ease ?? 0));
+}
+
+/**
+ * The round's headline with 95% intervals, so a reader sees how sure it is:
+ * "Task success 87% (26/30, 95% CI 70-95%), ease 5.9 / 7 (95% CI 5.5-6.3)".
+ * @param {ReturnType<typeof scoreRound>} r
+ */
+export function headline(r) {
+  const k = r.rows.filter((x) => x.pass).length;
+  const e = r.easeCi ? ` (95% CI ${r.easeCi.lo.toFixed(1)}-${r.easeCi.hi.toFixed(1)})` : '';
+  return `Task success ${r.successPct}% (${k}/${r.rows.length}, 95% CI ${pct(r.successCi)}), ease ${r.ease ?? '-'} / 7${e}`;
 }
 
 /** CSV lines for a graded round. @param {object[]} rows @param {string} date @param {string} commit @param {string} [method] */
@@ -94,7 +111,7 @@ function main(argv) {
   const commit = argv.includes('--commit') ? opt('commit') : execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
   const date = argv.includes('--date') ? opt('date') : new Date().toISOString().slice(0, 10);
   const r = scoreRound(tasks, answers);
-  console.log(`Task success ${r.successPct}% (${r.rows.filter((x) => x.pass).length}/${r.rows.length}), ease ${r.ease ?? '-'} / 7`);
+  console.log(headline(r));
   const who = byPersona(r.rows);
   if (who.length > 1) console.log(`By persona: ${who.map((p) => `${p.persona} ${p.successPct}% ease ${p.ease ?? '-'} (${p.n})`).join(' · ')}`);
   for (const x of r.rows.filter((x) => !x.pass || (x.ease ?? 7) < 6)) {

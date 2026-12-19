@@ -29,7 +29,12 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
    `status: candidate` until a second rider or a reviewer confirms it
    (severity rule, `docs/loop.md`); the card lists candidates apart;
    every opening riders or experts name is a P-n row with `kind: opportunity`.
-5. Ship by the push rule; deploy shots go on the owner's rating card.
+   Plan and read the round with `ux-research`; the card's Trace lines list
+   fixed findings to re-test: put their task ids in this round, then
+   `tools/loop/research.mjs --verify F-n --by "<round: result>"` (or `--reopen`).
+5. Before pushing, `node tools/loop/reviewers.mjs` and walk the lenses it
+   names (skill `review`; log each). Ship by the push rule; deploy shots go
+   on the owner's rating card.
 6. Close: `node tools/metrics/rounds.mjs`, variants rows, ideas' outcome,
    LESSONS entry per miss, stream log line with `skills=loop`, and 1-3 sparks
    from the lap (`tools/loop/spark.mjs`). The card's Backlog line flags a dry

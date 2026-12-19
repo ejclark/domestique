@@ -21,9 +21,9 @@ the `loop` skill; the decide step is `npm run loop`.
 | 2 | Evidence | Every source lands in a ledger, weighted by how it was formed | see the evidence ladder | `docs/ux-scores.csv`, `metrics/*.jsonl` |
 | 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
 | 4 | Build | One slice per stream (by files); open design questions get competing variants | `stream-pickup`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
-| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, pixel, replay, expert friction; a sensei can veto score-gaming | `scored-loop` | score rows, findings |
-| 6 | Ship | Push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots |
-| 7 | Learn | Ledgers updated, owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
+| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, pixel, replay, expert friction; a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
+| 6 | Ship | Expert lenses the diff needs (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
+| 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
 | 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, `retro` | `metrics/bar.json` |
 
 ## Decide: two lanes, both served every lap
@@ -112,6 +112,7 @@ the loop works. Registry: `metrics/loops.json`. Board: `node tools/loop/loops.mj
 | ship | median seconds push to live | retro, W1 |
 | panel | share of owner verdicts the panel agreed with | calibration |
 | ideas | sparks per commit | spark.mjs, idea-intake |
+| research | share of fixed findings a re-test verified | `research.mjs`, `ux-research` |
 | kit | CLAUDE.md lines | retro |
 | loops | share of running loops that are moving | retro |
 | strength | share of blind beginners who could do a lift safely from its pictures (`docs/strength-scores.csv`, method `pictures`; also `strength.pass`, the lifter task bank) | technique engine, move files |

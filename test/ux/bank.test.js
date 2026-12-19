@@ -50,5 +50,5 @@ test('render, evidence and score all read the bank named by --bank', () => {
   const answers = join(dir, 'answers.json');
   writeFileSync(answers, JSON.stringify([{ id: 'x-01', answer: 'Connect the strap', ease: 6 }]));
   const score = execFileSync('node', [tool('score.mjs'), '--bank', file, answers, '--dry', '--commit', 'abc1234']).toString();
-  assert.match(score, /Task success 100% \(1\/1\)/);
+  assert.match(score, /Task success 100% \(1\/1, 95% CI/);
 });

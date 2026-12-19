@@ -19,6 +19,18 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
 - **Scoring**, `node tools/ux-eval/score.mjs answers.json`: grades
   `[{id, answer, ease}]` and appends rows to `docs/ux-scores.csv`
   (`date,commit,task,persona,pass,ease,method`; method `blind` or `screen`).
+  It prints task success with its 95% adjusted Wald interval and ease with a
+  t-interval (`tools/ux-eval/stats.mjs`): a point over the bar with a lower
+  bound under it is not yet met. Attempts by one rider are clustered, so the
+  honest interval is wider still.
+- **Ease** is the standard Single Ease Question (`tools/ux-eval/seq.mjs`):
+  "How easy or difficult was it to complete this task?" 1 very difficult to
+  7 very easy (MeasuringU; published average about 5.5). Rounds before Dec 19
+  asked "how easy it was to find the answer"; MeasuringU found stem variants
+  equivalent, `rounds.mjs` tags each round's `scale`, and
+  `render.mjs --seq legacy` reruns an old round like for like.
+- **Method**: skill `ux-research` (which method for which question, sample
+  size, bias controls for AI riders); audit: `docs/ux-research-audit.md`.
 - **Any bank**: render, evidence and score take `--bank <path>` to read
   another bank in the same format (default `test/ux/tasks.json`), so a bank
   kept outside the repo is measured with the same tools. Screen states a

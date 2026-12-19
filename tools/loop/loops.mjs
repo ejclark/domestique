@@ -14,6 +14,7 @@
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { load, measures, calibration, backlog, jsonl } from './next.mjs';
+import { trace } from './research.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 /** Snapshots a loop gets to show movement before it's called flat. */
@@ -70,6 +71,8 @@ export function values(s, kitLines = null) {
     // Recovery loop (P-86): of the owner's readiness check-ins in the last 14 days, the share where he
     // followed the call and agreed with it after. Null until there is one.
     'recovery.agree': recoveryAgree(s.signals),
+    // Research loop: of problem findings marked fixed, the share a re-test verified (tools/loop/research.mjs).
+    'research.closed': trace(s.findings).closure,
     prev: { ...m.prev, 'ship.pushToLive': median(s.ci.filter((r) => r.kind === 'push' && typeof r.push_to_live_s === 'number').slice(-40, -20).map((r) => r.push_to_live_s)) },
   };
 }
