@@ -6,6 +6,7 @@
  * back flat, the big figure (2) stands tall with it, the true start, and
  * a front view draws the clips and the grip as two labels; the Finish card
  * sets it back the same way. The bar carries small plates, the start load.
+ * Round 6: the harder step after the dumbbell RDL (rdl.js), said on Set up.
  * Round 5: the Bottom card films the back from the side (phoneCheck) with a
  * straight edge along it, since a beginner can't see their own back. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
@@ -30,10 +31,10 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'Bar across the pad: load in turn, hand on it. Hands shoulder-width on the angled grips, palms facing you. Clips on.',
+  setup: 'After the dumbbell RDL feels easy. Hands shoulder-width on the angled grips, palms facing you. Clips on.',
   depth: 'most people stop around the knee, at a strong stretch behind the thighs, back still flat',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
-  finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat.',
+  finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat. Unload a side at a time.',
   mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
   tooHeavy: 'the back rounds or the bar drifts off your legs: take off the 5s, 40 lb total.',
   supports: [],
@@ -55,7 +56,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Brace, knees soft. Stop while you could still do 2-3 more good reps.',
+      say: 'Tighten your stomach as if bracing for a poke. Stop while you could still do 2-3 more good reps.',
       cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Bar on\nyour legs', part: 'hands', at: [128, 60] }],
       arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n2 s', at: [30, 66] }],
     },

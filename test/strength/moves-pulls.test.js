@@ -319,3 +319,24 @@ test('chest-supported row: the dumbbells start on the floor, are picked up and p
   assert.ok(m.cards.top.cues.some((q) => /past your ribs/.test(q.word)), 'one phrase for the elbows');
   assert.equal(m.cards.finish.pose.lean, 45, 'put them down with the chest still on the pad');
 });
+
+test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with bent knees, phone side-check, one effort rule', () => {
+  const m = MOVES.rdl;
+  assert.match(m.setup, /^Dumbbells on the floor beside your feet\. Bend your knees, back flat/);
+  const put = joints(m.cards.finish.pose);
+  assert.ok(kneeDeg(put, put.near) < 120, `finish: the dumbbells go down with the knees bent (${kneeDeg(put, put.near).toFixed(0)}°)`);
+  assert.ok(Math.abs(put.near.wrist[1] - 171) < 3, 'finish: hands down at the floor beside the feet');
+  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'set up: the pick-up panel');
+  assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hip height'), 'bottom: the phone side-check');
+  assert.match(m.depth, /^most people stop around the knee/);
+  assert.match(m.cards.start.say, /Stop while you could still do 2-3 more good reps\./);
+  assert.match(m.tooHeavy, /: 2\.5 lb lighter\. Put them back in the cradles and turn the dials\.$/);
+  assert.equal(m.tempo.down, 2);
+  for (const id of ['rdl', 'ez-rdl']) {
+    const t = MOVES[id];
+    const words = [t.setup, t.finish, ...cardsOf(t).map((c) => `${t.cards[c].say ?? ''} ${(t.cards[c].cues ?? []).map((q) => q.word).join(' ')}`)].join(' ');
+    assert.doesNotMatch(words, /practice|\bbrace\b/i, `${id}: no practice line, no gym slang`);
+    assert.doesNotMatch(`${t.setup} ${t.cards.start.say}`, /\d+ lb/, `${id}: the start line owns the weight`);
+  }
+  assert.match(MOVES['ez-rdl'].setup, /^After the dumbbell RDL feels easy\./);
+});
