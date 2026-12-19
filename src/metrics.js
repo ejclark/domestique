@@ -44,6 +44,9 @@ export class RideStats {
     const w = watts ?? 0;
     this.joules += (w * dt) / 1000;
     const moving = w >= MOVING_WATTS;
+    // no power reading at all (a heart-rate-only ride): a live heart rate counts as riding;
+    // with power, 0 W is a stop whatever the heart rate (Pause covers a stop on a strap-only ride)
+    if (!Number.isFinite(watts) && hr > 0) this.movingMs += dt;
     if (moving) {
       this.movingMs += dt;
       this.watts.sum += w;

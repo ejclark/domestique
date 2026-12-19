@@ -157,3 +157,18 @@ test('Q: After a paused ride, do the summary\u2019s zones, bests and averages le
   assert.equal(s.power[5] ?? 0, 0); // no Z6 time from knocking the pedals while paused
   assert.equal(s.bests.find((b) => b.sec === 60).w, 200);
 });
+
+test('Q: I rode 30 minutes with only my heart rate strap. Does it count my moving time and keep the ride?', async () => {
+  const { RideStats } = await import('../src/metrics.js');
+  const { shouldKeep } = await import('../src/history.js');
+  const stats = new RideStats();
+  for (let i = 0; i < 1800; i++) stats.add({ t: i * 1000, hr: 150, watts: null });
+  const snap = stats.snapshot();
+  assert.equal(snap.movingMs, 1800000);
+  assert.equal(snap.avgWatts, null); // no power means no power average, not zero
+  assert.equal(shouldKeep({ demo: false, movingMs: snap.movingMs }), true);
+  // with a power meter, a stop still shows as a stop: 0 W is not moving, whatever the heart rate
+  const p = new RideStats();
+  for (let i = 0; i < 60; i++) p.add({ t: i * 1000, hr: 150, watts: 0 });
+  assert.equal(p.snapshot().movingMs, 0);
+});
