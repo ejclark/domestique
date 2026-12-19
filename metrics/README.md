@@ -38,3 +38,8 @@ Write one line when you try a variant, and another when one ships:
 `{"at": ISO time, "change": "short name", "variant": "a", "phase": "explore" | "exploit", "status": "tried" | "shipped" | "dropped", "sha": commit or null, "measure": "what you judged it by", "result": number or text, "by": "stream id"}`.
 `explore` = trying ideas wide; `exploit` = tuning the one that won. The ratio
 of tried to shipped, per phase, shows whether we explore enough.
+
+## incidents.jsonl
+One line per time main went red or the live site broke:
+`{"at": ISO start, "until": ISO end, "kind": "red-main" | "live-broken", "minutes": number, "sha": commit, "cause": "short", "caught_by": "ci" | "smoke" | "drill" | "person", "guard": "what now stops it"}`.
+Agents read it before planning; every incident needs a guard.
