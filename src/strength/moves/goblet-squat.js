@@ -17,16 +17,20 @@ const bottom = pose([84, 141], 18, [118, 92], { head: -10 });
 // held upright, both palms cupped under the top plate (dial fully clicked in so the
 // plates are locked): the hands sit just under the bell's top head
 const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint });
+// picking it up and setting it down: knees bent, back flat, the bell standing on its end on the floor
+const floorPick = pose([76, 138], 42, [120, 153], { head: -6 });
 
 export default {
   id: 'goblet-squat',
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dial fully clicked in. Bell upright on your chest, palms cupped under the top plate. Feet a bit wider than shoulders, toes out.',
+  setup: 'Dial fully clicked in: plates locked. Squat, back flat, lift it to your chest, palms under the top plate. Feet wide, toes out.',
   depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
-  mistake: { fault: 'Chest drops, back rounds', fix: 'chest up, elbows down; drops? go lighter', parts: ['back'] },
+  finish: 'After the last rep, stand tall. Then bend your knees, back flat, and set the bell on the floor between your feet. Never drop it.',
+  tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter on the dial.',
+  mistake: { fault: 'Chest drops, back rounds', fix: 'chest up; drops? lighter on the dial', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -34,15 +38,18 @@ export default {
   cards: {
     setup: {
       pose: start,
-      cues: [{ word: 'Palms under\ntop plate', part: 'hands', at: [140, 100] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
-      // front view of the grip: the bell upright, both palms cupped under its top plate
-      extra: () => cupInset(4, 34),
+      frames: [
+        { pose: floorPick, say: 'Knees bent, back flat, lift' },
+        { pose: start, say: 'Bell on chest, palms under top' },
+      ],
     },
     start: {
       pose: start,
       say: 'Big breath, brace your belly, then sit down between your heels over 2 s. Bell stays on your chest.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
-      arrows: [{ a: [40, 56], b: [40, 104], label: 'down\n2 s', at: [50, 72] }],
+      arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
+      // front view of the grip: the bell upright, both palms cupped under its top plate
+      extra: () => cupInset(4, 34),
     },
     bottom: {
       pose: bottom,
@@ -60,6 +67,12 @@ export default {
       ghost: 'bottom',
       cues: [{ word: 'Push the\nwhole foot', part: 'foot', at: [134, 150] }, { word: 'Chest\nup', part: 'chest', at: [146, 64] }],
       arrows: [{ a: [40, 110], b: [40, 60], label: 'up\n1 s', at: [50, 80] }],
+    },
+    finish: {
+      pose: floorPick,
+      title: 'Set it down',
+      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 70] }, { word: 'Knees\nbent', part: 'knee', at: [140, 92] }],
+      arrows: [{ a: [146, 120], b: [146, 160], label: '', at: [0, 0] }],
     },
     mistake: {
       pose: pose([84, 132], 46, [134, 128], { upper: 68, head: -30 }),

@@ -270,13 +270,16 @@ export function thickPad(j, r = 17, thick = 9) {
 }
 
 /** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */
-export function ezEndSmall(at, { faint = false, r = 11 } = {}) {
+export function ezEndSmall(at, { faint = false, r = 11, clip = false } = {}) {
   const c = faint ? 'far' : 'kit';
-  return [
+  const P = [
     { k: 'circle', at, r, c: 'none', stroke: c, sw: KIT_W + 0.6 },
     { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.1 },
     { k: 'circle', at, r: 3.2, c },
   ];
+  // clip: the spring clip on the sleeve outside the plate, a ring with its two squeeze handles sticking up
+  if (clip) P.push({ k: 'circle', at, r: 4.8, c: 'none', stroke: 'cyan', sw: 1.8 }, { k: 'line', pts: [add(at, [-2, -4]), add(at, [-5, -12])], w: 2, c: 'cyan' }, { k: 'line', pts: [add(at, [2, -4]), add(at, [5, -12])], w: 2, c: 'cyan' });
+  return P;
 }
 
 /**

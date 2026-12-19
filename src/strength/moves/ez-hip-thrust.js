@@ -23,6 +23,10 @@ export const benchKit = () => [...wall({ labelAt: [10, 100] }), ...bench(BENCH)]
 export const top = thrust([88, 136], -90, [88, 121]);
 export const low = thrust([79, 164], -54.3, [87, 152]);
 export const sit = thrust([62, 168], -10, [76, 165], { head: 5 });
+// the way out: hips down on the floor, sitting up, the bar lifted off the hips onto the thighs
+const down = thrust([62, 168], -10, [91, 134], { head: 5 });
+/** Where the bar rests at the end: on the thighs just behind the knees. */
+const onThighs = (j) => add(j.near.knee, [-3, -20]);
 /** Shared rep cards (start low, top flat, down), with the load's own cue words. */
 export const repCards = {
   start: {
@@ -50,21 +54,23 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bench long side against a wall. Sit. Lift the bar (don\'t roll it) onto a thick pad, its straight middle on your hips.',
+  setup: 'Bench flat (0°), against a wall. Clips on. Lift the bar (don\'t roll it) onto a thick pad, its straight middle on your hips.',
   depth: 'knees, hips and shoulders in one line, no higher',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
+  finish: 'After the last rep, lower your hips to the floor. Lift the bar onto your thighs, then to the floor beside you. Sit up.',
+  tooHeavy: 'your low back arches or you can\'t reach a straight line: one pair of plates lighter.',
   mistake: { fault: 'Low back arches', fix: 'ribs down; stop at a straight line', parts: ['back'] },
   supports: [],
   sources: [],
   kit: benchKit,
-  hold: (j) => ({ near: [...thickPad(j), ...ezEndSmall(onHips(j, 25))], far: [] }),
+  hold: (j, card) => ({ near: card === 'finish' ? ezEndSmall(onThighs(j), { clip: true }) : [...thickPad(j), ...ezEndSmall(onHips(j, 25), { clip: true })], far: [] }),
   cards: {
     // getting in is the hard part: the bar goes on (on a thick pad) while sitting, then the back goes onto the edge
     setup: {
       pose: low,
       frames: [
-        { pose: sit, say: 'Sit, bar on a thick pad on hips' },
+        { pose: sit, say: 'Clips on, bar on a towel or cushion' },
         { pose: low, say: 'Shoulder blades on the bench edge' },
       ],
     },
@@ -73,6 +79,12 @@ export default {
       ...repCards.start,
       say: 'Hips down, bench edge just under your shoulder blades, hands holding the bar just outside your hips. Shins upright at the top.',
       cues: [...repCards.start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
+    },
+    finish: {
+      pose: down,
+      title: 'Set it down',
+      cues: [{ word: 'Hips on the floor', part: 'hips', at: [70, 195] }, { word: 'Bar onto\nthighs', part: 'hands', at: [118, 92] }],
+      arrows: [{ a: [108, 120], b: [166, 170], bow: -16, label: 'then\nfloor', at: [196, 136], anchor: 'end' }],
     },
     mistake: {
       behind: () => ghostPose(top), // the flat, shins-upright top behind the fault

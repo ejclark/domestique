@@ -109,7 +109,7 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.match(m.setup, /against a wall/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
-  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar \(don't roll it\) onto a thick pad, its straight middle on your hips/, 'small plates won\'t roll over the thighs; the bar\'s straight middle sits on a thick pad');
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Clips on\. Lift the bar \(don't roll it\) onto a thick pad, its straight middle on your hips/, 'small plates won\'t roll over the thighs; the bar\'s straight middle sits on a thick pad');
   // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
   for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
     const f = MOVES[id].cards.setup.frames;
