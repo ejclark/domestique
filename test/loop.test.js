@@ -143,4 +143,5 @@ test('backlog flags work that stops queueing up work and surfaces a provocation'
   assert.equal(k.provocation.id, 'P-2');
   assert.equal(backlog(f, 2, [], now).dry, false);
   assert.equal(backlog(f, null, [], now).yield, null);
+  assert.equal(backlog([f[0]], 10, [], now).dry, false, 'a habit under a week old is warming up, not dry');
 });

@@ -235,7 +235,9 @@ export function backlog(findings, commits7d, grow, now = new Date()) {
   const recent = opps.filter((o) => (o.at || '') >= since).length;
   const yieldPer = commits7d ? recent / commits7d : null;
   const provocation = opps.filter((o) => o.type === 'provocation' && (o.status || 'open') === 'open').at(-1) || null;
-  return { open: grow.length, sparks7d: recent, commits7d, yield: yieldPer, dry: yieldPer !== null && yieldPer < 0.3, provocation };
+  const first = opps.map((o) => o.at).filter(Boolean).sort()[0] || null;
+  const warming = !first || first > since; // under a week of sparks: commits before the habit would read as dry
+  return { open: grow.length, sparks7d: recent, commits7d, yield: yieldPer, dry: !warming && yieldPer !== null && yieldPer < 0.3, warming, provocation };
 }
 
 /** Read every source; missing files read as empty. */
@@ -280,7 +282,7 @@ export function text(l) {
   lane('Fix lane (blocks shipping when severity 3-4)', l.queue.fix);
   lane('Grow lane (every lap takes at least one, whatever the fix lane holds)', l.queue.grow);
   const k = l.backlog;
-  out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}`);
+  out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}${k.warming ? '. Under a week of sparks, so no dry flag yet' : ''}`);
   if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
