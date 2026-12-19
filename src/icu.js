@@ -3,7 +3,7 @@
  * "Intervals.icu is setup"; it syncs his Garmin rides as an official Garmin
  * partner). First slice: FTP and threshold heart rate from his cycling sport
  * settings, the day that FTP took effect, and his power curve for the last
- * 6 weeks.
+ * 6 weeks (or the last year when those weeks hold no curve).
  *
  * The key: intervals.icu's API terms say credentials "must not be ...
  * embedded in publicly distributed code or client-side assets". So the key
@@ -135,15 +135,21 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
   };
   try {
     const { ftp, lthr } = parseAthlete(await get(''));
-    const curve = parseCurve(await get('/power-curves.json?type=Ride&curves=42d'));
-    const oldest = new Date(now - 180 * DAY).toISOString().slice(0, 10);
+    let curve = { ...parseCurve(await get('/power-curves.json?type=Ride&curves=42d')), window: '42d' };
+    if (!curve.bests.length) {
+      // Eric's fitness chart was flat since late October: an empty 6 weeks may just mean few rides.
+      // Fall back to the last year ("1y", unverified id: a refusal leaves the curve empty).
+      const year = await get('/power-curves.json?type=Ride&curves=1y').then(parseCurve, () => ({ bests: [] }));
+      curve = { ...year, window: '1y' };
+    }
+    const oldest = new Date(now - 365 * DAY).toISOString().slice(0, 10);
     const newest = new Date(now).toISOString().slice(0, 10);
     const acts = await get(`/activities?oldest=${oldest}&newest=${newest}`);
     const since = ftp ? ftpSince(acts, ftp) : null;
     const rides = (acts ?? []).filter((a) => Number.isFinite(a?.icu_ftp));
     const atLeast = !!since && rides.length > 0 && rides.every((a) => a.icu_ftp === ftp); // the run reaches back past the rides read
     const lthrSince = lthr ? sinceRun(acts, 'lthr', lthr) : null;
-    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now) };
+    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42) };
   } catch (err) {
     return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
   }

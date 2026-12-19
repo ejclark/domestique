@@ -47,6 +47,8 @@ function compareOne(name, unit, icu, icuAt, mine, mineAt, timeZone) {
 function curveWords(read) {
   const r = read.rides ?? { recent: 0, strava: 0, power: 0 };
   const bests = read.curve?.bests ?? [];
+  const year = read.curve?.window === '1y';
+  const span = year ? 'the last year' : 'the last 6 weeks';
   const twins = r.dupes ? ` ${plural(r.dupes, 'ride')} also came through Strava; the Garmin or uploaded copy is used.` : '';
   const left = (r.strava ? ` ${plural(r.strava, 'ride')} came through Strava only and ${r.strava === 1 ? 'is' : 'are'} left out.` : '') + twins;
   if (bests.length) {
@@ -54,21 +56,21 @@ function curveWords(read) {
     if (!pick.length) pick = bests.slice(-2);
     const list = pick.map((b) => `best ${LEN_WORDS[b.sec] ?? `${b.sec} s`} ${b.w} W`).join(', ');
     const from = r.power ? `, from ${plural(r.power, 'ride')} with power` : '';
-    return { text: `Last 6 weeks: ${list}${from}.${left}`, next: null };
+    return { text: `${year ? 'Last year (no curve in the last 6 weeks)' : 'Last 6 weeks'}: ${list}${from}.${left}`, next: null };
   }
   if (r.strava && !r.power) {
     return {
-      text: `No power curve: intervals.icu has ${plural(r.recent, 'ride')} from the last 6 weeks, but ${r.strava === r.recent ? `all ${r.strava}` : r.strava} came in through Strava, and Strava doesn't let intervals.icu pass those on to other apps.`,
+      text: `No power curve: intervals.icu has ${plural(r.recent, 'ride')} from ${span}, but ${r.strava === r.recent ? `all ${r.strava}` : r.strava} came in through Strava, and Strava doesn't let intervals.icu pass those on to other apps.`,
       next: "To fix it, get rides into intervals.icu another way: record on your Garmin (it syncs straight there), or upload the ride file (Domestique's saved ride file works). For past rides, upload your Strava data export to intervals.icu once.",
     };
   }
   if (!r.recent) {
     return {
-      text: 'No power curve: intervals.icu shared no rides from the last 6 weeks.',
+      text: `No power curve: intervals.icu shared no rides from ${span}.`,
       next: "If your rides reach intervals.icu only through Strava, that's the likely reason: Strava doesn't let intervals.icu pass them on, so they don't even show up here. Open Activities in intervals.icu: if your rides are there, open one to see where it came from.",
     };
   }
-  if (!r.power) return { text: `No power curve: none of the ${plural(r.recent, 'ride')} from the last 6 weeks has power.`, next: 'Connect your power pedals before you ride, so the ride file carries power.' };
+  if (!r.power) return { text: `No power curve: none of the ${plural(r.recent, 'ride')} from ${span} has power.`, next: 'Connect your power pedals before you ride, so the ride file carries power.' };
   return { text: `No power curve, though ${plural(r.power, 'ride')} ${r.power === 1 ? 'has' : 'have'} power: Domestique couldn't read the curve intervals.icu sent. That one is ours to fix.`, next: null };
 }
 

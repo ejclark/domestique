@@ -132,3 +132,10 @@ test('a ride that reached intervals.icu from both Garmin and Strava counts once,
   const s = icuStatus(read({ rides: { recent: 2, strava: 1, power: 1, dupes: 1 }, curve: { bests: [{ sec: 1200, w: 215 }] } }), here(), { now: NOW, timeZone: TZ, kept: true });
   assert.equal(s.curve.text, 'Last 6 weeks: best 20 minutes 215 W, from 1 ride with power. 1 ride came through Strava only and is left out. 1 ride also came through Strava; the Garmin or uploaded copy is used.');
 });
+
+test('the year fallback says so in the curve line and in the empty reasons', () => {
+  const words = (curve, rides) => icuStatus(read({ curve, rides }), here(), { now: NOW, timeZone: TZ, kept: true }).curve.text;
+  assert.equal(words({ bests: [{ sec: 1200, w: 220 }], window: '1y' }, { recent: 5, strava: 0, power: 5, dupes: 0 }), 'Last year (no curve in the last 6 weeks): best 20 minutes 220 W, from 5 rides with power.');
+  assert.equal(words({ bests: [], window: '1y' }, { recent: 0, strava: 0, power: 0 }), 'No power curve: intervals.icu shared no rides from the last year.');
+  assert.equal(words({ bests: [], window: '1y' }, { recent: 4, strava: 0, power: 0 }), 'No power curve: none of the 4 rides from the last year has power.');
+});

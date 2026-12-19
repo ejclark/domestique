@@ -80,7 +80,7 @@ test('failures say what happened in plain words, and never repeat the key', asyn
   assert.equal(await say(async () => ({ ok: false, status: 500, json: async () => ({}) })), 'intervals.icu answered with an error (500). Try again later.');
 });
 
-test('details: zero values are no value, the window is the last 180 days, an empty athlete is 0, 403 is a refused key', async () => {
+test('details: zero values are no value, the window is the last 365 days, an empty athlete is 0, 403 is a refused key', async () => {
   assert.deepEqual(parseAthlete({ sportSettings: [{ types: ['Ride'], ftp: 0, lthr: -1 }] }), { ftp: null, lthr: null });
   assert.deepEqual(parseCurve({ list: [{ secs: [10, 60], values: [0, 1] }] }).bests, [{ sec: 60, w: 1 }]);
   assert.equal(ftpSince([{ icu_ftp: 212 }, { start_date_local: '2026-12-01T07:00:00' }], 212), null); // rides missing either field are skipped
@@ -94,7 +94,7 @@ test('details: zero values are no value, the window is the last 180 days, an emp
   };
   const r = await readIcu({ athlete: '', key: 'k' }, { fetchFn, now: Date.UTC(2026, 11, 19, 12) });
   assert.ok(urls.every((u) => u.startsWith('https://intervals.icu/api/v1/athlete/0')));
-  assert.ok(urls.some((u) => u.endsWith('/activities?oldest=2026-06-22&newest=2026-12-19')), urls.join(' '));
+  assert.ok(urls.some((u) => u.endsWith('/activities?oldest=2025-12-19&newest=2026-12-19')), urls.join(' '));
   assert.equal(r.ftpSince, '2026-11-20');
   assert.equal(r.ftpAtLeast, true); // every ride read carries it: it may go back further
   const mixed = await readIcu({ athlete: 'i9', key: 'k' }, { fetchFn: async (url) => (url.includes('/activities') ? ok([{ start_date_local: '2026-11-01T07:00:00', icu_ftp: 200 }, { start_date_local: '2026-11-20T07:00:00', icu_ftp: 212 }]) : url.includes('/power') ? ok({}) : ok({ sportSettings: [{ types: ['Ride'], ftp: 212 }] })), now: Date.UTC(2026, 11, 19) });
@@ -114,4 +114,25 @@ test('the Settings line: since at least, no FTP there, no curve yet, and the sam
   assert.equal(icuText({ ok: true, ftp: null, lthr: null, curve: { bests: [] } }, 200), 'intervals.icu: no cycling FTP set there yet. No power curve for the last 6 weeks yet.');
   assert.equal(icuText({ ok: true, ftp: 212, ftpSince: null, curve: { bests: [{ sec: 1200, w: 215 }] } }, 0), 'intervals.icu: FTP 212 W. Best 20 min in 6 weeks 215 W.');
   assert.equal(icuText({ ok: false, error: 'x' }, 200), 'x');
+});
+
+test('an empty 6-week curve falls back to the last year, and a refused fallback leaves it empty', async () => {
+  const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+  const urls = [];
+  const athlete = ok({ sportSettings: [{ types: ['Ride'], ftp: 200 }] });
+  const yearCurve = await readIcu({ athlete: 'i9', key: 'k' }, { now: Date.UTC(2026, 11, 19), fetchFn: async (url) => {
+    urls.push(url);
+    if (url.includes('curves=42d')) return ok({ list: [{ secs: [1200], values: [] }] });
+    if (url.includes('curves=1y')) return ok({ list: [{ secs: [1200, 3600], values: [220, 200] }] });
+    if (url.includes('/activities')) return ok([{ start_date_local: '2026-10-25T07:00:00', type: 'VirtualRide', source: 'GARMIN_CONNECT', icu_average_watts: 160 }]);
+    return athlete;
+  } });
+  assert.equal(yearCurve.curve.window, '1y');
+  assert.deepEqual(yearCurve.curve.bests, [{ sec: 1200, w: 220 }, { sec: 3600, w: 200 }]);
+  assert.deepEqual(yearCurve.rides, { recent: 1, strava: 0, power: 1, dupes: 0 }); // counted over the year, like the curve
+  const refused = await readIcu({ athlete: 'i9', key: 'k' }, { now: Date.UTC(2026, 11, 19), fetchFn: async (url) => (url.includes('curves=1y') ? { ok: false, status: 422, json: async () => ({}) } : url.includes('power') ? ok({}) : url.includes('/activities') ? ok([]) : athlete) });
+  assert.equal(refused.ok, true);
+  assert.deepEqual(refused.curve, { bests: [], window: '1y' });
+  const full = await readIcu({ athlete: 'i9', key: 'k' }, { now: Date.UTC(2026, 11, 19), fetchFn: async (url) => (url.includes('curves=42d') ? ok({ list: [{ secs: [1200], values: [215] }] }) : url.includes('curves=1y') ? assert.fail('no fallback when 6 weeks has a curve') : url.includes('/activities') ? ok([]) : athlete) });
+  assert.equal(full.curve.window, '42d');
 });
