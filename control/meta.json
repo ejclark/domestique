@@ -1,6 +1,6 @@
 {
-  "before": "f91ac494f0f4fd3ec56810ef8a281bfa3ecc2fa9",
-  "after": "f91ac494f0f4fd3ec56810ef8a281bfa3ecc2fa9",
+  "before": "9641149de7d712b78367bfe18f58be6c3f31b591",
+  "after": "9641149de7d712b78367bfe18f58be6c3f31b591",
   "paths": 0,
   "kinds": {
     "visual": true,
@@ -13,9 +13,9 @@
     "night"
   ],
   "ms": {
-    "screens": 43613,
-    "voice": 60160,
-    "total": 60343
+    "screens": 43290,
+    "voice": 43783,
+    "total": 44021
   },
   "skipped": [],
   "screens": [
@@ -76,11 +76,16 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 599,
+      "strong": 317,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
+      }
     },
     {
       "screen": "stopped",
@@ -131,10 +136,15 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 46,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 781,
+        "y0": 711,
+        "x1": 790,
+        "y1": 766
+      }
     },
     {
       "screen": "strength",
@@ -144,6 +154,80 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": true,
+      "changed": 90952,
+      "strong": 43378,
+      "dh": 0,
+      "box": {
+        "x0": 105,
+        "y0": 86,
+        "x1": 1015,
+        "y1": 1402
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 16889,
+      "strong": 10601,
+      "dh": 0,
+      "box": {
+        "x0": 66,
+        "y0": 86,
+        "x1": 1012,
+        "y1": 1503
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": true,
+      "changed": 16891,
+      "strong": 10441,
+      "dh": 0,
+      "box": {
+        "x0": 66,
+        "y0": 86,
+        "x1": 1012,
+        "y1": 1503
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": true,
+      "changed": 386722,
+      "strong": 195177,
+      "dh": 0,
+      "box": {
+        "x0": 31,
+        "y0": 86,
+        "x1": 1049,
+        "y1": 2003
+      }
     }
   ],
   "voice": {
@@ -154,5 +238,11 @@
     "rides": 16,
     "changed": 0
   },
-  "kept": []
+  "kept": [
+    "stopped-day:changed",
+    "demo-warmup-night:changed",
+    "demo-effort-day:changed",
+    "demo-effort-night:changed",
+    "demo-end-night:changed"
+  ]
 }
