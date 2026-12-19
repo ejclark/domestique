@@ -25,3 +25,14 @@ test('build-site.sh works with relative source and output folders, and stamps th
     rmSync(join(tmpdir(), out), { recursive: true, force: true });
   }
 });
+
+test('build-site.sh ships the intervals.icu fixtures that mock mode (?mock=icu) reads', () => {
+  const out = join(tmpdir(), `domestique-build-fx-${process.pid}`);
+  try {
+    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, 'abc1234def'], { stdio: 'pipe' });
+    for (const f of ['athlete.json', 'power-curve-42d.json', 'power-curve-1y.json', 'activities.json']) assert.ok(existsSync(join(out, 'test/fixtures/icu', f)), f);
+    assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /src="src\/mock\.js\?v=abc1234"[\s\S]*src="src\/app\.js\?v=abc1234"/); // the shim loads before app.js
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});

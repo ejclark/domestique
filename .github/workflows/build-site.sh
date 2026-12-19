@@ -16,6 +16,8 @@ OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 for f in layouts.html pulse.html pulse.js metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
+# Mock mode (?mock=icu, src/mock.js) reads the sanitized intervals.icu fixtures.
+if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi
 # Stamp the commit onto every style sheet, script and module import, so
 # no browser ever mixes files from two builds (Pages lets browsers keep
 # files for ten minutes, and a module from the last build can lack an
