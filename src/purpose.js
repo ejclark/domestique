@@ -155,7 +155,7 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
     // stopped early (F-4: "2 of 3" read as the whole workout on a 5 x 3): the planned count first, then how the done ones went
     const cut = planned > n ? `stopped after ${n} of ${planned} planned intervals; ` : '';
     const head = cut
-      ? `${cut}${ok === n ? `${n === 2 ? 'both' : `all ${n}`} on target` : `${ok} of those ${n} on target${close}`}`
+      ? `${cut}${n === 1 ? `it was ${ok ? 'on target' : NEAR[vs[0]] ?? 'off target'}` : ok === n ? `${n === 2 ? 'both' : `all ${n}`} on target` : `${ok} of those ${n} on target${close}`}`
       : ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target${close}`;
     // went out too hard (held-out ho-14: 238, 212, 187 W on 212–240): the fix is pacing, so say how,
     // from the band's own bottom (the plan's Coggan level 5 floor, plan.js)

@@ -118,4 +118,7 @@ test('F-4 edges: pacing advice only when the first was in its band\'s top quarte
   // the planned count shows only when fewer were ridden than planned
   assert.match(head([[220, B], [220, B]], 2), /^Workout: all 2 intervals on target/);
   assert.match(head([[220, B], [220, B]], 3), /^Workout: stopped after 2 of 3 planned intervals; both on target/);
+  // one interval ridden (deploy shot a3e5bf4 read "all 1 on target")
+  assert.equal(head([[220, B]], 5), 'Workout: stopped after 1 of 5 planned intervals; it was on target.');
+  assert.match(head([[150, B]], 5), /^Workout: stopped after 1 of 5 planned intervals; it was (?!on target)[a-z ]+\.$/);
 });
