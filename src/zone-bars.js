@@ -256,6 +256,11 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (v == null) parts.push(`<rect class="zb-bar-empty" data-m="${m}" x="${X0}" y="${by}" width="${X1 - X0}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''}${v == null ? ' data-empty="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<text class="zb-key"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
+    // what the strip counts and which zone is lit, in words under it (round 9: a bare "1 2 3 4 5 6 7" had no
+    // label or scale); in the drift slot, so it steps aside while the drift line needs it (never stacked)
+    const cap = zoneCaption(m, z);
+    said.push(z ? `${NAME[m].toLowerCase()} zone ${z.i + 1} of ${n}` : cap.toLowerCase());
+    if (!drifting) parts.push(`<text class="tr-mean zb-cap" x="${X0}" y="${CAP_Y}" font-size="14.5">${cap}</text>`);
     // near max on a power row, the bracket marks the easy band to ride to, not the interval's (F-35)
     const bracket = easing && m === 'power' && hot.to?.band ? hot.to.band : band[m];
     if (bracket && !(v == null && lost.includes(m))) {
@@ -324,6 +329,21 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // the reason behind the drift line, a tap away: why, whether it's bad, what to do (live-09)
   const why = drifting ? `<details class="zb-why"${whyOpen ? ' open' : ''}><summary>Why drink?</summary><p>${driftWhy(drift)}</p></details>` : '';
   return { svg, html: svg + why };
+}
+
+/** The baseline of the strip's caption: under the bar's lower pointer (to 122), inside the drift slot (125 to 148). */
+const CAP_Y = 138;
+
+/**
+ * The words under the coached zone strip: whose zones, how many, and the one
+ * lit. "Power zones 1 to 7: you're in zone 4"; with no reading, the scale alone.
+ * Zone numbers as words, not "Z4" tags: the zone line above already names the
+ * zone, and a second tag would read as a second answer (live-10).
+ * @param {'power'|'hr'} m @param {{i: number}|null} z
+ */
+export function zoneCaption(m, z) {
+  const k = ZONES[m].length;
+  return `${m === 'power' ? 'Power' : 'Heart rate'} zones 1 to ${k}${z ? `: you're in zone ${z.i + 1}` : ''}`;
 }
 
 /** How far a value sits outside a band, in whole units (0 inside or with no band). */

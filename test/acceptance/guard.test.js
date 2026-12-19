@@ -27,7 +27,7 @@ const stepAt = (plan, ...ticks) => {
 // Key: the strap is gone, so ride by power: the step's own power, 212–240 W; no bpm target, no "All clear".
 test('F-1: strap silent on a heart-rate workout: ride by power, the step\'s watts, and no bpm target left', () => {
   const { screen, heard } = liveScreen({ plan: 'vo2', mode: 'hr', at: 740, drop: { hr: 700 } });
-  assert.match(screen, /Watch: No heart rate signal: ride by power, 212–240 W/);
+  assert.match(screen, /Check: No heart rate signal: ride by power, 212–240 W/);
   assert.match(screen, /\[Workout panel\] Interval 1 of 5 {3}By power: 212–240 W/);
   assert.match(main(screen), /HEART RATE no heart rate signal\n212–240 W\n-- bpm ride by power/);
   assert.match(main(screen), /\d+ W ride by power now/);
@@ -41,12 +41,12 @@ test('F-1: strap silent on a heart-rate workout: ride by power, the step\'s watt
 // And with no power either: by feel, the same effort as before; in an interval, its feel out of 10.
 test('F-1: strap silent on a steady ride: the minute-before power, else by feel with a feel cue', () => {
   const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 1500, drop: { hr: 1440 } });
-  assert.match(screen, /Watch: No heart rate signal: ride by power, about \d+ W/);
+  assert.match(screen, /Check: No heart rate signal: ride by power, about \d+ W/);
   assert.match(screen, /Steady ride {3}By power: about \d+ W/);
   assert.doesNotMatch(screen, /145–160 bpm|All clear|in your band/i);
   assert.match(said(heard), /No heart rate signal\. Ride by power now: about \d+ watts\./, 'the minute status line says it too');
   const both = liveScreen({ plan: 'steady', mode: 'hr', at: 1500, drop: { hr: 1440, power: 1400 } }).screen;
-  assert.match(both, /Watch: No heart rate signal: ride by feel, same effort as before/);
+  assert.match(both, /Check: No heart rate signal: ride by feel, same effort as before/);
   const feel = fallbackTarget({ mode: 'hr', kind: 'hr', step: stepAt('vo2', 600000), ftp: 200, powerOk: false });
   assert.equal(feel.screen, 'ride by feel, 6–7 of 10 (10 = all out)');
   assert.equal(feel.say, 'Ride by feel now: 6 to 7 out of 10, where 10 is all out');
@@ -56,7 +56,7 @@ test('F-1: strap silent on a steady ride: the minute-before power, else by feel 
 // Key: keep the effort by feel, 6–7 of 10; no "follow power", no "All clear", steps still on time.
 test('F-2: power silent mid-interval: keep the effort by feel, and nothing says follow power', () => {
   const { screen, heard } = liveScreen({ plan: 'vo2', mode: 'power', at: 700, drop: { power: 680 } });
-  assert.match(screen, /Watch: No power signal: keep the effort by feel, 6–7 of 10 \(10 = all out\)/);
+  assert.match(screen, /Check: No power signal: keep the effort by feel, 6–7 of 10 \(10 = all out\)/);
   assert.match(screen, /Interval 1 of 5 {3}By feel: 6–7 of 10/);
   assert.match(main(screen), /POWER no power signal\n6–7 of 10 \(10 = all out\)\n-- W keep it by feel/);
   assert.doesNotMatch(screen, /follow power|All clear|212–240 W|▲|✓ on target/);
@@ -79,7 +79,7 @@ test('F-2: power silent on a steady block: by heart rate when it can steer, neve
 // F-29 "Coached by power, the heart-rate strap dropped. Does anything change?" Key: no: power still leads, ride on.
 test('F-29: strap lost on a power ride: one plain line that power still leads', () => {
   const { screen, heard } = liveScreen({ plan: 'vo2', mode: 'power', at: 740, drop: { hr: 700 } });
-  assert.match(screen, /Watch: No heart rate signal: power still leads, ride on/);
+  assert.match(screen, /Check: No heart rate signal: power still leads, ride on/);
   assert.match(main(screen), /HEART RATE no heart rate signal/);
   assert.match(screen, /Hold 212–240 W/, 'the power coaching is untouched');
   assert.doesNotMatch(screen, /All clear/);
@@ -91,7 +91,7 @@ test('F-29: strap lost on a power ride: one plain line that power still leads', 
 test('F-21: heart rate near max on a threshold block: every surface says ease off, none says push', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
   // F-35: ease off to a number, on every surface, and nothing shows the interval's band
-  assert.match(screen, /Watch: Heart rate 189, near your max 190: ease to about 150 W/);
+  assert.match(screen, /Check: Heart rate 189, near your max 190: ease to about 150 W/);
   assert.match(screen, /Interval 1 of 3 {3}Ease to about 150 W/);
   assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n\d+ W ▼ ease to 150 W/);
   assert.match(main(screen), /189 bpm near your max/);
@@ -106,7 +106,7 @@ test('F-21: heart rate near max on a threshold block: every surface says ease of
 // F-21 "...and in a VO2 interval, 189 of 190?" Key: expected there, so power keeps coaching, but never "All clear".
 test('F-21: a short hard interval near max keeps power coaching and says why, never all clear', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
-  assert.match(screen, /Watch: Heart rate 189, near your max 190: normal in a hard interval/);
+  assert.match(screen, /Check: Heart rate 189, near your max 190: normal in a hard interval/);
   assert.match(main(screen), /POWER on target: hold it/);
   assert.match(main(screen), /189 bpm normal in hard efforts/);
   assert.doesNotMatch(screen, /All clear|follow power/);

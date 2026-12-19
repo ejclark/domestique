@@ -23,7 +23,7 @@ const NEAR = /^Heart rate \d+, (near your max of 190|still near your max)\. Ease
 // screen says ease off. Key: the voice says so too, recently: no 45 s of silence under an act-now screen.
 test('F-49: near max and not easing, the voice has said ease off within the last 45 s', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
-  assert.match(line(screen, 'Watch:'), /near your max 190: ease to about 150 W$/);
+  assert.match(line(screen, 'Check:'), /near your max 190: ease to about 150 W$/);
   const near = heard.filter((h) => /near your max\. Ease to about 150 watts\." \((\d+) s ago\)$/.test(h));
   assert.ok(near.length >= 1, heard.join(' | '));
   // the repeat is the short form, the status line's own words
@@ -126,19 +126,15 @@ test('F-47: time in band leads, zone minutes follow only when both fit, labelled
   assert.match(zoneBarsSvg({ ...base, lead: 'power', band: { power: [140, 160] }, zoneMs, inBandMs: 720000 }).html, />This ride: no time in Z4 or harder yet</);
 });
 
-// F-48 (held-out v2) "Only my strap is on. What will this ride coach me by?" Key: heart rate, 145–160 bpm,
-// said where the tap is.
-test('F-48: strap only, the Start button says what the ride coaches by, then the fix', () => {
-  const s = startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen;
-  assert.match(s, /\[button: Start without power · Coaches by heart rate: 145–160 bpm\. Pedals not reading: spin the cranks, then tap Power pedals\]/);
-  const plan = startScreen({ hr: 'live', power: 'off', profile: 'new', plan: 'threshold' }).screen;
-  assert.match(plan, /\[button: Start without power · Coaches by heart rate\. Pedals not reading/);
-  // the coached sensor missing: the fix alone; all ready: plain Start ride; nothing on: unchanged
-  const by = coachByLine({ mode: 'hr', low: 145, high: 160 });
-  assert.equal(readiness({ hr: 'quiet', power: 'live' }, { coachBy: by, mode: 'hr' }).start, 'Start without heart rate · Strap not reading: wet the pads and snug the strap');
-  assert.equal(readiness({ hr: 'live', power: 'live' }, { coachBy: by, mode: 'hr' }).start, 'Start ride');
-  assert.match(readiness({ hr: 'off', power: 'off' }, { coachBy: by, mode: 'hr' }).start, /^Start without sensors/);
-  assert.match(readiness({ hr: 'off', power: 'live' }, { coachBy: coachByLine({ mode: 'power', low: 140, high: 160 }), mode: 'power' }).start, /^Start without heart rate · Coaches by power: 140–160 W\. Strap/);
+// F-48 (held-out v2) "Only my strap is on. What will this ride coach me by?" Key: heart rate, 145–160 bpm.
+// First fix put it on the Start button's second line; reopened at ease 3.0, it moved to its own line by the
+// sensors (test/acceptance/live10.test.js), and the button went back to the fix alone.
+test('F-48: the Start button gives the fix alone, in every sensor state', () => {
+  assert.equal(readiness({ hr: 'quiet', power: 'live' }).start, 'Start without heart rate · Strap not reading: wet the pads and snug the strap');
+  assert.equal(readiness({ hr: 'live', power: 'live' }).start, 'Start ride');
+  assert.match(readiness({ hr: 'off', power: 'off' }).start, /^Start without sensors/);
+  assert.match(readiness({ hr: 'off', power: 'live' }).start, /^Start without heart rate · Strap/);
+  assert.doesNotMatch(startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen, /\[button: Start without power · Coaches by/);
 });
 
 test('F-48: coachByLine names the band on a steady ride only, and reads the picked plan where the cards keep it', () => {

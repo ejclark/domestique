@@ -29,7 +29,7 @@ test('no prompt carries screen text, its key or the scorer\'s note', () => {
     const p = promptFor(t, bank.personas);
     assert.ok(!p.includes(t.key), `${t.id} leaks its key`);
     assert.ok(!p.includes(t.where), `${t.id} leaks its situation note`);
-    for (const mark of ['[Ride bar]', '[Workout panel]', '[Main panel]', 'Watch:', 'Plan note:', '[Effort control]', '[Buttons]', 'Focus', '```']) {
+    for (const mark of ['[Ride bar]', '[Workout panel]', '[Main panel]', 'Watch:', 'Check:', 'Plan note:', '[Effort control]', '[Buttons]', 'Focus', '```']) {
       assert.ok(!p.includes(mark), `${t.id} shows screen text ${mark}`);
     }
   }

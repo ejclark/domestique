@@ -134,6 +134,10 @@ body:not([data-riding="true"]) .go + main .controls, body:not([data-riding="true
    (cyan), not a warning (amber is for act now) */
 .preflight[data-idle="true"] .pf-summary { color: var(--accent); text-align: right; }
 
+/* What the ride coaches by when only the coached sensor reads (F-48): a plain
+   statement in body text, not a colour job (lime is on target, amber act now) */
+.pf-coach { margin: 0 2px 10px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--text); }
+
 /* ---------- Show me: the 2-minute preview, first thing a new rider sees ----------
  * Cyan, the plan colour: it plays a plan for you. The stripes are the practice
  * mark (as on the simulate note): made-up data, nothing saved. */

@@ -20,8 +20,8 @@ test('Q: How did my first interval go? A: 184 W, under its 190–210 W band, nev
   assert.match(row, /184 W/);
   assert.doesNotMatch(row, /ON TARGET/i, 'an average under the band is not on target');
   assert.match(row, /▼ UNDER/);
-  assert.doesNotMatch(screen, /1 of 1 finished on target/);
-  assert.match(screen, /0 of 1 finished on target · 2 to go/);
+  assert.doesNotMatch(screen, /Interval 1 on target/);
+  assert.match(screen, /Interval 1 under target; 2 to go/); // said like a person (H28)
   assert.match(screen, /^1 ! 2 3$/m, 'the strip marks a miss, not a tick (a just-under one gets the chip\'s arrow)');
   const said = heard.map((h) => (typeof h === 'string' ? h : h.text)).join(' ');
   assert.doesNotMatch(said, /averaged 184 watts, on target/);
@@ -47,9 +47,9 @@ test('interval verdict: "ok" only inside the band; the old 3% grace is named, no
   assert.equal(VERDICT.high, '\u25B2 JUST OVER');
   // the head counts only intervals inside the band, and names the near ones
   const r = (verdict) => ({ kind: 'work', state: 'done', verdict });
-  assert.equal(storyHead([r('ok'), r('high'), { kind: 'work', state: 'next' }]), '1 of 2 finished on target · 1 just over · 1 to go');
-  assert.equal(storyHead([r('low'), r('high')]), '0 of 2 finished on target · 2 just off');
-  assert.equal(storyHead([r('ok'), r('under')]), '1 of 2 finished on target');
+  assert.equal(storyHead([r('ok'), r('high'), { kind: 'work', state: 'next' }]), 'Interval 1 on target, interval 2 just over; 1 to go');
+  assert.equal(storyHead([r('low'), r('high')]), 'Interval 1 just under, interval 2 just over');
+  assert.equal(storyHead([r('ok'), r('under')]), 'Interval 1 on target, interval 2 under target');
 });
 
 test('Q: My heart rate is up 7%: compared with what, and what do I do? A: same power as the first half of the ride; drink (live-09)', () => {

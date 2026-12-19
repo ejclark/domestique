@@ -26,7 +26,7 @@ const anchors = { hr: 190, lthr: 173, power: 200 };
 test('F-35: near max, every surface says ease to about 150 W and none shows the interval band', () => {
   const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
   assert.match(line(screen, '[Workout panel]'), /Ease to about 150 W/);
-  assert.match(line(screen, 'Watch:'), /near your max 190: ease to about 150 W$/);
+  assert.match(line(screen, 'Check:'), /near your max 190: ease to about 150 W$/);
   assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n174 W ▼ ease to 150 W/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
   // F-46: the band shows once, small and on hold, never as what to ride
@@ -71,7 +71,7 @@ test('F-35: coached by heart rate, the heart-rate row eases to the power number 
 test('F-36: power lost with heart rate near max: one easy-spin instruction, no by-feel effort beside it', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', drop: { power: 1000 } });
   assert.match(line(screen, '[Workout panel]'), /Easy spin: 2–3 of 10/);
-  assert.equal(line(screen, 'Watch:'), 'Watch: Heart rate 189, near your max 190: ease to an easy spin, 2–3 of 10');
+  assert.equal(line(screen, 'Check:'), 'Check: Heart rate 189, near your max 190: ease to an easy spin, 2–3 of 10');
   assert.match(main(screen), /POWER no power signal\nHR near max: ease off\n-- W ▼ easy spin, 2–3 of 10/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: easy spin, 2–3 of 10/);
   for (const clash of [/4–5 of 10/, /keep (it|the effort) by feel/, / \+1$/m, /same effort/]) assert.doesNotMatch(screen, clash);

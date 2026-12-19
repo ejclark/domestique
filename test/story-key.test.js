@@ -52,8 +52,8 @@ test('story key: the head counts plurals and what is left', () => {
   const work = (state, verdict) => ({ kind: 'work', state, verdict });
   assert.equal(storyHead([work('next')]), '1 interval planned');
   assert.equal(storyHead([work('now'), work('next')]), '2 intervals planned');
-  assert.equal(storyHead([work('done', 'ok'), work('done', 'under')]), '1 of 2 finished on target');
-  assert.equal(storyHead([work('done', 'over'), work('next')]), '0 of 1 finished on target \u00b7 1 to go');
+  assert.equal(storyHead([work('done', 'ok'), work('done', 'under')]), 'Interval 1 on target, interval 2 under target');
+  assert.equal(storyHead([work('done', 'over'), work('next')]), 'Interval 1 over target; 1 to go');
   assert.equal(storyHead([{ kind: 'free', t0: 600000, ms: BLOCK_MS, left: 300000 }]), '15:00 so far');
 });
 

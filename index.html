@@ -140,6 +140,8 @@
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
   <section id="preflight" class="preflight setup-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
+    <!-- What the ride coaches by when only the coached sensor reads (preflight.js coachNote, F-48) -->
+    <p id="pf-coach" class="pf-coach" aria-live="polite" hidden></p>
     <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>
@@ -229,7 +231,7 @@
       </div>
       <i class="plan-prog" aria-hidden="true"></i>
       <div class="callout">
-        <p id="watch" class="watch" data-tone="ok"><span class="watch-k">Watch</span> <span id="watch-text">All clear</span></p>
+        <p id="watch" class="watch" data-tone="ok"><span class="watch-k">Check</span> <span id="watch-text">All clear</span></p>
         <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
       </div>
       <canvas id="plan-strip" aria-label="Workout steps with your effort traced over them"></canvas>

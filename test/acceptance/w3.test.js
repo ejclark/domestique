@@ -131,8 +131,8 @@ test('Q10 "It says Start without power. Why, and what do I do?" (F-41) The butto
   // watts arrive: the button turns into plain Start ride
   assert.equal(readiness({ hr: 'live', power: 'live', speed: 'off' }).start, 'Start ride');
   const s = startScreen({ hr: 'live', power: 'quiet', profile: 'new' }).screen;
-  // F-48: what the ride coaches by comes first on the button's note, then the fix
-  assert.match(s, /\[button: Start without power · Coaches by heart rate: 145–160 bpm\. Pedals asleep[^\]]*spin the cranks/i);
+  // F-48: what the ride coaches by sits on its own line by the sensors; the button gives the fix
+  assert.match(s, /\[button: Start without power · Pedals asleep[^\]]*spin the cranks/i);
 });
 
 test('Q11 "Are 200 W and 190 mine?" (F-25) A short guess note sits beside Start, with a way to set them', () => {

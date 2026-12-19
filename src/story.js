@@ -165,8 +165,22 @@ export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
   });
 }
 
+/** A finished interval's verdict in the head's words. */
+export const HEAD_WORD = { ok: 'on target', low: 'just under', high: 'just over', under: 'under target', over: 'over target', hot: 'too hard' };
+
+/** "1", "1 and 2", "1, 2 and 3". @param {string[]} a */
+const andList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+/** An interval's number from its name ("Interval 2 of 3"), or its place among the work steps. */
+const repNo = (r, i) => r.name?.match(/^Interval (\d+)/)?.[1] ?? String(i + 1);
+
 /**
- * One line for the card's head: "2 of 3 intervals on target".
+ * One line for the card's head, said like a person (heuristic review H28:
+ * "0 of 1 finished on target · 1 just under · 2 to go" read as machine
+ * output, every round): each finished interval by how it went, grouped in
+ * ride order, then how many are left. "Interval 1 just under; 2 to go",
+ * "Intervals 1 and 3 on target, interval 2 just over". Past three in one
+ * group it counts ("4 intervals on target"): a long list is read, not glanced.
+ * Near misses keep their own words, never folded into "on target" (live-12).
  * @param {ReturnType<typeof storyRows>} rows
  */
 export function storyHead(rows) {
@@ -177,13 +191,39 @@ export function storyHead(rows) {
   const work = rows.filter((r) => r.kind === 'work');
   const done = work.filter((r) => r.state === 'done');
   if (!done.length) return `${work.length} interval${work.length === 1 ? '' : 's'} planned`;
-  const ok = done.filter((r) => r.verdict === 'ok').length;
-  // near misses are named, not folded into "on target" (live-12)
-  const near = done.filter((r) => NEAR[r.verdict]);
-  const sides = new Set(near.map((r) => r.verdict));
-  const close = near.length ? ` \u00b7 ${near.length} ${sides.size === 1 ? NEAR[[...sides][0]] : 'just off'}` : '';
+  const groups = new Map();
+  done.forEach((r) => {
+    const w = HEAD_WORD[r.verdict] ?? 'done';
+    groups.set(w, [...(groups.get(w) ?? []), repNo(r, work.indexOf(r))]);
+  });
+  const said = [...groups].map(([w, nos]) => (nos.length > 3 ? `${nos.length} intervals ${w}` : `${nos.length > 1 ? 'intervals' : 'interval'} ${andList(nos)} ${w}`)).join(', ');
   const left = work.length - done.length;
-  return `${ok} of ${done.length} finished on target${close}${left ? ` \u00b7 ${left} to go` : ''}`;
+  return `${said[0].toUpperCase()}${said.slice(1)}${left ? `; ${left} to go` : ''}`;
+}
+
+/** The mark over each finished interval on the chart, by its verdict. */
+const MARK = { ok: '\u2713', low: '\u25BC', high: '\u25B2', under: '!', over: '!', hot: '!' };
+
+/**
+ * The chart key's words for the marks over the chart (H28: "1 ! 2 3" with no
+ * key): the interval numbers, then each mark the chart shows, in words.
+ * "!" says which side when only one side is shown, else "well off target".
+ * '' on a free ride (no intervals, no marks).
+ * @param {ReturnType<typeof storyRows>} rows
+ */
+export function chartMarks(rows) {
+  const work = rows.filter((r) => r.kind === 'work');
+  if (!work.length) return '';
+  const nos = work.map((r, i) => repNo(r, i)).join(' ');
+  const vs = new Set(work.filter((r) => r.state === 'done' && r.verdict).map((r) => r.verdict));
+  const far = ['under', 'over', 'hot'].filter((v) => vs.has(v));
+  const keys = [
+    vs.has('ok') && `${MARK.ok} on target`,
+    vs.has('low') && `${MARK.low} just under`,
+    vs.has('high') && `${MARK.high} just over`,
+    far.length && `! ${far.length > 1 ? 'well off target' : HEAD_WORD[far[0]]}`,
+  ].filter(Boolean);
+  return [`${nos} on the chart: intervals`, ...keys].join(' \u00b7 ');
 }
 
 /** A free ride's story comes in ten-minute blocks. */
@@ -267,7 +307,7 @@ export function rideSvg(rows, ftp, maxHr) {
   if (maxHr) parts.push(line(2, hy, 'hr'));
   // each interval's number over its stretch, with its verdict once it's done
   for (const r of rows.filter((q) => q.kind === 'work')) {
-    const mark = r.state === 'done' ? (r.verdict === 'ok' ? ' \u2713' : r.verdict === 'low' ? ' \u25BC' : r.verdict === 'high' ? ' \u25B2' : ' !') : '';
+    const mark = r.state === 'done' && MARK[r.verdict] ? ` ${MARK[r.verdict]}` : '';
     parts.push(`<text class="sl-rep" data-v="${r.state === 'done' ? r.verdict : ''}" x="${f(x(r.t0 + r.ms / 2))}" y="${P[0] + 11}" text-anchor="middle">${r.name.replace(/Interval (\d+) of \d+/, '$1')}${mark}</text>`);
   }
   if (now) parts.push(`<line class="sl-now" x1="${f(x(now.t0 + now.ms - now.left))}" x2="${f(x(now.t0 + now.ms - now.left))}" y1="${P[0]}" y2="${HRL[1]}"/>`);
@@ -337,7 +377,7 @@ export function storyHtml(rows, ftp, maxHr = 0) {
   const free = rows[0]?.kind === 'free';
   return `<header class="sy-head"><span class="sy-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="sy-sum">${storyHead(rows)}</span></header>`
     + rideSvg(rows, ftp, maxHr)
-    + `<p class="sy-key">${free ? '' : '<span><i class="sy-box-k"></i>target</span>'}<span><i class="sy-line-k"></i>you</span><span><i class="sy-zone-k"></i>zones (the one you're in is lit)</span><span><i class="sy-ftp-k"></i>FTP ${ftp} W</span></p>`
+    + `<p class="sy-key">${free ? '' : '<span><i class="sy-box-k"></i>target</span>'}<span><i class="sy-line-k"></i>you</span><span><i class="sy-zone-k"></i>zones (the one you're in is lit)</span><span><i class="sy-ftp-k"></i>FTP ${ftp} W</span>${chartMarks(rows) ? `<span>${chartMarks(rows)}</span>` : ''}</p>`
     + `<ol class="sy-list">${feed(rows).map((r) => (r === DIVIDER ? '<li class="sy-div">Still to come</li>' : row(r))).join('')}</ol>`;
 }
 

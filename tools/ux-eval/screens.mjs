@@ -27,7 +27,7 @@ import { PLANS, planSec } from '../../src/plan.js';
 import { statusCue } from '../../src/cue.js';
 import { RideStats } from '../../src/metrics.js';
 import { renderInstructions } from '../../src/instructions.js';
-import { watchItems, lossLine, fallbackTarget, recentAvg, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
+import { watchItems, watchText, lossLine, fallbackTarget, recentAvg, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
 import { SILENT_MS } from '../../src/sensors.js';
 import { shownZone } from '../../src/ride-state.js';
 import { TraceView } from '../../src/trace.js';
@@ -182,13 +182,14 @@ export function liveScreen(o) {
     const zone = shownZone(phase, coach.settling, coach.zoneOf(v));
     const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase, lost: lostNow(at), planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback });
     const txt = (id) => htmlToText(String(el(id).textContent || el(id).innerHTML || ''));
-    const watch = items.length ? items[0].text + (items.length > 1 ? `  +${items.length - 1}` : '') : 'All clear';
+    const watch = watchText(items);
     const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
     const out = [
       `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: ${dots}`,
       // the plan's own target, small under the do line while heart rate near max puts it on hold (F-46)
       `[Workout panel] ${txt('plan-step')}   ${txt('plan-do')}   ${txt('plan-left')}${txt('plan-was') ? `\n  (small, under it) ${txt('plan-was')}` : ''}`,
-      `Watch: ${watch}`,
+      // the status line under its label (index.html .watch-k, H26: "Watch" read as a smartwatch)
+      `Check: ${watch}`,
       txt('plan-next') && `Next: ${txt('plan-next')}`,
       txt('level-chip') && `Plan note: ${txt('level-chip')}`,
       '[Main panel]',
@@ -342,9 +343,10 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
     const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value} — ${v.hint}]`;
   });
-  // the Start button says what the ride will coach by, as preflight.js paint does from Settings (F-48)
-  const coachBy = preflight.coachByLine ? preflight.coachByLine({ mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
-  const ready = preflight.readiness(states, { coachBy, mode: 'hr' });
+  // what the ride will coach by, on its own line under the Preflight head, as preflight.js paint fills it
+  // from Settings (F-48); hidden (empty) unless the coached sensor reads and another one needed doesn't
+  const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
+  const ready = preflight.readiness(states);
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
   const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
   const feel = (pl) => (steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
@@ -355,7 +357,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
     `[button: ${ready.start}]`,
     `${preflight.guessNote?.(numbers) ?? ''} [button: Set my numbers]`,
   ];
-  const sensors = [`Preflight   ${ready.summary}`, ...rows];
+  const sensors = [`Preflight   ${ready.summary}`, coachNote, ...rows].filter(Boolean);
   const workouts = ['Workout', ...cards, key];
   const parts = at === 'ride' ? [...ride, ...sensors, ...workouts, practice] : [practice, ...sensors, ...workouts, ...ride];
   return { screen: ['[Start screen]', head, ...parts, FOLDS].join('\n') };

@@ -293,6 +293,25 @@ export function spotlightSpeech(items, mem, t, live, snap, say) {
 /** A fresh memory for spotlightSpeech. */
 export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {} });
 
+/**
+ * The status line's words: the top item whole, then any others by name
+ * (heuristic review H26: a bare "+1" told the rider there was more without
+ * saying what). Each other item is named by its words before a colon, first
+ * letter lowered: "Heart rate over your band · also heart rate drifting 6.2%".
+ * @param {ReturnType<typeof watchItems>} items
+ * @param {string} [idle] what the line says when nothing needs watching
+ */
+export function watchText(items, idle = 'All clear') {
+  if (!items.length) return idle || 'All clear';
+  const name = (i) => {
+    const t = i.text.split(':')[0];
+    return t[0].toLowerCase() + t.slice(1);
+  };
+  const rest = items.slice(1).map(name);
+  const also = rest.length < 2 ? rest.join('') : `${rest.slice(0, -1).join(', ')} and ${rest[rest.length - 1]}`;
+  return items[0].text + (also ? ` \u00b7 also ${also}` : '');
+}
+
 let lit = [];
 let lastTop = null;
 const mem = speechMemory();
@@ -323,7 +342,7 @@ export function showSpotlight(items, coachSpoke = false, idle = 'All clear', voi
   const top = items[0];
   watch.dataset.tone = top ? top.tone : 'ok';
   watch.dataset.act = String(Boolean(top?.act));
-  const text = top ? top.text + (items.length > 1 ? `  +${items.length - 1}` : '') : idle || 'All clear';
+  const text = watchText(items, idle);
   const wt = $('watch-text');
   if (wt && wt.textContent !== text) wt.textContent = text;
   if (top && (top.key !== lastTop || coachSpoke)) {

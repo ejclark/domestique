@@ -47,7 +47,7 @@ test('the head counts intervals on target once one is done', async () => {
     { kind: 'work', state: 'done', verdict: 'under' },
     { kind: 'work', state: 'now', verdict: 'ok' },
   ];
-  assert.equal(storyHead(rows), '1 of 2 finished on target \u00b7 1 to go');
+  assert.equal(storyHead(rows), 'Interval 1 on target, interval 2 under target; 1 to go');
 });
 
 test('a target the coach moved says so in its row', async () => {
