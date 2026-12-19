@@ -10,12 +10,14 @@
  * (supersets: about 37% less time, similar gains). An odd last item runs
  * as straight sets.
  */
-import { EXERCISES, RIR, stepFor } from './library.js';
+import { EXERCISES, RIR, atOrBelow } from './library.js';
 
-/** Seconds. SET_SEC is our estimate of one set of 8 to 12 reps (a design number, not a sourced one). */
-export const TIMING = { SET_SEC: 40, REST_STRAIGHT: 90, MOVE: 15, ROUND_REST: 75, WARM_REST: 45 };
-
-const roundDown = (w, step) => (step > 0 ? Math.max(step, Math.floor(w / step) * step) : w);
+/**
+ * Seconds. SET_SEC (one set of 8 to 12 reps) and SETUP (dial the dumbbells,
+ * load the bar, move to the next pair) are our design estimates for the
+ * minutes shown, not sourced numbers.
+ */
+export const TIMING = { SET_SEC: 40, REST_STRAIGHT: 90, MOVE: 15, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
 
 /** One step's fields from a workout item. */
 function workStep(it, set, kit) {
@@ -23,18 +25,18 @@ function workStep(it, set, kit) {
   return {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
-    rir: RIR[ex.kind], guess: Boolean(it.guess), step: stepFor(ex, kit),
+    rir: RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
   };
 }
 
 /** Two light warm-up sets of the first lift, if it takes a weight (warm-up: a short specific warm-up). */
 function warmups(it, kit) {
   const ex = EXERCISES[it?.ex];
-  if (!ex || ex.load === 'body' || !it.weight) return [];
-  const step = stepFor(ex, kit);
+  if (!ex || ex.load === 'body' || ex.load === 'band' || !it.weight) return [];
+  const side = Boolean(ex.side);
   return [
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, set: 1, of: 2, reps: 8, weight: roundDown(it.weight * 0.5, step), restSec: TIMING.WARM_REST },
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, set: 2, of: 2, reps: 5, weight: roundDown(it.weight * 0.75, step), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 1, of: 2, reps: 8, weight: atOrBelow(ex, kit, it.weight * 0.5), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 2, of: 2, reps: 5, weight: atOrBelow(ex, kit, it.weight * 0.75), restSec: TIMING.WARM_REST },
   ];
 }
 
@@ -68,8 +70,23 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
   return steps;
 }
 
-/** Estimated seconds for a list of steps. */
-export const estimateSec = (steps) => steps.reduce((t, s) => t + TIMING.SET_SEC + s.restSec, 0);
+/** Estimated seconds for a list of steps: sets, rests, and a setup each time a new lift or pair starts. */
+export function estimateSec(steps) {
+  let t = 0;
+  const seen = new Set();
+  steps.forEach((s, k) => {
+    t += TIMING.SET_SEC + s.restSec;
+    if (k > 0 && !seen.has(s.ex) && s.pair !== 'B') t += TIMING.SETUP;
+    seen.add(s.ex);
+  });
+  return t;
+}
+
+/** Rest words for one group of the plan, as the week list shows them. */
+export function restText(group, superset) {
+  if (group.length === 2 && superset) return `rest ${TIMING.MOVE} s between, ${TIMING.ROUND_REST} s after each pair`;
+  return `rest ${TIMING.REST_STRAIGHT} s between sets`;
+}
 
 /** Working sets in a list of steps (warm-ups don't count). */
 export const workSets = (steps) => steps.filter((s) => s.kind === 'work').length;

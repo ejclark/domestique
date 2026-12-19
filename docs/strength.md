@@ -1,70 +1,108 @@
-# Coach between sets (strength, explore)
+# Strength program and coach between sets (explore)
 
-A first voice coach for home free-weight workouts, as its own page:
-https://ejclark.github.io/domestique/strength.html (not linked from the ride
-app, which stays demo-safe). Phase: explore. Built from the domain brief
-`strength-home.md` (ideas S1 between-sets loop, S2 double progression, S4
-supersets as the time saver).
+A structured program for home free weights, with a voice coach for the
+rests, as its own page: https://ejclark.github.io/domestique/strength.html
+(not linked from the ride app, which stays demo-safe). Phase: explore.
+Built from the domain brief `strength-home.md` (section 3, the time-maxed
+week; ideas S1 between-sets loop, S2 double progression, S3 weekly sets,
+S4 short day).
 
-## The loop
-1. **Pick** Full body A, Full body B or Short day. Each card shows minutes
-   for the current order; the superset switch shows the minutes it saves.
-   Edit workout (sets, rep range, target reps, weight, add or remove lifts)
-   and Equipment (dumbbells, heaviest dumbbell, step, barbell and its step,
-   bench, pull-up bar) are kept on the phone. Lifts the kit can't do swap
-   along an alt chain (no bench: floor press; no bar: one-arm row).
-2. **Set**: huge lift name, reps × weight (what the number means: each hand,
-   one dumbbell, on the bar), how close to failure, one Done button half the
-   screen tall. First-time weights say they're a guess.
-3. **Rest**: huge countdown, the next set's target, a one-tap "reps left in
-   the tank" row (0 to 4+) and a reps/weight fix for the set just logged.
-   Voice: "Rest 90 seconds. How many reps were left in the tank?", "30
-   seconds", at 10 s "Next: Goblet squat, Set 2 of 3, 10 reps at 35 pounds",
-   chimes at 3-2-1, "Go". A superset's 15 s move names the next lift at once.
-4. **Summary**: minutes, sets, reps, and per lift what happens next time
-   (up a step, hold with the reason, or at the heaviest dumbbell: more reps
-   or slower lowering). Saved on the phone; the workout's weights move on.
-5. **Show me**: a 1-minute made-up superset that runs itself (squat goes up,
-   row holds). Nothing saved.
+The need it answers: "structure in what lifts to do, how many reps". The
+start screen is the program, and today's workout reads as a plain list you
+can follow without starting the coach.
 
-Hands-free (optional): Chrome's speech recognition takes "done", a number
-for reps left, "skip", "more time".
+## The kit it is built for
+Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb
+steps to 25 then 5 lb), light dumbbells (3, 5, 8 lb), an EZ curl bar with one
+pair each of 45, 25, 10, 5, 2.5 lb plates (bar weight 20 lb is an estimate:
+weigh yours and set it in Equipment), an adjustable bench with a plate-loaded
+leg attachment (leg extension; leg curl and a preacher pad are "if yours has
+it" boxes, off by default), two bands. No rack, so bar lifts start from the
+floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
+Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
+
+## The program
+- **Days a week** is a setting: 3 full-body days (default, about 36 min each
+  with supersets), 2 full-body days (about 44 min), or 4 days upper/lower
+  (27 to 41 min). Answering "how many days" only changes the setting.
+- **Each day**: antagonist supersets, main lifts first (e.g. Day A: rear-foot-
+  elevated split squat with one-arm row; dumbbell bench with EZ-bar RDL; leg
+  extension with EZ-bar curl; lateral raise with band pull-apart). Sets x rep
+  range, a target rep, the starting weight (a guess until set 1), and how to
+  load the EZ bar ("bar + 25 + 5 + 2.5 a side").
+- **Weekly sets**: about 10 hard sets per muscle (3 days: quads 14,
+  hamstrings 11, glutes 21, chest 9, back 9, side delts 8, rear delts 9,
+  biceps 11, triceps 10), counting an indirect set (rows for biceps) as half.
+- **Legs with a 52.5 lb cap**: split squats on the bench, EZ-bar RDL and hip
+  thrust (the bar loads to about 195 lb), leg extension, single-leg RDL,
+  reverse lunges.
+- **Variety**: main lifts stay; one accessory per muscle swaps every 5 weeks
+  (curl ↔ incline curl, hammer ↔ reverse or preacher curl, lateral ↔
+  lean-away raise, skull crusher ↔ close-grip press, triceps extension ↔
+  kickback, face pull ↔ rear-delt fly).
+- **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
+  says why (keeping the training holds the muscle while food does the
+  leaning). No food numbers here.
+- **Short on time**: a 25-minute switch keeps the first two pairs (main
+  lifts), names what it skipped, and fits the window.
+- **This week**: the split's days with suggested weekdays (Mon/Wed/Fri for 3),
+  done marks, and "next up" after the last session. "I did Day A without the
+  coach" marks it done without logging numbers.
+
+## Progression (double progression)
+When every set reaches the top of the range at the planned effort (big lifts
+1 to 3 reps in reserve, small lifts 0 to 1), use the next real setting and go
+back to the bottom; otherwise same weight, one more rep. The EZ bar climbs by
+plate pairs and skips totals one plate of each size can't make (60 and 65 lb;
+a second pair of 10s would fill that gap).
+
+**The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
+is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
+harder version (dumbbell presses → EZ-bar floor press or press, rows → EZ-bar
+row, split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
+EZ-bar RDL) at a guessed start → with no harder version, one more set (to 5).
+Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
+(`store.lifts`), so they carry to every day the lift appears.
+
+## The coach (unchanged loop)
+Set (huge lift name, reps each side × weight, effort, one Done button), rest
+(huge countdown, next set, one-tap reps-in-reserve row, reps/weight fix where
+weight − and + move to the real setting), summary (per lift: up, hold with the
+reason, or the ceiling rung), Show me (a 1-minute made-up workout).
+Hands-free in Chrome: "done", a number, "skip", "more time".
 
 ## Rules and sources
-`src/strength/sources.js` (same shape as `src/sources.js`, kept separate so
-this stream doesn't edit the ride coach's file). `test/strength/sources.test.js`
-checks every cue has a source. In short: 8-12 reps (time-efficient); stop
-1-3 short on compounds, 0-1 on isolation (failure-proximity); 90 s straight
-rests (rest-interval); supersets about a third shorter (supersets);
-double progression is standard practice, labelled so (double-progression);
-a missing reps-in-reserve answer doesn't block a raise because the guess is
-noisy (rir-accuracy). Set length (40 s) is a design estimate for the time
-shown on cards, not a sourced number.
+`src/strength/sources.js` (same shape as `src/sources.js`). Every cue names a
+source; `test/strength/sources.test.js` checks each module's header cites its
+ids. New in the program: weekly sets and half credit (dose-response), planned
+variation (exercise-variation), the lean phase (recomposition), short day
+(time-efficient), and the kit facts: dumbbell settings, leg attachment, EZ
+bar weight. Starting weights, set length (40 s) and setup (60 s per new lift
+or pair) are design estimates, labelled so.
 
 ## Code
-Pure logic, unit-tested: `library.js` (exercises, kit, templates, swaps),
-`planner.js` (order, rests, estimates), `session.js` (state machine on an
-injected clock), `progression.js`, `words.js`, `summary.js`, `store.js`
-(localStorage), `heard.js`, `demo.js`, `render.js` (view models + text),
-`batch.js` (screen states for blind lifters). DOM: `main.js` only; reuses
-`voice.js`, `haptics.js`, `wake.js` read-only.
+Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
+swaps), `program.js` (days, splits, rotation, weekly sets, short day,
+next day), `planner.js` (order, rests, estimates), `session.js`,
+`progression.js` (double progression + ceiling ladder, per-lift updates),
+`words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`render.js` (program view, live, summary + text), `batch.js` (screens for
+blind lifters). DOM: `main.js` only; reuses `voice.js`, `haptics.js`,
+`wake.js` read-only.
 
 ```sh
 node --test test/strength/*.test.js test/acceptance/strength.test.js
-node tools/mutate/run.mjs src/strength/session.js test/strength/session.test.js test/strength/demo.test.js
-node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens()))"
+node tools/mutate/run.mjs src/strength/progression.js test/strength/progression.test.js
+node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens().pick))"
 ```
-`test/strength/page.test.js` drives `main.js` against a stand-in document
-built from strength.html's ids (no browser here), with Node's mock clock.
 
 ## Known gaps (explore)
-- `npm run audit` covers the ride page only; this page isn't audited.
-  `npm run e2e` and the deploy smoke don't open it either.
-- The build stamp (`build-site.sh`) only rewrites top-level `src/*.js`, so
-  `src/strength/*.js` ship unstamped. The page registers the network-first
-  service worker to keep a deploy from mixing old and new modules; a first
-  visit right after a deploy could still mix them.
-- Not built yet: weekly sets per muscle (S3), Garmin round trip (S7),
-  drop sets, "I have N minutes" resizing, pause, past-session list beyond
-  the last line. Speech recognition reliability in a noisy room is untested.
-- Day/night follows the phone's setting only (no clock tap as on the ride page).
+- `npm run audit`, `npm run e2e` and the deploy smoke don't open this page.
+- `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
+  the network-first service worker.
+- Starting weights are guesses for a lifter who already trains; the first
+  session fixes them. No "how did set 1 feel" auto-adjust yet.
+- Marking a day done without the coach logs no numbers, so nothing moves up
+  from it; Edit weights is the manual path.
+- Not built: Garmin round trip (S7), drop sets, a past-session list, a
+  per-muscle bar chart (weekly sets is one line of numbers).

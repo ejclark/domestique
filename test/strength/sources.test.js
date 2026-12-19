@@ -19,7 +19,12 @@ test('every source in the list is used by some cue', () => {
 
 test('each strength module that states a rule names its source id in its header', () => {
   const dir = new URL('../../src/strength/', import.meta.url);
-  const need = { 'progression.js': ['double-progression', 'rir-accuracy', 'maxed-load'], 'planner.js': ['rest-interval', 'supersets', 'warm-up'] };
+  const need = {
+    'progression.js': ['double-progression', 'rir-accuracy', 'maxed-load', 'harder-variant', 'add-set'],
+    'planner.js': ['rest-interval', 'supersets', 'warm-up'],
+    'program.js': ['weekly-sets', 'indirect-half', 'frequency', 'superset-pairs', 'variation', 'lean-phase', 'short-day'],
+    'library.js': ['dumbbell-steps', 'ez-bar-weight', 'leg-attachment'],
+  };
   for (const f of readdirSync(dir)) {
     for (const id of need[f] ?? []) assert.match(readFileSync(new URL(f, dir), 'utf8'), new RegExp(id), `${f} cites ${id}`);
   }

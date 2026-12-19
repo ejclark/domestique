@@ -1,23 +1,24 @@
 /**
- * Coach between sets: the page. Thin DOM over the pure modules: the picker
- * (render.pickView), the live loop (session.js on the real clock, words.js
- * for what is said), the summary (summary.js), saved with store.js.
- * Voice and chimes reuse the ride coach's speaker (voice.js), buzzes reuse
- * haptics.js, the screen stays awake with wake.js.
+ * The strength page. Thin DOM over the pure modules: the program screen
+ * (render.programView: settings, this week, today's plain list), the live
+ * loop (session.js on the real clock, words.js for what is said), the
+ * summary (summary.js), saved with store.js. Voice and chimes reuse the
+ * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
+ * stays awake with wake.js.
  */
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
-import { TEMPLATES, EXERCISES, fitKit, available, stepFor } from './library.js';
+import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { Session } from './session.js';
 import { speechFor, finishLine } from './words.js';
 import { summarize } from './summary.js';
-import { nextForWorkout, applyNext } from './progression.js';
+import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { parseHeard } from './heard.js';
-import { pickView, liveView, summaryView } from './render.js';
+import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,90 +30,122 @@ const el = (tag, props = {}, ...kids) => {
 const store = new StrengthStore(localStorage);
 const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 
-let run = null; // { session, workout, kit, demo, driver, timer }
+let run = null; // { session, workout, kit, demo, driver, timer, dayId }
 let recog = null;
+let vm = null;
 
-const current = () => fitKit(store.workout(store.data.pick), store.kit);
+const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
-/* ---------- picker ---------- */
-
-function drawPick() {
-  const workouts = Object.keys(TEMPLATES).map((id) => fitKit(store.workout(id), store.kit));
-  const vm = pickView({ workouts, pick: store.data.pick, superset: store.data.superset, kit: store.kit });
-  $('cards').replaceChildren(...vm.cards.map((c) => {
-    const b = el('button', { type: 'button' }, el('span', { className: 'name', textContent: c.name }), el('span', { className: 'meta', textContent: `about ${c.minutes} min · ${c.sets} sets` }), el('span', { className: 'blurb', textContent: c.blurb }));
+/** A row of radio-style buttons. */
+function seg(host, items, onPick) {
+  host.replaceChildren(...items.map((it) => {
+    const b = el('button', { type: 'button', textContent: it.label });
     b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(c.on));
-    b.addEventListener('click', () => { store.setPrefs({ pick: c.id }); drawPick(); });
+    b.setAttribute('aria-checked', String(it.on));
+    b.addEventListener('click', () => onPick(it.value));
     return b;
   }));
+}
+
+/* ---------- program ---------- */
+
+function drawPick() {
+  vm = view();
+  $('kit-line').textContent = vm.kitLine;
+  seg($('days'), vm.daysOptions.map((d) => ({ label: d.label, on: d.on, value: d.n })), (n) => { store.setPrefs({ days: n }); drawPick(); });
+  seg($('phase'), vm.phases.map((p) => ({ label: p.name, on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); drawPick(); });
+  $('phase-line').textContent = vm.phaseLine;
+  $('week-line').textContent = vm.weekLine;
+  $('week').replaceChildren(...vm.week.map((d) => {
+    const b = el('button', { type: 'button' },
+      el('span', { className: 'when', textContent: d.when }),
+      el('span', { className: 'name', textContent: d.name }),
+      el('span', { className: 'blurb', textContent: d.done ? 'done ✓' : d.today ? 'next up' : d.focus }));
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(d.on));
+    if (d.done) b.classList.add('is-done');
+    b.addEventListener('click', () => { store.setPrefs({ pick: d.id }); drawPick(); });
+    return b;
+  }));
+  $('suggest').textContent = vm.suggest;
+  $('today-title').textContent = vm.today.title;
+  $('today-meta').textContent = vm.today.meta;
+  $('dropped').textContent = vm.today.dropped;
+  $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
+    el('div', { className: 'group', textContent: `${g.label} · ${g.rest}` }),
+    ...g.lifts.map((l) => el('div', { className: 'lift-row' },
+      el('span', { className: 'ptag', textContent: l.tag }),
+      el('div', {}, el('b', { textContent: l.name }), el('div', { className: 'line', textContent: l.line }), l.note ? el('div', { className: 'note', textContent: l.note }) : null))))));
+  $('effort').textContent = vm.effort;
+  $('short').checked = vm.short;
+  $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;
   $('superset-line').textContent = vm.supersetLine;
-  $('lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.line}`, l.note ? el('div', { className: 'note', textContent: l.note }) : null)));
   $('start').textContent = vm.start;
-  $('show').textContent = vm.show;
+  $('mark').textContent = vm.markDone;
+  $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
+  $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${last.name}, ${new Date(last.at).toLocaleDateString()}, ${last.setsDone} sets in ${last.minutes} min.` : '';
+  $('last').textContent = last ? `Last: ${last.name}, ${new Date(last.at).toLocaleDateString()}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
   drawEdit();
   drawKit();
 }
 
 function drawEdit() {
-  const w = current();
-  const rows = w.items.map((it, k) => {
+  const w = vm.workout;
+  const rows = w.items.map((it) => {
     const ex = EXERCISES[it.ex];
     const num = (field, label, attrs = {}) => {
-      const input = el('input', { type: 'number', inputMode: 'numeric', value: it[field], min: 0, ...attrs });
+      const input = el('input', { type: 'number', inputMode: 'decimal', value: it[field], min: 0, ...attrs });
       input.addEventListener('change', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
-        const items = w.items.map((x, j) => (j === k ? { ...x, [field]: v, ...(field === 'weight' ? { guess: false } : {}) } : x));
-        store.setWorkout({ ...w, items });
+        store.setLifts({ [it.ex]: { [field]: v, ...(field === 'weight' ? { guess: false } : {}) } });
         drawPick();
       });
       return el('label', {}, label, input);
     };
-    const remove = el('button', { type: 'button', className: 'ghost', textContent: 'Remove' });
-    remove.addEventListener('click', () => { store.setWorkout({ ...w, items: w.items.filter((_, j) => j !== k) }); drawPick(); });
     return el('div', { className: 'edit-row' },
-      el('div', { className: 'ename' }, el('span', { textContent: `${k + 1}. ${ex.name}` }), remove),
-      num('sets', 'Sets', { min: 1, max: 8 }), num('reps', 'Target reps', { min: 1 }),
-      num('low', 'Range from', { min: 1 }), num('high', 'to', { min: 1 }),
-      ex.load === 'body' ? null : num('weight', 'Weight (lb)', { step: stepFor(ex, store.kit) || 1 }));
+      el('div', { className: 'ename' }, el('span', { textContent: ex.name })),
+      num('reps', 'Target reps', { min: 1 }),
+      ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 }));
   });
-  const add = el('select', { ariaLabel: 'Add a lift' }, el('option', { value: '', textContent: 'Add a lift…' }), ...available(store.kit).map((ex) => el('option', { value: ex.id, textContent: ex.name })));
-  add.addEventListener('change', () => {
-    if (!add.value) return;
-    const ex = EXERCISES[add.value];
-    store.setWorkout({ ...w, items: [...w.items, { ex: ex.id, sets: 3, low: 8, high: 12, reps: 10, weight: ex.load === 'body' ? 0 : ex.load === 'bar' ? 45 : 20, guess: true }] });
-    drawPick();
-  });
-  const reset = el('button', { type: 'button', className: 'ghost', textContent: 'Back to the template' });
-  reset.addEventListener('click', () => { store.resetWorkout(w.id); drawPick(); });
-  $('edit-body').replaceChildren(el('p', { className: 'sub', textContent: 'With supersets on, lifts pair up in order: 1 with 2, 3 with 4. Push with pull keeps reps up.' }), ...rows, el('div', { className: 'edit-row' }, add, reset));
+  const reset = el('button', { type: 'button', className: 'ghost', textContent: 'Back to the starting guesses for this day' });
+  reset.addEventListener('click', () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
+  $('edit-body').replaceChildren(el('p', { className: 'sub', textContent: 'A lift keeps its numbers on every day it appears. The coach moves them on after each session.' }), ...rows, el('div', { className: 'edit-row' }, reset));
 }
 
 function drawKit() {
-  for (const input of document.querySelectorAll('[data-kit]')) {
-    const k = input.dataset.kit;
-    if (input.type === 'checkbox') input.checked = Boolean(store.kit[k]);
-    else input.value = store.kit[k];
-  }
+  $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
+    const input = el('input', { type: 'checkbox', checked: Boolean(store.kit[k]) });
+    input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
+    return el('label', {}, input, ` ${label}`);
+  }));
+  for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
+}
+
+function markDone() {
+  const w = vm.workout;
+  store.addSession({ dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0 });
+  store.setPrefs({ pick: null });
+  drawPick();
 }
 
 function wirePick() {
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
+  $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
   for (const input of document.querySelectorAll('[data-kit]')) {
     input.addEventListener('change', () => {
-      const v = input.type === 'checkbox' ? input.checked : Number(input.value);
-      if (input.type !== 'checkbox' && !(v > 0)) return drawKit();
+      const v = Number(input.value);
+      if (!(v > 0)) return drawKit();
       store.setKit({ [input.dataset.kit]: v });
       drawPick();
     });
   }
   $('listen').checked = store.data.listen === true;
-  $('listen').addEventListener('change', (e) => { store.data.listen = e.target.checked; store.save(); });
+  $('listen').addEventListener('change', (e) => store.setPrefs({ listen: e.target.checked }));
   $('start').addEventListener('click', () => begin(false));
+  $('mark').addEventListener('click', markDone);
   $('show').addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
     const used = Object.entries(STRENGTH_CUES).filter(([, v]) => v === id).map(([c]) => c.replace(/-/g, ' ')).join(', ');
@@ -141,10 +174,10 @@ function begin(demo) {
     run = { demo: true, driver, session: driver.session, workout: DEMO_WORKOUT, kit: DEMO_KIT };
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
   } else {
-    const workout = current();
+    const workout = vm.workout;
     const kit = store.kit;
     const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
-    run = { demo: false, session, workout, kit };
+    run = { demo: false, session, workout, kit, dayId: vm.today.id };
     speaker.retry(`${workout.name}. Here we go.`);
     setTimeout(() => run?.session === session && (play(session.start(Date.now())), draw()), 1800);
   }
@@ -230,8 +263,9 @@ function wireLive() {
       const row = run.session.view(Date.now()).asking;
       if (!row) return;
       const field = b.dataset.adj;
-      const by = Number(b.dataset.by) * (field === 'weight' ? stepFor(EXERCISES[row.ex], run.kit) || 0 : 1);
-      run.session.adjust({ [field]: row[field] + by });
+      const ex = EXERCISES[row.ex];
+      if (field === 'reps') run.session.adjust({ reps: row.reps + Number(b.dataset.by) });
+      else run.session.adjust({ weight: Number(b.dataset.by) > 0 ? nextWeight(ex, run.kit, row.weight) ?? row.weight : prevWeight(ex, run.kit, row.weight) });
       draw();
     });
   }
@@ -240,14 +274,15 @@ function wireLive() {
 
 function end() {
   if (!run) return;
-  const { session, workout, kit, demo } = run;
+  const { session, workout, kit, demo, dayId } = run;
   clearInterval(run.timer);
   stopListening();
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal });
   if (!demo && sum.setsDone > 0) {
-    store.addSession({ name: sum.name, at: sum.at, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })) });
-    store.setWorkout(applyNext(workout, nextForWorkout(workout, session.log, kit)));
+    store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })) });
+    store.setLifts(liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
+    store.setPrefs({ pick: null });
   }
   speaker.say(finishLine(sum), PRIORITY.step);
   run = null;

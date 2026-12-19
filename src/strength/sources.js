@@ -34,6 +34,30 @@ export const STRENGTH_SOURCES = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823',
     note: 'Double progression is standard coaching practice, not a trial-tested protocol: keep a rep range; when every set reaches the top of it at the planned reps in reserve, add the smallest weight step and go back to the bottom. It rests on ACSM 2026 (progressive load, hard sets) and Robinson 2024 (stop a few reps short).',
   },
+  'dose-response': {
+    url: 'https://sportrxiv.org/index.php/server/preprint/view/460',
+    note: 'Pelland et al. 2024 (preprint, 67 studies): muscle growth keeps rising with weekly sets per muscle at a falling rate (about 4 a minimum, about 10 roughly doubling it); counting a set that trains a muscle indirectly as half fit best; frequency barely matters once weekly sets are equal, so it is a scheduling tool.',
+  },
+  'exercise-variation': {
+    url: 'https://pubmed.ncbi.nlm.nih.gov/35438660/',
+    note: 'Kassiano et al. 2022: random, frequent exercise changes can blunt gains; planned variation every few weeks is fine and may help growth in different regions of a muscle.',
+  },
+  recomposition: {
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6370268',
+    note: 'Carbone et al. 2019 review of training in an energy deficit: keeping hard resistance training (with enough protein) preserved, and in one trial gained, lean mass while fat was lost; dropping the training is what loses muscle.',
+  },
+  'dumbbell-steps': {
+    url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
+    note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values).',
+  },
+  'leg-attachment': {
+    url: 'https://repfitness.com/products/leg-extension-leg-curl-bench-attachment',
+    note: 'REP leg extension and leg curl bench attachment: leg extensions, prone leg curls, decline sit-ups; plate-loaded horns with a 2 inch diameter, band pegs; 250 lb total capacity; fits REP Nighthawk benches.',
+  },
+  'ez-bar-weight': {
+    url: 'https://powerliftingtechnique.com/ez-bar-weight/',
+    note: 'An Olympic EZ bar (2 inch sleeves, for plates like 45 and 25 lb) weighs about 16 to 35 lb; a standard one about 10 to 15 lb. We start at 20 lb as an estimate: weigh yours.',
+  },
 };
 
 /** The strength rules a lifter meets, and the source behind each. */
@@ -48,6 +72,16 @@ export const STRENGTH_CUES = {
   progression: 'double-progression',
   'maxed-load': 'time-efficient',
   'weekly-sets': 'acsm-2026',
+  'indirect-half': 'dose-response',
+  frequency: 'dose-response',
+  'add-set': 'dose-response',
+  'harder-variant': 'acsm-2026',
+  variation: 'exercise-variation',
+  'lean-phase': 'recomposition',
+  'short-day': 'time-efficient',
+  'kit-dumbbell-steps': 'dumbbell-steps',
+  'kit-leg-attachment': 'leg-attachment',
+  'kit-ez-bar': 'ez-bar-weight',
 };
 
 /** A rule's source, for a "why" line. @param {keyof typeof STRENGTH_CUES} cue */

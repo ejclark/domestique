@@ -1,0 +1,202 @@
+/**
+ * The program: which lifts on which day, sets x rep range, starting weights,
+ * for the home kit in library.js. It replaces the old generic templates as
+ * the page's default.
+ *
+ * Shape (brief strength-home.md section 3): about 10 hard sets per muscle a
+ * week (weekly-sets), counting a set that trains a muscle indirectly (rows
+ * for biceps) as half (indirect-half); frequency is how the sets fit into
+ * short sessions (frequency). Each day is antagonist supersets, push with
+ * pull (superset-pairs), main lifts first. Days per week is a setting: 3 full-body days is
+ * the default, 2 full-body or 4 upper/lower are the variants, so answering
+ * "how many days" only changes the setting.
+ *
+ * Variety: the main lifts stay all block long so they can climb; one
+ * accessory per muscle swaps every 5 weeks (variation). Phase Build or Lean
+ * out keeps the same lifts and volume (lean-phase); only the line changes.
+ * Short on time: drop the last pairs, keep the main lifts (short-day).
+ */
+import { EXERCISES, fitKit } from './library.js';
+import { estimates } from './planner.js';
+
+/** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
+const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
+
+/** Starting weights are guesses for a lifter who already trains (docs/strength.md); the first session fixes them. */
+export const DAYS = {
+  f3a: { id: 'f3a', name: 'Day A', focus: 'Split squat, bench, row', items: [
+    S('rfe-split-squat', 3, 8, 12, 25), S('row', 3, 8, 12, 40),
+    S('db-bench', 3, 8, 12, 40), S('ez-rdl', 3, 8, 12, 85),
+    S('leg-extension', 3, 12, 15, 20), S('ez-curl', 3, 10, 12, 45),
+    S('lateral-raise', 2, 12, 20, 15), S('band-pull-apart', 2, 15, 20, 1),
+  ] },
+  f3b: { id: 'f3b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
+    S('ez-hip-thrust', 3, 8, 12, 115), S('cs-row', 3, 8, 12, 30),
+    S('incline-press', 3, 8, 12, 35), S('leg-curl', 3, 10, 15, 20),
+    S('goblet-squat', 3, 10, 15, 50), S('seated-ohp', 3, 8, 12, 30),
+    S('skull-crusher', 2, 10, 15, 40), S('face-pull', 2, 15, 20, 1),
+  ] },
+  f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, bar row, bench, arms', items: [
+    S('reverse-lunge', 3, 8, 12, 25), S('ez-row', 3, 8, 12, 85),
+    S('db-bench', 3, 8, 12, 40), S('sl-rdl', 3, 10, 12, 35),
+    S('leg-extension', 2, 15, 20, 20), S('hammer-curl', 3, 10, 12, 25),
+    S('lateral-raise', 3, 12, 20, 15), S('triceps', 2, 10, 15, 35),
+  ] },
+  f2a: { id: 'f2a', name: 'Day A', focus: 'Split squat, bench, row', items: [
+    S('rfe-split-squat', 4, 8, 12, 25), S('row', 4, 8, 12, 40),
+    S('db-bench', 4, 8, 12, 40), S('ez-rdl', 4, 8, 12, 85),
+    S('leg-extension', 3, 12, 15, 20), S('ez-curl', 3, 10, 12, 45),
+    S('lateral-raise', 3, 12, 20, 15), S('triceps', 3, 10, 15, 35),
+  ] },
+  f2b: { id: 'f2b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
+    S('ez-hip-thrust', 4, 8, 12, 115), S('cs-row', 4, 8, 12, 30),
+    S('incline-press', 4, 8, 12, 35), S('leg-curl', 3, 10, 15, 20),
+    S('goblet-squat', 3, 10, 15, 50), S('seated-ohp', 3, 8, 12, 30),
+    S('hammer-curl', 3, 10, 12, 25), S('face-pull', 3, 15, 20, 1),
+  ] },
+  u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, rows, arms', items: [
+    S('db-bench', 4, 8, 12, 40), S('row', 4, 8, 12, 40),
+    S('seated-ohp', 3, 8, 12, 30), S('ez-row', 3, 8, 12, 85),
+    S('ez-curl', 3, 10, 12, 45), S('skull-crusher', 3, 10, 15, 40),
+    S('lateral-raise', 3, 12, 20, 15), S('band-pull-apart', 2, 15, 20, 1),
+  ] },
+  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, bar hinge', items: [
+    S('rfe-split-squat', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 20, { alt: 'sl-rdl' }),
+    S('ez-rdl', 3, 8, 12, 85), S('leg-extension', 3, 12, 15, 20),
+    S('calf-raise', 3, 10, 15, 40),
+  ] },
+  u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, raises, arms', items: [
+    S('incline-press', 4, 8, 12, 35), S('cs-row', 4, 8, 12, 30),
+    S('lateral-raise', 3, 12, 20, 15), S('face-pull', 3, 15, 20, 1),
+    S('hammer-curl', 3, 10, 12, 25), S('triceps', 3, 10, 15, 35),
+  ] },
+  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
+    S('reverse-lunge', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 20),
+    S('ez-hip-thrust', 3, 8, 12, 115), S('leg-extension', 3, 12, 15, 20),
+    S('sl-rdl', 2, 10, 12, 35), S('calf-raise', 3, 10, 15, 40),
+  ] },
+};
+
+/** Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. */
+export const SPLITS = {
+  3: { days: ['f3a', 'f3b', 'f3c'], week: ['Mon', 'Wed', 'Fri'], label: '3 days, full body' },
+  2: { days: ['f2a', 'f2b'], week: ['Mon', 'Thu'], label: '2 days, full body' },
+  4: { days: ['u4a', 'l4a', 'u4b', 'l4b'], week: ['Mon', 'Tue', 'Thu', 'Fri'], label: '4 days, upper and lower' },
+};
+
+export const DEFAULT_DAYS = 3;
+
+/** Weeks per block before the accessories swap (variation: keep lifts 4 to 8 weeks, then swap one per muscle). */
+export const BLOCK_WEEKS = 5;
+
+/** Block 2 accessory swaps: one per muscle; main lifts stay. [lift, starting weight guess]. */
+export const ROTATION = {
+  'ez-curl': ['incline-curl', 20],
+  'hammer-curl': ['ez-reverse-curl', 35],
+  'lateral-raise': ['lean-lateral-raise', 15],
+  'skull-crusher': ['close-press', 35],
+  triceps: ['kickback', 15],
+  'face-pull': ['rear-delt-fly', 8],
+};
+
+/** With a preacher pad, block 2's hammer curl becomes a preacher curl instead. */
+const PREACHER = ['preacher-curl', 40];
+
+/** Build now, Lean out later: same lifts, same sets; one line says why (lean-phase). */
+export const PHASES = {
+  build: { id: 'build', name: 'Build', line: 'Build: push every lift up by the rule below.' },
+  lean: { id: 'lean', name: 'Lean out', line: 'Lean out: same lifts, same sets and reps, keep pushing the weights. Keeping the training is what holds the muscle while food does the leaning.' },
+};
+
+/** Program week (1 on the start day) and where it sits in the 5-week block. */
+export function weekInfo(startAt, now) {
+  const week = Math.max(1, Math.floor((now - startAt) / (7 * 86400000)) + 1);
+  const block = Math.floor((week - 1) / BLOCK_WEEKS) + 1;
+  const inBlock = ((week - 1) % BLOCK_WEEKS) + 1;
+  return { week, block, inBlock, swapWeek: block * BLOCK_WEEKS + 1 };
+}
+
+/** The lift that fills a slot this block. */
+export function rotate(ex, block, kit) {
+  if (block % 2 === 1) return ex;
+  if (ex === 'hammer-curl' && kit.preacher && kit.ezbar) return PREACHER[0];
+  return ROTATION[ex]?.[0] ?? ex;
+}
+
+const rotationStart = (ex, block, kit) => {
+  if (block % 2 === 1) return null;
+  if (ex === 'hammer-curl' && kit.preacher && kit.ezbar) return PREACHER[1];
+  return ROTATION[ex]?.[1] ?? null;
+};
+
+/**
+ * One day as a workout to do: the slot's lift for this block, any lift that
+ * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
+ * (lifts[ex]), then swaps for missing kit.
+ * @param {string} dayId
+ * @param {{kit: object, block?: number, lifts?: Record<string, object>}} o
+ */
+export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
+  const day = DAYS[dayId];
+  const items = day.items.map((slot) => {
+    let ex = rotate(slot.ex, block, kit);
+    let start = rotationStart(slot.ex, block, kit);
+    for (let hops = 0; lifts[ex]?.to && hops < 3; hops++) ex = lifts[ex].to;
+    const mine = lifts[ex];
+    const base = { ...slot, ex, slot: slot.ex };
+    if (start != null && ex !== slot.ex) base.weight = start;
+    if (!mine) return base;
+    const high = Math.max(slot.high, mine.high ?? 0);
+    const sets = slot.sets + (mine.addSets ?? 0);
+    const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
+    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets };
+  });
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, items }, kit);
+}
+
+/** Which day is next: the one after the last session done in this split, else the first. */
+export function nextDay(days, sessions = []) {
+  const order = SPLITS[days].days;
+  const last = sessions.find((s) => order.includes(s.dayId));
+  if (!last) return order[0];
+  return order[(order.indexOf(last.dayId) + 1) % order.length];
+}
+
+/**
+ * Hard sets per muscle in a week of workouts: a set counts 1 for each muscle
+ * the lift trains directly and half for each it trains indirectly (indirect-half).
+ */
+export function weeklySets(workouts) {
+  const out = {};
+  for (const w of workouts) {
+    for (const it of w.items) {
+      const ex = EXERCISES[it.ex];
+      for (const m of ex.muscles) out[m] = (out[m] ?? 0) + it.sets;
+      for (const m of ex.also) out[m] = (out[m] ?? 0) + it.sets / 2;
+    }
+  }
+  return out;
+}
+
+/** The muscles the weekly-sets line reports, in body order. */
+export const MUSCLES = ['quads', 'hamstrings', 'glutes', 'chest', 'back', 'shoulders', 'rear-delts', 'biceps', 'triceps'];
+
+/**
+ * A shorter version of a day for a short window (short-day): drop the last
+ * superset pairs until it fits, then take main lifts to 2 sets if it still
+ * doesn't. Main lifts always stay. Returns what was dropped, for the screen.
+ * @param {{items: object[]}} workout
+ * @param {number} minutes
+ * @param {object} kit
+ */
+export function fitMinutes(workout, minutes, kit) {
+  let items = workout.items.slice();
+  const dropped = [];
+  const fits = (its) => estimates({ items: its }, kit).superset <= minutes;
+  while (items.length > 2 && !fits(items)) {
+    const cut = Math.max(2, items.length - (items.length % 2 ? 1 : 2));
+    dropped.unshift(...items.splice(cut).map((it) => it.ex));
+  }
+  if (!fits(items)) items = items.map((it) => ({ ...it, sets: Math.min(it.sets, 2) }));
+  return { ...workout, items, short: true, dropped };
+}

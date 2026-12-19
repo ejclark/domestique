@@ -1,69 +1,218 @@
 /**
- * The home free-weight exercise list, the equipment a lifter can have, and
- * the starting workouts. Templates follow the brief's sourced pattern
- * (strength-home.md section 3): three antagonist pairs, 3 sets each,
- * 8 to 12 reps, compounds stopped 1 to 3 reps short, isolation 0 to 1.
+ * The exercises a home lifter can do, the equipment that makes each one
+ * possible, and the weights that equipment can actually be set to.
+ *
+ * The default kit is one home set (docs/strength.md): adjustable dumbbells
+ * from 5 to 52.5 lb in the maker's steps (dumbbell-steps), light fixed
+ * dumbbells (3, 5, 8 lb), an EZ curl bar with one pair each of 45, 25, 10,
+ * 5 and 2.5 lb plates (ez-bar-weight: the bar's own weight is an estimate),
+ * a bench with a plate-loaded leg attachment (leg-attachment), and two
+ * resistance bands. No rack, so no heavy barbell squat or bench from a rack:
+ * bar lifts start from the floor.
  *
  * load says what the weight number means:
- *   each = one dumbbell in each hand (the number is one dumbbell)
- *   one  = a single dumbbell
- *   bar  = barbell, total weight on the bar
- *   body = bodyweight, no number
+ *   each   = one dumbbell in each hand (the number is one dumbbell)
+ *   one    = a single dumbbell
+ *   ez     = EZ bar total, bar included
+ *   plates = plates on the leg attachment, both horns together
+ *   band   = which band: 1 lighter, 2 heavier, 3 both
+ *   body   = bodyweight, no number
+ * side marks a lift done one side at a time (reps are per side).
+ * alt is the swap when a piece of kit is missing; harder is where the lift
+ * moves once it tops out at the heaviest weight (progression.js).
  */
 
-/** @typedef {{id: string, name: string, kit: string[], load: 'each'|'one'|'bar'|'body', kind: 'compound'|'isolation', muscle: string, alt?: string}} Exercise */
+/**
+ * @typedef {{id: string, name: string, kit: string[], load: 'each'|'one'|'ez'|'plates'|'band'|'body',
+ *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, alt?: string, harder?: string, start?: number}} Exercise
+ */
+
+const X = (id, name, kit, load, kind, muscles, more = {}) => ({ id, name, kit, load, kind, muscles, also: [], ...more });
 
 /** @type {Record<string, Exercise>} */
-export const EXERCISES = {
-  'goblet-squat': { id: 'goblet-squat', name: 'Goblet squat', kit: ['dumbbells'], load: 'one', kind: 'compound', muscle: 'legs', alt: 'bodyweight-squat' },
-  'split-squat': { id: 'split-squat', name: 'Split squat', kit: ['dumbbells'], load: 'each', kind: 'compound', muscle: 'legs', alt: 'bodyweight-squat' },
-  rdl: { id: 'rdl', name: 'Romanian deadlift', kit: ['dumbbells'], load: 'each', kind: 'compound', muscle: 'hamstrings', alt: 'bb-rdl' },
-  'db-bench': { id: 'db-bench', name: 'Dumbbell bench press', kit: ['dumbbells', 'bench'], load: 'each', kind: 'compound', muscle: 'chest', alt: 'floor-press' },
-  'floor-press': { id: 'floor-press', name: 'Floor press', kit: ['dumbbells'], load: 'each', kind: 'compound', muscle: 'chest', alt: 'push-up' },
-  'push-up': { id: 'push-up', name: 'Push-up', kit: [], load: 'body', kind: 'compound', muscle: 'chest' },
-  row: { id: 'row', name: 'One-arm row', kit: ['dumbbells'], load: 'one', kind: 'compound', muscle: 'back', alt: 'bb-row' },
-  'pull-up': { id: 'pull-up', name: 'Pull-up', kit: ['pullup'], load: 'body', kind: 'compound', muscle: 'back', alt: 'row' },
-  ohp: { id: 'ohp', name: 'Overhead press', kit: ['dumbbells'], load: 'each', kind: 'compound', muscle: 'shoulders', alt: 'bb-press' },
-  curl: { id: 'curl', name: 'Curl', kit: ['dumbbells'], load: 'each', kind: 'isolation', muscle: 'biceps' },
-  'lateral-raise': { id: 'lateral-raise', name: 'Lateral raise', kit: ['dumbbells'], load: 'each', kind: 'isolation', muscle: 'shoulders' },
-  triceps: { id: 'triceps', name: 'Overhead triceps extension', kit: ['dumbbells'], load: 'one', kind: 'isolation', muscle: 'triceps' },
-  'bodyweight-squat': { id: 'bodyweight-squat', name: 'Bodyweight squat', kit: [], load: 'body', kind: 'compound', muscle: 'legs' },
-  'bb-rdl': { id: 'bb-rdl', name: 'Barbell Romanian deadlift', kit: ['barbell'], load: 'bar', kind: 'compound', muscle: 'hamstrings', alt: 'bodyweight-squat' },
-  'bb-row': { id: 'bb-row', name: 'Barbell row', kit: ['barbell'], load: 'bar', kind: 'compound', muscle: 'back', alt: 'push-up' },
-  'bb-press': { id: 'bb-press', name: 'Barbell overhead press', kit: ['barbell'], load: 'bar', kind: 'compound', muscle: 'shoulders', alt: 'push-up' },
+export const EXERCISES = Object.fromEntries([
+  // legs
+  X('rfe-split-squat', 'Rear-foot-elevated split squat', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat', harder: 'rfe-1half', start: 25 }),
+  X('rfe-1half', 'Rear-foot-elevated split squat, 1½ reps', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat' }),
+  X('split-squat', 'Split squat', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', start: 25 }),
+  X('goblet-squat', 'Goblet squat', ['dumbbells'], 'one', 'compound', ['quads', 'glutes'], { alt: 'bodyweight-squat', harder: 'rfe-split-squat', start: 40 }),
+  X('reverse-lunge', 'Reverse lunge', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', harder: 'rfe-split-squat' }),
+  X('leg-extension', 'Leg extension (bench attachment)', ['legext'], 'plates', 'isolation', ['quads'], { alt: 'split-squat' }),
+  X('leg-curl', 'Lying leg curl (bench attachment)', ['legcurl'], 'plates', 'isolation', ['hamstrings'], { alt: 'rdl' }),
+  X('ez-rdl', 'EZ-bar Romanian deadlift', ['ezbar'], 'ez', 'compound', ['hamstrings', 'glutes'], { alt: 'rdl' }),
+  X('rdl', 'Dumbbell Romanian deadlift', ['dumbbells'], 'each', 'compound', ['hamstrings', 'glutes'], { alt: 'glute-bridge', harder: 'ez-rdl', start: 35 }),
+  X('sl-rdl', 'Single-leg Romanian deadlift', ['dumbbells'], 'one', 'compound', ['hamstrings', 'glutes'], { side: true, alt: 'glute-bridge', harder: 'ez-rdl', start: 30 }),
+  X('ez-hip-thrust', 'EZ-bar hip thrust (back on the bench)', ['ezbar', 'bench'], 'ez', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'db-hip-thrust' }),
+  X('db-hip-thrust', 'Dumbbell hip thrust (back on the bench)', ['dumbbells', 'bench'], 'one', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'glute-bridge', harder: 'ez-hip-thrust', start: 50 }),
+  X('calf-raise', 'Single-leg calf raise', ['dumbbells'], 'one', 'isolation', ['calves'], { side: true, alt: 'calf-raise-bw' }),
+  // push
+  X('db-bench', 'Dumbbell bench press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
+  X('incline-press', 'Incline dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
+  X('floor-press', 'Dumbbell floor press', ['dumbbells'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'push-up', harder: 'ez-floor-press', start: 40 }),
+  X('ez-floor-press', 'EZ-bar floor press', ['ezbar'], 'ez', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press' }),
+  X('seated-ohp', 'Seated dumbbell shoulder press', ['dumbbells', 'bench'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'ohp', harder: 'ez-ohp' }),
+  X('ohp', 'Standing dumbbell shoulder press', ['dumbbells'], 'each', 'compound', ['shoulders'], { also: ['triceps'], alt: 'push-up', harder: 'ez-ohp', start: 25 }),
+  X('ez-ohp', 'EZ-bar overhead press', ['ezbar'], 'ez', 'compound', ['shoulders'], { also: ['triceps'], alt: 'ohp' }),
+  X('lateral-raise', 'Lateral raise', ['dumbbells'], 'each', 'isolation', ['shoulders'], { alt: 'band-lateral-raise', start: 15 }),
+  X('lean-lateral-raise', 'Lean-away lateral raise', ['dumbbells'], 'one', 'isolation', ['shoulders'], { side: true, alt: 'lateral-raise' }),
+  X('skull-crusher', 'EZ-bar skull crusher', ['ezbar', 'bench'], 'ez', 'isolation', ['triceps'], { alt: 'triceps' }),
+  X('triceps', 'Overhead dumbbell triceps extension', ['dumbbells'], 'one', 'isolation', ['triceps'], { alt: 'push-up', start: 30 }),
+  X('close-press', 'Close-grip dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['triceps'], { also: ['chest'], alt: 'triceps', start: 35 }),
+  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'each', 'isolation', ['triceps'], { alt: 'triceps', start: 15 }),
+  // pull
+  X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', harder: 'ez-row', start: 40 }),
+  X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row', harder: 'ez-row' }),
+  X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
+  X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
+  X('face-pull', 'Band face pull (band anchored at face height)', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
+  X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['lightdb'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 8 }),
+  X('ez-curl', 'EZ-bar curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'curl' }),
+  X('curl', 'Dumbbell curl', ['dumbbells'], 'each', 'isolation', ['biceps'], { alt: 'band-curl', start: 20 }),
+  X('incline-curl', 'Incline dumbbell curl', ['dumbbells', 'bench'], 'each', 'isolation', ['biceps'], { alt: 'curl', start: 20 }),
+  X('hammer-curl', 'Hammer curl', ['dumbbells'], 'each', 'isolation', ['biceps'], { alt: 'band-curl', harder: 'ez-curl', start: 25 }),
+  X('ez-reverse-curl', 'EZ-bar reverse curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'hammer-curl' }),
+  X('preacher-curl', 'Preacher curl (EZ bar on the preacher pad)', ['ezbar', 'preacher'], 'ez', 'isolation', ['biceps'], { alt: 'ez-curl' }),
+  // bands and bodyweight: the last swaps
+  X('band-row', 'Band row', ['bands'], 'band', 'compound', ['back'], { also: ['biceps'], alt: 'push-up' }),
+  X('band-lateral-raise', 'Band lateral raise', ['bands'], 'band', 'isolation', ['shoulders'], { alt: 'push-up' }),
+  X('band-curl', 'Band curl', ['bands'], 'band', 'isolation', ['biceps'], { alt: 'push-up' }),
+  X('bodyweight-squat', 'Bodyweight squat', [], 'body', 'compound', ['quads', 'glutes']),
+  X('glute-bridge', 'Glute bridge', [], 'body', 'compound', ['glutes'], { also: ['hamstrings'] }),
+  X('calf-raise-bw', 'Bodyweight calf raise', [], 'body', 'isolation', ['calves']),
+  X('push-up', 'Push-up', [], 'body', 'compound', ['chest'], { also: ['triceps'] }),
+].map((e) => [e.id, e]));
+
+/** The adjustable dumbbell's settings, lb, from the maker's manual (dumbbell-steps). */
+export const SELECTTECH_552 = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
+
+/** Fixed light dumbbells, lb. */
+export const LIGHT_DB = [3, 5, 8];
+
+/** One plate of each per side, lb (the kit has a pair of each). */
+export const PLATES = [45, 25, 10, 5, 2.5];
+
+/** Band levels as the screen names them. */
+export const BANDS = ['no band', 'lighter band', 'heavier band', 'both bands'];
+
+/**
+ * The home kit, as the page's default. ezBar is an estimate: Olympic EZ bars
+ * weigh about 16 to 35 lb (ez-bar-weight), so weigh yours and fix it here.
+ * legcurl and preacher are off until the lifter ticks them: the lifts that
+ * use them are "if your bench has it" upgrades, never required.
+ */
+export const DEFAULT_KIT = {
+  dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true,
+  ezbar: true, ezBar: 20, plates: PLATES,
+  bench: true, legext: true, legcurl: false, preacher: false, bands: true,
 };
 
-/** Equipment a lifter can tick. Weights in pounds. */
-export const DEFAULT_KIT = { dumbbells: true, dbMax: 50, dbStep: 5, barbell: false, barStep: 5, bench: true, pullup: true };
+/** Kit pieces the lifter can tick, in the order the Equipment panel lists them. */
+export const KIT_PIECES = [
+  ['dumbbells', 'Adjustable dumbbells, 5 to 52.5 lb'],
+  ['lightdb', 'Light dumbbells, 3, 5 and 8 lb'],
+  ['ezbar', 'EZ curl bar and plates (45, 25, 10, 5, 2.5 lb pairs)'],
+  ['bench', 'Adjustable bench'],
+  ['legext', 'Leg attachment: leg extension'],
+  ['legcurl', 'Leg attachment: leg curl (if yours has it)'],
+  ['preacher', 'Preacher pad (if you have it)'],
+  ['bands', 'Resistance bands (two)'],
+];
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
 export const RIR = { compound: [1, 3], isolation: [0, 1] };
 
-const item = (ex, weight, extra = {}) => ({ ex, sets: 3, low: 8, high: 12, reps: 10, weight, guess: true, ...extra });
-
-/** Starting workouts. Weights are starting guesses until the lifter sets or logs them. */
-export const TEMPLATES = {
-  a: {
-    id: 'a', name: 'Full body A', blurb: 'Squat, bench, press, with rows, hinges and curls',
-    items: [item('goblet-squat', 35), item('row', 30), item('db-bench', 30), item('rdl', 30), item('ohp', 20), item('curl', 15)],
-  },
-  b: {
-    id: 'b', name: 'Full body B', blurb: 'Split squat, pull-ups, floor press, raises',
-    items: [item('split-squat', 20), item('pull-up', 0), item('floor-press', 30), item('rdl', 30), item('lateral-raise', 10), item('triceps', 20)],
-  },
-  q: {
-    id: 'q', name: 'Short day', blurb: 'Two pairs for a 20-minute window',
-    items: [item('goblet-squat', 35), item('row', 30), item('push-up', 0), item('rdl', 30)],
-  },
-};
-
 /** Does the kit cover this exercise? */
 export const hasKit = (ex, kit) => ex.kit.every((k) => Boolean(kit[k]));
 
+/** Every per-side plate total reachable with one plate of each size, ascending. */
+function sideSums(plates) {
+  let sums = [0];
+  for (const p of plates) sums = [...new Set([...sums, ...sums.map((s) => s + p)])];
+  return sums.sort((a, b) => a - b);
+}
+
 /**
- * Swap any exercise the kit can't do for its alternative (following the
- * alt chain), keeping sets and reps. Weight is kept when the load kind
- * matches, else it becomes a guess at a sensible start.
+ * Every weight this kit can set for an exercise, ascending. Dumbbells: the
+ * adjustable steps plus the light fixed ones. EZ bar: the bar plus equal
+ * plates a side (some totals can't be made with one plate of each size).
+ * Leg attachment: plates on both horns. Bands: 1 to 3.
+ */
+export function weightsFor(ex, kit) {
+  if (ex.load === 'body') return [0];
+  if (ex.load === 'band') return [1, 2, 3];
+  if (ex.load === 'ez' || ex.load === 'plates') {
+    const base = ex.load === 'ez' ? kit.ezBar ?? 20 : 0;
+    return sideSums(kit.plates ?? PLATES).map((s) => base + 2 * s);
+  }
+  const set = new Set([...(kit.dumbbells ? kit.dbWeights ?? SELECTTECH_552 : []), ...(kit.lightdb ? LIGHT_DB : [])]);
+  return [...set].sort((a, b) => a - b);
+}
+
+/** The next weight up from w, or null at the top. */
+export const nextWeight = (ex, kit, w) => weightsFor(ex, kit).find((x) => x > w) ?? null;
+
+/** The next weight down from w (or the lightest at the bottom). */
+export function prevWeight(ex, kit, w) {
+  const ws = weightsFor(ex, kit);
+  const below = ws.filter((x) => x < w);
+  return below.length ? below[below.length - 1] : ws[0];
+}
+
+/** The heaviest settable weight at or below w (the lightest if none is). */
+export function atOrBelow(ex, kit, w) {
+  const ws = weightsFor(ex, kit);
+  const below = ws.filter((x) => x <= w);
+  return below.length ? below[below.length - 1] : ws[0];
+}
+
+/** Heaviest weight the kit allows for an exercise. */
+export const maxFor = (ex, kit) => weightsFor(ex, kit).at(-1);
+
+/** Plates a side for a per-side total, largest first, or null if it can't be made. */
+function perSide(side, plates) {
+  const used = [];
+  let left = side;
+  for (const p of plates) if (p <= left + 1e-9) { used.push(p); left -= p; }
+  return Math.abs(left) < 1e-9 ? used : null;
+}
+
+/** How to load a total on the EZ bar: "bar + 25 + 5 a side", or null if it can't be made. */
+export function platesText(total, kit) {
+  const side = (total - (kit.ezBar ?? 20)) / 2;
+  if (side === 0) return 'empty bar';
+  const used = perSide(side, kit.plates ?? PLATES);
+  return used ? `bar + ${used.join(' + ')} a side` : null;
+}
+
+/** Plates on the leg attachment's two horns: "10 + 2.5 a side". */
+export function hornText(total, kit) {
+  if (!total) return 'no plates';
+  const used = perSide(total / 2, kit.plates ?? PLATES);
+  return used ? `${used.join(' + ')} a side` : null;
+}
+
+/**
+ * A starting guess when one lift replaces another with a different kind of
+ * load (a design estimate, shown as a guess): two dumbbells move to the bar
+ * at about 90% of their sum, one dumbbell at about 1.5 times; otherwise the
+ * lift's own start weight.
+ */
+export function startFor(ex, kit, from, fromWeight) {
+  if (ex.load === 'body') return 0;
+  if (ex.load === 'band') return 1;
+  const weighted = from && (from.load === 'each' || from.load === 'one' || from.load === 'ez');
+  if (ex.load === 'ez') {
+    const mult = from?.load === 'each' ? 1.8 : from?.load === 'one' ? 1.5 : 1;
+    return atOrBelow(ex, kit, weighted ? fromWeight * mult : (kit.ezBar ?? 20) + 20);
+  }
+  if (weighted && from.load !== 'ez') return atOrBelow(ex, kit, fromWeight);
+  return atOrBelow(ex, kit, ex.start ?? 20);
+}
+
+/**
+ * Swap any exercise the kit can't do for its alternative (following the alt
+ * chain; a program slot may name its own first alt), keeping sets and
+ * reps. The new weight is a guess.
  * @param {{items: object[]}} workout
  * @param {typeof DEFAULT_KIT} kit
  */
@@ -71,26 +220,16 @@ export function fitKit(workout, kit) {
   const items = workout.items.map((it) => {
     let ex = EXERCISES[it.ex];
     const from = ex;
-    for (let hops = 0; ex && !hasKit(ex, kit) && hops < 4; hops++) ex = EXERCISES[ex.alt];
-    if (!ex || !hasKit(ex, kit)) ex = EXERCISES['push-up'];
+    if (!hasKit(ex, kit) && it.alt && EXERCISES[it.alt]) ex = EXERCISES[it.alt];
+    for (let hops = 0; ex && !hasKit(ex, kit) && hops < 5; hops++) ex = EXERCISES[ex.alt];
+    const legs = from.muscles.some((m) => ['quads', 'glutes', 'hamstrings', 'calves'].includes(m));
+    if (!ex || !hasKit(ex, kit)) ex = EXERCISES[legs ? 'bodyweight-squat' : 'push-up'];
     if (ex === from) return { ...it };
-    const weight = ex.load === 'body' ? 0 : ex.load === from.load ? it.weight : ex.load === 'bar' ? 45 : 20;
-    return { ...it, ex: ex.id, weight, guess: true, swappedFrom: from.id };
+    const weight = ex.load === from.load ? atOrBelow(ex, kit, it.weight) : startFor(ex, kit, from, it.weight);
+    return { ...it, ex: ex.id, weight, guess: true, swappedFrom: from.id, tempo: false };
   });
   return { ...workout, items };
 }
 
-/** Weight step for an exercise with this kit: dumbbell step, barbell step, none for bodyweight. */
-export function stepFor(ex, kit) {
-  if (ex.load === 'body') return 0;
-  return ex.load === 'bar' ? kit.barStep : kit.dbStep;
-}
-
-/** Heaviest weight the kit allows, or Infinity for a barbell (plates add up). */
-export function maxFor(ex, kit) {
-  if (ex.load === 'body') return 0;
-  return ex.load === 'bar' ? Infinity : kit.dbMax;
-}
-
-/** Exercises the kit can do, for the add list. */
+/** Exercises the kit can do. */
 export const available = (kit) => Object.values(EXERCISES).filter((ex) => hasKit(ex, kit));

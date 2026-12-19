@@ -4,26 +4,37 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
+import { BANDS } from './library.js';
+
 /** Weight as the screen shows it. */
 export function weightText(step) {
   if (step.load === 'body') return 'bodyweight';
+  if (step.load === 'band') return BANDS[step.weight] ?? 'band';
   if (step.load === 'each') return `${step.weight} lb each hand`;
   if (step.load === 'one') return `${step.weight} lb dumbbell`;
+  if (step.load === 'ez') return `${step.weight} lb on the EZ bar`;
+  if (step.load === 'plates') return `${step.weight} lb of plates`;
   return `${step.weight} lb on the bar`;
 }
 
 /** Weight as the voice says it. */
-const spokenWeight = (step) => (step.load === 'body' ? 'bodyweight' : `at ${step.weight} pounds`);
-
-/** "Set 2 of 3, 8 reps at 25 pounds" (warm-ups say so). */
-export function setLine(step) {
-  const reps = step.load === 'body' ? `${step.reps} reps, bodyweight` : `${step.reps} reps ${spokenWeight(step)}`;
-  const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
-  return `${set}, ${reps}`;
+function spokenWeight(step) {
+  if (step.load === 'body') return ', bodyweight';
+  if (step.load === 'band') return ` with the ${BANDS[step.weight] ?? 'band'}`;
+  return ` at ${step.weight} pounds`;
 }
 
-/** The target as the screen shows it: "10 reps × 35 lb dumbbell". */
-export const targetText = (step) => `${step.reps} reps × ${weightText(step)}`;
+/** "10 reps" or "10 reps each side". */
+const repsWord = (step) => `${step.reps} reps${step.side ? ' each side' : ''}`;
+
+/** "Set 2 of 3, 8 reps at 25 pounds" (warm-ups say so; slow lowering said last). */
+export function setLine(step) {
+  const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
+  return `${set}, ${repsWord(step)}${spokenWeight(step)}${step.tempo ? ', 3 seconds down' : ''}`;
+}
+
+/** The target as the screen shows it: "10 reps × 35 lb dumbbell" (· 3 s down). */
+export const targetText = (step) => `${repsWord(step)} × ${weightText(step)}${step.tempo ? ' · lower over 3 s' : ''}`;
 
 /** The next set as the screen shows it: "Goblet squat, set 2 of 3: 10 reps × 35 lb dumbbell". */
 export function nextSetText(step) {
@@ -83,7 +94,14 @@ export function speechFor(ev) {
 export function nextText(n, ex) {
   const w = (x) => weightText({ load: ex.load, weight: x });
   if (n.action === 'up') return `Up next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
-  if (n.action === 'max') return ex.load === 'body' ? `Every set hit ${ex.high}: next time slow the lowering, or add reps toward 15-30 near failure` : `Every set hit ${ex.high} at your heaviest dumbbell: next time slow the lowering, or add reps toward 15-30 near failure`;
+  if (n.action === 'max') {
+    const top = ex.load === 'body' ? `Every set hit ${ex.high}` : `Every set hit ${ex.high} at the heaviest weight (${w(n.from)})`;
+    if (n.stage === 'reps') return `${top}: next time the range goes to ${n.high}, aim for ${n.reps} reps, same weight`;
+    if (n.stage === 'tempo') return `${top}: next time lower over 3 seconds, back to ${n.reps} reps`;
+    if (n.stage === 'harder') return `${top}: next time move to ${n.toName}, start at ${weightText({ load: n.toLoad, weight: n.weight })}`;
+    if (n.stage === 'set') return `${top}: next time add a set`;
+    return `${top}: at the top of this ladder, keep the sets hard`;
+  }
   if (n.action === 'hold') {
     const why = n.why === 'too-close' ? 'a set went closer to failure than planned' : `not every set reached ${ex.high}`;
     return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps: ${why}`;

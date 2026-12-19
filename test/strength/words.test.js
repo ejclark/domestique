@@ -45,8 +45,25 @@ test('next-time words for up, hold and maxed lifts', () => {
   assert.equal(nextText({ action: 'up', from: 35, weight: 40, reps: 8 }, ex), 'Up next time: 35 lb dumbbell → 40 lb dumbbell, aim for 8 reps');
   assert.equal(nextText({ action: 'hold', from: 35, weight: 35, reps: 11, why: 'short' }, ex), 'Same weight next time (35 lb dumbbell), aim for 11 reps: not every set reached 12');
   assert.match(nextText({ action: 'hold', from: 35, weight: 35, reps: 12, why: 'too-close' }, ex), /closer to failure than planned/);
-  assert.match(nextText({ action: 'max', from: 50, weight: 50, reps: 12 }, ex), /heaviest dumbbell.*15-30/);
-  assert.match(nextText({ action: 'max', from: 0, weight: 0, reps: 12 }, { load: 'body', high: 12 }), /^Every set hit 12: next time slow/);
+});
+
+test('the ceiling ladder in words: range to 20, then 3 s lowering, then the harder lift, else a set', () => {
+  const ex = { load: 'each', high: 12 };
+  assert.equal(nextText({ action: 'max', stage: 'reps', from: 52.5, weight: 52.5, reps: 13, high: 20 }, ex), 'Every set hit 12 at the heaviest weight (52.5 lb each hand): next time the range goes to 20, aim for 13 reps, same weight');
+  assert.match(nextText({ action: 'max', stage: 'tempo', from: 52.5, weight: 52.5, reps: 8 }, { load: 'each', high: 20 }), /lower over 3 seconds, back to 8 reps/);
+  assert.equal(nextText({ action: 'max', stage: 'harder', from: 52.5, weight: 90, reps: 8, toName: 'EZ-bar floor press', toLoad: 'ez' }, { load: 'each', high: 20 }), 'Every set hit 20 at the heaviest weight (52.5 lb each hand): next time move to EZ-bar floor press, start at 90 lb on the EZ bar');
+  assert.match(nextText({ action: 'max', stage: 'set', from: 3, weight: 3, reps: 15 }, { load: 'band', high: 20 }), /hit 20 at the heaviest weight \(both bands\): next time add a set/);
+  assert.match(nextText({ action: 'max', stage: 'reps', from: 0, weight: 0, reps: 13, high: 20 }, { load: 'body', high: 12 }), /^Every set hit 12: next time the range goes to 20/);
+});
+
+test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side reps, slow lowering', () => {
+  assert.equal(weightText({ load: 'ez', weight: 85 }), '85 lb on the EZ bar');
+  assert.equal(weightText({ load: 'plates', weight: 20 }), '20 lb of plates');
+  assert.equal(weightText({ load: 'band', weight: 2 }), 'heavier band');
+  const split = { kind: 'work', load: 'each', set: 1, of: 3, reps: 10, weight: 25, side: true, tempo: true };
+  assert.equal(targetText(split), '10 reps each side × 25 lb each hand · lower over 3 s');
+  assert.equal(setLine(split), 'Set 1 of 3, 10 reps each side at 25 pounds, 3 seconds down');
+  assert.equal(setLine({ ...split, load: 'band', weight: 1, side: false, tempo: false }), 'Set 1 of 3, 10 reps with the lighter band');
 });
 
 test('wrap-up line', () => {

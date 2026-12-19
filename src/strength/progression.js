@@ -1,26 +1,47 @@
 /**
- * Double progression (source: double-progression). Keep a rep range,
- * 8 to 12 by default. When every working set of a lift reached the top of
- * the range without going past the planned closeness to failure, add the
- * smallest weight step next time and drop to the bottom of the range.
+ * Double progression (source: double-progression). Keep a rep range, 8 to
+ * 12 by default. When every working set of a lift reached the top of the
+ * range without going past the planned closeness to failure, move to the
+ * next weight the kit can actually set (2.5 lb dumbbell steps to 25, then
+ * 5; the EZ bar by plate pairs) and drop to the bottom of the range.
  * Otherwise keep the weight and aim for one more rep, up to the top.
  *
  * Reps in reserve (RIR) are a noisy guess (rir-accuracy: off by about one,
  * usually stopping early), so a missing answer doesn't block a raise; only
  * a set reported below the planned RIR (closer to failure than planned)
  * holds the weight. Never more than one step at a time.
- * At the heaviest dumbbell, or on a bodyweight lift, the next move is more
- * reps near failure or a slower lowering (maxed-load: 15 to 40 reps work
- * when taken close to failure).
+ *
+ * The ceiling, never silent: at the heaviest weight (52.5 lb dumbbells, a
+ * full EZ bar) or on a bodyweight or band lift, the lift climbs a ladder,
+ * one rung each time the top is reached:
+ *   1. reps: widen the range to 20 (maxed-load: 15 to 40 reps grow muscle
+ *      when taken close to failure);
+ *   2. tempo: lower over 3 seconds, back to the bottom of the range;
+ *   3. harder: move to the lift's harder variant (a single-leg or 1½-rep
+ *      version, or the EZ bar, which loads to about 195 lb), restoring load
+ *      (harder-variant);
+ *   4. set: with no harder variant, add a set, up to 5 (add-set).
+ * Bands climb lighter band → heavier → both before the ladder.
  */
-import { EXERCISES, RIR, stepFor, maxFor } from './library.js';
+import { EXERCISES, RIR, nextWeight, startFor } from './library.js';
+
+/** The top of a widened rep range, and the most sets the ladder adds to. */
+export const CEILING = { high: 20, maxSets: 5 };
+
+/** Which rung comes next for a lift that has topped out. */
+export function ceilingStage(item, ex) {
+  if (item.high < CEILING.high) return 'reps';
+  if (!item.tempo) return 'tempo';
+  if (ex.harder) return 'harder';
+  return item.sets < CEILING.maxSets ? 'set' : 'done';
+}
 
 /**
  * What to do next time with one lift.
- * @param {{ex: string, low: number, high: number, weight: number}} item the plan for the lift
+ * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close'}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'too-close', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -32,9 +53,17 @@ export function nextTime(item, sets, kit) {
   const fewest = Math.min(...sets.map((s) => s.reps));
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   if (!topAll || tooClose) return hold;
-  const step = stepFor(ex, kit);
-  if (!step || from + step > maxFor(ex, kit)) return { action: 'max', weight: from, reps: item.high, from };
-  return { action: 'up', weight: from + step, reps: item.low, from };
+  const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
+  if (up != null) return { action: 'up', weight: up, reps: item.low, from };
+  const stage = ceilingStage({ tempo: false, ...item, sets: item.sets ?? 3 }, ex);
+  const max = { action: 'max', weight: from, from, stage };
+  if (stage === 'reps') return { ...max, reps: item.high + 1, high: CEILING.high };
+  if (stage === 'tempo') return { ...max, reps: item.low };
+  if (stage === 'harder') {
+    const to = EXERCISES[ex.harder];
+    return { ...max, to: to.id, toName: to.name, toLoad: to.load, weight: to.load === ex.load ? from : startFor(to, kit, ex, from), reps: item.low };
+  }
+  return { ...max, reps: item.low };
 }
 
 /**
@@ -47,17 +76,29 @@ export function nextForWorkout(workout, log, kit) {
 }
 
 /**
- * The workout as it should start next time: weights and target reps moved
- * on, and no longer guesses for any lift that was logged.
+ * What to keep per lift for next time (the program reads it back by lift,
+ * on every day it appears): weight and target reps moved on, no longer
+ * guesses, and any ceiling rung taken (a widened top, tempo, added sets).
+ * A move to a harder variant leaves a pointer (to) on the old lift and
+ * starts the new one at a guess, the day's own range, normal tempo.
+ * @returns {Record<string, object>}
  */
-export function applyNext(workout, next) {
-  const by = new Map(next.map((n) => [n.ex, n]));
-  return {
-    ...workout,
-    items: workout.items.map((it) => {
-      const n = by.get(it.ex);
-      if (!n || n.action === 'none') return it;
-      return { ...it, weight: n.weight, reps: n.reps, guess: false, last: n.action };
-    }),
-  };
+export function liftUpdates(workout, next) {
+  const out = {};
+  workout.items.forEach((it, k) => {
+    const n = next[k];
+    if (!n || n.action === 'none') return;
+    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.action };
+    if (it.high > (it.slotHigh ?? it.high) || n.high) keep.high = n.high ?? it.high;
+    if (it.addSets) keep.addSets = it.addSets;
+    if (n.stage === 'tempo') keep.tempo = true;
+    if (n.stage === 'set') keep.addSets = (it.addSets ?? 0) + 1;
+    if (n.stage === 'harder') {
+      out[it.ex] = { ...keep, weight: n.from, to: n.to };
+      out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' };
+      return;
+    }
+    out[it.ex] = keep;
+  });
+  return out;
 }

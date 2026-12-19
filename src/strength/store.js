@@ -1,12 +1,16 @@
 /**
- * Kept on the phone (localStorage, one JSON value): the lifter's kit, their
- * edited workouts (weights move on after each session) and a short list of
- * past summaries. A Map-backed stand-in works for tests. Demo sessions are
- * never saved.
+ * Kept on the phone (localStorage, one JSON value): the lifter's kit, the
+ * program settings (days per week, phase, short-day switch, start date for
+ * the 5-week blocks), each lift's own numbers (weights move on after a
+ * session, read back by lift on every day it appears), and a short list of
+ * past sessions. A Map-backed stand-in works for tests. Demo sessions are
+ * never saved. v2: the program replaced the v1 templates, so v1 data is
+ * left alone rather than read.
  */
-import { DEFAULT_KIT, TEMPLATES } from './library.js';
+import { DEFAULT_KIT } from './library.js';
+import { DEFAULT_DAYS, SPLITS } from './program.js';
 
-export const KEY = 'domestique:strength:v1';
+export const KEY = 'domestique:strength:v2';
 export const KEEP = 60;
 
 /** A Storage-shaped object backed by a Map, for tests. */
@@ -15,16 +19,22 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
-const blank = () => ({ kit: { ...DEFAULT_KIT }, workouts: {}, sessions: [], superset: true, pick: 'a' });
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, listen: false });
 
 export class StrengthStore {
-  constructor(storage) {
+  /** @param {Storage} storage @param {number} [now] start date for a fresh program */
+  constructor(storage, now = Date.now()) {
     this.storage = storage;
+    let saved = {};
     try {
-      this.data = { ...blank(), ...JSON.parse(storage.getItem(KEY) ?? '{}') };
+      saved = JSON.parse(storage.getItem(KEY) ?? '{}') ?? {};
     } catch {
-      this.data = blank();
+      saved = {};
     }
+    const fresh = blank(now);
+    this.data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
+    if (!SPLITS[this.data.days]) this.data.days = DEFAULT_DAYS;
+    if (!saved.startAt) this.save();
   }
 
   save() {
@@ -44,27 +54,26 @@ export class StrengthStore {
     this.save();
   }
 
-  /** The workout as the lifter last left it, or the template. */
-  workout(id) {
-    const base = TEMPLATES[id];
-    const mine = this.data.workouts[id];
-    return structuredClone(mine ?? base);
+  get lifts() {
+    return this.data.lifts;
   }
 
-  setWorkout(w) {
-    this.data.workouts[w.id] = structuredClone(w);
+  /** Merge per-lift numbers (from progression.liftUpdates or an edit). */
+  setLifts(updates) {
+    for (const [ex, v] of Object.entries(updates)) this.data.lifts[ex] = { ...(this.data.lifts[ex] ?? {}), ...v };
     this.save();
   }
 
-  /** Back to the template for one workout. */
-  resetWorkout(id) {
-    delete this.data.workouts[id];
+  /** Back to the program's starting numbers for these lifts. */
+  resetLifts(exIds) {
+    for (const ex of exIds) delete this.data.lifts[ex];
     this.save();
   }
 
-  setPrefs({ superset, pick }) {
-    if (superset != null) this.data.superset = Boolean(superset);
-    if (pick != null) this.data.pick = pick;
+  /** Days per week, phase, short day, supersets, the day being looked at, hands-free. */
+  setPrefs(p) {
+    for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'listen']) if (p[k] !== undefined) this.data[k] = p[k];
+    if (p.days !== undefined) this.data.pick = null;
     this.save();
   }
 

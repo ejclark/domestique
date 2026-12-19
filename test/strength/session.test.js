@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TEMPLATES, DEFAULT_KIT } from '../../src/strength/library.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { Session } from '../../src/strength/session.js';
 
+const W = (pairs) => ({ items: pairs.map(([ex, weight]) => ({ ex, sets: 3, low: 8, high: 12, reps: 10, weight })) });
+/** Fixtures: a 4-lift short day and a 6-lift, 18-set full body (the planner, not the program, is under test here). */
+const TEMPLATES = {
+  q: W([['goblet-squat', 35], ['row', 30], ['push-up', 0], ['rdl', 30]]),
+  a: W([['goblet-squat', 35], ['row', 30], ['db-bench', 30], ['rdl', 30], ['ohp', 20], ['curl', 15]]),
+};
 const s0 = (superset = false) => new Session(buildSteps(TEMPLATES.q, { kit: DEFAULT_KIT, warmup: false, superset }));
 const types = (evs) => evs.map((e) => e.type);
 

@@ -10,7 +10,7 @@ function setsText(rows, ex) {
   const reps = rows.map((r) => r.reps).join(', ');
   const ws = [...new Set(rows.map((r) => r.weight))];
   const at = ex.load === 'body' ? 'bodyweight' : ws.map((w) => weightText({ load: ex.load, weight: w })).join(' / ');
-  return `${rows.length} × ${reps} at ${at}`;
+  return `${rows.length} × ${reps} ${ex.load === 'band' ? 'with the' : 'at'} ${at}`;
 }
 
 /**
