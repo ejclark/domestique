@@ -1,76 +1,153 @@
 /**
- * Settings: connect intervals.icu (icu.js). The athlete ID and key are typed
- * here, kept only on this phone, and sent only to intervals.icu. The key box
- * never shows the key again: once kept, it shows only its last four
- * characters as a placeholder. Nothing here writes the key to the event log.
+ * Settings: connect intervals.icu (icu.js) and show where it stands
+ * (icu-status.js). The athlete ID and key are typed here, kept only on this
+ * phone, and sent only to intervals.icu. The key box never shows the key
+ * again: a line under it says a key is saved and its last four characters.
+ * The last read (never the key) is kept on this phone too, so the block
+ * shows its state and time when Settings opens. Nothing here writes the key
+ * to the event log.
  */
-import { loadIcu, saveIcu, forgetIcu, maskKey, readIcu, icuText } from './icu.js';
+import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
+import { icuStatus } from './icu-status.js';
 import { stampAnchor } from './baseline.js';
 
+export const ICU_LAST = 'ride-coach:icu-last';
 const $ = (id) => document.getElementById(id);
+
+function loadLast(storage) {
+  try {
+    return JSON.parse(storage.getItem(ICU_LAST)) ?? { read: null, good: null };
+  } catch {
+    return { read: null, good: null };
+  }
+}
+
+const cell = (tag, text, sub) => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (sub) {
+    const s = document.createElement('span');
+    s.className = 'icu-when';
+    s.textContent = sub;
+    el.append(s);
+  }
+  return el;
+};
+
+const put = (el, text) => {
+  el.textContent = text ?? '';
+  el.hidden = !text;
+};
 
 /**
  * @param {{coach: import('./coach.js').Coach & {anchors: object, anchorsAt?: object}, storage: Storage, onChange: () => void}} p
  */
 export function setupIcu({ coach, storage, onChange }) {
-  const athlete = $('icu-athlete');
-  const key = $('icu-key');
-  const connect = $('icu-connect');
-  const forget = $('icu-forget');
-  const out = $('icu-result');
-  const use = $('icu-use');
-  if (!athlete || !key || !connect || !forget || !out || !use) return;
-  let last = null;
+  const el = Object.fromEntries(['athlete', 'key', 'key-state', 'connect', 'forget', 'head', 'table', 'rows', 'compare', 'in-use', 'use', 'undo', 'curve', 'next'].map((k) => [k, $(`icu-${k}`)]));
+  if (Object.values(el).some((e) => !e)) return;
+  let last = loadLast(storage);
+  let undo = null;
 
-  const show = () => {
+  const render = () => {
     const kept = loadIcu(storage);
-    athlete.value = kept && kept.athlete !== '0' ? kept.athlete : athlete.value;
-    key.value = '';
-    key.placeholder = kept ? `kept: ${maskKey(kept.key)}` : 'paste your key';
-    forget.hidden = !kept;
+    if (kept && kept.athlete !== '0') el.athlete.value = kept.athlete;
+    el.key.value = '';
+    el.key.placeholder = kept ? 'paste a new key to replace it' : 'paste your key';
+    put(el['key-state'], kept ? `Key saved on this phone, ending ${String(kept.key).slice(-4)}.` : '');
+    el.forget.hidden = !kept;
+    el.connect.textContent = kept ? 'Read again' : 'Connect and read';
+
+    const here = { ftp: coach.anchors.power, ftpAt: coach.anchorsAt?.power ?? null, lthr: coach.anchors.lthr ?? null, lthrAt: coach.anchorsAt?.lthr ?? null };
+    const s = icuStatus(last.read, here, { now: Date.now(), kept: !!kept, lastGood: last.good });
+    el.head.textContent = s.head;
+    el.head.dataset.state = s.state;
+    el.rows.replaceChildren(...(s.rows ?? []).map((r) => {
+      const tr = document.createElement('tr');
+      const th = cell('th', r.label);
+      th.scope = 'row';
+      tr.append(th, cell('td', r.icu, r.icuWhen), cell('td', r.here, r.hereWhen));
+      return tr;
+    }));
+    el.table.hidden = !s.rows;
+    put(el.compare, s.compare);
+    put(el['in-use'], s.inUse);
+    put(el.use, s.use?.label);
+    el.undo.hidden = !undo;
+    put(el.curve, s.curve?.text);
+    put(el.next, s.curve?.next);
+    return s;
   };
 
-  connect.addEventListener('click', async () => {
-    if (key.value.trim()) saveIcu(storage, { athlete: athlete.value, key: key.value });
+  el.connect.addEventListener('click', async () => {
+    if (el.key.value.trim()) saveIcu(storage, { athlete: el.athlete.value, key: el.key.value });
     const kept = loadIcu(storage);
-    show();
     if (!kept) {
-      out.textContent = 'Paste your API key first.';
+      render();
+      el.head.textContent = 'Paste your API key first.';
+      el.head.dataset.state = 'error';
       return;
     }
-    out.textContent = 'Reading from intervals.icu…';
-    connect.disabled = true;
-    last = await readIcu(kept);
-    connect.disabled = false;
-    out.textContent = icuText(last, coach.anchors.power);
-    use.hidden = !(last.ok && last.ftp && last.ftp !== coach.anchors.power);
+    el.head.textContent = 'Reading from intervals.icu…';
+    el.head.dataset.state = 'busy';
+    el.connect.disabled = true;
+    const read = await readIcu(kept);
+    el.connect.disabled = false;
+    last = { read, good: read.ok ? read : last.good };
+    storage.setItem(ICU_LAST, JSON.stringify(last));
+    undo = null;
+    render();
   });
 
-  forget.addEventListener('click', () => {
+  el.forget.addEventListener('click', () => {
     forgetIcu(storage);
-    athlete.value = '';
-    last = null;
-    use.hidden = true;
-    out.textContent = 'Key forgotten on this phone.';
-    show();
+    storage.removeItem(ICU_LAST);
+    el.athlete.value = '';
+    last = { read: null, good: null };
+    undo = null;
+    render();
+    el.head.textContent = 'Key forgotten on this phone. Not connected.';
   });
 
-  use.addEventListener('click', () => {
-    if (!last?.ok || !last.ftp) return;
-    coach.anchors.power = last.ftp;
-    stampAnchor((coach.anchorsAt ??= {}), 'power', last.ftpSince ? Date.parse(`${last.ftpSince}T12:00:00Z`) : Date.now());
-    if (last.lthr) {
-      coach.anchors.lthr = last.lthr;
-      stampAnchor(coach.anchorsAt, 'lthr', Date.now());
+  el.use.addEventListener('click', () => {
+    const s = render();
+    if (!s.use) return;
+    const good = last.good;
+    undo = { anchors: { ...coach.anchors }, at: { ...(coach.anchorsAt ?? {}) } };
+    coach.anchorsAt ??= {};
+    if (s.use.ftp) {
+      coach.anchors.power = s.use.ftp;
+      stampAnchor(coach.anchorsAt, 'power', good?.ftpSince ? Date.parse(`${good.ftpSince}T12:00:00Z`) : Date.now());
     }
-    const ftpBox = $('ftp');
-    if (ftpBox) ftpBox.value = String(last.ftp);
-    const lthrBox = $('lthr');
-    if (lthrBox && last.lthr) lthrBox.value = String(last.lthr);
-    use.hidden = true;
-    out.textContent = `${icuText(last, last.ftp)} Now in use here.`;
+    if (s.use.lthr) {
+      coach.anchors.lthr = s.use.lthr;
+      stampAnchor(coach.anchorsAt, 'lthr', good?.lthrSince ? Date.parse(`${good.lthrSince}T12:00:00Z`) : Date.now());
+    }
+    syncBoxes();
     onChange();
+    render();
   });
 
-  show();
+  el.undo.addEventListener('click', () => {
+    if (!undo) return;
+    coach.anchors = undo.anchors;
+    coach.anchorsAt = undo.at;
+    undo = null;
+    syncBoxes();
+    onChange();
+    render();
+  });
+
+  /** Keep the FTP and threshold boxes in Settings in step with what coaches. */
+  function syncBoxes() {
+    const ftpBox = $('ftp');
+    if (ftpBox) ftpBox.value = String(coach.anchors.power);
+    const lthrBox = $('lthr');
+    if (lthrBox) lthrBox.value = coach.anchors.lthr ? String(coach.anchors.lthr) : '';
+  }
+
+  render();
+  // FTP or threshold typed elsewhere in Settings changes the comparison
+  document.addEventListener('change', (e) => {
+    if (e.target?.id === 'ftp' || e.target?.id === 'lthr') setTimeout(render, 0);
+  });
 }

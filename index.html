@@ -369,9 +369,17 @@
         <p class="hint">Read your FTP, when it took effect, and your power curve from intervals.icu. In intervals.icu, open Settings, then Developer Settings, and copy your athlete ID and API key. The key is kept only on this phone and sent only to intervals.icu.</p>
         <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty"></label>
         <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <p id="icu-key-state" class="hint" hidden></p>
         <div class="icu-row"><button id="icu-connect">Connect and read</button> <button id="icu-forget" hidden>Forget key</button></div>
-        <p id="icu-result" class="hint" aria-live="polite"></p>
-        <button id="icu-use" class="fit-use" hidden>Use this FTP</button>
+        <div id="icu-status" class="icu-status" aria-live="polite">
+          <p id="icu-head" class="icu-state" data-state="none"></p>
+          <table id="icu-table" class="icu-table" hidden><caption class="sr-only">Thresholds on intervals.icu and in Domestique</caption><thead><tr><th scope="col"></th><th scope="col">intervals.icu</th><th scope="col">Domestique</th></tr></thead><tbody id="icu-rows"></tbody></table>
+          <p id="icu-compare" class="hint" hidden></p>
+          <p id="icu-in-use" class="icu-in-use" hidden></p>
+          <div class="icu-row"><button id="icu-use" class="fit-use" hidden>Use</button> <button id="icu-undo" hidden>Undo</button></div>
+          <p id="icu-curve" class="icu-curve" hidden></p>
+          <p id="icu-next" class="hint" hidden></p>
+        </div>
       </div>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>

@@ -585,3 +585,17 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .icu { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--edge); }
 .icu-h { margin: 0 0 4px; font-weight: 800; }
 .icu-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.icu input { min-width: 12em; }
+/* status: state first, then the side-by-side, then what coaches and why the curve is empty */
+.icu-status { margin-top: 8px; }
+.icu-state { margin: 6px 0; font-weight: 700; }
+.icu-state[data-state="ok"]::before { content: "● "; color: var(--ok); }
+.icu-state[data-state="error"]::before { content: "● "; color: var(--warn); }
+.icu-state[data-state="busy"]::before, .icu-state[data-state="none"]::before { content: "○ "; }
+.icu-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.95em; }
+.icu-table th, .icu-table td { text-align: left; padding: 4px 6px 4px 0; vertical-align: top; border-top: 1px solid var(--edge); }
+.icu-table thead th { border-top: 0; font-weight: 600; opacity: 0.8; }
+.icu-when { display: block; font-size: 0.85em; color: var(--muted); }
+.icu-in-use { margin: 6px 0; font-weight: 600; }
+.icu-curve { margin: 10px 0 4px; }
+.icu .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

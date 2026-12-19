@@ -58,9 +58,13 @@ export function parseAthlete(json) {
   return { ftp: num(ride?.ftp), lthr: num(ride?.lthr) };
 }
 
-/** The power curve at the app's lengths; values or watts, whichever it sends. */
+/**
+ * The power curve at the app's lengths; values or watts, whichever it sends.
+ * The response shape is unverified against a real account: read a curve
+ * inside `list` or at the top level.
+ */
 export function parseCurve(json) {
-  const c = json?.list?.[0];
+  const c = json?.list?.[0] ?? (json?.secs ? json : null);
   if (!c?.secs) return { bests: [] };
   const w = c.values ?? c.watts ?? [];
   const bests = LENGTHS.map((sec) => ({ sec, w: w[c.secs.indexOf(sec)] })).filter((b) => Number.isFinite(b.w) && b.w > 0);
@@ -74,13 +78,33 @@ export function parseCurve(json) {
  * @returns {string|null} YYYY-MM-DD
  */
 export function ftpSince(acts, ftp) {
-  const rides = (acts ?? []).filter((a) => a?.start_date_local && Number.isFinite(a.icu_ftp)).sort((a, b) => b.start_date_local.localeCompare(a.start_date_local));
+  return sinceRun(acts, 'icu_ftp', ftp);
+}
+
+/** The same rule for any per-ride field (threshold heart rate rides as `lthr`, unverified). */
+export function sinceRun(acts, field, value) {
+  const rides = (acts ?? []).filter((a) => a?.start_date_local && Number.isFinite(a[field])).sort((a, b) => b.start_date_local.localeCompare(a.start_date_local));
   let since = null;
   for (const a of rides) {
-    if (a.icu_ftp !== ftp) break;
+    if (a[field] !== value) break;
     since = a.start_date_local.slice(0, 10);
   }
   return since;
+}
+
+/** A ride intervals.icu got from Strava: Strava's API terms stop it passing these on to other apps (intervals.icu forum, 2024-25). */
+export const viaStrava = (a) => a?.source === 'STRAVA' || /strava/i.test(String(a?._note ?? ''));
+const hasPower = (a) => [a?.icu_average_watts, a?.average_watts, a?.icu_weighted_avg_watts].some((w) => Number.isFinite(w) && w > 0) || a?.device_watts === true;
+
+/**
+ * Why a power curve might be empty: the rides intervals.icu shared for the
+ * last `days`, how many came through Strava, and how many carry power.
+ * @returns {{recent: number, strava: number, power: number}}
+ */
+export function rideCounts(acts, now, days = 42) {
+  const from = new Date(now - days * DAY).toISOString().slice(0, 10);
+  const recent = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
+  return { recent: recent.length, strava: recent.filter(viaStrava).length, power: recent.filter((a) => !viaStrava(a) && hasPower(a)).length };
 }
 
 /** Plain words for a failed call; never the key. */
@@ -110,9 +134,10 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
     const since = ftp ? ftpSince(acts, ftp) : null;
     const rides = (acts ?? []).filter((a) => Number.isFinite(a?.icu_ftp));
     const atLeast = !!since && rides.length > 0 && rides.every((a) => a.icu_ftp === ftp); // the run reaches back past the rides read
-    return { ok: true, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, curve };
+    const lthrSince = lthr ? sinceRun(acts, 'lthr', lthr) : null;
+    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now) };
   } catch (err) {
-    return { ok: false, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
+    return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
   }
 }
 
