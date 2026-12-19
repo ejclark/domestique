@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ab5e443",
+    "at": "2026-12-19T21:30:28.844Z",
+    "run": "50542074450",
+    "note": "Give every screen one vocabulary for on target, under and over; Add src/state-words.js, missing from the vocabulary commit. Look at screens: stopped."
+  },
+  {
     "sha": "c14fc6e",
     "at": "2026-12-19T21:20:38.889Z",
     "run": "50541091475",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:25:41.812Z",
     "run": "50535554856",
     "note": "Add front view, from-above inset and figure scale to technique cards. Look at screens: stopped."
-  },
-  {
-    "sha": "ab815b4",
-    "at": "2026-12-19T20:19:20.518Z",
-    "run": "50534934407",
-    "note": "Log five readiness sparks from the sleep round; mark P-115 taken; Add an optional Finish card to technique pictures. Look at screens: stopped."
   }
 ]

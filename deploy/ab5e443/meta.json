@@ -1,24 +1,21 @@
 {
-  "before": "20f98d3adb021562f5f2bac83f0e0b0438e2e784",
-  "after": "ab815b407565d63bc5b08e2a60aa29b8448a5fed",
-  "paths": 6,
+  "before": "c14fc6e231b5bc23069ac0f1191a101403ac437c",
+  "after": "ab5e443f720f5c5a4a2026d2fcb6695ebeca276f",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-moves.md",
-      "metrics/findings.jsonl",
-      "test/strength/engine.test.js",
-      "test/strength/technique.test.js"
+      "test/parts/contract.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 21457,
-    "total": 21622
+    "screens": 20108,
+    "total": 20205
   },
   "skipped": [],
   "screens": [
@@ -53,14 +50,14 @@
       "screen": "stopped",
       "theme": "day",
       "kept": true,
-      "changed": 352,
-      "strong": 171,
+      "changed": 599,
+      "strong": 317,
       "dh": 0,
       "box": {
-        "x0": 635,
-        "y0": 998,
-        "x1": 661,
-        "y1": 1019
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
       }
     },
     {
