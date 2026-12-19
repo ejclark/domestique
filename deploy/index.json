@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a712eaa",
+    "at": "2026-12-19T18:46:12.702Z",
+    "run": "50525466313",
+    "note": "Turn the strength page into a program built for the home kit. Look at screens: strength."
+  },
+  {
     "sha": "867e187",
     "at": "2026-12-19T18:36:57.801Z",
     "run": "50524531031",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:05:26.925Z",
     "run": "50521099711",
     "note": "Surface near-max heart rate, sensor-loss fallbacks, honest HR lines. Look at screens: focus, rest; voice: 162 spoken lines differ in 9 rides (voice-diff.md)."
-  },
-  {
-    "sha": "3851495",
-    "at": "2026-12-19T18:04:09.913Z",
-    "run": "50520995226",
-    "note": "Give zones, metrics and status one colour job each. Look at screens: focus, focus (night), rest, rest (night)."
   }
 ]
