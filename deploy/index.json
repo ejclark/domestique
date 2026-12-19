@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2b2bb3a",
+    "at": "2026-12-19T19:29:18.849Z",
+    "run": "50529861277",
+    "note": "Say plain effort, honest FTP and missed-interval verdicts (F-37/39/42). Look at screens: stopped, summary, settings; voice: 20 spoken lines differ in 2 rides (voice-diff.md)."
+  },
+  {
     "sha": "04daf32",
     "at": "2026-12-19T19:27:55.061Z",
     "run": "50529784179",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:34:55.663Z",
     "run": "50524318506",
     "note": "Log F-4 and F-15..F-20 fixed in a3e5bf4. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a3e5bf4",
-    "at": "2026-12-19T18:34:50.447Z",
-    "run": "50524250769",
-    "note": "Make the summary's trust, FTP and verdict lines agree (F-15..F-20, F-4). Look at screens: summary."
   }
 ]
