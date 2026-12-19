@@ -6,7 +6,10 @@
  *
  * Choices are answered by the legs too (pivots.js), and every answer and
  * finished interval nudges the difficulty of the rest of the ride
- * (difficulty.js). The new level is said as the next interval starts.
+ * (difficulty.js). An interval's own verdict is said as the rest starts,
+ * with its numbers ("Strong one: it averaged 249 watts, 9 over the band,
+ * so targets go up 1 percent."); a choice's shift is said as the next
+ * interval starts.
  *
  * Like car navigation, each change gets a heads-up 10 s before ("Interval
  * 2 in 10 seconds, 212 to 240 watts"), a countdown tick into an interval,
@@ -23,8 +26,9 @@ import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
 import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
-import { Difficulty, repVerdict, shiftText } from './difficulty.js';
+import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
+import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 
 const $ = (id) => document.getElementById(id);
@@ -206,11 +210,20 @@ export class Workout {
       // the heads-up said what's coming: now just the go
       this.tone('go');
       const go = step.kind === 'work' ? `Go. ${lo} to ${hi} ${unit}.` : step.kind === 'rest' ? `Rest. Ease under ${hi} ${unit}.` : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${unit}.`;
-      this.say(`${lead}${go}${gained}`);
+      this.sayStep(now, `${lead}${go}${gained}`);
       return;
     }
     const what = this.coach.mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
-    this.say(`${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.${gained}`);
+    this.sayStep(now, `${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.${gained}`);
+  }
+
+  /**
+   * A step's own line. A rest ridden hot waits for it to finish rather than
+   * trying each second over it (each try a dropped line); it's heard as soon
+   * as this line ends, as before.
+   */
+  sayStep(now, text) {
+    if (this.say(text)) this.stepUntil = now + speechMs(text);
   }
 
   /**
@@ -339,11 +352,21 @@ export class Workout {
     if (!this.repN || this.coach.mode === 'hr') return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;
-    this.bump(repVerdict(avg, band));
+    const kind = repVerdict(avg, band);
+    const delta = this.bump(kind, null, reasonText(kind, avg, band));
+    const credit = (this.gained ?? '').replace(' That one', ' It');
+    const more = this.plan.steps.slice(this.plan.idx + 1).some((s) => s.kind === 'work');
+    if (delta && more) {
+      // the plan moved: say why, in the interval's own numbers, as the change happens (task live-14)
+      const pct = Math.round(Math.abs(delta) * 100);
+      const why = `${kind === 'strong' ? 'Strong one' : 'Missed one'}: ${reasonText(kind, avg, band, 'voice')}, so targets ${delta > 0 ? 'go up' : 'ease'} ${pct} percent.`;
+      this.gained = ` ${why}${credit}`;
+      return;
+    }
     // the interval's average, said with the next line, as TrainerRoad shows after each interval
     const v = stepVerdict('work', avg, band);
     const how = { ok: ', on target', under: ', under target', over: ', over target' }[v] ?? '';
-    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${(this.gained ?? '').replace(' That one', ' It')}`;
+    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${credit}`;
   }
 
   /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */
@@ -362,15 +385,22 @@ export class Workout {
     this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';
   }
 
-  /** Move the level and the intervals still to come; said when the next one starts. */
-  bump(kind, label) {
+  /**
+   * Move the level and the intervals still to come. A choice's shift is said
+   * when the next interval starts; an interval's verdict (reason given) is
+   * said by finishStep with its numbers, so it isn't said again.
+   * @returns {number} the change applied
+   */
+  bump(kind, label, reason = '') {
     const delta = this.level.nudge(kind);
-    if (!delta) return;
+    if (!delta) return 0;
     this.why = kind; // the plan note says why the plan moved
     this.lastDelta = delta; // and by how much this time, apart from the running total
     this.whyLabel = label ?? null; // and names the choice, so the rider can place it
+    this.whyText = reason || null; // and an interval's numbers: what made it strong or missed
     this.plan.setLevel(this.level.level);
-    this.shift += delta;
+    if (!reason) this.shift += delta;
+    return delta;
   }
 
   /** Tap on the level: back to the plan as written. */
@@ -379,6 +409,7 @@ export class Workout {
     if (!this.plan || this.level.level === 1) return;
     this.level = new Difficulty(1);
     this.why = null;
+    this.whyText = null;
     this.shift = 0;
     this.plan.setLevel(1);
     if (!this.demo) this.level.save(this.storage, this.running);
@@ -396,11 +427,12 @@ export class Workout {
       return;
     }
     this.hotSince ??= now;
-    if (now - this.hotSince >= HOT_CUE_AFTER && now - this.lastHotCue >= HOT_CUE_GAP && !this.offer) {
-      const cap = bandOf(step, 'power', this.coach.anchors.power)[1];
-      const over = Number.isFinite(live.watts) ? Math.max(5, Math.round((live.watts - cap) / 5) * 5) : 0;
+    if (now - this.hotSince >= HOT_CUE_AFTER && now - this.lastHotCue >= HOT_CUE_GAP && !this.offer && now >= (this.stepUntil ?? 0)) {
+      // the target, not the gap: the band top stays true while the live number moves (task live-07).
+      // By heart rate the screen coaches beats, so no watts number; just ease right off
+      const byPower = this.coach.mode === 'power' && Number.isFinite(live.watts);
       // only once it's heard: a longer line still playing drops it, and it tries again next second
-      if (!this.say(over > 0 ? `It's a rest. Ease ${over} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn')) return;
+      if (!this.say(byPower ? `It's a rest. Ease under ${this.coach.high} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn')) return;
       this.tone('warn');
       buzz('ease');
       this.lastHotCue = now;
@@ -480,7 +512,7 @@ export class Workout {
       // The note says who moved the plan, by how much and why, away from the step buttons
       // so it never reads as the result of a tap (scorecard round 1)
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      const text = chip ? planNote(dir, delta, this.why, this.whyLabel, this.lastDelta) : this.level.label();
+      const text = chip ? planNote(dir, delta, this.why, this.whyLabel, this.lastDelta, this.whyText) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
       el.dataset.dir = dir;
     }
@@ -512,17 +544,23 @@ const WHY = { strong: 'after a strong interval', weak: 'after a missed interval'
  * @param {string|null|undefined} why the last nudge's kind
  * @param {string|null} [label] what the rider did, from choiceWords
  * @param {number} [last] the last nudge as a share (0.02 = 2%); the total alone when missing
+ * @param {string|null} [reason] an interval's numbers (reasonText), so the note says what made it
+ *   strong or missed and what moved: "Strong interval: averaged 249 W, 9 W over its 212–240 W band,
+ *   so targets go up 1%" (task live-14)
  */
-export function planNote(dir, delta, why, label = null, last = undefined) {
+export function planNote(dir, delta, why, label = null, last = undefined, reason = null) {
   if (dir === 'flat' || !delta) return '';
-  const picked = (why === 'harder' || why === 'easier') && label ? label : WHY[why];
-  const reason = picked ? ` ${picked}` : '';
-  if (last === undefined || last === null || !Math.round(Math.abs(last) * 100)) {
-    return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
-  }
-  const step = Math.round(Math.abs(last) * 100);
   const total = `${dir === 'up' ? '+' : '\u2212'}${delta}%`;
-  const said = `Coach ${last > 0 ? 'raised' : 'eased'} the plan ${step}%${reason}`;
+  const lastPct = Math.round(Math.abs(last ?? 0) * 100);
+  if (reason && lastPct && (why === 'strong' || why === 'weak')) {
+    const said = `${why === 'strong' ? 'Strong' : 'Missed'} interval: ${reason}, so targets ${last > 0 ? 'go up' : 'ease'} ${lastPct}%`;
+    return lastPct === delta && (last > 0) === (dir === 'up') ? said : `${said} \u00b7 now ${total} overall`;
+  }
+  const picked = (why === 'harder' || why === 'easier') && label ? label : WHY[why];
+  const after = picked ? ` ${picked}` : '';
+  if (!lastPct) return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${after}`;
+  const step = lastPct;
+  const said = `Coach ${last > 0 ? 'raised' : 'eased'} the plan ${step}%${after}`;
   return step === delta && (last > 0) === (dir === 'up') ? said : `${said} \u00b7 now ${total} overall`;
 }
 

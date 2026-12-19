@@ -44,11 +44,23 @@ export function seeded(seed) {
  * off."): the rider reads the gap from their own heart rate, so give hr
  * to size it; without hr it counts as the smallest gap the coach speaks
  * up for (3 beats), so it still reads as a nudge.
+ * A power nudge names the band edge too ("Ease under 110 watts.", "Push
+ * above 214 watts."): sized from the rider's own watts to 5 W past the edge
+ * (told "under 110", a rider aims to land inside it, not on it), in steps
+ * of 5 as the old "Ease 15 watts" was; without watts it counts as 5.
+ * The step's own line ("Rest. Ease under 110 watts.") is the new step,
+ * which the rider aims at afresh, not a nudge.
  * @param {string} text
  * @param {number|null} [hr] the rider's heart rate as they hear it
+ * @param {number|null} [watts] the rider's power as they hear it
  * @returns {number} positive to go up, negative to ease, 0 for anything else
  */
-export function askedWatts(text, hr = null) {
+export function askedWatts(text, hr = null, watts = null) {
+  const target = /\b(Ease under|Push above) (\d+) watts\b/.exec(text);
+  if (target && !/^Rest\. /.test(text)) {
+    const gap = watts === null ? 5 : Math.max(5, Math.round((Math.abs(watts - Number(target[2])) + 5) / 5) * 5);
+    return target[1] === 'Push above' ? gap : -gap;
+  }
   const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
   if (edge) {
     const beats = hr === null ? 3 : Math.max(1, Math.abs(Math.round(hr) - Number(edge[2])));
@@ -84,7 +96,7 @@ export class Rider {
 
   /** A coach line reached the rider. @param {string} text */
   hear(text) {
-    this.extra += this.p.comply * askedWatts(text, this.hr);
+    this.extra += this.p.comply * askedWatts(text, this.hr, this.w);
   }
 
   /**

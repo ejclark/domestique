@@ -5,7 +5,7 @@ import { doLine, nextLine, soonMs } from '../src/instructions.js';
 
 test('the instruction says what to do with the band', () => {
   assert.equal(doLine('work', 'power', 212, 235), 'Hold 212–235 W');
-  assert.equal(doLine('rest', 'power', 100, 140), 'Ease to 100–140 W');
+  assert.equal(doLine('rest', 'power', 100, 140), 'Under 140 W'); // a ceiling, the target the voice says (r2-2b)
   assert.equal(doLine('steady', 'hr', 145, 160), 'Hold 145–160 bpm');
 });
 

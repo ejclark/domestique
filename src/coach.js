@@ -5,23 +5,24 @@
  * looks at the live numbers and decides whether to say anything:
  * - out of the band for a while -> one short nudge, then quiet; a repeat
  *   only if the gap isn't closing, and nothing at all for a near miss.
- *   Power answers at once, so its nudge says the gap ("Ease 15 watts").
- *   Heart rate trails effort by a minute or more, so a gap in beats goes
- *   stale while the screen keeps counting; its nudge names the band edge
- *   the screen shows instead ("Heart rate over 160. Ease off.")
+ *   Every nudge names where to be, not how much to change: a gap goes
+ *   stale the moment the rider acts while the screen keeps counting
+ *   (task live-07: "Ease 15 watts" heard over "▼ 5 W less"). Power names
+ *   the band edge ("Ease under 110 watts."), heart rate too ("Heart rate
+ *   over 160. Ease off."), the same numbers the screen's target shows.
  * - back in the band after a nudge -> a short "back in" line
  * - power near zero for a few seconds -> stopped (a light, a crowd): the
  *   workout holds, nothing is corrected, the clock for "time in band" stops
  * - rolling again -> a short ease-back-in period before corrections resume
  * Easier and Harder taps shift the band by one step.
  *
- * For power, a nudge also says which way to change: spin faster or add
- * resistance (fix.js), so the words carry what the output map used to show.
+ * For power, a nudge also says how: a cadence to spin at, or the resistance
+ * (fix.js's rule, said as a target cadence rather than rpm faster or slower).
  *
  * It returns words; the page decides when to speak them.
  */
 
-import { spokenFix } from './fix.js';
+import { fixHint } from './fix.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -288,7 +289,7 @@ export class Coach {
     this.gapAtCue = by;
     this.cueZone = zone;
     this.dir = zone === 'below' ? 'up' : 'down';
-    const how = this.mode === 'power' ? spokenFix(v, this.rpm, this.low, this.high) : '';
+    const how = this.mode === 'power' ? cadenceTarget(v, this.rpm, this.low, this.high) : '';
     return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high)}${how ? ` ${how}` : ''}`;
   }
 
@@ -305,18 +306,34 @@ export class Coach {
 }
 
 /**
- * Words for a correction, said the way you'd say it. Power: the gap, in
- * watts rounded to the nearest 5, since power jumps stroke to stroke.
- * Heart rate: the band edge it crossed, the same number the screen shows,
- * since the gap keeps changing for a minute after the rider acts
- * (task live-08: "Ease 3 beats" against a screen reading "2 bpm less").
+ * fix.js's fix said as a cadence to spin at, not a change: "Spin about 82
+ * rpm, or ease resistance." A change ("10 rpm slower") goes stale like a
+ * watts gap does. '' when on target or no cadence is reading.
+ * @param {number|null} watts
+ * @param {number|null} rpm
+ * @param {number} low
+ * @param {number} high
+ */
+export function cadenceTarget(watts, rpm, low, high) {
+  const h = fixHint(watts, rpm && Math.round(rpm), low, high); // whole rpm, so the change and the target are whole
+  const m = /^(\d+) rpm (faster|slower)(.*)$/.exec(h);
+  if (!m) return h ? `${h}.` : '';
+  return `Spin about ${Math.round(rpm) + (m[2] === 'faster' ? 1 : -1) * Number(m[1])} rpm${m[3]}.`;
+}
+
+/**
+ * Words for a correction, said the way you'd say it: the band edge it
+ * crossed, the same number the screen's target shows, which doesn't move
+ * while the rider closes the gap (task live-08: "Ease 3 beats" against a
+ * screen reading "2 bpm less"; task live-07: "Ease 15 watts" against
+ * "▼ 5 W less").
  * @param {'hr'|'power'} mode
  * @param {'below'|'above'} zone
- * @param {number} by how far outside the band
- * @param {number} [edge] the band edge crossed (low when below, high when above)
- * @returns {string} e.g. "Ease 15 watts." or "Heart rate over 160. Ease off."
+ * @param {number} by how far outside the band (kept for callers; the words don't say it)
+ * @param {number} edge the band edge crossed (low when below, high when above)
+ * @returns {string} e.g. "Ease under 110 watts." or "Heart rate over 160. Ease off."
  */
 export function correctionText(mode, zone, by, edge) {
   if (mode === 'hr') return zone === 'below' ? `Heart rate under ${edge}. Pick it up.` : `Heart rate over ${edge}. Ease off.`;
-  return `${zone === 'below' ? 'Push' : 'Ease'} ${Math.max(5, Math.round(by / 5) * 5)} watts.`;
+  return zone === 'below' ? `Push above ${edge} watts.` : `Ease under ${edge} watts.`;
 }

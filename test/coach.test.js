@@ -1,7 +1,7 @@
 /** Tests for the rule-based coach: bands, corrections, stops and Easier/Harder taps. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Coach, correctionText } from '../src/coach.js';
+import { Coach, correctionText, cadenceTarget } from '../src/coach.js';
 
 /** Run the coach once a second from `from` to `to` seconds with fixed readings; return cues said. */
 function run(coach, from, to, live) {
@@ -27,18 +27,18 @@ test('one heart rate nudge after 30 s above the band, then a gap', () => {
   assert.equal(cues[0].cue, 'Heart rate over 160. Ease off.');
 });
 
-test('a nudge says which way in plain words: the gap in watts, the band edge in heart rate', () => {
+test('a nudge says which way in plain words: the band edge it crossed, in watts or heart rate', () => {
   assert.equal(correctionText('hr', 'below', 12, 145), 'Heart rate under 145. Pick it up.');
   assert.equal(correctionText('hr', 'above', 1, 160), 'Heart rate over 160. Ease off.');
-  assert.equal(correctionText('power', 'below', 23), 'Push 25 watts.');
-  assert.equal(correctionText('power', 'above', 2), 'Ease 5 watts.');
+  assert.equal(correctionText('power', 'below', 23, 140), 'Push above 140 watts.');
+  assert.equal(correctionText('power', 'above', 2, 170), 'Ease under 170 watts.');
   const c = new Coach({ mode: 'power', low: 200, high: 220 });
   let got = null;
   for (let s = 0; s <= 20 && !got; s++) {
     const r = c.update(s * 1000, { hr: 150, watts: 170 });
     if (r.cue) got = r;
   }
-  assert.deepEqual([got.cue, got.dir], ['Push 30 watts.', 'up']);
+  assert.deepEqual([got.cue, got.dir], ['Push above 200 watts.', 'up']);
 });
 
 test('a near miss gets no nudge', () => {
@@ -137,12 +137,17 @@ test('the status line leaves out "over your band" right after a nudge said it', 
   assert.match(c.statusLine(), /In your band/);
 });
 
-test('a power nudge also says which way to change: spin or resistance', () => {
+test('a power nudge also says how: a cadence to spin at, or resistance', () => {
   const c = new Coach({ mode: 'power', low: 200, high: 220 });
   let got = null;
   for (let s = 0; s <= 20 && !got; s++) {
     const r = c.update(s * 1000, { hr: 150, watts: 180, rpm: 85 });
     if (r.cue) got = r;
   }
-  assert.equal(got.cue, 'Push 20 watts. Spin 9 rpm faster, or add resistance.');
+  assert.equal(got.cue, 'Push above 200 watts. Spin about 94 rpm, or add resistance.'); // 85 x 200 / 180 = 94.4
+  // over the band, and a cadence that isn't whole: 92 x 240 / 260 = 84.9
+  assert.equal(cadenceTarget(260, 92.4, 212, 240), 'Spin about 85 rpm, or ease resistance.');
+  assert.equal(cadenceTarget(260, 92.6, 212, 240), 'Spin about 86 rpm, or ease resistance.'); // 93 x 240 / 260 = 85.8: rounds, not floors
+  assert.equal(cadenceTarget(400, 75, 212, 240), 'Ease the resistance.'); // under 70 rpm would be needed
+  assert.equal(cadenceTarget(225, 90, 212, 240), '');
 });

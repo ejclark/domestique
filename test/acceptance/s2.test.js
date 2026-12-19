@@ -44,7 +44,7 @@ test('Q3 "What will I see and hear in the show ride?" A step change, an on-targe
   const when = (re) => heard.find((l) => re.test(l.text));
   const go = when(/^Go\. \d+ to \d+ watts\.$/);
   const onTarget = when(/averaged \d+ watts, on target/);
-  const nudge = when(/^It's a rest\. Ease \d+ watts/);
+  const nudge = when(/^It's a rest\. Ease (under )?\d+ watts/); // r2-2b: the voice names the rest's ceiling, not a gap
   const rest = when(/^Rest\. Ease under \d+ watts\./);
   for (const [name, l] of Object.entries({ go, onTarget, nudge, rest })) assert.ok(l, name);
   assert.ok(go.t < onTarget.t && onTarget.t < nudge.t, 'in that order');

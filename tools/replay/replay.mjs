@@ -136,9 +136,10 @@ export function readCue(text) {
   const dir = nudge ? (nudge[1] === 'Push' ? 'up' : 'down') : edge ? (edge[1] === 'under' ? 'up' : 'down') : /Ease right off/.test(text) ? 'down' : null;
   const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
   const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b/.exec(text);
+  const above = /\bPush above (\d+) (watts|beats)\b/.exec(text);
   const band = b ? [Number(b[1]), Number(b[2])] : null;
-  const unit = (b?.[3] ?? under?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
-  return { dir, band, ceiling: under ? Number(under[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
+  const unit = (b?.[3] ?? under?.[2] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
+  return { dir: dir ?? (above ? 'up' : null), band, ceiling: under ? Number(under[1]) : null, floor: above ? Number(above[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
 }
 
 /**
@@ -153,16 +154,19 @@ export function contradiction(line) {
   const s = line.screen;
   if (!s) return null;
   const c = readCue(line.text);
+  // a nudge or warning that names a ceiling asks to ease (a step's own "Ease under" line just names its target)
+  if (!c.dir && c.ceiling !== null && (line.kind === 'nudge' || line.kind === 'warn')) c.dir = 'down';
   if (c.dir === 'up' && s.zone !== 'below') return `says push, screen shows ${s.zone ?? 'nothing'}`;
   if (c.dir === 'down' && s.zone !== 'above' && !s.hot) return `says ease, screen shows ${s.zone ?? 'nothing'}`;
   if (c.ahead) return null;
   const unit = s.mode === 'hr' ? 'beats' : 'watts';
   const verdict = /\b(watts|beats), (?:under|over|on) target\b/.exec(line.text); // judged in the other unit
   if (verdict && verdict[1] !== unit) return `judges in ${verdict[1]}, screen coaches ${unit}`;
-  if ((c.band || c.ceiling) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
+  if ((c.band || c.ceiling || c.floor) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
   if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
   if (c.edge && c.edge.at !== (c.edge.side === 'over' ? s.high : s.low)) return `says ${c.edge.side} ${c.edge.at}, screen shows ${s.low} to ${s.high}`;
   if (c.ceiling && c.ceiling !== s.high) return `says under ${c.ceiling}, screen shows up to ${s.high}`;
+  if (c.floor && c.floor !== s.low) return `says above ${c.floor}, screen shows from ${s.low}`;
   return null;
 }
 

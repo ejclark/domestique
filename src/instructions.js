@@ -18,19 +18,21 @@ const span = (ms) => {
 };
 
 /** How each kind of step is said as an instruction. */
-const VERB = { work: 'Hold', rest: 'Ease to', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
+const VERB = { work: 'Hold', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
 
 /** Unit after a band. @param {'hr'|'power'} mode */
 export const unitOf = (mode) => (mode === 'hr' ? 'bpm' : 'W');
 
 /**
- * "Hold 212–235 W"
+ * "Hold 212–235 W", or for a rest "Under 110 W"
  * @param {string} kind step kind, or 'steady' for a ride with no plan
  * @param {'hr'|'power'} mode
  * @param {number} low
  * @param {number} high
  */
 export function doLine(kind, mode, low, high) {
+  // a rest has a ceiling, not a band (easier is fine): the same target the voice says, "Ease under 110 watts" (task live-07)
+  if (kind === 'rest') return `Under ${high} ${unitOf(mode)}`;
   return `${VERB[kind] ?? 'Hold'} ${low}–${high} ${unitOf(mode)}`;
 }
 

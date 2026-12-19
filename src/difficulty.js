@@ -64,6 +64,27 @@ export function repVerdict(avg, [lo, hi]) {
   return null;
 }
 
+/**
+ * Why an interval moved the plan, in its own numbers, so the rider can see
+ * what made it strong or missed (task live-14). Screen: "averaged 249 W,
+ * 9 W over its 212–240 W band". Voice: "it averaged 249 watts, 9 over the band".
+ * @param {'strong'|'weak'|null} kind repVerdict's answer
+ * @param {number} avg the interval's average watts
+ * @param {[number, number]} band its watts band
+ * @param {'screen'|'voice'} [say]
+ * @returns {string} '' when the interval didn't move the plan
+ */
+export function reasonText(kind, avg, [lo, hi], say = 'screen') {
+  if ((kind !== 'strong' && kind !== 'weak') || !Number.isFinite(avg)) return '';
+  const a = Math.round(avg);
+  const voice = say === 'voice';
+  let where;
+  if (kind === 'weak') where = voice ? `${lo - a} under the band` : `${lo - a} W under its ${lo}–${hi} W band`;
+  else if (a > hi) where = voice ? `${a - hi} over the band` : `${a - hi} W over its ${lo}–${hi} W band`;
+  else where = voice ? 'at the top of the band' : `at the top of its ${lo}–${hi} W band`;
+  return voice ? `it averaged ${a} watts, ${where}` : `averaged ${a} W, ${where}`;
+}
+
 /** What the coach says when the level moved: "Bumping the rest of the ride up 3 percent." */
 export function shiftText(delta) {
   const pct = Math.round(Math.abs(delta) * 100);

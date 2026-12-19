@@ -87,7 +87,7 @@ test('coach key: a power miss of 8 W is worth a word after 15 s; 7 W never is', 
   assert.equal(said.length, 1);
   assert.equal(said[0][0], 15000);
   assert.equal(said[0][2], 'up');
-  assert.match(said[0][1], /^Push 10 watts\./);
+  assert.match(said[0][1], /^Push above 200 watts\./); // the band edge, not the gap (r2-2b)
   const e = new Coach({ mode: 'power', low: 200, high: 250 });
   assert.equal(ride(e, 0, 20000, { watts: 263 })[0][2], 'down');
 });
@@ -203,9 +203,9 @@ test('coach key: the status line rounds minutes, counts plurals and skips where 
 });
 
 test('coach key: corrections round watts to 5 (at least 5) and say beat or beats', () => {
-  assert.equal(correctionText('power', 'below', 2), 'Push 5 watts.');
-  assert.equal(correctionText('power', 'above', 12), 'Ease 10 watts.');
-  assert.equal(correctionText('power', 'above', 13), 'Ease 15 watts.');
+  assert.equal(correctionText('power', 'below', 2, 212), 'Push above 212 watts.'); // the edge, not the gap (r2-2b)
+  assert.equal(correctionText('power', 'above', 12, 110), 'Ease under 110 watts.');
+  assert.equal(correctionText('power', 'above', 13, 240), 'Ease under 240 watts.');
   assert.equal(correctionText('hr', 'below', 1, 145), 'Heart rate under 145. Pick it up.');
   assert.equal(correctionText('hr', 'above', 2, 160), 'Heart rate over 160. Ease off.');
 });
