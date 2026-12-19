@@ -102,8 +102,8 @@ async function checkAssets(base, sha7) {
 }
 
 /** Ride the demo in headless Chrome and return the verdict. */
-function browserRide(base, chrome) {
-  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', '--virtual-time-budget=60000', '--dump-dom', `${base}?smoke=1&${bust()}`];
+function browserRide(base, chrome, budgetMs) {
+  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}?smoke=1&${bust()}`];
   return new Promise((resolve) => {
     execFile(chrome, args, { timeout: 60000, maxBuffer: 32 << 20 }, (err, stdout) => {
       if (err && !stdout) return resolve(`fail: chrome ${err.code ?? err.message}`);
@@ -113,7 +113,7 @@ function browserRide(base, chrome) {
 }
 
 /** Run the whole check; returns the report. */
-export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000 }) {
+export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000, budgetMs = 20000 }) {
   const base = url.endsWith('/') ? url : `${url}/`;
   const sha7 = sha.slice(0, 7);
   const t0 = Date.now();
@@ -123,7 +123,7 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
     report.assets = await checkAssets(base, sha7);
     if (browser) {
       const tb = Date.now();
-      report.smoke = await browserRide(base, chrome);
+      report.smoke = await browserRide(base, chrome, budgetMs);
       report.browserMs = Date.now() - tb;
       if (report.smoke !== 'pass') throw new Error(`demo ride: ${report.smoke}`);
     }
@@ -141,7 +141,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error('usage: check.mjs --url <site url> --sha <commit> [--no-browser] [--chrome path] [--wait-ms n]');
     process.exit(2);
   }
-  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000) });
+  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000), budgetMs: Number(a['budget-ms'] || 20000) });
   if (a['force-fail']) Object.assign(report, { ok: false, why: 'forced failure (drill)' });
   console.log(JSON.stringify(report));
   process.exit(report.ok ? 0 : 1);

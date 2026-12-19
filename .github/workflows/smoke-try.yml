@@ -1,4 +1,4 @@
-# Temporary: prove the headless-Chrome smoke ride on a branch, against a local server.
+# Temporary: time the headless-Chrome smoke ride at several budgets.
 name: smoke-try
 on:
   push:
@@ -10,12 +10,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: .github/workflows/build-site.sh . _site "$GITHUB_SHA"
       - run: (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
-      - run: node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
-      - name: broken demo button must fail
-        run: |
-          sed -i 's/startDemo(new DemoRide()))/startDemo(null))/' _site/src/app.js
-          ! node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
-      - name: missing module must fail
-        run: |
-          rm _site/src/chart.js
-          ! node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA"
+      - run: for b in 12000 20000 60000; do node tools/smoke/check.mjs --url http://localhost:8765/ --sha "$GITHUB_SHA" --budget-ms $b || true; done
