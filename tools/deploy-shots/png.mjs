@@ -78,39 +78,54 @@ export function decodePng(buf) {
   return { width, height, data };
 }
 
+/** A channel change at least this big is one a person can see; smaller ones are text-edge and sub-pixel noise. */
+export const STRONG = 64;
+
 /**
- * How two screenshots differ.
+ * How two screenshots differ, over the area both cover.
  * @param {Buffer} a PNG @param {Buffer} b PNG
- * @returns {{same: boolean, changed: number, total: number, box: {x0: number, y0: number, x1: number, y1: number}|null, height: number, width: number, sizeChanged: boolean}}
- *   box in image pixels (inclusive); height/width of the after image
+ * @returns {{same: boolean, changed: number, strong: number, total: number, box: {x0: number, y0: number, x1: number, y1: number}|null,
+ *   width: number, height: number, sizeChanged: boolean, dh: number}}
+ *   changed: pixels that differ at all; strong: pixels whose largest channel change is STRONG or more;
+ *   box: around the strong pixels (else around any change), in after-image pixels; dh: after height minus before height
  */
 export function comparePng(a, b) {
   if (a.equals(b)) {
     const { width, height } = header(b);
-    return { same: true, changed: 0, total: width * height, box: null, width, height, sizeChanged: false };
+    return { same: true, changed: 0, strong: 0, total: width * height, box: null, width, height, sizeChanged: false, dh: 0 };
   }
   const A = decodePng(a);
   const B = decodePng(b);
-  const width = Math.max(A.width, B.width);
-  const height = Math.max(A.height, B.height);
+  const width = Math.min(A.width, B.width);
+  const height = Math.min(A.height, B.height);
   let changed = 0;
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -1;
-  let y1 = -1;
-  const px = (img, x, y) => (x < img.width && y < img.height ? img.data.readUInt32BE((y * img.width + x) * 4) : -1);
+  let strong = 0;
+  const any = { x0: Infinity, y0: Infinity, x1: -1, y1: -1 };
+  const big = { x0: Infinity, y0: Infinity, x1: -1, y1: -1 };
+  const grow = (r, x, y) => {
+    if (x < r.x0) r.x0 = x;
+    if (x > r.x1) r.x1 = x;
+    if (y < r.y0) r.y0 = y;
+    if (y > r.y1) r.y1 = y;
+  };
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (px(A, x, y) === px(B, x, y)) continue;
+      const i = (y * A.width + x) * 4;
+      const j = (y * B.width + x) * 4;
+      let d = 0;
+      for (let c = 0; c < 4; c++) d = Math.max(d, Math.abs(A.data[i + c] - B.data[j + c]));
+      if (!d) continue;
       changed++;
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
+      grow(any, x, y);
+      if (d >= STRONG) {
+        strong++;
+        grow(big, x, y);
+      }
     }
   }
   const sizeChanged = A.width !== B.width || A.height !== B.height;
-  return { same: changed === 0, changed, total: width * height, box: changed ? { x0, y0, x1, y1 } : null, width: B.width, height: B.height, sizeChanged };
+  const box = strong ? big : changed ? any : null;
+  return { same: changed === 0 && !sizeChanged, changed, strong, total: width * height, box, width: B.width, height: B.height, sizeChanged, dh: B.height - A.height };
 }
 
 /** Width and height from the IHDR chunk. @param {Buffer} buf */

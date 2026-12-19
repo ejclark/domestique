@@ -87,3 +87,6 @@ The first nightly `npm run e2e` passed every scenario, then crashed deleting Chr
 
 ## One noisy second reset the coach's clock (Dec 19, eyes-off live-07)
 A rest ridden 7 W over its ceiling never got a word: power noise dipped to 110 W every few seconds, and each in-band second restarted the 15 s out-of-band clock (and chimed "back in"), so the clock never ran out while the screen said "over your band" all along. Silence plus the "speaks when you drift" promise told 3 of 3 blind riders they were resting right. Rule: a timer that needs a state held for N seconds must not be reset by one noisy reading; test it with a rider who hovers at the edge with real noise, not only clean steps. (Fixed in rests; intervals have the same pattern, left to W4 because the fix re-keys three frozen tasks.)
+
+## Two renders of the same commit aren't pixel-identical (Dec 19, deploy shots)
+The first deploy-shots runs kept "changed" screens the commit never touched: a spinner mid-turn, then, with animations frozen, still 2-7k faint pixels (text edges, a hairline divider) from sub-pixel layout. Rule: any pixel comparison gets a control run (same commit both sides, must keep nothing) before its results are trusted, and keeps a pair only on a visible change, not any change.

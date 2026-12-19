@@ -42,8 +42,24 @@ export function themesFor(paths, diff = '') {
   return night ? ['day', 'night'] : ['day'];
 }
 
+/** Fewest visibly changed pixels (at DPR 2: about 3 × 3 CSS px) that count as a change; fewer is rendering noise. */
+export const MIN_STRONG = 40;
+
 /**
- * Keep only the pairs whose pixels differ; a screen only one side has is kept as new or gone.
+ * Whether a difference is one a person can see, not noise: enough visibly
+ * changed pixels, or the screen grew or shrank by more than a few pixels.
+ * Two renders of the same commit differ by sub-pixel layout (text edges,
+ * a hairline divider) in up to ~0.7% of pixels, all faint; the control run
+ * (run.mjs --control) must keep nothing.
+ * @param {{strong?: number, dh?: number, width?: number, sizeChanged?: boolean}|null} diff comparePng's result
+ */
+export function visible(diff) {
+  if (!diff) return false;
+  return (diff.strong ?? 0) >= MIN_STRONG || Math.abs(diff.dh ?? 0) > 4 || Boolean(diff.sizeChanged && !diff.dh);
+}
+
+/**
+ * Keep only the pairs with a visible difference (visible()); a screen only one side has is kept as new or gone.
  * @param {Array<{screen: string, theme: string, before: object|null, after: object|null, diff?: object|null}>} shots
  *   before/after: the shot (null when that commit has no such screen); diff: comparePng's result
  * @returns {Array<object & {status: 'changed'|'new'|'gone'}>}
@@ -52,7 +68,7 @@ export function keepPairs(shots) {
   const out = [];
   for (const s of shots) {
     if (s.before && s.after) {
-      if (s.diff && !s.diff.same) out.push({ ...s, status: 'changed' });
+      if (visible(s.diff)) out.push({ ...s, status: 'changed' });
     } else if (s.after) out.push({ ...s, status: 'new' });
     else if (s.before) out.push({ ...s, status: 'gone' });
   }
@@ -68,8 +84,10 @@ export function whereChanged(diff) {
   const third = (y) => ['top', 'middle', 'bottom'][Math.min(2, Math.floor((3 * y) / diff.height))];
   const a = third(diff.box.y0);
   const b = third(diff.box.y1);
-  const pct = (100 * diff.changed) / diff.total;
-  return `${a === b ? a : `${a} to ${b}`}, ${pct < 0.1 ? '<0.1' : pct.toFixed(pct < 10 ? 1 : 0)}% of pixels`;
+  const n = diff.strong ?? diff.changed;
+  const pct = (100 * n) / diff.total;
+  const grew = Math.abs(diff.dh ?? 0) > 4 ? `, ${diff.dh > 0 ? 'taller' : 'shorter'} by ${Math.round(Math.abs(diff.dh) / 2)} px` : '';
+  return `${a === b ? a : `${a} to ${b}`}, ${pct < 0.1 ? '<0.1' : pct.toFixed(pct < 10 ? 1 : 0)}% of pixels${grew}`;
 }
 
 /** File names for a kept pair. @param {{screen: string, theme: string}} s */

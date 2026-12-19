@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
-import { classify, themesFor, keepPairs, whereChanged, pairFiles, voiceDiff, numbersDiff, noteText, pickBefore, updateIndex, SCREENS } from '../tools/deploy-shots/plan.mjs';
+import { classify, themesFor, visible, MIN_STRONG, keepPairs, whereChanged, pairFiles, voiceDiff, numbersDiff, noteText, pickBefore, updateIndex, SCREENS } from '../tools/deploy-shots/plan.mjs';
 import { decodePng, comparePng } from '../tools/deploy-shots/png.mjs';
 import { RIDES } from '../tools/deploy-shots/voice.mjs';
 
@@ -92,25 +92,46 @@ test('PNG decode: RGB and RGBA, every row filter', () => {
   assert.throws(() => decodePng(Buffer.from('nope')), /not a PNG/);
 });
 
-test('compare: same pixels are the same, one pixel is found with its box', () => {
+test('compare: same pixels are the same; a visible pixel is found with its box; faint ones are counted apart', () => {
   const a = png(20, 30, base);
   assert.equal(comparePng(a, png(20, 30, base)).same, true);
   const b = png(20, 30, (x, y) => (x === 4 && y === 25 ? [0, 0, 0, 255] : base(x, y)));
   const d = comparePng(a, b);
   assert.equal(d.same, false);
   assert.equal(d.changed, 1);
+  assert.equal(d.strong, 1);
   assert.deepEqual(d.box, { x0: 4, y0: 25, x1: 4, y1: 25 });
   assert.equal(whereChanged(d), 'bottom, 0.2% of pixels');
+  const faint = comparePng(a, png(20, 30, (x, y) => (y === 3 ? base(x, y).map((v, i) => (i < 3 ? v ^ 8 : v)) : base(x, y))));
+  assert.equal(faint.changed, 20, 'a hairline one shade off');
+  assert.equal(faint.strong, 0);
+  assert.deepEqual(faint.box, { x0: 0, y0: 3, x1: 19, y1: 3 }, 'with no visible change, the box is around any change');
   const taller = comparePng(a, png(20, 33, base));
   assert.equal(taller.sizeChanged, true);
-  assert.deepEqual(taller.box, { x0: 0, y0: 30, x1: 19, y1: 32 });
+  assert.equal(taller.same, false);
+  assert.equal(taller.dh, 3);
+  assert.equal(taller.changed, 0, 'compared over the area both cover');
+});
+
+test('visible: enough visibly changed pixels or a real size change; render noise is not a change', () => {
+  // measured on two renders of the same screens (Dec 19): changed 2-7k pixels, only 0-12 of them visibly
+  for (const noise of [{ changed: 2732, strong: 12, dh: 0 }, { changed: 2992, strong: 2, dh: 0 }, { changed: 2492, strong: 3, dh: 0 }, { changed: 400, strong: 0, dh: 1, sizeChanged: true }]) assert.equal(visible(noise), false, JSON.stringify(noise));
+  assert.equal(visible({ changed: 109068, strong: 43294, dh: 0 }), true, 'the heart-rate zone bar taken off Focus');
+  assert.equal(visible({ strong: MIN_STRONG, dh: 0 }), true);
+  assert.equal(visible({ strong: MIN_STRONG - 1, dh: 0 }), false);
+  assert.equal(visible({ strong: 0, dh: 40, sizeChanged: true }), true, 'a summary that grew a line');
+  assert.equal(visible({ strong: 0, dh: 0, sizeChanged: true }), true, 'a different width');
+  assert.equal(visible(null), false);
+  assert.match(whereChanged({ box: { y0: 0, y1: 10 }, height: 100, changed: 5, strong: 5, total: 100, dh: 40 }), /taller by 20 px/);
 });
 
 test('pairs: keep only screens whose pixels differ; a screen on one side only is new or gone', () => {
-  const same = { same: true };
-  const diff = { same: false, changed: 10, total: 100, box: { y0: 0, y1: 1 }, height: 10 };
+  const same = { same: true, changed: 0, strong: 0, dh: 0 };
+  const noise = { same: false, changed: 2732, strong: 12, dh: 0 };
+  const diff = { same: false, changed: 1000, strong: 900, total: 10000, box: { y0: 0, y1: 1 }, height: 10, dh: 0 };
   const kept = keepPairs([
     { screen: 'start', theme: 'day', before: 'b', after: 'a', diff: same },
+    { screen: 'focus', theme: 'day', before: 'b', after: 'a', diff: noise },
     { screen: 'summary', theme: 'day', before: 'b', after: 'a', diff },
     { screen: 'strength', theme: 'day', before: null, after: 'a', diff: null },
     { screen: 'settings', theme: 'day', before: 'b', after: null, diff: null },
@@ -149,7 +170,7 @@ test('numbers diff: two columns, only what changed', () => {
 
 test('note: one line saying what changed and where to look, or that there is nothing to rate', () => {
   const kinds = { visual: true, voice: false, numbers: false };
-  const n = noteText({ before: 'aaaaaaa1111', after: 'bbbbbbb2222', subjects: ['Put readiness on the start screen'], kinds, pairs: [{ screen: 'start', theme: 'day', status: 'changed', diff: { box: { y0: 100, y1: 400 }, height: 1688, changed: 5000, total: 1316640 } }, { screen: 'strength', theme: 'day', status: 'new' }] });
+  const n = noteText({ before: 'aaaaaaa1111', after: 'bbbbbbb2222', subjects: ['Put readiness on the start screen'], kinds, pairs: [{ screen: 'start', theme: 'day', status: 'changed', diff: { box: { y0: 100, y1: 400 }, height: 1688, changed: 9000, strong: 5000, total: 1316640, dh: 0 } }, { screen: 'strength', theme: 'day', status: 'new' }] });
   const lines = n.split('\n');
   assert.equal(lines[0], '# Deploy bbbbbbb');
   assert.equal(lines[2], 'Put readiness on the start screen. Look at screens: start, strength (new).');

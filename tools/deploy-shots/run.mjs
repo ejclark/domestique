@@ -100,7 +100,7 @@ export async function deployShots({ before, after, out, chrome = findChrome(), c
               if (p.before) writeFileSync(join(out, f.before), p.before);
               if (p.after) writeFileSync(join(out, f.after), p.after);
             }
-            meta.screens = list.map((s) => ({ screen: s.screen, theme: s.theme, kept: pairs.some((p) => p.screen === s.screen && p.theme === s.theme), changed: s.diff?.changed ?? null, box: s.diff?.box ?? null }));
+            meta.screens = list.map((s) => ({ screen: s.screen, theme: s.theme, kept: pairs.some((p) => p.screen === s.screen && p.theme === s.theme), changed: s.diff?.changed ?? null, strong: s.diff?.strong ?? null, dh: s.diff?.dh ?? null, box: s.diff?.box ?? null }));
             const nd = numbersDiff(shots.before.numbers ?? null, shots.after.numbers ?? null);
             if (nd.changed) {
               numbers = nd;
