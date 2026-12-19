@@ -1,22 +1,26 @@
 {
-  "before": "839c6613e81b0d4eae9a7805f968127eced5260d",
-  "after": "ab4824a81d87d53a6cf4d29afabcb2a30f4aaefd",
-  "paths": 4,
+  "before": "470219146df46ad42a1121e884e2ab0fb790536d",
+  "after": "c6a0cdd0b49c0a24edd42d76493b47f2458669ab",
+  "paths": 9,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      "metrics/findings.jsonl",
       "metrics/reviews.jsonl",
-      "test/strength/moves-legs.test.js"
+      "test/acceptance/copy10.test.js",
+      "test/acceptance/s2.test.js",
+      "test/ux/screens.test.js",
+      "tools/ux-eval/screens.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 22053,
-    "total": 22216
+    "screens": 17949,
+    "total": 18037
   },
   "skipped": [],
   "screens": [

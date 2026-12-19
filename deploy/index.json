@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c6a0cdd",
+    "at": "2026-12-19T23:58:53.928Z",
+    "run": "50556611529",
+    "note": "Name the practice rides and say drift one way (F-63..F-66); Log F-63..F-66 fixed at 0b020bd, reviews and two sparks. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4702191",
     "at": "2026-12-19T23:57:32.419Z",
     "run": "50556472883",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:16:01.919Z",
     "run": "50552553534",
     "note": "Film the hinges from the side; split the EZ grip and clip labels. Look at screens: stopped, demo-end."
-  },
-  {
-    "sha": "ab4824a",
-    "at": "2026-12-19T23:14:48.937Z",
-    "run": "50552427868",
-    "note": "Log security-privacy review of bf0c3d4 (arms r5 sparks): pass; Draw getting on the leg curl; exact lighter step on the leg attachment. Nothing to rate: no screen or spoken line differs."
   }
 ]
