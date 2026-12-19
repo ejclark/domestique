@@ -1,0 +1,96 @@
+# Domestique: start here
+
+Domestique is a live voice ride coach for cycling: a phone web app (static
+site, no build, no dependencies) that reads Bluetooth power, heart rate and
+cadence, coaches by voice and haptics, and tells the after-ride story. The
+owner (Eric) rides a Peloton and Garmin; a real ride is the next milestone.
+`main` deploys to GitHub Pages on every green push.
+
+Read `LESSONS.md` before your first edit, every session. Add one entry per
+miss when you finish (what happened, then the rule that would have caught it).
+
+## The bar (judge every change against it)
+- **90% task success** on the frozen task bank (`test/ux/tasks.json`).
+- **Single Ease Question 6+/7** on the same tasks.
+- **No Nielsen severity 3 or 4** open.
+- Measured blind (fresh riders who never saw the keys), not by the builder.
+  Last blind result on record: 83%, ease ~4.7. Method: `docs/ux-eval.md`.
+
+## Principles (the owner's, in brief)
+- **Humans first.** The rider is mid-effort, sweaty, glancing. Prefer voice and
+  big visuals mid-ride; reading is for before and after.
+- **Every visual has a purpose.** Each mark answers a rider question, in words
+  (what, how much, when). One color, one job.
+- **Simple, not bland.** Cut what doesn't answer a question; keep character.
+- **Sourced facts.** Every number or claim names its source (`src/sources.js`);
+  quote what the source says a number means, inside its stated scope.
+- **Wind Tunnel brand:** navy night, lime = on target, amber = caution,
+  cyan = the plan. Rubric: `docs/brand-rubric.md`. Voice: calm, exact, brief.
+- **Judge at the system level.** A detail can look worse alone and be better
+  in the whole. Examples from the owner are constructs to extract, not specs.
+- **Harsh evaluation.** Find what puts the work low, fix it, raise the bar.
+
+## Test and measure
+```sh
+npm test                                  # ~80 files, ~5 s; must be green
+npm run audit                             # page audit; severity 3+ fails
+node tools/ux-eval/evidence.mjs           # is each task's answer on screen
+node tools/ux-eval/render.mjs --batch 10  # blind-rider prompts, no keys
+node tools/ux-eval/score.mjs answers.json # grade, append docs/ux-scores.csv
+node tools/replay/run.mjs --all --plan vo2  # voice coach vs simulated riders
+node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
+```
+Test-first: write the rider's question and answer key as a failing test in
+`test/acceptance/<stream>.test.js` (never `test/acceptance.test.js`, W0 owns
+it), build until it passes, then check the live page in both coaching modes
+(power and heart rate), day and night.
+
+## Push rule (many builders push to main at once)
+```sh
+git pull --rebase origin main && npm test && git push origin HEAD:main
+```
+- Full `npm test` after every rebase. Never push red. Never force-push.
+- Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
+  and a `Phase: explore` or `Phase: exploit` trailer (see below).
+- On HTTP 429 wait 5 s and retry once, else wait a minute.
+- Append one line per push to your stream log (format in `docs/agent-kit.md`).
+
+## Who owns what
+Work is split into workstreams by **files**, so builders don't collide.
+Issues #1-#9 are the streams (`gh api repos/ejclark/domestique/issues`); each
+lists its owned files and target. Labels `flow: queued|building|testing|live`
+track state. Roadmap and conflict notes, if present:
+`/mnt/project-files/domestique/parallel-roadmap.md`. Hotspots: `index.html`, `src/app.js`,
+`styles.css`, `story.css`; W5 and W7 touch shared files, so they run alone.
+New CSS goes in your own sheet. Touch a file you don't own only by asking its
+stream (comment on its issue).
+
+## Explore vs exploit
+Tag every piece of work with a phase.
+- **explore**: a new capability. Goal: prove it works for a rider. Token and
+  time cost are not a gate; width (several variants) is encouraged.
+- **exploit**: proven and repeated work. Goal: same outcome, less time and
+  fewer tokens. Efficiency measures (`metrics/`) judge only exploit work.
+Promote explore to exploit once it has shipped and been repeated twice.
+
+## Skills (load on demand from `.claude/skills/`)
+| Skill | Use when |
+|---|---|
+| `stream-pickup` | starting or resuming a workstream from its issue |
+| `scored-loop` | measuring a change: blind riders, severity, system review |
+| `fan-out-reconcile` | an open design problem worth 3-5 competing variants |
+| `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
+| `absorb` | the owner gives an example or reference to learn from |
+| `retro` | end of a round or every ~5 pushes: find and fix kit waste |
+
+Agents in `.claude/agents/`: `builder`, `blind-rider`, `judge`. Subagents have
+no subagent tool: only the session holding the Agent tool can spawn riders
+and judges, so builders write prompts to files and hand them back.
+
+How the kit fits and how it is measured: `docs/agent-kit.md`.
+
+## Talking to the owner
+Report at the epic level on one roadmap picture, not per story. Check in only
+when an idea would change his goal, costs money or needs an account, conflicts
+with his principles or another idea, or data says drop something he asked for.
+Use leftover usage before the weekly reset; break work into parallel slices.

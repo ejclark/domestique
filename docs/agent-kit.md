@@ -1,0 +1,74 @@
+# Agent kit: how the pieces fit
+
+The kit lets a cold Claude session pick up Domestique work from the repo
+alone, keeps the always-loaded part small, and measures and upgrades itself.
+
+```
+owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ issue in a stream
+                                                               │
+ CLAUDE.md (always loaded, <120 lines)                         ▼
+ LESSONS.md (read first)            stream-pickup ──▶ build test-first ──▶ push
+                                          │   ▲                            │
+                     open design question ▼   │ keep only if scores hold   ▼
+                              fan-out-reconcile ──▶ scored-loop ◀──────────┘
+                          (builders ▸ blind riders ▸ judge)   │
+                                                              ▼
+                               metrics/*.jsonl, stream logs ──▶ retro ──▶ kit upgrades
+```
+
+| Piece | Where | Loaded |
+|---|---|---|
+| Orientation, bar, principles, push rule, phases | `CLAUDE.md` | always |
+| Workflows | `.claude/skills/*/SKILL.md` | on demand |
+| Roles | `.claude/agents/` builder, blind-rider, judge | when spawned |
+| Kit self-measure | `node .claude/kit-check.mjs` | by retro |
+| Ideas and their fate | `docs/ideas.md` | by idea-intake |
+| Reverse-engineered references | `docs/absorb/` | by absorb |
+| Numbers | `metrics/` (schema in `metrics/README.md`), `docs/ux-scores.csv` | by retro, scored-loop |
+
+Spawning: only the session with the Agent tool (the orchestrator) can spawn
+agents. Builders render rider prompts to files and hand back the paths.
+
+## Stream log line (one per push)
+`/mnt/project-files/domestique/streams/<stream>.log`:
+`<ISO time> <sha> phase=<explore|exploit> skills=<a,b> <what changed, for a rider>`
+
+## Measures
+Outcome first: task success and ease per task (`docs/ux-scores.csv`),
+severity 3-4 open (issues). Then cost, judged on **exploit** work only:
+
+| Measure | Definition | Source |
+|---|---|---|
+| Rounds per hour | rounds completed per stream per active hour | `metrics/rounds.jsonl` |
+| Push-to-live | median minutes from push to green deploy | `metrics/ci.jsonl` |
+| Rework | (reverts + Fix commits + red pushes) / commits, and LESSONS entries added after a merge | git, `kit-check.mjs` |
+| Variants tried vs shipped | per fan-out; healthy is a real contest, not 1 of 1 | `metrics/variants.jsonl` |
+| Turns (or tokens) per shipped change | session turns, and tokens where readable, / commits kept | `metrics/rounds.jsonl` |
+| Brief size | lines and words of CLAUDE.md, each skill and agent, growth over 5 versions; words of each brief an orchestrator sends | `kit-check.mjs`; `briefWords` in rounds rows |
+| Skill use | skills named per log line; unused skills flagged | stream logs |
+| Owner touches | times the owner had to re-brief or answer a question the check-in rule didn't require | retro notes |
+
+Rows written by this kit add `phase` and, for rounds, `stream`, `turns`,
+`briefWords`, `kind` (`round`, `retro`) alongside the fields
+`metrics/README.md` defines.
+
+## Brief sizes at creation (Dec 19, 2026)
+Recorded by `node .claude/kit-check.mjs`; the retro compares against these.
+
+| File | Lines | Words |
+|---|---|---|
+| CLAUDE.md (always loaded) | 96 | 841 |
+| skills: absorb, fan-out-reconcile, idea-intake | 51, 59, 53 | 475, 521, 494 |
+| skills: retro, scored-loop, stream-pickup | 56, 52, 52 | 556, 459, 457 |
+| agents: blind-rider, builder, judge | 20, 24, 26 | 159, 216, 234 |
+
+Baseline flags: no stream log names a skill yet; no commit carries a
+`Phase:` trailer yet (72 of 72 in the last 7 days).
+
+## How the kit upgrades itself
+The `retro` skill runs each round: measure, walk a ten-item checklist
+(repeated steps, brief growth, unused skills, rework, slow loop, fan-out
+yield, phase drift, score health, stronger-model tightening, owner time), fix
+what it owns, propose the rest as ideas. Rule of thumb for newer models: state
+the outcome and the check that proves it; delete procedure and warnings that
+no recent run needed.
