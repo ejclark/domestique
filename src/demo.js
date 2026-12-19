@@ -5,10 +5,13 @@
  * above FTP,
  * a stop at a light, rolling again, slow drift up, a stretch of uneven
  * pedaling and a low-cadence grind) with heart rate that
- * lags power the way a real one does. LogReplay plays back the samples of
+ * lags power the way a real one does, on a line anchored to the rider's own
+ * FTP and threshold heart rate (heart-model.js). LogReplay plays back the samples of
  * a saved ride at real speed. Both produce the same shape of reading the
  * real sensors feed in, once a second.
  */
+
+import { bodyOf, heartStep } from './heart-model.js';
 
 const LOOP_SEC = 360;
 
@@ -42,14 +45,26 @@ function aim(t) {
 
 export class DemoRide {
   /**
-   * @param {{aim?: (target: object) => number}} [o] aim: watts to ride for a
-   *   workout step; the default tells the couch demo's story (show.js scripts its own)
+   * @param {{aim?: (target: object) => number, anchors?: object|null}} [o] aim: watts to ride for a
+   *   workout step; the default tells the couch demo's story (show.js scripts its own); anchors: the
+   *   coach's max, FTP and threshold heart rate, which the simulated heart rides on (anchor() later)
    */
-  constructor({ aim: aimFor = aim } = {}) {
+  constructor({ aim: aimFor = aim, anchors = null } = {}) {
     this.aimFor = aimFor;
     this.sec = 0;
-    this.hr = 95;
+    this.anchor(anchors);
+    this.hr = this.body.restHr + 20; // sitting on the bike, about to roll
     this.target = null;
+  }
+
+  /**
+   * Ride on this rider's numbers (app.js passes the coach's anchors as the
+   * demo starts), so heart rate sits where theirs would: threshold heart
+   * rate at FTP, never past max (P-193).
+   * @param {{hr?: number, power?: number, lthr?: number}|null} anchors
+   */
+  anchor(anchors) {
+    this.body = bodyOf(anchors);
   }
 
   /**
@@ -70,11 +85,7 @@ export class DemoRide {
     const { watts, rpm } = t0 ? { watts: this.aimFor(t0), rpm: t0.kind === 'work' ? 98 : 86 } : demoScript(this.sec);
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
     const w = watts ? Math.max(0, watts + wobble) : 0;
-    const drift = Math.min(this.sec / 60, 20) * 0.9; // heart rate creeps up ~1 bpm a minute: cardiac drift
-    // flattens above 170 so it stays under a 190 max: a straight line read 223 bpm in the long free ride's push
-    const raw = 95 + 0.42 * w + (w ? drift : 0);
-    const hrTarget = raw <= 170 ? raw : 170 + (raw - 170) * 0.25;
-    this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
+    this.hr = heartStep(this.hr, { watts: w, sec: this.sec, body: this.body }); // lags ~25 s, drifts 2%/h, never past max
     const t = this.sec % LOOP_SEC;
     const lopsided = t >= 270 && t < 315; // left leg tiring: spotlight shows balance
     const grind = !t0 && t >= 320 && t < 350; // big gear, low cadence: spotlight shows cadence

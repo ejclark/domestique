@@ -10,6 +10,7 @@
  * anchored to the rider's own FTP and threshold heart rate (heartAt below).
  * Every rider is seeded, so a run is repeatable.
  */
+import { heartAt } from '../../src/heart-model.js';
 
 /**
  * The personas. bias is the share of the target aimed at per kind of step;
@@ -78,24 +79,12 @@ export function askedWatts(text, hr = null, watts = null) {
 
 /**
  * The heart rate a rider settles at for a power, before drift: a straight
- * line from a soft-pedal heart rate at 0 W to threshold heart rate at FTP.
- * Source: Coggan's power training levels (TrainingPeaks, "Power Training
- * Levels", https://www.trainingpeaks.com/learn/articles/power-training-levels/,
- * sources.js power-levels) pair each power level (% of FTP) with an average
- * heart rate (% of threshold heart rate): level 2, 56-75% FTP, 69-83%;
- * level 3, 76-90%, 84-94%; level 4, 91-105%, 95-105%; level 5, 106-120%,
- * over 106%. With a 60 bpm soft-pedal anchor and threshold 173 at FTP 200
- * this line gives 77%, 89%, 99% and 108% of threshold at those levels'
- * middles, inside every band. It is anchored per rider (FTP, threshold), not
- * one global line: the old 95 + 0.42 W put a 200 W FTP rider at 179 bpm at
- * FTP before drift, past their own threshold (LESSONS: a simulated heart
- * that lives near max).
- * @param {number} watts
- * @param {{ftp: number, lthr: number, restHr: number}} body
+ * line from a soft-pedal heart rate at 0 W to threshold heart rate at FTP
+ * (Coggan's heart-rate levels; sourced in src/heart-model.js, which the
+ * couch demo rides on too, so the demo, these riders and the tests share
+ * one line).
  */
-export function heartAt(watts, { ftp, lthr, restHr }) {
-  return restHr + ((lthr - restHr) * watts) / ftp;
-}
+export { heartAt };
 
 /** The watts that settle at a heart rate, before drift: heartAt turned round. */
 export function wattsAt(hr, { ftp, lthr, restHr }) {

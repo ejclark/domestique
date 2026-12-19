@@ -13,7 +13,8 @@ test('heart rate lags power and rises through the push', () => {
   const d = new DemoRide();
   const hrs = Array.from({ length: 200 }, () => d.next().hr);
   assert.ok(hrs[10] < hrs[140]);
-  assert.ok(hrs[185] > hrs[150]);
+  assert.ok(hrs[178] > hrs[150], 'still climbing at the end of the push (it lags ~25 s)');
+  assert.ok(hrs[195] < hrs[178], 'and comes down once it eases');
 });
 
 test('the coach sees the demo stop and roll', () => {

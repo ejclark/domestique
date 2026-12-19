@@ -151,17 +151,20 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
  * a band the coach can't read must never read "All clear".
  * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string,
  *   lost?: string[], planned?: boolean, anchors?: object|null, step?: object|null, fallback?: ReturnType<typeof fallbackTarget>}} s
- *   anchors: max, threshold heart rate and FTP; step: the workout step now (null on a free ride)
+ *   anchors: max, threshold heart rate and FTP; step: the workout step now (null on a free ride);
+ *   held: coach.hot, the coach's near-max judgment (heart-guard.js hotHeart's `was`), so near max lets go
+ *   on the same second here as in the coach
  * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[]}
  *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
-export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null }) {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null }) {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
   // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
   // (easy power, or easy by feel with no power reading), expected in a hard interval, coming down in a
   // rest; never "All clear"
-  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step), watts: lost.includes('power') ? null : live.watts, step }) : null;
+  // held: the coach's near-max judgment this second (coach.hot), so the watch line lets go when the coach does (P-192)
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step), watts: lost.includes('power') ? null : live.watts, was: held }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not

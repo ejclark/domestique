@@ -26,7 +26,9 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 | `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |
 
 Screens: start, focus (1:30 into rep 1 of 5 × 3 VO2), rest, stopped,
-summary (whole card), settings (intervals.icu in `?mock=icu`), strength.
+summary (whole card), settings (intervals.icu in `?mock=icu`), strength,
+and the Show me ride (docs/demo.md) at 0:15, 0:54 and 1:58 (`demo-warmup`,
+`demo-effort`, `demo-end`).
 Day theme; night too when the change touches night styling. Nothing visible
 or audible changed: `NOTE.md` alone says "Nothing to rate".
 

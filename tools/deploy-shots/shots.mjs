@@ -15,7 +15,9 @@
  * Screens: start (sensors linked, before a ride), focus (5 × 3 VO2, 1:30
  * into rep 1), rest (1:30 into the first rest), stopped (right after Stop),
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
- * connected in mock mode), strength (strength.html).
+ * connected in mock mode), strength (strength.html), and the "Show me a
+ * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
+ * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers.
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -34,6 +36,8 @@ const UA = PIXEL_6.userAgent;
 export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'owner', view: 'focus', seed: 7 };
 /** Seconds into that ride: 1:30 into rep 1 (it starts at 10:00) and 1:30 into the rest after it. */
 export const AT = { focus: 690, rest: 870 };
+/** Seconds into the Show me ride: warm-up, the last second of interval 1, the last seconds of interval 2. */
+export const SHOW_AT = { warmup: 15, effort: 54, end: 118 };
 /** The tallest clip, in CSS pixels, for screens shot whole (summary, settings). */
 const MAX_CLIP = 3200;
 /** Finish finite animations, park endless ones (spinners) at their first frame, hide the caret. */
@@ -210,6 +214,19 @@ const JOBS = {
     out.numbers = await t.evaluate(NUMBERS);
     return out;
   },
+  async show(t, base) {
+    await t.go(base);
+    await t.booted();
+    const at = async (sec, from) => t.evaluate(`window.__px.advance(${(sec - from) * 1000}, 100).then(() => { scrollTo({ top: 0, behavior: 'instant' }); return true; })`);
+    await t.evaluate(`(() => { document.getElementById('show-ride').click(); return true; })()`);
+    await at(SHOW_AT.warmup, 0);
+    const out = { 'demo-warmup': await t.shot() };
+    await at(SHOW_AT.effort, SHOW_AT.warmup);
+    out['demo-effort'] = await t.shot();
+    await at(SHOW_AT.end, SHOW_AT.effort);
+    out['demo-end'] = await t.shot();
+    return out;
+  },
   async start(t, base) {
     await t.go(base);
     await t.booted();
@@ -239,7 +256,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength' };
+export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show' };
 
 /** localStorage for a job: the owner on 5 × 3 VO2 with two known sensors; Settings also has a mock intervals.icu key. */
 export function storageFor(job, theme) {

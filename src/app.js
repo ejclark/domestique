@@ -163,7 +163,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw());
 
@@ -550,6 +550,7 @@ function feedDemo() {
  */
 function startDemo(source, plan) {
   demoSource = source;
+  source.anchor?.(coach.anchors); // the simulated heart rides on this rider's FTP, threshold and max (P-193)
   $('demo-badge').hidden = false;
   feedDemo();
   demoTimer = setInterval(feedDemo, 1000);

@@ -55,5 +55,6 @@ test('Simulate heart rate stays under a 190 max through the long free ride', asy
   const d = new DemoRide();
   let top = 0;
   for (let t = 0; t < 1800; t++) top = Math.max(top, d.next().hr);
-  assert.ok(top <= 186, `top ${top}`);
+  // the 60 s push to 145% of FTP is the only place it nears max (heart-model.js: never past it)
+  assert.ok(top < 190, `top ${top}`);
 });

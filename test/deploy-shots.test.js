@@ -149,7 +149,7 @@ test('pairs: keep only screens whose pixels differ; a screen on one side only is
   ]);
   assert.deepEqual(kept.map((k) => `${k.screen}:${k.status}`), ['summary:changed', 'strength:new', 'settings:gone']);
   assert.deepEqual(pairFiles({ screen: 'focus', theme: 'night' }), { before: 'before-focus-night.png', after: 'after-focus-night.png' });
-  assert.deepEqual(SCREENS, ['start', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength']);
+  assert.deepEqual(SCREENS, ['start', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end']);
 });
 
 test('voice diff: only differing spoken lines, same second side by side, with ride time', () => {

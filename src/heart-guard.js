@@ -35,6 +35,22 @@ export function nearMaxBpm(anchors, stepTop = null) {
 }
 
 /**
+ * How far heart rate must fall below nearMaxBpm before near max lets go,
+ * once it is on (hysteresis, P-192). Without it, near max released the
+ * second heart rate dipped one beat under the line: the coach then asked to
+ * push back up to the band, heart rate climbed straight back, and threshold
+ * work alternated "ease to 150 W" and "push" about every minute.
+ * Why 4 bpm: Friel's zone 5a, the band between threshold and near max, is
+ * 100-102% of threshold heart rate (sources.js friel-hr-zones), about
+ * 3.5 bpm at 173, so 4 bpm under the line puts heart rate back under
+ * threshold, the effort the rider can hold for an hour, before the band
+ * comes back; with no threshold set it is about 2% of a 190 max, more than
+ * a strap's beat-to-beat wobble. A heart that hovers just under the line
+ * (lagging 90-120 s behind the eased power, TrainerRoad) keeps the ease line.
+ */
+export const NEAR_MAX_RELEASE_BPM = 4;
+
+/**
  * What kind of effort a workout step is, for a heart rate near max:
  * - 'steady': no plan, a warm-up, or a work block under Coggan's level 5
  *   (106% of FTP: tempo, sweet spot, threshold). Near max here means ease off.
@@ -92,13 +108,18 @@ export function easeTarget({ ftp = null, watts = null } = {}) {
  * An 'ease' carries `to`, where to ease to (easeTarget), from FTP
  * (anchors.power) and the live power.
  * A steady work step (`step`) lifts the line past its own heart-rate band (nearMaxBpm).
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null}} s
+ * Pass `was`, the judgment a second ago (coach.hot), so a heart rate that
+ * was near max stays so until it is NEAR_MAX_RELEASE_BPM under the line;
+ * every surface passes the coach's, so they all let go on the same second.
+ * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null}} s
  * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>}|null}
  */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null }) {
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null }) {
   // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
   const top = effort === 'steady' && step?.kind === 'work' && anchors?.hr > 0 && !(anchors.lthr > 0) ? bandOf(step, 'hr', anchors.hr)[1] : null;
-  const limit = nearMaxBpm(anchors, top);
+  const entry = nearMaxBpm(anchors, top);
+  // once on, it holds until heart rate is clearly down (NEAR_MAX_RELEASE_BPM), not one beat under the line
+  const limit = entry && was ? entry - NEAR_MAX_RELEASE_BPM : entry;
   if (!limit || !(hr > 0) || hr < limit) return null;
   const kind = { steady: 'ease', hard: 'spike', easing: 'easing' }[effort] ?? 'ease';
   const max = Math.round(anchors.hr);

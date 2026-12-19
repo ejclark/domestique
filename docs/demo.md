@@ -18,7 +18,10 @@ nothing to history.
      itself on the real after-ride summary.
 
 The show coaches by power and puts the rider's own coaching mode back
-afterwards.
+afterwards. Its heart rate rides on the phone's own numbers (src/heart-model.js:
+threshold heart rate at FTP, about 25 s behind power, never past max), so on
+the owner's 190 max and 173 threshold it tops out near 175 at the end of the
+second interval and never shows a near-max line.
 
 ## Export the feedback
 After the show, the summary offers **Quick feedback**: four tasks (done or

@@ -89,6 +89,7 @@ export class Coach {
     this.lastNow = null;
     this.lowSince = null;
     this.outSince = null;
+    this.pushHeld = null; // a band near max ran at: no push back up to it (update, P-192)
     this.rampUntil = 0;
     this.lastCueAt = -Infinity;
     this.corrected = false;
@@ -199,7 +200,16 @@ export class Coach {
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;
     this.hr = live.hr ?? null;
-    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts, step: this.step });
+    const wasEase = this.hot?.kind === 'ease';
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts, step: this.step, was: this.hot }); // held until clearly down (P-192)
+    // near max on a steady effort has let go: no "push" back up to this band until the band changes (the
+    // next step, or the rider moves it). Heart rate that reached near max at this band will again, and a
+    // push 30 s later put it back near max within the minute, so the coach alternated "ease to 150" and
+    // "push above 190" (P-192). Garmin's zone 5 is "unsustainable for long period of time" (sources.js
+    // hr-zones). The screen still shows the band, so a rider who feels good can go back up by it.
+    const band = `${this.mode}:${this.low}-${this.high}`;
+    if (wasEase && !this.hot) this.pushHeld = band;
+    else if (this.pushHeld && this.pushHeld !== band) this.pushHeld = null;
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
@@ -316,6 +326,11 @@ export class Coach {
     // never "push" (nor "back in your band") with heart rate near max on a steady effort: the spotlight's
     // ease-off line (spotlight.js) and the status line say what to do (F-21, held-out ho-11)
     if (this.mode === 'power' && this.hot?.kind === 'ease' && zone !== 'above') {
+      this.outSince = null;
+      return null;
+    }
+    // ...nor once near max has let go, while the band is the one it ran near max at (update, P-192)
+    if (zone === 'below' && this.pushHeld) {
       this.outSince = null;
       return null;
     }
