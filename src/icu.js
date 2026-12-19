@@ -66,7 +66,7 @@ export function parseAthlete(json) {
 export function parseCurve(json) {
   const c = json?.list?.[0] ?? (json?.secs ? json : null);
   if (!c?.secs) return { bests: [] };
-  const w = c.values ?? c.watts ?? [];
+  const w = c.watts ?? c.values ?? []; // the live answer carries both; watts names the unit (contract check, Dec 19)
   const bests = LENGTHS.map((sec) => ({ sec, w: w[c.secs.indexOf(sec)] })).filter((b) => Number.isFinite(b.w) && b.w > 0);
   return { bests };
 }

@@ -136,3 +136,9 @@ test('an empty 6-week curve falls back to the last year, and a refused fallback 
   const full = await readIcu({ athlete: 'i9', key: 'k' }, { now: Date.UTC(2026, 11, 19), fetchFn: async (url) => (url.includes('curves=42d') ? ok({ list: [{ secs: [1200], values: [215] }] }) : url.includes('curves=1y') ? assert.fail('no fallback when 6 weeks has a curve') : url.includes('/activities') ? ok([]) : athlete) });
   assert.equal(full.curve.window, '42d');
 });
+
+test('the live curve shape (field names from the contract check, Dec 19): watts wins when both watts and values are sent', () => {
+  const live = { activities: [], list: [{ id: '1y', label: '1 year', secs: [10, 1200, 3600], values: [1, 2, 3], watts: [520, 214, 178], watts_per_kg: [5, 2, 1.7], start_date_local: 'x', end_date_local: 'y' }] };
+  assert.deepEqual(parseCurve(live).bests, [{ sec: 10, w: 520 }, { sec: 1200, w: 214 }, { sec: 3600, w: 178 }]);
+  assert.deepEqual(parseCurve({ activities: [], list: [] }).bests, []); // an empty 42 days, as sent
+});
