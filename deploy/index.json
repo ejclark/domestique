@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4773a25",
+    "at": "2026-12-19T21:36:21.278Z",
+    "run": "50542682689",
+    "note": "Point the unstaged-import incident's guard at ADR 0019. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "6e0d4c0",
     "at": "2026-12-19T21:35:11.283Z",
     "run": "50542539295",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:06:23.410Z",
     "run": "50539652221",
     "note": "Add src/format.js, one writer for dates, times and lengths. Look at screens: stopped."
-  },
-  {
-    "sha": "d1168ca",
-    "at": "2026-12-19T21:05:28.301Z",
-    "run": "50539531741",
-    "note": "Cap test, gate and ship times so a hung test can't block every deploy. Nothing to rate: docs/test/tooling only."
   }
 ]

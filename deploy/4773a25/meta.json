@@ -1,13 +1,12 @@
 {
-  "before": "b73a56da4c70b94c6843fefdf0fbf8fb5fa8409e",
-  "after": "d1168ca0cc4fb9b0b84c6f541357e849974df12f",
-  "paths": 2,
+  "before": "cd69d049118280f0d476d3461c8091b25b10060c",
+  "after": "4773a25ac45559088738958ee2fc84078e196614",
+  "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      ".github/workflows/deploy.yml",
       "metrics/incidents.jsonl"
     ]
   },
