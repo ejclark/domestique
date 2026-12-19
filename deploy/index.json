@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6fbb9dd",
+    "at": "2026-12-19T19:17:54.897Z",
+    "run": "50528724463",
+    "note": "Size template spaces so groups only go in full-width spaces. Look at screens: stopped (night)."
+  },
+  {
     "sha": "21b53df",
     "at": "2026-12-19T19:16:35.467Z",
     "run": "50528629804",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:26:32.219Z",
     "run": "50523414182",
     "note": "Make every piece of work leave sparks for the backlog. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "3a60162",
-    "at": "2026-12-19T18:25:40.132Z",
-    "run": "50523257645",
-    "note": "Add a parts library and gallery for metric displays. Nothing to rate: no screen or spoken line differs."
   }
 ]
