@@ -1,23 +1,21 @@
 {
-  "before": "dcb053c5c3752c791bfe23a64fed9061863963a8",
-  "after": "b73eaafa59e7db9a7854b6cc8a39c36f80d324fa",
-  "paths": 9,
+  "before": "dcfe3464037b0293084fc7b131b45727e39a8748",
+  "after": "ce91469630d993caa7c7f36d4ca19cd22d85e6fb",
+  "paths": 4,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-moves.md",
-      "test/strength/engine.test.js",
-      "tools/strength/frames.mjs"
+      "metrics/findings.jsonl"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 20422,
-    "total": 20524
+    "screens": 15924,
+    "total": 16066
   },
   "skipped": [],
   "screens": [
