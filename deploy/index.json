@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7335e2e",
+    "at": "2026-12-19T19:09:02.580Z",
+    "run": "50527812963",
+    "note": "Name parts by atomic design levels and add a view builder. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "3cdfe58",
     "at": "2026-12-19T18:55:39.180Z",
     "run": "50526467522",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:15:33.533Z",
     "run": "50522273906",
     "note": "Log round 6: tuned bank 100%/6.2, held-out 82%/3.9, 32 findings. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ce96c55",
-    "at": "2026-12-19T18:14:11.205Z",
-    "run": "50522087394",
-    "note": "Fix the ride debrief's three questions in one wording. Nothing to rate: docs/test/tooling only."
   }
 ]
