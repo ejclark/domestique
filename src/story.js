@@ -270,7 +270,7 @@ export function rideSvg(rows, ftp, maxHr) {
   if (now) parts.push(`<line class="sl-now" x1="${f(x(now.t0 + now.ms - now.left))}" x2="${f(x(now.t0 + now.ms - now.left))}" y1="${P[0]}" y2="${HRL[1]}"/>`);
   parts.push(`<text class="sl-lname" data-m="power" x="3" y="${P[1] - 4}">POWER</text>`);
   if (maxHr) parts.push(`<text class="sl-lname" data-m="hr" x="3" y="${HRL[1] - 4}">HEART RATE</text>`);
-  return `<svg class="st-ride" viewBox="0 0 ${CW} ${HRL[1]}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
+  return `<svg class="sy-ride" viewBox="0 0 ${CW} ${HRL[1]}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
 }
 
 /**
@@ -282,17 +282,17 @@ export function rideSvg(rows, ftp, maxHr) {
 export function storyHtml(rows, ftp, maxHr = 0) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
-    return z ? `<span class="st-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
+    return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
   };
   const freeRow = (r) => {
     const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.ms - r.left)} into it` : '';
     const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
-    return `<li class="st-row" data-state="${r.state}" data-kind="free"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>`
-      + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
-      + `<span class="st-n" data-m="hr"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}</small></span>`
-      + `<span class="st-target">${engineLine(r.pts.map((p) => p[2]), maxHr)}</span></li>`;
+    return `<li class="sy-row" data-state="${r.state}" data-kind="free"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
+      + `<span class="sy-nums"><span class="sy-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
+      + `<span class="sy-n" data-m="hr"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="sy-sub">${sub}</small></span>`
+      + `<span class="sy-target">${engineLine(r.pts.map((p) => p[2]), maxHr)}</span></li>`;
   };
   const row = (r) => {
     if (r.kind === 'free') return freeRow(r);
@@ -305,21 +305,21 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
-    const chip = r.verdict ? `<span class="st-chip" data-v="${r.verdict}" data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : '';
+    const chip = r.verdict ? `<span class="sy-chip" data-v="${r.verdict}" data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : '';
     if (r.state === 'next') {
-      return `<li class="st-row" data-state="next" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>`
-        + `<span class="st-target">target ${target}</span></li>`;
+      return `<li class="sy-row" data-state="next" data-kind="${r.kind}"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
+        + `<span class="sy-target">target ${target}</span></li>`;
     }
     const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
     const inZ = tz ? shareIn(r.pts.map((p) => p[1]), 'power', ftp, tz.i) : null;
     const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
     const inWords = inZ === null || r.kind === 'rest' ? '' : ` \u00b7 power in ${tz.key} for ${Math.round(inZ * 100)}% of it`;
-    return `<li class="st-row" data-state="${r.state}" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>${chip}`
-      + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
-      + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
-      + `<span class="st-target">target ${target} \u00b7 ${guide}</span>`
-      + (r.state === 'done' && stepDetail(r) ? `<span class="st-detail">${stepDetail(r)}</span>` : '') + missRow(r) + '</li>';
+    return `<li class="sy-row" data-state="${r.state}" data-kind="${r.kind}"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>${chip}`
+      + `<span class="sy-nums"><span class="sy-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
+      + `<span class="sy-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="sy-sub">${sub}${inWords}</small></span>`
+      + `<span class="sy-target">target ${target} \u00b7 ${guide}</span>`
+      + (r.state === 'done' && stepDetail(r) ? `<span class="sy-detail">${stepDetail(r)}</span>` : '') + missRow(r) + '</li>';
   };
   // F-27, F-42: an interval under its band says whether it still counts (missed.js); in the rest right after it, what to do next
   const missRow = (r) => {
@@ -329,13 +329,13 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const after = rows[i + 1];
     const nextRep = Number(rows.slice(i + 1).find((x) => x.kind === 'work')?.name.match(/^Interval (\d+)/)?.[1]) || null;
     const next = after?.state === 'now' && after.kind === 'rest' ? ` \u00b7 now ${missNext({ restHi: after.band[1], nextRep })}` : '';
-    return `<span class="st-detail st-miss">${m.words}${next}</span>`;
+    return `<span class="sy-detail sy-miss">${m.words}${next}</span>`;
   };
   const free = rows[0]?.kind === 'free';
-  return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
+  return `<header class="sy-head"><span class="sy-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="sy-sum">${storyHead(rows)}</span></header>`
     + rideSvg(rows, ftp, maxHr)
-    + `<p class="st-key">${free ? '' : '<span><i class="st-box-k"></i>target</span>'}<span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones (the one you're in is lit)</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
-    + `<ol class="st-list">${feed(rows).map((r) => (r === DIVIDER ? '<li class="st-div">Still to come</li>' : row(r))).join('')}</ol>`;
+    + `<p class="sy-key">${free ? '' : '<span><i class="sy-box-k"></i>target</span>'}<span><i class="sy-line-k"></i>you</span><span><i class="sy-zone-k"></i>zones (the one you're in is lit)</span><span><i class="sy-ftp-k"></i>FTP ${ftp} W</span></p>`
+    + `<ol class="sy-list">${feed(rows).map((r) => (r === DIVIDER ? '<li class="sy-div">Still to come</li>' : row(r))).join('')}</ol>`;
 }
 
 const DIVIDER = Symbol('still to come');

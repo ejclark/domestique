@@ -84,7 +84,7 @@ test('Q4 "Why did day mode leave that colour bright?" No literal colour outside 
 test('Q5 "Is zone 5 for heart rate the same colour as zone 5 for power?" Yes: one zone scale for both, and the legend shows all seven', () => {
   const story = read('story.css');
   assert.doesNotMatch(story, /\[data-m="hr"\]\[data-z="5"\]/, 'no heart-rate-only zone colour');
-  const legend = story.match(/\.st-zone-k \{[^}]*\}/)[0];
+  const legend = story.match(/\.sy-zone-k \{[^}]*\}/)[0];
   for (let z = 1; z <= 7; z++) assert.match(legend, new RegExp(`var\\(--z${z}\\)`), `legend shows Z${z}`);
 });
 

@@ -20,13 +20,13 @@ body[data-riding="true"][data-view="all"] .ride > .plan { order: -2; }
 body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
 body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
-.st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-.st-title { font: 800 13px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-.st-sum { font: 700 14px var(--font-text); color: var(--strong); }
-.st-list { list-style: none; margin: 0; padding: 0; }
+.sy-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.sy-title { font: 800 13px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.sy-sum { font: 700 14px var(--font-text); color: var(--strong); }
+.sy-list { list-style: none; margin: 0; padding: 0; }
 
 /* The ride chart: zones behind, the workout as a corridor, your lines through it */
-.st-ride { display: block; width: 100%; height: 150px; margin: 2px 0 4px; }
+.sy-ride { display: block; width: 100%; height: 150px; margin: 2px 0 4px; }
 .sl-box { stroke: none; }
 .sl-box[data-m="power"] { fill: color-mix(in srgb, var(--strong) 26%, transparent); }
 .sl-box[data-m="hr"] { fill: color-mix(in srgb, var(--strong) 20%, transparent); }
@@ -42,42 +42,42 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .sl-lname[data-m="hr"] { fill: var(--hr); }
 
 /* One compact row per step: name, length, verdict; numbers with their zones; the target named by zone */
-.st-row {
+.sy-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "nums nums" "target target" "detail detail";
   column-gap: 10px; row-gap: 2px; align-items: center; padding: 7px 0; border-top: 1px solid var(--edge);
 }
-.st-row:first-child { border-top: 0; }
-.st-name { grid-area: name; font: 800 16px var(--font-text); color: var(--strong); }
-.st-when { grid-area: when; font: 600 12px var(--font-text); color: var(--muted); }
-.st-chip { grid-area: chip; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
-.st-chip[data-v="ok"] { color: var(--ok); }
-.st-chip[data-v="under"], .st-chip[data-v="over"], .st-chip[data-v="hot"] { color: var(--warn); }
-.st-chip[data-final="false"] { border-style: dashed; }
-.st-nums { grid-area: nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.st-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
-.st-n b { font: 700 20px var(--font-num); }
-.st-n[data-m="power"] b { color: var(--power); }
-.st-n[data-m="hr"] b { color: var(--hr); }
-.st-sub { flex-basis: 100%; font: 600 12px var(--font-text); color: var(--muted); }
-.st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
-.st-detail { grid-area: detail; font: 700 14px var(--font-text); color: var(--text); margin-top: 2px; }
+.sy-row:first-child { border-top: 0; }
+.sy-name { grid-area: name; font: 800 16px var(--font-text); color: var(--strong); }
+.sy-when { grid-area: when; font: 600 12px var(--font-text); color: var(--muted); }
+.sy-chip { grid-area: chip; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
+.sy-chip[data-v="ok"] { color: var(--ok); }
+.sy-chip[data-v="under"], .sy-chip[data-v="over"], .sy-chip[data-v="hot"] { color: var(--warn); }
+.sy-chip[data-final="false"] { border-style: dashed; }
+.sy-nums { grid-area: nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.sy-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
+.sy-n b { font: 700 20px var(--font-num); }
+.sy-n[data-m="power"] b { color: var(--power); }
+.sy-n[data-m="hr"] b { color: var(--hr); }
+.sy-sub { flex-basis: 100%; font: 600 12px var(--font-text); color: var(--muted); }
+.sy-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
+.sy-detail { grid-area: detail; font: 700 14px var(--font-text); color: var(--text); margin-top: 2px; }
 
 /* Zone chips: the zone's own colour, filled, dark text (readable by night and day) */
-.st-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: var(--on-bright); vertical-align: 2px; }
+.sy-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: var(--on-bright); vertical-align: 2px; }
 
-.st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
-.st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
-.st-row[data-state="next"] { grid-template-areas: "name when" "target target"; padding: 5px 0; }
-.st-row[data-state="next"] .st-when { justify-self: end; }
-.st-row[data-state="next"] .st-name { font-size: 14px; font-weight: 700; }
+.sy-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
+.sy-row[data-state="now"] .sy-when { color: var(--accent); font-weight: 800; }
+.sy-row[data-state="next"] { grid-template-areas: "name when" "target target"; padding: 5px 0; }
+.sy-row[data-state="next"] .sy-when { justify-self: end; }
+.sy-row[data-state="next"] .sy-name { font-size: 14px; font-weight: 700; }
 
-.st-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font: 600 12px var(--font-text); color: var(--muted); }
-.st-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
-.st-ftp-k { width: 14px; height: 0; border-top: 1px dashed var(--muted); vertical-align: 3px !important; }
-.st-box-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--strong) 28%, transparent); }
-.st-line-k { width: 18px; height: 2px; background: var(--power); vertical-align: 3px !important; }
+.sy-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font: 600 12px var(--font-text); color: var(--muted); }
+.sy-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.sy-ftp-k { width: 14px; height: 0; border-top: 1px dashed var(--muted); vertical-align: 3px !important; }
+.sy-box-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--strong) 28%, transparent); }
+.sy-line-k { width: 18px; height: 2px; background: var(--power); vertical-align: 3px !important; }
 /* the zone key: all seven tones of the scale, in order (it showed five, with zone 4 in amber) */
-.st-zone-k { width: 35px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--z1) 0 14.3%, var(--z2) 0 28.6%, var(--z3) 0 42.9%, var(--z4) 0 57.1%, var(--z5) 0 71.4%, var(--z6) 0 85.7%, var(--z7) 0); }
+.sy-zone-k { width: 35px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--z1) 0 14.3%, var(--z2) 0 28.6%, var(--z3) 0 42.9%, var(--z4) 0 57.1%, var(--z5) 0 71.4%, var(--z6) 0 85.7%, var(--z7) 0); }
 
 /* Day */
 :root[data-theme="day"] .sl-box { fill: color-mix(in srgb, var(--strong) 11%, transparent); }
@@ -91,7 +91,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 [data-z="5"] { --zc: var(--z5); --zc-ink: var(--z5-ink); } [data-z="6"] { --zc: var(--z6); --zc-ink: var(--z6-ink); }
 [data-z="7"] { --zc: var(--z7); --zc-ink: var(--z7-ink); }
 .zs { fill: var(--zc) !important; stroke: none !important; }
-.st-z { background: var(--zc); }
+.sy-z { background: var(--zc); }
 .trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.01em; } /* sentence case: in caps at 17 units the two zone tags collided (Dec 19) */
 :root[data-theme="day"] .zs { fill-opacity: 0.22; }
 /* day text in zone colours, dark enough for white */
@@ -182,7 +182,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .zb .zb-heading line { stroke: var(--strong); stroke-width: 2.5; }
 .zb .zb-heading path { fill: var(--strong); }
 .zb .zb-story { fill: var(--strong); font-weight: 700; }
-.story .st-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--rule); }
+.story .sy-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--rule); }
 /* the next step's target, dashed, in its last 15 s */
 :root .trace-svg.zb rect.zb-next[data-m] { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 4; }
 /* after-ride laps */
