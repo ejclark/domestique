@@ -482,7 +482,7 @@ test('Q: Was today hard for me, compared with my own riding lately?', async () =
   const s = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: avg });
   assert.equal(s.tss, 74);
   assert.equal(s.relative.kind, 'beyond');
-  assert.match(summaryHtml(s), /load 74 · 2\.5 days of your recent riding/); // the ratio at the top, as days of your usual load
+  assert.match(summaryHtml(s), /load 74 · as much as 2\.5 days of your recent riding/); // the ratio at the top, as days of your usual load
   assert.match(summaryHtml(s), /Against your own recent riding, more than a hard ride: Friel puts a hard one at 1\.5 to 2 days of your daily average, which over the last 42 days is 30 \(rest days count as zero\)\./); // its meaning below
   // the same ride for a rider averaging 60 a day is only a moderate one for them
   const fitter = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: { perDay: 60, days: 42 } });
@@ -771,7 +771,7 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     const { top, more } = summaryParts(s);
     const text = top.replace(/<[^>]+>/g, ' ');
     // one "how hard" verdict: the effort word with its share of FTP, the load against your own average, the time
-    assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · 2\.3 days of your recent riding · 90:00 moving<\/span><\/p>/);
+    assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · as much as 2\.3 days of your recent riding · 90:00 moving<\/span><\/p>/);
     assert.equal((text.match(/hard ride/gi) ?? []).length, 1);
     assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
     // what it trained, how the efforts went, whether to trust it: one short line each

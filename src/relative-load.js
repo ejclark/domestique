@@ -63,4 +63,4 @@ export function relativeWhy(r) {
 const DAYS = { easy: 'an easy ride at about 0.75 days', moderate: 'a moderate one at about 1.25 days', hard: 'a hard one at 1.5 to 2 days', beyond: 'a hard one at 1.5 to 2 days' };
 
 /** The top's short form: "2.3 days of your recent riding". @param {ReturnType<typeof relativeLoad>} r */
-export const relativeDays = (r) => (r ? `${r.ratio.toFixed(1)} days of your recent riding` : '');
+export const relativeDays = (r) => (r ? `as much as ${r.ratio.toFixed(1)} days of your recent riding` : ''); // "as much as": an amount, not a time to recover (round 12 retest)
