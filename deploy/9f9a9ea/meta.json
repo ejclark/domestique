@@ -1,22 +1,21 @@
 {
-  "before": "ab5e443f720f5c5a4a2026d2fcb6695ebeca276f",
-  "after": "5cc208228e13e20fe62b0ac4098085a80ebdbca5",
-  "paths": 9,
+  "before": "f20386dde09ed93a8681a8ba50834c5ce2eb3cb2",
+  "after": "9f9a9ea02d7ba4968972caa034781d981f7412c3",
+  "paths": 4,
   "kinds": {
     "visual": true,
     "voice": false,
-    "numbers": false,
+    "numbers": true,
     "other": [
-      "test/strength/engine.test.js",
-      "test/strength/moves-presses.test.js"
+      "test/parts/contract.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 22296,
-    "total": 22472
+    "screens": 10968,
+    "total": 11085
   },
   "skipped": [],
   "screens": [
@@ -24,15 +23,10 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 4551,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 292,
-        "x1": 1013,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "focus",

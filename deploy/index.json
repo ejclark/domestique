@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9f9a9ea",
+    "at": "2026-12-19T21:50:08.081Z",
+    "run": "50544039716",
+    "note": "Draw the ride story's verdicts with the parts chip; fix overlap. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "f20386d",
     "at": "2026-12-19T21:46:24.772Z",
     "run": "50543670405",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:33:01.516Z",
     "run": "50542290400",
     "note": "Write the strength page's last-session day through format.js; Redraw the ten arm lifts to the round-2 fix list; Log three arm-lift sparks from the round-2 redraw. Look at screens: stopped."
-  },
-  {
-    "sha": "5cc2082",
-    "at": "2026-12-19T21:31:32.214Z",
-    "run": "50542147323",
-    "note": "Two-step set-ups and press-path fixes for four lying presses; Set up both floor presses in two steps; lift the EZ bar, don't roll it. Nothing to rate: no screen or spoken line differs."
   }
 ]
