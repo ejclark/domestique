@@ -32,7 +32,9 @@ import { listLine } from '../../src/history.js';
 import { freeRide, strapOnlyRide, vo2Workout } from '../../src/sample-rides.js';
 import { TARGETS } from '../../src/plan.js';
 import { lastTime } from '../../src/last-time.js';
-import { rowView, readiness, baseText } from '../../src/preflight.js';
+// W3 reshapes the start screen often: namespace imports, so a renamed export blanks one line instead of breaking every prompt
+import * as preflight from '../../src/preflight.js';
+import * as steps from '../../src/start-steps.js';
 import { clock } from '../../src/zones.js';
 import { htmlToText } from './text.mjs';
 
@@ -191,10 +193,13 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const p = PROFILES[profile];
   const states = { hr, power, speed };
   const rows = Object.entries(states).map(([k, s]) => {
-    const v = rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
+    const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value} — ${v.hint}]`;
   });
-  const ready = readiness(states);
+  const ready = preflight.readiness(states);
+  const own = { power: profile === 'owner', hr: profile === 'owner' };
+  const numbers = preflight.numbersLine?.({ ftp: p.ftp, maxHr: p.maxHr, own }) ?? preflight.baseText?.(p.ftp, p.maxHr) ?? '';
+  const key = steps.wordsKey ? htmlToText(steps.wordsKey()) : '';
   const cards = Object.values(PLANS).map((pl) => `[card: ${pl.name} · ${pl.steps.length ? `${Math.round(planSec(pl.steps) / 60)} min` : 'open-ended'} · ${pl.blurb}]`);
   const html = page();
   const head = htmlToText(html.slice(html.indexOf('<header class="brandbar'), html.indexOf('<p class="sim-note')));
@@ -202,7 +207,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
     screen: [
       '[Start screen]', head,
       `Preflight   ${ready.summary}`, ...rows, '[button: Next: pick a workout]',
-      'Workout', ...cards, baseText(p.ftp, p.maxHr),
+      'Workout', ...cards, key, numbers,
       `[button: ${ready.start}]`,
       '▸ Past rides (tap to open)   ▸ Your power curve (tap to open)   ▸ Why Domestique (tap to open)   ▸ More (tap to open)   ▸ Settings (tap to open)   ▸ Lab (tap to open)',
     ].join('\n'),
