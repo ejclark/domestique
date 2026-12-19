@@ -281,3 +281,24 @@ export function hipsFromAbove(x, y, { w = 56, h = 50, label = 'hips level' } = {
     { k: 'text', at: [cx, y + h - 5], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
   ];
 }
+
+/**
+ * The incline bench seen from its top end, the lifter lying chest-down on
+ * it and facing you (rear-delt fly, fix list r5): the back pad's end under
+ * the chin, its frame running down to the seat behind, the wide front foot
+ * on the floor. Meant to sit OVER the trunk and legs and UNDER the arms
+ * (a front-view move draws it first in hold().near, so the looping demo
+ * keeps it too): it hides the lower torso and hips the way the real pad
+ * does, so the figure reads as lying on the bench, not standing. cx: the
+ * bench's centre line; top: the pad end's top edge.
+ */
+export function padFront(cx, top, { half = 17, low = 156 } = {}) {
+  return [
+    // the frame under the pad and the wide front foot
+    { k: 'line', pts: [[cx, low - 4], [cx, 178]], w: 7, c: 'kit' },
+    { k: 'line', pts: [[cx - 26, 178], [cx + 26, 178]], w: 5, c: 'kit' },
+    // the pad running away from you down to the seat (it narrows with distance), then its end under the chin
+    { k: 'poly', pts: [[cx - half + 1, top + 10], [cx + half - 1, top + 10], [cx + half - 3, low], [cx - half + 3, low]], c: 'panel', stroke: 'kit', sw: 2.6 },
+    { k: 'rect', x: cx - half, y: top, w: 2 * half, h: 12, rx: 4, c: 'panel', stroke: 'kit', sw: 3 },
+  ];
+}

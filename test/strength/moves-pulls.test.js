@@ -59,7 +59,9 @@ test('one-arm row: the dumbbell starts and ends on the floor under the working s
     const t = joints(m.cards.start.pose);
     assert.ok(j.hip[1] > t.hip[1] + 6, `${c}: the standing knee bends to get there, not a rounded reach`);
   }
-  assert.match(m.setup, /back pad 0°/);
+  assert.match(m.setup, /^Back pad flat. Right knee and hand on the bench, dumbbell in your left hand/, 'sides named (fix list r5)');
+  assert.match(m.tooHeavy, /2.5 lb lighter. Put it back in its cradle and turn the dial/);
+  assert.match(m.finish, /gently/);
 });
 
 test('one-arm row: knee and hand on the bench, other foot flat on the floor, in every card', () => {
@@ -239,24 +241,35 @@ test('band pull-apart: from the front, arms straight in front at the start, a T 
   assert.ok(m.cards.finish, 'a way out: arms down');
 });
 
-test('rear-delt fly: the hinge from the side at set up, arms hang then open wide from the front, light fixed dumbbells', () => {
+test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then open wide (fix list r5)', () => {
   const m = MOVES['rear-delt-fly'];
   assert.equal(m.starts, 'bottom');
-  assert.match(m.setup, /3, 5 or 8 lb/);
-  const h = joints(m.cards.setup.pose);
-  assert.ok(Math.abs(h.near.wrist[0] - h.shoulder[0]) < 6, 'set up: dumbbells hang under the shoulders');
-  assert.ok(m.cards.setup.pose.lean > 60, 'set up: chest near level');
+  // set up, finish and Don't from the side: the chest on the incline pad, the toes on the floor behind
+  for (const c of ['setup', 'finish']) {
+    const p = m.cards[c].pose;
+    assert.equal(p.lean, 45, `${c}: torso along the 45° pad`);
+    const j = joints(p);
+    assert.ok(Math.abs(j.near.wrist[0] - j.shoulder[0]) < 6, `${c}: dumbbell under the shoulder`);
+  }
+  assert.ok(m.cards.mistake.pose.lean < 40, 'the Don\'t card lifts the chest off the pad');
+  assert.equal(m.mistake.fault, 'Chest lifts off the pad');
+  // the rep from the bench's top end: never the standing, bent-over figure riders read as a lateral raise
+  for (const c of ['start', 'top', 'down']) {
+    assert.equal(m.cards[c].view, 'front', `${c}: from the bench's top end`);
+    const j = jointsOf(m, c);
+    assert.ok(j.near.ankle[1] < FLOOR - 20, `${c}: legs behind the bench, hidden by the pad (not standing)`);
+    assert.ok(m.hold(j, c).near.some((p) => p.k === 'rect' && p.c === 'panel' && p.stroke === 'kit'), `${c}: the pad end drawn over the body`);
+  }
   const s = jointsOf(m, 'start');
   const t = jointsOf(m, 'top');
   assert.ok(Math.abs(s.near.wrist[0] - s.near.shoulder[0]) < 8, 'start: arms hang under the shoulders');
-  assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40, 'top: arms out wide');
-  assert.ok(m.cards.mistake.pose.lean < 40 && m.cards.top.pose.lean > 60, 'the Don\'t card swings the chest up');
-  assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the hinge from the side on the Start card');
-  // round 4 (it replaces the face pull on Day B): off the floor and back down with bent knees, drawn
-  const put = joints(m.cards.finish.pose);
-  assert.ok(kneeDeg(put, put.near) < 120 && put.near.wrist[1] > FLOOR - 14, 'Finish: knees bent, dumbbells to the floor');
-  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
-  assert.match(m.cards.start.say, /1 more good rep/, 'a small lift: the small-lift effort rule');
+  assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40 && Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12, 'top: arms out wide, about level');
+  assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the Start card also shows it from the side');
+  assert.ok(m.cards.top.cues.some((q) => /Out wide,\nnot back/.test(q.word)), 'out wide, not back');
+  assert.match(m.setup, /4th notch up from flat \(45°\)/, 'back pad as a notch');
+  assert.match(m.setup, /one, then the other/);
+  assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
+  assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');
 });
 
 test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, knees bend to get the bar on and off the bench', () => {

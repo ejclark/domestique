@@ -15,7 +15,7 @@ import { paint, dbEnd } from '../figure-pulls.js';
 const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // near foot on the floor under the hip, knee soft (a slight bend, not locked); far knee on the bench
 const LEGS = { near: leg([93, 177], 0, -1), far: leg([24, 134], 180, -1) };
-const FAR_HAND = arm([134, 134], -1); // far hand flat on the bench, under the shoulder
+const FAR_HAND = arm([128, 134], -1); // far (right) hand flat on the bench, planted right under the shoulder (fix list r5)
 // torso about 9 degrees above level, head on the same line (neck long, eyes on the floor): hip to head straight
 const HIP = [80, 101.5];
 const LEAN = 81;
@@ -37,7 +37,7 @@ const ON_FLOOR = [146, 170];
 // getting it and putting it back: knee and hand stay on the bench; the STANDING knee bends and the back stays
 // flat, so the shoulder drops low enough for a long arm to reach the floor (never a rounded reach down)
 const reach = { hip: [98, 113], lean: 93, head: 0, legs: { near: leg([111, 177], 0, -1), far: leg([24, 134], 180, -1) },
-  arms: { near: arm(ON_FLOOR, 1), far: arm([160, 134], -1) } };
+  arms: { near: arm(ON_FLOOR, 1), far: arm([152, 134], -1) } };
 const bell = (at) => dbEnd(at);
 
 export default {
@@ -47,14 +47,14 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Flat bench (back pad 0°), dumbbell on the floor beside it. Knee and hand on the pad; bend the standing knee, back flat, lift it.',
-  depth: 'elbow past your back, dumbbell beside your hip pocket',
-  up: 'drive your elbow back; the dumbbell arcs to your hip pocket, not your armpit.',
+  setup: 'Back pad flat. Right knee and hand on the bench, dumbbell in your left hand. Bend the standing knee to lift it.',
+  depth: 'elbow past your ribs, close to your side; dumbbell by your hip pocket',
+  up: 'drive your elbow back past your ribs, close to your side; the dumbbell arcs to your hip pocket.',
   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
-  finish: 'Bend the standing knee and set the dumbbell on the floor under your shoulder, back flat. Stand up, then switch sides.',
-  perSide: 'Do all the reps on one arm, then switch knee, hand and arm.',
+  finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
+  perSide: 'All reps with the left arm, then switch: left knee and hand on the bench, dumbbell in your right hand.',
   mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square, or 2.5 lb lighter', parts: ['shoulder'] },
-  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter on the dial.',
+  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
@@ -63,7 +63,7 @@ export default {
     setup: {
       pose: reach,
       cues: [
-        { word: 'Knee + hand\non bench', part: 'knee', side: 'far', at: [8, 54] },
+        { word: 'Right knee,\nright hand', part: 'knee', side: 'far', at: [8, 54] },
         { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
         { word: 'Dumbbell under\nyour shoulder', part: 'hands', at: [96, 62] },
       ],
@@ -71,10 +71,11 @@ export default {
     },
     start: {
       pose: long,
-      say: 'Arm long under your shoulder, palm facing in. Brace your belly. Stop each set while you could still do 2-3 more good reps.',
+      say: 'Arm long under your shoulder, palm in. Brace. Stop each set while you could still do 2-3 more good reps.',
       cues: [
         { word: 'Arm long', part: 'hands', at: [140, 172] },
         { word: 'Back flat,\nhip to head', part: 'back', at: [96, 44] },
+        { word: 'Hand under\nshoulder', part: 'hands', side: 'far', at: [8, 60] },
       ],
       extra: flatEdge,
     },
@@ -85,7 +86,7 @@ export default {
       depthAt: { x0: 86, x1: 116, y: 80 },
       cues: [
         { word: 'Shoulder away\nfrom your ear', part: 'shoulder', at: [96, 44] },
-        { word: 'Elbow past\nyour back', part: 'elbow', at: [8, 50] },
+        { word: 'Elbow close,\npast ribs', part: 'elbow', at: [8, 50] },
         { word: 'Dumbbell to\nhip pocket', part: 'hands', at: [128, 172] },
       ],
       // the path: an arc back to the hip, not straight up to the armpit
