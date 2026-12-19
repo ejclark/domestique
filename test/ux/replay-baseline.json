@@ -1,0 +1,20 @@
+{
+  "vo2/power": {
+    "steady": 74,
+    "eager": 39,
+    "fader": 53,
+    "lagger": 18,
+    "stopper": 71,
+    "noisy": 53,
+    "ignorer": 33
+  },
+  "steady/hr": {
+    "steady": 55,
+    "eager": 55,
+    "fader": 39,
+    "lagger": 54,
+    "stopper": 62,
+    "noisy": 67,
+    "ignorer": 55
+  }
+}

@@ -1,0 +1,29 @@
+# Nightly UX check, apart from deploy so it never slows a push: the full test
+# suite (which pins every on-screen answer), the page audit (fails on a
+# severity 3 or 4), and the replay riders' time in band against the baseline
+# (tools/ux-eval/nightly.mjs). The report lands in the run's summary.
+name: nightly-ux
+
+on:
+  schedule:
+    - cron: '0 9 * * *' # 3 AM Central
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Page audit
+        run: npm run audit | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - name: Replay riders and on-screen answers
+        run: node tools/ux-eval/nightly.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
