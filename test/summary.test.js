@@ -56,7 +56,7 @@ test('a hard 25-minute ride reads as hard, with time in Z5 and a best minute', (
   assert.match(html, /Trained, by power zones: VO2 max, 10 min in Z5\./); // the trained line says it; the Z5-or-higher line would repeat it
   assert.match(html, /Your first bests are saved/); // a first ride's bests are a start, not records
   assert.match(html, /load \d+ \(an hour at FTP is 100\)/);
-  assert.match(html, /an hour at FTP scores 100\. Recovery, on TrainingPeaks' scale for a load of \d+: most riders recover by tomorrow/);
+  assert.match(html, /Most likely: most riders recover by tomorrow after a load like this one \(TrainingPeaks' scale\)\./);
   assert.match(html, /<b>235<\/b> W<span class="sm-k">max power/);
 });
 

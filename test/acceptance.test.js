@@ -179,7 +179,7 @@ test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, a
   const s = rideSummary({ samples: ride(5400, { hr: 174, watts: 190 }), np: 190, movingMs: 5400000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.equal(s.trust[0].kind, 'lthr');
   const html = summaryHtml(s);
-  assert.match(html, /Can you trust these numbers\?/);
+  assert.match(html, /Can I trust the numbers\?/); // r3-3b: asked as the summary's own question heading
   assert.match(html, /at or above your threshold heart rate \(173\) for 90:00/);
   assert.equal(html.match(/threshold heart rate may be set low/g).length, 1); // said once, not twice
   assert.match(summaryParts(s).top, /Check the numbers:<\/b> You rode at or above your threshold heart rate/); // and at the top
@@ -505,15 +505,15 @@ test('Q: From the top of the summary, can I tell at a glance if it was hard, pro
     const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 } });
     const html = summaryHtml(s);
     const at = (re) => html.search(re);
-    // the order answers the question: how it went against what it was for (here, the efforts held up), how hard (against you too), what it trained, whether to trust it;
-    // then, collapsed: what that means, the load's scale, the full accuracy list, the numbers
-    const order = [/class="sm-purpose"/, /class="sm-head"/, /class="sm-trained"/, /class="sm-trust1"/, /class="sm-relative"/, /class="sm-trained-why"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
+    // r3-3b: the order is the rider's questions, each answer followed by its folded working: how it went against what it was for
+    // (here, the efforts held up) and what it trained, how hard (against you too), recovered tomorrow, whether to trust it; then the numbers
+    const order = [/class="sm-purpose"/, /class="sm-trained"/, /class="sm-trained-why"/, /class="sm-head"/, /class="sm-relative"/, /class="sm-next-day"/, /class="sm-load"/, /class="sm-trust1"/, /class="sm-trust"/, /class="sm-nums"/];
     const where = order.map(at);
     assert.ok(where.every((p) => p >= 0), `missing a block: ${where}`);
     assert.deepEqual([...where].sort((a, b) => a - b), where);
     // no fixed-scale word that argues with "hard"
     assert.doesNotMatch(html, /\blow:|\bmedium:|\bhigh:/);
-    assert.match(html, /Load: an hour at FTP scores 100\. Recovery, on TrainingPeaks' scale for a load of 126: most riders recover by tomorrow\./);
+    assert.match(html, /Most likely: most riders recover by tomorrow after a load like this one \(TrainingPeaks' scale\)\./);
     // the comparison with your own riding: the ratio at the top, its meaning below
     assert.match(html, /<p class="sm-relative">Against your own recent riding, more than a hard ride: Friel puts a hard one at 1\.5 to 2 days of your daily average, which over the last 42 days is 55 \(rest days count as zero\)\.<\/p>/);
     // the heart-rate cross-check sits with the other accuracy lines, and lag is explained once
@@ -690,7 +690,7 @@ test('Q: After a ride, does the summary just tell me about a new record, and lea
   assert.doesNotMatch(html, /<svg class="sm-curve"/);
   assert.match(html, /<p class="sm-rec" data-best="true"><b>New record:<\/b> 1 min 220 W \(was 200\)[^<]*<a href="#curve"/);
   // the flag ends the summary's top, before the collapsed details
-  assert.ok(html.indexOf('sm-rec') > html.indexOf('sm-trust1') && html.indexOf('sm-rec') < html.indexOf('class="sm-load"'));
+  assert.ok(html.indexOf('sm-rec') > html.indexOf('sm-trust1') && html.indexOf('sm-rec') < html.indexOf('class="sm-nums"'));
   // a first ride saves its bests but lists none as a record
   const first = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190 });
   assert.match(summaryHtml(first), /<p class="sm-rec">Your first bests are saved\. <a href="#curve"/);
@@ -769,21 +769,22 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     };
     const s = build(freeRide(0, 200));
     const { top, more } = summaryParts(s);
-    const text = top.replace(/<details class="sm-key">.*?<\/details>/, '').replace(/<[^>]+>/g, ' '); // the folded word key is one tap away, not shown
+    const text = top.replace(/<details\b.*?<\/details>/g, '').replace(/<[^>]+>/g, ' '); // r3-3b: each question's folded working is one tap away, not shown
     // one "how hard" verdict: the effort word with its share of FTP, the load against your own average, the time
     assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · as much as 2\.3 days of your recent riding · 90:00 moving<\/span><\/p>/);
     assert.equal((text.match(/hard ride/gi) ?? []).length, 1);
-    assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
+    assert.doesNotMatch(text, /Friel|Coggan|For you/); // the cited lines wait in the folds (r3-3b: "recovered tomorrow?" is now a question answered at the top)
     // what it trained, how the efforts went, whether to trust it: one short line each
     assert.match(top, /<p class="sm-trained">Trained, by power zones: VO2 max, 21 min in Z5\.<\/p>/);
-    assert.match(top, /^<p class="sm-purpose"><b>Pushing ride: 6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
+    assert.match(top, /^<section class="sm-q" data-q="job"><h3 class="sm-qh">Did it do its job\?<\/h3><p class="sm-purpose"><b>Pushing ride: 6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
     assert.doesNotMatch(top, /sm-efforts1/); // the headline says it once
     assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W \(plain average 168 W\)\.<\/p>/);
     // about seven numbers, none twice
     const nums = text.match(/\d+(?:[.:]\d+)?/g) ?? [];
     assert.ok(nums.length <= 13, `top shows ${nums.length} numbers: ${nums}`);
     // nothing is lost: the full lines sit in the collapsed part
-    for (const re of [/class="sm-relative"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/, /class="sm-efforts"/, /class="sm-zones"/, /Practice and sample rides/]) assert.match(more, re);
+    for (const re of [/class="sm-relative"/, /class="sm-load"/, /class="sm-trust"/]) assert.match(top.match(/<details\b.*?<\/details>/g).join(''), re); // folded under their question
+    for (const re of [/class="sm-nums"/, /class="sm-efforts"/, /class="sm-zones"/, /Practice and sample rides/]) assert.match(more, re);
     // a workout ridden before says how it went against last time, in a line
     const { samples, intervals } = vo2Workout(0, 200);
     const w = build(samples, { free: false, planName: '5 × 3 min VO2', intervals, lastRun: lastTime({ plan: '5 × 3 min VO2', intervals }, [{ at: 86400000 * 8, plan: '5 × 3 min VO2', intervals: intervals.map((x) => x - 7) }]), recent: null });
@@ -850,7 +851,7 @@ test('Q (Eric, Dec 19: "it depends"): Was this ride productive for what it was m
   // a Zone 2 ride meant to keep heart rate down says first whether it did
   const easy = rideSummary({ ...base, aim: { mode: 'hr', low: 120, high: 140, inBandMs: 52 * 60000, belowMs: 2 * 60000, aboveMs: 6 * 60000, activeMs: 3600000 }, pastPurpose: [{ at: Date.UTC(2026, 11, 12, 15), purpose: { kind: 'easy', mode: 'hr', share: 72 } }] });
   const top = summaryParts(easy).top;
-  assert.ok(top.startsWith('<p class="sm-purpose">'), 'the purpose line leads the summary');
+  assert.ok(top.startsWith('<section class="sm-q" data-q="job"><h3 class="sm-qh">Did it do its job?</h3><p class="sm-purpose">'), 'the purpose line answers the first question');
   assert.match(top, /Easy ride: heart rate in your 120–140 bpm band for 87% of the ride/);
   assert.match(top, /Up from 72% in band on Dec 1[12]\./);
   assert.equal(easy.purpose.kind, 'easy'); // saved with the ride, so the next easy ride compares
@@ -884,14 +885,17 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   const samples = [...Array.from({ length: 1800 }, (_, i) => ({ t: i * 1000, watts: 225, hr: 165, rpm: 90 })), ...Array.from({ length: 600 }, (_, i) => ({ t: (1800 + i) * 1000, watts: 120, hr: 130, rpm: 85 }))];
   const s = rideSummary({ samples, np: 205, movingMs: 2400000, ftp: 200, maxHr: 190, lthr: 173, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), lthrAt: null, now, timeZone: 'UTC' });
   const { top, more } = summaryParts(s);
-  assert.match(top, /<b>Check the numbers:<\/b> Your FTP, the power you can hold for about an hour, is 200 W \(set Dec 3\) and looks low: you held 225 W for 20 minutes on Dec 19, which puts it nearer 214 W\. Your zones and how hard a ride counts come from FTP, so rides now read harder than they were\. You can raise it in Settings\./);
-  assert.match(more, /Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm \(date not recorded\)\./);
+  // r3-3b: answered under its own question at the top, the rule and the step folded under it
+  assert.match(top, /<h3 class="sm-qh">Is my FTP still right\?<\/h3><p class="sm-ftp" data-ok="false">200 W looks low: you held 225 W for 20 minutes on Dec 19, which puts it nearer 214 W\.<\/p>/);
+  assert.match(top, /yours is 200 W \(set Dec 3\)\. [^<]*Your zones and how hard a ride counts come from FTP, so rides now read harder than they were\. You can raise it in Settings\./);
+  assert.match(top, /Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm \(date not recorded\)\./);
+  assert.doesNotMatch(more, /Your FTP/); // said once
   assert.match(top, /% of FTP, which may be set low \(about \d+% at 214 W\) <span>/); // round 14: the headline number must not stand unqualified above its own warning
   // with rides that fit, the top still says when FTP was set
   const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
   const okTop = summaryParts(ok).top;
   assert.match(okTop, /against your FTP of 200 W, set Dec 3/);
-  assert.match(summaryParts(ok).more, /Your FTP, the power you can hold for about an hour, is 200 W \(set Dec 3\) and fits your rides, so your zones should be right: 95% of your best 20 minutes in the last 6 weeks is 195 W\./);
+  assert.match(okTop, /Yes, 200 W fits your rides: 95% of your best 20 minutes in the last 6 weeks is 195 W\./);
 });
 
 test('Q (Eric, Dec 19: "Intervals.icu is setup"): Can I connect my intervals.icu account so my key stays on my phone, and see my FTP, since when, and my power curve?', async () => {
