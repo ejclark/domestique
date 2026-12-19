@@ -75,3 +75,6 @@ The coach judged "settling" before adding the newest heart rate, the screen afte
 
 ## A replay that can't ride the mode can't score it (Dec 19, W4)
 The heart-rate replays had a rider chasing the power target, so heart rate sat near 210 (max 190) and nudges looked 4% effective; the zone clocks never ticked, so every interval "added little VO2 work". Rule: before trusting a harness score, read one full transcript per mode and check the simulated rider is doing what the screen asks, inside real limits.
+
+## Graded in a unit the rider wasn't shown (Dec 19, W4)
+Coached by heart rate, the rest line said "averaged 179 watts, under target" to a rider who held the heart-rate band, and eased the plan for it. Rule: a verdict or number spoken about the rider's effort uses the unit the screen is coaching; the replay check flags a verdict in the other unit.
