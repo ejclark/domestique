@@ -45,3 +45,18 @@ test('Q: On a short interval coached by heart rate, does the voice ever push me 
     assert.deepEqual(pushes.map((l) => l.text), [], persona);
   }
 });
+
+test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call me under target in watts, or ease my plan for it?', () => {
+  // the screen coaches beats; a watts verdict said "under target" to a rider doing what was asked, and eased
+  // every later interval 2%, which invites pushing harder near threshold (the Dec 19 severity 4)
+  const r = replay({ persona: 'steady', plan: 'vo2', mode: 'hr' });
+  const said = r.lines.filter((l) => l.spoken).map((l) => l.text);
+  assert.deepEqual(said.filter((t) => /watts, (under|over|on) target|(Easing|Bumping) the rest of the ride/.test(t)), []);
+  assert.deepEqual(disagreeing(r), []);
+  // the VO2 credit still comes: it counts time over 106% of FTP when there's a power meter, a sourced fact
+  // about the interval, not a grade against the band shown
+  assert.ok(said.some((t) => /That one (added \d+ seconds of|stayed under \d+ watts, so it added little) VO2 work\./.test(t)));
+  // by power the verdict stays, as TrainerRoad shows after each interval
+  const p = replay({ persona: 'steady', plan: 'vo2', mode: 'power', seconds: 800 });
+  assert.ok(p.lines.some((l) => l.spoken && /That one averaged \d+ watts, (on|under|over) target\./.test(l.text)));
+});

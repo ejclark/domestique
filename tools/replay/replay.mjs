@@ -153,6 +153,8 @@ export function contradiction(line) {
   if (c.dir === 'down' && s.zone !== 'above' && !s.hot) return `says ease, screen shows ${s.zone ?? 'nothing'}`;
   if (c.ahead) return null;
   const unit = s.mode === 'hr' ? 'beats' : 'watts';
+  const verdict = /\b(watts|beats), (?:under|over|on) target\b/.exec(line.text); // judged in the other unit
+  if (verdict && verdict[1] !== unit) return `judges in ${verdict[1]}, screen coaches ${unit}`;
   if ((c.band || c.ceiling) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
   if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
   if (c.ceiling && c.ceiling !== s.high) return `says under ${c.ceiling}, screen shows up to ${s.high}`;

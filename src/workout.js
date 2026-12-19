@@ -327,11 +327,16 @@ export class Workout {
     }
   }
 
-  /** A step just ended: an interval's average nudges the level. */
+  /**
+   * A step just ended: an interval's average nudges the level. Coached by
+   * heart rate, the rider rode the beats on the screen, so a watts verdict
+   * ("under target") and a level change from it would grade them against a
+   * target they weren't shown; only the VO2 credit is said.
+   */
   finishStep(step) {
     if (step?.kind !== 'work') return;
     this.creditVo2(step);
-    if (!this.repN) return;
+    if (!this.repN || this.coach.mode === 'hr') return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;
     this.bump(repVerdict(avg, band));
