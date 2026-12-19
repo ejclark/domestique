@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ea90aef",
+    "at": "2026-12-19T22:59:26.375Z",
+    "run": "50550877703",
+    "note": "Log P-192 and P-193 fixed, six lens walks and two sparks for 6746b9f. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7006858",
     "at": "2026-12-19T22:58:32.119Z",
     "run": "50550806342",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:22:36.578Z",
     "run": "50547319467",
     "note": "Log F-48 fixed, six lens reviews and three sparks for 4150bb7. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "4150bb7",
-    "at": "2026-12-19T22:22:04.948Z",
-    "run": "50547246321",
-    "note": "Say interval results, status issues, zone strip and coach-by in words. Look at screens: focus, rest."
   }
 ]
