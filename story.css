@@ -158,7 +158,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-nums li { font-size: 13px; color: var(--muted); }
 .sm-nums b { font-size: 20px; color: var(--strong); font-family: var(--font-num); }
 .sm-nums .sm-k { margin: 2px 0 0; font-size: 12px; }
-.sm-curve { display: block; width: 100%; height: auto; overflow: visible; }
+.sm-curve { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; } /* text scales with the chart: cap it so a tablet or laptop shows phone-sized labels */
 .sm-curve .sm-saved { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
 .sm-curve .sm-ride { fill: none; stroke: #a78bfa; stroke-width: 3; }
 :root[data-theme="day"] .sm-curve .sm-ride { stroke: #6d28d9; }
