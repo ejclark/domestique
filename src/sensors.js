@@ -7,6 +7,7 @@
  */
 
 import { parseHeartRate, parseCyclingPower, parseCsc } from './ble-parse.js';
+import { CONTROL_POINT, runZero } from './zero.js';
 
 /** GATT service and measurement characteristic per sensor kind. */
 export const SENSORS = {
@@ -68,11 +69,27 @@ export class SensorLink {
     this.onStatus('connecting', { name: this.device.name });
     const server = await this.device.gatt.connect();
     const service = await server.getPrimaryService(this.spec.service);
+    this.service = service;
     const ch = await service.getCharacteristic(this.spec.characteristic);
     ch.addEventListener('characteristicvaluechanged', (e) => this.onData(this.spec.parse(e.target.value)));
     await ch.startNotifications();
     this.retries = 0;
     this.onStatus('connected', { name: this.device.name, id: this.device.id });
+  }
+
+  /**
+   * Power pedals only: zero them (Start Offset Compensation, zero.js).
+   * @returns {Promise<object|string>} the pedals' answer, 'timeout', 'no-control-point' or 'not-connected'
+   */
+  async zero() {
+    if (this.kind !== 'power' || !this.device?.gatt.connected || !this.service) return 'not-connected';
+    let cp;
+    try {
+      cp = await this.service.getCharacteristic(CONTROL_POINT);
+    } catch {
+      return 'no-control-point';
+    }
+    return runZero(cp);
   }
 
   /** Retry with backoff (1s, 2s, 4s… capped at 15s) while the sensor is wanted. */

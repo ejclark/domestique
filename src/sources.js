@@ -43,6 +43,14 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/estimating-training-stress-score-tss/',
     note: "Friel's table of TSS an hour by heart rate zone (zone 1 30, zone 2 50 to 60, zone 3 70, zone 4 80, zone 5a 100, 5b 120, 5c 140), and that a workout over an hour can't average 100 an hour.",
   },
+  'power-zero': {
+    url: 'https://the5krunner.com/2017/08/15/review-assioma-from-favero-part-1-installation-calibration-maintenance-of-bepro-v2/',
+    note: 'A zero offset is done with the pedals still and touching nothing, takes about 5 seconds, and is recommended before a ride (review of Favero Assioma power pedals).',
+  },
+  'cps-control-point': {
+    url: 'https://anibalbastias.medium.com/how-to-use-bluetooth-low-energy-devices-for-android-bike-fitness-application-5ee024a35f3d',
+    note: 'Calibrating a crank power meter writes 0x0C to the Cycling Power Control Point; the Cycling Power Service test spec (CPS.TS 1.1.2) configures the control point for indications first; Start Offset Compensation is the 12th procedure in the service table and answers with raw data.',
+  },
   'fit-activity': {
     url: 'https://www.npmjs.com/package/@garmin/fitsdk',
     note: "Garmin's FIT SDK: an activity file is file id, timer events, per-second records, laps, one session and one activity message; each export was decoded with the SDK's own decoder, which passed its integrity check.",

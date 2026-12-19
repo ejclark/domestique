@@ -92,6 +92,10 @@
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
+    <div id="zero-box" class="zero-box" hidden>
+      <button id="zero-pedals" class="fit-use" type="button">Zero the pedals</button>
+      <p id="zero-result" class="hint" aria-live="polite">Unclip, let the cranks hang still, then tap. Takes about 5 seconds; best before every ride.</p>
+    </div>
     <button id="connect-speed" class="sensor pf-row pf-optional"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
     <button class="step-next" data-go-step="2">Next: pick a workout</button>
   </section>

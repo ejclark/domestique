@@ -90,3 +90,16 @@ test('Q: A ride with no Lap taps still exports as one lap, and a dropout second 
   assert.equal(fit.laps[0].hr, null);
   assert.deepEqual(fit.records[50], { t: fit.records[0].t + 50, hr: null, watts: null, rpm: null });
 });
+
+test('Q: Before I ride, can I zero my power pedals, and will it tell me plainly if that worked?', async () => {
+  const { zeroRequest, readZeroReply, zeroLine } = await import('../src/zero.js');
+  assert.deepEqual([...zeroRequest()], [0x0c]); // Start Offset Compensation
+  const reply = (bytes) => readZeroReply(new DataView(new Uint8Array(bytes).buffer));
+  const ok = reply([0x20, 0x0c, 0x01, 0x34, 0x12]);
+  assert.deepEqual(ok, { result: 'ok', offset: 0x1234 });
+  assert.equal(zeroLine(ok), 'Pedals zeroed. Clip in and ride.');
+  assert.equal(zeroLine(reply([0x20, 0x0c, 0x02])), "These pedals don't zero from here. Use their own app.");
+  assert.equal(zeroLine(reply([0x20, 0x0c, 0x04])), "Zeroing didn't finish. Unclip, let the cranks hang still, and try again.");
+  assert.equal(zeroLine('timeout'), "The pedals didn't answer. Turn the cranks to wake them, then try again.");
+  assert.equal(reply([0x20, 0x05, 0x01]), null); // an answer to some other request is not ours
+});

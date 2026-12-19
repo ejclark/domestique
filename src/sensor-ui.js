@@ -5,6 +5,7 @@
  */
 
 import { SensorLink } from './sensors.js';
+import { zeroLine } from './zero.js';
 
 const $ = (id) => document.getElementById(id);
 const deviceKey = (kind) => `ride-coach:device:${kind}`;
@@ -26,6 +27,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       onData,
       onStatus: (status, detail) => {
         if (kind === 'speed') onWheel(status === 'connected');
+        if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
         if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
         btn.dataset.status = status;
         $(`dot-${kind}`).dataset.status = status;
@@ -43,6 +45,23 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       }
     });
     links[kind] = link;
+    if (kind === 'power') setupZero(link);
+  }
+
+  /** The Zero pedals button: one tap, the pedals' answer in one line, logged with the raw offset. */
+  function setupZero(link) {
+    const btn = $('zero-pedals');
+    const out = $('zero-result');
+    if (!btn || !out) return;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      out.textContent = 'Zeroing… keep the cranks still.';
+      const r = await link.zero().catch((err) => ({ result: 'failed', error: String(err) }));
+      out.textContent = zeroLine(r);
+      out.dataset.result = typeof r === 'string' ? r : r.result;
+      note('power-zero', typeof r === 'string' ? { result: r } : r);
+      btn.disabled = false;
+    });
   }
 
   /** Reconnect every sensor picked before, where Chrome allows it without the picker. */
