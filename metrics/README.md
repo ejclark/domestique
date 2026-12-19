@@ -34,7 +34,7 @@ A row lands only once settled: a cancelled push waits for the run that
 shipped it, a red run for the run that turned main green.
 
 ## rounds.jsonl
-`round` (`date|commit|method`, plus `|heldout` or `|heldout-v2` for held-out rows), `date`,
+`round` (`date|commit|method`, plus `|heldout` or `|heldout-vN` (v2, v3, ...) for held-out rows), `date`,
 `commit`, `method` (`blind` · `screen`), `bank` (`tuned` · `heldout`: task ids
 `ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `pass_ci95` (`[lo, hi]`, 95% adjusted Wald,
 `tools/ux-eval/stats.mjs`; rows from Dec 19 on), `seq_mean` (Single Ease Question,

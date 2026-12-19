@@ -70,6 +70,8 @@ test('roundsFromCsv keeps held-out rows (ho-*) as their own round', () => {
   const v2 = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,hv2-live-01,new,1,5,blind\n');
   assert.equal(v2[0].bank, 'heldout-v2');
   assert.equal(v2[0].round, 'd|c|blind|heldout-v2');
+  const v3 = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,hv3-sum-01,older,1,3,blind\n');
+  assert.equal(v3[0].bank, 'heldout-v3');
 });
 
 test('every metrics line is one JSON object with its key fields', () => {

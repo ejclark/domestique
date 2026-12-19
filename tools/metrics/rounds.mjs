@@ -35,7 +35,8 @@ export function roundsFromCsv(csv, { scaleOf = () => null } = {}) {
     // Held-out rows (task ids ho-*) are their own round, so a tuned-bank
     // score never hides a held-out one; tuned rounds keep the 3-part key.
     const id = String(r.task || '');
-    const held = id.startsWith('hv2-') ? 'heldout-v2' : id.startsWith('ho-') ? 'heldout' : '';
+    const v = /^hv(\d+)-/.exec(id);
+    const held = v ? `heldout-v${v[1]}` : id.startsWith('ho-') ? 'heldout' : '';
     const key = `${r.date}|${r.commit}|${r.method}${held ? `|${held}` : ''}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
