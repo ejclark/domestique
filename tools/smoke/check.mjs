@@ -7,7 +7,8 @@
  *
  * 1. Polls version.json (cache-busted) until it names the sha.
  * 2. Fetches index.html; every stamped sheet, script and module import
- *    (?v=<sha7>) must carry this build's stamp and return 200.
+ *    (?v=<sha7>) must carry this build's stamp and return 200 (retried for
+ *    ~30 s, while Pages' edges catch up).
  * 3. Opens ?smoke=1 in headless Chrome (src/smoke.js rides the demo to the
  *    summary) and reads <html data-smoke> from --dump-dom.
  *
@@ -120,7 +121,16 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
   const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', ms: 0, why: '' };
   try {
     await waitForVersion(base, sha7, waitMs);
-    report.assets = await checkAssets(base, sha7);
+    // Pages edges can serve the old index for a few seconds after version.json flips
+    for (let tries = 0; ; tries++) {
+      try {
+        report.assets = await checkAssets(base, sha7);
+        break;
+      } catch (err) {
+        if (tries >= 15) throw err;
+        await sleep(2000);
+      }
+    }
     if (browser) {
       const tb = Date.now();
       report.smoke = await browserRide(base, chrome, budgetMs);
