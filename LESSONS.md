@@ -52,3 +52,6 @@ Ten features each passed their own live check, but only a whole-app test with a 
 
 ## Cutting can bury answers
 Moving lines into a collapsed section dropped two answers testers had before (recovery, the VO2 dose) and garbled others when reworded. Retest the same questions after a cut, against the earlier score, before calling it better.
+
+## Separating hue isn't the same as separating attention (Dec 19, round 13)
+I moved zone 4 away from amber by hue and the test passed, but the new lemon yellow became the brightest block on the night screen and a new rider still half-read it as a caution. A colour check should also ask which element draws the eye first, and whether that element is the instruction.
