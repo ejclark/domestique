@@ -1,5 +1,11 @@
 [
   {
+    "sha": "90024c7",
+    "at": "2026-12-19T23:26:10.618Z",
+    "run": "50553583812",
+    "note": "Move board cards from issue and PR events (ADR 0021). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a50b429",
     "at": "2026-12-19T23:24:47.219Z",
     "run": "50553373927",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:53:11.237Z",
     "run": "50550284256",
     "note": "Show each lift's own too-heavy line; split long EZ-bar start lines. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "df7cef0",
-    "at": "2026-12-19T22:48:59.858Z",
-    "run": "50549922659",
-    "note": "Log the security-privacy review of 65867f4's spark rows. Nothing to rate: docs/test/tooling only."
   }
 ]

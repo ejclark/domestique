@@ -1,0 +1,25 @@
+{
+  "before": "a50b42999d8037a451babee549ffd1abf4a9fc32",
+  "after": "90024c7b53d12c236abdd5d26f537a5c446e8f6f",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/loop/SKILL.md",
+      ".github/workflows/board.yml",
+      "docs/adr/0021-board-moves-on-events.md",
+      "test/board.test.js",
+      "tools/board/map.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
