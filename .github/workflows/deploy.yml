@@ -44,6 +44,7 @@ jobs:
   ship:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     permissions:
       contents: read
       pages: write
@@ -73,7 +74,7 @@ jobs:
       - name: Start tests
         if: ${{ !inputs.sha }}
         run: |
-          (npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
+          (timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
           (google-chrome --headless=new --no-sandbox --disable-gpu --dump-dom about:blank > /dev/null 2>&1 &)
       # Docs-only since what is live: test, but leave the site alone. Any
       # doubt or error deploys (outputs empty reads as deploy).
@@ -107,7 +108,10 @@ jobs:
       - name: Gate
         if: ${{ !inputs.sha }}
         run: |
-          while [ ! -f "$RUNNER_TEMP/test.rc" ]; do sleep 0.3; done
+          # A hung test once held the pages lock for 25 min and blocked every
+          # deploy behind it (incident 2026-12-19): tests get 5 min, the gate 6.
+          for i in $(seq 1 1200); do [ -f "$RUNNER_TEMP/test.rc" ] && break; sleep 0.3; done
+          [ -f "$RUNNER_TEMP/test.rc" ] || { echo "Tests did not finish in 6 min"; cat "$RUNNER_TEMP/test.log"; exit 124; }
           rc=$(cat "$RUNNER_TEMP/test.rc")
           if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
       - name: Deploy
