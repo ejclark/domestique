@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c542777",
+    "at": "2026-12-19T21:08:20.788Z",
+    "run": "50539868294",
+    "note": "Watch for deploys that stall and fail loudly when one does. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "3c531c9",
     "at": "2026-12-19T21:07:40.709Z",
     "run": "50539754655",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:06:01.307Z",
     "run": "50533567710",
     "note": "Draw incline curl and preacher curl technique cards. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "a8f12f4",
-    "at": "2026-12-19T20:05:04.050Z",
-    "run": "50533480363",
-    "note": "Mount parts in the strength set and morning page; Retire layouts.html in favour of the parts gallery; Log 3 sparks from the legs technique pictures. Look at screens: stopped, stopped (night)."
   }
 ]
