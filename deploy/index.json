@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ab815b4",
+    "at": "2026-12-19T20:19:20.518Z",
+    "run": "50534934407",
+    "note": "Log five readiness sparks from the sleep round; mark P-115 taken; Add an optional Finish card to technique pictures. Look at screens: stopped."
+  },
+  {
     "sha": "20f98d3",
     "at": "2026-12-19T20:18:42.983Z",
     "run": "50534841971",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:57:10.266Z",
     "run": "50532689900",
     "note": "Draw overhead triceps, floor press and EZ floor press cards. Look at screens: stopped."
-  },
-  {
-    "sha": "b46acf7",
-    "at": "2026-12-19T19:56:13.765Z",
-    "run": "50532605290",
-    "note": "Style the first lift's pair label like the other pair labels. Look at screens: strength."
   }
 ]
