@@ -40,6 +40,13 @@ const [ath, c42, c1y, acts] = await Promise.all([
   get(`/activities?oldest=${day(now - 365 * 86400000)}&newest=${day(now)}`),
 ]);
 
+// Probes for the bests-over-time history (curve ids are unverified): a date-range curve and
+// several curves in one call. Shapes only: status, how many curves, how many lengths.
+const probes = await Promise.all(['r.2026-01-01.2026-03-31', '84d,1y', 'r.2026-04-01.2026-06-30,r.2026-07-01.2026-09-30'].map(async (id) => {
+  const r = await get(`/power-curves.json?type=Ride&curves=${id}`);
+  const l = r.json?.list ?? [];
+  return { id, status: r.status, curves: l.length, secs: l.map((c) => (c?.secs ?? []).length), keys: keysOf(l[0]).filter((k) => /date|label|id|days/.test(k)) };
+}));
 const list = Array.isArray(acts.json) ? acts.json : [];
 const bySource = {};
 const byMonth = {};
@@ -80,6 +87,8 @@ console.log(`**Activities in the last year, by source:** ${JSON.stringify(bySour
 console.log(`**By month and source:** ${JSON.stringify(byMonth)}`);
 console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
 console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
+console.log(`**History probes (status, curves, lengths per curve):** ${JSON.stringify(probes)}`);
+console.log(`**Rides carrying a rolling FTP estimate:** ${list.filter((a) => Number.isFinite(a?.icu_rolling_ftp) && a.icu_rolling_ftp > 0).length}; with a power-model FTP: ${list.filter((a) => Number.isFinite(a?.icu_pm_ftp) && a.icu_pm_ftp > 0).length}`);
 console.log(`**Sport settings fields:** ${ride ? keysOf(ride).join(', ') : 'none'}`);
 console.log(`**Activity field names seen:** ${fieldNames.join(', ')}`);
 process.exit(checks.every(([, p]) => p) ? 0 : 1);
