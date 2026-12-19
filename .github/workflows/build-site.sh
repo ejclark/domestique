@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build the static site folder that GitHub Pages serves.
+#   build-site.sh <source dir> <out dir> <full sha>
+# Used by deploy.yml for the pushed commit, for a rollback to an older
+# commit, and for the auto-revert, so every build is stamped the same way.
+# Optional files (added later in the repo's life) are copied when present,
+# so an old commit still builds.
+set -euo pipefail
+SRC=${1:?source dir}
+OUT=${2:?out dir}
+SHA=${3:?sha}
+V=${SHA::7}
+mkdir -p "$OUT"
+(cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
+for f in layouts.html pulse.html pulse.js metrics; do
+  if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
+done
+# Stamp the commit onto every style sheet, script and module import, so
+# no browser ever mixes files from two builds (Pages lets browsers keep
+# files for ten minutes, and a module from the last build can lack an
+# export the new one needs).
+PAGES=$(ls "$OUT"/*.html)
+sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" $PAGES
+sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$V'#g" "$OUT"/src/*.js
+echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\"}" > "$OUT"/version.json

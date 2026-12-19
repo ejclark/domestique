@@ -1,18 +1,36 @@
-# Test on every push and PR; on main, publish the static site to GitHub Pages
-# with a version.json naming the commit, so the phone shows which build it runs.
+# Test and ship (docs/ship-safety.md). On a push to main: test and build at
+# once, publish to GitHub Pages, smoke-check the live site
+# (tools/smoke/check.mjs rides the demo in headless Chrome), and if the smoke
+# fails put the last green build back live in the same job. PRs only test.
+# A manual run with a sha puts that commit live (one-step rollback,
+# tools/rollback.sh); drill=true fails the smoke on purpose to prove the
+# auto-revert.
 name: test-and-deploy
+run-name: ${{ inputs.sha && format('rollback to {0}', inputs.sha) || (inputs.drill && 'revert drill') || '' }}
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Commit to put live, skipping tests (empty = test and ship the head of main)'
+        required: false
+      drill:
+        description: 'Fail the smoke on purpose, to prove the auto-revert'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+env:
+  SITE_URL: https://ejclark.github.io/domestique/
+
 jobs:
   test:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,36 +39,94 @@ jobs:
           node-version: 22
       - run: npm test
 
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: test
+  ship:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+      actions: read
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SRC: ${{ inputs.sha && '_rollback' || '.' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build site folder
+      - uses: actions/setup-node@v4
+        if: ${{ !inputs.sha }}
+        with:
+          node-version: 22
+      # Tests run in the background while the site builds and uploads; the
+      # Gate step waits for them before anything goes live. Chrome opens once
+      # meanwhile, so the smoke ride starts warm (cold, it costs ~4 s more).
+      - name: Start tests
+        if: ${{ !inputs.sha }}
         run: |
-          mkdir -p _site
-          cp -r index.html layouts.html *.css manifest.webmanifest sw.js icons src _site/
-          # Stamp the commit onto every style sheet, script and module import, so
-          # no browser ever mixes files from two builds (Pages lets browsers keep
-          # files for ten minutes, and a module from the last build can lack an
-          # export the new one needs).
-          V=${GITHUB_SHA::7}
-          sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" _site/index.html _site/layouts.html
-          sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$V'#g" _site/src/*.js
-          echo "{\"version\":\"${GITHUB_SHA::7} $(date -u +%Y-%m-%dT%H:%MZ)\"}" > _site/version.json
-      - uses: actions/configure-pages@v5
+          (npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
+          (google-chrome --headless=new --no-sandbox --disable-gpu --dump-dom about:blank > /dev/null 2>&1 &)
+      - name: Check out the rollback commit
+        if: inputs.sha
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          path: _rollback
+      - name: Build site
+        run: |
+          echo "BUILT=$(git -C "$SRC" rev-parse HEAD)" >> "$GITHUB_ENV"
+          .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      - name: Gate
+        if: ${{ !inputs.sha }}
+        run: |
+          while [ ! -f "$RUNNER_TEMP/test.rc" ]; do sleep 0.3; done
+          rc=$(cat "$RUNNER_TEMP/test.rc")
+          if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
+      - name: Deploy
+        id: deploy
         uses: actions/deploy-pages@v4
+      - name: Smoke
+        id: smoke
+        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      # Auto-revert: only when this build reached Pages and failed its smoke,
+      # never for a rollback run (no revert loops). A newer push cancels this
+      # job (concurrency above), so a revert never undoes newer work.
+      - name: Find last green
+        id: green
+        if: failure() && steps.smoke.outcome == 'failure' && !inputs.sha
+        run: |
+          good=$(node tools/rollback/last-green.mjs --exclude "$BUILT")
+          echo "sha=$good" >> "$GITHUB_OUTPUT"
+          echo "Reverting the live site to $good" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check out last green
+        if: failure() && steps.green.outputs.sha
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.green.outputs.sha }}
+          path: _green
+      - name: Build last green
+        if: failure() && steps.green.outputs.sha
+        run: .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
+      - name: Upload last green
+        if: failure() && steps.green.outputs.sha
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site_green
+          name: revert
+      - name: Revert
+        id: revert
+        if: failure() && steps.green.outputs.sha
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: revert
+      - name: Smoke the revert
+        if: failure() && steps.revert.outcome == 'success'
+        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
