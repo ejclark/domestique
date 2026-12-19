@@ -22,7 +22,7 @@ test('reserve drains above FTP and refills below', () => {
   for (let i = 0; i < 600; i++) r.tick(120, 1);
   assert.ok(r.pct() > 85 && r.pct() < 95); // refill is slower than the drain
   assert.equal(r.secondsLeft(150), null);
-  assert.equal(holdText(150, 200, r), 'hours');
+  assert.equal(holdText(150, 200, r), 'an hour or more');
 });
 
 test('stress: an hour at FTP is 100 TSS', () => {

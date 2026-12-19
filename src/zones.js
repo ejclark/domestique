@@ -88,8 +88,6 @@ export const POWER_ZONES = [
   { key: 'z7', name: 'Sprint', lo: 1.51, hi: Infinity },
 ];
 
-/** How long efforts in each power zone last (Coggan's levels, sources.js). */
-const POWER_HOLD = ['hours', 'hours', 'hours', '10–30 min', '3–8 min', '30 s–3 min', 'seconds'];
 
 /**
  * Index of the zone a value falls in.
@@ -154,7 +152,10 @@ export class Reserve {
 export function holdText(watts, ftp, reserve) {
   if (!watts) return '--';
   const secs = reserve.secondsLeft(watts);
-  if (secs === null) return POWER_HOLD[zoneIndex(watts, ftp, POWER_ZONES)];
+  // At or under FTP the reserve doesn't drain; FTP is the power held for about an hour
+  // (Coggan), so under it, an hour or more. (Effort lengths per zone are how long to train
+  // there, not how long you could hold it: the Dec 19 summary mixed the two up.)
+  if (secs === null) return watts <= ftp ? 'an hour or more' : '--';
   if (secs < 60) return `${Math.max(0, Math.round(secs))} s`;
   return `${Math.round(secs / 60)} min`;
 }
