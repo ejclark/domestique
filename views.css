@@ -3,11 +3,10 @@
  * one-screen glance; Data is everything else in one scroll, with nothing
  * shown twice; Lab holds the experiments.
  *
- * Data, top to bottom: the trace (live numbers, last 90 s, next 60 s), the
- * workout card, the ± controls, the last 10 minutes (the old Trends chart),
- * time in zones with speed and the watts equation, ride totals, Stop.
- * The trace already carries heart rate, power and cadence, so no tile
- * repeats them; Lab readouts stay in Lab.
+ * Data, top to bottom (story.css, Dec 18 epic): interval by interval, the
+ * last 10 minutes (the old Trends chart), time in zones with speed and the
+ * watts equation, ride totals, Stop. Focus owns the trace, the workout
+ * card and the controls, so Data doesn't repeat them; Lab readouts stay in Lab.
  */
 
 /* Data: the 10-minute chart sits under the controls at a fixed height. */

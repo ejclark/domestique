@@ -2,9 +2,9 @@
  * Ride views (Eric, Dec 18: one glance view, one view for everything
  * else, one for experiments):
  * - focus: the trace and plan on one screen, nothing to scroll
- * - all (shown as "Data"): everything else in one scroll, nothing twice:
- *   the trace, the workout, the controls, the last 10 minutes, time in
- *   zones, ride totals. Trends used to be its own view and now lives here.
+ * - all (shown as "Data"): the ride's story in one scroll, nothing twice:
+ *   interval by interval, the last 10 minutes, time in zones, ride totals.
+ *   Focus keeps the trace, the workout card and the controls.
  * - lab: the experiments, their switches and readouts
  *
  * Switch with the pills in the ride bar or by swiping sideways on the
@@ -47,6 +47,10 @@ export function setupViews(storage) {
     main?.classList.add('view-enter');
   };
   pills.forEach((p) => p.addEventListener('click', () => set(p.dataset.viewPill)));
+  // Data's live row goes back to Focus, where the step's controls are
+  document.getElementById('story')?.addEventListener('click', (e) => {
+    if (e.target.closest?.('[data-state="now"]')) set('focus');
+  });
   let start = null;
   main?.addEventListener('pointerdown', (e) => {
     start = e.target.closest?.('.gauge, button') ? null : { x: e.clientX, y: e.clientY };

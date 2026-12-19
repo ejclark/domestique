@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="icons.css">
   <link rel="stylesheet" href="trace.css">
   <link rel="stylesheet" href="views.css">
+  <link rel="stylesheet" href="story.css">
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/app.js"></script>
@@ -103,6 +104,8 @@
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
+    <!-- Data view: how each step of the workout went (story.js) -->
+    <section id="story" class="story ride-only" aria-label="Interval by interval"></section>
     <!-- Lab view: every experiment's switch, with its readouts below (lab.js) -->
     <section id="lab-view" class="lab-view ride-only" aria-label="Lab experiments">
       <p class="lv-head">Lab <small>Experiments, each off until you switch it on. What they show appears above.</small></p>

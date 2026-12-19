@@ -1,0 +1,44 @@
+/** Tests for Data's interval-by-interval story. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+test('a step is judged against its target, a rest only against its ceiling', async () => {
+  const { stepVerdict } = await import('../src/story.js');
+  assert.equal(stepVerdict('work', 230, [225, 254]), 'ok');
+  assert.equal(stepVerdict('work', 200, [225, 254]), 'under');
+  assert.equal(stepVerdict('work', 280, [225, 254]), 'over');
+  assert.equal(stepVerdict('rest', 60, [80, 110]), 'ok');
+  assert.equal(stepVerdict('rest', 140, [80, 110]), 'hot');
+  assert.equal(stepVerdict('work', null, [225, 254]), null);
+});
+
+test('rows show what was ridden, what is being ridden and what is next', async () => {
+  const { StepLog, storyRows, storyHead, storyHtml } = await import('../src/story.js');
+  const { Plan } = await import('../src/plan.js');
+  const plan = new Plan([{ kind: 'warmup', sec: 60 }, { kind: 'work', sec: 60, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }, { kind: 'work', sec: 60, rep: 2 }]);
+  const log = new StepLog();
+  for (let i = 0; i < 60; i++) log.add(0, { watts: 130, hr: 120 }, [112, 150], 'warmup');
+  plan.advance();
+  for (let i = 0; i < 30; i++) log.add(1, { watts: 230, hr: 160 }, [212, 240], 'work');
+  const rows = storyRows(plan, log, 200);
+  assert.deepEqual(rows.map((r) => r.state), ['done', 'now', 'next', 'next']);
+  assert.equal(rows[0].verdict, 'ok');
+  assert.equal(Math.round(rows[1].watts), 230);
+  assert.equal(rows[2].watts, null);
+  assert.equal(storyHead(rows), '2 intervals planned');
+  const html = storyHtml(rows, 200);
+  assert.match(html, /Interval by interval/);
+  assert.match(html, /now · /);
+  assert.match(html, /under 110 W/); // a rest shows its ceiling
+});
+
+test('the head counts intervals on target once one is done', async () => {
+  const { storyHead } = await import('../src/story.js');
+  const rows = [
+    { kind: 'work', state: 'done', verdict: 'ok' },
+    { kind: 'rest', state: 'done', verdict: 'hot' },
+    { kind: 'work', state: 'done', verdict: 'under' },
+    { kind: 'work', state: 'now', verdict: 'ok' },
+  ];
+  assert.equal(storyHead(rows), '1 of 2 intervals on target');
+});

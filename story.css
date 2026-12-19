@@ -1,0 +1,62 @@
+/*
+ * Focus and Data, separate jobs (roadmap epic 1, Dec 18).
+ * Focus: now and next at a glance (trace, workout card, step controls).
+ * Data: the ride's story. It opens on how each step went (story.js), then
+ * the last 10 minutes, time in zones and the ride's totals. Data no longer
+ * repeats Focus's trace, workout card or controls; tapping the live row
+ * goes back to Focus. A choice (pivot) still shows here, since it waits
+ * on the rider.
+ */
+.story { display: none; }
+body[data-riding="true"][data-view="all"][data-plan="on"] .ride > .story {
+  display: block; order: 0; flex: 0 0 auto; margin: 0 0 8px; padding: 10px 12px 6px;
+  border: 1px solid var(--edge); border-radius: 14px; background: var(--panel);
+}
+body[data-riding="true"][data-view="all"] .ride > .trace,
+body[data-riding="true"][data-view="all"] .ride > .effort-bar { display: none !important; }
+body[data-riding="true"][data-view="all"]:not([data-pivot="on"]) .ride > .plan { display: none; }
+body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
+body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
+
+.st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.st-title { font: 800 13px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.st-sum { font: 700 14px var(--font-text); color: var(--strong); }
+.st-list { list-style: none; margin: 0; padding: 0; }
+
+/* One step: name, length, verdict; then the shared bar; then target and averages */
+.st-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas:
+    "name chip" "when when" "bar bar" "target nums";
+  column-gap: 8px; row-gap: 3px; padding: 7px 0; border-top: 1px solid var(--edge);
+}
+.st-row:first-child { border-top: 0; }
+.st-name { grid-area: name; font: 800 16px var(--font-text); color: var(--strong); }
+.st-when { grid-area: when; font: 600 12px var(--font-text); color: var(--muted); }
+.st-chip { grid-area: chip; align-self: center; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
+.st-chip[data-v="ok"] { color: var(--ok); }
+.st-chip[data-v="under"], .st-chip[data-v="over"], .st-chip[data-v="hot"] { color: var(--warn); }
+.st-bar { grid-area: bar; position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 7%, transparent); }
+.st-band { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, #a78bfa 45%, transparent); }
+.st-ftp { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--muted); opacity: 0.7; }
+.st-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #a78bfa; border: 2px solid var(--strong); }
+.st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
+.st-w, .st-hr { font: 600 12px var(--font-text); color: var(--muted); }
+.st-w b, .st-hr b { font: 700 18px var(--font-num); color: var(--strong); }
+.st-w b { color: #a78bfa; }
+.st-hr b { color: #ff4d6d; }
+.st-nums { grid-area: nums; justify-self: end; display: flex; gap: 12px; align-items: baseline; }
+
+/* The step being ridden reads as live; steps still to come recede */
+.st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); border-top-color: transparent; cursor: pointer; }
+.st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
+.st-row[data-state="next"] { opacity: 0.55; grid-template-areas: "name when" "bar bar" "target target"; }
+.st-row[data-state="next"] .st-when { justify-self: end; }
+.st-row[data-state="next"] .st-name { font-size: 14px; font-weight: 700; }
+
+.st-key { display: flex; justify-content: space-between; margin: 4px 0 0; font: 600 11px var(--font-text); color: var(--muted); }
+.st-ftp-k { display: inline-block; width: 2px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--muted); }
+
+:root[data-theme="day"] .st-band { background: color-mix(in srgb, #6d28d9 30%, transparent); }
+:root[data-theme="day"] .st-dot, :root[data-theme="day"] .st-w b { background-color: #6d28d9; color: #6d28d9; }
+:root[data-theme="day"] .st-w b { background: none; }
+:root[data-theme="day"] .st-hr b { color: #b3123a; }

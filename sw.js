@@ -5,7 +5,7 @@
  * Requests skip the browser's own HTTP cache (GitHub Pages lets it keep
  * files ten minutes), so a new page never loads with old styles or code.
  */
-const CACHE = 'domestique-v4';
+const CACHE = 'domestique-v5';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) =>

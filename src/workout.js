@@ -24,6 +24,7 @@ import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
+import { StepLog, storyRows, storyHtml } from './story.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ride-coach:plan';
@@ -90,6 +91,7 @@ export class Workout {
     const full = PLANS[key].steps;
     this.plan = !full.length ? null : demo ? new Plan(quickSteps(full), QUICK_PACE) : new Plan(full);
     this.trace = [];
+    this.log = new StepLog(); // Data's interval-by-interval story
     this.lastAt = now;
     this.hotSince = null;
     this.lastHotCue = -Infinity;
@@ -216,6 +218,7 @@ export class Workout {
       const f = live.watts !== null && live.watts !== undefined ? live.watts / anchors.power : live.hr ? (live.hr / anchors.hr) * 1.2 : null;
       if (f !== null) this.trace.push({ t: this.plan.elapsed(), f, step: this.plan.idx });
     }
+    if (moving && step && !this.plan.done) this.log.add(this.plan.idx, live, bandOf(step, 'power', anchors.power), step.kind);
     this.watchHot(now, live, step);
     if (!this.offer && moving && !this.plan.done) {
       const hotMs = this.hotSince === null ? 0 : now - this.hotSince;
@@ -400,6 +403,15 @@ export class Workout {
       el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
+    this.renderStory();
+  }
+
+  /** Data's story card, drawn only while Data is showing (it rebuilds each second). */
+  renderStory(force = false) {
+    const el = $('story');
+    if (!el || !this.plan || !this.log || !this.coach) return;
+    if (!force && document.body.dataset.view !== 'all') return;
+    el.innerHTML = storyHtml(storyRows(this.plan, this.log, this.coach.anchors.power), this.coach.anchors.power);
   }
 }
 
