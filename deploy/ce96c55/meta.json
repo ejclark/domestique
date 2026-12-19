@@ -1,0 +1,22 @@
+{
+  "before": "6570b83a9a89a9f234a3c07ef8024717cca935b1",
+  "after": "ce96c5584b11d50a0ea879b78ead3287589a0c21",
+  "paths": 2,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/loop/SKILL.md",
+      "docs/loop.md"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
