@@ -28,3 +28,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - **Capital width 0.67 em missed a collision (Dec 19):** the measuring stick was off. Rule: calibrate every audit check against a known past bug before trusting it.
 - **Interval-average ring sat on the zone digit (Dec 19):** Rule: check every new mark on the live page against the text already there, and drop it if another view already says the same.
 - **"−2 bpm" spilled out of its button (Dec 19):** only power mode had been looked at. Rule: check both coaching modes (power and heart rate) live.
+
+## Tests
+- **Tests ran the code but didn't pin it (Dec 19):** a planted bug survived 61% of the time in the coaching core; a zone edge could move by a tenth of FTP and every test still passed, and the voice timing survived 89% of planted bugs. Coverage said these lines ran; it couldn't say they were checked. Rule: every sourced number and every timing edge gets an answer-key test on both sides of the edge (59.9 s and 60 s), and `tools/mutate/run.mjs` on the module after any logic change. A survivor is either a missing test or a provably equal change (note which).
+- **Expected values written from the wrong zone table (Dec 19):** 230 W on a 200 W FTP is Z5, not Z4; a settling check reads six samples back, not five. Rule: work out each expected value from the source table or the code's documented rule, never from memory, and let a failing test correct the test before the code.
+- **Voice wrinkle found while pinning (Dec 19):** a warning may cut in on a status line still playing, yet right after that line ends it must wait 8 s. Pinned as-is; a candidate fix is to measure the quiet gap from the end of the last line. Backlog, not a bug the rider has hit.
