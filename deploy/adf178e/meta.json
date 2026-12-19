@@ -1,0 +1,119 @@
+{
+  "before": "bcfadb9ad65c25b036b9b6353cc24a5e4c5634dd",
+  "after": "adf178efa952aaa4ec8bbe4d499d621fbdaa7fe9",
+  "paths": 6,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/strength/moves-presses.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 14085,
+    "total": 14187
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 2985,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 47,
+        "y0": 221,
+        "x1": 727,
+        "y1": 1635
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 3012,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 68,
+        "y0": 73,
+        "x1": 715,
+        "y1": 1604
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 2864,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 56,
+        "y0": 73,
+        "x1": 727,
+        "y1": 1604
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": true,
+      "changed": 2942,
+      "strong": 171,
+      "dh": 0,
+      "box": {
+        "x0": 635,
+        "y0": 998,
+        "x1": 661,
+        "y1": 1019
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 11435,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 51,
+        "y0": 35,
+        "x1": 720,
+        "y1": 2251
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 3468,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 35,
+        "y0": 252,
+        "x1": 725,
+        "y1": 1585
+      }
+    }
+  ],
+  "kept": [
+    "stopped-day:changed"
+  ]
+}

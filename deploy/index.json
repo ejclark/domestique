@@ -1,5 +1,11 @@
 [
   {
+    "sha": "adf178e",
+    "at": "2026-12-19T19:51:51.193Z",
+    "run": "50532158144",
+    "note": "Draw incline press, seated press and skull crusher technique cards. Look at screens: stopped."
+  },
+  {
     "sha": "027f7ee",
     "at": "2026-12-19T19:48:07.470Z",
     "run": "50531813316",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:55:39.180Z",
     "run": "50526467522",
     "note": "Log round 7: tuned 93%/6.2, held-out 87%/5.2; 4 findings verified, 8 new. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "cc37ed9",
-    "at": "2026-12-19T18:52:31.235Z",
-    "run": "50526132008",
-    "note": "Ask riders what would make a screen more useful (render --ask). Nothing to rate: docs/test/tooling only."
   }
 ]
