@@ -1,21 +1,21 @@
 {
-  "before": "bcfadb9ad65c25b036b9b6353cc24a5e4c5634dd",
-  "after": "adf178efa952aaa4ec8bbe4d499d621fbdaa7fe9",
-  "paths": 6,
+  "before": "f52b4f6fa572a7416f3066c9268c38e8d26502ad",
+  "after": "4fd42385d3b67385b43ab5f5bf5ecabb74c4fe4a",
+  "paths": 3,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/moves-presses.test.js"
+      "test/strength/technique.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 14085,
-    "total": 14187
+    "screens": 10925,
+    "total": 11039
   },
   "skipped": [],
   "screens": [
@@ -23,49 +23,34 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 2985,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 47,
-        "y0": 221,
-        "x1": 727,
-        "y1": 1635
-      }
+      "box": null
     },
     {
       "screen": "focus",
       "theme": "day",
       "kept": false,
-      "changed": 3012,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 68,
-        "y0": 73,
-        "x1": 715,
-        "y1": 1604
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
       "kept": false,
-      "changed": 2864,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 56,
-        "y0": 73,
-        "x1": 727,
-        "y1": 1604
-      }
+      "box": null
     },
     {
       "screen": "stopped",
       "theme": "day",
       "kept": true,
-      "changed": 2942,
+      "changed": 352,
       "strong": 171,
       "dh": 0,
       "box": {
@@ -79,15 +64,10 @@
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 11435,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 51,
-        "y0": 35,
-        "x1": 720,
-        "y1": 2251
-      }
+      "box": null
     },
     {
       "screen": "settings",
@@ -102,15 +82,10 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 3468,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 35,
-        "y0": 252,
-        "x1": 725,
-        "y1": 1585
-      }
+      "box": null
     }
   ],
   "kept": [
