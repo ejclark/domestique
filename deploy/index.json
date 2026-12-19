@@ -1,5 +1,11 @@
 [
   {
+    "sha": "04daf32",
+    "at": "2026-12-19T19:27:55.061Z",
+    "run": "50529784179",
+    "note": "Log F-6 wording in 26424c2; note the day data-m miss again. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "26424c2",
     "at": "2026-12-19T19:27:43.182Z",
     "run": "50529714848",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:34:50.447Z",
     "run": "50524250769",
     "note": "Make the summary's trust, FTP and verdict lines agree (F-15..F-20, F-4). Look at screens: summary."
-  },
-  {
-    "sha": "e517592",
-    "at": "2026-12-19T18:32:27.885Z",
-    "run": "50524035913",
-    "note": "Fix gauge atoms that blind riders misread. Nothing to rate: no screen or spoken line differs."
   }
 ]
