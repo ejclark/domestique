@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fb2426e",
+    "at": "2026-12-19T22:44:36.129Z",
+    "run": "50549487259",
+    "note": "Draw the way out, clips and pick-up for hip thrust and goblet squat. Look at screens: stopped."
+  },
+  {
     "sha": "2cb0e34",
     "at": "2026-12-19T22:43:32.573Z",
     "run": "50549360169",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:07:41.322Z",
     "run": "50545764527",
     "note": "Audit earlier arm lifts against the r3 global fixes; Fix split squat, leg extension and leg curl setups (round 3). Look at screens: stopped, strength."
-  },
-  {
-    "sha": "5b6982f",
-    "at": "2026-12-19T22:05:55.125Z",
-    "run": "50545584067",
-    "note": "Draw bench, incline and seated press get-in and get-out in two steps. Nothing to rate: no screen or spoken line differs."
   }
 ]
