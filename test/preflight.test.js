@@ -44,6 +44,6 @@ test('Start names what is missing', () => {
 });
 
 test('baseline line under the workout picker', () => {
-  assert.equal(baseText('250', '185'), 'FTP 250 W · max HR 185. Change in Settings');
+  assert.equal(baseText('250', '185'), 'FTP 250 W · max HR 185. Load 100 is an hour at FTP. Change in Settings');
   assert.equal(baseText('', ''), 'Set FTP and max heart rate in Settings');
 });

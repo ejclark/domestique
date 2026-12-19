@@ -62,7 +62,7 @@ export function stepOf(asked, ready, sim) {
 const lengthText = (steps) => {
   if (!steps.length) return 'Any length';
   const load = plannedLoad(steps, TARGETS);
-  return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load} (an hour at FTP is 100)`;
+  return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load}`;
 };
 
 function drawProfile(steps) {

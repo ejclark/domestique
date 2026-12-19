@@ -95,7 +95,8 @@ export function readiness(states) {
  */
 export function baseText(ftp, maxHr) {
   const parts = [Number(ftp) > 0 && `FTP ${ftp} W`, Number(maxHr) > 0 && `max HR ${maxHr}`].filter(Boolean);
-  return parts.length ? `${parts.join(' · ')}. Change in Settings` : 'Set FTP and max heart rate in Settings';
+  // the load scale is said once here, not on every workout card
+  return parts.length ? `${parts.join(' · ')}. Load 100 is an hour at FTP. Change in Settings` : 'Set FTP and max heart rate in Settings';
 }
 
 const $ = (id) => document.getElementById(id);
