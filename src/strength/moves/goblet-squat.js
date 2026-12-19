@@ -5,12 +5,14 @@
  * results (no source in sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
+import { kneeInset } from '../figure-legs.js';
 
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -1]), 1) } });
 
 const start = pose([101, 99], 2, [117, 55]);
-const bottom = pose([80, 140], 30, [122, 100], { head: -22 });
+// the goblet squat's point: an upright chest, elbows between the knees
+const bottom = pose([84, 141], 18, [118, 92], { head: -10 });
 // the bell hangs below the hands, upright, its bottom head near the chest
 const bell = (w, faint) => dumbbell(add(w, [2, 14]), { deg: 90, faint });
 
@@ -19,8 +21,8 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Stand the dumbbell on end. Cup the top head in both hands, hold it against your chest. Feet a bit wider than shoulders.',
-  depth: 'thighs level with the floor or lower, heels down',
+  setup: 'Stand the dumbbell on end. Cup its top head in both hands, on your chest. Feet a bit wider than shoulders, toes out a little.',
+  depth: 'thighs level with the floor or lower, chest up, knees out over your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
   mistake: { fault: 'Chest drops, back rounds', fix: 'elbows down, chest up', parts: ['back'] },
   supports: [],
@@ -30,7 +32,7 @@ export default {
   cards: {
     setup: {
       pose: start,
-      cues: [{ word: 'Bell on\nyour chest', part: 'hands', at: [134, 46] }, { word: 'Feet a bit\npast shoulders', part: 'foot', at: [128, 122] }],
+      cues: [{ word: 'Bell on\nyour chest', part: 'hands', at: [134, 46] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
       // front view of the grip: both hands cup the top head
       extra: () => [
         { k: 'rect', x: 4, y: 34, w: 70, h: 76, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
@@ -43,8 +45,8 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Sit down between your heels over 2 s. Keep the bell on your chest.',
-      cues: [{ word: 'Chest\nup', part: 'chest', at: [146, 72] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
+      say: 'Big breath, brace your belly, then sit down between your heels over 2 s. Bell stays on your chest.',
+      cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [40, 56], b: [40, 104], label: 'down\n2 s', at: [50, 72] }],
     },
     bottom: {
@@ -53,8 +55,10 @@ export default {
       cues: [
         { word: 'Elbows\ninside knees', part: 'elbow', at: [112, 50] },
         { word: 'Heels\ndown', part: 'heel', at: [150, 156] },
-        { word: 'Hips\nback', part: 'hips', at: [8, 100] },
+        { word: 'Chest\nup', part: 'chest', at: [142, 96] },
       ],
+      // from the front: knees out over the toes, not caving in
+      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees over toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),

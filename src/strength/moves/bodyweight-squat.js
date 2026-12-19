@@ -5,7 +5,7 @@
  * results (no source in sources.js covers form).
  */
 import { leg, arm, blend, add } from '../figure.js';
-import { ghostPose } from '../figure-legs.js';
+import { ghostPose, kneeInset } from '../figure-legs.js';
 
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, legs: FEET, ...more, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -2]), 1) } });
@@ -19,7 +19,7 @@ export default {
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   setup: 'Feet a bit wider than your shoulders, toes turned out a little. Reach your arms out in front for balance.',
-  depth: 'thighs level with the floor or lower, heels down',
+  depth: 'thighs level with the floor or lower, heels down, knees out over your toes',
   up: 'push through your whole foot and stand tall.',
   mistake: { fault: 'Heels come up', fix: 'sit back, weight on mid-foot', parts: ['heel'] },
   supports: [],
@@ -29,18 +29,20 @@ export default {
   cards: {
     setup: {
       pose: start,
-      cues: [{ word: 'Arms out\nfor balance', part: 'hands', at: [118, 96] }, { word: 'Feet a bit\npast shoulders', part: 'foot', at: [110, 146] }],
+      cues: [{ word: 'Arms out\nfor balance', part: 'hands', at: [118, 96] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
     },
     start: {
       pose: start,
-      say: 'Sit down between your heels over 2 s, chest up.',
-      cues: [{ word: 'Chest\nup', part: 'chest', at: [140, 100] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
+      say: 'Big breath, brace your belly, then sit down between your heels over 2 s, chest up.',
+      cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 100] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [40, 56], b: [40, 104], label: 'down\n2 s', at: [50, 72] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 62, x1: 132, y: 140 },
-      cues: [{ word: 'Hips\nback', part: 'hips', at: [8, 100] }, { word: 'Heels\ndown', part: 'heel', at: [150, 156] }, { word: 'Chest\nup', part: 'chest', at: [130, 52] }],
+      cues: [{ word: 'Knees follow\nyour toes', part: 'knee', at: [100, 52] }, { word: 'Heels\ndown', part: 'heel', at: [150, 156] }],
+      // from the front: knees out over the toes, not caving in
+      extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees over toes' }),
     },
     up: {
       pose: blend(start, bottom, 0.45),
