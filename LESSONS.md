@@ -124,3 +124,6 @@ Variant B's review contact sheet came out stale because the parallel builder wro
 
 ## A clamped limb looks fine and lies (Dec 19, technique cards)
 Inverse kinematics clamps an out-of-reach hand or foot instead of stretching the limb, so a pose with the bench far hand 3 units out of reach drew a plausible arm that wasn't where the move file said (and a bar that wasn't over mid-foot). Separately, a thumbnail's bigger arrow words ran off the card edge, seen only in the phone mock. Rule: test that every hand and foot reaches its mark on each card, and size-check text in the largest type each display mode uses, not just the default.
+
+## Two builders, one ADR number (Dec 19, ADR 0014)
+I wrote ADR 0013 from a fetch a few minutes old; another builder pushed their own 0013 first, and the rebase conflicted on the index (and my commit message, trailer and spark text all said 0013). Rule: pick the ADR number after the last `git pull --rebase`, and when a rebase conflicts on `docs/adr/README.md`, renumber yours and grep commit messages, trailers and sparks for the old number before pushing.
