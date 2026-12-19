@@ -75,3 +75,19 @@ test('reverse lunge: a long step back, back knee just above the floor, front shi
   assert.equal(m.cards.bottom.pose.legs.near.foot, 0, 'front foot flat');
   assert.ok(m.cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the front heel');
 });
+
+test('hip thrusts: flat from knees to shoulders at the top, shins upright, upper back on the bench edge throughout', () => {
+  for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
+    const m = MOVES[id];
+    const t = joints(m.cards.start.pose);
+    assert.ok(Math.abs(t.shoulder[1] - t.hip[1]) < 4, `${id}: torso level on top`);
+    const shin = (Math.atan2(t.near.knee[0] - t.near.ankle[0], t.near.ankle[1] - t.near.knee[1]) * 180) / Math.PI;
+    assert.ok(Math.abs(shin) < 10, `${id}: shin ${shin.toFixed(0)}° on top`);
+    for (const c of ['start', 'bottom', 'up']) {
+      const j = joints(m.cards[c].pose);
+      assert.ok(Math.abs(j.shoulder[0] - 40) < 6 && Math.abs(j.shoulder[1] - 137) < 6, `${id} ${c}: shoulders on the bench edge`);
+    }
+    const b = joints(m.cards.bottom.pose);
+    assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the bottom`);
+  }
+});

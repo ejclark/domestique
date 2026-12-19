@@ -6,11 +6,13 @@
  */
 export { default as csRow } from './cs-row.js';
 export { default as curl } from './curl.js';
+export { default as dbHipThrust } from './db-hip-thrust.js';
 export { default as dbBench } from './db-bench.js';
 export { default as ezFloorPress } from './ez-floor-press.js';
 export { default as ezRdl } from './ez-rdl.js';
 export { default as floorPress } from './floor-press.js';
 export { default as hammerCurl } from './hammer-curl.js';
+export { default as ezHipThrust } from './ez-hip-thrust.js';
 export { default as inclinePress } from './incline-press.js';
 export { default as lateralRaise } from './lateral-raise.js';
 export { default as legCurl } from './leg-curl.js';

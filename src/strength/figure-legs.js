@@ -6,7 +6,7 @@
  * purpose (leg extension, leg curl, the tucked foot of a one-leg calf
  * raise). Same primitives and color roles as figure.js.
  */
-import { FLOOR, THICK, joints, blend, add, sub, mul, unit, lerp2, rad } from './figure.js';
+import { FLOOR, THICK, joints, blend, body, add, sub, mul, unit, lerp2, rad } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -45,10 +45,10 @@ export function step({ x0, x1, y }) {
 }
 
 /** A dumbbell seen end-on (handle pointing at you): the near head as a ring. */
-export function dbEnd(at, { faint = false } = {}) {
+export function dbEnd(at, { faint = false, r = 9.5 } = {}) {
   const c = faint ? 'far' : 'kit';
   return [
-    { k: 'circle', at, r: 9.5, c: 'panel', stroke: c, sw: KIT_W + 0.4 },
+    { k: 'circle', at, r, c: 'panel', stroke: c, sw: KIT_W + 0.4 },
     { k: 'circle', at, r: 3, c },
   ];
 }
@@ -73,3 +73,9 @@ export function hangs(cards, side) {
 
 /** A point at angle deg (0 = +x, 90 = down) and distance r from o. */
 export const polar = (o, deg, r) => add(o, [Math.cos(rad(deg)) * r, Math.sin(rad(deg)) * r]);
+
+/** A whole pose as a ghost (the right position behind a Don't card's wrong one). */
+export function ghostPose(pose) {
+  const g = body(joints(pose), { tone: 'ghost' });
+  return [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...g.nearArm];
+}
