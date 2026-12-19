@@ -35,7 +35,7 @@ Where you are: Live ride, Focus. This is a phone app that coaches a bike ride by
 
 What the phone screen shows: open this image and look at it: /home/runner/work/domestique/domestique/pixel-out/live-08-day.png
 What you just heard from the voice coach:
-- "Heart rate over 160. Ease off." (8 s ago)
+- "Heart rate over 160. Drop a gear." (8 s ago)
 
 Your question: Is my heart rate OK? What should I do?
 
