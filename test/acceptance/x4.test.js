@@ -11,11 +11,11 @@ import { meaningOf } from '../../src/zone-style.js';
 import { spokenFor } from '../../src/spotlight.js';
 import { width } from '../../tools/audit/page.mjs';
 
-// Dec 19 (F-21): the fader's heart rate sits at 189 of 190 in this threshold block, so the coach no longer
+// Dec 19 (F-21; P-33 since: the fader's heart runs 30 bpm hot from 16:20, heart.hrShift): heart rate near max, so the coach no longer
 // asks for more power and the interval averages 184 W, under (not just under) the band; the rule pinned here
 // (an average under the band is never "on target") is unchanged.
 test('Q: How did my first interval go? A: 184 W, under its 190–210 W band, never "on target" (live-12)', () => {
-  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
+  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout', heart: { hrShift: 30, from: 980 } });
   const row = screen.split('\n').find((l) => /^Interval 1 of 3 8:00/.test(l));
   assert.match(row, /184 W/);
   assert.doesNotMatch(row, /ON TARGET/i, 'an average under the band is not on target');
@@ -53,7 +53,7 @@ test('interval verdict: "ok" only inside the band; the old 3% grace is named, no
 });
 
 test('Q: My heart rate is up 7%: compared with what, and what do I do? A: same power as the first half of the ride; drink (live-09)', () => {
-  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new' });
+  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new', heart: { driftPct: 36 } });
   // Focus words it action first since r5-b; the Data view's trace keeps meaningOf's line
   assert.match(screen, /Drink: heart rate \+7% at the same power/);
   assert.equal(meaningOf('hr', 3, 12.4), 'same power, +12% vs 1st half: drink');

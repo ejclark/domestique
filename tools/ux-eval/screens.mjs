@@ -56,10 +56,14 @@ const START = Date.UTC(2026, 0, 1, 12);
 const T0 = Date.UTC(2026, 11, 18, 23, 0);
 const TZ = 'America/Chicago';
 
-/** Rider profiles a task can name. */
+/**
+ * Rider profiles a task can name: what the app knows (ftp, maxHr, lthr) and the
+ * body the simulated rider rides with (heartLthr: its own threshold heart rate,
+ * which a new rider has even before telling the app; riders.mjs heartAt).
+ */
 export const PROFILES = {
-  owner: { ftp: 200, maxHr: 190, lthr: 173 },
-  new: { ftp: 200, maxHr: 190, lthr: null },
+  owner: { ftp: 200, maxHr: 190, lthr: 173, heartLthr: 173 },
+  new: { ftp: 200, maxHr: 190, lthr: null, heartLthr: 173 },
 };
 
 /** A sensor's dot on the ride bar: lit, or blinking amber once it has gone silent (styles.css .dot[data-status]). */
@@ -84,13 +88,17 @@ function duoText(room, now) {
 /**
  * The live ride at one second.
  * @param {{plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,
- *   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number}}} o
+ *   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},
+ *   heart?: {hrShift?: number, driftPct?: number}}} o
+ *   heart: a rider whose heart runs hotter than their usual line (riders.mjs): hrShift bpm over it from the
+ *   start (heat, fatigue), driftPct % an hour of creep at the same power. A task that shows near max, drift
+ *   or a hot heart names it here, so the state is on purpose, not a side effect of the rider model.
  *   drop: the second from which that sensor sends nothing (power pedals carry cadence, so it goes too).
  *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
  *   the second their packets stop arriving.
  */
 export function liveScreen(o) {
-  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null } = o;
+  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null, heart = {} } = o;
   const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
   applyHrThreshold(p.lthr, p.maxHr);
@@ -101,7 +109,7 @@ export function liveScreen(o) {
   try {
     globalThis.document.body.dataset.view = view === 'workout' ? 'all' : 'focus';
     const heard = [];
-    const rider = new Rider(persona, { seed });
+    const rider = new Rider(persona, { seed, ftp: p.ftp, maxHr: p.maxHr, lthr: p.heartLthr, ...heart });
     const director = new Director({ speak() {}, chime() {}, now: () => vt });
     const say = (text, kind = 'info') => {
       if (!text) return false;
@@ -135,7 +143,7 @@ export function liveScreen(o) {
       vt += 1000;
       const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
       const mid = (coach.low + coach.high) / 2;
-      live = rider.next(t ?? { watts: coach.mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42), kind: 'steady', ms: 0 });
+      live = rider.next(t ?? { watts: coach.mode === 'power' ? mid : rider.wattsFor(mid), kind: 'steady', ms: 0 });
       // the replay rider's heart rate can run past max; a real heart can't, so a prompt never shows it
       if (live.hr != null) live = { ...live, hr: Math.min(live.hr, p.maxHr - 1) };
       if (drop.hr && sec >= drop.hr) live = { ...live, hr: null };

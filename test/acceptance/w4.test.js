@@ -64,7 +64,7 @@ test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call m
 test('Q: Over my heart-rate band, do the voice and the screen give me the same number? (task live-08)', () => {
   // "Ease 3 beats" went stale within seconds as heart rate kept moving: the screen then read "▼ 2 bpm less".
   // A heart-rate nudge names the band edge the screen shows, which doesn't move while heart rate catches up.
-  const r = replay({ persona: 'eager', plan: 'steady', mode: 'hr', seconds: 1200 });
+  const r = replay({ persona: 'eager', plan: 'steady', mode: 'hr', seconds: 1200, heart: { driftPct: 36 } });
   const nudges = r.lines.filter((l) => l.spoken && l.kind === 'nudge' && !/^Back in/.test(l.text));
   assert.ok(nudges.length > 0);
   for (const l of nudges) {

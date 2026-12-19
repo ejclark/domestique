@@ -159,3 +159,6 @@ I logged ten sparks, then pulled: another builder had appended P-150..P-152 mean
 
 ## A stash pop can conflict silently inside a chained command (Dec 19, loop board)
 `git stash; git pull --rebase; git stash pop; git add; git commit` committed `metrics/loops.jsonl` with merge markers, and the full test run passed because nothing parses the metrics files. Check `git diff --check` (or grep for `^<<<<<<<`) before committing after a stash pop, and stop the chain on a non-zero pop.
+
+## A rider who never eases hid a coach that flips (Dec 19, P-33 + P-126 re-key)
+With the truer heart (per-profile line, 2%/h drift) and riders that act on "ease to about 150 W", near max resolves within a minute or two, as it would on a real ride, but on a heart that runs hot the coach then says "push above 190" the second heart rate dips under 1.02 x threshold, and the rider is back near max a minute later (P-192). The old rider sat near max for whole blocks and never eased, so the flip could not show. Picking a task's hot-heart state also took several tries: most (start, size) pairs landed between flips at the task's second. Rule: a task that shows a state the rider would act on sets it explicitly (state.heart), and is checked across neighbouring values (here 25-32 bpm from 980 s all show near max with no push heard), so one small model change doesn't move its answer.

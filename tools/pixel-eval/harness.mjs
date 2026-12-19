@@ -239,12 +239,12 @@ export function install(win, opts) {
      * Ride from Start to `at` seconds as a replay rider, then settle a few
      * frames (inside the same second) so the screen is drawn.
      * @param {{at: number, persona?: string, seed?: number, plan?: string, mode?: 'hr'|'power',
-     *   ftp: number, maxHr: number, band: [number, number], settleMs?: number}} spec
+     *   ftp: number, maxHr: number, lthr?: number, heart?: {hrShift?: number, from?: number, driftPct?: number}, band: [number, number], settleMs?: number}} spec
      *   band: the coached band (bpm or W) a free ride aims at, as the text screens do
      * @returns {Promise<{clock: string|null, heard: Array<{ago: number, text: string}>, readings: number}>}
      */
     async ride(spec) {
-      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, band, settleMs = 400 } = spec;
+      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400 } = spec;
       const base = opts.base ?? win.document.baseURI;
       const [{ Rider }, P] = await Promise.all([
         import(new URL('tools/replay/riders.mjs', base).href),
@@ -252,12 +252,12 @@ export function install(win, opts) {
       ]);
       driving = true;
       if (pump) realClearInterval(pump);
-      const rider = new Rider(persona, { seed });
+      const rider = new Rider(persona, { seed, ftp, maxHr, lthr, ...heart }); // the same body and heart as the text screens
       hearers.push((text) => rider.hear(text));
       const steps = P.PLANS[plan]?.steps ?? [];
       const pl = steps.length ? new P.Plan(steps) : null;
       const mid = (band[0] + band[1]) / 2;
-      const free = { watts: mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42), kind: 'steady', ms: 0 };
+      const free = { watts: mode === 'power' ? mid : rider.wattsFor(mid), kind: 'steady', ms: 0 };
       let revs = 0;
       let frac = 0;
       let lastRev = now;

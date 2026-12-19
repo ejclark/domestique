@@ -26,8 +26,8 @@ test('Q: Which zone am I in, and is that the right one? A: power Z5, the zone th
   assert.match(m, /\n1 2 3 4 5 6 7\n/);
   assert.doesNotMatch(m, /^1 2 3 4 5$/m);
   assert.match(m, /HEART RATE\s+very hard, near max/);
-  // 189 of 190 in a VO2 interval: expected there, said calmly, never "follow power" (F-3, F-21)
-  assert.match(m, /189 bpm\s+normal in hard efforts/);
+  // 188 of 190 in a VO2 interval: expected there, said calmly, never "follow power" (F-3, F-21)
+  assert.match(m, /188 bpm\s+normal in hard efforts/);
 });
 
 test('Q: Am I doing what I should? A: yes, on target, keep 212–240 W; heart rate is not the instruction (live-01)', () => {
@@ -38,7 +38,7 @@ test('Q: Am I doing what I should? A: yes, on target, keep 212–240 W; heart ra
 });
 
 test('Q: My heart rate is creeping up 7%: what does that mean? A: up 7% at the same power, likely heat or fluid loss; drink (live-09)', () => {
-  const m = main(liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new' }).screen);
+  const m = main(liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new', heart: { driftPct: 36 } }).screen);
   // the action first, then what and against what
   assert.match(m, /Drink: heart rate \+7% at the same power/);
   assert.doesNotMatch(m, /vs 1st half/);
@@ -53,10 +53,10 @@ test('Q: My heart rate is creeping up 7%: what does that mean? A: up 7% at the s
 });
 
 test('Q: Is my heart rate OK, what do I do? A: over the band, 2 bpm less; power row is a plain word, no second zone (live-08)', () => {
-  const m = main(liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager' }).screen);
+  const m = main(liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', heart: { driftPct: 36 } }).screen);
   assert.match(m, /▼ 2 bpm less/);
   assert.deepEqual(zoneTags(m).length, 1, zoneTags(m).join(' | '));
-  assert.match(m, /POWER\s+all-day pace/);
+  assert.match(m, /POWER\s+tempo, steady/); // 158 W, Coggan's tempo, as a 145–160 bpm band is (84–92% of threshold)
   assert.doesNotMatch(m, /^1 2 3 4 5 6 7$/m);
 });
 

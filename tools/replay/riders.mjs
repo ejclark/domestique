@@ -6,8 +6,9 @@
  * much of the ask it tends to follow. So a run shows whether the coach's
  * lines actually get the rider back in the band, not only what it said.
  *
- * Heart rate follows power with a ~25 s lag and a slow drift, the same
- * model the demo ride uses. Every rider is seeded, so a run is repeatable.
+ * Heart rate follows power with a ~25 s lag and a slow drift, on a line
+ * anchored to the rider's own FTP and threshold heart rate (heartAt below).
+ * Every rider is seeded, so a run is repeatable.
  */
 
 /**
@@ -19,7 +20,7 @@
 export const PERSONAS = {
   steady: { desc: 'Does what is asked, settles in a few seconds', bias: {}, tau: 5, noise: 6, fade: 0, comply: 0.8 },
   eager: { desc: 'Goes out too hard and rides the rests hot', bias: { work: 1.12, rest: 1.35 }, tau: 4, noise: 8, fade: 0, comply: 0.5 },
-  fader: { desc: 'Starts each interval on target, fades 15% by the end', bias: {}, tau: 6, noise: 7, fade: 0.15, comply: 0.6, drift: 1.4 },
+  fader: { desc: 'Starts each interval on target, fades 15% by the end', bias: {}, tau: 6, noise: 7, fade: 0.15, comply: 0.6, drift: 1.4 }, // drifts 1.4x: the tiring rider
   lagger: { desc: 'Slow to answer a step change, undershoots starts', bias: { work: 0.95 }, tau: 22, noise: 6, fade: 0, comply: 0.7 },
   stopper: { desc: 'Stops 30 s every 5 minutes (lights, a bottle)', bias: {}, tau: 6, noise: 7, fade: 0, comply: 0.7, stops: [300, 30] },
   noisy: { desc: 'Uneven pedaling: power jumps 25 W stroke to stroke', bias: {}, tau: 5, noise: 25, fade: 0, comply: 0.7 },
@@ -75,28 +76,122 @@ export function askedWatts(text, hr = null, watts = null) {
   return 0;
 }
 
+/**
+ * The heart rate a rider settles at for a power, before drift: a straight
+ * line from a soft-pedal heart rate at 0 W to threshold heart rate at FTP.
+ * Source: Coggan's power training levels (TrainingPeaks, "Power Training
+ * Levels", https://www.trainingpeaks.com/learn/articles/power-training-levels/,
+ * sources.js power-levels) pair each power level (% of FTP) with an average
+ * heart rate (% of threshold heart rate): level 2, 56-75% FTP, 69-83%;
+ * level 3, 76-90%, 84-94%; level 4, 91-105%, 95-105%; level 5, 106-120%,
+ * over 106%. With a 60 bpm soft-pedal anchor and threshold 173 at FTP 200
+ * this line gives 77%, 89%, 99% and 108% of threshold at those levels'
+ * middles, inside every band. It is anchored per rider (FTP, threshold), not
+ * one global line: the old 95 + 0.42 W put a 200 W FTP rider at 179 bpm at
+ * FTP before drift, past their own threshold (LESSONS: a simulated heart
+ * that lives near max).
+ * @param {number} watts
+ * @param {{ftp: number, lthr: number, restHr: number}} body
+ */
+export function heartAt(watts, { ftp, lthr, restHr }) {
+  return restHr + ((lthr - restHr) * watts) / ftp;
+}
+
+/** The watts that settle at a heart rate, before drift: heartAt turned round. */
+export function wattsAt(hr, { ftp, lthr, restHr }) {
+  return ((hr - restHr) * ftp) / (lthr - restHr);
+}
+
+/**
+ * Cardiac drift: heart rate creeping up at the same power, as a share of the
+ * settled heart rate per hour of riding. TrainingPeaks' decoupling article
+ * (https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/,
+ * sources.js decoupling): heart rate "gradually rises during a steady effort,
+ * even though their power or pace stays the same"; first half against second
+ * half, under 5% is strong aerobic endurance, 5-10% fatigue. 2% an hour
+ * (about 3.5 bpm an hour at 173; half against half, about 1% over an hour)
+ * is a fit rider: the owner holds 173-175 at threshold for 90 minutes
+ * (zones.js applyHrThreshold). The fader (drift 1.4) runs 2.8%. A task that
+ * needs more (a hot day, a tired rider) asks for it by name (Rider driftPct,
+ * hrShift), not by a hot model.
+ */
+export const DRIFT_PCT_PER_HOUR = 2;
+
+/**
+ * Seconds a rider holds an "ease to about N watts" before going back to the
+ * plan on their own, if nothing repeats it or asks for more: the near-max
+ * line comes back at least every 3 minutes while it stands (spotlight.js), so
+ * a rider who keeps hearing it keeps easing. A push, or a new step, ends it sooner.
+ */
+export const EASE_HOLD_SEC = 180;
+
+/**
+ * The number an "ease to about N watts" or "stay under N watts and let it
+ * come down" line names (heart-guard.js easeTarget, the near-max line), or
+ * null for any other line. Not a band-edge nudge (askedWatts): the rider
+ * rides to that number, whatever the plan says, until it stops being said.
+ * @param {string} text
+ * @returns {number|null}
+ */
+export function easeTo(text) {
+  const m = /\b(?:[Ee]ase to about|[Ss]tay under) (\d+) watts and let it come down\b|\b[Ee]ase to about (\d+) watts\b/.exec(text);
+  return m ? Number(m[1] ?? m[2]) : null;
+}
+
 export class Rider {
   /**
    * @param {keyof PERSONAS} name
-   * @param {{seed?: number, maxHr?: number}} [o] maxHr: heart rate never reads above it
+   * @param {{seed?: number, maxHr?: number, ftp?: number, lthr?: number|null, restHr?: number, driftPct?: number|null, hrShift?: number}} [o]
+   *   maxHr: heart rate never reads above it; ftp, lthr: the rider's own body, which heart rate is
+   *   anchored to (lthr unknown: the owner's ratio, 173 of 190); restHr: soft-pedal heart rate at 0 W;
+   *   driftPct: % an hour heart rate creeps at the same power (default the persona's, DRIFT_PCT_PER_HOUR);
+   *   hrShift: bpm the heart runs over its usual line today (heat, fatigue), for a task that needs a hot heart;
+   *   from: the second hrShift starts (a heart that runs away mid-ride), 0 for the whole ride
    */
-  constructor(name, { seed = 7, maxHr = 190 } = {}) {
+  constructor(name, { seed = 7, maxHr = 190, ftp = 200, lthr = null, restHr = 60, driftPct = null, hrShift = 0, from = 0 } = {}) {
     const p = PERSONAS[name];
     if (!p) throw new Error(`Unknown persona "${name}". Try: ${Object.keys(PERSONAS).join(', ')}`);
     this.name = name;
     this.p = p;
     this.maxHr = maxHr;
+    this.body = { ftp, lthr: lthr ?? Math.round((maxHr * 173) / 190), restHr };
+    this.driftPct = driftPct ?? DRIFT_PCT_PER_HOUR * (p.drift ?? 1);
+    this.hrShift = hrShift;
+    this.shiftFrom = from;
     this.rand = seeded(seed);
     this.sec = 0;
     this.w = 90;
-    this.hr = 95;
+    this.hr = restHr + 20; // sitting on the bike, about to roll
     this.extra = 0; // watts added by nudges it took on
     this.stepKey = '';
+    this.cap = null; // {watts, until}: an "ease to about N watts" it is riding to
+  }
+
+  /** The watts this rider settles at for a heart rate (a heart-rate band's middle), before drift. @param {number} hr */
+  wattsFor(hr) {
+    return Math.max(60, wattsAt(hr - (this.sec >= this.shiftFrom ? this.hrShift : 0), this.body));
   }
 
   /** A coach line reached the rider. @param {string} text */
   hear(text) {
-    this.extra += this.p.comply * askedWatts(text, this.hr, this.w);
+    const to = easeTo(text);
+    if (to !== null) {
+      // a rider told to ease to a number rides toward it, as much as they follow the coach; an ignorer doesn't
+      if (this.p.comply > 0) {
+        this.cap = { watts: Math.round(this.w - this.p.comply * (this.w - to)), until: this.sec + EASE_HOLD_SEC };
+        this.extra = Math.min(0, this.extra); // pushes heard before no longer stand
+      }
+      return;
+    }
+    const asked = askedWatts(text, this.hr, this.w);
+    if (asked > 0 && this.cap) {
+      // told to push again (the near-max line has cleared): back to the plan's own watts, not the plan plus
+      // the gap from the eased number
+      this.cap = null;
+      this.extra = 0;
+      return;
+    }
+    this.extra += this.p.comply * asked;
   }
 
   /**
@@ -110,16 +205,20 @@ export class Rider {
     if (key !== this.stepKey) {
       this.stepKey = key; // a new step: the rider aims afresh
       this.extra = 0;
+      this.cap = null;
     }
+    if (this.cap && this.sec >= this.cap.until) this.cap = null; // not said again for a while: back to the plan
     const progress = target.ms ? 1 - (target.left ?? 0) / target.ms : 0;
     const fade = target.kind === 'work' ? 1 - p.fade * progress : 1;
-    const aim = Math.max(0, target.watts * (p.bias[target.kind] ?? 1) * fade + this.extra);
+    let aim = Math.max(0, target.watts * (p.bias[target.kind] ?? 1) * fade + this.extra);
+    if (this.cap) aim = Math.min(aim, this.cap.watts);
     this.w += (aim - this.w) / p.tau;
     const stopped = p.stops && this.sec % p.stops[0] >= p.stops[0] - p.stops[1];
     const wobble = (this.rand() + this.rand() + this.rand() - 1.5) * p.noise * 1.4;
     const watts = stopped ? 0 : Math.max(0, Math.round(this.w + wobble));
-    const drift = Math.min(this.sec / 60, 20) * 0.9 * (p.drift ?? 1);
-    this.hr += (95 + 0.42 * watts + (watts ? drift : 0) - this.hr) / 25;
+    const settled = heartAt(watts, this.body);
+    const aimHr = watts ? settled * (1 + (this.driftPct / 100) * (this.sec / 3600)) + (this.sec >= this.shiftFrom ? this.hrShift : 0) : this.body.restHr + 15;
+    this.hr += (aimHr - this.hr) / 25;
     this.sec += 1;
     const rpm = stopped ? 0 : Math.round((target.kind === 'work' ? 96 : 87) + (this.rand() - 0.5) * 4);
     this.hr = Math.min(this.hr, this.maxHr); // a real heart tops out (LESSONS: keep simulated data inside real limits)

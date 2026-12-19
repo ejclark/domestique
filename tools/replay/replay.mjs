@@ -18,7 +18,7 @@
  * counts as a contradiction.
  */
 import { installFakeDom, memoryStorage } from './fake-dom.mjs';
-import { Rider, askedWatts, logReadings } from './riders.mjs';
+import { Rider, askedWatts, logReadings, wattsAt } from './riders.mjs';
 import { Coach, DEFAULT_BAND } from '../../src/coach.js';
 import { Director, speechMs } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
@@ -41,6 +41,10 @@ const START = Date.UTC(2026, 0, 1, 12);
  * @property {object} [opts] coach settings to try (coach.js DEFAULTS)
  * @property {boolean} [quick] the 4-minute demo version of the plan
  * @property {number} [ftp] @property {number} [maxHr]
+ * @property {number|null} [lthr] threshold heart rate: the rider's heart is anchored to it, and the coach knows it
+ *   (near max then sits past it, heart-guard.js); default the owner's ratio to max (173 of 190), null for a
+ *   rider who never set one (the coach then has none; the rider's heart still uses the ratio)
+ * @property {{driftPct?: number, hrShift?: number}} [heart] a rider whose heart runs hotter than their line (riders.mjs)
  * @property {number} [cueSec] status cue spacing on a steady ride, 0 for off
  * @property {number} [seconds] how long to ride; defaults to the plan plus a minute
  * @property {number} [seed]
@@ -53,7 +57,8 @@ const START = Date.UTC(2026, 0, 1, 12);
  *   ridden: the reading of each second, for a group replay (group.mjs) to share between riders
  */
 export function replay(o = {}) {
-  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, cueSec = 60, seed = 7 } = o;
+  const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 60, seed = 7 } = o;
+  const lthr = o.lthr === undefined ? Math.round((maxHr * 173) / 190) : o.lthr; // the owner's ratio when unset
   const restoreDom = installFakeDom();
   const realNow = Date.now;
   let vt = START;
@@ -61,7 +66,7 @@ export function replay(o = {}) {
   try {
     const lines = [];
     const chimes = [];
-    const rider = log ? null : o.source ?? new Rider(persona, { seed, maxHr });
+    const rider = log ? null : o.source ?? new Rider(persona, { seed, maxHr, ftp, lthr, ...heart });
     const readings = log ? logReadings(log) : null;
     const director = new Director({ speak() {}, chime: (kind) => chimes.push({ t: vt - START, kind }), now: () => vt });
     const say = (text, kind = 'info') => {
@@ -74,7 +79,7 @@ export function replay(o = {}) {
     };
     const coach = new Coach({ mode, opts });
     coach.bands = { ...DEFAULT_BAND };
-    coach.anchors = { hr: maxHr, power: ftp };
+    coach.anchors = { hr: maxHr, power: ftp, ...(lthr ? { lthr } : {}) };
     const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
     if (!workout.start(coach, vt, quick, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
 
@@ -88,7 +93,7 @@ export function replay(o = {}) {
     const spot = speechMemory();
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
-      const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach));
+      const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach, rider));
       if (!live) break; // a scripted rider that has finished
       ridden.push(live);
       const { phase, cue } = coach.update(vt, live);
@@ -150,12 +155,12 @@ export function settledZone(z, mode, sinceBand, gap) {
  * What the simulated rider aims at: the middle of the band on the screen.
  * By power that's the workout's target watts. By heart rate a rider rides
  * to the heart-rate band, so the aim is the watts that settle at its middle
- * (riders.mjs: heart rate settles near 95 + 0.42 x watts, before drift).
+ * (riders.mjs heartAt, the rider's own line, before drift).
  */
-function targetFor(workout, coach) {
+function targetFor(workout, coach, rider) {
   const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
   const mid = (coach.low + coach.high) / 2;
-  const watts = coach.mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42);
+  const watts = coach.mode === 'power' ? mid : rider.wattsFor ? rider.wattsFor(mid) : Math.max(60, wattsAt(mid, { ftp: coach.anchors.power, lthr: coach.anchors.lthr ?? 173, restHr: 60 }));
   if (t) return coach.mode === 'power' ? t : { ...t, watts };
   return { watts, kind: 'steady', ms: 0 };
 }
@@ -201,7 +206,9 @@ export function contradiction(line) {
   const unit = s.mode === 'hr' ? 'beats' : 'watts';
   const verdict = /\b(watts|beats), (?:under|over|on) target\b/.exec(line.text); // judged in the other unit
   if (verdict && verdict[1] !== unit) return `judges in ${verdict[1]}, screen coaches ${unit}`;
-  if ((c.band || c.ceiling || c.floor) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
+  // near max the heart-rate row eases to the power number too (F-35), so an ease line naming it in watts agrees
+  const easeLine = s.easeTo && c.ceiling === s.easeTo && c.unit === 'watts';
+  if ((c.band || c.ceiling || c.floor) && c.unit && c.unit !== unit && !easeLine) return `says ${c.unit}, screen coaches ${unit}`;
   if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
   if (c.edge && c.edge.at !== (c.edge.side === 'over' ? s.high : s.low)) return `says ${c.edge.side} ${c.edge.at}, screen shows ${s.low} to ${s.high}`;
   if (c.ceiling && c.ceiling !== s.high && !(s.easeTo && c.ceiling === s.easeTo)) return `says under ${c.ceiling}, screen shows up to ${s.easeTo ?? s.high}`;

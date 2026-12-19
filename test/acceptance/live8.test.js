@@ -24,17 +24,17 @@ const anchors = { hr: 190, lthr: 173, power: 200 };
 // F-35 "Fading in a threshold block, heart rate 189 of 190, told to ease off: to what?"
 // Key: ease to about 150 W (the top of zone 2 on a 200 W FTP); nothing still shows the 190–210 W band.
 test('F-35: near max, every surface says ease to about 150 W and none shows the interval band', () => {
-  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
+  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.match(line(screen, '[Workout panel]'), /Ease to about 150 W/);
   assert.match(line(screen, 'Check:'), /near your max 190: ease to about 150 W$/);
-  assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n174 W ▼ ease to 150 W/);
+  assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n158 W ▼ ease to 150 W/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
   // F-46: the band shows once, small and on hold, never as what to ride
   const rest = screen.replace(/.*Planned 190–210 W, on hold.*/, '');
   for (const stale of [/190–210/, /target Z4/, /Hold 190/, /W more/, /▲/, /follow power/]) assert.doesNotMatch(rest, stale);
   // the voice says the number too, the same words as the watch line
-  const { heard } = liveScreen({ plan: 'threshold', at: 1020, persona: 'fader' });
-  assert.ok(heard.some((h) => /^"Heart rate 189, (near your max of 190|still near your max)\. Ease to about 150 watts\."/.test(h)), heard.join(' | '));
+  const { heard } = liveScreen({ plan: 'threshold', at: 1020, persona: 'fader', heart: { hrShift: 30, from: 980 } });
+  assert.ok(heard.some((h) => /^"Heart rate 177, (near your max of 190|still near your max)\. Ease to about 150 watts\."/.test(h)), heard.join(' | '));
 });
 
 test('F-35: the easy number comes from zone 2 of FTP; once there, hold it while heart rate catches up', () => {
@@ -60,8 +60,8 @@ test('F-35: the easy number comes from zone 2 of FTP; once there, hold it while 
 });
 
 test('F-35: coached by heart rate, the heart-rate row eases to the power number and power never says follow HR', () => {
-  const { screen } = liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader' });
-  assert.match(main(screen), /HEART RATE near max: ease off\nnow Z4 Threshold · 0:30 left\n183 bpm ▼ ease to 150 W/);
+  const { screen } = liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
+  assert.match(main(screen), /HEART RATE near max: ease off\nnow Z4 Threshold · 0:30 left\n181 bpm ▼ ease to 150 W/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
   assert.doesNotMatch(screen.replace(/.*Planned 168–183 bpm, on hold.*/, ''), /follow HR|168–183|target Z4/);
 });
@@ -69,9 +69,9 @@ test('F-35: coached by heart rate, the heart-rate row eases to the power number 
 // F-36 (ho-09) "Power dropped out and my heart rate is near max. What do I do?"
 // Key: one instruction: ease off to an easy spin, 2–3 of 10; not the step's 4–5 of 10 beside an ease-off line.
 test('F-36: power lost with heart rate near max: one easy-spin instruction, no by-feel effort beside it', () => {
-  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', drop: { power: 1000 } });
+  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 }, drop: { power: 1030 } });
   assert.match(line(screen, '[Workout panel]'), /Easy spin: 2–3 of 10/);
-  assert.equal(line(screen, 'Check:'), 'Check: Heart rate 189, near your max 190: ease to an easy spin, 2–3 of 10');
+  assert.equal(line(screen, 'Check:'), 'Check: Heart rate 181, near your max 190: ease to an easy spin, 2–3 of 10');
   assert.match(main(screen), /POWER no power signal\nHR near max: ease off\n-- W ▼ easy spin, 2–3 of 10/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: easy spin, 2–3 of 10/);
   for (const clash of [/4–5 of 10/, /keep (it|the effort) by feel/, / \+1$/m, /same effort/]) assert.doesNotMatch(screen, clash);
@@ -95,7 +95,7 @@ test('F-40: under the band, the power row says one plain direction first and the
 // Key: over the band because heart rate drifted at the same power: drink, and ease off a little; the voice and
 // the screen name the same cause and the same fix, never "drop two gears" over a screen saying drink.
 test('F-38: over the band while drifting, the voice and the screen give the same cause and the same fix', () => {
-  const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager' });
+  const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', heart: { driftPct: 36 } });
   assert.match(main(screen), /HEART RATE above target: ease off/);
   assert.match(main(screen), /162 bpm ▼ 2 bpm less/);
   assert.match(main(screen), /Drink: heart rate \+7% at the same power/);
@@ -145,12 +145,12 @@ test('F-22: in the last 10 s the countdown and the next step are the biggest thi
 // Parity: the replay harness reads the same near-max judgment the screen draws, so its spoken ease lines
 // agree with the screen (no contradiction), as the blind-rider screens do.
 test('parity: replay and screens draw near max as the app does, with no contradicting line', () => {
-  const r = replay({ persona: 'fader', plan: 'threshold', mode: 'power', seconds: 1300 });
+  const r = replay({ persona: 'fader', plan: 'threshold', mode: 'power', seconds: 1300, heart: { hrShift: 30, from: 980 } });
   const ease = r.lines.filter((l) => l.spoken && /near your max of 190\. (Ease to about|Stay under) \d+ watts/.test(l.text));
   assert.ok(ease.length > 0, 'the replay voice says the easy number');
   for (const l of ease) assert.equal(l.screen.easeTo, 150, l.text);
   assert.deepEqual(r.score.contradicting, []);
   // the effort control line in the prompt is the app's own words (coach-ui.js effortBandText)
-  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
+  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.ok(line(screen, '[Effort control]').includes(effortBandText({ mode: 'power', low: 190, high: 210, hot: hotHeart({ hr: 189, anchors, watts: 174 }) })));
 });

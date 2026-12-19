@@ -72,8 +72,8 @@ export function selectTasks(bank, ids = STARTER_IDS) {
  * @param {object} state a task's state
  */
 export function liveState(state) {
-  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7 } = state;
-  return { plan, mode, persona, at, profile, view, seed };
+  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, heart } = state;
+  return { plan, mode, persona, at, profile, view, seed, ...(heart ? { heart } : {}) }; // heart: a hot heart the task asks for (screens.mjs)
 }
 
 /** One key per distinct state, so two tasks on the same screen share one ride. @param {object} state */
@@ -105,7 +105,7 @@ export function seedStorage(state, theme) {
 export function rideSpec(state) {
   const s = liveState(state);
   const p = PROFILES[s.profile];
-  return { at: s.at, persona: s.persona, seed: s.seed, plan: s.plan, mode: s.mode, ftp: p.ftp, maxHr: p.maxHr, band: DEFAULT_BAND[s.mode] };
+  return { at: s.at, persona: s.persona, seed: s.seed, plan: s.plan, mode: s.mode, ftp: p.ftp, maxHr: p.maxHr, lthr: p.heartLthr, heart: s.heart ?? {}, band: DEFAULT_BAND[s.mode] };
 }
 
 /**

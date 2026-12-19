@@ -89,12 +89,12 @@ test('F-29: strap lost on a power ride: one plain line that power still leads', 
 // F-21 (live-06) "Fading in a threshold interval, heart rate 189 of 190: am I where I should be?"
 // Key: don't push for the band: ease off. Never "follow power", "▲ 2 W more" or a push nudge.
 test('F-21: heart rate near max on a threshold block: every surface says ease off, none says push', () => {
-  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
+  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   // F-35: ease off to a number, on every surface, and nothing shows the interval's band
-  assert.match(screen, /Check: Heart rate 189, near your max 190: ease to about 150 W/);
+  assert.match(screen, /Check: Heart rate 181, near your max 190: ease to about 150 W/);
   assert.match(screen, /Interval 1 of 3 {3}Ease to about 150 W/);
   assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n\d+ W ▼ ease to 150 W/);
-  assert.match(main(screen), /189 bpm near your max/);
+  assert.match(main(screen), /181 bpm near your max/);
   assert.match(screen, /\[Effort control\] −1% {3}heart rate near max: ease to 150 W/);
   // F-46: the plan's band shows once, small and on hold ("Planned 190–210 W, on hold"), never as what to ride
   assert.match(screen, /\(small, under it\) Planned 190–210 W, on hold/);
@@ -106,9 +106,9 @@ test('F-21: heart rate near max on a threshold block: every surface says ease of
 // F-21 "...and in a VO2 interval, 189 of 190?" Key: expected there, so power keeps coaching, but never "All clear".
 test('F-21: a short hard interval near max keeps power coaching and says why, never all clear', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
-  assert.match(screen, /Check: Heart rate 189, near your max 190: normal in a hard interval/);
+  assert.match(screen, /Check: Heart rate 188, near your max 190: normal in a hard interval/);
   assert.match(main(screen), /POWER on target: hold it/);
-  assert.match(main(screen), /189 bpm normal in hard efforts/);
+  assert.match(main(screen), /188 bpm normal in hard efforts/);
   assert.doesNotMatch(screen, /All clear|follow power/);
   // the power row asking for more is kept in a hard interval (zone-bars)
   const svg = zoneBarsSvg({ live: { watts: 200, hr: 187 }, ftp: 200, maxHr: 190, band: { power: [212, 240], hr: [162, 181] }, lead: 'power', hot: hotHeart({ hr: 187, anchors: { hr: 190, lthr: 173 }, effort: 'hard' }) }).html;

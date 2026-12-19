@@ -148,7 +148,7 @@ test('F-42: what next after a miss: the rest\'s ceiling then the next interval, 
 });
 
 test('F-42 (live): in the rest after a missed interval, does it still count and what do I do now? A: still counts; ease under 110 W, then interval 2', () => {
-  const r = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
+  const r = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout', heart: { hrShift: 30, from: 980 } });
   assert.ok(r.heard.some((h) => /That one averaged 184 watts, under target\. It still counts as threshold work\. Then go for interval 2\./.test(h)), r.heard.join('\n'));
   assert.match(r.screen, /Interval 1 of 3 .*▼ UNDER .*still counts as threshold work \(Z4\) · now ease under 110 W, then go for interval 2/);
   // live-12's answer is still there

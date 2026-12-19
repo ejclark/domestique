@@ -22,16 +22,16 @@ const NEAR = /^Heart rate \d+, (near your max of 190|still near your max)\. Ease
 // F-49 (live-06) "Quick: am I where I should be?" Fading in a threshold block, heart rate 189 of 190, the
 // screen says ease off. Key: the voice says so too, recently: no 45 s of silence under an act-now screen.
 test('F-49: near max and not easing, the voice has said ease off within the last 45 s', () => {
-  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
+  const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.match(line(screen, 'Check:'), /near your max 190: ease to about 150 W$/);
   const near = heard.filter((h) => /near your max\. Ease to about 150 watts\." \((\d+) s ago\)$/.test(h));
   assert.ok(near.length >= 1, heard.join(' | '));
   // the repeat is the short form, the status line's own words
-  assert.match(near[0], /^"Heart rate 189, still near your max\. Ease to about 150 watts\."/);
+  assert.match(near[0], /^"Heart rate 183, still near your max\. Ease to about 150 watts\."/);
 });
 
 test('F-49: replay, a rider who does not ease is told every 30 s: never under 30 s, never a 45 s gap', () => {
-  const { lines } = replay({ persona: 'fader', plan: 'threshold' });
+  const { lines } = replay({ persona: 'ignorer', plan: 'threshold', heart: { hrShift: 25 } }); // a rider who does not ease, on a hot day
   const said = lines.filter((l) => l.spoken && NEAR.test(l.text)).map((l) => l.t);
   assert.ok(said.length > 5, `near-max lines spoken: ${said.length}`);
   const gaps = said.slice(1).map((t, i) => t - said[i]);
@@ -80,11 +80,11 @@ test('F-49: the urgent repeat backs off once the rider eases (power at the numbe
 // F-46 (held-out v2) "The screen says ease to 150 W. What was this block meant to be?" Key: 190–210 W, shown
 // small and on hold under the do line; the do line itself still says ease to about 150 W.
 test('F-46: near max, the plan stays in view, secondary and on hold', () => {
-  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
+  const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.match(line(screen, '[Workout panel]'), /^\[Workout panel\] Interval 1 of 3 {3}Ease to about 150 W {3}0:30$/);
   assert.match(screen, /\n {2}\(small, under it\) Planned 190–210 W, on hold\n/);
   // by heart rate the planned band is in the coached unit
-  assert.match(liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader' }).screen, /Planned 168–183 bpm, on hold/);
+  assert.match(liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } }).screen, /Planned 168–183 bpm, on hold/);
   // no near max: nothing extra
   assert.doesNotMatch(liveScreen({ plan: 'threshold', at: 500, persona: 'steady' }).screen, /Planned|on hold/);
 });
