@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6ad8862",
+    "at": "2026-12-19T20:00:15.786Z",
+    "run": "50532971222",
+    "note": "Draw EZ curl, EZ reverse curl and band curl technique cards. Look at screens: stopped."
+  },
+  {
     "sha": "02415e6",
     "at": "2026-12-19T19:59:04.450Z",
     "run": "50532889768",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:29:33.734Z",
     "run": "50529901935",
     "note": "Log F-37, F-39, F-42, F-27 fixed in 2b2bb3a; 3 sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "2b2bb3a",
-    "at": "2026-12-19T19:29:18.849Z",
-    "run": "50529861277",
-    "note": "Say plain effort, honest FTP and missed-interval verdicts (F-37/39/42). Look at screens: stopped, summary, settings; voice: 20 spoken lines differ in 2 rides (voice-diff.md)."
   }
 ]
