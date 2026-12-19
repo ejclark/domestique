@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b1da419",
+    "at": "2026-12-19T18:01:34.394Z",
+    "run": "50520753318",
+    "note": "List ADRs and the no-ADR count in the agent kit map. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c2533cc",
     "at": "2026-12-19T17:59:45.665Z",
     "run": "50520546404",
