@@ -1,5 +1,11 @@
 [
   {
+    "sha": "050d857",
+    "at": "2026-12-19T17:58:28.322Z",
+    "run": "50520441901",
+    "note": "Freeze animations before deploy shots; add a noise check. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a4b18e4",
     "at": "2026-12-19T17:58:11.789Z",
     "run": "50520374585",
