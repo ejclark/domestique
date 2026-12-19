@@ -1,5 +1,5 @@
 /**
- * The measuring tools behind the persona audit (run.mjs): how big a piece
+ * The measuring tools behind the page audit (run.mjs, page.mjs): how big a piece
  * of text looks from the saddle, how well two colors separate for each
  * kind of color vision, and WCAG contrast. Pure functions, tested in
  * test/audit.test.js.

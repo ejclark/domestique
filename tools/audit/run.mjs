@@ -1,79 +1,74 @@
 /**
- * Persona audit for the Focus screen. Each rider type becomes numbers
- * with a pass mark, so design decisions follow measurements, not taste:
+ * Page audit: checks on what the ride page really draws (rebuild step 4,
+ * replacing the dial-era persona audit). It renders the Focus trace with the
+ * same code the live page runs, in the ride situations that matter, and
+ * measures the result: size from the saddle, layout, repeats, zone colours
+ * by night and day and for colour-blind riders.
  *
- *   glance     riding hard, phone on the bars at 60 cm: primary readings
- *              need 16 arcmin capitals (ISO 9241-303), reference ones 10
- *   peloton    the same at 75 cm, phone on the Peloton screen
- *   night/day  contrast: 4.5 for every reading (WCAG AA), 7 for primary
- *              readings in day mode, read in sun
- *   color      neighbouring zones stay apart (ΔE ≥ 10) for protan,
- *              deutan and tritan vision; the target, which also has
- *              bracket caps, needs ΔE ≥ 6
- *   sweaty     every ride control at least 48 px (Material touch target)
- *   fit        what shares a row with the side readings fits between
- *              them at 412 px, with 8 px either side
- *   repeats    with a page snapshot (node run.mjs snapshot.txt), no
- *              reading's number shows more than once
+ *   node tools/audit/run.mjs        markdown report; exits 1 on any fail
  *
- * Prints a markdown report; exits 1 if any check fails.
+ * Failures carry a heuristic severity (0 to 4); 3 and 4 block a milestone.
+ * Opacity, blinking and anything CSS layout decides are still checked by
+ * eye in the deploy screenshots.
  */
-
 import { readFileSync } from 'node:fs';
-import { arcmin, fontFor, contrast, deltaE, simulate } from './vision.mjs';
-import { THEMES, ZONES, READINGS, TARGETS, FIT } from './spec.mjs';
+import { traceSvg, bandsAhead } from '../../src/trace.js';
+import { Plan, PLANS } from '../../src/plan.js';
+import { deltaE, simulate } from './vision.mjs';
+import { sizeChecks, layoutChecks, zoneContrast } from './page.mjs';
 
-const rows = [];
-const check = (persona, what, value, need, ok) => rows.push({ persona, what, value, need, ok });
-const MIN = { primary: 16, reference: 10, label: 7 };
+const css = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+const coach = (over = {}) => ({ mode: 'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
+const now = 1e6;
+const hist = (w, h, r) => Array.from({ length: 91 }, (_, k) => ({ t: now - (90 - k) * 1000, watts: w + 12 * Math.sin(k / 4), hr: h - (90 - k) / 9, rpm: r }));
+const planAt = (key, ms) => { const p = new Plan(PLANS[key].steps); p.tick(ms, true); return p; };
 
-for (const [persona, mm] of [['glance', 600], ['peloton', 750]]) {
-  for (const r of READINGS) {
-    const a = arcmin(r.px, mm);
-    check(persona, r.name, `${a.toFixed(1)}′ (${r.px.toFixed(0)} px)`, `${MIN[r.role]}′ (${fontFor(MIN[r.role], mm).toFixed(0)} px)`, a >= MIN[r.role]);
+/** The ride situations a rider meets, drawn as the live page draws them. */
+export const SITUATIONS = [
+  { name: 'VO2 interval, under target', live: { watts: 198, hr: 176, rpm: 96 }, plan: planAt('vo2', 660000), c: coach() },
+  { name: 'rest, heart rate still high', live: { watts: 100, hr: 168, rpm: 85 }, plan: planAt('vo2', 790000), c: coach({ low: 80, high: 110 }) },
+  { name: 'steady ride coached by heart rate', live: { watts: 165, hr: 152, rpm: 88 }, plan: null, c: coach({ mode: 'hr', low: 140, high: 155 }) },
+  { name: 'free ride, heart rate creeping (Lab tip on)', live: { watts: 180, hr: 160, rpm: 90 }, plan: null, c: coach({ low: 170, high: 190 }), drift: 6.4 },
+  { name: 'sensors not sending yet', live: { watts: null, hr: null, rpm: null }, plan: planAt('threshold', 60000), c: coach({ low: 112, high: 150 }) },
+];
+
+export function audit() {
+  const rows = [];
+  for (const s of SITUATIONS) {
+    const { svg } = traceSvg({ live: s.live, history: s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm), now, ftp: 200, maxHr: 190, ahead: bandsAhead({ plan: s.plan, coach: s.c }), drift: s.drift ?? null });
+    for (const r of [...sizeChecks(svg), ...layoutChecks(svg, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, where: s.name });
   }
-}
-
-for (const [mode, t] of Object.entries(THEMES)) {
-  for (const r of READINGS) {
-    const fgs = r.fg === 'zone' ? ZONES.hr.concat(ZONES.power) : [t[r.fg]];
-    const bg = t[r.bg ?? 'panel'];
-    const worst = Math.min(...fgs.map((c) => contrast(c, bg)));
-    const need = mode === 'day' && r.role === 'primary' ? 7 : 4.5;
-    check(mode, `${r.name} contrast`, worst.toFixed(2), need, worst >= need);
-  }
-}
-
-for (const kind of ['protan', 'deutan', 'tritan']) {
-  for (const [k, z] of Object.entries(ZONES)) {
-    const ds = z.slice(1).map((c, i) => deltaE(simulate(z[i], kind), simulate(c, kind)));
+  for (const r of zoneContrast(css('story.css'), css('theme.css'))) rows.push({ ...r, where: 'zone words' });
+  // neighbouring zones must stay apart for each kind of colour vision (ΔE ≥ 10)
+  const palette = [...css('story.css').matchAll(/\[data-z="(\d)"\] \{ --zc: (#[0-9a-f]{6}); \}/gi)].map((m) => m[2]);
+  for (const kind of ['protan', 'deutan', 'tritan']) {
+    const ds = palette.slice(1).map((c, i) => deltaE(simulate(palette[i], kind), simulate(c, kind)));
     const worst = Math.min(...ds);
     const at = ds.indexOf(worst) + 1;
-    check(`color:${kind}`, `${k} zones ${at}↔${at + 1}`, worst.toFixed(0), 10, worst >= 10);
+    rows.push({ persona: `color:${kind}`, what: `zones ${at}↔${at + 1} stay apart`, value: worst.toFixed(0), need: '10', ok: worst >= 10, sev: 2, where: 'zone palette' });
   }
-  const t = THEMES.night;
-  const lime = Math.min(...ZONES.power.map((c) => deltaE(simulate(t.ok, kind), simulate(c, kind))));
-  // The target also has a shape cue (bracket caps on the ring), so it
-  // passes at a lower color margin than zones, which rely on color alone.
-  check(`color:${kind}`, 'target lime vs nearest zone (brackets too)', lime.toFixed(0), 6, lime >= 6);
+  // one row per check and reading: a situation only adds a row when it differs
+  const merged = new Map();
+  for (const r of rows) {
+    const k = `${r.persona}|${r.what}`;
+    const had = merged.get(k);
+    if (!had) merged.set(k, { ...r, wheres: [r.where] });
+    else if (had.ok && !r.ok) merged.set(k, { ...r, wheres: [r.where] });
+    else if (had.ok === r.ok) had.wheres.push(r.where);
+  }
+  return [...merged.values()];
 }
 
-for (const c of TARGETS) check('sweaty', c.name, `${c.px} px`, '48 px', c.px >= 48);
-
-for (const f of FIT) check('fit', f.name, `${f.px.toFixed(0)} px`, `≤ ${(f.room - 16).toFixed(0)} px`, f.px <= f.room - 16);
-
-const snap = process.argv[2];
-if (snap) {
-  // Numbers of 2+ digits in the snapshot's visible text, minus clock times
-  const text = readFileSync(snap, 'utf8').replace(/\d+:\d\d/g, ' ');
-  const counts = {};
-  for (const n of text.match(/\b\d{2,3}\b/g) ?? []) counts[n] = (counts[n] ?? 0) + 1;
-  const dup = Object.entries(counts).filter(([, n]) => n > 1);
-  check('repeats', 'numbers shown more than once', dup.map(([v, n]) => `${v}×${n}`).join(', ') || 'none', 'none', !dup.length);
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const rows = audit();
+  const fails = rows.filter((r) => !r.ok).sort((a, b) => b.sev - a.sev);
+  console.log(`# Page audit: ${rows.length - fails.length} of ${rows.length} pass\n`);
+  if (fails.length) {
+    console.log('## Open findings, worst first\n');
+    for (const r of fails) console.log(`- sev ${r.sev} · ${r.persona} · ${r.what}: ${r.value}, needs ${r.need} (${r.wheres[0]})`);
+    console.log('');
+  }
+  console.log('| Persona | Check | Measured | Needs | |\n|---|---|---|---|---|');
+  for (const r of rows) console.log(`| ${r.persona} | ${r.what} | ${r.value} | ${r.need} | ${r.ok ? 'pass' : `**fail, sev ${r.sev}**`} |`);
+  process.exitCode = fails.length ? 1 : 0;
 }
-
-const fails = rows.filter((r) => !r.ok);
-console.log(`# Persona audit: ${rows.length - fails.length} of ${rows.length} pass\n`);
-console.log('| Persona | Check | Measured | Needs | |\n|---|---|---|---|---|');
-for (const r of rows) console.log(`| ${r.persona} | ${r.what} | ${r.value} | ${r.need} | ${r.ok ? 'pass' : '**fail**'} |`);
-process.exitCode = fails.length ? 1 : 0;

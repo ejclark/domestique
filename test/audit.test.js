@@ -20,3 +20,58 @@ test('red and green collapse for deutan vision but not for normal vision', () =>
   assert.ok(deutan < normal / 2, `${deutan} vs ${normal}`);
   assert.equal(simulate('#808080', 'normal'), '#808080');
 });
+
+// The page audit (tools/audit/page.mjs) checks what the trace really draws.
+// Principle (Dec 19): test the measuring stick against known cases before
+// trusting its readings, so each check must fail on a past bug.
+import { readFileSync } from 'node:fs';
+import { traceSvg } from '../src/trace.js';
+import { sizeChecks, layoutChecks, zoneContrast, texts, width } from '../tools/audit/page.mjs';
+
+const clean = () => traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: { power: [{ s0: 0, s1: 60, lo: 212, hi: 240 }] }, lead: 'power' }).svg;
+const live = { power: 230, hr: 175, rpm: 90 };
+const failsOn = (rows, what) => rows.find((r) => r.what.startsWith(what) && !r.ok);
+
+test('page audit: layout passes on the real render', () => {
+  for (const r of layoutChecks(clean(), live)) assert.ok(r.ok, `${r.what}: ${r.value}`);
+});
+
+test('page audit catches round 9: the zone scale drawn wide across the labels', () => {
+  const bad = clean().replace(/class="zscale"([^>]*)width="4"/, 'class="zscale"$1width="330"');
+  assert.ok(failsOn(layoutChecks(bad, live), 'zone scale'));
+});
+
+test('page audit catches round 7: the zone tag on top of the numbers', () => {
+  const bad = clean().replace(/(class="tr-zone"[^>]*)y="115"/, '$1y="72"');
+  assert.ok(failsOn(layoutChecks(bad, live), 'header text'));
+});
+
+test('page audit catches the dial era: a number shown twice', () => {
+  const bad = clean().replace('</svg>', '<text class="tr-big" x="200" y="300" font-size="20">230</text></svg>');
+  assert.ok(failsOn(layoutChecks(bad, live), 'each live number'));
+});
+
+test('page audit catches text running off the 412 px frame', () => {
+  const bad = clean().replace('</svg>', '<text class="tr-time" x="380" y="352" font-size="12">next 60 seconds of ride</text></svg>');
+  assert.ok(failsOn(layoutChecks(bad, live), 'text inside'));
+});
+
+test('page audit catches a big number shrunk below what the Peloton distance needs', () => {
+  const bad = clean().replace(/(class="tr-num" data-m="power"[^>]*)font-size="46"/, '$1font-size="20"');
+  assert.ok(failsOn(sizeChecks(bad), 'tr-num power'));
+  assert.ok(!sizeChecks(clean()).find((r) => r.what.startsWith('tr-num') && !r.ok));
+});
+
+test('page audit catches a zone colour that fades on the day panel', () => {
+  const story = readFileSync(new URL('../story.css', import.meta.url), 'utf8');
+  const theme = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
+  assert.ok(zoneContrast(story, theme).every((r) => r.ok));
+  const bad = story.replace(/(tr-zone\[data-z="4"\][^{]*\{ fill: )#a35f00/, '$1#ffb020');
+  assert.ok(zoneContrast(bad, theme).find((r) => r.persona === 'day' && !r.ok));
+});
+
+test('text widths follow the screenshot measure', () => {
+  // "hard, lactate likely building" at 11.5 units measured about 150 units wide
+  assert.ok(Math.abs(width('hard, lactate likely building', 11.5) - 150) < 15);
+  assert.equal(texts('<svg><text class="a" x="10" y="20" font-size="10">AB</text></svg>')[0].x1.toFixed(1), (10 + 13.4).toFixed(1));
+});
