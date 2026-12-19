@@ -327,7 +327,8 @@ export class Workout {
       const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
       // Say what to do, not only the numbers: ease off into a rest, build into an interval
       // "then" ties the action to the change, so nobody eases off 10 s early (round 4 check)
-      const range = `then ${next.kind === 'rest' ? 'ease off to' : next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
+      // a rest has a ceiling, not a band: the same "under 110" the panel and the corrections say (live-04, live-07)
+      const range = next.kind === 'rest' ? `then ease under ${hi} ${unit}` : `then ${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
       this.tone('heads');
       buzz('heads');
       this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);

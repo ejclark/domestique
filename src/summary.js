@@ -387,11 +387,14 @@ export function summaryParts(s) {
   const noPower = !(s.power ?? []).some((sec) => sec > 0) && !Number.isFinite(s.np) && !Number.isFinite(s.tss);
   const hrLoadOnly = !Number.isFinite(s.tss) && !!s.hrLoad;
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
-  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? (hrLoadOnly && !s.relative ? '' : ' · by heart rate') : ''; // the load part says "from heart rate" itself
+  // The effort word is the whole ride's share of FTP (TrainingPeaks: under 75% easy, 75 to 85% endurance). A ride
+  // that trained tempo or harder (Coggan level 3+, from 76% of FTP, trained.js) is headed by what it trained, with
+  // the whole-ride share beside it, so the headline can't argue with the trained line (sum-02: "Easy overall" over 33 min of tempo)
+  const lifted = ['Easy ride', 'Endurance ride'].includes(s.effort) && s.trained?.level >= 3;
+  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${lifted ? ' overall' : ''}${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? (hrLoadOnly && !s.relative ? '' : ' · by heart rate') : ''; // the load part says "from heart rate" itself
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
-  // "easy" is the whole ride's share of FTP; with a block of tempo or harder in it, say so (blind round 1, sum-02: a 33 min tempo ride headed "Easy ride")
-  const word = s.effort === 'Easy ride' && s.trained?.level >= 3 ? 'Easy overall' : s.effort;
+  const word = lifted ? `${s.trained.name[0].toUpperCase()}${s.trained.name.slice(1)} work` : s.effort;
   const head = `<p class="sm-head">${word ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
 
   // 1. did it do its job, or, with no job set, what did it train

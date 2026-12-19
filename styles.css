@@ -434,6 +434,7 @@ body[data-plan="on"] #plan-strip { display: block; }
 /* Next: lined up in the corner, brought forward in the last seconds of a step */
 .plan-next { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s; }
 .plan-next:empty { display: none; }
+.plan:not([data-kind="done"]) .plan-next::before { content: 'Next \00b7  '; } /* the label, so the words name the step once (instructions.js nextLine) */
 .plan[data-soon="true"] .plan-next { color: var(--text); font-size: 14px; font-weight: 800; } /* steady, not blinking: a blink halves its contrast */
 .plan[data-soon="true"] .plan-left { animation: pop 1s ease-in-out infinite; }
 body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4px var(--glow-bad); animation: hot 1.2s ease-in-out infinite; }

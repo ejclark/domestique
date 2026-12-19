@@ -36,10 +36,15 @@ export function doLine(kind, mode, low, high) {
   return `${VERB[kind] ?? 'Hold'} ${low}–${high} ${unitOf(mode)}`;
 }
 
+/** A step's target as the panel says it: a band, or for a rest its ceiling, "under 140 W" (the voice says the same). */
+const targetText = (kind, mode, lo, hi) => (kind === 'rest' ? `under ${hi} ${unitOf(mode)}` : `${lo}–${hi} ${unitOf(mode)}`);
+
 /**
- * "Next · Rest · 30 s at 100–140 W", or, with the time left in this step,
- * "Rest in 0:34 · 30 s at 100–140 W", so the countdown sits with what it
- * counts down to. "Finish in 0:34" (or "Next · Finish") when nothing follows.
+ * "Interval 2 of 5 · 3 min at 212–240 W", "Rest · 30 s under 140 W", or,
+ * with the time left in this step, "Rest in 0:34 · under 140 W", so the
+ * countdown sits with what it counts down to. "Finish in 0:34" (or "Finish")
+ * when nothing follows. The page labels the line "Next" itself (styles.css),
+ * so the words don't repeat it (blind task live-04 read "Next: Next · Rest").
  * @param {object|null} step the next step (with ms)
  * @param {number} reps work steps in the plan
  * @param {'hr'|'power'} mode
@@ -48,13 +53,14 @@ export function doLine(kind, mode, low, high) {
  */
 export function nextLine(step, reps, mode, anchor, leftMs) {
   const when = leftMs > 0 ? ` in ${clock(leftMs)}` : '';
-  if (!step) return when ? `Finish${when}` : 'Next · Finish';
+  if (!step) return `Finish${when}`;
   const [lo, hi] = bandOf(step, mode, anchor);
   const name = stepName(step, reps);
   // With a countdown the line must fit one row at 20 px (persona audit),
   // so it keeps the time and the target and drops the step's length.
-  if (when) return `${name}${when} · ${lo}–${hi} ${unitOf(mode)}`;
-  return `Next · ${name} · ${span(step.ms)} at ${lo}–${hi} ${unitOf(mode)}`;
+  const target = targetText(step.kind, mode, lo, hi);
+  if (when) return `${name}${when} · ${target}`;
+  return `${name} · ${span(step.ms)}${step.kind === 'rest' ? '' : ' at'} ${target}`;
 }
 
 /**

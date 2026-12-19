@@ -59,10 +59,14 @@ export function stepOf(asked, ready, sim) {
   return ready || sim ? '2' : '1';
 }
 
-/** "47 min", or "Any length" for Steady. */
-// Length and the stress the ride plans, so a rider can pick by load (Eric, Dec 19).
-// No load words: their cut points had no source (coaching-research.md).
-const lengthText = (steps) => {
+/**
+ * A card's length line, "47 min · load 48", or "Any length" for Steady: the
+ * stress the ride plans, so a rider can compare workouts by load (Eric, Dec 19;
+ * blind task start-05). No load words: their cut points had no source
+ * (coaching-research.md).
+ * @param {{kind: string, sec: number, target?: number[]}[]} steps
+ */
+export const cardLen = (steps) => {
   if (!steps.length) return 'Any length';
   const load = plannedLoad(steps, TARGETS);
   return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load}`;
@@ -97,7 +101,7 @@ function renderCards() {
     b.dataset.plan = key;
     b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-blurb"></span>`;
     b.querySelector('.wk-name').textContent = plan.name;
-    b.querySelector('.wk-len').textContent = lengthText(plan.steps);
+    b.querySelector('.wk-len').textContent = cardLen(plan.steps);
     b.querySelector('.wk-blurb').textContent = plan.blurb;
     b.appendChild(drawProfile(plan.steps));
     box.appendChild(b);
@@ -129,7 +133,7 @@ export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }
   const holds = !plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0
     ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}: set it in Settings, Band, before you start; \u22121% and +1% change it as you ride`
     : '';
-  return `${plan.name} · ${lengthText(plan.steps)} · ${by}${holds}`;
+  return `${plan.name} · ${cardLen(plan.steps)} · ${by}${holds}`;
 }
 
 /** "76 to 90%" for a power zone (its top edge belongs to the next zone). */
