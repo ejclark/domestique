@@ -262,3 +262,30 @@
 {"id":"F-50","at":"2026-12-19","status":"verified","retest":"router rerun on the same uncommitted change named security-privacy for the added key and private-path patterns"}
 {"id":"P-163","kind":"opportunity","type":"opportunity","at":"2026-12-19","where":"The clean-checkout test costs ~25 s per push; a test-impact map (run only tests touching changed files, full suite in CI) could halve push time without losing the guard","source":"byproduct","from":"457c884","stream":"ship","status":"open","moves":3,"confidence":0.4,"cost":"M"}
 {"id":"P-164","kind":"opportunity","type":"opportunity","at":"2026-12-19","where":"push.mjs and npm test let conflict markers through in metrics/*.jsonl; refuse any tracked file with merge markers, and parse every JSONL row before pushing","source":"byproduct","from":"dfd0c48","stream":null,"status":"open"}
+{"id":"F-4","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-6","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-9","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-11","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-12","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-15","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-16","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-17","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-18","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-19","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-20","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-21","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-22","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-23","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-25","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-33","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-35","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-37","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-38","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-39","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-40","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-41","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-49","at":"2026-12-19","status":"verified","retest":"round 9 blind at 2ba9838: 3 of 3 passed, ease 5+","sha":"2ba9838"}
+{"id":"F-44","at":"2026-12-19","status":"verified","retest":"round 9 blind: all 3 riders read distance and calories off the summary, ease 5.3 (was 1.3); key still says the screen doesn't, re-key owed","sha":"2ba9838"}
+{"id":"F-46","at":"2026-12-19","status":"verified","retest":"round 9 blind: all 3 riders read the planned range, ease 4.7 (was 2.0); key still expects it hidden, re-key owed","sha":"2ba9838"}
+{"id":"F-47","at":"2026-12-19","status":"verified","retest":"round 9 blind: 2 of 3 by key, all 3 gave 9 min, ease 5.0 (was 3.0)","sha":"2ba9838"}
+{"id":"F-48","at":"2026-12-19","status":"open","retest":"round 9 blind: 3 of 3 passed but ease 3.0, unchanged from before the fix"}
