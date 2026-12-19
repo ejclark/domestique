@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2193989",
+    "at": "2026-12-19T22:53:11.237Z",
+    "run": "50550284256",
+    "note": "Show each lift's own too-heavy line; split long EZ-bar start lines. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "df7cef0",
     "at": "2026-12-19T22:48:59.858Z",
     "run": "50549922659",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:14:24.362Z",
     "run": "50546424519",
     "note": "Name the bands medium and heavy, as printed on Eric's Peloton bands. Look at screens: stopped."
-  },
-  {
-    "sha": "deb2cb9",
-    "at": "2026-12-19T22:12:43.063Z",
-    "run": "50546284270",
-    "note": "Fix hip thrust, goblet squat and reverse lunge pictures (round 3); Log two legs-group sparks (P-184, P-185). Nothing to rate: no screen or spoken line differs."
   }
 ]
