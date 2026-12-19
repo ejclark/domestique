@@ -23,13 +23,14 @@ export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels' };
  * The plain-words line under a zone. Heart rate that creeps up at the same
  * power (drift, often heat or thirst) takes over the heart-rate line, because
  * heart-rate control drives everything else (Eric, Dec 19). It says what is
- * happening, not what to do: that tip waits in Lab.
+ * happening and the likely cause (heat-thirst in sources.js), not what to do:
+ * that tip waits in Lab. "creeping up" alone left riders asking why (live-09).
  * @param {'power'|'hr'} m
  * @param {number} i zone index
  * @param {number|null} [drift] heart rate drift in percent, null under 10 minutes
  */
 export function meaningOf(m, i, drift = null) {
-  if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `creeping up ${Math.round(drift)}% at the same power`;
+  if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `up ${Math.round(drift)}% at same power: heat or thirst`;
   return (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
 }
 

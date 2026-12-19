@@ -13,6 +13,7 @@
  */
 import { ZONES, zoneOf, meaningOf } from './zone-style.js';
 import { direction } from './trace.js';
+import { clock } from './zones.js';
 
 export const W = 400;
 export const H = 340;
@@ -82,9 +83,10 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
 /**
  * @param {{live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
- *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null}} d
+ *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null}} d
+ *   leftMs: time left in the workout step, for the coached row's countdown words
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -113,7 +115,14 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       // on the coached row the meaning line names the zone the step asks for, so "is this the right zone?"
       // reads off the screen (live-10); a drift warning outranks it
       const tz = m === lead && !drifting ? targetZone(m, band[m], anchor) : null;
-      const mean = tz ? `target ${tz.key}${tz.i >= 0 ? ` \u00B7 ${meaningOf(m, tz.i, null)}` : ''}` : meaningOf(m, z.i, drift);
+      // in a workout step the target line ends with the time left, worded as a countdown: a bare "1:20"
+      // beside "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
+      const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
+      // the other row, when it has a guide and the coached one a target: its zone is a guide, on a scale of
+      // its own (heart rate 1-5 beside power 1-7 read as two answers to "which zone?", live-10); with no
+      // guide (a short interval) it keeps its zone's meaning and never says "guide"
+      const guided = m !== lead && !drifting && band[m] && band[lead];
+      const mean = tz ? `target ${tz.key}${tail ? ` \u00B7 ${tail}` : ''}` : guided ? `guide only \u00B7 ${FOLLOW[lead]} zone counts` : meaningOf(m, z.i, drift);
       if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
     }
     if (upcoming) {
@@ -185,7 +194,9 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const byHr = lead === 'hr';
     const hard = (byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]]).filter(([, ms]) => ms >= 5000);
     const head = byHr ? 'Heart rate this ride' : 'This ride';
-    const line = hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : (byHr ? `${head}: no Z4 or Z5 yet` : `${head}: no time in Z4 or harder yet`);
+    // stopped: the story gives way to what a stop holds; the ride bar's clock is elapsed time and runs on,
+    // the workout and moving time wait (metrics.js), so it says both (live-11)
+    const line = held ? 'Stopped: workout waits, ride clock runs' : hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : (byHr ? `${head}: no Z4 or Z5 yet` : `${head}: no time in Z4 or harder yet`);
     parts.push(`<text class="tr-mean zb-story" x="${X0}" y="322" font-size="17">${line}</text>`);
   }
   return { svg: `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>` };
