@@ -29,7 +29,7 @@ const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, re
  */
 export const DAYS = {
   f3a: { id: 'f3a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 3, 8, 12, 10), S('row', 3, 8, 12, 25),
+    S('rfe-split-squat', 3, 8, 12, 10), S('row', 3, 8, 12, 20),
     S('db-bench', 3, 8, 12, 20), S('ez-rdl', 3, 8, 12, 50),
     S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
     S('lateral-raise', 2, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
@@ -40,14 +40,14 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('skull-crusher', 2, 10, 15, 20), S('face-pull', 2, 15, 20, 1),
   ] },
-  f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, EZ-bar row, bench, arms', items: [
-    S('reverse-lunge', 3, 8, 12, 15), S('ez-row', 3, 8, 12, 50),
+  f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, row, bench, arms', items: [
+    S('reverse-lunge', 3, 8, 12, 15), S('row', 3, 8, 12, 20),
     S('db-bench', 3, 8, 12, 20), S('sl-rdl', 3, 10, 12, 15),
     S('leg-extension', 2, 15, 20, 10), S('hammer-curl', 3, 10, 12, 12.5),
     S('lateral-raise', 3, 12, 20, 5), S('triceps', 2, 10, 15, 8),
   ] },
   f2a: { id: 'f2a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 4, 8, 12, 10), S('row', 4, 8, 12, 25),
+    S('rfe-split-squat', 4, 8, 12, 10), S('row', 4, 8, 12, 20),
     S('db-bench', 4, 8, 12, 20), S('ez-rdl', 4, 8, 12, 50),
     S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
     S('lateral-raise', 3, 12, 20, 5), S('triceps', 3, 10, 15, 8),
@@ -59,7 +59,7 @@ export const DAYS = {
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
   u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, rows, arms', items: [
-    S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 25),
+    S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
     S('seated-ohp', 3, 8, 12, 15), S('ez-row', 3, 8, 12, 50),
     S('ez-curl', 3, 10, 12, 30), S('skull-crusher', 3, 10, 15, 20),
     S('lateral-raise', 3, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),

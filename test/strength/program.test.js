@@ -175,12 +175,12 @@ test('with a preacher pad, other block-2 swaps keep their own starting guess', (
 
 /** The program as the owner reads it (strength-program.md): lift sets x range @ starting guess (beginner-light since Dec 19). */
 const PROGRAM = {
-  f3a: 'rfe-split-squat 3x8-12 @10 | row 3x8-12 @25 | db-bench 3x8-12 @20 | ez-rdl 3x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 2x12-20 @5 | band-pull-apart 2x15-20 @1',
+  f3a: 'rfe-split-squat 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | ez-rdl 3x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 2x12-20 @5 | band-pull-apart 2x15-20 @1',
   f3b: 'ez-hip-thrust 3x8-12 @40 | cs-row 3x8-12 @20 | incline-press 3x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | skull-crusher 2x10-15 @20 | face-pull 2x15-20 @1',
-  f3c: 'reverse-lunge 3x8-12 @15 | ez-row 3x8-12 @50 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
-  f2a: 'rfe-split-squat 4x8-12 @10 | row 4x8-12 @25 | db-bench 4x8-12 @20 | ez-rdl 4x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
+  f3c: 'reverse-lunge 3x8-12 @15 | row 3x8-12 @20 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
+  f2a: 'rfe-split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | ez-rdl 4x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
   f2b: 'ez-hip-thrust 4x8-12 @40 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
-  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @25 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | skull-crusher 3x10-15 @20 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
+  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | skull-crusher 3x10-15 @20 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
   l4a: 'rfe-split-squat 3x8-12 @10 | leg-curl 3x10-15 @10 | ez-rdl 3x8-12 @50 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @40',
   u4b: 'incline-press 4x8-12 @15 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | face-pull 3x15-20 @1 | hammer-curl 3x10-12 @12.5 | triceps 3x10-15 @8',
   l4b: 'reverse-lunge 3x8-12 @15 | leg-curl 3x10-15 @10 | ez-hip-thrust 3x8-12 @40 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',

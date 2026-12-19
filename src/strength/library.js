@@ -65,7 +65,7 @@ export const EXERCISES = Object.fromEntries([
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
-  X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['lightdb'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 8 }),
+  X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['lightdb'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 5 }),
   X('ez-curl', 'EZ-bar curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'curl' }),
   X('curl', 'Dumbbell curl', ['dumbbells'], 'each', 'isolation', ['biceps'], { alt: 'band-curl', start: 20 }),
   X('incline-curl', 'Incline dumbbell curl', ['dumbbells', 'bench'], 'each', 'isolation', ['biceps'], { alt: 'curl', start: 20 }),

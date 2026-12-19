@@ -34,7 +34,7 @@ test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets
   has('pick', /^# Today · Day A · about 36 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
   has('pick', /1A Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
-  has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 25 lb dumbbell/);
+  has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
   has('pick', /2A Dumbbell bench press: 3 × 8-12 \(aim 10\) · 20 lb each hand/);
   assert.equal(liftLines('pick').length, 8, 'eight lifts listed');
 });
