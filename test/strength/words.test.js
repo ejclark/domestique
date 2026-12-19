@@ -58,13 +58,13 @@ test('the ceiling ladder in words: range to 20, then 3 s lowering, then the hard
   const ex = { load: 'each', high: 12 };
   assert.equal(nextText({ action: 'max', stage: 'reps', from: 52.5, weight: 52.5, reps: 13, high: 20 }, ex), 'Every set hit 12 at the heaviest weight (52.5 lb each hand): next time the range goes to 20, aim for 13 reps, same weight');
   assert.match(nextText({ action: 'max', stage: 'tempo', from: 52.5, weight: 52.5, reps: 8 }, { load: 'each', high: 20 }), /lower over 3 seconds, back to 8 reps/);
-  assert.equal(nextText({ action: 'max', stage: 'harder', from: 52.5, weight: 90, reps: 8, toName: 'EZ-bar floor press', toLoad: 'ez' }, { load: 'each', high: 20 }), 'Every set hit 20 at the heaviest weight (52.5 lb each hand): next time move to EZ-bar floor press, start at 90 lb on the EZ bar');
+  assert.equal(nextText({ action: 'max', stage: 'harder', from: 52.5, weight: 90, reps: 8, toName: 'EZ-bar floor press', toLoad: 'ez' }, { load: 'each', high: 20 }), 'Every set hit 20 at the heaviest weight (52.5 lb each hand): next time move to EZ-bar floor press, start at 90 lb total on the EZ bar');
   assert.match(nextText({ action: 'max', stage: 'set', from: 3, weight: 3, reps: 15 }, { load: 'band', high: 20 }), /hit 20 at the heaviest weight \(both bands\): next time add a set/);
   assert.match(nextText({ action: 'max', stage: 'reps', from: 0, weight: 0, reps: 13, high: 20 }, { load: 'body', high: 12 }), /^Every set hit 12: next time the range goes to 20/);
 });
 
 test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side reps, slow lowering', () => {
-  assert.equal(weightText({ load: 'ez', weight: 85 }), '85 lb on the EZ bar');
+  assert.equal(weightText({ load: 'ez', weight: 85 }), '85 lb total on the EZ bar');
   assert.equal(weightText({ load: 'plates', weight: 20 }), '20 lb of plates');
   assert.equal(weightText({ load: 'band', weight: 2 }), 'heavier band');
   const split = { kind: 'work', load: 'each', set: 1, of: 3, reps: 10, weight: 25, side: true, tempo: true };
@@ -76,4 +76,18 @@ test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side re
 test('wrap-up line', () => {
   assert.equal(finishLine({ setsDone: 18, minutes: 28, upCount: 1 }), 'Workout done. 18 sets in 28 minutes. 1 lift goes up next time.');
   assert.match(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), /0 lifts go up/);
+});
+
+test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {
+  const { startText } = await import('../../src/strength/words.js');
+  const { startLine } = await import('../../src/strength/card.js');
+  assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: 30 lb total (bar + 5 a side)', 'beginners read "30 lb on the EZ bar" as plates only');
+  assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: 20 lb total (empty bar)');
+  assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: 85 lb total (bar + 25, 5, 2.5 a side)');
+  assert.equal(startText({ load: 'plates', weight: 10 }), 'Start: 5 lb on each peg');
+  assert.equal(startText({ load: 'plates', weight: 0 }), 'Start: 0 lb of plates');
+  assert.equal(startText({ load: 'each', weight: 15 }), 'Start: 15 lb each hand');
+  const long = startLine(startText({ load: 'ez', weight: 85 }));
+  assert.ok(long.size < 11 && long.size * 0.6 * 44 <= 184, 'a long line shrinks to fit the 200-wide card');
+  assert.equal(startLine('Start: 15 lb each hand').size, 11);
 });

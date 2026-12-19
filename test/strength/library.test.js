@@ -36,8 +36,8 @@ test('how to load the EZ bar and the leg attachment', () => {
   assert.equal(platesText(25, kit), 'a 2.5 on each side');
   assert.equal(platesText(20, kit), 'empty bar');
   assert.equal(platesText(60, kit), null);
-  assert.equal(hornText(25, kit), 'a 10 and a 2.5 on each horn');
-  assert.equal(hornText(20, kit), 'a 10 on each horn');
+  assert.equal(hornText(25, kit), 'a 10 and a 2.5 on each peg');
+  assert.equal(hornText(20, kit), 'a 10 on each peg');
   assert.equal(hornText(0, kit), 'no plates');
 });
 

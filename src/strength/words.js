@@ -4,7 +4,7 @@
  * "Set 2 of 3, 8 reps at 25 pounds".
  */
 
-import { BANDS } from './library.js';
+import { BANDS, DEFAULT_KIT, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -12,7 +12,7 @@ export function weightText(step) {
   if (step.load === 'band') return BANDS[step.weight] ?? 'band';
   if (step.load === 'each') return `${step.weight} lb each hand`;
   if (step.load === 'one') return `${step.weight} lb dumbbell`;
-  if (step.load === 'ez') return `${step.weight} lb on the EZ bar`;
+  if (step.load === 'ez') return `${step.weight} lb total on the EZ bar`;
   if (step.load === 'plates') return `${step.weight} lb of plates`;
   return `${step.weight} lb on the bar`;
 }
@@ -22,7 +22,26 @@ export function weightText(step) {
  * screen's demo say it: "Start: 25 lb each hand", "Start: lighter band"
  * (bands by name, in plain words), "Start: bodyweight".
  */
-export const startText = (step) => `Start: ${weightText(step)}`;
+export function startText(step, kit = DEFAULT_KIT) {
+  if (step.load === 'ez') return `Start: ${step.weight} lb total (${barPlates(step.weight, kit)})`;
+  if (step.load === 'plates') {
+    const used = step.weight ? perSide(step.weight / 2, kit.plates) : [];
+    return used?.length ? `Start: ${used.join(' + ')} lb on each peg` : `Start: ${weightText(step)}`;
+  }
+  return `Start: ${weightText(step)}`;
+}
+
+/**
+ * An EZ-bar total as the bar and the plates on each side, short enough for a
+ * picture's start line (P-197): "bar + 5 a side", "bar + 25, 5 a side", "empty bar".
+ * The beginners read "30 lb on the EZ bar" as 30 lb of plates on top of the bar.
+ */
+function barPlates(total, kit) {
+  const side = (total - (kit.ezBar ?? 20)) / 2;
+  if (side <= 0) return 'empty bar';
+  const used = perSide(side, kit.plates);
+  return used ? `bar + ${used.join(', ')} a side` : 'bar + plates';
+}
 
 /** Weight as the voice says it. */
 function spokenWeight(step) {

@@ -76,7 +76,7 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
   else if (markGuess && isGuess(it)) notes.push('guess');
   if (it.last === 'up') notes.push('up from last time');
-  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: startText({ load: ex.load, weight: it.weight }) };
+  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: startText({ load: ex.load, weight: it.weight }, kit) };
 }
 
 /** A day's workout as the plain list: groups in order, each with its rest. */

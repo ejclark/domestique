@@ -288,7 +288,9 @@ function captionBand(move, id) {
  */
 export function startLine(text) {
   const lead = text.startsWith('Start:') ? 'Start:' : '';
-  return { k: 'text', at: [8, PIC - 5], s: text.slice(lead.length), ...(lead ? { lead, lc: 'cyan' } : {}), size: 11, c: 'text', anchor: 'start', weight: 800 };
+  // Shrinks a long line ("Start: 85 lb total (bar + 25, 5, 2.5 a side)") so it stays inside the card.
+  const size = Math.min(11, Math.floor((PIC - 16) / (text.length * 0.6)));
+  return { k: 'text', at: [8, PIC - 5], s: text.slice(lead.length), ...(lead ? { lead, lc: 'cyan' } : {}), size, c: 'text', anchor: 'start', weight: 800 };
 }
 
 /**

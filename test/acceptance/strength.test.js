@@ -48,8 +48,8 @@ test('Q2 / P-37 "How heavy on split squats?" 25 lb each hand; said once that wei
 });
 
 test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and the bar\'s own weight as an estimate', () => {
-  has('pick', /2B EZ-bar Romanian deadlift: 3 × 8-12 \(aim 10\) · 85 lb on the EZ bar: bar \(about 20 lb, an estimate\) \+ a 25, a 5 and a 2\.5 on each side/);
-  has('pick', /3A Leg extension \(bench attachment\): 3 × 12-15 \(aim 14\) · 20 lb of plates: a 10 on each horn/);
+  has('pick', /2B EZ-bar Romanian deadlift: 3 × 8-12 \(aim 10\) · 85 lb total on the EZ bar: bar \(about 20 lb, an estimate\) \+ a 25, a 5 and a 2\.5 on each side/);
+  has('pick', /3A Leg extension \(bench attachment\): 3 × 12-15 \(aim 14\) · 20 lb of plates: a 10 on each peg/);
 });
 
 test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and the switch and plan show the same minutes', () => {
