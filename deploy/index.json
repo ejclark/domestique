@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d1168ca",
+    "at": "2026-12-19T21:05:28.301Z",
+    "run": "50539531741",
+    "note": "Cap test, gate and ship times so a hung test can't block every deploy. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b73a56d",
     "at": "2026-12-19T21:04:46.832Z",
     "run": "50539460283",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:03:33.973Z",
     "run": "50533325386",
     "note": "Draw the bent-over row and both Romanian deadlift technique cards; Draw push-up, band row and face pull technique cards. Look at screens: stopped."
-  },
-  {
-    "sha": "b219725",
-    "at": "2026-12-19T20:02:57.058Z",
-    "run": "50533249366",
-    "note": "Draw close-grip press and kickback technique cards; Log 3 sparks from the press technique cards (P-103..P-105). Nothing to rate: no screen or spoken line differs."
   }
 ]
