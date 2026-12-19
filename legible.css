@@ -61,6 +61,8 @@ body[data-riding="true"] .plan-next, body[data-riding="true"] .plan[data-soon="t
 
 /* Ride controls: 48 px at least, for a sweaty thumb */
 body[data-riding="true"] .views button { min-height: 48px; }
+/* the mid-ride choice (pivot) and the Adjust sheet's Done, raised from 46 and 44 (npm run audit, tap targets) */
+body[data-riding="true"] .pivot button, body[data-riding="true"] .sheet-done { min-height: 48px; }
 
 /* The "?" and the key it opens */
 

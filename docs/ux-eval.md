@@ -62,6 +62,23 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
   touching the group panel, duo.js or the coach. Not simulated yet: the
   coach says nothing about partners and riders don't react to each other.
 
+## Sweaty-hand criteria (every round)
+The rider is mid-effort, sweaty, one hand on the bars, glancing. Five
+standing checks, defined once in `tools/ux-eval/sweaty.mjs`: expert riders
+get them in their primer (`--mode expert`) and tag friction notes `S1`-`S5`;
+`npm run audit` measures what a render can show.
+
+| # | Check | Bar | Source | Measured by |
+|---|---|---|---|---|
+| S1 | Tap targets | mid-ride controls 48 CSS px tall or more; nothing under 24 px | Material 48 dp; Apple HIG 44 pt; WCAG 2.2 SC 2.5.5 (44 px) and 2.5.8 (24 px floor) | audit: `tools/audit/targets.mjs` (min-height, from the markup and stylesheets, while riding); experts |
+| S2 | Contrast | text 4.5:1 night and day; colours with different jobs 20 dE apart, 10 for colour-blind riders | WCAG 2.2 SC 1.4.3; brand rubric R4 | audit (zones, colour jobs, line moods); `test/contrast.test.js` |
+| S3 | One-handed reach | mid-ride controls low on the screen, in thumb reach; nothing needs two hands | Hoober 2013 (UXmatters): about half hold a phone one-handed | experts; deploy screenshots |
+| S4 | Glance under a second | one primary instruction: the lines that say act agree; the acted-on number reads at 16 arcmin | ISO 9241-303; Nielsen H8 | audit: instructions-agree and size rows; experts |
+| S5 | Voice first mid-effort | anything acted on mid-effort is also spoken | owner principle; car-navigation rule | experts; `tools/eyes-off/`, replay riders |
+
+Limits: S1 reads `min-height`, not the height a layout happens to give, and
+not width or spacing; controls drawn by script are not in the markup.
+
 ## Running a blind round
 1. `node tools/ux-eval/render.mjs --batch 10`.
 2. Give each `batch-N.md` to one fresh rider (a new subagent with no repo

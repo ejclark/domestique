@@ -164,3 +164,28 @@ export function zoneContrast(storyCss, themeCss) {
   }
   return rows;
 }
+
+/** Which way a line tells the rider to go: up, down, or null (hold, info). */
+const WAY = { up: 'up', down: 'down', hot: 'down', lost: 'down' };
+
+/**
+ * Glance under a second (sweaty-hand S4): one primary instruction at a time.
+ * The lines that tell the rider to act (the coached row's direction, the
+ * coached state) must agree on one way, so a one-second look gives one
+ * thing to do. A countdown to the next step is a "then", not a rival.
+ * @param {string} svg
+ */
+export function instructionChecks(svg) {
+  const ways = new Set();
+  const said = [];
+  for (const m of svg.matchAll(/<text\b([^>]*)>(.*?)<\/text>/gs)) {
+    const tag = m[1];
+    const cls = attr(tag, 'class') ?? '';
+    const acted = cls.includes('tr-dir') || (cls.includes('tr-state') && attr(tag, 'data-coached') === 'true');
+    const way = acted ? WAY[attr(tag, 'data-dir')] : null;
+    if (!way) continue;
+    ways.add(way);
+    said.push(`${way}: ${m[2].replace(/<[^>]+>/g, '').trim()}`);
+  }
+  return [{ persona: 'glance', what: 'one instruction: the lines that say act agree', value: ways.size > 1 ? said.join(' / ') : said[0] ?? 'nothing to act on', need: 'one way', ok: ways.size <= 1, sev: 3 }];
+}

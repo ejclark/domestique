@@ -19,7 +19,8 @@
  *
  * --mode expert: the rider also names each friction point with its Nielsen
  * heuristic and severity 0-4 (a short primer comes with the prompt);
- * friction.mjs ranks them across riders, score.mjs ignores them.
+ * friction.mjs ranks them across riders, score.mjs ignores them. The primer
+ * also carries the standing sweaty-hand criteria S1-S5 (sweaty.mjs).
  *
  * --batch N also writes batch-1.md, batch-2.md...: N prompts each under one
  * instruction asking for a JSON array, ready to hand to one fresh rider each;
@@ -31,6 +32,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { SCREENS } from './screens.mjs';
 import { bankPath, loadBank } from './bank.mjs';
 import { personaText, fits, mixFor } from './personas.mjs';
+import { SWEATY_PRIMER } from './sweaty.mjs';
 
 /** Nielsen's 10 usability heuristics, as an expert rider names them. */
 export const HEURISTICS = [
@@ -46,6 +48,8 @@ export const EXPERT_PRIMER = [
   'Severity (Nielsen): 0 not a problem, 1 cosmetic, 2 minor (slows you), 3 major (you could get it wrong or give up), 4 catastrophe (you would ride wrongly or stop).',
   '"where" names the exact element or voice line ("Rest row: 110 W ceiling", "voice: Push above 212 watts"); "note" says what the rider expected and what they got, in one sentence. No friction: an empty list.',
   'Expert mode reply for a task: {"id", "persona" (if named), "answer", "ease", "friction": [{"heuristic": "H1"-"H10", "severity": 0-4, "where", "note"}]}.',
+  // standing sweaty-hand criteria (sweaty.mjs), every expert round from Dec 19
+  SWEATY_PRIMER,
 ].join('\n');
 
 /**

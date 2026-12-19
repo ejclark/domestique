@@ -18,7 +18,8 @@ import { zoneBarsSvg, heading } from '../../src/zone-bars.js';
 import { hotHeart } from '../../src/heart-guard.js';
 import { Plan, PLANS } from '../../src/plan.js';
 import { deltaE, simulate } from './vision.mjs';
-import { sizeChecks, layoutChecks, zoneContrast, zoneTokens } from './page.mjs';
+import { sizeChecks, layoutChecks, zoneContrast, zoneTokens, instructionChecks } from './page.mjs';
+import { targetChecks } from './targets.mjs';
 
 const css = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const coach = (over = {}) => ({ mode: 'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
@@ -40,16 +41,51 @@ export const SITUATIONS = [
   { name: 'power lost, heart rate near max', live: { watts: null, hr: 189, rpm: null }, plan: planAt('threshold', 1020000), c: coach({ low: 190, high: 210 }), lost: ['power'], hot: hotHeart({ hr: 189, anchors: { power: 200, hr: 190, lthr: 173 }, watts: null }) },
 ];
 
+/** The product-line moods (theme.css --mood-*), identity only: titles and a side rule. */
+export const MOODS = ['recovery', 'strength', 'fuel'];
+
+/**
+ * Line moods sit with the colour jobs (brand rubric R4, sweaty-hand S2):
+ * each mood at least 20 dE from every status (lime, amber, red, cyan), zone
+ * (periwinkle), power (sand) and heart rate (orchid) colour, night and day
+ * (sev 3, as for zones vs status); and at least 10 dE from them and from
+ * each other for protan, deutan and tritan riders (sev 2: a mood is never
+ * alone, its line's name is always beside it).
+ * @param {string} th theme.css
+ */
+export function moodChecks(th) {
+  const rows = [];
+  const dayAt = th.indexOf(':root[data-theme="day"]');
+  const grab = (s) => Object.fromEntries([...s.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
+  const night = grab(th.slice(0, dayAt));
+  const day = { ...night, ...grab(th.slice(dayAt, th.indexOf('}', dayAt))) };
+  for (let z = 1; z <= 7; z++) if (day[`z${z}-ink`]) day[`z${z}`] = day[`z${z}-ink`]; // zone words by day are the ink tones
+  const jobs = ['ok', 'warn', 'bad', 'accent', 'power', 'hr', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7'];
+  for (const [mode, p] of [['night', night], ['day', day]]) {
+    const moods = MOODS.filter((m) => p[`mood-${m}`]);
+    const pairs = moods.flatMap((m) => jobs.filter((j) => p[j]).map((j) => [`${m}↔${j}`, deltaE(p[`mood-${m}`], p[j])]));
+    const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0] ?? ['no moods found', 0];
+    rows.push({ persona: mode, what: 'line moods stay off the status, zone and metric colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: moods.length === MOODS.length && worst >= 20, sev: 3, where: 'theme.css' });
+    for (const kind of ['protan', 'deutan', 'tritan']) {
+      const sim = (c) => simulate(c, kind);
+      const cvd = moods.flatMap((m, i) => [...jobs.filter((j) => p[j]).map((j) => [`${m}↔${j}`, p[j]]), ...moods.slice(i + 1).map((o) => [`${m}↔${o}`, p[`mood-${o}`]])].map(([w, c]) => [w, deltaE(sim(p[`mood-${m}`]), sim(c))]));
+      const [cw, cd] = cvd.sort((a, b) => a[1] - b[1])[0] ?? ['no moods found', 0];
+      rows.push({ persona: `color:${kind}`, what: `${mode} line moods stay apart from colour jobs and each other`, value: `${cd.toFixed(0)} (${cw})`, need: '10', ok: cd >= 10, sev: 2, where: 'theme.css' });
+    }
+  }
+  return rows;
+}
+
 export function audit() {
   const rows = [];
   for (const s of SITUATIONS) {
     const { svg } = traceSvg({ live: s.live, history: s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm), now, ftp: 200, maxHr: 190, ahead: bandsAhead({ plan: s.plan, coach: s.c }), drift: s.drift ?? null });
-    for (const r of [...sizeChecks(svg), ...layoutChecks(svg, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, where: s.name });
+    for (const r of [...sizeChecks(svg), ...layoutChecks(svg, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm }), ...instructionChecks(svg)]) rows.push({ ...r, where: s.name });
     // the Lab zone-bars layout, measured the same way, so the two can be compared
     const h = s.live.watts == null ? [] : hist(s.live.watts, s.live.hr, s.live.rpm);
     const ahead = bandsAhead({ plan: s.plan, coach: s.c });
     const bars = zoneBarsSvg({ live: s.live, ftp: 200, maxHr: 190, band: bandsNow(ahead), lead: s.c.mode, hrHeading: heading(h), zoneMs: { power: [0, 0, 0, 600000, 240000, 0, 0], hr: [0, 0, 0, 0, 0] }, drift: s.drift ?? null, next: bandsNext(ahead), nextIn: ahead[s.c.mode]?.[0]?.s1 ?? null, nextKind: s.plan?.next?.()?.kind ?? null, stepKind: s.plan?.current?.()?.kind ?? null, hot: s.hot ?? null, lost: s.lost ?? [] }).svg;
-    for (const r of [...sizeChecks(bars), ...layoutChecks(bars, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm })]) rows.push({ ...r, persona: `bars ${r.persona}`, where: s.name });
+    for (const r of [...sizeChecks(bars), ...layoutChecks(bars, { power: s.live.watts, hr: s.live.hr, rpm: s.live.rpm }), ...instructionChecks(bars)]) rows.push({ ...r, persona: `bars ${r.persona}`, where: s.name });
   }
   for (const r of zoneContrast(css('story.css'), css('theme.css'))) rows.push({ ...r, where: 'zone words' });
   // neighbouring zones must stay apart for each kind of colour vision (ΔE ≥ 10)
@@ -72,6 +108,11 @@ export function audit() {
     const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0];
     rows.push({ persona: mode, what: 'zone and metric colours stay off the status colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: worst >= 20, sev: 3, where: 'theme.css' });
   }
+  for (const r of moodChecks(th)) rows.push(r);
+  // sweaty-hand S1: every mid-ride control at least 48 px tall while riding (tools/audit/targets.mjs)
+  const html = css('index.html');
+  const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"?]+)/g)].map((m) => css(m[1]));
+  for (const r of targetChecks(html, sheets)) rows.push({ ...r, where: 'index.html' });
   // one row per check and reading: a situation only adds a row when it differs
   const merged = new Map();
   for (const r of rows) {

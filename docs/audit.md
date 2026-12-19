@@ -42,3 +42,14 @@ each reading was big enough, but they collided. The audit now has a
 must fit between them with 8 px either side. Widths come from measured
 character advances (0.58 em per digit, 0.62 em uppercase). Before the
 fix the pill needed 206 px with 137 px of room; it now takes 108 px.
+
+## 4. Sweaty-hand rows (Dec 19)
+The audit now carries the measurable sweaty-hand criteria
+(`docs/ux-eval.md`, S1, S2, S4): every mid-ride control's guaranteed
+height while riding against 48 px (`tools/audit/targets.mjs`, a small CSS
+cascade over `index.html` and its sheets; under 44 px is severity 3), the
+smallest other button against WCAG 2.5.8's 24 px, one instruction at a
+glance (the lines that say act must agree, severity 3), and the product-line
+moods kept off the colour jobs (20 dE, severity 3; 10 dE for colour-blind
+riders, severity 2). First run raised the pivot buttons (46 px) and the
+Adjust sheet's Done (44 px) to 48 px while riding.
