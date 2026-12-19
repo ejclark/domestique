@@ -347,3 +347,42 @@ test('Q: Do my power load and heart-rate load agree, and if not, which do I go b
   assert.equal(rideSummary({ samples: ride(3600, { watts: 180, hr: 165 }), np: 180, movingMs: hour, ftp: 200, maxHr: 190 }).loadCheck, null);
   assert.equal(sum(ride(600, { watts: 180, hr: 140 }), 180).loadCheck, null);
 });
+
+test('Q: Can I share a picture of my ride made only from the ride itself?', async () => {
+  const { shareModel, BARS } = await import('../src/share-card.js');
+  const { freeRide, strapOnlyRide } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const { zoneIndex, POWER_ZONES, HR_ZONES } = await import('../src/zones.js');
+  const date = new Date('2026-12-19T15:00:00');
+  const build = (samples) => {
+    const st = new RideStats();
+    for (const x of samples) st.add(x);
+    const snap = st.snapshot();
+    const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, free: true });
+    return { sum, m: shareModel({ sum, samples, ftp: 200, maxHr: 190, date }) };
+  };
+  // a power ride: the art is the power trace, one bar per slice of the ride, colored by that slice's zone
+  let { sum, m } = build(freeRide(0, 200));
+  assert.equal(m.by, 'power');
+  assert.equal(m.bars.length, BARS);
+  const slice = freeRide(0, 200).slice(0, 5400 / BARS).map((s) => s.watts);
+  const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+  assert.equal(m.bars[0].zone, zoneIndex(avg, 200, POWER_ZONES));
+  assert.ok(m.bars.every((b) => b.h >= 0 && b.h <= 1));
+  assert.equal(Math.max(...m.bars.map((b) => b.h)), 1);
+  // every word on it is the ride's own: its verdict, date, time, load, power and what it trained
+  assert.equal(m.title, sum.effort);
+  assert.equal(m.date, 'Sat, Dec 19');
+  assert.deepEqual(m.stats, [['moving', '90:00'], ['load', String(sum.tss)], ['avg power', `${sum.avgW} W`]]);
+  assert.equal(m.trained, 'Trained: VO2 max, with 21 min in Z5');
+  // a strap-only ride draws its heart rate instead, and its load is the heart-rate one
+  ({ sum, m } = build(strapOnlyRide(0)));
+  assert.equal(m.by, 'heart rate');
+  assert.equal(m.bars[BARS - 1].zone, zoneIndex(strapOnlyRide(0).slice(-3600 / BARS).reduce((a, s) => a + s.hr, 0) / (3600 / BARS), 190, HR_ZONES));
+  assert.deepEqual(m.stats.map(([k]) => k), ['moving', 'load', 'avg heart rate']);
+  assert.equal(m.stats[1][1], String(sum.hrLoad.value));
+  // it's on the summary, next to the Garmin button
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(page, /id="sum-share"/);
+});

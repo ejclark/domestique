@@ -572,3 +572,7 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .why-sources ol { padding-left: 2.2em; font-size: 13px; color: var(--muted); }
 .why-sources li { margin: 6px 0; overflow-wrap: anywhere; }
 .why-sources a { color: var(--text); }
+
+/* Share card (C1): the picture shows under its button once made */
+#sum-share-box { margin-top: 12px; }
+.share-img { display: block; width: 100%; max-width: 420px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--edge); }

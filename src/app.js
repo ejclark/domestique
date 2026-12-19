@@ -39,6 +39,7 @@ import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
+import { setupShare, showShare } from './share-ui.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
 import { loadWeight } from './weight.js';
@@ -245,6 +246,7 @@ async function openPast(id) {
   }
   $('sum-note').textContent = '';
   showExport({ samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
+  showShare({ sum: r.sum, samples: r.samples ?? [], ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(id) });
   $('summary').hidden = false;
   $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -279,6 +281,7 @@ function showSample(kind) {
   renderFatigue(snap, 'sum');
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
   showExport(null);
+  showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
   $('summary').hidden = false;
   $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
   note('sample-summary', { kind });
@@ -406,6 +409,7 @@ function stopRide() {
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
+  showShare({ sum, samples: log.data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(Date.parse(log.data.startedAt ?? '') || Date.now()) });
   if (pastRides && shouldKeep({ demo: demoRide, movingMs: snap.movingMs })) {
     const startedAt = Date.parse(log.data.startedAt ?? '') || Date.now();
     pastRides
@@ -566,6 +570,7 @@ async function main() {
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
   setupFitExport(note);
+  setupShare(note);
   setupWeight(localStorage);
   setupWhy();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
