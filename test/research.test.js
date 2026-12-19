@@ -151,7 +151,16 @@ test('router: files and added lines pull in the right lenses', () => {
   assert.ok(ids(['test/ux/tasks.json']).includes('ux-research'));
   assert.ok(ids(['src/plan.js'], ['const k = apiKey; // api_key']).includes('security-privacy'), 'content trigger');
   assert.deepEqual(ids(['LESSONS.md']), [], 'a lessons entry needs no expert');
-  assert.ok(ids(['src/plan.js', 'tools/replay/run.mjs', 'test/plan.test.js']).includes('architect'), 'spans three areas');
+  assert.ok(ids(['src/plan.js', 'tools/replay/run.mjs', '.github/workflows/x.yml']).includes('architect'), 'spans three code areas');
+  assert.ok(!ids(['src/focus.js', 'views.css', 'test/acceptance/w2.test.js']).includes('architect'), 'a screen change with its test is not cross-cutting');
+  assert.deepEqual(ids(['metrics/findings.jsonl']), ['security-privacy'], 'a spark or finding row: public text, nothing else');
+  assert.ok(ids(['test/acceptance/w2.test.js']).includes('ux-research'), 'answer keys in acceptance tests are measurement');
+  const edit = route(['strength.html'], [], registry).find((r) => r.id === 'architect');
+  assert.equal(edit, undefined, 'editing a page is routine');
+  assert.ok(!ids(['strength.html']).includes('product'));
+  const added = route(['fuel.html'], [], registry, ['fuel.html']);
+  assert.deepEqual(added.find((r) => r.id === 'architect').independent, ['fuel.html'], 'a new page is structural');
+  assert.ok(added.some((r) => r.id === 'product'), 'a new page is a product surface');
   const ux = route(['test/ux/tasks.json', 'tools/ux-eval/friction.mjs'], [], registry).find((r) => r.id === 'ux-research');
   assert.deepEqual(ux.independent, ['test/ux/tasks.json'], 'only the bank change needs a fresh reviewer');
   assert.match(routeText(route(['docs/adr/0099-x.md'], [], registry)), /architect \(independent: docs\/adr\/0099-x\.md\)/);

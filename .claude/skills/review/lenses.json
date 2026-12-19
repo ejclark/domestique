@@ -1,5 +1,5 @@
 {
-  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review.",
+  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review. `pathsAdded` and `independentAdded` apply only to files the change adds (a new page is structural; editing one is routine). `areaIgnore` areas (tests, docs, ledgers) don't count toward `crossAreas`.",
   "lenses": [
     {
       "id": "ux-research",
@@ -16,8 +16,9 @@
         "^tools/(ux-eval|eyes-off|pixel-eval|replay|loop)/",
         "^test/ux/",
         "^docs/ux-",
-        "^metrics/(findings|rounds|bar|loops)\\.",
-        "^\\.claude/(agents/(blind-rider|judge)|skills/(scored-loop|ux-research))"
+        "^\\.claude/(agents/(blind-rider|judge)|skills/(scored-loop|ux-research))",
+        "^metrics/(rounds|bar|loops)\\.",
+        "^test/acceptance/"
       ],
       "content": []
     },
@@ -26,8 +27,7 @@
       "name": "Principal architect",
       "independent": [
         "^docs/adr/0",
-        "^package\\.json$",
-        "^[^/]+\\.html$"
+        "^package\\.json$"
       ],
       "why": "structure: ADRs, cross-stream changes, boundaries, the kit itself",
       "paths": [
@@ -37,11 +37,17 @@
         "^index\\.html$",
         "^sw\\.js$",
         "^CLAUDE\\.md$",
-        "^\\.claude/",
-        "^[^/]+\\.html$"
+        "^\\.claude/"
       ],
       "content": [],
-      "crossAreas": 3
+      "crossAreas": 3,
+      "independentAdded": [
+        "^[^/]+\\.html$",
+        "^[^/]+/$"
+      ],
+      "pathsAdded": [
+        "^[^/]+\\.html$"
+      ]
     },
     {
       "id": "systems",
@@ -82,11 +88,12 @@
       "why": "roadmap, scope, sequencing across streams, the ranked backlog",
       "paths": [
         "^docs/(ideas|research-backlog|feature-map|loop|strength|vision)",
-        "^metrics/(bar|loops)\\.json$",
-        "^CLAUDE\\.md$",
-        "^[^/]+\\.html$"
+        "^metrics/(bar|loops)\\.json$"
       ],
-      "content": []
+      "content": [],
+      "pathsAdded": [
+        "^[^/]+\\.html$"
+      ]
     },
     {
       "id": "accessibility",
@@ -157,5 +164,11 @@
       ],
       "content": []
     }
+  ],
+  "areaIgnore": [
+    "test",
+    "docs",
+    "metrics",
+    "docs-root"
   ]
 }

@@ -96,6 +96,10 @@ function main(dry) {
       console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
       return 1;
     }
+    try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
+      const lenses = sh('node tools/loop/reviewers.mjs --base origin/main', { cwd: root }).trim();
+      if (lenses) console.log(lenses);
+    } catch { /* router missing or failed: push anyway */ }
     if (dry) { console.log(`dry run: would push ${head} to main`); return 0; }
     try {
       sh('git push -q origin HEAD:main', { cwd: root });

@@ -51,3 +51,16 @@ noise (wontfix), precision and yield. The retro cuts or sharpens a lens with
 low precision or no catches in 20 reviews, and adds one where escapes (owner,
 ride, held-out findings) cluster in an area no lens covered. Harder: one more
 step before push, and the registry's regexes need upkeep (tests compile them).
+
+## Independent review (Dec 19, after the first set)
+Replayed over the last 200 commits, the first router asked for 2.5 lenses
+and an independent reviewer on 31% of commits, against the "most pushes are
+routine" assumption above. Causes fixed: every root page edit needed an
+independent architect and a product walk (now only a new page does,
+`pathsAdded` / `independentAdded`); tests, docs and ledgers counted toward
+"spans 3 areas" (`areaIgnore`); every spark routed to ux-research; answer
+keys in `test/acceptance/` routed nowhere. After: 2.1 lenses and 26% of
+commits needing an independent reviewer, all on ADRs, the task bank and
+scoring, key-handling code and workflows, on a measurement-heavy day. Watch
+that share in `metrics/reviews.jsonl`; if it stays above a quarter on
+ordinary days, narrow `independent` further.

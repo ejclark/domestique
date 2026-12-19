@@ -6,7 +6,7 @@
  *
  *   node tools/loop/reviewers.mjs                  lenses for this branch vs origin/main, plus uncommitted work
  *   node tools/loop/reviewers.mjs --base HEAD~1    against another base
- *   node tools/loop/reviewers.mjs --files a,b      for named files (no diff content)
+ *   node tools/loop/reviewers.mjs --files a,b [--created b]  for named files (no diff content); --created marks new ones
  *   node tools/loop/reviewers.mjs --show           also print the needed checklists
  *   node tools/loop/reviewers.mjs --json           the routing as JSON
  *   node tools/loop/reviewers.mjs --log architect --sha abc1234 --verdict pass|changes [--raised F-60,F-61] [--independent]
@@ -34,19 +34,21 @@ const areaOf = (f) => (f.includes('/') ? f.split('/')[0] : f.endsWith('.md') ? '
  * Route a change to lenses.
  * @param {string[]} files changed paths, repo-relative
  * @param {string[]} added added lines (diff content), may be empty
- * @param {{lenses: object[]}} registry
+ * @param {{lenses: object[], areaIgnore?: string[]}} registry
+ * @param {string[]} [created] the subset of files the change adds (pathsAdded, independentAdded)
  * @returns {Array<{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}>}
  *   independent: the files that need a fresh reviewer (empty: the pusher walks it)
  */
-export function route(files, added, registry) {
-  const areas = new Set(files.map(areaOf));
+export function route(files, added, registry, created = []) {
+  // Tests, docs and ledgers ride along with most changes; they don't make a change cross-cutting.
+  const areas = new Set(files.map(areaOf).filter((a) => !(registry.areaIgnore || []).includes(a)));
   const out = [];
   for (const l of registry.lenses) {
-    const hit = files.filter((f) => any(l.paths, f));
+    const hit = [...new Set([...files.filter((f) => any(l.paths, f)), ...created.filter((f) => any(l.pathsAdded, f))])];
     const content = (l.content || []).filter((re) => added.some((line) => new RegExp(re, 'i').test(line)));
     const cross = l.crossAreas && areas.size >= l.crossAreas;
     if (!hit.length && !content.length && !cross) continue;
-    const independent = files.filter((f) => any(l.independent, f));
+    const independent = [...new Set([...files.filter((f) => any(l.independent, f)), ...created.filter((f) => any(l.independentAdded, f))])];
     out.push({ id: l.id, name: l.name, why: cross && !hit.length && !content.length ? `spans ${areas.size} areas` : l.why, files: hit, content, independent });
   }
   return out;
@@ -86,6 +88,7 @@ export function diffOf(base = 'origin/main') {
   const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean);
   const names = [git(['diff', '--name-only', `${base}...HEAD`]), git(['diff', '--name-only', 'HEAD']), ...untracked].join('\n');
   const files = [...new Set(names.split('\n').map((s) => s.trim()).filter(Boolean))];
+  const created = [...new Set([...git(['diff', '--name-only', '--diff-filter=A', `${base}...HEAD`]).split('\n'), ...git(['diff', '--name-only', '--diff-filter=A', '--cached']).split('\n'), ...untracked].map((s) => s.trim()).filter(Boolean))];
   const patch = git(['diff', '-U0', `${base}...HEAD`]) + git(['diff', '-U0', 'HEAD']);
   const added = patch.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
   // New files have no diff yet: their whole text is added (small text files only).
@@ -93,7 +96,7 @@ export function diffOf(base = 'origin/main') {
     const p = new URL(f, ROOT);
     try { if (statSync(p).size < 200_000) added.push(...readFileSync(p, 'utf8').split('\n')); } catch { /* unreadable: paths still route */ }
   }
-  return { files, added };
+  return { files, added, created };
 }
 
 function main(argv) {
@@ -106,8 +109,10 @@ function main(argv) {
     console.log(`review logged: ${r.lens} ${r.verdict}${r.raised.length ? ` raised ${r.raised.join(',')}` : ''}`);
     return;
   }
-  const { files, added } = f.files ? { files: String(f.files).split(','), added: [] } : diffOf(typeof f.base === 'string' ? f.base : 'origin/main');
-  const routed = route(files, added, registry);
+  const { files, added, created } = f.files
+    ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }
+    : diffOf(typeof f.base === 'string' ? f.base : 'origin/main');
+  const routed = route(files, added, registry, created);
   if (f.json) return console.log(JSON.stringify({ files, reviewers: routed }, null, 2));
   console.log(text(routed));
   if (f.show) {
