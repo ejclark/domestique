@@ -7,5 +7,8 @@
 export { default as csRow } from './cs-row.js';
 export { default as dbBench } from './db-bench.js';
 export { default as ezRdl } from './ez-rdl.js';
+export { default as inclinePress } from './incline-press.js';
 export { default as rfeSplitSquat } from './rfe-split-squat.js';
 export { default as row } from './row.js';
+export { default as seatedOhp } from './seated-ohp.js';
+export { default as skullCrusher } from './skull-crusher.js';
