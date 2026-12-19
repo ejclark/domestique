@@ -5,6 +5,7 @@
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
  *
+ * The set-up has two steps (one knee at a time kicks each dumbbell up).
  * The rep starts at the bottom (starts: 'bottom'): once the dumbbells are
  * kicked up to the shoulders, that is where every rep begins and ends.
  * The top stacks the hands over the shoulder joints with a soft lockout
@@ -25,6 +26,8 @@ const held = (at, faint = false) => dumbbell(at, { deg: -15, scale: 0.7, faint }
 const up = overShoulder(seated([0, 0]));
 const top = seated(up, add(up, [4, 0]));
 const low = seated([83, 82]);
+// frame 2 of the set-up: the near knee lifts and kicks that dumbbell to the shoulder; the other waits on the thigh
+const kickOne = seated([83, 82], [71, 116], { legs: { near: leg([60, 155], 80, 1), far: FEET.far }, arms: { near: arm([83, 82], -1), far: arm([71, 116], 1) } });
 const thighs = (more) => seated([66, 120], [71, 116], { arms: { near: arm([66, 120], 1), far: arm([71, 116], 1) }, ...more });
 
 export default {
@@ -35,12 +38,12 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad one notch below upright, about 75-85°. Sit back, dumbbells on thighs; kick them up to your shoulders, palms forward.',
+  setup: 'Back pad at 75° or 85°. Sit back, dumbbells on thighs. Lift one knee at a time to kick each dumbbell to your shoulder, palms forward.',
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press straight up to straight arms, biceps by your ears.',
-  down: 'lower to chin height, forearms upright, back on the pad.',
+  down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
   finish: 'Lower the dumbbells to your shoulders, then to your thighs, one at a time. Never drop them from overhead.',
-  mistake: { fault: 'Back arches off the pad', fix: 'back stays on the pad', parts: ['back'] },
+  mistake: { fault: 'Back arches off the pad', fix: 'ribs down, glutes tight, back on pad', parts: ['back'] },
   supports: [SEAT],
   sources: [],
   kit: () => bench(BENCH),
@@ -49,14 +52,17 @@ export default {
     : { near: held(j.near.wrist), far: held(j.far.wrist, true) }),
   cards: {
     setup: {
+      // two steps: dumbbells on the thighs, then one knee at a time kicks each to the shoulder
       pose: thighs(),
-      cues: [{ word: 'Pad about\n75-85°', part: 'back', at: [128, 110] }, { word: 'Feet\nflat', part: 'foot', at: [6, 150] }],
-      arrows: [{ a: [56, 92], b: [80, 62], bow: -14, label: 'kick up to\nshoulders', at: [6, 46] }],
+      frames: [
+        { pose: thighs(), say: 'Sit, dumbbells on thighs' },
+        { pose: kickOne, say: 'One knee at a time kicks each up', arrows: [{ a: [50, 106], b: [66, 82], bow: -6 }] },
+      ],
     },
     start: {
       pose: low,
-      say: 'Dumbbells at your shoulders, palms forward, forearms upright, back on the pad.',
-      cues: [{ word: 'Forearms\nupright', part: 'elbow', at: [6, 110] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
+      say: 'Dumbbells at your shoulders, palms forward, forearms upright, elbows a little in front of your body.',
+      cues: [{ word: 'Elbows a bit\nin front', part: 'elbow', at: [4, 48] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 110] }],
       extra: lime(delts),
     },
     top: {

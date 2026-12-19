@@ -34,9 +34,9 @@ export default {
   setup: 'Feet hip-width, dumbbells at your sides. Curl them to your shoulders, palms forward. Squeeze glutes, brace your belly.',
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
-  down: 'lower to chin height, forearms upright.',
+  down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
   finish: 'Lower the dumbbells to your shoulders, then down to your sides. Never drop them from overhead.',
-  mistake: { fault: 'Leaning back to press', fix: 'squeeze glutes, stand tall', parts: ['back'] },
+  mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -51,7 +51,7 @@ export default {
     },
     start: {
       pose: low,
-      say: 'Dumbbells at your shoulders, palms forward, forearms upright. Brace before each rep.',
+      say: 'Dumbbells at your shoulders, palms forward, forearms upright, elbows a little in front. Brace before each rep.',
       cues: [{ word: 'Forearms\nupright', part: 'elbow', at: [128, 92] }, { word: 'Glutes\ntight', part: 'glutes', at: [6, 110] }],
       extra: lime(delts),
     },
@@ -75,7 +75,7 @@ export default {
       title: 'Finish safely',
       ghost: 'start',
       cues: [{ word: 'Dumbbells\nto sides', part: 'hands', at: [128, 120] }, { word: 'Soft\nknees', part: 'knee', at: [128, 160] }],
-      arrows: [{ a: [66, 52], b: [66, 100], bow: -8, label: 'shoulders,\nthen sides', at: [0, 36] }],
+      arrows: [{ a: [76, 64], b: [76, 106], bow: -8, label: 'shoulders,\nthen sides', at: [0, 36] }],
     },
     mistake: {
       // hips pushed forward, chest tipped back: the press leans on the lower back

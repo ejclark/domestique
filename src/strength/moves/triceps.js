@@ -1,7 +1,8 @@
 /**
  * Overhead dumbbell triceps extension, seated tall on the end of the flat
- * bench: one light dumbbell held overhead in both hands by its top end,
- * elbows pointing mostly forward, the dumbbell lowered behind the head.
+ * bench: one light dumbbell held overhead in both hands around the handle
+ * (thumbs wrapped), elbows pointing up and slightly forward, the dumbbell
+ * lowered behind the head.
  * Move file format: docs/strength-moves.md. Cues are standard coaching
  * cues, not trial results (no source in sources.js covers form).
  *
@@ -17,9 +18,10 @@ import { triceps as tri, lime, overShoulder } from '../figure-presses.js';
 const BENCH = { x0: 66, x1: 186, y: 150 };
 const FEET = { near: leg([52, 177], 0, 1), far: leg([58, 177], 0, 1) };
 const seated = (near, bend = -1, more = {}) => ({ face: -1, hip: [95, 137], lean: 4, upper: 4, head: -16, legs: FEET, arms: { near: arm(near, bend), far: arm(add(near, [3, -2]), bend) }, ...more });
-// one short dumbbell, both hands under its top end: it hangs below the hands
-// (set just behind the forearms, toward the back of the head, so the arm doesn't hide it)
-const bell = (j, faint = false) => dumbbell(add(j.near.wrist, [6, 11]), { deg: 90, scale: 0.6, faint });
+// one short dumbbell upright, both hands around its handle (thumbs wrapped), never cupping the
+// plates: kit-facts.md has no maker guidance for the adjustable one's ends. Set just behind the
+// forearms, toward the back of the head, so the arm doesn't hide it.
+const bell = (j, faint = false) => dumbbell(add(j.near.wrist, [5, 1]), { deg: 90, scale: 0.6, faint });
 /** Front view, top left: elbows flared wide (amber) against elbows pointing forward (ghost). */
 const flare = () => {
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
@@ -45,11 +47,11 @@ export default {
   scale: 0.88,
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Learn it light: the fixed 8 lb dumbbell. Sit tall on the bench end. Cup its top end in both hands; press it up close to your face.',
-  depth: 'dumbbell behind your head, a deep stretch in the back of the arms',
-  up: 'straighten the elbows until the dumbbell is overhead; elbows point mostly forward.',
+  setup: 'Learn it with the fixed 8 lb dumbbell. Sit tall on the bench end. Hands around the handle, thumbs wrapped, with any dumbbell.',
+  depth: 'dumbbell behind your head, only as deep as your shoulders allow with no back arch or elbow flare',
+  up: 'straighten the elbows until the dumbbell is overhead; elbows point up and slightly forward.',
   finish: 'Bend the elbows to bring the dumbbell forward over your head, then lower it to your thigh.',
-  mistake: { fault: 'Elbows flare out wide', fix: 'elbows point mostly forward', parts: [] },
+  mistake: { fault: 'Elbows flare out wide', fix: 'elbows up, slightly forward, shoulder-width', parts: [] },
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
@@ -59,9 +61,12 @@ export default {
     : (card === 'bottom' || card === 'mistake' ? { near: bell(j, true), far: [] } : { near: bell(j), far: [] })),
   cards: {
     setup: {
+      // two steps: sit tall with the dumbbell on the thigh, then hands round the handle and press it up
       pose: onThigh(),
-      cues: [{ word: 'Cup the\ntop end', part: 'hands', at: [6, 96] }, { word: 'Sit tall', part: 'back', at: [132, 112] }],
-      arrows: [{ a: [58, 86], b: [84, 40], bow: -12, label: 'close to\nyour face', at: [6, 48] }],
+      frames: [
+        { pose: onThigh(), say: 'Sit, dumbbell on thigh' },
+        { pose: start, say: 'Thumbs round the handle; press up' },
+      ],
     },
     start: {
       pose: start,
@@ -73,7 +78,7 @@ export default {
     bottom: {
       pose: bottom,
       depthAt: { x0: 104, x1: 150, y: 108 },
-      cues: [{ word: 'Elbows aim\nup, not out', part: 'elbow', at: [6, 52] }, { word: 'Don\'t arch\nyour back', part: 'chest', at: [6, 118] }],
+      cues: [{ word: 'Elbows up,\nslightly forward', part: 'elbow', at: [6, 52] }, { word: 'Don\'t arch\nyour back', part: 'chest', at: [6, 118] }],
       extra: lime(tri),
     },
     up: {

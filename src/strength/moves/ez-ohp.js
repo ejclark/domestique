@@ -36,9 +36,9 @@ export default {
   setup: 'Bar on the bench. Hinge with a flat back, hands just wider than shoulders; stand up, then curl the bar to your shoulders.',
   depth: 'arms straight, the bar over your shoulders',
   up: 'press straight up, chin back a little to let the bar by, to straight arms. Hips stay still.',
-  down: 'lower to your upper chest, forearms upright.',
+  down: 'lower to your upper chest, or as far as is comfortable; forearms upright.',
   finish: 'Lower the bar to your shoulders, then to your thighs. Hinge with a flat back and set it on the bench.',
-  mistake: { fault: 'Leaning back to press', fix: 'squeeze glutes, stand tall', parts: ['back'] },
+  mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
   supports: [],
   sources: [],
   kit: (j, card) => (card === 'setup' || card === 'finish' ? bench(BENCH) : []),
@@ -46,7 +46,7 @@ export default {
   cards: {
     setup: {
       pose: pickup,
-      cues: [{ word: 'Flat\nback', part: 'back', at: [140, 50] }, { word: 'On the\nbench', part: 'hands', at: [148, 110] }, { word: 'Soft\nknees', part: 'knee', at: [6, 150] }],
+      cues: [{ word: 'Hips back,\nflat back', part: 'back', at: [128, 50] }, { word: 'On the\nbench', part: 'hands', at: [148, 110] }, { word: 'Soft\nknees', part: 'knee', at: [6, 150] }],
       arrows: [{ a: [40, 120], b: [40, 50], label: 'stand\nup', at: [50, 74] }],
     },
     start: {
@@ -75,7 +75,7 @@ export default {
       title: 'Finish safely',
       ghost: 'start',
       cues: [{ word: 'Bar to\nthighs', part: 'hands', at: [6, 110] }, { word: 'Then hinge\nto the bench', part: 'hips', at: [6, 150] }],
-      arrows: [{ a: [66, 52], b: [66, 100], bow: -8, label: 'shoulders,\nthen thighs', at: [0, 36] }],
+      arrows: [{ a: [76, 64], b: [76, 106], bow: -8, label: 'shoulders,\nthen thighs', at: [0, 36] }],
     },
     mistake: {
       // hips pushed forward, chest tipped back: the press leans on the lower back
