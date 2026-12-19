@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6b4c3e7",
+    "at": "2026-12-19T18:05:04.843Z",
+    "run": "50521111460",
+    "note": "Show one zone on Focus and lead drift with the action. Look at screens: focus, rest."
+  },
+  {
     "sha": "3851495",
     "at": "2026-12-19T18:04:09.913Z",
     "run": "50520995226",
@@ -22,12 +28,6 @@
     "at": "2026-12-19T18:02:03.737Z",
     "run": "50520784298",
     "note": "Put today's readiness on the start screen, above Show me a ride. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "6b4c3e7",
-    "at": "2026-12-19T18:01:58.347Z",
-    "run": "50520780229",
-    "note": "Show one zone on Focus and lead drift with the action. Look at screens: focus, rest."
   },
   {
     "sha": "b1da419",
