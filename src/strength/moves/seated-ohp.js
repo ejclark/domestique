@@ -6,6 +6,8 @@
  * covers form).
  *
  * The set-up has two steps (one knee at a time kicks each dumbbell up).
+ * A full-size version was tried in r4: from the side the kicked dumbbell
+ * hides behind the raised thigh, so the two frames read better.
  * The rep starts at the bottom (starts: 'bottom'): once the dumbbells are
  * kicked up to the shoulders, that is where every rep begins and ends.
  * The top stacks the hands over the shoulder joints with a soft lockout
@@ -14,17 +16,17 @@
  * muscles is empty on purpose: figure.js has no shoulder muscle, so the
  * deltoid is drawn in lime by figure-presses.js delts() on the cards.
  */
-import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
-import { delts, lime, overShoulder } from '../figure-presses.js';
+import { dumbbell, leg, arm, blend, add } from '../figure.js';
+import { delts, lime, overShoulder, benchSeat } from '../figure-presses.js';
 
-const BENCH = { x0: 40, x1: 180, y: 150, incline: 85, hinge: 110 };
+const BENCH = { x0: 40, x1: 180, y: 150, incline: 85, hinge: 110, seat: 10 }; // seat at its 10° notch: hips don't slide
 const SEAT = { x0: 40, x1: 110, y: 150 };
 const FEET = { near: leg([52, 177], 0, 1), far: leg([58, 177], 0, 1) };
 const DEPTH = [5, -2];
 const seated = (near, far = add(near, DEPTH), more = {}) => ({ face: -1, hip: [95, 137], lean: 5, upper: 5, head: 0, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) }, ...more });
 const held = (at, faint = false) => dumbbell(at, { deg: -15, scale: 0.7, faint });
 const up = overShoulder(seated([0, 0]));
-// at the top the head comes slightly through, forward of the arms (head turned a touch forward)
+// at the top the head moves forward a little once the dumbbells pass it, in front of the arms (head turned a touch forward)
 // and the soft lockout's elbow sits a touch back (bend +1) so the head shows in front of the arm
 const top = seated(up, add(up, [4, 0]), { head: 22, arms: { near: arm(up, 1), far: arm(add(up, [4, 0]), 1) } });
 const low = seated([80, 82]);
@@ -40,15 +42,16 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 85°, most upright. Dumbbells on thighs; one knee at a time kicks each to your shoulder, palms forward.',
+  setup: 'Back pad at 85°, seat at 10° so your hips don\'t slide. Dumbbells on thighs; one knee at a time kicks each to your shoulder.',
   depth: 'arms straight, the dumbbells over your shoulders',
-  up: 'press straight up to straight arms. Head neutral; at the top, head slightly through.',
+  up: 'press straight up to straight arms. Once the dumbbells pass your head, move your head forward a little.',
   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
   finish: 'Lower the dumbbells to your shoulders, then to your thighs, one at a time. Never drop them from overhead.',
+  tooHeavy: 'back arches off the pad: 2.5 lb lighter on the dial.',
   mistake: { fault: 'Back arches off the pad', fix: 'ribs down, glutes tight, back on pad', parts: ['back'] },
   supports: [SEAT],
   sources: [],
-  kit: () => bench(BENCH),
+  kit: () => benchSeat(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish'
     ? { near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) }
     : { near: held(j.near.wrist), far: held(j.far.wrist, true) }),
@@ -71,7 +74,7 @@ export default {
       pose: top,
       depthAt: { x0: 84, x1: 124, y: up[1] },
       ghost: 'start',
-      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 44] }, { word: 'Head a bit\nthrough', part: 'head', at: [124, 82] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 118] }],
+      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 44] }, { word: 'Head forward\na little', part: 'head', at: [112, 82] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 118] }],
       arrows: [{ a: [36, 98], b: [36, 50], label: 'up\n1 s', at: [46, 66] }],
       extra: lime(delts),
     },

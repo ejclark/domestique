@@ -355,7 +355,9 @@ test('no spotter: a bail flag draws the way out on the far card and the load rul
   const b = MOVES['db-bench'];
   const words = (P) => P.filter((p) => p.k === 'text' && p.at[1] > PIC).map((p) => (p.lead ?? '') + p.s).join(' ').replace(/\u00a0/g, ' ');
   assert.match(words(scene(b, 'bottom')), /Stuck\? lower to your chest, then roll up to sitting\./);
-  assert.match(words(scene(b, 'mistake')), /Too heavy\? stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step\./);
+  // a move with no tooHeavy of its own shows the shared load rule; the bench names its own sign (fix list r4)
+  assert.match(words(scene({ ...b, tooHeavy: undefined }, 'mistake')), /Too heavy\? stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step\./);
+  assert.match(words(scene(b, 'mistake')), /Too heavy\? elbows flare or the dumbbells wobble: 2\.5 lb lighter on the dial\./);
   assert.equal(safety(b, 'start'), '');
   assert.equal(safety(MOVES.ohp, farCard(MOVES.ohp)).slice(0, 6), 'Stuck?', 'a rep that starts low: on its Top card');
   assert.ok(scene(b, 'bottom').some((p) => p.lead === 'Stuck?' && p.lc === 'cyan') && scene(b, 'mistake').some((p) => p.lead === 'Too heavy?' && p.lc === 'amber'));

@@ -32,7 +32,7 @@
  *
  * Every mark is a figure.js primitive in a theme color.
  */
-import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, FLOOR, THICK } from './figure.js';
+import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, FLOOR, THICK } from './figure.js';
 import { fromAbove } from './figure-views.js';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
@@ -276,4 +276,56 @@ export function cupGrip(x, y, { label = 'cup the top' } = {}) {
   P.push({ k: 'line', pts: [[cx, y + 19], [cx - 5, y + 24], [cx, y + 29], [cx + 5, y + 24], [cx, y + 19]], w: 1.6, c: 'bg' });
   P.push({ k: 'text', at: [cx, y + 62], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
+}
+
+/**
+ * The REP bench with its seat tilted up at the front by seat degrees (the
+ * Nighthawk's seat notches are -15/0/10/20°; 10° keeps the hips from
+ * sliding on an incline or upright back pad). figure.js bench() draws the
+ * seat flat, so this swaps its seat block for a tilted one, pivoting at
+ * the hinge. seat 0 is exactly bench().
+ */
+export function benchSeat(opts) {
+  const { x0, y, incline = 0, hinge, seat = 0 } = opts;
+  const p = bench(opts);
+  if (!seat || !incline) return p;
+  const h = hinge ?? (x0 + opts.x1) / 2;
+  const rise = (h - x0) * Math.tan(rad(seat));
+  const i = p.findIndex((q) => q.k === 'rect' && q.y === y && q.x === x0);
+  p.splice(i, 1, { k: 'poly', pts: [[x0, y - rise], [h, y], [h, y + 8], [x0, y + 8 - rise]], c: 'panel', stroke: 'kit', sw: 2.6 });
+  return p;
+}
+
+/**
+ * Feet off the floor on purpose, listed as supports for the shared
+ * floating-foot check (like figure-legs.js hangs): the way in and out of a
+ * bench press lifts both knees so they push the dumbbells up or rock you
+ * up to sit. One spot under each foot of each given pose; every other
+ * card's feet still have to stand on the floor or the bench.
+ */
+export function feetUp(...poses) {
+  return poses.flatMap((pose) => ['near', 'far'].map((side) => {
+    const s = joints(pose)[side];
+    const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
+    const x = (s.heel[0] + s.toe[0]) / 2;
+    return { x0: x - 0.5, x1: x + 0.5, y: low }; // no hang flag: moves-legs.test.js keeps that for the leg attachment
+  }));
+}
+
+/**
+ * The EZ bar end-on with small plates and a spring clip on (two short
+ * handles off the sleeve, outside the plate): "Clips on" drawn, not only
+ * said.
+ */
+export function ezEndClipped(at, { faint = false } = {}) {
+  const c = faint ? 'far' : 'kit';
+  return [...ezEndLight(at, { faint }),
+    { k: 'line', pts: [add(at, [-2, -3]), add(at, [-7, -14])], w: 2.2, c },
+    { k: 'line', pts: [add(at, [2, -3]), add(at, [7, -14])], w: 2.2, c }];
+}
+
+/** Clips on the EZ bar seen from the front (ezFront at cx, cy, width w): a collar just outside each plate. */
+export function ezFrontClips(cx, cy, w) {
+  const h = w / 2;
+  return [-1, 1].map((s) => ({ k: 'rect', x: cx + s * h * 0.9 - 2, y: cy - 6, w: 4, h: 12, rx: 1.5, c: 'kit' }));
 }

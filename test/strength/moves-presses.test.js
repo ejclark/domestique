@@ -118,31 +118,43 @@ test('every press ends with straight arms over the shoulder joints, and has a Fi
   for (const id of ['skull-crusher', 'triceps']) assert.ok(cardsOf(MOVES[id]).includes('finish'), `${id}: a Finish card`);
 });
 
-test('round 3: bench and incline get in and out in two drawn steps; one default pad angle each', () => {
+test('round 4: bench and incline get in and out on full-size cards, bench settings in words, their own too-heavy sign', () => {
   for (const id of ['db-bench', 'incline-press']) {
     const m = MOVES[id];
-    const [sit, lie] = m.cards.setup.frames;
-    assert.match(sit.say, /on end on thighs/, `${id}: dumbbells standing on end on the thighs`);
-    const j = joints(lie.pose);
-    assert.ok(j.near.knee[1] < j.hip[1] - 25 && j.far.knee[1] < j.hip[1] - 25, `${id}: frame 2 has both knees up under the dumbbells`);
+    assert.ok(!m.cards.setup.frames, `${id}: the way in is one full-size picture, not two half-size frames`);
+    assert.equal(m.cards.setup.title, 'Get in');
+    const j = joints(m.cards.setup.pose);
+    assert.ok(j.near.knee[1] < j.hip[1] - 25 && j.far.knee[1] < j.hip[1] - 25, `${id}: lying back, both knees up under the dumbbells`);
+    const set = scene(m, 'setup');
+    assert.ok(set.some((p) => p.k === 'text' && p.s === '1') && set.some((p) => p.k === 'text' && p.s === 'sit'), `${id}: panel 1 shows sitting first`);
+    const f = joints(m.cards.finish.pose);
+    assert.ok(f.near.knee[1] < f.hip[1] - 25 && Math.abs(f.near.wrist[1] - f.shoulder[1]) < 30, `${id}: way out, dumbbells at the chest, knees up`);
     const fin = scene(m, 'finish');
     assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up') && fin.some((p) => p.k === 'text' && p.s === '2'), `${id}: the Finish card draws step 2, sitting up`);
     assert.ok(!fin.some((p) => p.c === 'lime'), `${id}: no lime on the way out`);
     const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
     assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
     assert.doesNotMatch(m.setup, /or 45°|one knee at a time/, `${id}: one default, the knees push both`);
+    assert.match(m.cards.start.say, /elbows about 45° from your sides/);
+    assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
+    assert.equal(m.tooHeavy, 'elbows flare or the dumbbells wobble: 2.5 lb lighter on the dial.');
   }
+  assert.match(MOVES['db-bench'].setup, /^Back pad and seat flat \(0°\)/);
   const pad = MOVES['incline-press'].kit().find((p) => p.k === 'cap');
   assert.ok(Math.abs((Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI - 30) < 3, 'the back pad is drawn at about 30°');
-  assert.match(MOVES['incline-press'].setup, /Back pad at 30°/);
+  assert.match(MOVES['incline-press'].setup, /^Back pad at 30°, seat at 10°/);
+  const seat = MOVES['incline-press'].kit().find((p) => p.k === 'poly');
+  assert.ok(seat && seat.pts[0][1] < seat.pts[1][1] - 8, 'the seat is drawn tilted up at the front (10°)');
 });
 
-test('round 3: seated press uses the most upright pad (85°), head neutral, head slightly through at the top', () => {
+test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /85°/);
+  assert.match(m.setup, /^Back pad at 85°, seat at 10°/);
+  assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter on the dial.');
   assert.doesNotMatch(m.setup, /75°/);
   assert.doesNotMatch(m.up, /biceps by your ears/);
-  assert.match(m.up, /head slightly through/);
+  assert.match(m.up, /move your head forward a little/);
+  assert.doesNotMatch(m.up, /slightly through/, 'plain words, not gym slang');
   const t = J('seated-ohp', 'top');
   assert.ok(t.head[0] < t.near.elbow[0] - 3, 'the head shows in front of the arm at the top');
   assert.ok(m.cards.start.cues.some((q) => /Head\nneutral/.test(q.word)));
