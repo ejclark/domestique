@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ae29dcb",
+    "at": "2026-12-19T18:05:43.402Z",
+    "run": "50521183619",
+    "note": "Measure a deploy-shot crop until it holds still. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "09f96e9",
     "at": "2026-12-19T18:05:26.925Z",
     "run": "50521099711",

@@ -1,0 +1,21 @@
+{
+  "before": "09f96e976426dab7aabbae4da542a409a6b407c3",
+  "after": "ae29dcb4dd0b19041f06897deaa5187f635be2a3",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "tools/deploy-shots/shots.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
