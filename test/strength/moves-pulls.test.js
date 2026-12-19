@@ -12,7 +12,7 @@ import { MOVES } from '../../src/strength/technique.js';
 import { scene, cardsOf, farCard, repCards, jointsOf } from '../../src/strength/card.js';
 import { joints, FLOOR } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
-import { PULL_MUSCLES, paint, topView } from '../../src/strength/figure-pulls.js';
+import { PULL_MUSCLES, paint, topView, PAD, ON_PAD } from '../../src/strength/figure-pulls.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const painted = Object.values(MOVES).filter((m) => m.paint);
@@ -48,6 +48,18 @@ test('rows: the arm hangs long at the bottom, and at the top the elbow is back b
     assert.equal(m.tempo.down, 2);
     assert.equal(m.tempo.up, 1);
   }
+});
+
+test('one-arm row: the dumbbell starts and ends on the floor under the working shoulder, picked up with the standing knee bent', () => {
+  const m = MOVES.row;
+  for (const c of ['setup', 'finish']) {
+    const j = joints(m.cards[c].pose);
+    assert.ok(j.near.wrist[1] > FLOOR - 14, `${c}: the dumbbell is down on the floor`);
+    assert.ok(Math.abs(j.near.wrist[0] - j.shoulder[0]) < 10, `${c}: under the shoulder`);
+    const t = joints(m.cards.start.pose);
+    assert.ok(j.hip[1] > t.hip[1] + 6, `${c}: the standing knee bends to get there, not a rounded reach`);
+  }
+  assert.match(m.setup, /back pad 0°/);
 });
 
 test('one-arm row: knee and hand on the bench, other foot flat on the floor, in every card', () => {
@@ -120,14 +132,11 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
   const et = joints(MOVES['ez-row'].cards.top.pose);
   const belly = et.hip[1] - (et.hip[1] - et.shoulder[1]) * 0.35;
   assert.ok(Math.abs(et.near.wrist[1] - belly) < 18 && et.near.wrist[0] < et.shoulder[0] - 8, 'ez-row top: the bar at the belly button, not the chest');
-  // getting in and out (fix list r3): the knees bend to take the bar off the bench end, then stand tall; Put it back reverses it
+  // getting in and out (fix list r4): the knees bend to take the bar off the end of the bench pad; Put it back reverses it
   const er = MOVES['ez-row'];
-  assert.equal(er.cards.setup.frames.length, 2, 'ez-row: two-step set-up');
-  const [pick, tall] = er.cards.setup.frames.map((f) => joints(f.pose));
-  assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up 1: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
-  assert.ok(kneeDeg(tall, tall.near) > 165 && tall.shoulder[1] < 55, 'ez-row set up 2: standing tall');
-  assert.ok(scene(er, 'finish').some((p) => p.k === 'rect' && p.w === 26), 'ez-row Put it back: the bar goes back on the bench end');
-  assert.match(er.setup, /once the one-arm and chest-supported rows feel solid/);
+  const pick = joints(er.cards.setup.pose);
+  assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
+  assert.match(er.setup, /^Later lift: start with the chest-supported row instead/);
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');
@@ -147,6 +156,14 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.match(m.finish, /lift the back foot/);
   assert.ok(!m.cards.bottom.behind, 'the foot-up version is off the Bottom card');
   assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'it has its own card');
+  // round 4: picked up and set down with bent knees, hips level drawn from above, its own too-heavy sign
+  for (const pose of [m.cards.finish.pose]) {
+    const j = joints(pose);
+    assert.ok(kneeDeg(j, j.near) < 120 && j.far.wrist[1] > FLOOR - 14, 'Finish: knees bent, the dumbbell down by the floor');
+  }
+  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
+  assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
+  assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter on the dial/);
 });
 
 test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {
@@ -221,6 +238,11 @@ test('rear-delt fly: the hinge from the side at set up, arms hang then open wide
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40, 'top: arms out wide');
   assert.ok(m.cards.mistake.pose.lean < 40 && m.cards.top.pose.lean > 60, 'the Don\'t card swings the chest up');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the hinge from the side on the Start card');
+  // round 4 (it replaces the face pull on Day B): off the floor and back down with bent knees, drawn
+  const put = joints(m.cards.finish.pose);
+  assert.ok(kneeDeg(put, put.near) < 120 && put.near.wrist[1] > FLOOR - 14, 'Finish: knees bent, dumbbells to the floor');
+  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
+  assert.match(m.cards.start.say, /1 more good rep/, 'a small lift: the small-lift effort rule');
 });
 
 test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, knees bend to get the bar on and off the bench', () => {
@@ -232,9 +254,15 @@ test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, kn
     assert.equal(m.tempo.down, 2, `${id}: lowers in 2 s like the others`);
     const put = joints(m.cards.finish.pose);
     assert.ok(kneeDeg(put, put.near) < 120, `${id}: the bar goes back with the knees bent`);
-    assert.ok(scene(m, 'finish').some((p) => p.k === 'rect' && p.w === 26), `${id}: onto the bench end`);
+    // the bar sits on the end of the REP bench's pad (fix list r4: never a post stand), close to the shins
+    assert.ok(scene(m, 'finish').some((p) => p.k === 'rect' && p.x === PAD.x0 && p.w === PAD.x1 - PAD.x0), `${id} finish: the bench pad`);
+    const w = joints(m.cards.finish.pose).near.wrist;
+    assert.ok(Math.abs(w[0] - ON_PAD[0]) < 3 && Math.abs(w[1] - ON_PAD[1]) < 3, `${id} finish: hands on the bar on the pad end`);
+    assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'clips on'), `${id}: the clips are drawn and named`);
+    assert.match(m.setup, /Clips on/);
+    assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && /^bar close$/i.test(p.s ?? '')), `${id}: says bar close where it lifts the bar`);
+    assert.match(m.tooHeavy, /one pair of plates lighter/);
   }
-  assert.ok(scene(MOVES['ez-rdl'], 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'ez-rdl set up: step 1 bends the knees');
   assert.ok(!/3 s/.test(MOVES['ez-rdl'].cards.start.say));
 });
 

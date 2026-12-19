@@ -9,7 +9,7 @@
  * the shoulders and arms for moves whose arms travel out to the sides,
  * which a side view can't show. Same primitives and colors as figure.js.
  */
-import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body } from './figure.js';
+import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -213,4 +213,71 @@ export function floorPick({ wrist = [117, 172], hip = [70, 142], lean = 62, head
     legs: { near: { ankle: [feet[0], 177], foot: 0, bend: -1 }, far: { ankle: [feet[1], 177], foot: 0, bend: -1 } },
     arms: { near: { wrist, bend: 1 }, far: { wrist: add(wrist, [-3, 0]), bend: 1 } },
   };
+}
+
+/**
+ * The EZ bar's own shelf at home: the REP bench's pad seen from the side,
+ * its near end at x 128, the bar laid across that end (end-on) at about
+ * knee height (fix list r4: the end of the bench pad, never a post stand).
+ */
+export const PAD = { x0: 128, x1: 198, y: 140 };
+export const ON_PAD = [136, 136];
+export const padEnd = () => bench(PAD);
+
+/**
+ * Taking the bar off the pad end (and putting it back): knees bend, hips
+ * back, chest up, back flat, the bar close to the shins, arms straight
+ * down to it. wrist sits just inside the bar's end so the plate shows.
+ */
+export function ezPick(wrist = [135, 135]) {
+  return {
+    hip: [80, 118], lean: 46, head: -10,
+    legs: { near: leg([100, 177], 0, -1), far: leg([96, 177], 0, -1) },
+    arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) },
+  };
+}
+
+/**
+ * The EZ bar from the front in a panel (top-left x, y; 80 x 74): hands on
+ * the outer angles, small plates, a clip outside each plate, and two lines
+ * of words under it ("clips on", then the grip). Fix list r4: the clips are
+ * drawn, not just written.
+ */
+export function ezClipsPanel(x, y, grip = 'outer angles') {
+  const w = 80;
+  const h = 74;
+  const cx = x + w / 2;
+  const cy = y + 30;
+  const bw = w - 10;
+  const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    { k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+    ...outerGrip(cx, cy, bw)];
+  for (const s of [-1, 1]) P.push({ k: 'rect', x: cx + s * (bw / 2) * 0.91 - 2, y: cy - 6, w: 4, h: 12, rx: 1, c: 'cyan' });
+  P.push({ k: 'text', at: [cx, y + 56], s: 'clips on', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [cx, y + 68], s: grip, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}
+
+/**
+ * Hips square, seen from above (top-left x, y; 56 x 50): the pelvis level
+ * across, both hip points facing the floor (bright, on a cyan level line),
+ * and the open hip it must not turn into (dim, rotated). For the
+ * single-leg RDL, where a side view can't show the hip opening (fix list r4).
+ */
+export function hipsFromAbove(x, y, { w = 56, h = 50, label = 'hips level' } = {}) {
+  const cx = x + w / 2;
+  const cy = y + 20;
+  const half = 15;
+  const bar = (deg, c) => {
+    const d = [Math.cos(rad(deg)) * half, Math.sin(rad(deg)) * half];
+    return [{ k: 'cap', a: sub([cx, cy], d), b: add([cx, cy], d), w: 9, c }, { k: 'circle', at: sub([cx, cy], d), r: 3.4, c: 'panel' }, { k: 'circle', at: add([cx, cy], d), r: 3.4, c: 'panel' }];
+  };
+  return [
+    { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    ...bar(-28, 'ghost'),
+    { k: 'line', pts: [[x + 5, cy], [x + w - 5, cy]], w: 1.6, c: 'cyan', dash: [3, 2.5] },
+    ...bar(0, 'body'),
+    { k: 'text', at: [cx, y + h - 15], s: 'from above', size: 8, c: 'sub', anchor: 'middle', weight: 700 },
+    { k: 'text', at: [cx, y + h - 5], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+  ];
 }
