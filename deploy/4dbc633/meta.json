@@ -1,21 +1,23 @@
 {
-  "before": "cfffd27ef6488c7e40e84ce384b8c219a9530d91",
-  "after": "3c28ad19a84a63c951a00f571ac3fcc66b1a1320",
-  "paths": 2,
+  "before": "1f839d37a9b1388ed3285df3b9c5017c8217b84c",
+  "after": "4dbc633002fd97dc1773d2690a7b53034552788e",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/words.test.js"
+      "test/acceptance/strength.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/page.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 12791,
-    "total": 12951
+    "screens": 24550,
+    "total": 24642
   },
   "skipped": [],
   "screens": [
@@ -23,15 +25,10 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 4551,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 292,
-        "x1": 1013,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "focus",
@@ -86,14 +83,20 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 12311,
+      "strong": 10378,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 698,
+        "y0": 650,
+        "x1": 903,
+        "y1": 923
+      }
     }
   ],
   "kept": [
-    "stopped-day:changed"
+    "stopped-day:changed",
+    "strength-day:changed"
   ]
 }
