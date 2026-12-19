@@ -124,3 +124,12 @@ test('fit key: when the taps claim more moving time than the ride had, the last 
   const msgs = decode(rideToFit({ samples, events: [{ t: START + 2000, type: 'lap', ms: 3000 }], movingMs: 2000 }));
   assert.deepEqual(msgs.filter(([g]) => g === 19).map(([, f]) => f.find(([k]) => k === 8)[2]), [3000, 0]);
 });
+
+test('fit key: a pause and resume become timer stop-all and start events, in order with the records', () => {
+  const samples = Array.from({ length: 6 }, (_, i) => ({ t: START + i * 1000, watts: 150 }));
+  const events = [{ t: START + 2000, type: 'pause' }, { t: START + 4000, type: 'resume' }, { t: START - 1000, type: 'pause' }, { t: START + 99000, type: 'resume' }];
+  const order = decode(rideToFit({ samples, events, movingMs: 4000 }))
+    .filter(([g]) => g === 20 || g === 21)
+    .map(([g, f]) => (g === 20 ? 'r' : f.find(([k]) => k === 1)[2] === 0 ? 'start' : 'stop'));
+  assert.deepEqual(order, ['start', 'r', 'r', 'stop', 'r', 'r', 'start', 'r', 'r', 'stop']);
+});

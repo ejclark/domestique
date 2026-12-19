@@ -156,7 +156,7 @@ function tick() {
   log.sample(now, { ...live, rr: rrSinceSample });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
-  stats.add({ t: now, ...live });
+  stats.add({ t: now, ...live, held: coach.paused });
   chart.push(live);
   const { phase, cue, dir } = coach.update(now, live);
   if (phase !== 'stopped') laps.add(live); // moving seconds only
@@ -259,6 +259,23 @@ function markLap() {
   $('lap').textContent = `Lap ${laps.done.length + 1}`;
 }
 
+/** Pause and Resume: the rider's own hold (coach.js); the workout, moving time and averages wait. */
+function togglePause() {
+  if (!riding) return;
+  const now = Date.now();
+  const line = coach.paused ? coach.resume(now) : coach.pause(now);
+  if (!line) return;
+  note(coach.paused ? 'pause' : 'resume', { text: line });
+  voice.say(line, 'step');
+  buzz('tick');
+  showPause();
+}
+function showPause() {
+  const btn = $('pause');
+  btn.textContent = coach.paused ? 'Resume' : 'Pause';
+  btn.setAttribute('aria-pressed', String(coach.paused));
+}
+
 /** Lab engine: a new best said as it happens (records.js), against saved bests (Simulate: pretend ones). */
 let records = new RecordWatch();
 function recordsEngine(s) {
@@ -307,6 +324,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   $('replay').disabled = true;
   log.storage = demo ? null : localStorage;
   coach.reset();
+  showPause();
   stats = new RideStats();
   resetHero();
   heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
@@ -527,6 +545,7 @@ async function main() {
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();
   $('lap').addEventListener('click', markLap);
+  $('pause').addEventListener('click', togglePause);
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));

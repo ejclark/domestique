@@ -121,3 +121,29 @@ test('Q: I weigh 165 lb and my FTP is 230. What is that per kilo, and what did t
   assert.equal(none.avgWkg, null);
   assert.doesNotMatch(summaryHtml(none), /W\/kg/);
 });
+
+test('Q: I hop off for two minutes mid-ride. If I tap Pause, do the workout, my moving time and averages wait, and does Resume pick up where I was?', async () => {
+  const { Coach } = await import('../src/coach.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const coach = new Coach({ mode: 'power', low: 200, high: 250 });
+  const stats = new RideStats();
+  const said = [];
+  const tick = (t, live) => {
+    const r = coach.update(t, live);
+    stats.add({ t, ...live, held: coach.paused });
+    if (r.cue) said.push(r.cue);
+    return r;
+  };
+  for (let t = 0; t <= 59000; t += 1000) tick(t, { watts: 220, hr: 150 });
+  said.push(coach.pause(60000));
+  // off the bike: the strap still reads, and a foot knocks the pedal around now and then
+  for (let t = 60000; t <= 179000; t += 1000) assert.equal(tick(t, { watts: t % 20000 ? 0 : 60, hr: 110 }).phase, 'stopped');
+  said.push(coach.resume(180000));
+  for (let t = 180000; t <= 239000; t += 1000) tick(t, { watts: 220, hr: 150 });
+  const snap = stats.snapshot();
+  assert.equal(snap.movingMs, 120000); // two minutes ridden, the two off don't count
+  assert.equal(snap.elapsedMs, 240000);
+  assert.equal(Math.round(snap.avgHr), 150); // the off-bike heart rate stays out of the average
+  assert.equal(coach.totals.stoppedMs, 120000);
+  assert.deepEqual(said, ['Paused. Tap Resume when you\u2019re back.', 'Resuming. Ease back in over the next half minute.']);
+});

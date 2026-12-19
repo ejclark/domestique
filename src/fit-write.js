@@ -184,7 +184,13 @@ export function rideToFit({ samples, events = [], movingMs = null }) {
   // records, with distance from speed (mph); the meters each record carries
   let meters = 0;
   const metersAt = [];
+  // the rider's pauses become timer stop and start events, in time order with the records
+  const holds = events.filter((e) => (e.type === 'pause' || e.type === 'resume') && e.t >= start && e.t <= end).sort((a, b) => a.t - b.t);
+  let h = 0;
   for (const s of samples) {
+    for (; h < holds.length && holds[h].t <= s.t; h++) {
+      w.write('event', { timestamp: fitTime(holds[h].t), event: EVENT.timer, eventType: holds[h].type === 'pause' ? EVENT_TYPE.stopAll : EVENT_TYPE.start });
+    }
     const ms = Number.isFinite(s.mph) ? s.mph * MPH_TO_MS : null;
     if (ms !== null) meters += ms;
     metersAt.push(meters);

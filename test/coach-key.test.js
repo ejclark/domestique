@@ -209,3 +209,27 @@ test('coach key: corrections round watts to 5 (at least 5) and say beat or beats
   assert.equal(correctionText('hr', 'below', 1), 'Push 1 beat.');
   assert.equal(correctionText('hr', 'above', 2), 'Ease 2 beats.');
 });
+
+test('coach key: pause and resume each say their line once, and resume eases in for exactly 30 s', () => {
+  const c = new Coach({ mode: 'power', low: 200, high: 250 });
+  ride(c, 0, 5000, { watts: 220 });
+  assert.match(c.pause(6000), /^Paused/);
+  assert.equal(c.pause(7000), null);
+  assert.deepEqual(ride(c, 8000, 20000, { watts: 300 }), []); // pedalling hard does not end a pause
+  assert.equal(c.phase, 'stopped');
+  assert.equal(c.totals.stops, 0); // a pause is not counted as a stop
+  assert.match(c.resume(21000), /^Resuming/);
+  assert.equal(c.resume(22000), null);
+  ride(c, 22000, 50000, { watts: 220 });
+  assert.equal(c.phase, 'ramping');
+  ride(c, 51000, 51000, { watts: 220 });
+  assert.equal(c.phase, 'rolling');
+  assert.equal(new Coach().resume(0), null);
+});
+
+test('coach key: no nudge right after resuming', () => {
+  const c = new Coach({ mode: 'power', low: 200, high: 250 });
+  c.pause(0);
+  c.resume(1000);
+  assert.deepEqual(ride(c, 2000, 31000, { watts: 150 }), []); // easing in: no corrections
+});

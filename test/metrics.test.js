@@ -56,3 +56,17 @@ test('ride-average left share counts pedaling seconds only', () => {
   st.add({ t: 2000, watts: 0, leftPct: 90 });
   assert.equal(st.snapshot().avgLeftPct, 50);
 });
+
+test('metrics: a held (paused) second runs the clock and counts nothing else', async () => {
+  const { RideStats } = await import('../src/metrics.js');
+  const s = new RideStats();
+  s.add({ t: 0, watts: 200, hr: 150, rpm: 90 });
+  s.add({ t: 1000, watts: 300, hr: 100, rpm: 60, held: true });
+  s.add({ t: 2000, watts: 200, hr: 150, rpm: 90 });
+  const snap = s.snapshot();
+  assert.equal(snap.elapsedMs, 3000);
+  assert.equal(snap.movingMs, 2000);
+  assert.equal(snap.avgHr, 150);
+  assert.equal(snap.avgWatts, 200);
+  assert.equal(snap.avgRpm, 90);
+});

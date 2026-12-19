@@ -54,6 +54,7 @@ export class Coach {
   /** Clear ride state (phase, timers, totals); the band stays. */
   reset() {
     this.phase = 'rolling';
+    this.paused = false; // the rider tapped Pause: held until they tap Resume, whatever the pedals do
     this.zone = null;
     this.lastNow = null;
     this.lowSince = null;
@@ -177,9 +178,47 @@ export class Coach {
     return { phase: this.phase, zone, cue: said, dir: said ? this.dir : null };
   }
 
+  /**
+   * The rider's own pause: everything holds until resume(), even if a foot
+   * knocks the pedals round (only a stop that the power shows can roll again
+   * by itself).
+   * @param {number} now ms
+   * @returns {string|null} what to say, or null if already paused
+   */
+  pause(now) {
+    if (this.paused) return null;
+    this.paused = true;
+    this.phase = 'stopped';
+    this.lowSince = null;
+    this.outSince = null;
+    this.corrected = false;
+    this.lastCueAt = now;
+    return 'Paused. Tap Resume when you\u2019re back.';
+  }
+
+  /**
+   * Back from a pause: ease in, as after a stop.
+   * @param {number} now ms
+   * @returns {string|null} what to say, or null if not paused
+   */
+  resume(now) {
+    if (!this.paused) return null;
+    this.paused = false;
+    this.phase = 'ramping';
+    this.rampUntil = now + this.opts.rampMs;
+    this.lowSince = null;
+    this.outSince = null;
+    this.lastCueAt = now;
+    return 'Resuming. Ease back in over the next half minute.';
+  }
+
   /** Stop/roll state machine. @returns {string|undefined} a cue on a change */
   stepPhase(now, { watts, mph, speedSource }) {
     const o = this.opts;
+    if (this.paused) {
+      this.phase = 'stopped';
+      return undefined;
+    }
     const coasting = speedSource === 'wheel' && mph > o.coastMph;
     if (this.phase === 'stopped') {
       if (watts !== null && watts >= o.rollWatts) {

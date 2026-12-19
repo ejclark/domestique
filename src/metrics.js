@@ -33,12 +33,14 @@ export class RideStats {
 
   /**
    * Add one sample.
-   * @param {{t: number, hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null}} s
+   * @param {{t: number, hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null, held?: boolean}} s
+   *   held: the rider paused; the clock runs, nothing else counts
    */
-  add({ t, hr = null, watts = null, rpm = null, leftPct = null }) {
+  add({ t, hr = null, watts = null, rpm = null, leftPct = null, held = false }) {
     const dt = this.lastT === null ? 1000 : Math.min(Math.max(t - this.lastT, 0), 5000);
     this.lastT = t;
     this.elapsedMs += dt;
+    if (held) return;
     const w = watts ?? 0;
     this.joules += (w * dt) / 1000;
     const moving = w >= MOVING_WATTS;
