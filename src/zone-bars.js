@@ -66,7 +66,7 @@ const mins = (ms) => `${Math.round(ms / 60000)} min`;
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null}} d
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, stepAvg = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null }) {
   const parts = [];
   const said = [];
   const rows = { power: 8, hr: 128 };
@@ -107,11 +107,6 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
       const c = X0 + barPos(m, band[m][1], anchor) * (X1 - X0);
       parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${by - 5} L${f1(a)},${by + bh + 5} M${f1(c)},${by - 5} L${f1(c)},${by + bh + 5} M${f1(a)},${by - 5} L${f1(c)},${by - 5} M${f1(a)},${by + bh + 5} L${f1(c)},${by + bh + 5}"/>`);
-    }
-    // the interval's average so far, a ring on the power bar (TrainerRoad's average dot): steady pacing lands it in the bracket
-    if (m === 'power' && Number.isFinite(stepAvg)) {
-      const ax = X0 + barPos(m, stepAvg, anchor) * (X1 - X0);
-      parts.push(`<circle class="zb-avg" cx="${f1(ax)}" cy="${by + bh / 2}" r="7"/>`);
     }
     if (v != null) {
       const x = X0 + barPos(m, v, anchor) * (X1 - X0);

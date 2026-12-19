@@ -272,7 +272,7 @@ export class TraceView {
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */
-  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, stepAvg = null }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false }) {
     const ahead = bandsAhead({ plan, coach });
     // a redraw for the same second (switching views) adds no history
     if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
@@ -286,7 +286,7 @@ export class TraceView {
     if (!this.el) return;
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift, stepAvg }).svg;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift }).svg;
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });

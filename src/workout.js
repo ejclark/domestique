@@ -292,13 +292,6 @@ export class Workout {
     }
   }
 
-  /** The current interval's average power so far, or null outside an interval. */
-  stepAvg() {
-    const step = this.plan?.current();
-    if (!step || step.kind !== 'work' || this.plan.done) return null;
-    return this.log?.avg(this.plan.idx).watts ?? null;
-  }
-
   /** A step just ended: an interval's average nudges the level. */
   finishStep(step) {
     if (step?.kind !== 'work') return;
@@ -310,7 +303,7 @@ export class Workout {
     // the interval's average, said with the next line, as TrainerRoad shows after each interval
     const v = stepVerdict('work', avg, band);
     const how = { ok: ', on target', under: ', under target', over: ', over target' }[v] ?? '';
-    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${this.gained ?? ''}`;
+    this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${(this.gained ?? '').replace(' That one', ' It')}`;
   }
 
   /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */
