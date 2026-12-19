@@ -19,9 +19,9 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing forward. Start light.',
+  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms forward. Pick a weight that leaves 2-3 reps in the tank.',
   depth: 'curl until the dumbbells reach your shoulders',
-  up: 'curl both arms together to your shoulders. Elbows stay close to your sides; the body stays still.',
+  up: 'curl both arms together to your shoulders. Elbows by your sides, wrists straight, body still.',
   down: 'lower slowly all the way, until your arms are straight. No bounce at the bottom.',
   mistake: { fault: 'Swinging with your back', fix: 'stand still; swinging? Go lighter', parts: ['back'] },
   supports: [],
@@ -54,6 +54,7 @@ export default {
       cues: [
         { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
         { word: 'Body\nstill', part: 'hips', at: [6, 140] },
+        { word: 'Wrists\nstraight', part: 'hands', at: [130, 140] },
       ],
       arrows: [{ a: [146, 118], b: [158, 66], bow: 16, label: 'up\n1 s', at: [166, 96] }],
       extra: lime,

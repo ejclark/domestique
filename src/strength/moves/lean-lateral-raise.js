@@ -2,7 +2,8 @@
  * Lean-away lateral raise, seen from the front: one hand holds a door
  * frame, the body leans away from it, the free arm raises out to the side.
  * The lean keeps the side delt working from the very bottom. The rep starts
- * at the bottom, arm hanging, with a light fixed dumbbell (3, 5 or 8 lb). Move file
+ * at the bottom, arm hanging, with a light fixed dumbbell (the start line
+ * owns the number). Move file
  * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
@@ -27,11 +28,11 @@ export default {
   starts: 'bottom',
   muscles: [], // side delt: drawn lime by figure-arms.js delt()
   tempo: { down: 2, up: 1 },
-  setup: 'Light dumbbell: 3, 5 or 8 lb. Stand side-on to a door frame, feet close to it, hold it at shoulder height and lean away.',
+  setup: 'Light fixed dumbbell: one that leaves 2-3 reps in the tank. Side-on to a door, hand on the frame at shoulder height, lean away.',
   depth: 'raise until your hand is level with your shoulder',
   up: 'lead with the elbow out to the side, pinky no higher than thumb; stop at shoulder height.',
   down: 'lower slowly until the arm hangs straight down again.',
-  perSide: 'Do all the reps on one arm, then turn around and switch.',
+  perSide: 'All reps on one side, then turn around and switch.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulder away from ear; shrugging? Go lighter', parts: [] }, // marked by the shrug arrow
   supports: [],
   sources: [],
@@ -49,7 +50,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arm hangs long, elbow unlocked a touch: keep that bend. Body leans away, still. All reps on one arm, then switch.',
+      say: 'Arm hangs long, elbow unlocked a touch: keep that bend. Body leans away, still. All reps on one side, then switch.',
       cues: [
         { word: 'Arm\nhangs', part: 'hands', at: [140, 126] },
         { word: 'Body\nstays still', part: 'hips', at: [6, 140] },
@@ -71,8 +72,8 @@ export default {
       pose: blend(top, bottom, 0.45),
       ghost: 'top',
       cues: [
-        { word: 'Slow, in\ncontrol', part: 'hands', at: [140, 140] },
         { word: 'Arm holding\nstays long', part: 'elbow', side: 'far', at: [6, 100] },
+        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
       ],
       arrows: [{ a: [190, 72], b: [178, 120], bow: -10, label: 'down\n2 s', at: [148, 100] }],
       extra: (j) => [...lime(j), ...FRONT],

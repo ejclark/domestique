@@ -2,7 +2,8 @@
  * Incline dumbbell curl: sitting back on the incline bench, arms hanging
  * straight down behind the body line, palms forward. The stretch at the
  * bottom is the point of the lift, so the elbows stay back. The rep starts
- * at the bottom, arms hanging. Move file
+ * at the bottom, arms hanging; the Finish card sits back up with the
+ * dumbbells on the thighs before standing (fix list r3: get out). Move file
  * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
@@ -31,10 +32,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 60°. Sit, dumbbells on thighs, lie back: head on the pad, feet flat, arms hanging, palms forward.',
+  setup: 'Back pad at 60°. Sit, dumbbells on thighs, lie back, head on the pad. Pick a weight that leaves 2-3 reps in the tank.',
   depth: 'curl until the dumbbells reach your shoulders',
   up: 'curl both arms together to your shoulders. The elbows keep pointing at the floor.',
   down: 'lower slowly all the way, until your arms hang straight with a stretch in the front of the arm.',
+  finish: 'Curl them up, then sit up with the dumbbells resting on your thighs. Then stand.',
   mistake: { fault: 'Elbows swing forward', fix: 'elbows point down; swinging? Go lighter', parts: ['elbow'] },
   supports: [],
   sources: [],
@@ -49,7 +51,7 @@ export default {
     },
     start: {
       pose: bottom,
-      say: 'Arms hanging straight down, a stretch in the front of the arm. Head and shoulders on the pad.',
+      say: 'Arms hanging straight down, palms forward, a stretch in the front of the arm. Head and shoulders on the pad.',
       cues: [
         { word: 'Arms hang\nstraight', part: 'hands', at: [128, 154] },
         { word: 'Shoulders\non the pad', part: 'shoulder', at: [122, 44] },
@@ -76,6 +78,14 @@ export default {
       ],
       arrows: [{ a: [186, 60], b: [186, 104], label: 'down\n2 s', at: [146, 78] }],
       extra: lime,
+    },
+    finish: {
+      title: 'Sit up',
+      pose: seated,
+      cues: [
+        { word: 'Dumbbells\non thighs', part: 'hands', at: [118, 150] },
+        { word: 'Sit up,\nthen stand', part: 'chest', at: [128, 60] },
+      ],
     },
     mistake: {
       // the upper arm swings forward off the body line, the shoulder lifts it
