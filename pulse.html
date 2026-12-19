@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Domestique · Pulse</title>
+  <!-- How the team ships, as a ride. Numbers from metrics/ci.jsonl (pulse.js);
+       tap any tile for the real number behind the analogy. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="theme.css">
+  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <style>
+    body { margin: 0 auto; max-width: 560px; padding: 14px; background: var(--bg); color: var(--text); font-family: var(--font-text); }
+    h1 { font: 700 24px var(--font-num); color: var(--strong); margin: 4px 0; }
+    #asof, .real { color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    details { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; }
+    summary { list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    .label { font-size: 14px; color: var(--muted); }
+    .big { display: block; font: 700 30px var(--font-num); color: var(--strong); margin: 2px 0; }
+    [data-state="on"] .big { color: var(--ok); }
+    [data-state="act"] .big { color: var(--warn); }
+    [data-state="plan"] .big { color: var(--accent); }
+    .real { margin: 6px 0 0; }
+    .wide { grid-column: 1 / -1; }
+    svg { width: 100%; height: auto; display: block; }
+    svg polyline { fill: none; stroke: var(--ok); stroke-width: 3; }
+    svg circle { fill: var(--ok); }
+    svg text { fill: var(--strong); font: 600 13px var(--font-num); }
+    svg .tick { fill: var(--muted); font-size: 12px; }
+    svg .axis { stroke: var(--track); }
+    a { color: var(--accent); }
+  </style>
+  <script type="module" src="pulse.js"></script>
+</head>
+<body>
+  <h1>Pulse</h1>
+  <p id="asof">Loading…</p>
+  <div class="tiles">
+    <details id="cadence"><summary><span class="label">Cadence · push to live</span><span class="big" id="cadence-big">–</span></summary><p class="real" id="cadence-real"></p></details>
+    <details id="power"><summary><span class="label">Power · shipped per hour</span><span class="big" id="power-big">–</span></summary><p class="real" id="power-real"></p></details>
+    <details id="z5"><summary><span class="label">Zone 5 · main red</span><span class="big" id="z5-big">–</span></summary><p class="real" id="z5-real"></p></details>
+    <details id="drops"><summary><span class="label">Chain drops · reverts</span><span class="big" id="drops-big">–</span></summary><p class="real" id="drops-real"></p></details>
+    <details class="wide" open><summary><span class="label">Power curve · best throughput</span></summary><div id="curve"></div><p class="real" id="curve-real"></p></details>
+  </div>
+  <p class="real">Raw rows: <a href="metrics/ci.jsonl">ci.jsonl</a> · how it works: docs/ship-safety.md · <a href="./">back to the app</a></p>
+</body>
+</html>
