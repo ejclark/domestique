@@ -19,7 +19,7 @@ export function weightText(step) {
 
 /**
  * The weight to start a lift at, as its Set up picture and the set
- * screen's demo say it: "Start: 25 lb each hand", "Start: lighter band"
+ * screen's demo say it: "Start: 25 lb each hand", "Start: medium band"
  * (bands by name, in plain words), "Start: bodyweight".
  */
 export function startText(step, kit = DEFAULT_KIT) {

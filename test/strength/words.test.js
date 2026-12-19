@@ -66,11 +66,11 @@ test('the ceiling ladder in words: range to 20, then 3 s lowering, then the hard
 test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side reps, slow lowering', () => {
   assert.equal(weightText({ load: 'ez', weight: 85 }), '85 lb total on the EZ bar');
   assert.equal(weightText({ load: 'plates', weight: 20 }), '20 lb of plates');
-  assert.equal(weightText({ load: 'band', weight: 2 }), 'heavier band');
+  assert.equal(weightText({ load: 'band', weight: 2 }), 'heavy band');
   const split = { kind: 'work', load: 'each', set: 1, of: 3, reps: 10, weight: 25, side: true, tempo: true };
   assert.equal(targetText(split), '10 reps each side × 25 lb each hand · lower over 3 s');
   assert.equal(setLine(split), 'Set 1 of 3, 10 reps each side at 25 pounds, 3 seconds down');
-  assert.equal(setLine({ ...split, load: 'band', weight: 1, side: false, tempo: false }), 'Set 1 of 3, 10 reps with the lighter band');
+  assert.equal(setLine({ ...split, load: 'band', weight: 1, side: false, tempo: false }), 'Set 1 of 3, 10 reps with the medium band');
 });
 
 test('wrap-up line', () => {

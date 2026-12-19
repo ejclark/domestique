@@ -323,7 +323,7 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   const { liftLine, techView, toText } = await import('../../src/strength/render.js');
   const { DEFAULT_KIT, EXERCISES } = await import('../../src/strength/library.js');
   assert.equal(startText({ load: 'each', weight: 25 }), 'Start: 25 lb each hand');
-  assert.equal(startText({ load: 'band', weight: 1 }), 'Start: lighter band');
+  assert.equal(startText({ load: 'band', weight: 1 }), 'Start: medium band');
   assert.equal(startText({ load: 'band', weight: 3 }), 'Start: both bands');
   assert.equal(startText({ load: 'body', weight: 0 }), 'Start: bodyweight');
   const said = (P) => P.filter((p) => p.k === 'text' && p.lead === 'Start:').map((p) => p.lead + p.s);
@@ -340,7 +340,7 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand', 'the plan\'s weight, the same one its line shows');
   assert.match(liftLine(it, DEFAULT_KIT).line, /25 lb each hand/);
   const band = Object.values(EXERCISES).find((e) => e.load === 'band');
-  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavier band');
+  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavy band');
   assert.match(toText(techView('db-bench', 'Start: 25 lb each hand')), /Under the Set up picture: Start: 25 lb each hand/);
 });
 

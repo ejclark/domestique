@@ -92,7 +92,8 @@ export const LIGHT_DB = [3, 5, 8];
 export const PLATES = [45, 25, 10, 5, 2.5];
 
 /** Band levels as the screen names them. */
-export const BANDS = ['no band', 'lighter band', 'heavier band', 'both bands'];
+// Eric's two Peloton bands (Dec 19): medium and heavy, named as printed on them.
+export const BANDS = ['no band', 'medium band', 'heavy band', 'both bands'];
 
 /**
  * The home kit, as the page's default. ezBar is an estimate: Olympic EZ bars
@@ -115,7 +116,7 @@ export const KIT_PIECES = [
   ['legext', 'Leg attachment: leg extension'],
   ['legcurl', 'Leg attachment: leg curl (if yours has it)'],
   ['preacher', 'Preacher pad (if you have it)'],
-  ['bands', 'Resistance bands (two)'],
+  ['bands', 'Resistance bands (medium and heavy)'],
 ];
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */

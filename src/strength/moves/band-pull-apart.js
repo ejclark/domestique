@@ -32,7 +32,7 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Lighter band, hands a bit wider than your shoulders, palms down. Stand tall, ribs down. Too hard? Widen your grip.',
+  setup: 'Medium band, hands a bit wider than your shoulders, palms down. Stand tall, ribs down. Too hard? Widen your grip.',
   depth: 'arms out in a T, the band touching your chest',
   up: 'pull the band apart, arms long, elbows soft, until it touches your chest. Squeeze your shoulder blades.',
   down: 'let your arms come back in front, slowly, the band still a little tight.',

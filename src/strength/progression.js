@@ -21,7 +21,7 @@
  *      version, or the EZ bar, which loads to about 195 lb), restoring load
  *      (harder-variant);
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
- * Bands climb lighter band → heavier → both before the ladder.
+ * Bands climb medium band → heavy → both before the ladder.
  */
 import { EXERCISES, RIR, nextWeight, startFor } from './library.js';
 
