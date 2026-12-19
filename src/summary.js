@@ -212,6 +212,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     hrAt: steadyHr(samples, ftp), // saved with the ride, so later rides can compare
     hrAtPower: null,
     ftp,
+    maxHr,
     relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
@@ -308,7 +309,10 @@ function hrMost(s, paced = false) {
   const total = h.reduce((a, b) => a + b, 0);
   if (!total || (s.power?.some(Boolean) && !paced)) return '';
   const i = h.indexOf(Math.max(...h));
-  return `<p class="sm-trained">Heart rate zones: mostly Z${i + 1}, ${Math.round(h[i] / 60)} of ${Math.round(total / 60)} min.</p>`;
+  const lo = Math.round(HR_ZONES[i].lo * s.maxHr);
+  const hi = Number.isFinite(HR_ZONES[i].hi) ? Math.round(HR_ZONES[i].hi * s.maxHr) : null;
+  const range = s.maxHr ? ` (${hi ? `${lo}–${hi}` : `${lo}+`} bpm)` : ''; // round 15: a band and a zone are different ranges
+  return `<p class="sm-trained">Heart rate zones: mostly Z${i + 1}${range}, ${Math.round(h[i] / 60)} of ${Math.round(total / 60)} min.</p>`;
 }
 
 /**
@@ -337,7 +341,7 @@ const TRUST_PROBLEMS = ['lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spik
 export function summaryParts(s) {
   const { recLine, more } = moreHtml(s);
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
-  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${s.baseline?.ftp.problem ? ', which may be set low' : ''}` : s.effort && s.effortBy === 'hr' ? ' · by heart rate' : '';
+  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? ' · by heart rate' : '';
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
   const head = `<p class="sm-head">${s.effort ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;

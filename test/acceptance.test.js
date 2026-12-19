@@ -726,7 +726,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const html = summaryHtml(strap);
   assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>load \d+ from heart rate · 60:00 moving<\/span>/);
   assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
-  assert.match(html, /<p class="sm-trained">Heart rate zones: mostly Z\d, 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
+  assert.match(html, /<p class="sm-trained">Heart rate zones: mostly Z\d \(\d+–\d+ bpm\), 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
   // under 20 minutes there is too little to call it
   assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
   // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
@@ -776,7 +776,7 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
     // what it trained, how the efforts went, whether to trust it: one short line each
     assert.match(top, /<p class="sm-trained">Trained, by power zones: VO2 max, 21 min in Z5\.<\/p>/);
-    assert.match(top, /^<p class="sm-purpose"><b>6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
+    assert.match(top, /^<p class="sm-purpose"><b>Pushing ride: 6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
     assert.doesNotMatch(top, /sm-efforts1/); // the headline says it once
     assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W \(plain average 168 W\)\.<\/p>/);
     // about seven numbers, none twice
@@ -860,7 +860,7 @@ test('Q (Eric, Dec 19: "it depends"): Was this ride productive for what it was m
   const lastRun = lastTime({ plan: '5 × 3 min VO2', intervals: done }, [{ at: Date.UTC(2026, 11, 12, 15), plan: '5 × 3 min VO2', intervals: done.map((w) => w - 5) }]);
   const wk = rideSummary({ ...base, free: false, planName: '5 × 3 min VO2', intervals: done, checks: done.map((watts) => ({ watts, band: [212, 240] })), lastRun });
   const wtop = summaryParts(wk).top;
-  assert.match(wtop, /4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring\./);
+  assert.match(wtop, /Workout: 4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring\./);
   assert.equal((wtop.match(/per interval than last time/g) ?? []).length, 1);
   assert.doesNotMatch(wtop, /sm-last1/);
 });
@@ -886,7 +886,7 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   const { top, more } = summaryParts(s);
   assert.match(top, /<b>Check the numbers:<\/b> Your FTP, the power you can hold for about an hour, is 200 W \(set Dec 3\) and looks low: you held 225 W for 20 minutes on Dec 19, which puts it nearer 214 W\. Your zones and how hard a ride counts come from FTP, so rides now read harder than they were\. You can raise it in Settings\./);
   assert.match(more, /Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm \(date not recorded\)\./);
-  assert.match(top, /% of FTP, which may be set low <span>/); // round 14: the headline number must not stand unqualified above its own warning
+  assert.match(top, /% of FTP, which may be set low \(about \d+% at 214 W\) <span>/); // round 14: the headline number must not stand unqualified above its own warning
   // with rides that fit, the top still says when FTP was set
   const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
   const okTop = summaryParts(ok).top;

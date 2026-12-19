@@ -78,8 +78,8 @@ function bandLine(kind, aim) {
   } else {
     const rest = others(most);
     headline = most === 'in'
-      ? `Held your ${band} band for ${share.in}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`
-      : `Mostly ${most} your ${band} band: ${share[most]}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`;
+      ? `Steady ride: held your ${band} band for ${share.in}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`
+      : `Steady ride: mostly ${most} your ${band} band, ${share[most]}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`;
   }
   return { headline, share: share.in };
 }
@@ -115,9 +115,10 @@ function curveLine(curve, effortSec, timeZone) {
   if (!best) return '';
   const len = sec < 60 ? `${sec} s` : `${sec / 60} min`;
   const when = dateOf(best.at, timeZone);
-  if (today > best.w) return `Your best ${len} today, ${today} W, beats your best ${len} in the last 6 weeks (${best.w} W, ${when}).`;
-  if (today === best.w) return `Your best ${len} today, ${today} W, matches your best ${len} in the last 6 weeks (${when}).`;
-  return `Your best ${len} today, ${today} W, is ${pct(today, best.w)}% of your best ${len} in the last 6 weeks (${when}).`;
+  const note = Math.abs(effortSec - sec) > 30 ? ` (the closest length your curve keeps)` : '';
+  if (today > best.w) return `Your best ${len}${note} today, ${today} W, beats your best ${len} in the last 6 weeks (${best.w} W, ${when}).`;
+  if (today === best.w) return `Your best ${len}${note} today, ${today} W, matches your best ${len} in the last 6 weeks (${when}).`;
+  return `Your best ${len}${note} today, ${today} W, is ${pct(today, best.w)}% of your best ${len} in the last 6 weeks (${when}).`;
 }
 
 /**
@@ -153,7 +154,7 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
       const d = lastRun.avgDiff;
       growth = `${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${dateOf(lastRun.at, timeZone)}).`;
     }
-    return { kind, headline: `${head}${tail}.`, growth };
+    return { kind, headline: `Workout: ${head.charAt(0).toLowerCase()}${head.slice(1)}${tail}.`, growth };
   }
 
   // push: a free ride with hard efforts
@@ -168,5 +169,5 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
     const d = effortW - prev.purpose.effortW;
     growth = d === 0 ? `Your efforts averaged the same as your last pushing ride (${dateOf(prev.at, timeZone)}).` : `Your efforts averaged ${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} than your last pushing ride (${dateOf(prev.at, timeZone)}).`;
   }
-  return { kind, headline: `${efforts.length} hard efforts of ${len}; ${f ?? 'they held steady, first to last'}.`, growth, effortW, effortSec };
+  return { kind, headline: `Pushing ride: ${efforts.length} hard efforts of ${len}; ${f ?? 'they held steady, first to last'}.`, growth, effortW, effortSec };
 }

@@ -34,18 +34,18 @@ test('easy ride: says whether heart rate stayed down, and against your own last 
 
 test('steady ride at threshold: time held in the band, by power or heart rate', () => {
   const p = ridePurpose({ aim: aim('hr', 173, 175, 58, 27, 5), maxHr: 190, ftp: 200 });
-  assert.equal(p.headline, 'Held your 173–175 bpm band for 64% of the ride; under it 30%, over it 6%.');
+  assert.equal(p.headline, 'Steady ride: held your 173–175 bpm band for 64% of the ride; under it 30%, over it 6%.');
   const w = ridePurpose({ aim: aim('power', 170, 190, 10, 30, 0), maxHr: 190, ftp: 200 });
-  assert.equal(w.headline, 'Mostly under your 170–190 W band: 75% of the ride; in it 25%.');
+  assert.equal(w.headline, 'Steady ride: mostly under your 170–190 W band, 75% of the ride; in it 25%.');
 });
 
 test('intervals: how many hit their target, and whether the last held up against the first', () => {
   const band = [212, 240];
   const p = ridePurpose({ checks: [226, 228, 224, 214, 200].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 5 }, timeZone: 'UTC' });
-  assert.equal(p.headline, '4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring.');
+  assert.equal(p.headline, 'Workout: 4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring.');
   assert.equal(p.growth, '5 W more per interval than last time (Dec 12).');
   const all = ridePurpose({ checks: [226, 228, 226].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200 });
-  assert.equal(all.headline, 'All 3 intervals on target, and they held steady first to last.');
+  assert.equal(all.headline, 'Workout: all 3 intervals on target, and they held steady first to last.');
 });
 
 test('pushing ride: holding up, and growth against your own last pushing ride of similar efforts', () => {
@@ -56,7 +56,7 @@ test('pushing ride: holding up, and growth against your own last pushing ride of
     { at: day + 3600000, purpose: { kind: 'push', effortW: 300, effortSec: 30 } }, // sprints: not comparable
   ];
   const p = ridePurpose({ aim: aim('power', 170, 190, 1, 0, 0), efforts, maxHr: 190, ftp: 200, past, timeZone: 'UTC' });
-  assert.equal(p.headline, '6 hard efforts of 4 min; the last was 8% under the first, a possible sign of tiring.');
+  assert.equal(p.headline, 'Pushing ride: 6 hard efforts of 4 min; the last was 8% under the first, a possible sign of tiring.');
   assert.equal(p.growth, 'Your efforts averaged 6 W more than your last pushing ride (Dec 12).');
   assert.equal(p.effortW, 231);
 });
@@ -81,8 +81,8 @@ test('easy and steady: every way the shares can fall, and growth up, down or the
   assert.equal(p(aim('hr', 120, 140, 10, 30, 0)).headline, 'Easier than your band: heart rate under your 120–140 bpm band for 75% of the ride, in it 25%.');
   assert.equal(p(aim('hr', 120, 140, 30, 30, 0)).headline, 'Easy ride: heart rate in your 120–140 bpm band for 50% of the ride, under it 50%.');
   assert.equal(p(aim('power', 110, 150, 60, 0, 0)).headline, 'Easy ride: power in your 110–150 W band for 100% of the ride.');
-  assert.equal(p(aim('hr', 173, 175, 20, 20, 20)).headline, 'Held your 173–175 bpm band for 34% of the ride; under it 33%, over it 33%.'); // shares add up to 100
-  assert.equal(p(aim('hr', 173, 175, 10, 10, 40)).headline, 'Mostly over your 173–175 bpm band: 66% of the ride; in it 17%, under it 17%.');
+  assert.equal(p(aim('hr', 173, 175, 20, 20, 20)).headline, 'Steady ride: held your 173–175 bpm band for 34% of the ride; under it 33%, over it 33%.'); // shares add up to 100
+  assert.equal(p(aim('hr', 173, 175, 10, 10, 40)).headline, 'Steady ride: mostly over your 173–175 bpm band, 66% of the ride; in it 17%, under it 17%.');
   const was = (share, mode = 'hr', kind = 'easy', at = day) => ({ at, purpose: { kind, mode, share } });
   assert.equal(p(aim('hr', 120, 140, 30, 0, 30), [was(72)]).growth, 'Down from 72% in band on Dec 12.');
   assert.equal(p(aim('hr', 120, 140, 30, 0, 30), [was(51)]).growth, 'The same share in band as on Dec 12.');
@@ -94,16 +94,16 @@ test('easy and steady: every way the shares can fall, and growth up, down or the
 test('intervals and efforts: a rise, a single interval, mixed lengths, and the same as last time', () => {
   const band = [212, 240];
   const one = ridePurpose({ checks: [{ watts: 226, band }], maxHr: 190, ftp: 200 });
-  assert.equal(one.headline, 'All 1 interval on target.');
+  assert.equal(one.headline, 'Workout: all 1 interval on target.');
   const up = ridePurpose({ checks: [214, 226].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 0 }, timeZone: 'UTC' });
-  assert.equal(up.headline, 'All 2 intervals on target; the last was 6% over the first.');
+  assert.equal(up.headline, 'Workout: all 2 intervals on target; the last was 6% over the first.');
   assert.equal(up.growth, 'The same per interval as last time (Dec 12).');
   const less = ridePurpose({ checks: [226, 220].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: -4 }, timeZone: 'UTC' });
-  assert.equal(less.headline, 'All 2 intervals on target; the last was 3% under the first, a possible sign of tiring.');
+  assert.equal(less.headline, 'Workout: all 2 intervals on target; the last was 3% under the first, a possible sign of tiring.');
   assert.equal(less.growth, '4 W less per interval than last time (Dec 12).');
   const mixed = [{ watts: 240, sec: 180 }, { watts: 230, sec: 300 }, { watts: 236, sec: 241 }];
   const m = ridePurpose({ efforts: mixed, maxHr: 190, ftp: 200, past: [{ at: day, purpose: { kind: 'push', effortW: 235, effortSec: 307 } }], timeZone: 'UTC' });
-  assert.equal(m.headline, '3 hard efforts of 3 to 5 min; they held steady, first to last.');
+  assert.equal(m.headline, 'Pushing ride: 3 hard efforts of 3 to 5 min; they held steady, first to last.');
   assert.equal(m.effortW, 235);
   assert.equal(m.effortSec, 240);
   assert.equal(m.growth, ''); // 307 s is more than a quarter longer than 240 s
@@ -121,13 +121,13 @@ test('pushing ride against your own power curve: today\'s best at the efforts\' 
   const now = day + 7 * 86400000;
   const rides = [{ at: day, bests: [{ sec: 180, w: 250 }, { sec: 600, w: 220 }] }, { at: day - 50 * 86400000, bests: [{ sec: 180, w: 300 }] }]; // 50 days back: outside 6 weeks
   const p = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 240 }], now }, timeZone: 'UTC' });
-  assert.equal(p.growth, 'Your best 3 min today, 240 W, is 96% of your best 3 min in the last 6 weeks (Dec 12).');
+  assert.equal(p.growth, 'Your best 3 min (the closest length your curve keeps) today, 240 W, is 96% of your best 3 min in the last 6 weeks (Dec 12).');
   const beat = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 260 }], now }, timeZone: 'UTC' });
-  assert.equal(beat.growth, 'Your best 3 min today, 260 W, beats your best 3 min in the last 6 weeks (250 W, Dec 12).');
+  assert.equal(beat.growth, 'Your best 3 min (the closest length your curve keeps) today, 260 W, beats your best 3 min in the last 6 weeks (250 W, Dec 12).');
   const none = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides: [], today: [{ sec: 180, w: 260 }], now }, past: [{ at: day, purpose: { kind: 'push', effortW: 225, effortSec: 240 } }], timeZone: 'UTC' });
   assert.equal(none.growth, 'Your efforts averaged 6 W more than your last pushing ride (Dec 12).'); // no curve yet: the last pushing ride
   const tie = ridePurpose({ efforts, maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 180, w: 250 }], now }, timeZone: 'UTC' });
-  assert.equal(tie.growth, 'Your best 3 min today, 250 W, matches your best 3 min in the last 6 weeks (Dec 12).');
+  assert.equal(tie.growth, 'Your best 3 min (the closest length your curve keeps) today, 250 W, matches your best 3 min in the last 6 weeks (Dec 12).');
   const ten = ridePurpose({ efforts: [{ watts: 210, sec: 720 }, { watts: 208, sec: 720 }], maxHr: 190, ftp: 200, curve: { rides, today: [{ sec: 600, w: 209 }], now }, timeZone: 'UTC' });
-  assert.equal(ten.growth, 'Your best 10 min today, 209 W, is 95% of your best 10 min in the last 6 weeks (Dec 12).');
+  assert.equal(ten.growth, 'Your best 10 min (the closest length your curve keeps) today, 209 W, is 95% of your best 10 min in the last 6 weeks (Dec 12).');
 });
