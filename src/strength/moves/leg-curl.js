@@ -11,7 +11,7 @@
  * the pad moves to its curl spot isn't on the maker's page, so it is drawn
  * generically.
  */
-import { bench, leg, arm, blend, add, sub, mul, unit, lerp2 } from '../figure.js';
+import { bench, leg, arm, blend, add, sub, mul, unit, lerp2, joints } from '../figure.js';
 import { lever, hangs, pivotMark } from '../figure-legs.js';
 
 const BENCH = { x0: 10, x1: 128, y: 140 }; // the knees sit just past its end
@@ -21,29 +21,27 @@ const prone = (near, far, more = {}) => ({ face: -1, hip: [96, 129], lean: -90, 
 const curled = prone(leg([138, 92], -40, 1), leg([142, 92], -40, 1));
 // legs long with a tiny bend (not locked), toes pulled toward the shins
 const straight = prone(leg([175, 132], 80, 1), leg([171, 132], 80, 1));
-// set-up step 1: standing at the end, hands on the pad, moving it to its curl spot
-const atEnd = (() => { const hip = Object.assign([154, 104], { stand: true }); return { face: -1, hip, lean: -60, head: 10, legs: { near: leg([162, 177], 180, -1), far: leg([166, 177], 180, -1) }, arms: { near: arm([141, 122], 1), far: arm([144, 121], 1) } }; })();
-// step 1 draws a shorter bench so the lifter standing at its end fits the small frame
-const SHORT = { x0: 20, x1: 106, y: 140 };
-const REST = { pivot: [115, 134], pad: [144, 126] }; // the lever while nobody lies on the bench
+// getting on (and off): kneeling on the bench, hands on the pad, knees near its end, the ankles under the roller
+const kneel = (() => { const hip = Object.assign([123, 94], { kneel: true }); return { face: -1, hip, lean: -76, head: 4, legs: { near: leg([161, 142], 30, 1), far: leg([157, 142], 30, 1) }, arms: { near: arm([75, 135], 1), far: arm([79, 135], 1) } }; })();
 // the pad sits on the back of the lower calf, just above the heel (not on the
 // Achilles tendon); the lever pivots at the knee
 const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.76), mul([d[1], -d[0]], 9)); };
 const pivot = (j) => add(j.near.knee, [0, 3]);
+const PIVOT = pivot(joints(straight));
 
 const cards = {
   setup: {
     pose: straight,
     frames: [
-      { pose: atEnd, say: 'Roller to curl spot, plate on each peg', arrows: [{ a: [160, 152], b: [154, 120], bow: 8 }] },
-      { pose: straight, say: 'Lie face down, knees just off the pad' },
+      { pose: kneel, say: 'Kneel, ankles under the roller' },
+      { pose: straight, say: 'Lie down, knees just off the pad' },
     ],
   },
   start: {
     pose: straight,
-    say: 'Knees in line with the pivot. Hold the bench, hips and belly pressed into the pad.',
-    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [70, 88] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [118, 48] }, { word: 'Toes to\nshins', part: 'foot', at: [148, 160] }],
-    extra: (j) => pivotMark(pivot(j), 'pivot', [56, 170]),
+    say: 'Knees in line with the pivot. Hold the front of the pad (or the bench legs), hips and belly pressed into the pad.',
+    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [70, 88] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [118, 48] }, { word: 'Toes to\nshins', part: 'foot', at: [146, 88] }],
+    extra: (j) => pivotMark(pivot(j), 'pivot', [140, 162]),
   },
   top: {
     pose: curled,
@@ -58,13 +56,11 @@ const cards = {
     arrows: [{ a: [160, 56], b: [188, 106], bow: -14, label: 'down\n2 s', at: [194, 132], anchor: 'end' }],
   },
   finish: {
-    pose: straight,
+    // the way off is the way on, backwards: push up to kneeling, ankles out from under the roller, one foot down
+    pose: kneel,
     title: 'Get off',
-    cues: [{ word: 'Plates\nresting', part: 'shin', at: [118, 44] }, { word: 'Feet down\nto the floor', part: 'foot', at: [70, 168] }],
-    arrows: [
-      { a: [60, 104], b: [120, 104], label: 'slide back', at: [56, 96] },
-      { a: [186, 146], b: [186, 172], label: '', at: [0, 0] },
-    ],
+    cues: [{ word: 'Push up\nto kneeling', part: 'hands', at: [8, 44] }, { word: 'One foot\ndown', part: 'foot', at: [140, 50] }],
+    arrows: [{ a: [176, 150], b: [176, 176], label: '', at: [0, 0] }],
   },
   mistake: {
     // hips pike up off the pad to swing the heels in
@@ -78,18 +74,17 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Pads flat (0°). Roller to its curl spot: on the backs of your lower legs, just above the heels. Plate on each peg, clips on.',
+  setup: 'Pads flat (0°). Roller to its curl spot, just above your heels. Plate on each peg, clips on. Kneel, then lie down.',
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',
-  finish: 'After the last rep, lower until the plates rest. Push up on your hands and slide back off the end until your feet reach the floor.',
-  tooHeavy: 'your hips lift off the pad: fewer plates on the pegs.',
-  mistake: { fault: 'Hips lift off the pad', fix: 'hips down; still lift? fewer plates', parts: ['hips'] },
+  finish: 'Stop while you could still do 2-3 more good reps. Lower until the plates rest, push up to kneeling, step one foot down.',
+  tooHeavy: 'your hips lift off the pad: take the plates off and use the attachment alone.',
+  mistake: { fault: 'Hips lift off the pad', fix: 'hips and belly pressed into the pad', parts: ['hips'] },
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
-  kit: (j) => (j.hip.stand
-    ? [...bench(SHORT), ...lever({ ...REST, post: [SHORT.x1 - 2, 172], both: true })]
-    : [...bench(BENCH), ...lever({ pivot: pivot(j), pad: pad(j.near), post: [BENCH.x1 - 2, 172], both: true })]),
+  // kneeling, the lever pivots where the lying knee will be; lying, at the knee itself
+  kit: (j) => [...bench(BENCH), ...lever({ pivot: j.hip.kneel ? PIVOT : pivot(j), pad: pad(j.near), post: [BENCH.x1 - 2, 172], both: true })],
   hold: () => ({ near: [], far: [] }),
   cards,
 };

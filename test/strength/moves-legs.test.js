@@ -214,7 +214,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match(MOVES[id].setup, /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
-    assert.match(m.setup, /Back pad 85°.*seat flat \(0°\)/);
+    assert.match(m.setup, /Back pad all the way up \(85°\), seat flat\. Before you sit, roller just above your ankles/);
     // getting in is drawn: a plate going onto a peg, then shins under the roller
     assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
     // the roller note's leader ends on the roller, not on the pivot
@@ -222,7 +222,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     const leader = scene(m, 'start').filter((p) => p.k === 'line' && p.c === 'sub').at(-1);
     assert.ok(roller && leader && Math.hypot(leader.pts[1][0] - roller.at[0], leader.pts[1][1] - roller.at[1]) < 9, 'roller note points at the roller');
   }
-  if (has('leg-curl')) assert.match(MOVES['leg-curl'].setup, /Roller to its curl spot: on the backs of your lower legs, just above the heels/);
+  if (has('leg-curl')) assert.match(MOVES['leg-curl'].setup, /Roller to its curl spot, just above your heels/);
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
     const cues = Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word);
@@ -250,5 +250,34 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     assert.ok(!(m.cards.mistake.extra?.() ?? []).some((p) => p.k === 'text' && /caves|too far/.test(p.s)), 'one fault on the Don\'t card');
     assert.match(m.up, /feet together, then do the next rep/);
     assert.match(m.setup, /Start with no weights/);
+  }
+});
+
+test('round 5 legs: exact lighter step, effort rule, getting on the leg attachment drawn', () => {
+  const LEGS = ['leg-extension', 'leg-curl'].filter(has);
+  // one effort rule everywhere: stop with 2-3 good reps left (said where the set ends)
+  for (const id of LEGS) assert.match(MOVES[id].finish, /^Stop while you could still do 2-3 more good reps\./, `${id}: effort rule`);
+  for (const id of ['leg-extension', 'leg-curl'].filter(has)) {
+    const m = MOVES[id];
+    // the first session starts at 5 lb a peg, so the step down is the attachment alone
+    assert.match(m.tooHeavy, /take the plates off and use the attachment alone/, `${id}: exact lighter step`);
+  }
+  if (has('leg-extension')) {
+    const m = MOVES['leg-extension'];
+    assert.match(m.cards.start.say, /side handles \(or the seat edges\)/);
+    // loading: knees bent, the plate close (hands no farther out than the knees reach)
+    const j = joints(m.cards.setup.frames[0].pose);
+    assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) < 120, 'knees bent to load the peg');
+    assert.ok(Math.abs(j.near.wrist[0] - j.near.knee[0]) < 16, 'the plate held close, in front of the knees');
+  }
+  if (has('leg-curl')) {
+    const m = MOVES['leg-curl'];
+    const [kneel, lie] = m.cards.setup.frames;
+    assert.match(kneel.say, /Kneel, ankles under the roller/);
+    assert.match(lie.say, /Lie down/);
+    const k = joints(kneel.pose);
+    assert.ok(Math.abs(k.near.knee[1] - 134) < 3 && k.near.knee[0] < 128, 'kneeling: the knee on the bench, near its end');
+    assert.deepEqual(m.cards.finish.pose, kneel.pose, 'the way off is the way on, backwards');
+    assert.match(m.cards.start.say, /front of the pad \(or the bench legs\)/);
   }
 });

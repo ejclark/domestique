@@ -31,21 +31,22 @@ const REST = { pivot: [121 + SHIFT, 132], pad: [127 + SHIFT, 163], side: -1 };
 /** The lever at rest with its near peg bare (the plate is going on) and the far peg already loaded, dim. */
 const bare = (r) => { const pg = pegAt(r); const mid = lerp2(r.pivot, r.pad, 0.5); return [{ k: 'circle', at: add(pg, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: 3.2 }, { k: 'line', pts: [mid, add(pg, [4, -1])], w: 3, c: 'kit' }]; };
 // set-up step 1: standing beside the attachment, sliding a plate onto the near peg
-const loading = (() => { const hip = Object.assign([150, 100], { stand: true }); return { face: -1, hip, lean: -16, head: 10, legs: { near: leg([146, 177], 180, 1), far: leg([152, 177], 180, 1) }, arms: { near: arm([124, 104], 1), far: arm([127, 103], 1) } }; })();
-const PLATE_IN_HAND = (j) => add(j.near.wrist, [-12, 0]); // held by its rim, out in front of the hands
+// knees bent, back flat, the plate held close in front of the knees at the peg's height (no reaching out with a straight back)
+const loading = (() => { const hip = Object.assign([150, 124], { stand: true }); return { face: -1, hip, lean: -45, head: 22, legs: { near: leg([140, 177], 180, 1), far: leg([146, 177], 180, 1) }, arms: { near: arm([106, 141], 1), far: arm([109, 140], 1) } }; })();
+const PLATE_IN_HAND = (j) => add(j.near.wrist, [-9, 2]); // held by its rim, close in front of the hands
 
 const cards = {
   setup: {
     pose: low,
     frames: [
-      { pose: loading, say: 'Plate on each peg, clip on', arrows: [{ a: [110, 120], b: [99, 136], bow: 0 }] },
-      { pose: low, say: 'Sit, slide shins under roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },
+      { pose: loading, say: 'Knees bent, plate on each peg', arrows: [{ a: [76, 110], b: [90, 130], bow: 0 }] },
+      { pose: low, say: 'Sit, shins under the roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },
     ],
   },
   start: {
     pose: low,
-    say: 'Knees in line with the pivot. Sit tall against the pad, hold the handles, knees bent about 90°, plates just lifted.',
-    cues: [{ word: 'Knee in line\nwith pivot', part: 'knee', at: [100, 44] }, { word: 'Hold the\nhandles', part: 'hands', at: [6, 150] }],
+    say: 'Grip the side handles (or the seat edges). Sit tall against the pad, knees bent about 90°, in line with the pivot.',
+    cues: [{ word: 'Knee in line\nwith pivot', part: 'knee', at: [100, 44] }, { word: 'Grip the\nhandles', part: 'hands', at: [6, 150] }],
     // the roller rides on the lower shin, just above the ankle (a kit note on the roller itself)
     extra: (j) => [...pivotMark(pivot(j), 'pivot', [138, 120]), ...kitNote([196, 156], ['roller just', 'above ankle'], add(pad(j.near), [6, 0]), { anchor: 'end' })],
   },
@@ -79,13 +80,13 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad 85° (most upright), seat flat (0°). A plate on each peg, clips on. Knees at the seat edge, in line with the pivot.',
+  setup: 'Back pad all the way up (85°), seat flat. Before you sit, roller just above your ankles. Plate on each peg, clips on.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',
-  finish: 'After the last rep, lower until the plates rest. Slide your feet back out from under the roller, then stand up.',
-  tooHeavy: 'your hips lift or the weight swings: fewer plates on the pegs.',
-  mistake: { fault: 'Hips lift, weight swings', fix: 'hold the handles; lifts? fewer plates', parts: ['hips'] },
+  finish: 'Stop while you could still do 2-3 more good reps. Lower until the plates rest, slide your feet out, stand up.',
+  tooHeavy: 'your hips lift or the weight swings: take the plates off and use the attachment alone.',
+  mistake: { fault: 'Hips lift, weight swings', fix: 'grip the handles, hips on the seat', parts: ['hips'] },
   supports: [SEAT, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   kit: (j) => (j.hip.stand
