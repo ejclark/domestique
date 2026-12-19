@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a50b429",
+    "at": "2026-12-19T23:24:47.219Z",
+    "run": "50553373927",
+    "note": "Spell out the stuck-rep way out for presses. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "cf2172e",
     "at": "2026-12-19T23:23:17.828Z",
     "run": "50553259394",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:48:59.858Z",
     "run": "50549922659",
     "note": "Log the security-privacy review of 65867f4's spark rows. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "65867f4",
-    "at": "2026-12-19T22:48:44.940Z",
-    "run": "50549827309",
-    "note": "Give the reverse lunge one fault, a way out and feet-together reps; Log three sparks from the legs round 4 pictures; Grip the band's tube, handles hanging; face pull anchored at face height. Look at screens: stopped."
   }
 ]
