@@ -17,6 +17,8 @@ const plank = (deg, more = {}) => {
 };
 
 const top = plank(70.7);
+/** Set-up step 1: on all fours, knees under the hips, hands under the shoulders. */
+const fours = { hip: [80, 134], lean: 75, head: -4, legs: { near: leg([40, 176], 180, -1), far: leg([44, 176], 180, -1) }, arms: { near: arm([128, 176], 1), far: arm([132, 174], 1) } };
 const low = plank(85.3);
 
 export default {
@@ -24,21 +26,19 @@ export default {
   short: 'Push-up',
   muscles: ['chest', 'triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Hands flat on the floor, a bit wider than your shoulders. Step your feet back onto your toes. Body in one straight line.',
+  setup: 'On all fours, hands a bit wider than your shoulders. Step back onto your toes, body in one line. Too hard? Do them on your knees.',
   depth: 'chest about a fist above the floor, body still straight',
   up: 'push the floor away until your arms are straight. Hips rise with your chest.',
-  mistake: { fault: 'Hips sag to the floor', fix: 'squeeze glutes, brace your belly', parts: ['hips'] },
+  mistake: { fault: 'Hips sag to the floor', fix: 'glutes tight; hips sag? drop to knees', parts: ['hips'] },
   supports: [],
   sources: [],
   kit: () => [],
   hold: () => ({ near: [], far: [] }),
   cards: {
     setup: {
-      pose: top,
-      cues: [
-        { word: 'Hands under\nshoulders', part: 'hands', at: [118, 62] },
-        { word: 'One straight\nline', part: 'hips', at: [8, 72] },
-        { word: 'On your\ntoes', part: 'foot', at: [8, 122] },
+      frames: [
+        { pose: fours, say: 'Hands under shoulders, knees down' },
+        { pose: top, say: 'Step back onto toes, one line' },
       ],
     },
     start: {

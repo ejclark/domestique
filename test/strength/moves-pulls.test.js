@@ -145,7 +145,8 @@ test('push-up: one straight line head to heels at the top and bottom, hands unde
     const h = [j.hip[0] - a[0], j.hip[1] - a[1]];
     return (d[0] * h[1] - d[1] * h[0]) / Math.hypot(...d);
   };
-  for (const c of ['setup', 'start', 'bottom', 'up']) assert.ok(Math.abs(off(joints(m.cards[c].pose))) < 2, `${c}: straight line`);
+  for (const c of ['setup', 'start', 'bottom', 'up']) assert.ok(Math.abs(off(joints(m.cards[c].pose ?? m.cards[c].frames.at(-1).pose))) < 2, `${c}: straight line`);
+  assert.equal(m.cards.setup.frames.length, 2, 'two-step set-up: on all fours, then step back');
   const t = joints(m.cards.start.pose);
   assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) < 4 && t.near.wrist[1] > FLOOR - 8, 'hands on the floor under the shoulders');
   const b = joints(m.cards.bottom.pose);

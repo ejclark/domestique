@@ -10,11 +10,13 @@
 import { leg, arm, add } from '../figure.js';
 import { dbEnd, miniSide } from '../figure-pulls.js';
 
-const LEGS = { near: leg([101, 177], 0, -1), far: leg([62, 167], 50, -1) }; // far foot: toes down, heel up
-const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: LEGS, arms: { near: arm(add(wrist, [-4, -2]), 1), far: arm(wrist, 1) } });
+// the kickstand: the back foot's toes stay lightly down (heel up) and slide back as the hips hinge,
+// so the back leg stays nearly straight, never a bent lunge leg under the body
+const legs = (back) => ({ near: leg([101, 177], 0, -1), far: leg(back, 50, -1) });
+const pose = (hip, lean, wrist, back, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: legs(back), arms: { near: arm(add(wrist, [-4, -2]), 1), far: arm(wrist, 1) } });
 
-const start = pose([97, 100], 2, [106, 106]);
-const bottom = pose([64, 108], 72, [106, 147], { head: -2 }); // neck long: eyes on the floor a few feet ahead
+const start = pose([99, 97.7], 2, [108, 103], [65, 167]);
+const bottom = pose([81, 105], 72, [110, 140], [38, 167], { head: -2 }); // standing shin near vertical; neck long, eyes on the floor ahead
 // the next level, drawn small on its own card: the back leg lifts in line with the back
 const lifted = { hip: [84, 108], lean: 72, head: -2, legs: { near: leg([121, 177], 0, -1), far: leg([8, 132.7], 95, 1) },
   arms: { near: arm([126, 144], 1), far: arm([130, 146], 1) } };
@@ -25,12 +27,12 @@ export default {
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },
-  setup: 'Dumbbell in the hand opposite the standing leg. Other foot a half step back, toes just touching. Standing knee soft.',
-  depth: 'dumbbell just below the knee, or until the back of the standing thigh stretches, back flat',
+  setup: 'Dumbbell in the hand opposite the standing leg (the front leg). Other foot a half step back, toes just touching. Front knee soft.',
+  depth: 'stop at a strong thigh stretch or before your back rounds, even above the knee',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
   perSide: 'Do all the reps on one leg, then switch legs and hands.',
   finish: 'Stand tall, then switch legs and hands. Once balance is easy, lift the back foot off the floor, in line with your back.',
-  mistake: { fault: 'Back rounds to reach down', fix: 'chest proud, stop higher', parts: ['back'] },
+  mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -40,7 +42,7 @@ export default {
     setup: {
       pose: start,
       cues: [
-        { word: 'Weight in\nother hand', part: 'hands', side: 'far', at: [128, 92] },
+        { word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] },
         { word: 'Toes just\ntouch', part: 'foot', side: 'far', at: [8, 128] },
         { word: 'Knee soft', part: 'knee', at: [128, 140] },
       ],
@@ -55,13 +57,13 @@ export default {
       pose: bottom,
       depthAt: { x0: 90, x1: 134, y: 147 },
       cues: [
-        { word: 'Flat back,\nneck long', part: 'back', at: [30, 48] },
-        { word: 'Knee still\nsoft', part: 'knee', at: [132, 112] },
-        { word: 'Dumbbell\nnear the leg', part: 'hands', side: 'far', at: [126, 172] },
+        { word: 'Flat back,\nneck long', part: 'back', at: [30, 44] },
+        { word: 'Hips square,\nboth face down', part: 'hips', at: [100, 160] },
+        { word: 'Back leg\nlong', part: 'knee', side: 'far', at: [8, 108] },
       ],
     },
     up: {
-      pose: pose([86, 101], 32, [108, 112], { head: -6 }),
+      pose: pose([88, 101.5], 32, [109, 114], [50, 167], { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglute', part: 'glutes', at: [8, 120] }, { word: 'Stand tall', part: 'shoulder', at: [8, 52] }],
       arrows: [
@@ -79,7 +81,7 @@ export default {
       extra: () => miniSide(lifted, 118, 34, 78, 84, { label: 'later: foot up', src: [0, 60, 150, 182], more: (j) => dbEnd(add(j.far.wrist, [1, 1]), { faint: true }) }),
     },
     mistake: {
-      pose: pose([86, 108], 52, [116, 150], { upper: 106, head: 26 }),
+      pose: pose([86, 108], 52, [116, 150], [46, 167], { upper: 106, head: 26 }),
     },
   },
 };
