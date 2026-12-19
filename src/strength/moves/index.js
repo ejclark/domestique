@@ -4,6 +4,8 @@
  * docs/strength-moves.md) and add its line here; on a rebase conflict keep
  * both lines. Look moves up by lift id with technique.js moveFor().
  */
+export { default as csRow } from './cs-row.js';
 export { default as dbBench } from './db-bench.js';
 export { default as ezRdl } from './ez-rdl.js';
 export { default as rfeSplitSquat } from './rfe-split-squat.js';
+export { default as row } from './row.js';
