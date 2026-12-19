@@ -30,6 +30,7 @@ import { setupPreflight } from './preflight.js';
 import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
 import { TraceView } from './trace.js';
+import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -113,21 +114,31 @@ function render() {
 const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
-/** One second of the ride: log, metrics, coach, chart, panels. */
-/**
- * Heart-rate drift as a cue, provisional (Eric, Dec 19: coaching must rest on sources).
- * Aerobic decoupling (Pw:HR, Friel) is read over a long steady effort, so the cue
- * speaks only on a ride with no plan (intervals make heart rate rise by design)
- * and after 20 moving minutes. Data still shows the number from 10 minutes.
- * A research thread is checking this rule; tighten or drop it on its findings.
- */
-function driftCue() {
-  // coaching waits (Eric, Dec 19: we're still finding the format that tells the ride's story), so this tip lives in Lab
-  if (workout.plan || document.body.dataset.labDrift !== 'on') return null;
-  const snap = stats.snapshot();
-  return snap.movingMs >= 20 * 60 * 1000 ? stats.drift() : null;
-}
+/** Lab experiments the ride state reads each second. */
+const LAB_IDS = ['drift', 'ghost'];
 
+/**
+ * Surfaces drawn from the one ride state (ride-state.js), in order. A new
+ * feature that shows something adds itself here and reads only the state.
+ */
+const surfaces = new Surfaces()
+  .add('step card', (s) => renderInstructions(coach, s.plan))
+  .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
+  .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost }))
+  .add('ride panel', (s) => renderRide(s.snap, s.inBand, 'ride', coach.totals))
+  .add('fatigue panel', (s) => renderFatigue(s.snap))
+  .add('tile colours', (s) => colorTiles(s.mode, s.zone, s.phase))
+  .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
+  .add('effort', (s) => showEffort(s.zone))
+  .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
+  .add('10-minute chart', () => chart.draw());
+
+/**
+ * One second of the ride: sources are logged, the engines (coach, workout)
+ * step, then one ride state is built and every surface draws from it.
+ */
 function tick() {
   const now = Date.now();
   log.sample(now, { ...live, rr: rrSinceSample });
@@ -139,25 +150,21 @@ function tick() {
   workout.tick({ now, live, phase });
   const v = coach.mode === 'hr' ? live.hr : live.watts;
   coach.settling = coach.isSettling(now, phase === 'stopped' ? null : coach.zoneOf(v), v); // against a step change's new band
-  const zone = phase === 'stopped' ? null : coach.settling ? 'settling' : coach.zoneOf(v); // what every output shows
-  renderInstructions(coach, workout.plan);
-  renderDialTarget(coach, workout.plan, live);
-  trace.update({ live, coach, plan: workout.plan, now, drift: driftCue(), ghost: document.body.dataset.labGhost === 'on' ? workout.ghost() : null });
+  const lab = labFlags(document.body.dataset, LAB_IDS);
+  const state = rideState({
+    now, live, phase, cue, mode: coach.mode, plan: workout.plan,
+    zone: shownZone(phase, coach.settling, coach.zoneOf(v)),
+    snap: stats.snapshot(), lab, ghost: lab.ghost ? workout.ghost() : null,
+    breaths: breath.rate(now), inBand: inBandPct(),
+  });
   if (cue) {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
   }
-  const snap = stats.snapshot();
-  renderRide(snap, inBandPct(), 'ride', coach.totals);
-  renderFatigue(snap);
-  colorTiles(coach.mode, zone, phase);
-  renderCoachBar(coach, zone, phase, true);
-  showEffort(zone);
-  renderHero({ live, snap, coach, breaths: breath.rate(now), now });
-  const cueSnap = { ...snap, driftPct: driftCue() }; // drift is only said where it means something (see driftCue)
-  showSpotlight(watchItems({ live, snap: cueSnap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent, voice, { live, snap: cueSnap });
-  $('clock').textContent = clock(snap.elapsedMs);
-  chart.draw();
+  surfaces.draw(state, (name, err) => {
+    note('surface-error', { surface: name, error: String(err) });
+    console.error(name, err);
+  });
 }
 
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
