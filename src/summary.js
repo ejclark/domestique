@@ -15,6 +15,7 @@ import { trainedLine } from './trained.js';
 import { findEfforts, effortsHtml } from './efforts.js';
 import { loadCheck, loadCheckText } from './load-check.js';
 import { rideTitle } from './titles.js';
+import { relativeLoad, relativeText } from './relative-load.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -172,7 +173,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -198,6 +199,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     laps,
     hrLoad: byHr,
     loadCheck: check,
+    relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
     moveHours: movingMs / 3600000,
@@ -313,6 +315,7 @@ export function summaryHtml(s) {
   } else if (s.tss === null && s.hasHr && !s.lthrSet) {
     load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
   }
+  if (s.relative) load += `<p class="sm-relative">${relativeText(s.relative)}</p>`;
   const est = s.speedEst ? ', est.' : '';
   const perKilo = Number.isFinite(s.avgWkg) ? s.avgWkg.toFixed(1) : null;
   const nums = [['avg power', s.avgW, 'W'], ['avg power per kilo', perKilo, 'W/kg'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]

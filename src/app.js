@@ -40,6 +40,7 @@ import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupShare, showShare } from './share-ui.js';
+import { dailyAverage } from './relative-load.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
 import { loadWeight } from './weight.js';
@@ -213,10 +214,13 @@ function factsEngine(s) {
 const pastRides = globalThis.indexedDB ? new History(idbBackend()) : null;
 
 /** List the past rides, newest first, each a button that reopens its summary. */
+/** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
+let recentRides = [];
 async function renderHistory() {
   if (!pastRides) return;
   try {
     const rows = await pastRides.list();
+    recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null }));
     const ol = $('history');
     ol.innerHTML = '';
     for (const r of rows) {
@@ -269,12 +273,14 @@ function markLap() {
  * checked without riding. Nothing is saved: no history, no records.
  * @param {'free'|'strap'} kind
  */
+/** A made-up rider's recent average for the free-ride sample, so it shows the comparison line too. */
+const SAMPLE_RECENT = { perDay: 55, days: 42 };
 function showSample(kind) {
   const samples = kind === 'strap' ? strapOnlyRide(Date.now() - 3600000) : freeRide(Date.now() - 5400000, coach.anchors.power);
   const sim = new RideStats();
   for (const s of samples) sim.add(s);
   const snap = sim.snapshot();
-  const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, speedEst: kind !== 'strap', driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: true });
+  const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, speedEst: kind !== 'strap', driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: true, recent: kind === 'strap' ? null : SAMPLE_RECENT });
   $('sum-title').textContent = kind === 'strap' ? 'Sample: an hour, heart rate strap only' : 'Sample: 90-minute free ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   renderRide(snap, null, 'sum', null);
@@ -405,7 +411,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName() });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()) });
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });

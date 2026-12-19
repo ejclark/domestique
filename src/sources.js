@@ -79,6 +79,10 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/training-with-tss-vs-hrtss-whats-the-difference/',
     note: 'Power load (TSS) gives the most accurate picture; heart-rate load (hrTSS) is best on steady efforts and falls away on short, intense ones, because heart rate responds too slowly to weight efforts above threshold.',
   },
+  'load-vs-fitness': {
+    url: 'https://www.trainingpeaks.com/learn/articles/applying-the-numbers-part-2-training-stress-score/',
+    note: "Fitness is the average daily load over the last 42 days. Friel's ballpark for one workout against it: easy about 25% under, moderate about 25% over, hard 50 to 100% over; not carved in stone.",
+  },
 };
 
 /** The guidance a rider meets by default, and the source behind each. */
@@ -104,6 +108,7 @@ export const CUES = {
   'load-check': 'tss-vs-hrtss',
   'load-check-anchors': 'threshold-hour',
   'load-check-heat': 'heat-thirst',
+  'relative-load': 'load-vs-fitness',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

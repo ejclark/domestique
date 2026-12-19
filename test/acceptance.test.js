@@ -462,3 +462,25 @@ test('Q: If I open the app while a new version is still publishing and a file fa
   // and the app says when it has started
   assert.match(readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /dispatchEvent\(new Event\('domestique:booted'\)\)/);
 });
+
+test('Q: Was today hard for me, compared with my own riding lately?', async () => {
+  const { dailyAverage } = await import('../src/relative-load.js');
+  const day = 86400000;
+  const now = Date.parse('2026-12-19T18:00:00Z');
+  // three rides a week at load 70 for six weeks: about 30 a day
+  const past = [];
+  for (let d = 1; d <= 42; d++) if (d % 7 === 0 || d % 7 === 2 || d % 7 === 4) past.push({ at: now - d * day, load: 70 });
+  const avg = dailyAverage(past, now);
+  assert.deepEqual(avg, { perDay: 30, days: 42 });
+  // a 90-minute ride at load 75 for that rider is 2.5 times their daily average: harder than Friel's hard range
+  const s = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: avg });
+  assert.equal(s.tss, 74);
+  assert.equal(s.relative.kind, 'beyond');
+  assert.match(summaryHtml(s), /That’s 2\.5 times your daily average over the last 42 days \(30\)\. By Friel’s ballpark, a hard ride for you is 1\.5 to 2 times it, so this was more than that\./);
+  // the same ride for a rider averaging 60 a day is only a moderate one for them
+  const fitter = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: { perDay: 60, days: 42 } });
+  assert.equal(fitter.relative.kind, 'moderate');
+  // with under two weeks of rides saved there's no average to compare against yet
+  assert.equal(dailyAverage(past.filter((r) => r.at > now - 10 * day), now), null);
+  assert.equal(rideSummary({ samples: ride(600, { watts: 140, hr: 150 }), np: 140, movingMs: 600000, ftp: 200, maxHr: 190 }).relative, null);
+});
