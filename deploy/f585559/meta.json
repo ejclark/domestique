@@ -1,0 +1,114 @@
+{
+  "before": "a712eaae2b88c1794b8c7e7143175c8e9ca185dc",
+  "after": "f5855591a1e9aa55ceeedb3e456b6364aabb9ba0",
+  "paths": 23,
+  "kinds": {
+    "visual": true,
+    "voice": true,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/ux-keys-changelog.md",
+      "test/acceptance/guard.test.js",
+      "test/acceptance/hvoice.test.js",
+      "test/acceptance/r5-b.test.js",
+      "test/acceptance/tru.test.js",
+      "test/acceptance/x4.test.js",
+      "test/ux/keys.test.js",
+      "test/ux/screens.test.js",
+      "test/ux/tasks.json",
+      "tools/replay/replay.mjs",
+      "tools/ux-eval/screens.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 28508,
+    "voice": 35565,
+    "total": 35643
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 4709,
+      "strong": 3067,
+      "dh": 0,
+      "box": {
+        "x0": 343,
+        "y0": 761,
+        "x1": 721,
+        "y1": 789
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "voice": {
+    "harness": {
+      "before": "own (current failed: The requested module '../../src/spotlight.js' does not provide an export named 'speechMemory')",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 139
+  },
+  "kept": [
+    "focus-day:changed"
+  ]
+}

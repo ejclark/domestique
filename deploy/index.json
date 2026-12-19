@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f585559",
+    "at": "2026-12-19T18:47:48.701Z",
+    "run": "50525577529",
+    "note": "Say what to ride by when a sensor drops or heart rate nears max. Look at screens: focus; voice: 139 spoken lines differ in 8 rides (voice-diff.md)."
+  },
+  {
     "sha": "3888773",
     "at": "2026-12-19T18:47:29.116Z",
     "run": "50525638990",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:09:41.441Z",
     "run": "50521623195",
     "note": "Tell sub-pixel text shifts from real changes in deploy shots. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ae29dcb",
-    "at": "2026-12-19T18:05:43.402Z",
-    "run": "50521183619",
-    "note": "Measure a deploy-shot crop until it holds still. Nothing to rate: docs/test/tooling only."
   }
 ]
