@@ -3,9 +3,10 @@
  * In Focus it takes the place of the dial and the workout strip; in All
  * it takes the dial's place, and the whole-workout strip and time in
  * zones stay (Eric, Dec 18: "Swap it").
- * Colours: each metric keeps its Trends colour so the number, its lane
- * name and its line read as one thing; amber arrows mean act now, the
- * lime check means on target.
+ * Colours: each metric keeps its own token (theme.css --power sand,
+ * --hr orchid, --cadence grey) so the number, its lane name and its line
+ * read as one thing; amber arrows mean act now, the lime check means on
+ * target. No literal colours here: the theme decides, night and day.
  */
 .trace { display: none; }
 body[data-riding="true"][data-view="focus"] .trace,
@@ -37,10 +38,18 @@ body[data-riding="true"][data-view="lab"] .ride > .trace { order: 0; }
 
 
 
-/* Day: the same hues, dark enough to read on white. */
-:root[data-theme="day"] .trace-svg [data-m="power"] { fill: #6d28d9; stroke: #6d28d9; }
-:root[data-theme="day"] .trace-svg [data-m="hr"] { fill: #b3123a; stroke: #b3123a; }
-:root[data-theme="day"] .trace-svg [data-m="rpm"] { fill: #3e4a63; stroke: #3e4a63; }
+/* Each metric's own marks take its token; the theme makes them dark by day. */
+.trace-svg :is(.tr-name, .tr-num, .tr-lname, .tr-target, .tr-tip, .tr-band)[data-m="power"] { fill: var(--power); }
+.trace-svg :is(.tr-name, .tr-num, .tr-lname, .tr-target, .tr-tip, .tr-band)[data-m="hr"] { fill: var(--hr); }
+.trace-svg :is(.tr-name, .tr-num, .tr-lname, .tr-target, .tr-tip)[data-m="rpm"],
+.trace-svg .tr-num[data-m="speed"] { fill: var(--cadence); }
+.trace-svg .tr-line[data-m="power"] { stroke: var(--power); }
+.trace-svg .tr-line[data-m="hr"] { stroke: var(--hr); }
+.trace-svg .tr-line[data-m="rpm"] { stroke: var(--cadence); }
+/* Day keeps its wider rule, as before: every mark with data-m, unless a more specific day rule paints it */
+:root[data-theme="day"] .trace-svg [data-m="power"] { fill: var(--power); stroke: var(--power); }
+:root[data-theme="day"] .trace-svg [data-m="hr"] { fill: var(--hr); stroke: var(--hr); }
+:root[data-theme="day"] .trace-svg [data-m="rpm"] { fill: var(--cadence); stroke: var(--cadence); }
 :root[data-theme="day"] .trace-svg .tr-line { fill: none; }
 :root[data-theme="day"] .trace-svg text[data-m] { stroke: none; }
 :root[data-theme="day"] .trace-svg .tr-unit, :root[data-theme="day"] .trace-svg .tr-scale { fill: var(--muted); }
@@ -74,15 +83,13 @@ body[data-riding="true"][data-view="all"] #tile-hr .meta::before,
 body[data-riding="true"][data-view="all"] #tile-watts .meta::before {
   display: block; margin-bottom: 4px; font: 700 11px var(--font-text); letter-spacing: 0.12em;
 }
-body[data-riding="true"][data-view="all"] #tile-hr .meta::before { content: 'HEART RATE'; color: #ff4d6d; }
-body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: 'POWER'; color: #a78bfa; }
-:root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-hr .meta::before { color: #b3123a; }
-:root[data-theme="day"] body[data-riding="true"][data-view="all"] #tile-watts .meta::before { color: #a35f00; }
+body[data-riding="true"][data-view="all"] #tile-hr .meta::before { content: 'HEART RATE'; color: var(--hr); }
+body[data-riding="true"][data-view="all"] #tile-watts .meta::before { content: 'POWER'; color: var(--power); }
 body[data-riding="true"][data-view="all"] .lab-chips { position: static; max-width: none; padding: 0 6px; grid-column: 1 / -1; }
 body[data-riding="true"][data-view="all"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
 /* State pills under the numbers: filled for the coached metric, outline for a guide */
-.trace-svg .tr-state text { font-weight: 800; letter-spacing: 0.06em; fill: #0b0f1a; }
+.trace-svg .tr-state text { font-weight: 800; letter-spacing: 0.06em; fill: var(--on-bright); }
 .trace-svg .tr-state[data-coached="false"] rect { fill: none; stroke: var(--muted); stroke-width: 1; }
 .trace-svg .tr-state[data-coached="false"] text { fill: var(--muted); }
 :root[data-theme="day"] .trace-svg .tr-state[data-coached="false"] text { fill: var(--muted); stroke: none; }
-:root[data-theme="day"] .trace-svg .tr-state[data-coached="true"] text { fill: #0b0f1a; stroke: none; }
+:root[data-theme="day"] .trace-svg .tr-state[data-coached="true"] text { fill: var(--on-bright); stroke: none; }

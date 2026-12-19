@@ -2,6 +2,14 @@
  * Wind Tunnel: the Domestique brand. Pit Wall's instruments with
  * Slipstream's calm. Each color has one job, everywhere:
  *   lime  = on target      amber = act now      cyan = the plan
+ *   red   = real danger or stop (sensor lost, Stop)
+ *   zones = a quiet periwinkle scale, tone alternating light/dark so
+ *           neighbours part for every kind of colour vision; never a
+ *           status hue (H1). The zone's number and name say which zone.
+ *   power = sand (warm white), heart rate = orchid (magenta, not red),
+ *           cadence = the text grey.
+ * Every colour in the app is a token here; other sheets use var() only
+ * (test/acceptance/col.test.js), so day mode can darken all of it.
  * Space Grotesk for numbers, Manrope for words.
  *
  * Two lighting modes (theme.js sets html[data-theme]):
@@ -28,6 +36,23 @@
   --glow-ok: rgba(168, 217, 54, 0.35);
   --glow-warn: rgba(224, 154, 28, 0.40);
   --glow-bad: rgba(224, 87, 79, 0.45);
+  --shade: #000000;
+  --mask: #000000;
+  --rule: rgba(150, 180, 230, 0.22);
+  --on-bright: #0b0f1a; /* text on a light fill (lit zone, zone chip), either theme */
+  --on-warn: #0b0f1a; /* text inside the filled amber pill */
+  /* Zones: one scale for power (Z1-Z7) and heart rate (Z1-Z5). Fills, and
+     zone words at night. OKLCH L .68-.83, hue 262->308; neighbours >= 15 dE
+     for protan/deutan/tritan, >= 22 dE from every status and metric colour. */
+  --z1: #acbfdf; --z2: #7598ec; --z3: #b2bdf5; --z4: #908de0;
+  --z5: #c5bbf4; --z6: #a486d7; --z7: #d6baf0;
+  --z1-ink: var(--z1); --z2-ink: var(--z2); --z3-ink: var(--z3); --z4-ink: var(--z4);
+  --z5-ink: var(--z5); --z6-ink: var(--z6); --z7-ink: var(--z7);
+  --power: #eedbbd;
+  --hr: #e185d5;
+  --cadence: #c8d3e6;
+  --mark-lime: #c6ff3d;
+  --mark-cyan: #22d3ee;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   --font-num: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-text: Manrope, ui-sans-serif, system-ui, sans-serif;
@@ -51,6 +76,16 @@
   --glow-ok: rgba(58, 110, 0, 0.18);
   --glow-warn: rgba(163, 95, 0, 0.22);
   --glow-bad: rgba(179, 38, 30, 0.22);
+  --on-warn: #ffffff;
+  --rule: rgba(5, 11, 24, 0.18);
+  /* zone words by day: the same hues, dark enough for white (fills keep the light tones) */
+  --z1-ink: #375998; --z2-ink: #3052b3; --z3-ink: #484fa7; --z4-ink: #5447af;
+  --z5-ink: #5e47a1; --z6-ink: #6a3ea5; --z7-ink: #714096;
+  --power: #534532;
+  --hr: #9c2892;
+  --cadence: #3e4a63;
+  --mark-lime: #3a6e00;
+  --mark-cyan: #006f84;
   --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
 }
 
@@ -80,7 +115,7 @@ body {
 .warn, .badge, .resume-go { color: var(--on-accent); }
 .sheet-done, .seg button[data-on="true"], .pivot-go, .start { color: var(--on-accent); }
 .start, .sheet-done, .seg button[data-on="true"] { background: var(--ok); }
-.start[data-riding="true"] { color: #fff; background: var(--bad); }
+.start[data-riding="true"] { color: var(--strong); background: var(--bad); }
 .pivot-go { background: var(--accent); }
 #pivot-title { color: var(--accent); }
 .demo-go::before { color: var(--ok); }

@@ -66,8 +66,10 @@ test('page audit catches a zone colour that fades on the day panel', () => {
   const story = readFileSync(new URL('../story.css', import.meta.url), 'utf8');
   const theme = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
   assert.ok(zoneContrast(story, theme).every((r) => r.ok));
-  const bad = story.replace(/(tr-zone\[data-z="4"\][^{]*\{ fill: )#6f5f00/, '$1#ffb020');
-  assert.ok(zoneContrast(bad, theme).find((r) => r.persona === 'day' && !r.ok));
+  const bad = theme.replace(/(--z4-ink: )#[0-9a-f]{6}/, '$1#ffb020');
+  assert.ok(zoneContrast(story, bad).find((r) => r.persona === 'day' && !r.ok));
+  // and zone words painted with anything but the zone tokens fail too
+  assert.ok(zoneContrast(story.replace('.tr-zone { fill: var(--zc)', '.tr-zone { fill: var(--accent)'), theme).find((r) => !r.ok));
 });
 
 test('text widths follow the screenshot measure', () => {

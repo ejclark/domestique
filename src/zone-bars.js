@@ -19,7 +19,7 @@ export const W = 400;
 export const H = 306;
 const X0 = 12;
 const X1 = 388;
-const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
+const COLOR = { power: 'var(--power)', hr: 'var(--hr)', rpm: 'var(--cadence)' }; // theme.css tokens (H1)
 const NAME = { power: 'POWER', hr: 'HEART RATE' };
 // Off its guide, the uncoached row points back to the coached metric: bare "below guide" on heart rate read
 // as "raise it", the way round 11's testers read the heading arrow (W2 round 3).

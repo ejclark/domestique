@@ -13,8 +13,9 @@
  */
 import { zoneBarsSvg } from '../../src/zone-bars.js';
 
-const NAMED = { '#a78bfa': 'violet', '#ff4d6d': 'red-pink', '#c8d3e6': 'pale grey' };
-const ZONE = { 1: 'slate', 2: 'blue', 3: 'green', 4: 'yellow', 5: 'orange', 6: 'red-pink', 7: 'purple' };
+const NAMED = { 'var(--power)': 'sand (warm white)', 'var(--hr)': 'orchid', 'var(--cadence)': 'pale grey' };
+// theme.css --z1..--z7: one periwinkle scale, light and dark tones alternating
+const ZONE = { 1: 'pale slate', 2: 'blue', 3: 'pale periwinkle', 4: 'indigo', 5: 'pale lavender', 6: 'violet', 7: 'pale lilac' };
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 const size = (fs) => (fs >= 40 ? 'huge' : fs >= 30 ? 'large' : fs >= 17 ? 'medium' : 'small');
 
@@ -24,7 +25,7 @@ function look(tag) {
   const fill = attr(tag, 'fill');
   if (attr(tag, 'data-empty')) return 'muted blue-grey, faded';
   if (fill && NAMED[fill]) return NAMED[fill];
-  if (cls.includes('tr-zone')) return `${attr(tag, 'data-m') === 'hr' && attr(tag, 'data-z') === '5' ? 'red-pink' : ZONE[attr(tag, 'data-z')]} zone tag`;
+  if (cls.includes('tr-zone')) return `${ZONE[attr(tag, 'data-z')]} zone tag`;
   if (cls.includes('tr-state')) {
     if (attr(tag, 'data-coached') !== 'true') return 'muted blue-grey';
     return attr(tag, 'data-dir') === 'ok' ? 'lime, bold' : 'dark bold text inside a filled amber pill';

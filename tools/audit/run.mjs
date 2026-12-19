@@ -17,7 +17,7 @@ import { traceSvg, bandsAhead, bandsNow, bandsNext } from '../../src/trace.js';
 import { zoneBarsSvg, heading } from '../../src/zone-bars.js';
 import { Plan, PLANS } from '../../src/plan.js';
 import { deltaE, simulate } from './vision.mjs';
-import { sizeChecks, layoutChecks, zoneContrast } from './page.mjs';
+import { sizeChecks, layoutChecks, zoneContrast, zoneTokens } from './page.mjs';
 
 const css = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const coach = (over = {}) => ({ mode: 'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
@@ -48,12 +48,24 @@ export function audit() {
   }
   for (const r of zoneContrast(css('story.css'), css('theme.css'))) rows.push({ ...r, where: 'zone words' });
   // neighbouring zones must stay apart for each kind of colour vision (ΔE ≥ 10)
-  const palette = [...css('story.css').matchAll(/\[data-z="(\d)"\] \{ --zc: (#[0-9a-f]{6}); \}/gi)].map((m) => m[2]);
+  const palette = zoneTokens(css('theme.css')).night.map(([, c]) => c);
   for (const kind of ['protan', 'deutan', 'tritan']) {
     const ds = palette.slice(1).map((c, i) => deltaE(simulate(palette[i], kind), simulate(c, kind)));
     const worst = Math.min(...ds);
     const at = ds.indexOf(worst) + 1;
     rows.push({ persona: `color:${kind}`, what: `zones ${at}↔${at + 1} stay apart`, value: worst.toFixed(0), need: '10', ok: worst >= 10, sev: 2, where: 'zone palette' });
+  }
+  // one colour, one job (H1): no zone or metric colour sits near a status colour, night or day (ΔE ≥ 20)
+  const th = css('theme.css');
+  const dayAt = th.indexOf(':root[data-theme="day"]');
+  const blk = { night: th.slice(0, dayAt), day: th.slice(dayAt, th.indexOf('}', dayAt)) };
+  const tk = (mode, n) => blk[mode].match(new RegExp(`--${n}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const zt = zoneTokens(th);
+  for (const mode of ['night', 'day']) {
+    const jobs = [...(mode === 'night' ? zt.night : zt.day).map(([z, c]) => [`Z${z}`, c]), ['power', tk(mode, 'power')], ['heart rate', tk(mode, 'hr')]];
+    const pairs = jobs.flatMap(([j, c]) => ['ok', 'warn', 'bad', 'accent'].map((st) => [`${j}↔${st}`, c && tk(mode, st) ? deltaE(c, tk(mode, st)) : 0]));
+    const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0];
+    rows.push({ persona: mode, what: 'zone and metric colours stay off the status colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: worst >= 20, sev: 3, where: 'theme.css' });
   }
   // one row per check and reading: a situation only adds a row when it differs
   const merged = new Map();

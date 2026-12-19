@@ -133,18 +133,31 @@ export function layoutChecks(svg, live = {}) {
 }
 
 /**
+ * The zone scale from theme.css: night fills (also the night zone words)
+ * and day zone words (--zN-ink in the day block), each as [zone, '#rrggbb'].
+ * @param {string} themeCss
+ */
+export function zoneTokens(themeCss) {
+  const at = themeCss.indexOf(':root[data-theme="day"]');
+  const day = themeCss.slice(at, themeCss.indexOf('}', at));
+  const grab = (src, suffix) => [...src.matchAll(new RegExp(`--z(\\d)${suffix}:\\s*(#[0-9a-f]{6})`, 'gi'))].map((m) => [m[1], m[2]]);
+  return { night: grab(themeCss.slice(0, at), ''), day: grab(day, '-ink') };
+}
+
+/**
  * Zone words in their zone's colour must read on the panel, night and day
- * (WCAG AA 4.5:1). Colours are read from story.css and theme.css.
+ * (WCAG AA 4.5:1). Colours are read from theme.css's zone tokens; story.css
+ * must paint zone words with them (var(--zc), the day ink by day).
  * @param {string} storyCss @param {string} themeCss
  */
 export function zoneContrast(storyCss, themeCss) {
   const rows = [];
   const panel = { night: themeCss.match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1], day: themeCss.slice(themeCss.indexOf('[data-theme="day"]')).match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1] };
-  const night = [...storyCss.matchAll(/\[data-z="(\d)"\] \{ --zc: (#[0-9a-f]{6}); \}/gi)].map((m) => [m[1], m[2]]);
-  const day = [...storyCss.matchAll(/tr-zone\[data-z="(\d)"\][^{]*\{ fill: (#[0-9a-f]{6}); \}/gi)].map((m) => [m[1], m[2]]);
-  for (const [mode, list] of [['night', night], ['day', day]]) {
-    const worst = list.map(([z, c]) => [z, contrast(c, panel[mode])]).sort((a, b) => a[1] - b[1])[0];
-    rows.push({ persona: mode, what: `zone words, worst zone (Z${worst?.[0]})`, value: worst ? worst[1].toFixed(2) : 'none found', need: '4.5', ok: Boolean(worst) && worst[1] >= 4.5 && list.length >= 7, sev: 3 });
+  const z = zoneTokens(themeCss);
+  const wired = /\.tr-zone \{ fill: var\(--zc\)/.test(storyCss) && /data-theme="day"\][^{]*\.tr-zone[^{]*\{ fill: var\(--zc-ink\)/.test(storyCss);
+  for (const [mode, list] of [['night', z.night], ['day', z.day]]) {
+    const worst = list.map(([n, c]) => [n, contrast(c, panel[mode])]).sort((a, b) => a[1] - b[1])[0];
+    rows.push({ persona: mode, what: `zone words, worst zone (Z${worst?.[0]})`, value: worst ? worst[1].toFixed(2) : 'none found', need: '4.5', ok: wired && Boolean(worst) && worst[1] >= 4.5 && list.length >= 7, sev: 3 });
   }
   return rows;
 }

@@ -828,9 +828,10 @@ test('Q (round 11 open): Does amber mean only "act now", with zone 4 a colour of
   const warnNight = theme.slice(0, dayAt).match(/--warn:\s*(#[0-9a-f]{6})/i)[1];
   const warnDay = theme.slice(dayAt).match(/--warn:\s*(#[0-9a-f]{6})/i)[1];
   const panelDay = theme.slice(dayAt).match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1];
-  const z4 = story.match(/\[data-z="4"\] \{ --zc: (#[0-9a-f]{6}); \}/)[1];
-  const z4Day = story.match(/data-theme="day"\] \.trace-svg \.tr-zone\[data-z="4"\] \{ fill: (#[0-9a-f]{6}); \}/)[1];
-  // zone 4 is yellow, apart from amber by hue, at night and as day text; still readable by day
+  // zone colours are theme tokens now (H1): zone 4 from --z4, by day its ink
+  const z4 = theme.slice(0, dayAt).match(/--z4:\s*(#[0-9a-f]{6})/i)[1];
+  const z4Day = theme.slice(dayAt).match(/--z4-ink:\s*(#[0-9a-f]{6})/i)[1];
+  // zone 4 is apart from amber by hue, at night and as day text; still readable by day
   assert.ok(Math.abs(hue(z4) - hue(warnNight)) >= 12, `night: zone 4 ${z4} vs act-now ${warnNight}`);
   assert.ok(Math.abs(hue(z4Day) - hue(warnDay)) >= 12, `day: zone 4 ${z4Day} vs act-now ${warnDay}`);
   assert.ok(ratio(z4Day, panelDay) >= 4.5);

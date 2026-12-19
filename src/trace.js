@@ -28,9 +28,10 @@ export const W = 400;
 export const H = 376;
 export const PAST_S = 90;
 export const AHEAD_S = 60;
-// Power is violet, not amber: amber means act now, so an amber power number always
-// looked like a warning (scorecard round 0). Lime and amber are kept for state.
-export const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
+// Each metric names its theme.css token (sand power, orchid heart rate, grey cadence),
+// so day mode darkens it and no metric borrows a status or zone hue (H1). trace.css
+// paints the same tokens by class, in case a browser ignores var() in an attribute.
+export const COLOR = { power: 'var(--power)', hr: 'var(--hr)', rpm: 'var(--cadence)' };
 const NAME = { power: 'POWER', hr: 'HEART RATE', rpm: 'CADENCE' };
 const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
@@ -38,9 +39,6 @@ const PLOT = { x0: 12, x1: 342, label: 390 };
 // The header has rows for name, number, push cue, zone and meaning; lanes start under them.
 // Sized by the page audit (tools/audit/page.mjs): the push cue and zone read at a glance from 60 cm.
 export const LANES = { power: [154, 242], hr: [252, 308], rpm: [318, 348] };
-const OK = '#a8d936';
-const ACT = '#ffb020';
-const MUTED = '#8a9abb';
 
 /** x for a time offset in seconds (negative = past). @param {number} s */
 export function xAt(s) {

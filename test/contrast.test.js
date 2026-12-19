@@ -31,13 +31,19 @@ test('text colours reach 4.5:1 on the ride panel by night and by day', () => {
       assert.ok(ratio(t[k], t.panel) >= 4.5, `${mode} ${k} ${t[k]} on ${t.panel}: ${ratio(t[k], t.panel).toFixed(2)}`);
     }
   }
-  // the workout card's step colour (INTERVAL 1 OF 3), day overrides included
+  // the workout card's step colour (INTERVAL 1 OF 3): a theme token, so day mode darkens it
   const kc = (re) => styles.match(re)?.[1];
-  assert.ok(ratio(kc(/\.plan\[data-kind="work"\] \{ --kc: (#[0-9a-f]{6})/), night.panel) >= 4.5);
-  assert.ok(ratio(kc(/data-theme="day"\] \.plan\[data-kind="work"\] \{ --kc: (#[0-9a-f]{6})/), day.panel) >= 4.5);
-  assert.ok(ratio(kc(/data-theme="day"\] \.plan\[data-kind="warmup"\].*?--kc: (#[0-9a-f]{6})/), day.panel) >= 4.5);
-  // the story's lane colours, as text
-  for (const [c, bg] of [['#a78bfa', night.panel], ['#ff4d6d', night.panel], ['#6d28d9', day.panel], ['#b3123a', day.panel]]) assert.ok(ratio(c, bg) >= 4.5, c);
+  for (const re of [/\.plan\[data-kind="work"\] \{ --kc: var\(--([a-z-]+)\)/, /\.plan\[data-kind="warmup"\].*?--kc: var\(--([a-z-]+)\)/]) {
+    const name = kc(re);
+    assert.ok(name, `step colour is a token: ${re}`);
+    assert.ok(ratio(token(theme, ':root', name), night.panel) >= 4.5, `night --${name}`);
+    assert.ok(ratio(token(theme.slice(dayAt), '{', name) ?? token(theme, ':root', name), day.panel) >= 4.5, `day --${name}`);
+  }
+  // the metric colours (power, heart rate, cadence) as text, night and day
+  for (const m of ['power', 'hr', 'cadence']) {
+    assert.ok(ratio(token(theme, ':root', m), night.panel) >= 4.5, `night --${m}`);
+    assert.ok(ratio(token(theme.slice(dayAt), '{', m), day.panel) >= 4.5, `day --${m}`);
+  }
 });
 
 test('no text on the workout card blinks (a blink halves its contrast)', () => {

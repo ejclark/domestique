@@ -28,18 +28,18 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 /* The ride chart: zones behind, the workout as a corridor, your lines through it */
 .st-ride { display: block; width: 100%; height: 150px; margin: 2px 0 4px; }
 .sl-box { stroke: none; }
-.sl-box[data-m="power"] { fill: color-mix(in srgb, #ffffff 26%, transparent); }
-.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ffffff 20%, transparent); }
+.sl-box[data-m="power"] { fill: color-mix(in srgb, var(--strong) 26%, transparent); }
+.sl-box[data-m="hr"] { fill: color-mix(in srgb, var(--strong) 20%, transparent); }
 .sl-ftp { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sl-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.sl-line[data-m="power"] { stroke: #a78bfa; }
-.sl-line[data-m="hr"] { stroke: #ff4d6d; }
+.sl-line[data-m="power"] { stroke: var(--power); }
+.sl-line[data-m="hr"] { stroke: var(--hr); }
 .sl-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .sl-rep { font: 800 10px var(--font-text); fill: var(--strong); }
 .sl-rep[data-v="under"], .sl-rep[data-v="over"] { fill: var(--warn); }
 .sl-lname { font: 800 8px var(--font-text); letter-spacing: 0.12em; }
-.sl-lname[data-m="power"] { fill: #a78bfa; }
-.sl-lname[data-m="hr"] { fill: #ff4d6d; }
+.sl-lname[data-m="power"] { fill: var(--power); }
+.sl-lname[data-m="hr"] { fill: var(--hr); }
 
 /* One compact row per step: name, length, verdict; numbers with their zones; the target named by zone */
 .st-row {
@@ -56,14 +56,14 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-nums { grid-area: nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .st-n { font: 600 12px var(--font-text); color: var(--muted); white-space: nowrap; }
 .st-n b { font: 700 20px var(--font-num); }
-.st-n[data-m="power"] b { color: #a78bfa; }
-.st-n[data-m="hr"] b { color: #ff4d6d; }
+.st-n[data-m="power"] b { color: var(--power); }
+.st-n[data-m="hr"] b { color: var(--hr); }
 .st-sub { flex-basis: 100%; font: 600 12px var(--font-text); color: var(--muted); }
 .st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
 .st-detail { grid-area: detail; font: 700 14px var(--font-text); color: var(--text); margin-top: 2px; }
 
 /* Zone chips: the zone's own colour, filled, dark text (readable by night and day) */
-.st-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: #0a1428; vertical-align: 2px; }
+.st-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: var(--on-bright); vertical-align: 2px; }
 
 .st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; cursor: pointer; }
 .st-row[data-state="now"] .st-when { color: var(--accent); font-weight: 800; }
@@ -75,37 +75,27 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
 .st-ftp-k { width: 14px; height: 0; border-top: 1px dashed var(--muted); vertical-align: 3px !important; }
 .st-box-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--strong) 28%, transparent); }
-.st-line-k { width: 18px; height: 2px; background: #a78bfa; vertical-align: 3px !important; }
-.st-zone-k { width: 18px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #3b82f6, #3ddc84, #ffb020, #ff6a3d, #ff4d6d); }
+.st-line-k { width: 18px; height: 2px; background: var(--power); vertical-align: 3px !important; }
+/* the zone key: all seven tones of the scale, in order (it showed five, with zone 4 in amber) */
+.st-zone-k { width: 35px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--z1) 0 14.3%, var(--z2) 0 28.6%, var(--z3) 0 42.9%, var(--z4) 0 57.1%, var(--z5) 0 71.4%, var(--z6) 0 85.7%, var(--z7) 0); }
 
 /* Day */
-:root[data-theme="day"] .sl-box { fill: color-mix(in srgb, #0a1428 11%, transparent); }
-:root[data-theme="day"] .sl-line[data-m="power"] { stroke: #6d28d9; }
-:root[data-theme="day"] .sl-line[data-m="hr"] { stroke: #b3123a; }
-:root[data-theme="day"] .sl-lname[data-m="power"] { fill: #6d28d9; }
-:root[data-theme="day"] .sl-lname[data-m="hr"] { fill: #b3123a; }
-:root[data-theme="day"] .st-n[data-m="power"] b { color: #6d28d9; }
-:root[data-theme="day"] .st-n[data-m="hr"] b { color: #b3123a; }
-:root[data-theme="day"] .st-line-k { background: #6d28d9; }
+:root[data-theme="day"] .sl-box { fill: color-mix(in srgb, var(--strong) 11%, transparent); }
 
 /* Zone colours, one palette for Focus and Data. Stripes are faint; the zone you're in is lit. */
 .zs { fill-opacity: 0.2; }
 .zscale { fill: var(--zc) !important; stroke: none !important; }
-[data-z="1"] { --zc: #7c8db5; } [data-z="2"] { --zc: #3b82f6; } [data-z="3"] { --zc: #3ddc84; } [data-z="4"] { --zc: #fde12d; }
-[data-z="5"] { --zc: #ff6a3d; } [data-z="6"] { --zc: #ff4d6d; } [data-z="7"] { --zc: #c084fc; }
-[data-m="hr"][data-z="5"] { --zc: #ff4d6d; }
+/* One scale for power and heart rate (theme.css --z1..--z7): position, never status (H1) */
+[data-z="1"] { --zc: var(--z1); --zc-ink: var(--z1-ink); } [data-z="2"] { --zc: var(--z2); --zc-ink: var(--z2-ink); }
+[data-z="3"] { --zc: var(--z3); --zc-ink: var(--z3-ink); } [data-z="4"] { --zc: var(--z4); --zc-ink: var(--z4-ink); }
+[data-z="5"] { --zc: var(--z5); --zc-ink: var(--z5-ink); } [data-z="6"] { --zc: var(--z6); --zc-ink: var(--z6-ink); }
+[data-z="7"] { --zc: var(--z7); --zc-ink: var(--z7-ink); }
 .zs { fill: var(--zc) !important; stroke: none !important; }
 .st-z { background: var(--zc); }
 .trace-svg .tr-zone { fill: var(--zc); font-weight: 800; letter-spacing: 0.01em; } /* sentence case: in caps at 17 units the two zone tags collided (Dec 19) */
 :root[data-theme="day"] .zs { fill-opacity: 0.22; }
 /* day text in zone colours, dark enough for white */
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="1"] { fill: #4a5878; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="2"] { fill: #1d4ed8; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="3"] { fill: #15803d; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="4"] { fill: #6f5f00; } /* dark yellow, apart from the act-now amber */
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="5"] { fill: #c2410c; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="6"], :root[data-theme="day"] .trace-svg .tr-zone[data-m="hr"][data-z="5"] { fill: #b3123a; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="7"] { fill: #7e22ce; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z] { fill: var(--zc-ink); }
 
 /* the plain-words line under a zone */
 .trace-svg .tr-mean { fill: var(--strong); font-weight: 600; }
@@ -121,9 +111,8 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) ~ .chart { 
 body:not([data-view="all"]) .story { display: none !important; }
 
 /* Lab: ghost of your last interval, faint and dashed so it never reads as a second rider */
-.trace-svg .tr-ghost { fill: none; stroke: #a78bfa; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.6; }
+.trace-svg .tr-ghost { fill: none; stroke: var(--power); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.6; }
 .trace-svg .tr-ghost-k { fill: var(--muted); font-weight: 700; }
-:root[data-theme="day"] .trace-svg .tr-ghost { stroke: #6d28d9; }
 
 /* Data below the story: two plain groups, so live numbers never mix with ride totals (scorecard 4) */
 body[data-riding="true"][data-view="all"] .ride > .tiles::before,
@@ -137,10 +126,10 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .trace-svg text.tr-state { font-weight: 800; letter-spacing: 0.01em; }
 .trace-svg text.tr-state[data-coached="true"][data-dir="ok"] { fill: var(--ok); }
 .trace-svg .tr-act { fill: var(--warn); } /* the action in a filled pill: amber means "act now" and nothing else */
-.trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: #0b0f1a; }
+.trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: var(--on-warn); }
 .trace-svg text.tr-state[data-coached="false"] { fill: var(--muted); font-weight: 700; }
 :root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"][data-dir="ok"] { fill: var(--ok); stroke: none; }
-:root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: #ffffff; stroke: none; }
+:root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: var(--on-warn); stroke: none; }
 :root[data-theme="day"] .trace-svg text.tr-state[data-coached="false"] { fill: var(--muted); stroke: none; }
 .trace-svg .tr-nudge line, .trace-svg .tr-nudge path { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -166,11 +155,9 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-nums .sm-k { margin: 2px 0 0; font-size: 12px; }
 /* Your power curve (power-curve.js): its own place under Past rides; the summary only flags a record */
 .pc-curve { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; margin: 6px 0; } /* capped so a tablet shows phone-sized labels */
-.pc-curve .pc-all { fill: none; stroke: #a78bfa; stroke-width: 3; }
+.pc-curve .pc-all { fill: none; stroke: var(--power); stroke-width: 3; }
 .pc-curve .pc-last { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
-.pc-curve .pc-dot { fill: #a78bfa; }
-:root[data-theme="day"] .pc-curve .pc-all { stroke: #6d28d9; }
-:root[data-theme="day"] .pc-curve .pc-dot { fill: #6d28d9; }
+.pc-curve .pc-dot { fill: var(--power); }
 .pc-curve .pc-v { font-size: 13px; font-weight: 700; fill: var(--strong); font-family: var(--font-num); }
 .pc-curve .pc-t { font-size: 13px; font-weight: 600; fill: var(--muted); }
 .pc-key { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
@@ -184,18 +171,18 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 
 /* Lab: zone bars in Focus (zone-bars.js) */
 /* the speed number: cadence's neutral, darkened by day */
-:root[data-theme="day"] .trace-svg [data-m="speed"] { fill: #3e4a63; }
+:root[data-theme="day"] .trace-svg [data-m="speed"] { fill: var(--cadence); }
 /* :root and the double class outrank the day theme's per-metric fill on .trace-svg [data-m] */
 :root .trace-svg.zb rect.zb-seg[data-z] { fill: var(--zc); stroke: none; opacity: 0.3; }
 :root .trace-svg.zb rect.zb-seg[data-lit="true"] { opacity: 1; }
 .zb .zb-key { fill: var(--strong); font-weight: 800; opacity: 0.75; } /* on a dimmed segment: light at night, dark by day */
-.zb .zb-key[data-lit="true"] { fill: #0b0f1a; opacity: 1; } /* on the bright lit segment, either theme */
+.zb .zb-key[data-lit="true"] { fill: var(--on-bright); opacity: 1; } /* on the bright lit segment, either theme */
 :root .trace-svg.zb path.zb-target[data-m] { fill: none; stroke: var(--strong); stroke-width: 2.5; }
 :root .trace-svg.zb path.zb-mark[data-m] { fill: var(--strong); stroke: none; }
 .zb .zb-heading line { stroke: var(--strong); stroke-width: 2.5; }
 .zb .zb-heading path { fill: var(--strong); }
 .zb .zb-story { fill: var(--strong); font-weight: 700; }
-.story .st-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); }
+.story .st-div { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-top: 1px solid var(--rule); }
 /* the next step's target, dashed, in its last 15 s */
 :root .trace-svg.zb rect.zb-next[data-m] { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 4; }
 /* after-ride laps */
@@ -208,7 +195,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .history-ride { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 15px; font-weight: 600; }
 /* Can you trust these numbers: a quiet panel, one line each */
-.sm-trust { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }
+.sm-trust { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--rule); }
 .sm-trust-h { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .sm-trust ul { margin: 0; padding-left: 18px; }
 .sm-trust li { margin: 2px 0; line-height: 1.35; }
@@ -233,11 +220,11 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-trust1 b { color: var(--ok); }
 .sm-trust1[data-ok="false"] b { color: var(--warn); }
 .sm-trained-why { margin: 4px 0 8px; color: var(--text); }
-.sm-more { margin: 10px 0 4px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); padding-top: 8px; }
+.sm-more { margin: 10px 0 4px; border-top: 1px solid var(--rule); padding-top: 8px; }
 .sm-more > summary { cursor: pointer; font-weight: 700; color: var(--strong); padding: 6px 0; }
 .sm-bar-k { margin: 4px 0 8px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
 /* Summary top (round 3, direction 3b): the rider's own questions as headings, each answered in its first line, the working folded under it */
-.sm-q { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }
+.sm-q { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .sm-q:first-child { padding-top: 0; border-top: 0; }
 .sm-qh { margin: 0; font: 700 13px var(--font-text); letter-spacing: 0.06em; color: var(--muted); }
 .sm-next-day, .sm-ftp { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--strong); }

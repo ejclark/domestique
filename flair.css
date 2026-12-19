@@ -83,8 +83,8 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero::after {
     linear-gradient(90deg, transparent 0 10%, var(--streak) 10% 26%, transparent 26%);
   background-size: 260px 22px, 380px 34px, 190px 46px;
   background-position: 0 0, 90px 11px, 40px 27px;
-  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
-  mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, #000 80%);
+  -webkit-mask-image: repeating-linear-gradient(180deg, var(--mask) 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, var(--mask) 80%);
+  mask-image: repeating-linear-gradient(180deg, var(--mask) 0 3px, transparent 3px 11px), radial-gradient(62% 58% at 50% 52%, transparent 30%, var(--mask) 80%);
   -webkit-mask-composite: source-in; mask-composite: intersect;
   opacity: 0.2;
   animation: wind var(--wind, 6s) linear infinite;
@@ -145,8 +145,7 @@ body[data-ready="true"] .echelon .rot { animation-duration: 3.2s; }
 body[data-ready="true"] .echelon .r1 { animation-delay: -2.4s; }
 body[data-ready="true"] .echelon .r2 { animation-delay: -1.6s; }
 body[data-ready="true"] .echelon .r3 { animation-delay: -0.8s; }
-.echelon { --lime: #c6ff3d; --cyan: #22d3ee; }
-:root[data-theme="day"] .echelon { --lime: #3a6e00; --cyan: #006f84; }
+.echelon { --lime: var(--mark-lime); --cyan: var(--mark-cyan); }
 @keyframes rot {
   0%, 16% { transform: translate(0, 0); fill: var(--lime); opacity: 1; }
   21% { transform: translate(16px, -4px); fill: var(--cyan); opacity: 0; }
