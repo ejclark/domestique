@@ -9,7 +9,8 @@
  * riders' harness (tools/pixel-eval/harness.mjs) and replay riders drive
  * old and new the same way. version.json is fixed, so the build stamp
  * doesn't differ; Math.random is seeded; time is virtual (Dec 18, 2026,
- * 5 PM Central). No real account or ride: the owner profile is the text
+ * 5 PM Central), parked by __px.hold() once the page boots so no shot
+ * depends on the runner's speed (P-225). No real account or ride: the owner profile is the text
  * screens' synthetic one and Settings reads the ?mock=icu fixtures.
  *
  * Screens: start (sensors linked, before a ride), focus (5 × 3 VO2, 1:30
@@ -38,6 +39,8 @@ export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'o
 export const AT = { focus: 690, rest: 870 };
 /** Seconds into the Show me ride: warm-up, the last second of interval 1, the last seconds of interval 2. */
 export const SHOW_AT = { warmup: 15, effort: 54, end: 118 };
+/** Extra captures to wait for two identical frames in a row before taking the last one anyway. */
+const STABLE_TRIES = 5;
 /** The tallest clip, in CSS pixels, for screens shot whole (summary, settings). */
 const MAX_CLIP = 3200;
 /** Finish finite animations, park endless ones (spinners) at their first frame, hide the caret. */
@@ -47,18 +50,63 @@ const FREEZE = `(() => { for (const a of document.getAnimations()) { try { if (a
 const SEEDED_RANDOM = '(() => { let s = 20261218; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); })();';
 
 /**
- * Serve `root`, with /tools/ from this checkout and a fixed version.json.
+ * The app files (/src/...) that this checkout's tools served in the page
+ * import, followed from the replay riders (the harness's one tools import):
+ * e.g. /src/heart-model.js. An old checkout may lack one (6746b9f's before
+ * had no heart-model.js), so the server falls back to this checkout's copy
+ * for these, and only these: the old app's own files never change.
+ * @param {string} [toolsRoot] @returns {Set<string>} paths from the site root
+ */
+export function toolSrcDeps(toolsRoot = TOOLS_ROOT) {
+  const out = new Set();
+  const seen = new Set();
+  const walk = (rel) => {
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    const file = join(toolsRoot, rel);
+    if (!existsSync(file)) return;
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/^\s*(?:import|export)\s[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+      const dep = normalize(join(rel, '..', m[1])).split(sep).join('/');
+      if (dep.startsWith('/src/')) out.add(dep);
+      walk(dep);
+    }
+  };
+  walk('/tools/replay/riders.mjs');
+  return out;
+}
+
+/**
+ * Which file answers a request: /tools/ from this checkout, the rest from
+ * `root`, except a tools dependency (toolSrcDeps) the checkout lacks, which
+ * comes from this checkout. Null when outside both or missing.
+ * @param {string} root the app checkout @param {string} rel request path
+ * @param {{toolsRoot?: string, deps?: Set<string>}} [o]
+ * @returns {string|null}
+ */
+export function fileFor(root, rel, { toolsRoot = TOOLS_ROOT, deps = toolSrcDeps(toolsRoot) } = {}) {
+  const pick = (base) => {
+    let file = normalize(join(base, rel));
+    if (!file.startsWith(normalize(base + sep)) && file !== normalize(base)) return null;
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    return existsSync(file) ? file : null;
+  };
+  if (rel.startsWith('/tools/')) return pick(toolsRoot);
+  return pick(root) ?? (deps.has(normalize(rel).split(sep).join('/')) ? pick(toolsRoot) : null);
+}
+
+/**
+ * Serve `root`, with /tools/ (and what it imports from /src/, if `root`
+ * lacks it) from this checkout and a fixed version.json.
  * @param {string} root @returns {Promise<{url: string, close: () => void}>}
  */
 export function serveCheckout(root) {
+  const deps = toolSrcDeps();
   const server = createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (rel === '/version.json') return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end('{"version":"deploy-shots"}');
-    const base = rel.startsWith('/tools/') ? TOOLS_ROOT : root;
-    let file = normalize(join(base, rel));
-    if (!file.startsWith(normalize(base + sep)) && file !== normalize(base)) return res.writeHead(403).end();
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-    if (!existsSync(file)) return res.writeHead(404).end();
+    const file = fileFor(root, rel, { deps });
+    if (!file) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(readFileSync(file));
   });
@@ -169,10 +217,22 @@ async function tab(cdp, theme, storage) {
     await sleep(250);
     await evaluate(FREEZE).catch(() => {});
   };
+  /** One capture, repeated until two in a row match (a late paint, an async read landing): the stable frame. */
+  const capture = async (params) => {
+    const grab = async () => Buffer.from((await s('Page.captureScreenshot', params)).data, 'base64');
+    let last = await grab();
+    for (let i = 0; i < STABLE_TRIES; i++) {
+      await sleep(150);
+      const next = await grab();
+      if (next.equals(last)) return next;
+      last = next;
+    }
+    return last;
+  };
   /** Screenshot the viewport, or the element matched by `sel` whole (from the top of the page). */
   const shot = async (sel) => {
     await settle();
-    if (!sel) return Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+    if (!sel) return capture({ format: 'png' });
     // measure until the box holds still: late layout above it (an async read, a font) would shift the crop
     const measure = () => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: 0, y: Math.max(0, Math.round(r.top + scrollY)), width: innerWidth, height: Math.min(${MAX_CLIP}, Math.ceil(r.height)) }; })()`);
     let box = await measure();
@@ -183,8 +243,7 @@ async function tab(cdp, theme, storage) {
       box = again;
     }
     if (!box) return null;
-    const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
-    return Buffer.from(data, 'base64');
+    return capture({ format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
   };
   const close = () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   return { evaluate, go, booted, shot, close };
@@ -218,7 +277,9 @@ const JOBS = {
     await t.go(base);
     await t.booted();
     const at = async (sec, from) => t.evaluate(`window.__px.advance(${(sec - from) * 1000}, 100).then(() => { scrollTo({ top: 0, behavior: 'instant' }); return true; })`);
-    await t.evaluate(`(() => { document.getElementById('show-ride').click(); return true; })()`);
+    // park the clock first (P-225): before this the page followed real time, so the show would start, and each
+    // shot would land, a machine-speed-dependent moment later than SHOW_AT says
+    await t.evaluate(`(() => { window.__px.hold(); document.getElementById('show-ride').click(); return true; })()`);
     await at(SHOW_AT.warmup, 0);
     const out = { 'demo-warmup': await t.shot() };
     await at(SHOW_AT.effort, SHOW_AT.warmup);

@@ -215,3 +215,39 @@ test('index: newest first, one entry per deploy, keep the last 20 and name the r
   assert.equal(again.index[0].at, 'y');
   assert.equal(again.index.filter((e) => e.sha === 's21').length, 1);
 });
+
+test('server: an old checkout gets the tools\' own copy of an app file the tools import, and nothing else (P-225)', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileFor, toolSrcDeps } = await import('../tools/deploy-shots/shots.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'ds-serve-'));
+  const put = (rel, text = '') => {
+    mkdirSync(join(dir, rel, '..'), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  };
+  try {
+    put('tools/tools/replay/riders.mjs', "import { heartAt } from '../../src/heart-model.js';\n");
+    put('tools/src/heart-model.js', "export { zone } from './zones.js';\n");
+    put('tools/src/zones.js');
+    put('tools/src/app.js', 'new');
+    put('tools/src/new-page.js');
+    put('old/index.html');
+    put('old/src/app.js', 'old');
+    const toolsRoot = join(dir, 'tools');
+    const old = join(dir, 'old');
+    assert.deepEqual([...toolSrcDeps(toolsRoot)].sort(), ['/src/heart-model.js', '/src/zones.js'], 'followed through the riders, transitively');
+    const at = (rel) => fileFor(old, rel, { toolsRoot });
+    assert.equal(at('/src/heart-model.js'), join(toolsRoot, 'src/heart-model.js'), 'missing from the old checkout: the tools\' copy');
+    assert.equal(at('/src/zones.js'), join(toolsRoot, 'src/zones.js'));
+    assert.equal(at('/src/app.js'), join(old, 'src/app.js'), 'the old app\'s own files never change');
+    assert.equal(at('/src/new-page.js'), null, 'a new app file the tools don\'t import stays missing');
+    assert.equal(at('/'), join(old, 'index.html'));
+    assert.equal(at('/tools/replay/riders.mjs'), join(toolsRoot, 'tools/replay/riders.mjs'));
+    put('old/src/heart-model.js', 'old heart');
+    assert.equal(at('/src/heart-model.js'), join(old, 'src/heart-model.js'), 'the checkout\'s own copy wins when it has one');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.ok(toolSrcDeps().has('/src/heart-model.js'), 'this repo: the riders import the heart model');
+});

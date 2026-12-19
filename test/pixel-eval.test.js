@@ -140,6 +140,32 @@ test('harness: virtual timers run in due order, ties in the order set, frames fl
   assert.equal(win.performance.now(), 2000);
 });
 
+test('harness: hold parks the clock at a fixed instant and re-sets boot timers, however long boot took (P-225)', async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const run = async (bootMs) => {
+    const { win } = fakeWindow();
+    const px = install(win, { epoch: EPOCH }); // the pump follows real time, as while a page boots
+    await wait(bootMs);
+    const ticks = [];
+    win.setInterval(() => ticks.push(win.Date.now() - EPOCH), 500); // set mid-boot, at a machine-speed-dependent phase
+    win.setTimeout(() => ticks.push(`once@${win.Date.now() - EPOCH}`), 700);
+    await wait(60);
+    const at = px.hold();
+    ticks.length = 0;
+    await wait(120);
+    const still = win.Date.now() - EPOCH; // the pump has stopped: real time no longer moves the clock
+    await px.advance(1600);
+    return { at, still, ticks, again: px.hold() };
+  };
+  const fast = await run(40);
+  const slow = await run(330);
+  assert.equal(fast.at, 30000);
+  assert.equal(fast.still, 30000);
+  assert.deepEqual(fast.ticks, [30500, 'once@30700', 31000, 31500]);
+  assert.equal(fast.again, 31600, 'a second hold changes nothing');
+  assert.deepEqual(slow, fast, 'a slower boot draws the same timeline');
+});
+
 test('harness: fake sensors speak the BLE formats the app parses', async () => {
   const { win } = fakeWindow();
   const px = install(win, { epoch: EPOCH, pump: false });

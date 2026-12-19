@@ -7,8 +7,10 @@
  * It installs four stand-ins, all on the page's own globals:
  * - a clock: Date, performance.now, setTimeout/setInterval and
  *   requestAnimationFrame run on virtual time. Before a ride it follows real
- *   time (so the app boots as usual); `__px.ride()` then drives it, 11 virtual
- *   minutes in a few real seconds, timers in due order, a frame every 100 ms.
+ *   time (so the app boots as usual); `__px.hold()` (which `__px.ride()`
+ *   calls first) then parks it at a fixed instant with every timer re-set
+ *   from there, and only `advance()` moves it: 11 virtual minutes in a few
+ *   real seconds, timers in due order, a frame every 100 ms.
  * - Web Bluetooth: a heart rate strap and power pedals the page already has
  *   permission for (getDevices), so the app's own reconnect-on-boot links
  *   them and every reading takes the real sensor path (ble-parse.js, the 3 s
@@ -59,7 +61,7 @@ export function install(win, opts) {
   const addTimer = (fn, ms, args, repeat) => {
     const id = nextId++;
     const wait = Math.max(0, Number(ms) || 0);
-    timers.set(id, { fn, args, due: now + wait, every: repeat ? Math.max(1, wait) : 0, seq: seq++ });
+    timers.set(id, { fn, args, due: now + wait, wait, every: repeat ? Math.max(1, wait) : 0, seq: seq++ });
     return id;
   };
   win.setTimeout = (fn, ms, ...args) => addTimer(fn, ms, args, false);
@@ -141,6 +143,32 @@ export function install(win, opts) {
     runDue(now + 50);
     flushFrames();
   }, 50);
+  /** Virtual ms after load that hold() moves the clock to, past any boot (P-225). */
+  const holdAt = epoch + (opts.holdAt ?? 30000);
+  let held = false;
+  /**
+   * Stop following real time and put the clock somewhere this machine's speed
+   * can't move it (P-225). While the page boots, the clock follows real time,
+   * so how far it got and the phase of every timer set while booting (the
+   * preflight's 500 ms repaint, say) depend on how fast the machine was: a
+   * screen drawn from them could differ between two runs of one commit. So
+   * the clock moves to a fixed instant (holdAt, or the next whole second past
+   * a slow boot) and every pending timer is set again from there, as if set
+   * then. From here on time moves only by advance(). Idempotent; with
+   * pump: false the clock never followed real time and only stops.
+   * @returns {number} virtual ms since load
+   */
+  function hold() {
+    if (held) return now - epoch;
+    held = true;
+    driving = true;
+    if (pump) {
+      realClearInterval(pump);
+      now = Math.max(holdAt, Math.ceil(now / 1000) * 1000);
+      for (const t of timers.values()) t.due = now + (t.every || t.wait);
+    }
+    return now - epoch;
+  }
 
   // speech
   const synth = new win.EventTarget();
@@ -233,6 +261,7 @@ export function install(win, opts) {
     readings: [],
     get now() { return now; },
     advance,
+    hold,
     encode: { hrPacket, powerPacket },
     chars,
     /**
@@ -246,12 +275,11 @@ export function install(win, opts) {
     async ride(spec) {
       const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400 } = spec;
       const base = opts.base ?? win.document.baseURI;
+      hold(); // before the imports: their real-time load must not move the clock
       const [{ Rider }, P] = await Promise.all([
         import(new URL('tools/replay/riders.mjs', base).href),
         import(new URL('src/plan.js', base).href),
       ]);
-      driving = true;
-      if (pump) realClearInterval(pump);
       const rider = new Rider(persona, { seed, ftp, maxHr, lthr, ...heart }); // the same body and heart as the text screens
       hearers.push((text) => rider.hear(text));
       const steps = P.PLANS[plan]?.steps ?? [];
