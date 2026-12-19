@@ -5,11 +5,16 @@
  *  - starts: 'bottom' (rows, curls, raises): 0 Set up, 1 Start (the low
  *    pose), 2 Top (up tempo), 3 Down (down tempo), then Don't; per-card
  *    verb and title words so a face pull doesn't read "Down/Up".
+ *  - a Finish card (the safe way out after the last rep).
+ *  - views: a front-view figure, an inset from above (elbow angle), and a
+ *    figure scale so a standing overhead press fits under the title.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { CARDS, cardsOf, farCard, badge, title, caption, steps, poseOf, scene, repPhase, sheetCards, thumbLabel, tempoLine, cardSvg } from '../../src/strength/card.js';
+import { CARDS, cardsOf, farCard, badge, title, caption, steps, poseOf, scene, repPhase, sheetCards, thumbLabel, tempoLine, cardSvg, jointsOf, toCard } from '../../src/strength/card.js';
+import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.js';
+import { frontJoints, fromAbove } from '../../src/strength/figure-views.js';
 
 const row = MOVES.row;
 // the one-arm row redrawn to start at the bottom: arm long, row up in 1 s, lower in 2 s
@@ -99,4 +104,95 @@ test('finish: an optional card after the rep and before the Don\'t, numbered 4, 
   assert.ok(scene(fin, 'finish').some((p) => p.k === 'text' && p.s === '4'));
   assert.deepEqual(cardsOf({ ...flip, cards: { ...flip.cards, finish: fin.cards.finish } }), ['setup', 'start', 'top', 'down', 'finish', 'mistake']);
   assert.deepEqual(steps(fin), steps(bench), 'the sheet already says how to finish');
+});
+
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const FEET = { near: leg([114, 175.5], 20, 1), far: leg([86, 175.5], 160, -1) };
+const frontPose = (near, far, more = {}) => ({ hip: [100, 101], lean: 0, head: 0, legs: FEET, arms: { near: arm(near, -1), far: arm(far, 1) }, ...more });
+const sides = frontPose([121, 104], [79, 104]);
+const tee = frontPose([167, 58], [33, 58]);
+// a lateral raise drawn from the front: it starts at the bottom, arms rise out to the sides
+const raise = {
+  ...lean0(), id: 'front-raise', name: 'Front raise', starts: 'bottom', muscles: ['shoulders'],
+  up: 'raise your arms out to the sides to shoulder height.', down: 'lower to your sides.', depth: 'hands level with the shoulders',
+  hold: () => ({ near: [], far: [] }), kit: () => [], supports: [],
+  cards: {
+    setup: { view: 'front', pose: sides, cues: [{ word: 'Feet hip\nwidth', part: 'foot', at: [130, 150] }, { word: 'Palms in', part: 'hands', at: [130, 110] }] },
+    start: { view: 'front', pose: sides, say: 'Arms by your sides.', cues: [{ word: 'Shoulders\ndown', part: 'shoulder', at: [130, 40] }, { word: 'Soft\nelbows', part: 'elbow', side: 'far', at: [6, 100] }] },
+    top: { view: 'front', pose: tee, depthAt: { x0: 20, x1: 180, y: 58 }, cues: [{ word: 'Lead with\nelbows', part: 'elbow', at: [130, 90] }, { word: 'Stop level', part: 'hands', side: 'far', at: [6, 90] }],
+      arrows: [{ a: [150, 100], b: [166, 72], label: 'up 1 s', at: [120, 140] }] },
+    down: { view: 'front', pose: tee, ghost: 'top', cues: [{ word: 'Slow', part: 'hands', at: [130, 90] }, { word: 'Ribs down', part: 'chest', at: [6, 140] }],
+      arrows: [{ a: [166, 72], b: [150, 100], label: 'down 2 s', at: [110, 140] }] },
+    mistake: { view: 'front', pose: frontPose([167, 46], [33, 46]) },
+  },
+};
+function lean0() { return { tempo: { down: 2, up: 1 }, setup: 'Stand tall, a dumbbell in each hand at your sides.', mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop level', parts: ['shoulder'] }, sources: [] }; }
+
+test('front view: two shoulders, hands and feet on their marks, legs keep length, feet on the floor', () => {
+  for (const c of cardsOf(raise)) {
+    const pose = poseOf(raise, c);
+    const j = jointsOf(raise, c);
+    assert.equal(j.view, 'front', c);
+    assert.ok(Math.abs(j.near.shoulder[0] - j.far.shoulder[0] - 30) < 1e-9 && j.near.shoulder[1] === j.far.shoulder[1], `${c}: shoulders side by side`);
+    for (const side of ['near', 'far']) {
+      const s = j[side];
+      assert.ok(dist(s.wrist, pose.arms[side].wrist) < 0.6 && dist(s.ankle, pose.legs[side].ankle) < 0.3, `${c} ${side} reaches`);
+      assert.ok(Math.abs(dist(s.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${c} ${side} leg`);
+      const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
+      assert.ok(low <= FLOOR + 0.5 && low >= FLOOR - 4, `${c} ${side} foot on the floor (${low})`);
+    }
+  }
+  assert.ok(jointsOf(raise, 'top').near.wrist[1] < jointsOf(raise, 'top').near.shoulder[1] + 8, 'the T: hands at shoulder height');
+  assert.equal(jointsOf(row, 'start').view, undefined, 'side view by default');
+});
+
+test('front view: a straight arm in front foreshortens instead of bending; a bent torso shortens and lowers the head', () => {
+  const ahead = frontJoints(frontPose([116, 66], [84, 66], { arms: { near: arm([116, 66], 0), far: arm([84, 66], 0) } }));
+  assert.ok(Math.abs(ahead.near.elbow[0] - 115.5) < 1 && ahead.near.elbow[1] > ahead.near.shoulder[1] && ahead.near.elbow[1] < 66, 'elbow on the line shoulder-hand');
+  const up = frontJoints(sides);
+  const bent = frontJoints({ ...sides, lean: 70 });
+  assert.ok(bent.shoulder[1] > up.shoulder[1] + 25 && bent.shoulder[1] < up.hip[1], `bent torso foreshortened (${bent.shoulder[1].toFixed(1)})`);
+  assert.ok(bent.head[1] > up.head[1] + 25, 'the head drops with it');
+});
+
+test('front view draws both sides bright (no far tone), its muscles on both sides, cues on the side they name, in cards and the loop', () => {
+  for (const c of [...cardsOf(raise), 0.3, 0.8]) {
+    const P = scene(raise, c, { mode: typeof c === 'number' ? 'demo' : 'full' });
+    assert.ok(!P.some((p) => p.c === 'far'), `${c}: no dim far side from the front`);
+    if (['start', 'top', 'down', 0.3, 0.8].includes(c)) assert.equal(P.filter((p) => p.c === 'lime').length, 2, `${c}: both delts lime`);
+  }
+  const j = jointsOf(raise, 'start');
+  const leader = (P) => P.filter((p) => p.k === 'circle' && p.c === 'text').map((p) => p.at);
+  const dots = leader(scene(raise, 'start'));
+  assert.ok(dots.some((d) => dist(d, j.far.elbow) < 0.01) && dots.some((d) => dist(d, j.near.shoulder) < 0.01), 'cue dots on the named side');
+  assert.ok(scene(raise, 'mistake').filter((p) => p.k === 'circle' && p.stroke === 'amber').length === 2, 'both shoulders ringed on the Don\'t card');
+});
+
+test('inset from above: elbows about 45° from the body, a 90° flare dim behind (amber on the Don\'t card), full cards only', () => {
+  const P = fromAbove(120, 40, 45, { wrong: 90 });
+  assert.ok(P.some((p) => p.k === 'text' && p.s === '45°'));
+  assert.ok(P.filter((p) => p.c === 'ghost').length === 2 && !P.some((p) => p.c === 'amber'));
+  assert.ok(fromAbove(120, 40, 90, { wrong: 45, tone: 'amber' }).some((p) => p.c === 'amber'));
+  for (const p of P.filter((q) => q.k === 'cap')) for (const pt of [p.a, p.b]) assert.ok(pt[0] >= 120 && pt[0] <= 192 && pt[1] >= 40 && pt[1] <= 124, 'inside its panel');
+  const m = { ...bench, cards: { ...bench.cards, bottom: { ...bench.cards.bottom, inset: { above: 45, wrong: 90, at: [124, 34] } }, mistake: { ...bench.cards.mistake, inset: { above: 90, wrong: 45, at: [124, 34] } } } };
+  assert.ok(scene(m, 'bottom').some((p) => p.s === '45°'));
+  assert.ok(!scene(m, 'bottom', { mode: 'thumb' }).some((p) => p.s === '45°') && !scene(m, 0.9, { mode: 'demo' }).some((p) => p.s === '45°'));
+  assert.ok(scene(m, 'mistake').some((p) => p.s === '90°') && scene(m, 'mistake').some((p) => p.c === 'amber' && p.k === 'cap' && p.w === 6), 'the Don\'t card shows the flare it warns about, the right angle in amber dim');
+  assert.ok(!scene(m, 'bottom').some((p) => p.c === 'amber'), 'amber stays on the Don\'t card');
+});
+
+test('scale: a standing overhead press fits under the title; the floor stays put; words keep their size', () => {
+  const press = { ...row, id: 'press', starts: undefined, scale: 0.78, supports: [], kit: () => [], hold: () => ({ near: [], far: [] }),
+    cards: { ...row.cards, start: { ...row.cards.start, pose: { hip: [100, 101], lean: 0, head: 0, legs: { near: leg([104, 177], 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm([102, -1], -1), far: arm([99, 0], -1) } } } } };
+  const j = joints(press.cards.start.pose);
+  assert.ok(j.near.wrist[1] < 0, 'unscaled, the hands go off the top');
+  assert.ok(toCard(press, j.near.wrist)[1] > 34, 'scaled, they clear the title bar');
+  assert.deepEqual(toCard(press, [100, FLOOR]), [100, FLOOR]);
+  assert.deepEqual(toCard(row, [3, 4]), [3, 4], 'no scale: unchanged');
+  const P = scene(press, 'start');
+  const fists = P.filter((p) => p.k === 'circle' && p.c === 'body' && p.r < 6);
+  assert.ok(fists.every((f) => f.at[1] > 34 && Math.abs(f.r - THICK.fist * 0.78) < 1e-9), 'the body is drawn scaled');
+  assert.ok(P.filter((p) => p.k === 'text').every((p) => [9, 10, 11, 13, 14, 15].includes(p.size)), 'text keeps its size');
+  const dots = P.filter((p) => p.k === 'circle' && p.c === 'text').map((p) => p.at);
+  assert.ok(dots.every((d) => fists.length && d[1] > 0), 'cue leaders point at the scaled body');
 });

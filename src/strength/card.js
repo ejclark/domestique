@@ -4,6 +4,12 @@
  *   0 Set up, 1 Start, 2 Bottom, 3 Up, then the Don't card last;
  *   with starts: 'bottom' (rows, curls, raises: the rep begins low)
  *   0 Set up, 1 Start (the low pose), 2 Top, 3 Down, then Don't.
+ * Views: a card with view: 'front' draws the figure from the front
+ * (figure-views.js); inset: { above: 45, wrong: 90, at } adds a small
+ * view from above (elbow angle) on the full card; a move's scale (e.g.
+ * 0.8) shrinks the figure, its kit and marks toward the floor's middle so
+ * a standing overhead press fits under the title (cue boxes and all text
+ * keep their place and size; cue leaders follow the body).
  * A move may add a 4 Finish card (the safe way out after the last rep,
  * captioned with its finish words) before the Don't card.
  * A card's verb / title words replace Up, Down or Top (a face pull reads
@@ -19,6 +25,7 @@
  * frame of the rep, start (0) to bottom (1), for the looping demo.
  */
 import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
+import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
 
 /** The default order (the rep starts at the top: squats, presses, hinges). */
 export const CARDS = ['setup', 'start', 'bottom', 'up', 'mistake'];
@@ -111,6 +118,41 @@ export function poseOf(move, id) {
   return move.cards[id].pose;
 }
 
+/** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
+const viewOf = (move, id) => (move.cards[typeof id === 'number' ? 'start' : id]?.view === 'front' ? 'front' : 'side');
+
+/** Joint positions for a card or rep frame, in the card's view (before any scale). */
+export function jointsOf(move, id) {
+  const pose = poseOf(move, id);
+  return viewOf(move, id) === 'front' ? frontJoints(pose) : joints(pose);
+}
+
+/** A figure point (pose units) where the card draws it: the move's scale about the floor's middle. */
+export function toCard(move, pt) {
+  const k = move.scale ?? 1;
+  return k === 1 ? pt : [PIC / 2 + (pt[0] - PIC / 2) * k, FLOOR + (pt[1] - FLOOR) * k];
+}
+
+/** Primitives drawn in pose units, scaled for the card (text keeps its size). */
+function scaled(move, prims) {
+  const k = move.scale ?? 1;
+  if (k === 1) return prims;
+  const T = (pt) => toCard(move, pt);
+  return prims.map((p) => {
+    const q = { ...p };
+    if (p.a) { q.a = T(p.a); q.b = T(p.b); }
+    if (p.pts) q.pts = p.pts.map(T);
+    if (p.at) q.at = T(p.at);
+    if (p.k !== 'text') {
+      if (p.w != null) q.w = p.w * k;
+      if (p.r != null) q.r = p.r * k;
+      if (p.sw != null) q.sw = p.sw * k;
+    }
+    if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
+    return q;
+  });
+}
+
 /** Label box of a cue (multi-line with \n), kept inside the picture. */
 export function cueBox(cue, size = 11) {
   const lines = cue.word.split('\n');
@@ -121,8 +163,8 @@ export function cueBox(cue, size = 11) {
 }
 
 /** A cue: words in a box and a leader line to the body part they are about. */
-function cueShapes(j, cue) {
-  const target = partPoint(j, cue.part, cue.side ?? 'near');
+function cueShapes(move, j, cue) {
+  const target = toCard(move, (j.view === 'front' ? frontPart : partPoint)(j, cue.part, cue.side ?? 'near'));
   const box = cueBox(cue);
   const edge = [Math.min(Math.max(target[0], box.x), box.x + box.w), Math.min(Math.max(target[1], box.y), box.y + box.h)];
   return [
@@ -169,39 +211,50 @@ export function scene(move, id, { mode = 'full' } = {}) {
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = move.cards[key];
   const mist = key === 'mistake';
-  const j = joints(poseOf(move, id));
-  const f = body(j);
+  const front = viewOf(move, id) === 'front';
+  const j = jointsOf(move, id);
+  const f = front ? frontBody(j) : body(j);
   const hold = move.hold(j, key);
   const H = mode === 'full' && t === null ? FULL_H : PIC;
-  const P = [];
-  P.push({ k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 });
-  P.push({ k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' });
+  const frame = [];
+  frame.push({ k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 });
+  frame.push({ k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' });
+  const P = []; // drawn in pose units: scaled below
   if (card.ghost && t === null) {
-    const gj = joints(move.cards[card.ghost].pose);
-    const g = body(gj, { tone: 'ghost' });
+    const gj = jointsOf(move, card.ghost);
+    const g = gj.view === 'front' ? frontBody(gj, { tone: 'ghost' }) : body(gj, { tone: 'ghost' });
     const gh = move.hold(gj, card.ghost);
     P.push(...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...ghost([...gh.near]), ...g.nearArm);
   }
   if (card.behind && t === null) P.push(...card.behind(j));
   P.push(...move.kit(j, key));
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...f.nearLeg);
-  if (!mist && key !== 'setup' && key !== 'finish') for (const m of move.muscles) P.push(...muscle(j, m)); // muscles work in the rep, not the set-up or the way out
+  const works = !mist && key !== 'setup' && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
+  if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
   P.push(...hold.near, ...f.nearArm);
-  if (mist) for (const part of move.mistake.parts) P.push(...fault(j, part)); // on top: the eye goes there first
+  if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
+  if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
+  const words = []; // arrow words: placed with the figure, kept at their size
   if (t === null) {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
       P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
-      a.label.split('\n').forEach((line, i) => P.push({ k: 'text', at: [a.at[0], a.at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
+      const at = toCard(move, a.at);
+      a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  if (mode === 'full' && t === null) for (const cue of card.cues ?? []) P.push(...cueShapes(j, cue));
-  if (mode !== 'demo' && t === null) P.push(...titleBar(move, key));
-  if (mode === 'full' && t === null) P.push(...captionBand(move, key));
-  return P.filter((p) => p.k !== 'text' || p.s || p.lead);
+  const out = [...frame, ...scaled(move, P), ...words];
+  if (card.inset && mode === 'full' && t === null) {
+    const i = card.inset;
+    out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, tone: mist ? 'amber' : 'ghost', label: i.label ?? 'from above' }));
+  }
+  if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
+  if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
+  if (mode === 'full' && t === null) out.push(...captionBand(move, key));
+  return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 
 // ---- SVG --------------------------------------------------------------------

@@ -49,6 +49,15 @@ export default {
 };
 ```
 
+Views (`src/strength/figure-views.js`): a card with `view: 'front'` reads its
+pose from the front (hip = mid-pelvis, lean = bend toward you, `near` = the
+picture's right side; arm `bend: 0` = straight at you) for arms out to the
+sides or in front, or a bent torso; rep cards share one view. `inset: { above:
+45, wrong: 90, at: [x, y] }` adds a 72 x 84 view from above (elbow angle, the
+wrong one dim, amber on Don't). Move `scale: 0.8` shrinks the figure toward the
+floor so overhead arms clear the title; poses, arrows stay in pose units, cue
+`at` in card units.
+
 Cue `at` is the label's top-left text position; it must stay inside the
 picture, below the title bar (y 32+), clear of other labels and the head.
 

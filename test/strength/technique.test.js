@@ -12,7 +12,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
-import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard } from '../../src/strength/card.js';
+import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
+import { frontPart } from '../../src/strength/figure-views.js';
 import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 
@@ -95,11 +96,11 @@ test('cues: 2 or 3 per card, short, only on that card, each on a body part the f
   for (const id of ids) for (const c of doCards(MOVES[id])) {
     const cues = MOVES[id].cards[c].cues;
     assert.ok(cues.length >= 2 && cues.length <= 3, `${id} ${c}: ${cues.length} cues`);
-    const j = joints(poseOf(MOVES[id], c));
+    const j = jointsOf(MOVES[id], c);
     for (const q of cues) {
       assert.ok(PARTS.includes(q.part), `${id} ${c}: ${q.part}`);
       assert.ok(words(q.word) <= 5, `${id} ${c}: "${q.word}" is a cue, not a sentence`);
-      assert.ok(partPoint(j, q.part, q.side ?? 'near').every(Number.isFinite));
+      assert.ok((j.view === 'front' ? frontPart : partPoint)(j, q.part, q.side ?? 'near').every(Number.isFinite));
     }
   }
   assert.ok(!MOVES['rfe-split-squat'].cards.start.cues.some((q) => /back knee/i.test(q.word)), 'no "back knee down" on the start card');
@@ -115,12 +116,12 @@ test('split squat cue wording: the front knee may travel, the heel stays, the ba
 test('cue labels stay inside the picture, below the title, clear of each other and the head', () => {
   for (const id of ids) for (const c of doCards(MOVES[id])) {
     const m = MOVES[id];
-    const j = joints(poseOf(m, c));
+    const head = toCard(m, jointsOf(m, c).head);
     const boxes = m.cards[c].cues.map((q) => cueBox(q));
     boxes.forEach((b, i) => {
       assert.ok(b.x >= 3 && b.x + b.w <= PIC - 3 && b.y >= 32 && b.y + b.h <= PIC, `${id} ${c} cue ${i} inside`);
-      const near = [Math.min(Math.max(j.head[0], b.x), b.x + b.w), Math.min(Math.max(j.head[1], b.y), b.y + b.h)];
-      assert.ok(dist(near, j.head) > THICK.head - 1, `${id} ${c} cue ${i} covers the head`);
+      const near = [Math.min(Math.max(head[0], b.x), b.x + b.w), Math.min(Math.max(head[1], b.y), b.y + b.h)];
+      assert.ok(dist(near, head) > THICK.head * (m.scale ?? 1) - 1, `${id} ${c} cue ${i} covers the head`);
       for (const o of boxes.slice(i + 1)) assert.ok(b.x + b.w <= o.x || o.x + o.w <= b.x || b.y + b.h <= o.y || o.y + o.h <= b.y, `${id} ${c}: two cue labels overlap`);
     });
   }
@@ -167,12 +168,13 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
     const m = MOVES[id];
     for (const c of [...cardsOf(m), ...ts]) {
       const pose = poseOf(m, c);
-      const j = joints(pose);
+      const j = jointsOf(m, c);
       for (const side of ['near', 'far']) {
         const s = j[side];
         const at = `${id} ${c} ${side}`;
-        assert.ok(Math.abs(dist(j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
-        assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
+        assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
+        // from the front an arm pointing partly at you foreshortens (figure-views.js), so only the side view pins arm length
+        if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
         assert.ok(dist(s.ankle, pose.legs[side].ankle) < 0.3, `${at}: the foot reaches its spot (no stretched leg)`);
         // cards: the hand is where the pose says; rep frames blend hand spots in a straight line, so
         // the arm may fall a little short mid-rep (lengths still hold, checked above)
@@ -186,7 +188,7 @@ test('feet stand on the floor or on the bench, never in it or floating', () => {
   for (const id of ids) {
     const m = MOVES[id];
     for (const c of [...cardsOf(m), ...ts]) {
-      const j = joints(poseOf(m, c));
+      const j = jointsOf(m, c);
       for (const side of ['near', 'far']) {
         const s = j[side];
         const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
