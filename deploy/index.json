@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a8f12f4",
+    "at": "2026-12-19T20:05:04.050Z",
+    "run": "50533480363",
+    "note": "Mount parts in the strength set and morning page; Retire layouts.html in favour of the parts gallery; Log 3 sparks from the legs technique pictures. Look at screens: stopped, stopped (night)."
+  },
+  {
     "sha": "5682f6f",
     "at": "2026-12-19T20:04:30.216Z",
     "run": "50533416521",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:48:07.470Z",
     "run": "50531813316",
     "note": "Log independent re-key of 9 held-out keys after screen changes. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "763d0e6",
-    "at": "2026-12-19T19:42:15.649Z",
-    "run": "50531171420",
-    "note": "Add sweaty-hand criteria to expert riders and the audit; Add mood per product line to the brand rubric; report CVD clash; Propose ADR 0014 web app vs native shell; backlog F1-F7; +1 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
