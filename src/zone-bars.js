@@ -83,15 +83,74 @@ export function targetZone(m, band, anchor) {
 const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
 
 /**
+ * Estimated width of a string in panel units: the page audit's measure
+ * (tools/audit/page.mjs width, off deploy screenshots), so a line chosen to
+ * fit here is the line the audit passes.
+ */
+export const textW = (str, size) => [...str].reduce((t, ch) => t + size * (ch === ' ' ? 0.3 : /[0-9]/.test(ch) ? 0.6 : /[A-Z▲▼✓]/.test(ch) ? 0.75 : 0.46), 0);
+
+/** Seconds before a step change that the coached row turns into the countdown (F-22). */
+export const COUNT_S = 10;
+/** The next step's kind in the countdown's few words. */
+const KIND_WORD = { work: 'Interval', rest: 'Rest', cooldown: 'Cool-down', warmup: 'Warm-up' };
+
+/**
+ * The coached row's words for where you are against the target: one plain
+ * direction first, the zone second (F-40: "Z3 Tempo" over "target Z5" read
+ * as an error to a beginner, not as "go harder").
+ * @param {{dir: 'up'|'down'|'ok'|null, gap: number, unit: string, hot?: object|null, ceiling?: boolean}} s
+ *   hot: heart-guard.js hotHeart; ceiling: a rest or cool-down, where easier is fine
+ * @returns {{say: string, sayDir: string, pill: string|null, pillDir: string, act: boolean}|null}
+ *   say: the status line; pill: the push cue under it (null when the status says it all)
+ */
+export function coachedWords({ dir, gap, unit, hot = null, ceiling = false }) {
+  const hrRow = unit === 'bpm'; // the heart-rate row is already named, so "near max" alone
+  if (hot?.kind === 'ease') {
+    const to = hot.to;
+    if (to?.eased) return { say: `${hrRow ? 'near max' : 'HR near max'}: stay easy`, sayDir: 'ok', pill: to.pill, pillDir: 'ok', act: false };
+    return { say: `${hrRow ? 'near max' : 'HR near max'}: ease off`, sayDir: 'hot', pill: to?.pill ?? '\u25BC ease off', pillDir: 'down', act: true };
+  }
+  if (!dir) return null;
+  if (dir === 'ok' || (dir === 'up' && ceiling)) return { say: 'on target: hold it', sayDir: 'ok', pill: null, pillDir: 'ok', act: false };
+  if (dir === 'up') return { say: 'below target: go harder', sayDir: 'up', pill: `\u25B2 ${gap} ${unit} more`, pillDir: 'up', act: true };
+  return { say: 'above target: ease off', sayDir: 'down', pill: `\u25BC ${gap} ${unit} less`, pillDir: 'down', act: true };
+}
+
+/**
+ * The zone line under the status: the zone you're in and the one the step
+ * asks for (or, near max, the easy one), and the time left, as much as fits
+ * the row (216 units at 14.5): "now Z3 Tempo · target Z5 · 2:48 left", or
+ * shorter forms.
+ * @param {{now: {key: string, name: string}|null, target: string|null, tail: string, clockTail?: boolean}} s
+ *   clockTail: the tail is the step's time left (kept before the zone you're in)
+ */
+export function zoneLine({ now, target, tail, clockTail = true }) {
+  const t = tail ? ` \u00B7 ${tail}` : '';
+  // a step's clock outranks the zone you're in (live-03); a zone's meaning ("3–8 min efforts") doesn't
+  const forms = [
+    now && target && `now ${now.key} ${now.name} \u00B7 ${target}${t}`,
+    !clockTail && now && target && `now ${now.key} ${now.name} \u00B7 ${target}`,
+    now && target && `now ${now.key} \u00B7 ${target}${t}`,
+    !clockTail && now && target && `now ${now.key} \u00B7 ${target}`,
+    target && `${target}${t}`,
+    now && `now ${now.key} ${now.name}${t}`,
+    now && `now ${now.key}${t}`,
+  ].filter(Boolean);
+  return forms.find((f) => textW(f, 14.5) <= 216) ?? forms[forms.length - 1] ?? '';
+}
+
+/**
  * @param {{live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null}} d
  *   leftMs: time left in the workout step, for the coached row's countdown words
  * @param {string[]} [d.lost] sensors gone quiet (sensors.js SensorWatch)
  * @param {{by: 'power'|'hr'|'feel', detail: string}|null} [d.fallback] what to ride by while the coached sensor is lost
- * @param {{kind: 'ease'|'spike'|'easing'}|null} [d.hot] heart rate near max (heart-guard.js hotHeart)
+ * @param {{kind: 'ease'|'spike'|'easing', to?: object}|null} [d.hot] heart rate near max (heart-guard.js hotHeart)
+ * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
+ * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -102,6 +161,11 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // drift is heart rate against power: stale the moment either sensor is lost (ho-08)
   const drifting = live.hr != null && !lost.includes('hr') && !lost.includes('power') && driftLine(drift) != null;
   const leadLost = lost.includes(lead) && (lead === 'power' ? live.watts : live.hr) == null;
+  // the last COUNT_S seconds before a step change: the countdown and the next step are the biggest thing on
+  // the coached row, the number smaller but still primary size (F-22: an older rider without glasses reads
+  // only the biggest thing, and it was watts while "rest in 10 s" sat small)
+  const leadV = lead === 'power' ? live.watts : live.hr;
+  const counting = Boolean(next?.[lead]) && Number.isFinite(nextIn) && nextIn <= COUNT_S && leadV != null && !held && !leadLost;
   for (const m of order) {
     const top = rows[m];
     const v = m === 'power' ? live.watts : live.hr;
@@ -109,20 +173,30 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const z = zoneOf(m, v, anchor);
     const shown = v == null ? '--' : String(Math.round(v));
     said.push(`${NAME[m].toLowerCase()} ${shown}`);
-    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
-    parts.push(`<text class="tr-num" data-m="${m}"${v == null ? ' data-empty="true"' : ''} x="${X0}" y="${top + 62}" font-size="50" fill="${COLOR[m]}">${shown}</text>`);
-    const numW = shown.length * 50 * 0.6;
-    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${m === 'power' ? 'W' : 'bpm'}</text>`);
     const tx = 172;
+    const u = m === 'power' ? 'W' : 'bpm';
+    if (counting && m === lead) {
+      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot, ceiling: stepKind === 'rest' || stepKind === 'cooldown' }) });
+      continue;
+    }
+    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+    // while the coached row counts down, the other row's number steps down too (still primary size), so the
+    // countdown is the biggest thing on the panel (F-22)
+    const numSize = counting ? 40 : 50;
+    parts.push(`<text class="tr-num" data-m="${m}"${v == null ? ' data-empty="true"' : ''} x="${X0}" y="${top + 62}" font-size="${numSize}" fill="${COLOR[m]}">${shown}</text>`);
+    const numW = shown.length * numSize * 0.6;
+    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${u}</text>`);
     // a sensor that never reported says so in words: "--" over an empty bar read as broken (W2 round 1)
     // a sensor that was reading and went quiet says "signal", the word a partner's lost link uses (duo-ui.js)
     const gone = v == null && lost.includes(m);
     if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} ${gone ? 'signal' : 'reading'}</text>`);
     // the coached sensor gone: what to ride by now in its place, never its old target (held-out ho-08, ho-09)
     if (gone && m === lead) {
-      const f = fallback ?? { by: 'feel', detail: 'same effort as before' };
+      // heart rate near max wins: its easy spin is the one by-feel instruction (F-36)
+      const easy = hot?.kind === 'ease' ? hot.to : null;
+      const f = easy ? { by: easy.by, detail: 'HR near max: ease off' } : fallback ?? { by: 'feel', detail: 'same effort as before' };
       const verb = lead === 'power' ? 'keep it by' : 'ride by';
-      const word = `${verb} ${BY[f.by]}`;
+      const word = easy ? easy.pill : `${verb} ${BY[f.by]}`;
       parts.push(`<text class="tr-mean" data-m="${m}" data-fallback="true" x="${tx}" y="${top + 36}" font-size="14.5">${f.detail}</text>`);
       parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="true" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
@@ -133,18 +207,26 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     // the row that isn't coached: its number and a plain word on the zone tag's line, never a zone name
     // (heart rate's 1-5 beside power's 1-7 read as two answers to "which zone?", live-10)
     if (z && m !== lead) parts.push(`<text class="tr-mean" data-m="${m}" data-plain="true" x="${tx}" y="${top + 16}" font-size="17">${plainWord(m, z.i)}</text>`);
+    // what the coached row says: one plain direction on the top line, the zones under it (F-40)
+    const easing = hot?.kind === 'ease' && !held && !leadLost && v != null;
+    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown' }) : null;
     if (z && m === lead) {
-      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
-      // the meaning line names the zone the step asks for, so "is this the right zone?" reads off the
-      // screen (live-10); drift has its own line now, so the target stays in view
+      if (words) parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${tx}" y="${top + 16}" font-size="17">${words.say}</text>`);
+      else parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
+      // the zone line names the zone the step asks for, so "is this the right zone?" reads off the
+      // screen (live-10); near max it names the easy zone instead, never the interval's (F-35)
       const tz = targetZone(m, band[m], anchor);
-      // in a workout step the target line ends with the time left, worded as a countdown: a bare "1:20"
-      // beside "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
-      const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
+      // in a workout step it ends with the time left, worded as a countdown: a bare "1:20" beside
+      // "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
+      const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : !easing && tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
       // a heart-rate band across two zones reads in bpm: "target Z2–Z3" beside "5 bpm less" told a rider
       // already in Z3 to ease while naming his zone as the target (H2)
       const tzLabel = tz && tz.i < 0 && m === 'hr' ? `${Math.round(band[m][0])}\u2013${Math.round(band[m][1])} bpm` : tz && tz.key;
-      const mean = tz ? `target ${tzLabel}${tail ? ` \u00B7 ${tail}` : ''}` : meaningOf(m, z.i);
+      const easeBand = easing && hot.to?.band ? targetZone('power', hot.to.band, ftp) : null;
+      // near max the zone line names the easy power zone on the power row; on a heart-rate row an easy power
+      // zone isn't a heart-rate zone, so it names none (the pill says where to ease to)
+      const target = easing ? (easeBand && m === 'power' ? `easy ${easeBand.key}` : null) : tz ? `target ${tzLabel}` : null;
+      const mean = words ? zoneLine({ now: z, target, tail, clockTail: Number.isFinite(leftMs) }) : tz ? `target ${tzLabel}${tail ? ` \u00B7 ${tail}` : ''}` : meaningOf(m, z.i);
       if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}" x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
     }
     if (upcoming) {
@@ -163,26 +245,25 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     }
     // heart rate near max speaks on its row even with no guide to judge it by (a free ride, a short step)
     const hotRow = Boolean(hot && m === 'hr' && v != null && !held && !leadLost);
-    if (dir || hotRow) {
-      const coached = m === lead;
-      const b = band[m];
-      const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
-      const u = m === 'power' ? 'W' : 'bpm';
-      let word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: `below guide \u00B7 follow ${FOLLOW[lead]}`, down: `above guide \u00B7 follow ${FOLLOW[lead]}`, ok: 'in guide' }[dir];
+    if (m === lead && words) {
+      // the coached push cue: how far, or where to ease to, in a filled amber pill (a shape of its own, so
+      // amber isn't read as zone 4, round 11); on target the status line says it all
+      if (words.act && words.pill) parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(words.pill.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
+      if (words.pill) parts.push(`<text class="tr-state" data-m="${m}" data-dir="${words.pillDir}" data-coached="true"${easing ? ` data-hot="${hot.kind}"` : ''} x="${tx}" y="${top + 60}" font-size="17">${words.pill}</text>`);
+    } else if (m !== lead && (dir || hotRow)) {
+      let word = { up: `below guide \u00B7 follow ${FOLLOW[lead]}`, down: `above guide \u00B7 follow ${FOLLOW[lead]}`, ok: 'in guide' }[dir];
       // heart rate near max (heart-guard.js): on a steady effort an ease-off line, never "follow power" over
       // a power row asking for more (F-21); in a hard interval it's expected and power keeps coaching
-      let act = coached && dir !== 'ok';
-      if (hotRow && (hot.kind === 'ease' || !coached)) {
-        word = { ease: coached ? '\u25BC near max \u00B7 ease off' : 'near max \u00B7 ease off', spike: 'normal in hard efforts', easing: 'let it come down' }[hot.kind] ?? word;
-        act = hot.kind === 'ease';
+      const act = false;
+      if (hotRow) {
+        // easing off near max: the coached row above carries the instruction and its number, so this row
+        // names the cause quietly instead of a second amber pill (F-36: one instruction)
+        word = { ease: 'near your max', spike: 'normal in hard efforts', easing: 'let it come down' }[hot.kind] ?? word;
       }
-      if (hot?.kind === 'ease' && m === 'power' && coached && dir !== 'down') {
-        word = 'ease off \u00B7 HR near max';
-        act = true;
-      }
-      // the coached action in a filled amber pill: a shape of its own, so amber isn't read as zone 4 (round 11)
+      // the power guide under a heart-rate row easing off near max: never "below guide · follow HR" (F-35)
+      if (m === 'power' && hot?.kind === 'ease' && dir === 'up') word = null;
       if (act && word) parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
-      if (word) parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="${coached}"${hot && (hotRow || word.startsWith('ease off')) ? ` data-hot="${hot.kind}"` : ''} x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
+      if (word) parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="false"${hotRow ? ` data-hot="${hot.kind}"` : ''} x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
     }
     // the zone bar, on the coached row only: equal-width zones, the one you're in lit
     if (m !== lead) continue;
@@ -193,9 +274,11 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (v == null) parts.push(`<rect class="zb-bar-empty" data-m="${m}" x="${X0}" y="${by}" width="${X1 - X0}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''}${v == null ? ' data-empty="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<text class="zb-key"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
-    if (band[m] && !(v == null && lost.includes(m))) {
-      const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
-      const c = X0 + barPos(m, band[m][1], anchor) * (X1 - X0);
+    // near max on a power row, the bracket marks the easy band to ride to, not the interval's (F-35)
+    const bracket = easing && m === 'power' && hot.to?.band ? hot.to.band : band[m];
+    if (bracket && !(v == null && lost.includes(m))) {
+      const a = X0 + barPos(m, bracket[0], anchor) * (X1 - X0);
+      const c = X0 + barPos(m, bracket[1], anchor) * (X1 - X0);
       parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${by - 5} L${f1(a)},${by + bh + 5} M${f1(c)},${by - 5} L${f1(c)},${by + bh + 5} M${f1(a)},${by - 5} L${f1(c)},${by - 5} M${f1(a)},${by + bh + 5} L${f1(c)},${by + bh + 5}"/>`);
     }
     // the next step's target, dashed, in its last 15 s: where to be next (Eric, Dec 19), as
@@ -217,7 +300,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   }
   // drift, action first, full width between the rows (live-09); the why is one tap away (below the
   // panel) and spoken once (spotlight.js). An outline, not the filled pill: the band's pill acts first
-  if (drifting) {
+  if (drifting && !counting) {
     const dl = driftLine(drift);
     parts.push(`<rect class="zb-drift-box" x="${X0 - 4}" y="125" width="${f1(dl.length * 15.5 * 0.58 + 12)}" height="23" rx="6"/>`);
     parts.push(`<text class="tr-mean" data-m="hr" data-drift="true" x="${X0 + 2}" y="142" font-size="15.5">${dl}</text>`);
@@ -251,4 +334,43 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // the reason behind the drift line, a tap away: why, whether it's bad, what to do (live-09)
   const why = drifting ? `<details class="zb-why"${whyOpen ? ' open' : ''}><summary>Why drink?</summary><p>${driftWhy(drift)}</p></details>` : '';
   return { svg, html: svg + why };
+}
+
+/** How far a value sits outside a band, in whole units (0 inside or with no band). */
+function gapOf(v, b) {
+  if (v == null || !b) return 0;
+  return v < b[0] ? Math.round(b[0] - v) : v > b[1] ? Math.round(v - b[1]) : 0;
+}
+
+/**
+ * The coached row in a step's last COUNT_S seconds (F-22): the countdown and
+ * the next step biggest, in the plan's cyan, "Rest in 10 s" over "then ease
+ * to 80–110 W" (the next step's band, as the voice says it), and the live number under them at
+ * 34 units, still primary size from the saddle, with its push cue beside it.
+ * No zone bar for these seconds: the words say where to be next. The count
+ * takes the largest size that fits the row (56, else 50 or 46 units), always
+ * over the other row's number (40 while counting).
+ */
+function countdownRow({ parts, m, top, shown, u, upcoming, now, nextIn, nextKind, words }) {
+  const n = Math.max(1, Math.round(nextIn));
+  const head = `${KIND_WORD[nextKind] ?? 'Next step'} in ${n} s`;
+  const size = [56, 50, 46].find((fs) => textW(head, fs) <= X1 - X0) ?? 42;
+  const lo = Math.round(upcoming[0]);
+  const hi = Math.round(upcoming[1]);
+  // which way the change goes, from the bands themselves (the kind may be unknown): down eases, up builds
+  const easier = nextKind === 'rest' || nextKind === 'cooldown' || (now && hi < now[1]);
+  const then = `then ${easier ? 'ease' : 'build'} to ${lo}\u2013${hi} ${u}`;
+  parts.push(`<text class="tr-count" data-m="${m}" x="${X0}" y="${top + 50}" font-size="${size}">${head}</text>`);
+  parts.push(`<text class="tr-next" data-m="${m}" data-count="true" x="${X0}" y="${top + 80}" font-size="20">${then}</text>`);
+  const y = top + 128;
+  parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${y}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+  const nx = X0 + textW(NAME[m], 14.5) + 8;
+  parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${y}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
+  const ux = nx + shown.length * 34 * 0.6 + 4;
+  parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(ux)}" y="${y}" font-size="15">${u}</text>`);
+  const word = words?.pill ?? (words?.sayDir === 'ok' ? '\u2713 on target' : null);
+  if (!word) return;
+  const px = ux + textW(u, 15) + 14;
+  if (words.act) parts.push(`<rect class="tr-act" x="${f1(px - 6)}" y="${y - 16}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
+  parts.push(`<text class="tr-state" data-m="${m}" data-dir="${words.act ? words.pillDir : 'ok'}" data-coached="true" x="${f1(px)}" y="${y}" font-size="17">${word}</text>`);
 }

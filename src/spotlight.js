@@ -16,7 +16,7 @@
 import { flash } from './fx.js';
 import { bandOf } from './plan.js';
 import { feelCue, HR_SHORT_SEC } from './instructions.js';
-import { hotHeart, hotLine, effortKind } from './heart-guard.js';
+import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.js';
 
 export { nearMaxBpm } from './heart-guard.js';
 
@@ -65,7 +65,14 @@ export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, 
     }
   }
   const long = !step || step.kind !== 'work' || step.sec >= HR_SHORT_SEC;
-  const cool = !hotHeart({ hr: recentHr, anchors }); // a heart rate near max is no target to hold
+  const hot = hotHeart({ hr: recentHr, anchors, effort: effortKind(step) });
+  const cool = !hot; // a heart rate near max is no target to hold
+  // power lost with heart rate near max on a steady effort: near max wins, so the by-feel target is the
+  // easy one it asks for, never the step's own effort beside an ease-off line (F-36)
+  if (mode === 'power' && hot?.kind === 'ease') {
+    const e = easeTarget();
+    return { ...make('feel', e.effort, `${e.say.replace(/^ease to /, '')}, heart rate is near max`), easy: e.short };
+  }
   if (mode === 'power' && hrOk && Number.isFinite(recentHr) && recentHr > 0 && cool && effortKind(step) === 'steady' && long) {
     const b = Math.round(recentHr);
     return make('hr', `about ${b} bpm`, `about ${b} beats`);
@@ -150,15 +157,19 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
  */
 export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null }) {
   const items = [];
+  const active = phase !== 'stopped' && phase !== 'ramping';
+  // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
+  // (easy power, or easy by feel with no power reading), expected in a hard interval, coming down in a
+  // rest; never "All clear"
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step), watts: lost.includes('power') ? null : live.watts }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
+    // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not
+    // a by-feel effort beside it (F-36); the row and the blinking dot still say the signal is gone
+    if (kind === mode && hot?.kind === 'ease') continue;
     const l = lossLine(kind, 'lost', { mode, planned, fallback: kind === mode ? fallback : null });
     items.push({ key: `lost-${kind}`, target: TILE[kind], tone: l.tone, text: l.screen, ...(l.act ? { act: true } : {}) });
   }
-  const active = phase !== 'stopped' && phase !== 'ramping';
-  // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, expected in a
-  // hard interval, coming down in a rest; never "All clear"
-  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step) }) : null;
   if (hot) {
     const h = hotLine(hot);
     items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true } : {}) });

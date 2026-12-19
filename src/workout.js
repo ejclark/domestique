@@ -367,6 +367,9 @@ export class Workout {
       this.clearOffer();
       this.finishStep(prev);
       if (this.plan.done && !wasDone) {
+        // ridden on after the plan: a steady ride for a heart rate near max, as the watch line judges it (the
+        // spotlight reads no step), so the coach, the voice and the screen agree on easing off
+        this.coach.effort = effortKind(null);
         buzz('done');
         this.say(this.doneText());
       }

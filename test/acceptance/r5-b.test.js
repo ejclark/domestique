@@ -19,11 +19,10 @@ const zoneTags = (s) => s.match(/\bZ[1-7] [A-Z][A-Za-z0-9 ]+/g) ?? [];
 
 test('Q: Which zone am I in, and is that the right one? A: power Z5, the zone this interval asks for (live-10)', () => {
   const m = main(liveScreen({ plan: 'vo2', at: 700, profile: 'new' }).screen);
-  assert.match(m, /POWER Z5 VO2 max/);
-  assert.match(m, /target Z5/);
-  assert.match(m, /✓ on target/);
+  // the direction first, the zones under it (F-40)
+  assert.match(m, /POWER on target: hold it\nnow Z5 · target Z5/);
   // one zone on screen: heart rate shows its number and a plain word, no zone tag and no 1-5 scale
-  assert.deepEqual(zoneTags(m), ['Z5 VO2 max']);
+  assert.deepEqual(m.match(/\bZ[1-7]\b/g), ['Z5', 'Z5', 'Z4', 'Z5']); // power now and target; the story line's Z4 and Z5
   assert.match(m, /\n1 2 3 4 5 6 7\n/);
   assert.doesNotMatch(m, /^1 2 3 4 5$/m);
   assert.match(m, /HEART RATE\s+very hard, near max/);
@@ -34,7 +33,7 @@ test('Q: Which zone am I in, and is that the right one? A: power Z5, the zone th
 test('Q: Am I doing what I should? A: yes, on target, keep 212–240 W; heart rate is not the instruction (live-01)', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
   assert.match(screen, /212–240 W/);
-  assert.match(main(screen), /✓ on target/);
+  assert.match(main(screen), /on target: hold it/);
   assert.doesNotMatch(main(screen), /ease off|push harder/i);
 });
 
@@ -50,7 +49,7 @@ test('Q: My heart rate is creeping up 7%: what does that mean? A: up 7% at the s
   assert.match(m, /not a harder effort/i);
   assert.match(m, /some drift/);
   // the zone line on the coached row stays the coached zone, not a second message
-  assert.match(m, /HEART RATE Z\d/);
+  assert.match(m, /HEART RATE above target: ease off\nnow Z\d/);
 });
 
 test('Q: Is my heart rate OK, what do I do? A: over the band, 2 bpm less; power row is a plain word, no second zone (live-08)', () => {

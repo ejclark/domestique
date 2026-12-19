@@ -12,7 +12,7 @@ import { PLANS, Plan } from '../../src/plan.js';
 import { trainedLine } from '../../src/trained.js';
 import { ridePurpose } from '../../src/purpose.js';
 import { rowHtml } from '../../src/duo-ui.js';
-import { stopLabel } from '../../src/start-stop.js';
+import { stopLabel, stopNote } from '../../src/start-stop.js';
 
 const anchors = { hr: 190, lthr: 173, power: 200 };
 const snap = { driftPct: null };
@@ -34,8 +34,9 @@ test('ho-11: near-max heart rate on a steady ride surfaces plainly, power coache
     assert.equal(items[0].act, true);
     assert.match(items[0].text, /186/);
     assert.match(items[0].text, /max 190/);
-    assert.match(items[0].text, /ease off/i);
-    assert.match(spokenFor(items[0], live, snap), /^Heart rate 186, near your max of 190\. Ease off/);
+    // ease off to a number (F-35): level 2's top on a 200 W FTP, said the same on screen and aloud
+    assert.match(items[0].text, /ease to about 150 W$/);
+    assert.match(spokenFor(items[0], live, snap), /^Heart rate 186, near your max of 190\. Ease to about 150 watts\.$/);
   }
   // over the set max says so (the max may be set low; H25 asks about it after the ride)
   const over = watchItems({ live: { ...live, hr: 192 }, snap, mode: 'power', zone: 'in', phase: 'rolling', anchors });
@@ -139,7 +140,10 @@ test('ho-05: a partner\'s lost signal says your ride carries on', () => {
 });
 
 // ho-13 "If I hold to stop now, do I lose the ride?" Key: no, stopping saves it (practice rides aren't saved).
-test('ho-13: the stop button says stopping saves the ride', () => {
-  assert.equal(stopLabel(false), 'Hold to stop & save');
-  assert.equal(stopLabel(true), 'Hold to stop');
+// F-6: next to the button, how long to hold and, plainly, that the ride so far is kept.
+test('ho-13, F-6: the stop button says how long to hold, and its note says the ride so far is saved', () => {
+  assert.equal(stopLabel(false), 'Hold 1 s to stop');
+  assert.equal(stopLabel(true), 'Hold 1 s to stop');
+  assert.equal(stopNote(false), 'Your ride so far is saved');
+  assert.equal(stopNote(true), 'Practice ride: not saved');
 });

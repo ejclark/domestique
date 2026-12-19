@@ -24,10 +24,11 @@ test('Q: How long until this hard part is over? A: 1:20, and the screen says it 
 
 test('step time left: the same clock as the workout panel, only on a step with a target', () => {
   const mean = (o) => zoneBarsSvg({ live: { watts: 223, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, lead: 'power', ...o }).svg.match(/class="tr-mean" data-m="power"[^>]*>([^<]*)</)?.[1];
-  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 80999 }), 'target Z5 · 1:20 left'); // floors, as the panel's clock does
-  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 81000 }), 'target Z5 · 1:21 left');
-  assert.equal(mean({ band: { power: [212, 240] } }), 'target Z5 · 3–8 min efforts'); // free ride: no step clock
-  assert.equal(mean({ band: { power: [140, 170] }, leftMs: 80000 }), 'target Z2–Z3 · 1:20 left');
+  // the zone line under the status (F-40): the zone you're in, then the target, then the clock
+  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 80999 }), 'now Z5 · target Z5 · 1:20 left'); // floors, as the panel's clock does
+  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 81000 }), 'now Z5 · target Z5 · 1:21 left');
+  assert.equal(mean({ band: { power: [212, 240] } }), 'now Z5 VO2 max · target Z5'); // free ride: no step clock; the zone you're in before a hold length
+  assert.equal(mean({ band: { power: [140, 170] }, leftMs: 80000 }), 'target Z2–Z3 · 1:20 left'); // too long with the zone you're in: the clock stays
 });
 
 test('Q: It says my heart rate is up 7% at the same power. What does that mean? A: drift from heat or thirst, not a harder effort (live-09)', () => {
@@ -40,9 +41,8 @@ test('Q: It says my heart rate is up 7% at the same power. What does that mean? 
 
 test('Q: Which zone am I in, and is it the right one? A: power Z5, the target; the heart-rate zone is a guide (live-10)', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700, profile: 'new' });
-  assert.match(screen, /POWER Z5 VO2 max/);
-  assert.match(screen, /target Z5/);
-  assert.match(screen, /✓ on target/);
+  // the direction first, the zones under it (F-40)
+  assert.match(screen, /POWER on target: hold it\nnow Z5 · target Z5 · 1:20 left/);
   // one zone on screen since r5-b: the heart-rate row is a number and a plain word, no zone of its own
   assert.match(main(screen), /HEART RATE\s+very hard, near max/);
   // on a heart-rate step, the other way round

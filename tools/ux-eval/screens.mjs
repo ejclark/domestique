@@ -47,6 +47,8 @@ import { createPartner, stepPartner } from '../../src/partner.js';
 import { FRIEND } from '../../src/link-sim.js';
 import { seeded } from '../replay/riders.mjs';
 import { htmlToText } from './text.mjs';
+import { effortBandText } from '../../src/coach-ui.js';
+import { stopLabel, stopNote } from '../../src/start-stop.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 const T0 = Date.UTC(2026, 11, 18, 23, 0);
@@ -156,6 +158,8 @@ export function liveScreen(o) {
       }
       fallback = lost.includes(mode) ? fallbackOf(mode) : null;
       stats.add({ t: vt, ...live });
+      // the drift the screen draws this second, as app.js hands the ride state's drift to the coach (F-38)
+      coach.drift = stats.snapshot().driftPct ?? null;
       const u = coach.update(vt, live);
       phase = u.phase;
       workout.tick({ now: vt, live, phase });
@@ -188,8 +192,10 @@ export function liveScreen(o) {
       htmlToText(trace.el.innerHTML),
       mate && duoText(room, vt),
       view === 'workout' && `[Interval by interval]\n${htmlToText(String(el('story').innerHTML || ''))}`,
-      `[Effort control] −1%   ${lostNow(at).includes(mode) ? 'no signal' : `target ${coach.low}–${coach.high} ${mode === 'hr' ? 'bpm' : 'W'}`}   +1%`,
-      '[Buttons] Lap   Pause   Hold to stop',
+      // the effort control's own words (coach-ui.js); "target" stands for its label, which near max
+      // reads "heart rate near max" (views.css)
+      `[Effort control] −1%   ${((g, t) => (coach.hot?.kind === 'ease' ? `heart rate near max: ${t}` : g ? t : `target ${t}`))(lostNow(at).includes(mode), effortBandText(coach, lostNow(at).includes(mode)))}   +1%`,
+      `[Buttons] Lap   Pause   ${stopLabel(false)} (${stopNote(false)})`,
     ].filter(Boolean);
     const recent = heard.filter((h) => vt - h.t <= 45000).map((h) => `"${h.text}" (${Math.round((vt - h.t) / 1000)} s ago)`);
     return { screen: out.join('\n'), heard: recent };

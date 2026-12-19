@@ -31,11 +31,18 @@ test('Q: On a power ride, power stays the top row and a live reading shows no "n
 
 test('Q: Ten seconds before the step changes, am I on target now, and what comes next and when?', async () => {
   const { TraceView } = await import('../../src/trace.js');
+  // 10 to 15 s out: the plan's colour (cyan) names the next target, its zone and the seconds to go, in place
+  // of the zone line
+  const early = zoneBarsSvg({ ...base, live: { watts: 245, hr: 170, rpm: 92 }, band: { power: [230, 255] }, next: { power: [90, 120] }, nextIn: 12.4, lead: 'power' }).svg;
+  assert.equal(early.match(/class="tr-next"[^>]*>([^<]*)</)?.[1], 'next Z1 90–120 W in 12 s');
+  assert.match(early, /on target: hold it/); // now stays the verdict
+  assert.doesNotMatch(early, /3–8 min efforts/);
+  // the last 10 s (F-22): the countdown and the next step are the biggest thing, watts smaller but primary
   const svg = zoneBarsSvg({ ...base, live: { watts: 245, hr: 170, rpm: 92 }, band: { power: [230, 255] }, next: { power: [90, 120] }, nextIn: 9.6, lead: 'power' }).svg;
-  assert.match(svg, /✓ on target/); // now stays the verdict
-  // the plan's colour (cyan) names the next target, its zone and the seconds to go, in place of the zone's meaning line
-  const line = svg.match(/class="tr-next"[^>]*>([^<]*)</)?.[1];
-  assert.equal(line, 'next Z1 90–120 W in 10 s');
+  assert.match(svg, /class="tr-count"[^>]*font-size="46">Next step in 10 s</);
+  assert.equal(svg.match(/class="tr-next"[^>]*>([^<]*)</)?.[1], 'then ease to 90–120 W');
+  assert.match(svg, /class="tr-num" data-m="power"[^>]*font-size="34"[^>]*>245</);
+  assert.match(svg, />✓ on target</); // now stays the verdict, beside the number
   assert.doesNotMatch(svg, /3–8 min efforts/);
   // outside the last seconds, no next line
   assert.doesNotMatch(zoneBarsSvg({ ...base, live: { watts: 245 }, band: { power: [230, 255] }, lead: 'power' }).svg, /tr-next/);
@@ -44,7 +51,8 @@ test('Q: Ten seconds before the step changes, am I on target now, and what comes
   const view = new TraceView(el);
   const plan = { done: false, idx: 0, steps: [{ kind: 'work', ms: 180000, target: [1.05, 1.15] }, { kind: 'rest', ms: 120000, target: [0.4, 0.55] }], left: () => 8000 };
   view.update({ live: { watts: 240, hr: 165, rpm: 90 }, coach: { mode: 'power', anchors: { power: 220, hr: 190 }, low: 231, high: 253 }, plan, now: 1000, bars: true });
-  assert.match(el.innerHTML, /class="tr-next"[^>]*>next Z1 88–121 W in 8 s</);
+  assert.match(el.innerHTML, /class="tr-count"[^>]*>Rest in 8 s</);
+  assert.match(el.innerHTML, /class="tr-next"[^>]*>then ease to 88–121 W</);
 });
 
 test('Q: On a power interval, heart rate is off its guide: do I need to do anything about it?', () => {

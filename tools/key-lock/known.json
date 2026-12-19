@@ -1,3 +1,5 @@
 {
-  "_about": "Key-lock findings accepted on purpose: finding id (as check.mjs prints it) -> why a reader can still get there, or which stream owns the fix. An entry that no longer occurs fails the test, so remove it when the key or screen changes. See docs/key-lock.md."
+  "_about": "Key-lock findings accepted on purpose: finding id (as check.mjs prints it) -> why a reader can still get there, or which stream owns the fix. An entry that no longer occurs fails the test, so remove it when the key or screen changes. See docs/key-lock.md.",
+  "live-06 key 190": "F-35 (Dec 19): near max, the screen no longer shows the interval's 190-210 W band anywhere; it says ease to about 150 W. The key's band is background a rider can't read off now, and its must (ease off, heart rate/max) still holds. Re-key for the keys owner (W1 / blind judge): drop the band from the key.",
+  "live-06 key 210 W": "F-35 (Dec 19): near max, the screen no longer shows the interval's 190-210 W band anywhere; it says ease to about 150 W. The key's band is background a rider can't read off now, and its must (ease off, heart rate/max) still holds. Re-key for the keys owner (W1 / blind judge): drop the band from the key."
 }

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { liveScreen } from '../../tools/ux-eval/screens.mjs';
 import { watchItems, fallbackTarget, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
 import { zoneBarsSvg } from '../../src/zone-bars.js';
-import { hotHeart, effortKind } from '../../src/heart-guard.js';
+import { hotHeart, effortKind, easeTarget } from '../../src/heart-guard.js';
 import { Coach } from '../../src/coach.js';
 import { PLANS, Plan } from '../../src/plan.js';
 
@@ -90,11 +90,13 @@ test('F-29: strap lost on a power ride: one plain line that power still leads', 
 // Key: don't push for the band: ease off. Never "follow power", "▲ 2 W more" or a push nudge.
 test('F-21: heart rate near max on a threshold block: every surface says ease off, none says push', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader' });
-  assert.match(screen, /Watch: Heart rate 189, near your max 190: ease off/);
-  assert.match(screen, /Interval 1 of 3 {3}Ease off: HR near max/);
-  assert.match(main(screen), /\d+ W ease off · HR near max/);
-  assert.match(main(screen), /189 bpm near max · ease off/);
-  assert.doesNotMatch(screen, /follow power|▲|All clear|Hold 190–210 W/);
+  // F-35: ease off to a number, on every surface, and nothing shows the interval's band
+  assert.match(screen, /Watch: Heart rate 189, near your max 190: ease to about 150 W/);
+  assert.match(screen, /Interval 1 of 3 {3}Ease to about 150 W/);
+  assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n\d+ W ▼ ease to 150 W/);
+  assert.match(main(screen), /189 bpm near your max/);
+  assert.match(screen, /\[Effort control\] −1% {3}heart rate near max: ease to 150 W/);
+  assert.doesNotMatch(screen, /follow power|▲|All clear|Hold 190–210 W|190–210|target Z4|W more/);
   assert.doesNotMatch(said(heard), /Push above/);
 });
 
@@ -102,7 +104,7 @@ test('F-21: heart rate near max on a threshold block: every surface says ease of
 test('F-21: a short hard interval near max keeps power coaching and says why, never all clear', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700 });
   assert.match(screen, /Watch: Heart rate 189, near your max 190: normal in a hard interval/);
-  assert.match(main(screen), /✓ on target/);
+  assert.match(main(screen), /POWER on target: hold it/);
   assert.match(main(screen), /189 bpm normal in hard efforts/);
   assert.doesNotMatch(screen, /All clear|follow power/);
   // the power row asking for more is kept in a hard interval (zone-bars)
@@ -118,7 +120,8 @@ test('F-3: an hour near max on a steady ride that started high: flagged without 
   const anchors = { hr: 190, lthr: 173, power: 200 };
   const live = { hr: 186, watts: 150, rpm: 88, leftPct: 50 };
   const items = watchItems({ live, snap: { driftPct: 0.4 }, mode: 'power', zone: 'in', phase: 'rolling', anchors, step: null });
-  assert.deepEqual(items.map((i) => [i.key, i.tone, i.text]), [['near-max', 'warn', 'Heart rate 186, near your max 190: ease off']]);
+  // already at the easy number (150 W on a 200 W FTP): hold it while heart rate catches up, not "ease" again
+  assert.deepEqual(items.map((i) => [i.key, i.tone, i.text]), [['near-max', 'warn', 'Heart rate 186, near your max 190: stay under 150 W, let it drop']]);
   // a ride under the band too: the ease-off line stands alone, nothing asks for more
   assert.deepEqual(watchItems({ live, snap: {}, mode: 'power', zone: 'below', phase: 'rolling', anchors, step: null }).map((i) => i.key), ['near-max']);
 
@@ -133,12 +136,12 @@ test('F-3: an hour near max on a steady ride that started high: flagged without 
     spotlightSpeech(watchItems({ live, snap: {}, mode: 'power', zone: u.zone, phase: u.phase, anchors, step: null }), mem, s * 1000, live, {}, (w) => lines.push(w) > 0);
     if (s % 60 === 0) {
       const st = coach.statusLine();
-      assert.equal(st, 'Heart rate 186, still near your max. Ease off.');
+      assert.equal(st, 'Heart rate 186, still near your max. Stay under 150 watts and let it come down.');
       assert.doesNotMatch(st, /in your band|in band/);
     }
   }
   assert.ok(!lines.some((l) => /Push above/.test(l)), 'never asked to push');
-  const ease = lines.filter((l) => l === 'Heart rate 186, near your max of 190. Ease off and drink.');
+  const ease = lines.filter((l) => l === 'Heart rate 186, near your max of 190. Stay under 150 watts and let it come down.');
   assert.equal(ease.length, 20, 'said at the start and every 3 minutes of the hour');
 });
 
@@ -149,11 +152,11 @@ test('heart guard: a steady step eases, a hard interval spikes, a rest or cool-d
   assert.equal(effortKind(stepAt('vo2', 600000)), 'hard');
   assert.equal(effortKind(stepAt('vo2', 600000, 200000)), 'easing');
   assert.equal(hotHeart({ hr: 176, anchors: { hr: 190, lthr: 173 } }), null); // 101.7% of threshold: not near max
-  assert.deepEqual(hotHeart({ hr: 177, anchors: { hr: 190, lthr: 173 } }), { kind: 'ease', hr: 177, max: 190, over: false });
+  assert.deepEqual(hotHeart({ hr: 177, anchors: { hr: 190, lthr: 173 } }), { kind: 'ease', hr: 177, max: 190, over: false, to: easeTarget() });
   assert.equal(hotHeart({ hr: 171, anchors: { hr: 190 } })?.kind, 'ease'); // no threshold: Garmin zone 5, 90% of max
   assert.equal(hotHeart({ hr: 170, anchors: { hr: 190 } }), null);
   assert.equal(hotHeart({ hr: 180, anchors: {} }), null, 'no max set: nothing to be near');
   assert.equal(hotHeart({ hr: null, anchors: { hr: 190 } }), null);
-  assert.deepEqual(hotHeart({ hr: 190.6, anchors: { hr: 190.6, lthr: 173 } }), { kind: 'ease', hr: 191, max: 191, over: false }); // at max is near, not over; both rounded
+  assert.deepEqual(hotHeart({ hr: 190.6, anchors: { hr: 190.6, lthr: 173 } }), { kind: 'ease', hr: 191, max: 191, over: false, to: easeTarget() }); // at max is near, not over; both rounded
   assert.equal(hotHeart({ hr: 191, anchors: { hr: 190, lthr: 173 } }).over, true);
 });

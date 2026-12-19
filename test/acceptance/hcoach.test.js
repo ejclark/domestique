@@ -83,7 +83,7 @@ test('H3: told to ease, I did; does it nag before heart rate can show it? Not wh
   assert.deepEqual(a.map(([, s]) => s), ['Heart rate over 160. Ease off.', 'Back in your band.']); // no second nudge on the way down
   const stuck = new Coach({ mode: 'hr', low: 150, high: 160 });
   const b = ride(stuck, 0, 120000, { hr: 172, watts: null });
-  assert.deepEqual(b.slice(0, 2).map(([, s]) => s), ['Heart rate over 160. Ease off.', 'Heart rate over 160. Drop two gears.']);
+  assert.deepEqual(b.slice(0, 2).map(([, s]) => s), ['Heart rate over 160. Ease off.', 'Heart rate over 160. Drop a gear.']); // a gear, as the screen's few bpm (F-38)
   const u = new Coach({ mode: 'hr', low: 150, high: 160 });
   const under = ride(u, 0, 120000, { hr: 140, watts: null });
   assert.deepEqual(under.slice(0, 2).map(([, s]) => s), ['Heart rate under 150. Pick it up.', 'Heart rate under 150. Add a gear.']);

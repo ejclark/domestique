@@ -21,9 +21,8 @@ test('Q: I stopped at a red light. Does the workout keep going without me? A: it
 
 test('Q: Which zone am I in, and is that the one this part asks for? A: Z5, which is the target (live-10)', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700, profile: 'new' });
-  assert.match(screen, /POWER Z5 VO2 max/, 'the zone I am in');
-  assert.match(screen, /target Z5/, 'the zone the interval asks for, in words');
-  assert.match(screen, /✓ on target/, 'the verdict is unchanged');
+  assert.match(screen, /POWER on target: hold it/, 'the verdict first, in words (F-40)');
+  assert.match(screen, /now Z5 · target Z5/, 'the zone I am in and the zone the interval asks for, in words');
 });
 
 test('held: the coached row shows the hold in the plan colour, no amber pill, no guide nag', () => {
@@ -37,8 +36,9 @@ test('held: the coached row shows the hold in the plan colour, no amber pill, no
 
 test('target zone: one zone named alone with its meaning, a band across two named as a span', () => {
   const mean = (band, watts) => zoneBarsSvg({ live: { watts, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, band: { power: band }, lead: 'power' }).svg.match(/class="tr-mean" data-m="power"[^>]*>([^<]*)</)?.[1];
-  assert.equal(mean([212, 240], 190), 'target Z5 · 3–8 min efforts'); // under it, in Z4: the step's zone, not yours
-  assert.equal(mean([80, 110], 100), 'target Z1 · active recovery'); // 110 W is the Z1 top edge, not Z2
-  assert.equal(mean([140, 170], 150), 'target Z2–Z3');
+  // the zone you're in, then the step's (F-40: the two stacked bare read as an error); as much as fits
+  assert.equal(mean([212, 240], 190), 'now Z4 Threshold · target Z5'); // under it, in Z4: the step's zone named as the target
+  assert.equal(mean([80, 110], 100), 'now Z1 Recovery · target Z1'); // 110 W is the Z1 top edge, not Z2
+  assert.equal(mean([140, 170], 150), 'now Z2 · target Z2–Z3');
   assert.equal(mean(undefined, 150), 'all-day pace'); // no target: the zone you're in, as before
 });

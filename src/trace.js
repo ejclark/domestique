@@ -222,7 +222,8 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       let said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
       // heart rate near max (heart-guard.js): ease off on a steady effort, expected in a hard interval (F-21)
       if (hotHere) {
-        word = m === 'power' ? 'ease off' : { ease: 'ease off', spike: 'normal now', easing: 'let it drop' }[hot.kind];
+        // near max, the power cue names where to ease to (heart-guard.js easeTarget, F-35)
+        word = m === 'power' ? hot.to?.pill ?? 'ease off' : { ease: 'ease off', spike: 'normal now', easing: 'let it drop' }[hot.kind];
         said = m === 'power' ? 'ease off, heart rate near max' : { ease: 'heart rate near max, ease off', spike: 'heart rate near max, normal in a hard interval', easing: 'heart rate near max, let it come down' }[hot.kind];
       }
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
@@ -255,9 +256,11 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       if (m === 'power' && v === ftp) parts.push(`<line class="tr-ftp" x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${f1(y)}" y2="${f1(y)}"/>`);
     }
     const first = ahead[m]?.[0]?.s0 === 0 ? ahead[m][0] : null;
+    // near max, the power label at "now" names the easy number, never the interval's band (F-35)
+    const easeTo = hot?.kind === 'ease' && m === 'power' && hot.to?.by === 'power' ? hot.to.watts : null;
     if (first) {
       const ly = Math.max(top + 11, yAt(m, first.hi, sc) - 4);
-      text('label', m, xNow + 5, ly, 11, `${m === lead ? 'target' : 'guide'} ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
+      text('label', m, xNow + 5, ly, 11, easeTo ? `ease to ${easeTo}` : `${m === lead ? 'target' : 'guide'} ${Math.round(first.lo)}–${Math.round(first.hi)}`, { cls: 'tr-target', color: COLOR[m] });
     }
     // Lab, ghost of your last interval: its power behind yours, aligned to the step's start
     if (m === 'power' && ghost?.pts?.length) {
@@ -347,7 +350,7 @@ export class TraceView {
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null }).html;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null });

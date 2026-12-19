@@ -83,6 +83,20 @@ export function resizeBand(mode, low, high, dir) {
  * @param {boolean} [gone] the coached sensor went quiet: its band waits, so the bar says so instead of a
  *   target nobody can ride to (held-out ho-08)
  */
+/**
+ * The effort control's target words: the step's band, "no signal" with the
+ * coached sensor lost, and with heart rate near max on a steady effort where
+ * to ease to (heart-guard.js easeTarget), so it never shows the interval's
+ * band while every other line says ease off (F-35).
+ * @param {{mode: 'hr'|'power', low: number, high: number, hot?: {kind: string, to?: {effort: string}}|null}} coach
+ * @param {boolean} [gone] the coached sensor is lost
+ */
+export function effortBandText(coach, gone = false) {
+  if (coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
+  if (gone) return 'no signal';
+  return `${coach.low}\u2013${coach.high} ${coach.mode === 'hr' ? 'bpm' : 'W'}`;
+}
+
 export function renderEffort(gauge, coach, value, zone, gone = false) {
   const anchor = anchorOf(coach);
   document.body.dataset.mode = coach.mode;
@@ -92,7 +106,7 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
   const pctEl = $('effort-pct');
   pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
-  $('effort-band').textContent = gone ? 'no signal' : `${coach.low}–${coach.high} ${unit}`;
+  $('effort-band').textContent = effortBandText(coach, gone);
   // One tap moves the step's target 1% of FTP (or max HR): say it in the target's own unit
   const tap = Math.max(1, Math.round(anchor / 100));
   for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {
@@ -110,8 +124,11 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     const [min, max] = SCALE[coach.mode];
     const at = (v) => Math.min(100, Math.max(0, ((v / anchor) * 100 - min) / (max - min) * 100)).toFixed(1);
     bar.dataset.zone = value === null ? '' : zone ?? '';
-    bar.style.setProperty('--b0', at(coach.low));
-    bar.style.setProperty('--b1', at(coach.high));
+    // near max the track shows the easy band to ride to (F-35); the label above it says so (views.css)
+    const ease = coach.hot?.kind === 'ease' && coach.mode === 'power' ? coach.hot.to?.band : null;
+    bar.dataset.hot = String(Boolean(coach.hot?.kind === 'ease'));
+    bar.style.setProperty('--b0', at(ease ? ease[0] : coach.low));
+    bar.style.setProperty('--b1', at(ease ? ease[1] : coach.high));
     bar.style.setProperty('--v', value === null ? '-1' : at(value));
   }
   $('adj-width').textContent = `${coach.high - coach.low} ${unit}`;

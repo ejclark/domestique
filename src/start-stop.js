@@ -6,13 +6,25 @@
 
 export const HOLD_MS = 900;
 
+/** The hold, in the words the button uses: "1 s" (HOLD_MS rounded to whole seconds). */
+export const holdWords = `${Math.max(1, Math.round(HOLD_MS / 1000))} s`;
+
 /**
- * The button's words while riding: stopping keeps the ride (Past rides), so
- * it says so (held-out ho-13: only the Past rides hint did). A practice ride
- * isn't saved, so it doesn't promise it.
+ * The button's words while riding: how long to hold, said up front (F-6: a
+ * rider didn't know a press does nothing until held), with a second line
+ * (stopNote) saying what stopping keeps.
  * @param {boolean} practice a demo or practice ride
  */
-export const stopLabel = (practice) => (practice ? 'Hold to stop' : 'Hold to stop & save');
+export const stopLabel = (practice) => `Hold ${holdWords} to stop`;
+
+/**
+ * The line under the stop button: stopping keeps the ride so far (Past
+ * rides), in plain words beside the button itself (F-6, held-out ho-13: only
+ * the Past rides hint said so). A practice ride isn't saved, so it says that
+ * instead of promising it.
+ * @param {boolean} practice a demo or practice ride
+ */
+export const stopNote = (practice) => (practice ? 'Practice ride: not saved' : 'Your ride so far is saved');
 
 /**
  * @param {HTMLButtonElement} btn

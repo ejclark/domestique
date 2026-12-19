@@ -28,7 +28,7 @@
  * - in a rest, a rider already at recovery power (under 55% of FTP, Coggan
  *   level 1) is resting right: heart rate over the ceiling is still coming
  *   down, and isn't theirs to fix
- * - a repeated nudge says what to do ("Drop two gears."), not the same words
+ * - a repeated nudge says what to do ("Drop a gear."), not the same words
  *
  * For power, a nudge also says how: a cadence to spin at, or the resistance
  * (fix.js's rule, said as a target cadence rather than rpm faster or slower).
@@ -38,6 +38,7 @@
 
 import { fixHint } from './fix.js';
 import { hotHeart } from './heart-guard.js';
+import { DRIFT_ACT } from './zone-style.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -72,6 +73,9 @@ export class Coach {
     this.effort = 'steady';
     this.hr = null;
     this.hot = null; // heart rate near max this second (heart-guard.js hotHeart), whatever is coached
+    // heart-rate drift the screen shows this second (percent, second half against first), set by the page
+    // before update (app.js: the ride state's drift), so a nudge names the cause the screen names (F-38)
+    this.drift = null;
     this.setBand(mode, low ?? DEFAULT_BAND[mode][0], high ?? DEFAULT_BAND[mode][1]);
     this.reset();
   }
@@ -194,7 +198,7 @@ export class Coach {
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;
     this.hr = live.hr ?? null;
-    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort });
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts });
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
@@ -352,7 +356,7 @@ export class Coach {
     this.cueZone = zone;
     this.dir = zone === 'below' ? 'up' : 'down';
     const how = this.mode === 'power' ? cadenceTarget(v, this.rpm, this.low, this.high) : '';
-    return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high, again)}${how ? ` ${how}` : ''}`;
+    return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high, again, this.drift)}${how ? ` ${how}` : ''}`;
   }
 
   /**
@@ -379,7 +383,10 @@ export class Coach {
     if (this.phase === 'stopped') return 'On hold.';
     const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
     if (lost?.say) return `No ${what.toLowerCase()} signal. ${lost.say}.`;
-    if (this.hot?.kind === 'ease') return `Heart rate ${this.hot.hr}, still ${this.hot.over ? 'over' : 'near'} your max. Ease off.`;
+    if (this.hot?.kind === 'ease') {
+      const to = this.hot.to?.say ?? 'ease off';
+      return `Heart rate ${this.hot.hr}, still ${this.hot.over ? 'over' : 'near'} your max. ${to[0].toUpperCase()}${to.slice(1)}.`;
+    }
     const mins = Math.round(this.totals.inBandMs / 60000);
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
@@ -417,12 +424,16 @@ export function cadenceTarget(watts, rpm, low, high) {
  * @param {number} by how far outside the band (kept for callers; the words don't say it)
  * @param {number} edge the band edge crossed (low when below, high when above)
  * @param {boolean} [again] a repeat on the same side: heart rate says what to do, a gear, not the same words
+ * @param {number|null} [drift] heart-rate drift the screen shows (percent); over the band with drift of 5% or
+ *   more, the voice names the screen's cause and fix (drink, and ease a little), never "drop two gears" over
+ *   a screen saying drink (F-38; zone-style.js driftLine, DRIFT_ACT)
  * @returns {string} e.g. "Ease under 110 watts." or "Heart rate over 160. Ease off."
  */
-export function correctionText(mode, zone, by, edge, again = false) {
+export function correctionText(mode, zone, by, edge, again = false, drift = null) {
   if (mode === 'hr') {
     if (zone === 'below') return `Heart rate under ${edge}. ${again ? 'Add a gear.' : 'Pick it up.'}`;
-    return `Heart rate over ${edge}. ${again ? 'Drop two gears.' : 'Ease off.'}`;
+    if (Number.isFinite(drift) && drift >= DRIFT_ACT) return `Heart rate over ${edge}, up ${Math.round(drift)} percent at the same power. Drink, and ease off a little.`;
+    return `Heart rate over ${edge}. ${again ? 'Drop a gear.' : 'Ease off.'}`;
   }
   return zone === 'below' ? `Push above ${edge} watts.` : `Ease under ${edge} watts.`;
 }

@@ -12,6 +12,7 @@
  * Pure: no DOM.
  */
 import { targetOf } from './plan.js';
+import { POWER_ZONES, POWER_RPE } from './zones.js';
 
 /**
  * Heart rate a steady effort shouldn't reach. Garmin's zone 5 starts at 90%
@@ -49,26 +50,62 @@ export function effortKind(step) {
 }
 
 /**
+ * Where to ease to with heart rate near max on a steady effort: a number to
+ * ride to, never the interval's band (F-35: "ease off" with no number, over
+ * an effort control still showing 190-210 W). With power reading, Coggan's
+ * level 2, endurance (sources.js power-levels: 56-75% of FTP, zones.js
+ * POWER_ZONES), said as its top rounded down to 5 W ("about 150 W" on a
+ * 200 W FTP), easy enough for heart rate to come down while still riding.
+ * With no power (a lost meter, a strap-only ride), level 2's perceived
+ * exertion, "easy spin, 2-3 of 10" (zones.js POWER_RPE), so a by-feel effort
+ * never stands beside the ease-off line (F-36).
+ * Already at or under that number, the words turn to holding it while heart
+ * rate catches up (it lags the effort 90-120 s, TrainerRoad), so a rider who
+ * did ease isn't told to again, and every surface says the same.
+ * @param {{ftp?: number|null, watts?: number|null}} s watts: the live power, null when it isn't reading
+ * @returns {{by: 'power'|'feel', band: number[]|null, watts: number|null, eased: boolean, screen: string, short: string, pill: string, effort: string, say: string}}
+ *   screen: the watch line's action; short: the workout panel's one-line do line; pill: the coached row's
+ *   push cue; effort: the effort control's target; say: the spoken action, lower case
+ */
+export function easeTarget({ ftp = null, watts = null } = {}) {
+  if (ftp > 0 && Number.isFinite(watts)) {
+    const [, z2] = POWER_ZONES;
+    const hi = Math.floor((z2.hi * ftp) / 5) * 5;
+    const lo = Math.round(z2.lo * ftp);
+    const base = { by: 'power', band: [lo, hi], watts: hi };
+    if (watts <= hi) return { ...base, eased: true, screen: `stay under ${hi} W, let it drop`, short: `Stay under ${hi} W`, pill: '\u2713 easy, let HR drop', effort: `stay under ${hi} W`, say: `stay under ${hi} watts and let it come down` };
+    return { ...base, eased: false, screen: `ease to about ${hi} W`, short: `Ease to about ${hi} W`, pill: `\u25BC ease to ${hi} W`, effort: `ease to ${hi} W`, say: `ease to about ${hi} watts` };
+  }
+  const feel = POWER_RPE[1];
+  return { by: 'feel', band: null, watts: null, eased: false, screen: `ease to an easy spin, ${feel} of 10`, short: `Easy spin: ${feel} of 10`, pill: `\u25BC easy spin, ${feel} of 10`, effort: `easy spin, ${feel} of 10`, say: `ease to an easy spin, ${feel.replace('\u2013', ' to ')} out of 10` };
+}
+
+/**
  * Is heart rate near max right now, and what does that mean for this step?
  * kind 'ease' (steady effort: ease off, never push), 'spike' (a hard
  * interval: expected, power still leads), 'easing' (a rest: let it come
  * down). Null under the limit, with no reading, or with no max set.
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing'}} s
- * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean}|null}
+ * An 'ease' carries `to`, where to ease to (easeTarget), from FTP
+ * (anchors.power) and the live power.
+ * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null}} s
+ * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>}|null}
  */
-export function hotHeart({ hr, anchors, effort = 'steady' }) {
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null }) {
   const limit = nearMaxBpm(anchors);
   if (!limit || !(hr > 0) || hr < limit) return null;
   const kind = { steady: 'ease', hard: 'spike', easing: 'easing' }[effort] ?? 'ease';
   const max = Math.round(anchors.hr);
   const bpm = Math.round(hr);
-  return { kind, hr: bpm, max, over: bpm > max };
+  const out = { kind, hr: bpm, max, over: bpm > max };
+  if (kind === 'ease') out.to = easeTarget({ ftp: anchors.power, watts });
+  return out;
 }
 
 /**
  * The watch line for a heart rate near max: the action first, in plain
  * words. Only 'ease' is an act-now line (amber, the brand's act-now
- * colour); the others say why it's fine and what to expect, so a hard
+ * colour), and it names where to ease to, on screen and in the voice alike
+ * (F-35); the others say why it's fine and what to expect, so a hard
  * interval never reads "All clear".
  * @param {NonNullable<ReturnType<typeof hotHeart>>} h
  * @returns {{text: string, tone: 'warn'|'calm', act?: boolean, say: string}}
@@ -90,6 +127,6 @@ export function hotLine(h) {
       say: `Heart rate ${h.hr}, ${nearSaid}. Spin easy and let it come down.`,
     };
   }
-  // drink: heart rate rises in step with dehydration (Montain and Coyle 1992, sources.js heat-thirst)
-  return { text: `Heart rate ${h.hr}, ${near}: ease off`, tone: 'warn', act: true, say: `Heart rate ${h.hr}, ${nearSaid}. Ease off and drink.` };
+  const to = h.to ?? easeTarget();
+  return { text: `Heart rate ${h.hr}, ${near}: ${to.screen}`, tone: 'warn', act: true, say: `Heart rate ${h.hr}, ${nearSaid}. ${to.say[0].toUpperCase()}${to.say.slice(1)}.` };
 }

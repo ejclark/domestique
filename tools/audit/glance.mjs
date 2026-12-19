@@ -30,7 +30,8 @@ function look(tag) {
     if (attr(tag, 'data-coached') !== 'true') return 'muted blue-grey';
     return attr(tag, 'data-dir') === 'ok' ? 'lime, bold' : 'dark bold text inside a filled amber pill';
   }
-  if (cls.includes('tr-next')) return 'cyan, bold';
+  if (cls.includes('tr-next') || cls.includes('tr-count')) return 'cyan, bold';
+  if (cls.includes('tr-dir')) return attr(tag, 'data-dir') === 'ok' ? 'lime, bold' : 'amber, bold';
   if (attr(tag, 'data-drift')) return 'amber, bold';
   if (attr(tag, 'data-empty')) return 'muted blue-grey';
   return cls.includes('tr-unit') ? 'grey' : 'light grey';

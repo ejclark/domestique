@@ -19,7 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, stopLabel } from './start-stop.js';
+import { startStopButton, stopLabel, stopNote } from './start-stop.js';
 import { roll } from './fx.js';
 import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from './spotlight.js';
 import { setupViews } from './views.js';
@@ -187,6 +187,7 @@ function tick() {
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live, held: coach.paused });
   chart.push(live);
+  coach.drift = lastState?.drift ?? null; // the drift the screen shows, so a nudge names the same cause (F-38)
   const { phase, cue, dir } = coach.update(now, live);
   if (phase !== 'stopped') laps.add(live); // moving seconds only
   workout.tick({ now, live, phase });
@@ -427,7 +428,10 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   $('lap').textContent = 'Lap';
   riding = true;
   document.body.dataset.riding = 'true';
-  $('start').textContent = stopLabel(demo); // stopping saves a real ride (ho-13)
+  $('start').textContent = stopLabel(demo); // how long to hold, then what stopping keeps (F-6, ho-13)
+  const keep = document.createElement('small');
+  keep.textContent = stopNote(demo);
+  $('start').append(keep);
   $('start').dataset.riding = true;
   $('resume').hidden = true;
   $('summary').hidden = true;

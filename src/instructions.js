@@ -103,6 +103,7 @@ export function doLine(kind, mode, low, high, step) {
  */
 export function lostDoLine(fallback) {
   if (!fallback?.by) return 'By feel: same effort';
+  if (fallback.easy) return fallback.easy; // heart rate near max: "Easy spin: 2–3 of 10" (spotlight.js fallbackTarget)
   if (fallback.by === 'hr') return `By heart rate: ${fallback.detail.replace(/^about /, '')}`;
   if (fallback.by === 'power') return `By power: ${fallback.detail}`;
   const d = fallback.detail.replace(/ \(.*\)$/, '');
@@ -111,14 +112,16 @@ export function lostDoLine(fallback) {
 
 /**
  * The panel's do line with heart rate near max on a steady effort
- * (heart-guard.js): the plan's band gives way to easing off, so the panel
- * never says "Hold 190–210 W" over a row that says ease off (F-21). Short
- * for the one-line do line; the watch line and the heart-rate row give the number.
- * @param {{kind: string, hr: number}|null|undefined} hot
+ * (heart-guard.js): the plan's band gives way to where to ease to, so the
+ * panel never says "Hold 190-210 W" over a row that says ease off (F-21),
+ * and never a bare "ease off" with no number (F-35): "Ease to about 150 W",
+ * or with no power reading "Easy spin: 2-3 of 10" (F-36). It wins over a
+ * lost sensor's by-feel line: one instruction, near max first.
+ * @param {{kind: string, hr: number, to?: {short: string}}|null|undefined} hot
  * @returns {string|null}
  */
 export function hotDoLine(hot) {
-  return hot?.kind === 'ease' ? 'Ease off: HR near max' : null;
+  return hot?.kind === 'ease' ? hot.to?.short ?? 'Ease off: HR near max' : null;
 }
 
 /**
@@ -207,7 +210,7 @@ export function renderInstructions(coach, plan, lost = null) {
     panel.dataset.kind = plan?.done ? 'done' : 'steady';
     panel.dataset.soon = 'false';
     set('plan-step', plan?.done ? 'Workout done' : 'Steady ride');
-    set('plan-do', lost && !plan?.done ? lostDoLine(lost) : hotDoLine(coach.hot) ?? doLine('steady', coach.mode, coach.low, coach.high));
+    set('plan-do', hotDoLine(coach.hot) ?? (lost && !plan?.done ? lostDoLine(lost) : doLine('steady', coach.mode, coach.low, coach.high)));
     set('plan-left', '');
     set('plan-next', plan?.done ? 'Ride easy as long as you like' : '');
     panel.style.setProperty('--p', '0');
@@ -219,7 +222,7 @@ export function renderInstructions(coach, plan, lost = null) {
   panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
-  set('plan-do', lost ? lostDoLine(lost) : hotDoLine(coach.hot) ?? doLine(step.kind, coach.mode, coach.low, coach.high, step));
+  set('plan-do', hotDoLine(coach.hot) ?? (lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step)));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
   set('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));

@@ -77,3 +77,11 @@ body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-
 .zb-why { margin: 4px 12px 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
 .zb-why > summary { color: var(--warn); font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .zb-why[open] > p { margin: 0 0 8px; color: var(--strong); }
+
+/* F-40: the coached row's status line says one plain direction first (amber = act now, lime = on target);
+   the zones sit under it as a label. F-22: in a step's last 10 s the countdown is the biggest thing, in
+   the plan's cyan. F-35: near max the effort control names where to ease to, under its own label. */
+.trace-svg .tr-dir { fill: var(--warn); font-weight: 800; letter-spacing: 0.01em; }
+.trace-svg .tr-dir[data-dir="ok"] { fill: var(--ok); }
+.trace-svg .tr-count { fill: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.effort-bar[data-hot="true"] .effort-band::before { content: 'HEART RATE NEAR MAX'; color: var(--warn); }

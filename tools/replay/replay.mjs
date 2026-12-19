@@ -99,8 +99,11 @@ export function replay(o = {}) {
       // what the phone draws this second, as app.js builds it after the engines step
       const v = mode === 'hr' ? live.hr : live.watts;
       coach.settling = coach.isSettling(vt, phase === 'stopped' ? null : coach.zoneOf(v), v);
-      const hot = document.body.dataset.hot === 'true'; // a rest ridden hot: the screen calls it out
-      const screen = { zone: shownZone(phase, coach.settling, coach.zoneOf(v)), low: coach.low, high: coach.high, mode, hot };
+      // a rest ridden hot, or heart rate near max on a steady effort (heart-guard.js): the screen calls it out,
+      // and near max it names the easy number to ride to (zone-bars.js, F-35), so an ease line to it agrees
+      const easing = coach.hot?.kind === 'ease';
+      const hot = document.body.dataset.hot === 'true' || easing;
+      const screen = { zone: shownZone(phase, coach.settling, coach.zoneOf(v)), low: coach.low, high: coach.high, mode, hot, easeTo: easing ? coach.hot.to?.watts ?? null : null };
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen;
       // the spotlight speaks as the app's does (spotlight.js showSpotlight): heart rate near max, balance, cadence
       const step = workout.plan && !workout.plan.done ? workout.plan.current() : null;
@@ -169,11 +172,11 @@ export function readCue(text) {
   const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
   const dir = nudge ? (nudge[1] === 'Push' ? 'up' : 'down') : edge ? (edge[1] === 'under' ? 'up' : 'down') : /Ease right off/.test(text) ? 'down' : null;
   const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
-  const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b/.exec(text);
+  const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b|\bEase to about (\d+) (watts|beats)\b/.exec(text);
   const above = /\bPush above (\d+) (watts|beats)\b/.exec(text);
   const band = b ? [Number(b[1]), Number(b[2])] : null;
-  const unit = (b?.[3] ?? under?.[2] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
-  return { dir: dir ?? (above ? 'up' : null), band, ceiling: under ? Number(under[1]) : null, floor: above ? Number(above[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
+  const unit = (b?.[3] ?? under?.[2] ?? under?.[4] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
+  return { dir: dir ?? (above ? 'up' : under?.[3] ? 'down' : null), band, ceiling: under ? Number(under[1] ?? under[3]) : null, floor: above ? Number(above[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
 }
 
 /**
@@ -181,7 +184,9 @@ export function readCue(text) {
  * A push needs the screen to show under the band, an ease over it or a rest
  * marked hot (a band shown as settling means no correction is due); a band or ceiling said
  * for now must be the band shown, in the unit being coached.
- * @param {{text: string, screen?: {zone: string|null, low: number, high: number, mode: string}}} line
+ * Near max on a steady effort the screen shows the easy number to ride to (easeTo), so an ease line naming
+ * it agrees, and one naming another number doesn't.
+ * @param {{text: string, screen?: {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null}}} line
  * @returns {string|null} why it contradicts, or null
  */
 export function contradiction(line) {
@@ -199,7 +204,7 @@ export function contradiction(line) {
   if ((c.band || c.ceiling || c.floor) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
   if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
   if (c.edge && c.edge.at !== (c.edge.side === 'over' ? s.high : s.low)) return `says ${c.edge.side} ${c.edge.at}, screen shows ${s.low} to ${s.high}`;
-  if (c.ceiling && c.ceiling !== s.high) return `says under ${c.ceiling}, screen shows up to ${s.high}`;
+  if (c.ceiling && c.ceiling !== s.high && !(s.easeTo && c.ceiling === s.easeTo)) return `says under ${c.ceiling}, screen shows up to ${s.easeTo ?? s.high}`;
   if (c.floor && c.floor !== s.low) return `says above ${c.floor}, screen shows from ${s.low}`;
   return null;
 }

@@ -47,7 +47,13 @@ const state = (s, m) => s.match(new RegExp(`class="tr-state" data-m="${m}"[^>]*>
 test('zone bars key: the coached cue rounds how far to go; the other metric only says where it sits', () => {
   assert.equal(state(svg({ live: { watts: 187.6, hr: 140 }, band: { power: [200, 250], hr: [150, 160] } }), 'power'), '\u25B2 12 W more');
   assert.equal(state(svg({ live: { watts: 263.5 }, band: { power: [200, 250] } }), 'power'), '\u25BC 14 W less');
-  assert.equal(state(svg({ live: { watts: 250 }, band: { power: [200, 250] } }), 'power'), '\u2713 on target');
+  // on target, the status line says it all (F-40); off it, the line says which way in words
+  assert.equal(state(svg({ live: { watts: 250 }, band: { power: [200, 250] } }), 'power'), undefined);
+  const dir = (s) => s.match(/class="tr-dir" data-m="power" data-dir="(\w+)"[^>]*>([^<]*)</)?.slice(1).join(' ');
+  assert.equal(dir(svg({ live: { watts: 250 }, band: { power: [200, 250] } })), 'ok on target: hold it');
+  assert.equal(dir(svg({ live: { watts: 187.6 }, band: { power: [200, 250] } })), 'up below target: go harder');
+  assert.equal(dir(svg({ live: { watts: 263.5 }, band: { power: [200, 250] } })), 'down above target: ease off');
+  assert.equal(dir(svg({ live: { watts: 100 }, band: { power: [110, 140] }, stepKind: 'rest' })), 'ok on target: hold it'); // easier is fine in a rest
   assert.equal(state(svg({ live: { watts: 210, hr: 140 }, band: { hr: [150, 160] } }), 'hr'), 'below guide · follow power');
   assert.equal(state(svg({ live: { hr: 165 }, band: { hr: [150, 160] } }), 'hr'), 'above guide · follow power');
   assert.equal(state(svg({ live: { hr: 155 }, band: { hr: [150, 160] } }), 'hr'), 'in guide');
