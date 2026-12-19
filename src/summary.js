@@ -12,6 +12,7 @@ import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 import { wkg } from './weight.js';
 import { trustLines, trustHtml } from './trust.js';
 import { trainedLine } from './trained.js';
+import { findEfforts, effortsHtml } from './efforts.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -169,7 +170,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -184,6 +185,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
   return {
     trained: trainedLine(power),
+    efforts: free ? findEfforts(ridden, ftp) : [],
     trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
     laps,
     hrLoad: byHr,
@@ -324,5 +326,5 @@ export function summaryHtml(s) {
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
   const trained = s.trained ? `<p class="sm-trained">${s.trained.text}</p>` : '';
-  return `${head}${trained}${load}${hard}${numbers}${trustHtml(s.trust)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
+  return `${head}${trained}${load}${hard}${numbers}${trustHtml(s.trust)}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }

@@ -201,3 +201,9 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-trust ul { margin: 0; padding-left: 18px; }
 .sm-trust li { margin: 2px 0; line-height: 1.35; }
 .sm-trained { margin: 2px 0 8px; font-weight: 600; }
+/* Efforts found on a free ride: the story line, then one short row each */
+.sm-efforts { margin: 10px 0; }
+.sm-efforts-h { margin: 0 0 4px; font-weight: 600; }
+.sm-efforts ol { margin: 0; padding-left: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.sm-efforts li { margin: 2px 0; }
+.sm-efforts li b { display: inline-block; min-width: 1.4em; color: var(--muted); }

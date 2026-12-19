@@ -222,3 +222,40 @@ test('Q: What did tonight\u2019s ride train, in one line, from the zones I rode?
   // a 5-minute spin trains nothing worth a line
   assert.equal(trainedLine([200, 100, 0, 0, 0, 0, 0]), null);
 });
+
+test('Q: On a free ride with six hard efforts, does the summary find them, say if I faded, and how fast my heart rate came down?', async () => {
+  const { findEfforts } = await import('../src/efforts.js');
+  const secs = [];
+  const add = (n, watts, hr) => { for (let i = 0; i < n; i++) secs.push({ t: secs.length * 1000, watts, hr }); };
+  add(600, 140, 120);
+  for (let k = 0; k < 6; k++) {
+    add(240, k < 4 ? 240 : 240 - (k - 3) * 10, 170); // the last two fade to 230 and 220
+    add(60, 120, 145); // heart rate 25 down in the minute after
+    add(120, 120, 130);
+  }
+  add(300, 120, 125);
+  const efforts = findEfforts(secs, 200);
+  assert.equal(efforts.length, 6);
+  assert.deepEqual(efforts.map((e) => [e.sec, e.watts, e.zone]).slice(0, 2), [[240, 240, 5], [240, 240, 5]]);
+  assert.equal(efforts[5].watts, 220);
+  assert.equal(efforts[0].hrDrop, 25);
+  const s = rideSummary({ samples: secs, np: 200, movingMs: secs.length * 1000, ftp: 200, maxHr: 190, free: true });
+  const html = summaryHtml(s);
+  assert.match(html, /6 hard efforts, 4 min each, mostly Z5\. The last was 8% under the first\. Heart rate came down 25 bpm in the minute after each, on average\./);
+  // a structured workout already tells its interval story, so it gets no effort block
+  assert.doesNotMatch(summaryHtml(rideSummary({ samples: secs, np: 200, movingMs: secs.length * 1000, ftp: 200, maxHr: 190 })), /hard efforts/);
+});
+
+test('Q: A short dip or one-second spike does not split or invent an effort, and a stop ends one', async () => {
+  const { findEfforts } = await import('../src/efforts.js');
+  const secs = [];
+  const add = (n, watts) => { for (let i = 0; i < n; i++) secs.push({ t: secs.length * 1000, watts, hr: 150 }); };
+  add(120, 120);
+  add(100, 250); add(8, 150); add(100, 250); // one effort with a short dip
+  add(120, 120);
+  add(1, 900); // a spike
+  add(120, 120);
+  add(60, 250); add(10, 0); add(60, 250); // a stop splits
+  add(60, 120);
+  assert.deepEqual(findEfforts(secs, 200).map((e) => e.sec), [208, 60, 60]);
+});

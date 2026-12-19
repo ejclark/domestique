@@ -40,6 +40,7 @@ import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupWeight } from './weight-ui.js';
 import { loadWeight } from './weight.js';
+import { freeRide, strapOnlyRide } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
@@ -259,6 +260,28 @@ function markLap() {
   $('lap').textContent = `Lap ${laps.done.length + 1}`;
 }
 
+/**
+ * A made-up whole ride's summary (sample-rides.js), so the long-ride lines can be
+ * checked without riding. Nothing is saved: no history, no records.
+ * @param {'free'|'strap'} kind
+ */
+function showSample(kind) {
+  const samples = kind === 'strap' ? strapOnlyRide(Date.now() - 3600000) : freeRide(Date.now() - 5400000, coach.anchors.power);
+  const sim = new RideStats();
+  for (const s of samples) sim.add(s);
+  const snap = sim.snapshot();
+  const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, speedEst: kind !== 'strap', driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: true });
+  $('sum-title').textContent = kind === 'strap' ? 'Sample: an hour, heart rate strap only' : 'Sample: 90-minute free ride';
+  $('sum-story').innerHTML = summaryHtml(sum);
+  renderRide(snap, null, 'sum', null);
+  renderFatigue(snap, 'sum');
+  $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
+  showExport(null);
+  $('summary').hidden = false;
+  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  note('sample-summary', { kind });
+}
+
 /** Pause and Resume: the rider's own hold (coach.js); the workout, moving time and averages wait. */
 function togglePause() {
   if (!riding) return;
@@ -377,7 +400,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan });
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
@@ -549,6 +572,8 @@ async function main() {
   $('pause').addEventListener('click', togglePause);
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
+  $('sample-free').addEventListener('click', () => showSample('free'));
+  $('sample-strap').addEventListener('click', () => showSample('strap'));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();
