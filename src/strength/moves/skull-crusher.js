@@ -49,11 +49,11 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad flat. Sit, bar held on your chest. Lie back, then press it up.',
+  setup: 'After kickbacks feel easy. Back pad flat. Sit, bar held on your chest. Lie back, then press it up.',
   depth: 'the bar stops a hand\'s width above your head, never over your face; upper arms still',
   up: 'straighten your elbows only; the upper arms stay still. Stop while you could still do 2-3 more good reps.',
   finish: 'Push your elbows forward and lower the bar to your chest, like a close-grip press. Hold it there and sit up, then set it down.',
-  tooHeavy: 'elbows flare or upper arms move: use two 10 lb dumbbells instead.', // the start is the empty bar: no plates to take off
+  tooHeavy: 'elbows flare or upper arms move: use one 8 lb dumbbell instead (the overhead extension).', // the start is the empty bar: no plates to take off
   mistake: { fault: 'Elbows flare out', fix: 'elbows point up, no wider than hands', parts: [] },
   supports: [BENCH],
   sources: [],
