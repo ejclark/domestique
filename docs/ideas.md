@@ -36,3 +36,24 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
   cost M; rank pending idea-intake.
 - Absorb: docs/absorb/trainerroad-progression-levels.md
 - Outcome: -
+
+### O-2: Overrule to teach  (2026-12-19, shaped, explore, W3, -)
+- Construct: the coach learns the rider's own weekly pattern in the open
+  (rider research theme 1: "it never learns my 3-day block").
+- Variants: suggest a rule change after 3 overrules with a shared pattern;
+  or just show "you overruled Tuesdays 3 times" and let the rider edit.
+- Wargame: needs R1 first; three is our own threshold, labelled so; must
+  never scold an overrule (fading rider).
+- Score: moves today-* by ~10; confidence 0.4; cost M; rank 1.3.
+- Absorb: docs/absorb/adaptive-plan-with-reasons.md
+- Outcome: -
+
+### O-3: Receipts  (2026-12-19, shaped, explore, W0+W6, -)
+- Construct: every coach claim can be checked against the seconds that made
+  it (rider research theme 6: confident AI claims nobody can verify).
+- Variants: tap a summary line to highlight its stretch on the trace; or a
+  "show me" voice reply after the ride.
+- Wargame: trace must stay readable on a phone; claims without a time span
+  (anchors) fall back to the source tap.
+- Score: moves summary tasks by ~15; confidence 0.5; cost M; rank 2.5.
+- Outcome: -

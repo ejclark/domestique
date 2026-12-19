@@ -144,6 +144,87 @@ Dropped after wargaming:
 - **The logo as a live on-target light.** It would show on-target twice. Revisit only if it replaces an existing indicator.
 - **Merch, social accounts, an influencer roster.** Need accounts and money; Eric's call, not a build item.
 
+## What riders ask for (Dec 19 research)
+Three voice-of-rider passes merged: training-app reviews and press (43
+sources), indoor-platform feature boards (61 threads: Zwift, Wahoo SYSTM,
+Garmin, Peloton) and open training forums (66 threads: TrainerRoad,
+intervals.icu, Zwift, Slowtwitch, Weight Weenies, Garmin). Raw files:
+`/mnt/project-files/domestique/voice-of-rider/`. **Reddit was unreachable**,
+so younger, casual and outdoor-first voices are missing; the forums lean
+toward experienced, data-heavy riders and TrainerRoad's Jan 2026 AI launch.
+
+**How it's merged and ranked.** Overlapping themes across the three files
+are folded together; a thread cited by two files is counted once (known
+overlaps: two TrainerRoad threads, two Zwift voice threads, five review
+sources shared by the AI-quality and tone themes). Rank = sources
+first; recency (share of activity in 2025-26) and engagement move a theme up
+at most two places. Votes are Zwift's official board only; likes are
+Discourse likes summed over a thread. **AI**: yes = only practical with
+current AI, partly = helps, no = irrelevant. **We do it**: yes / partly /
+no, with the file. **Score** per idea-intake = expected movement (points on
+named tasks) x confidence / cost (S=1, M=3, L=8).
+
+| # | Theme (merged) | Sources | Votes / likes | Recency | AI | We do it | Goes to |
+|---|---|---|---|---|---|---|---|
+| 1 | **Plans that bend to real life**: missed days, illness, travel, tired days, edits that stick | 37 | 671 votes, ~915 likes, 507 posts | 2018-2026, most 2025-26 | yes | partly: `readiness.js`, `comeback.js`, `difficulty.js` adapt per ride; no "today" pick | **R1** (new), O-1; absorb [adaptive-plan-with-reasons](absorb/adaptive-plan-with-reasons.md) |
+| 2 | **Explain the why**: adaptive changes with no reason lose trust | 18 | 2,080 likes; 698-voter poll split 315 worse / 310 better | 9 of 11 forum threads 2025-26 | yes | partly: every fact sourced (`sources.js`, Why screen), `reasonText`, comeback reason | R1 (reason line), B6 source taps |
+| 3 | **Talk to a coach about my own data**: riders wiring LLMs to their history | 18 | ~1,200 likes, 57.6k views; one bridge thread 959 posts | all 2025-26 | yes | no (voice out only; speech in only on the strength page) | **R2** (new); absorb [ask-your-own-data](absorb/ask-your-own-data.md) |
+| 4 | **Targets that fit me**: FTP or zones wrong, AI FTP distrusted, dial down on a tired day | 23 | ~1,000 likes | 2021-2026, most 2025-26 | partly | yes, mostly: `trust.js` flags anchors the ride argues with, `comeback.js` uses intervals.icu's estimate with Undo, "easier" mid-ride | built (top ideas 1); keep in W2 #2 tests |
+| 5 | **Count everything I do**: outdoor and free rides, rides without power, strength, other devices | 22 | 189 votes, ~601 likes | 2018-2026 | partly | partly: Garmin rides via `icu-history.js`, HR load when power is missing (`load-check.js`), `efforts.js` on free rides; lifting and Strava-only rides not counted | **R3** (new), W6 #6 |
+| 6 | **Guardrail: shallow, wrong or preachy AI**: restated stats, hallucinations, patronizing cheer, auto opt-in | 14 | r/Strava study 5,692 comments; 417-comment DC Rainmaker post | Oct 2024-Dec 2026 | yes (risk) | yes by principle: sourced facts, no AI service, `director.js` speaks events not chatter | **G1** (new), W1 #1 |
+| 7 | **Steer the trainer / ride to heart rate**: type a wattage, ERG as cruise control, hold a target HR | 19 | 309 votes, 768 posts | half the ERG threads opened in 2026 | partly | HR: yes by voice (`coach.js` HR band, cue by feel); trainer control: not a fit (Peloton resistance isn't app-controlled) | W4 #4; "Not a fit" stays |
+| 8 | **Talk to me / let me talk**: spoken cues, audio for accessibility, voice commands | 13 | 109 votes, ~148 likes; #1 Zwift request of the past year (Sep 2026) | 2018-2026 | yes | yes (core: `voice.js`, `director.js`); voice commands no on the ride | W4 #4; **R4** (new) |
+| 9 | **Plain words for my numbers**: jargon, overload, "should I ride?", preview what's coming | 13 | ~594 likes, 73k views | 2016-2026 | yes | partly: `purpose.js` headline, `trained.js`, `relative-load.js`, story rows | built (top idea 2); R2 answers the rest |
+| 10 | **Motivation, community, accountability** | 16 | Zwift 4.7 from 22K ratings, SYSTM 4.7 from 2.6K (whole-app) | 2022-2026 | partly | partly: Lab group ride (`duo.js`), `records.js`, `last-time.js` | W8 #8, W6 #6 |
+| 11 | **Bring my coach's plan in** (intervals.icu, TrainingPeaks) | 6 | 533 votes | 2019-2026 | yes | no | **R5** (new), low |
+| 12 | Price and subscription fatigue | 13 | Zwift +38% (2024), Peloton tiers +85% | 2017-2026 | no | n/a: free, no account | Brand R1, not a build item |
+| 13 | Connectivity and sync bugs | 11 | ~40 of 60 listed Zwift Companion negatives | to Dec 2026 | no | partly: `trust.js` dropouts, `diag.js` | W3 #3, ship safety |
+| 14 | Sleep, HRV, readiness change today's session | 5 | small | 2023-2026 | yes | yes: `readiness.js` on the start screen | R1 uses it |
+| 15 | Fuelling and weight-loss plans | 5 | ~266 likes (one SYSTM thread 220) | 2022-2025 | partly | no | 14a; meal-prep product line (vision Doc). Never food-equivalent calories (a 112-like thread says it harms riders with eating disorders) |
+
+Narrow but material: Strava's Nov 2024 API change barred AI use of its data
+(the most-liked thread in the forum set, 2,437 likes); it's why our
+Strava-only rides are unreadable and why R2 reads Garmin data only.
+
+**Representative sources** (paraphrased):
+- A rider who travels for work keeps losing locked workouts and asks for a
+  pause or "no deadlines" mode ([Zwift, 481 votes](https://forums.zwift.com/t/please-improve-training-plan-schedule-flexibility/14036)).
+- A long-time user says the new AI rewrites upcoming workouts after every
+  ride and never says why ([TrainerRoad forum](https://www.trainerroad.com/forum/t/the-problem-with-new-ai-version-for-me/111157)).
+- Riders ask for a chatbot that knows their week, sleep and fuelling and
+  debriefs after rides ([TrainerRoad forum](https://www.trainerroad.com/forum/t/ai-chatbot-for-discussing-training-planning-etc/106823)).
+- A head unit suggested intervals at 240 W to a rider whose FTP is near
+  185 W ([Garmin forum](https://forums.garmin.com/sports-fitness/cycling/f/edge-1050/398152/1050-daily-suggested-workout-ftp-values-are-way-too-high)).
+- A visually impaired rider asks for spoken cues at sprints and climbs
+  ([Zwift, 69 votes](https://forums.zwift.com/t/accessibility-feature-request-audio-cues-for-sprints-koms-and-approaching-riders-visually-impaired-cyclist/671315)).
+- An AI summary placed an Iowa runner in China and called a flat run hilly
+  ([Forbes](https://www.forbes.com/sites/cyrusfarivar/2024/10/12/strava-upsets-fans-with-new-ai-feature-that-promises-insights-but-provides-bland-pep-talks/)).
+
+### New backlog entries from the research
+| id | Entry | Moves | Conf. | Cost | Score | Stream |
+|---|---|---|---|---|---|---|
+| G1 | **No-hollow-words check**: task-bank and lint checks that every spoken or written claim carries a number from the ride or a source, and that praise never appears without one | guards all tasks; ~10 pts of severity-3 findings avoided | 0.7 | S | **7.0** | W1 #1, W4 #4 |
+| R1 | **Today's ride, and why**: one pick on the start screen and in the opening line, from a visible rule table (HRV, yesterday's load, days off, next step), one tap to overrule | ~30 pts on new today-01..04 | 0.6 | M | **6.0** | W3 #3 (new module), W4 #4 |
+| R4 | **Hands-free ride commands**: "lap", "how long left", "easier", reusing the strength page's optional speech input; buttons always work | ~10 pts on eyes-off tasks | 0.5 | S | **5.0** | W4 #4 |
+| R2 | **Ask your rides**: 6-8 fixed questions answered from our own computed facts, spoken and shown, with sources; a language model only later, behind the same tests (needs a key, server and money: owner decision) | ~25 pts on new ask-01..04 | 0.4 | M | **3.3** | W4 #4, W0 summary |
+| R3 | **Credit for rides and lifts done elsewhere**: Garmin rides and strength-page sessions count in usual-day load and R1's rules | ~15 pts on load and summary tasks | 0.5 | M | **2.5** | W6 #6 |
+| R5 | **Bring planned workouts in from intervals.icu's calendar** | ~10 pts | 0.3 | M | **1.0** | W6 #6 |
+
+### Ours (nobody asked)
+- **O-2 Overrule to teach.** When the rider picks something other than
+  today's pick, log it with the reason row it overruled. After three
+  overrules that share a pattern (e.g. always hard on Tuesday), offer to
+  change the visible rule and show the before and after. Answers "the AI
+  never learns my weekly block" without a black box: the rider edits the
+  coach's rule by riding. Score: ~10 pts on today-* x 0.4 / M = 1.3; build
+  after R1. ([ideas.md](ideas.md))
+- **O-3 Receipts.** Any coach claim, spoken or shown ("drift 6%", "effort 6
+  faded 8%"), opens the exact seconds behind it highlighted on the trace.
+  Sources show where a rule comes from; receipts show the ride agreed. The
+  research's loudest complaint about AI coaching is confident claims nobody
+  can check. Score: ~15 pts on summary tasks x 0.5 / M = 2.5. W0/W6.
+  ([ideas.md](ideas.md))
+
 ## Not a fit (now)
 ERG trainer control (Peloton resistance isn't app-controllable), routes and virtual worlds (Zwift, Rouvy), recovery and readiness scores (need 24/7 or morning HRV: WHOOP [8], Garmin), leaderboards and live classes.
 
@@ -156,6 +237,7 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 24. Buchheit 2014, Monitoring training status with HR measures (Frontiers in Physiology). https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/
 
 ## Changelog
+- v1.6 (Dec 19): "What riders ask for" from three voice-of-rider passes (Reddit unreachable); new entries G1, R1-R5, ours O-2 and O-3; absorbs for adaptive plans with reasons and asking your own data.
 - v1 (Dec 19): first ranking.
 - v1.5 (Dec 19): brand ideas C1-C9 after wargaming; three dropped.
 - v1.4 (Dec 19): added the Brand section (B1-B9) and docs/brand-rubric.md at Eric's ask.
