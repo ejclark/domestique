@@ -17,107 +17,107 @@
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
 </head>
-<body class="lift">
+<body class="st-lift">
   <main>
     <section id="pick">
       <!-- Today first (picture first, text second): header, two compact
            rows (the week, plan settings) that open in place, the first lift
            as a big picture card, Start, then the rest of today. -->
-      <h1 id="today-title" class="today"></h1>
-      <p id="today-meta" class="meta-line"></p>
-      <p id="dropped" class="sub"></p>
-      <div class="rows">
-        <button id="week-row" class="row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
-        <button id="settings-row" class="row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
+      <h1 id="today-title" class="st-today"></h1>
+      <p id="today-meta" class="st-meta-line"></p>
+      <p id="dropped" class="st-sub"></p>
+      <div class="st-rows">
+        <button id="week-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="week-panel"><b>This week ›</b><span id="week-sub"></span></button>
+        <button id="settings-row" class="st-row-btn" type="button" aria-expanded="false" aria-controls="settings-panel"><b>Plan settings ›</b><span id="settings-sub"></span></button>
       </div>
-      <div id="week-panel" class="panel" hidden>
-        <p id="week-line" class="sub"></p>
-        <div id="week" class="week" role="radiogroup" aria-label="Day"></div>
-        <p id="suggest" class="sub"></p>
+      <div id="week-panel" class="st-panel" hidden>
+        <p id="week-line" class="st-sub"></p>
+        <div id="week" class="st-week" role="radiogroup" aria-label="Day"></div>
+        <p id="suggest" class="st-sub"></p>
       </div><!-- /week-panel -->
-      <div id="settings-panel" class="panel" hidden>
+      <div id="settings-panel" class="st-panel" hidden>
         <h2>Days a week</h2>
-        <div id="days" class="seg" role="radiogroup" aria-label="Days a week"></div>
+        <div id="days" class="st-seg" role="radiogroup" aria-label="Days a week"></div>
         <h2>Phase</h2>
-        <div id="phase" class="seg" role="radiogroup" aria-label="Phase"></div>
-        <p id="phase-line" class="sub"></p>
-        <label class="switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
-        <label class="switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
-        <label class="switch"><input type="checkbox" id="listen"> <span>Hands-free: say "done", then a number for reps left (Chrome)</span></label>
-        <p id="kit-line" class="sub"></p>
+        <div id="phase" class="st-seg" role="radiogroup" aria-label="Phase"></div>
+        <p id="phase-line" class="st-sub"></p>
+        <label class="st-switch"><input type="checkbox" id="short"> <span id="short-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
+        <label class="st-switch"><input type="checkbox" id="listen"> <span>Hands-free: say "done", then a number for reps left (Chrome)</span></label>
+        <p id="kit-line" class="st-sub"></p>
         <details id="kit"><summary>Equipment</summary>
-          <div class="kit">
-            <div id="kit-boxes" class="kit"></div>
+          <div class="st-kit">
+            <div id="kit-boxes" class="st-kit"></div>
             <label>EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
-            <p class="sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
+            <p class="st-sub">The bar weight is an estimate (Olympic EZ bars run about 16 to 35 lb): weigh yours on a bathroom scale. Lifts your kit can't do swap to one it can.</p>
           </div>
         </details>
       </div><!-- /settings-panel -->
 
-      <p id="lead-group" class="group lead-group"></p>
+      <p id="lead-group" class="st-group st-lead-group"></p>
       <div id="lead"></div>
-      <button id="start" class="primary huge" type="button">Start</button>
-      <div class="guide"><p id="guess"></p><p id="effort"></p></div>
-      <ol id="plan" class="plan"></ol>
-      <button id="mark" class="ghost wide" type="button">Mark done</button>
-      <p id="last" class="sub"></p>
+      <button id="start" class="st-primary st-huge" type="button">Start</button>
+      <div class="st-guide"><p id="guess"></p><p id="effort"></p></div>
+      <ol id="plan" class="st-plan"></ol>
+      <button id="mark" class="st-ghost st-wide" type="button">Mark done</button>
+      <p id="last" class="st-sub"></p>
 
       <h2>How it moves up</h2>
-      <ul id="rules" class="rules"></ul>
-      <p id="weekly" class="sub"></p>
+      <ul id="rules" class="st-rules"></ul>
+      <p id="weekly" class="st-sub"></p>
 
       <details id="edit"><summary>Edit weights</summary><div id="edit-body"></div></details>
-      <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="why"></ul></details>
-      <button id="show" class="ghost wide" type="button">Show me: a 1-minute made-up workout, no input</button>
-      <p class="sub"><a href="./">Ride coach</a></p>
+      <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="st-why"></ul></details>
+      <button id="show" class="st-ghost st-wide" type="button">Show me: a 1-minute made-up workout, no input</button>
+      <p class="st-sub"><a href="./">Ride coach</a></p>
     </section>
 
     <section id="live" hidden>
-      <div class="bar"><span id="progress"></span><span id="demo-tag" class="tag" hidden>Made-up workout</span><button id="finish" class="ghost" type="button">Finish</button></div>
-      <p id="label" class="label"></p>
-      <h2 id="exercise" class="exercise"></h2>
-      <p id="target" class="target"></p>
-      <p id="rir" class="rir"></p>
-      <p id="note" class="note"></p>
-      <div id="demo-fig" class="demo-fig" role="img" hidden></div>
+      <div class="st-bar"><span id="progress"></span><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">Finish</button></div>
+      <p id="label" class="st-label"></p>
+      <h2 id="exercise" class="st-exercise"></h2>
+      <p id="target" class="st-target"></p>
+      <p id="rir" class="st-rir"></p>
+      <p id="note" class="st-note"></p>
+      <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
       <div id="rest" hidden>
-        <div id="clock" class="clock" aria-live="off"></div>
-        <p id="next" class="next"></p>
+        <div id="clock" class="st-clock" aria-live="off"></div>
+        <p id="next" class="st-next"></p>
       </div>
-      <div id="ask" class="ask" hidden>
-        <p id="question" class="q"></p>
-        <div id="rir-row" class="rir-row"></div>
-        <p id="hint" class="sub"></p>
-        <div id="set-check" class="set-check"></div>
-        <p class="fix"><span id="logged"></span>
-          <span class="adj">Reps <button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
-          <span class="adj">Weight <button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
+      <div id="ask" class="st-ask" hidden>
+        <p id="question" class="st-q"></p>
+        <div id="rir-row" class="st-rir-row"></div>
+        <p id="hint" class="st-sub"></p>
+        <div id="set-check" class="st-set-check"></div>
+        <p class="st-fix"><span id="logged"></span>
+          <span class="st-adj">Reps <button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="st-adj">Weight <button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
         </p>
       </div>
-      <p id="answered" class="sub"></p>
-      <div id="rest-ctl" class="row" hidden><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
-      <button id="done" class="primary done" type="button">Done</button>
-      <p id="voice-note" class="sub" hidden></p>
+      <p id="answered" class="st-sub"></p>
+      <div id="rest-ctl" class="st-row" hidden><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
+      <button id="done" class="st-primary st-done" type="button">Done</button>
+      <p id="voice-note" class="st-sub" hidden></p>
     </section>
 
-    <section id="tech" class="sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="ghost" type="button">Close</button></div>
-      <p id="tech-meta" class="sub"></p>
-      <div id="tech-cards" class="tech-cards" aria-label="How to do it, in order"></div>
+    <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <p id="tech-meta" class="st-sub"></p>
+      <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
       <h2>In words</h2>
-      <ol id="tech-steps" class="tech-steps"></ol>
-      <p class="sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
-      <div class="sheet-foot"><button id="tech-done" class="primary wide" type="button">Back to the workout</button></div>
+      <ol id="tech-steps" class="st-tech-steps"></ol>
+      <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
+      <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>
 
     <section id="summary" hidden>
       <h1 id="sum-title"></h1>
-      <p id="sum-facts" class="facts"></p>
-      <p id="sum-up" class="up"></p>
-      <ul id="sum-lifts" class="lifts"></ul>
-      <p id="sum-saved" class="sub"></p>
-      <p id="sum-why" class="sub"></p>
-      <button id="again" class="primary huge" type="button">Back to the program</button>
+      <p id="sum-facts" class="st-facts"></p>
+      <p id="sum-up" class="st-up"></p>
+      <ul id="sum-lifts" class="st-lifts"></ul>
+      <p id="sum-saved" class="st-sub"></p>
+      <p id="sum-why" class="st-sub"></p>
+      <button id="again" class="st-primary st-huge" type="button">Back to the program</button>
     </section>
   </main>
 </body>

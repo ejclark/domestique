@@ -196,3 +196,26 @@ test('scale: a standing overhead press fits under the title; the floor stays put
   const dots = P.filter((p) => p.k === 'circle' && p.c === 'text').map((p) => p.at);
   assert.ok(dots.every((d) => fists.length && d[1] > 0), 'cue leaders point at the scaled body');
 });
+
+test('the strength page\'s own classes are prefixed st- so none collides with the ride pages\' stylesheets (P-100)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const sel = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const mine = sel(read('strength.css'));
+  const shared = new Set([...sel(read('styles.css')), ...sel(read('parts.css'))]);
+  assert.ok(mine.size > 40);
+  for (const c of mine) assert.ok(c.startsWith('st-'), `strength.css .${c} has no st- prefix`);
+  for (const c of mine) assert.ok(!shared.has(c), `.${c} is also in styles.css or parts.css`);
+  const used = [...read('strength.html').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
+  for (const f of readdirSync(new URL('../../src/strength/', import.meta.url)).filter((x) => x.endsWith('.js'))) {
+    const js = read(`src/strength/${f}`);
+    for (const line of js.split('\n').filter((l) => l.includes('className:'))) {
+      // the className value: its string pieces, minus comparisons ('mistake') and the props after it
+      const v = line.split('className:').slice(1).join(' ').split(/textContent|innerHTML|type:|\.\.\.props|\s\}/)[0].replace(/===\s*'[^']*'/g, '').replace(/\/[^/]+\/\.test\([^)]*\)/g, '');
+      used.push(...[...v.matchAll(/'([^']*)'|`([^`]*)`/g)].flatMap((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}?/g, ' ').split(/\s+/)));
+    }
+    used.push(...[...js.matchAll(/classList\.\w+\('([^']*)'/g)].map((m) => m[1]));
+    used.push(...[...js.matchAll(/class="([^"$]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  }
+  for (const c of used.filter(Boolean)) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
+});

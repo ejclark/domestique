@@ -289,7 +289,7 @@ export function cardSvg(move, id, opts = {}) {
   const mode = opts.mode ?? 'full';
   const H = mode === 'full' && typeof id !== 'number' ? FULL_H : PIC;
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
-  return `<svg class="fig" viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig" viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */

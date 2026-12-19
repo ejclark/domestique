@@ -69,12 +69,12 @@ function drawPick() {
   $('week-line').textContent = vm.weekLine;
   $('week').replaceChildren(...vm.week.map((d) => {
     const b = el('button', { type: 'button' },
-      el('span', { className: 'when', textContent: d.when }),
-      el('span', { className: 'name', textContent: d.name }),
-      el('span', { className: 'blurb', textContent: d.done ? 'done ✓' : d.today ? 'next up' : d.focus }));
+      el('span', { className: 'st-when', textContent: d.when }),
+      el('span', { className: 'st-name', textContent: d.name }),
+      el('span', { className: 'st-blurb', textContent: d.done ? 'done ✓' : d.today ? 'next up' : d.focus }));
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(d.on));
-    if (d.done) b.classList.add('is-done');
+    if (d.done) b.classList.add('st-is-done');
     b.addEventListener('click', () => { store.setPrefs({ pick: d.id }); drawPick(); });
     return b;
   }));
@@ -82,7 +82,7 @@ function drawPick() {
   $('lead-group').textContent = vm.today.lead.label;
   $('lead').replaceChildren(liftCard(vm.today.lead.lift, { lead: true }));
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
-    el('div', { className: 'group', textContent: `${g.label} · ${g.rest}` }),
+    el('div', { className: 'st-group', textContent: `${g.label} · ${g.rest}` }),
     ...g.lifts.map((l) => liftCard(l)))));
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
@@ -130,14 +130,14 @@ function drawEdit() {
       });
       return el('label', {}, label, input);
     };
-    return el('div', { className: 'edit-row' },
-      el('div', { className: 'ename' }, el('span', { textContent: ex.name })),
+    return el('div', { className: 'st-edit-row' },
+      el('div', { className: 'st-ename' }, el('span', { textContent: ex.name })),
       num('reps', 'Target reps', { min: 1 }),
       ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 }));
   });
-  const reset = el('button', { type: 'button', className: 'ghost', textContent: 'Back to the starting guesses for this day' });
+  const reset = el('button', { type: 'button', className: 'st-ghost', textContent: 'Back to the starting guesses for this day' });
   reset.addEventListener('click', () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
-  $('edit-body').replaceChildren(el('p', { className: 'sub', textContent: 'A lift keeps its numbers on every day it appears. The coach moves them on after each session.' }), ...rows, el('div', { className: 'edit-row' }, reset));
+  $('edit-body').replaceChildren(el('p', { className: 'st-sub', textContent: 'A lift keeps its numbers on every day it appears. The coach moves them on after each session.' }), ...rows, el('div', { className: 'st-edit-row' }, reset));
 }
 
 function drawKit() {
@@ -250,7 +250,7 @@ function draw() {
   $('rest-ctl').hidden = vm.screen !== 'rest';
   if (vm.screen === 'rest') {
     $('clock').textContent = vm.clock;
-    $('clock').classList.toggle('soon', v.restLeftSec <= 10);
+    $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     $('next').textContent = vm.next;
   }
   $('ask').hidden = !vm.ask;
@@ -319,7 +319,7 @@ function end() {
   $('sum-title').textContent = vm.title;
   $('sum-facts').textContent = vm.facts.join(' · ');
   $('sum-up').textContent = vm.up;
-  $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'up' : 'next', textContent: l.next }))));
+  $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
   $('sum-saved').textContent = vm.saved;
   $('sum-why').textContent = vm.why;
   $('rir-row').replaceChildren();

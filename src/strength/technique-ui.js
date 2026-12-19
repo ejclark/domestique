@@ -32,18 +32,18 @@ const FPS_MS = 33;
 export function liftCard(l, { lead = false } = {}) {
   const move = moveFor(l.id);
   const pics = move
-    ? el('span', { className: 'thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' }) })
-    : el('span', { className: 'thumbs ph', textContent: 'Picture coming' });
-  const words = el('span', { className: 'lift-row' },
-    el('span', { className: 'ptag', textContent: l.tag }),
-    el('span', { className: 'lift-words' },
+    ? el('span', { className: 'st-thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' }) })
+    : el('span', { className: 'st-thumbs st-ph', textContent: 'Picture coming' });
+  const words = el('span', { className: 'st-lift-row' },
+    el('span', { className: 'st-ptag', textContent: l.tag }),
+    el('span', { className: 'st-lift-words' },
       el('b', { textContent: l.name }),
-      el('span', { className: 'line', textContent: l.line }),
-      l.note ? el('span', { className: 'note', textContent: l.note }) : null,
-      move ? el('span', { className: 'how', textContent: 'Tap: how to do it' }) : null));
+      el('span', { className: 'st-line', textContent: l.line }),
+      l.note ? el('span', { className: 'st-note', textContent: l.note }) : null,
+      move ? el('span', { className: 'st-how', textContent: 'Tap: how to do it' }) : null));
   const card = (tag, props) => {
-    const n = el(tag, { className: 'lift-card', ...props }, pics, words);
-    if (lead) n.classList.add('lead');
+    const n = el(tag, { className: 'st-lift-card', ...props }, pics, words);
+    if (lead) n.classList.add('st-lead');
     return n;
   };
   if (!move) return card('div', {});
@@ -58,7 +58,7 @@ let playing = null; // { node, move, card, raf, t0 }
 function stopCard() {
   if (!playing) return;
   unraf(playing.raf);
-  playing.node.innerHTML = cardSvg(playing.move, playing.card) + '<span class="play-tag">Tap to play</span>';
+  playing.node.innerHTML = cardSvg(playing.move, playing.card) + '<span class="st-play-tag">Tap to play</span>';
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
 }
@@ -67,7 +67,7 @@ function tapCard(node, move, card) {
   if (still()) {
     const next = node.dataset.shown === farCard(move) ? 'start' : farCard(move);
     node.dataset.shown = next;
-    node.innerHTML = cardSvg(move, next) + '<span class="play-tag">Tap to flip</span>';
+    node.innerHTML = cardSvg(move, next) + '<span class="st-play-tag">Tap to flip</span>';
     return;
   }
   const was = playing?.node === node;
@@ -80,7 +80,7 @@ function tapCard(node, move, card) {
     if (!playing || playing.node !== node) return;
     if (now - playing.last >= FPS_MS) {
       playing.last = now;
-      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000, move.starts), { mode: 'demo' }) + '<span class="play-tag on">Playing · tap to stop</span>';
+      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000, move.starts), { mode: 'demo' }) + '<span class="st-play-tag st-on">Playing · tap to stop</span>';
     }
     playing.raf = raf(frame);
   };
@@ -97,7 +97,7 @@ export function openSheet(id) {
   const plays0 = repCards(move);
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
     const plays = plays0.includes(card);
-    const node = el(plays ? 'button' : 'div', { className: `tech-card${card === 'mistake' ? ' dont' : ''}`, innerHTML: cardSvg(move, card) + (plays ? '<span class="play-tag">Tap to play</span>' : '') });
+    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card) + (plays ? '<span class="st-play-tag">Tap to play</span>' : '') });
     node.dataset.card = card;
     if (plays) {
       node.type = 'button';
