@@ -1,5 +1,11 @@
 [
   {
+    "sha": "06c2277",
+    "at": "2026-12-19T22:22:36.578Z",
+    "run": "50547319467",
+    "note": "Log F-48 fixed, six lens reviews and three sparks for 4150bb7. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "4150bb7",
     "at": "2026-12-19T22:22:04.948Z",
     "run": "50547246321",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:44:07.249Z",
     "run": "50543450575",
     "note": "Kickback: hips-back hinge, both arms together, a self-test fix; Log three press-group sparks from the round-2 redraw. Look at screens: stopped."
-  },
-  {
-    "sha": "303d270",
-    "at": "2026-12-19T21:43:02.673Z",
-    "run": "50543370604",
-    "note": "Log three pull-group sparks from the round-2 redraw. Nothing to rate: docs/test/tooling only."
   }
 ]
