@@ -23,7 +23,7 @@ import { watchItems, showSpotlight } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke } from './hero.js';
+import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupPreflight } from './preflight.js';
@@ -281,7 +281,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power' });
   $('sum-story').innerHTML = summaryHtml(sum);
   if (!demoRide) saveBests(localStorage, sum.bests);
   renderRide(snap, inBandPct(), 'sum', coach.totals);

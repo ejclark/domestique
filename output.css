@@ -102,7 +102,7 @@ body[data-riding="true"][data-view="all"] #tile-rpm { display: none; }
 body[data-riding="true"][data-view="all"] .tiles { grid-template-rows: minmax(0, 1fr) auto auto; }
 body[data-riding="true"][data-view="all"] #tile-mph { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 10px; }
 body[data-riding="true"][data-view="all"] #tile-mph .num { font-size: clamp(18px, 3.2dvh, 28px); }
-body[data-riding="true"][data-view="all"] #tile-mph .meta { display: none; }
+/* Workout shows distance and average speed beside current speed (Eric, Dec 19) */
 body[data-riding="true"][data-view="all"] .ride > #session { order: 2; }
 body[data-riding="true"][data-view="all"] .ride > .mini { order: 3; }
 body[data-riding="true"][data-view="all"] .ride > .controls { order: 4; }

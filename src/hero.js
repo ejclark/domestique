@@ -44,6 +44,9 @@ export const pos = (v, [min, max]) => Math.min(100, Math.max(0, ((v - min) / (ma
 let miles = 0;
 let lastAt = null;
 
+/** Distance so far, in miles (from the wheel sensor, or estimated from power). */
+export const rideMiles = () => miles;
+
 /** Start a new ride: distance, zone times, the lead dial and the pillar traces. */
 export function resetHero() {
   miles = 0;
@@ -134,6 +137,10 @@ export function renderHero({ live, snap, coach, breaths, now }) {
 
   // speed
   set('m-dist', miles.toFixed(2));
+  // indoors the Peloton doesn't send speed, so distance and speed come from power: say so
+  const est = live.speedSource === 'power' ? ' est.' : '';
+  set('m-dist-k', `miles${est}`);
+  set('m-avgmph-k', `avg mph${est}`);
   const hours = snap.movingMs / 3600000;
   set('m-avgmph', hours > 0.005 ? (miles / hours).toFixed(1) : '--');
 }

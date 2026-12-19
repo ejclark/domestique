@@ -26,3 +26,10 @@ test('the layout says zone, meaning and which way, with a story line, and passes
   assert.match(svg, />This ride: Z4 12 min · Z5 3 min</);
   for (const r of [...layoutChecks(svg, { power: 198, hr: 168, rpm: 92 }), ...sizeChecks(svg)]) assert.ok(r.ok, `${r.what}: ${r.value}`);
 });
+
+test('current speed sits beside cadence, marked est. when it comes from power', () => {
+  const { svg } = zoneBarsSvg({ live: { watts: 200, hr: 150, rpm: 90, mph: 18.44, speedSource: 'power' }, ftp: 200, maxHr: 190 });
+  assert.match(svg, />18\.4</);
+  assert.match(svg, />mph est\.</);
+  for (const r of layoutChecks(svg, { power: 200, hr: 150, rpm: 90 })) assert.ok(r.ok, `${r.what}: ${r.value}`);
+});

@@ -108,7 +108,7 @@ export function saveBests(storage, efforts) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
   const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
@@ -134,6 +134,10 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     maxW: pw.length ? Math.round(Math.max(...pw)) : null,
     avgRpm: rpms.length ? Math.round(rpms.reduce((a, b) => a + b, 0) / rpms.length) : null,
     maxRpm: rpms.length ? Math.round(Math.max(...rpms)) : null,
+    total: Number.isFinite(elapsedMs) && elapsedMs - movingMs >= 60000 ? clock(elapsedMs) : null,
+    miles: Number.isFinite(miles) && miles >= 0.05 ? miles.toFixed(1) : null,
+    avgMph: Number.isFinite(miles) && movingMs > 60000 ? (miles / (movingMs / 3600000)).toFixed(1) : null,
+    speedEst,
   };
 }
 
@@ -199,9 +203,11 @@ export function zoneBar(m, secs) {
  * @param {ReturnType<typeof rideSummary>} s
  */
 export function summaryHtml(s) {
-  const head = s.effort ? `<p class="sm-head">${s.effort} <span>${s.moving} moving</span></p>` : `<p class="sm-head">Ride done <span>${s.moving} moving</span></p>`;
+  const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
+  const head = `<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
   const load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
-  const nums = [['avg power', s.avgW, 'W'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm']]
+  const est = s.speedEst ? ', est.' : '';
+  const nums = [['avg power', s.avgW, 'W'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
     .filter(([, v]) => v !== null)
     .map(([k, v, u]) => `<li><b>${v}</b> ${u}<span class="sm-k">${k}</span></li>`)
     .join('');

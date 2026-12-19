@@ -84,3 +84,15 @@ test('the power curve covers Garmin lengths, and Simulate sets no records', () =
   assert.ok(sim.bests.every((b) => !b.best));
   assert.match(summaryHtml(sim), /Simulate rides set no records/);
 });
+
+test('distance, average speed and total time join the summary, marked when estimated from power', () => {
+  const samples = Array.from({ length: 1800 }, () => ({ watts: 200, hr: 150, rpm: 90 }));
+  const s = rideSummary({ samples, np: 200, movingMs: 1800000, elapsedMs: 1980000, ftp: 200, maxHr: 190, miles: 9.6, speedEst: true });
+  assert.equal(s.miles, '9.6');
+  assert.equal(s.avgMph, '19.2');
+  assert.equal(s.total, '33:00');
+  const html = summaryHtml(s);
+  assert.match(html, /30:00 moving · 33:00 in all/);
+  assert.match(html, /<b>9\.6<\/b> mi<span class="sm-k">distance, est\./);
+  assert.match(html, /<b>19\.2<\/b> mph<span class="sm-k">avg speed, est\./);
+});

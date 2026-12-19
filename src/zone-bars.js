@@ -122,6 +122,11 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
   parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="276" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text><text class="tr-num" data-m="rpm" x="${X0 + 92}" y="280" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="280" font-size="15">rpm</text>`);
   said.push(`cadence ${rpm}`);
+  // current speed on the same row; from power indoors, so marked as an estimate
+  if (Number.isFinite(live.mph)) {
+    const est = live.speedSource === 'power' ? ' est.' : '';
+    parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="280" font-size="34" text-anchor="end">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="300" font-size="14.5" text-anchor="end">mph${est}</text>`);
+  }
   // the ride's story so far: time in the hard zones
   if (zoneMs) {
     const p = zoneMs.power;
