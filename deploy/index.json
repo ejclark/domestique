@@ -1,5 +1,11 @@
 [
   {
+    "sha": "209af31",
+    "at": "2026-12-19T22:07:41.322Z",
+    "run": "50545764527",
+    "note": "Audit earlier arm lifts against the r3 global fixes; Fix split squat, leg extension and leg curl setups (round 3). Look at screens: stopped, strength."
+  },
+  {
     "sha": "5b6982f",
     "at": "2026-12-19T22:05:55.125Z",
     "run": "50545584067",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:37:07.557Z",
     "run": "50542743533",
     "note": "Rename the ride story's st- classes to sy-. Look at screens: stopped, stopped (night)."
-  },
-  {
-    "sha": "4773a25",
-    "at": "2026-12-19T21:36:21.278Z",
-    "run": "50542682689",
-    "note": "Point the unstaged-import incident's guard at ADR 0019. Nothing to rate: docs/test/tooling only."
   }
 ]
