@@ -313,7 +313,8 @@ test('two-step set-up: setup.frames draws two small numbered figures with their 
   for (const p of P.filter((q) => q.k === 'text' && q.size === 10)) assert.ok(p.at[1] <= PIC - 2 && p.at[0] + p.s.length * 6 <= PIC, `"${p.s}" inside the picture`);
   assert.match(describe(m, 'setup'), /1: Sit, dumbbells on thighs\. 2: Lie back/);
   assert.equal(poseOf({ ...m, cards: { ...m.cards, setup: { frames: m.cards.setup.frames } } }, 'setup'), lieBack, 'with no pose of its own, a framed set-up reads its last frame');
-  assert.ok(scene(b, 'setup').some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR), 'a move without frames draws as before');
+  const plain = { ...b, cards: { ...b.cards, setup: { ...b.cards.setup, frames: undefined } } }; // the bench draws two frames now
+  assert.ok(scene(plain, 'setup').some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR), 'a move without frames draws as before');
 });
 
 test('starting weight: the Set up card and the set screen demo say the plan\'s start weight under the floor; band lifts name the band', async () => {

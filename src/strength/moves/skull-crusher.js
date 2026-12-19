@@ -7,11 +7,11 @@
  *
  * Light plates (figure-presses.js ezEndLight): the bar travels toward the
  * face, so the picture shows a learning load. The common fault, elbows
- * flaring out, only shows from the feet, so the Don't card adds that view;
+ * flaring out, only shows from above, so the Don't card adds that view;
  * a Finish card shows the bar back to the chest, then sitting up.
  */
 import { bench, leg, arm, add, rad, ezFront } from '../figure.js';
-import { triceps, lime, ezEndLight, elbowsFromFeet } from '../figure-presses.js';
+import { triceps, lime, ezEndLight, elbowsUpFromAbove } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
@@ -25,13 +25,20 @@ const top = add(SH, [54.7 * Math.sin(TILT), -54.7 * Math.cos(TILT)]);
 const start = lying(top, add(top, [-3, 1]));
 const bottom = lying(fore(30));
 const half = lying(fore(-28));
-// front view of the grip: hands on the inner angles of the bar
+// front view of the grip, top-left panel: hands on the inner angles, about shoulder-width
 const grip = () => {
-  const p = ezFront(157, 68, 68, { hands: false });
-  for (const s of [-1, 1]) p.push({ k: 'rect', x: 157 + s * 34 * 0.12 - 5, y: 62, w: 10, h: 12, rx: 4, c: 'body' });
-  return [{ k: 'rect', x: 118, y: 34, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...p,
-    { k: 'text', at: [157, 48], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
-    { k: 'text', at: [157, 91], s: 'inner angles', size: 9, c: 'cyan', anchor: 'middle', weight: 800 }];
+  const cx = 46;
+  const p = ezFront(cx, 54, 76, { hands: false });
+  for (const s of [-1, 1]) p.push({ k: 'rect', x: cx + s * 38 * 0.12 - 5, y: 48, w: 10, h: 12, rx: 4, c: 'body' });
+  return [{ k: 'rect', x: 4, y: 32, w: 84, h: 60, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...p,
+    { k: 'text', at: [cx, 80], s: 'inner angles,', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+    { k: 'text', at: [cx, 89], s: '~shoulder-width', size: 9, c: 'cyan', anchor: 'middle', weight: 800 }];
+};
+// sitting on the bench end, the bar across the thighs
+const seated = {
+  face: -1, hip: [76, 130], lean: 10, head: 0,
+  legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
+  arms: { near: arm([48, 116], 1), far: arm([52, 112], 1) },
 };
 
 export default {
@@ -40,7 +47,7 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Start light. Lift the bar with a flat back, sit on the bench end, bar on thighs, hands on inner angles. Lie back, press up.',
+  setup: 'Start very light. Lift the bar with a flat back; sit on the bench end, bar on thighs. Lie back and press it up.',
   depth: 'bar just past your forehead, upper arms still',
   up: 'straighten your elbows only; the upper arms stay still.',
   finish: 'Bring the bar down to your chest, then sit up with it on your thighs.',
@@ -51,26 +58,25 @@ export default {
   hold: (j) => ({ near: ezEndLight(j.near.wrist), far: [] }),
   cards: {
     setup: {
-      pose: {
-        face: -1, hip: [76, 130], lean: 10, head: 0,
-        legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
-        arms: { near: arm([48, 116], 1), far: arm([52, 112], 1) },
-      },
-      cues: [{ word: 'Bar on\nthighs', part: 'hands', at: [6, 60] }, { word: 'Feet\nflat', part: 'foot', at: [56, 162] }],
-      extra: () => grip(),
-      arrows: [{ a: [104, 104], b: [150, 128], bow: -10, label: 'lie\nback', at: [160, 112] }],
+      // two steps: sit with the bar on the thighs, then lie back and press it up
+      pose: seated,
+      frames: [
+        { pose: seated, say: 'Sit, bar on thighs' },
+        { pose: start, say: 'Lie back, press it up' },
+      ],
     },
     start: {
       pose: start,
-      say: 'Start light: the bar comes toward your head. Bend only the elbows; lower over 2 s.',
-      cues: [{ word: 'Arms tilt\nback slightly', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
+      say: 'Hands on the inner angles. Tilt the arms back a little once, then hold that. Bend only the elbows; lower over 2 s.',
+      cues: [{ word: 'Tilt once,\nthen hold', part: 'elbow', at: [4, 106] }, { word: 'Feet\nflat', part: 'foot', at: [56, 164] }],
+      behind: () => grip(),
       arrows: [{ a: [152, 60], b: [178, 98], bow: -10, label: 'down\n2 s', at: [158, 46] }],
       extra: lime(triceps),
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 138, x1: 182, y: bottom.arms.near.wrist[1] },
-      cues: [{ word: 'Upper arms\nstay put', part: 'elbow', at: [6, 56] }, { word: 'Bar past\nforehead', part: 'hands', at: [128, 60] }],
+      cues: [{ word: 'Upper arms\nhold the tilt', part: 'elbow', at: [6, 56] }, { word: 'Bar past\nforehead', part: 'hands', at: [128, 60] }],
       extra: lime(triceps),
     },
     up: {
@@ -88,9 +94,9 @@ export default {
       arrows: [{ a: [150, 104], b: [100, 54], bow: 16, label: 'sit\nup', at: [128, 46] }],
     },
     mistake: {
-      // the side view looks right; the fault shows from the feet: elbows flared wide (amber)
+      // the side view looks right; the fault shows from above: elbows flared wide (amber)
       pose: bottom,
-      extra: () => elbowsFromFeet(6, 40, { wide: true }),
+      extra: () => elbowsUpFromAbove(6, 40, { wide: true }),
     },
   },
 };

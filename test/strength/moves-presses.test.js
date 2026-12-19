@@ -47,7 +47,7 @@ test('shoulder presses: start at the shoulders (forearm upright, hands at chin h
   }
 });
 
-test('skull crusher: light plates, the elbow stays put from top to bottom, the flared-elbow fault seen from the feet', () => {
+test('skull crusher: light plates, the elbow stays put from top to bottom, the flared-elbow fault seen from above', () => {
   const s = J('skull-crusher', 'start');
   const b = J('skull-crusher', 'bottom');
   const u = J('skull-crusher', 'up');
@@ -59,7 +59,7 @@ test('skull crusher: light plates, the elbow stays put from top to bottom, the f
   const ring = scene(MOVES['skull-crusher'], 'start').filter((x) => x.k === 'circle' && x.c === 'none' && x.stroke === 'kit');
   assert.ok(ring.length && ring.every((x) => x.r <= 11), 'small plates: a light load near the face');
   const p = scene(MOVES['skull-crusher'], 'mistake');
-  assert.ok(p.some((x) => x.k === 'text' && x.s === 'from your feet') && p.filter((x) => x.c === 'amber' && x.k === 'circle' && x.r === 5).length === 2, 'both flared elbows marked, seen from the feet');
+  assert.ok(p.some((x) => x.k === 'text' && x.s === 'seen from above,') && p.filter((x) => x.stroke === 'amber' && x.k === 'circle' && x.r === 5).length === 2, 'both flared elbows marked, seen from above');
 });
 
 test('overhead triceps: seated with the back on the pad, elbows up and still, the flared-elbow fault in a front-view inset', () => {

@@ -16,6 +16,11 @@
  * - ezEndLight(): the EZ bar end-on with small plates (light lifts).
  * - elbowsFromFeet(): an inset of a lifter lying on a bench seen from the
  *   feet, upper arms up: shoulder-width (right) or flared (the fault).
+ * - elbowsUpFromAbove(): an inset of a lifter lying down seen from above,
+ *   upper arms pointing up (skull crusher): elbows over the shoulders, or
+ *   flared out wide (the fault, amber).
+ * - kneeDrive(): frame 2 of a two-step set-up: lying back, the near knee
+ *   up under the weight (one knee at a time lifts it), the far foot flat.
  *
  * Every mark is a figure.js primitive in a theme color.
  */
@@ -114,5 +119,50 @@ export function elbowsFromFeet(x, y, { wide = false, tone = 'amber', label = 'fr
     }
   }
   P.push({ k: 'text', at: [cx, y + 80], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  return P;
+}
+
+/**
+ * Two-step set-up, frame 2: the lying pose `base` with the near knee drawn
+ * up under the weight (one knee at a time drives it up) and the hands just
+ * above it; the far foot stays flat. ankle/foot place the raised shin.
+ */
+export function kneeDrive(base, wrist, { ankle = [52, 112], foot = 150, far = [5, -2] } = {}) {
+  return {
+    ...base,
+    legs: { near: leg(ankle, foot, 1), far: base.legs.far },
+    arms: { near: arm(wrist, -1), far: arm(add(wrist, far), -1) },
+  };
+}
+
+/**
+ * Lying on a bench, seen from above (top-left x, y; 72 x 84), head at the
+ * top: the upper arms point up, so each elbow shows as a dot by the
+ * shoulder and the forearms reach to the bar past the forehead. Right:
+ * elbows about shoulder-width (bright). wide: the flared fault drawn too
+ * (amber rings), the right elbows dim behind it.
+ */
+export function elbowsUpFromAbove(x, y, { wide = false } = {}) {
+  const W = 72;
+  const cx = x + W / 2;
+  const sy = y + 34; // shoulder line
+  const barY = y + 10;
+  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
+  const P = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const arms = (ex, c) => [-1, 1].flatMap((s) => {
+    const elbow = [cx + s * ex, sy - 9];
+    return [cap([cx + s * 10, sy], elbow, 5, c), cap(elbow, [cx + s * 8, barY], 4, c), { k: 'circle', at: elbow, r: 3.4, c }];
+  });
+  // legs, torso, shoulders, head
+  for (const s of [-1, 1]) P.push(cap([cx + s * 5, sy + 18], [cx + s * 6, sy + 27], 6, 'body'));
+  P.push({ k: 'poly', pts: [[cx - 11, sy - 3], [cx + 11, sy - 3], [cx + 8, sy + 19], [cx - 8, sy + 19]], c: 'body' });
+  P.push(cap([cx - 10, sy], [cx + 10, sy], 7, 'body'), { k: 'circle', at: [cx, sy - 14], r: 5.5, c: 'body' });
+  P.push(...arms(11, wide ? 'ghost' : 'body'));
+  if (wide) {
+    P.push(...arms(24, 'body'));
+    for (const s of [-1, 1]) P.push({ k: 'circle', at: [cx + s * 24, sy - 9], r: 5, c: 'none', stroke: 'amber', sw: 2 });
+  }
+  P.push({ k: 'line', pts: [[cx - 22, barY], [cx + 22, barY]], w: 3, c: 'kit' });
+  ['seen from above,', 'lying down'].forEach((t, i) => P.push({ k: 'text', at: [cx, y + 73 + i * 8.5], s: t, size: 8, c: 'sub', anchor: 'middle', weight: 700 }));
   return P;
 }

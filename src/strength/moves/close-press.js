@@ -6,7 +6,7 @@
  * covers form).
  */
 import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
-import { triceps, lime, flareFromAbove, overShoulder } from '../figure-presses.js';
+import { triceps, lime, flareFromAbove, overShoulder, kneeDrive } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
@@ -17,6 +17,12 @@ const pair = (j) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, 
 const top = overShoulder(lying([0, 0]));
 const start = lying(top, add(top, [3, 0]));
 const bottom = lying([103, 107]);
+// seated on the bench end, dumbbells upright on the thighs
+const seated = {
+  face: -1, hip: [76, 130], lean: 10, head: 0,
+  legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
+  arms: { near: arm([46, 110], 1), far: arm([52, 106], 1) },
+};
 
 export default {
   id: 'close-press',
@@ -24,7 +30,7 @@ export default {
   short: 'Close-grip press',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the end, dumbbells on your thighs. Lie back and press them up to straight arms, palms facing, dumbbells touching.',
+  setup: 'Sit on the end, dumbbells on thighs. Lie back; one knee at a time drives each to your chest. Press up, palms facing.',
   depth: 'dumbbells touch your lower chest, elbows by your ribs',
   up: 'press up to straight arms over your shoulders, dumbbells still touching.',
   finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
@@ -37,13 +43,12 @@ export default {
     : pair(j)),
   cards: {
     setup: {
-      pose: {
-        face: -1, hip: [76, 130], lean: 10, head: 0,
-        legs: { near: leg([38, 177], 180, 1), far: leg([44, 177], 180, 1) },
-        arms: { near: arm([46, 110], 1), far: arm([52, 106], 1) },
-      },
-      cues: [{ word: 'Dumbbells\non thighs', part: 'hands', at: [6, 60] }, { word: 'Feet\nflat', part: 'foot', at: [6, 150] }],
-      arrows: [{ a: [104, 66], b: [150, 116], bow: -22, label: 'lie\nback', at: [140, 66] }],
+      // two steps: sit with the dumbbells on the thighs, then lie back as one knee drives each up
+      pose: seated,
+      frames: [
+        { pose: seated, say: 'Sit, dumbbells on thighs' },
+        { pose: kneeDrive(lying([0, 0]), [106, 92]), say: 'Lie back; one knee at a time drives each up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] },
+      ],
     },
     start: {
       pose: start,
@@ -74,7 +79,7 @@ export default {
     mistake: {
       // flared elbows only show from above: an inset over the side view
       pose: bottom,
-      extra: () => flareFromAbove(6, 40, { lying: true }),
+      extra: () => flareFromAbove(6, 40, { lying: true, right: 20 }),
     },
   },
 };
