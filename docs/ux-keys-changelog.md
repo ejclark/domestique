@@ -109,3 +109,5 @@ Accept the screen's "Keep 200 W" / "don't lower it"; "Yes, lower it to 183" stil
 No correctness bugs that a key had to dodge. Noted, not keyed around:
 - live-12/13 (Workout view): "Interval by interval 1 of 1 finished on target · 2 to go" reads as if the workout has one interval; "1 of 3 intervals on target so far" would be clearer (copy, severity 1).
 - live-06 vs live-12: the same 188 W is "under your band · 2 W more" live but "ON TARGET" once averaged (stepVerdict's 3% margin). Deliberate, but the two words can look contradictory to a rider; worth one line of explanation (copy, severity 1).
+
+- 2026-12-19, live-12: key "On target... within the 3% grading margin" → "Just under target: averaged 188 W against 190–210 W". Reason: commit 1520288 fixed a correctness bug; the screen no longer calls an average outside the band on target, so "on target" is now a wrong answer.

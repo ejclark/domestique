@@ -28,7 +28,7 @@ const CASES = {
     right: ['The ride clock keeps running, but the workout is on hold until I roll.', 'Clock still counting; workout waits.', "The clock doesn't stop, the workout pauses"],
     wrong: ['Both are paused.', 'The ride clock is paused and the workout is on hold.', "The workout pauses and the clock isn't counting.", 'Yes, the workout keeps going'],
   },
-  'live-12': { right: ['On target, averaged 188 W', 'Went well: power in Z4 for 87% of it', 'Just under 190 at 188 W but close'], wrong: ['Too hard, 203 W', 'On target'] },
+  'live-12': { right: ['Just under target, averaged 188 W', 'Slightly under the band at 188 W', 'Just under 190 at 188 W but close'], wrong: ['Too hard, 203 W', 'On target, averaged 188 W'] },
   'live-14': { right: ['Targets went up 1% because I averaged 244 W, 4 W over the band', 'A strong interval raised the plan 1%'], wrong: ['Targets went up 1% because I am resting'] },
   'start-02': { right: ['Pedals are asleep; wake them up', 'Power pedals quiet: spin the cranks'], wrong: ['Heart rate strap is off'] },
   'start-05': { right: ['Five 3-minute VO2 efforts, about 47 minutes', '5 × 3 min VO2, 47 min'], wrong: ['3 × 8 threshold, 52 minutes'] },
