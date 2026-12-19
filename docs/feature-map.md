@@ -82,6 +82,16 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 |---|---|---|---|
 | Import past rides (FIT) | Most | have | `fit.js`, Garmin Export Original .zip |
 | Export the ride as FIT to Garmin Connect or Strava | All head units and trainer apps | missing | JSON download only; a FIT file would put Domestique rides in Garmin's training status and Strava |
+| Ride history list | Every app | missing | Last ride's summary and saved bests only (table stakes T3) |
+
+## 7. Basics every app has
+
+| Feature | Who does it | Domestique | Why / note |
+|---|---|---|---|
+| Lap button | Garmin and Wahoo head units | missing | Table stakes T1; matters most on free-form HIIT rides |
+| Pause and resume | Every app | partial | Auto-holds when power stops; no pause control (T7) |
+| Rider weight, W/kg | Zwift, TrainerRoad, SYSTM, Garmin | missing | T6 |
+| Status voice cues, wake lock, crash-safe log | Most | have | `voice.js`, `wake.js`, `ride-log.js` |
 
 ## Sources
 

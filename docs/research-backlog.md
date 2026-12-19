@@ -17,7 +17,25 @@ something outside the app. Every item ships Lab-first unless it only adds
 words to the after-ride summary, and every claim it makes names a source in
 `sources.js`.
 
-## Top 5
+## Build now: table stakes
+Things nearly every leading ride app or head unit has that Domestique lacks
+(Eric, Dec 19: obvious features should be found and built, not just listed).
+These go ahead of the ranked ideas. Ordered by fit with Eric's riding.
+
+| # | Feature | Who has it | Domestique today | Cost | Build notes |
+|---|---|---|---|---|---|
+| T1 | **Lap button** | Every Garmin and Wahoo head unit; Peloton and Zwift split rides into segments | None | S | Big target, or a double tap anywhere on the ride screen; voice says "lap 3". Each lap gets a row in the Data story like a workout step. Free-form HIIT is where Eric needs it; item 3 (auto-found efforts) can later fill laps he didn't mark |
+| T2 | **HR load when power is missing** | TrainingPeaks hrTSS [6], Strava Relative Effort [7], Garmin, WHOOP [8] | Load is power-only, so a ride with a dead pedal battery has no load | S | Same code as top item 2. Anchored on threshold HR |
+| T3 | **Ride history** | Every app | Only the last ride's summary and saved bests | M | A list of past rides (date, length, load, effort word), each reopening its summary. IndexedDB. Unlocks fitness, ghosts of past rides and zone levels |
+| T4 | **Export the ride as a FIT file** (Garmin Connect, Strava) | Every head unit and trainer app | JSON download only | M | FIT activity with records (time, HR, power, cadence, speed) and laps from T1. Garmin's FIT SDK documents the format; `fit.js` already reads it |
+| T5 | **Zero the pedals before the ride** | Head units prompt for it; DC Rainmaker says do it every ride [9] | None | S-M | Cycling Power Control Point, Start Offset Compensation (verify op code 0x0C and the feature bit). Keep the offsets to spot a jump |
+| T6 | **Rider weight and W/kg** | Zwift, TrainerRoad, Wahoo SYSTM, Garmin | No weight setting | S | One setting; W/kg beside FTP and in the power curve. Needed by item 12 (segments) and 13 (power profile) |
+| T7 | **Pause** | Every app | Auto-holds when power stops; no pause control | S | A pause that stops the clock and the log, with a resume. Hold-to-confirm like Stop |
+
+Evidence note: T1, T3, T4, T6 and T7 are standard across the apps in the
+feature map; their help pages weren't re-read for this list.
+
+## Top 5 ideas (after the table stakes)
 
 ### 1. "Can you trust these numbers?" after the ride  (value: very high, cost: S)
 Answers the third half of Eric's question, which nothing in the app does yet.
@@ -98,3 +116,4 @@ Numbers match [feature-map.md](feature-map.md). Added here:
 
 ## Changelog
 - v1 (Dec 19): first ranking.
+- v1.1 (Dec 19): added the "Build now: table stakes" tier (T1-T7) above the ranked ideas, at Eric's ask. Lap button, rider weight and pause were missing from the map; FIT export and ride history moved up from items 10 and 4.
