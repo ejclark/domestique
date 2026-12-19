@@ -83,6 +83,10 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/applying-the-numbers-part-2-training-stress-score/',
     note: "Fitness is the average daily load over the last 42 days. Friel's ballpark for one workout against it: easy about 25% under, moderate about 25% over, hard 50 to 100% over; not carved in stone.",
   },
+  'hr-at-power': {
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/',
+    note: 'Buchheit 2014: heart rate in submaximal exercise settles in 3 to 4 minutes and is read over the last 30 to 60 seconds of a 4 to 5 minute bout; it varies about 3% day to day; a lower heart rate at the same work goes with better fitness, a higher one does not on its own mean worse.',
+  },
 };
 
 /** The guidance a rider meets by default, and the source behind each. */
@@ -109,6 +113,7 @@ export const CUES = {
   'load-check-anchors': 'threshold-hour',
   'load-check-heat': 'heat-thirst',
   'relative-load': 'load-vs-fitness',
+  'hr-at-power': 'hr-at-power',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

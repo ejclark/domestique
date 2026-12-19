@@ -17,6 +17,7 @@ import { loadCheck, loadCheckText } from './load-check.js';
 import { rideTitle } from './titles.js';
 import { relativeLoad, relativeText } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
+import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -177,7 +178,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [] }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -195,7 +196,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const check = Number.isFinite(tss)
     ? loadCheck({ tss: Math.round(tss), hr: hrLoad(hrs, lthr)?.value ?? null, movingMs, hardEfforts: efforts.filter((e) => e.watts > ftp).length })
     : null;
-  return {
+  const out = {
     title: rideTitle({ movingMs, planName: free ? null : planName, free, efforts, steady, power, heart }),
     trained: trainedLine(power),
     efforts: free ? efforts : [],
@@ -206,6 +207,8 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     plan: free ? null : planName, // saved with the ride, so the next run of this workout can race it
     intervals: free ? [] : intervals,
     lastRun,
+    hrAt: steadyHr(samples, ftp), // saved with the ride, so later rides can compare
+    hrAtPower: null,
     ftp,
     relative: relativeLoad(Number.isFinite(tss) ? Math.round(tss) : byHr?.value ?? null, recent),
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
@@ -235,6 +238,8 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     avgMph: Number.isFinite(miles) && movingMs > 60000 ? (miles / (movingMs / 3600000)).toFixed(1) : null,
     speedEst,
   };
+  out.hrAtPower = hrAtPower(out.hrAt, pastHrAt);
+  return out;
 }
 
 /**
@@ -357,7 +362,8 @@ export function summaryHtml(s) {
   const hardOrTrained = trained || hard; // the Z5-or-higher line only when the trained line says nothing
   const trust = trustHtml([...(s.trust ?? []).filter((l) => l.kind !== 'estimated' || s.miles != null || s.avgMph != null), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : [])]);
   const last = s.lastRun ? `<p class="sm-last">${lastTimeText(s.lastRun)}</p>` : '';
-  return `${head}${relative}${hardOrTrained}${load}${trust}${last}${numbers}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
+  const hrat = s.hrAtPower ? `<p class="sm-hrat">${hrAtPowerText(s.hrAtPower)}</p>` : '';
+  return `${head}${relative}${hardOrTrained}${load}${trust}${last}${hrat}${numbers}${effortsHtml(s.efforts)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }
 
 /**

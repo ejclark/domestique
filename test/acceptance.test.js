@@ -612,3 +612,29 @@ test('Q: After an interval workout, does the stats grid leave out heart-rate dri
   assert.equal((app.match(/render(Ride|Fatigue)\([^;]*'sum'/g) ?? []).filter((c) => !c.includes('gridSnap(')).length, 0);
   assert.ok((app.match(/renderFatigue\(gridSnap/g) ?? []).length >= 3);
 });
+
+test('Q: Is my heart rate lower than usual at the same steady power, a sign I am getting fitter?', async () => {
+  const { steadyHr, hrAtPower, hrAtPowerText } = await import('../src/hr-at-power.js');
+  // 30 min at 160 W with heart rate settling at 140: one steady bucket at 160 W
+  const today = ride(1800, { watts: 160, hr: 140 });
+  assert.deepEqual(steadyHr(today, 200), { 160: 140 });
+  // efforts over 90% of FTP and wobbly power don't count: heart rate is no steady-state reading there
+  assert.deepEqual(steadyHr(ride(1800, { watts: 190, hr: 165 }), 200), {});
+  assert.deepEqual(steadyHr(ride(1800, { hr: 140 }).map((s, i) => ({ ...s, watts: i % 60 < 30 ? 120 : 200 })), 200), {});
+  // compared with the last three rides that held the same power
+  const day = 86400000;
+  const past = [{ at: 4 * day, hrAt: { 160: 146 } }, { at: 3 * day, hrAt: { 160: 145, 170: 150 } }, { at: 2 * day, hrAt: { 160: 144 } }, { at: 1 * day, hrAt: { 120: 120 } }];
+  const c = hrAtPower({ 160: 140 }, past);
+  assert.deepEqual(c, { watts: 160, hr: 140, before: 145, rides: 3, pct: -3.4 });
+  assert.equal(hrAtPowerText(c), 'At a steady 160 W your heart rate was 140, 3% under your last 3 rides there (145). A lower heart rate at the same power is a sign of better fitness (Buchheit); day to day it varies by about 3%.');
+  // inside day-to-day variation: said as such; higher: said without calling it a loss of fitness
+  assert.match(hrAtPowerText(hrAtPower({ 160: 144 }, past)), /^At a steady 160 W your heart rate was 144, about the same as your last 3 rides there \(145\)\. Day to day it varies by about 3%, so this is within that\.$/);
+  assert.match(hrAtPowerText(hrAtPower({ 160: 152 }, past)), /5% over .*Higher alone doesn’t mean less fit \(Buchheit\); heat and hydration affect it too\.$/);
+  // needs at least two past rides at that power
+  assert.equal(hrAtPower({ 170: 148 }, past), null);
+  assert.equal(hrAtPower({}, past), null);
+  // the summary shows it
+  const s = rideSummary({ samples: today, np: 160, movingMs: 1800000, ftp: 200, maxHr: 190, free: true, pastHrAt: past });
+  assert.deepEqual(s.hrAt, { 160: 140 });
+  assert.match(summaryHtml(s), /<p class="sm-hrat">At a steady 160 W your heart rate was 140, 3% under/);
+});
