@@ -1,5 +1,11 @@
 [
   {
+    "sha": "baa1f82",
+    "at": "2026-12-19T23:46:40.278Z",
+    "run": "50555457121",
+    "note": "Start on easier versions of four lifts; drop the practice lines. Look at screens: strength."
+  },
+  {
     "sha": "9641149",
     "at": "2026-12-19T23:35:46.678Z",
     "run": "50554441785",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:58:21.303Z",
     "run": "50550714974",
     "note": "Anchor the demo's heart to the rider; hold near max until clearly down. Look at screens: demo-warmup, demo-effort, demo-end; voice: 8 spoken lines differ in 1 rides (voice-diff.md); numbers: 10 summary numbers changed (numbers.md)."
-  },
-  {
-    "sha": "75d0cb4",
-    "at": "2026-12-19T22:56:25.697Z",
-    "run": "50550594496",
-    "note": "Put the action first on the live row when one is due (F-43). Look at screens: demo-effort."
   }
 ]
