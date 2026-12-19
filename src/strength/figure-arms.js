@@ -101,17 +101,19 @@ export function doorFrame(x, top = 40) {
  * Preacher pad on its post: a pad sloping down toward +x, its top edge from
  * a (high, near the chest) to b (low, toward the hands), on a post at px.
  */
-export function preacherPad(a, b, px) {
+export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13 } = {}) {
   const d = unit(sub(b, a));
   const n = [d[1], -d[0]]; // up side of the pad
-  const under = (p) => add(p, mul(n, -8));
+  const under = (p) => add(p, mul(n, -thick));
   const foot = FLOOR - 3;
   const midUnder = under(lerp2(a, b, 0.55));
   return [
-    { k: 'line', pts: [[px, midUnder[1]], [px, foot]], w: 5, c: 'kit' },
-    { k: 'line', pts: [[px - 13, foot], [px + 13, foot]], w: 5, c: 'kit' },
-    { k: 'line', pts: [midUnder, [px, midUnder[1]]], w: 4, c: 'kit' },
-    { k: 'poly', pts: [a, b, under(b), under(a)], c: 'panel', stroke: 'kit', sw: KIT_W },
+    ...(post ? [
+      { k: 'line', pts: [[px, midUnder[1]], [px, foot]], w: 5, c: 'kit' },
+      { k: 'line', pts: [[px - 13, foot], [px + 13, foot]], w: 5, c: 'kit' },
+      { k: 'line', pts: [midUnder, [px, midUnder[1]]], w: 4, c: 'kit' },
+    ] : []),
+    ...(cushion ? [{ k: 'poly', pts: [a, b, under(b), under(a)], c: 'panel', stroke: 'kit', sw: KIT_W }] : []),
   ];
 }
 
