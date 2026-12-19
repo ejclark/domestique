@@ -23,6 +23,14 @@ export const SOURCES = {
     url: 'https://www.trainingpeaks.com/learn/articles/applying-the-numbers-part-2-training-stress-score/',
     note: 'Training stress score: an hour at FTP scores 100.',
   },
+  'ride-intensity': {
+    url: 'https://www.trainingpeaks.com/learn/articles/normalized-power-intensity-factor-training-stress/',
+    note: 'Intensity factor ranges by kind of ride (under 0.75 recovery up to over 1.05 short, very hard efforts) and what a ride\'s TSS means for recovery: under 150 low, 150-300 medium, 300-450 high, over 450 very high.',
+  },
+  'mean-max-power': {
+    url: 'https://www.trainingpeaks.com/learn/articles/power-training-levels/',
+    note: 'Best efforts as best average power over a set time, the measure the power levels are built on.',
+  },
   decoupling: {
     url: 'https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/',
     note: 'Heart rate against power, first half vs second half of a steady ride: under 5% good, 5 to 10% some, over 10% a lot.',
@@ -47,6 +55,9 @@ export const CUES = {
   'drift-bands': 'decoupling',
   'drift-words': 'heat-thirst',
   'reserve-tank': 'reserve',
+  'after-ride-effort': 'ride-intensity',
+  'after-ride-recovery': 'ride-intensity',
+  'best-efforts': 'mean-max-power',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

@@ -31,6 +31,7 @@ import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
 import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
+import { rideSummary, summaryHtml, loadBests, saveBests } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -237,9 +238,14 @@ function stopRide() {
   $('replay').disabled = false;
   note('ride-stop');
   log.save();
+  const demoRide = !log.storage; // a demo ride sets no records
   log.storage = localStorage; // a demo ride ran without saving
   releaseWakeLock();
   const snap = stats.snapshot();
+  // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage) });
+  $('sum-story').innerHTML = summaryHtml(sum);
+  if (!demoRide) saveBests(localStorage, sum.bests);
   renderRide(snap, inBandPct(), 'sum', coach.totals);
   renderFatigue(snap, 'sum');
   const stops = coach.totals.stops;
@@ -251,7 +257,7 @@ function stopRide() {
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
   showSpotlight([]);
-  voice.say(summaryCue(snap, inBandPct()), 'step');
+  voice.say(summaryCue(snap, inBandPct()).replace(/^Ride done\. /, `Ride done. ${sum.effort ? `${sum.effort}. ` : ''}`), 'step');
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */
