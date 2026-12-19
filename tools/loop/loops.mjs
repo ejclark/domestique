@@ -15,6 +15,7 @@ import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { load, measures, calibration, backlog, jsonl } from './next.mjs';
 import { trace } from './research.mjs';
+import { summary as evalSummary } from '../evals/run.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 /** Snapshots a loop gets to show movement before it's called flat. */
@@ -54,6 +55,18 @@ export function recoveryAgree(signals, now = Date.now()) {
   return r.length ? r.filter((g) => g.followed && g.agreed).length / r.length : null;
 }
 
+/**
+ * Eval loop measures from metrics/evals.jsonl (tools/evals/run.mjs --record):
+ * each case's latest row, summed as run.mjs does. Null with no rows.
+ * @param {object[]} rows
+ */
+export function latestEvals(rows) {
+  const last = new Map();
+  for (const r of rows ?? []) if (r.id && (!last.has(r.id) || r.at >= last.get(r.id).at)) last.set(r.id, r);
+  if (!last.size) return null;
+  return evalSummary([...last.values()].map((r) => ({ ...r, ok: r.kind !== 'regression' || r.pass === r.n })));
+}
+
 /** Current value of every measure a loop can name. */
 export function values(s, kitLines = null) {
   const m = measures(s);
@@ -73,6 +86,11 @@ export function values(s, kitLines = null) {
     'recovery.agree': recoveryAgree(s.signals),
     // Research loop: of problem findings marked fixed, the share a re-test verified (tools/loop/research.mjs).
     'research.closed': trace(s.findings).closure,
+    // Eval loops (ADR 0020): coach judgment and agent rule-following, as mean capability pass rates;
+    // regression cases at 100% as the guard (tools/evals/run.mjs).
+    'evals.coach': s.evals?.coach ?? null,
+    'evals.agents': s.evals?.agents ?? null,
+    'evals.regression': s.evals?.regression ?? null,
     prev: { ...m.prev, 'ship.pushToLive': median(s.ci.filter((r) => r.kind === 'push' && typeof r.push_to_live_s === 'number').slice(-40, -20).map((r) => r.push_to_live_s)) },
   };
 }
@@ -119,7 +137,7 @@ export function text(rows) {
 
 function main(argv) {
   const read = (p) => (existsSync(new URL(p, ROOT)) ? readFileSync(new URL(p, ROOT), 'utf8') : '');
-  const s = { ...load(), ci: jsonl(read('metrics/ci.jsonl')) };
+  const s = { ...load(), ci: jsonl(read('metrics/ci.jsonl')), evals: latestEvals(jsonl(read('metrics/evals.jsonl'))) };
   const registry = JSON.parse(read('metrics/loops.json'));
   const history = jsonl(read('metrics/loops.jsonl'));
   const rows = board(registry, values(s, read('CLAUDE.md').split('\n').length - 1), history);

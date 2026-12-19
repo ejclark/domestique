@@ -1,0 +1,42 @@
+# 0020 Evals: behavior cases scored over many samples
+
+- Status: accepted
+- Date: 2026-12-19
+
+## Context
+The owner asked for evals as a test layer: "effectively a non deterministic
+test similar to a fitness test for more complex behavior across systems",
+and "a more comprehensive behavioral test, I subscribe to BDD". Our tests pin
+exact outputs for the cases we thought of. On Dec 19 a sweep of the voice
+coach over plan x mode x persona found a cue no test covered (E-1: near max
+said inside the threshold plan's own heart-rate band, from 13f6b54). The
+coach's decisions are deterministic code; what varies is the rider, sensor
+noise and history, so the way to judge them is to sample those widely.
+
+## Decision
+- `tools/evals/`: cases written Given / When / Then as data (no Gherkin
+  parser; the repo has no dependencies), each run over many samples and
+  scored as a pass rate with a 95% adjusted Wald interval (the same stats as
+  the UX rounds).
+- Two kinds: regression (must stay 100%, run exits 1) and capability (a rate
+  to grow). Capability cases that hold steadily graduate.
+- Graders by fit: code (line vs screen, airtime, git), properties and
+  metamorphic relations for readiness and difficulty (never keys written from
+  the rule under test), and a model judge for spoken-line quality with two
+  independent judges and Cohen's kappa, trusted only after owner calibration.
+- Agents' rule-following is an eval over git and `metrics/ci.jsonl`, each
+  rule scored only on work done after it appeared in CLAUDE.md.
+- Scores go to `metrics/evals.jsonl` (append-only); two loops on the board,
+  `coach` (evals.coach) and `agents` (evals.agents).
+- A finding from a sweep becomes an acceptance test in
+  `test/acceptance/evals.test.js`, so `npm test` holds it on every push.
+- The full run is ~4 minutes, so it stays out of `npm test` (about 5 s) and
+  out of CI for now; it runs per lap and after voice or decision changes.
+
+## Consequences
+- The coach's judgment is measured where riders actually vary, not only at
+  the points a builder chose.
+- A judge or grader can be wrong; every report reads the failures first
+  (`docs/evals.md`). The first V-2 run had a grader bug, caught that way.
+- Not in CI yet: a slip can land and be caught a lap later. A fast subset in
+  CI is a spark.

@@ -15,6 +15,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 | `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
+| `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),
@@ -54,7 +55,7 @@ One line per time main went red or the live site broke:
 Agents read it before planning; every incident needs a guard.
 
 ## findings.jsonl
-`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review", "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
+`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review" | "eval", "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
 Status changes append a row with the same id (latest row wins; `fixed` adds
 the sha, `verified` means blind riders passed it after the fix: append it with
 `node tools/loop/research.mjs --verify F-n --by "<round: result>"`, or `--reopen`
@@ -80,3 +81,9 @@ lane (`rank` if given, else moves x confidence / cost, S=1 M=3 L=8).
 One row per lens walked, clean passes included (they are the denominator).
 `tools/loop/research.mjs` joins it with findings' `reviewer` field: per lens,
 reviews, raised, real (later fixed, verified, or confirmed), noise (wontfix).
+
+## evals.jsonl
+`{"at": ISO time, "sha": commit (7), "id": "V-1", "area": "voice" | "readiness" | "difficulty" | "agents", "kind": "regression" | "capability", "n": samples, "pass": samples passing, "rate": 0-1, "ci95": [lo, hi]}`.
+One row per case per recorded run. `tools/loop/loops.mjs` reads each case's
+latest row: `evals.coach` and `evals.agents` are mean capability rates,
+`evals.regression` the share of regression cases at 100% (docs/evals.md).

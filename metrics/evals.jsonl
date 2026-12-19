@@ -1,0 +1,16 @@
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"V-1","area":"voice","kind":"regression","n":84,"pass":84,"rate":1,"ci95":[0.948,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"V-2","area":"voice","kind":"regression","n":42,"pass":42,"rate":1,"ci95":[0.9,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"V-3","area":"voice","kind":"capability","n":84,"pass":84,"rate":1,"ci95":[0.948,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"V-4","area":"voice","kind":"capability","n":84,"pass":30,"rate":0.35714285714285715,"ci95":[0.263,0.464]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"V-5","area":"voice","kind":"capability","n":84,"pass":84,"rate":1,"ci95":[0.948,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"R-1","area":"readiness","kind":"regression","n":300,"pass":300,"rate":1,"ci95":[0.985,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"R-2","area":"readiness","kind":"regression","n":300,"pass":300,"rate":1,"ci95":[0.985,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"R-3","area":"readiness","kind":"regression","n":300,"pass":300,"rate":1,"ci95":[0.985,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"R-4","area":"readiness","kind":"regression","n":50,"pass":50,"rate":1,"ci95":[0.915,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"D-1","area":"difficulty","kind":"regression","n":500,"pass":500,"rate":1,"ci95":[0.991,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-1","area":"agents","kind":"capability","n":283,"pass":240,"rate":0.8480565371024735,"ci95":[0.801,0.885]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-2","area":"agents","kind":"capability","n":193,"pass":99,"rate":0.5129533678756477,"ci95":[0.443,0.583]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-3","area":"agents","kind":"capability","n":283,"pass":277,"rate":0.9787985865724381,"ci95":[0.953,0.991]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-4","area":"agents","kind":"capability","n":8,"pass":5,"rate":0.625,"ci95":[0.304,0.865]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-5","area":"agents","kind":"capability","n":119,"pass":118,"rate":0.9915966386554622,"ci95":[0.949,1]}
+{"at":"2026-12-19T22:54:28.762Z","sha":"8e7913a","id":"A-6","area":"agents","kind":"regression","n":39,"pass":38,"rate":0.9743589743589743,"ci95":[0.856,1]}
