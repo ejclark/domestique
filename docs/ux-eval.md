@@ -33,7 +33,34 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
 - **Quick check**, after a change: `evidence.mjs`, then 3 personas (new,
   owner, fader) blind on the tasks for the screen you touched
   (`render.mjs --area live`).
-- **Full round**, every 3 features: all 30 tasks, blind, in batches of 10.
+- **Full round**, every 3 features: all 30 tasks, blind, in batches of 10
+  (mixed personas), expert mode on at least one batch.
+
+## Who rides (personas, expert mode, group rides)
+- **Library**, `tools/ux-eval/personas.mjs`: beginner, returning, owner
+  (data rider), pro, tech-averse, older (poor eyesight), ux-expert. Each is
+  laid over the task's bank persona and rides only tasks whose assumed
+  knowledge it has (a pro never rides a "new" task; owner tasks hand over
+  the owner's numbers; fading is a moment anyone can be in).
+- **Mix**: `--batch` rotates personas by default, so each batch meets 4+
+  people; `--bank-personas` gives the old fixed riders for a like-for-like
+  rerun. `--personas beginner,tech-averse,older` rides each task once per
+  fitting persona. Replies carry `persona`; score.mjs logs it and prints
+  success and ease by persona. The tech-averse and older riders are early
+  warnings: their low ease is signal, not noise.
+- **Expert mode**, `--mode expert`: riders also return `friction:
+  [{heuristic, severity, where, note}]` (Nielsen H1-H10, severity 0-4; the
+  prompt carries a short primer). Score ignores it;
+  `node tools/ux-eval/friction.mjs answers.json` ranks it (worst severity,
+  then riders hit). Use on a full round, or when a task's ease is low and
+  the reason isn't clear.
+- **Group ride**, `node tools/replay/group.mjs --riders beginner,pro,tech-averse
+  [--quick] [--mode hr] [--loss 0.1]`: 2-4 personas ride one workout, each
+  with its own FTP and habit, sharing packets through duo.js. Per rider: in
+  band, cues heard, contradictions, and partner-line clarity (shown, all
+  named, no signal lost, steady 5 s, true to where partners are). Use after
+  touching the group panel, duo.js or the coach. Not simulated yet: the
+  coach says nothing about partners and riders don't react to each other.
 
 ## Running a blind round
 1. `node tools/ux-eval/render.mjs --batch 10`.

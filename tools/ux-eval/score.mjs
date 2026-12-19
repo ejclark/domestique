@@ -7,6 +7,8 @@
  *   node tools/ux-eval/score.mjs --screen [--bank tasks.json]    log evidence.mjs's on-screen check as method screen
  *
  * answers.json: [{ "id": "live-01", "answer": "...", "ease": 6 }, ...]
+ * (a "persona" field, from a mixed panel, is logged in place of the task's;
+ * an expert rider's "friction" list is ignored here: tools/ux-eval/friction.mjs).
  * (ease is the Single Ease Question, 1 very hard to 7 very easy).
  * Prints overall task success, mean ease and each miss.
  */
@@ -32,25 +34,43 @@ export function grade(task, answer) {
 }
 
 /**
- * Grade a round. A task with no answer counts as a fail with no ease.
+ * Grade a round. A task with no answer counts as a fail with no ease. A
+ * task ridden by several personas (render.mjs --personas) gives one row per
+ * answer, logged under the answer's persona. Other fields (an expert
+ * rider's friction list) are ignored here; friction.mjs reads them.
  * @param {object[]} tasks the bank's tasks
- * @param {{id: string, answer: string, ease?: number}[]} answers
+ * @param {{id: string, answer: string, ease?: number, persona?: string}[]} answers
  * @returns {{rows: object[], successPct: number, ease: number|null}}
  */
 export function scoreRound(tasks, answers) {
-  const byId = new Map(answers.map((a) => [a.id, a]));
-  const rows = tasks.map((t) => {
-    const a = byId.get(t.id);
+  const byId = new Map();
+  for (const a of answers) byId.set(a.id, [...(byId.get(a.id) ?? []), a]);
+  const rows = tasks.flatMap((t) => (byId.get(t.id) ?? [undefined]).map((a) => {
     const g = grade(t, a?.answer);
     const ease = Number.isFinite(Number(a?.ease)) && a?.ease !== '' && a?.ease != null ? Math.max(1, Math.min(7, Number(a.ease))) : null;
-    return { task: t.id, persona: t.persona, area: t.area, pass: g.pass, ease, answer: a?.answer ?? '', missing: g.missing, forbidden: g.forbidden };
-  });
+    return { task: t.id, persona: a?.persona ? String(a.persona).replace(/[,\s]+/g, '-') : t.persona, area: t.area, pass: g.pass, ease, answer: a?.answer ?? '', missing: g.missing, forbidden: g.forbidden };
+  }));
   const eases = rows.map((r) => r.ease).filter((e) => e != null);
   return {
     rows,
     successPct: rows.length ? Math.round((rows.filter((r) => r.pass).length / rows.length) * 100) : 0,
     ease: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null,
   };
+}
+
+/**
+ * Success and ease per persona, so a mixed panel shows who struggles
+ * (a tech-averse rider's low ease is a signal, not noise).
+ * @param {object[]} rows scoreRound's rows
+ * @returns {Array<{persona: string, n: number, successPct: number, ease: number|null}>}
+ */
+export function byPersona(rows) {
+  const groups = new Map();
+  for (const r of rows) groups.set(r.persona, [...(groups.get(r.persona) ?? []), r]);
+  return [...groups].map(([persona, rs]) => {
+    const e = rs.map((r) => r.ease).filter((x) => x != null);
+    return { persona, n: rs.length, successPct: Math.round((rs.filter((r) => r.pass).length / rs.length) * 100), ease: e.length ? Math.round((e.reduce((a, b) => a + b, 0) / e.length) * 10) / 10 : null };
+  }).sort((a, b) => a.successPct - b.successPct || (a.ease ?? 0) - (b.ease ?? 0));
 }
 
 /** CSV lines for a graded round. @param {object[]} rows @param {string} date @param {string} commit @param {string} [method] */
@@ -75,8 +95,10 @@ function main(argv) {
   const date = argv.includes('--date') ? opt('date') : new Date().toISOString().slice(0, 10);
   const r = scoreRound(tasks, answers);
   console.log(`Task success ${r.successPct}% (${r.rows.filter((x) => x.pass).length}/${r.rows.length}), ease ${r.ease ?? '-'} / 7`);
+  const who = byPersona(r.rows);
+  if (who.length > 1) console.log(`By persona: ${who.map((p) => `${p.persona} ${p.successPct}% ease ${p.ease ?? '-'} (${p.n})`).join(' · ')}`);
   for (const x of r.rows.filter((x) => !x.pass || (x.ease ?? 7) < 6)) {
-    console.log(`- ${x.task} ${x.pass ? 'pass' : 'FAIL'} ease ${x.ease ?? '-'}${x.missing.length ? ` · missing ${x.missing.map((g) => g[0]).join(' / ')}` : ''}${x.forbidden.length ? ` · said ${x.forbidden.join(' / ')}` : ''}\n    "${String(x.answer).slice(0, 200)}"`);
+    console.log(`- ${x.task}${x.persona && x.persona !== bank.tasks.find((t) => t.id === x.task)?.persona ? ` (${x.persona})` : ''} ${x.pass ? 'pass' : 'FAIL'} ease ${x.ease ?? '-'}${x.missing.length ? ` · missing ${x.missing.map((g) => g[0]).join(' / ')}` : ''}${x.forbidden.length ? ` · said ${x.forbidden.join(' / ')}` : ''}\n    "${String(x.answer).slice(0, 200)}"`);
   }
   if (argv.includes('--dry')) return;
   const csv = new URL('docs/ux-scores.csv', root);

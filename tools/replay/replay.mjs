@@ -48,7 +48,8 @@ const START = Date.UTC(2026, 0, 1, 12);
 /**
  * Ride once and return what was said and how it scored.
  * @param {ReplayOptions} o
- * @returns {{lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, chimes: Array<{t: number, kind: string}>, score: object}}
+ * @returns {{lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, chimes: Array<{t: number, kind: string}>, score: object, ridden: object[]}}
+ *   ridden: the reading of each second, for a group replay (group.mjs) to share between riders
  */
 export function replay(o = {}) {
   const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, cueSec = 60, seed = 7 } = o;
@@ -82,10 +83,12 @@ export function replay(o = {}) {
     const zones = [];
     const settled = []; // the same seconds judged as a rider could be (score's inBandSettledPct)
     let drawn = 0; // lines already given the screen they were heard against
+    const ridden = [];
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
       const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach));
       if (!live) break; // a scripted rider that has finished
+      ridden.push(live);
       const { phase, cue } = coach.update(vt, live);
       if (phase !== 'stopped') movingMs += 1000;
       renderZones({ live, snap: { movingMs }, coach, now: vt });
@@ -104,7 +107,7 @@ export function replay(o = {}) {
       settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z, v)));
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
     }
-    return { lines, chimes, score: score(lines, zones, total, settled) };
+    return { lines, chimes, score: score(lines, zones, total, settled), ridden };
   } finally {
     Date.now = realNow;
     restoreDom();

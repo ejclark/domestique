@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 export const DEFAULT_BANK = fileURLToPath(new URL('../../test/ux/tasks.json', import.meta.url));
 
 /** Options that take a value, so their values never read as positional args. */
-const VALUED = new Set(['--bank', '--out', '--ids', '--area', '--batch', '--commit', '--date', '--method']);
+const VALUED = new Set(['--bank', '--out', '--ids', '--area', '--batch', '--commit', '--date', '--method', '--personas', '--mode']);
 
 /**
  * The bank path named by `--bank`, else the default.
