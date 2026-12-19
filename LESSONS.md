@@ -151,3 +151,6 @@ The first front-view figure passed "both delts lime" (two lime primitives in the
 
 ## A taller card meets a fixed CSS ratio (Dec 19, technique v4)
 The bail line made flagged moves' cards three caption lines taller, and the PNG renderer drew them right, but strength.css pins `.st-tech-card svg` to `aspect-ratio: 200 / 275`, so the page would have squashed them. Caught by grepping the CSS before pushing, not by a test or the PNGs. Rule: when a picture's size changes, grep the page CSS for a fixed width, height or aspect ratio on it, and carry the new ratio on the element itself (tested) rather than trusting the renderer.
+
+## Spark ids collided on a rebase (Dec 19, kit)
+I logged ten sparks, then pulled: another builder had appended P-150..P-152 meanwhile, so `metrics/findings.jsonl` conflicted and my ids clashed (the audit doc and commit message named them too). Rule: log sparks and findings after the last `git pull --rebase`, right before the push; on a findings conflict keep main's lines, rerun `spark.mjs` for yours (never renumber by hand), and grep docs and the message for the old ids.
