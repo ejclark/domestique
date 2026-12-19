@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b9f0069",
+    "at": "2026-12-19T22:09:58.123Z",
+    "run": "50545989328",
+    "note": "Redraw bent-over row and single-leg RDL for round 3; Log three sparks from the pulls round 3 redraw (P-178..P-180). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "e5edc1b",
     "at": "2026-12-19T22:08:41.226Z",
     "run": "50545859801",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:38:04.088Z",
     "run": "50542862674",
     "note": "Remove merge markers from the loop board history. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "0d4b0f9",
-    "at": "2026-12-19T21:37:21.439Z",
-    "run": "50542790367",
-    "note": "Record the loop board after the sleep round. Nothing to rate: docs/test/tooling only."
   }
 ]
