@@ -91,3 +91,27 @@ test('hip thrusts: flat from knees to shoulders at the top, shins upright, upper
     assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the bottom`);
   }
 });
+
+test('split squat 1½ keeps the plain version\'s stance and shows the path: half up, down, all the way up', () => {
+  if (!has('rfe-1half')) return;
+  const m = MOVES['rfe-1half'];
+  const base = MOVES['rfe-split-squat'];
+  for (const c of ['setup', 'start', 'bottom']) assert.deepEqual(m.cards[c].pose, base.cards[c].pose, `${c} matches the plain split squat`);
+  const ups = m.cards.up.arrows;
+  assert.equal(ups.length, 3);
+  assert.ok(ups[0].b[1] < ups[0].a[1] && ups[1].b[1] > ups[1].a[1] && ups[2].b[1] < ups[2].a[1], 'up, down, up');
+  assert.ok(Math.abs(ups[2].a[1] - ups[2].b[1]) > 1.5 * Math.abs(ups[0].a[1] - ups[0].b[1]), 'the last one goes all the way');
+  assert.match(m.up, /halfway.*bottom.*all the way.*one rep/);
+});
+
+test('split squat: back heel up and back foot fixed, back knee just above the floor, front heel down', () => {
+  if (!has('split-squat')) return;
+  const m = MOVES['split-squat'];
+  for (const c of ['setup', 'start', 'bottom', 'up']) {
+    assert.deepEqual(m.cards[c].pose.legs.far.ankle, m.cards.start.pose.legs.far.ankle, `${c}: feet stay put`);
+    assert.equal(m.cards[c].pose.legs.near.foot, 0, `${c}: front foot flat`);
+    assert.ok(m.cards[c].pose.legs.far.foot > 20, `${c}: back heel up`);
+  }
+  const b = joints(m.cards.bottom.pose);
+  assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
+});
