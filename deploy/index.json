@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6746b9f",
+    "at": "2026-12-19T22:58:21.303Z",
+    "run": "50550714974",
+    "note": "Anchor the demo's heart to the rider; hold near max until clearly down. Look at screens: demo-warmup, demo-effort, demo-end; voice: 8 spoken lines differ in 1 rides (voice-diff.md); numbers: 10 summary numbers changed (numbers.md)."
+  },
+  {
     "sha": "75d0cb4",
     "at": "2026-12-19T22:56:25.697Z",
     "run": "50550594496",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:21:55.960Z",
     "run": "50547159403",
     "note": "Turn on the leg curl in the home kit: Eric's attachment does both. Look at screens: stopped."
-  },
-  {
-    "sha": "b8d5deb",
-    "at": "2026-12-19T22:18:43.566Z",
-    "run": "50546869447",
-    "note": "Make the program's first-session weights light enough to learn on. Look at screens: stopped, strength."
   }
 ]
