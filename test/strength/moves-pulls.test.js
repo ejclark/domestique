@@ -129,7 +129,9 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.far.heel[1] < j.far.toe[1] - 8, `${c}: back heel up, toes down`);
   }
   assert.match(m.setup, /opposite the standing leg/);
-  assert.match(m.perSide, /lift the back foot/);
+  assert.match(m.finish, /lift the back foot/);
+  assert.ok(!m.cards.bottom.behind, 'the foot-up version is off the Bottom card');
+  assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'it has its own card');
 });
 
 test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {

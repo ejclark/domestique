@@ -13,7 +13,7 @@ const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
 
 const start = stand([99, 99], 2, [110, 104]);
-const bottom = stand([64, 107], 64, [109, 140], { head: -12 });
+const bottom = stand([64, 107], 64, [109, 140], { head: -2 }); // neck long: eyes on the floor a few feet ahead
 
 export default {
   id: 'rdl',
@@ -39,15 +39,15 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Push the hips back over 3 s. The dumbbells slide down your thighs; knees stay soft and still.',
-      cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Shoulders\nback', part: 'shoulder', at: [128, 50] }],
+      say: 'Big breath, brace your belly. Push the hips back over 3 s; the dumbbells slide down your thighs, knees soft.',
+      cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Shoulders\ndown', part: 'shoulder', at: [128, 50] }],
       arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n3 s', at: [30, 66] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 88, x1: 134, y: 141 },
       cues: [
-        { word: 'Flat back', part: 'back', at: [40, 52] },
+        { word: 'Flat back,\nneck long', part: 'back', at: [30, 48] },
         { word: 'Dumbbells\nnear legs', part: 'hands', at: [138, 110] },
         { word: 'Knees still\nsoft', part: 'knee', at: [130, 170] },
       ],

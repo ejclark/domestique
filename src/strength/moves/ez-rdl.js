@@ -5,19 +5,22 @@
  * results (no source in sources.js covers form).
  */
 import { leg, arm, add, ezEnd, ezFront } from '../figure.js';
+import { miniSide, benchEnd } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
 
 const start = stand([99, 99], 2, [110, 104]);
-const bottom = stand([76, 115], 64, [110, 146], { head: -12 });
+const bottom = stand([76, 115], 64, [110, 146], { head: -2 }); // neck long: eyes on the floor a few feet ahead
+// the pickup, drawn small on the set-up card: the bar waits across the bench end, a small hinge lifts it
+const pickup = { hip: [70, 108], lean: 66, head: -6, legs: FEET, arms: { near: arm([121, 137], 1), far: arm([118, 137], 1) } };
 
 export default {
   id: 'ez-rdl',
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },
-  setup: 'Feet hip-width. Hands shoulder-width on the angled grips, palms facing you. Lift the bar to your thighs.',
+  setup: 'Pick the bar up off the bench end with a flat back: hands shoulder-width on the angled grips, palms facing you. Stand tall, step back.',
   depth: 'bar just below the knees, or until the backs of your thighs stretch, back still flat',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
   finish: 'Bend the knees and lower the bar to the floor with a flat back.',
@@ -31,6 +34,7 @@ export default {
       pose: start,
       cues: [{ word: 'Palms\nfacing you', part: 'hands', at: [128, 116] }, { word: 'Feet\nhip-width', part: 'foot', at: [128, 152] }],
       extra: () => [
+        ...miniSide(pickup, 4, 34, 72, 84, { label: 'pick it up', src: [40, 60, 150, 182], more: (j) => [...benchEnd(124, 140), ...ezEnd(add(j.near.wrist, [1, 1]))] }),
         { k: 'rect', x: 118, y: 34, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
         ...ezFront(157, 68, 68),
         { k: 'text', at: [157, 48], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
@@ -39,15 +43,15 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Push the hips back over 3 s. The bar slides down your thighs; knees stay soft and still.',
-      cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Shoulders\nback', part: 'shoulder', at: [128, 50] }],
+      say: 'Big breath, brace your belly. Push the hips back over 3 s; the bar slides down your thighs, knees soft and still.',
+      cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Shoulders\ndown, bar\non legs', part: 'shoulder', at: [128, 44] }],
       arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n3 s', at: [30, 66] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 90, x1: 136, y: 147 },
       cues: [
-        { word: 'Flat back', part: 'back', at: [40, 52] },
+        { word: 'Flat back,\nneck long', part: 'back', at: [30, 48] },
         { word: 'Bar close\nto legs', part: 'hands', at: [138, 110] },
         { word: 'Knees still\nsoft', part: 'knee', at: [130, 170] },
       ],
