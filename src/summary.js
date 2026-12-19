@@ -301,7 +301,7 @@ export function zoneBar(m, secs) {
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const title = s.title ? `<p class="sm-title">${s.title}</p>` : '';
-  const head = `${title}<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
+  const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')} <span>${time}</span></p>`;
   const checked = s.loadCheck ? `. ${loadCheckText(s.loadCheck)}` : '';
   let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}${checked}</p>`;
   if (s.tss === null && s.hrLoad) {

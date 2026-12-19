@@ -41,3 +41,13 @@ test('minutes round to the nearest, and Z1 counts as a zone', () => {
   assert.equal(rideTitle({ ...base, movingMs: 30.5 * 60000, power: [5, 0, 0, 0, 0, 0, 0] }), '31 minutes, mostly Z1');
   assert.equal(rideTitle({ ...base, movingMs: 30.49 * 60000, power: [5, 0, 0, 0, 0, 0, 0] }), '30 minutes, mostly Z1');
 });
+
+test('with a title and no effort word, the summary does not add "Ride done" under it', async () => {
+  const { rideSummary, summaryHtml } = await import('../src/summary.js');
+  const samples = Array.from({ length: 1800 }, (_, i) => ({ t: i * 1000, hr: 150, watts: null }));
+  const s = rideSummary({ samples, np: null, movingMs: 1800000, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.equal(s.title, '30 minutes, mostly heart rate Z3');
+  assert.doesNotMatch(summaryHtml(s), /Ride done/);
+  const short = rideSummary({ samples: samples.slice(0, 120), np: null, movingMs: 120000, ftp: 200, maxHr: 190 });
+  assert.match(summaryHtml(short), /Ride done/);
+});
