@@ -14,6 +14,8 @@ const hang = (sh) => add(sh, [3, 54]); // hands hang straight under the shoulder
 const stand = (wrist) => ({ hip: [100, 99], lean: 2, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm(wrist, -1), far: arm(add(wrist, [-3, -1]), -1) } });
 
 const start = stand(hang([101.7, 51]));
+// setting the dumbbells down (and picking them up): knees bent, back flat, dumbbells beside the feet
+const setDown = { hip: [74, 148], lean: 45, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm([104, 168], -1), far: arm([101, 167], -1) } };
 const bottom = { hip: [74, 129], lean: 10, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) }, arms: { near: arm([86, 135], -1), far: arm([83, 134], -1) } };
 
 export default {
@@ -21,11 +23,13 @@ export default {
   short: 'Reverse lunge',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track, not behind the front foot.',
+  setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track. Wobbly? Start with no weights.',
   depth: 'back knee hovers just above the floor (tap, never slam). Front shin about upright, knee in line with your toes',
-  up: 'push through the front heel, not the back toes, and bring the back foot in beside it.',
+  up: 'push through the front heel, not the back toes. Bring your feet together, then do the next rep.',
   perSide: 'All reps on one leg, then switch (or alternate legs once it feels steady).',
-  mistake: { fault: 'Step back too short', fix: 'heel down, shin upright, knee in line', parts: ['heel'] },
+  finish: 'After the last rep, feet together. Bend your knees, back flat, and set the dumbbells down beside your feet. Pick up the same way.',
+  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter on the dial.',
+  mistake: { fault: 'Short step, front heel lifts', fix: 'step back farther', parts: ['heel'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -69,6 +73,12 @@ export default {
       cues: [{ word: 'Push the\nfront heel', part: 'heel', at: [128, 150] }, { word: 'Stand\ntall', part: 'chest', at: [134, 56] }, { word: 'Back toes\nbalance', part: 'foot', side: 'far', at: [4, 60] }],
       arrows: [{ a: [158, 132], b: [158, 84], label: 'up\n1 s', at: [164, 100] }],
     },
+    finish: {
+      pose: setDown,
+      title: 'Set them down',
+      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 70] }, { word: 'Knees\nbent', part: 'knee', at: [140, 100] }],
+      arrows: [{ a: [150, 126], b: [150, 166], label: '', at: [0, 0] }],
+    },
     mistake: {
       // where the back foot should land: a ghost foot further back
       behind: () => [{ k: 'cap', a: [BACK[0] - 2.6, BACK[1] - 3], b: [BACK[0] + 9.6, BACK[1] + 11.5], w: THICK.foot, c: 'ghost' }],
@@ -78,13 +88,10 @@ export default {
         arms: { near: arm([104, 136], -1), far: arm([101, 135], -1) },
       },
       extra: () => [
-        ...arrow([60, 150], [36, 150], { c: 'amber', w: 3, dash: [4, 3] }),
-        // too long is wrong too: a foot far behind, outlined, the back leg would lock straight
-        { k: 'cap', a: [6, 164], b: [17, 177.5], w: THICK.foot + 2.4, c: 'amber' }, { k: 'cap', a: [6, 164], b: [17, 177.5], w: THICK.foot - 1.6, c: 'bg' },
-        { k: 'text', at: [6, 140], s: 'too far', size: 9, c: 'amber', anchor: 'start', weight: 800 },
-        { k: 'text', at: [24, 193], s: 'about here', size: 9, c: 'sub', anchor: 'start', weight: 700 },
-        // and from the front: the front knee caving in
-        ...kneeInset(124, 34, { kind: 'lunge', wrong: true, tone: 'amber', ok: false, label: 'knee caves in' }),
+        // step the back foot farther: an amber arrow back to the ghost foot
+        ...arrow([60, 150], [38, 150], { c: 'amber', w: 3, dash: [4, 3] }),
+        { k: 'text', at: [8, 132], s: 'step back', size: 10, c: 'amber', anchor: 'start', weight: 800 },
+        { k: 'text', at: [8, 143], s: 'to here', size: 10, c: 'amber', anchor: 'start', weight: 800 },
       ],
     },
   },

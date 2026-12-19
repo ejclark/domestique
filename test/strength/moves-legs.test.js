@@ -198,3 +198,57 @@ test('round 3 legs: hip thrust says where the hands hold and the chin at the top
     assert.doesNotMatch(text, /\d+(\.\d+)?\s?lb/, `${id}: the start line owns the weight number`);
   }
 });
+
+test('round 4 legs: every lift ends with a drawn way out, names its bench setting, its own too-heavy step, and no gym slang', () => {
+  const LEGS = ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl', 'goblet-squat', 'reverse-lunge'].filter(has);
+  for (const id of LEGS) {
+    const m = MOVES[id];
+    // the way out is a picture (a Finish card with a pose and a drawn arrow or cue), not just words
+    assert.ok(m.cards.finish?.pose && m.finish, `${id}: a Finish card`);
+    assert.ok((m.cards.finish.arrows ?? []).length + (m.cards.finish.cues ?? []).length >= 2, `${id}: the way out is drawn`);
+    assert.ok(m.tooHeavy && !/form breaks|lean, twist or shrug/.test(m.tooHeavy), `${id}: its own too-heavy sign and step`);
+    const text = [m.setup, m.depth, m.up, m.down ?? '', m.finish, m.mistake.fix, ...Object.values(m.cards).flatMap((c) => [c.say ?? '', ...(c.frames ?? []).map((f) => f.say), ...(c.cues ?? []).map((q) => q.word)])].join(' ');
+    assert.doesNotMatch(text, /in the tank/, `${id}: plain words, no gym slang`);
+  }
+  // bench lifts say the exact setting in words on Set up (Nighthawk notches)
+  for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match(MOVES[id].setup, /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
+  if (has('leg-extension')) {
+    const m = MOVES['leg-extension'];
+    assert.match(m.setup, /Back pad 85°.*seat flat \(0°\)/);
+    // getting in is drawn: a plate going onto a peg, then shins under the roller
+    assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
+    // the roller note's leader ends on the roller, not on the pivot
+    const roller = scene(m, 'start').find((p) => p.k === 'circle' && p.r === 6);
+    const leader = scene(m, 'start').filter((p) => p.k === 'line' && p.c === 'sub').at(-1);
+    assert.ok(roller && leader && Math.hypot(leader.pts[1][0] - roller.at[0], leader.pts[1][1] - roller.at[1]) < 9, 'roller note points at the roller');
+  }
+  if (has('leg-curl')) assert.match(MOVES['leg-curl'].setup, /Roller to its curl spot: on the backs of your lower legs, just above the heels/);
+  if (has('rfe-split-squat')) {
+    const m = MOVES['rfe-split-squat'];
+    const cues = Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word);
+    assert.ok(!cues.some((w) => /Shin about/.test(w)), 'one front-knee message: no "shin about upright" beside "knee can go forward"');
+    assert.match(m.setup, /long stride in front/);
+    assert.doesNotMatch(m.setup + m.perSide, /plain split squat/i);
+    assert.match(m.finish, /step the back foot down.*both feet, then switch/);
+  }
+  if (has('ez-hip-thrust')) {
+    const m = MOVES['ez-hip-thrust'];
+    assert.ok(scene(m, 'top').some((p) => p.k === 'circle' && p.stroke === 'cyan' && p.r < 6), 'clips drawn on the bar');
+    assert.match(m.cards.setup.frames[0].say, /towel or cushion/);
+  }
+  if (has('goblet-squat')) {
+    const m = MOVES['goblet-squat'];
+    assert.match(m.setup, /Dial fully clicked in: plates locked/);
+    // the pick-up: knees bent, the bell on the floor
+    const f = m.cards.setup.frames[0].pose;
+    const j = joints(f);
+    assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) < 120, 'knees bent to pick it up');
+  }
+  if (has('reverse-lunge')) {
+    const m = MOVES['reverse-lunge'];
+    assert.equal(m.mistake.fix, 'step back farther');
+    assert.ok(!(m.cards.mistake.extra?.() ?? []).some((p) => p.k === 'text' && /caves|too far/.test(p.s)), 'one fault on the Don\'t card');
+    assert.match(m.up, /feet together, then do the next rep/);
+    assert.match(m.setup, /Start with no weights/);
+  }
+});
