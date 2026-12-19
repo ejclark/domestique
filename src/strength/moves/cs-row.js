@@ -35,13 +35,13 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad 45°, seat flat (0°), dumbbells on the floor under the pad. Lie chest-down, head clear; lift them one at a time.',
+  setup: 'Back pad on the 4th notch up from flat (45°), seat flat, dumbbells on the floor. Chest down, head clear; lift one at a time.',
   depth: 'elbows back past your ribs, chest still on the pad',
   up: 'pull both elbows back past your ribs and squeeze your shoulder blades together.',
   down: 'let your arms hang straight down again, chest still on the pad.',
   finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, or 2.5 lb lighter', parts: ['chest'] },
-  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter on the dial.',
+  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter. Put them back in the cradles and turn the dials.',
   supports: [],
   sources: [],
   // set up and finish: the dumbbells that aren't in a hand sit on the floor under the pad's front

@@ -57,7 +57,7 @@ export default {
     },
     start: {
       pose: straight,
-      say: 'Check the band for nicks first. Arms straight toward the post, band a little tight. Stop while you could do 1 more good rep.',
+      say: 'Check the band for nicks. Arms straight to the post, band a little tight. Stop while you could still do 2-3 more good reps.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', at: [118, 90] },
         { word: 'Stand tall', part: 'chest', at: [8, 100] },

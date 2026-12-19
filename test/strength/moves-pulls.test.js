@@ -91,7 +91,7 @@ test('chest-supported row: the chest stays on the pad through the rep, and leave
   // set up (fix list r4): step 2, chest on the pad lifting the first dumbbell, is the big figure; step 1 a small panel
   assert.equal(m.cards.setup.pose.lean, 45, 'set up: the big figure is already on the pad');
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'stand behind'), 'set up: step 1, standing behind the seat, in its panel');
-  assert.match(m.setup, /seat flat \(0°\)/);
+  assert.match(m.setup, /^Back pad on the 4th notch up from flat \(45°\), seat flat/, 'back pad as a notch (fix list r5)');
   assert.ok(scene(m, 'top').some((p) => p.k === 'text' && p.s === 'stops here'), 'the dashed line is named: elbow stops here');
   assert.match(m.setup, /45°/);
   assert.match(m.setup, /head clear/);
@@ -244,6 +244,9 @@ test('band pull-apart: from the front, arms straight in front at the start, a T 
   }
   assert.match(m.setup, /Grip the tube, not the handles/);
   assert.match(m.cards.start.say, /Can't reach your chest\? Hands wider/);
+  assert.match(m.setup, /^Check the tube for nicks by the handles/, 'r5: check the tube first');
+  assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
+  assert.match(m.up, /comes to your chest, arms staying long/);
   assert.ok(m.cards.finish, 'a way out: arms down');
 });
 
@@ -311,6 +314,7 @@ test('chest-supported row: the dumbbells start on the floor, are picked up and p
   assert.match(m.setup, /on the floor/);
   assert.match(m.setup, /one at a time/);
   assert.match(m.finish, /one at a time/);
+  assert.match(m.tooHeavy, /2\.5 lb lighter\. Put them back in the cradles and turn the dials\.$/);
   assert.match(m.depth, /elbows back past your ribs/);
   assert.ok(m.cards.top.cues.some((q) => /past your ribs/.test(q.word)), 'one phrase for the elbows');
   assert.equal(m.cards.finish.pose.lean, 45, 'put them down with the chest still on the pad');

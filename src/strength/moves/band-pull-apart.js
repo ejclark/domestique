@@ -49,9 +49,9 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Medium band. Grip the tube, not the handles; hands about shoulder-width. Raise straight arms to chest height.',
+  setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width; raise straight arms.',
   depth: 'arms out in a T, the band touching your chest',
-  up: 'pull the band apart, arms long, elbows soft, until it touches your chest. Squeeze your shoulder blades.',
+  up: 'pull the band apart until it comes to your chest, arms staying long, elbows soft. Squeeze your shoulder blades.',
   down: 'let your arms come back in front, slowly, the band still a little tight.',
   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
@@ -74,7 +74,7 @@ export default {
     start: {
       view: 'front',
       pose: ahead,
-      say: 'Arms at chest height, band a little tight. Can\'t reach your chest? Hands wider. Stop while you could do 1 more good rep.',
+      say: 'Arms at chest height, band a little tight. Can\'t reach your chest? Hands wider. Stop while you could still do 2-3 more good reps.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', side: 'far', at: [8, 86] },
         { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 130] },
@@ -89,7 +89,7 @@ export default {
       ghost: 'start',
       depthAt: { x0: 22, x1: 178, y: 58 },
       cues: [
-        { word: 'Band to\nyour chest', part: 'chest', at: [118, 132] },
+        { word: 'Band to chest,\narms long', part: 'chest', at: [96, 136] },
         { word: 'Elbows\nsoft', part: 'elbow', side: 'far', at: [8, 132] },
         { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 166] },
       ],
