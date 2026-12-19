@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f83530b",
+    "at": "2026-12-19T23:55:04.853Z",
+    "run": "50556275426",
+    "note": "Log the security-privacy walk of 67eb006 (pass). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "67eb006",
     "at": "2026-12-19T23:53:45.055Z",
     "run": "50556173256",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:12:42.062Z",
     "run": "50552204347",
     "note": "Draw the rear-delt fly chest-down on the pad; name the row's sides. Look at screens: demo-effort, demo-end."
-  },
-  {
-    "sha": "bf0c3d4",
-    "at": "2026-12-19T23:11:25.411Z",
-    "run": "50552050183",
-    "note": "Arms r5: exact lighter loads, outer bends, set-down labels; Log two sparks from the arms r5 pass. Nothing to rate: no screen or spoken line differs."
   }
 ]
