@@ -9,7 +9,7 @@
  * standard coaching cues, not trial results.
  */
 import { leg, arm, add, arrow, ghost } from '../figure.js';
-import { topView } from '../figure-pulls.js';
+import { miniSide } from '../figure-pulls.js';
 
 const FEET = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
 const stand = (near, more = {}) => ({ hip: [100, 97], lean: 0, head: 0, legs: FEET,
@@ -18,6 +18,8 @@ const stand = (near, more = {}) => ({ hip: [100, 97], lean: 0, head: 0, legs: FE
 const ahead = stand([134, 66]); // straight arms in front, opened a little: hands a bit wider than the shoulders
 const tee = stand([166, 58]); // a T: the band across the chest
 const half = stand([154, 62]); // on the way back in
+/** Seen from the side (set up, and the start's inset): arms straight forward at chest height, elbows soft. */
+const side = { hip: [92, 98], lean: 0, head: 0, legs: { near: leg([95, 177], 0, -1), far: leg([90, 177], 0, -1) }, arms: { near: arm([146, 60], 1), far: arm([144, 59], 1) } };
 /** The band, in front of the chest and under the fists (a hold, so the loop draws it too). */
 const bandLine = (j) => {
   const pts = [add(j.far.wrist, [2, 0]), add(j.near.wrist, [-2, 0])];
@@ -30,22 +32,22 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Feet hip-width. Lighter band in both hands, palms down, a bit wider than your shoulders. Arms straight at chest height.',
+  setup: 'Light band: grip the band, handles hanging, hands a bit wider than shoulders, palms down. Arms straight at chest height.',
   depth: 'arms out in a T, the band touching your chest',
-  up: 'pull the band apart, arms straight, until it touches your chest. Squeeze your shoulder blades together.',
+  up: 'pull the band apart, arms long, elbows soft, until it touches your chest. Squeeze your shoulder blades.',
   down: 'let your arms come back in front, slowly, the band still a little tight.',
-  mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down, lighter band', parts: ['shoulder'] },
+  mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; if they shrug, lighter band', parts: ['shoulder'] },
   supports: [],
   sources: [],
   kit: () => [],
   hold: (j) => ({ near: bandLine(j), far: [] }),
   cards: {
     setup: {
-      view: 'front',
-      pose: ahead,
+      // from the side: straight arms at chest height show plainly (a front view hides them)
+      pose: side,
       cues: [
-        { word: 'Palms\ndown', part: 'hands', side: 'far', at: [8, 86] },
-        { word: 'Hands a bit\nwider', part: 'hands', at: [128, 96] },
+        { word: 'Arms straight,\nchest height', part: 'hands', at: [112, 80] },
+        { word: 'Palms down', part: 'hands', at: [118, 46] },
         { word: 'Feet\nhip-width', part: 'foot', at: [128, 152] },
       ],
     },
@@ -57,7 +59,7 @@ export default {
         { word: 'Arms\nstraight', part: 'hands', side: 'far', at: [8, 86] },
         { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 130] },
       ],
-      extra: () => topView(130, 96, 64, 76, 20, { band: true }),
+      extra: () => miniSide(side, 128, 96, 68, 82, { label: 'from the side', src: [60, 30, 170, 182] }),
     },
     top: {
       view: 'front',
@@ -68,7 +70,8 @@ export default {
       depthAt: { x0: 22, x1: 178, y: 58 },
       cues: [
         { word: 'Band to\nyour chest', part: 'chest', at: [118, 132] },
-        { word: 'Shoulder blades\ntogether', part: 'shoulder', side: 'far', at: [8, 132] },
+        { word: 'Elbows\nsoft', part: 'elbow', side: 'far', at: [8, 132] },
+        { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 166] },
       ],
       arrows: [
         { a: [128, 90], b: [172, 90], label: 'apart 1 s', at: [150, 112], anchor: 'middle' },
@@ -83,7 +86,7 @@ export default {
       ghost: 'top',
       cues: [
         { word: 'Slow, band\nstays tight', part: 'hands', at: [116, 150] },
-        { word: 'Arms stay\nstraight', part: 'elbow', side: 'far', at: [8, 92] },
+        { word: 'Arms long,\nelbows soft', part: 'elbow', side: 'far', at: [8, 92] },
       ],
       arrows: [{ a: [176, 112], b: [136, 112], label: 'back in 2 s', at: [194, 134], anchor: 'end' }],
     },

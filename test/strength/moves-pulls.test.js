@@ -169,7 +169,8 @@ test('band moves: the band runs from the hand to its anchor, the anchor never mo
   assert.ok(Math.abs(pulled.near.wrist[1] - pulled.head[1]) < 6, 'face pull ends with the hands at face height');
   assert.ok(pulled.near.elbow[1] < pulled.shoulder[1] && pulled.near.elbow[0] < pulled.shoulder[0], 'elbows high and back');
   assert.ok(pulled.near.wrist[1] < pulled.near.elbow[1] - 6, 'hands end higher than the elbows (turned out, knuckles back)');
-  assert.match(fp.setup, /shut, locked door.*side it closes toward/);
+  assert.match(fp.setup, /anchor strap in the hinge side of a shut, locked door/);
+  assert.match(fp.setup, /door opens away from you/);
   const row = joints(fp.cards.mistake.pose);
   assert.ok(row.near.elbow[1] > row.shoulder[1] + 15, 'the Don\'t card drops the elbows');
   const seated = joints(br.cards.start.pose);

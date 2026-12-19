@@ -14,7 +14,7 @@ import { dbEnd, miniSide } from '../figure-pulls.js';
 
 // side view (set up): the hinge
 const SIDE_FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
-const hinge = { hip: [68, 108], lean: 75, head: -10, legs: SIDE_FEET, arms: { near: arm([115, 148], -1), far: arm([112, 147], -1) } };
+const hinge = { hip: [81, 105], lean: 75, head: -10, legs: SIDE_FEET, arms: { near: arm([127, 146], -1), far: arm([124, 145], -1) } }; // shins near vertical: hips back, not down
 
 // front view (the rep): bent toward you, knees soft
 const FEET = { near: leg([114, 175.5], 20, -1), far: leg([86, 175.5], 160, 1) };
@@ -34,9 +34,9 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Light fixed dumbbells (3, 5 or 8 lb), palms in. Soft knees; push the hips back until your chest is near level. Back flat.',
   depth: 'arms out wide, hands about level with your back',
-  up: 'raise your arms out to the sides in a wide arc, elbows a little bent. Squeeze your shoulder blades.',
+  up: 'raise your arms out to the sides in a wide arc, elbows a little bent. Shoulders away from your ears.',
   down: 'lower the dumbbells slowly until they hang under your shoulders again.',
-  mistake: { fault: 'Torso swings up to lift', fix: 'chest stays down, go lighter', parts: ['back'] },
+  mistake: { fault: 'Torso swings up to lift', fix: 'chest stays down; swinging means go lighter', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -58,7 +58,7 @@ export default {
         { word: 'Arms\nhang', part: 'hands', side: 'far', at: [8, 120] },
         { word: 'Chest near\nlevel', part: 'chest', at: [128, 50] },
       ],
-      extra: () => miniSide(hinge, 128, 92, 68, 82, { src: [40, 70, 140, 182], more: (j) => dbEnd(j.near.wrist, { r: 8 }) }),
+      extra: () => miniSide(hinge, 128, 92, 68, 82, { src: [50, 70, 150, 182], more: (j) => dbEnd(j.near.wrist, { r: 8 }) }),
     },
     top: {
       view: 'front',
@@ -70,6 +70,7 @@ export default {
       cues: [
         { word: 'Wide arc', part: 'hands', at: [138, 120] },
         { word: 'Shoulder blades\ntogether', part: 'shoulder', side: 'far', at: [8, 44] },
+        { word: 'Shoulders\ndown', part: 'shoulder', at: [128, 44] },
       ],
       arrows: [{ a: [146, 150], b: [176, 116], bow: 10, label: 'up 1 s', at: [194, 168], anchor: 'end' }],
     },

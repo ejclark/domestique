@@ -22,11 +22,11 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit tall on the floor, legs out, knees soft. Loop the band round the soles of your feet; an end in each hand, palms in.',
+  setup: 'Sit tall on the floor, legs out, knees soft. Loop the band round the soles of your feet; a handle in each hand, palms in.',
   depth: 'elbows back past your sides, hands by your ribs, sitting tall',
-  up: 'pull your elbows back past your sides and squeeze your shoulder blades together.',
+  up: 'pull your elbows back past your sides and squeeze your shoulder blades together, shoulders down.',
   down: 'let the band draw your arms straight again, slowly, still sitting tall.',
-  mistake: { fault: 'Leaning back to pull', fix: 'sit tall, lighter band', parts: ['shoulder'] },
+  mistake: { fault: 'Leaning back to pull', fix: 'sit tall; leaning back means lighter band', parts: ['shoulder'] },
   supports: [],
   sources: [],
   kit: (j) => [...taut(add(j.far.wrist, [2, 0]), add(SOLE, [-3, 0]), true), ...taut(add(j.near.wrist, [2, 0]), SOLE)],
@@ -52,7 +52,11 @@ export default {
       verb: 'pull',
       ghost: 'start',
       depthAt: { x0: 46, x1: 80, y: 138 },
-      cues: [{ word: 'Elbows by\nyour sides', part: 'elbow', at: [92, 118] }, { word: 'Squeeze shoulder\nblades together', part: 'back', at: [8, 50] }],
+      cues: [
+        { word: 'Elbows by\nyour sides', part: 'elbow', at: [92, 118] },
+        { word: 'Squeeze\nblades', part: 'back', at: [8, 50] },
+        { word: 'Shoulders\ndown', part: 'shoulder', at: [68, 44] },
+      ],
       arrows: [{ a: [150, 86], b: [104, 86], label: 'pull\n1 s', at: [152, 62], anchor: 'middle' }],
     },
     down: {
