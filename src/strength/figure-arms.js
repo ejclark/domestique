@@ -1,0 +1,184 @@
+/**
+ * Extra drawing parts for the arm lifts (curls and lateral raises), kept out
+ * of the shared figure.js so other builders' moves can't be disturbed.
+ *
+ * - Working-muscle marks figure.js doesn't have: biceps and side delts.
+ *   card.js only draws figure.js muscles, so arm moves list no `muscles`
+ *   and draw these lime marks from each card's `extra` instead.
+ * - A front view: lateral raises move out to the side, which a side-on
+ *   figure can't show. frontBody() repaints the dim far limbs bright, so a
+ *   figure posed with the hip and shoulder on one vertical line, one arm and
+ *   one leg each side, reads as a person facing you.
+ * - Kit seen from new angles: a dumbbell end-on (the plate face, for curls
+ *   with palms up and raises seen from the front), a band from under the
+ *   foot to the hand, a door frame to lean away from, a preacher pad.
+ */
+import { body, arrow, dumbbell, front, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
+
+const KIT_W = 2.6;
+
+/** Lime biceps on the front of the upper arm (side: 'near' | 'far'). */
+export function biceps(j, side = 'near', c = 'lime') {
+  const s = j[side];
+  const d = unit(sub(s.elbow, j.shoulder));
+  // the front of the arm: the side the forearm folds toward
+  const toWrist = sub(s.wrist, s.elbow);
+  const n0 = [-d[1], d[0]];
+  const n = (n0[0] * toWrist[0] + n0[1] * toWrist[1]) >= 0 ? n0 : mul(n0, -1);
+  const off = mul(n, 2.4);
+  return [{ k: 'cap', a: add(lerp2(j.shoulder, s.elbow, 0.32), off), b: add(lerp2(j.shoulder, s.elbow, 0.84), off), w: 6, c }];
+}
+
+/** Lime side delt: a cap over the top of the shoulder, along the upper arm. */
+export function delt(j, side = 'near', c = 'lime') {
+  const s = j[side];
+  return [{ k: 'cap', a: lerp2(j.shoulder, s.elbow, 0.08), b: lerp2(j.shoulder, s.elbow, 0.34), w: 9, c }];
+}
+
+/**
+ * The figure seen from the front: the far arm and leg repainted in the near
+ * color (both sides are equally close to you), with the same navy edge.
+ */
+export function frontBody(j, { arms = true, legs = true } = {}) {
+  const f = body(j);
+  const bright = (list) => [
+    ...list.map((p) => (p.k === 'cap' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, r: p.r + 1.75, c: 'bg' })),
+    ...list.map((p) => ({ ...p, c: 'body' })),
+  ];
+  return [...(legs ? bright(f.farLeg) : []), ...(arms ? bright(f.farArm) : []), ...yoke(j)];
+}
+
+/** A shoulder yoke, so the arms leave the body at the shoulders, not the neck. */
+export function yoke(j) {
+  return [{ k: 'cap', a: add(j.shoulder, [-11, 5]), b: add(j.shoulder, [11, 5]), w: 13, c: 'body' }];
+}
+
+/** Amber shrug marks: small arrows up off each shoulder toward the ears. */
+export function shrug(j) {
+  return [-1, 1].flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -24]), { c: 'amber', w: 3 }));
+}
+
+/**
+ * A dumbbell seen end-on: the plate face, as when the handle points at you
+ * (a curl with palms up from the side, a raise from the front). The fist
+ * drawn over it holds the handle.
+ */
+export function dbEnd(at, { faint = false, size = 1 } = {}) {
+  const w = 17 * size;
+  const h = 19 * size;
+  return [
+    { k: 'rect', x: at[0] - w / 2, y: at[1] - h / 2, w, h, rx: 5 * size, c: 'panel', stroke: faint ? 'far' : 'kit', sw: KIT_W },
+    { k: 'rect', x: at[0] - w / 2 + 3.5, y: at[1] - h / 2 + 3.5, w: w - 7, h: h - 7, rx: 3, c: 'none', stroke: 'far', sw: 1.1 },
+  ];
+}
+
+/** A band from under the foot (at) to the hand, a gentle curve. */
+export function bandLine(a, b, { bow = 3, faint = false } = {}) {
+  const d = sub(b, a);
+  const mid = add(lerp2(a, b, 0.5), mul(unit([-d[1], d[0]]), bow));
+  const pts = Array.from({ length: 11 }, (_, i) => {
+    const t = i / 10;
+    return add(add(mul(a, (1 - t) ** 2), mul(mid, 2 * t * (1 - t))), mul(b, t * t));
+  });
+  return [{ k: 'line', pts, w: 4, c: faint ? 'far' : 'kit' }];
+}
+
+/** The band's middle flat under the shoes (x0..x1), on the floor. */
+export function bandUnderfoot(x0, x1) {
+  return [{ k: 'line', pts: [[x0, FLOOR - 1.5], [x1, FLOOR - 1.5]], w: 3, c: 'kit' }];
+}
+
+/** A door frame (the jamb, side-on) from y top to the floor at x. */
+export function doorFrame(x, top = 40) {
+  return [
+    { k: 'rect', x: x - 4, y: top, w: 8, h: FLOOR - top, rx: 1.5, c: 'panel', stroke: 'kit', sw: KIT_W },
+    { k: 'line', pts: [[x + 4, top], [x + 18, top]], w: 3, c: 'kit' },
+  ];
+}
+
+/**
+ * Preacher pad on its post: a pad sloping down toward +x, its top edge from
+ * a (high, near the chest) to b (low, toward the hands), on a post at px.
+ */
+export function preacherPad(a, b, px) {
+  const d = unit(sub(b, a));
+  const n = [d[1], -d[0]]; // up side of the pad
+  const under = (p) => add(p, mul(n, -8));
+  const foot = FLOOR - 3;
+  const midUnder = under(lerp2(a, b, 0.55));
+  return [
+    { k: 'line', pts: [[px, midUnder[1]], [px, foot]], w: 5, c: 'kit' },
+    { k: 'line', pts: [[px - 13, foot], [px + 13, foot]], w: 5, c: 'kit' },
+    { k: 'line', pts: [midUnder, [px, midUnder[1]]], w: 4, c: 'kit' },
+    { k: 'poly', pts: [a, b, under(b), under(a)], c: 'panel', stroke: 'kit', sw: KIT_W },
+  ];
+}
+
+/** Small grey words in the picture (e.g. "front view"). */
+export function note(at, s, { anchor = 'start', c = 'sub' } = {}) {
+  return [{ k: 'text', at, s, size: 9, c, anchor, weight: 700 }];
+}
+
+export { front, THICK };
+
+/**
+ * A standing side-on pose for curls: feet hip-width under the hips, knees
+ * soft, the near hand at wrist and the far hand a little behind it (farOff).
+ * Arms bend with the elbow down and back (bend 1), the way a curl folds.
+ */
+export function standSide(wrist, { hip = [101, 98], lean = 0, head = 0, farOff = [-3, -1], upper } = {}) {
+  return {
+    hip, lean, head, ...(upper === undefined ? {} : { upper }),
+    legs: { near: leg([103, 177], 0, -1), far: leg([99, 177], 0, -1) },
+    arms: { near: arm(wrist, 1), far: arm(add(wrist, farOff), 1) },
+  };
+}
+
+/**
+ * A dumbbell in a hand, its handle across the palm: drawn square to the
+ * forearm. scale < 1 foreshortens it when the handle points partly at you
+ * (palms up), 1 shows it whole (palms facing in, the hammer grip).
+ */
+export function dbInHand(j, side = 'near', { scale = 0.9, faint } = {}) {
+  const s = j[side];
+  const d = sub(s.wrist, s.elbow);
+  const deg = (Math.atan2(d[1], d[0]) * 180) / Math.PI + 90;
+  return dumbbell(s.wrist, { deg, scale, faint: faint ?? side === 'far' });
+}
+
+/**
+ * A small front-view panel showing the grip (top-left at x, y): two
+ * dumbbells as they hang at your sides. grip 'forward' (palms forward,
+ * handles left to right), 'in' (palms facing in, the plate faces you) or
+ * 'down' (palms back, knuckles forward). label is the cyan words under it.
+ */
+export function gripInset(x, y, grip, label) {
+  const w = 78;
+  const h = 62;
+  const cx = x + w / 2;
+  const cy = y + 33;
+  const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  for (const s of [-1, 1]) {
+    const at = [cx + s * 20, cy];
+    if (grip === 'in') P.push(...dbEnd(at, { size: 0.9 }), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
+    else {
+      P.push(...dumbbell(at, { scale: 0.75 }));
+      P.push({ k: 'rect', x: at[0] - 4.5, y: at[1] - 5, w: 9, h: 10, rx: 3.5, c: 'body' });
+      // knuckles: a thin line on the side you see (palms forward shows fingers, palms back shows knuckles)
+      P.push({ k: 'line', pts: [[at[0] - 3.5, at[1] + (grip === 'down' ? -2 : 2)], [at[0] + 3.5, at[1] + (grip === 'down' ? -2 : 2)]], w: 1.2, c: 'bg' });
+    }
+  }
+  P.push({ k: 'text', at: [cx, y + 13], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + 56], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}
+
+/**
+ * Where the hand is in a standing curl with the forearm at angle deg (on
+ * screen: 90 = hanging, 0 = level forward, -55 = at the shoulder), the
+ * elbow fixed by the ribs: the hand travels on a circle about the elbow.
+ */
+export function curlHand(deg, { shoulder = [101, 50], upperDeg = 4 } = {}) {
+  const elbow = add(shoulder, [28 * Math.sin((upperDeg * Math.PI) / 180), 28 * Math.cos((upperDeg * Math.PI) / 180)]);
+  return add(elbow, [27 * Math.cos((deg * Math.PI) / 180), 27 * Math.sin((deg * Math.PI) / 180)]);
+}
