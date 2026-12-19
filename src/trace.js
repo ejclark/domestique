@@ -166,7 +166,7 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
@@ -200,7 +200,9 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     // Now one calm line that says which way and how far ("▲ 12 W more"), short enough to read
     // at a glance from 60 cm at 17 units (page audit),
     // coloured by state, and an arrow in the lane from your line to the corridor. Voice says the words.
-    const dir = direction(v, nowBand[m]);
+    // stopped: the workout waits; say so where the instruction sits, in the plan's cyan (live-11)
+    if (held && m === lead) parts.push(`<text class="tr-next" data-m="${m}" data-hold="true" x="${x}" y="99" font-size="17">On hold</text>`);
+    const dir = held ? null : direction(v, nowBand[m]);
     if (dir && (m === 'power' || m === 'hr')) {
       const coached = m === lead;
       const b = nowBand[m];
@@ -259,7 +261,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       parts.push(`<circle class="tr-tip" data-m="${m}" cx="${f1(lx)}" cy="${f1(ly)}" r="3.5" fill="${COLOR[m]}"/>`);
       const band = nowBand[m];
       const v = live[KEY[m]];
-      const d = m === lead ? direction(v, band) : null;
+      const d = m === lead && !held ? direction(v, band) : null;
       if (d === 'up' || d === 'down') {
         // the way to go, drawn where the eye already is: from you toward the corridor's near edge
         const ey = yAt(m, d === 'up' ? band[0] : band[1], sc);
@@ -312,12 +314,14 @@ export class TraceView {
       if (z && dt) this.zoneMs[m][z.i] += dt;
     }
     if (!this.el) return;
+    // the coach's stop (a light, or Pause) holds the workout; the screen says so instead of an arrow
+    const held = coach.phase === 'stopped';
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null }).svg;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held }).svg;
       return;
     }
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held });
     this.el.innerHTML = svg;
   }
 }

@@ -63,6 +63,20 @@ export function heading(history, sec = 20) {
 }
 
 // under a minute in seconds, so a first short interval counts at once (a 35 s effort is not 'no time')
+/**
+ * The zone a target band asks for, in words: "Z5", or "Z2–Z3" for a band across two.
+ * Edges read half a unit inside, so a band ending on a zone's top edge (110 W on a
+ * 200 W FTP) names that zone, not the next.
+ * @returns {{i: number, key: string}|null}
+ */
+export function targetZone(m, band, anchor) {
+  if (!band) return null;
+  const a = zoneOf(m, band[0] + 0.5, anchor);
+  const b = zoneOf(m, band[1] - 0.5, anchor);
+  if (!a || !b) return null;
+  return a.i === b.i ? a : { i: -1, key: `${a.key}\u2013${b.key}` };
+}
+
 const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
 
 /**
@@ -70,7 +84,7 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null}} d
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -96,14 +110,22 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (z) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
       const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
-      if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
+      // on the coached row the meaning line names the zone the step asks for, so "is this the right zone?"
+      // reads off the screen (live-10); a drift warning outranks it
+      const tz = m === lead && !drifting ? targetZone(m, band[m], anchor) : null;
+      const mean = tz ? `target ${tz.key}${tz.i >= 0 ? ` \u00B7 ${meaningOf(m, tz.i, null)}` : ''}` : meaningOf(m, z.i, drift);
+      if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
     }
     if (upcoming) {
       const nz = zoneOf(m, (upcoming[0] + upcoming[1]) / 2, anchor);
       const when = Number.isFinite(nextIn) ? ` in ${Math.max(1, Math.round(nextIn))} s` : '';
       parts.push(`<text class="tr-next" data-m="${m}" x="${tx}" y="${top + 36}" font-size="17">next ${nz ? `${nz.key} ` : ''}${Math.round(upcoming[0])}\u2013${Math.round(upcoming[1])} ${m === 'power' ? 'W' : 'bpm'}${when}</text>`);
     }
-    const dir = direction(v, band[m]);
+    // stopped: the workout waits, so the coached row says so in the plan's cyan in place of the
+    // instruction (the voice says "on hold" too; an arrow here contradicted it, live-11), and the
+    // guide row has nothing to follow
+    if (held && m === lead) parts.push(`<text class="tr-next" data-m="${m}" data-hold="true" x="${tx}" y="${top + 60}" font-size="17">On hold \u00B7 roll to resume</text>`);
+    const dir = held ? null : direction(v, band[m]);
     if (dir) {
       const coached = m === lead;
       const b = band[m];
