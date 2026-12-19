@@ -1,5 +1,11 @@
 [
   {
+    "sha": "26424c2",
+    "at": "2026-12-19T19:27:43.182Z",
+    "run": "50529714848",
+    "note": "Keep status and countdown colours by day; spell out the hold. Look at screens: focus, focus (night), rest, rest (night)."
+  },
+  {
     "sha": "13f6b54",
     "at": "2026-12-19T19:23:29.140Z",
     "run": "50529239595",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:32:27.885Z",
     "run": "50524035913",
     "note": "Fix gauge atoms that blind riders misread. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "b2e2d29",
-    "at": "2026-12-19T18:27:57.143Z",
-    "run": "50523577633",
-    "note": "Zoom live gauges to their band and fix clipped state words. Nothing to rate: no screen or spoken line differs."
   }
 ]
