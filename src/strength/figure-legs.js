@@ -172,18 +172,19 @@ export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost',
  * tracks", the front foot on one and the back foot stepping straight back
  * on the other (never onto a tightrope behind the front foot).
  */
-export function tracksInset(x, y, { label = 'hip-width', w = 72 } = {}) {
-  const W = w; // narrower (56) where an arrow needs the room beside it
-  const H = 84;
+export function tracksInset(x, y, { label = 'hip-width', w = 72, k = 1 } = {}) {
+  const W = w * k; // narrower (56) where an arrow needs the room beside it; k enlarges the whole panel
+  const H = 84 * k;
   const cx = x + W / 2;
-  const foot = (fx, fy, c) => ({ k: 'cap', a: [fx, fy + 12], b: [fx, fy], w: 8, c });
+  const Y = (v) => y + v * k;
+  const foot = (fx, fy, c) => ({ k: 'cap', a: [fx, fy + 12 * k], b: [fx, fy], w: 8 * k, c });
   const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
-  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 8], [cx + s * 10, y + 68]], w: 1.4, c: 'rule', dash: [3, 3] });
-  P.push(foot(cx - 10, y + 14, 'ghost'), foot(cx + 10, y + 14, 'body'), foot(cx - 10, y + 50, 'body'));
-  P.push({ k: 'line', pts: [[cx - 10, y + 30], [cx - 10, y + 41]], w: 3, c: 'cyan' }, { k: 'poly', pts: [[cx - 10, y + 48], [cx - 15, y + 40], [cx - 5, y + 40]], c: 'cyan' });
-  P.push({ k: 'line', pts: [[cx - 10, y + 72], [cx + 10, y + 72]], w: 1.6, c: 'cyan' });
-  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 68], [cx + s * 10, y + 76]], w: 1.6, c: 'cyan' });
-  P.push({ k: 'text', at: [cx, y + H - 1], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10 * k, Y(8)], [cx + s * 10 * k, Y(68)]], w: 1.4, c: 'rule', dash: [3, 3] });
+  P.push(foot(cx - 10 * k, Y(14), 'ghost'), foot(cx + 10 * k, Y(14), 'body'), foot(cx - 10 * k, Y(50), 'body'));
+  P.push({ k: 'line', pts: [[cx - 10 * k, Y(30)], [cx - 10 * k, Y(41)]], w: 3 * k, c: 'cyan' }, { k: 'poly', pts: [[cx - 10 * k, Y(48)], [cx - 15 * k, Y(40)], [cx - 5 * k, Y(40)]], c: 'cyan' });
+  P.push({ k: 'line', pts: [[cx - 10 * k, Y(72)], [cx + 10 * k, Y(72)]], w: 1.6, c: 'cyan' });
+  for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10 * k, Y(68)], [cx + s * 10 * k, Y(76)]], w: 1.6, c: 'cyan' });
+  P.push({ k: 'text', at: [cx, y + H - 1], s: label, size: k > 1 ? 10 : 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
 
@@ -247,3 +248,48 @@ export function tracksFront(x, y, { w = 68, bench: onBench = true, label = ['rai
 
 /** A plain dashed cyan check line (e.g. "front shin about upright") from a to b. */
 export const checkLine = (a, b) => [{ k: 'line', pts: [a, b], w: 1.8, c: 'cyan', dash: [3, 2.5] }];
+
+/**
+ * A thick pad on the hips (a folded mat or a towel folded several times)
+ * under a hip-thrust bar: a padded block on the belly side of the hips,
+ * thick enough that the bar never sits on bone.
+ */
+export function thickPad(j, r = 17, thick = 9) {
+  const f = front(j);
+  const along = unit(sub(j.shoulder, j.hip));
+  const c = add(j.hip, mul(f, r));
+  const corner = (a, b) => add(c, add(mul(along, a), mul(f, b)));
+  const h = thick / 2;
+  return [{ k: 'poly', pts: [corner(-13, -h), corner(20, -h), corner(20, h), corner(-13, h)], c: 'panel', stroke: 'kit', sw: 1.8 },
+    { k: 'line', pts: [corner(-13, -h / 3), corner(20, -h / 3)], w: 1, c: 'kit' }, { k: 'line', pts: [corner(-13, h / 3), corner(20, h / 3)], w: 1, c: 'kit' }];
+}
+
+/** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */
+export function ezEndSmall(at, { faint = false, r = 11 } = {}) {
+  const c = faint ? 'far' : 'kit';
+  return [
+    { k: 'circle', at, r, c: 'none', stroke: c, sw: KIT_W + 0.6 },
+    { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.1 },
+    { k: 'circle', at, r: 3.2, c },
+  ];
+}
+
+/**
+ * The goblet grip seen from the front (top-left at x, y; 70 x 80): a
+ * dumbbell standing on end, its top plate resting in two cupped palms
+ * (a diamond of thumbs and fingers under the plate), the forearms below.
+ */
+export function cupInset(x, y) {
+  const cx = x + 35;
+  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
+  const P = [{ k: 'rect', x, y, w: 70, h: 80, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  // the dumbbell on end: the top plate stack wide across, the handle, the bottom stack (dim, further down)
+  P.push({ k: 'line', pts: [[cx, y + 34], [cx, y + 54]], w: 4, c: 'kit' });
+  P.push({ k: 'rect', x: cx - 13, y: y + 54, w: 26, h: 9, rx: 3, c: 'panel', stroke: 'far', sw: KIT_W - 0.6 });
+  P.push({ k: 'rect', x: cx - 19, y: y + 19, w: 38, h: 15, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
+  // forearms coming up from below, palms cupped under the top plate, thumbs around the handle
+  for (const s of [-1, 1]) P.push(cap([cx + s * 24, y + 70], [cx + s * 12, y + 42], 8, 'body'), cap([cx + s * 15, y + 38], [cx + s * 4, y + 37], 8, 'body'));
+  P.push({ k: 'text', at: [cx, y + 76], s: 'cup the top', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}

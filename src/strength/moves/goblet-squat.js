@@ -1,28 +1,29 @@
 /**
- * Goblet squat: one dumbbell held upright against the chest, cupped under
- * its top head, squatting down between the heels. Move file format:
+ * Goblet squat: one dumbbell held upright against the chest, both palms
+ * cupped under its top plate (the SelectTech dial fully clicked in first),
+ * squatting down between the heels. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
-import { kneeInset } from '../figure-legs.js';
+import { kneeInset, cupInset } from '../figure-legs.js';
 
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -1]), 1) } });
 
-const start = pose([101, 99], 2, [117, 55]);
+const start = pose([102, 98], 1, [117, 58]);
 // the goblet squat's point: an upright chest, elbows between the knees
 const bottom = pose([84, 141], 18, [118, 92], { head: -10 });
-// held upright by its handle in both hands (the SelectTech's plates are held by a
-// selector, so never cup a plate end): the hands sit at the bell's middle
-const bell = (w, faint) => dumbbell(add(w, [2, 3]), { deg: 90, faint });
+// held upright, both palms cupped under the top plate (dial fully clicked in so the
+// plates are locked): the hands sit just under the bell's top head
+const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint });
 
 export default {
   id: 'goblet-squat',
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Hold the dumbbell upright by its handle, both hands around it, at your chest. Feet a bit wider than shoulders, toes out.',
+  setup: 'Dial fully clicked in. Bell upright on your chest, palms cupped under the top plate. Feet a bit wider than shoulders, toes out.',
   depth: 'as deep as you can with heels down and back flat (aim for thighs level), knees following your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
   mistake: { fault: 'Chest drops, back rounds', fix: 'chest up, elbows down; drops? go lighter', parts: ['back'] },
@@ -33,16 +34,9 @@ export default {
   cards: {
     setup: {
       pose: start,
-      cues: [{ word: 'Bell on\nyour chest', part: 'hands', at: [134, 46] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
-      // front view of the grip: both hands wrapped around the handle, the bell upright
-      extra: () => [
-        { k: 'rect', x: 4, y: 34, w: 70, h: 76, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-        ...dumbbell([39, 72], { deg: 90, scale: 1.15 }),
-        { k: 'rect', x: 26, y: 62, w: 13, h: 14, rx: 4, c: 'body' },
-        { k: 'rect', x: 39, y: 62, w: 13, h: 14, rx: 4, c: 'body' },
-        { k: 'text', at: [39, 46], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
-        { k: 'text', at: [39, 104], s: 'by the handle', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
-      ],
+      cues: [{ word: 'Palms under\ntop plate', part: 'hands', at: [140, 100] }, { word: 'Toes turned\nout a little', part: 'foot', at: [116, 146] }],
+      // front view of the grip: the bell upright, both palms cupped under its top plate
+      extra: () => cupInset(4, 34),
     },
     start: {
       pose: start,

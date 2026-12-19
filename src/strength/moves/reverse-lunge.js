@@ -25,7 +25,7 @@ export default {
   depth: 'back knee hovers just above the floor (tap, never slam). Front shin about upright, knee in line with your toes',
   up: 'push through the front heel, not the back toes, and bring the back foot in beside it.',
   perSide: 'All reps on one leg, then switch (or alternate legs once it feels steady).',
-  mistake: { fault: 'Step back too short', fix: 'front heel down; lifts? step further back', parts: ['heel'] },
+  mistake: { fault: 'Step back too short', fix: 'heel down, shin upright, knee in line', parts: ['heel'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -37,15 +37,15 @@ export default {
       extra: () => [
         // where the back foot will go: a ghost foot a long step behind
         { k: 'cap', a: [BACK[0] - 2.6, BACK[1] - 3], b: [BACK[0] + 9.6, BACK[1] + 11.5], w: THICK.foot, c: 'ghost' },
-        ...arrow([90, 158], [46, 158], { bow: -10 }),
-        ...tracksInset(4, 34),
-        { k: 'text', at: [24, 140], s: 'one long', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
-        { k: 'text', at: [24, 151], s: 'step back', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
+        ...arrow([90, 168], [48, 168], { bow: -8 }),
+        ...tracksInset(4, 34, { k: 1.2, w: 60, label: 'two tracks' }),
+        { k: 'text', at: [8, 148], s: 'one long', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
+        { k: 'text', at: [8, 159], s: 'step back', size: 10, c: 'cyan', anchor: 'start', weight: 800 },
       ],
     },
     start: {
       pose: start,
-      say: 'Step one foot back and lower straight down over 2 s.',
+      say: 'Step one foot back and lower straight down over 2 s. All reps on one leg, then switch.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [140, 56] }, { word: 'Front foot\nstays flat', part: 'foot', at: [128, 146] }],
       arrows: [
         { a: [40, 54], b: [40, 100], label: 'down\n2 s', at: [50, 70] },
@@ -57,7 +57,8 @@ export default {
       depthAt: { x0: 50, x1: 96, y: 177 },
       cues: [
         { word: 'Back knee\nnear floor', part: 'knee', side: 'far', at: [6, 104] },
-        { word: 'Shin about\nupright', part: 'shin', at: [122, 140] },
+        { word: 'Slight lean\nis fine', part: 'chest', at: [124, 131] },
+        { word: 'Shin about\nupright', part: 'shin', at: [124, 162] },
       ],
       // from the front: the knee follows the toes, it doesn't cave in
       extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee follows toes' }),
@@ -76,7 +77,15 @@ export default {
         legs: { near: leg([122, 168], 38, -1), far: leg([64, 167], 45, -1) },
         arms: { near: arm([104, 136], -1), far: arm([101, 135], -1) },
       },
-      extra: () => [...arrow([60, 150], [36, 150], { c: 'amber', w: 3, dash: [4, 3] })],
+      extra: () => [
+        ...arrow([60, 150], [36, 150], { c: 'amber', w: 3, dash: [4, 3] }),
+        // too long is wrong too: a foot far behind, outlined, the back leg would lock straight
+        { k: 'cap', a: [6, 164], b: [17, 177.5], w: THICK.foot + 2.4, c: 'amber' }, { k: 'cap', a: [6, 164], b: [17, 177.5], w: THICK.foot - 1.6, c: 'bg' },
+        { k: 'text', at: [6, 140], s: 'too far', size: 9, c: 'amber', anchor: 'start', weight: 800 },
+        { k: 'text', at: [24, 193], s: 'about here', size: 9, c: 'sub', anchor: 'start', weight: 700 },
+        // and from the front: the front knee caving in
+        ...kneeInset(124, 34, { kind: 'lunge', wrong: true, tone: 'amber', ok: false, label: 'knee caves in' }),
+      ],
     },
   },
 };

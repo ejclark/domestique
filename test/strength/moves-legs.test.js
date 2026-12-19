@@ -108,11 +108,11 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.match(m.setup, /against a wall/);
     assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'wall'), `${id}: the wall is drawn`);
   }
-  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar \(don't roll it\) onto a folded towel/, 'small plates won\'t roll over the thighs; the curved bar sits on a pad');
+  if (has('ez-hip-thrust')) assert.match(MOVES['ez-hip-thrust'].setup, /Lift the bar \(don't roll it\) onto a thick pad, its straight middle on your hips/, 'small plates won\'t roll over the thighs; the bar\'s straight middle sits on a thick pad');
   // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
   for (const id of ['ez-hip-thrust', 'db-hip-thrust'].filter(has)) {
     const f = MOVES[id].cards.setup.frames;
-    assert.ok(f && /towel/.test(f[0].say) && /bench edge/.test(f[1].say), `${id}: two-step set-up, towel then the edge`);
+    assert.ok(f && /towel|pad/.test(f[0].say) && /bench edge/.test(f[1].say), `${id}: two-step set-up, a pad on the hips then the edge`);
     assert.ok(scene(MOVES[id], 'setup').some((p) => p.k === 'poly' && p.stroke === 'kit'), `${id}: the towel is drawn`);
   }
 });
@@ -171,5 +171,29 @@ test('glute bridge and bodyweight squat: shoulders stay down / heels stay down, 
     const b = joints(MOVES['bodyweight-squat'].cards.bottom.pose);
     assert.ok(b.hip[1] >= b.near.knee[1] - 2, 'squat bottom: thighs level or lower');
     assert.ok(MOVES['bodyweight-squat'].cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the heels');
+  }
+});
+
+test('round 3 legs: hip thrust says where the hands hold and the chin at the top; plain-language load words', () => {
+  if (has('ez-hip-thrust')) {
+    const m = MOVES['ez-hip-thrust'];
+    assert.match(m.cards.start.say, /hands holding the bar just outside your hips/);
+    assert.ok(m.cards.top.cues.some((q) => /Chin tucked/.test(q.word)), 'chin tucked, eyes forward at the top');
+    // a small plate at the start load (bar + 10 a side), not a 45
+    const ring = scene(m, 'top').filter((p) => p.k === 'circle' && p.stroke === 'kit').map((p) => p.r);
+    assert.ok(Math.max(...ring) <= 12, `small plate drawn (r ${Math.max(...ring)})`);
+  }
+  if (has('rfe-split-squat')) {
+    const m = MOVES['rfe-split-squat'];
+    assert.match(m.setup, /^Dumbbells in hand first/, 'weights first, then the back foot goes up');
+    assert.doesNotMatch(m.setup, /shins out/);
+    assert.match(m.cards.start.say, /All reps on one leg, then switch/);
+    assert.match(m.depth, /front shin about upright, front heel flat/);
+    assert.ok(scene(m, 'start').some((p) => p.k === 'text' && /railroad tracks/.test(p.s)), 'railroad tracks drawn');
+  }
+  for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl', 'goblet-squat', 'reverse-lunge'].filter(has)) {
+    const m = MOVES[id];
+    const text = [m.setup, m.depth, m.up, m.down ?? '', m.finish ?? '', ...Object.values(m.cards).map((c) => c.say ?? '')].join(' ');
+    assert.doesNotMatch(text, /\d+(\.\d+)?\s?lb/, `${id}: the start line owns the weight number`);
   }
 });
