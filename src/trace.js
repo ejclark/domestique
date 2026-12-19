@@ -101,6 +101,18 @@ export function bandsAhead({ plan, coach }) {
   return out;
 }
 
+/** Seconds before a step change that Focus shows where to be next. */
+export const NEXT_LEAD_S = 15;
+
+/** The next step's bands, only in the last NEXT_LEAD_S of a step. @returns {{power?: number[], hr?: number[]}|null} */
+export function bandsNext(ahead) {
+  const out = {};
+  for (const [m, list] of Object.entries(ahead)) {
+    if (list.length > 1 && list[0].s1 <= NEXT_LEAD_S) out[m] = [list[1].lo, list[1].hi];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 /** The bands in force right now, for history and arrows. @returns {{power?: number[], hr?: number[]}} */
 export function bandsNow(ahead) {
   const now = {};
@@ -286,7 +298,7 @@ export class TraceView {
     if (!this.el) return;
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift }).svg;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: heading(this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead) }).svg;
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost });

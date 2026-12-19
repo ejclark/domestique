@@ -47,3 +47,15 @@ test('on a heart rate ride the story counts heart rate zones', () => {
   const { svg } = zoneBarsSvg({ live: { watts: 180, hr: 174, rpm: 88 }, ftp: 200, maxHr: 190, lead: 'hr', zoneMs });
   assert.match(svg, /Heart rate this ride: Z4 85 min · Z5 3 min/);
 });
+
+test('where to be next: the next target shows dashed on the coached bar in a step\'s last 15 s', async () => {
+  const { bandsNext } = await import('../src/trace.js');
+  const ahead = { power: [{ s0: 0, s1: 12, lo: 80, hi: 110 }, { s0: 12, s1: 47, lo: 212, hi: 240 }], hr: [{ s0: 0, s1: 12, lo: 100, hi: 140 }, { s0: 12, s1: 47, lo: 160, hi: 175 }] };
+  assert.deepEqual(bandsNext(ahead), { power: [212, 240], hr: [160, 175] });
+  assert.equal(bandsNext({ power: [{ s0: 0, s1: 30, lo: 80, hi: 110 }, { s0: 30, s1: 60, lo: 212, hi: 240 }] }), null);
+  assert.equal(bandsNext({ power: [{ s0: 0, s1: 60, lo: 140, hi: 170 }] }), null); // a free ride has no next
+  const base = { live: { watts: 100, hr: 120, rpm: 90 }, ftp: 200, maxHr: 190, band: { power: [80, 110] } };
+  const svg = zoneBarsSvg({ ...base, next: bandsNext(ahead) }).svg;
+  assert.equal((svg.match(/class="zb-next"/g) ?? []).length, 1);
+  assert.match(svg, /zb-next" data-m="power"/);
+});

@@ -66,7 +66,9 @@ export class DemoRide {
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
     const w = watts ? Math.max(0, watts + wobble) : 0;
     const drift = Math.min(this.sec / 60, 20) * 0.9; // heart rate creeps up ~1 bpm a minute: cardiac drift
-    const hrTarget = 95 + 0.42 * w + (w ? drift : 0);
+    // flattens above 170 so it stays under a 190 max: a straight line read 223 bpm in the long free ride's push
+    const raw = 95 + 0.42 * w + (w ? drift : 0);
+    const hrTarget = raw <= 170 ? raw : 170 + (raw - 170) * 0.25;
     this.hr += (hrTarget - this.hr) / 25; // ~25 s lag
     const t = this.sec % LOOP_SEC;
     const lopsided = t >= 270 && t < 315; // left leg tiring: spotlight shows balance

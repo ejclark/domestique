@@ -49,3 +49,11 @@ test('Simulate\'s free ride beats each pretend best', async () => {
   }
   assert.deepEqual(hits, [60, 180, 600, 1200]);
 });
+
+test('Simulate heart rate stays under a 190 max through the long free ride', async () => {
+  const { DemoRide } = await import('../src/demo.js');
+  const d = new DemoRide();
+  let top = 0;
+  for (let t = 0; t < 1800; t++) top = Math.max(top, d.next().hr);
+  assert.ok(top <= 186, `top ${top}`);
+});
