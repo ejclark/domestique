@@ -65,3 +65,15 @@ test('Q4 "What am I about to ride, on which number?" Step 3 names the number the
   assert.match(pw, /FTP 250 W/);
   assert.doesNotMatch(pw, /guess/);
 });
+test('Q5 "My phone says Unavailable. Can I still try it?" The hint points to Simulate', () => {
+  const v = rowView('hr', 'nobt');
+  assert.match(v.hint, /Chrome on Android/);
+  assert.match(v.hint, /Simulate/);
+});
+
+test('Q6 "I have no sensors with me. How do I see a ride?" Step 1 points to Simulate while nothing is connected', () => {
+  const r = readiness({ hr: 'off', power: 'off', speed: 'off' });
+  assert.match(r.summary, /Simulate/);
+  // once one sensor is live, the rider is pairing: say progress, not Simulate
+  assert.doesNotMatch(readiness({ hr: 'live', power: 'off', speed: 'off' }).summary, /Simulate/);
+});

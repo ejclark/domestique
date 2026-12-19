@@ -65,7 +65,7 @@ const WORDS = {
  */
 export function rowView(kind, state, { value = null, device = null } = {}) {
   const need = CHECKS[kind].need;
-  if (state === 'nobt') return { value: 'Unavailable', hint: 'Needs Chrome on Android', tone: 'idle' };
+  if (state === 'nobt') return { value: 'Unavailable', hint: 'Needs Chrome on Android. Simulate works on any phone', tone: 'idle' };
   if (state === 'live') return { value: value ?? 'Live', hint: device ?? 'Reading', tone: 'ok' };
   if (state === 'connecting') return { value: 'Connecting…', hint: device ?? 'Looking for it', tone: 'warn' };
   const [v, hint] = WORDS[kind][state];
@@ -76,7 +76,8 @@ export function rowView(kind, state, { value = null, device = null } = {}) {
 /**
  * Is the rider good to go? Required sensors must be live.
  * @param {Record<string, string>} states checkState per kind
- * @returns {{ready: boolean, missing: string[], start: string, summary: string}}
+ * @returns {{ready: boolean, missing: string[], start: string, summary: string, idle?: boolean}}
+ *   idle: no sensor is on or on its way, so the summary offers Simulate
  */
 export function readiness(states) {
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
@@ -85,8 +86,11 @@ export function readiness(states) {
   if (!missing.length) return { ready: true, missing, start: 'Start ride', summary: 'All set. Ride.' };
   const start = missing.length === need.length ? 'Start without sensors' : `Start without ${CHECKS[missing[0]].noun}`;
   const quiet = missing.find((k) => states[k] === 'quiet');
-  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : `${live} of ${need.length} ready`;
-  return { ready: false, missing, start, summary };
+  // Nothing on and nothing coming: a rider with no sensors to hand needs the
+  // way to see a ride at all, not a count (first-run walkthrough, Dec 19)
+  const idle = Object.keys(CHECKS).every((k) => states[k] === 'off' || states[k] === 'nobt' || states[k] === undefined);
+  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Tap Simulate to watch a ride' : `${live} of ${need.length} ready`;
+  return { ready: false, missing, start, summary, idle };
 }
 
 /** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
@@ -168,8 +172,9 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(kind === r.missing[0]);
     $('pf-base').textContent = numbersLine({ ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) });
     document.body.dataset.ready = String(r.ready);
-    $('pf-summary').textContent = r.summary;
+    $('pf-summary').textContent = document.body.dataset.sim === 'true' ? 'Simulated: played for you' : r.summary;
     $('preflight').dataset.ready = String(r.ready);
+    $('preflight').dataset.idle = String(Boolean(r.idle));
     if (!isRiding()) {
       $('start').textContent = r.start;
       $('start').dataset.ready = String(r.ready);

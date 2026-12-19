@@ -130,3 +130,7 @@ body:not([data-riding="true"])[data-step="3"] .controls { margin-top: 0; }
 .wk-key summary { min-height: 44px; display: flex; align-items: center; color: var(--text); font-weight: 600; cursor: pointer; }
 .wk-key p { margin: 0 0 8px; }
 .wk-key b { color: var(--text); }
+
+/* Step 1 with nothing connected: the summary offers Simulate, a plan choice
+   (cyan), not a warning (amber is for act now) */
+.preflight[data-idle="true"] .pf-summary { color: var(--accent); text-align: right; }
