@@ -17,7 +17,7 @@
 import { bandOf, stepName } from './plan.js';
 import { clock } from './zones.js';
 import { corridorPath } from './corridor.js';
-import { zoneOf, zoneStripes, shareIn } from './zone-style.js';
+import { zoneOf, zoneStripes, shareIn, ZONES, ENGINE } from './zone-style.js';
 
 const LO = 0.4; // share of FTP at the left of every bar
 const HI = 1.4; // and at the right
@@ -124,12 +124,54 @@ export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
  * @param {ReturnType<typeof storyRows>} rows
  */
 export function storyHead(rows) {
+  if (rows.length && rows[0].kind === 'free') {
+    const last = rows[rows.length - 1];
+    return `${clock(last.t0 + last.ms - last.left)} so far`;
+  }
   const work = rows.filter((r) => r.kind === 'work');
   const done = work.filter((r) => r.state === 'done');
   if (!done.length) return `${work.length} interval${work.length === 1 ? '' : 's'} planned`;
   const ok = done.filter((r) => r.verdict === 'ok').length;
   const left = work.length - done.length;
   return `${ok} of ${done.length} finished on target${left ? ` \u00b7 ${left} to go` : ''}`;
+}
+
+/** A free ride's story comes in ten-minute blocks. */
+export const BLOCK_MS = 10 * 60 * 1000;
+
+/**
+ * Rows for a ride with no plan (how Eric rides: hard, by feel, for 90 min):
+ * one per ten minutes so far, the last one "now".
+ * @param {StepLog} log blocks by index, points by ms into the block
+ * @param {number} elapsed ms ridden
+ * @param {object|null} live
+ */
+export function freeRows(log, elapsed, live = null) {
+  const n = Math.max(1, Math.ceil((elapsed + 1) / BLOCK_MS));
+  return Array.from({ length: n }, (_, i) => {
+    const state = i === n - 1 ? 'now' : 'done';
+    const { watts, hr } = log.avg(i);
+    const a = i * 10;
+    return {
+      name: `${a} to ${a + 10} min`, state, kind: 'free', band: null, hrBand: null, lift: 1, ms: BLOCK_MS, t0: i * BLOCK_MS,
+      left: state === 'now' ? BLOCK_MS - (elapsed - i * BLOCK_MS) : 0, pts: log.points(i),
+      now: state === 'now' && live ? { watts: Number.isFinite(live.watts) ? live.watts : null, hr: Number.isFinite(live.hr) ? live.hr : null } : null,
+      watts, hr, inPct: null, verdict: null, hrVerdict: null,
+    };
+  });
+}
+
+/**
+ * Which heart-rate engine a stretch mostly used, and how much of it: "mostly lactate building (64% in Z4)".
+ * @param {number[]} hrs
+ * @param {number} maxHr
+ */
+export function engineLine(hrs, maxHr) {
+  const ok = hrs.filter((h) => Number.isFinite(h));
+  if (!ok.length || !maxHr) return '';
+  const counts = ZONES.hr.map((_, i) => shareIn(ok, 'hr', maxHr, i) ?? 0);
+  const top = counts.indexOf(Math.max(...counts));
+  return `mostly ${ENGINE[top]} (${Math.round(counts[top] * 100)}% in Z${top + 1})`;
 }
 
 /** Position on the shared power scale, 0 to 100. @param {number} w @param {number} ftp */
@@ -195,7 +237,18 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="st-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
   };
+  const freeRow = (r) => {
+    const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
+    const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
+    const when = r.state === 'now' ? `now \u00b7 ${clock(r.ms - r.left)} into it` : '';
+    const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
+    return `<li class="st-row" data-state="${r.state}" data-kind="free"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>`
+      + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
+      + `<span class="st-n" data-m="hr"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}</small></span>`
+      + `<span class="st-target">${engineLine(r.pts.map((p) => p[2]), maxHr)}</span></li>`;
+  };
   const row = (r) => {
+    if (r.kind === 'free') return freeRow(r);
     const moved = r.kind === 'work' && Math.round((r.lift - 1) * 100);
     const by = moved ? ` \u00b7 coach ${moved > 0 ? 'raised' : 'eased'} ${Math.abs(moved)}%` : '';
     // a step's target, named by its zone first
@@ -220,8 +273,9 @@ export function storyHtml(rows, ftp, maxHr = 0) {
       + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
       + `<span class="st-target">target ${target} \u00b7 ${guide}</span></li>`;
   };
-  return `<header class="st-head"><span class="st-title">Interval by interval</span><span class="st-sum">${storyHead(rows)}</span></header>`
+  const free = rows[0]?.kind === 'free';
+  return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
     + rideSvg(rows, ftp, maxHr)
-    + `<p class="st-key"><span><i class="st-box-k"></i>target</span><span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones Z1 to Z7</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
+    + `<p class="st-key">${free ? '' : '<span><i class="st-box-k"></i>target</span>'}<span><i class="st-line-k"></i>you</span><span><i class="st-zone-k"></i>zones Z1 to Z7</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`
     + `<ol class="st-list">${rows.map(row).join('')}</ol>`;
 }

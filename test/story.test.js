@@ -70,3 +70,18 @@ test('zones run through the story: chart stripes, zone chips, target named by zo
   assert.match(html, /target Z5 VO2 max/); // the step's target named by its zone
   assert.match(html, /% of it in Z5/); // time in the target zone
 });
+
+test('a free ride tells its story ten minutes at a time, by engine', async () => {
+  const { StepLog, freeRows, storyHtml, BLOCK_MS } = await import('../src/story.js');
+  const log = new StepLog();
+  for (let i = 0; i < 600; i++) log.add(0, { watts: 200, hr: 165 }, [0, Infinity], 'free', i * 1000);
+  for (let i = 0; i < 120; i++) log.add(1, { watts: 230, hr: 178 }, [0, Infinity], 'free', i * 1000);
+  const rows = freeRows(log, BLOCK_MS + 120000, { watts: 232, hr: 179 });
+  assert.deepEqual(rows.map((r) => r.state), ['done', 'now']);
+  const html = storyHtml(rows, 200, 190);
+  assert.match(html, /ten minutes at a time/);
+  assert.match(html, /0 to 10 min/);
+  assert.match(html, /mostly lactate building \(100% in Z4\)/);
+  assert.match(html, /12:00 so far/);
+  assert.doesNotMatch(html, /ON TARGET|target /); // no plan, so no verdicts to chase
+});

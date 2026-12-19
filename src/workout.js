@@ -24,7 +24,7 @@ import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
-import { StepLog, storyRows, storyHtml } from './story.js';
+import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS } from './story.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ride-coach:plan';
@@ -93,6 +93,8 @@ export class Workout {
     this.plan = !full.length ? null : demo ? new Plan(quickSteps(full), QUICK_PACE) : new Plan(full);
     this.trace = [];
     this.log = new StepLog(); // Data's interval-by-interval story
+    this.free = new StepLog(); // or, with no plan, the ride ten minutes at a time
+    this.freeMs = 0;
     this.lastAt = now;
     this.hotSince = null;
     this.lastHotCue = -Infinity;
@@ -125,6 +127,9 @@ export class Workout {
     document.body.dataset.plan = 'off';
     const chip = $('level-chip');
     if (chip) chip.textContent = '';
+    const story = $('story');
+    if (story) story.innerHTML = '';
+    this.free = null;
   }
 
   restoreBand(now) {
@@ -188,6 +193,19 @@ export class Workout {
    * @param {{now: number, live: object, phase: string}} s
    */
   tick({ now, live, phase }) {
+    if (!this.plan && this.coach && this.free) {
+      // a free ride: no plan, but the same story in ten-minute blocks (how Eric rides)
+      const dt = Math.min(now - (this.lastAt ?? now), 5000);
+      this.lastAt = now;
+      if (phase !== 'stopped') {
+        this.freeMs += dt;
+        const i = Math.floor(this.freeMs / BLOCK_MS);
+        this.free.add(i, live, [0, Infinity], 'free', this.freeMs - i * BLOCK_MS);
+      }
+      this.lastLive = live;
+      this.renderStory(false, live);
+      return;
+    }
     if (!this.plan || !this.coach) return;
     const dt = Math.min(now - this.lastAt, 5000);
     this.lastAt = now;
@@ -411,10 +429,11 @@ export class Workout {
   /** Data's story card, drawn only while Data is showing (it rebuilds each second). */
   renderStory(force = false, live = null) {
     const el = $('story');
-    if (!el || !this.plan || !this.log || !this.coach) return;
+    if (!el || !this.coach) return;
     if (!force && document.body.dataset.view !== 'all') return;
     const { power, hr } = this.coach.anchors;
-    el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
+    if (this.plan && this.log) el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
+    else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr);
   }
 }
 

@@ -8,7 +8,7 @@
  * on the rider.
  */
 .story { display: none; }
-body[data-riding="true"][data-view="all"][data-plan="on"] .ride > .story {
+body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) {
   display: block; order: 0; flex: 0 0 auto; margin: 0 0 8px; padding: 10px 12px 6px;
   border: 1px solid var(--edge); border-radius: 14px; background: var(--panel);
 }
@@ -112,7 +112,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .trace-svg .tr-band, :root[data-theme="day"] .trace-svg .tr-band { stroke: none; }
 
 /* With a plan, the story is Data's trend, so the 10-minute chart steps aside (it stays for Steady rides) */
-body[data-riding="true"][data-view="all"][data-plan="on"] .ride > .chart { display: none; }
+body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) ~ .chart { display: none; }
 
 /* Only Data tells the story (it leaked into Lab through Lab's own rules) */
 body:not([data-view="all"]) .story { display: none !important; }
