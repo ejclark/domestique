@@ -111,3 +111,40 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.match(m.setup, /opposite the standing leg/);
   assert.match(m.perSide, /lift the back foot/);
 });
+
+test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {
+  const m = MOVES['push-up'];
+  const off = (j) => {
+    // how far the hip sits off the straight line from the ankle to the shoulder
+    const a = j.near.ankle;
+    const d = [j.shoulder[0] - a[0], j.shoulder[1] - a[1]];
+    const h = [j.hip[0] - a[0], j.hip[1] - a[1]];
+    return (d[0] * h[1] - d[1] * h[0]) / Math.hypot(...d);
+  };
+  for (const c of ['setup', 'start', 'bottom', 'up']) assert.ok(Math.abs(off(joints(m.cards[c].pose))) < 2, `${c}: straight line`);
+  const t = joints(m.cards.start.pose);
+  assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) < 4 && t.near.wrist[1] > FLOOR - 8, 'hands on the floor under the shoulders');
+  const b = joints(m.cards.bottom.pose);
+  assert.ok(b.shoulder[1] > t.shoulder[1] + 25, 'the chest goes down');
+  assert.ok(off(joints(m.cards.mistake.pose)) > 8, 'the Don\'t card drops the hips below the line');
+});
+
+test('band moves: the band runs from the hand to its anchor, the anchor never moves, and the pull ends by the body', () => {
+  const fp = MOVES['face-pull'];
+  const br = MOVES['band-row'];
+  for (const [m, at] of [[fp, [186, 44]], [br, [130, 165]]]) {
+    for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
+      const j = joints(m.cards[c].pose);
+      const bands = m.kit(j, c).filter((p) => p.k === 'line' && p.c === 'kit');
+      assert.ok(bands.some((p) => dist(p.pts[0], j.near.wrist) < 3 && dist(p.pts[1], at) < 1), `${m.id} ${c}: band from the hand to the anchor`);
+    }
+  }
+  const pulled = joints(fp.cards.start.pose);
+  assert.ok(Math.abs(pulled.near.wrist[1] - pulled.head[1]) < 6, 'face pull ends with the hands at face height');
+  assert.ok(pulled.near.elbow[1] < pulled.shoulder[1] && pulled.near.elbow[0] < pulled.shoulder[0], 'elbows high and back');
+  const row = joints(fp.cards.mistake.pose);
+  assert.ok(row.near.elbow[1] > row.shoulder[1] + 15, 'the Don\'t card drops the elbows');
+  const seated = joints(br.cards.bottom.pose);
+  assert.ok(seated.hip[1] > FLOOR - 16, 'band row: sitting on the floor');
+  assert.ok(joints(br.cards.mistake.pose).shoulder[0] < seated.shoulder[0] - 15, 'the Don\'t card leans back');
+});

@@ -22,7 +22,7 @@ export function pullMuscle(j, name, c = 'lime') {
     // the lats and mid-back: a band down the back side of the torso
     case 'back': return [{ k: 'cap', a: add(lerp2(j.hip, j.shoulder, 0.3), mul(f, -6.5)), b: add(lerp2(j.hip, j.shoulder, 0.82), mul(f, -6.5)), w: 9, c }];
     // the back of the shoulder
-    case 'rear-delts': return [{ k: 'circle', at: add(j.shoulder, mul(f, -4)), r: 5.5, c }];
+    case 'rear-delts': return [{ k: 'circle', at: add(j.shoulder, mul(f, -7)), r: 6.5, c }];
     case 'biceps': {
       const d = unit(sub(n.elbow, j.shoulder));
       const off = mul([-d[1], d[0]], 2.2);
