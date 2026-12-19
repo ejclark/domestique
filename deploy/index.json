@@ -1,5 +1,11 @@
 [
   {
+    "sha": "735c076",
+    "at": "2026-12-19T19:54:54.877Z",
+    "run": "50532449576",
+    "note": "Draw lateral raise, curl and hammer curl technique cards; Draw reverse lunge, leg extension and leg curl technique cards. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d1a998a",
     "at": "2026-12-19T19:54:07.831Z",
     "run": "50532385492",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:16:35.467Z",
     "run": "50528629804",
     "note": "Log F-23, F-41, F-25, F-33 fixed in 33d4198; F-24 traced to the default band. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "33d4198",
-    "at": "2026-12-19T19:16:28.354Z",
-    "run": "50528544211",
-    "note": "Ask one first question on the start screen, then one setup screen. Look at screens: start, start (night), stopped, stopped (night), summary, summary (night), settings, settings (night)."
   }
 ]
