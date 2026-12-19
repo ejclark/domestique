@@ -111,3 +111,20 @@ export function icuStatus(read, here, { now, timeZone, kept, lastGood = null }) 
 
   return { state: read.ok ? 'ok' : 'error', head, rows, compare, inUse, use, curve: curveWords(good) };
 }
+
+const SHORT = { 10: '10 s', 30: '30 s', 60: '1 min', 180: '3 min', 600: '10 min', 1200: '20 min', 1800: '30 min', 3600: '1 hour' };
+
+/**
+ * Your bests from intervals.icu, for "Your power curve" (Eric, Dec 19: Garmin is the source of
+ * truth, and "Garmin curates a lot of data, we should leverage it"). Names its source and span,
+ * and says what's left out. Empty when the read holds no curve.
+ */
+export function icuBestsLine(read) {
+  const bests = read?.ok ? read.curve?.bests ?? [] : [];
+  if (!bests.length) return '';
+  const span = read.curve.window === '1y' ? 'the last year' : 'the last 6 weeks';
+  const list = bests.map((b) => `${SHORT[b.sec] ?? `${b.sec} s`} ${b.w} W`).join(' · ');
+  const n = read.rides?.strava ?? 0;
+  const left = n ? ` ${plural(n, 'ride')} that came only through Strava ${n === 1 ? "isn't" : "aren't"} included.` : '';
+  return `From intervals.icu (your Garmin and uploaded rides), best power over ${span}: ${list}.${left}`;
+}

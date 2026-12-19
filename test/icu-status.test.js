@@ -148,3 +148,13 @@ test('with a key saved, the block reads by itself when the page opens, at most o
   assert.equal(shouldAutoRead(kept, { at: NOW - 5 * 60000 }, NOW), false);
   assert.equal(shouldAutoRead(null, null, NOW), false);
 });
+
+test('"Your power curve" names intervals.icu as the source, the span, every length read, and what is left out', async () => {
+  const { icuBestsLine } = await import('../src/icu-status.js');
+  const r = read({ curve: { window: '1y', bests: [{ sec: 10, w: 520 }, { sec: 60, w: 330 }, { sec: 1200, w: 214 }, { sec: 3600, w: 178 }] }, rides: { recent: 37, strava: 20, power: 14, dupes: 6 } });
+  assert.equal(icuBestsLine(r), "From intervals.icu (your Garmin and uploaded rides), best power over the last year: 10 s 520 W · 1 min 330 W · 20 min 214 W · 1 hour 178 W. 20 rides that came only through Strava aren't included.");
+  assert.equal(icuBestsLine(read({ curve: { window: '42d', bests: [{ sec: 30, w: 400 }] }, rides: { recent: 1, strava: 1, power: 1 } })), "From intervals.icu (your Garmin and uploaded rides), best power over the last 6 weeks: 30 s 400 W. 1 ride that came only through Strava isn't included.");
+  assert.equal(icuBestsLine(read()), '');
+  assert.equal(icuBestsLine(null), '');
+  assert.equal(icuBestsLine({ ok: false, error: 'x' }), '');
+});

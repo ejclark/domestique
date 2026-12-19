@@ -8,7 +8,7 @@
  * to the event log.
  */
 import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
-import { icuStatus } from './icu-status.js';
+import { icuStatus, icuBestsLine } from './icu-status.js';
 import { stampAnchor } from './baseline.js';
 
 export const ICU_LAST = 'ride-coach:icu-last';
@@ -78,6 +78,8 @@ export function setupIcu({ coach, storage, onChange }) {
     el.undo.hidden = !undo;
     put(el.curve, s.curve?.text);
     put(el.next, s.curve?.next);
+    const curveIcu = $('curve-icu'); // "Your power curve" shows the same bests, with their source
+    if (curveIcu) put(curveIcu, icuBestsLine(last.good));
     return s;
   };
 
