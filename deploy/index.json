@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dcb053c",
+    "at": "2026-12-19T21:12:27.179Z",
+    "run": "50540262300",
+    "note": "Allow a two-step set-up as two small frames on one card. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "1a11b1c",
     "at": "2026-12-19T21:11:18.567Z",
     "run": "50540154337",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:13:11.610Z",
     "run": "50534355226",
     "note": "Log three opportunities from readiness blind round 3. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "612042c",
-    "at": "2026-12-19T20:11:55.508Z",
-    "run": "50534155464",
-    "note": "Show distance, calories and a fitness line (F-44, F-45); Log F-44 and F-45 fixed, 3 sparks and a lesson. Look at screens: summary."
   }
 ]
