@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "commit": "79c9d2f",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 2,
+    "mobile": true
+  },
+  "timeZone": "America/Chicago",
+  "about": "Phone screenshots of each task's screen state from the real app (tools/pixel-eval). One PNG per task and theme. `checks` is the task's evidence against the whole page's text, `inView` against the text on the first screen (no scrolling); both for the builder only, never shown to riders.",
+  "skipped": [],
+  "tasks": [
+    {
+      "id": "live-01",
+      "theme": "day",
+      "file": "live-01-day.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "owner",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6678
+    },
+    {
+      "id": "live-01",
+      "theme": "night",
+      "file": "live-01-night.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "owner",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6484
+    },
+    {
+      "id": "live-03",
+      "theme": "day",
+      "file": "live-03-day.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6489
+    },
+    {
+      "id": "live-03",
+      "theme": "night",
+      "file": "live-03-night.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6255
+    },
+    {
+      "id": "live-08",
+      "theme": "day",
+      "file": "live-08-day.png",
+      "state": {
+        "plan": "steady",
+        "mode": "hr",
+        "persona": "eager",
+        "at": 900,
+        "profile": "owner",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "15:00",
+      "heard": [
+        {
+          "ago": 8,
+          "text": "Heart rate over 160. Ease off."
+        }
+      ],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm Z3 Tempo target Z3 · aerobic, steady ▼ 2 bpm less 1 2 3 4 5 POWER 122 W Z2 Endurance all-day pace 1 2 3 4 5 6 7 CADENCE 87 rpm 17.9 mph est. Heart rate this ride: no Z4 or Z5 yet Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 3760
+    },
+    {
+      "id": "live-08",
+      "theme": "night",
+      "file": "live-08-night.png",
+      "state": {
+        "plan": "steady",
+        "mode": "hr",
+        "persona": "eager",
+        "at": 900,
+        "profile": "owner",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "15:00",
+      "heard": [
+        {
+          "ago": 8,
+          "text": "Heart rate over 160. Ease off."
+        }
+      ],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm Z3 Tempo target Z3 · aerobic, steady ▼ 2 bpm less 1 2 3 4 5 POWER 122 W Z2 Endurance all-day pace 1 2 3 4 5 6 7 CADENCE 87 rpm 17.9 mph est. Heart rate this ride: no Z4 or Z5 yet Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 3415
+    },
+    {
+      "id": "live-10",
+      "theme": "day",
+      "file": "live-10-day.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6489
+    },
+    {
+      "id": "live-10",
+      "theme": "night",
+      "file": "live-10-night.png",
+      "state": {
+        "plan": "vo2",
+        "mode": "power",
+        "persona": "steady",
+        "at": 700,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "11:40",
+      "heard": [],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "11:40 Focus Workout Lab POWER 225 W Z5 VO2 max target Z5 · 1:20 left ✓ on target 1 2 3 4 5 6 7 HEART RATE 189 bpm Z5 Max guide only · power zone counts above guide · follow power 1 2 3 4 5 CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 6255
+    },
+    {
+      "id": "live-11",
+      "theme": "day",
+      "file": "live-11-day.png",
+      "state": {
+        "plan": "steady",
+        "mode": "power",
+        "persona": "stopper",
+        "at": 290,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "4:50",
+      "heard": [
+        {
+          "ago": 12,
+          "text": "Stopped. The workout's on hold until you roll."
+        }
+      ],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 HEART RATE 125 bpm Z2 Endurance aerobic, all day 1 2 3 4 5 CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 2443
+    },
+    {
+      "id": "live-11",
+      "theme": "night",
+      "file": "live-11-night.png",
+      "state": {
+        "plan": "steady",
+        "mode": "power",
+        "persona": "stopper",
+        "at": 290,
+        "profile": "new",
+        "view": "focus",
+        "seed": 7
+      },
+      "ok": true,
+      "clock": "4:50",
+      "heard": [
+        {
+          "ago": 12,
+          "text": "Stopped. The workout's on hold until you roll."
+        }
+      ],
+      "checks": {
+        "ok": true,
+        "missing": []
+      },
+      "inView": {
+        "ok": true,
+        "missing": [],
+        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 HEART RATE 125 bpm Z2 Endurance aerobic, all day 1 2 3 4 5 CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold to stop"
+      },
+      "error": null,
+      "ms": 1996
+    }
+  ]
+}
