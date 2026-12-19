@@ -1,0 +1,92 @@
+{
+  "before": "ee10804eb798cec39484ef93d6f86b3e315c6c98",
+  "after": "b46acf7eebf85a4df475c7e19c5745079fc2ebb0",
+  "paths": 1,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": []
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 11668,
+    "total": 11762
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 302968,
+      "strong": 177183,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 325,
+        "x1": 747,
+        "y1": 1677
+      }
+    }
+  ],
+  "kept": [
+    "strength-day:changed"
+  ]
+}

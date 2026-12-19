@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b46acf7",
+    "at": "2026-12-19T19:56:13.765Z",
+    "run": "50532605290",
+    "note": "Style the first lift's pair label like the other pair labels. Look at screens: strength."
+  },
+  {
     "sha": "ee10804",
     "at": "2026-12-19T19:55:28.650Z",
     "run": "50532522432",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:23:25.048Z",
     "run": "50529304291",
     "note": "Log F-35, F-36, F-40, F-38, F-6, F-22 fixed in 13f6b54; 3 sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6fbb9dd",
-    "at": "2026-12-19T19:17:54.897Z",
-    "run": "50528724463",
-    "note": "Size template spaces so groups only go in full-width spaces. Look at screens: stopped (night)."
   }
 ]
