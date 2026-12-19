@@ -1,13 +1,13 @@
 {
-  "before": "52c1c02cc2976e30089bf368944eaaf0a92c43d9",
-  "after": "1f839d37a9b1388ed3285df3b9c5017c8217b84c",
-  "paths": 6,
+  "before": "ffb71b370e81fa12d01d230cd8e996774de7ebca",
+  "after": "fc1f01b507dd447680f6df0a09d021acd98870a4",
+  "paths": 5,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/engine.test.js",
+      "metrics/findings.jsonl",
       "test/strength/moves-presses.test.js"
     ]
   },
@@ -15,8 +15,8 @@
     "day"
   ],
   "ms": {
-    "screens": 21534,
-    "total": 21646
+    "screens": 18755,
+    "total": 18872
   },
   "skipped": [],
   "screens": [
@@ -76,6 +76,33 @@
     },
     {
       "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
       "theme": "day",
       "kept": false,
       "changed": 0,
