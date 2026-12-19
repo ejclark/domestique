@@ -329,3 +329,24 @@ export function ezFrontClips(cx, cy, w) {
   const h = w / 2;
   return [-1, 1].map((s) => ({ k: 'rect', x: cx + s * h * 0.9 - 2, y: cy - 6, w: 4, h: 12, rx: 1.5, c: 'kit' }));
 }
+
+/**
+ * A dumbbell drawn in front of everything (3/4 view: nudged a little down
+ * and toward the viewer), with the fist back on top of its handle. For the
+ * knee-drive and kick-up moments, where a dumbbell held on the knee would
+ * otherwise hide behind the thigh or the forearm (fix list r5). Use it in a
+ * card's extra with the hold's near dumbbell left out.
+ */
+export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' } = {}) {
+  const w = j[side].wrist;
+  const at = add(w, nudge);
+  const db = dumbbell(at, { deg, scale });
+  // a navy halo under it, so the kit-colored outline parts from the light body behind (like body()'s edged limbs)
+  const halo = db.map((p) => (p.k === 'line' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, stroke: 'bg', sw: p.sw + 3.5 }));
+  return [
+    ...halo,
+    ...db,
+    { k: 'circle', at: w, r: THICK.fist + 1.75, c: 'bg' },
+    { k: 'circle', at: w, r: THICK.fist, c: 'body' },
+  ];
+}

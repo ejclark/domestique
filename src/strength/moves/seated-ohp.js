@@ -16,8 +16,8 @@
  * muscles is empty on purpose: figure.js has no shoulder muscle, so the
  * deltoid is drawn in lime by figure-presses.js delts() on the cards.
  */
-import { dumbbell, leg, arm, blend, add } from '../figure.js';
-import { delts, lime, overShoulder, benchSeat } from '../figure-presses.js';
+import { dumbbell, leg, arm, blend, add, ghost } from '../figure.js';
+import { delts, lime, overShoulder, benchSeat, inFront, mini, feetUp } from '../figure-presses.js';
 
 const BENCH = { x0: 40, x1: 180, y: 150, incline: 85, hinge: 110, seat: 10 }; // seat at its 10° notch: hips don't slide
 const SEAT = { x0: 40, x1: 110, y: 150 };
@@ -30,8 +30,10 @@ const up = overShoulder(seated([0, 0]));
 // and the soft lockout's elbow sits a touch back (bend +1) so the head shows in front of the arm
 const top = seated(up, add(up, [4, 0]), { head: 22, arms: { near: arm(up, 1), far: arm(add(up, [4, 0]), 1) } });
 const low = seated([80, 82]);
-// frame 2 of the set-up: the near knee lifts and kicks that dumbbell to the shoulder; the other waits on the thigh
-const kickOne = seated([80, 82], [71, 116], { legs: { near: leg([60, 155], 80, 1), far: FEET.far }, arms: { near: arm([80, 82], -1), far: arm([71, 116], 1) } });
+// the kick, drawn full size (fix list r5): the near knee lifts, the dumbbell standing on it rides up and the hand
+// carries it on to the shoulder (a ghost there); the other dumbbell waits on its thigh. The kicked one is drawn in
+// front (inFront) so the raised thigh doesn't hide it.
+const kickOne = seated([62, 92], [71, 116], { legs: { near: leg([58, 146], 80, 1), far: FEET.far }, arms: { near: arm([62, 92], -1), far: arm([71, 116], 1) } });
 const thighs = (more) => seated([66, 120], [71, 116], { arms: { near: arm([66, 120], 1), far: arm([71, 116], 1) }, ...more });
 
 export default {
@@ -42,27 +44,30 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 85°, seat at 10° so your hips don\'t slide. Dumbbells on thighs; one knee at a time kicks each to your shoulder.',
+  setup: 'Back pad all the way up (85°), seat one notch up (10°). Kick one up, then the other. First time: practice at 5 lb.',
   depth: 'arms straight, the dumbbells over your shoulders',
-  up: 'press straight up to straight arms. Once the dumbbells pass your head, move your head forward a little.',
-  down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
+  up: 'press to straight arms. Once the dumbbells pass your forehead, move your head forward a little.',
+  down: 'lower to chin height or just below, forearms upright. Stop while you could still do 2-3 more good reps.',
   finish: 'Lower the dumbbells to your shoulders, then to your thighs, one at a time. Never drop them from overhead.',
-  tooHeavy: 'back arches off the pad: 2.5 lb lighter on the dial.',
+  tooHeavy: 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).',
   mistake: { fault: 'Back arches off the pad', fix: 'ribs down, glutes tight, back on pad', parts: ['back'] },
-  supports: [SEAT],
+  supports: [SEAT, ...feetUp(kickOne).slice(0, 1)],
   sources: [],
   kit: () => benchSeat(BENCH),
-  hold: (j, card) => (card === 'setup' || card === 'finish'
-    ? { near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) }
+  hold: (j, card) => (card === 'setup' ? { near: [], far: [] } // the kicked one: inFront; the waiting one hides behind the thigh
+    : card === 'finish' ? { near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) }
     : { near: held(j.near.wrist), far: held(j.far.wrist, true) }),
   cards: {
     setup: {
-      // two steps: dumbbells on the thighs, then one knee at a time kicks each to the shoulder
-      pose: thighs(),
-      frames: [
-        { pose: thighs(), say: 'Sit, dumbbells on thighs' },
-        { pose: kickOne, say: 'One knee at a time kicks each up', arrows: [{ a: [50, 106], b: [66, 82], bow: -6 }] },
-      ],
+      // full size: 2, one knee lifts and kicks that dumbbell up to the shoulder (ghost, on top so it shows);
+      // panel 1, sitting with both on the thighs. The move's scale shrinks extra toward (100, floor), so the
+      // panel's box is given in pose units that land at x 126-196, y 34-118 on the card.
+      title: 'Get in',
+      pose: kickOne,
+      cues: [{ word: '2 Knee\nkicks\nit up', part: 'knee', at: [4, 84] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 132] }],
+      arrows: [{ a: [54, 70], b: [76, 64], bow: -6, label: '', at: [0, 0] }],
+      extra: (j) => [...ghost(dumbbell([82, 78], { deg: -15, scale: 0.8 })), ...inFront(j, { scale: 0.9, nudge: [1, 0] }),
+        ...mini(thighs(), { box: { x: 130.2, y: 9.9, w: 81.4, h: 97.7 }, k: 0.5, from: [95, 137], to: [170, 84], kit: () => benchSeat(BENCH), hold: (q) => ({ near: dumbbell(q.near.wrist, { deg: 90 }), far: dumbbell(q.far.wrist, { deg: 90, faint: true }) }), n: '1', say: 'sit' })],
     },
     start: {
       pose: low,
@@ -74,7 +79,7 @@ export default {
       pose: top,
       depthAt: { x0: 84, x1: 124, y: up[1] },
       ghost: 'start',
-      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 44] }, { word: 'Head forward\na little', part: 'head', at: [112, 82] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 118] }],
+      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 44] }, { word: 'Past\nforehead:\nhead forward', part: 'head', at: [108, 76] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 118] }],
       arrows: [{ a: [36, 98], b: [36, 50], label: 'up\n1 s', at: [46, 66] }],
       extra: lime(delts),
     },

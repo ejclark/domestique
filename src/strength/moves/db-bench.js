@@ -15,7 +15,7 @@
  * card's fix is about the press path.
  */
 import { bench, dumbbell, leg, arm, blend, add, arrow, ghost } from '../figure.js';
-import { overShoulder, kneesUp, mini, feetUp } from '../figure-presses.js';
+import { overShoulder, kneesUp, mini, feetUp, inFront } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
@@ -32,7 +32,6 @@ const start = lying(top, add(top, [4, 0]));
 const tipped = (a) => [126 + 54.5 * Math.sin(a), 128 - 54.5 * Math.cos(a)];
 const DRIFT = tipped(0.44);
 const bottom = lying([100, 110], add([100, 110], DEPTH));
-const onChest = lying([108, 112], add([108, 112], DEPTH));
 // seated on the bench end, facing left, dumbbells upright on the thighs
 const seated = {
   face: -1, hip: [76, 130], lean: 10, head: 0,
@@ -41,9 +40,9 @@ const seated = {
 };
 const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) });
 // lying back with them: both knees up, the dumbbells on end on the knees, about to go to the chest
-const lieBack = kneesUp(lying([0, 0], [0, 0]), [102, 86], { ankle: [58, 116], foot: 160 });
-// the way out, step 1: dumbbells on the chest, knees drawn up to rock up with
-const rockUp = kneesUp(onChest, [108, 108], { ankle: [58, 116], foot: 160 });
+// thighs pulled up toward the chest (knee above the hip), dumbbells standing on the front of the thighs by the knees,
+// elbows tucked by the ribs: drawn in front (inFront) so the thigh and forearm don't hide them
+const lieBack = kneesUp(lying([0, 0], [0, 0]), [99, 108], { ankle: [48, 112], foot: 150, bend: -1 });
 const INSET_AT = [124, 34];
 
 export default {
@@ -52,25 +51,26 @@ export default {
   short: 'Bench press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad and seat flat (0°). Sit on the end, dumbbells on end on your thighs. Lie back; knees push them to your chest.',
+  setup: 'Back pad and seat flat. Sit, dumbbells on thighs. Lie back as your knees push them up. First time: practice at 5 lb.',
   depth: 'dumbbells beside your mid-chest, a light stretch',
-  up: 'press up to straight arms, the dumbbells right over your shoulders.',
-  finish: 'Dumbbells to your chest, knees up, rock up to sit; they land on your thighs. Never drop them out to the sides.',
-  tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter on the dial.',
+  up: 'press to straight arms over your shoulders. Stop while you could still do 2-3 more good reps.',
+  finish: 'Lower them to your chest, hold them tight, knees up, rock up to sitting; they land on your thighs. Never drop them out to the sides.',
+  tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter on the dial.', // pinned in engine.test.js
   mistake: { fault: 'Dumbbells drift over face', fix: 'finish over your shoulders, not your face', parts: ['hands'] },
-  supports: [BENCH, ...feetUp(lieBack, rockUp)],
+  supports: [BENCH, ...feetUp(lieBack)],
   sources: [],
   kit: () => bench(BENCH),
-  hold: (j, card) => (card === 'setup' ? upright(j) : pair(j)),
+  hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
   cards: {
     setup: {
       // full size: the way in is the scariest step with no spotter (fix list r4).
       // Big: 2, lying back, both knees up push the dumbbells to the chest. Panel: 1, sitting.
       title: 'Get in',
       pose: lieBack,
-      cues: [{ word: '2 Knees push\nthem up', part: 'knee', at: [106, 46] }, { word: 'Head down\non the pad', part: 'head', at: [118, 160] }],
-      arrows: [{ a: [82, 50], b: [101, 50], label: '', at: [0, 0] }],
-      extra: () => mini(seated, { box: { x: 4, y: 34, w: 76, h: 62 }, k: 0.38, from: [76, 130], to: [44, 80], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, n: '1', say: 'sit' }),
+      // panel 1 (top right, clear of the raised knees): sit with them on end on the thighs; arrow to 2, the big figure
+      cues: [{ word: '2 Lie back,\nknees up', part: 'knee', at: [6, 50] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }],
+      arrows: [{ a: [120, 70], b: [106, 80], label: '', at: [0, 0] }],
+      extra: (j) => [...inFront(j, { scale: 1, nudge: [3, 1] }), ...mini(seated, { box: { x: 122, y: 34, w: 74, h: 78 }, k: 0.44, from: [76, 130], to: [164, 86], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, n: '1', say: 'sit' })],
     },
     start: {
       pose: start,
@@ -91,12 +91,12 @@ export default {
       arrows: [{ a: [152, 104], b: [152, 56], label: 'up\n1 s', at: [160, 76] }],
     },
     finish: {
-      pose: rockUp,
+      // the way in, run backwards: the same knees-up picture (1, big), then rocked up to sit (2, panel)
+      pose: lieBack,
       title: 'Finish safely',
-      // 1 (the big figure): dumbbells on the chest, knees up; 2 (the panel): rocked up to sit, dumbbells on the thighs
-      cues: [{ word: '1 To chest,\nknees up', part: 'hands', at: [4, 50] }, { word: 'Hold them\ntight', part: 'hands', at: [118, 160] }],
-      arrows: [{ a: [88, 74], b: [114, 52], bow: -4, label: '', at: [0, 0] }],
-      extra: () => mini(seated, { box: { x: 120, y: 34, w: 76, h: 66 }, k: 0.4, from: [76, 130], to: [152, 80], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, say: 'sit up' }),
+      cues: [{ word: '1 To chest,\nknees up', part: 'knee', at: [6, 50] }, { word: 'Hold them\ntight', part: 'hands', at: [96, 164] }],
+      arrows: [{ a: [104, 76], b: [120, 62], bow: -4, label: '', at: [0, 0] }],
+      extra: (j) => [...inFront(j, { scale: 1, nudge: [3, 1] }), ...mini(seated, { box: { x: 122, y: 34, w: 74, h: 78 }, k: 0.44, from: [76, 130], to: [164, 86], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, say: 'sit up' })],
     },
     mistake: {
       // arms straight but tipped toward the head: the dumbbells end over the face
