@@ -48,8 +48,8 @@ test('zone bars key: the coached cue rounds how far to go; the other metric only
   assert.equal(state(svg({ live: { watts: 187.6, hr: 140 }, band: { power: [200, 250], hr: [150, 160] } }), 'power'), '\u25B2 12 W more');
   assert.equal(state(svg({ live: { watts: 263.5 }, band: { power: [200, 250] } }), 'power'), '\u25BC 14 W less');
   assert.equal(state(svg({ live: { watts: 250 }, band: { power: [200, 250] } }), 'power'), '\u2713 on target');
-  assert.equal(state(svg({ live: { watts: 210, hr: 140 }, band: { hr: [150, 160] } }), 'hr'), 'below guide');
-  assert.equal(state(svg({ live: { hr: 165 }, band: { hr: [150, 160] } }), 'hr'), 'above guide');
+  assert.equal(state(svg({ live: { watts: 210, hr: 140 }, band: { hr: [150, 160] } }), 'hr'), 'below guide · follow power');
+  assert.equal(state(svg({ live: { hr: 165 }, band: { hr: [150, 160] } }), 'hr'), 'above guide · follow power');
   assert.equal(state(svg({ live: { hr: 155 }, band: { hr: [150, 160] } }), 'hr'), 'in guide');
   assert.equal(state(svg({ lead: 'hr', live: { hr: 147.4 }, band: { hr: [150, 160] } }), 'hr'), '\u25B2 3 bpm more');
   assert.equal(state(svg({ live: { watts: 190 } }), 'power'), undefined); // no band, no cue

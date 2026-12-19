@@ -45,3 +45,14 @@ test('Q: Ten seconds before the step changes, am I on target now, and what comes
   view.update({ live: { watts: 240, hr: 165, rpm: 90 }, coach: { mode: 'power', anchors: { power: 220, hr: 190 }, low: 231, high: 253 }, plan, now: 1000, bars: true });
   assert.match(el.innerHTML, /class="tr-next"[^>]*>next Z1 88–121 W in 8 s</);
 });
+
+test('Q: On a power interval, heart rate is off its guide: do I need to do anything about it?', () => {
+  const st = (live) => zoneBarsSvg({ ...base, live, band: { power: [230, 255], hr: [160, 175] }, lead: 'power' }).svg.match(/class="tr-state" data-m="hr"[^>]*>([^<]*)</)?.[1];
+  // no: heart rate lags power, so the row says where it sits and points back to the coached metric
+  assert.equal(st({ watts: 150, hr: 128 }), 'below guide · follow power');
+  assert.equal(st({ watts: 245, hr: 180 }), 'above guide · follow power');
+  assert.equal(st({ watts: 245, hr: 168 }), 'in guide'); // nothing to resolve, nothing added
+  // and on a heart-rate ride, power's guide points back to heart rate
+  const hrRide = zoneBarsSvg({ ...base, live: { watts: 300, hr: 140 }, band: { power: [150, 200], hr: [135, 150] }, lead: 'hr' }).svg;
+  assert.match(hrRide, /class="tr-state" data-m="power"[^>]*>above guide · follow HR</);
+});
