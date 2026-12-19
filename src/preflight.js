@@ -91,7 +91,7 @@ const FIX = {
  *   idle: no sensor is on or on its way, so the summary offers Show me a ride
  *   start: the button's label, then after " · " what that ride gives, if it needs saying
  */
-export function readiness(states) {
+export function readiness(states, { coachBy = '', mode = 'hr' } = {}) {
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
   const missing = need.filter((k) => states[k] !== 'live');
   const live = need.length - missing.length;
@@ -103,7 +103,11 @@ export function readiness(states) {
   // One missing: the button says why and the fix, on its second line (F-41:
   // "Start without power" alone left a new rider guessing). Once the readings
   // arrive the next paint turns it into plain "Start ride".
-  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun} \u00b7 ${FIX[missing[0]](states[missing[0]])}`;
+  // The coached sensor reading and the other one missing (a strap-only rider): what the ride will coach by
+  // leads the note, then the fix (F-48: "Start without power" told a strap-only rider what was missing, not
+  // what the ride would go by). One line on the button, so it sits where the tap is.
+  const by = coachBy && states[mode] === 'live' ? `${coachBy}. ` : '';
+  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun} \u00b7 ${by}${FIX[missing[0]](states[missing[0]])}`;
   const quiet = missing.find((k) => states[k] === 'quiet');
   // Nothing on and nothing coming: a rider with no sensors to hand needs the
   // way to see a ride at all, not a count (first-run walkthrough, Dec 19).
@@ -112,6 +116,24 @@ export function readiness(states) {
   const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Show me a ride works without them' : `${live} of ${need.length} ready`;
   return { ready: false, missing, start, summary, idle };
 }
+
+/**
+ * What a ride will coach by, for the Start button: "Coaches by heart rate:
+ * 145–160 bpm" on a steady ride (the band it holds), "Coaches by heart rate"
+ * on a workout, whose steps carry their own bands. '' without a mode.
+ * @param {{mode?: 'hr'|'power', low?: number|string, high?: number|string, planned?: boolean}} o
+ */
+export function coachByLine({ mode, low, high, planned = false } = {}) {
+  if (mode !== 'hr' && mode !== 'power') return '';
+  const what = mode === 'hr' ? 'heart rate' : 'power';
+  const lo = Number(low);
+  const hi = Number(high);
+  const band = !planned && lo > 0 && hi > lo ? `: ${lo}\u2013${hi} ${mode === 'hr' ? 'bpm' : 'W'}` : '';
+  return `Coaches by ${what}${band}`;
+}
+
+/** Where start-steps.js keeps the picked workout (its PLAN_KEY); 'steady' or none is a ride with no plan. */
+export const PICKED_PLAN_KEY = 'ride-coach:plan';
 
 /** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
 const COACH_KEY = 'ride-coach:coach';
@@ -202,7 +224,10 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
       if (st[kind] === 'quiet' && last[kind] !== 'quiet' && CHECKS[kind].need) buzz('alert');
     }
     last = st;
-    const r = readiness(st);
+    const mode = $('coach-mode')?.value === 'power' ? 'power' : 'hr';
+    const pick = localStorage.getItem(PICKED_PLAN_KEY);
+    const coachBy = coachByLine({ mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: Boolean(pick) && pick !== 'steady' });
+    const r = readiness(st, { coachBy, mode });
     // Guide, don't list: only the next thing to fix shows its hint
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(kind === r.missing[0]);
     const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) };

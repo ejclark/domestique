@@ -172,7 +172,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   }
   if (hot) {
     const h = hotLine(hot);
-    items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true } : {}) });
+    items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true, urgent: h.urgent, again: h.again } : {}) });
   }
   if (active && zone === 'settling') {
     // heart rate following a new target: the rider has done their part
@@ -238,6 +238,15 @@ export function spokenFor(item, live, snap) {
 }
 
 const SAY_AGAIN_MS = 180000;
+/**
+ * An urgent act-now line (heart rate near max, the rider not yet eased) comes back this soon while it
+ * stands, so the screen never says ease off over half a minute of silence (F-49: blind riders read a 45 s
+ * gap as the coach having nothing to say; sweaty-hand S5, an urgent change is spoken). Once heart rate
+ * is falling (URGENT_FALL_BPM under where it was when last said) or power is at the easy number, the
+ * rider is doing it and the gap goes back to SAY_AGAIN_MS: a reminder, not a nag.
+ */
+export const URGENT_AGAIN_MS = 30000;
+const URGENT_FALL_BPM = 3;
 /** A line the voice held back is tried again after this: a warning needs 8 s since the last line (director.js). */
 const RETRY_MS = 10000;
 
@@ -250,7 +259,7 @@ const RETRY_MS = 10000;
  * (LESSONS: commit state only after the side effect succeeds), so a dropped
  * one is tried again 10 s later.
  * @param {ReturnType<typeof watchItems>} items
- * @param {{shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>}} mem updated here
+ * @param {{shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>, hrAt?: Record<string, number>}} mem updated here
  * @param {number} t ms
  * @param {object|null} live
  * @param {object|null} snap
@@ -259,15 +268,22 @@ const RETRY_MS = 10000;
  */
 export function spotlightSpeech(items, mem, t, live, snap, say) {
   const out = [];
+  mem.hrAt ??= {};
   for (const i of items) {
-    const again = t - (mem.saidAt[i.key] ?? -Infinity) >= SAY_AGAIN_MS;
+    const standing = mem.shown.has(i.key);
+    // urgent and not easing: heart rate no lower than when it was last said
+    const easing = Number.isFinite(live?.hr) && live.hr <= (mem.hrAt[i.key] ?? Infinity) - URGENT_FALL_BPM;
+    const gap = i.urgent && standing && !easing ? URGENT_AGAIN_MS : SAY_AGAIN_MS;
+    const again = t - (mem.saidAt[i.key] ?? -Infinity) >= gap;
     const repeat = i.key === 'near-max' && i.act;
-    if (!again || (mem.shown.has(i.key) && !repeat) || t - (mem.triedAt[i.key] ?? -Infinity) < RETRY_MS) continue;
-    const words = spokenFor(i, live, snap);
+    if (!again || (standing && !repeat) || t - (mem.triedAt[i.key] ?? -Infinity) < RETRY_MS) continue;
+    // a repeat while the line has stood all along is the short form; a fresh one says it whole
+    const words = standing && i.again ? i.again : spokenFor(i, live, snap);
     if (words) mem.triedAt[i.key] = t;
     if (words && say(words, i.act ? 'warn' : 'info')) {
       out.push(words);
       mem.saidAt[i.key] = t;
+      if (Number.isFinite(live?.hr)) mem.hrAt[i.key] = live.hr;
     }
   }
   mem.shown = new Set(items.filter((i) => !i.act || mem.saidAt[i.key] !== undefined).map((i) => i.key));
@@ -275,7 +291,7 @@ export function spotlightSpeech(items, mem, t, live, snap, say) {
 }
 
 /** A fresh memory for spotlightSpeech. */
-export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {} });
+export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {} });
 
 let lit = [];
 let lastTop = null;

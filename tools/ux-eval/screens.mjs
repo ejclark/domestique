@@ -186,7 +186,8 @@ export function liveScreen(o) {
     const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
     const out = [
       `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: ${dots}`,
-      `[Workout panel] ${txt('plan-step')}   ${txt('plan-do')}   ${txt('plan-left')}`,
+      // the plan's own target, small under the do line while heart rate near max puts it on hold (F-46)
+      `[Workout panel] ${txt('plan-step')}   ${txt('plan-do')}   ${txt('plan-left')}${txt('plan-was') ? `\n  (small, under it) ${txt('plan-was')}` : ''}`,
       `Watch: ${watch}`,
       txt('plan-next') && `Next: ${txt('plan-next')}`,
       txt('level-chip') && `Plan note: ${txt('level-chip')}`,
@@ -341,7 +342,9 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
     const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value} — ${v.hint}]`;
   });
-  const ready = preflight.readiness(states);
+  // the Start button says what the ride will coach by, as preflight.js paint does from Settings (F-48)
+  const coachBy = preflight.coachByLine ? preflight.coachByLine({ mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
+  const ready = preflight.readiness(states, { coachBy, mode: 'hr' });
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
   const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
   const feel = (pl) => (steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');

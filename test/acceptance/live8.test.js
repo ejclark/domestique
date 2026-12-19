@@ -29,10 +29,12 @@ test('F-35: near max, every surface says ease to about 150 W and none shows the 
   assert.match(line(screen, 'Watch:'), /near your max 190: ease to about 150 W$/);
   assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n174 W ▼ ease to 150 W/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
-  for (const stale of [/190–210/, /target Z4/, /Hold 190/, /W more/, /▲/, /follow power/]) assert.doesNotMatch(screen, stale);
+  // F-46: the band shows once, small and on hold, never as what to ride
+  const rest = screen.replace(/.*Planned 190–210 W, on hold.*/, '');
+  for (const stale of [/190–210/, /target Z4/, /Hold 190/, /W more/, /▲/, /follow power/]) assert.doesNotMatch(rest, stale);
   // the voice says the number too, the same words as the watch line
   const { heard } = liveScreen({ plan: 'threshold', at: 1020, persona: 'fader' });
-  assert.ok(heard.some((h) => /^"Heart rate 189, near your max of 190\. Ease to about 150 watts\."/.test(h)), heard.join(' | '));
+  assert.ok(heard.some((h) => /^"Heart rate 189, (near your max of 190|still near your max)\. Ease to about 150 watts\."/.test(h)), heard.join(' | '));
 });
 
 test('F-35: the easy number comes from zone 2 of FTP; once there, hold it while heart rate catches up', () => {
@@ -61,7 +63,7 @@ test('F-35: coached by heart rate, the heart-rate row eases to the power number 
   const { screen } = liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader' });
   assert.match(main(screen), /HEART RATE near max: ease off\nnow Z4 Threshold · 0:30 left\n183 bpm ▼ ease to 150 W/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
-  assert.doesNotMatch(screen, /follow HR|168–183|target Z4/);
+  assert.doesNotMatch(screen.replace(/.*Planned 168–183 bpm, on hold.*/, ''), /follow HR|168–183|target Z4/);
 });
 
 // F-36 (ho-09) "Power dropped out and my heart rate is near max. What do I do?"

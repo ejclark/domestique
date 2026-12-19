@@ -125,6 +125,23 @@ export function hotDoLine(hot) {
 }
 
 /**
+ * The plan's own target under the near-max do line, small and muted, so the
+ * rider still sees what the block was meant to be while heart rate comes
+ * first (F-46: blind riders on "Ease to about 150 W" alone guessed the
+ * interval's range). "Planned 190–210 W, on hold": the coach goes back to it
+ * once heart rate drops (heart-guard.js hotHeart clears). '' with no plan
+ * step or no near-max ease, and for a rest, whose ceiling is already easy.
+ * @param {{kind: string}|null|undefined} hot coach.hot
+ * @param {{kind: string}|null|undefined} step the plan step now
+ * @param {{mode: 'hr'|'power', low: number, high: number}} coach the step's band, in the coached unit
+ * @returns {string}
+ */
+export function plannedLine(hot, step, coach) {
+  if (hot?.kind !== 'ease' || !step || step.kind === 'rest') return '';
+  return `Planned ${coach.low}\u2013${coach.high} ${unitOf(coach.mode)}, on hold`;
+}
+
+/**
  * The next line while the coached sensor is lost, in what the rider rides by
  * now: watts when power is the fallback, else the step's feel, so no stale
  * bpm (or watts) target sits under the fallback (ho-08).
@@ -212,6 +229,7 @@ export function renderInstructions(coach, plan, lost = null) {
     set('plan-step', plan?.done ? 'Workout done' : 'Steady ride');
     set('plan-do', hotDoLine(coach.hot) ?? (lost && !plan?.done ? lostDoLine(lost) : doLine('steady', coach.mode, coach.low, coach.high)));
     set('plan-left', '');
+    set('plan-was', '');
     set('plan-next', plan?.done ? 'Ride easy as long as you like' : '');
     panel.style.setProperty('--p', '0');
     return;
@@ -223,6 +241,7 @@ export function renderInstructions(coach, plan, lost = null) {
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
   set('plan-do', hotDoLine(coach.hot) ?? (lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step)));
+  set('plan-was', plannedLine(coach.hot, step, coach));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
   set('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));

@@ -96,7 +96,10 @@ test('F-21: heart rate near max on a threshold block: every surface says ease of
   assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n\d+ W ▼ ease to 150 W/);
   assert.match(main(screen), /189 bpm near your max/);
   assert.match(screen, /\[Effort control\] −1% {3}heart rate near max: ease to 150 W/);
-  assert.doesNotMatch(screen, /follow power|▲|All clear|Hold 190–210 W|190–210|target Z4|W more/);
+  // F-46: the plan's band shows once, small and on hold ("Planned 190–210 W, on hold"), never as what to ride
+  assert.match(screen, /\(small, under it\) Planned 190–210 W, on hold/);
+  const rest = screen.replace(/.*Planned 190–210 W, on hold.*/, '');
+  assert.doesNotMatch(rest, /follow power|▲|All clear|Hold 190–210 W|190–210|target Z4|W more/);
   assert.doesNotMatch(said(heard), /Push above/);
 });
 
@@ -141,8 +144,10 @@ test('F-3: an hour near max on a steady ride that started high: flagged without 
     }
   }
   assert.ok(!lines.some((l) => /Push above/.test(l)), 'never asked to push');
+  // whole the first time, then the short repeat (F-49); already at the easy number, so every 3 minutes, not sooner
   const ease = lines.filter((l) => l === 'Heart rate 186, near your max of 190. Stay under 150 watts and let it come down.');
-  assert.equal(ease.length, 20, 'said at the start and every 3 minutes of the hour');
+  const again = lines.filter((l) => l === 'Heart rate 186, still near your max. Stay under 150 watts and let it come down.');
+  assert.deepEqual([ease.length, again.length], [1, 19], 'said at the start and every 3 minutes of the hour');
 });
 
 // The judgment both readers share: which steps count as steady.

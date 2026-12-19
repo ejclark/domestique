@@ -142,7 +142,8 @@ export function zoneLine({ now, target, tail, clockTail = true }) {
 /**
  * @param {{live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
- *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null}} d
+ *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null, inBandMs?: number|null}} d
+ *   inBandMs: time in the coached band so far (coach.totals), led with on a heart-rate ride (F-47)
  *   leftMs: time left in the workout step, for the coached row's countdown words
  * @param {string[]} [d.lost] sensors gone quiet (sensors.js SensorWatch)
  * @param {{by: 'power'|'hr'|'feel', detail: string}|null} [d.fallback] what to ride by while the coached sensor is lost
@@ -150,7 +151,7 @@ export function zoneLine({ now, target, tail, clockTail = true }) {
  * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
  * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -326,7 +327,15 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const head = byHr ? 'Heart rate this ride' : 'This ride';
     // stopped: the story gives way to what a stop holds; the ride bar's clock is elapsed time and runs on,
     // the workout and moving time wait (metrics.js), so it says both (live-11)
-    const line = held ? 'Stopped: workout waits, ride clock runs' : hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : (byHr ? `${head}: no Z4 or Z5 yet` : `${head}: no time in Z4 or harder yet`);
+    const zones = hard.length ? `${head}: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : (byHr ? `${head}: no Z4 or Z5 yet` : `${head}: no time in Z4 or harder yet`);
+    // by heart rate the band is the goal, so its time leads, in the words the voice uses ("12 minutes in
+    // band so far", coach.js statusLine) and named as the band's: zone minutes alone read as the answer
+    // to "how long in my band" (F-47). The zones follow only when both fit the row.
+    // (not while the strap is lost: the band can't be read, so nothing on screen may read "in your band", F-1)
+    const inBand = byHr && Number.isFinite(inBandMs) && !lost.includes('hr') ? `Time in your band: ${mins(inBandMs)}` : '';
+    const zonesShort = hard.length ? `HR ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : '';
+    const both = inBand && zonesShort ? `${inBand} · ${zonesShort}` : inBand;
+    const line = held ? 'Stopped: workout waits, ride clock runs' : inBand ? (textW(both, 17) <= X1 - X0 ? both : inBand) : zones;
     parts.push(`<text class="tr-mean zb-story" x="${X0}" y="296" font-size="17">${line}</text>`);
   }
   if (drifting) said.push(driftLine(drift));

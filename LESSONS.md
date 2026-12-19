@@ -133,3 +133,12 @@ The short-day switch said "25-minute version" (the cut-off constant) while the p
 
 ## A test that reads a screen by line number (Dec 19, W6, F-45)
 The fitness line above past rides broke a screens test that compared `split('\n')[2]`, the first ride only by position. Rule: find a screen line by what it is (the first `[button:`), not by its index, so a new line on top doesn't fail an unrelated check.
+
+## Said at the start, silent by the minute (Dec 19, live9, F-49)
+The near-max "ease to about 150 W" line was spoken when it appeared, then again only every 3 minutes, so a rider who hadn't eased sat under an amber act-now screen with nothing heard for minutes; blind riders read the 45 s window as "nothing to do". Rule: an act-now line the rider hasn't acted on comes back inside the window a glancing rider remembers (30 s here), in a shorter form, and backs off to a reminder the moment the readings show they are acting (power at the number, heart rate falling).
+
+## A killed mutation run leaves its mutant behind (Dec 19, live9)
+`tools/mutate/run.mjs` edits the source file in place and restores it at the end; two runs I stopped with `timeout` left a flipped comparison in preflight.js and spotlight.js, and the full suite still passed with the preflight one (sensor row tone for "off" is untested). I found them only by reading the whole diff before committing. Rule: never wrap the mutation tool in `timeout`; give it the time it needs, and read `git diff` line by line before every commit after one ran.
+
+## A truer simulated heart re-keys five tasks (Dec 19, live9, P-33, not changed)
+The replay rider's heart rate is 95 + 0.42 W plus drift up to 18 bpm (25 for the fader) over 20 minutes, so the steady persona reads 181 forty seconds into a 200 W threshold block on a 190 max (threshold 173). A model anchored on the owner's numbers (63 + 0.55 W, 173 bpm at 200 W FTP, drift about 6 bpm an hour) failed 20 tests and dropped evidence to 26 of 30: live-06 and live-12 lose near max, live-08 and live-09 lose their drift, live-10's zone moves. Two more gaps feed it: replay.mjs gives the coach no threshold heart rate (near max is then 171, under the rider's own threshold), and `askedWatts` ignores "Ease to about N watts", so no persona ever eases. Since F-49 the unheeded near-max line repeats every 30 s, which shows as threshold talk 3.7% to 9.7% in the replay. Rule: a rider model fix is a re-key push of its own: new task states written with their keys before riders see them (held-out style), not a side change in a voice or screen fix.

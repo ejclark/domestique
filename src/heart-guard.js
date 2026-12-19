@@ -108,7 +108,9 @@ export function hotHeart({ hr, anchors, effort = 'steady', watts = null }) {
  * (F-35); the others say why it's fine and what to expect, so a hard
  * interval never reads "All clear".
  * @param {NonNullable<ReturnType<typeof hotHeart>>} h
- * @returns {{text: string, tone: 'warn'|'calm', act?: boolean, say: string}}
+ * @returns {{text: string, tone: 'warn'|'calm', act?: boolean, urgent?: boolean, say: string, again?: string}}
+ *   urgent: an act-now line the rider hasn't acted on yet (power still over the easy number, or no power
+ *   to tell); again: the words for a repeat while the line stands
  */
 export function hotLine(h) {
   const near = `${h.over ? 'over' : 'near'} your max ${h.max}`;
@@ -128,5 +130,15 @@ export function hotLine(h) {
     };
   }
   const to = h.to ?? easeTarget();
-  return { text: `Heart rate ${h.hr}, ${near}: ${to.screen}`, tone: 'warn', act: true, say: `Heart rate ${h.hr}, ${nearSaid}. ${to.say[0].toUpperCase()}${to.say.slice(1)}.` };
+  const act = `${to.say[0].toUpperCase()}${to.say.slice(1)}.`;
+  // again: the shorter line for a repeat while it stands (spotlight.js spotlightSpeech), the words the
+  // status line uses (coach.js statusLine); urgent: not yet eased, so the voice comes back sooner (F-49)
+  return {
+    text: `Heart rate ${h.hr}, ${near}: ${to.screen}`,
+    tone: 'warn',
+    act: true,
+    urgent: !to.eased,
+    say: `Heart rate ${h.hr}, ${nearSaid}. ${act}`,
+    again: `Heart rate ${h.hr}, still ${h.over ? 'over' : 'near'} your max. ${act}`,
+  };
 }

@@ -32,7 +32,7 @@ import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const PLAN_KEY = 'ride-coach:plan';
+export const PLAN_KEY = 'ride-coach:plan';
 /** The answer a rider gave to the first question, kept so it's asked once. */
 export const ENTRY_KEY = 'domestique:entry';
 const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => `ride-coach:device:${k}`); // sensor-ui.js deviceKey
