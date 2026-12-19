@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "9503421",
+  "commit": "0a9589d",
   "viewport": {
     "width": 412,
     "height": 915,
@@ -34,10 +34,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 8654
+      "ms": 6890
     },
     {
       "id": "live-01",
@@ -62,10 +62,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 9043
+      "ms": 7105
     },
     {
       "id": "live-03",
@@ -90,10 +90,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 8278
+      "ms": 7605
     },
     {
       "id": "live-03",
@@ -118,10 +118,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 8086
+      "ms": 7396
     },
     {
       "id": "live-08",
@@ -134,14 +134,21 @@
         "at": 900,
         "profile": "owner",
         "view": "focus",
-        "seed": 7
+        "seed": 7,
+        "heart": {
+          "driftPct": 36
+        }
       },
       "ok": true,
       "clock": "15:00",
       "heard": [
         {
-          "ago": 8,
+          "ago": 44,
           "text": "Heart rate over 160. Drop a gear."
+        },
+        {
+          "ago": 0,
+          "text": "Heart rate 162. 152 watts. Cadence 87. 19 miles an hour. 8 minutes in band so far."
         }
       ],
       "checks": {
@@ -151,10 +158,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm above target: ease off now Z3 Tempo · target Z3 ▼ 2 bpm less 1 2 3 4 5 POWER 122 W all-day pace CADENCE 87 rpm 17.9 mph est. Time in your band: 8 min Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm above target: ease off now Z3 Tempo · target Z3 ▼ 2 bpm less 1 2 3 4 5 Heart rate zones 1 to 5: you're in zone 3 POWER 152 W tempo, steady CADENCE 87 rpm 19.2 mph est. Time in your band: 8 min Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 5769
+      "ms": 4734
     },
     {
       "id": "live-08",
@@ -167,14 +174,21 @@
         "at": 900,
         "profile": "owner",
         "view": "focus",
-        "seed": 7
+        "seed": 7,
+        "heart": {
+          "driftPct": 36
+        }
       },
       "ok": true,
       "clock": "15:00",
       "heard": [
         {
-          "ago": 8,
+          "ago": 44,
           "text": "Heart rate over 160. Drop a gear."
+        },
+        {
+          "ago": 0,
+          "text": "Heart rate 162. 152 watts. Cadence 87. 19 miles an hour. 8 minutes in band so far."
         }
       ],
       "checks": {
@@ -184,10 +198,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm above target: ease off now Z3 Tempo · target Z3 ▼ 2 bpm less 1 2 3 4 5 POWER 122 W all-day pace CADENCE 87 rpm 17.9 mph est. Time in your band: 8 min Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "15:00 Focus Workout Lab HEART RATE 162 bpm above target: ease off now Z3 Tempo · target Z3 ▼ 2 bpm less 1 2 3 4 5 Heart rate zones 1 to 5: you're in zone 3 POWER 152 W tempo, steady CADENCE 87 rpm 19.2 mph est. Time in your band: 8 min Steady ride Hold 145–160 bpm −2 bpm 145–160 bpm +2 bpm Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 5741
+      "ms": 4859
     },
     {
       "id": "live-10",
@@ -212,10 +226,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 8278
+      "ms": 7605
     },
     {
       "id": "live-10",
@@ -240,10 +254,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 HEART RATE 189 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "11:40 Focus Workout Lab POWER 225 W on target: hold it now Z5 · target Z5 · 1:20 left 1 2 3 4 5 6 7 Power zones 1 to 7: you're in zone 5 HEART RATE 188 bpm very hard, near max normal in hard efforts CADENCE 98 rpm 21.9 mph est. This ride: Z5 2 min Interval 1 of 5 Hold 212–240 W 1:20 Rest · 3 min under 110 W −2 W 212–240 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 8086
+      "ms": 7396
     },
     {
       "id": "live-11",
@@ -273,10 +287,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 HEART RATE 125 bpm aerobic, all day CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 Power zones 1 to 7 HEART RATE 107 bpm easy CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 4263
+      "ms": 3487
     },
     {
       "id": "live-11",
@@ -306,10 +320,10 @@
       "inView": {
         "ok": true,
         "missing": [],
-        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 HEART RATE 125 bpm aerobic, all day CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
+        "text": "4:50 Focus Workout Lab POWER 0 W On hold · roll to resume 1 2 3 4 5 6 7 Power zones 1 to 7 HEART RATE 107 bpm easy CADENCE no cadence reading 0.0 mph est. Stopped: workout waits, ride clock runs Steady ride Hold 140–170 W −2 W 140–170 W +2 W Lap Pause Hold 1 second to stop Your ride so far is saved"
       },
       "error": null,
-      "ms": 3244
+      "ms": 3025
     }
   ]
 }
