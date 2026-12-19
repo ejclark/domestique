@@ -1,12 +1,13 @@
 {
-  "before": "2cb0e348bbba9b759f16feb57a1a1c3f6b96dca1",
-  "after": "fb2426e90662d8d71c919b7553c2df8d1b80887e",
-  "paths": 4,
+  "before": "60e79175e3483915bbf28d73020fe74890d4917c",
+  "after": "c9c1445b47e208cecc1c038bd3ef3c59c7c7925c",
+  "paths": 5,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      "metrics/reviews.jsonl",
       "test/strength/moves-legs.test.js"
     ]
   },
@@ -14,8 +15,8 @@
     "day"
   ],
   "ms": {
-    "screens": 9523,
-    "total": 9635
+    "screens": 24565,
+    "total": 24662
   },
   "skipped": [],
   "screens": [
@@ -49,16 +50,11 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": true,
-      "changed": 599,
-      "strong": 317,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 891,
-        "y0": 1315,
-        "x1": 926,
-        "y1": 1343
-      }
+      "box": null
     },
     {
       "screen": "summary",
@@ -73,13 +69,50 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
+      "changed": 4311,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 33,
+        "y0": 1205,
+        "x1": 972,
+        "y1": 3131
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 11827,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 43,
+        "y0": 84,
+        "x1": 993,
+        "y1": 2388
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
       "changed": 0,
       "strong": 0,
       "dh": 0,
       "box": null
     },
     {
-      "screen": "strength",
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -88,7 +121,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "stopped-day:changed"
-  ]
+  "kept": []
 }
