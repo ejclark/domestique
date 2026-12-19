@@ -66,7 +66,7 @@ test('zones run through the story: chart stripes, zone chips, target named by zo
   for (let i = 0; i < 20; i++) log.add(0, { watts: 225, hr: 172 }, [212, 240], 'work', i * 1000);
   const html = storyHtml(storyRows(plan, log, 200, 190, { watts: 226, hr: 172 }), 200, 190);
   assert.match(html, /class="zs"/); // zone stripes behind the chart
-  assert.match(html, /class="st-z" data-z="5">Z5</); // your power's zone beside the number
+  assert.match(html, /class="st-z" data-m="power" data-z="5">Z5</); // your power's zone beside the number
   assert.match(html, /target Z5 VO2 max/); // the step's target named by its zone
   assert.match(html, /% of it in Z5/); // time in the target zone
 });

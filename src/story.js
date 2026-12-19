@@ -163,7 +163,7 @@ export function rideSvg(rows, ftp, maxHr) {
   if (maxHr) parts.push(zoneStripes('hr', maxHr, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], hy, 0, CW, zoneOf('hr', live.hr, maxHr)?.i ?? -1));
   parts.push(`<line class="sl-ftp" x1="0" x2="${CW}" y1="${f(py(ftp))}" y2="${f(py(ftp))}"/>`);
   const segs = (key, y, lane) => rows.filter((r) => r[key]).map((r) => ({
-    x0: x(r.t0), x1: x(r.t0 + r.ms), top: y(r[key][1]), bottom: r.kind === 'rest' ? lane[1] : Math.max(y(r[key][1]) + 2, y(r[key][0])),
+    x0: x(r.t0), x1: x(r.t0 + r.ms), top: y(r[key][1]), bottom: Math.max(y(r[key][1]) + 2, y(r[key][0])), // a rest shows its own band too, so the shape flows
   }));
   parts.push(`<path class="sl-box" data-m="power" d="${corridorPath(segs('band', py, P), 4)}"/>`);
   if (maxHr) parts.push(`<path class="sl-box" data-m="hr" d="${corridorPath(segs('hrBand', hy, HRL), 4)}"/>`);
@@ -193,7 +193,7 @@ export function rideSvg(rows, ftp, maxHr) {
 export function storyHtml(rows, ftp, maxHr = 0) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
-    return z ? `<span class="st-z" data-z="${z.i + 1}">${z.key}</span>` : '';
+    return z ? `<span class="st-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
   };
   const row = (r) => {
     const moved = r.kind === 'work' && Math.round((r.lift - 1) * 100);

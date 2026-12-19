@@ -26,8 +26,8 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 /* The ride chart: zones behind, the workout as a corridor, your lines through it */
 .st-ride { display: block; width: 100%; height: 150px; margin: 2px 0 4px; }
 .sl-box { stroke: none; }
-.sl-box[data-m="power"] { fill: color-mix(in srgb, #ffffff 30%, transparent); }
-.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ffffff 24%, transparent); }
+.sl-box[data-m="power"] { fill: color-mix(in srgb, #ffffff 26%, transparent); }
+.sl-box[data-m="hr"] { fill: color-mix(in srgb, #ffffff 20%, transparent); }
 .sl-ftp { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sl-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .sl-line[data-m="power"] { stroke: #a78bfa; }
@@ -76,7 +76,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-zone-k { width: 18px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #3b82f6, #3ddc84, #ffb020, #ff6a3d, #ff4d6d); }
 
 /* Day */
-:root[data-theme="day"] .sl-box { fill: color-mix(in srgb, #000000 16%, transparent); }
+:root[data-theme="day"] .sl-box { fill: color-mix(in srgb, #0a1428 11%, transparent); }
 :root[data-theme="day"] .sl-line[data-m="power"] { stroke: #6d28d9; }
 :root[data-theme="day"] .sl-line[data-m="hr"] { stroke: #b3123a; }
 :root[data-theme="day"] .sl-lname[data-m="power"] { fill: #6d28d9; }
