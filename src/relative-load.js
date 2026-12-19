@@ -52,3 +52,9 @@ export function relativeText(r) {
   if (!r) return '';
   return `For you, ${VERDICT[r.kind]}: ${r.ratio.toFixed(1)} times your daily average load over the last ${r.days} days (${r.perDay}). Friel puts ${RANGE[r.kind]}.`;
 }
+
+/** The collapsed part's line: what the ratio at the top means, without repeating it. @param {ReturnType<typeof relativeLoad>} r */
+export function relativeWhy(r) {
+  if (!r) return '';
+  return `For you, ${VERDICT[r.kind]}. Friel puts ${RANGE[r.kind]} your daily average; yours over the last ${r.days} days is ${r.perDay}.`;
+}

@@ -16,7 +16,7 @@ test('Q: I rode 90 minutes at 174 bpm with no power meter (threshold 173). What 
   assert.equal(s.tss, null); // no power, no power load
   assert.deepEqual(s.hrLoad, { value: 150, from: 'hr' });
   const html = summaryHtml(s);
-  assert.match(html, /Load 150<\/b> from heart rate/);
+  assert.match(html, /load 150 from heart rate/);
   // and the answer key's catch: over an hour at threshold can't be, so the threshold may be set low (Friel)
   assert.match(html, /threshold heart rate may be set low/);
 });
@@ -52,7 +52,7 @@ test('Q: After two rides, can I find both, newest first, and reopen the first on
   assert.ok(list[0].id > list[1].id); // newest first
   assert.match(listLine(list[1], 'America/Chicago'), /^Tue, Dec 22 · 60 minutes, mostly Z3 · 60:00 · Load 64 · Endurance ride$/);
   const first = await h.get(list[1].id);
-  assert.match(summaryHtml(first.sum), /Load 64/);
+  assert.match(summaryHtml(first.sum), /load 64/);
   assert.equal((await h.get(12345)), null);
 });
 
@@ -173,7 +173,8 @@ test('Q: I rode 30 minutes with only my heart rate strap. Does it count my movin
   assert.equal(p.snapshot().movingMs, 0);
 });
 
-test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, and does it say why not?', () => {
+test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, and does it say why not?', async () => {
+  const { summaryParts } = await import('../src/summary.js');
   // TrainingPeaks: threshold is about the most you can hold for an hour, so 90 min at or over it says it is set low
   const s = rideSummary({ samples: ride(5400, { hr: 174, watts: 190 }), np: 190, movingMs: 5400000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.equal(s.trust[0].kind, 'lthr');
@@ -181,6 +182,7 @@ test('Q: After my usual 90 minutes at 173 to 175 bpm, can I trust the numbers, a
   assert.match(html, /Can you trust these numbers\?/);
   assert.match(html, /at or above your threshold heart rate \(173\) for 90:00/);
   assert.equal(html.match(/threshold heart rate may be set low/g).length, 1); // said once, not twice
+  assert.match(summaryParts(s).top, /Check the numbers:<\/b> You rode at or above your threshold heart rate/); // and at the top
 });
 
 test('Q: My strap cut out for two minutes and the pedals threw a spike. Does the summary tell me, worst first, and only three lines?', () => {
@@ -212,7 +214,8 @@ test('Q: What did tonight\u2019s ride train, in one line, from the zones I rode?
   const thr = [...ride(600, { watts: 140 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(300, { watts: 120 })];
   const s = rideSummary({ samples: thr, np: 180, movingMs: thr.length * 1000, ftp: 200, maxHr: 190 });
   assert.equal(s.trained.level, 4);
-  assert.match(summaryHtml(s), /Trained: threshold, with 24 min in Z4 \(Coggan: the 10 to 30 minute blocks\)\./);
+  assert.match(summaryHtml(s), /Trained: threshold, 24 min in Z4\./); // at the top, short
+  assert.match(summaryHtml(s), /Why threshold: Coggan's level 4, the 10 to 30 minute blocks\./); // the source, one tap down
   // a few seconds over the top don't steal the headline from 40 minutes at threshold
   assert.equal(trainedLine([0, 0, 0, 2400, 0, 35, 0]).level, 4);
   // 5 x 3 min in Z5: VO2 max
@@ -328,7 +331,7 @@ test('Q: Do my power load and heart-rate load agree, and if not, which do I go b
   let s = sum(ride(3600, { watts: 180, hr: 165 }), 180);
   assert.equal(s.tss, 81);
   assert.deepEqual(s.loadCheck, { hr: 80, kind: 'agree' });
-  assert.match(summaryHtml(s), /Load 81<\/b>[\s\S]*class="sm-trust"[\s\S]*Heart rate load agrees with power: 80\./);
+  assert.match(summaryHtml(s), /load 81[\s\S]*class="sm-trust"[\s\S]*Heart rate load agrees with power: 80\./);
   // steady 150 W (load 56) at 140 bpm (zone 1, 30 an hour): one anchor is off
   s = sum(ride(3600, { watts: 150, hr: 140 }), 150);
   assert.equal(s.loadCheck.kind, 'hr-low');
@@ -402,7 +405,9 @@ test('Q: Does each ride get a short title that says what it was, built from the 
   // a free ride with a set of hard efforts is named for them
   const free = build(freeRide(0, 200));
   assert.equal(free.title, '6 hard efforts, mostly Z5');
-  assert.match(summaryHtml(free), /<p class="sm-title">6 hard efforts, mostly Z5<\/p>/);
+  const { rideHeading } = await import('../src/summary.js');
+  assert.equal(rideHeading(free, 'Last ride'), '6 hard efforts, mostly Z5'); // the summary's heading, not one more line
+  assert.equal(rideHeading({ title: null }, 'Last ride'), 'Last ride');
   // a workout keeps its own name
   assert.equal(build(freeRide(0, 200), { free: false, planName: '3 × 8 min threshold' }).title, '3 × 8 min threshold');
   // a steady ride says how long it held steady and in which heart-rate zone
@@ -477,7 +482,8 @@ test('Q: Was today hard for me, compared with my own riding lately?', async () =
   const s = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: avg });
   assert.equal(s.tss, 74);
   assert.equal(s.relative.kind, 'beyond');
-  assert.match(summaryHtml(s), /For you, more than a hard ride: 2\.5 times your daily average load over the last 42 days \(30\)\. Friel puts a hard one at 1\.5 to 2 times\./);
+  assert.match(summaryHtml(s), /load 74 · 2\.5 times your daily average/); // the ratio at the top
+  assert.match(summaryHtml(s), /For you, more than a hard ride\. Friel puts a hard one at 1\.5 to 2 times your daily average; yours over the last 42 days is 30\./); // its meaning below
   // the same ride for a rider averaging 60 a day is only a moderate one for them
   const fitter = rideSummary({ samples: ride(5400, { watts: 140, hr: 150 }), np: 140, movingMs: 5400000, ftp: 200, maxHr: 190, recent: { perDay: 60, days: 42 } });
   assert.equal(fitter.relative.kind, 'moderate');
@@ -499,16 +505,17 @@ test('Q: From the top of the summary, can I tell at a glance if it was hard, pro
     const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 } });
     const html = summaryHtml(s);
     const at = (re) => html.search(re);
-    // the order answers the question: what it was, how hard (against you too), what it trained, the load, then whether to trust it
-    const order = [/class="sm-title"/, /class="sm-head"/, /class="sm-relative"/, /class="sm-trained"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
+    // the order answers the question: how hard (against you too), what it trained, how the efforts went, whether to trust it;
+    // then, collapsed: what that means, the load's scale, the full accuracy list, the numbers
+    const order = [/class="sm-head"/, /class="sm-trained"/, /class="sm-efforts1"/, /class="sm-trust1"/, /class="sm-relative"/, /class="sm-trained-why"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
     const where = order.map(at);
     assert.ok(where.every((p) => p >= 0), `missing a block: ${where}`);
     assert.deepEqual([...where].sort((a, b) => a - b), where);
     // no fixed-scale word that argues with "hard"
     assert.doesNotMatch(html, /\blow:|\bmedium:|\bhigh:/);
-    assert.match(html, /Load 126<\/b> \(an hour at FTP is 100\) · most riders recover by tomorrow/);
-    // the comparison with your own riding is one short line
-    assert.match(html, /<p class="sm-relative">For you, more than a hard ride: 2\.3 times your daily average load over the last 42 days \(55\)\. Friel puts a hard one at 1\.5 to 2 times\.<\/p>/);
+    assert.match(html, /An hour at FTP scores 100 · most riders recover by tomorrow/);
+    // the comparison with your own riding: the ratio at the top, its meaning below
+    assert.match(html, /<p class="sm-relative">For you, more than a hard ride\. Friel puts a hard one at 1\.5 to 2 times your daily average; yours over the last 42 days is 55\.<\/p>/);
     // the heart-rate cross-check sits with the other accuracy lines, and lag is explained once
     assert.ok(at(/Heart rate load says/) > at(/class="sm-trust"/));
     assert.equal((html.match(/lags/g) ?? []).length, 1);
@@ -583,7 +590,7 @@ test('Q: I did this workout before. Did I beat last time, interval by interval?'
   const s = rideSummary({ samples: ride(1800, { watts: 200, hr: 150 }), np: 200, movingMs: 1800000, ftp: 200, maxHr: 190, free: false, planName: '3 × 8 min threshold', lastRun: lastTime({ plan: '3 × 8 min threshold', intervals: [205, 204, 202] }, past) });
   const html = summaryHtml(s);
   assert.match(html, /<p class="sm-last">Last time on this workout \(.+\): 200, 199, 197 W\. Today: 205, 204, 202 W, 5 W more on average\.<\/p>/);
-  assert.ok(html.indexOf('sm-last') > html.indexOf('sm-trust'));
+  assert.ok(html.indexOf('class="sm-last"') > html.indexOf('class="sm-trust"'));
 });
 
 test('Q: After an interval workout, does the stats grid leave out heart-rate drift, which only means something on a steady ride?', async () => {
@@ -682,8 +689,8 @@ test('Q: After a ride, does the summary just tell me about a new record, and lea
   const html = summaryHtml(s);
   assert.doesNotMatch(html, /<svg class="sm-curve"/);
   assert.match(html, /<p class="sm-rec" data-best="true"><b>New record:<\/b> 1 min 220 W \(was 200\)[^<]*<a href="#curve"/);
-  // the flag comes right after the load line, before the accuracy section
-  assert.ok(html.indexOf('sm-rec') > html.indexOf('sm-load') && html.indexOf('sm-rec') < html.indexOf('sm-trust'));
+  // the flag ends the summary's top, before the collapsed details
+  assert.ok(html.indexOf('sm-rec') > html.indexOf('sm-trust1') && html.indexOf('sm-rec') < html.indexOf('class="sm-load"'));
   // a first ride saves its bests but lists none as a record
   const first = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190 });
   assert.match(summaryHtml(first), /<p class="sm-rec">Your first bests are saved\. <a href="#curve"/);
@@ -717,14 +724,15 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const strap = rideSummary({ samples: ride(3600, { hr: 170 }), np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.equal(strap.effortBy, 'hr');
   const html = summaryHtml(strap);
-  assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>60:00 moving<\/span>/);
+  assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>load \d+ from heart rate · 60:00 moving<\/span>/);
   assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
   // under 20 minutes there is too little to call it
   assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
   // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
   const p = rideSummary({ samples: ride(1800, { watts: 184, hr: 150 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190, lthr: 173 });
   const ph = summaryHtml(p);
-  assert.match(ph, /Hard ride · 92% of FTP <span>weighted average 184 W · 30:00 moving<\/span>/);
+  assert.match(ph, /Hard ride · 92% of FTP <span>load \d+ \(an hour at FTP is 100\) · 30:00 moving<\/span>/);
+  assert.match(ph, /92% is your weighted average, 184 W, against your FTP of 200 W/);
   assert.match(ph, /Worked out from your FTP 200 W and threshold heart rate 173, set in Settings\./);
   // no threshold heart rate set: only the FTP is named
   assert.match(summaryHtml(rideSummary({ samples: ride(1800, { watts: 184 }), np: 184, movingMs: 1800000, ftp: 200, maxHr: 190 })), /Worked out from your FTP 200 W, set in Settings\./);
@@ -742,4 +750,50 @@ test('Q (round 11 retest): With power leading, does the heart-rate bar skip the 
   const { vo2Workout } = await import('../src/sample-rides.js');
   const pct = vo2Workout(0, 200).inTargetPct;
   assert.ok(pct > 50 && pct <= 100);
+});
+
+test('Q: Does the top of the summary answer "hard, productive, accurate?" in about seven numbers, with the rest one tap away?', async () => {
+  const { summaryParts } = await import('../src/summary.js');
+  const { freeRide, vo2Workout } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const { applyHrThreshold } = await import('../src/zones.js');
+  const { lastTime } = await import('../src/last-time.js');
+  applyHrThreshold(173, 190);
+  try {
+    const build = (samples, extra = {}) => {
+      const st = new RideStats();
+      for (const x of samples) st.add(x);
+      const snap = st.snapshot();
+      return rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 }, ...extra });
+    };
+    const s = build(freeRide(0, 200));
+    const { top, more } = summaryParts(s);
+    const text = top.replace(/<[^>]+>/g, ' ');
+    // one "how hard" verdict: the effort word with its share of FTP, the load against your own average, the time
+    assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · 2\.3 times your daily average · 90:00 moving<\/span><\/p>/);
+    assert.equal((text.match(/hard ride/gi) ?? []).length, 1);
+    assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
+    // what it trained, how the efforts went, whether to trust it: one short line each
+    assert.match(top, /<p class="sm-trained">Trained: VO2 max, 21 min in Z5\.<\/p>/);
+    assert.match(top, /<p class="sm-efforts1">6 hard efforts of 4 min; the last was 7% under the first\.<\/p>/);
+    assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; 92% is your weighted average, 184 W, against your FTP of 200 W\.<\/p>/);
+    // about seven numbers, none twice
+    const nums = text.match(/\d+(?:[.:]\d+)?/g) ?? [];
+    assert.ok(nums.length <= 13, `top shows ${nums.length} numbers: ${nums}`);
+    // nothing is lost: the full lines sit in the collapsed part
+    for (const re of [/class="sm-relative"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/, /class="sm-efforts"/, /class="sm-zones"/, /Practice and sample rides/]) assert.match(more, re);
+    // a workout ridden before says how it went against last time, in a line
+    const { samples, intervals } = vo2Workout(0, 200);
+    const w = build(samples, { free: false, planName: '5 × 3 min VO2', intervals, lastRun: lastTime({ plan: '5 × 3 min VO2', intervals }, [{ at: 86400000 * 8, plan: '5 × 3 min VO2', intervals: intervals.map((x) => x - 7) }]), recent: null });
+    const wt = summaryParts(w).top;
+    assert.match(wt, /<p class="sm-last1">7 W more per interval than last time \(Fri, Jan 9\)\.<\/p>/);
+    assert.match(wt, /<span>load \d+ \(an hour at FTP is 100\) · 50:00 moving<\/span>/); // no 6-week average yet: the scale instead
+    // a problem with the numbers is named at the top, not hidden below
+    const bad = build(freeRide(0, 200).map((x, i) => (i > 600 && i < 2000 ? { ...x, hr: null } : x)));
+    assert.match(summaryParts(bad).top, /<p class="sm-trust1" data-ok="false"><b>Check the numbers:<\/b> Heart rate dropped out/);
+    // the whole summary is the top, then the rest
+    assert.equal(summaryHtml(s), `${top}${more}`);
+  } finally {
+    applyHrThreshold(null, 190);
+  }
 });

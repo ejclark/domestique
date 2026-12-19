@@ -29,12 +29,12 @@ const span = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`
 
 /**
  * @param {number[]} power seconds in each of the 7 power zones
- * @returns {{level: number, text: string}|null} level is Coggan's 1 to 7
+ * @returns {{level: number, name: string, sec: number, why: string, text: string}|null} level is Coggan's 1 to 7
  */
 export function trainedLine(power) {
   const t = (i) => power?.[i] ?? 0;
   const hard = HARD.filter((h) => t(h.i) >= h.dose).sort((a, b) => t(b.i) / b.dose - t(a.i) / a.dose || b.i - a.i)[0];
   const pick = hard ?? STEADY.filter((z) => t(z.i) >= STEADY_MIN_S).sort((a, b) => t(b.i) - t(a.i) || b.i - a.i)[0];
   if (!pick) return null;
-  return { level: pick.i + 1, text: `Trained: ${pick.name}, with ${span(t(pick.i))} in Z${pick.i + 1} (Coggan: ${pick.why}).` };
+  return { level: pick.i + 1, name: pick.name, sec: t(pick.i), why: pick.why, text: `Trained: ${pick.name}, with ${span(t(pick.i))} in Z${pick.i + 1} (Coggan: ${pick.why}).` };
 }

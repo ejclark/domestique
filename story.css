@@ -221,3 +221,10 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-hrat { margin: 8px 0; color: var(--text); }
 .linkish { background: none; border: 0; padding: 0; color: var(--strong); text-decoration: underline; font: inherit; cursor: pointer; }
 .pc-list li[data-recent="true"] b { color: var(--ok); } /* a record from the last 6 weeks: the count above names it */
+/* Summary top (round 11): one short line each; the rest sits in "More about this ride" */
+.sm-efforts1, .sm-last1, .sm-trust1 { margin: 2px 0 8px; color: var(--text); }
+.sm-trust1 b { color: var(--ok); }
+.sm-trust1[data-ok="false"] b { color: var(--warn); }
+.sm-trained-why { margin: 4px 0 8px; color: var(--text); }
+.sm-more { margin: 10px 0 4px; border-top: 1px solid var(--line, rgba(127,127,127,0.25)); padding-top: 8px; }
+.sm-more > summary { cursor: pointer; font-weight: 700; color: var(--strong); padding: 6px 0; }

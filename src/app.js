@@ -50,7 +50,7 @@ import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
-import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
+import { rideSummary, summaryParts, rideHeading, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -214,6 +214,14 @@ function factsEngine(s) {
   }
 }
 
+/** The summary: the short top in view, the rest (and the tiles) in the collapsed "More about this ride". */
+function showStory(sum) {
+  const { top, more } = summaryParts(sum);
+  $('sum-story').innerHTML = top;
+  $('sum-more-body').innerHTML = more;
+  $('sum-more').open = false;
+}
+
 /** Past rides on this phone (history.js); null where the browser has no IndexedDB. */
 const pastRides = globalThis.indexedDB ? new History(idbBackend()) : null;
 
@@ -247,8 +255,8 @@ async function renderHistory() {
 async function openPast(id) {
   const r = await pastRides.get(id);
   if (!r) return;
-  $('sum-title').textContent = `Ride on ${new Date(id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
-  $('sum-story').innerHTML = summaryHtml(r.sum);
+  $('sum-title').textContent = `${rideHeading(r.sum, 'Ride')} · ${new Date(id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  showStory(r.sum);
   if (r.snap) {
     renderRide(gridSnap(r.snap, r.sum), r.inBand ?? null, 'sum', r.totals ?? null);
     renderFatigue(gridSnap(r.snap, r.sum), 'sum');
@@ -296,7 +304,7 @@ function showSample(kind) {
   const snap = sim.snapshot();
   const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, speedEst: kind !== 'strap', driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: true, recent: kind === 'strap' ? null : SAMPLE_RECENT, pastHrAt: kind === 'strap' ? [] : samplePastHrAt(samples, coach.anchors.power) });
   $('sum-title').textContent = kind === 'strap' ? 'Sample: an hour, heart rate strap only' : 'Sample: 90-minute free ride';
-  $('sum-story').innerHTML = summaryHtml(sum);
+  showStory(sum);
   renderRide(gridSnap(snap, sum), null, 'sum', null);
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
@@ -318,7 +326,7 @@ function showWorkoutSample() {
   const past = [{ at: Date.now() - 10 * 86400000, plan, intervals: intervals.map((w, i) => w - SAMPLE_LAST_DIFFS[i]) }];
   const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past) });
   $('sum-title').textContent = 'Sample: a workout, second time';
-  $('sum-story').innerHTML = summaryHtml(sum);
+  showStory(sum);
   renderRide(gridSnap(snap, sum), inTargetPct, 'sum', null);
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
@@ -450,8 +458,8 @@ function stopRide() {
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
   const done = { plan: workout.planName(), intervals: workout.intervalAverages() }; // this ride's intervals, to race next time
   const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastTime(done, recentRides), pastHrAt: demoRide ? [] : recentRides });
-  $('sum-title').textContent = 'Last ride';
-  $('sum-story').innerHTML = summaryHtml(sum);
+  $('sum-title').textContent = rideHeading(sum, 'Last ride');
+  showStory(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
   showShare({ sum, samples: log.data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(Date.parse(log.data.startedAt ?? '') || Date.now()) });
   if (pastRides && shouldKeep({ demo: demoRide, movingMs: snap.movingMs })) {
