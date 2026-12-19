@@ -2,7 +2,12 @@
 # app (tools/pixel-eval/shoot.mjs: local server, headless Chrome, 390 x 844 at
 # DPR 2, day and night), plus image-based blind-rider prompts. The PNGs,
 # manifest and prompts upload as the artifact "pixel-eval" for riders to
-# answer from. Read-only; kept apart from deploy so it never slows a push.
+# answer from, and the publish job force-pushes the same folder to the orphan
+# branch `pixel-shots`, so sessions that can reach only api.github.com (not
+# the artifact blob host) can fetch it: tools/pixel-eval/fetch.sh. Only that
+# job can write, and only to that branch; kept apart from deploy so it never
+# slows a push. Shots use seeded synthetic rides in a fresh Chrome profile
+# (no secrets, no real ride data), so they are safe on a public branch.
 name: pixel-eval
 
 on:
@@ -36,3 +41,26 @@ jobs:
           name: pixel-eval
           path: pixel-out/
           retention-days: 14
+
+  publish:
+    needs: shoot
+    if: always() && needs.shoot.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pixel-eval
+          path: pixel-out
+      - name: Force-push the shots to the pixel-shots branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd pixel-out
+          printf '# pixel-shots\n\nGenerated phone screenshots, manifest and rider prompts from the pixel-eval workflow (run %s, commit %s). Not code; rewritten on every run. Fetch with tools/pixel-eval/fetch.sh on main.\n' "$GITHUB_RUN_ID" "${GITHUB_SHA::7}" > README.md
+          git init -q -b pixel-shots
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898475+github-actions[bot]@users.noreply.github.com' commit -qm "Pixel shots from ${GITHUB_SHA::7} (run $GITHUB_RUN_ID)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -f "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/pixel-shots
