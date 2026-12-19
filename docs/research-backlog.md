@@ -46,7 +46,7 @@ One short block in the summary, three lines at most, worst first:
 - **Estimated, not measured:** speed from power, breathing rate, W' reserve. Already labelled "est." in places; collect them here.
 - **Cross-check:** power load vs HR load (item 2). When they disagree by a lot on a steady ride, one sensor or one anchor is off.
 
-Pre-ride half (M, can follow): offer **Zero the pedals** in preflight when the power meter supports it. The Cycling Power Control Point characteristic (0x2A66) has a Start Offset Compensation op code (0x0C in the Cycling Power Service spec; confirm against the spec and the pedals' Cycling Power Feature bit before building). DC Rainmaker: zero before every ride, and a big day-to-day jump with nothing else changed means trouble [9]. Store each offset so a jump can be shown.
+Pre-ride half (M, can follow): offer **Zero the pedals** in preflight when the power meter supports it. The Cycling Power Control Point characteristic (0x2A66) has a Start Offset Compensation procedure. The Bluetooth Cycling Power Profile makes it mandatory for any sensor that sets the Offset Compensation Supported feature bit; the app enables indications on the Control Point, writes the op code, and waits for the response code [26]. Some meters also set an Offset Compensation Indicator flag in each measurement when they want a re-zero [26]. The op code value (0x0C) comes from the service spec, not read today: confirm before building. DC Rainmaker: zero before every ride, and a big day-to-day jump with nothing else changed means trouble [9]. Store each offset so a jump can be shown.
 
 Pitfalls: don't cry wolf. A verdict that's always "fine" is a check that can't fail; one that always complains gets ignored. Test it on the demo ride with injected gaps and spikes.
 
@@ -70,7 +70,7 @@ Pitfalls: thresholds that split one effort into three; keep the merge rule tunab
 "Productive" means more once it's measured against Eric's own recent riding, which is how Friel sizes a workout (coaching-research.md). Also unlocks items 5, 6 and 9.
 - **Ride history** on the phone (IndexedDB): one summary row per ride (date, length, TSS, HR load, zone seconds, bests, anchors at the time) and the 1 Hz log for recent rides. Roadmap stage 2, item 8.
 - **Seed it from Garmin:** `fit.js` already reads Garmin's Export Original .zip for FTP; the same import can fill months of history on day one.
-- **Fitness, fatigue, form:** the Banister impulse-response model that Coggan applied to cycling, as Strava [7] and intervals.icu [11] show it. Fitness is a slow average of daily load, fatigue a fast one, form the difference. Common defaults are 42 and 7 days (verify before building; intervals.icu makes them configurable [11]).
+- **Fitness, fatigue, form:** the Banister impulse-response model that Coggan applied to cycling, as Strava [7] and intervals.icu [11] show it. Fitness is a slow average of daily load, fatigue a fast one, form the difference. TrainingPeaks' fitness (CTL) is an exponentially weighted average of daily load over 42 days [25]; fatigue's usual 7 days wasn't confirmed on a page read, and intervals.icu makes both configurable [11].
 - **The one line that pays off:** "Today's load was about 1.5 times your usual day" in the summary.
 
 Pitfalls: phone storage can be cleared; offer an export of the history. Don't show a fitness number until there are a few weeks of data.
@@ -112,8 +112,11 @@ ERG trainer control (Peloton resistance isn't app-controllable), routes and virt
 Numbers match [feature-map.md](feature-map.md). Added here:
 
 23. TrainingPeaks, Thresholds 411 (threshold is about the best effort you can hold for an hour). https://www.trainingpeaks.com/learn/articles/thresholds-411/
+25. TrainingPeaks help, Fitness (CTL). https://help.trainingpeaks.com/hc/en-us/articles/204071884-Fitness-CTL
+26. Bluetooth SIG, Cycling Power Profile v1.1. https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/CPP_v1.1/out/en/index-en.html
 24. Buchheit 2014, Monitoring training status with HR measures (Frontiers in Physiology). https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/
 
 ## Changelog
 - v1 (Dec 19): first ranking.
+- v1.2 (Dec 19): deeper pass on the top items confirmed specs (CTL 42 days; offset compensation in the Cycling Power Profile). Top 5 unchanged, so the research pass stops here until the builder or Eric adds a question.
 - v1.1 (Dec 19): added the "Build now: table stakes" tier (T1-T7) above the ranked ideas, at Eric's ask. Lap button, rider weight and pause were missing from the map; FIT export and ride history moved up from items 10 and 4.
