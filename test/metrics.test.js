@@ -1,7 +1,7 @@
 /** Tests for ride metrics: average and normalized power, kJ, EF, drift, clock text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RideStats, summarize, clock, summaryCue } from '../src/metrics.js';
+import { RideStats, summarize, clock } from '../src/metrics.js';
 
 const steady = (secs, watts, hr, start = 0) =>
   Array.from({ length: secs }, (_, i) => ({ t: (start + i) * 1000, watts, hr, rpm: 90 }));
@@ -42,11 +42,6 @@ test('drift waits for 10 moving minutes', () => {
 test('clock text', () => {
   assert.equal(clock(65000), '1:05');
   assert.equal(clock(3725000), '1:02:05');
-});
-
-test('summary cue', () => {
-  const cue = summaryCue(summarize(steady(600, 200, 150)), 80);
-  assert.match(cue, /^Ride done\. 10 minutes moving, 200 average watts, normalized 200, 120 kilojoules, average heart rate 150, in your band 80 percent/);
 });
 
 test('ride-average left share counts pedaling seconds only', () => {

@@ -18,6 +18,7 @@
  */
 
 import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.js';
+import { workoutStartLead } from './bookends.js';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
 import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
@@ -114,7 +115,7 @@ export class Workout {
       return false;
     }
     const carried = this.level.level === 1 ? '' : `Starting at ${this.level.label().replace('%', ' percent')}, where your last one ended. `;
-    this.enterStep(now, demo ? `Quick demo, ${this.plan.reps()} short intervals. ` : `${PLANS[key].name}. ${carried}`);
+    this.enterStep(now, workoutStartLead(demo ? `Quick demo, ${this.plan.reps()} short intervals. ` : `${PLANS[key].name}. ${carried}`));
     return true;
   }
 

@@ -13,7 +13,8 @@ import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
-import { RideStats, summaryCue, clock } from './metrics.js';
+import { RideStats, clock } from './metrics.js';
+import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
@@ -365,7 +366,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
     else if (preflight.missing().length) note('start-without', { text: preflight.missing().join(', ') });
-    if (!workout.start(coach, Date.now(), demo, plan)) voice.say(`Coach is ready. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
+    if (!workout.start(coach, Date.now(), demo, plan)) voice.say(freeStartLine(coach.mode, coach.bandText()), 'step');
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
@@ -424,7 +425,7 @@ function stopRide() {
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
   showSpotlight([]);
-  voice.say(summaryCue(snap, inBandPct()).replace(/^Ride done\. /, `Ride done. ${sum.effort ? `${sum.effort}. ` : ''}`), 'step');
+  voice.say(closingLine(sum.effort), 'step'); // the numbers are on screen; the voice says the headline
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */

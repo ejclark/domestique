@@ -280,3 +280,22 @@ test('Q: On a strap-only ride, do power numbers read as missing rather than zero
   assert.equal(snap.np, null);
   assert.equal(snap.kj, null);
 });
+
+test('Q: Do I hear the same plain opening and closing every ride, without a list of numbers?', async () => {
+  const { OPENING, CLOSING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
+  assert.equal(OPENING, 'Rolling. I’ll call the changes.');
+  assert.equal(CLOSING, 'Your summary is ready.');
+  // free ride and workout both open with the same words, then the one thing to do
+  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. I’ll call the changes. Power band 150 to 180.');
+  assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. I’ll call the changes. Heart rate band 140 to 150.');
+  assert.ok(workoutStartLead('Over-unders. ').startsWith(OPENING + ' Over-unders.'));
+  // every ride closes the same way; the one headline sits between, the numbers stay on screen
+  assert.equal(closingLine('Hard ride, tempo to intervals'), 'Ride done. Hard ride, tempo to intervals. Your summary is ready.');
+  assert.equal(closingLine(null), 'Ride done. Your summary is ready.');
+  assert.doesNotMatch(closingLine('Endurance ride'), /\d/);
+  // and the ride code uses them, not its old lines
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /Coach is ready|summaryCue\(/);
+  assert.match(readFileSync(new URL('../src/workout.js', import.meta.url), 'utf8'), /workoutStartLead\(/);
+});

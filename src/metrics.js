@@ -136,19 +136,3 @@ export function clock(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-/**
- * What the coach says when the ride stops.
- * @param {object} snap RideStats snapshot
- * @param {number|null} inBandPct share of active time in the band
- * @returns {string}
- */
-export function summaryCue(snap, inBandPct) {
-  const mins = Math.round(snap.movingMs / 60000);
-  const parts = [`Ride done. ${mins ? `${mins} minute${mins === 1 ? '' : 's'}` : 'Under a minute'} moving`];
-  if (snap.avgWatts) parts.push(`${Math.round(snap.avgWatts)} average watts`);
-  if (snap.np) parts.push(`normalized ${Math.round(snap.np)}`);
-  if (snap.kj >= 1) parts.push(`${Math.round(snap.kj)} kilojoules`);
-  if (snap.avgHr) parts.push(`average heart rate ${Math.round(snap.avgHr)}`);
-  if (inBandPct !== null) parts.push(`in your band ${Math.round(inBandPct)} percent of the time`);
-  return parts.join(', ') + '.';
-}
