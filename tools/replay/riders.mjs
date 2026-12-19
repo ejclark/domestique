@@ -56,13 +56,14 @@ export function askedWatts(text) {
 export class Rider {
   /**
    * @param {keyof PERSONAS} name
-   * @param {{seed?: number}} [o]
+   * @param {{seed?: number, maxHr?: number}} [o] maxHr: heart rate never reads above it
    */
-  constructor(name, { seed = 7 } = {}) {
+  constructor(name, { seed = 7, maxHr = 190 } = {}) {
     const p = PERSONAS[name];
     if (!p) throw new Error(`Unknown persona "${name}". Try: ${Object.keys(PERSONAS).join(', ')}`);
     this.name = name;
     this.p = p;
+    this.maxHr = maxHr;
     this.rand = seeded(seed);
     this.sec = 0;
     this.w = 90;
@@ -99,6 +100,7 @@ export class Rider {
     this.hr += (95 + 0.42 * watts + (watts ? drift : 0) - this.hr) / 25;
     this.sec += 1;
     const rpm = stopped ? 0 : Math.round((target.kind === 'work' ? 96 : 87) + (this.rand() - 0.5) * 4);
+    this.hr = Math.min(this.hr, this.maxHr); // a real heart tops out (LESSONS: keep simulated data inside real limits)
     return { hr: Math.round(this.hr), watts, rpm, leftPct: 49 + (this.rand() - 0.5) * 2, mph: null, speedSource: null };
   }
 }

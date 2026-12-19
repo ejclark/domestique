@@ -351,8 +351,11 @@ node tools/replay/run.mjs --log ride.json --mode hr        # a saved ride log
 Each row scores what a rider would feel: lines a minute, the busiest minute,
 share of time talking, lines dropped as too close together, time in band,
 how often a nudge got the rider back in the band within 30 s, and the longest
-stretch out of the band with nothing said. Pivots that hang on the reserve
-tank don't fire here, since the tank lives in the on-screen panel.
+stretch out of the band with nothing said. Each line keeps the screen it
+was heard against, so a line that disagrees with the screen (a push while
+it shows in band, the wrong band) counts as a contradiction; dropped urgent
+lines are counted too. `--all --md` gives the pooled row kept in
+`docs/voice-scores.md`.
 
 ### Use it
 

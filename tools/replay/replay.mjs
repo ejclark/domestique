@@ -4,15 +4,18 @@
  *
  * It wires the app's own Coach, Director (the voice's traffic control) and
  * Workout together on a virtual clock and feeds them one reading a second,
- * from a simulated rider (riders.mjs) or a saved ride log. Everything the
+ * from a simulated rider (riders.mjs) or a saved ride log. The zone clocks
+ * and reserve tank tick too, so VO2 credit and tank pivots run as on the
+ * phone. Everything the
  * coach tried to say is kept, spoken or dropped, with the second it came.
  * Then it adds up what a rider would feel: how often it talked, how busy
  * the busiest minute was, how often a nudge got them back in the band, and
  * the longest stretch out of the band with nothing said.
  *
  * Change a coach setting (opts) and run again to see the difference before
- * anyone rides it. Pivots that hang on the reserve tank don't fire here,
- * since the tank lives in the on-screen panel.
+ * anyone rides it. Each spoken line keeps the screen it was heard against
+ * (zone shown, band, hot rest), so a line that disagrees with the screen
+ * counts as a contradiction.
  */
 import { installFakeDom, memoryStorage } from './fake-dom.mjs';
 import { Rider, askedWatts, logReadings } from './riders.mjs';
@@ -21,6 +24,9 @@ import { Director, speechMs } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
 import { PLANS } from '../../src/plan.js';
 import { statusCue } from '../../src/cue.js';
+import { shownZone } from '../../src/ride-state.js';
+import { KINDS } from '../../src/director.js';
+import { renderZones, resetZones } from '../../src/zone-panel.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 
@@ -52,7 +58,7 @@ export function replay(o = {}) {
   try {
     const lines = [];
     const chimes = [];
-    const rider = log ? null : new Rider(persona, { seed });
+    const rider = log ? null : new Rider(persona, { seed, maxHr });
     const readings = log ? logReadings(log) : null;
     const director = new Director({ speak() {}, chime: (kind) => chimes.push({ t: vt - START, kind }), now: () => vt });
     const say = (text, kind = 'info') => {
@@ -69,17 +75,29 @@ export function replay(o = {}) {
     if (!workout.start(coach, vt, quick, plan)) say(`Coach is ready. ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${coach.bandText()}.`, 'step');
 
     const total = readings ? readings.length : o.seconds ?? Math.round((workout.plan ? workout.plan.total() : 1140000) / 1000) + 60;
+    resetZones(); // VO2 time and the reserve tank, which the workout's lines and pivots read
+    let movingMs = 0;
     const zones = [];
+    let drawn = 0; // lines already given the screen they were heard against
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
       const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach));
       const { phase, cue } = coach.update(vt, live);
+      if (phase !== 'stopped') movingMs += 1000;
+      renderZones({ live, snap: { movingMs }, coach, now: vt });
       workout.tick({ now: vt, live, phase });
       if (cue) say(cue, 'nudge');
+      // what the phone draws this second, as app.js builds it after the engines step
+      const v = mode === 'hr' ? live.hr : live.watts;
+      coach.settling = coach.isSettling(vt, phase === 'stopped' ? null : coach.zoneOf(v), v);
+      const hot = document.body.dataset.hot === 'true'; // a rest ridden hot: the screen calls it out
+      const screen = { zone: shownZone(phase, coach.settling, coach.zoneOf(v)), low: coach.low, high: coach.high, mode, hot };
+      for (; drawn < lines.length; drawn++) lines[drawn].screen = screen;
       const steady = !workout.plan || workout.plan.done;
       if (steady && cueSec && sec % cueSec === 0) say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
       const z = phase === 'stopped' ? 'stopped' : coach.zoneOf(mode === 'hr' ? live.hr : live.watts);
       zones.push(z === 'below' && coach.ceilingOnly ? 'in' : z); // easier than a rest asks is fine
+      for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
     }
     return { lines, chimes, score: score(lines, zones, total) };
   } finally {
@@ -88,13 +106,61 @@ export function replay(o = {}) {
   }
 }
 
-/** What the simulated rider aims at: the workout's target, or the middle of the coach's band. */
+/**
+ * What the simulated rider aims at: the middle of the band on the screen.
+ * By power that's the workout's target watts. By heart rate a rider rides
+ * to the heart-rate band, so the aim is the watts that settle at its middle
+ * (riders.mjs: heart rate settles near 95 + 0.42 x watts, before drift).
+ */
 function targetFor(workout, coach) {
   const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
-  if (t) return t;
   const mid = (coach.low + coach.high) / 2;
-  return { watts: coach.mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42), kind: 'steady', ms: 0 };
+  const watts = coach.mode === 'power' ? mid : Math.max(60, (mid - 95) / 0.42);
+  if (t) return coach.mode === 'power' ? t : { ...t, watts };
+  return { watts, kind: 'steady', ms: 0 };
 }
+
+/**
+ * Which way a spoken line asks the rider to go, and the band it names.
+ * @param {string} text
+ * @returns {{dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean}}
+ *   ahead: a heads-up about the next step ("in 10 seconds"), not about now
+ */
+export function readCue(text) {
+  const ahead = /\bin \d+ seconds\b/.test(text);
+  const nudge = /\b(Push|Ease) \d+ (watts|beats?)\b/.exec(text);
+  const dir = nudge ? (nudge[1] === 'Push' ? 'up' : 'down') : /Ease right off/.test(text) ? 'down' : null;
+  const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
+  const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b/.exec(text);
+  const band = b ? [Number(b[1]), Number(b[2])] : null;
+  const unit = (b?.[3] ?? under?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
+  return { dir, band, ceiling: under ? Number(under[1]) : null, unit, ahead };
+}
+
+/**
+ * Does a spoken line disagree with the screen the rider sees at that moment?
+ * A push needs the screen to show under the band, an ease over it or a rest
+ * marked hot (a band shown as settling means no correction is due); a band or ceiling said
+ * for now must be the band shown, in the unit being coached.
+ * @param {{text: string, screen?: {zone: string|null, low: number, high: number, mode: string}}} line
+ * @returns {string|null} why it contradicts, or null
+ */
+export function contradiction(line) {
+  const s = line.screen;
+  if (!s) return null;
+  const c = readCue(line.text);
+  if (c.dir === 'up' && s.zone !== 'below') return `says push, screen shows ${s.zone ?? 'nothing'}`;
+  if (c.dir === 'down' && s.zone !== 'above' && !s.hot) return `says ease, screen shows ${s.zone ?? 'nothing'}`;
+  if (c.ahead) return null;
+  const unit = s.mode === 'hr' ? 'beats' : 'watts';
+  if ((c.band || c.ceiling) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
+  if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
+  if (c.ceiling && c.ceiling !== s.high) return `says under ${c.ceiling}, screen shows up to ${s.high}`;
+  return null;
+}
+
+/** Lines that must never be dropped: step changes, choices and warnings. */
+export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 'warn');
 
 /**
  * Add up the ride as the rider would feel it.
@@ -109,9 +175,12 @@ export function score(lines, zones, total) {
   const moving = zones.filter((z) => z && z !== 'stopped');
   const inBand = moving.filter((z) => z === 'in').length;
 
-  // a nudge worked if the rider was back in the band within 30 s
+  // a nudge worked if the rider was back in the band within 30 s; heart rate
+  // trails a change in effort by a minute or more (the coach waits 90 s for it
+  // to settle after a band change), so a beats nudge gets 60 s
   const nudges = spoken.filter((l) => askedWatts(l.text) !== 0);
-  const worked = nudges.filter((l) => zones.slice(l.t / 1000, l.t / 1000 + 30).includes('in')).length;
+  const within = (l) => (/\bbeats?\b/.test(l.text) ? 60 : 30);
+  const worked = nudges.filter((l) => zones.slice(l.t / 1000, l.t / 1000 + within(l)).includes('in')).length;
 
   // longest run out of the band with nothing spoken during it
   const saidAt = new Set(spoken.map((l) => Math.round(l.t / 1000)));
@@ -126,6 +195,7 @@ export function score(lines, zones, total) {
   for (const l of spoken) busiest = Math.max(busiest, spoken.filter((m) => m.t >= l.t && m.t < l.t + 60000).length);
 
   const talkMs = spoken.reduce((a, l) => a + speechMs(l.text), 0);
+  const contradicting = spoken.filter((l) => contradiction(l));
   return {
     minutes: +(total / 60).toFixed(1),
     spoken: spoken.length,
@@ -138,5 +208,8 @@ export function score(lines, zones, total) {
     nudges: nudges.length,
     nudgesWorkedPct: nudges.length ? Math.round((worked / nudges.length) * 100) : null,
     silentOutSec: silentOut,
+    droppedUrgent: lines.filter((l) => !l.spoken && URGENT.includes(l.kind)).length,
+    contradictions: contradicting.length,
+    contradicting: contradicting.map((l) => ({ t: l.t, text: l.text, why: contradiction(l) })),
   };
 }

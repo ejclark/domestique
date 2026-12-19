@@ -12,7 +12,7 @@
 function inert() {
   const store = {
     dataset: {},
-    style: {},
+    style: { setProperty() {}, removeProperty() {} },
     children: [],
     hidden: false,
     textContent: '',
