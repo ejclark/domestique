@@ -1,5 +1,11 @@
 [
   {
+    "sha": "64251ed",
+    "at": "2026-12-19T18:27:33.852Z",
+    "run": "50523497174",
+    "note": "Hold the dry-backlog flag until sparks have a week of history. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "adf04a6",
     "at": "2026-12-19T18:26:32.219Z",
     "run": "50523414182",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T17:58:28.322Z",
     "run": "50520441901",
     "note": "Freeze animations before deploy shots; add a noise check. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "746a38b",
-    "at": "2026-12-19T17:57:40.208Z",
-    "run": "50520336659",
-    "note": "Widen the blind-rider panel: personas, expert mode, group rides. Nothing to rate: docs/test/tooling only."
   }
 ]

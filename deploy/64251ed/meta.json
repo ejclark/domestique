@@ -1,0 +1,22 @@
+{
+  "before": "adf04a6e2e3481f143c89cb726daf42b8704c595",
+  "after": "64251ed7ffe55be84ca72ea0e040e4887f965366",
+  "paths": 2,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/loop.test.js",
+      "tools/loop/next.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 7
+  },
+  "skipped": [],
+  "kept": []
+}
