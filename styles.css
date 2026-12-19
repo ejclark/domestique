@@ -558,3 +558,6 @@ body[data-riding="true"] .controls .lap:active { transform: scale(0.96); }
 .zero-box .hint { margin: 6px 2px 0; }
 /* Pause beside Lap: once paused it reads Resume and is lit, so the way back is the obvious tap */
 body[data-riding="true"] .controls .pause[aria-pressed="true"] { color: var(--accent); border: 2px solid var(--accent); }
+/* While paused, a glance shows it: the step card leads with PAUSED and the live numbers dim (they still read, so the strap can be checked) */
+body[data-riding="true"][data-paused="true"] .plan-step::before { content: 'PAUSED \00b7  '; color: var(--accent); font-weight: 800; }
+body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transition: opacity 0.3s ease; }

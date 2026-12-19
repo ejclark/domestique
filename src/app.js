@@ -274,6 +274,7 @@ function showPause() {
   const btn = $('pause');
   btn.textContent = coach.paused ? 'Resume' : 'Pause';
   btn.setAttribute('aria-pressed', String(coach.paused));
+  document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
 
 /** Lab engine: a new best said as it happens (records.js), against saved bests (Simulate: pretend ones). */
