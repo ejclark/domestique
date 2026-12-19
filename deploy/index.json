@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f8aecc6",
+    "at": "2026-12-19T18:34:55.663Z",
+    "run": "50524318506",
+    "note": "Log F-4 and F-15..F-20 fixed in a3e5bf4. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a3e5bf4",
     "at": "2026-12-19T18:34:50.447Z",
     "run": "50524250769",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:02:22.294Z",
     "run": "50520859867",
     "note": "Keep deploy-shot pairs only on a visible change. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a4b18e4",
-    "at": "2026-12-19T18:02:03.737Z",
-    "run": "50520784298",
-    "note": "Put today's readiness on the start screen, above Show me a ride. Nothing to rate: no screen or spoken line differs."
   }
 ]
