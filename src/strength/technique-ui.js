@@ -1,18 +1,18 @@
 /**
  * Technique pictures on the strength page (picture first, text second):
  *  - liftCard(): a lift in today's list as a card: its Start and Bottom
- *    pictures big, then name and sets x reps x weight. Tap opens the sheet.
+ *    (or Top, for a rep that starts at the bottom) pictures big, then name and sets x reps x weight. Tap opens the sheet.
  *    A lift with no move file yet gets a plain "picture coming" card, never
  *    a broken image.
- *  - the technique sheet (#tech): every card left to right (0 Set up,
- *    1 Start, 2 Bottom, 3 Up, Don't), then the same steps in words. Tap a
- *    Start, Bottom or Up card to loop the rep at its tempo; with reduced
- *    motion a tap flips between the still Start and Bottom instead.
+ *  - the technique sheet (#tech): every card left to right (card.js
+ *    cardsOf: 0 Set up, 1 Start, 2 Bottom or Top, 3 Up or Down, Don't),
+ *    then the same steps in words. Tap a 1-3 card to loop the rep at its
+ *    tempo; with reduced motion a tap flips between the still 1 and 2.
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor } from './technique.js';
-import { CARDS, cardSvg, repPhase, steps, title } from './card.js';
+import { cardsOf, repCards, farCard, firstHalf, cardSvg, repPhase, steps, title, tempoLine } from './card.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -23,7 +23,6 @@ const el = (tag, props = {}, ...kids) => {
 const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const raf = (fn) => (globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(fn) : 0);
 const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
-const PLAYS = ['start', 'bottom', 'up'];
 const FPS_MS = 33;
 
 /**
@@ -33,7 +32,7 @@ const FPS_MS = 33;
 export function liftCard(l, { lead = false } = {}) {
   const move = moveFor(l.id);
   const pics = move
-    ? el('span', { className: 'thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, 'bottom', { mode: 'thumb' }) })
+    ? el('span', { className: 'thumbs', innerHTML: cardSvg(move, 'start', { mode: 'thumb' }) + cardSvg(move, farCard(move), { mode: 'thumb' }) })
     : el('span', { className: 'thumbs ph', textContent: 'Picture coming' });
   const words = el('span', { className: 'lift-row' },
     el('span', { className: 'ptag', textContent: l.tag }),
@@ -66,7 +65,7 @@ function stopCard() {
 
 function tapCard(node, move, card) {
   if (still()) {
-    const next = node.dataset.shown === 'bottom' ? 'start' : 'bottom';
+    const next = node.dataset.shown === farCard(move) ? 'start' : farCard(move);
     node.dataset.shown = next;
     node.innerHTML = cardSvg(move, next) + '<span class="play-tag">Tap to flip</span>';
     return;
@@ -74,14 +73,14 @@ function tapCard(node, move, card) {
   const was = playing?.node === node;
   stopCard();
   if (was) return;
-  const lead = card === 'bottom' ? move.tempo.down : card === 'up' ? move.tempo.down + 0.5 : 0;
+  const lead = card === farCard(move) ? firstHalf(move) : card === 'start' ? 0 : firstHalf(move) + 0.5;
   playing = { node, move, card, raf: 0, t0: performance.now() - lead * 1000, last: 0 };
   node.setAttribute('aria-pressed', 'true');
   const frame = (now) => {
     if (!playing || playing.node !== node) return;
     if (now - playing.last >= FPS_MS) {
       playing.last = now;
-      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000), { mode: 'demo' }) + '<span class="play-tag on">Playing · tap to stop</span>';
+      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000, move.starts), { mode: 'demo' }) + '<span class="play-tag on">Playing · tap to stop</span>';
     }
     playing.raf = raf(frame);
   };
@@ -94,9 +93,10 @@ export function openSheet(id) {
   if (!move) return;
   stopCard();
   $('tech-title').textContent = move.name;
-  $('tech-meta').textContent = `Down ${move.tempo.down} s, up ${move.tempo.up} s. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`;
-  $('tech-cards').replaceChildren(...CARDS.map((card) => {
-    const plays = PLAYS.includes(card);
+  $('tech-meta').textContent = `${tempoLine(move)}. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`;
+  const plays0 = repCards(move);
+  $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
+    const plays = plays0.includes(card);
     const node = el(plays ? 'button' : 'div', { className: `tech-card${card === 'mistake' ? ' dont' : ''}`, innerHTML: cardSvg(move, card) + (plays ? '<span class="play-tag">Tap to play</span>' : '') });
     node.dataset.card = card;
     if (plays) {
@@ -140,14 +140,14 @@ export function showDemo(id) {
   demo = { id: move ? id : null, raf: 0 };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
-  host.setAttribute('aria-label', `${move.name}: down ${move.tempo.down} s, up ${move.tempo.up} s`);
-  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, 'bottom', { mode: 'demo' }); return; }
+  host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
+  if (still() || !globalThis.requestAnimationFrame) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo' }); return; }
   const mine = demo;
   const t0 = performance.now();
   let last = 0;
   const frame = (now) => {
     if (demo !== mine) return;
-    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000), { mode: 'demo' }); }
+    if (now - last >= FPS_MS) { last = now; host.innerHTML = cardSvg(move, repPhase(move.tempo, (now - t0) / 1000, move.starts), { mode: 'demo' }); }
     mine.raf = raf(frame);
   };
   mine.raf = raf(frame);

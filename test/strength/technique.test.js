@@ -12,11 +12,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
-import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase } from '../../src/strength/card.js';
+import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard } from '../../src/strength/card.js';
 import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 
 const ids = Object.keys(MOVES).sort();
+/** A move's picture cards other than the Don't card. */
+const doCards = (m) => cardsOf(m).filter((c) => c !== 'mistake');
+/** The card whose arrow says the way down, and the way up (card.js: starts 'bottom' flips them). */
+const downCard = (m) => (m.starts === 'bottom' ? 'down' : 'start');
+const upCard = (m) => (m.starts === 'bottom' ? 'top' : 'up');
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const ts = Array.from({ length: 11 }, (_, i) => i / 10);
 const words = (s) => s.replace(/\n/g, ' ').split(' ').filter(Boolean).length;
@@ -44,9 +49,9 @@ test('the move file format is documented on one screen, with a template', () => 
   assert.ok(doc.split('\n').length < 90, 'one screen');
 });
 
-test('every move has the five cards in order: 0 Set up, 1 Start, 2 Bottom, 3 Up, Don\'t', () => {
+test('every move has its cards in order: 0 Set up, 1 Start, 2 Bottom (or Top), 3 Up (or Down), Don\'t', () => {
   assert.deepEqual(CARDS, ['setup', 'start', 'bottom', 'up', 'mistake']);
-  for (const id of ids) for (const c of CARDS) {
+  for (const id of ids) for (const c of cardsOf(MOVES[id])) {
     assert.ok(MOVES[id].cards[c]?.pose, `${id} ${c}`);
     assert.ok(scene(MOVES[id], c).length > 25, `${id} ${c} draws something`);
   }
@@ -57,21 +62,23 @@ test('set-up, depth, the way up and the fix are in words, and every caption fits
     const m = MOVES[id];
     assert.ok(m.setup.length > 20, `${id} set-up`);
     assert.ok(m.depth.length > 10, `${id} depth`);
-    assert.match(caption(m, 'bottom'), new RegExp(m.depth.slice(0, 12)), `${id}: the bottom card says how deep`);
-    assert.ok(m.cards.bottom.depthAt, `${id}: the bottom card marks the depth`);
+    if (m.starts === 'bottom') assert.ok(m.down?.length > 10, `${id} down words`);
+    else assert.match(caption(m, 'bottom'), new RegExp(m.depth.slice(0, 12)), `${id}: the bottom card says how deep`);
+    assert.ok(m.cards[farCard(m)].depthAt, `${id}: the ${farCard(m)} card marks the depth`);
     assert.ok(m.up.length > 10, `${id} up`);
     assert.ok(m.cards.start.say, `${id} start words`);
-    for (const c of CARDS) assert.ok(wrap(caption(m, c), CAP_CHARS).length <= CAP_LINES, `${id} ${c}: "${caption(m, c)}" fits ${CAP_LINES} lines`);
+    for (const c of cardsOf(m)) assert.ok(wrap(caption(m, c), CAP_CHARS).length <= CAP_LINES, `${id} ${c}: "${caption(m, c)}" fits ${CAP_LINES} lines`);
   }
 });
 
-test('tempo both ways: the Start card arrow says the way down, the Up card the way up', () => {
+test('tempo both ways: the way-down card (Start, or Down) and the way-up card (Up, or Top) say their seconds', () => {
   for (const id of ids) {
     const m = MOVES[id];
     assert.ok(m.tempo.down > 0 && m.tempo.up > 0);
-    assert.ok(m.cards.start.arrows.some((a) => a.label.replace(/\n/g, ' ').includes(`${m.tempo.down} s`)), `${id} down tempo`);
-    assert.ok(m.cards.up.arrows.some((a) => a.label.replace(/\n/g, ' ').includes(`${m.tempo.up} s`)), `${id} up tempo`);
-    assert.match(caption(m, 'up'), new RegExp(`Up in ${m.tempo.up} s`));
+    assert.ok(m.cards[downCard(m)].arrows.some((a) => a.label.replace(/\n/g, ' ').includes(`${m.tempo.down} s`)), `${id} down tempo`);
+    assert.ok(m.cards[upCard(m)].arrows.some((a) => a.label.replace(/\n/g, ' ').includes(`${m.tempo.up} s`)), `${id} up tempo`);
+    assert.match(caption(m, upCard(m)), new RegExp(`in ${m.tempo.up} s`, 'i'));
+    if (m.starts === 'bottom') assert.match(caption(m, 'down'), new RegExp(`in ${m.tempo.down} s`, 'i'));
   }
 });
 
@@ -84,7 +91,7 @@ test('the RDL way up says hips forward in words on its arrow, not a bare sideway
 });
 
 test('cues: 2 or 3 per card, short, only on that card, each on a body part the figure has', () => {
-  for (const id of ids) for (const c of ['setup', 'start', 'bottom', 'up']) {
+  for (const id of ids) for (const c of doCards(MOVES[id])) {
     const cues = MOVES[id].cards[c].cues;
     assert.ok(cues.length >= 2 && cues.length <= 3, `${id} ${c}: ${cues.length} cues`);
     const j = joints(poseOf(MOVES[id], c));
@@ -105,7 +112,7 @@ test('split squat cue wording: the front knee may travel, the heel stays, the ba
 });
 
 test('cue labels stay inside the picture, below the title, clear of each other and the head', () => {
-  for (const id of ids) for (const c of ['setup', 'start', 'bottom', 'up']) {
+  for (const id of ids) for (const c of doCards(MOVES[id])) {
     const m = MOVES[id];
     const j = joints(poseOf(m, c));
     const boxes = m.cards[c].cues.map((q) => cueBox(q));
@@ -119,7 +126,7 @@ test('cue labels stay inside the picture, below the title, clear of each other a
 });
 
 test('arrow words stay inside the picture, in the sheet and in the bigger thumbnail type', () => {
-  for (const id of ids) for (const c of CARDS) for (const mode of ['full', 'thumb']) {
+  for (const id of ids) for (const c of cardsOf(MOVES[id])) for (const mode of ['full', 'thumb']) {
     for (const p of scene(MOVES[id], c, { mode }).filter((x) => x.k === 'text' && x.c === 'cyan' && !x.lead)) {
       const w = p.s.length * p.size * EM;
       const x0 = p.anchor === 'end' ? p.at[0] - w : p.anchor === 'middle' ? p.at[0] - w / 2 : p.at[0];
@@ -139,7 +146,7 @@ test('the Don\'t card names the fault in its title, says the fix in a few words,
     const p = scene(m, 'mistake');
     assert.ok(p.some((x) => x.c === 'amber' && x.k !== 'text' && x.k !== 'rect'), `${id}: the fault is marked`);
     assert.ok(!p.some((x) => x.c === 'lime'), `${id}: no lime on the Don't card`);
-    for (const c of ['setup', 'start', 'bottom', 'up']) assert.ok(!scene(m, c).some((x) => x.c === 'amber' || x.stroke === 'amber' || x.lc === 'amber'), `${id} ${c}: amber means the mistake only`);
+    for (const c of doCards(m)) assert.ok(!scene(m, c).some((x) => x.c === 'amber' || x.stroke === 'amber' || x.lc === 'amber'), `${id} ${c}: amber means the mistake only`);
   }
   assert.ok(MOVES['db-bench'].cards.mistake.behind, 'the bench Don\'t ghosts the right spot behind the wrong path');
 });
@@ -148,7 +155,7 @@ test('lime marks only muscles the library says the lift works, never on the set-
   for (const id of ids) {
     const ex = EXERCISES[id];
     for (const m of MOVES[id].muscles) assert.ok([...ex.muscles, ...ex.also].includes(m), `${id}: ${m}`);
-    assert.ok(scene(MOVES[id], 'bottom').some((p) => p.c === 'lime'), `${id} bottom shows the working muscle`);
+    assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'lime'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
     assert.ok(!scene(MOVES[id], 'setup').some((p) => p.c === 'lime'), `${id} set-up has no lime`);
   }
 });
@@ -156,7 +163,7 @@ test('lime marks only muscles the library says the lift works, never on the set-
 test('limbs keep their length in every card and rep frame, and hands and feet land on their marks', () => {
   for (const id of ids) {
     const m = MOVES[id];
-    for (const c of [...CARDS, ...ts]) {
+    for (const c of [...cardsOf(m), ...ts]) {
       const pose = poseOf(m, c);
       const j = joints(pose);
       for (const side of ['near', 'far']) {
@@ -176,7 +183,7 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
 test('feet stand on the floor or on the bench, never in it or floating', () => {
   for (const id of ids) {
     const m = MOVES[id];
-    for (const c of [...CARDS, ...ts]) {
+    for (const c of [...cardsOf(m), ...ts]) {
       const j = joints(poseOf(m, c));
       for (const side of ['near', 'far']) {
         const s = j[side];
@@ -238,7 +245,7 @@ test('RDL: the bar stays over mid-foot, the knees keep one slight bend, the grip
 });
 
 test('every color is a theme role; thumbnails drop the cue labels and captions; SVG is clean', () => {
-  for (const id of ids) for (const c of [...CARDS, 0.5]) {
+  for (const id of ids) for (const c of [...cardsOf(MOVES[id]), 0.5]) {
     for (const p of scene(MOVES[id], c)) for (const k of ['c', 'stroke', 'lc']) if (p[k]) assert.ok(p[k] === 'none' || PALETTE[p[k]], `${id} ${c}: ${p[k]}`);
     const svg = cardSvg(MOVES[id], c);
     assert.doesNotMatch(svg, /NaN|undefined/);

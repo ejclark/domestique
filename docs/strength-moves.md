@@ -7,7 +7,11 @@ One lift = one file, `src/strength/moves/<lift-id>.js` (the id from
 `card.js` lays out the cards, the page picks the move up by id. Lifts with no
 file show a "picture coming" card. ADR: `docs/adr/0013-technique-pictures.md`.
 
-Cards, left to right: **0 Set up, 1 Start, 2 Bottom, 3 Up, Don't**. Each is a
+Cards, left to right: **0 Set up, 1 Start, 2 Bottom, 3 Up, Don't**. A rep that
+begins low (rows, curls, raises, hip thrusts, face pulls) sets `starts: 'bottom'`:
+**0 Set up, 1 Start (low pose), 2 Top (`up` tempo + `depthAt`), 3 Down (`down`
+tempo, needs a `down` caption)**; its cards are `start`, `top`, `down`. Any card
+may set `verb` (Up/Down word: `'pull'`, `'arms out'`) and `title`. Each is a
 200 x 200 picture (floor at y 182, figure faces +x unless `face: -1`) over a
 caption band. Colors: lime = working muscle, cyan = plan (arrow, tempo,
 depth), amber = the mistake only. Cues: 2-3 per card, only what applies to

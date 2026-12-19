@@ -1,7 +1,11 @@
 /**
  * Technique cards: one lift's move file (moves/<id>.js) laid out as a row
- * of numbered picture cards, always in this order, left to right:
- *   0 Set up, 1 Start, 2 Bottom, 3 Up, then the Don't card last.
+ * of numbered picture cards, in this order, left to right:
+ *   0 Set up, 1 Start, 2 Bottom, 3 Up, then the Don't card last;
+ *   with starts: 'bottom' (rows, curls, raises: the rep begins low)
+ *   0 Set up, 1 Start (the low pose), 2 Top, 3 Down, then Don't.
+ * A card's verb / title words replace Up, Down or Top (a face pull reads
+ * "Pull", "Arms out"), so every card says what the lifter does.
  * Each card is a 200 x 200 picture (title bar, figure, cues, arrows) over a
  * caption band with its words (how to get set, how deep, how to come up,
  * the fix). Pure: a card is a list of primitives (figure.js), turned into
@@ -14,9 +18,45 @@
  */
 import { FLOOR, PALETTE, PARTS, joints, blend, body, muscle, fault, arrow, depthLine, partPoint, ghost } from './figure.js';
 
+/** The default order (the rep starts at the top: squats, presses, hinges). */
 export const CARDS = ['setup', 'start', 'bottom', 'up', 'mistake'];
-export const BADGE = { setup: '0', start: '1', bottom: '2', up: '3', mistake: '✕' };
-const TITLE = { setup: 'Set up', start: 'Start', bottom: 'Bottom', up: 'Up' };
+export const BADGE = { setup: '0', start: '1', bottom: '2', up: '3', top: '2', down: '3', mistake: '✕' };
+const TITLE = { setup: 'Set up', start: 'Start', bottom: 'Bottom', top: 'Top' };
+
+/** True when the move's rep begins at the bottom (starts: 'bottom'). */
+const low = (move) => move.starts === 'bottom';
+/** The card at the other end of the rep from Start: Bottom, or Top for starts: 'bottom'. */
+export const farCard = (move) => (low(move) ? 'top' : 'bottom');
+/** The card coming back to Start: Up, or Down for starts: 'bottom'. */
+export const backCard = (move) => (low(move) ? 'down' : 'up');
+/** The cards that play the rep when tapped. */
+export const repCards = (move) => ['start', farCard(move), backCard(move)];
+/** A move's cards, left to right. */
+export function cardsOf(move) {
+  return ['setup', 'start', farCard(move), backCard(move), 'mistake'];
+}
+/** Seconds of the rep's first half (start -> far end) and second half. */
+export const firstHalf = (move) => (low(move) ? move.tempo.up : move.tempo.down);
+const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The word for the way down / the way up (a card's verb, else down / up). */
+export function verbs(move) {
+  const c = move.cards;
+  return low(move)
+    ? { up: c.top?.verb ?? 'up', down: c.down?.verb ?? 'down' }
+    : { up: c.up?.verb ?? 'up', down: c.start?.verb ?? 'down' };
+}
+/** "Down 2 s, up 1 s" in the rep's order, with the move's verbs. */
+export function tempoLine(move) {
+  const v = verbs(move);
+  const parts = low(move) ? [[v.up, move.tempo.up], [v.down, move.tempo.down]] : [[v.down, move.tempo.down], [v.up, move.tempo.up]];
+  return cap1(parts.map(([w, n]) => `${w} ${n} s`).join(', '));
+}
+/** A card's badge: 0..3 in order, ✕ for the Don't card. */
+export const badge = (move, id) => BADGE[id];
+/** The sheet's card list in words: "0 Set up", "1 Start", ... */
+export const sheetCards = (move) => cardsOf(move).map((c) => `${badge(move, c)} ${title(move, c)}`);
+/** What today's list says its two thumbnails are. */
+export const thumbLabel = (move) => `1 ${title(move, 'start')}, 2 ${title(move, farCard(move))}`;
 export const PIC = 200;
 export const CAP_LINES = 5;
 const LINE = 13;
@@ -42,7 +82,11 @@ export function wrap(text, max) {
 
 /** The card's title: the step's name, or on the Don't card the fault itself. */
 export function title(move, id) {
-  return id === 'mistake' ? move.mistake.fault : TITLE[id];
+  if (id === 'mistake') return move.mistake.fault;
+  const card = move.cards[id] ?? {};
+  if (card.title) return card.title;
+  if (id === 'up' || id === 'down') return cap1(verbs(move)[id]);
+  return TITLE[id];
 }
 
 /** The words under a card's picture. */
@@ -51,7 +95,8 @@ export function caption(move, id) {
     case 'setup': return move.setup;
     case 'start': return move.cards.start.say;
     case 'bottom': return `How deep: ${move.depth}.`;
-    case 'up': return `Up in ${move.tempo.up} s: ${move.up}`;
+    case 'up': case 'top': return `${cap1(verbs(move).up)} in ${move.tempo.up} s: ${move.up}`;
+    case 'down': return `${cap1(verbs(move).down)} in ${move.tempo.down} s: ${move.down}`;
     case 'mistake': return `Fix: ${move.mistake.fix}.`;
     default: throw new Error(`unknown card ${id}`);
   }
@@ -59,7 +104,7 @@ export function caption(move, id) {
 
 /** The pose a card (or a rep frame t in 0..1) draws. */
 export function poseOf(move, id) {
-  if (typeof id === 'number') return blend(move.cards.start.pose, move.cards.bottom.pose, id);
+  if (typeof id === 'number') return blend(move.cards.start.pose, move.cards[farCard(move)].pose, id);
   return move.cards[id].pose;
 }
 
@@ -118,7 +163,7 @@ function captionBand(move, id) {
  */
 export function scene(move, id, { mode = 'full' } = {}) {
   const t = typeof id === 'number' ? id : null;
-  const key = t !== null ? (t < 0.5 ? 'start' : 'bottom') : id;
+  const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = move.cards[key];
   const mist = key === 'mistake';
   const j = joints(poseOf(move, id));
@@ -141,8 +186,8 @@ export function scene(move, id, { mode = 'full' } = {}) {
   P.push(...hold.near, ...f.nearArm);
   if (mist) for (const part of move.mistake.parts) P.push(...fault(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
-  const depth = move.cards.bottom.depthAt;
-  if (depth && (key === 'bottom' || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
+  const depth = move.cards[farCard(move)].depthAt;
+  if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
   if (t === null) {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
@@ -194,18 +239,19 @@ export function describe(move, id) {
   const card = move.cards[id];
   const cues = (card.cues ?? []).map((c) => c.word.replace(/\n/g, ' ')).join('. ');
   const arrows = (card.arrows ?? []).map((a) => a.label.replace(/\n/g, ' ')).join(', ');
-  const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${BADGE[id]}, ${title(move, id)}`;
+  const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${badge(move, id)}, ${title(move, id)}`;
   return [head, cues, arrows, caption(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
 }
 
 /** The sheet's words, in the cards' order (text second, under the pictures). */
 export function steps(move) {
-  const list = [
-    { label: 'Set up', text: move.setup },
-    { label: `Down in ${move.tempo.down} s`, text: move.cards.start.say },
-    { label: 'How deep', text: `${move.depth}.` },
-    { label: `Up in ${move.tempo.up} s`, text: move.up },
-  ];
+  const v = verbs(move);
+  const up = { label: `${cap1(v.up)} in ${move.tempo.up} s`, text: move.up };
+  const list = low(move)
+    ? [{ label: 'Set up', text: move.setup }, { label: 'Start', text: move.cards.start.say }, up,
+      { label: 'How far', text: `${move.depth}.` }, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.down }]
+    : [{ label: 'Set up', text: move.setup }, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.cards.start.say },
+      { label: 'How deep', text: `${move.depth}.` }, up];
   if (move.finish) list.push({ label: 'When the set is done', text: move.finish });
   if (move.perSide) list.push({ label: 'Each side', text: move.perSide });
   list.push({ label: `Don't: ${move.mistake.fault.toLowerCase()}`, text: `Fix: ${move.mistake.fix}.` });
@@ -214,16 +260,19 @@ export function steps(move) {
 
 /**
  * Rep progress over time: down for tempo.down seconds, a short hold, up for
- * tempo.up, a short hold at the top. Returns 0 (start) .. 1 (bottom).
+ * tempo.up, a short hold at the top. Returns 0 (start) .. 1 (the far end:
+ * the bottom). starts 'bottom' (a move's starts) runs it the other way:
+ * up first over tempo.up to the top (1), then down over tempo.down.
  */
-export function repPhase(tempo, seconds) {
+export function repPhase(tempo, seconds, starts = 'top') {
   const hold = 0.5;
-  const total = tempo.down + tempo.up + hold * 2;
+  const [a, b] = starts === 'bottom' ? [tempo.up, tempo.down] : [tempo.down, tempo.up];
+  const total = a + b + hold * 2;
   const s = ((seconds % total) + total) % total;
   const ease = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
-  if (s < tempo.down) return ease(s / tempo.down);
-  if (s < tempo.down + hold) return 1;
-  if (s < tempo.down + hold + tempo.up) return 1 - ease((s - tempo.down - hold) / tempo.up);
+  if (s < a) return ease(s / a);
+  if (s < a + hold) return 1;
+  if (s < a + hold + b) return 1 - ease((s - a - hold) / b);
   return 0;
 }
 

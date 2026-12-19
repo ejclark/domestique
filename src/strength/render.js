@@ -13,7 +13,7 @@
  */
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
-import { CARDS, steps as moveSteps, title as cardTitle, BADGE } from './card.js';
+import { steps as moveSteps, sheetCards, thumbLabel, tempoLine } from './card.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
 import { targetText, rirText, nextSetText, clock, weightText } from './words.js';
@@ -76,7 +76,7 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
   else if (markGuess && isGuess(it)) notes.push('guess');
   if (it.last === 'up') notes.push('up from last time');
-  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: Boolean(moveFor(ex.id)) };
+  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '' };
 }
 
 /** A day's workout as the plain list: groups in order, each with its rest. */
@@ -172,8 +172,8 @@ export function techView(id) {
   return {
     screen: 'tech',
     title: move.name,
-    meta: `Down ${move.tempo.down} s, up ${move.tempo.up} s. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`,
-    cards: CARDS.map((c) => `${BADGE[c]} ${cardTitle(move, c)}`),
+    meta: `${tempoLine(move)}. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`,
+    cards: sheetCards(move),
     steps: moveSteps(move),
   };
 }
@@ -226,7 +226,7 @@ export function toText(vm, { open = [] } = {}) {
   const L = [];
   const push = (x) => x && L.push(x);
   if (vm.screen === 'pick') {
-    const lift = (l, big) => push(`  ${l.tag} ${l.name}: ${l.line}${l.note ? ` (${l.note})` : ''} · ${l.pictures ? `[${big ? 'Big pictures' : 'Pictures'}: 1 Start, 2 Bottom · tap: how to do it]` : '[Picture coming]'}`);
+    const lift = (l, big) => push(`  ${l.tag} ${l.name}: ${l.line}${l.note ? ` (${l.note})` : ''} · ${l.pictures ? `[${big ? 'Big pictures' : 'Pictures'}: ${l.pictures} · tap: how to do it]` : '[Picture coming]'}`);
     push(`# ${vm.today.header}`);
     push(vm.today.meta);
     push(vm.today.dropped);
