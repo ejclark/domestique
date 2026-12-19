@@ -505,9 +505,9 @@ test('Q: From the top of the summary, can I tell at a glance if it was hard, pro
     const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, lthr: 173, driftPct: snap.driftPct, free: true, practice: true, speedEst: true, recent: { perDay: 55, days: 42 } });
     const html = summaryHtml(s);
     const at = (re) => html.search(re);
-    // the order answers the question: how hard (against you too), what it trained, how the efforts went, whether to trust it;
+    // the order answers the question: how it went against what it was for (here, the efforts held up), how hard (against you too), what it trained, whether to trust it;
     // then, collapsed: what that means, the load's scale, the full accuracy list, the numbers
-    const order = [/class="sm-head"/, /class="sm-trained"/, /class="sm-efforts1"/, /class="sm-trust1"/, /class="sm-relative"/, /class="sm-trained-why"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
+    const order = [/class="sm-purpose"/, /class="sm-head"/, /class="sm-trained"/, /class="sm-trust1"/, /class="sm-relative"/, /class="sm-trained-why"/, /class="sm-load"/, /class="sm-trust"/, /class="sm-nums"/];
     const where = order.map(at);
     assert.ok(where.every((p) => p >= 0), `missing a block: ${where}`);
     assert.deepEqual([...where].sort((a, b) => a - b), where);
@@ -776,7 +776,8 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
     // what it trained, how the efforts went, whether to trust it: one short line each
     assert.match(top, /<p class="sm-trained">Trained: VO2 max, 21 min in Z5\.<\/p>/);
-    assert.match(top, /<p class="sm-efforts1">6 hard efforts of 4 min; the last was 7% under the first\.<\/p>/);
+    assert.match(top, /^<p class="sm-purpose"><b>6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
+    assert.doesNotMatch(top, /sm-efforts1/); // the headline says it once
     assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W \(plain average 168 W\)\.<\/p>/);
     // about seven numbers, none twice
     const nums = text.match(/\d+(?:[.:]\d+)?/g) ?? [];
@@ -839,4 +840,39 @@ test('Q (round 11 open): Does amber mean only "act now", with zone 4 a colour of
   assert.match(story, /\.trace-svg \.tr-act \{ fill: var\(--warn\); \}/);
   assert.ok(ratio('#0b0f1a', warnNight) >= 4.5);
   assert.ok(ratio('#ffffff', warnDay) >= 4.5);
+});
+
+test('Q (Eric, Dec 19: "it depends"): Was this ride productive for what it was meant to do, judged against my own past rides?', async () => {
+  const { summaryParts } = await import('../src/summary.js');
+  const flat = (watts, sec) => Array.from({ length: sec }, (_, i) => ({ t: i * 1000, watts, hr: 135, rpm: 90 }));
+  const samples = flat(140, 3600);
+  const base = { samples, np: 140, movingMs: 3600000, ftp: 200, maxHr: 190, free: true, practice: true };
+  // a Zone 2 ride meant to keep heart rate down says first whether it did
+  const easy = rideSummary({ ...base, aim: { mode: 'hr', low: 120, high: 140, inBandMs: 52 * 60000, belowMs: 2 * 60000, aboveMs: 6 * 60000, activeMs: 3600000 }, pastPurpose: [{ at: Date.UTC(2026, 11, 12, 15), purpose: { kind: 'easy', mode: 'hr', share: 72 } }] });
+  const top = summaryParts(easy).top;
+  assert.ok(top.startsWith('<p class="sm-purpose">'), 'the purpose line leads the summary');
+  assert.match(top, /Easy ride as planned: heart rate in your 120–140 bpm band for 87% of the ride/);
+  assert.match(top, /Up from 72% in band on Dec 1[12]\./);
+  assert.equal(easy.purpose.kind, 'easy'); // saved with the ride, so the next easy ride compares
+  // a workout says how the intervals did, and the old "last time" line is not repeated below it
+  const { lastTime } = await import('../src/last-time.js');
+  const done = [226, 228, 224, 214, 200];
+  const lastRun = lastTime({ plan: '5 × 3 min VO2', intervals: done }, [{ at: Date.UTC(2026, 11, 12, 15), plan: '5 × 3 min VO2', intervals: done.map((w) => w - 5) }]);
+  const wk = rideSummary({ ...base, free: false, planName: '5 × 3 min VO2', intervals: done, checks: done.map((watts) => ({ watts, band: [212, 240] })), lastRun });
+  const wtop = summaryParts(wk).top;
+  assert.match(wtop, /4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring\./);
+  assert.equal((wtop.match(/per interval than last time/g) ?? []).length, 1);
+  assert.doesNotMatch(wtop, /sm-last1/);
+});
+
+test('Q (Eric, Dec 19: zones are "the key mechanic when crafting workouts at scale"): Does one workout fit any rider, its targets set by each rider\'s own FTP?', async () => {
+  const { PLANS, bandOf } = await import('../src/plan.js');
+  for (const [key, plan] of Object.entries(PLANS)) {
+    for (const step of plan.steps) {
+      const a = bandOf(step, 'power', 200);
+      const b = bandOf(step, 'power', 300);
+      // a target written in watts would stay put; a share of FTP scales with the rider
+      assert.ok(Math.abs(b[0] / a[0] - 1.5) < 0.02 && Math.abs(b[1] / a[1] - 1.5) < 0.02, `${key} ${step.kind} is not a share of FTP: ${a} vs ${b}`);
+    }
+  }
 });

@@ -136,6 +136,23 @@ export class Workout {
     return out;
   }
 
+  /**
+   * Each finished work interval's average watts and its power target, in
+   * order: the "productive" headline counts how many hit it (purpose.js).
+   * @param {number} ftp
+   * @returns {{watts: number, band: [number, number]}[]}
+   */
+  intervalChecks(ftp) {
+    if (!this.plan || !this.log) return [];
+    const out = [];
+    this.plan.steps.forEach((step, i) => {
+      if (step.kind !== 'work' || (!this.plan.done && i >= this.plan.idx)) return;
+      const w = this.log.avg(i).watts;
+      if (Number.isFinite(w)) out.push({ watts: Math.round(w), band: bandOf(step, 'power', ftp) });
+    });
+    return out;
+  }
+
   /** The ride ended: put the rider's own band back. */
   stop() {
     if (this.coach) this.restoreBand(Date.now());

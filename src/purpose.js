@@ -1,0 +1,135 @@
+/**
+ * The "productive" headline (Eric, Dec 19: "it depends"): a ride is judged
+ * against what it was meant to do, and against the rider's own past rides
+ * rather than an outside ceiling alone.
+ *
+ * - easy: a steady band in Z2 or lower; the point is keeping heart rate (or
+ *   power) down, so the headline is the share of the ride in the band and
+ *   how much went over it.
+ * - steady: a steady band above Z2 (Eric's 173 to 175 bpm ride); the share
+ *   held in the band.
+ * - intervals: a workout; how many intervals hit their target, and whether
+ *   the last held up against the first (a fade can be a sign of tiring,
+ *   Eric's words).
+ * - push: a free ride with two or more hard efforts; whether they held up.
+ *
+ * Growth compares with the newest past ride of the same kind: the share in
+ * band for easy and steady rides, watts per interval for a workout ridden
+ * before, the average effort for a pushing ride with efforts of similar
+ * length. Facts from the rider's own rides only; no verdict beyond more,
+ * less or the same, and no threshold of our own.
+ */
+import { HR_ZONES, POWER_ZONES } from './zones.js';
+import { stepVerdict } from './story.js';
+
+const pct = (part, all) => Math.round((part / all) * 100);
+const dateOf = (at, timeZone) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+const newest = (rows) => [...rows].sort((a, b) => b.at - a.at)[0] ?? null;
+
+/**
+ * What the ride was meant to do.
+ * @param {{aim?: {mode: 'hr'|'power', low: number, high: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], maxHr: number, ftp: number}} p
+ * @returns {'easy'|'steady'|'intervals'|'push'|null}
+ */
+export function purposeKind({ aim = null, checks = [], efforts = [], maxHr, ftp }) {
+  if (checks?.length) return 'intervals';
+  const easy = aim && Number.isFinite(aim.low) && Number.isFinite(aim.high)
+    ? (aim.low + aim.high) / 2 <= (aim.mode === 'hr' ? HR_ZONES[1].hi * maxHr : POWER_ZONES[1].hi * ftp)
+    : false;
+  if (easy) return 'easy'; // meant to be easy, so judged as easy even if it turned hard
+  if (efforts?.length >= 2) return 'push';
+  return aim ? 'steady' : null;
+}
+
+/** "heart rate" or "power", and the band with its unit. */
+function bandWords(aim) {
+  return { what: aim.mode === 'hr' ? 'heart rate' : 'power', band: `${aim.low}–${aim.high} ${aim.mode === 'hr' ? 'bpm' : 'W'}` };
+}
+
+/** Easy and steady rides: the shares in, under and over the band. */
+function bandLine(kind, aim) {
+  const all = aim.inBandMs + aim.belowMs + aim.aboveMs;
+  if (!(all > 0)) return null;
+  const share = { in: pct(aim.inBandMs, all), under: pct(aim.belowMs, all), over: pct(aim.aboveMs, all) };
+  const { what, band } = bandWords(aim);
+  const most = share.in >= share.under && share.in >= share.over ? 'in' : share.over >= share.under ? 'over' : 'under';
+  const order = kind === 'easy' ? ['in', 'over', 'under'] : ['in', 'under', 'over']; // on an easy ride, going over matters most
+  const others = (skip) => order.filter((k) => k !== skip && share[k] >= 1).map((k) => `${k} it ${share[k]}%`);
+  let headline;
+  if (kind === 'easy') {
+    const rest = others(most);
+    headline = most === 'in'
+      ? `Easy ride as planned: ${what} in your ${band} band for ${share.in}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`
+      : most === 'over'
+        ? `Harder than an easy ride: ${what} over your ${band} band for ${share.over}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`
+        : `Easier than your band: ${what} under your ${band} band for ${share.under}% of the ride${rest.length ? `, ${rest.join(', ')}` : ''}.`;
+  } else {
+    const rest = others(most);
+    headline = most === 'in'
+      ? `Held your ${band} band for ${share.in}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`
+      : `Mostly ${most} your ${band} band: ${share[most]}% of the ride${rest.length ? `; ${rest.join(', ')}` : ''}.`;
+  }
+  return { headline, share: share.in };
+}
+
+/** "the last was 12% under the first, a possible sign of tiring" */
+function fade(first, last) {
+  const p = Math.round(((last - first) / first) * 100);
+  if (p <= -3) return `the last was ${-p}% under the first, a possible sign of tiring`;
+  if (p >= 3) return `the last was ${p}% over the first`;
+  return null;
+}
+
+/** Up, down, or the same (within 2 points) against a past share. */
+const change = (now, was) => (Math.abs(now - was) < 2 ? null : now > was ? 'more' : 'less');
+
+/**
+ * The headline, a growth line, and what to save with the ride for the next one.
+ * @param {{aim?: {mode: 'hr'|'power', low: number, high: number, inBandMs: number, belowMs: number, aboveMs: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], lastRun?: {at: number, avgDiff: number}|null, past?: {at: number, purpose?: object|null}[], maxHr: number, ftp: number, timeZone?: string}} p
+ * @returns {{kind: string, headline: string, growth: string, mode?: string, share?: number, effortW?: number, effortSec?: number}|null}
+ */
+export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], maxHr, ftp, timeZone }) {
+  const kind = purposeKind({ aim, checks, efforts, maxHr, ftp });
+  if (!kind) return null;
+  const mine = (past ?? []).filter((r) => r?.purpose?.kind === kind);
+
+  if (kind === 'easy' || kind === 'steady') {
+    const line = bandLine(kind, aim);
+    if (!line) return null;
+    const prev = newest(mine.filter((r) => r.purpose.mode === aim.mode && Number.isFinite(r.purpose.share)));
+    let growth = '';
+    if (prev) {
+      const c = change(line.share, prev.purpose.share);
+      growth = c ? `${c === 'more' ? 'Up' : 'Down'} from ${prev.purpose.share}% in band on ${dateOf(prev.at, timeZone)}.` : `The same share in band as on ${dateOf(prev.at, timeZone)}.`;
+    }
+    return { kind, mode: aim.mode, share: line.share, headline: line.headline, growth };
+  }
+
+  if (kind === 'intervals') {
+    const n = checks.length;
+    const ok = checks.filter((c) => stepVerdict('work', c.watts, c.band) === 'ok').length;
+    const f = n >= 2 ? fade(checks[0].watts, checks[n - 1].watts) : null;
+    const head = ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target`;
+    const tail = n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last';
+    let growth = '';
+    if (lastRun) {
+      const d = lastRun.avgDiff;
+      growth = `${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${dateOf(lastRun.at, timeZone)}).`;
+    }
+    return { kind, headline: `${head}${tail}.`, growth };
+  }
+
+  // push: a free ride with hard efforts
+  const lens = efforts.map((e) => Math.round(e.sec / 60));
+  const len = Math.min(...lens) === Math.max(...lens) ? `${lens[0]} min` : `${Math.min(...lens)} to ${Math.max(...lens)} min`;
+  const f = fade(efforts[0].watts, efforts[efforts.length - 1].watts);
+  const effortW = Math.round(efforts.reduce((a, e) => a + e.watts, 0) / efforts.length);
+  const effortSec = Math.round(efforts.reduce((a, e) => a + e.sec, 0) / efforts.length);
+  const prev = newest(mine.filter((r) => Number.isFinite(r.purpose.effortW) && Math.abs(r.purpose.effortSec - effortSec) <= effortSec * 0.25));
+  let growth = '';
+  if (prev) {
+    const d = effortW - prev.purpose.effortW;
+    growth = d === 0 ? `Your efforts averaged the same as your last pushing ride (${dateOf(prev.at, timeZone)}).` : `Your efforts averaged ${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} than your last pushing ride (${dateOf(prev.at, timeZone)}).`;
+  }
+  return { kind, headline: `${efforts.length} hard efforts of ${len}; ${f ?? 'they held steady, first to last'}.`, growth, effortW, effortSec };
+}

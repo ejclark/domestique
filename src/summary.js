@@ -18,6 +18,7 @@ import { rideTitle } from './titles.js';
 import { relativeLoad, relativeWhy, relativeDays } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
+import { ridePurpose } from './purpose.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -178,7 +179,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [] }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -244,6 +245,8 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     speedEst,
   };
   out.hrAtPower = hrAtPower(out.hrAt, pastHrAt);
+  // what the ride was meant to do, and how it went against that and your own past rides (purpose.js)
+  out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, maxHr, ftp, timeZone });
   return out;
 }
 
@@ -310,7 +313,8 @@ const TRUST_PROBLEMS = ['lthr', 'ftp', 'gap-hr', 'gap-power', 'spike'];
  * accurate?" in one line each: how hard (effort word, share of FTP, load
  * against your own average, time), what it trained, how the efforts or the
  * intervals went, whether the numbers can be trusted, and a new record.
- * The slot above it is kept for the "productive" headline Eric picks.
+ * Above them all, the "productive" headline: how the ride went against
+ * what it was meant to do (purpose.js; Eric, Dec 19: "it depends").
  * Everything else, cited and in full, goes to the collapsed part.
  * @param {ReturnType<typeof rideSummary>} s
  * @returns {{top: string, more: string}}
@@ -325,7 +329,10 @@ export function summaryParts(s) {
   const trained = s.trained ? `<p class="sm-trained">Trained: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : hrMost(s);
   // how the work went: the efforts on a free ride, last time on a workout ridden before
   let went = '';
-  if (s.lastRun) {
+  const purpose = s.purpose ? `<p class="sm-purpose"><b>${s.purpose.headline}</b>${s.purpose.growth ? ` ${s.purpose.growth}` : ''}</p>` : '';
+  const covered = ['intervals', 'push'].includes(s.purpose?.kind); // the headline already says how the work went
+  if (covered) went = '';
+  else if (s.lastRun) {
     const d = s.lastRun.avgDiff;
     const day = new Date(s.lastRun.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     went = `<p class="sm-last1">${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${day}).</p>`;
@@ -347,8 +354,7 @@ export function summaryParts(s) {
       : s.effortBy === 'hr' || s.hrLoad ? `; load from heart rate and your threshold of ${s.lthr}, close on steady riding` : '';
     trust = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
   }
-  // the "productive" headline goes above this line once Eric picks it
-  return { top: `${head}${trained}${went}${trust}${recLine}`, more };
+  return { top: `${purpose}${head}${trained}${went}${trust}${recLine}`, more };
 }
 
 /** The summary's heading: the ride's title (round 11: a title line above the effort was a third headline). @param {{title?: string|null}} s @param {string} fallback */
