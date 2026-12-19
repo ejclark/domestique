@@ -106,6 +106,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
 /* the plain-words line under a zone */
 .trace-svg .tr-mean { fill: var(--strong); font-weight: 600; }
+.trace-svg .tr-mean[data-drift="true"] { fill: var(--warn); font-weight: 800; }
 
 /* Focus's corridors: soft, no outline */
 .trace-svg .tr-band, :root[data-theme="day"] .trace-svg .tr-band { stroke: none; }

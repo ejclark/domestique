@@ -63,7 +63,12 @@ export function watchItems({ live, snap, mode, zone, phase }) {
  * @returns {string|null}
  */
 export function spokenFor(item, live, snap) {
-  if (item.key === 'drift') return 'Heart rate is drifting up for the same power.';
+  if (item.key === 'drift') {
+    // say it plainly, with the likely cause and the fix: heart rate control drives the rest (Eric, Dec 19)
+    const pct = snap?.driftPct;
+    const by = Number.isFinite(pct) ? ` ${Math.round(pct)} percent` : '';
+    return `Same power, heart rate up${by}. Likely heat or thirst. Drink, or cool the room.`;
+  }
   if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
     const l = Math.round(live.leftPct);
     return `Balance ${l} ${100 - l}. Even out your stroke.`;

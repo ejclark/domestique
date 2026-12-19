@@ -136,7 +136,7 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power' }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
@@ -161,7 +161,8 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     if (z) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="115" font-size="12">${z.key} ${z.name.toUpperCase()}</text>`);
       // what the zone means: which engine (heart rate), how long it can be held (power)
-      parts.push(`<text class="tr-mean" data-m="${m}" x="${x}" y="130" font-size="11.5">${meaningOf(m, z.i)}</text>`);
+      const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
+      parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${x}" y="130" font-size="11.5">${meaningOf(m, z.i, drift)}</text>`);
     }
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
@@ -247,12 +248,12 @@ export class TraceView {
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */
-  update({ live, coach, plan, now = Date.now() }) {
+  update({ live, coach, plan, now = Date.now(), drift = null }) {
     const ahead = bandsAhead({ plan, coach });
     this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
     if (!this.el) return;
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift });
     this.el.innerHTML = svg;
   }
 }

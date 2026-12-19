@@ -15,8 +15,18 @@ import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 export const ENGINE = ['easy, recovering', 'aerobic, all day', 'aerobic, steady', 'lactate building', 'anaerobic, minutes'];
 export const HOLD = ['hold for hours', 'hold for hours', 'hold 1 to 3 h', 'hold 20 to 60 min', 'hold 3 to 8 min', 'hold under 2 min', 'seconds only'];
 
-/** The plain-words line under a zone. @param {'power'|'hr'} m @param {number} i */
-export const meaningOf = (m, i) => (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
+/**
+ * The plain-words line under a zone. Heart rate that creeps up at the same
+ * power (drift: heat, thirst or tiring) takes over the heart-rate line, with
+ * what to do, because heart-rate control drives everything else (Eric, Dec 19).
+ * @param {'power'|'hr'} m
+ * @param {number} i zone index
+ * @param {number|null} [drift] heart rate drift in percent, null under 10 minutes
+ */
+export function meaningOf(m, i, drift = null) {
+  if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `drifting up ${Math.round(drift)}%: drink, cool down`;
+  return (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
+}
 
 /**
  * About how much training load a workout plans, as an hour flat out at FTP = 100,

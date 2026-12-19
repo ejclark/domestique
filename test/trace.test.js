@@ -108,3 +108,11 @@ test('each zone says what it means in plain words: engine for heart rate, how lo
   const { PLANS, TARGETS } = await import('../src/plan.js');
   assert.ok(plannedLoad(PLANS.threshold.steps, TARGETS) > plannedLoad(PLANS.tempo.steps, TARGETS));
 });
+
+test('heart rate creeping up at the same power takes over the heart-rate line, with the fix', async () => {
+  const { traceSvg } = await import('../src/trace.js');
+  const { svg } = traceSvg({ live: { watts: 180, hr: 160, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power', drift: 6.4 });
+  assert.match(svg, /data-drift="true"[^>]*>drifting up 6%: drink, cool down</);
+  const { spokenFor } = await import('../src/spotlight.js');
+  assert.match(spokenFor({ key: 'drift' }, {}, { driftPct: 6.4 }), /Same power, heart rate up 6 percent/);
+});
