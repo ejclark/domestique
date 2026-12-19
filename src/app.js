@@ -38,6 +38,8 @@ import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
+import { setupWeight } from './weight-ui.js';
+import { loadWeight } from './weight.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
@@ -356,7 +358,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null });
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
@@ -520,6 +522,7 @@ async function main() {
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
   setupFitExport(note);
+  setupWeight(localStorage);
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();

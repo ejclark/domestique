@@ -9,6 +9,7 @@
  */
 import { lapsHtml } from './laps.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
+import { wkg } from './weight.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -166,7 +167,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
   const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
@@ -197,6 +198,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     practice,
     // pedalling time only, as Garmin counts averages
     avgW: pw.length ? Math.round(pw.reduce((a, b) => a + b, 0) / pw.length) : null,
+    avgWkg: pw.length ? wkg(pw.reduce((a, b) => a + b, 0) / pw.length, kg) : null,
     maxW: pw.length ? Math.round(Math.max(...pw)) : null,
     avgRpm: rpms.length ? Math.round(rpms.reduce((a, b) => a + b, 0) / rpms.length) : null,
     maxRpm: rpms.length ? Math.round(Math.max(...rpms)) : null,
@@ -292,7 +294,8 @@ export function summaryHtml(s) {
     load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
   }
   const est = s.speedEst ? ', est.' : '';
-  const nums = [['avg power', s.avgW, 'W'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
+  const perKilo = Number.isFinite(s.avgWkg) ? s.avgWkg.toFixed(1) : null;
+  const nums = [['avg power', s.avgW, 'W'], ['avg power per kilo', perKilo, 'W/kg'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
     .filter(([, v]) => v !== null)
     .map(([k, v, u]) => `<li><b>${v}</b> ${u}<span class="sm-k">${k}</span></li>`)
     .join('');

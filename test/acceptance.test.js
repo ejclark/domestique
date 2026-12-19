@@ -103,3 +103,21 @@ test('Q: Before I ride, can I zero my power pedals, and will it tell me plainly 
   assert.equal(zeroLine('timeout'), "The pedals didn't answer. Turn the cranks to wake them, then try again.");
   assert.equal(reply([0x20, 0x05, 0x01]), null); // an answer to some other request is not ours
 });
+
+test('Q: I weigh 165 lb and my FTP is 230. What is that per kilo, and what did tonight\u2019s ride average per kilo?', async () => {
+  const { loadWeight, saveWeight, ftpWkgText } = await import('../src/weight.js');
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+  assert.equal(loadWeight(storage), null); // nothing until I enter it
+  assert.equal(ftpWkgText(230, null), 'Add your weight to see watts per kilo.');
+  saveWeight(storage, 165, 'lb');
+  const w = loadWeight(storage);
+  assert.deepEqual(w, { value: 165, unit: 'lb', kg: 74.84 });
+  assert.equal(ftpWkgText(230, w.kg), 'FTP 230 W is 3.1 W/kg.');
+  const s = rideSummary({ samples: ride(1800, { watts: 150, hr: 140 }), np: 150, movingMs: 1800000, ftp: 230, maxHr: 190, kg: w.kg });
+  assert.equal(s.avgWkg, 2);
+  assert.match(summaryHtml(s), /<b>2\.0<\/b> W\/kg<span class="sm-k">avg power per kilo<\/span>/);
+  const none = rideSummary({ samples: ride(1800, { watts: 150 }), np: 150, movingMs: 1800000, ftp: 230, maxHr: 190 });
+  assert.equal(none.avgWkg, null);
+  assert.doesNotMatch(summaryHtml(none), /W\/kg/);
+});
