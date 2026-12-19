@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3831ae2",
+    "at": "2026-12-19T19:37:15.292Z",
+    "run": "50530689173",
+    "note": "Re-key live-06, live-12, sum-05, hist-02 after screen changes. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c56ba90",
     "at": "2026-12-19T19:29:33.734Z",
     "run": "50529901935",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:46:12.702Z",
     "run": "50525466313",
     "note": "Turn the strength page into a program built for the home kit. Look at screens: strength."
-  },
-  {
-    "sha": "867e187",
-    "at": "2026-12-19T18:36:57.801Z",
-    "run": "50524531031",
-    "note": "Say a one-interval stop in plain words, not \"all 1 on target\". Look at screens: summary."
   }
 ]
