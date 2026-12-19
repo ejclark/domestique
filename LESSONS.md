@@ -24,7 +24,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - **Simulate heart rate 223 bpm (Dec 19):** a straight line on power ran past max. Rule: keep simulated data inside real limits, and test its range.
 
 ## Screens
-- **Day theme painted every zone one colour (Dec 18):** a shared `[data-m]` fill rule beat the zone colours. Rule: style zone parts with scoped selectors; the audit checks each role's colour in day and night.
+- **Day theme painted every zone one colour (Dec 18):** a shared `[data-m]` fill rule beat the zone colours. Rule: style zone parts with scoped selectors; the audit checks each role's colour in day and night. Hit again by live8 (13f6b54): a new text with data-m (the status line, the countdown) took the metric's colour by day; any new data-m text gets its own day rule in the same push.
 - **Capital width 0.67 em missed a collision (Dec 19):** the measuring stick was off. Rule: calibrate every audit check against a known past bug before trusting it.
 - **Interval-average ring sat on the zone digit (Dec 19):** Rule: check every new mark on the live page against the text already there, and drop it if another view already says the same.
 - **"−2 bpm" spilled out of its button (Dec 19):** only power mode had been looked at. Rule: check both coaching modes (power and heart rate) live.
