@@ -7,6 +7,14 @@
  * Dec 19; the notes are our own summary, see coaching-research.md.
  */
 export const SOURCES = {
+  'hrv-ais': {
+    url: 'https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf',
+    note: 'Australian Institute of Sport HR/HRV best practice (2023): compare the 7-day rolling average of ln rMSSD (at least 3 readings) with the rolling 60-day average; a meaningful change leaves that average plus or minus 0.5 x the within-athlete CV. Read in context of training and sleep.',
+  },
+  'hrv-guided': {
+    url: 'https://pubmed.ncbi.nlm.nih.gov/17849143/',
+    note: 'Kiviniemi et al. 2007: in the HRV-guided group, an increase or no change in HRV meant high-intensity training that day; a clear decrease meant low intensity or rest. That group improved maximal running velocity and VO2peak.',
+  },
   'power-levels': {
     url: 'https://www.trainingpeaks.com/learn/articles/power-training-levels/',
     note: "Coggan's 7 power levels as % of FTP, and how long efforts last in each: level 4 in blocks of 10 to 30 min, level 5 intervals of 3 to 8 min, level 6 of 30 s to 3 min.",

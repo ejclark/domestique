@@ -603,3 +603,11 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .curve-history ul { margin: 6px 0; padding-left: 18px; }
 .curve-history li { margin: 3px 0; }
 .icu .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Today's readiness inside the intervals.icu block (readiness.js) */
+.icu-ready { margin-top: 0.75rem; padding: 0.6rem 0.75rem; border-left: 3px solid var(--muted); }
+.icu-ready[data-state="below"] { border-left-color: var(--warn); }
+.icu-ready[data-state="normal"], .icu-ready[data-state="above"] { border-left-color: var(--ok); }
+.icu-ready h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.icu-ready p, .icu-ready ul { margin: 0.25rem 0; }
+.icu-ready ul { padding-left: 1.1rem; }

@@ -18,6 +18,7 @@
  */
 
 import { quarters, historyPath, parseHistory, eftpPoints } from './icu-history.js';
+import { parseWellness } from './readiness.js';
 
 export const ICU_KEY = 'ride-coach:icu';
 const BASE = 'https://intervals.icu/api/v1/athlete/';
@@ -154,7 +155,9 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
     // bests per quarter and the eFTP trend (icu-history.js); a refused history leaves it empty
     const qs = quarters(now);
     const history = await get(historyPath(qs)).then((j) => parseHistory(j, qs), () => null);
-    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts) };
+    // Garmin sleep, HRV and resting heart rate for readiness (readiness.js); a refused read leaves it empty
+    const wellness = await get(`/wellness?oldest=${new Date(now - 90 * DAY).toISOString().slice(0, 10)}&newest=${newest}`).then(parseWellness, () => []);
+    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts), wellness, ridesWithPower90: rideCounts(acts, now, 90).power };
   } catch (err) {
     return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
   }

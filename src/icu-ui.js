@@ -10,6 +10,7 @@
 import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
 import { historyView } from './icu-history-view.js';
+import { readinessView } from './readiness.js';
 import { stampAnchor } from './baseline.js';
 
 export const ICU_LAST = 'ride-coach:icu-last';
@@ -54,6 +55,18 @@ function renderHistory(v) {
   put($('curve-history-action'), v.action);
 }
 
+/** "Today's readiness" (readiness.js): Garmin HRV, sleep and resting heart rate against your own normal. */
+function renderReadiness(read, now) {
+  const box = $('icu-ready');
+  if (!box) return;
+  const v = read?.wellness ? readinessView(read.wellness, now, read.ridesWithPower90 ?? 0) : null;
+  box.hidden = !v;
+  if (!v) return;
+  box.dataset.state = v.state;
+  $('icu-ready-head').textContent = v.head;
+  $('icu-ready-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+}
+
 /**
  * @param {{coach: import('./coach.js').Coach & {anchors: object, anchorsAt?: object}, storage: Storage, onChange: () => void}} p
  */
@@ -93,6 +106,7 @@ export function setupIcu({ coach, storage, onChange }) {
     const curveIcu = $('curve-icu'); // "Your power curve" shows the same bests, with their source
     if (curveIcu) put(curveIcu, icuBestsLine(last.good));
     renderHistory(historyView(last.good, Date.now()));
+    renderReadiness(last.good, Date.now());
     return s;
   };
 
