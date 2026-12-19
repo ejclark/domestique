@@ -7,6 +7,7 @@
  * early (rest now, start the next interval now): the pivot points.
  * Work steps can also be lifted or lowered as a whole (see difficulty.js).
  */
+import { hrShare, hrGuideCap } from './zones.js';
 
 /** Target ranges per step kind: power as a share of FTP, heart rate as a share of max. */
 export const TARGETS = {
@@ -161,7 +162,10 @@ export function targetOf(step, mode) {
   // heart rate moves about half as much as power for the same lift
   const [lo, hi] = mode === 'power' ? step.target ?? TARGETS[step.kind].power : step.hrTarget ?? TARGETS[step.kind].hr;
   const k = mode === 'power' ? lift : 1 + (lift - 1) / 2;
-  return [lo * k, hi * k];
+  // heart-rate guides keep their place in the zones when the zones follow threshold heart rate
+  if (mode === 'power') return [lo * k, hi * k];
+  const cap = hrGuideCap();
+  return [Math.min(hrShare(lo * k), cap - 0.02), Math.min(hrShare(hi * k), cap)];
 }
 
 /**

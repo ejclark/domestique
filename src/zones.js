@@ -44,7 +44,37 @@ export function applyHrThreshold(lthr, maxHr) {
     z.lo = i === 0 ? 0 : edges[i - 1];
     z.hi = i === HR_ZONES.length - 1 ? Infinity : edges[i];
   });
+  byThreshold = use;
   return use;
+}
+
+let byThreshold = false;
+
+/**
+ * The highest a workout's heart-rate guide reaches: with threshold zones,
+ * the start of Z5, so no guide asks a rider into the range above it (Eric
+ * pulls back at 180 to 185; heart rate is no guide in the hardest, shortest
+ * efforts anyway, per Coggan). No cap on %-of-max zones.
+ */
+export const hrGuideCap = () => (byThreshold ? HR_ZONES[HR_ZONES.length - 1].lo : Infinity);
+
+/**
+ * Move a heart-rate share written against %-of-max zones to the same place
+ * in the zones in force, so a workout's heart-rate guide ("upper Z4") stays
+ * upper Z4 when the zones follow threshold heart rate. Identity otherwise.
+ * @param {number} f fraction of max heart rate, as the plans write it
+ */
+export function hrShare(f) {
+  const edges = (zs) => [0.5, ...zs.slice(0, -1).map((z) => z.hi), 1.05];
+  const from = edges(HR_BY_MAX);
+  const to = edges(HR_ZONES);
+  for (let i = 0; i < from.length - 1; i++) {
+    if (f <= from[i + 1] || i === from.length - 2) {
+      const p = (f - from[i]) / (from[i + 1] - from[i]);
+      return to[i] + p * (to[i + 1] - to[i]);
+    }
+  }
+  return f;
 }
 
 /** Power zones, as fractions of FTP. @type {Zone[]} */

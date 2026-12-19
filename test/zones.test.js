@@ -60,3 +60,18 @@ test('heart-rate zones follow threshold heart rate when the rider knows it', asy
   assert.equal(zoneIndex(174, 190, HR_ZONES), 4);
   assert.deepEqual(HR_ZONES.map((z) => z.hi), [0.6, 0.7, 0.8, 0.9, Infinity]);
 });
+
+test('workout heart-rate guides keep their place in the zones when the zones follow threshold heart rate', async () => {
+  const { applyHrThreshold, hrShare } = await import('../src/zones.js');
+  const { PLANS, bandOf } = await import('../src/plan.js');
+  applyHrThreshold(0, 190);
+  assert.equal(hrShare(0.85), 0.85); // %-of-max zones: unchanged
+  const step = PLANS.threshold.steps.find((s) => s.kind === 'work');
+  assert.deepEqual(bandOf(step, 'hr', 190), [156, 171]);
+  applyHrThreshold(173, 190); // Eric: threshold 173
+  const [lo, hi] = bandOf(step, 'hr', 190);
+  assert.ok(lo >= 160 && hi <= 184 && hi > lo, `${lo}-${hi}`); // now around his Z4 (164-183)
+  const vo2 = PLANS.vo2.steps.find((s) => s.kind === 'work');
+  assert.ok(bandOf(vo2, 'hr', 190)[1] <= 184, 'no guide reaches above the start of Z5');
+  applyHrThreshold(0, 190);
+});
