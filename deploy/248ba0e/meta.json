@@ -18,9 +18,9 @@
     "day"
   ],
   "ms": {
-    "screens": 31974,
-    "voice": 43518,
-    "total": 43682
+    "screens": 23477,
+    "voice": 60896,
+    "total": 61043
   },
   "skipped": [],
   "screens": [
@@ -37,57 +37,37 @@
       "screen": "focus",
       "theme": "day",
       "kept": false,
-      "changed": 3037,
-      "strong": 2,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 323,
-        "y0": 1595,
-        "x1": 324,
-        "y1": 1595
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
       "kept": false,
-      "changed": 2928,
-      "strong": 4,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 291,
-        "y0": 230,
-        "x1": 324,
-        "y1": 1595
-      }
+      "box": null
     },
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": true,
-      "changed": 3552,
-      "strong": 313,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 191,
-        "y0": 908,
-        "x1": 727,
-        "y1": 1535
-      }
+      "box": null
     },
     {
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 8730,
-      "strong": 8,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 120,
-        "y0": 151,
-        "x1": 596,
-        "y1": 2147
-      }
+      "box": null
     },
     {
       "screen": "settings",
@@ -116,7 +96,5 @@
     "rides": 16,
     "changed": 41
   },
-  "kept": [
-    "stopped-day:changed"
-  ]
+  "kept": []
 }
