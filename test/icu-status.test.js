@@ -139,3 +139,12 @@ test('the year fallback says so in the curve line and in the empty reasons', () 
   assert.equal(words({ bests: [], window: '1y' }, { recent: 0, strava: 0, power: 0 }), 'No power curve: intervals.icu shared no rides from the last year.');
   assert.equal(words({ bests: [], window: '1y' }, { recent: 4, strava: 0, power: 0 }), 'No power curve: none of the 4 rides from the last year has power.');
 });
+
+test('with a key saved, the block reads by itself when the page opens, at most once an hour', async () => {
+  const { shouldAutoRead } = await import('../src/icu-ui.js');
+  const kept = { athlete: 'i1', key: 'k' };
+  assert.equal(shouldAutoRead(kept, null, NOW), true);
+  assert.equal(shouldAutoRead(kept, { at: NOW - 61 * 60000 }, NOW), true);
+  assert.equal(shouldAutoRead(kept, { at: NOW - 5 * 60000 }, NOW), false);
+  assert.equal(shouldAutoRead(null, null, NOW), false);
+});

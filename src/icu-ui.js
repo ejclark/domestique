@@ -34,6 +34,9 @@ const cell = (tag, text, sub) => {
   return el;
 };
 
+/** Read on page open when a key is saved and the last read is missing or over an hour old. */
+export const shouldAutoRead = (kept, read, now) => !!kept && (!read || !Number.isFinite(read.at) || now - read.at > 3600000);
+
 const put = (el, text) => {
   el.textContent = text ?? '';
   el.hidden = !text;
@@ -78,8 +81,7 @@ export function setupIcu({ coach, storage, onChange }) {
     return s;
   };
 
-  el.connect.addEventListener('click', async () => {
-    if (el.key.value.trim()) saveIcu(storage, { athlete: el.athlete.value, key: el.key.value });
+  const readNow = async () => {
     const kept = loadIcu(storage);
     if (!kept) {
       render();
@@ -96,6 +98,11 @@ export function setupIcu({ coach, storage, onChange }) {
     storage.setItem(ICU_LAST, JSON.stringify(last));
     undo = null;
     render();
+  };
+
+  el.connect.addEventListener('click', () => {
+    if (el.key.value.trim()) saveIcu(storage, { athlete: el.athlete.value, key: el.key.value });
+    readNow();
   });
 
   el.forget.addEventListener('click', () => {
@@ -146,6 +153,9 @@ export function setupIcu({ coach, storage, onChange }) {
   }
 
   render();
+  // With a key saved, read on its own when the page opens, so the rider never has to tap to see
+  // where things stand (Eric, Dec 19: "You should be able to open this and get it yourself").
+  if (shouldAutoRead(loadIcu(storage), last.read, Date.now())) readNow();
   // FTP or threshold typed elsewhere in Settings changes the comparison
   document.addEventListener('change', (e) => {
     if (e.target?.id === 'ftp' || e.target?.id === 'lthr') setTimeout(render, 0);
