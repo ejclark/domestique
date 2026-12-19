@@ -37,6 +37,7 @@ import { bandOf } from './plan.js';
 import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
 import { Laps, lapLine } from './laps.js';
+import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
 const $ = (id) => document.getElementById(id);
@@ -201,6 +202,46 @@ function factsEngine(s) {
   }
 }
 
+/** Past rides on this phone (history.js); null where the browser has no IndexedDB. */
+const pastRides = globalThis.indexedDB ? new History(idbBackend()) : null;
+
+/** List the past rides, newest first, each a button that reopens its summary. */
+async function renderHistory() {
+  if (!pastRides) return;
+  try {
+    const rows = await pastRides.list();
+    const ol = $('history');
+    ol.innerHTML = '';
+    for (const r of rows) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = 'history-ride';
+      b.textContent = listLine(r);
+      b.addEventListener('click', () => openPast(r.id));
+      li.append(b);
+      ol.append(li);
+    }
+    $('history-empty').hidden = rows.length > 0;
+  } catch (err) {
+    note('history-error', { error: String(err) });
+  }
+}
+
+/** Reopen a past ride's summary where the last ride's shows. @param {number} id */
+async function openPast(id) {
+  const r = await pastRides.get(id);
+  if (!r) return;
+  $('sum-title').textContent = `Ride on ${new Date(id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  $('sum-story').innerHTML = summaryHtml(r.sum);
+  if (r.snap) {
+    renderRide(r.snap, r.inBand ?? null, 'sum', r.totals ?? null);
+    renderFatigue(r.snap, 'sum');
+  }
+  $('sum-note').textContent = '';
+  $('summary').hidden = false;
+  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /** Laps: a tap closes the lap being ridden, says how it went and starts the next (laps.js). */
 let laps = new Laps();
 function markLap() {
@@ -314,7 +355,15 @@ function stopRide() {
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
   const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null });
+  $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
+  if (pastRides && shouldKeep({ demo: demoRide, movingMs: snap.movingMs })) {
+    const startedAt = Date.parse(log.data.startedAt ?? '') || Date.now();
+    pastRides
+      .save({ startedAt, sum, samples: log.data.samples, extra: { snap, inBand: inBandPct(), totals: { ...coach.totals }, events: log.data.events } })
+      .then(renderHistory)
+      .catch((err) => note('history-error', { error: String(err) }));
+  }
   if (!demoRide) saveBests(localStorage, sum.bests);
   if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));
   renderRide(snap, inBandPct(), 'sum', coach.totals);
@@ -456,6 +505,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
+  renderHistory();
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),
     tone: (kind) => voice.tone(kind),

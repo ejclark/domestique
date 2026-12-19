@@ -234,7 +234,7 @@
   <div class="setup-only">
     <!-- Last ride: frozen when the ride stops -->
     <section id="summary" class="panel summary" hidden>
-      <h2>Last ride</h2>
+      <h2 id="sum-title">Last ride</h2>
       <div id="sum-story" class="sm"></div>
       <div class="stats">
         <div class="stat"><span id="sum-time" class="v">--</span><span class="k">moving time</span></div>
@@ -249,6 +249,13 @@
       </div>
       <p id="sum-note" class="hint"></p>
     </section>
+
+    <!-- Past rides: every real ride, kept on this phone (history.js) -->
+    <details class="settings history-box">
+      <summary>Past rides</summary>
+      <p id="history-empty" class="hint">Each ride lands here when you stop. Simulated rides and test presses under a minute don't.</p>
+      <ol id="history" class="history"></ol>
+    </details>
 
     <details class="settings">
       <summary>More</summary>

@@ -39,3 +39,26 @@ test('Q: With power I still get the power load, not the heart rate one', () => {
   assert.equal(s.tss, 100);
   assert.doesNotMatch(summaryHtml(s), /from heart rate/);
 });
+
+test('Q: After two rides, can I find both, newest first, and reopen the first one\'s story?', async () => {
+  const { History, memoryBackend, listLine } = await import('../src/history.js');
+  const h = new History(memoryBackend());
+  const tues = rideSummary({ samples: ride(3600, { hr: 150, watts: 160 }), np: 160, movingMs: 3600000, ftp: 200, maxHr: 190 });
+  const thurs = rideSummary({ samples: ride(1800, { hr: 172, watts: 210 }), np: 210, movingMs: 1800000, ftp: 200, maxHr: 190 });
+  await h.save({ startedAt: Date.UTC(2026, 11, 22, 23, 0), sum: tues, samples: [] });
+  await h.save({ startedAt: Date.UTC(2026, 11, 24, 23, 0), sum: thurs, samples: [] });
+  const list = await h.list();
+  assert.equal(list.length, 2);
+  assert.ok(list[0].id > list[1].id); // newest first
+  assert.match(listLine(list[1], 'America/Chicago'), /^Tue, Dec 22 · 60:00 · Load 64 · Endurance ride/);
+  const first = await h.get(list[1].id);
+  assert.match(summaryHtml(first.sum), /Load 64/);
+  assert.equal((await h.get(12345)), null);
+});
+
+test('Q: A simulated ride never lands in my history', async () => {
+  const { shouldKeep } = await import('../src/history.js');
+  assert.equal(shouldKeep({ demo: true, movingMs: 3600000 }), false);
+  assert.equal(shouldKeep({ demo: false, movingMs: 30000 }), false); // under a minute: a test press, not a ride
+  assert.equal(shouldKeep({ demo: false, movingMs: 600000 }), true);
+});

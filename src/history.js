@@ -1,0 +1,76 @@
+/**
+ * Ride history (research backlog T3): every real ride kept on the phone, so
+ * any past summary can be reopened, and the raw seconds are there for a FIT
+ * export later. IndexedDB, since an hour of 1 Hz samples is too big for
+ * localStorage; a memory backend stands in for tests.
+ */
+
+const DB = 'domestique-history';
+const STORE = 'rides';
+
+/** Only real rides of a minute or more. @param {{demo: boolean, movingMs: number}} r */
+export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs >= 60000;
+
+/** In-memory backend with the same shape as the IndexedDB one. */
+export function memoryBackend() {
+  const rows = new Map();
+  return {
+    put: async (row) => void rows.set(row.id, structuredClone(row)),
+    get: async (id) => (rows.has(id) ? structuredClone(rows.get(id)) : null),
+    all: async () => [...rows.values()].map((r) => structuredClone(r)),
+  };
+}
+
+/** IndexedDB backend. @param {IDBFactory} idb */
+export function idbBackend(idb = globalThis.indexedDB) {
+  const open = () =>
+    new Promise((ok, fail) => {
+      const req = idb.open(DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+      req.onsuccess = () => ok(req.result);
+      req.onerror = () => fail(req.error);
+    });
+  const run = async (mode, fn) => {
+    const db = await open();
+    return new Promise((ok, fail) => {
+      const tx = db.transaction(STORE, mode);
+      const req = fn(tx.objectStore(STORE));
+      tx.oncomplete = () => ok(req?.result ?? null);
+      tx.onerror = () => fail(tx.error);
+    });
+  };
+  return {
+    put: (row) => run('readwrite', (s) => s.put(row)).then(() => undefined),
+    get: (id) => run('readonly', (s) => s.get(id)).then((r) => r ?? null),
+    all: () => run('readonly', (s) => s.getAll()),
+  };
+}
+
+export class History {
+  constructor(backend) {
+    this.db = backend;
+  }
+
+  /** Keep a ride. @param {{startedAt: number, sum: object, samples: object[], extra?: object}} r */
+  async save({ startedAt, sum, samples, extra = {} }) {
+    await this.db.put({ id: startedAt, sum, samples, ...extra });
+  }
+
+  /** The rides, newest first, without their samples. */
+  async list() {
+    const rows = await this.db.all();
+    return rows.map(({ id, sum }) => ({ id, sum })).sort((a, b) => b.id - a.id);
+  }
+
+  /** One ride, whole, or null. @param {number} id */
+  async get(id) {
+    return this.db.get(id);
+  }
+}
+
+/** One line for the list: "Tue, Dec 22 · 60:00 · Load 64 · Endurance ride". @param {{id: number, sum: object}} r @param {string} [timeZone] */
+export function listLine({ id, sum }, timeZone) {
+  const day = new Date(id).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone });
+  const load = Number.isFinite(sum.tss) ? `Load ${sum.tss}` : sum.hrLoad ? `Load ${sum.hrLoad.value}` : null;
+  return [day, sum.moving, load, sum.effort].filter(Boolean).join(' · ');
+}

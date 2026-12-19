@@ -192,3 +192,6 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-laps th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
 .sm-laps td { padding: 5px 6px; border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
 .sm-laps tr[data-best="true"] td { font-weight: 800; color: var(--ok); }
+/* past rides */
+.history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.history-ride { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 15px; font-weight: 600; }
