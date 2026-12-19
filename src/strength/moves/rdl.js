@@ -12,8 +12,9 @@ import { dbEnd } from '../figure-pulls.js';
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
 
-const start = stand([99, 99], 2, [110, 104]);
-const bottom = stand([64, 107], 64, [109, 140], { head: -2 }); // neck long: eyes on the floor a few feet ahead
+// knees soft and fixed: shins stay near vertical in every card, so the hips go back, not down
+const start = stand([99, 97.7], 2, [108, 103]);
+const bottom = stand([81, 105], 66, [111, 137], { head: -2 }); // dumbbells about at the knees; neck long, eyes on the floor ahead
 
 export default {
   id: 'rdl',
@@ -22,9 +23,9 @@ export default {
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },
   setup: 'Feet hip-width. A dumbbell in each hand in front of your thighs, palms facing you. Stand tall, knees soft.',
-  depth: 'dumbbells just below the knees, or until the backs of your thighs stretch, back still flat',
+  depth: 'stop at a strong stretch behind your thighs or before your back rounds, even above the knees',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
-  mistake: { fault: 'Knees bend into a squat', fix: 'knees soft, hips back', parts: ['knee'] },
+  mistake: { fault: 'Knees bend into a squat', fix: 'hips back; if knees slide forward, reset', parts: ['knee'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -54,7 +55,7 @@ export default {
       ],
     },
     up: {
-      pose: stand([84, 101], 34, [110, 113], { head: -6 }),
+      pose: stand([88, 101.5], 34, [109, 115], { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglutes', part: 'glutes', at: [8, 150] }, { word: 'No lean\nback', part: 'shoulder', at: [8, 52] }],
       arrows: [
@@ -65,7 +66,7 @@ export default {
     mistake: {
       // hips drop and knees push forward: a squat; ghost: the hips-back hinge
       pose: stand([86, 132], 40, [114, 147], { head: -6, legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) } }),
-      behind: () => ghost([{ k: 'cap', a: [64, 107], b: add([64, 107], [43.1, -21]), w: 25, c: 'ghost' }]),
+      behind: () => ghost([{ k: 'cap', a: [81, 105], b: add([81, 105], [43.9, -19.5]), w: 25, c: 'ghost' }]),
       extra: () => [...arrow([58, 104], [62, 138], { c: 'amber', w: 3, dash: [4, 3] })],
     },
   },

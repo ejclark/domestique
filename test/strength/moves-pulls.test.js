@@ -73,9 +73,11 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
 test('chest-supported row: the chest stays on the pad through the rep, and leaves it only on the Don\'t card', () => {
   const m = MOVES['cs-row'];
   const lean = (c) => m.cards[c].pose.lean;
-  for (const c of cardsOf(m).filter((c) => c !== 'mistake')) assert.equal(lean(c), 50, `${c}: torso along the incline`);
-  assert.match(m.setup, /30-45°/);
-  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'start here'), 'where the dumbbells wait');
+  for (const c of cardsOf(m).filter((c) => c !== 'mistake' && c !== 'setup')) assert.equal(lean(c), 45, `${c}: torso along the 45° pad`);
+  assert.equal(m.cards.setup.frames.length, 2, 'two-step set-up: dumbbells in hand first, then onto the pad');
+  assert.equal(m.cards.setup.frames[1].pose.lean, 45);
+  assert.match(m.setup, /45°/);
+  assert.match(m.setup, /head clear/);
   assert.ok(lean('mistake') < 40);
 });
 

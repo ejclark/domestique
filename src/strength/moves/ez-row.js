@@ -10,10 +10,10 @@ import { leg, arm, blend, add, ezEnd, ezFront, arrow, ghost } from '../figure.js
 import { paint, benchEnd } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
-const bent = (wrist, more = {}) => ({ hip: [68, 110], lean: 60, head: -14, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) }, ...more });
+const bent = (wrist, more = {}) => ({ hip: [70, 108], lean: 46, head: -8, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) }, ...more });
 
-const top = bent([92, 117]); // bar at the belly button, elbows past the sides
-const hang = bent([110, 139.5]); // arms long, bar below the knees over mid-foot
+const top = bent([86, 98]); // bar at the belly button, elbows past the sides
+const hang = bent([106, 128]); // arms long, bar at the knees over mid-foot, chest about 45°
 // set up: the bar waits across the end of the bench; a small hinge with a flat back picks it up
 const BENCH_X = 124;
 const pickup = { hip: [70, 108], lean: 66, head: -14, legs: FEET, arms: { near: arm([121, 137], 1), far: arm([118, 137], 1) } };
@@ -25,12 +25,12 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Lay the bar across the end of the bench. Hinge with a flat back, hands on the outer angles, palms down. Stand tall, step back.',
-  depth: 'bar to your belly button, elbows past your sides',
-  up: 'pull the bar to your belly button, elbows back past your sides. Keep the chest low.',
-  down: 'arms get long again, bar below the knees, back still flat.',
+  setup: 'Bar across the bench end. Hinge to it like the lift: hips back, flat back. Hands on the outer angles, palms down. Stand, step back.',
+  depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
+  up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
+  down: 'arms get long again, bar at the knees, back still flat.',
   finish: 'Stand up with the bar on your thighs, then bend the knees and set it down with a flat back. If your lower back tires, switch to the chest-supported row.',
-  mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, lighter bar', parts: ['hips'] },
+  mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean; swinging means go lighter', parts: ['hips'] },
   supports: [],
   sources: [],
   kit: (j, card) => (card === 'setup' ? benchEnd(BENCH_X, 140) : []),
@@ -39,7 +39,7 @@ export default {
     setup: {
       pose: pickup,
       cues: [
-        { word: 'Flat back', part: 'back', at: [8, 96] },
+        { word: 'Hips back,\nflat back', part: 'back', at: [8, 92] },
         { word: 'Bar on\nthe bench', part: 'hands', at: [140, 118] },
         { word: 'Knees\nsoft', part: 'knee', at: [8, 140] },
       ],
@@ -52,9 +52,9 @@ export default {
     },
     start: {
       pose: hang,
-      say: 'Arms long, bar below the knees over mid-foot, knees soft. Big breath, brace your belly; eyes on the floor ahead.',
+      say: 'Chest about 45°; hold it the whole set. Arms long, bar over mid-foot, knees soft. Brace your belly.',
       cues: [
-        { word: 'Back flat,\nneck long', part: 'back', at: [8, 56] },
+        { word: 'Chest at 45°,\nback flat', part: 'back', at: [8, 50] },
         { word: 'Bar over\nmid-foot', part: 'hands', at: [140, 112] },
         { word: 'Knees\nsoft', part: 'knee', at: [148, 160] },
       ],
@@ -64,7 +64,11 @@ export default {
       verb: 'row',
       ghost: 'start',
       depthAt: { x0: 74, x1: 110, y: 119 },
-      cues: [{ word: 'Bar to belly\nbutton', part: 'hands', at: [128, 136] }, { word: 'Elbows\nback', part: 'elbow', at: [8, 56] }],
+      cues: [
+        { word: 'Bar to belly\nbutton', part: 'hands', at: [128, 136] },
+        { word: 'Elbows\nback', part: 'elbow', at: [8, 56] },
+        { word: 'Shoulders\ndown', part: 'shoulder', at: [130, 46] },
+      ],
       arrows: [{ a: [176, 120], b: [176, 72], label: 'row\n1 s', at: [162, 90], anchor: 'end' }],
     },
     down: {
@@ -77,7 +81,7 @@ export default {
     mistake: {
       // the hips snap forward and the chest rises to swing the bar; ghost: the lean to hold
       pose: { hip: [82, 106], lean: 24, head: -2, legs: FEET, arms: { near: arm([104, 112], 1), far: arm([101, 112], 1) } },
-      behind: () => ghost([{ k: 'cap', a: [68, 110], b: add([68, 110], [41.6, -24]), w: 25, c: 'ghost' }]),
+      behind: () => ghost([{ k: 'cap', a: [68, 110], b: add([70, 108], [34.5, -33.3]), w: 25, c: 'ghost' }]),
       extra: () => [...arrow([140, 92], [140, 52], { c: 'amber', w: 3, dash: [4, 3] })],
     },
   },

@@ -10,8 +10,9 @@ import { miniSide, benchEnd } from '../figure-pulls.js';
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
 
-const start = stand([99, 99], 2, [110, 104]);
-const bottom = stand([76, 115], 64, [110, 146], { head: -2 }); // neck long: eyes on the floor a few feet ahead
+// knees soft and fixed: the shin stays about 6° off vertical in every card, so the hips go back, not down
+const start = stand([99, 97.7], 2, [107, 103]);
+const bottom = stand([77.5, 108], 64, [108, 139], { head: -2 }); // bar about at the knees; neck long, eyes on the floor ahead
 // the pickup, drawn small on the set-up card: the bar waits across the bench end, a small hinge lifts it
 const pickup = { hip: [70, 108], lean: 66, head: -6, legs: FEET, arms: { near: arm([121, 137], 1), far: arm([118, 137], 1) } };
 
@@ -21,11 +22,11 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 3, up: 1 },
-  setup: 'Pick the bar up off the bench end with a flat back: hands shoulder-width on the angled grips, palms facing you. Stand tall, step back.',
-  depth: 'bar just below the knees, or until the backs of your thighs stretch, back still flat',
+  setup: 'Hinge to lift it off the bench end: hips back, flat back. Hands shoulder-width on the angled grips, palms facing you.',
+  depth: 'stop at a strong stretch behind your thighs or before your back rounds, even above the knees',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
   finish: 'Bend the knees and lower the bar to the floor with a flat back.',
-  mistake: { fault: 'Back rounds', fix: 'chest up, stop higher', parts: ['back'] },
+  mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -35,7 +36,7 @@ export default {
       pose: start,
       cues: [{ word: 'Palms\nfacing you', part: 'hands', at: [128, 116] }, { word: 'Feet\nhip-width', part: 'foot', at: [128, 152] }],
       extra: () => [
-        ...miniSide(pickup, 4, 34, 72, 84, { label: 'pick it up', src: [40, 60, 150, 182], more: (j) => [...benchEnd(124, 140), ...ezEnd(add(j.near.wrist, [1, 1]))] }),
+        ...miniSide(pickup, 4, 34, 72, 84, { label: 'hips back', src: [40, 60, 150, 182], more: (j) => [...benchEnd(124, 140), ...ezEnd(add(j.near.wrist, [1, 1]))] }),
         { k: 'rect', x: 118, y: 34, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
         ...ezFront(157, 68, 68),
         { k: 'text', at: [157, 48], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
@@ -59,7 +60,7 @@ export default {
     },
     up: {
       // halfway up on the hinge: the knee stays where it was
-      pose: stand([91, 102], 33, [111, 116], { head: -6 }),
+      pose: stand([87.3, 101.4], 33, [107, 115], { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglutes', part: 'glutes', at: [8, 150] }, { word: 'No lean\nback', part: 'shoulder', at: [8, 52] }],
       arrows: [

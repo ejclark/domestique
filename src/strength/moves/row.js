@@ -16,7 +16,7 @@ const FAR_HAND = arm([134, 134], -1); // far hand flat on the bench, under the s
 const pose = (wrist, more = {}) => ({ hip: [80, 102], lean: 80, head: 2, legs: LEGS, arms: { near: arm(wrist, 1), far: FAR_HAND }, ...more });
 
 const long = pose([127, 148]); // arm hangs long under the shoulder
-const top = pose([101, 111]); // forearm upright, hand by the lower ribs, elbow past the back
+const top = pose([95, 114]); // hand at the hip (not the armpit), forearm about upright, elbow past the back
 const bell = (at) => dbEnd(at);
 
 export default {
@@ -26,12 +26,12 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Knee and same-side hand on the bench, hand under the shoulder. Other foot flat on the floor, out wide. Back flat and about level.',
-  depth: 'elbow just past your back, hand by your lower ribs',
-  up: 'pull your elbow back toward your hip until it passes your back. Shoulders stay square.',
+  setup: 'Knee and same-side hand on the bench, hand under your shoulder. Other foot flat, out wide. All reps on one side, then switch.',
+  depth: 'elbow just past your back, dumbbell at your hip',
+  up: 'drive your elbow back; the dumbbell arcs to your hip, not your armpit. Shoulder away from ear.',
   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
   perSide: 'Do all the reps on one arm, then switch knee, hand and arm.',
-  mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square, lighter dumbbell', parts: ['shoulder'] },
+  mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square; if chest turns, go lighter', parts: ['shoulder'] },
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
@@ -47,7 +47,7 @@ export default {
     },
     start: {
       pose: long,
-      say: 'Arm long under your shoulder, palm facing the bench. Big breath, brace your belly.',
+      say: 'Arm long under your shoulder, palm facing your body (thumb forward). Big breath, brace your belly.',
       cues: [
         { word: 'Arm long', part: 'hands', at: [140, 172] },
         { word: 'Back flat,\nneck long', part: 'back', at: [96, 44] },
@@ -59,9 +59,12 @@ export default {
       ghost: 'start',
       depthAt: { x0: 86, x1: 116, y: 80 },
       cues: [
+        { word: 'Shoulder away\nfrom your ear', part: 'shoulder', at: [96, 44] },
         { word: 'Elbow past\nyour back', part: 'elbow', at: [8, 50] },
-        { word: 'Hand by\nlower ribs', part: 'hands', at: [104, 150] },
+        { word: 'Dumbbell\nto your hip', part: 'hands', at: [128, 172] },
       ],
+      // the path: an arc back to the hip, not straight up to the armpit
+      extra: () => arrow([132, 146], [106, 122], { w: 4, bow: -6 }),
       arrows: [{ a: [186, 146], b: [186, 98], label: 'row\n1 s', at: [178, 112], anchor: 'end' }],
     },
     down: {
