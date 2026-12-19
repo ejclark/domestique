@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8425989",
+    "at": "2026-12-19T21:09:02.172Z",
+    "run": "50539947566",
+    "note": "Log a spark: route deploy stalls to an agent first. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c542777",
     "at": "2026-12-19T21:08:20.788Z",
     "run": "50539868294",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:06:42.248Z",
     "run": "50533655204",
     "note": "Draw the goblet squat on the strength page. Look at screens: stopped."
-  },
-  {
-    "sha": "f52b4f6",
-    "at": "2026-12-19T20:06:01.307Z",
-    "run": "50533567710",
-    "note": "Draw incline curl and preacher curl technique cards. Nothing to rate: no screen or spoken line differs."
   }
 ]
