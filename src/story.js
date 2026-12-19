@@ -34,8 +34,9 @@ export function stepVerdict(kind, avg, [lo, hi]) {
   return 'ok';
 }
 
-/** What a verdict says on screen. */
+/** What a verdict says on screen: final once a step is done, provisional while it's ridden. */
 export const VERDICT = { ok: '\u2713 ON TARGET', under: '\u25BC UNDER', over: '\u25B2 OVER', hot: '\u25B2 TOO HARD' };
+export const SO_FAR = { ok: 'ON TRACK', under: 'UNDER SO FAR', over: 'OVER SO FAR', hot: 'TOO HARD SO FAR' };
 
 /** Sums per step, kept by the workout once a second. */
 export class StepLog {
@@ -84,17 +85,20 @@ export class StepLog {
  * @param {import('./plan.js').Plan} plan
  * @param {StepLog} log
  * @param {number} ftp
- * @returns {{name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null}[]}
+ * @param {number} [maxHr] for each step's heart-rate guide
+ * @returns {{name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null}[]}
  */
-export function storyRows(plan, log, ftp) {
+export function storyRows(plan, log, ftp, maxHr = 0) {
   return plan.steps.map((step, i) => {
     const state = i < plan.idx || plan.done ? 'done' : i === plan.idx ? 'now' : 'next';
     const band = bandOf(step, 'power', ftp);
+    const hrBand = maxHr ? bandOf(step, 'hr', maxHr) : null;
     const { watts, hr, inPct } = state === 'next' ? { watts: null, hr: null, inPct: null } : log.avg(i);
     return {
-      name: stepName(step, plan.reps()), state, kind: step.kind, band, ms: step.ms,
+      name: stepName(step, plan.reps()), state, kind: step.kind, band, hrBand, lift: step.lift ?? 1, ms: step.ms,
       left: state === 'now' ? plan.left() : 0,
       watts, hr, inPct, verdict: state === 'next' ? null : stepVerdict(step.kind, watts, band),
+      hrVerdict: state === 'next' || !hrBand ? null : stepVerdict(step.kind, hr, hrBand),
     };
   });
 }
@@ -108,7 +112,8 @@ export function storyHead(rows) {
   const done = work.filter((r) => r.state === 'done');
   if (!done.length) return `${work.length} interval${work.length === 1 ? '' : 's'} planned`;
   const ok = done.filter((r) => r.verdict === 'ok').length;
-  return `${ok} of ${done.length} interval${done.length === 1 ? '' : 's'} on target`;
+  const left = work.length - done.length;
+  return `${ok} of ${done.length} finished on target${left ? ` \u00b7 ${left} to go` : ''}`;
 }
 
 /** Position on the shared bar, 0 to 100. @param {number} w @param {number} ftp */
@@ -127,16 +132,23 @@ export function storyHtml(rows, ftp) {
     const lo = barPct(r.band[0], ftp);
     const hi = barPct(r.band[1], ftp);
     const box = r.kind === 'rest' ? `left:0;width:${hi.toFixed(1)}%` : `left:${lo.toFixed(1)}%;width:${(hi - lo).toFixed(1)}%`;
-    const target = r.kind === 'rest' ? `under ${r.band[1]} W` : `${r.band[0]}\u2013${r.band[1]} W`;
+    // a target the coach moved says so, in its own row (Q9: why did the target change?)
+    const moved = r.kind === 'work' && Math.round((r.lift - 1) * 100);
+    const by = moved ? ` \u00b7 coach ${moved > 0 ? 'raised' : 'eased'} ${Math.abs(moved)}%` : '';
+    const target = r.kind === 'rest' ? `under ${r.band[1]} W` : `${r.band[0]}\u2013${r.band[1]} W${by}`;
     const dot = r.watts === null ? '' : `<i class="st-dot" style="left:${barPct(r.watts, ftp).toFixed(1)}%"></i>`;
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
-    const chip = r.verdict ? `<span class="st-chip" data-v="${r.verdict}">${VERDICT[r.verdict]}</span>` : '';
-    const nums = r.state === 'next' ? '' : `<span class="st-nums"><span class="st-w"><b>${round(r.watts)}</b> W avg</span><span class="st-hr"><b>${round(r.hr)}</b> bpm</span></span>`;
+    const words = r.state === 'now' ? SO_FAR : VERDICT;
+    const chip = r.verdict ? `<span class="st-chip" data-v="${r.verdict}" data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : '';
+    const avg = r.state === 'now' ? 'avg so far' : 'avg';
+    const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
+    const hr = `<span class="st-hr" data-v="${r.hrVerdict ?? ''}"><b>${round(r.hr)}</b> bpm<small>${guide}</small></span>`;
+    const nums = r.state === 'next' ? '' : `<span class="st-nums"><span class="st-w"><b>${round(r.watts)}</b> W ${avg}</span>${hr}</span>`;
     return `<li class="st-row" data-state="${r.state}" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>${chip}`
       + `<span class="st-bar"><i class="st-band" style="${box}"></i><i class="st-ftp" style="left:${ftpAt}%"></i>${dot}</span>`
       + `<span class="st-target">target ${target}</span>${nums}</li>`;
   };
   return `<header class="st-head"><span class="st-title">Interval by interval</span><span class="st-sum">${storyHead(rows)}</span></header>`
     + `<ol class="st-list">${rows.map(row).join('')}</ol>`
-    + `<p class="st-key"><span>bar: 40 to 140% of FTP</span><span><i class="st-ftp-k"></i>FTP ${ftp} W</span></p>`;
+    + `<p class="st-key"><span><i class="st-band-k"></i>target</span><span><i class="st-dot-k"></i>your average</span><span><i class="st-ftp-k"></i>FTP ${ftp} W, the power you can hold for an hour</span></p>`;
 }

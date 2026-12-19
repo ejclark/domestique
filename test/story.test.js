@@ -20,7 +20,7 @@ test('rows show what was ridden, what is being ridden and what is next', async (
   for (let i = 0; i < 60; i++) log.add(0, { watts: 130, hr: 120 }, [112, 150], 'warmup');
   plan.advance();
   for (let i = 0; i < 30; i++) log.add(1, { watts: 230, hr: 160 }, [212, 240], 'work');
-  const rows = storyRows(plan, log, 200);
+  const rows = storyRows(plan, log, 200, 190);
   assert.deepEqual(rows.map((r) => r.state), ['done', 'now', 'next', 'next']);
   assert.equal(rows[0].verdict, 'ok');
   assert.equal(Math.round(rows[1].watts), 230);
@@ -30,6 +30,10 @@ test('rows show what was ridden, what is being ridden and what is next', async (
   assert.match(html, /Interval by interval/);
   assert.match(html, /now · /);
   assert.match(html, /under 110 W/); // a rest shows its ceiling
+  assert.match(html, /avg so far/); // the step being ridden says its numbers are so far
+  assert.match(html, /ON TRACK/);
+  assert.match(html, /guide \d+\u2013\d+/); // each ridden step has a heart-rate guide
+  assert.equal(rows[1].hrVerdict === null, false);
 });
 
 test('the head counts intervals on target once one is done', async () => {
@@ -40,5 +44,14 @@ test('the head counts intervals on target once one is done', async () => {
     { kind: 'work', state: 'done', verdict: 'under' },
     { kind: 'work', state: 'now', verdict: 'ok' },
   ];
-  assert.equal(storyHead(rows), '1 of 2 intervals on target');
+  assert.equal(storyHead(rows), '1 of 2 finished on target \u00b7 1 to go');
+});
+
+test('a target the coach moved says so in its row', async () => {
+  const { StepLog, storyRows, storyHtml } = await import('../src/story.js');
+  const { Plan } = await import('../src/plan.js');
+  const plan = new Plan([{ kind: 'work', sec: 60, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }, { kind: 'work', sec: 60, rep: 2 }]);
+  plan.setLevel(1.04);
+  const html = storyHtml(storyRows(plan, new StepLog(), 200, 190), 200);
+  assert.match(html, /coach raised 4%/);
 });

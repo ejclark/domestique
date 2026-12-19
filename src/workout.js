@@ -411,7 +411,7 @@ export class Workout {
     const el = $('story');
     if (!el || !this.plan || !this.log || !this.coach) return;
     if (!force && document.body.dataset.view !== 'all') return;
-    el.innerHTML = storyHtml(storyRows(this.plan, this.log, this.coach.anchors.power), this.coach.anchors.power);
+    el.innerHTML = storyHtml(storyRows(this.plan, this.log, this.coach.anchors.power, this.coach.anchors.hr), this.coach.anchors.power);
   }
 }
 

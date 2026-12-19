@@ -35,6 +35,8 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-chip { grid-area: chip; align-self: center; padding: 2px 8px; border-radius: 99px; font: 800 11px var(--font-text); letter-spacing: 0.06em; border: 1.5px solid currentColor; }
 .st-chip[data-v="ok"] { color: var(--ok); }
 .st-chip[data-v="under"], .st-chip[data-v="over"], .st-chip[data-v="hot"] { color: var(--warn); }
+/* while a step is ridden its verdict is provisional: dashed, no tick */
+.st-chip[data-final="false"] { border-style: dashed; }
 .st-bar { grid-area: bar; position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 7%, transparent); }
 .st-band { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, #a78bfa 45%, transparent); }
 .st-ftp { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--muted); opacity: 0.7; }
@@ -45,6 +47,9 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-w b { color: #a78bfa; }
 .st-hr b { color: #ff4d6d; }
 .st-nums { grid-area: nums; justify-self: end; display: flex; gap: 12px; align-items: baseline; }
+.st-hr small { display: block; font: 600 11px var(--font-text); color: var(--muted); text-align: right; }
+.st-hr[data-v="over"] small, .st-hr[data-v="hot"] small { color: var(--warn); }
+.st-row { grid-template-areas: "name chip" "when when" "bar bar" "target nums"; align-items: start; }
 
 /* The step being ridden reads as live; steps still to come recede */
 .st-row[data-state="now"] { margin: 0 -8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); border-top-color: transparent; cursor: pointer; }
@@ -53,8 +58,14 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-row[data-state="next"] .st-when { justify-self: end; }
 .st-row[data-state="next"] .st-name { font-size: 14px; font-weight: 700; }
 
-.st-key { display: flex; justify-content: space-between; margin: 4px 0 0; font: 600 11px var(--font-text); color: var(--muted); }
-.st-ftp-k { display: inline-block; width: 2px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--muted); }
+.st-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font: 600 12px var(--font-text); color: var(--muted); }
+.st-key i { display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.st-ftp-k { width: 2px; height: 11px; background: var(--muted); }
+.st-band-k { width: 18px; height: 10px; border-radius: 5px; background: color-mix(in srgb, #a78bfa 45%, transparent); }
+.st-dot-k { width: 10px; height: 10px; border-radius: 50%; background: #a78bfa; border: 2px solid var(--strong); }
+:root[data-theme="day"] .st-row[data-state="next"] { opacity: 0.7; }
+:root[data-theme="day"] .st-band-k { background: color-mix(in srgb, #6d28d9 30%, transparent); }
+:root[data-theme="day"] .st-dot-k { background: #6d28d9; }
 
 :root[data-theme="day"] .st-band { background: color-mix(in srgb, #6d28d9 30%, transparent); }
 :root[data-theme="day"] .st-dot, :root[data-theme="day"] .st-w b { background-color: #6d28d9; color: #6d28d9; }
