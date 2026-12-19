@@ -19,6 +19,7 @@
 
 import { quarters, historyPath, parseHistory, eftpPoints } from './icu-history.js';
 import { parseWellness } from './readiness.js';
+import { isoDayLabel } from './format.js';
 
 export const ICU_KEY = 'ride-coach:icu';
 const BASE = 'https://intervals.icu/api/v1/athlete/';
@@ -163,7 +164,7 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
   }
 }
 
-const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const day = (iso) => isoDayLabel(iso);
 const len = (sec) => (sec === 3600 ? 'hour' : '20 min');
 
 /** One line for Settings. @param {Awaited<ReturnType<typeof readIcu>>} r @param {number} mine the FTP set here */

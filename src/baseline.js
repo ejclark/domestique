@@ -11,6 +11,7 @@
  */
 import { RECENT_DAYS } from './power-curve.js';
 import { POWER_ZONES } from './zones.js';
+import { dayLabel } from './format.js';
 
 const DAY = 86400000;
 /** Within 3% either way, the rides fit FTP: our own margin, so day-to-day noise does not flag a change. */
@@ -19,7 +20,7 @@ const FIT = 0.03;
 /** The app's starting values until the rider sets their own (coach-ui.js DEFAULT_ANCHORS; LESSONS: a guess shown as a fact). */
 export const GUESS = { power: 200, hr: 190 };
 
-const dateOf = (at, timeZone) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+const dateOf = (at, timeZone) => dayLabel(at, timeZone);
 const setWords = (at, timeZone) => (Number.isFinite(at) ? `set ${dateOf(at, timeZone)}` : 'date not recorded');
 
 /**

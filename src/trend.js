@@ -18,6 +18,7 @@
  * Otherwise the line says there aren't enough rides yet, and what it takes.
  */
 import { NOISE_PCT } from './hr-at-power.js';
+import { dayLabel } from './format.js';
 
 export const MIN_RIDES = 3;
 export const MIN_SPAN_DAYS = 14;
@@ -75,7 +76,7 @@ export function fitnessTrend(rides, now) {
 export function trendText(t, timeZone) {
   if (!t) return '';
   if (t.kind === 'none') return NOT_ENOUGH;
-  const day = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+  const day = (at) => dayLabel(at, timeZone);
   const when = `${day(t.first.at)} to ${day(t.last.at)}, ${t.rides} rides`;
   if (t.kind === 'hr') {
     const at = `at a steady ${t.watts} W your heart rate`;

@@ -11,6 +11,7 @@
  * nudges toward short all-out bursts, where heart rate climbs highest.
  */
 import { BEST_WINDOWS } from './summary.js';
+import { dayLabel, lengthLabel } from './format.js';
 
 /** How far back "recent" reaches: the 42 days TrainingPeaks uses for fitness. */
 export const RECENT_DAYS = 42;
@@ -18,7 +19,7 @@ export const RECENT_DAYS = 42;
 export const CHASE_MIN_SEC = 600;
 const DAY = 86400000;
 
-export const label = (sec) => (sec < 60 ? `${sec} s` : sec < 3600 ? `${sec / 60} min` : '1 hour');
+export const label = (sec) => lengthLabel(sec);
 const tick = (sec) => (sec < 60 ? `${sec}s` : `${sec / 60}m`);
 
 /**
@@ -104,7 +105,7 @@ function curveSvg(curve, last) {
 export function powerCurveHtml({ curve, last, lastAt = null, chase, records, recordSecs = [], timeZone }) {
   const secs = BEST_WINDOWS.filter((sec) => curve[sec]);
   if (!secs.length) return '';
-  const day = (at) => (at == null ? 'date not kept' : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone }));
+  const day = (at) => (at == null ? 'date not kept' : dayLabel(at, timeZone));
   // a record still standing from the last 6 weeks is marked in the list, so the count names its rides' work
   const rows = secs.map((sec) => `<li${recordSecs.includes(sec) ? ' data-recent="true"' : ''}><b>${label(sec)}</b> ${curve[sec].w} W · ${day(curve[sec].at)}</li>`).join('');
   const key = last?.length ? `<p class="pc-key">Solid: your best ever. Dashed: your last ride${lastAt != null ? `, ${day(lastAt)}` : ''}.</p>` : '';

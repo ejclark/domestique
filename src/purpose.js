@@ -25,9 +25,10 @@ import { stepVerdict, NEAR } from './story.js';
 import { missJudge, missWords } from './missed.js';
 import { BEST_WINDOWS } from './summary.js';
 import { RECENT_DAYS } from './power-curve.js';
+import { dayLabel } from './format.js';
 
 const pct = (part, all) => Math.round((part / all) * 100);
-const dateOf = (at, timeZone) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+const dateOf = (at, timeZone) => dayLabel(at, timeZone);
 const newest = (rows) => [...rows].sort((a, b) => b.at - a.at)[0] ?? null;
 
 /**

@@ -16,6 +16,7 @@
  * The 14-reading floor for a 60-day baseline is our own, and says so.
  * Pure: wellness days in, numbers and words out.
  */
+import { hoursMinutes, isoDayLabel } from './format.js';
 
 const DAY = 86400000;
 const MIN_BASELINE = 14; // our own floor: fewer readings than this and there is no "normal" yet
@@ -59,7 +60,7 @@ export function hrvState(days, now) {
   return { state, week: ms(lnWeek), usual: ms(m), low: ms(m - swc), high: ms(m + swc), readings: base.length };
 }
 
-const hm = (secs) => { const min = Math.round(secs / 60); return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`; };
+const hm = hoursMinutes;
 
 const SHORT_ABS = 6 * 3600; // our own floor: a full hour under the 7 h line Walsh 2021 uses for sleep problems
 const SHORT_REL = 3600; // our own: an hour under your usual counts as short too (Walsh 2021: individualise)
@@ -120,7 +121,7 @@ export function readinessView(days, now, ridesWithPower = 0) {
   }
   const lines = [...hrvLine];
   const last = [...days].reverse().find((d) => d.sleepSecs);
-  if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${new Date(dayOf(last.day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl && sl.usual && last.day === new Date(now).toISOString().slice(0, 10) ? `; your usual is ${hm(sl.usual)}` : ''}.`);
+  if (last) lines.push(`Sleep ${last.day === new Date(now).toISOString().slice(0, 10) ? 'last night' : `on ${isoDayLabel(last.day)}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl && sl.usual && last.day === new Date(now).toISOString().slice(0, 10) ? `; your usual is ${hm(sl.usual)}` : ''}.`);
   const rhrWeek = within(days, 'rhr', 7, now).map((d) => d.rhr);
   const rhrBase = within(days, 'rhr', 60, now).map((d) => d.rhr);
   if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: this week's average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);

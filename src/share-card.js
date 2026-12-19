@@ -8,6 +8,7 @@
  * Drawing lives in share-card-draw.js; this part is plain data, so it's tested.
  */
 import { zoneIndex, POWER_ZONES, HR_ZONES } from './zones.js';
+import { dayLabel } from './format.js';
 
 /** Slices of the ride drawn across the card. */
 export const BARS = 60;
@@ -53,7 +54,7 @@ export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }) {
     title: sum.title ?? sum.effort ?? 'Ride done',
     verdict: sum.title ? sum.effort ?? null : null,
     // a made-up ride says so on the picture, in place of a date it never happened on
-    date: sample ? 'Sample ride' : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+    date: sample ? 'Sample ride' : dayLabel(date, undefined, { weekday: true }),
     stats,
     trained: sum.trained ? sum.trained.text.replace(/ \(.*$/, '') : null,
   };

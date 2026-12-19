@@ -5,6 +5,7 @@
  * own rides, so no outside source is needed and no verdict beyond more,
  * less or the same.
  */
+import { dayLabel } from './format.js';
 
 /**
  * The most recent past ride of the same workout with the same number of
@@ -26,7 +27,7 @@ export function lastTime(today, past) {
 /** The summary's line. @param {ReturnType<typeof lastTime>} c @param {string} [timeZone] */
 export function lastTimeText(c, timeZone) {
   if (!c) return '';
-  const day = new Date(c.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone });
+  const day = c.day ?? dayLabel(c.at, timeZone, { weekday: true }); // the summary sets c.day in the rider's zone
   const d = c.avgDiff;
   const verdict = d > 0 ? `${d} W more on average` : d < 0 ? `${-d} W less on average` : 'the same on average';
   return `Last time on this workout (${day}): ${c.before.join(', ')} W. Today: ${c.today.join(', ')} W, ${verdict}.`;

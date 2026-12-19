@@ -54,6 +54,7 @@ import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { fitnessTrend, trendText } from './trend.js';
 import { rideSummary, summaryParts, rideHeading, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
+import { dayLabel, clockLabel } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -103,7 +104,7 @@ const speedFactor = () =>
 function note(type, detail = {}) {
   log.event(Date.now(), type, detail);
   const li = document.createElement('li');
-  const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  const time = clockLabel(Date.now(), undefined, { seconds: true });
   li.textContent = `${time} ${type}${detail.text ? `: ${detail.text}` : ''}${detail.name ? ` (${detail.name})` : ''}`;
   $('events').prepend(li);
   while ($('events').children.length > 40) $('events').lastChild.remove();
@@ -281,7 +282,7 @@ async function renderHistory() {
 async function openPast(id) {
   const r = await pastRides.get(id);
   if (!r) return;
-  $('sum-title').textContent = `${rideHeading(r.sum, 'Ride')} · ${new Date(id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  $('sum-title').textContent = `${rideHeading(r.sum, 'Ride')} · ${dayLabel(id, undefined, { weekday: true })}`;
   showStory(r.sum);
   if (r.snap) {
     renderRide(gridSnap(r.snap, r.sum), r.inBand ?? null, 'sum', r.totals ?? null);
@@ -595,7 +596,7 @@ function setupCoach() {
 function offerResume() {
   const saved = RideLog.unfinished(localStorage, Date.now());
   if (!saved) return;
-  const started = new Date(saved.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const started = clockLabel(saved.startedAt, undefined);
   $('resume-text').textContent = `Ride from ${started} was interrupted.`;
   $('resume').hidden = false;
   $('resume-go').onclick = async () => {

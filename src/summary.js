@@ -22,6 +22,7 @@ import { ridePurpose } from './purpose.js';
 import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 import { PLANS } from './plan.js';
 import { workKj, totalsLine } from './ride-totals.js';
+import { dayLabel, lengthLabel } from './format.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -268,7 +269,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     loadCheck: check,
     plan: free ? null : planName, // saved with the ride, so the next run of this workout can race it
     intervals: free ? [] : intervals,
-    lastRun,
+    lastRun: lastRun && { ...lastRun, day: dayLabel(lastRun.at, timeZone, { weekday: true }) }, // the day in the rider's zone (was the device's)
     hrAt: steadyHr(samples, ftp), // saved with the ride, so later rides can compare
     hrAtPower: null,
     ftp,
@@ -314,7 +315,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   if (baselineRides) {
     const b = baselineCheck({ ftp, ftpAt, lthr, lthrAt, rides: [...baselineRides, { at: now, bests: out.bests }], now, timeZone, today: { np, movingMs } });
     out.baseline = b;
-    out.ftpSet = Number.isFinite(ftpAt) ? new Date(ftpAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone }) : null;
+    out.ftpSet = Number.isFinite(ftpAt) ? dayLabel(ftpAt, timeZone) : null;
     out.trust = [...out.trust, { kind: b.ftp.problem ? 'ftp-drift' : 'baseline', text: b.ftp.text }, ...(b.lthr ? [{ kind: 'baseline-hr', text: b.lthr.text }] : [])];
   }
   out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone, planned: free ? null : plannedIntervals(planName) });
@@ -353,7 +354,7 @@ export function takeaways(s) {
 }
 
 const span = (sec) => (sec >= 3600 ? `${Math.floor(sec / 3600)} h ${Math.round((sec % 3600) / 60)} min` : sec >= 60 ? `${Math.round(sec / 60)} min` : `${sec} s`);
-const label = (sec) => (sec < 60 ? `${sec} s` : sec < 3600 ? `${sec / 60} min` : '1 hour');
+const label = (sec) => lengthLabel(sec);
 
 /** Zone bar: one segment per zone, sized by time. @param {'power'|'hr'} m @param {number[]} secs */
 export function zoneBar(m, secs) {
@@ -478,7 +479,7 @@ export function summaryParts(s) {
   if (covered) went = '';
   else if (s.lastRun) {
     const d = s.lastRun.avgDiff;
-    const day = new Date(s.lastRun.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const day = s.lastRun.day ?? dayLabel(s.lastRun.at, undefined, { weekday: true });
     went = `<p class="sm-last1">${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${day}).</p>`;
   } else if (s.efforts?.length >= 2) {
     const e = s.efforts;

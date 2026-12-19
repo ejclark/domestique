@@ -6,6 +6,7 @@
  */
 
 import { listTitle } from './titles.js';
+import { dayLabel } from './format.js';
 
 const DB = 'domestique-history';
 const STORE = 'rides';
@@ -72,7 +73,7 @@ export class History {
 
 /** One line for the list: "Fri, Dec 18 · Moderate ride (feels 3–4 of 10) · Load 53 · 60:00 · 60 steady minutes · brisk group-ride pace · 33 min in Z3, tempo". @param {{id: number, sum: object}} r @param {string} [timeZone] */
 export function listLine({ id, sum }, timeZone) {
-  const day = new Date(id).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone });
+  const day = dayLabel(id, timeZone, { weekday: true });
   const load = Number.isFinite(sum.tss) ? `Load ${sum.tss}` : sum.hrLoad ? `Load ${sum.hrLoad.value}` : null;
   const v = sum.verdict;
   // F-39: the plain effort word on its basis leads, so easy and hard rides tell apart at a glance; then load and

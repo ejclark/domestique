@@ -36,3 +36,12 @@ test('durations in words and as a clock reading agree to the minute', () => {
   assert.equal(hoursMinutes(45 * 60), '45 min');
   assert.equal(clockDuration(7 + 25 / 60), '7:25');
 });
+
+test('dates and clock times are written only in src/format.js, so they cannot drift again', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const waiting = new Set(['src/strength/main.js']); // strength stream's file, next in the migration plan
+  const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
+  const bad = walk('src').filter((f) => f !== join('src', 'format.js') && !waiting.has(f) && /toLocale(Date|Time)String\(/.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(bad, []);
+});
