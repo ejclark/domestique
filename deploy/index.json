@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0c31a4b",
+    "at": "2026-12-19T20:26:47.053Z",
+    "run": "50535697048",
+    "note": "Show each card's muscle marks in the looping demo too. Look at screens: stopped."
+  },
+  {
     "sha": "91e949b",
     "at": "2026-12-19T20:25:41.812Z",
     "run": "50535554856",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:58:33.032Z",
     "run": "50532826391",
     "note": "Draw EZ-bar and dumbbell hip thrust technique cards. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4699eb1",
-    "at": "2026-12-19T19:57:48.492Z",
-    "run": "50532747227",
-    "note": "Log 2 sparks from the today-first strength screen (P-87, P-88). Nothing to rate: docs/test/tooling only."
   }
 ]
