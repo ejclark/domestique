@@ -1,5 +1,11 @@
 [
   {
+    "sha": "21b53df",
+    "at": "2026-12-19T19:16:35.467Z",
+    "run": "50528629804",
+    "note": "Log F-23, F-41, F-25, F-33 fixed in 33d4198; F-24 traced to the default band. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "33d4198",
     "at": "2026-12-19T19:16:28.354Z",
     "run": "50528544211",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:25:40.132Z",
     "run": "50523257645",
     "note": "Add a parts library and gallery for metric displays. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "481023a",
-    "at": "2026-12-19T18:25:11.639Z",
-    "run": "50523301213",
-    "note": "Log ten opportunities from the readiness and comeback work. Nothing to rate: docs/test/tooling only."
   }
 ]
