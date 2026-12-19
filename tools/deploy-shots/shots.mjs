@@ -168,7 +168,15 @@ async function tab(cdp, theme, storage) {
   const shot = async (sel) => {
     await settle();
     if (!sel) return Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64');
-    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top + scrollY), width: innerWidth, height: Math.min(${MAX_CLIP}, Math.ceil(r.height)) }; })()`);
+    // measure until the box holds still: late layout above it (an async read, a font) would shift the crop
+    const measure = () => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: 0, y: Math.max(0, Math.round(r.top + scrollY)), width: innerWidth, height: Math.min(${MAX_CLIP}, Math.ceil(r.height)) }; })()`);
+    let box = await measure();
+    for (let i = 0; i < 12 && box; i++) {
+      await sleep(250);
+      const again = await measure();
+      if (JSON.stringify(again) === JSON.stringify(box)) break;
+      box = again;
+    }
     if (!box) return null;
     const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
     return Buffer.from(data, 'base64');
