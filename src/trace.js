@@ -21,10 +21,10 @@
 import { bandOf } from './plan.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
-import { zoneOf, zoneStripes } from './zone-style.js';
+import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 
 export const W = 400;
-export const H = 346;
+export const H = 360;
 export const PAST_S = 90;
 export const AHEAD_S = 60;
 // Power is violet, not amber: amber means act now, so an amber power number always
@@ -35,7 +35,7 @@ const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
 const PLOT = { x0: 12, x1: 342, label: 390 };
 // The header has three rows: name, number, then state pill and zone; lanes start under them
-const LANES = { power: [124, 212], hr: [222, 278], rpm: [288, 318] };
+const LANES = { power: [138, 226], hr: [236, 292], rpm: [302, 332] };
 const OK = '#a8d936';
 const ACT = '#ffb020';
 const MUTED = '#8a9abb';
@@ -158,7 +158,11 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
     const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
-    if (z) parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="115" font-size="12">${z.key} ${z.name.toUpperCase()}</text>`);
+    if (z) {
+      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="115" font-size="12">${z.key} ${z.name.toUpperCase()}</text>`);
+      // what the zone means: which engine (heart rate), how long it can be held (power)
+      parts.push(`<text class="tr-mean" data-m="${m}" x="${x}" y="130" font-size="11.5">${meaningOf(m, z.i)}</text>`);
+    }
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
     // State under the number, as a pill a rider can read at a glance: filled lime or
@@ -218,9 +222,9 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   }
 
   parts.push(`<line class="tr-now" x1="${f1(xNow)}" x2="${f1(xNow)}" y1="${LANES.power[0] - 6}" y2="${LANES.rpm[1] + 4}"/>`);
-  parts.push(`<text class="tr-time" x="${PLOT.x0}" y="338" font-size="12">90 s ago</text>`);
-  parts.push(`<text class="tr-time" x="${f1(xNow)}" y="338" font-size="12" text-anchor="middle">now</text>`);
-  parts.push(`<text class="tr-time" x="${PLOT.x1}" y="338" font-size="12" text-anchor="end">next 60 s</text>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x0}" y="352" font-size="12">90 s ago</text>`);
+  parts.push(`<text class="tr-time" x="${f1(xNow)}" y="352" font-size="12" text-anchor="middle">now</text>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x1}" y="352" font-size="12" text-anchor="end">next 60 s</text>`);
 
   const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${live[KEY[m]] == null ? 'no reading' : Math.round(live[KEY[m]])} ${UNIT[m]}`).join(', ');
   const svg = `<svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;

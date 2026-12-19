@@ -7,6 +7,32 @@
  */
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 
+/**
+ * What each zone means to a rider, in plain words (Eric, Dec 19): heart-rate
+ * zones say which engine is working and whether lactate is building; power
+ * zones, with FTP, say how long the effort can be held.
+ */
+export const ENGINE = ['easy, recovering', 'aerobic, all day', 'aerobic, steady', 'lactate building', 'anaerobic, minutes'];
+export const HOLD = ['hold for hours', 'hold for hours', 'hold 1 to 3 h', 'hold 20 to 60 min', 'hold 3 to 8 min', 'hold under 2 min', 'seconds only'];
+
+/** The plain-words line under a zone. @param {'power'|'hr'} m @param {number} i */
+export const meaningOf = (m, i) => (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
+
+/**
+ * About how much training load a workout plans, as an hour flat out at FTP = 100,
+ * so a rider can see the stress of a ride before starting it.
+ * @param {{kind: string, sec: number, target?: number[]}[]} steps
+ * @param {Record<string, {power: number[]}>} targets defaults per step kind
+ */
+export function plannedLoad(steps, targets) {
+  const sum = steps.reduce((t, s) => {
+    const [lo, hi] = s.target ?? targets[s.kind].power;
+    const f = (lo + hi) / 2;
+    return t + s.sec * f * f;
+  }, 0);
+  return Math.round((sum / 3600) * 100);
+}
+
 /** Zones per metric. */
 export const ZONES = { power: POWER_ZONES, hr: HR_ZONES };
 

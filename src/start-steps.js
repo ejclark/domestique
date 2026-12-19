@@ -17,6 +17,8 @@
  */
 
 import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
+import { plannedLoad } from './zone-style.js';
+import { loadWord } from './zones.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -56,7 +58,12 @@ export function stepOf(asked, ready, sim) {
 }
 
 /** "47 min", or "Any length" for Steady. */
-const lengthText = (steps) => (steps.length ? `${Math.round(planSec(steps) / 60)} min` : 'Any length');
+// Length and the stress the ride plans, so a rider can pick by load (Eric, Dec 19)
+const lengthText = (steps) => {
+  if (!steps.length) return 'Any length';
+  const load = plannedLoad(steps, TARGETS);
+  return `${Math.round(planSec(steps) / 60)} min \u00b7 ${loadWord(load)} load, about ${load}`;
+};
 
 function drawProfile(steps) {
   const svg = document.createElementNS(NS, 'svg');

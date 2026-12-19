@@ -97,3 +97,13 @@ test('the trace speaks zones: stripes behind each lane and the zone you are in',
   assert.match(svg, /class="tr-zone" data-m="power" data-z="5"[^>]*>Z5 VO2 MAX</);
   assert.match(svg, /<path class="tr-band"/); // targets as a corridor, not blocks
 });
+
+test('each zone says what it means in plain words: engine for heart rate, how long for power', async () => {
+  const { traceSvg } = await import('../src/trace.js');
+  const { svg } = traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power' });
+  assert.match(svg, /class="tr-mean" data-m="power"[^>]*>hold 3 to 8 min</);
+  assert.match(svg, /class="tr-mean" data-m="hr"[^>]*>anaerobic, minutes</);
+  const { plannedLoad } = await import('../src/zone-style.js');
+  const { PLANS, TARGETS } = await import('../src/plan.js');
+  assert.ok(plannedLoad(PLANS.threshold.steps, TARGETS) > plannedLoad(PLANS.tempo.steps, TARGETS));
+});

@@ -105,6 +105,9 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="6"], :root[data-theme="day"] .trace-svg .tr-zone[data-m="hr"][data-z="5"] { fill: #b3123a; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="7"] { fill: #7e22ce; }
 
+/* the plain-words line under a zone */
+.trace-svg .tr-mean { fill: var(--strong); font-weight: 600; }
+
 /* Focus's corridors: soft, no outline */
 .trace-svg .tr-band, :root[data-theme="day"] .trace-svg .tr-band { stroke: none; }
 
