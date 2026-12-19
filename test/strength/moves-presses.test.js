@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
 import { scene } from '../../src/strength/card.js';
-import { joints } from '../../src/strength/figure.js';
+import { joints, FLOOR, THICK } from '../../src/strength/figure.js';
 
 const J = (id, card) => joints(MOVES[id].cards[card].pose);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -53,4 +53,27 @@ test('skull crusher: the elbow stays put from top to bottom; the Don\'t card let
   assert.ok(s.near.wrist[1] < s.shoulder[1] - 45, 'arms straight up at the top');
   assert.ok(b.near.wrist[0] > b.head[0], 'bar ends at the head end, past the forehead');
   assert.ok(J('skull-crusher', 'mistake').near.elbow[0] < b.near.elbow[0] - 12, 'the Don\'t card moves the elbow toward the hips');
+});
+
+test('overhead triceps: seated with the back on the pad, elbows up and still, the flared-elbow fault in a front-view inset', () => {
+  const s = J('triceps', 'start');
+  const b = J('triceps', 'bottom');
+  const u = J('triceps', 'up');
+  assert.ok(s.near.wrist[1] < s.shoulder[1] - 48, 'dumbbell straight overhead at the top');
+  assert.ok(b.near.elbow[1] < b.shoulder[1] - 24 && dist(b.near.elbow, u.near.elbow) < 3, 'elbow up, and still from bottom to up');
+  assert.ok(b.near.wrist[0] > b.head[0], 'the dumbbell goes behind the head');
+  const p = scene(MOVES.triceps, 'mistake');
+  assert.ok(p.some((x) => x.k === 'text' && x.s === 'front view'), 'front-view inset');
+  assert.ok(p.filter((x) => x.c === 'amber' && x.k === 'circle').length >= 2, 'both flared elbows marked');
+});
+
+test('floor presses: back on the floor, the upper arm rests on it at the bottom, forearm upright, bar or dumbbells over the shoulders at the top', () => {
+  for (const id of ['floor-press', 'ez-floor-press']) {
+    const s = J(id, 'start');
+    const b = J(id, 'bottom');
+    assert.ok(Math.abs(s.hip[1] + 12.5 - FLOOR) < 1, `${id}: lying on the floor`);
+    assert.ok(Math.abs(s.near.wrist[0] - s.shoulder[0]) <= 4 && s.near.wrist[1] < s.shoulder[1] - 45, `${id}: over the shoulders`);
+    assert.ok(b.near.elbow[1] + THICK.upper / 2 >= FLOOR - 2, `${id}: the elbow is down on the floor`);
+    assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3, `${id}: wrist stacked over the elbow`);
+  }
 });
