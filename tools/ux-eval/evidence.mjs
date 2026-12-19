@@ -5,10 +5,10 @@
  * a second per run. It is a ceiling on task success, not task success, and
  * catches a cut that buries an answer (LESSONS.md, "Cutting can bury answers").
  *
- *   node tools/ux-eval/evidence.mjs     lists each task: shown or missing
+ *   node tools/ux-eval/evidence.mjs [--bank tasks.json]     lists each task: shown or missing
  */
-import { readFileSync } from 'node:fs';
 import { promptFor } from './render.mjs';
+import { bankPath, loadBank } from './bank.mjs';
 
 /**
  * Check every task's evidence against its own rendered screen.
@@ -23,12 +23,12 @@ export function evidence(bank) {
   });
 }
 
-function main() {
-  const bank = JSON.parse(readFileSync(new URL('../../test/ux/tasks.json', import.meta.url), 'utf8'));
+function main(argv) {
+  const bank = loadBank(bankPath(argv));
   const rows = evidence(bank);
   const shown = rows.filter((r) => r.shown).length;
   console.log(`Answer on screen: ${shown}/${rows.length} (${Math.round((shown / rows.length) * 100)}%)`);
   for (const r of rows.filter((x) => !x.shown)) console.log(`- ${r.id}: missing ${r.missing.map((g) => g.join(' | ')).join('; ')}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

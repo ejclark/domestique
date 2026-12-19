@@ -2,7 +2,9 @@
  * Write one blind-rider prompt per task: only what the rider sees (and just
  * heard) plus the question, never the answer key.
  *
- *   node tools/ux-eval/render.mjs [--out dir] [--ids live-01,sum-02] [--area live] [--batch 10]
+ *   node tools/ux-eval/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch 10]
+ *
+ * --bank reads another task bank in the same format (default test/ux/tasks.json).
  *
  * --batch N also writes batch-1.md, batch-2.md...: N prompts each under one
  * instruction asking for a JSON array, ready to hand to one fresh rider each;
@@ -10,8 +12,9 @@
  *
  * Default out is tools/ux-eval/out/ (not committed). See docs/ux-eval.md.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { SCREENS } from './screens.mjs';
+import { bankPath, loadBank } from './bank.mjs';
 
 /**
  * The prompt text for one task.
@@ -44,7 +47,7 @@ export const BATCH_HEAD = 'You are a blind test rider for a cycling app. Below a
 
 function main(argv) {
   const opt = (k) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : null);
-  const bank = JSON.parse(readFileSync(new URL('../../test/ux/tasks.json', import.meta.url), 'utf8'));
+  const bank = loadBank(bankPath(argv));
   const ids = opt('ids')?.split(',');
   const tasks = bank.tasks.filter((t) => (!ids || ids.includes(t.id)) && (!opt('area') || t.area === opt('area')));
   const out = opt('out') ?? new URL('./out/', import.meta.url).pathname;

@@ -1,9 +1,10 @@
 /**
- * Grade blind-rider answers against the frozen task bank (test/ux/tasks.json)
- * and log one row per task to docs/ux-scores.csv, so rounds compare.
+ * Grade blind-rider answers against the frozen task bank (test/ux/tasks.json,
+ * or any bank in the same format with --bank) and log one row per task to
+ * docs/ux-scores.csv, so rounds compare.
  *
- *   node tools/ux-eval/score.mjs answers.json [--commit abc1234] [--date 2026-12-19] [--dry]
- *   node tools/ux-eval/score.mjs --screen     log evidence.mjs's on-screen check as method screen
+ *   node tools/ux-eval/score.mjs answers.json [--bank tasks.json] [--commit abc1234] [--date 2026-12-19] [--dry]
+ *   node tools/ux-eval/score.mjs --screen [--bank tasks.json]    log evidence.mjs's on-screen check as method screen
  *
  * answers.json: [{ "id": "live-01", "answer": "...", "ease": 6 }, ...]
  * (ease is the Single Ease Question, 1 very hard to 7 very easy).
@@ -11,6 +12,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { bankPath, loadBank, positionals } from './bank.mjs';
 
 /** method: blind (fresh riders answered), or screen (evidence.mjs: the answer is on the screen at all; no ease). */
 export const CSV_HEADER = 'date,commit,task,persona,pass,ease,method';
@@ -58,14 +60,14 @@ export function csvLines(rows, date, commit, method = 'blind') {
 
 function main(argv) {
   if (argv.includes('--screen')) return logScreen(argv);
-  const file = argv.find((a) => !a.startsWith('--'));
+  const file = positionals(argv)[0];
   if (!file) {
-    console.error('usage: node tools/ux-eval/score.mjs answers.json [--commit sha] [--date YYYY-MM-DD] [--dry]');
+    console.error('usage: node tools/ux-eval/score.mjs answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]');
     process.exit(2);
   }
   const opt = (k) => argv[argv.indexOf(`--${k}`) + 1];
   const root = new URL('../../', import.meta.url);
-  const bank = JSON.parse(readFileSync(new URL('test/ux/tasks.json', root), 'utf8'));
+  const bank = loadBank(bankPath(argv));
   const answers = JSON.parse(readFileSync(file, 'utf8'));
   const ids = new Set(answers.map((a) => a.id));
   const tasks = argv.includes('--all') ? bank.tasks : bank.tasks.filter((t) => ids.has(t.id));
@@ -87,7 +89,7 @@ function main(argv) {
 async function logScreen(argv) {
   const { evidence } = await import('./evidence.mjs');
   const root = new URL('../../', import.meta.url);
-  const bank = JSON.parse(readFileSync(new URL('test/ux/tasks.json', root), 'utf8'));
+  const bank = loadBank(bankPath(argv));
   const commit = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
   const date = new Date().toISOString().slice(0, 10);
   const persona = new Map(bank.tasks.map((t) => [t.id, t.persona]));

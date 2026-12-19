@@ -19,6 +19,10 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
 - **Scoring**, `node tools/ux-eval/score.mjs answers.json`: grades
   `[{id, answer, ease}]` and appends rows to `docs/ux-scores.csv`
   (`date,commit,task,persona,pass,ease,method`; method `blind` or `screen`).
+- **Any bank**: render, evidence and score take `--bank <path>` to read
+  another bank in the same format (default `test/ux/tasks.json`), so a bank
+  kept outside the repo is measured with the same tools. Screen states a
+  task can ask for are listed at the top of `tools/ux-eval/screens.mjs`.
 - **Nightly**, `.github/workflows/nightly-ux.yml`: suite, page audit
   (severity 3-4 fails), replay riders' time in band against
   `test/ux/replay-baseline.json` (more than 5 points down fails), on-screen
