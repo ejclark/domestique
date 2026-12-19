@@ -9,7 +9,7 @@
  * the shoulders and arms for moves whose arms travel out to the sides,
  * which a side view can't show. Same primitives and colors as figure.js.
  */
-import { THICK, add, sub, mul, unit, lerp2, front, rad } from './figure.js';
+import { THICK, add, sub, mul, unit, lerp2, front, rad, joints, body } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -89,3 +89,38 @@ export function topView(x, y, w, h, spread, { label = 'from above', band = false
 }
 
 export { THICK };
+
+/**
+ * A small side view of a whole pose in a panel (top-left x, y; w x h), for
+ * a card drawn from the front that needs the hinge seen from the side, or
+ * a set-up card that needs one more moment (picking the bar up off the
+ * floor). src: the part of the 200-wide view box to show, [x0, y0, x1, y1]
+ * with y1 the floor. more(j): kit drawn with the figure (a bar, dumbbells),
+ * in view-box units. Never lime: the loop doesn't draw insets.
+ */
+export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30, 40, 170, 182], more = () => [] } = {}) {
+  const j = joints(pose);
+  const g = body(j);
+  const [x0, y0, x1, y1] = src;
+  const k = Math.min((w - 8) / (x1 - x0), (h - 18) / (y1 - y0));
+  const ox = x + (w - (x1 - x0) * k) / 2;
+  const oy = y + 4;
+  const T = (p) => [ox + (p[0] - x0) * k, oy + (p[1] - y0) * k];
+  const fit = (p) => {
+    const q = { ...p };
+    if (p.a) { q.a = T(p.a); q.b = T(p.b); }
+    if (p.pts) q.pts = p.pts.map(T);
+    if (p.at) q.at = T(p.at);
+    for (const f of ['w', 'r', 'sw']) if (p[f] != null) q[f] = p[f] * k;
+    if (p.k === 'rect') { [q.x, q.y] = T([p.x, p.y]); q.w = p.w * k; q.h = p.h * k; }
+    return q;
+  };
+  const figure = [...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...more(j), ...g.nearArm].map(fit);
+  const floor = T([x0, y1])[1];
+  return [
+    { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    { k: 'line', pts: [[x + 4, floor], [x + w - 4, floor]], w: 1.2, c: 'rule' },
+    ...figure,
+    { k: 'text', at: [x + w / 2, y + h - 4], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+  ];
+}

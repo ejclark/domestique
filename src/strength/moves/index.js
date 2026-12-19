@@ -6,6 +6,7 @@
  */
 export { default as bandCurl } from './band-curl.js';
 export { default as bandLateralRaise } from './band-lateral-raise.js';
+export { default as bandPullApart } from './band-pull-apart.js';
 export { default as bandRow } from './band-row.js';
 export { default as bodyweightSquat } from './bodyweight-squat.js';
 export { default as calfRaiseBw } from './calf-raise-bw.js';
@@ -35,6 +36,7 @@ export { default as legExtension } from './leg-extension.js';
 export { default as preacherCurl } from './preacher-curl.js';
 export { default as pushUp } from './push-up.js';
 export { default as rdl } from './rdl.js';
+export { default as rearDeltFly } from './rear-delt-fly.js';
 export { default as reverseLunge } from './reverse-lunge.js';
 export { default as rfe1half } from './rfe-1half.js';
 export { default as rfeSplitSquat } from './rfe-split-squat.js';

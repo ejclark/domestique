@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene } from '../../src/strength/card.js';
+import { scene, cardsOf, farCard, repCards, jointsOf } from '../../src/strength/card.js';
 import { joints, FLOOR } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 import { PULL_MUSCLES, paint, topView } from '../../src/strength/figure-pulls.js';
@@ -147,4 +147,35 @@ test('band moves: the band runs from the hand to its anchor, the anchor never mo
   const seated = joints(br.cards.bottom.pose);
   assert.ok(seated.hip[1] > FLOOR - 16, 'band row: sitting on the floor');
   assert.ok(joints(br.cards.mistake.pose).shoulder[0] < seated.shoulder[0] - 15, 'the Don\'t card leans back');
+});
+
+test('band pull-apart: from the front, arms straight in front at the start, a T at the top with the band on the chest', () => {
+  const m = MOVES['band-pull-apart'];
+  assert.equal(m.starts, 'bottom');
+  for (const c of repCards(m)) assert.equal(m.cards[c].view, 'front', `${c} drawn from the front`);
+  for (const c of cardsOf(m)) {
+    const j = jointsOf(m, c);
+    const band = m.hold(j, c).near.filter((p) => p.c === 'kit');
+    assert.ok(band.some((p) => dist(p.pts[0], j.far.wrist) < 3 && dist(p.pts[1], j.near.wrist) < 3), `${c}: the band runs hand to hand`);
+  }
+  const s = jointsOf(m, 'start');
+  const t = jointsOf(m, 'top');
+  assert.ok(s.near.wrist[0] - s.far.wrist[0] < 80, 'start: hands not far past the shoulders');
+  assert.ok(Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12 && t.near.wrist[0] - t.near.shoulder[0] > 45, 'top: a T');
+  assert.ok(jointsOf(m, 'mistake').head[1] > t.head[1] + 4, 'the Don\'t card sinks the head between hiked shoulders');
+});
+
+test('rear-delt fly: the hinge from the side at set up, arms hang then open wide from the front, light fixed dumbbells', () => {
+  const m = MOVES['rear-delt-fly'];
+  assert.equal(m.starts, 'bottom');
+  assert.match(m.setup, /3, 5 or 8 lb/);
+  const h = joints(m.cards.setup.pose);
+  assert.ok(Math.abs(h.near.wrist[0] - h.shoulder[0]) < 6, 'set up: dumbbells hang under the shoulders');
+  assert.ok(m.cards.setup.pose.lean > 60, 'set up: chest near level');
+  const s = jointsOf(m, 'start');
+  const t = jointsOf(m, 'top');
+  assert.ok(Math.abs(s.near.wrist[0] - s.near.shoulder[0]) < 8, 'start: arms hang under the shoulders');
+  assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40, 'top: arms out wide');
+  assert.ok(m.cards.mistake.pose.lean < 40 && m.cards.top.pose.lean > 60, 'the Don\'t card swings the chest up');
+  assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the hinge from the side on the Start card');
 });
