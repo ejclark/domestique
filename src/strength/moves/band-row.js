@@ -1,8 +1,7 @@
 /**
  * Seated band row: sit tall on the floor, legs out, the band looped round
- * the soles; row the ends to the ribs. Cards start at the end of the row,
- * so the rep reads out (arms out, 2 s) then pull (1 s); the card captions
- * name these down and up. Move file format: docs/strength-moves.md. Cues
+ * the soles; row the ends to the ribs. The rep starts with the arms straight
+ * (starts: 'bottom'): pull (1 s), then arms out (2 s). Move file format: docs/strength-moves.md. Cues
  * are standard coaching cues, not trial results.
  */
 import { leg, arm, blend, add, arrow, ghost } from '../figure.js';
@@ -19,12 +18,14 @@ const long = sit([100, 132]);
 export default {
   id: 'band-row',
   short: 'Band row',
+  starts: 'bottom',
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   setup: 'Sit tall on the floor, legs out, knees soft. Loop the band round the soles of your feet; an end in each hand, palms in.',
-  depth: 'arms straight, the band still a little tight, sitting tall',
+  depth: 'elbows back past your sides, hands by your ribs, sitting tall',
   up: 'pull your elbows back past your sides and squeeze your shoulder blades together.',
+  down: 'let the band draw your arms straight again, slowly, still sitting tall.',
   mistake: { fault: 'Leaning back to pull', fix: 'sit tall, lighter band', parts: ['shoulder'] },
   supports: [],
   sources: [],
@@ -39,24 +40,27 @@ export default {
       ],
     },
     start: {
-      pose: pulled,
-      say: 'Row the band to your ribs first. Then let it draw your arms out over 2 s.',
-      cues: [{ word: 'Elbows by\nyour sides', part: 'elbow', at: [80, 112] }, { word: 'Chest tall', part: 'chest', at: [8, 56] }],
-      arrows: [{ a: [104, 86], b: [150, 86], label: 'arms out\n2 s', at: [127, 62], anchor: 'middle' }],
-    },
-    bottom: {
       pose: long,
-      depthAt: { x0: 84, x1: 118, y: 132 },
+      say: 'Arms straight, the band a little tight. Sit tall, shoulders down.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', at: [96, 92] },
-        { word: 'Still\nsitting tall', part: 'chest', at: [8, 50] },
+        { word: 'Sit tall', part: 'chest', at: [8, 50] },
       ],
     },
-    up: {
-      pose: blend(pulled, long, 0.45),
-      ghost: 'bottom',
-      cues: [{ word: 'Squeeze shoulder\nblades together', part: 'back', at: [8, 50] }, { word: 'Elbows\nback', part: 'elbow', at: [66, 110] }],
+    top: {
+      pose: pulled,
+      verb: 'pull',
+      ghost: 'start',
+      depthAt: { x0: 46, x1: 80, y: 138 },
+      cues: [{ word: 'Elbows by\nyour sides', part: 'elbow', at: [92, 118] }, { word: 'Squeeze shoulder\nblades together', part: 'back', at: [8, 50] }],
       arrows: [{ a: [150, 86], b: [104, 86], label: 'pull\n1 s', at: [152, 62], anchor: 'middle' }],
+    },
+    down: {
+      pose: blend(pulled, long, 0.5),
+      verb: 'arms out',
+      ghost: 'top',
+      cues: [{ word: 'Slow', part: 'hands', at: [96, 104] }, { word: 'Still\nsitting tall', part: 'chest', at: [8, 50] }],
+      arrows: [{ a: [104, 86], b: [150, 86], label: 'arms out\n2 s', at: [127, 62], anchor: 'middle' }],
     },
     mistake: {
       // the torso rocks back to drag the band; ghost: sitting tall

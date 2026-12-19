@@ -43,7 +43,7 @@ export default {
     },
     start: {
       pose: top,
-      say: 'Lower over 2 s, elbows angled back toward your hips, not out to the sides.',
+      say: 'Lower over 2 s, elbows angled back about 45° toward your hips, not straight out to the sides.',
       cues: [{ word: 'Body\nstraight', part: 'hips', at: [8, 72] }, { word: 'Arms\nstraight', part: 'elbow', at: [150, 62] }],
       arrows: [{ a: [186, 90], b: [186, 134], label: 'down\n2 s', at: [196, 152], anchor: 'end' }],
     },
@@ -51,9 +51,10 @@ export default {
       pose: low,
       depthAt: { x0: 110, x1: 160, y: 170 },
       cues: [
-        { word: 'Elbows back,\nnot out', part: 'elbow', at: [118, 62] },
         { word: 'Hips stay\nin line', part: 'hips', at: [8, 100] },
+        { word: 'Elbows\nback', part: 'elbow', at: [44, 52] },
       ],
+      inset: { above: 45, wrong: 90, at: [124, 36], label: 'elbows ~45°' },
     },
     up: {
       pose: blend(top, low, 0.45),
