@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6072da2",
+    "at": "2026-12-19T21:18:46.521Z",
+    "run": "50540847433",
+    "note": "Draw the no-spotter way out and the load rule on heavy lifts. Look at screens: strength."
+  },
+  {
     "sha": "b73eaaf",
     "at": "2026-12-19T21:14:33.761Z",
     "run": "50540473240",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:17:26.550Z",
     "run": "50534770829",
     "note": "Let technique cards start at the bottom of the rep. Look at screens: stopped."
-  },
-  {
-    "sha": "682d7e6",
-    "at": "2026-12-19T20:13:22.454Z",
-    "run": "50534273250",
-    "note": "Show readiness as gauges on the start screen. Look at screens: stopped, stopped (night)."
   }
 ]
