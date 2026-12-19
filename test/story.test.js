@@ -93,3 +93,11 @@ test('the list reads like a feed: the one under way, then newest finished first,
   assert.deepEqual(order, ['c', 'b', 'a', '|', 'd', 'e']);
   assert.deepEqual(feed(rows.slice(0, 2)).map((r) => r.name), ['b', 'a']); // ride over: newest first, nothing to come
 });
+
+test('finished steps add detail: peak power and heart rate for intervals, the fall for rests', async () => {
+  const { stepDetail } = await import('../src/story.js');
+  const work = { kind: 'work', pts: Array.from({ length: 30 }, (_, i) => [i * 1000, i === 10 ? 900 : 220 + i, 150 + i]) };
+  assert.equal(stepDetail(work), 'best 5 s 366 W · heart rate 152 to 177'); // a 900 W spike is damped over 5 s
+  const rest = { kind: 'rest', pts: Array.from({ length: 30 }, (_, i) => [i * 1000, 100, 175 - i]) };
+  assert.equal(stepDetail(rest), 'heart rate fell 25 bpm, 173 to 148');
+});

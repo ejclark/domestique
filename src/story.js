@@ -271,7 +271,8 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     return `<li class="st-row" data-state="${r.state}" data-kind="${r.kind}"><span class="st-name">${r.name}</span><span class="st-when">${when}</span>${chip}`
       + `<span class="st-nums"><span class="st-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
       + `<span class="st-n" data-m="hr" data-v="${r.hrVerdict ?? ''}"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="st-sub">${sub}${inWords}</small></span>`
-      + `<span class="st-target">target ${target} \u00b7 ${guide}</span></li>`;
+      + `<span class="st-target">target ${target} \u00b7 ${guide}</span>`
+      + (r.state === 'done' && stepDetail(r) ? `<span class="st-detail">${stepDetail(r)}</span>` : '') + '</li>';
   };
   const free = rows[0]?.kind === 'free';
   return `<header class="st-head"><span class="st-title">${free ? 'Your ride, ten minutes at a time' : 'Interval by interval'}</span><span class="st-sum">${storyHead(rows)}</span></header>`
@@ -281,6 +282,32 @@ export function storyHtml(rows, ftp, maxHr = 0) {
 }
 
 const DIVIDER = Symbol('still to come');
+
+/**
+ * More about a finished step, from its own samples (Eric, Dec 19: "if it
+ * provided enhanced detail of the training"): for an interval, its best
+ * 5-second power (the usual peak measure, which damps a one-second spike) and heart rate from start to
+ * end; for a rest, how far heart rate came down. Facts only.
+ * @param {{kind: string, pts: [number, number|null, number|null][]}} r
+ */
+export function stepDetail(r) {
+  const hr = r.pts.map((p) => p[2]).filter(Number.isFinite);
+  const ends = hr.length >= 10 ? [avg(hr.slice(0, 5)), avg(hr.slice(-5))].map(Math.round) : null;
+  if (r.kind === 'rest') {
+    if (!ends) return '';
+    const fell = ends[0] - ends[1];
+    return fell > 0 ? `heart rate fell ${fell} bpm, ${ends[0]} to ${ends[1]}` : `heart rate ${ends[0]} to ${ends[1]}, still climbing`;
+  }
+  const w = r.pts.map((p) => p[1]);
+  let peak = null;
+  for (let i = 4; i < w.length; i++) {
+    const a = w.slice(i - 4, i + 1);
+    if (a.every(Number.isFinite)) peak = Math.max(peak ?? 0, avg(a));
+  }
+  return [peak !== null ? `best 5 s ${Math.round(peak)} W` : '', ends ? `heart rate ${ends[0]} to ${ends[1]}` : ''].filter(Boolean).join(' \u00b7 ');
+}
+
+const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 
 /**
  * The order the rows read in: like a feed, newest on top (Eric, Dec 19:

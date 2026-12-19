@@ -15,7 +15,8 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) {
 /* Workout (Dec 19): the 90-second lanes, where you are against where you're going, lead it */
 body[data-riding="true"][data-view="all"] .ride > .trace { order: -1; }
 body[data-riding="true"][data-view="all"] .ride > .effort-bar { display: none !important; }
-body[data-riding="true"][data-view="all"]:not([data-pivot="on"]) .ride > .plan { display: none; }
+/* Workout keeps the step card on top: what to do now and for how long (Dec 19) */
+body[data-riding="true"][data-view="all"] .ride > .plan { order: -2; }
 body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
 body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
@@ -42,7 +43,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
 /* One compact row per step: name, length, verdict; numbers with their zones; the target named by zone */
 .st-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "nums nums" "target target";
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name chip" "when when" "nums nums" "target target" "detail detail";
   column-gap: 10px; row-gap: 2px; align-items: center; padding: 7px 0; border-top: 1px solid var(--edge);
 }
 .st-row:first-child { border-top: 0; }
@@ -59,6 +60,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 .st-n[data-m="hr"] b { color: #ff4d6d; }
 .st-sub { flex-basis: 100%; font: 600 12px var(--font-text); color: var(--muted); }
 .st-target { grid-area: target; font: 600 12px var(--font-text); color: var(--muted); }
+.st-detail { grid-area: detail; font: 700 14px var(--font-text); color: var(--text); margin-top: 2px; }
 
 /* Zone chips: the zone's own colour, filled, dark text (readable by night and day) */
 .st-z { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font: 800 11px var(--font-text); color: #0a1428; vertical-align: 2px; }
