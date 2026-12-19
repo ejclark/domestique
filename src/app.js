@@ -41,10 +41,11 @@ import { Laps, lapLine } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupShare, showShare } from './share-ui.js';
 import { dailyAverage } from './relative-load.js';
+import { lastTime } from './last-time.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
 import { loadWeight } from './weight.js';
-import { freeRide, strapOnlyRide } from './sample-rides.js';
+import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { rideSummary, summaryHtml, loadBests, saveBests, loadSteady, saveSteady } from './summary.js';
 
@@ -220,7 +221,7 @@ async function renderHistory() {
   if (!pastRides) return;
   try {
     const rows = await pastRides.list();
-    recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null }));
+    recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null, plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [] }));
     const ol = $('history');
     ol.innerHTML = '';
     for (const r of rows) {
@@ -275,7 +276,10 @@ function markLap() {
  */
 /** A made-up rider's recent average for the free-ride sample, so it shows the comparison line too. */
 const SAMPLE_RECENT = { perDay: 55, days: 42 };
+/** The last time a made-up rider did the workout sample: a few watts under today, so the comparison line shows. */
+const SAMPLE_LAST_DIFFS = [6, 6, 6, 7, 9];
 function showSample(kind) {
+  if (kind === 'workout') return showWorkoutSample();
   const samples = kind === 'strap' ? strapOnlyRide(Date.now() - 3600000) : freeRide(Date.now() - 5400000, coach.anchors.power);
   const sim = new RideStats();
   for (const s of samples) sim.add(s);
@@ -291,6 +295,27 @@ function showSample(kind) {
   $('summary').hidden = false;
   $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
   note('sample-summary', { kind });
+}
+
+/** The workout sample: 5 × 3 min VO2, raced against a made-up last time ten days ago. */
+function showWorkoutSample() {
+  const { samples, intervals } = vo2Workout(Date.now() - 3600000, coach.anchors.power);
+  const sim = new RideStats();
+  for (const s of samples) sim.add(s);
+  const snap = sim.snapshot();
+  const plan = '5 × 3 min VO2';
+  const past = [{ at: Date.now() - 10 * 86400000, plan, intervals: intervals.map((w, i) => w - SAMPLE_LAST_DIFFS[i]) }];
+  const sum = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, practice: true, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: false, planName: plan, intervals, lastRun: lastTime({ plan, intervals }, past) });
+  $('sum-title').textContent = 'Sample: a workout, second time';
+  $('sum-story').innerHTML = summaryHtml(sum);
+  renderRide(snap, null, 'sum', null);
+  renderFatigue(snap, 'sum');
+  $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
+  showExport(null);
+  showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
+  $('summary').hidden = false;
+  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  note('sample-summary', { kind: 'workout' });
 }
 
 /** Pause and Resume: the rider's own hold (coach.js); the workout, moving time and averages wait. */
@@ -411,7 +436,8 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()) });
+  const done = { plan: workout.planName(), intervals: workout.intervalAverages() }; // this ride's intervals, to race next time
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastTime(done, recentRides) });
   $('sum-title').textContent = 'Last ride';
   $('sum-story').innerHTML = summaryHtml(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
@@ -588,6 +614,7 @@ async function main() {
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));
+  $('sample-workout').addEventListener('click', () => showSample('workout'));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();

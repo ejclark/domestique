@@ -66,3 +66,37 @@ export function strapOnlyRide(t0) {
   }
   return samples;
 }
+
+/**
+ * The 5 × 3 min VO2 workout, done well: warm-up, five 3-minute efforts with
+ * 3-minute rests, a cool-down. Returns the seconds and each effort's average
+ * watts, as the workout would have saved them.
+ * @param {number} t0 start, Unix ms
+ * @param {number} [ftp]
+ * @returns {{samples: object[], intervals: number[]}}
+ */
+export function vo2Workout(t0, ftp = 200) {
+  const r = rng(13);
+  const plan = [[600, (i) => ftp * (0.55 + (i / 600) * 0.15), false]];
+  for (let k = 0; k < 5; k++) {
+    plan.push([180, () => ftp * (1.19 - k * 0.01), true]);
+    plan.push([180, () => ftp * 0.5, false]);
+  }
+  plan.push([600, () => ftp * 0.5, false]);
+  const samples = [];
+  const intervals = [];
+  let hr = 95;
+  let t = t0;
+  for (const [len, w, work] of plan) {
+    let sum = 0;
+    for (let i = 0; i < len; i++) {
+      const watts = Math.round(w(i) + (r() - 0.5) * 14);
+      sum += watts;
+      hr = heart(watts, ftp, hr, samples.length / 60);
+      samples.push({ t, watts, hr: Math.round(hr), rpm: Math.round(90 + (r() - 0.5) * 6) });
+      t += 1000;
+    }
+    if (work) intervals.push(Math.round(sum / len));
+  }
+  return { samples, intervals };
+}

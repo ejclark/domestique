@@ -124,6 +124,18 @@ export class Workout {
     return this.plan && this.running ? PLANS[this.running]?.name ?? null : null;
   }
 
+  /** Average watts of each finished work interval, in order (to race next time; last-time.js). */
+  intervalAverages() {
+    if (!this.plan || !this.log) return [];
+    const out = [];
+    this.plan.steps.forEach((step, i) => {
+      if (step.kind !== 'work' || (!this.plan.done && i >= this.plan.idx)) return;
+      const w = this.log.avg(i).watts;
+      if (Number.isFinite(w)) out.push(Math.round(w));
+    });
+    return out;
+  }
+
   /** The ride ended: put the rider's own band back. */
   stop() {
     if (this.coach) this.restoreBand(Date.now());

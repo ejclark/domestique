@@ -555,3 +555,32 @@ test('Q: Does the summary say how hard in plain words, with how close to FTP, an
   assert.equal(rows[0], '236 W · heart rate down 25 after');
   assert.ok(rows.every((r) => !/4:00|Z5|172/.test(r)), rows.join(' | '));
 });
+
+test('Q: I did this workout before. Did I beat last time, interval by interval?', async () => {
+  const { lastTime, lastTimeText } = await import('../src/last-time.js');
+  const day = 86400000;
+  const now = Date.parse('2026-12-19T18:00:00Z');
+  const past = [
+    { at: now - 10 * day, plan: '5 × 3 min VO2', intervals: [230, 229, 227, 224, 220] },
+    { at: now - 3 * day, plan: '3 × 8 min threshold', intervals: [200, 199, 197] },
+    { at: now - 20 * day, plan: '5 × 3 min VO2', intervals: [220, 218, 216, 214, 210] },
+  ];
+  // the most recent ride of the same workout, with every interval finished
+  const c = lastTime({ plan: '5 × 3 min VO2', intervals: [236, 235, 233, 231, 229] }, past);
+  assert.equal(c.at, now - 10 * day);
+  assert.deepEqual(c.diffs, [6, 6, 6, 7, 9]);
+  assert.equal(c.avgDiff, 7);
+  assert.equal(lastTimeText(c, 'America/Chicago'), 'Last time on this workout (Wed, Dec 9): 230, 229, 227, 224, 220 W. Today: 236, 235, 233, 231, 229 W, 7 W more on average.');
+  // fewer watts reads as fewer, the same as the same
+  assert.match(lastTimeText(lastTime({ plan: '3 × 8 min threshold', intervals: [195, 196, 194] }, past), 'America/Chicago'), /4 W less on average\.$/);
+  assert.match(lastTimeText(lastTime({ plan: '3 × 8 min threshold', intervals: [200, 199, 197] }, past), 'America/Chicago'), /the same on average\.$/);
+  // no match: a free ride, a workout never done before, or a last run with a different number of intervals
+  assert.equal(lastTime({ plan: null, intervals: [] }, past), null);
+  assert.equal(lastTime({ plan: '2 × 12 min sweet spot', intervals: [180, 180] }, past), null);
+  assert.equal(lastTime({ plan: '3 × 8 min threshold', intervals: [200, 199] }, past), null);
+  // the summary shows it, right after the trust block
+  const s = rideSummary({ samples: ride(1800, { watts: 200, hr: 150 }), np: 200, movingMs: 1800000, ftp: 200, maxHr: 190, free: false, planName: '3 × 8 min threshold', lastRun: lastTime({ plan: '3 × 8 min threshold', intervals: [205, 204, 202] }, past) });
+  const html = summaryHtml(s);
+  assert.match(html, /<p class="sm-last">Last time on this workout \(.+\): 200, 199, 197 W\. Today: 205, 204, 202 W, 5 W more on average\.<\/p>/);
+  assert.ok(html.indexOf('sm-last') > html.indexOf('sm-trust'));
+});

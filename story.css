@@ -211,3 +211,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 /* Ride title (C3): what the ride was, above how hard it was */
 .sm-title { margin: 0 0 2px; font-size: 18px; font-weight: 700; color: var(--strong); }
 .sm-relative { margin: 4px 0 0; color: var(--text); }
+.sm-last { margin: 8px 0; color: var(--text); }
