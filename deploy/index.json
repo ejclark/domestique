@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b73eaaf",
+    "at": "2026-12-19T21:14:33.761Z",
+    "run": "50540473240",
+    "note": "Show the plan's starting weight on the Set up card and demo. Look at screens: stopped."
+  },
+  {
     "sha": "dcb053c",
     "at": "2026-12-19T21:12:27.179Z",
     "run": "50540262300",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:13:22.454Z",
     "run": "50534273250",
     "note": "Show readiness as gauges on the start screen. Look at screens: stopped, stopped (night)."
-  },
-  {
-    "sha": "54d62a2",
-    "at": "2026-12-19T20:13:11.610Z",
-    "run": "50534355226",
-    "note": "Log three opportunities from readiness blind round 3. Nothing to rate: docs/test/tooling only."
   }
 ]
