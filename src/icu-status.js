@@ -40,7 +40,7 @@ function compareOne(name, unit, icu, icuAt, mine, mineAt, timeZone) {
     const [a, b] = [dayOf(icuAt, timeZone), dayOf(mineAt, timeZone)];
     return icuAt > mineAt ? `${gap}, and newer there (${a} vs ${b}).` : `${gap}, and newer here (${b} vs ${a}).`;
   }
-  return `${gap}; neither says when its number came from a test, so pick the one from your latest all-out hour.`;
+  return `${gap}; neither says when it was set, so check Garmin Connect, your source of truth, and use the one that matches it.`;
 }
 
 /** Why the curve is empty, or what it holds, from the rides intervals.icu shared. */

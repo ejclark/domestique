@@ -26,6 +26,11 @@ miss when you finish (what happened, then the rule that would have caught it).
   quote what the source says a number means, inside its stated scope.
 - **Wind Tunnel brand:** navy night, lime = on target, amber = caution,
   cyan = the plan. Rubric: `docs/brand-rubric.md`. Voice: calm, exact, brief.
+- **Garmin is the source of truth** (Eric, Dec 19: "All my data is in Garmin
+  ecosystem as the source of truth"). Where sources conflict (rides, FTP,
+  threshold heart rate, sleep and HRV), the Garmin-sourced value wins and the
+  screen names its source. Domestique's own rides export cleanly back to
+  Garmin (FIT) so his record stays whole.
 - **Judge at the system level.** A detail can look worse alone and be better
   in the whole. Examples from the owner are constructs to extract, not specs.
 - **Harsh evaluation.** Find what puts the work low, fix it, raise the bar.

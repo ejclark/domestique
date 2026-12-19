@@ -39,7 +39,7 @@ test('side by side with dates: the same FTP, a threshold heart rate 5 bpm apart,
     { label: 'FTP', icu: '200 W', icuWhen: 'date unknown', here: '200 W', hereWhen: 'set Dec 18' },
     { label: 'Threshold heart rate', icu: '168 bpm', icuWhen: 'date unknown', here: '173 bpm', hereWhen: 'set Dec 18' },
   ]);
-  assert.equal(s.compare, 'FTP matches. Threshold heart rate is 5 bpm lower on intervals.icu; neither says when its number came from a test, so pick the one from your latest all-out hour.');
+  assert.equal(s.compare, 'FTP matches. Threshold heart rate is 5 bpm lower on intervals.icu; neither says when it was set, so check Garmin Connect, your source of truth, and use the one that matches it.');
   assert.equal(s.inUse, 'Domestique coaches with FTP 200 W and threshold heart rate 173 bpm.');
   assert.deepEqual(s.use, { label: 'Use 168 bpm from intervals.icu', ftp: null, lthr: 168 });
 });
