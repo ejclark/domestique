@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ee657c2",
+    "at": "2026-12-19T18:20:10.615Z",
+    "run": "50522753594",
+    "note": "Give the loop a grow lane and make the held-out bank count. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "80deb1e",
     "at": "2026-12-19T18:16:56.338Z",
     "run": "50522420397",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T17:54:44.614Z",
     "run": "50520070615",
     "note": "Fold cyclist research into the ranked research backlog. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "9b39249",
-    "at": "2026-12-19T17:54:01.200Z",
-    "run": "50519973727",
-    "note": "Add deploy shots: before/after artifacts for each deploy. Nothing to rate: docs/test/tooling only."
   }
 ]
