@@ -1,5 +1,11 @@
 [
   {
+    "sha": "02cabfe",
+    "at": "2026-12-19T19:57:10.266Z",
+    "run": "50532689900",
+    "note": "Draw overhead triceps, floor press and EZ floor press cards. Look at screens: stopped."
+  },
+  {
     "sha": "b46acf7",
     "at": "2026-12-19T19:56:13.765Z",
     "run": "50532605290",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:23:29.140Z",
     "run": "50529239595",
     "note": "Ease to a number near max; direction first; countdown biggest. Look at screens: focus, rest, stopped, settings; voice: 204 spoken lines differ in 12 rides (voice-diff.md)."
-  },
-  {
-    "sha": "444e869",
-    "at": "2026-12-19T19:23:25.048Z",
-    "run": "50529304291",
-    "note": "Log F-35, F-36, F-40, F-38, F-6, F-22 fixed in 13f6b54; 3 sparks. Nothing to rate: docs/test/tooling only."
   }
 ]
