@@ -44,3 +44,4 @@ export { default as skullCrusher } from './skull-crusher.js';
 export { default as slRdl } from './sl-rdl.js';
 export { default as splitSquat } from './split-squat.js';
 export { default as triceps } from './triceps.js';
+export { default as gobletSquat } from './goblet-squat.js';

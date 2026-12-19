@@ -35,7 +35,7 @@ test('the registry: one file per lift, keyed by real library ids, the three aske
   }
   const files = readdirSync(new URL('../../src/strength/moves/', import.meta.url)).filter((f) => f !== 'index.js').map((f) => f.replace(/\.js$/, '')).sort();
   assert.deepEqual(files, ids, 'every move file is registered, and every registered id has its own file');
-  assert.equal(moveFor('goblet-squat'), null, 'a lift with no file yet has no move (the page shows a placeholder)');
+  assert.equal(moveFor('no-such-lift'), null, 'a lift with no file yet has no move (the page shows a placeholder)');
 });
 
 test('the move file format is documented on one screen, with a template', () => {
