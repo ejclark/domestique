@@ -118,7 +118,7 @@
       "question": "What does the Simulate button do? Will it mess up my ride history?",
       "key": "It plays made-up sensor data so you can watch a workout without riding; nothing is saved to history.",
       "evidence": [["Simulat"], ["nothing (is )?saved", "not saved"]],
-      "must": [["fake", "pretend", "made.up", "simulat", "demo", "practice", "without (riding|sensors|a bike)", "played"], ["not saved", "nothing.{0,10}saved", "won.t (be )?(save|affect|mess|count)", "doesn.t (save|affect|count)", "no effect", "not (count|affect|recorded)"]] },
+      "must": [["fake", "pretend", "made.up", "simulat", "demo", "practice", "without (riding|sensors|a bike)", "played"], ["not saved", "(aren|isn|wasn).t saved", "won.t touch", "nothing.{0,10}saved", "won.t (be )?(save|affect|mess|count)", "doesn.t (save|affect|count)", "no effect", "not (count|affect|recorded)"]] },
     { "id": "start-05", "area": "start", "where": "Start, workout step", "persona": "owner",
       "screen": "start", "state": { "hr": "live", "power": "live" },
       "question": "Which workout is the hardest, and roughly how long does it take?",

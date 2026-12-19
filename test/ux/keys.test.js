@@ -31,6 +31,7 @@ const CASES = {
   'live-12': { right: ['Just under target, averaged 188 W', 'Slightly under the band at 188 W', 'Just under 190 at 188 W but close'], wrong: ['Too hard, 203 W', 'On target, averaged 188 W'] },
   'live-14': { right: ['Targets went up 1% because I averaged 244 W, 4 W over the band', 'A strong interval raised the plan 1%'], wrong: ['Targets went up 1% because I am resting'] },
   'start-02': { right: ['Pedals are asleep; wake them up', 'Power pedals quiet: spin the cranks'], wrong: ['Heart rate strap is off'] },
+  'start-04': { right: ['Practice ride on made-up data; practice rides aren\'t saved'], wrong: ['Practice ride on made-up data; it is saved to history'] },
   'start-05': { right: ['Five 3-minute VO2 efforts, about 47 minutes', '5 × 3 min VO2, 47 min'], wrong: ['3 × 8 threshold, 52 minutes'] },
   'set-02': { right: ['Set status cue every to 0', 'Turn the status cue off in Settings'], wrong: ['Turn off buzz on step changes'] },
   'set-03': { right: ["The heart rate you can hold for about 60 minutes. You don't need to fill it in.", 'HR for about an hour; no, it is optional'], wrong: ['Your max heart rate; yes, it is required'] },

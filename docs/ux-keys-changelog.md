@@ -111,3 +111,4 @@ No correctness bugs that a key had to dodge. Noted, not keyed around:
 - live-06 vs live-12: the same 188 W is "under your band · 2 W more" live but "ON TARGET" once averaged (stepVerdict's 3% margin). Deliberate, but the two words can look contradictory to a rider; worth one line of explanation (copy, severity 1).
 
 - 2026-12-19, live-12: key "On target... within the 3% grading margin" → "Just under target: averaged 188 W against 190–210 W". Reason: commit 1520288 fixed a correctness bug; the screen no longer calls an average outside the band on target, so "on target" is now a wrong answer.
+- 2026-12-19, start-04: must group 2 now also accepts "aren't/isn't saved" and "won't touch" (my history). Reason: contractions of the same meaning failed the literal "not saved"; found when 3 riders in round 4 answered correctly in those words. Changed by the orchestrator, not the blind judge, after seeing answers; wrong answers ("it is saved") still fail.
