@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ecbed92",
+    "at": "2026-12-19T20:29:38.702Z",
+    "run": "50535972561",
+    "note": "Speak unheeded near max, keep the plan, show band time, coach-by on Start. Look at screens: stopped (night)."
+  },
+  {
     "sha": "0c31a4b",
     "at": "2026-12-19T20:26:47.053Z",
     "run": "50535697048",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:59:04.450Z",
     "run": "50532889768",
     "note": "Log round 8 and the first held-out v2 round; v2 gets its own round row. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "db44470",
-    "at": "2026-12-19T19:58:33.032Z",
-    "run": "50532826391",
-    "note": "Draw EZ-bar and dumbbell hip thrust technique cards. Nothing to rate: no screen or spoken line differs."
   }
 ]
