@@ -44,6 +44,15 @@ export function trend(values, better) {
   return last.length > FLAT_AFTER ? 'flat' : 'new';
 }
 
+/**
+ * Recovery loop measure: followed and agreed, over the last 14 days of readiness signals.
+ * @param {object[]} signals owner signals (private ledger) @returns {number|null}
+ */
+export function recoveryAgree(signals, now = Date.now()) {
+  const r = (signals ?? []).filter((g) => g.kind === 'readiness' && Date.parse(g.at) > now - 14 * 86400000);
+  return r.length ? r.filter((g) => g.followed && g.agreed).length / r.length : null;
+}
+
 /** Current value of every measure a loop can name. */
 export function values(s, kitLines = null) {
   const m = measures(s);
@@ -58,6 +67,9 @@ export function values(s, kitLines = null) {
     'ideas.yield': k.warming ? null : k.yield,
     'ideas.sparks7d': k.sparks7d,
     'kit.claudeLines': kitLines,
+    // Recovery loop (P-86): of the owner's readiness check-ins in the last 14 days, the share where he
+    // followed the call and agreed with it after. Null until there is one.
+    'recovery.agree': recoveryAgree(s.signals),
     prev: { ...m.prev, 'ship.pushToLive': median(s.ci.filter((r) => r.kind === 'push' && typeof r.push_to_live_s === 'number').slice(-40, -20).map((r) => r.push_to_live_s)) },
   };
 }

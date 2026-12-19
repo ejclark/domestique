@@ -48,3 +48,27 @@ test('every registered loop names an area, an outcome and a direction', () => {
     assert.ok(l.status !== 'running' || l.measure, `${l.id}: a running loop needs a measure`);
   }
 });
+
+test('recovery loop: share of readiness check-ins in the last 14 days where the owner followed and agreed', async () => {
+  const { recoveryAgree } = await import('../tools/loop/loops.mjs');
+  const now = Date.parse('2026-12-19T12:00:00Z');
+  const at = (d) => new Date(now - d * 86400000).toISOString();
+  assert.equal(recoveryAgree([], now), null);
+  assert.equal(recoveryAgree([{ kind: 'rating', at: at(1) }], now), null);
+  const sig = [
+    { kind: 'readiness', at: at(1), followed: true, agreed: true },
+    { kind: 'readiness', at: at(2), followed: true, agreed: false },
+    { kind: 'readiness', at: at(3), followed: false, agreed: true },
+    { kind: 'readiness', at: at(13), followed: true, agreed: true },
+    { kind: 'readiness', at: at(15), followed: false, agreed: false }, // outside 14 days
+  ];
+  assert.equal(recoveryAgree(sig, now), 0.5);
+});
+
+test('a readiness signal needs the call and yes or no for followed and agreed', async () => {
+  const { row } = await import('../tools/loop/signal.mjs');
+  const r = row({ kind: 'readiness', call: 'easy', followed: 'yes', agreed: 'no' }, 3, new Date('2026-12-19T12:00:00Z'));
+  assert.deepEqual(r, { id: 's-4', at: '2026-12-19T12:00:00.000Z', kind: 'readiness', call: 'easy', followed: true, agreed: false, note: '' });
+  assert.throws(() => row({ kind: 'readiness', call: 'easy', followed: 'maybe', agreed: 'no' }, 0), /--followed/);
+  assert.throws(() => row({ kind: 'readiness', call: 'rest', followed: 'yes', agreed: 'yes' }, 0), /--call/);
+});

@@ -7,9 +7,11 @@
  *
  *   node tools/loop/signal.mjs --kind rating --change 6b4c3e7 --verdict better --basis shots --note "zone label clearer"
  *   node tools/loop/signal.mjs --kind ride --verdict mixed --basis ride --note "lost track in the 3rd interval"
+ *   node tools/loop/signal.mjs --kind readiness --call easy --followed yes --agreed yes
  *   node tools/loop/signal.mjs --resolve s-4 --by f7ed6ea
  *
- * kind: rating | ride | demo | reaction | idea. verdict: better | worse |
+ * kind: rating | ride | demo | reaction | idea | readiness (the recovery loop: today's call,
+ * easy or hard, whether he followed it and whether he agreed after; --followed and --agreed yes|no). verdict: better | worse |
  * neutral | mixed (optional for reaction and idea). basis: ride (on the
  * bike) | tried (used it on a device) | shots (judged from the deploy
  * artifacts) | none (rated without looking). File:
@@ -20,7 +22,7 @@ import { resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PRIVATE_DIR } from './next.mjs';
 
-export const KINDS = ['rating', 'ride', 'demo', 'reaction', 'idea'];
+export const KINDS = ['rating', 'ride', 'demo', 'reaction', 'idea', 'readiness'];
 export const VERDICTS = ['better', 'worse', 'neutral', 'mixed'];
 export const BASES = ['ride', 'tried', 'shots', 'none'];
 
@@ -35,6 +37,11 @@ export function row(f, n, now = new Date()) {
   if (!KINDS.includes(f.kind)) throw new Error(`--kind must be one of ${KINDS.join(', ')}`);
   if (f.verdict && !VERDICTS.includes(f.verdict)) throw new Error(`--verdict must be one of ${VERDICTS.join(', ')}`);
   if (['rating', 'ride', 'demo'].includes(f.kind) && !f.verdict) throw new Error(`--verdict is needed for ${f.kind}`);
+  if (f.kind === 'readiness') {
+    const yn = (k) => { if (!['yes', 'no'].includes(f[k])) throw new Error(`--${k} must be yes or no`); return f[k] === 'yes'; };
+    if (!['easy', 'hard'].includes(f.call)) throw new Error('--call must be easy or hard');
+    return { id: `s-${n + 1}`, at, kind: 'readiness', call: f.call, followed: yn('followed'), agreed: yn('agreed'), note: f.note || '' };
+  }
   const basis = f.basis || (f.kind === 'ride' ? 'ride' : 'none');
   if (!BASES.includes(basis)) throw new Error(`--basis must be one of ${BASES.join(', ')}`);
   return { id: `s-${n + 1}`, at, kind: f.kind, change: f.change || null, verdict: f.verdict || null, basis, note: f.note || '' };
