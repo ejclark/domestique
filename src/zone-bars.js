@@ -123,7 +123,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       // in a workout step the target line ends with the time left, worded as a countdown: a bare "1:20"
       // beside "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
       const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
-      const mean = tz ? `target ${tz.key}${tail ? ` \u00B7 ${tail}` : ''}` : meaningOf(m, z.i);
+      // a heart-rate band across two zones reads in bpm: "target Z2–Z3" beside "5 bpm less" told a rider
+      // already in Z3 to ease while naming his zone as the target (H2)
+      const tzLabel = tz && tz.i < 0 && m === 'hr' ? `${Math.round(band[m][0])}\u2013${Math.round(band[m][1])} bpm` : tz && tz.key;
+      const mean = tz ? `target ${tzLabel}${tail ? ` \u00B7 ${tail}` : ''}` : meaningOf(m, z.i);
       if (!upcoming) parts.push(`<text class="tr-mean" data-m="${m}" x="${tx}" y="${top + 36}" font-size="14.5">${mean}</text>`);
     }
     if (upcoming) {

@@ -111,8 +111,11 @@ test('ho-11: 90 min into a power-coached steady ride with heart rate drifting hi
   assert.equal(h.statusLine(), 'Heart rate in your band. 1 minute in band so far.');
 });
 
-test('H2: in heart-rate mode the coached row names the band in bpm, not "Z2–Z3"', { todo: 'zone-bars.js is held by the live-screen variant judging; fix handed to its owner' }, () => {
-  assert.fail('owned elsewhere');
+test('H2: in heart-rate mode the coached row names the band in bpm, not "Z2–Z3"', async () => {
+  const { zoneBarsSvg } = await import('../../src/zone-bars.js');
+  const { svg } = zoneBarsSvg({ live: { watts: 150, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, band: { hr: [145, 160] }, lead: 'hr' });
+  assert.match(svg, /target 145\u2013160 bpm/);
+  assert.doesNotMatch(svg, /target Z2\u2013Z3/);
 });
 
 test('H3 key: recovery power is up to 55% of FTP, both sides of the edge (Coggan level 1)', () => {
