@@ -11,7 +11,9 @@
  *   node tools/loop/next.mjs --promote       record the next bar rung if earned
  *
  * Sources: docs/ux-scores.csv (tuned tasks; held-out rows are task ids ho-*),
- * docs/eyes-off-scores.csv, metrics/bar.json, metrics/findings.jsonl,
+ * docs/eyes-off-scores.csv, docs/strength-scores.csv (strength rounds: one
+ * summary row per round, task 'all', pass = the round's rate; method
+ * 'pictures' = could_do yes on technique pictures), metrics/bar.json, metrics/findings.jsonl,
  * metrics/incidents.jsonl, metrics/variants.jsonl, docs/ideas.md, and the
  * owner's signals in $LOOP_PRIVATE_DIR/owner-signals.jsonl (default
  * /mnt/project-files/domestique/loop; absent in CI, which is fine).
@@ -114,6 +116,9 @@ export function measures(s) {
   const tuned = roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r));
   const held = roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r));
   const eyes = roundsOf(s.eyesOff, () => true);
+  // strength: lifter task rounds (pass), and technique-picture rounds (could do it safely: yes)
+  const lift = roundsOf(s.strength ?? [], (r) => r.method !== 'pictures');
+  const pics = roundsOf(s.strength ?? [], (r) => r.method === 'pictures');
   const findings = latestById(s.findings).filter(isProblem);
   const open = (sev) => (findings.length ? findings.filter((f) => f.status === 'open' && Number(f.severity) >= sev).length : null);
   const open34 = open(3);
@@ -128,6 +133,7 @@ export function measures(s) {
       'tuned.pass': at(tuned, -1, 'pass'), 'tuned.seq': at(tuned, -1, 'seq'),
       'heldout.pass': at(held, -1, 'pass'), 'heldout.seq': at(held, -1, 'seq'),
       'eyesoff.pass': at(eyes, -1, 'pass'),
+      'strength.pass': at(lift, -1, 'pass'), 'strength.safe': at(pics, -1, 'pass'),
       'sev34.open': open34, 'sev34.candidates': candidates34, 'sev2.open': open2,
       'owner.notWorse': notWorse, 'owner.rides': sigs.filter((g) => g.kind === 'ride').length,
     },
@@ -135,8 +141,9 @@ export function measures(s) {
       'tuned.pass': at(tuned, -2, 'pass'), 'tuned.seq': at(tuned, -2, 'seq'),
       'heldout.pass': at(held, -2, 'pass'), 'heldout.seq': at(held, -2, 'seq'),
       'eyesoff.pass': at(eyes, -2, 'pass'),
+      'strength.pass': at(lift, -2, 'pass'), 'strength.safe': at(pics, -2, 'pass'),
     },
-    rounds: { tuned: tuned.length, heldout: held.length, eyesoff: eyes.length },
+    rounds: { tuned: tuned.length, heldout: held.length, eyesoff: eyes.length, strength: lift.length, pictures: pics.length },
   };
 }
 
@@ -259,6 +266,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
   return {
     scores: csv(r('docs/ux-scores.csv')),
     eyesOff: csv(r('docs/eyes-off-scores.csv')),
+    strength: csv(r('docs/strength-scores.csv')),
     bar: JSON.parse(r('metrics/bar.json') || '{"rungs":[]}'),
     findings: jsonl(r('metrics/findings.jsonl')),
     incidents: jsonl(r('metrics/incidents.jsonl')),

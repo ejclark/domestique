@@ -114,7 +114,8 @@ the loop works. Registry: `metrics/loops.json`. Board: `node tools/loop/loops.mj
 | ideas | sparks per commit | spark.mjs, idea-intake |
 | kit | CLAUDE.md lines | retro |
 | loops | share of running loops that are moving | retro |
-| strength, recovery | proposed: each needs a measure before it runs | product lines |
+| strength | share of blind beginners who could do a lift safely from its pictures (`docs/strength-scores.csv`, method `pictures`; also `strength.pass`, the lifter task bank) | technique engine, move files |
+| recovery | owner followed and agreed with readiness calls | product lines |
 
 Each lap ends with `node tools/loop/loops.mjs --record` (a snapshot per loop
 in `metrics/loops.jsonl`). The retro reads the board: a loop **flat** over its

@@ -24,9 +24,10 @@ test('median of mixed values ignores gaps', () => {
 
 test('a flat running loop is flagged for the retro; proposed loops never run', () => {
   const history = [0, 1, 2].map((i) => ({ at: `2026-12-1${i}`, loop: 'ux', value: 0.8 }));
-  const rows = board(registry, { 'heldout.pass': 0.8, prev: {} }, history);
+  const reg = { loops: [...registry.loops, { id: 'next', area: 'A new line', outcome: 'x', measure: null, better: 'up', target: 1, status: 'proposed' }] };
+  const rows = board(reg, { 'heldout.pass': 0.8, prev: {} }, history);
   assert.match(rows.find((r) => r.id === 'ux').verdict, /flat: change or retire/);
-  assert.match(rows.find((r) => r.id === 'strength').verdict, /proposed/);
+  assert.match(rows.find((r) => r.id === 'next').verdict, /proposed/);
 });
 
 test('without snapshots a loop uses its measure’s previous round', () => {
@@ -71,4 +72,23 @@ test('a readiness signal needs the call and yes or no for followed and agreed', 
   assert.deepEqual(r, { id: 's-4', at: '2026-12-19T12:00:00.000Z', kind: 'readiness', call: 'easy', followed: true, agreed: false, note: '' });
   assert.throws(() => row({ kind: 'readiness', call: 'easy', followed: 'maybe', agreed: 'no' }, 0), /--followed/);
   assert.throws(() => row({ kind: 'readiness', call: 'rest', followed: 'yes', agreed: 'yes' }, 0), /--call/);
+});
+
+test('strength loop (P-85): measured by blind beginners on the technique pictures, target 0.8', async () => {
+  const { csv, measures } = await import('../tools/loop/next.mjs');
+  const l = registry.loops.find((x) => x.id === 'strength');
+  assert.deepEqual([l.measure, l.target, l.status, l.better], ['strength.safe', 0.8, 'running', 'up']);
+  const rows = csv(readFileSync(new URL('../docs/strength-scores.csv', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(rows[0]), ['date', 'commit', 'task', 'persona', 'pass', 'ease', 'method'], 'the same columns as the other score files');
+  assert.ok(rows.every((r) => r.task === 'all' || /^[a-z0-9-]+$/.test(r.task)), 'round summaries or task ids only: no private answers in the repo');
+  const m = measures({ scores: [], eyesOff: [], findings: [], signals: [], strength: rows });
+  assert.ok(Math.abs(m.now['strength.safe'] - 22 / 42) < 0.001, 'pictures round 2: 22 of 42 could do it');
+  assert.ok(Math.abs(m.prev['strength.safe'] - 22 / 40) < 0.001, 'pictures round 1: 22 of 40');
+  assert.equal(m.now['strength.pass'], 1, 'latest text lifters round: 30 of 30');
+  assert.ok(Math.abs(m.prev['strength.pass'] - 23 / 24) < 0.001);
+  const extra = [...rows, { date: '2026-12-20', commit: 'abc1234', task: 'tech-bench', persona: 'beginner', pass: '1', ease: '6', method: 'pictures' }, { date: '2026-12-20', commit: 'abc1234', task: 'tech-rdl', persona: 'beginner', pass: '0', ease: '4', method: 'pictures' }];
+  assert.equal(measures({ scores: [], eyesOff: [], findings: [], signals: [], strength: extra }).now['strength.safe'], 0.5, 'per-task rows of a new round average to its rate');
+  const row = board(registry, { 'strength.safe': m.now['strength.safe'], prev: m.prev }, []).find((r) => r.id === 'strength');
+  assert.equal(row.trend, 'slipping', '0.52 after 0.55');
+  assert.equal(measures({ scores: [], eyesOff: [], findings: [], signals: [] }).now['strength.safe'], null, 'no file, no number');
 });
