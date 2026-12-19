@@ -26,9 +26,9 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Start light: the fixed 5 or 8 lb dumbbells. Soft knees, big breath, brace; hinge forward, back flat. Lift elbows to your sides.',
   depth: 'arms straight back, in line with your body',
-  up: 'swing only the forearms back until the arms are straight; squeeze.',
+  up: 'swing only the forearms back, both together, until the arms are straight; squeeze.',
   down: 'let the forearms swing down until they hang straight; elbows stay high.',
-  mistake: { fault: 'Upper arms swing down', fix: 'elbows high, pinned to sides', parts: ['elbow'] },
+  mistake: { fault: 'Upper arms swing down', fix: 'pin elbows high; swinging means too heavy', parts: ['elbow'] },
   supports: [],
   sources: [],
   kit: () => [],
@@ -37,7 +37,7 @@ export default {
     setup: {
       pose: { hip: [99, 99], lean: 2, head: 0, legs: FEET, arms: { near: arm([103, 104], 1), far: arm([100, 104], 1) } },
       cues: [{ word: 'Palms in', part: 'hands', at: [128, 140] }, { word: 'Soft\nknees', part: 'knee', at: [128, 166] }],
-      extra: () => [...arrow([118, 40], [156, 72], { bow: -14 }), { k: 'text', at: [154, 96], s: 'hinge', size: 11, c: 'cyan', anchor: 'start', weight: 800 }],
+      extra: () => [...arrow([118, 40], [156, 72], { bow: -14 }), { k: 'text', at: [132, 96], s: 'hips back,', size: 11, c: 'cyan', anchor: 'start', weight: 800 }, { k: 'text', at: [132, 109], s: 'hinge', size: 11, c: 'cyan', anchor: 'start', weight: 800 }],
     },
     start: {
       pose: hang,
