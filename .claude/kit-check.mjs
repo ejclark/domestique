@@ -7,7 +7,8 @@
  * Reports, from the repo alone (metrics/ and stream logs only if present):
  * - brief sizes: lines and words of CLAUDE.md, each skill and agent, against
  *   budgets, and growth over the file's last 5 versions in git;
- * - skill use: skills named in stream log lines (`skills=a,b`), and any never named;
+ * - skill use: skills named in stream log lines (`skills=a,b`); any never named
+ *   is flagged once at least 10 lines name skills (too early otherwise);
  * - rework: reverts and "Fix" commits in the window, as a share of commits;
  * - phase tags: commits with a `Phase:` trailer, and untagged ones;
  * - metrics/*.jsonl row counts, and tried vs shipped from variants.jsonl.
@@ -101,7 +102,7 @@ for (const b of briefs) {
   if (b.over) flags.push(`${b.path}: ${b.lines} lines, budget ${b.budget}. Cut or move detail to a skill or doc.`);
   if (b.growthPct >= 25) flags.push(`${b.path}: grew ${b.growthPct}% over its last 5 versions. Check it isn't accreting procedure.`);
 }
-if (logLinesWithSkills) for (const [s, n] of Object.entries(use)) if (!n) flags.push(`skill ${s}: never named in stream logs. Merge, sharpen its description, or delete.`);
+if (logLinesWithSkills >= 10) for (const [s, n] of Object.entries(use)) if (!n) flags.push(`skill ${s}: never named in stream logs. Merge, sharpen its description, or delete.`);
 if (logLines && !logLinesWithSkills) flags.push('stream logs name no skills: log lines should carry skills=... so skill use can be measured.');
 if (report.reworkPct >= 15) flags.push(`rework ${report.reworkPct}% of ${subjects.length} commits (${reverts} reverts, ${fixes} fixes). Read them: what check would have caught each?`);
 if (phase.untagged > (phase.explore + phase.exploit)) flags.push(`${phase.untagged} of ${subjects.length} commits have no Phase: trailer; efficiency can't be judged.`);
