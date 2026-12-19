@@ -41,8 +41,8 @@ Repeatable by design (P-225): once the page boots, the harness parks its
 virtual clock at a fixed instant (`__px.hold()`: load + 30 s, every boot
 timer re-set from there), so neither the ride nor the Show me ride depends
 on how fast the runner is; only `advance()` moves time. Each shot waits for
-fonts, finishes CSS animations, and is taken when two captures in a row
-match. A control run (same commit both sides) must keep nothing; if it
+fonts and finishes CSS animations; a viewport shot is taken when two
+captures in a row match (a whole-element shot once its box holds still). A control run (same commit both sides) must keep nothing; if it
 keeps a screen, find the real-time dependency rather than raise the floor.
 Synthetic data only (seeded rides, mock fixtures, fresh Chrome profile);
 the repo is public. Audio clips and GIFs are not made yet.

@@ -217,7 +217,7 @@ async function tab(cdp, theme, storage) {
     await sleep(250);
     await evaluate(FREEZE).catch(() => {});
   };
-  /** One capture, repeated until two in a row match (a late paint, an async read landing): the stable frame. */
+  /** A viewport capture, repeated until two in a row match (a late paint, an async read landing): the stable frame. */
   const capture = async (params) => {
     const grab = async () => Buffer.from((await s('Page.captureScreenshot', params)).data, 'base64');
     let last = await grab();
@@ -243,7 +243,10 @@ async function tab(cdp, theme, storage) {
       box = again;
     }
     if (!box) return null;
-    return capture({ format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
+    // one capture: a beyond-viewport capture resizes the page for a moment, so a second one can land on a
+    // reflowed page (control run of 4702191: settings shifted 13 px); the box above is already held still
+    const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
+    return Buffer.from(data, 'base64');
   };
   const close = () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   return { evaluate, go, booted, shot, close };
