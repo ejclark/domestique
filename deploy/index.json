@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a4b18e4",
+    "at": "2026-12-19T17:54:05.249Z",
+    "run": "50519957491",
+    "note": "Put today's readiness on the start screen, above Show me a ride. Look at screens: focus (night), rest (night), stopped (night), summary (night)."
+  },
+  {
     "sha": "9b39249",
     "at": "2026-12-19T17:54:01.200Z",
     "run": "50519973727",

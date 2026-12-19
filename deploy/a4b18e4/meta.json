@@ -1,0 +1,149 @@
+{
+  "before": "bcc15f0463db424343486580da47363e3a85e134",
+  "after": "a4b18e4a979ae027108a3ad801c3fa18a8e4e4f7",
+  "paths": 6,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/variants.jsonl",
+      "test/readiness.test.js"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 30110,
+    "total": 30202
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": true,
+      "changed": 2968,
+      "box": {
+        "x0": 68,
+        "y0": 73,
+        "x1": 722,
+        "y1": 1632
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": true,
+      "changed": 2880,
+      "box": {
+        "x0": 56,
+        "y0": 73,
+        "x1": 727,
+        "y1": 1632
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": true,
+      "changed": 3493,
+      "box": {
+        "x0": 51,
+        "y0": 243,
+        "x1": 729,
+        "y1": 1613
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": true,
+      "changed": 11251,
+      "box": {
+        "x0": 50,
+        "y0": 34,
+        "x1": 729,
+        "y1": 2146
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": null,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": null,
+      "box": null
+    }
+  ],
+  "kept": [
+    "focus-night:changed",
+    "rest-night:changed",
+    "stopped-night:changed",
+    "summary-night:changed"
+  ]
+}
