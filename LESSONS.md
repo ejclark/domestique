@@ -130,3 +130,6 @@ I wrote ADR 0013 from a fetch a few minutes old; another builder pushed their ow
 
 ## A label and a plan computed two ways (Dec 19, strength P-38)
 The short-day switch said "25-minute version" (the cut-off constant) while the plan it produced said "about 20 min" (the estimate), so blind lifters saw two answers to "how long". Rule: a control that promises a number shows the number the result will show, from the same function, and a test flips the control and compares the two.
+
+## A test that reads a screen by line number (Dec 19, W6, F-45)
+The fitness line above past rides broke a screens test that compared `split('\n')[2]`, the first ride only by position. Rule: find a screen line by what it is (the first `[button:`), not by its index, so a new line on top doesn't fail an unrelated check.
