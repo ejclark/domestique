@@ -1,12 +1,13 @@
 /**
  * Preacher curl: seated on the bench, upper arms flat on the preacher pad
  * (in the bench's leg attachment), EZ bar on the angled grips, palms up.
- * The pad pins the elbows, so only the forearms move. Move file format:
+ * The pad pins the elbows, so only the forearms move. The rep starts at
+ * the bottom, a soft bend left in the arms; light plates (small rings). Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
-import { bench, leg, arm, add, ezEnd } from '../figure.js';
-import { biceps, preacherPad } from '../figure-arms.js';
+import { bench, leg, arm, add } from '../figure.js';
+import { biceps, preacherPad, ezLight } from '../figure-arms.js';
 
 const BENCH = { x0: 10, x1: 100, y: 140 };
 const PAD = { a: [79.8, 94.6], b: [105.2, 120.1], px: 92 }; // top edge, under the upper arm
@@ -25,17 +26,19 @@ const lime = (j) => biceps(j);
 export default {
   id: 'preacher-curl',
   short: 'Preacher curl',
+  starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Fit the preacher pad in the leg attachment. Sit with your armpits snug on top of it. EZ bar on the angled grips, palms up.',
-  depth: 'arms almost straight, a soft bend left at the elbow',
+  setup: 'Preacher pad in the leg attachment. Light plates. Sit, armpits snug on top of the pad, EZ bar on the angled grips, palms up.',
+  depth: 'curl the bar up toward your chin',
   up: 'curl the bar toward your chin. Upper arms stay flat on the pad.',
+  down: 'lower slowly until your arms are almost straight. Stop before the elbow locks.',
   mistake: { fault: 'Elbows lift off the pad', fix: 'armpits snug, arms flat', parts: ['elbow'] },
   supports: [BENCH],
   sources: [],
   kit: () => [...bench(BENCH), ...preacherPad(PAD.a, PAD.b, PAD.px, { cushion: false })],
   // the cushion sits between the body and the near arm: drawn over the near thigh, under the arm
-  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false }), ...ezEnd(add(j.near.wrist, [1, 1]))], far: [] }),
+  hold: (j) => ({ near: [...preacherPad(PAD.a, PAD.b, PAD.px, { post: false }), ...ezLight(add(j.near.wrist, [1, 1]))], far: [] }),
   cards: {
     setup: {
       pose: bottom,
@@ -46,32 +49,33 @@ export default {
       ],
     },
     start: {
-      pose: top,
-      say: 'Curl up once to begin. Lower over 2 s; stop before the arm locks.',
-      cues: [
-        { word: 'Arms flat\non the pad', part: 'elbow', at: [6, 120] },
-        { word: 'Chest\ntall', part: 'chest', at: [6, 52] },
-      ],
-      arrows: [{ a: [140, 70], b: [142, 120], bow: -18, label: 'down\n2 s', at: [158, 92] }],
-      extra: lime,
-    },
-    bottom: {
       pose: bottom,
-      depthAt: { x0: 112, x1: 150, y: 128 },
+      say: 'Arms almost straight down the pad, a soft bend left at the elbow, palms up.',
       cues: [
         { word: 'Soft bend,\nno lockout', part: 'elbow', at: [118, 60] },
         { word: 'Arms flat\non pad', part: 'shoulder', at: [6, 46] },
       ],
       extra: lime,
     },
-    up: {
-      pose: sit(hand(-15)),
-      ghost: 'bottom',
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 122, x1: 150, y: 79 },
       cues: [
         { word: 'Arms flat\non the pad', part: 'elbow', at: [6, 120] },
         { word: 'Chest\ntall', part: 'chest', at: [6, 52] },
       ],
-      arrows: [{ a: [146, 126], b: [144, 72], bow: 18, label: 'up\n1 s', at: [162, 96] }],
+      arrows: [{ a: [146, 126], b: [146, 76], bow: 18, label: 'up\n1 s', at: [162, 100] }],
+      extra: lime,
+    },
+    down: {
+      pose: sit(hand(-15)),
+      ghost: 'top',
+      cues: [
+        { word: 'Slow on the\nway down', part: 'hands', at: [118, 150] },
+        { word: 'Arms flat\non the pad', part: 'elbow', at: [6, 120] },
+      ],
+      arrows: [{ a: [140, 70], b: [142, 120], bow: -18, label: 'down\n2 s', at: [158, 92] }],
       extra: lime,
     },
     mistake: {

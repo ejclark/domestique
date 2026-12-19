@@ -1,25 +1,28 @@
 /**
- * Dumbbell curl, standing, palms forward, seen side-on: the elbow stays by
- * the ribs and only the forearm moves. The dumbbell shows end-on (its
- * handle points at you). Move file format: docs/strength-moves.md; arm
- * parts: figure-arms.js. Cues are standard coaching cues, not trial results
- * (no source in sources.js covers form).
+ * Dumbbell curl, standing, palms forward, seen side-on: the rep starts at
+ * the bottom, arms straight; the elbows stay close to the ribs (a little
+ * drift forward at the top is normal) and the forearms do the moving. The
+ * dumbbell shows end-on (its handle points at you). Move file format:
+ * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
+ * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { arrow } from '../figure.js';
 import { biceps, dbInHand, standSide, gripInset, curlHand } from '../figure-arms.js';
 
-const top = standSide(curlHand(-55));
 const bottom = standSide(curlHand(84));
+const top = standSide(curlHand(-55, { upperDeg: 10 }));
 const lime = (j) => biceps(j);
 
 export default {
   id: 'curl',
   short: 'Curl',
+  starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing forward. Elbows by your ribs.',
-  depth: 'arms straight at your sides, then curl again',
-  up: 'curl until the dumbbells reach your shoulders. Only the forearms move.',
+  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing forward. Start light.',
+  depth: 'curl until the dumbbells reach your shoulders',
+  up: 'curl the dumbbells to your shoulders. Only the forearms move; elbows stay close to your sides.',
+  down: 'lower slowly until your arms are straight again.',
   mistake: { fault: 'Swinging with your back', fix: 'stand still, lighter weight', parts: ['back'] },
   supports: [],
   sources: [],
@@ -30,38 +33,39 @@ export default {
       pose: bottom,
       cues: [
         { word: 'Dumbbell\nin each hand', part: 'hands', at: [128, 112] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 70] },
         { word: 'Feet\nhip-width', part: 'foot', at: [134, 152] },
       ],
       extra: () => gripInset(118, 34, 'forward', 'palms forward'),
     },
     start: {
-      pose: top,
-      say: 'Curl up once to begin. Lower over 2 s; elbows stay by your sides.',
+      pose: bottom,
+      say: 'Arms straight at your sides, palms forward, elbows close to your ribs.',
       cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
+        { word: 'Arms\nstraight', part: 'hands', at: [132, 120] },
+        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
         { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
       ],
-      arrows: [{ a: [148, 60], b: [136, 112], bow: -18, label: 'down\n2 s', at: [158, 90] }],
       extra: lime,
     },
-    bottom: {
-      pose: bottom,
-      depthAt: { x0: 116, x1: 150, y: 104 },
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 128, x1: 160, y: 56 },
       cues: [
-        { word: 'Arms\nstraight', part: 'elbow', at: [6, 84] },
-        { word: 'Shoulders\nback', part: 'shoulder', at: [6, 46] },
+        { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
+        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
       ],
+      arrows: [{ a: [146, 118], b: [158, 66], bow: 16, label: 'up\n1 s', at: [166, 96] }],
       extra: lime,
     },
-    up: {
+    down: {
       pose: standSide(curlHand(22)),
-      ghost: 'bottom',
+      ghost: 'top',
       cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
-        { word: 'No lean\nback', part: 'back', at: [6, 130] },
+        { word: 'Slow, all\nthe way', part: 'hands', at: [128, 140] },
+        { word: 'No lean\nback', part: 'back', at: [6, 110] },
       ],
-      arrows: [{ a: [146, 118], b: [154, 64], bow: 16, label: 'up\n1 s', at: [166, 92] }],
+      arrows: [{ a: [150, 58], b: [140, 112], bow: -18, label: 'down\n2 s', at: [160, 82] }],
       extra: lime,
     },
     mistake: {

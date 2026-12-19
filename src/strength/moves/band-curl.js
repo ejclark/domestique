@@ -1,7 +1,8 @@
 /**
  * Band curl: stand on the middle of the band, an end (or handle) in each
- * hand, palms forward, seen side-on. The band pulls hardest at the top, so
- * the lowering is where control matters. Move file format:
+ * hand, palms forward, seen side-on. The rep starts at the bottom, arms
+ * straight. The band pulls hardest at the top, so the lowering is where
+ * control matters. Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
@@ -9,19 +10,21 @@ import { add } from '../figure.js';
 import { biceps, standSide, curlHand, bandLine, bandUnderfoot, bandInset } from '../figure-arms.js';
 
 const UNDER = [115, 179]; // the band's middle, under the middle of the feet
-const top = standSide(curlHand(-55));
 const bottom = standSide(curlHand(84));
+const top = standSide(curlHand(-55, { upperDeg: 10 }));
 const lime = (j) => biceps(j);
 const grip = (w, faint) => [{ k: 'cap', a: add(w, [-1, -6]), b: add(w, [1, 6]), w: 4, c: faint ? 'far' : 'kit' }];
 
 export default {
   id: 'band-curl',
   short: 'Band curl',
+  starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
   setup: 'Stand on the middle of the band, feet hip-width. Hold an end in each hand at your sides, palms forward.',
-  depth: 'arms straight at your sides, a little tension still on the band',
-  up: 'curl your hands to your shoulders. Elbows stay by your ribs.',
+  depth: 'curl until your hands reach your shoulders',
+  up: 'curl your hands to your shoulders. Elbows stay close to your ribs.',
+  down: 'lower slowly until your arms are straight, a little tension still on the band.',
   finish: 'Lower all the way, then step off the band. Never let it snap back.',
   mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your sides', parts: ['elbow'] },
   supports: [],
@@ -42,32 +45,34 @@ export default {
       extra: () => bandInset(118, 34, 'both feet on it'),
     },
     start: {
-      pose: top,
-      say: 'Curl up once to begin. Lower over 2 s; don\'t let the band pull you.',
-      cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
-        { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
-      ],
-      arrows: [{ a: [148, 60], b: [136, 112], bow: -18, label: 'down\n2 s', at: [158, 90] }],
-      extra: lime,
-    },
-    bottom: {
       pose: bottom,
-      depthAt: { x0: 116, x1: 150, y: 104 },
+      say: 'Arms straight at your sides, palms forward, a little tension on the band already.',
       cues: [
-        { word: 'Arms\nstraight', part: 'elbow', at: [6, 84] },
+        { word: 'Arms\nstraight', part: 'hands', at: [132, 118] },
+        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
         { word: 'Band stays\nunder feet', part: 'foot', at: [124, 152] },
       ],
       extra: lime,
     },
-    up: {
-      pose: standSide(curlHand(22)),
-      ghost: 'bottom',
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 128, x1: 160, y: 56 },
       cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
-        { word: 'No lean\nback', part: 'back', at: [6, 130] },
+        { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
+        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
       ],
-      arrows: [{ a: [146, 118], b: [154, 64], bow: 16, label: 'up\n1 s', at: [166, 92] }],
+      arrows: [{ a: [148, 120], b: [160, 68], bow: 16, label: 'up\n1 s', at: [168, 98] }],
+      extra: lime,
+    },
+    down: {
+      pose: standSide(curlHand(22)),
+      ghost: 'top',
+      cues: [
+        { word: 'Slow against\nthe band', part: 'hands', at: [6, 120] },
+        { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
+      ],
+      arrows: [{ a: [152, 56], b: [142, 108], bow: -18, label: 'down\n2 s', at: [162, 80] }],
       extra: lime,
     },
     mistake: {

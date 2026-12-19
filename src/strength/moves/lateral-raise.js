@@ -1,86 +1,93 @@
 /**
- * Dumbbell lateral raise, standing, seen from the front (the arms move out
- * to the sides, which a side view can't show). Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
+ * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
+ * the arms move out to the sides, which a side view can't show). The rep
+ * starts at the bottom, hands by the thighs, with the light fixed
+ * dumbbells (3, 5 or 8 lb). The arms rise a little in front of straight
+ * out (about 30 degrees forward, the scapular plane), shown in an inset
+ * from above. Move file format: docs/strength-moves.md. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
-import { leg, arm, blend } from '../figure.js';
-import { delt, frontBody, yoke, dbEnd, note, shrug } from '../figure-arms.js';
+import { leg, arm } from '../figure.js';
+import { lightDb, planeInset, shrug } from '../figure-arms.js';
 
-const X = 110; // the body's centre line
-const legs = { near: leg([X + 16, 177], 0, -1), far: leg([X - 16, 177], 180, 1) };
-const stand = (near, far, more = {}) => ({ hip: [X, 99], lean: 0, head: 0, legs, arms: { near: arm(near, -1), far: arm(far, 1) }, ...more });
-const mirror = (p) => [2 * X - p[0], p[1]];
+const legs = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
+// bend 0 (figure-views.js): the arm drawn straight from shoulder to hand, shortened as it points a
+// little toward you. Start uses it, so the looping rep (which keeps Start's bend) never folds the
+// elbows mid-way; the still Top and Down cards show the soft bend.
+const stand = (near, far, b = 1) => ({ hip: [100, 100], lean: 0, head: 0, legs, arms: { near: arm(near, -b), far: arm(far, b) } });
+const mirror = (p) => [200 - p[0], p[1]];
+const both = (p, b = 1) => stand(p, mirror(p), b);
 
-const sides = stand([134, 98], mirror([134, 98]));
-const top = stand([161, 60], mirror([161, 60]));
-const lime = (j) => [...yoke(j), ...delt(j, 'near'), ...delt(j, 'far')];
-const FRONT = note([196, 196], 'front view', { anchor: 'end' });
+// the hand on its arc about the shoulder (shoulders at y 52): deg from hanging straight down
+const R = 53; // a touch short of the full 55: elbows soft
+const at = (deg) => [115 + R * Math.sin((deg * Math.PI) / 180), 52 + R * Math.cos((deg * Math.PI) / 180)];
+const sides = both(at(9), 0); // hands by the thighs
+const top = both(at(85)); // hands level with the shoulders, elbows a touch higher
+const F = 'front';
 
 export default {
   id: 'lateral-raise',
   short: 'Lateral raise',
-  muscles: [], // side delts: drawn lime by figure-arms.js delt()
+  starts: 'bottom',
+  muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing your thighs. Bend the elbows a little.',
-  depth: 'hands back by your thighs, just short of touching, then raise again',
-  up: 'lead with the elbows, out to the sides, and stop at shoulder height.',
-  mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop level', parts: [] }, // marked by the shrug arrows (figure-arms.js),
+  setup: 'Take the light fixed dumbbells: 3, 5 or 8 lb. Stand tall, feet hip-width, one at each side, palms facing in.',
+  depth: 'raise until your hands are level with your shoulders, a little in front of you',
+  up: 'lead with the elbows, out and a little forward, and stop at shoulder height.',
+  down: 'lower slowly until your hands are back by your thighs.',
+  mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop level', parts: ['shoulder'] },
   supports: [],
   sources: [],
   kit: () => [],
-  // the far limbs repainted bright (front view) ride in hold so the looping demo gets them too
-  hold: (j, card) => ({
-    near: [...frontBody(j), ...(card === 'setup' || card === 'mistake' ? [] : delt(j, 'far')), ...dbEnd(j.near.wrist)],
-    far: dbEnd(j.far.wrist),
-  }),
+  hold: (j) => ({ near: [...lightDb(j.near.wrist), ...lightDb(j.far.wrist)], far: [] }),
   cards: {
     setup: {
+      view: F,
       pose: sides,
       cues: [
-        { word: 'Palms face\nthighs', part: 'hands', at: [140, 118] },
-        { word: 'Feet\nhip-width', part: 'foot', at: [146, 150] },
-        { word: 'Elbows a\nlittle bent', part: 'elbow', side: 'far', at: [6, 60] },
+        { word: 'Light:\n3-8 lb', part: 'hands', at: [134, 70] },
+        { word: 'Palms\nface in', part: 'hands', side: 'far', at: [6, 70] },
+        { word: 'Feet\nhip-width', part: 'foot', at: [132, 140] },
       ],
-      extra: (j) => [...yoke(j), ...FRONT],
     },
     start: {
-      pose: top,
-      say: 'Raise to shoulder height to begin. Lower over 2 s, out to the sides.',
-      cues: [
-        { word: 'Shoulder\nheight', part: 'hands', side: 'far', at: [6, 98] },
-        { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [6, 150] },
-      ],
-      arrows: [{ a: [182, 78], b: [150, 128], bow: -16, label: 'down\n2 s', at: [150, 146] }],
-      extra: (j) => [...lime(j), ...FRONT],
-    },
-    bottom: {
+      view: F,
       pose: sides,
-      depthAt: { x0: 144, x1: 180, y: 106 },
+      say: 'Hands by your thighs, palms in, shoulders down. Stand still: only the arms move.',
       cues: [
-        { word: 'Hands by\nthighs', part: 'hands', at: [140, 128] },
-        { word: 'Stand\nstill', part: 'hips', at: [6, 120] },
+        { word: 'Shoulders\ndown', part: 'shoulder', at: [132, 44] },
+        { word: 'Stand\ntall', part: 'chest', side: 'far', at: [6, 84] },
       ],
-      extra: (j) => [...lime(j), ...FRONT],
     },
-    up: {
-      pose: blend(top, sides, 0.45),
-      ghost: 'bottom',
+    top: {
+      view: F,
+      pose: top,
+      depthAt: { x0: 20, x1: 180, y: 54 },
       cues: [
-        { word: 'Lead with\nelbows', part: 'elbow', at: [138, 46] },
-        { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [6, 98] },
+        { word: 'Lead with\nelbows', part: 'elbow', side: 'far', at: [6, 76] },
+        { word: 'Stop at\nshoulder', part: 'hands', at: [138, 82] },
       ],
-      arrows: [{ a: [152, 128], b: [184, 84], bow: 14, label: 'up\n1 s', at: [160, 146] }],
-      extra: (j) => [...lime(j), ...FRONT],
+      arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
+      extra: () => planeInset(126, 106, 30),
+    },
+    down: {
+      view: F,
+      pose: both(at(50)),
+      ghost: 'top',
+      cues: [
+        { word: 'Slow,\nin control', part: 'hands', at: [140, 106] },
+        { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [6, 44] },
+      ],
+      arrows: [{ a: [172, 124], b: [166, 166], bow: -8, label: 'down\n2 s', at: [138, 148] }],
     },
     mistake: {
-      // arms past shoulder height, shoulders hunched up to the ears
-      pose: stand([158, 42], mirror([158, 42])),
+      // hands past shoulder height, shoulders hunched up toward the ears
+      view: F,
+      pose: both([162, 36]),
       extra: (j) => [
-        ...yoke(j), ...shrug(j),
-        { k: 'line', pts: [[44, 62], [176, 62]], w: 2, c: 'cyan', dash: [5, 3] },
-        ...note([176, 74], 'stop here', { anchor: 'end', c: 'cyan' }),
-        ...FRONT,
+        ...shrug(j),
+        { k: 'line', pts: [[24, 54], [176, 54]], w: 2, c: 'cyan', dash: [5, 3] },
+        { k: 'text', at: [176, 70], s: 'stop here', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
       ],
     },
   },

@@ -204,3 +204,77 @@ export function bandInset(x, y, label) {
   P.push({ k: 'text', at: [cx, y + 58], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
+
+/**
+ * A small view from above of a standing raise (top-left at x, y; 72 x 74):
+ * head and shoulders, the arms out deg in front of straight-out (the
+ * scapular plane, easier on the shoulder), straight-out arms dim behind.
+ * The lifter faces down the panel (a nose mark points that way).
+ */
+export function planeInset(x, y, deg = 30, { label = 'from above' } = {}) {
+  const W = 72;
+  const H = 74;
+  const cx = x + W / 2;
+  const sy = y + 28;
+  const L = 22;
+  const rad = (d) => (d * Math.PI) / 180;
+  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  // straight out to the sides: a dashed line for comparison
+  P.push({ k: 'line', pts: [[x + 4, sy], [x + W - 4, sy]], w: 1.5, c: 'far', dash: [3, 2] });
+  P.push({ k: 'cap', a: [cx - 13, sy], b: [cx + 13, sy], w: 12, c: 'body' });
+  for (const s of [-1, 1]) P.push({ k: 'cap', a: [cx + s * 13, sy], b: [cx + s * (13 + L * Math.cos(rad(deg))), sy + L * Math.sin(rad(deg))], w: 6, c: 'body' });
+  P.push({ k: 'circle', at: [cx, sy], r: 7, c: 'body', stroke: 'bg', sw: 1.2 });
+  P.push({ k: 'poly', pts: [[cx - 3.5, sy + 6], [cx + 3.5, sy + 6], [cx, sy + 12]], c: 'body' }); // nose: the way the lifter faces
+  const sh = [cx + 13, sy];
+  const r = 19;
+  P.push({ k: 'line', pts: Array.from({ length: 7 }, (_, i) => [sh[0] + Math.cos(rad((deg * i) / 6)) * r, sh[1] + Math.sin(rad((deg * i) / 6)) * r]), w: 2.2, c: 'cyan' });
+  P.push({ k: 'text', at: [sh[0] + 8, sy + 26], s: `${deg}°`, size: 10, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [cx, y + 12], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + H - 6], s: 'a bit forward', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+}
+
+/**
+ * EZ bar seen end-on with a light plate (5 or 10 lb, about 8-9 in across):
+ * a small ring, so a curl picture doesn't read as a heavy lift.
+ */
+export function ezLight(at, { faint = false } = {}) {
+  const c = faint ? 'far' : 'kit';
+  return [
+    { k: 'circle', at, r: 10.5, c: 'none', stroke: c, sw: KIT_W + 0.6 },
+    { k: 'circle', at, r: 6.5, c: 'none', stroke: 'far', sw: 1.1 },
+    { k: 'circle', at, r: 3.2, c },
+  ];
+}
+
+/**
+ * A hammer-curl dumbbell (palms facing in), whole from the side: its handle
+ * runs front to back when the arm hangs and turns to up-and-down as the
+ * forearm rises, staying upright from forearm-level to the top.
+ */
+export function hammerDb(j, side = 'near', { faint } = {}) {
+  const s = j[side];
+  const d = sub(s.wrist, s.elbow);
+  const phi = (Math.atan2(d[1], d[0]) * 180) / Math.PI; // 90 hanging, 0 level, < 0 above level
+  const deg = phi >= 0 ? phi + 90 : 90;
+  return dumbbell(s.wrist, { deg, scale: 1, faint: faint ?? side === 'far' });
+}
+
+/** A light fixed dumbbell (3, 5 or 8 lb) seen end-on: a small plate face. */
+export const lightDb = (at) => dbEnd(at, { size: 1.1 });
+
+/**
+ * Picking the EZ bar up off the end of the bench (and setting it back):
+ * the bar rests across the pad's near end, the lifter hinges with a flat
+ * back and soft knees, arms straight down to it. Safer for a beginner
+ * than a pull from the floor, where light plates leave the bar low.
+ */
+export const PICK_BENCH = { x0: 124, x1: 194, y: 138 };
+export const PICK_BAR = [132, 135];
+export function pickupPose(wrist = PICK_BAR) {
+  return {
+    hip: [90, 108], lean: 55, head: -6,
+    legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) },
+    arms: { near: arm(wrist, 1), far: arm(add(wrist, [-2, 0]), 1) },
+  };
+}

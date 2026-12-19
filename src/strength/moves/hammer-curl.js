@@ -1,67 +1,71 @@
 /**
- * Hammer curl, standing, palms facing in (thumbs up), seen side-on: the
- * dumbbell shows whole because its handle runs front to back. Move file
- * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
- * standard coaching cues, not trial results (no source in sources.js covers
- * form).
+ * Hammer curl, standing, palms facing each other the whole time, seen
+ * side-on: the dumbbell shows whole, its handle front to back at the
+ * bottom and upright from forearm-level to the top (figure-arms.js
+ * hammerDb), so it never reads as a palms-up curl. The rep starts at the
+ * bottom, arms straight. Move file format: docs/strength-moves.md; arm
+ * parts: figure-arms.js. Cues are standard coaching cues, not trial
+ * results (no source in sources.js covers form).
  */
-import { biceps, dbInHand, standSide, gripInset, curlHand } from '../figure-arms.js';
+import { biceps, hammerDb, standSide, gripInset, curlHand } from '../figure-arms.js';
 
-const top = standSide(curlHand(-55));
 const bottom = standSide(curlHand(84));
+const top = standSide(curlHand(-55, { upperDeg: 10 }));
 const lime = (j) => biceps(j);
-const hammer = (j, side = 'near') => dbInHand(j, side, { scale: 1.1 });
 
 export default {
   id: 'hammer-curl',
   short: 'Hammer curl',
+  starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing in, thumbs forward.',
-  depth: 'arms straight at your sides, thumbs still forward',
-  up: 'curl until the dumbbells reach your shoulders, thumbs up the whole way.',
+  setup: 'Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other.',
+  depth: 'curl until the dumbbells reach your shoulders, palms still facing each other',
+  up: 'curl to your shoulders, palms facing each other. Elbows stay close to your sides.',
+  down: 'lower slowly until your arms are straight again.',
   mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your sides', parts: ['elbow'] },
   supports: [],
   sources: [],
   kit: () => [],
-  hold: (j) => ({ near: hammer(j), far: hammer(j, 'far') }),
+  hold: (j) => ({ near: hammerDb(j), far: hammerDb(j, 'far') }),
   cards: {
     setup: {
       pose: bottom,
       cues: [
-        { word: 'Thumbs\nforward', part: 'hands', at: [130, 112] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 70] },
+        { word: 'Palms face\neach other', part: 'hands', at: [124, 116] },
         { word: 'Feet\nhip-width', part: 'foot', at: [134, 152] },
       ],
-      extra: () => gripInset(118, 34, 'in', 'palms facing in'),
+      extra: () => gripInset(118, 34, 'in', 'palms face in'),
     },
     start: {
-      pose: top,
-      say: 'Curl up once to begin. Lower over 2 s; thumbs stay up.',
+      pose: bottom,
+      say: 'Arms straight at your sides, palms facing each other, elbows close to your ribs.',
       cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
+        { word: 'Arms\nstraight', part: 'hands', at: [134, 126] },
+        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
         { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
       ],
-      arrows: [{ a: [148, 60], b: [136, 112], bow: -18, label: 'down\n2 s', at: [158, 90] }],
       extra: lime,
     },
-    bottom: {
-      pose: bottom,
-      depthAt: { x0: 118, x1: 152, y: 104 },
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 130, x1: 162, y: 56 },
       cues: [
-        { word: 'Arms\nstraight', part: 'elbow', at: [6, 84] },
-        { word: 'Thumbs\nforward', part: 'hands', at: [134, 126] },
+        { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
+        { word: 'Palms face\neach other', part: 'hands', at: [118, 150] },
       ],
+      arrows: [{ a: [150, 122], b: [162, 70], bow: 16, label: 'up\n1 s', at: [170, 98] }],
       extra: lime,
     },
-    up: {
+    down: {
       pose: standSide(curlHand(22)),
-      ghost: 'bottom',
+      ghost: 'top',
       cues: [
-        { word: 'Elbows\nstay put', part: 'elbow', at: [6, 84] },
-        { word: 'Thumbs\nup', part: 'hands', at: [136, 150] },
+        { word: 'Slow, all\nthe way', part: 'hands', at: [128, 140] },
+        { word: 'Body\nstill', part: 'back', at: [6, 110] },
       ],
-      arrows: [{ a: [146, 118], b: [154, 64], bow: 16, label: 'up\n1 s', at: [166, 92] }],
+      arrows: [{ a: [152, 56], b: [142, 108], bow: -18, label: 'down\n2 s', at: [162, 80] }],
       extra: lime,
     },
     mistake: {

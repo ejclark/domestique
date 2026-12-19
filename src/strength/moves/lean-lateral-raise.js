@@ -1,7 +1,8 @@
 /**
  * Lean-away lateral raise, seen from the front: one hand holds a door
  * frame, the body leans away from it, the free arm raises out to the side.
- * The lean keeps the side delt working from the very bottom. Move file
+ * The lean keeps the side delt working from the very bottom. The rep starts
+ * at the bottom, arm hanging, with a light fixed dumbbell (3, 5 or 8 lb). Move file
  * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
@@ -23,11 +24,13 @@ const lime = (j) => [...yoke(j), ...delt(j, 'near')];
 export default {
   id: 'lean-lateral-raise',
   short: 'Lean-away raise',
+  starts: 'bottom',
   muscles: [], // side delt: drawn lime by figure-arms.js delt()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand side-on to a door frame, feet close to it. Hold it at shoulder height and lean away. Dumbbell in the free hand.',
-  depth: 'arm hanging straight down from the shoulder, then raise again',
+  setup: 'Light dumbbell: 3, 5 or 8 lb. Stand side-on to a door frame, feet close to it, hold it at shoulder height and lean away.',
+  depth: 'raise until your hand is level with your shoulder',
   up: 'lead with the elbow out to the side and stop at shoulder height.',
+  down: 'lower slowly until the arm hangs straight down again.',
   perSide: 'Do all the reps on one arm, then turn around and switch.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulder down, stop level', parts: [] }, // marked by the shrug arrow
   supports: [],
@@ -45,32 +48,33 @@ export default {
       extra: (j) => [...yoke(j), ...FRONT],
     },
     start: {
-      pose: top,
-      say: 'Raise to shoulder height to begin. Lower over 2 s, out to the side.',
-      cues: [
-        { word: 'Shoulder\nheight', part: 'hands', at: [140, 140] },
-        { word: 'Arm holding\nstays long', part: 'elbow', side: 'far', at: [6, 100] },
-      ],
-      arrows: [{ a: [188, 76], b: [176, 124], bow: -10, label: 'down\n2 s', at: [136, 92] }],
-      extra: (j) => [...lime(j), ...FRONT],
-    },
-    bottom: {
       pose: bottom,
-      depthAt: { x0: 128, x1: 162, y: 106 },
+      say: 'Arm hanging straight down, body leaning away, still. All reps on one arm, then switch.',
       cues: [
         { word: 'Arm\nhangs', part: 'hands', at: [140, 126] },
         { word: 'Body\nstays still', part: 'hips', at: [6, 140] },
       ],
       extra: (j) => [...lime(j), ...FRONT],
     },
-    up: {
-      pose: blend(top, bottom, 0.45),
-      ghost: 'bottom',
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 128, x1: 190, y: 56 },
       cues: [
-        { word: 'Lead with\nthe elbow', part: 'elbow', at: [136, 46] },
+        { word: 'Lead with\nthe elbow', part: 'elbow', at: [112, 132] },
         { word: 'Shoulder\ndown', part: 'shoulder', at: [6, 100] },
       ],
-      arrows: [{ a: [160, 132], b: [186, 88], bow: 14, label: 'up\n1 s', at: [166, 150] }],
+      arrows: [{ a: [180, 174], b: [190, 108], bow: 8, label: 'up\n1 s', at: [146, 164] }],
+      extra: (j) => [...lime(j), ...FRONT],
+    },
+    down: {
+      pose: blend(top, bottom, 0.45),
+      ghost: 'top',
+      cues: [
+        { word: 'Slow, in\ncontrol', part: 'hands', at: [140, 140] },
+        { word: 'Arm holding\nstays long', part: 'elbow', side: 'far', at: [6, 100] },
+      ],
+      arrows: [{ a: [190, 72], b: [178, 120], bow: -10, label: 'down\n2 s', at: [148, 100] }],
       extra: (j) => [...lime(j), ...FRONT],
     },
     mistake: {

@@ -1,7 +1,8 @@
 /**
  * Incline dumbbell curl: sitting back on the incline bench, arms hanging
  * straight down behind the body line, palms forward. The stretch at the
- * bottom is the point of the lift, so the elbows stay back. Move file
+ * bottom is the point of the lift, so the elbows stay back. The rep starts
+ * at the bottom, arms hanging. Move file
  * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
@@ -25,11 +26,13 @@ const lime = (j) => biceps(j);
 export default {
   id: 'incline-curl',
   short: 'Incline curl',
+  starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Set the back pad to a medium incline. Sit back, head on the pad, feet flat, dumbbells hanging, palms forward.',
-  depth: 'arms hanging straight down, a stretch in the front of the arm',
+  setup: 'Back pad at about 45-60°. Sit back, head on the pad, feet flat, dumbbells hanging straight down, palms forward.',
+  depth: 'curl until the dumbbells reach your shoulders',
   up: 'curl to your shoulders. The elbows stay pointing at the floor.',
+  down: 'lower slowly all the way, until your arms hang straight with a stretch in the front of the arm.',
   mistake: { fault: 'Elbows swing forward', fix: 'elbows point at the floor', parts: ['elbow'] },
   supports: [],
   sources: [],
@@ -45,32 +48,33 @@ export default {
       ],
     },
     start: {
-      pose: top,
-      say: 'Curl up once to begin. Lower over 2 s, all the way down.',
-      cues: [
-        { word: 'Elbows\nstay back', part: 'elbow', at: [130, 120] },
-        { word: 'Head on\nthe pad', part: 'head', at: [138, 44] },
-      ],
-      arrows: [{ a: [186, 60], b: [186, 104], label: 'down\n2 s', at: [146, 78] }],
-      extra: lime,
-    },
-    bottom: {
       pose: bottom,
-      depthAt: { x0: 112, x1: 146, y: 140 },
+      say: 'Arms hanging straight down, a stretch in the front of the arm. Head and shoulders on the pad.',
       cues: [
-        { word: 'Arms\nstraight', part: 'hands', at: [128, 154] },
+        { word: 'Arms hang\nstraight', part: 'hands', at: [128, 154] },
         { word: 'Shoulders\non the pad', part: 'shoulder', at: [122, 44] },
       ],
       extra: lime,
     },
-    up: {
-      pose: sit(hand(-170)),
-      ghost: 'bottom',
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 130, x1: 152, y: 66 },
       cues: [
         { word: 'Elbows\nstay back', part: 'elbow', at: [130, 120] },
         { word: 'Head on\nthe pad', part: 'head', at: [138, 44] },
       ],
       arrows: [{ a: [186, 104], b: [186, 60], label: 'up\n1 s', at: [156, 78] }],
+      extra: lime,
+    },
+    down: {
+      pose: sit(hand(-170)),
+      ghost: 'top',
+      cues: [
+        { word: 'Slow, all\nthe way', part: 'hands', at: [128, 154] },
+        { word: 'Elbows\nstay back', part: 'elbow', at: [130, 120] },
+      ],
+      arrows: [{ a: [186, 60], b: [186, 104], label: 'down\n2 s', at: [146, 78] }],
       extra: lime,
     },
     mistake: {
