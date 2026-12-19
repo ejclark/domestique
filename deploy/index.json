@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6570b83",
+    "at": "2026-12-19T18:12:19.229Z",
+    "run": "50521922669",
+    "note": "Add the learning loop: decide step, findings, ratcheting bar. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "248ba0e",
     "at": "2026-12-19T18:10:18.318Z",
     "run": "50521595631",

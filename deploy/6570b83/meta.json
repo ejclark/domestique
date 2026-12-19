@@ -1,0 +1,35 @@
+{
+  "before": "f91ac494f0f4fd3ec56810ef8a281bfa3ecc2fa9",
+  "after": "6570b83a9a89a9f234a3c07ef8024717cca935b1",
+  "paths": 15,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/loop/SKILL.md",
+      "CLAUDE.md",
+      "docs/adr/0010-one-learning-loop.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/ideas.md",
+      "docs/loop.md",
+      "metrics/README.md",
+      "metrics/bar.json",
+      "metrics/findings.jsonl",
+      "metrics/rounds.jsonl",
+      "package.json",
+      "test/loop.test.js",
+      "tools/loop/next.mjs",
+      "tools/loop/signal.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
