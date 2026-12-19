@@ -205,3 +205,20 @@ test('Q: My threshold heart rate is set, but the ride was too short for a load. 
   assert.equal(s.hrLoad, null);
   assert.doesNotMatch(summaryHtml(s), /Set your threshold heart rate/);
 });
+
+test('Q: What did tonight\u2019s ride train, in one line, from the zones I rode?', async () => {
+  const { trainedLine } = await import('../src/trained.js');
+  // 3 x 8 min at FTP (Z4) with Z2 between: threshold
+  const thr = [...ride(600, { watts: 140 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(300, { watts: 120 })];
+  const s = rideSummary({ samples: thr, np: 180, movingMs: thr.length * 1000, ftp: 200, maxHr: 190 });
+  assert.equal(s.trained.level, 4);
+  assert.match(summaryHtml(s), /Trained: threshold, with 24 min in Z4 \(Coggan: the 10 to 30 minute blocks\)\./);
+  // a few seconds over the top don't steal the headline from 40 minutes at threshold
+  assert.equal(trainedLine([0, 0, 0, 2400, 0, 35, 0]).level, 4);
+  // 5 x 3 min in Z5: VO2 max
+  assert.equal(trainedLine([600, 900, 0, 0, 900, 0, 0]).text, 'Trained: VO2 max, with 15 min in Z5 (Coggan: the 3 to 8 minute efforts that work it).');
+  // an easy hour: endurance
+  assert.equal(trainedLine([300, 3300, 0, 0, 0, 0, 0]).text, 'Trained: endurance, with 55 min in Z2 (Coggan: all-day pace, long steady riding).');
+  // a 5-minute spin trains nothing worth a line
+  assert.equal(trainedLine([200, 100, 0, 0, 0, 0, 0]), null);
+});

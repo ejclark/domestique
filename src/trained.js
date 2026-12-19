@@ -1,0 +1,40 @@
+/**
+ * "What this ride trained" (research backlog, top idea 2): one line from the
+ * power zone times, on Coggan's levels as TrainingPeaks describes them
+ * (sources.js 'power-levels'): level 4 trains threshold in blocks of 10 to
+ * 30 min, level 5 is for 3 to 8 min intervals meant to raise VO2 max, level 6
+ * for 30 s to 3 min efforts that raise anaerobic capacity.
+ *
+ * Each hard level needs at least its own shortest typical effort before it
+ * counts, and the one with the most time measured in those efforts wins, so
+ * a few seconds over the top don't steal the line from 40 minutes at
+ * threshold. Otherwise the steadier of tempo or endurance, with 10 minutes
+ * or more. It says what was trained, never what was gained.
+ */
+
+/** Hard levels: zone index, shortest typical effort (s), name, what Coggan says of it. */
+export const HARD = [
+  { i: 5, dose: 30, name: 'anaerobic capacity', why: 'short efforts of 30 seconds to 3 minutes' },
+  { i: 4, dose: 180, name: 'VO2 max', why: 'the 3 to 8 minute efforts that work it' },
+  { i: 3, dose: 600, name: 'threshold', why: 'the 10 to 30 minute blocks' },
+];
+const STEADY = [
+  { i: 2, name: 'tempo', why: 'a brisk, steady group ride pace' },
+  { i: 1, name: 'endurance', why: 'all-day pace, long steady riding' },
+];
+/** Steady riding needs this much time (s) to be worth a line. */
+export const STEADY_MIN_S = 600;
+
+const span = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
+
+/**
+ * @param {number[]} power seconds in each of the 7 power zones
+ * @returns {{level: number, text: string}|null} level is Coggan's 1 to 7
+ */
+export function trainedLine(power) {
+  const t = (i) => power?.[i] ?? 0;
+  const hard = HARD.filter((h) => t(h.i) >= h.dose).sort((a, b) => t(b.i) / b.dose - t(a.i) / a.dose || b.i - a.i)[0];
+  const pick = hard ?? STEADY.filter((z) => t(z.i) >= STEADY_MIN_S).sort((a, b) => t(b.i) - t(a.i) || b.i - a.i)[0];
+  if (!pick) return null;
+  return { level: pick.i + 1, text: `Trained: ${pick.name}, with ${span(t(pick.i))} in Z${pick.i + 1} (Coggan: ${pick.why}).` };
+}

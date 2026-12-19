@@ -11,6 +11,7 @@ import { lapsHtml } from './laps.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 import { wkg } from './weight.js';
 import { trustLines, trustHtml } from './trust.js';
+import { trainedLine } from './trained.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -182,6 +183,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
   return {
+    trained: trainedLine(power),
     trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
     laps,
     hrLoad: byHr,
@@ -321,5 +323,6 @@ export function summaryHtml(s) {
     : '';
   const take = takeaways(s);
   const notes = take.length ? `<div class="sm-take"><span class="sm-k">To take with you</span>${take.map((t) => `<p data-source="${t.source}">${t.text}</p>`).join('')}</div>` : '';
-  return `${head}${load}${hard}${numbers}${trustHtml(s.trust)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
+  const trained = s.trained ? `<p class="sm-trained">${s.trained.text}</p>` : '';
+  return `${head}${trained}${load}${hard}${numbers}${trustHtml(s.trust)}${lapsHtml(s.laps ?? [])}${zones}${bests}${notes}`;
 }

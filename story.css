@@ -200,3 +200,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-trust-h { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .sm-trust ul { margin: 0; padding-left: 18px; }
 .sm-trust li { margin: 2px 0; line-height: 1.35; }
+.sm-trained { margin: 2px 0 8px; font-weight: 600; }
