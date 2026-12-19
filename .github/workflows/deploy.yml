@@ -115,17 +115,18 @@ jobs:
           ref: ${{ steps.green.outputs.sha }}
           path: _green
       - name: Build last green
+        id: build_green
         if: failure() && steps.green.outputs.sha
         run: .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
       - name: Upload last green
-        if: failure() && steps.green.outputs.sha
+        if: failure() && steps.build_green.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site_green
           name: revert
       - name: Revert
         id: revert
-        if: failure() && steps.green.outputs.sha
+        if: failure() && steps.build_green.outcome == 'success'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: revert

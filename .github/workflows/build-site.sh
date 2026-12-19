@@ -11,6 +11,7 @@ OUT=${2:?out dir}
 SHA=${3:?sha}
 V=${SHA::7}
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
 for f in layouts.html pulse.html pulse.js metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
@@ -23,3 +24,4 @@ PAGES=$(ls "$OUT"/*.html)
 sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" $PAGES
 sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$V'#g" "$OUT"/src/*.js
 echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\"}" > "$OUT"/version.json
+test -s "$OUT/index.html" && test -s "$OUT/src/app.js" # never hand Pages an empty site
