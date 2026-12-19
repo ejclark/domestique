@@ -71,6 +71,7 @@ export class Coach {
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
     // what kind of effort this is, for a heart rate near max (heart-guard.js effortKind; workout.js sets it per step)
     this.effort = 'steady';
+    this.step = null; // the workout step on screen (workout.js), so near max reads its band (heart-guard.js)
     this.hr = null;
     this.hot = null; // heart rate near max this second (heart-guard.js hotHeart), whatever is coached
     // heart-rate drift the screen shows this second (percent, second half against first), set by the page
@@ -198,7 +199,7 @@ export class Coach {
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;
     this.hr = live.hr ?? null;
-    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts });
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort, watts: this.watts, step: this.step });
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);

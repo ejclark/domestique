@@ -250,6 +250,7 @@ export class Workout {
     if (this.coach) {
       this.coach.ceilingOnly = false;
       this.coach.effort = 'steady'; // back to a steady ride (heart-guard.js effortKind)
+      this.coach.step = null;
     }
     if (!this.saved || !this.coach) return;
     this.coach.retarget(this.saved.low, this.saved.high, now);
@@ -274,6 +275,7 @@ export class Workout {
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
     this.coach.ceilingOnly = step.kind === 'rest';
     this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.js)
+    this.coach.step = step;
     this.coach.retarget(lo, hi, now);
     this.onBand();
     this.offered = new Set();
@@ -371,6 +373,7 @@ export class Workout {
         // ridden on after the plan: a steady ride for a heart rate near max, as the watch line judges it (the
         // spotlight reads no step), so the coach, the voice and the screen agree on easing off
         this.coach.effort = effortKind(null);
+        this.coach.step = null;
         buzz('done');
         this.say(this.doneText());
       }

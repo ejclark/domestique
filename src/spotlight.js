@@ -65,7 +65,7 @@ export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, 
     }
   }
   const long = !step || step.kind !== 'work' || step.sec >= HR_SHORT_SEC;
-  const hot = hotHeart({ hr: recentHr, anchors, effort: effortKind(step) });
+  const hot = hotHeart({ hr: recentHr, anchors, effort: effortKind(step), step });
   const cool = !hot; // a heart rate near max is no target to hold
   // power lost with heart rate near max on a steady effort: near max wins, so the by-feel target is the
   // easy one it asks for, never the step's own effort beside an ease-off line (F-36)
@@ -161,7 +161,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
   // (easy power, or easy by feel with no power reading), expected in a hard interval, coming down in a
   // rest; never "All clear"
-  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step), watts: lost.includes('power') ? null : live.watts }) : null;
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step), watts: lost.includes('power') ? null : live.watts, step }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not

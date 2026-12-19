@@ -11,7 +11,7 @@
  *
  * Pure: no DOM.
  */
-import { targetOf } from './plan.js';
+import { targetOf, bandOf } from './plan.js';
 import { POWER_ZONES, POWER_RPE } from './zones.js';
 
 /**
@@ -24,10 +24,14 @@ import { POWER_ZONES, POWER_RPE } from './zones.js';
  * @param {{hr?: number, lthr?: number}|null} anchors
  * @returns {number|null} bpm, or null with no max set
  */
-export function nearMaxBpm(anchors) {
+export function nearMaxBpm(anchors, stepTop = null) {
   const max = anchors?.hr;
   if (!(max > 0)) return null;
-  return Math.max(0.9 * max, anchors.lthr > 0 ? 1.02 * anchors.lthr : 0);
+  // A steady work block's own heart-rate band can top out on the 90% line (the 3 x 8 threshold plan with
+  // no threshold HR set: 82-90% of max). The plan asked for that band, so its top stands in for the missing
+  // threshold and the same Friel 5a margin applies past it (E-1, docs/evals.md: the voice said "near your max, ease"
+  // over a screen saying "in your band").
+  return Math.max(0.9 * max, anchors.lthr > 0 ? 1.02 * anchors.lthr : 0, stepTop > 0 ? 1.02 * stepTop : 0);
 }
 
 /**
@@ -87,11 +91,14 @@ export function easeTarget({ ftp = null, watts = null } = {}) {
  * down). Null under the limit, with no reading, or with no max set.
  * An 'ease' carries `to`, where to ease to (easeTarget), from FTP
  * (anchors.power) and the live power.
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null}} s
+ * A steady work step (`step`) lifts the line past its own heart-rate band (nearMaxBpm).
+ * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null}} s
  * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>}|null}
  */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null }) {
-  const limit = nearMaxBpm(anchors);
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null }) {
+  // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
+  const top = effort === 'steady' && step?.kind === 'work' && anchors?.hr > 0 && !(anchors.lthr > 0) ? bandOf(step, 'hr', anchors.hr)[1] : null;
+  const limit = nearMaxBpm(anchors, top);
   if (!limit || !(hr > 0) || hr < limit) return null;
   const kind = { steady: 'ease', hard: 'spike', easing: 'easing' }[effort] ?? 'ease';
   const max = Math.round(anchors.hr);
