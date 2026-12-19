@@ -72,7 +72,8 @@ test('efforts: the block shows the story and up to 10 rows', () => {
   const many = Array.from({ length: 12 }, () => ({ sec: 65, watts: 250, zone: 6, peakHr: 170, hrDrop: 20 }));
   const html = effortsHtml(many);
   assert.equal(html.match(/<li>/g).length, 10);
-  assert.match(html, /<li><b>1<\/b> 1:05 · 250 W · Z6 · heart rate up to 170, down 20 after<\/li>/);
+  assert.match(html, /<li><b>1<\/b> 250 W · heart rate down 20 after<\/li>/); // length, zone and peak are the same in every row
+  assert.match(html, /Heart rate peaked at 170 in each\./);
   assert.match(effortsHtml([{ sec: 30, watts: 250, zone: 6, peakHr: null, hrDrop: null }]), /<li><b>1<\/b> 0:30 · 250 W · Z6<\/li>/);
   assert.equal(effortsHtml([]), '');
 });

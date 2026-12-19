@@ -83,10 +83,23 @@ export function effortsStory(efforts) {
   return parts.join(' ');
 }
 
-/** The block: the story, then one row per effort (up to 10). */
+/** The block: the story, then one row per effort (up to 10), each row saying only what changes from row to row. */
 export function effortsHtml(efforts) {
   if (!efforts?.length) return '';
-  const clockS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const rows = efforts.slice(0, 10).map((e, i) => `<li><b>${i + 1}</b> ${clockS(e.sec)} · ${e.watts} W · Z${e.zone}${e.peakHr ? ` · heart rate up to ${e.peakHr}` : ''}${Number.isFinite(e.hrDrop) ? `, down ${e.hrDrop} after` : ''}</li>`).join('');
-  return `<div class="sm-efforts"><p class="sm-efforts-h">${effortsStory(efforts)}</p><ol>${rows}</ol></div>`;
+  const clockS = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const shown = efforts.slice(0, 10);
+  const same = (f) => shown.length > 1 && shown.every((e) => f(e) === f(shown[0]));
+  const sameLength = same((e) => clockS(e.sec));
+  const sameZone = same((e) => e.zone);
+  const samePeak = Number.isFinite(shown[0].peakHr) && same((e) => e.peakHr);
+  const rows = shown.map((e, i) => {
+    const parts = [sameLength ? null : clockS(e.sec), `${e.watts} W`, sameZone ? null : `Z${e.zone}`].filter(Boolean);
+    const up = !samePeak && e.peakHr ? `up to ${e.peakHr}` : '';
+    const down = Number.isFinite(e.hrDrop) ? `down ${e.hrDrop} after` : '';
+    const hr = [up, down].filter(Boolean).join(', ');
+    if (hr) parts.push(`heart rate ${hr}`);
+    return `<li><b>${i + 1}</b> ${parts.join(' · ')}</li>`;
+  }).join('');
+  const peak = samePeak ? ` Heart rate peaked at ${shown[0].peakHr} in each.` : '';
+  return `<div class="sm-efforts"><p class="sm-efforts-h">${effortsStory(efforts)}${peak}</p><ol>${rows}</ol></div>`;
 }

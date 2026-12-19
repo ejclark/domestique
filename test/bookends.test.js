@@ -15,7 +15,7 @@ test('free ride names the band by the coach mode', () => {
 });
 
 test('closing always starts with Ride done and ends with the fixed close', () => {
-  for (const h of [null, '', 'Endurance ride', 'All-out ride, harder than threshold']) {
+  for (const h of [null, '', 'Endurance ride', 'Harder than threshold']) {
     const line = closingLine(h);
     assert.ok(line.startsWith('Ride done. '));
     assert.ok(line.endsWith(CLOSING));

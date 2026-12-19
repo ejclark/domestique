@@ -30,11 +30,12 @@ const MAX_SANE_W = 2500;
  */
 export function effortWord(ifactor) {
   if (!Number.isFinite(ifactor)) return null;
-  if (ifactor < 0.75) return 'Easy ride, recovery pace';
+  // plain words; the share of FTP beside them carries the detail the old tags did ("tempo to intervals")
+  if (ifactor < 0.75) return 'Easy ride';
   if (ifactor < 0.85) return 'Endurance ride';
-  if (ifactor < 0.95) return 'Hard ride, tempo to intervals';
-  if (ifactor < 1.05) return 'Very hard ride, threshold effort';
-  return 'All-out ride, harder than threshold';
+  if (ifactor < 0.95) return 'Hard ride';
+  if (ifactor < 1.05) return 'Very hard ride';
+  return 'Harder than threshold';
 }
 
 /**
@@ -208,6 +209,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     moveHours: movingMs / 3600000,
     steady,
     effort: effortWord(ifactor),
+    intensityPct: Number.isFinite(ifactor) ? Math.round(ifactor * 100) : null,
     moving: clock(movingMs),
     tss: Number.isFinite(tss) ? Math.round(tss) : null,
     recovery: recoveryLine(tss),
@@ -309,7 +311,8 @@ export function zoneBar(m, secs) {
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const title = s.title ? `<p class="sm-title">${s.title}</p>` : '';
-  const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')} <span>${time}</span></p>`;
+  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP` : '';
+  const head = `${title}<p class="sm-head">${s.effort ?? (s.title ? '' : 'Ride done')}${pct} <span>${time}</span></p>`;
   let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> (an hour at FTP is 100) · ${s.recovery}.</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low

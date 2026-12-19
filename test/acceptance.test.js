@@ -290,7 +290,7 @@ test('Q: Do I hear the same plain opening and closing every ride, without a list
   assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. I’ll call the changes. Heart rate band 140 to 150.');
   assert.ok(workoutStartLead('Over-unders. ').startsWith(OPENING + ' Over-unders.'));
   // every ride closes the same way; the one headline sits between, the numbers stay on screen
-  assert.equal(closingLine('Hard ride, tempo to intervals'), 'Ride done. Hard ride, tempo to intervals. Your summary is ready.');
+  assert.equal(closingLine('Hard ride'), 'Ride done. Hard ride. Your summary is ready.');
   assert.equal(closingLine(null), 'Ride done. Your summary is ready.');
   assert.doesNotMatch(closingLine('Endurance ride'), /\d/);
   // and the ride code uses them, not its old lines
@@ -412,7 +412,7 @@ test('Q: Does each ride get a short title that says what it was, built from the 
   // a test press gets no title
   assert.equal(build(ride(120, { watts: 150, hr: 120 })).title, null);
   // and past rides list the title
-  assert.match(listLine({ id: Date.parse('2026-12-19T15:00:00'), sum: free }, 'America/Chicago'), /^Sat, Dec 19 · 6 hard efforts, mostly Z5 · 90:00 · Load \d+ · Hard ride, tempo to intervals$/);
+  assert.match(listLine({ id: Date.parse('2026-12-19T15:00:00'), sum: free }, 'America/Chicago'), /^Sat, Dec 19 · 6 hard efforts, mostly Z5 · 90:00 · Load \d+ · Hard ride$/);
 });
 
 test('Q: If I open the app while a new version is still publishing and a file fails to load, does it fix itself?', async () => {
@@ -531,4 +531,27 @@ test('Q: On a strap-only ride, does the summary say how far to trust a load from
   // a ride with power doesn't get that line
   const p = rideSummary({ samples: ride(3600, { watts: 150, hr: 140 }), np: 150, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(!p.trust.some((l) => l.kind === 'hr-load'));
+});
+
+test('Q: Does the summary say how hard in plain words, with how close to FTP, and list each effort without repeating what they share?', async () => {
+  const { freeRide } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const samples = freeRide(0, 200);
+  const st = new RideStats();
+  for (const x of samples) st.add(x);
+  const snap = st.snapshot();
+  const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, free: true });
+  // plain words, then the ride's intensity as a share of FTP (Eric's "83% ride vs FTP")
+  assert.equal(s.effort, 'Hard ride');
+  assert.equal(s.intensityPct, Math.round((snap.np / 200) * 100));
+  const html = summaryHtml(s);
+  assert.match(html, new RegExp(`<p class="sm-head">Hard ride · ${s.intensityPct}% of FTP <span>`));
+  assert.doesNotMatch(html, /tempo to intervals/);
+  // effort rows: the story says what they share (length, zone, peak heart rate); each row says only what changes
+  assert.match(html, /6 hard efforts, 4 min each, mostly Z5\./);
+  assert.match(html, /Heart rate peaked at 172 in each\./);
+  const rows = [...html.matchAll(/<li><b>\d+<\/b> ([^<]*)<\/li>/g)].map((m) => m[1]);
+  assert.equal(rows.length, 6);
+  assert.equal(rows[0], '236 W · heart rate down 25 after');
+  assert.ok(rows.every((r) => !/4:00|Z5|172/.test(r)), rows.join(' | '));
 });
