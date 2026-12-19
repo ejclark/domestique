@@ -1,5 +1,11 @@
 [
   {
+    "sha": "72b25e2",
+    "at": "2026-12-19T18:51:28.276Z",
+    "run": "50526043270",
+    "note": "Log 12 opportunities from key lock, eyes-off, pixel and strength work. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "832d281",
     "at": "2026-12-19T18:50:41.024Z",
     "run": "50525951218",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:10:18.318Z",
     "run": "50521595631",
     "note": "Say \"Ease under\" when a rest rides just over its ceiling. Look at voice: 41 spoken lines differ in 4 rides (voice-diff.md)."
-  },
-  {
-    "sha": "6b4c3e7",
-    "at": "2026-12-19T18:10:02.238Z",
-    "run": "50521597366",
-    "note": "Show one zone on Focus and lead drift with the action. Look at screens: focus, rest."
   }
 ]
