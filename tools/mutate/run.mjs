@@ -40,13 +40,15 @@ const OPS = [
 const lines = original.split('\n');
 const skip = (line) => /^\s*(\/\/|\*|\/\*\*|import |export \{)/.test(line) || /^\s*$/.test(line);
 const mutants = [];
+// template state carries across lines: a template string can span many lines of markup
+let inTpl = false;
+let depth = 0;
 lines.forEach((line, i) => {
-  if (skip(line)) return;
+  const startsInTpl = inTpl && depth === 0;
+  if (!startsInTpl && skip(line)) return; // comment lines can't toggle the template state
   // ignore text inside quotes and template strings, so wording changes don't count as mutants
-  let code = line.replace(/'[^']*'|"[^"]*"/g, (m) => ' '.repeat(m.length));
+  let code = line.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, (m) => ' '.repeat(m.length));
   // template text too (markup like <div> isn't logic), keeping the code inside ${...}
-  let inTpl = false;
-  let depth = 0;
   code = [...code].map((ch) => {
     if (ch === '`' && depth === 0) {
       inTpl = !inTpl;

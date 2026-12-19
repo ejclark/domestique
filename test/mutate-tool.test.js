@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const TOOL = new URL('../tools/mutate/run.mjs', import.meta.url).pathname;
-const SRC = "export const big = (x) => x > 10; // since 1989\nexport const say = (n) => `over ${n > 1 ? 'two' : 'one'} <b>`;\n";
+const SRC = "export const big = (x) => x > 10; // since 1989\nexport const say = (n) => `over ${n > 1 ? 'two' : 'one'} <b>`;\nexport const card = (n) => `<p>\n<b>${n}</b> <i>\n</p>`;\nexport const note = 'a ride\\'s load: under 150 low';\n";
 
 const check = (testBody) => {
   const dir = mkdtempSync(join(tmpdir(), 'mut-'));
@@ -35,4 +35,10 @@ test('mutation tool: a test that checks one easy value lets the edge bugs throug
   assert.match(out, /caught 0 of 4 planted bugs \(0%\)/);
   assert.match(out, /survived .*m\.js:1  > → >=/);
   assert.doesNotMatch(out, /<b> →|'two' →/); // markup and quoted words are not mutants
+});
+
+test('mutation tool: markup in a template that spans lines is not a mutant', () => {
+  const { out } = check("assert.equal(big(11), true); assert.equal(big(10), false); assert.equal(say(2), 'over two <b>'); assert.equal(say(1), 'over one <b>');");
+  assert.match(out, /of 4 planted bugs/); // the card's <b>, </b>, <i> and </p> add none
+  assert.doesNotMatch(out, /m\.js:[345] /);
 });
