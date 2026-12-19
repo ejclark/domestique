@@ -1,5 +1,11 @@
 [
   {
+    "sha": "444e869",
+    "at": "2026-12-19T19:23:25.048Z",
+    "run": "50529304291",
+    "note": "Log F-35, F-36, F-40, F-38, F-6, F-22 fixed in 13f6b54; 3 sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "6fbb9dd",
     "at": "2026-12-19T19:17:54.897Z",
     "run": "50528724463",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:27:33.852Z",
     "run": "50523497174",
     "note": "Hold the dry-backlog flag until sparks have a week of history. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "adf04a6",
-    "at": "2026-12-19T18:26:32.219Z",
-    "run": "50523414182",
-    "note": "Make every piece of work leave sparks for the backlog. Nothing to rate: docs/test/tooling only."
   }
 ]
