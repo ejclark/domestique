@@ -39,3 +39,9 @@ test('score counts a nudge as working when the rider is back in the band within 
   assert.equal(s.nudgesWorkedPct, 100);
   assert.equal(s.silentOutSec, 15); // seconds 6 to 20: out of band after the nudge was said
 });
+
+test('a heart-rate nudge names the band edge; the rider sizes it from their own heart rate', () => {
+  assert.equal(askedWatts('Heart rate over 160. Ease off.', 165), -12); // 5 beats over, about 2.4 W a beat
+  assert.equal(askedWatts('Heart rate under 145. Pick it up.', 140), 12);
+  assert.equal(askedWatts('Heart rate over 160. Ease off.').toFixed(1), '-7.2'); // no heart rate given: the smallest gap spoken for, 3 beats
+});

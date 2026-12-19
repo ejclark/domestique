@@ -23,7 +23,7 @@ export const KINDS = {
 };
 
 /** Lines the coach says that read better as a chime. */
-const AS_CHIME = [[/^Back in your band\.?$/, 'good']];
+export const AS_CHIME = [[/^Back in your band\.?$/, 'good']];
 
 /** Rough playing time of a line at the voice's rate. @param {string} text */
 export function speechMs(text) {

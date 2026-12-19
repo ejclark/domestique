@@ -41,7 +41,7 @@ test('Q: On a short interval coached by heart rate, does the voice ever push me 
   // heart rate can't reach a new band in a 35 s interval; a push there sent new riders over 174-183
   for (const persona of ['steady', 'lagger', 'fader']) {
     const r = replay({ persona, plan: 'vo2', mode: 'hr', quick: true });
-    const pushes = r.lines.filter((l) => l.spoken && /^Push \d+ beats?/.test(l.text));
+    const pushes = r.lines.filter((l) => l.spoken && /^(Push \d+ beats?|Heart rate under \d+\. Pick it up)/.test(l.text));
     assert.deepEqual(pushes.map((l) => l.text), [], persona);
   }
 });
@@ -59,4 +59,18 @@ test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call m
   // by power the verdict stays, as TrainerRoad shows after each interval
   const p = replay({ persona: 'steady', plan: 'vo2', mode: 'power', seconds: 800 });
   assert.ok(p.lines.some((l) => l.spoken && /That one averaged \d+ watts, (on|under|over) target\./.test(l.text)));
+});
+
+test('Q: Over my heart-rate band, do the voice and the screen give me the same number? (task live-08)', () => {
+  // "Ease 3 beats" went stale within seconds as heart rate kept moving: the screen then read "▼ 2 bpm less".
+  // A heart-rate nudge names the band edge the screen shows, which doesn't move while heart rate catches up.
+  const r = replay({ persona: 'eager', plan: 'steady', mode: 'hr', seconds: 1200 });
+  const nudges = r.lines.filter((l) => l.spoken && l.kind === 'nudge' && !/^Back in/.test(l.text));
+  assert.ok(nudges.length > 0);
+  for (const l of nudges) {
+    assert.match(l.text, /^Heart rate (over|under) \d+\. (Ease off|Pick it up)\.$/);
+    assert.equal(Number(/\d+/.exec(l.text)[0]), /over/.test(l.text) ? l.screen.high : l.screen.low, l.text);
+  }
+  assert.deepEqual(disagreeing(r), []);
+  assert.equal(contradiction({ text: 'Heart rate over 158. Ease off.', screen: { mode: 'hr', zone: 'above', low: 145, high: 160 } }), 'says over 158, screen shows 145 to 160');
 });

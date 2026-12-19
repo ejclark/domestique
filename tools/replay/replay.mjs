@@ -25,7 +25,7 @@ import { Workout } from '../../src/workout.js';
 import { PLANS } from '../../src/plan.js';
 import { statusCue } from '../../src/cue.js';
 import { shownZone } from '../../src/ride-state.js';
-import { KINDS } from '../../src/director.js';
+import { KINDS, AS_CHIME } from '../../src/director.js';
 import { renderZones, resetZones } from '../../src/zone-panel.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
@@ -64,7 +64,8 @@ export function replay(o = {}) {
     const say = (text, kind = 'info') => {
       if (!text) return false;
       const spoken = director.say(text, kind);
-      lines.push({ t: vt - START, text, kind, spoken });
+      const chime = AS_CHIME.some(([re]) => re.test(text.trim())); // played as a tone, not words
+      lines.push({ t: vt - START, text, kind, spoken, ...(chime ? { chime } : {}) });
       if (spoken && rider) rider.hear(text);
       return spoken;
     };
@@ -129,12 +130,13 @@ function targetFor(workout, coach) {
 export function readCue(text) {
   const ahead = /\bin \d+ seconds\b/.test(text);
   const nudge = /\b(Push|Ease) \d+ (watts|beats?)\b/.exec(text);
-  const dir = nudge ? (nudge[1] === 'Push' ? 'up' : 'down') : /Ease right off/.test(text) ? 'down' : null;
+  const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
+  const dir = nudge ? (nudge[1] === 'Push' ? 'up' : 'down') : edge ? (edge[1] === 'under' ? 'up' : 'down') : /Ease right off/.test(text) ? 'down' : null;
   const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
   const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b/.exec(text);
   const band = b ? [Number(b[1]), Number(b[2])] : null;
   const unit = (b?.[3] ?? under?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
-  return { dir, band, ceiling: under ? Number(under[1]) : null, unit, ahead };
+  return { dir, band, ceiling: under ? Number(under[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
 }
 
 /**
@@ -157,6 +159,7 @@ export function contradiction(line) {
   if (verdict && verdict[1] !== unit) return `judges in ${verdict[1]}, screen coaches ${unit}`;
   if ((c.band || c.ceiling) && c.unit && c.unit !== unit) return `says ${c.unit}, screen coaches ${unit}`;
   if (c.band && (c.band[0] !== s.low || c.band[1] !== s.high)) return `says ${c.band.join(' to ')}, screen shows ${s.low} to ${s.high}`;
+  if (c.edge && c.edge.at !== (c.edge.side === 'over' ? s.high : s.low)) return `says ${c.edge.side} ${c.edge.at}, screen shows ${s.low} to ${s.high}`;
   if (c.ceiling && c.ceiling !== s.high) return `says under ${c.ceiling}, screen shows up to ${s.high}`;
   return null;
 }
@@ -171,7 +174,8 @@ export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 
  * @param {number} total seconds ridden
  */
 export function score(lines, zones, total) {
-  const spoken = lines.filter((l) => l.spoken);
+  const heard = lines.filter((l) => l.spoken);
+  const spoken = heard.filter((l) => !l.chime); // words; a chime takes no airtime
   const byKind = {};
   for (const l of spoken) byKind[l.kind] = (byKind[l.kind] ?? 0) + 1;
   const moving = zones.filter((z) => z && z !== 'stopped');
@@ -181,7 +185,7 @@ export function score(lines, zones, total) {
   // trails a change in effort by a minute or more (the coach waits 90 s for it
   // to settle after a band change), so a beats nudge gets 60 s
   const nudges = spoken.filter((l) => askedWatts(l.text) !== 0);
-  const within = (l) => (/\bbeats?\b/.test(l.text) ? 60 : 30);
+  const within = (l) => (/\bbeats?\b|\bHeart rate (over|under) \d/.test(l.text) ? 60 : 30);
   const worked = nudges.filter((l) => zones.slice(l.t / 1000, l.t / 1000 + within(l)).includes('in')).length;
 
   // longest run out of the band with nothing spoken during it
@@ -201,7 +205,7 @@ export function score(lines, zones, total) {
   return {
     minutes: +(total / 60).toFixed(1),
     spoken: spoken.length,
-    dropped: lines.length - spoken.length,
+    dropped: lines.filter((l) => !l.spoken).length,
     perMin: +(spoken.length / (total / 60)).toFixed(2),
     byKind,
     busiestMinute: busiest,

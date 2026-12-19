@@ -40,10 +40,20 @@ export function seeded(seed) {
 
 /**
  * Watts asked for by one coach line, as the rider hears it.
+ * A heart-rate nudge names the band edge ("Heart rate over 160. Ease
+ * off."): the rider reads the gap from their own heart rate, so give hr
+ * to size it; without hr it counts as the smallest gap the coach speaks
+ * up for (3 beats), so it still reads as a nudge.
  * @param {string} text
+ * @param {number|null} [hr] the rider's heart rate as they hear it
  * @returns {number} positive to go up, negative to ease, 0 for anything else
  */
-export function askedWatts(text) {
+export function askedWatts(text, hr = null) {
+  const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
+  if (edge) {
+    const beats = hr === null ? 3 : Math.max(1, Math.abs(Math.round(hr) - Number(edge[2])));
+    return (edge[1] === 'under' ? 1 : -1) * beats * 2.4; // same response as the old "Push/Ease N beats" at that moment
+  }
   const m = /\b(Push|Ease) (\d+) (watts|beats?)\b/.exec(text);
   if (m) {
     const n = Number(m[2]) * (m[3] === 'watts' ? 1 : 2.4); // a beat is roughly 2.4 W at steady state
@@ -74,7 +84,7 @@ export class Rider {
 
   /** A coach line reached the rider. @param {string} text */
   hear(text) {
-    this.extra += this.p.comply * askedWatts(text);
+    this.extra += this.p.comply * askedWatts(text, this.hr);
   }
 
   /**

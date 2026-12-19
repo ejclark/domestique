@@ -96,7 +96,7 @@ test('coach key: a heart-rate miss of 3 beats waits 30 s', () => {
   const c = new Coach({ mode: 'hr', low: 150, high: 160 });
   assert.deepEqual(ride(c, 0, 60000, { hr: 162 }), []);
   const d = new Coach({ mode: 'hr', low: 150, high: 160 });
-  assert.deepEqual(ride(d, 0, 40000, { hr: 163 }).map((s) => [s[0], s[1]]), [[30000, 'Ease 3 beats.']]);
+  assert.deepEqual(ride(d, 0, 40000, { hr: 163 }).map((s) => [s[0], s[1]]), [[30000, 'Heart rate over 160. Ease off.']]);
 });
 
 test('coach key: nudges are at least 45 s apart, and stay quiet while the gap closes to 75%', () => {
@@ -206,8 +206,8 @@ test('coach key: corrections round watts to 5 (at least 5) and say beat or beats
   assert.equal(correctionText('power', 'below', 2), 'Push 5 watts.');
   assert.equal(correctionText('power', 'above', 12), 'Ease 10 watts.');
   assert.equal(correctionText('power', 'above', 13), 'Ease 15 watts.');
-  assert.equal(correctionText('hr', 'below', 1), 'Push 1 beat.');
-  assert.equal(correctionText('hr', 'above', 2), 'Ease 2 beats.');
+  assert.equal(correctionText('hr', 'below', 1, 145), 'Heart rate under 145. Pick it up.');
+  assert.equal(correctionText('hr', 'above', 2, 160), 'Heart rate over 160. Ease off.');
 });
 
 test('coach key: pause and resume each say their line once, and resume eases in for exactly 30 s', () => {

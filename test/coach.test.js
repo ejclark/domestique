@@ -24,12 +24,12 @@ test('one heart rate nudge after 30 s above the band, then a gap', () => {
   const cues = run(c, 0, 70, { hr: 170, watts: 200 });
   assert.equal(cues.length, 1);
   assert.equal(cues[0].s, 30);
-  assert.equal(cues[0].cue, 'Ease 10 beats.');
+  assert.equal(cues[0].cue, 'Heart rate over 160. Ease off.');
 });
 
-test('a nudge says the gap, and which way, in plain words', () => {
-  assert.equal(correctionText('hr', 'below', 12), 'Push 12 beats.');
-  assert.equal(correctionText('hr', 'above', 1), 'Ease 1 beat.');
+test('a nudge says which way in plain words: the gap in watts, the band edge in heart rate', () => {
+  assert.equal(correctionText('hr', 'below', 12, 145), 'Heart rate under 145. Pick it up.');
+  assert.equal(correctionText('hr', 'above', 1, 160), 'Heart rate over 160. Ease off.');
   assert.equal(correctionText('power', 'below', 23), 'Push 25 watts.');
   assert.equal(correctionText('power', 'above', 2), 'Ease 5 watts.');
   const c = new Coach({ mode: 'power', low: 200, high: 220 });
@@ -49,12 +49,12 @@ test('a near miss gets no nudge', () => {
 test('no repeat while the gap is closing; a repeat when it stalls', () => {
   const c = new Coach({ mode: 'hr', low: 150, high: 160 });
   const first = run(c, 0, 30, { hr: 130, watts: 150 });
-  assert.deepEqual(first.map((x) => x.cue), ['Push 20 beats.']);
+  assert.deepEqual(first.map((x) => x.cue), ['Heart rate under 150. Pick it up.']);
   // climbing: 140 at the next chance is half the gap, so nothing is said
   assert.deepEqual(run(c, 31, 80, { hr: 140, watts: 150 }), []);
   // stuck at 140: the next chance speaks again
   const stuck = run(c, 81, 130, { hr: 140, watts: 150 });
-  assert.deepEqual(stuck.map((x) => x.cue), ['Push 10 beats.']);
+  assert.deepEqual(stuck.map((x) => x.cue), ['Heart rate under 150. Pick it up.']);
 });
 
 test('says back in the band after a nudge', () => {

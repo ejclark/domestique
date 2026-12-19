@@ -3,9 +3,12 @@
  *
  * The rider picks a band (heart rate or power). Once a second the coach
  * looks at the live numbers and decides whether to say anything:
- * - out of the band for a while -> one short nudge that says the gap
- *   ("Push 12 beats", "Ease 15 watts"), then quiet; a repeat only if the
- *   gap isn't closing, and nothing at all for a near miss
+ * - out of the band for a while -> one short nudge, then quiet; a repeat
+ *   only if the gap isn't closing, and nothing at all for a near miss.
+ *   Power answers at once, so its nudge says the gap ("Ease 15 watts").
+ *   Heart rate trails effort by a minute or more, so a gap in beats goes
+ *   stale while the screen keeps counting; its nudge names the band edge
+ *   the screen shows instead ("Heart rate over 160. Ease off.")
  * - back in the band after a nudge -> a short "back in" line
  * - power near zero for a few seconds -> stopped (a light, a crowd): the
  *   workout holds, nothing is corrected, the clock for "time in band" stops
@@ -286,7 +289,7 @@ export class Coach {
     this.cueZone = zone;
     this.dir = zone === 'below' ? 'up' : 'down';
     const how = this.mode === 'power' ? spokenFix(v, this.rpm, this.low, this.high) : '';
-    return `${correctionText(this.mode, zone, by)}${how ? ` ${how}` : ''}`;
+    return `${correctionText(this.mode, zone, by, zone === 'below' ? this.low : this.high)}${how ? ` ${how}` : ''}`;
   }
 
   /** @returns {string} short line for the periodic status cue */
@@ -302,15 +305,18 @@ export class Coach {
 }
 
 /**
- * Words for a correction: the gap on the dial, said the way you'd say it.
- * Watts round to the nearest 5, since power jumps around stroke to stroke.
+ * Words for a correction, said the way you'd say it. Power: the gap, in
+ * watts rounded to the nearest 5, since power jumps stroke to stroke.
+ * Heart rate: the band edge it crossed, the same number the screen shows,
+ * since the gap keeps changing for a minute after the rider acts
+ * (task live-08: "Ease 3 beats" against a screen reading "2 bpm less").
  * @param {'hr'|'power'} mode
  * @param {'below'|'above'} zone
  * @param {number} by how far outside the band
- * @returns {string} e.g. "Push 12 beats." or "Ease 15 watts."
+ * @param {number} [edge] the band edge crossed (low when below, high when above)
+ * @returns {string} e.g. "Ease 15 watts." or "Heart rate over 160. Ease off."
  */
-export function correctionText(mode, zone, by) {
-  const verb = zone === 'below' ? 'Push' : 'Ease';
-  if (mode === 'hr') return `${verb} ${by} beat${by === 1 ? '' : 's'}.`;
-  return `${verb} ${Math.max(5, Math.round(by / 5) * 5)} watts.`;
+export function correctionText(mode, zone, by, edge) {
+  if (mode === 'hr') return zone === 'below' ? `Heart rate under ${edge}. Pick it up.` : `Heart rate over ${edge}. Ease off.`;
+  return `${zone === 'below' ? 'Push' : 'Ease'} ${Math.max(5, Math.round(by / 5) * 5)} watts.`;
 }
