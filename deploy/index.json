@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ffb71b3",
+    "at": "2026-12-19T23:16:01.919Z",
+    "run": "50552553534",
+    "note": "Film the hinges from the side; split the EZ grip and clip labels. Look at screens: stopped, demo-end."
+  },
+  {
     "sha": "ab4824a",
     "at": "2026-12-19T23:14:48.937Z",
     "run": "50552427868",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:40:55.247Z",
     "run": "50549102831",
     "note": "Draw bench and incline get-in full size; bench settings, own load signs. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "52c1c02",
-    "at": "2026-12-19T22:39:55.674Z",
-    "run": "50549015406",
-    "note": "Draw the way in and out for the one-arm and chest-supported rows. Look at screens: stopped."
   }
 ]
