@@ -1,5 +1,11 @@
 [
   {
+    "sha": "aa83e1c",
+    "at": "2026-12-19T23:52:35.225Z",
+    "run": "50556004102",
+    "note": "Show the hammer grip from the front on Top and Down; Log two arm-picture sparks. Look at screens: stopped, demo-effort, demo-end."
+  },
+  {
     "sha": "b939a1c",
     "at": "2026-12-19T23:48:32.473Z",
     "run": "50555671651",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:00:19.608Z",
     "run": "50550955248",
     "note": "Day C rows with one arm, not the EZ bar; log strength round 5 (0.62). Look at screens: stopped, demo-end."
-  },
-  {
-    "sha": "ea90aef",
-    "at": "2026-12-19T22:59:26.375Z",
-    "run": "50550877703",
-    "note": "Log P-192 and P-193 fixed, six lens walks and two sparks for 6746b9f. Nothing to rate: docs/test/tooling only."
   }
 ]

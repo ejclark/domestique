@@ -1,0 +1,139 @@
+{
+  "before": "b939a1c221f2511e3a4ce3ea5cb87bf497ee859e",
+  "after": "aa83e1c30751e3cba22240cdda4dc793a2c41440",
+  "paths": 5,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/findings.jsonl",
+      "test/strength/moves-arms.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 25579,
+    "total": 25798
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": true,
+      "changed": 599,
+      "strong": 317,
+      "dh": 0,
+      "box": {
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 6163,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 81,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 365587,
+      "strong": 191392,
+      "dh": 0,
+      "box": {
+        "x0": 31,
+        "y0": 86,
+        "x1": 1049,
+        "y1": 2003
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": true,
+      "changed": 368769,
+      "strong": 193743,
+      "dh": 0,
+      "box": {
+        "x0": 31,
+        "y0": 86,
+        "x1": 1049,
+        "y1": 2003
+      }
+    }
+  ],
+  "kept": [
+    "stopped-day:changed",
+    "demo-effort-day:changed",
+    "demo-end-day:changed"
+  ]
+}
