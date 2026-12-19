@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cc37ed9",
+    "at": "2026-12-19T18:52:31.235Z",
+    "run": "50526132008",
+    "note": "Ask riders what would make a screen more useful (render --ask). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "72b25e2",
     "at": "2026-12-19T18:51:28.276Z",
     "run": "50526043270",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:12:19.229Z",
     "run": "50521922669",
     "note": "Add the learning loop: decide step, findings, ratcheting bar. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "248ba0e",
-    "at": "2026-12-19T18:10:18.318Z",
-    "run": "50521595631",
-    "note": "Say \"Ease under\" when a rest rides just over its ceiling. Look at voice: 41 spoken lines differ in 4 rides (voice-diff.md)."
   }
 ]
