@@ -67,6 +67,17 @@ function renderReadiness(read, now) {
   $('icu-ready-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
 }
 
+/** The start-screen glance (index.html #ready-today), above Show me a ride. */
+function renderReadyToday(read, now) {
+  const box = $('ready-today');
+  if (!box) return;
+  const g = read?.wellness ? readinessView(read.wellness, now, read.ridesWithPower90 ?? 0)?.glance : null;
+  box.hidden = !g;
+  if (!g) return;
+  $('ready-today-sum').textContent = g.summary;
+  $('ready-today-lines').replaceChildren(...g.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+}
+
 /**
  * @param {{coach: import('./coach.js').Coach & {anchors: object, anchorsAt?: object}, storage: Storage, onChange: () => void}} p
  */
@@ -107,6 +118,7 @@ export function setupIcu({ coach, storage, onChange }) {
     if (curveIcu) put(curveIcu, icuBestsLine(last.good));
     renderHistory(historyView(last.good, Date.now()));
     renderReadiness(last.good, Date.now());
+    renderReadyToday(last.good, Date.now());
     return s;
   };
 

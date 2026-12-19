@@ -90,5 +90,14 @@ export function readinessView(days, now, ridesWithPower = 0) {
   lines.push(ridesWithPower >= PAIR_FLOOR
     ? `Compared with how your rides went: coming next, with ${ridesWithPower} rides with power to learn from.`
     : `Not yet compared with how your rides went: that needs ${PAIR_FLOOR} rides with power (a minimum we set), and there are ${ridesWithPower} in the last 90 days.`);
-  return { head, lines, state: h.state };
+  // Start screen (placement round Dec 19, variant D won 6.5): the verdict plus HRV and sleep on one closed line,
+  // the HRV, sleep and resting HR lines one tap away. No line when there is no normal range yet: that isn't a daily answer.
+  let glance = null;
+  if (h.state !== 'thin') {
+    const today = new Date(now).toISOString().slice(0, 10);
+    const slept = last?.day === today ? `, slept ${hm(last.sleepSecs)}` : '';
+    const verdict = h.state === 'below' ? 'Easy ride or rest' : 'Hard session is fine';
+    glance = { summary: `${verdict} · HRV ${{ below: 'low', normal: 'normal', above: 'high' }[h.state]}${slept}`, lines: lines.filter((l) => !/rides with power/.test(l)) };
+  }
+  return { head, lines, state: h.state, glance };
 }

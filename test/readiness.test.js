@@ -107,3 +107,14 @@ test('rows with 0 or no HRV are not readings; HRV of 1 ms still is', () => {
   assert.equal(parseWellness([{ id: '2026-12-19', hrv: 1 }])[0].hrv, 1);
   assert.equal(parseWellness([{ id: '2026-12-19', hrv: 0.5 }])[0].hrv, 0.5);
 });
+
+test('the start-screen glance: verdict, HRV and last night\'s sleep closed; detail without the ride-count caveat; none without a normal range', () => {
+  const low = readinessView(parseWellness(days((a) => ({ hrv: a < 7 ? 38 : 48 + ((a % 5) - 2), restingHR: 50, sleepSecs: a === 0 ? 23400 : null, sleepScore: a === 0 ? 68 : null }))), NOW, 2);
+  assert.equal(low.glance.summary, 'Easy ride or rest · HRV low, slept 6 h 30 min');
+  assert.deepEqual(low.glance.lines, low.lines.slice(0, 3));
+  assert.ok(!low.glance.lines.some((l) => /rides with power/.test(l)));
+  const ok = readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 1 ? 27000 : null }))), NOW);
+  assert.equal(ok.glance.summary, 'Hard session is fine · HRV normal'); // sleep from two nights ago is not "slept"
+  assert.equal(readinessView(parseWellness(days((a) => ({ hrv: a < 7 ? 60 : 48 + ((a % 5) - 2) }))), NOW).glance.summary, 'Hard session is fine · HRV high');
+  assert.equal(readinessView(parseWellness(days(() => ({ hrv: 48 }), 5)), NOW).glance, null);
+});

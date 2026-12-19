@@ -112,6 +112,14 @@
     <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
   </header>
 
+  <!-- Today's readiness (readiness.js via icu-ui.js): the daily answer, shown only when intervals.icu has
+       Garmin HRV with a normal range, so a first-time visitor never sees it and the demo path stays clear.
+       Closed: the verdict, HRV and last night's sleep; open: the three lines. Placement chosen in a blind round. -->
+  <details id="ready-today" class="ready-today setup-only" hidden>
+    <summary><span class="rt-from">Today, from Garmin</span> <b id="ready-today-sum"></b></summary>
+    <ul id="ready-today-lines"></ul>
+  </details>
+
   <!-- Practice: two ways to see a ride with no bike, each named by what it does.
        Show me (show.js) is the first tap: a 2-minute guided ride that plays
        itself. Simulate (start-steps.js) is a mode for the whole app: the
