@@ -1,0 +1,25 @@
+{
+  "before": "050d857c788d874150da35de23438d485de37970",
+  "after": "c2533cc3b845658793ed0bd20ee00db13dc4600e",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/kit-check.mjs",
+      ".claude/skills/adr/SKILL.md",
+      "CLAUDE.md",
+      "docs/adr/README.md",
+      "test/kit-check.test.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 18
+  },
+  "skipped": [],
+  "kept": []
+}

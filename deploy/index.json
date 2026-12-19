@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c2533cc",
+    "at": "2026-12-19T17:59:45.665Z",
+    "run": "50520546404",
+    "note": "Kit: record structural calls as ADRs; kit-check flags misses. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "050d857",
     "at": "2026-12-19T17:58:28.322Z",
     "run": "50520441901",
