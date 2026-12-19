@@ -14,6 +14,7 @@ const ARMS = ['lateral-raise', 'ez-curl', 'hammer-curl', 'curl', 'incline-curl',
 const drawn = ARMS.filter((id) => MOVES[id]);
 const CURLS = drawn.filter((id) => /curl/.test(id) && id !== 'incline-curl' && id !== 'preacher-curl');
 const RAISES = drawn.filter((id) => /lateral/.test(id));
+const R5 = ['ez-curl', 'lateral-raise', 'hammer-curl', 'curl']; // fix list round 5 lifts
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const allText = (m) => cardsOf(m).map((c) => caption(m, c)).join(' ') + ' ' + Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word.replace(/\n/g, ' ')).join(' ');
 
@@ -95,7 +96,8 @@ test('r2 raises: start with the weight against the thighs, a set elbow bend, pin
 
 test('r2: every arm Don\'t fix names a body cue and a self-test for the load', () => {
   // r4: the load step is the lift's own (dial, plates, fixed dumbbells, band), not a bare "go lighter"
-  for (const id of drawn) assert.match(MOVES[id].mistake.fix, /^[a-z][^?]+; [a-z ]+\? (Go lighter|Lighter band|2\.5 lb lighter|Remove one plate pair|Next lighter dumbbells)$/, `${id}: "${MOVES[id].mistake.fix}"`);
+  // r5: the four round-5 lifts give the body cue only; the exact lighter load is their Too heavy line (tested below)
+  for (const id of drawn.filter((x) => !R5.includes(x))) assert.match(MOVES[id].mistake.fix, /^[a-z][^?]+; [a-z ]+\? (Go lighter|Lighter band|2\.5 lb lighter|Remove one plate pair|Next lighter dumbbells)$/, `${id}: "${MOVES[id].mistake.fix}"`);
 });
 
 test('r2: two-arm lifts say both arms work together; the one-arm lift says all reps on one side, then switch', () => {
@@ -109,8 +111,9 @@ test('r2: two-arm lifts say both arms work together; the one-arm lift says all r
 test('r2 EZ curls: pickup, outer angles named and drawn, the top stops with the forearms near upright', () => {
   for (const id of ['ez-curl', 'ez-reverse-curl']) {
     const m = MOVES[id];
-    assert.match(m.setup, /outer angles/, `${id}: which bend to hold`);
-    assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'outer angles'), `${id}: the grip panel says it too`);
+    const bends = id === 'ez-curl' ? 'outer bends' : 'outer angles'; // r5: ez-curl says "outer bends"
+    assert.match(m.setup, new RegExp(bends), `${id}: which bend to hold`);
+    assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === bends), `${id}: the grip panel says it too`);
     const t = jointsOf(m, 'top');
     const a = deg(t.near.elbow, t.near.wrist);
     assert.ok(a < -55 && a > -100, `${id}: forearm near upright at the top (${a.toFixed(0)}°), so no swing to reach the chest`);
@@ -146,7 +149,7 @@ test('r3: no weight number in an arm lift\'s words (the start line owns it); the
     const words = `${allText(m)} ${m.setup} ${m.mistake.fix} ${(m.cards.setup.frames ?? []).map((f) => f.say).join(' ')}`;
     assert.doesNotMatch(words.replace(/2\.5 lb lighter/g, 'one step lighter'), /\d+(\.\d+)?\s*(lb|kg|pounds?)\b|\d+\s*(,|or|-)\s*\d+\s*lb/i, `${id}: no weight number in card text`);
     // r4: the effort rule in plain words (no gym slang), once, on a card
-    if (!/^band-/.test(id) && id !== 'preacher-curl') assert.match(allText(m), /stop (the|each) set while you could still do 2-3 more good reps/i, `${id}: the effort rule`);
+    if (!/^band-/.test(id) && id !== 'preacher-curl') assert.match(allText(m), /stop (?:(?:the|each) set )?while you could still do 2-3 more good reps/i, `${id}: the effort rule`);
     assert.doesNotMatch(`${allText(m)} ${m.setup}`, /in the tank/i, `${id}: no gym slang`);
   }
 });
@@ -198,7 +201,7 @@ test('r4: every lift has a drawn way out (a Finish card), and a lift-specific to
     assert.equal(cardsOf(m).at(-2), 'finish', `${id}: Finish comes after the rep, before Don't`);
     assert.match(m.finish, /bend your knees/i, `${id}: knees bend to set the weight down`);
     assert.match(m.finish, /back flat/i, id);
-    assert.match(m.tooHeavy ?? '', /: (one pair of plates lighter|2\.5 lb lighter on the dial|the next lighter fixed dumbbells)\.$/, `${id}: tooHeavy names this kit's step`);
+    if (!R5.includes(id)) assert.match(m.tooHeavy ?? '', /: (one pair of plates lighter|2\.5 lb lighter on the dial|the next lighter fixed dumbbells)\.$/, `${id}: tooHeavy names this kit's step`);
   }
 });
 
@@ -207,7 +210,7 @@ test('r4 EZ curls: the clips are drawn and named, "bar close", picked up off the
     const m = MOVES[id];
     const p = scene(m, 'setup');
     assert.equal(p.filter((x) => x.k === 'text' && x.s === 'clip').length, 2, `${id}: a clip drawn and named on each end`);
-    assert.match(m.setup, /^Clips on\./, id);
+    assert.match(m.setup, id === 'ez-curl' ? /clips on\./ : /^Clips on\./, id);
     assert.ok(m.cards.setup.cues.some((q) => /bar close/i.test(q.word)), `${id}: "bar close" on the pick-up`);
     for (const c of ['setup', 'finish']) {
       const j = jointsOf(m, c);
@@ -260,4 +263,53 @@ test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the
     const lastFist = p.findLastIndex((x) => x.k === 'circle' && x.c === 'body' && near(x));
     assert.ok(lastPlate > lastFist, `${c}: dumbbells drawn over the hands`);
   }
+});
+
+// ---- fix list round 5 ----
+test('r5: each Too heavy line names the exact lighter load from this lift\'s first-session start; the Don\'t fix is a short body cue', () => {
+  const step = {
+    'ez-curl': /Take off the 5s: the empty 20 lb bar\.$/, // starts 30 lb (bar + 5 each side)
+    'lateral-raise': /Use the 3 lb dumbbells\.$/, // starts on the 5 lb fixed pair
+    'hammer-curl': /Go 2\.5 lb lighter: back in their cradles, turn the dials\.$/,
+    curl: /Go 2\.5 lb lighter: back in their cradles, turn the dials\.$/,
+  };
+  for (const id of R5) {
+    const m = MOVES[id];
+    assert.match(m.tooHeavy, step[id], id);
+    assert.doesNotMatch(m.mistake.fix, /\?|lighter|plate|\blb\b/i, `${id}: the fix says what to do with your body ("${m.mistake.fix}")`);
+    assert.ok(m.mistake.fix.split(' ').length <= 6, `${id}: a few words`);
+    assert.match(m.down, /Stop while you could still do 2-3 more good reps\./, `${id}: the one effort rule, in its words`);
+  }
+});
+
+test('r5 EZ curl: "outer bends (farthest from the middle)", each side loaded in turn on the pad', () => {
+  const m = MOVES['ez-curl'];
+  assert.match(m.setup, /hands on the outer bends \(farthest from the middle\)/);
+  assert.match(m.setup, /on the pad: load each side in turn, clips on/i);
+  assert.doesNotMatch(`${m.setup} ${cueText(m)}`, /outer angles/, 'one name for the grip');
+});
+
+test('r5: set-down labels say what goes on the pad (not "Back on the pad", which read as your back)', () => {
+  for (const id of ['curl', 'hammer-curl', 'lateral-raise']) {
+    const words = MOVES[id].cards.finish.cues.map((q) => q.word.replace(/\n/g, ' '));
+    assert.ok(words.includes('Dumbbells on the pad'), id);
+    assert.ok(!words.some((w) => /^back on/i.test(w)), id);
+  }
+});
+
+test('r5 lateral raise: "a bit in front" on the main Top figure, not only in the inset; shrug marks clear of the title', () => {
+  const m = MOVES['lateral-raise'];
+  assert.ok(m.cards.top.cues.some((q) => /a bit in front/.test(q.word.replace(/\n/g, ' '))), 'a cue on the figure');
+  const arrows = scene(m, 'mistake').filter((p) => p.c === 'amber' && (p.k === 'line' || p.k === 'poly'));
+  assert.ok(arrows.length && arrows.every((p) => p.pts.every((q) => q[1] >= 34)), 'shrug arrows stay below the title bar');
+});
+
+test('r5 hammer curl Don\'t: the cyan mark is the right place (by the ribs, under the shoulder), the amber words name the wrong one', () => {
+  const m = MOVES['hammer-curl'];
+  const p = scene(m, 'mistake');
+  const ring = p.find((x) => x.k === 'circle' && x.stroke === 'cyan');
+  const j = jointsOf(m, 'mistake');
+  assert.ok(ring && Math.abs(ring.at[0] - j.shoulder[0]) < 3, 'the cyan ring sits under the shoulder');
+  assert.ok(p.some((x) => x.k === 'text' && x.c === 'cyan' && /by your ribs/.test(x.s)));
+  assert.ok(p.some((x) => x.k === 'text' && x.c === 'amber' && /not out/.test(x.s)));
 });

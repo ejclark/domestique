@@ -53,9 +53,9 @@ export function yoke(j) {
   return [{ k: 'cap', a: add(j.shoulder, [-11, 5]), b: add(j.shoulder, [11, 5]), w: 13, c: 'body' }];
 }
 
-/** Amber shrug marks: small arrows up off each shoulder toward the ears. */
-export function shrug(j, sides = [-1, 1]) {
-  return sides.flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -24]), { c: 'amber', w: 3 }));
+/** Amber shrug marks: small arrows up off each shoulder toward the ears (len: their length, shorter where the title bar is close). */
+export function shrug(j, sides = [-1, 1], { len = 20 } = {}) {
+  return sides.flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -4 - len]), { c: 'amber', w: 3 }));
 }
 
 /**
@@ -339,10 +339,11 @@ export function clipsPanel(x, y) {
  * A front-view panel of the EZ bar grip (top-left at x, y; 78 x 70): the
  * bar with both hands on its outer angles (the bends farther from the
  * middle, about shoulder-width), each hand ringed cyan, and two lines
- * of words: which bend, then the palms. Fix list r2: "which bend" was the
- * question the old panel left open.
+ * of words: which bend (bends: 'outer bends' for ez-curl, fix list r5),
+ * then the palms. Fix list r2: "which bend" was the question the old panel
+ * left open.
  */
-export function ezGripPanel(x, y, palms) {
+export function ezGripPanel(x, y, palms, { bends = 'outer angles' } = {}) {
   const w = 78;
   const cx = x + w / 2;
   const cy = y + 32;
@@ -353,7 +354,7 @@ export function ezGripPanel(x, y, palms) {
     P.push({ k: 'rect', x: hx - 5.5, y: cy - 7.5, w: 11, h: 14, rx: 4, c: 'body', stroke: 'cyan', sw: 1.8 });
   }
   P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
-  P.push({ k: 'text', at: [cx, y + 56], s: 'outer angles', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [cx, y + 56], s: bends, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   P.push({ k: 'text', at: [cx, y + 66], s: palms, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }

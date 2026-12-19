@@ -17,7 +17,7 @@ const top = standSide(curlHand(-64, { upperDeg: 0 }), { farOff: [-2, 0] });
 const pick = pickupPose();
 const lime = (j) => biceps(j);
 const onBench = (card) => card === 'setup' || card === 'finish';
-const gripPanel = () => ezGripPanel(118, 34, 'palms up');
+const gripPanel = () => ezGripPanel(118, 34, 'palms up', { bends: 'outer bends' });
 
 export default {
   id: 'ez-curl',
@@ -25,13 +25,15 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Clips on. Stand close to the bench end, bend your knees, back flat, grab the outer angles palms up, stand tall.',
+  // r5: load on the bench, one side then the other; "outer bends" in words a beginner can find
+  setup: 'Bar on the pad: load each side in turn, clips on. Bend your knees, back flat, hands on the outer bends (farthest from the middle).',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright. Elbows by your sides, wrists straight, body still.',
-  down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
+  down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'Bar to your thighs. Step close to the bench end, bend your knees, back flat, bar close, and set it back on the pad.',
-  mistake: { fault: 'Leaning back to lift', fix: 'elbows pinned; leaning? Remove one plate pair', parts: ['back'] },
-  tooHeavy: 'you lean back or your elbows swing forward: one pair of plates lighter.',
+  // r5: the fix is the body cue; the exact lighter load (from the 30 lb first-session start) is the Too heavy line under it
+  mistake: { fault: 'Leaning back to lift', fix: 'elbows pinned, body still', parts: ['back'] },
+  tooHeavy: 'you lean back or your elbows swing forward. Take off the 5s: the empty 20 lb bar.',
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),

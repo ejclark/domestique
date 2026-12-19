@@ -27,10 +27,11 @@ export default {
   setup: 'Dumbbells on the end of the bench. Stand close, bend your knees, back flat, grab them, stand tall, palms forward.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides',
   up: 'curl both arms together until your forearms are nearly upright. Elbows at your sides, body still.',
-  down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
+  down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench. Never drop them.',
-  mistake: { fault: 'Swinging with your back', fix: 'stand still; swinging? 2.5 lb lighter', parts: ['back'] },
-  tooHeavy: 'you lean back or swing to get it up: 2.5 lb lighter on the dial.',
+  // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
+  mistake: { fault: 'Swinging with your back', fix: 'stand still, elbows at your sides', parts: ['back'] },
+  tooHeavy: 'you lean back or swing to get them up. Go 2.5 lb lighter: back in their cradles, turn the dials.',
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
@@ -81,7 +82,7 @@ export default {
       cues: [
         { word: 'Back flat', part: 'back', at: [6, 84] },
         { word: 'Bend the\nknees', part: 'knee', at: [6, 150] },
-        { word: 'Back on\nthe pad', part: 'hands', at: [154, 92] },
+        { word: 'Dumbbells\non the pad', part: 'hands', at: [140, 92] }, // r5: "Back on the pad" read as your back
       ],
     },
     mistake: {

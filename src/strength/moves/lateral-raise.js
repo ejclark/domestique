@@ -47,10 +47,11 @@ export default {
   setup: 'Light fixed dumbbells on the end of the bench. Stand close, bend your knees, back flat, lift them off, stand tall, knees soft.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
-  down: 'lower slowly to your thighs. Stop the set while you could still do 2-3 more good reps.',
+  down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, step to the bench end, bend your knees, back flat, and set the dumbbells on the pad. Never drop them.',
-  mistake: { fault: 'Shrugging up high', fix: 'shoulders down; shrugging? Next lighter dumbbells', parts: ['shoulder'] },
-  tooHeavy: 'you shrug, swing or can\'t reach shoulder height: the next lighter fixed dumbbells.',
+  // r5: the fix is the body cue; the Too heavy line names the lighter pair from the 5 lb first-session start
+  mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop at shoulder height', parts: ['shoulder'] },
+  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the 3 lb dumbbells.',
   supports: [],
   sources: [],
   // the bench only where the side-view pick-up and set-down are drawn
@@ -82,7 +83,9 @@ export default {
       pose: top,
       depthAt: { x0: 20, x1: 180, y: 50 },
       cues: [
-        { word: 'Elbows: keep\nthe small bend', part: 'elbow', side: 'far', at: [6, 86] },
+        // r5 (coach): "a bit forward" on the main figure too, not only in the inset; the kept
+        // elbow bend moves to the Down card's cue
+        { word: 'Hands a bit\nin front', part: 'hands', side: 'far', at: [6, 86] },
         { word: 'Lead with\nthe elbows', part: 'elbow', at: [128, 86] },
       ],
       arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
@@ -93,7 +96,7 @@ export default {
       pose: both(at(50)),
       ghost: 'top',
       cues: [
-        { word: 'Slow,\nin control', part: 'hands', at: [140, 106] },
+        { word: 'Keep the\nsmall bend', part: 'elbow', at: [132, 100] },
         { word: 'Body\nstill', part: 'hips', side: 'far', at: [6, 150] },
       ],
       arrows: [{ a: [172, 124], b: [166, 166], bow: -8, label: 'down\n2 s', at: [138, 148] }],
@@ -105,16 +108,16 @@ export default {
       cues: [
         { word: 'Back flat', part: 'back', at: [6, 84] },
         { word: 'Bend the\nknees', part: 'knee', at: [6, 150] },
-        { word: 'Back on\nthe pad', part: 'hands', at: [154, 92] },
+        { word: 'Dumbbells\non the pad', part: 'hands', at: [140, 92] }, // r5: "Back on the pad" read as your back
       ],
     },
     mistake: {
       // hands past shoulder height, shoulders hunched up toward the ears
       view: F,
-      pose: both([162, 36]),
+      pose: both([160, 40]),
       extra: (j) => [
         ...plates(j),
-        ...shrug(j),
+        ...shrug(j, [-1, 1], { len: 13 }), // r5: short, clear of the title
         { k: 'line', pts: [[24, 54], [176, 54]], w: 2, c: 'cyan', dash: [5, 3] },
         { k: 'text', at: [176, 70], s: 'stop here', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
       ],

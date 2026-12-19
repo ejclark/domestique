@@ -30,10 +30,11 @@ export default {
   setup: 'Dumbbells on the end of the bench. Stand close, bend your knees, back flat, grab them palms in, stand tall.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides, palms still facing each other',
   up: 'curl both arms together until your forearms are nearly upright, palms in. Elbows at your sides.',
-  down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
+  down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench. Never drop them.',
-  mistake: { fault: 'Elbows drift forward', fix: 'elbows at sides; drifting? 2.5 lb lighter', parts: ['elbow'] },
-  tooHeavy: 'your elbows drift forward or your body swings: 2.5 lb lighter on the dial.',
+  // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
+  mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your ribs', parts: ['elbow'] },
+  tooHeavy: 'your elbows drift or your body swings. Go 2.5 lb lighter: back in their cradles, turn the dials.',
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
@@ -83,17 +84,22 @@ export default {
       cues: [
         { word: 'Back flat', part: 'back', at: [6, 84] },
         { word: 'Bend the\nknees', part: 'knee', at: [6, 150] },
-        { word: 'Back on\nthe pad', part: 'hands', at: [154, 92] },
+        { word: 'Dumbbells\non the pad', part: 'hands', at: [140, 92] }, // r5: "Back on the pad" read as your back
       ],
     },
     mistake: {
       // the upper arm swings forward, so the shoulder lifts the weight
       pose: standSide([136, 52], { farOff: [-6, 4] }),
-      // where the elbow belongs: by the ribs
+      // r5 (coach): say which mark is right. Cyan: the upper arm and elbow where they belong, hanging
+      // by the ribs; amber words by the drifted elbow (its amber ring is the fault mark).
       extra: () => [
-        { k: 'circle', at: [103, 80], r: 7, c: 'none', stroke: 'cyan', sw: 2 },
-        { k: 'line', pts: [[96, 80], [70, 96]], w: 1.5, c: 'cyan' },
-        { k: 'text', at: [14, 104], s: 'elbow here', size: 11, c: 'cyan', anchor: 'start', weight: 800 },
+        { k: 'line', pts: [[101, 52], [101, 76]], w: 2, c: 'cyan', dash: [4, 3] },
+        { k: 'circle', at: [101, 80], r: 7, c: 'none', stroke: 'cyan', sw: 2 },
+        { k: 'line', pts: [[94, 82], [70, 96]], w: 1.5, c: 'cyan' },
+        { k: 'text', at: [8, 104], s: 'elbow here,', size: 11, c: 'cyan', anchor: 'start', weight: 800 },
+        { k: 'text', at: [8, 117], s: 'by your ribs', size: 11, c: 'cyan', anchor: 'start', weight: 800 },
+        { k: 'text', at: [128, 92], s: 'not out', size: 11, c: 'amber', anchor: 'start', weight: 800 },
+        { k: 'text', at: [128, 105], s: 'in front', size: 11, c: 'amber', anchor: 'start', weight: 800 },
       ],
     },
   },
