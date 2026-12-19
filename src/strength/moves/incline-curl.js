@@ -32,10 +32,10 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad at 60°. Sit, dumbbells on thighs, lie back, head on the pad. Pick a weight that leaves 2-3 reps in the tank.',
+  setup: 'Back pad at 60°. Sit, dumbbells on thighs, lie back, head on the pad.',
   depth: 'curl until the dumbbells reach your shoulders',
   up: 'curl both arms together to your shoulders. The elbows keep pointing at the floor.',
-  down: 'lower slowly all the way, until your arms hang straight with a stretch in the front of the arm.',
+  down: 'lower slowly until your arms hang straight. Stop the set while you could still do 2-3 more good reps.',
   finish: 'Curl them up, then sit up with the dumbbells resting on your thighs. Then stand.',
   mistake: { fault: 'Elbows swing forward', fix: 'elbows point down; swinging? Go lighter', parts: ['elbow'] },
   supports: [],

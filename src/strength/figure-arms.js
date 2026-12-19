@@ -265,20 +265,74 @@ export const lightDb = (at) => dbEnd(at, { size: 1.1 });
 
 /**
  * Picking the EZ bar up off the end of the bench (and setting it back):
- * the bar rests across the pad's near end; the lifter bends the knees and
+ * the bar rests across the end of the bench pad; the lifter stands close
+ * (shins near the bench end, so the bar is close), bends the knees and
  * sits the hips back with a flat back, arms straight down to it, the way a
  * deadlift starts (fix list r3: knees bend to take the bar, never a
- * stiff-legged reach to bench height). Safer for a beginner than a pull
- * from the floor, where light plates leave the bar low.
+ * stiff-legged reach to bench height; r4: "bar close", the REP bench pad
+ * running off the picture so it reads as the bench, not a post stand).
  */
-export const PICK_BENCH = { x0: 130, x1: 196, y: 138 };
-export const PICK_BAR = [138, 135];
+export const PICK_BENCH = { x0: 132, x1: 199, y: 138 };
+export const PICK_BAR = [140, 135];
 export function pickupPose(wrist = PICK_BAR) {
   return {
-    hip: [84, 121], lean: 45, head: -14,
-    legs: { near: leg([97, 177], 0, -1), far: leg([93, 177], 0, -1) },
+    hip: [94, 119], lean: 45, head: -14,
+    legs: { near: leg([106, 177], 0, -1), far: leg([102, 177], 0, -1) },
     arms: { near: arm(wrist, 1), far: arm(add(wrist, [-2, 0]), 1) },
   };
+}
+
+/**
+ * Picking dumbbells up off the end of the bench pad (and setting them
+ * back): the same stand-close, knees-bent, back-flat pick-up as the EZ bar
+ * (fix list r4 Global 4: curls that start standing show the pick-up and
+ * finish by setting the weights down). Off the bench, not the floor: this
+ * figure's arms are short for its legs, so every floor pick-up tried drew
+ * a crouched blob a beginner couldn't read (five poses, round 4), and one
+ * habit for the bar and the dumbbells is simpler. DB_ON_BENCH is the hand
+ * on a dumbbell lying on the pad; dbFlat draws it level there.
+ */
+export const DB_ON_BENCH = [150, 130];
+export function dbPickPose(wrist = DB_ON_BENCH) {
+  return {
+    hip: [100, 112], lean: 45, head: -14,
+    legs: { near: leg([110, 177], 0, -1), far: leg([106, 177], 0, -1) },
+    arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) },
+  };
+}
+export const dbFlat = (j, side = 'near') => dumbbell(j[side].wrist, { faint: side === 'far' });
+
+/**
+ * A front-view panel of the EZ bar with its spring clips (top-left at x, y;
+ * 92 x 72): one plate each side and a spring clip pushed against each
+ * plate's outside (a coil round the bar, two handles in a V), ringed cyan
+ * and named. Beginners asked what "clips" are and how they go on (round 4),
+ * so the words say "clip" under each and "one on each end".
+ */
+export const CLIPS_W = 92;
+export function clipsPanel(x, y) {
+  const w = CLIPS_W;
+  const cx = x + w / 2;
+  const cy = y + 35;
+  const h = 44;
+  const z = 3;
+  const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
+    [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
+  const P = [{ k: 'rect', x, y, w, h: 72, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, { k: 'line', pts: bar, w: 3, c: 'kit' }];
+  for (const s of [-1, 1]) {
+    const px = cx + s * 20;
+    P.push({ k: 'rect', x: px - 3, y: cy - 14, w: 6, h: 28, rx: 2, c: 'panel', stroke: 'kit', sw: 2 }); // the plate
+    const kx = cx + s * 31; // the clip, hard against the plate's outside
+    P.push({ k: 'circle', at: [kx, cy - 2], r: 9.5, c: 'none', stroke: 'cyan', sw: 1.8 });
+    P.push({ k: 'line', pts: [[kx - s * 1, cy - 4], [kx - s * 4, cy - 12]], w: 2, c: 'kit' }); // handles in a V
+    P.push({ k: 'line', pts: [[kx + s * 1, cy - 4], [kx + s * 4, cy - 12]], w: 2, c: 'kit' });
+    P.push({ k: 'rect', x: kx - 3, y: cy - 5, w: 6, h: 10, rx: 1.5, c: 'kit' }); // the coil round the bar
+    for (const dy of [-2, 1]) P.push({ k: 'line', pts: [[kx - 3, cy + dy], [kx + 3, cy + dy]], w: 0.9, c: 'bg' });
+    P.push({ k: 'text', at: [kx, cy + 23], s: 'clip', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  }
+  P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + 68], s: 'one on each end', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
 }
 
 /**

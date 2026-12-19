@@ -34,7 +34,7 @@ export default {
   tempo: { down: 2, up: 1 },
   setup: 'Stand on the middle of the band, feet hip-width. A handle in each hand against your thighs, palms facing in.',
   depth: 'raise until your hands are level with your shoulders, a little in front of you',
-  up: 'both arms together, out and a little forward, elbows leading. Pinky no higher than thumb; stop at shoulder height.',
+  up: 'both arms together, out and a little forward, elbows leading, thumbs level or slightly up.',
   down: 'lower slowly against the band until your hands are back by your thighs.',
   finish: 'Lower all the way, then step off the band. Never let it snap back.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulders away from ears; shrugging? Lighter band', parts: ['shoulder'] },

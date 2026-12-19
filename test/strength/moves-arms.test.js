@@ -60,7 +60,7 @@ test('lateral raises: drawn from the front, arms level with the shoulders at the
     if (id !== 'band-lateral-raise') assert.match(m.setup, /light fixed dumbbell/i, `${id}: names the light fixed dumbbells`);
   }
   const lr = MOVES['lateral-raise'];
-  for (const c of cardsOf(lr)) assert.equal(lr.cards[c].view, 'front', `lateral-raise ${c} is a real front view`);
+  for (const c of cardsOf(lr).filter((x) => x !== 'finish')) assert.equal(lr.cards[c].view, 'front', `lateral-raise ${c} is a real front view (the side-on set-down excepted)`);
   assert.ok(scene(lr, 'top').some((p) => p.k === 'text' && /30°/.test(p.s)), 'the top card shows the arms about 30° forward, from above');
 });
 
@@ -86,14 +86,16 @@ test('r2 raises: start with the weight against the thighs, a set elbow bend, pin
   for (const id of RAISES) {
     const m = MOVES[id];
     const text = allText(m);
-    assert.match(text, /pinky (no higher|not above) (than )?thumb/i, `${id}: no "pouring the jug" at the top`);
+    assert.match(text, /thumbs level or slightly up/i, `${id}: no "pouring the jug" at the top, in words a beginner reads right (r4)`);
+    assert.doesNotMatch(text, /pinky/i, `${id}: "pinky no higher than thumb" read as tip the pinky up (r4)`);
     assert.match(text, /away from (your )?ears?/i, `${id}: the anti-shrug cue says how`);
     assert.match(`${m.cards.start.say} ${text}`, /bend/i, `${id}: the elbow bend is set once and kept`);
   }
 });
 
 test('r2: every arm Don\'t fix names a body cue and a self-test for the load', () => {
-  for (const id of drawn) assert.match(MOVES[id].mistake.fix, /^[a-z][^?]+; [a-z ]+\? (Go lighter|Lighter band)$/, `${id}: "${MOVES[id].mistake.fix}"`);
+  // r4: the load step is the lift's own (dial, plates, fixed dumbbells, band), not a bare "go lighter"
+  for (const id of drawn) assert.match(MOVES[id].mistake.fix, /^[a-z][^?]+; [a-z ]+\? (Go lighter|Lighter band|2\.5 lb lighter|Remove one plate pair|Next lighter dumbbells)$/, `${id}: "${MOVES[id].mistake.fix}"`);
 });
 
 test('r2: two-arm lifts say both arms work together; the one-arm lift says all reps on one side, then switch', () => {
@@ -104,10 +106,9 @@ test('r2: two-arm lifts say both arms work together; the one-arm lift says all r
   assert.match(MOVES['lean-lateral-raise'].cards.start.say, /all reps on one side, then switch/i);
 });
 
-test('r2 EZ curls: two-step pickup, outer angles named and drawn, the top stops with the forearms near upright', () => {
+test('r2 EZ curls: pickup, outer angles named and drawn, the top stops with the forearms near upright', () => {
   for (const id of ['ez-curl', 'ez-reverse-curl']) {
     const m = MOVES[id];
-    assert.equal(m.cards.setup.frames?.length, 2, `${id}: hinge to the bench end, then stand tall`);
     assert.match(m.setup, /outer angles/, `${id}: which bend to hold`);
     assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'outer angles'), `${id}: the grip panel says it too`);
     const t = jointsOf(m, 'top');
@@ -124,8 +125,8 @@ test('r2 hammer curl: the good top keeps the upper arm upright, plainly unlike t
   const w = jointsOf(m, 'mistake');
   assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 3, 'top: elbow under the shoulder');
   assert.ok(w.near.elbow[0] - w.shoulder[0] > 10, "Don't: the elbow clearly forward");
-  assert.match(m.down, /straight\. No bounce/);
-  assert.match(m.setup, /^Pick a weight that leaves 2-3 reps in the tank\./, 'r3: leads with the effort rule');
+  assert.match(m.down, /straight/);
+  assert.match(m.cards.down.cues.map((q) => q.word).join(' '), /no bounce/, 'no bounce at the bottom, in the picture');
 });
 
 test('r2 incline curl: a real back-pad notch, and a two-step sit then lie back', () => {
@@ -143,8 +144,10 @@ test('r3: no weight number in an arm lift\'s words (the start line owns it); the
   for (const id of drawn) {
     const m = MOVES[id];
     const words = `${allText(m)} ${m.setup} ${m.mistake.fix} ${(m.cards.setup.frames ?? []).map((f) => f.say).join(' ')}`;
-    assert.doesNotMatch(words, /\d+(\.\d+)?\s*(lb|kg|pounds?)\b|\d+\s*(,|or|-)\s*\d+\s*lb/i, `${id}: no weight number in card text`);
-    if (!/^band-/.test(id) && id !== 'preacher-curl') assert.match(m.setup, /leaves 2-3 reps in the tank/, `${id}: the effort rule`);
+    assert.doesNotMatch(words.replace(/2\.5 lb lighter/g, 'one step lighter'), /\d+(\.\d+)?\s*(lb|kg|pounds?)\b|\d+\s*(,|or|-)\s*\d+\s*lb/i, `${id}: no weight number in card text`);
+    // r4: the effort rule in plain words (no gym slang), once, on a card
+    if (!/^band-/.test(id) && id !== 'preacher-curl') assert.match(allText(m), /stop (the|each) set while you could still do 2-3 more good reps/i, `${id}: the effort rule`);
+    assert.doesNotMatch(`${allText(m)} ${m.setup}`, /in the tank/i, `${id}: no gym slang`);
   }
 });
 
@@ -159,7 +162,7 @@ test('r3 EZ curls: the bar comes off the bench end with the knees bent, not a st
     assert.ok(knee < 125, `${id}: knee bent to ${knee.toFixed(0)}°`);
     assert.match(m.setup, /bend your knees/i, id);
     assert.match(m.finish, /bend your knees/i, id);
-    assert.match(m.cards.setup.frames[0].say, /bend knees/i, id);
+    assert.ok(m.cards.setup.cues.some((q) => /knees/i.test(q.word)), `${id}: the set-up picture says knees bent`);
     assert.doesNotMatch(`${m.setup} ${m.finish}`, /hinge|hips back/i, `${id}: no stiff-legged hinge words`);
   }
   const t = jointsOf(MOVES['ez-curl'], 'top');
@@ -183,4 +186,78 @@ test('r3 incline curl: a finish card sits up with the dumbbells on the thighs be
   assert.match(m.finish, /sit up/i);
   const j = jointsOf(m, 'finish');
   assert.ok(Math.abs(j.shoulder[0] - j.hip[0]) < 4, 'sitting upright on the Finish card');
+});
+
+// ---- fix list round 4 ----
+const MINE = ['ez-curl', 'lateral-raise', 'hammer-curl', 'curl', 'ez-reverse-curl'];
+
+test('r4: every lift has a drawn way out (a Finish card), and a lift-specific too-heavy sign', () => {
+  for (const id of MINE) {
+    const m = MOVES[id];
+    assert.ok(m.cards.finish, `${id}: a Finish card`);
+    assert.equal(cardsOf(m).at(-2), 'finish', `${id}: Finish comes after the rep, before Don't`);
+    assert.match(m.finish, /bend your knees/i, `${id}: knees bend to set the weight down`);
+    assert.match(m.finish, /back flat/i, id);
+    assert.match(m.tooHeavy ?? '', /: (one pair of plates lighter|2\.5 lb lighter on the dial|the next lighter fixed dumbbells)\.$/, `${id}: tooHeavy names this kit's step`);
+  }
+});
+
+test('r4 EZ curls: the clips are drawn and named, "bar close", picked up off the end of the bench pad', () => {
+  for (const id of ['ez-curl', 'ez-reverse-curl']) {
+    const m = MOVES[id];
+    const p = scene(m, 'setup');
+    assert.equal(p.filter((x) => x.k === 'text' && x.s === 'clip').length, 2, `${id}: a clip drawn and named on each end`);
+    assert.match(m.setup, /^Clips on\./, id);
+    assert.ok(m.cards.setup.cues.some((q) => /bar close/i.test(q.word)), `${id}: "bar close" on the pick-up`);
+    for (const c of ['setup', 'finish']) {
+      const j = jointsOf(m, c);
+      const pad = p.find((x) => x.k === 'rect' && x.c === 'panel' && x.h === 8); // the bench pad
+      assert.ok(pad && j.near.wrist[0] > pad.x && j.near.wrist[1] < pad.y, `${id} ${c}: the hands are on the bar lying on the pad`);
+      assert.ok(j.near.knee[0] < pad.x, `${id} ${c}: standing close to the bench end, not under it`);
+    }
+    const t = jointsOf(m, 'top');
+    assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 1, `${id}: the top elbow hangs at the ribs, under the shoulder`);
+  }
+});
+
+test('r4 dumbbell curls and raises: set up lifts them off the bench end, knees bent, then stands tall', () => {
+  for (const id of ['hammer-curl', 'curl', 'lateral-raise']) {
+    const m = MOVES[id];
+    assert.equal(m.cards.setup.frames?.length, 2, `${id}: pick-up, then stand`);
+    assert.match(m.cards.setup.frames[0].say, /knees bent, back flat/i, id);
+    assert.match(m.setup, /end of the bench/i, id);
+    const j = jointsOf(m, 'finish');
+    const dbs = scene(m, 'finish').filter((x) => x.k === 'poly' && x.stroke === 'kit');
+    assert.ok(dbs.length >= 2 && dbs.every((x) => Math.max(...x.pts.map((q) => q[1])) <= 139), `${id}: the dumbbell lies on the pad, not floating or sunk`);
+    assert.ok(j.near.wrist[1] < 135, id);
+  }
+});
+
+test('r4 hammer curl and curl: the words stop where the picture stops (forearms nearly upright, elbows at your sides)', () => {
+  for (const id of ['hammer-curl', 'curl']) {
+    const m = MOVES[id];
+    assert.doesNotMatch(`${m.depth} ${m.up}`, /to your shoulders|reach your shoulders/, id);
+    assert.match(m.depth, /forearms are nearly upright, elbows at your sides/, id);
+    const t = jointsOf(m, 'top');
+    const a = deg(t.near.elbow, t.near.wrist);
+    assert.ok(a < -58 && a > -80, `${id}: forearm nearly upright (${a.toFixed(0)}°)`);
+    assert.ok(Math.abs(t.near.elbow[0] - t.shoulder[0]) < 1, `${id}: elbow at the side`);
+  }
+});
+
+test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the light dumbbells seen on the hands', () => {
+  const m = MOVES['lateral-raise'];
+  const t = jointsOf(m, 'top');
+  for (const s of ['near', 'far']) assert.ok(t[s].elbow[1] <= t[s].wrist[1] - 4, `${s}: elbow above the hand`);
+  assert.ok(Math.abs(t.near.elbow[1] - t.near.shoulder[1]) < 5, 'elbows at shoulder height');
+  assert.match(`${m.setup} ${m.cards.setup.frames[1].say}`, /knees soft/i);
+  // the plate face is nearer you than the fist: drawn after (over) the hands on the rep cards
+  for (const c of ['start', 'top', 'down']) {
+    const p = scene(m, c);
+    const w = jointsOf(m, c).near.wrist;
+    const near = (x) => dist(x.k === 'rect' ? [x.x + x.w / 2, x.y + x.h / 2] : x.at, w) < 6;
+    const lastPlate = p.findLastIndex((x) => x.k === 'rect' && x.c === 'panel' && x.w < 20 && near(x));
+    const lastFist = p.findLastIndex((x) => x.k === 'circle' && x.c === 'body' && near(x));
+    assert.ok(lastPlate > lastFist, `${c}: dumbbells drawn over the hands`);
+  }
 });

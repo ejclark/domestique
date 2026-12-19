@@ -1,18 +1,19 @@
 /**
  * EZ-bar curl, standing, palms up on the angled grips, seen side-on: the
- * light plate shows as a small ring at the hands. Set up picks the bar up
- * off the end of the bench by bending the knees, back flat (figure-arms.js
- * pickupPose),
- * the rep starts at the bottom (arms straight, bar at the thighs), and the
+ * light plate shows as a small ring at the hands. Set up is one full-size
+ * picture of the pick-up off the end of the bench pad, knees bent, back
+ * flat, bar close, with the spring clips drawn in a front view (fix list
+ * r4: beginners didn't know what "clips" were); the rep starts at the bottom (arms straight, bar at the thighs), and the
  * Finish card sets it back down the same way. Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { add, arrow, bench } from '../figure.js';
-import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, PICK_BENCH } from '../figure-arms.js';
+import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, clipsPanel, PICK_BENCH } from '../figure-arms.js';
 
-const bottom = standSide(curlHand(84), { farOff: [-2, 0] });
-const top = standSide(curlHand(-62, { upperDeg: 3 }), { farOff: [-2, 0] }); // forearms near vertical, elbows still by the sides (r3)
+const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
+// forearms near vertical, the elbow straight under the shoulder at the ribs (r4: it drifted ahead)
+const top = standSide(curlHand(-64, { upperDeg: 0 }), { farOff: [-2, 0] });
 const pick = pickupPose();
 const lime = (j) => biceps(j);
 const onBench = (card) => card === 'setup' || card === 'finish';
@@ -24,23 +25,27 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Clips on. Bend your knees, back flat, grab the outer angles palms up, stand. Pick a weight that leaves 2-3 reps in the tank.',
+  setup: 'Clips on. Stand close to the bench end, bend your knees, back flat, grab the outer angles palms up, stand tall.',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright. Elbows by your sides, wrists straight, body still.',
-  down: 'lower slowly until your arms are straight, the bar back at your thighs.',
-  finish: 'Bar to your thighs. Then bend your knees, back flat, and set it back on the bench.',
-  mistake: { fault: 'Leaning back to lift', fix: 'elbows pinned; leaning? Go lighter', parts: ['back'] },
+  down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
+  finish: 'Bar to your thighs. Step close to the bench end, bend your knees, back flat, bar close, and set it back on the pad.',
+  mistake: { fault: 'Leaning back to lift', fix: 'elbows pinned; leaning? Remove one plate pair', parts: ['back'] },
+  tooHeavy: 'you lean back or your elbows swing forward: one pair of plates lighter.',
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
   hold: (j) => ({ near: ezLight(add(j.near.wrist, [1, 1])), far: [] }),
   cards: {
     setup: {
-      // two steps: knees bend to take the bar off the bench end, then stand tall with it
-      frames: [
-        { pose: pick, say: 'Bend knees, grab the bar' },
-        { pose: bottom, say: 'Stand tall, bar at thighs' },
+      // one full-size picture (r4): the pick-up is the step to see; the Start card is standing tall
+      pose: pick,
+      cues: [
+        { word: 'Bar close', part: 'hands', at: [142, 112] },
+        { word: 'Back flat', part: 'back', at: [118, 46] },
+        { word: 'Knees\nbent', part: 'knee', at: [6, 140] },
       ],
+      extra: () => clipsPanel(6, 34),
     },
     start: {
       pose: bottom,
@@ -79,7 +84,7 @@ export default {
       cues: [
         { word: 'Back\nflat', part: 'back', at: [6, 60] },
         { word: 'Bend the\nknees', part: 'knee', at: [6, 130] },
-        { word: 'Bar back on\nthe bench', part: 'hands', at: [112, 100] },
+        { word: 'Bar back on\nthe pad', part: 'hands', at: [112, 100] },
       ],
     },
     mistake: {

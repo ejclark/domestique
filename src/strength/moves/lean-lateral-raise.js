@@ -28,10 +28,10 @@ export default {
   starts: 'bottom',
   muscles: [], // side delt: drawn lime by figure-arms.js delt()
   tempo: { down: 2, up: 1 },
-  setup: 'Light fixed dumbbell: one that leaves 2-3 reps in the tank. Side-on to a door, hand on the frame at shoulder height, lean away.',
+  setup: 'Light fixed dumbbell. Side-on to a door, hand on the frame at shoulder height, lean away.',
   depth: 'raise until your hand is level with your shoulder',
-  up: 'lead with the elbow out to the side, pinky no higher than thumb; stop at shoulder height.',
-  down: 'lower slowly until the arm hangs straight down again.',
+  up: 'lead with the elbow out to the side, thumbs level or slightly up; stop at shoulder height.',
+  down: 'lower slowly until the arm hangs straight down. Stop the set while you could still do 2-3 more good reps.',
   perSide: 'All reps on one side, then turn around and switch.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulder away from ear; shrugging? Go lighter', parts: [] }, // marked by the shrug arrow
   supports: [],
