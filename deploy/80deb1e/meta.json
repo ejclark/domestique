@@ -1,0 +1,24 @@
+{
+  "before": "a0b63729d9990fb71122465f829b2472b0c2f4ca",
+  "after": "80deb1e6a5f531aaef409253cec77ad50b1fc4be",
+  "paths": 4,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/README.md",
+      "metrics/rounds.jsonl",
+      "test/ship/metrics.test.js",
+      "tools/metrics/rounds.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 9
+  },
+  "skipped": [],
+  "kept": []
+}
