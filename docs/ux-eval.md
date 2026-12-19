@@ -78,6 +78,16 @@ get them in their primer (`--mode expert`) and tag friction notes `S1`-`S5`;
 
 Limits: S1 reads `min-height`, not the height a layout happens to give, and
 not width or spacing; controls drawn by script are not in the markup.
+`npm run e2e` adds a rendered S1 check on the first-visit choices (height
+48 px or more, on the first screen, no sideways scroll).
+
+**The phone is the owner's: a Pixel 6 in Chrome** (412 × 915 CSS px, DPR
+2.625, about 411 ppi; sources in `tools/e2e/devices.mjs`). He has no iPhone
+(ADR 0014). Every check that assumes a screen uses it: the audit's arcmin
+sizes (`tools/audit/vision.mjs`), e2e, pixel riders and deploy shots. Expert
+and pixel riders imagine that phone in Chrome on Android, about 75 cm away
+on the bike. The MacBook Pro browser (1512 × 860) is the second viewport,
+for before and after a ride; e2e checks it nightly.
 
 ## Running a blind round
 1. `node tools/ux-eval/render.mjs --batch 10`.

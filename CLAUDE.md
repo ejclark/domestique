@@ -1,13 +1,11 @@
 # Domestique: start here
 
 Domestique is one training app (ADR 0007: Ride coach and Recovery, then
-Strength, then Fuel), led by a live voice ride coach: a phone web app (static
-site, no build, no dependencies; the owner's phone is a Pixel 6 in Chrome,
-ADR 0014) that reads Bluetooth power, heart rate and
-cadence, coaches by voice and haptics, and tells the after-ride story. The
-owner (Eric) rides a Peloton and Garmin; a real ride is the next milestone.
-`main` deploys to GitHub Pages on every green push
-that changes the site (docs-only pushes test but skip it, `docs/adr/0009`).
+Strength, then Fuel), led by a live voice ride coach: a static web app (no
+build, no dependencies) that reads Bluetooth power, heart rate and cadence,
+coaches by voice and haptics, and tells the after-ride story. The owner
+(Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
+deploys to Pages on every green push that changes the site (ADR 0009).
 
 Read `LESSONS.md` before your first edit, every session. Add one entry per
 miss when you finish (what happened, then the rule that would have caught it).

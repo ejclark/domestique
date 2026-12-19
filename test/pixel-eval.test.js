@@ -87,7 +87,7 @@ test('the manifest lists one entry per task and theme, with its checks', () => {
   const shots = shotPlan(tasks, ['day']).map((s) => ({ ...s, ok: true, clock: '11:40', heard: [{ ago: 3, text: 'Hold it.' }], text: 'Z5 target  1:20 left', inView: 'Z5 target' }));
   const m = manifest({ commit: 'abc1234', tasks, skipped, shots });
   assert.equal(m.version, 1);
-  assert.deepEqual(m.viewport, { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  assert.deepEqual(m.viewport, { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }, 'the Pixel 6, the primary test device');
   assert.deepEqual(m.tasks.map((e) => [e.id, e.file]), [['live-03', 'live-03-day.png'], ['live-10', 'live-10-day.png']]);
   for (const e of m.tasks) for (const k of ['id', 'theme', 'file', 'state', 'ok', 'clock', 'heard', 'checks', 'error']) assert.ok(k in e, `${e.id} has ${k}`);
   assert.equal(m.tasks[0].checks.ok, true);

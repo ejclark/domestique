@@ -6,6 +6,11 @@
  *   npm run e2e                                  # local static server + headless Chrome
  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+ *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *
+ * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
+ * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
+ * MacBook Pro browser with --device mac or all (nightly only; docs/e2e.md).
  *
  * Scenarios (each in a fresh, empty browser profile, run side by side):
  *   first run      the start screen a new rider sees: the first question, then the setup
@@ -27,6 +32,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
+import { emulate, pickDevices } from './devices.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -136,8 +142,8 @@ class Cdp {
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }
 
-  /** A fresh, empty browser context with one page, its errors and requests collected. */
-  async page() {
+  /** A fresh, empty browser context with one page rendered as `device`, its errors and requests collected. */
+  async page(device) {
     const { browserContextId } = await this.send('Target.createBrowserContext', { disposeOnDetach: true });
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
@@ -149,6 +155,7 @@ class Cdp {
       if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
+    if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
     const evaluate = async (expression) => {
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
@@ -183,6 +190,26 @@ const check = (ok, why) => {
 };
 const visible = (id) => `(() => { const e = document.getElementById('${id}'); return !!e && e.getClientRects().length > 0; })()`;
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').trim()`;
+/** Rendered box of an element in CSS px, or null. */
+const box = (id) => `(() => { const e = document.getElementById('${id}'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; })()`;
+
+/**
+ * Fit checks for the device the page renders as: no sideways scroll, and on
+ * a phone the first-visit choices sit on the first screen and are at least
+ * 48 CSS px tall (sweaty-hand S1, tools/ux-eval/sweaty.mjs).
+ * @param {object} p page @param {string[]} ids controls to check @param {boolean} mobile
+ */
+async function fits(p, ids, mobile) {
+  const view = await p.evaluate(`({ w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth })`);
+  check(view.sw <= view.w + 1, `page scrolls sideways at ${view.w} px wide (content ${view.sw} px)`);
+  if (!mobile) return view;
+  for (const id of ids) {
+    const b = await p.evaluate(box(id));
+    check(b && b.bottom <= view.h, `#${id} is below the first screen (${b?.bottom} of ${view.h} px)`);
+    check(b.h >= 48, `#${id} is ${b.h} px tall, under the 48 px tap target`);
+  }
+  return view;
+}
 
 /** Open Settings' intervals.icu block, type a fake key and read. */
 const connect = `(() => {
@@ -196,15 +223,16 @@ const connect = `(() => {
 export const SCENARIOS = [
   {
     name: 'first run',
-    async run(p, base) {
+    async run(p, base, device) {
       await p.go(base);
       await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
       // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike, with Simulate under them
       for (const id of ['show-ride', 'setup-bike', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
+      const view = await fits(p, ['show-ride', 'setup-bike'], device?.metrics.mobile);
       check(!(await p.evaluate(visible('preflight'))), 'the sensor rows show before the rider chose Set up my bike');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
       for (const id of ['preflight', 'wk-cards', 'start']) check(await p.evaluate(visible(id)), `#${id} is not on screen after Set up my bike`);
-      return { preflight: await p.evaluate(text('pf-summary')), start: await p.evaluate(text('start')) };
+      return { view: `${view.w}x${view.h}`, preflight: await p.evaluate(text('pf-summary')), start: await p.evaluate(text('start')) };
     },
   },
   {
@@ -250,8 +278,12 @@ export const SCENARIOS = [
   },
 ];
 
-/** Run every scenario (or those matching `only`) against `url`, or a local server. */
-export async function e2e({ url, only, chrome = findChrome() } = {}) {
+/**
+ * Run every scenario (or those matching `only`) on each device against
+ * `url`, or a local server. Devices: devices.mjs ids, "all", or the Pixel 6.
+ */
+export async function e2e({ url, only, device, chrome = findChrome() } = {}) {
+  const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
   const local = url ? null : await serve();
@@ -260,22 +292,23 @@ export async function e2e({ url, only, chrome = findChrome() } = {}) {
   const cdp = await Cdp.open(browser.ws);
   try {
     const picked = SCENARIOS.filter((s) => !only || s.name.includes(only));
+    const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     const results = await Promise.all(
-      picked.map(async (s) => {
-        const p = await cdp.page();
+      runs.map(async ({ s, d, name }) => {
+        const p = await cdp.page(d);
         const ts = Date.now();
         try {
-          const detail = await s.run(p, base);
+          const detail = await s.run(p, base, d);
           if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
-          return { name: s.name, ok: true, ms: Date.now() - ts, detail };
+          return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
         } catch (err) {
-          return { name: s.name, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
+          return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
         } finally {
           await p.close();
         }
       }),
     );
-    return { ok: results.every((r) => r.ok), base: url ? base : 'local', ms: Date.now() - t0, results };
+    return { ok: results.every((r) => r.ok), base: url ? base : 'local', devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
     await browser.stop();
@@ -286,7 +319,7 @@ export async function e2e({ url, only, chrome = findChrome() } = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-  const report = await e2e({ url: opt('--url'), only: opt('--only') });
+  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
     process.exit(0);

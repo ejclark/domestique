@@ -12,7 +12,7 @@
  */
 import { arcmin, fontFor, contrast } from './vision.mjs';
 
-/** CSS px per trace unit on a Pixel 7a (412 px wide, 388 px panel). */
+/** CSS px per trace unit on the Pixel 6 (412 px wide, 388 px panel; tools/e2e/devices.mjs). */
 export const PX = 388 / 400;
 export const VIEW = { w: W, h: H };
 import { LANES, W, H } from '../../src/trace.js';

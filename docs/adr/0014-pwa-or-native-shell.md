@@ -1,23 +1,32 @@
 # 0014 Stay a web app now; a thin native shell only when evidence asks
 
 - Status: proposed (pending the owner)
-- Date: 2026-12-19
+- Date: 2026-12-19 (updated the same day: the owner's devices)
 
 ## Context
 ADR 0008 made Domestique a static site with no build. A generic "standout
 fitness app" answer the owner pasted lists native skills (HealthKit, Health
 Connect, BLE, watch apps, 60-120 fps, background tracking). That list is a
-reference, not his spec, so this weighs it against what he needs soon:
+reference, not his spec, so this weighs it against what he needs soon.
+
+**His devices** (Dec 19): a Pixel 6 phone (Android, Chrome) and a MacBook
+Pro; no iPhone. Chrome on Android has Web Bluetooth and installs the site
+as a PWA (home-screen icon, full screen, `manifest.webmanifest`), so the web
+app covers his phone and his laptop. The Pixel 6 in Chrome is the primary
+test device (`tools/e2e/devices.mjs`, `docs/e2e.md`).
+
 
 | Need (soonest first) | Static web app today |
 |---|---|
-| Real Peloton ride next week: heart rate strap and power pedals over Bluetooth on an Android phone | Works: Web Bluetooth in Chrome on Android (`src/sensors.js`) |
+| Real Peloton ride next week: heart rate strap and power pedals over Bluetooth on his Pixel 6 | Works: Web Bluetooth in Chrome on Android (`src/sensors.js`) |
+| An app icon and full screen on his phone | Works: Chrome on Android installs the site as a PWA |
 | Garmin as source of truth (rides, FTP, sleep, HRV) | Works: intervals.icu's API (ADR 0004); no HealthKit or Health Connect needed |
 | Show it to others; any phone | Works: Show me a ride needs no sensors (ADR 0012) |
 | Strength and Recovery lines (ADR 0007) | Works: pages in the same site (`strength.html`) |
-| Sensors on an iPhone | Gap: no iPhone browser has Web Bluetooth (all use Apple's engine) |
+| Sensors on an iPhone | Gap, but not his: no iPhone browser has Web Bluetooth (all use Apple's engine); matters only for other riders |
 | Voice with the screen locked or the phone in a pocket | Gap: a hidden page's timers and speech are throttled or stopped; today the wake lock keeps the screen on instead (`src/wake.js`) |
-| A watch, later | Gap for phone-to-watch messaging; a Garmin Connect IQ app on the watch itself doesn't depend on this choice |
+| A watch, later | Gap for phone-to-watch messaging (a Wear OS companion needs a native Android app); a Garmin Connect IQ app on the watch itself doesn't depend on this choice |
+| Android's health store (Health Connect) | Gap: no web API; not needed while Garmin via intervals.icu is the source of truth |
 
 The owner tracks push-to-live time and wants the live site demo-safe
 (ADR 0001: gate, smoke, auto-revert, one-step rollback).
@@ -65,28 +74,34 @@ The owner tracks push-to-live time and wants the live site demo-safe
 
 ## Decision (proposed)
 Stay a static web app (option 1, ADR 0008 holds) for the Peloton ride and
-the Strength and Recovery lines: nothing they need is native. Keep the code
+the Strength and Recovery lines: nothing they need is native, and his Pixel 6
+in Chrome runs all of it. For him, native would matter only for Health
+Connect or a Wear OS companion, and then as an Android-only shell: no Apple
+account, no Mac build runner. Keep the code
 shell-ready: sensors, speech and wake lock stay behind their own modules,
 so a Capacitor shell (option 3) can swap them without touching screens.
 Rule out options 4 and 5 unless option 3 is tried and measured short.
 
 ## What would change it
-- **The real-ride debrief shows the screen-on workaround failing** (phone
-  sleeps, voice cut, battery drain) or the strength page needs voice with
-  the phone pocketed: spike option 3 on Android first (no Apple account,
-  sideloaded), outside the main CI gate, judged by eyes-off tasks.
-- **The owner, or riders he wants, ride with an iPhone and sensors:**
-  option 2 for one tester, then option 3 for iPhone (needs his yes for the
-  Apple account).
-- **A need intervals.icu can't meet** (for example HealthKit-only data):
-  option 3 with a health plugin.
-- **A watch that talks to the phone mid-ride:** option 3 for the phone side
-  (a Garmin Connect IQ app alone doesn't need it).
-- **Measured jank** (frame time over 16 ms on a mid-range Android phone in
-  the deploy traces) would reopen option 4; no evidence of it yet.
+- **The real-ride debrief shows the screen-on workaround failing on his
+  Pixel 6** (phone sleeps, voice cut, battery drain) or the strength page
+  needs voice with the phone pocketed: spike option 3 on Android first
+  (sideloaded APK, no store, no Apple account), outside the main CI gate,
+  judged by eyes-off tasks.
+- **A need intervals.icu can't meet that Health Connect can** (for example
+  data that reaches Android's health store but not Garmin): option 3 on
+  Android with a Health Connect plugin.
+- **A Wear OS watch that talks to the phone mid-ride:** option 3 on Android
+  for the phone side (a Garmin Connect IQ app alone doesn't need it).
+- **Riders he wants to bring in ride with an iPhone and sensors:** no longer
+  his own trigger; option 2 for one tester, then option 3 for iPhone (needs
+  his yes for the Apple account).
+- **Measured jank** (frame time over 16 ms on the Pixel 6 in the deploy
+  traces) would reopen option 4; no evidence of it yet.
 
 ## Consequences
-The fast, rollback-safe loop the owner tracks stays as it is. iPhone
-sensors and lock-screen voice stay gaps, named on screen (today's "No Web
+The fast, rollback-safe loop the owner tracks stays as it is. Every browser
+check renders as his Pixel 6 first and a Mac laptop second. iPhone sensors
+(not his) and lock-screen voice stay gaps, named on screen (today's "No Web
 Bluetooth here" note) until a trigger above fires. Any shell spike lives in
 its own folder with its own ADR, never in the live site's gate.

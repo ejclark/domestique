@@ -10,8 +10,25 @@ replaces them.
 npm run e2e                                                  # this checkout, local server
 npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
 npm run e2e -- --only icu                                    # scenarios matching "icu"
+npm run e2e -- --device all                                  # Pixel 6 and the Mac laptop
 ```
-Headless Chrome, a fresh empty profile per scenario, all side by side
+
+## Devices
+Every page renders as a device from `tools/e2e/devices.mjs`, sources cited
+there. **Primary: the owner's Pixel 6 in Chrome** (412 × 915 CSS px, DPR
+2.625, touch, Android user agent): the default for `npm run e2e`, and the
+same device the audit, pixel riders and deploy shots assume. **Second: a
+MacBook Pro in Chrome** (1512 × 860, DPR 2, no touch), `--device mac` or
+`all`. The first-run scenario also checks the fit: no sideways scroll on
+either; on the phone, Show me a ride and Set up my bike on the first screen
+and at least 48 px tall (sweaty-hand S1).
+
+Cost: devices run side by side in one Chrome, so `--device all` took
+10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
+the demo ride is still the long pole). e2e is not on the deploy path, so
+push-to-live is unchanged; nightly runs `all` locally and the Pixel 6
+against the live site.
+Headless Chrome, a fresh empty profile per scenario and device, all side by side
 (10-25 s with a cold Chrome; the demo ride is the long pole at ~9 s). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
 Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).

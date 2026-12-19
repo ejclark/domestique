@@ -12,8 +12,8 @@ node tools/pixel-eval/shoot.mjs                  # the starter five, day and nig
 node tools/pixel-eval/shoot.mjs --ids live-01,live-08 --themes night --out /tmp/px
 node tools/pixel-eval/prompts.mjs --manifest /tmp/px/manifest.json --batch 5
 ```
-- `shoot.mjs` serves this checkout, opens headless Chrome at 390 × 844 CSS px,
-  DPR 2 (Android Chrome user agent, touch, Central time, reduced motion) and
+- `shoot.mjs` serves this checkout, opens headless Chrome as the owner's
+  Pixel 6, 412 × 915 CSS px at DPR 2.625 (`tools/e2e/devices.mjs`; Android Chrome user agent, touch, Central time, reduced motion) and
   writes `<task>-day.png`, `<task>-night.png` and `manifest.json` (default
   `tools/pixel-eval/out/`, don't commit it). Without Chrome it prints
   `pixel-eval skipped` and exits 0. About 1 to 2 s of real time per minute ridden.

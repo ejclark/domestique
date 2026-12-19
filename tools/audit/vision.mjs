@@ -5,8 +5,15 @@
  * test/audit.test.js.
  */
 
-/** Pixel 7a: 1080 px across at about 429 ppi, 2.625 device px per CSS px. */
-export const MM_PER_CSS_PX = (25.4 / 429) * 2.625;
+import { PIXEL_6 } from '../e2e/devices.mjs';
+
+/**
+ * Millimetres per CSS px on the owner's phone, the primary test device:
+ * Pixel 6, 1080 px across at about 411 ppi, 2.625 device px per CSS px
+ * (sources in tools/e2e/devices.mjs). Was a Pixel 7a (429 ppi) until Dec 19;
+ * the 6's coarser panel draws the same CSS px about 4% larger.
+ */
+export const MM_PER_CSS_PX = (25.4 / PIXEL_6.ppi) * PIXEL_6.metrics.deviceScaleFactor;
 
 /**
  * Visual angle of a line of text's capital letters, in minutes of arc.

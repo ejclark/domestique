@@ -8,7 +8,7 @@
  *
  *   node tools/pixel-eval/shoot.mjs [--ids live-01,live-03] [--out dir] [--themes day,night] [--bank tasks.json]
  *
- * Writes <out>/<task>-<theme>.png (390 × 844 CSS px at DPR 2, Android
+ * Writes <out>/<task>-<theme>.png (412 × 915 CSS px at DPR 2.625, Pixel 6
  * Chrome) and <out>/manifest.json: per shot the state, the ride clock, the
  * voice lines heard in the last 45 s, whether the task's evidence shows on
  * the page (as text), and any page error. Default out: tools/pixel-eval/out/
@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findChrome, serve } from '../e2e/run.mjs';
+import { PIXEL_6 } from '../e2e/devices.mjs';
 import { loadBank } from '../ux-eval/bank.mjs';
 import { PROFILES } from '../ux-eval/screens.mjs';
 import { DEFAULT_BAND } from '../../src/coach.js';
@@ -36,9 +37,9 @@ import { harnessSource } from './harness.mjs';
 /** The first five, proven end to end before breadth. */
 export const STARTER_IDS = ['live-01', 'live-03', 'live-08', 'live-10', 'live-11'];
 export const THEMES = ['day', 'night'];
-/** A phone: CSS size, pixel ratio, Android Chrome (Web Bluetooth's home). */
-export const VIEWPORT = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
-const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+/** The owner's phone, the primary test device: Pixel 6 in Chrome (Web Bluetooth's home; tools/e2e/devices.mjs). */
+export const VIEWPORT = PIXEL_6.metrics;
+const UA = PIXEL_6.userAgent;
 /** Virtual time at load: 5 PM Central on Dec 18, 2026, the text screens' day. */
 export const EPOCH = Date.UTC(2026, 11, 18, 23, 0);
 export const TZ = 'America/Chicago';

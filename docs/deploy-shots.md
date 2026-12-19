@@ -20,7 +20,7 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 | File | When | What |
 |---|---|---|
 | `NOTE.md` | always | one line: what changed and what to look at; the range; where on each screen |
-| `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 390 × 844 at DPR 2; only screens that visibly differ (≥40 pixels changed by 64+ in a channel that a sub-pixel shift of the same picture can't explain, or a size change; the rest is render noise, checked by the `control` run: `fetch.sh control`); a screen only one side has is kept alone |
+| `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 412 × 915 at DPR 2.625 (the Pixel 6, `tools/e2e/devices.mjs`); only screens that visibly differ (≥40 pixels changed by 64+ in a channel that a sub-pixel shift of the same picture can't explain, or a size change; the rest is render noise, checked by the `control` run: `fetch.sh control`); a screen only one side has is kept alone |
 | `voice-diff.md` | coach, director, cue, voice, workout, plan, difficulty or bookends changed | spoken lines that differ, with ride time, over 16 simulated rides |
 | `numbers.md` | the after-ride numbers changed | two columns, before and after |
 | `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |

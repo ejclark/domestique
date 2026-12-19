@@ -4,7 +4,8 @@
 # (tools/ux-eval/nightly.mjs). The report lands in the run's summary.
 # A second job runs the headless end-to-end paths (npm run e2e: first run,
 # demo ride, intervals.icu in mock mode, diagnostics) against a local server
-# and the live site; kept here, not in deploy, so pushes stay fast.
+# and the live site; kept here, not in deploy, so pushes stay fast. The local
+# run renders as the owner's Pixel 6 and a Mac laptop (tools/e2e/devices.mjs).
 name: nightly-ux
 
 on:
@@ -38,8 +39,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: End to end, this commit on a local server
-        run: npm run e2e | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: End to end, this commit on a local server (Pixel 6 and Mac laptop)
+        run: npm run e2e -- --device all | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       - name: End to end, the live site
         if: always()

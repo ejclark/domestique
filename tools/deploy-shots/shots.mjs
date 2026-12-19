@@ -1,6 +1,6 @@
 /**
  * Deploy shots, the camera: render the fixed screens (plan.mjs SCREENS) of
- * one checkout of the app in headless Chrome at phone size, from seeded
+ * one checkout of the app in headless Chrome as the owner's Pixel 6, from seeded
  * synthetic states, so a deploy's before and after can be compared pixel
  * for pixel.
  *
@@ -25,10 +25,11 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { seedStorage, rideSpec, VIEWPORT, EPOCH, TZ } from '../pixel-eval/shoot.mjs';
+import { PIXEL_6 } from '../e2e/devices.mjs';
 
 const TOOLS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
-const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const UA = PIXEL_6.userAgent;
 /** The ride the live screens come from: the text screens' owner, 5 × 3 VO2, steady rider. */
 export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'owner', view: 'focus', seed: 7 };
 /** Seconds into that ride: 1:30 into rep 1 (it starts at 10:00) and 1:30 into the rest after it. */
