@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0a9589d",
+    "at": "2026-12-19T22:34:14.357Z",
+    "run": "50548466545",
+    "note": "Ride a truer simulated heart, and ease when told; Re-key live-06, -08, -09, -12 after the truer simulated heart. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a848379",
     "at": "2026-12-19T22:29:28.059Z",
     "run": "50547987335",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:50:08.081Z",
     "run": "50544039716",
     "note": "Draw the ride story's verdicts with the parts chip; fix overlap. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "f20386d",
-    "at": "2026-12-19T21:46:24.772Z",
-    "run": "50543670405",
-    "note": "Log the independent lens review: 6 findings fixed, 5 reviews. Nothing to rate: docs/test/tooling only."
   }
 ]
