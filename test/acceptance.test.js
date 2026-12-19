@@ -535,7 +535,8 @@ test('Q: On a strap-only ride, does the summary say how far to trust a load from
   const samples = strapOnlyRide(0);
   const s = rideSummary({ samples, np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(s.trust.some((l) => l.kind === 'hr-load'));
-  assert.match(summaryHtml(s), /class="sm-trust"[\s\S]*With no power, the load comes from heart rate: close on steady riding, low on short, hard efforts\./);
+  // said beside the load (y4, sum-06), not folded under the trust list
+  assert.match(summaryHtml(s), /<p class="sm-hr-caveat">Heart-rate load: close on steady riding, low on short, hard efforts\.<\/p>/);
   // a ride with power doesn't get that line
   const p = rideSummary({ samples: ride(3600, { watts: 150, hr: 140 }), np: 150, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(!p.trust.some((l) => l.kind === 'hr-load'));
@@ -724,7 +725,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const strap = rideSummary({ samples: ride(3600, { hr: 170 }), np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.equal(strap.effortBy, 'hr');
   const html = summaryHtml(strap);
-  assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>load \d+ from heart rate · 60:00 moving<\/span>/);
+  assert.match(html, /<p class="sm-head">(Hard|Very hard) ride <span>load \d+ from heart rate · 60:00 moving<\/span>/);
   assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
   assert.match(html, /<p class="sm-trained">Heart rate zones: mostly Z\d \(\d+–\d+ bpm\), 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
   // under 20 minutes there is too little to call it

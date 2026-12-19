@@ -322,6 +322,15 @@ function hrMost(s, paced = false) {
  */
 const KEY_OPEN = '<details class="sm-key"><summary>What FTP, load and the zones mean</summary>';
 const KEY_BODY = '<p><b>FTP:</b> the power you can hold for about an hour. Your power zones and how hard a ride counts come from it.</p><p><b>Load:</b> how much the ride asked of you. An hour at FTP scores 100.</p><p><b>Zones:</b> power zones run Z1, easy, to Z7, all-out sprints; Z4 is about your hour effort, Z5 the very hard 3 to 8 minute efforts. Heart-rate zones run Z1 to Z5.</p>';
+/**
+ * The key on a ride with no power (blind round, sum-06: FTP lines confused a
+ * rider who wore only a strap). Source: hr-load (Friel: about 100 an hour at
+ * threshold heart rate).
+ */
+const KEY_OPEN_HR = '<details class="sm-key"><summary>What load and the zones mean</summary>';
+const KEY_BODY_HR = '<p><b>Load:</b> how much the ride asked of you. An hour at your threshold heart rate scores about 100.</p><p><b>Zones:</b> Heart-rate zones run Z1, easy, to Z5, your hardest.</p>';
+/** TrainingPeaks (TSS vs hrTSS), beside the load so a strap-only rider sees it with the number (sum-06). */
+const HR_LOAD_CAVEAT = 'Heart-rate load: close on steady riding, low on short, hard efforts.';
 
 /** Trust problems that a rider should see before the numbers (trust.js kinds). */
 const TRUST_PROBLEMS = ['lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spike'];
@@ -374,8 +383,11 @@ const folded = (label, html) => (html ? `<details class="sm-qd"><summary>${label
  * @returns {{top: string, more: string}}
  */
 export function summaryParts(s) {
+  // no power on this ride: FTP lines don't apply, and the load comes from heart rate
+  const noPower = !(s.power ?? []).some((sec) => sec > 0) && !Number.isFinite(s.np) && !Number.isFinite(s.tss);
+  const hrLoadOnly = !Number.isFinite(s.tss) && !!s.hrLoad;
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
-  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? ' · by heart rate' : '';
+  const pct = s.effort && Number.isFinite(s.intensityPct) ? ` · ${s.intensityPct}% of FTP${s.baseline?.ftp.problem && Number.isFinite(s.np) ? `, which may be set low (about ${Math.round((s.np / s.baseline.ftp.estimate) * 100)}% at ${s.baseline.ftp.estimate} W)` : ''}` : s.effort && s.effortBy === 'hr' ? (hrLoadOnly && !s.relative ? '' : ' · by heart rate') : ''; // the load part says "from heart rate" itself
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
   // "easy" is the whole ride's share of FTP; with a block of tempo or harder in it, say so (blind round 1, sum-02: a 33 min tempo ride headed "Easy ride")
@@ -409,8 +421,10 @@ export function summaryParts(s) {
 
   // 2. how hard: the effort word, share of FTP, load and time; what the words mean, and the load against your own riding, folded
   const relative = s.relative ? `<p class="sm-relative">${relativeWhy(s.relative)}</p>` : '';
-  const hardFold = s.effort || s.trained ? `${KEY_OPEN}${KEY_BODY}${relative}</details>` : folded('Against your own riding', relative);
-  const hard = question('hard', 'How hard was it?', [head], hardFold);
+  const hardFoldPower = s.effort || s.trained ? `${KEY_OPEN}${KEY_BODY}${relative}</details>` : folded('Against your own riding', relative);
+  const caveat = hrLoadOnly ? `<p class="sm-hr-caveat">${HR_LOAD_CAVEAT}</p>` : '';
+  const hardFold = noPower && (s.effort || s.trained) ? `${KEY_OPEN_HR}${KEY_BODY_HR}${relative}</details>` : hardFoldPower;
+  const hard = question('hard', 'How hard was it?', [head, caveat], hardFold);
 
   // 3. recovered tomorrow: TrainingPeaks' band for the load, the whole scale folded
   let recAnswer = '';
@@ -433,7 +447,7 @@ export function summaryParts(s) {
   // 4. is FTP still right: checked against the last 6 weeks (baseline.js), the rule and threshold heart rate folded
   const b = s.baseline;
   // a ride saved before these answers existed keeps its full line (history.js reopens old summaries)
-  const ftpQ = b ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${!b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
+  const ftpQ = b && !noPower ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${!b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
 
   // 5. can I trust the numbers: a problem first, by name; otherwise what they rest on; the full list folded
   const shown = (s.trust ?? []).filter((l) => !(b && BASELINE_KINDS.includes(l.kind)));
@@ -444,7 +458,7 @@ export function summaryParts(s) {
   } else if (s.hasHr || Number.isFinite(s.np)) {
     const rest = Number.isFinite(s.np) && Number.isFinite(s.intensityPct)
       ? `; the share of FTP weighs surges more than a plain average: ${s.np} W against your FTP of ${s.ftp} W${s.ftpSet ? `, set ${s.ftpSet}` : ''}${Number.isFinite(s.avgW) && s.avgW !== s.np ? ` (plain average ${s.avgW} W)` : ''}`
-      : s.effortBy === 'hr' || s.hrLoad ? `; load from heart rate and your threshold of ${s.lthr}, close on steady riding` : '';
+      : s.effortBy === 'hr' || s.hrLoad ? `; load from your threshold heart rate of ${s.lthr}` : '';
     trust1 = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
   }
   // what the numbers were worked out from, so a rider can check them against their own settings
@@ -452,7 +466,8 @@ export function summaryParts(s) {
   const basis = from.length ? [{ kind: 'basis', text: `Worked out from your ${from.join(' and ')}, set in Settings.` }] : [];
   // the first problem is the answer; the rest of the list sits under it, so nothing is said twice
   // "sensors steady" is the sound answer's own words, so the list doesn't say it again
-  const lines = [...shown.filter((l) => l !== problems[0] && !(l.kind === 'clean' && !problems.length) && (l.kind !== 'estimated' || s.miles != null || s.avgMph != null)), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : []), ...basis];
+  // the heart-rate load caveat sits beside the load already
+  const lines = [...shown.filter((l) => l !== problems[0] && !(caveat && l.kind === 'hr-load') && !(l.kind === 'clean' && !problems.length) && (l.kind !== 'estimated' || s.miles != null || s.avgMph != null)), ...(s.loadCheck ? [{ kind: 'load-check', text: loadCheckText(s.loadCheck) }] : []), ...basis];
   const trustQ = question('trust', 'Can I trust the numbers?', [trust1], folded('What they rest on', lines.length ? trustHtml(lines).replace(/<p class="sm-trust-h">[^<]*<\/p>/, '') : ''));
   const list = trustQ ? '' : trustHtml([...(s.trust ?? []), ...basis]);
 

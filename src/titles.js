@@ -34,3 +34,13 @@ export function rideTitle({ movingMs, planName = null, free = true, efforts, ste
   const h = mostIn(heart);
   return h >= 0 ? `${mins} minutes, mostly heart rate Z${h + 1}` : null;
 }
+
+/**
+ * The title as the past-rides row shows it. A steady ride's heart-rate zone is
+ * where its heart rate sat most, while the row's effort word comes from power,
+ * so "Easy ride" beside "heart rate Z4" read as a contradiction (blind round,
+ * hist-02: "Z4 sounds hard"). The row answers which rides were easy or hard;
+ * the effort word and load do that, so the zone stays on the summary.
+ * Works on saved titles too. @param {string|null|undefined} title
+ */
+export const listTitle = (title) => title?.replace(/^(\d+ steady minutes), heart rate Z\d$/, '$1') ?? null;

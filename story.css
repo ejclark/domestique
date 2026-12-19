@@ -229,6 +229,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .pc-list li[data-recent="true"] b { color: var(--ok); } /* a record from the last 6 weeks: the count above names it */
 /* Summary top (round 11): one short line each; the rest sits in "More about this ride" */
 .sm-efforts1, .sm-last1, .sm-trust1 { margin: 2px 0 8px; color: var(--text); }
+.sm-hr-caveat { margin: 4px 0 8px; font-size: 15px; color: var(--text); }
 .sm-trust1 b { color: var(--ok); }
 .sm-trust1[data-ok="false"] b { color: var(--warn); }
 .sm-trained-why { margin: 4px 0 8px; color: var(--text); }
