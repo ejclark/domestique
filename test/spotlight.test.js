@@ -56,7 +56,7 @@ test('time in band splits into under, in and over shares', async () => {
 test('drift, balance and cadence are said out loud; the band is left to the coach', () => {
   const live = { rpm: 64, leftPct: 45.6 };
   assert.equal(spokenFor({ key: 'band' }, live, {}), null);
-  assert.equal(spokenFor({ key: 'drift' }, live, {}), 'Same power, heart rate up. Often heat or thirst.');
+  assert.equal(spokenFor({ key: 'drift' }, live, {}), 'Heart rate up at the same power as the first half of the ride. Likely heat or thirst: drink.');
   assert.equal(spokenFor({ key: 'balance' }, live, {}), 'Balance 46 54. Even out your stroke.');
   assert.equal(spokenFor({ key: 'cadence' }, live, {}), 'Cadence 64. Spin a little quicker.');
   assert.equal(spokenFor({ key: 'cadence' }, { rpm: 121 }, {}), 'Cadence 121. Ease the spin a little.');

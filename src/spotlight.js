@@ -67,7 +67,8 @@ export function spokenFor(item, live, snap) {
     // say it plainly, with the likely cause and the fix: heart rate control drives the rest (Eric, Dec 19)
     const pct = snap?.driftPct;
     const by = Number.isFinite(pct) ? ` ${Math.round(pct)} percent` : '';
-    return `Same power, heart rate up${by}. Often heat or thirst.`;
+    // against what (metrics.js: second half against first) and the action, as the screen line says
+    return `Heart rate up${by} at the same power as the first half of the ride. Likely heat or thirst: drink.`;
   }
   if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
     const l = Math.round(live.leftPct);

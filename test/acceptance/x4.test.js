@@ -1,5 +1,5 @@
 /**
- * Stream x4 (Refs #2): live-screen honesty fixes, each written as the
+ * Stream x4 (Refs #2): two live-screen honesty fixes, each written as the
  * rider's question and its answer key before the change (LESSONS.md). They
  * read the same screen text the blind riders get (tools/ux-eval/screens.mjs).
  */
@@ -7,6 +7,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { liveScreen } from '../../tools/ux-eval/screens.mjs';
 import { stepVerdict, storyHead, VERDICT } from '../../src/story.js';
+import { meaningOf } from '../../src/zone-style.js';
+import { spokenFor } from '../../src/spotlight.js';
+import { width } from '../../tools/audit/page.mjs';
 
 test('Q: How did my first interval go? A: 188 W, just under its 190–210 W band, never "on target" (live-12)', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
@@ -44,4 +47,15 @@ test('interval verdict: "ok" only inside the band; the old 3% grace is named, no
   assert.equal(storyHead([r('ok'), r('high'), { kind: 'work', state: 'next' }]), '1 of 2 finished on target · 1 just over · 1 to go');
   assert.equal(storyHead([r('low'), r('high')]), '0 of 2 finished on target · 2 just off');
   assert.equal(storyHead([r('ok'), r('under')]), '1 of 2 finished on target');
+});
+
+test('Q: My heart rate is up 7%: compared with what, and what do I do? A: same power as the first half of the ride; drink (live-09)', () => {
+  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new' });
+  assert.match(screen, /same power, \+7% vs 1st half: drink/);
+  assert.equal(meaningOf('hr', 3, 12.4), 'same power, +12% vs 1st half: drink');
+  assert.equal(meaningOf('hr', 3, 4.9), 'hard, lactate likely building');
+  // two-digit drift still fits the zone-bars line (x 172, frame 400; audit width)
+  assert.ok(172 + width(meaningOf('hr', 3, 19.6), 14.5) <= 400);
+  // the voice gives the whole sentence: what it's against, the likely cause, the action
+  assert.equal(spokenFor({ key: 'drift' }, {}, { driftPct: 6.6 }), 'Heart rate up 7 percent at the same power as the first half of the ride. Likely heat or thirst: drink.');
 });

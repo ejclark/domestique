@@ -23,14 +23,18 @@ export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels' };
  * The plain-words line under a zone. Heart rate that creeps up at the same
  * power (drift, often heat or thirst) takes over the heart-rate line, because
  * heart-rate control drives everything else (Eric, Dec 19). It says what is
- * happening and the likely cause (heat-thirst in sources.js), not what to do:
- * that tip waits in Lab. "creeping up" alone left riders asking why (live-09).
+ * happening, against what, and the one thing to do: drift is Pw:HR decoupling,
+ * this ride's second half against its first (metrics.js), and its likely
+ * cause is thirst (heat-thirst in sources.js), so "drink". "up 7% at same
+ * power" left riders asking "up on what?" and "so what?" (live-09). It must
+ * fit the zone-bars line (x 172 to 400) at two digits; the voice says the
+ * whole sentence (spotlight.js).
  * @param {'power'|'hr'} m
  * @param {number} i zone index
  * @param {number|null} [drift] heart rate drift in percent, null under 10 minutes
  */
 export function meaningOf(m, i, drift = null) {
-  if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `up ${Math.round(drift)}% at same power: heat or thirst`;
+  if (m === 'hr' && Number.isFinite(drift) && drift >= 5) return `same power, +${Math.round(drift)}% vs 1st half: drink`;
   return (m === 'power' ? HOLD[i] : ENGINE[i]) ?? '';
 }
 

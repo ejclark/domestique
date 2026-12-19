@@ -115,9 +115,9 @@ test('each zone says what it means in plain words: engine for heart rate, how lo
 test('heart rate creeping up at the same power takes over the heart-rate line, saying what is happening', async () => {
   const { traceSvg } = await import('../src/trace.js');
   const { svg } = traceSvg({ live: { watts: 180, hr: 160, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power', drift: 6.4 });
-  assert.match(svg, /data-drift="true"[^>]*>up 6% at same power: heat or thirst</);
+  assert.match(svg, /data-drift="true"[^>]*>same power, \+6% vs 1st half: drink</);
   const { spokenFor } = await import('../src/spotlight.js');
-  assert.match(spokenFor({ key: 'drift' }, {}, { driftPct: 6.4 }), /Same power, heart rate up 6 percent/);
+  assert.match(spokenFor({ key: 'drift' }, {}, { driftPct: 6.4 }), /Heart rate up 6 percent at the same power as the first half/);
 });
 
 test('Lab ghost: the last interval runs behind yours, aligned to the step start', async () => {

@@ -32,9 +32,9 @@ test('step time left: the same clock as the workout panel, only on a step with a
 
 test('Q: It says my heart rate is up 7% at the same power. What does that mean? A: drift from heat or thirst, not a harder effort (live-09)', () => {
   const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new' });
-  assert.match(main(screen), /up 7% at same power: heat or thirst/);
+  assert.match(main(screen), /same power, \+7% vs 1st half: drink/); // wording since x4: against what, and the action
   // two-digit drift still fits the line (audit: text inside the frame)
-  assert.equal(meaningOf('hr', 3, 12.4), 'up 12% at same power: heat or thirst');
+  assert.equal(meaningOf('hr', 3, 12.4), 'same power, +12% vs 1st half: drink');
   assert.equal(meaningOf('hr', 3, 4.9), 'hard, lactate likely building'); // under the 5% mark, the zone's meaning as before
 });
 
