@@ -49,9 +49,12 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    # A running ship always finishes, smoke and revert included, so no build
+    # is left live unchecked; a newer push waits, and replaces any older one
+    # still waiting.
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       SRC: ${{ inputs.sha && '_rollback' || '.' }}
@@ -96,8 +99,8 @@ jobs:
         run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Auto-revert: only when this build reached Pages and failed its smoke,
-      # never for a rollback run (no revert loops). A newer push cancels this
-      # job (concurrency above), so a revert never undoes newer work.
+      # never for a rollback run (no revert loops). Newer pushes wait for this
+      # job (concurrency above), then ship over the revert as usual.
       - name: Find last green
         id: green
         if: failure() && steps.smoke.outcome == 'failure' && !inputs.sha
