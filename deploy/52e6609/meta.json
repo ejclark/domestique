@@ -1,22 +1,24 @@
 {
-  "before": "d1a998a8ac89ff55162a7cb274967adc8fc18b6f",
-  "after": "735c076e92d17493c39038060408bd20a02b111f",
-  "paths": 11,
+  "before": "54d62a2049496124b34b04d7842b517ec84b3ff0",
+  "after": "52e660973d8207d76c112f665576185652f00fd4",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/moves-arms.test.js",
-      "test/strength/moves-legs.test.js"
+      "docs/strength-moves.md",
+      "test/strength/engine.test.js",
+      "test/strength/technique.test.js",
+      "tools/strength/frames.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 19245,
-    "total": 19381
+    "screens": 8762,
+    "total": 8855
   },
   "skipped": [],
   "screens": [
@@ -50,11 +52,16 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 352,
+      "strong": 171,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 635,
+        "y0": 998,
+        "x1": 661,
+        "y1": 1019
+      }
     },
     {
       "screen": "summary",
@@ -78,16 +85,13 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 6602,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 33,
-        "y0": 109,
-        "x1": 672,
-        "y1": 1563
-      }
+      "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "stopped-day:changed"
+  ]
 }
