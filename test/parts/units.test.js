@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { stateOf, gapOf, stateWords, round, variantFor } from '../../src/parts.js';
 import { fmt, esc } from '../../src/part-atoms.js';
 import { at } from '../../src/part-gauges.js';
-import { bestsRows, closest, lengthLabel } from '../../src/part-clusters.js';
+import { bestsRows, closest } from '../../src/part-clusters.js';
+import { lengthLabel } from '../../src/format.js';
 import { clean, withPick, encode, decode, load, save, PICKS_KEY } from '../../src/part-picks.js';
 import { CATALOG } from '../../src/part-catalog.js';
 import { galleryHtml, readOptions, piecesFor } from '../../src/parts-page.js';
@@ -95,7 +96,7 @@ test('best power rows: gap per length, and the closest record (5 min, 8 W short)
   assert.equal(closest(rows).sec, 300);
   assert.equal(closest(bestsRows([{ sec: 60, w: 390 }], [])), null);
   assert.deepEqual(bestsRows(null, null), []);
-  assert.deepEqual([5, 60, 300, 3600].map(lengthLabel), ['5 s', '1 min', '5 min', '1 h']);
+  assert.deepEqual([5, 60, 300, 3600].map((s) => lengthLabel(s, { short: true })), ['5 s', '1 min', '5 min', '1 h']);
 });
 
 test('the gallery shows every piece by level with a Pick button per variant, the picked one pressed', () => {

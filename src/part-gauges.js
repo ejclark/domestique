@@ -12,6 +12,7 @@
  */
 import { stateOf, stateWords, gapOf } from './parts.js';
 import { esc, fmt } from './part-atoms.js';
+import { clockDuration } from './format.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 
 /** Mock states every gauge is shown in (src/part-mock.js). */
@@ -71,7 +72,7 @@ export const SPECS = [
     value: (d) => d.recovery.sleep, band: (d) => d.recovery.sleepNeed, scale: () => [0, 11],
     words: { under: 'short of your aim', over: 'more than your aim', on: 'in your range' }, bandName: 'aim',
     // Blind round 3: "7.4 h" beside the summary's "7 h 25 min" read as two numbers; hours and minutes in both
-    show: (v) => { const min = Math.round(v * 60); return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`; },
+    show: clockDuration,
     say: (d) => {
       const v = d.recovery.sleep;
       const band = d.recovery.sleepNeed;

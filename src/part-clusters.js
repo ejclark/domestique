@@ -8,8 +8,8 @@
 import { esc, fmt } from './part-atoms.js';
 import { GAUGE_STATES } from './part-gauges.js';
 
-/** Short label for a curve length in seconds. */
-export const lengthLabel = (sec) => (sec < 60 ? `${sec} s` : sec < 3600 ? `${sec / 60} min` : '1 h');
+/** Lengths come from src/format.js, the one writer for the whole app. */
+import { lengthLabel } from './format.js';
 
 /**
  * Per length: best ever, best in the last 6 weeks, and the gap between.
@@ -90,7 +90,7 @@ function curveSvg(rows) {
   const x = (s) => (pad.l + ((lx(s) - x0) / (x1 - x0 || 1)) * (W - pad.l - pad.r)).toFixed(1);
   const y = (w) => (H - pad.b - ((w - floor) / (top - floor)) * (H - pad.t - pad.b)).toFixed(1);
   const line = (key, cls) => `<polyline class="${cls}" points="${rows.filter((r) => Number.isFinite(r[key])).map((r) => `${x(r.sec)},${y(r[key])}`).join(' ')}"/>`;
-  const ticks = rows.map((r) => `<text class="pt-tick" x="${x(r.sec)}" y="${H - 6}" text-anchor="middle">${lengthLabel(r.sec)}</text>`).join('');
+  const ticks = rows.map((r) => `<text class="pt-tick" x="${x(r.sec)}" y="${H - 6}" text-anchor="middle">${lengthLabel(r.sec, { short: true })}</text>`).join('');
   return `<svg class="pt-svg pt-curve" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="pt-axis" x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}"/>${line('best', 'pt-best')}${line('recent', 'pt-recent')}<text class="pt-tick" x="2" y="${pad.t + 8}">${fmt(Math.round(top))} W</text><text class="pt-tick" x="2" y="${H - pad.b - 2}">${fmt(Math.round(floor))} W</text>${ticks}</svg>`;
 }
 
