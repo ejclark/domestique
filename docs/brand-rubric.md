@@ -56,29 +56,52 @@ jobs, the mark, Space Grotesk numerals) stay the same in every line (R2, R9).
 | Line | Mood | Night | Day | Feeling it should carry |
 |---|---|---|---|---|
 | Ride coach | sand (the power colour) | `--power` | `--power` | calm, exact: the Wind Tunnel itself |
-| Recovery | sage | `#7fb7a4` | `#2f6f5c` | calm, organic, unhurried |
-| Strength | raspberry | `#ff5fa0` | `#b02a5a` | high energy, effort |
-| Fuel | grain | `#d4b06a` | `#6e5a12` | warm, homely, food |
+| Recovery | sage-teal | `#88c8b8` | `#0b4243` (deep teal) | calm, organic, unhurried |
+| Strength | raspberry | `#e155a1` | `#a1165f` (deep raspberry) | high energy, effort |
+| Fuel | grain | `#d4b06a` | `#7e7046` (dry wheat) | warm, homely, food |
 
 Tokens live in `theme.css` (`--mood-*`, used by `parts.css [data-line]`).
-Checks: `npm run audit` and `test/parts/mood.test.js` hold each mood at least
-20 dE from every status (lime, amber, red, cyan), zone (periwinkle), power
-(sand) and heart-rate (orchid) colour, night and day, and 4.5:1 on its panel.
-The audit also simulates protan, deutan and tritan vision and asks 10 dE
-between a mood and every colour job, and between moods.
+Enforced by `npm run audit` (`moodChecks` in `tools/audit/run.mjs`, all
+severity 3, so a clash fails the run; planted-colour tests in
+`test/sweaty.test.js`), measured as every audit colour check is: CIE76 dE,
+colour-blind vision simulated with Machado 2009 at full severity.
+- Normal vision: each mood at least 20 dE from every status (lime, amber,
+  red, cyan, the mark's lime and cyan), zone (periwinkle fills; by day also
+  the zone ink tones), power (sand) and heart-rate (orchid) colour; moods at
+  least 15 apart.
+- Protan, deutan, tritan: each mood at least 15 dE from all of those and from
+  every other mood.
+- A mood colours title text: at least 4.5:1 on the solid panel and the page.
 
-**First reading (Dec 19): clash for colour-blind riders.** Normal vision
-passes everywhere (closest: night recovery to cyan 26, day recovery to cyan
-24). Simulated: day fuel and day lime collapse for deutan riders (3 dE) and
-nearly for protan (7, and 8 to amber); day recovery sits 5 from cyan for
-tritan riders; night recovery and strength sit 3 apart for deutan riders.
-Severity 2, because a mood never stands alone (its line's name is beside
-it), but a deutan rider could read a fuel title as "on target". A searched
-set that clears every check, 4.5:1 included, moving each colour 2 to 15 dE:
-night strength `#f86090`; day recovery `#285048`, strength `#b83060`, fuel
-`#786830` (night recovery and fuel unchanged). Not applied: it changes how
-two moods look by day, so it waits for before/after screenshots and the
-gauge-library builder's eye. Backlog: "Line moods for colour-blind riders".
+**Colour-blind-safe set (applied Dec 19).** The first reading found the old
+set collapsing for colour-blind riders (day fuel vs lime 2.8 dE deutan, night
+recovery vs strength 3.0 deutan, day recovery vs cyan 5.0 tritan); the set
+proposed then was tuned to 10 dE and fails 15 (night recovery vs strength
+14 deutan). The shipped set came from a search in OKLCH inside each line's
+hue family (strength 340-20, recovery 140-205, fuel 50-110), status and zone
+colours frozen. Old to new: night recovery `#7fb7a4` to `#88c8b8`, night
+strength `#ff5fa0` to `#e155a1`, night fuel unchanged; day recovery `#2f6f5c`
+to `#0b4243`, day strength `#b02a5a` to `#a1165f`, day fuel `#6e5a12` to
+`#7e7046`.
+
+Measured minimums (closest pair):
+
+| Vision | Night: mood vs job | Night: mood vs mood | Day: mood vs job | Day: mood vs mood |
+|---|---|---|---|---|
+| normal (need 20 / 15) | 22.8 strength vs heart rate | 48.2 | 21.2 fuel vs power | 41.4 |
+| protan (need 15) | 15.3 recovery vs power | 36.3 | 15.4 fuel vs red | 15.9 recovery vs strength |
+| deutan (need 15) | 16.0 fuel vs red | 15.5 recovery vs strength | 16.5 strength vs power | 17.3 |
+| tritan (need 15) | 15.3 recovery vs cyan | 44.8 | 16.2 recovery vs lime | 38.7 |
+| contrast (need 4.5) | 5.26 strength on panel | | 4.52 fuel on page (4.89 on panel) | |
+
+Margins are thin by design: the frozen status, zone and metric colours leave
+little room, and by day the 4.5:1 floor keeps every mood dark. Day had the
+fewest options: fuel could be only a muted wheat or a cinnamon brown, and
+recovery only a deep teal or a grey sage; the warmer, clearer of each won.
+CIEDE2000 is stricter on saturated pairs: under it the closest pairs read
+10.5 (night fuel vs amber, normal) and 6.7 (night strength vs red, tritan),
+and no set inside these hue families reaches 15 under every simulation with
+the core colours frozen (best searched margin -1.8 to -5 dE00 for every night mood and day fuel).
 
 Scored against the rubric: moods raise R1 (each line feels like what it
 does) and could lower R2/R3 (more colours, more sprawl) unless they stay on

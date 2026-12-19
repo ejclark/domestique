@@ -17,7 +17,7 @@ import { traceSvg, bandsAhead, bandsNow, bandsNext } from '../../src/trace.js';
 import { zoneBarsSvg, heading } from '../../src/zone-bars.js';
 import { hotHeart } from '../../src/heart-guard.js';
 import { Plan, PLANS } from '../../src/plan.js';
-import { deltaE, simulate } from './vision.mjs';
+import { deltaE, simulate, contrast } from './vision.mjs';
 import { sizeChecks, layoutChecks, zoneContrast, zoneTokens, instructionChecks } from './page.mjs';
 import { targetChecks } from './targets.mjs';
 
@@ -45,33 +45,50 @@ export const SITUATIONS = [
 export const MOODS = ['recovery', 'strength', 'fuel'];
 
 /**
- * Line moods sit with the colour jobs (brand rubric R4, sweaty-hand S2):
- * each mood at least 20 dE from every status (lime, amber, red, cyan), zone
- * (periwinkle), power (sand) and heart rate (orchid) colour, night and day
- * (sev 3, as for zones vs status); and at least 10 dE from them and from
- * each other for protan, deutan and tritan riders (sev 2: a mood is never
- * alone, its line's name is always beside it).
+ * Line moods sit with the colour jobs (brand rubric R4, sweaty-hand S2), all
+ * severity 3, so a clash fails `npm run audit`:
+ * - normal vision: each mood at least 20 dE (CIE76, as every audit colour
+ *   check) from every status (lime, amber, red, cyan, and the mark's lime and
+ *   cyan), zone (periwinkle fills, and by day the zone ink tones), power
+ *   (sand) and heart rate (orchid) colour, night and day; moods 15 apart;
+ * - protan, deutan and tritan (Machado 2009, full severity): each mood at
+ *   least 15 dE from every colour job and from each other mood;
+ * - a mood colours title text, so it reads at 4.5:1 on the solid panel and
+ *   on the page background.
  * @param {string} th theme.css
  */
+export const MOOD_NEED = { normal: 20, cvd: 15, apart: 15, contrast: 4.5 };
 export function moodChecks(th) {
   const rows = [];
   const dayAt = th.indexOf(':root[data-theme="day"]');
   const grab = (s) => Object.fromEntries([...s.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
   const night = grab(th.slice(0, dayAt));
   const day = { ...night, ...grab(th.slice(dayAt, th.indexOf('}', dayAt))) };
-  for (let z = 1; z <= 7; z++) if (day[`z${z}-ink`]) day[`z${z}`] = day[`z${z}-ink`]; // zone words by day are the ink tones
-  const jobs = ['ok', 'warn', 'bad', 'accent', 'power', 'hr', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7'];
+  const base = ['ok', 'warn', 'bad', 'accent', 'mark-lime', 'mark-cyan', 'power', 'hr', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7'];
+  const inks = [1, 2, 3, 4, 5, 6, 7].map((z) => `z${z}-ink`); // by day the zone words are their own darker tones
+  const low = (pairs) => pairs.sort((a, b) => a[1] - b[1])[0] ?? ['no moods found', 0];
   for (const [mode, p] of [['night', night], ['day', day]]) {
+    const jobs = [...new Set([...base, ...(mode === 'day' ? inks : [])])].filter((j) => p[j]);
     const moods = MOODS.filter((m) => p[`mood-${m}`]);
-    const pairs = moods.flatMap((m) => jobs.filter((j) => p[j]).map((j) => [`${m}↔${j}`, deltaE(p[`mood-${m}`], p[j])]));
-    const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0] ?? ['no moods found', 0];
-    rows.push({ persona: mode, what: 'line moods stay off the status, zone and metric colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: moods.length === MOODS.length && worst >= 20, sev: 3, where: 'theme.css' });
-    for (const kind of ['protan', 'deutan', 'tritan']) {
+    const all = moods.length === MOODS.length;
+    for (const kind of ['normal', 'protan', 'deutan', 'tritan']) {
       const sim = (c) => simulate(c, kind);
-      const cvd = moods.flatMap((m, i) => [...jobs.filter((j) => p[j]).map((j) => [`${m}↔${j}`, p[j]]), ...moods.slice(i + 1).map((o) => [`${m}↔${o}`, p[`mood-${o}`]])].map(([w, c]) => [w, deltaE(sim(p[`mood-${m}`]), sim(c))]));
-      const [cw, cd] = cvd.sort((a, b) => a[1] - b[1])[0] ?? ['no moods found', 0];
-      rows.push({ persona: `color:${kind}`, what: `${mode} line moods stay apart from colour jobs and each other`, value: `${cd.toFixed(0)} (${cw})`, need: '10', ok: cd >= 10, sev: 2, where: 'theme.css' });
+      const need = kind === 'normal' ? MOOD_NEED.normal : MOOD_NEED.cvd;
+      const vsJobs = moods.flatMap((m) => jobs.map((j) => [`${m}↔${j}`, deltaE(sim(p[`mood-${m}`]), sim(p[j]))]));
+      const vsMoods = moods.flatMap((m, i) => moods.slice(i + 1).map((o) => [`${m}↔${o}`, deltaE(sim(p[`mood-${m}`]), sim(p[`mood-${o}`]))]));
+      const [jw, jd] = low(vsJobs);
+      const [mw, md] = low(vsMoods);
+      if (kind === 'normal') {
+        rows.push({ persona: mode, what: 'line moods stay off the status, zone and metric colours', value: `${jd.toFixed(1)} (${jw})`, need: String(need), ok: all && jd >= need, sev: 3, where: 'theme.css' });
+        rows.push({ persona: mode, what: 'line moods stay apart from each other', value: `${md.toFixed(1)} (${mw})`, need: String(MOOD_NEED.apart), ok: all && md >= MOOD_NEED.apart, sev: 3, where: 'theme.css' });
+      } else {
+        const [w, d, n] = jd - need <= md - MOOD_NEED.apart ? [jw, jd, need] : [mw, md, MOOD_NEED.apart];
+        rows.push({ persona: `color:${kind}`, what: `${mode} line moods stay apart from colour jobs and each other`, value: `${d.toFixed(1)} (${w})`, need: String(n), ok: all && jd >= need && md >= MOOD_NEED.apart, sev: 3, where: 'theme.css' });
+      }
     }
+    const reads = moods.flatMap((m) => [['panel', p['panel-solid']], ['page', p.bg]].map(([on, bg]) => [`${m} on ${on}`, contrast(p[`mood-${m}`], bg)]));
+    const [rw, rd] = low(reads);
+    rows.push({ persona: mode, what: 'line mood titles read on their panel and page', value: `${rd.toFixed(2)} (${rw})`, need: String(MOOD_NEED.contrast), ok: all && rd >= MOOD_NEED.contrast, sev: 3, where: 'theme.css' });
   }
   return rows;
 }

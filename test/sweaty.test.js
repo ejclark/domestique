@@ -92,13 +92,26 @@ test('"Is that pink title telling me something?" Line moods stay 20 dE off every
   assert.equal(moodChecks(lime).find((r) => r.persona === 'night').ok, false);
 });
 
-test('the colour-blind mood check fails on a planted clash and passes on a set that keeps them apart', () => {
+test('the colour-blind mood check fails on a planted clash and passes on the shipped set', () => {
   const clash = setMood(theme, 'day', 'fuel', '#3a6e00');
-  assert.ok(moodChecks(clash).some((r) => r.persona === 'color:deutan' && r.what.startsWith('day') && !r.ok));
-  // a candidate set found by search (docs/research-backlog.md, "Line moods for colour-blind riders")
+  const bad = moodChecks(clash).find((r) => r.persona === 'color:deutan' && r.what.startsWith('day'));
+  assert.deepEqual([bad.ok, bad.sev], [false, 3]);
+  for (const r of moodChecks(theme)) assert.ok(r.ok, `${r.persona} ${r.what}: ${r.value}`);
+});
+
+test('"Which line is this?" for colour-blind riders: the 10 dE set no longer passes the 15 dE bar, and two moods that merge fail', () => {
+  // the first searched set, tuned to 10 dE (brand rubric, first reading): night recovery and strength sit 14 apart for deutan riders
   const set = { night: { recovery: '#7fb7a4', strength: '#f86090', fuel: '#d4b06a' }, day: { recovery: '#285048', strength: '#b83060', fuel: '#786830' } };
-  const apart = Object.entries(set).reduce((src, [mode, m]) => Object.entries(m).reduce((t, [n, c]) => setMood(t, mode, n, c), src), theme);
-  for (const r of moodChecks(apart)) assert.ok(r.ok, `${r.persona} ${r.what}: ${r.value}`);
+  const old = Object.entries(set).reduce((src, [mode, m]) => Object.entries(m).reduce((t, [n, c]) => setMood(t, mode, n, c), src), theme);
+  assert.ok(moodChecks(old).some((r) => r.persona.startsWith('color:') && !r.ok));
+  const twins = setMood(theme, 'night', 'strength', '#88c8b8');
+  assert.equal(moodChecks(twins).find((r) => r.persona === 'night' && r.what.includes('each other')).ok, false);
+});
+
+test('a mood colours title text, so a planted pale mood by day fails 4.5:1', () => {
+  const pale = setMood(theme, 'day', 'fuel', '#c8b070');
+  const row = moodChecks(pale).find((r) => r.persona === 'day' && r.what.startsWith('line mood titles read'));
+  assert.deepEqual([row.ok, row.sev], [false, 3]);
 });
 
 test('npm run audit has no severity 3 or 4 open', () => {
