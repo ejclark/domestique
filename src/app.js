@@ -313,7 +313,7 @@ function stopRide() {
   releaseWakeLock();
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all() });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null });
   $('sum-story').innerHTML = summaryHtml(sum);
   if (!demoRide) saveBests(localStorage, sum.bests);
   if (!demoRide && sum.steady) saveSteady(localStorage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, new Date().toISOString().slice(0, 10));

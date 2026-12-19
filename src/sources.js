@@ -39,6 +39,14 @@ export const SOURCES = {
     url: 'https://support.trainerroad.com/hc/en-us/articles/201974500-Live-Workout-Display-Explained',
     note: "TrainerRoad's live workout display: current and target power, time left in the interval, a dot for the interval's average power, and a summary after each interval.",
   },
+  'hr-load': {
+    url: 'https://www.trainingpeaks.com/learn/articles/estimating-training-stress-score-tss/',
+    note: "Friel's table of TSS an hour by heart rate zone (zone 1 30, zone 2 50 to 60, zone 3 70, zone 4 80, zone 5a 100, 5b 120, 5c 140), and that a workout over an hour can't average 100 an hour.",
+  },
+  'friel-hr-zones': {
+    url: 'https://www.trainingpeaks.com/learn/articles/joe-friel-s-quick-guide-to-setting-zones/',
+    note: "Friel's cycling heart rate zones as a share of threshold heart rate: under 81%, 81 to 89, 90 to 93, 94 to 99, 100 to 102, 103 to 106, over 106.",
+  },
   decoupling: {
     url: 'https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/',
     note: 'Heart rate against power, first half vs second half of a steady ride: under 5% good, 5 to 10% some, over 10% a lot.',
@@ -70,6 +78,8 @@ export const CUES = {
   'interval-average': 'interval-display',
   'after-ride-drift': 'decoupling',
   'live-records': 'mean-max-power',
+  'hr-load-table': 'hr-load',
+  'hr-load-zones': 'friel-hr-zones',
   'focus-glance': 'glance-time',
 };
 

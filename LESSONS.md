@@ -1,0 +1,30 @@
+# Lessons
+
+Read this at the start of every round. Each round: write the rider's
+question and its answer key as a failing test in `test/acceptance.test.js`
+first, build until it passes, then check it on the live page. Add every
+miss here, one entry each: what happened, then the rule that would have
+caught it. Keep entries short; merge an entry into an older one when they
+teach the same thing.
+
+Adopted from Eric's mentor (github.com/zpratt/lousy-agents, lousy-list):
+spec first and outside-in, fast feedback the agent runs itself, a lessons
+file read before edits and added to at the end. Their Vitest and Biome
+setup doesn't fit a no-build static page; `node --test`, `node --check`
+and the page audit (`npm run audit`) are our fast loop.
+
+## Numbers and sources
+- **Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
+- **5% decoupling mark (Dec 19):** TrainingPeaks' 5% mark is for steady rides at easy aerobic pace; Eric's 173–175 bpm rides are above it. Rule: before applying a source's threshold, check its scope against Eric's real ride pattern, and add his ride as a test case.
+- **More than an hour at threshold (Dec 19):** Friel: a workout over an hour can't average 100 TSS an hour. A load that says so is a sign the threshold is set low, not a big ride. Rule: when a number breaks its own definition, say what that means instead of showing it plainly.
+
+## Short and edge cases
+- **"No time in Z4" after a 35 s Z5 interval (Dec 19):** a 60 s floor hid the first hard interval. Rule: test the shortest real case (the first interval of a quick workout), not just long rides.
+- **Record lost while the voice was busy (Dec 19):** state was marked done before the line was spoken. Rule: commit state only after the side effect it depends on succeeds.
+- **Simulate heart rate 223 bpm (Dec 19):** a straight line on power ran past max. Rule: keep simulated data inside real limits, and test its range.
+
+## Screens
+- **Day theme painted every zone one colour (Dec 18):** a shared `[data-m]` fill rule beat the zone colours. Rule: style zone parts with scoped selectors; the audit checks each role's colour in day and night.
+- **Capital width 0.67 em missed a collision (Dec 19):** the measuring stick was off. Rule: calibrate every audit check against a known past bug before trusting it.
+- **Interval-average ring sat on the zone digit (Dec 19):** Rule: check every new mark on the live page against the text already there, and drop it if another view already says the same.
+- **"−2 bpm" spilled out of its button (Dec 19):** only power mode had been looked at. Rule: check both coaching modes (power and heart rate) live.

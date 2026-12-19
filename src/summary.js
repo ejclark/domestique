@@ -104,6 +104,27 @@ export function saveBests(storage, efforts) {
   storage.setItem(BESTS_KEY, JSON.stringify(saved));
 }
 
+/**
+ * Load from heart rate when there's no power (research backlog T2): Friel's
+ * cycling heart rate zones as a share of threshold heart rate, and the TSS
+ * an hour TrainingPeaks' "Estimating Training Stress Score" table gives each
+ * one. Zone 2's low and high rows split it in halves (our split).
+ */
+const HR_TSS_HOUR = [[0.81, 30], [0.85, 50], [0.90, 60], [0.94, 70], [1.0, 80], [1.03, 100], [1.07, 120], [Infinity, 140]];
+
+/** Load from heart rate, or null with no threshold heart rate or no heart rate. @param {(number|null)[]} hrs one a second @param {number|null} lthr */
+export function hrLoad(hrs, lthr) {
+  if (!(lthr > 0)) return null;
+  let sum = 0;
+  let n = 0;
+  for (const h of hrs) {
+    if (!Number.isFinite(h) || h <= 0) continue;
+    sum += HR_TSS_HOUR.find(([top]) => h / lthr < top)[1] / 3600;
+    n += 1;
+  }
+  return n >= 60 ? { value: Math.round(sum), from: 'hr' } : null;
+}
+
 const STEADY_KEY = 'domestique:steady';
 const STEADY_MIN_MS = 20 * 60000;
 
@@ -145,7 +166,7 @@ export function saveSteady(storage, ride, date) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [] }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null }) {
   const watts = samples.map((s) => s.watts ?? null);
   const hrs = samples.map((s) => s.hr ?? null);
   const rpms = samples.map((s) => s.rpm).filter((r) => Number.isFinite(r) && r > 0 && r < 250);
@@ -156,8 +177,12 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const best = Object.fromEntries(BEST_WINDOWS.map((sec) => [sec, meanMax(watts, sec)]));
   const steady = steadyRide({ power, heart, movingMs, driftPct });
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
+  const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
   return {
     laps,
+    hrLoad: byHr,
+    hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
+    moveHours: movingMs / 3600000,
     steady,
     effort: effortWord(ifactor),
     moving: clock(movingMs),
@@ -257,7 +282,15 @@ export function zoneBar(m, secs) {
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const head = `<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
-  const load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
+  let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
+  if (s.tss === null && s.hrLoad) {
+    // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
+    const tooHigh = s.moveHours > 1.05 && s.hrLoad.value / s.moveHours >= 100;
+    const note = tooHigh ? ' That is more than an hour at threshold, which by definition can only last about an hour, so your threshold heart rate may be set low.' : '';
+    load = `<p class="sm-load"><b>Load ${s.hrLoad.value}</b> from heart rate · ${recoveryLine(s.hrLoad.value)}.${note}</p>`;
+  } else if (s.tss === null && s.hasHr) {
+    load = '<p class="sm-load">Set your threshold heart rate to get a load from heart rate.</p>';
+  }
   const est = s.speedEst ? ', est.' : '';
   const nums = [['avg power', s.avgW, 'W'], ['max power', s.maxW, 'W'], ['avg cadence', s.avgRpm, 'rpm'], ['max cadence', s.maxRpm, 'rpm'], [`distance${est}`, s.miles ?? null, 'mi'], [`avg speed${est}`, s.avgMph ?? null, 'mph']]
     .filter(([, v]) => v !== null)
