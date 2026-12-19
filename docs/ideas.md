@@ -57,3 +57,26 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
   (anchors) fall back to the source tap.
 - Score: moves summary tasks by ~15; confidence 0.5; cost M; rank 2.5.
 - Outcome: -
+
+### O-4: Lap card as a climb  (2026-12-19, shaped, explore, kit, -)
+- Construct: the owner reads progress as a pattern, not a table; the bar's
+  rungs are a climb he can see from the couch (his "dashboards for me convey
+  concepts").
+- Variants: a Pulse panel drawing the rungs as climb categories with today's
+  checks as riders on the slope; or a weekly image on the check-in card.
+- Wargame: must not become a vanity chart; every mark answers "how close are
+  we, and what's in the way" (every visual has a purpose).
+- Score: moves owner touches (fewer re-briefs); confidence 0.5; cost S; rank 1.5.
+- Outcome: -
+
+### O-5: A rider persona built from the owner's reactions  (2026-12-19, shaped, explore, W1, -)
+- Construct: the synthetic panel should predict the one real tester; when
+  he and the panel disagree, the panel is wrong for him.
+- Variants: an "owner-proxy" blind rider briefed only from his logged
+  reactions (private), scored on whether it calls his past verdicts; or
+  weight existing personas by their agreement with him.
+- Wargame: briefs stay in the project folder (ADR 0003); a proxy can't stand
+  in for a real ride, only rank what to show him first.
+- Score: moves panel-vs-owner agreement; confidence 0.4; cost M; rank 1.0.
+- Outcome: -
+

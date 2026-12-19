@@ -15,7 +15,8 @@ miss when you finish (what happened, then the rule that would have caught it).
 - **Single Ease Question 6+/7** on the same tasks.
 - **No Nielsen severity 3 or 4** open.
 - Measured blind (fresh riders who never saw the keys), not by the builder.
-  Last blind result on record: 83%, ease ~4.7. Method: `docs/ux-eval.md`.
+  Method: `docs/ux-eval.md`.
+- **The bar ratchets** (rung 1 of `metrics/bar.json`); `npm run loop` says what's next.
 
 ## Principles (the owner's, in brief)
 - **Humans first.** The rider is mid-effort, sweaty, glancing. Prefer voice and
@@ -102,6 +103,7 @@ Promote explore to exploit once it has shipped and been repeated twice.
 | `fan-out-reconcile` | an open design problem worth 3-5 competing variants |
 | `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
 | `absorb` | the owner gives an example or reference to learn from |
+| `loop` | a lap: what next, owner reactions, real-ride debriefs, demos |
 | `retro` | end of a round or every ~5 pushes: find and fix kit waste |
 | `adr` | a structural judgment call: record why in `docs/adr/` |
 

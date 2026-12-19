@@ -1,0 +1,101 @@
+/** The learning loop's decide step (tools/loop/next.mjs) and owner-signal ledger (signal.mjs). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { csv, roundsOf, parseIdeas, measures, barStatus, criteriaOf, queue, calibration, width, latestById, ownerSignals, lap } from '../tools/loop/next.mjs';
+import { row, outsideRepo } from '../tools/loop/signal.mjs';
+
+const bar = JSON.parse(readFileSync(new URL('../metrics/bar.json', import.meta.url), 'utf8'));
+const scores = (rounds) => csv(['date,commit,task,persona,pass,ease,method',
+  ...rounds.flatMap(([commit, task, pass, ease]) => [`2026-12-19,${commit},${task},new,${pass},${ease},blind`])].join('\n'));
+const state = (o = {}) => ({ scores: [], eyesOff: [], bar, findings: [], incidents: [], variants: [], ideas: '', signals: [], hasPrivate: true, ...o });
+
+test('rounds split tuned from held-out tasks and keep file order', () => {
+  const rows = scores([['a1', 'live-01', 1, 6], ['a1', 'ho-01', 0, 3], ['b2', 'live-01', 1, 7]]);
+  const tuned = roundsOf(rows, (r) => !/^ho-/.test(r.task));
+  assert.deepEqual(tuned.map((r) => r.commit), ['a1', 'b2']);
+  const m = measures(state({ scores: rows }));
+  assert.equal(m.now['tuned.seq'], 7);
+  assert.equal(m.prev['tuned.seq'], 6);
+  assert.equal(m.now['heldout.pass'], 0);
+});
+
+test('rungs are cumulative and a later rung overrides a measure', () => {
+  const r4 = criteriaOf(bar, 3);
+  assert.ok(r4.some((c) => c.measure === 'sev34.open'), 'rung 1 check carried up');
+  assert.equal(r4.find((c) => c.measure === 'tuned.seq').target, 6.5);
+});
+
+test('a rung is earned only when every check holds now and at the previous round', () => {
+  const good = scores([['a1', 'live-01', 1, 6], ['b2', 'live-01', 1, 6]]);
+  const once = scores([['a1', 'live-01', 0, 3], ['b2', 'live-01', 1, 6]]);
+  const ok = { findings: [{ id: 'F-1', severity: 3, status: 'fixed' }] };
+  assert.equal(barStatus(bar, measures(state({ scores: good, ...ok }))).earned, true);
+  assert.equal(barStatus(bar, measures(state({ scores: once, ...ok }))).earned, false);
+  assert.equal(barStatus(bar, measures(state({ scores: good }))).earned, false, 'empty findings ledger is unknown, not zero');
+});
+
+test('reached rungs move the bar up; past the top it asks for a harder rung', () => {
+  const up = { ...bar, reached: [{ rung: 'r1' }] };
+  assert.equal(barStatus(up, measures(state())).rung.id, 'r2');
+  const top = { ...bar, reached: bar.rungs.map((r) => ({ rung: r.id })) };
+  assert.equal(barStatus(top, measures(state())).top, true);
+});
+
+test('ledgers update by appending: latest row per id wins', () => {
+  const f = latestById([{ id: 'F-1', severity: 3, status: 'open' }, { id: 'F-1', status: 'fixed' }]);
+  assert.deepEqual(f, [{ id: 'F-1', severity: 3, status: 'fixed' }]);
+  const g = ownerSignals([{ id: 's-1', kind: 'rating', verdict: 'worse' }, { id: 's-2', kind: 'resolve', ref: 's-1', by: 'abc1234' }]);
+  assert.equal(g.length, 1);
+  assert.equal(g[0].resolvedBy, 'abc1234');
+});
+
+test('queue order: severity 3-4, unanswered owner reactions, bar gaps, then ideas by rank', () => {
+  const ideas = '### O-1: Low  (2026-12-19, shaped, explore, W3, -)\n- Score: rank 1.0\n\n### I-1: High  (2026-12-19, new, explore, W2, -)\n- Score: rank 4\n\n### O-2: Done  (2026-12-19, kept, exploit, W2, -)\n- Score: rank 9\n';
+  const s = state({ ideas, findings: [{ id: 'F-1', where: 'x', severity: 3, status: 'open' }, { id: 'F-2', where: 'y', severity: 2, status: 'open' }],
+    signals: [{ id: 's-1', kind: 'rating', verdict: 'worse', basis: 'tried', note: 'n' }] });
+  const m = measures(s);
+  const q = queue(s, m, barStatus(bar, m));
+  assert.deepEqual(q.map((x) => x.kind).slice(0, 3), ['finding', 'owner', 'bar']);
+  assert.deepEqual(q.filter((x) => x.kind === 'idea').map((x) => x.what), ['I-1 High', 'O-1 Low'], 'kept ideas leave the queue');
+});
+
+test('parseIdeas reads id, status, rank and whose idea it is', () => {
+  const [i] = parseIdeas('### I-7: Lap button  (2026-12-20, queued, explore, W2, #12)\n- Score: moves live-01 by ~5; confidence 0.5; cost S; rank 2.5\n');
+  assert.deepEqual(i, { id: 'I-7', name: 'Lap button', status: 'queued', rank: 2.5, owner: true });
+});
+
+test('owner verdicts are compared with what the panel shipped', () => {
+  const c = calibration([{ id: 's-1', kind: 'rating', change: '6b4c3e7', verdict: 'worse' }, { id: 's-2', kind: 'rating', change: 'f7ed6ea9', verdict: 'better' }],
+    [{ sha: '6b4c3e7', status: 'shipped' }, { sha: 'f7ed6ea', status: 'shipped' }, { sha: 'zzz', status: 'dropped' }]);
+  assert.equal(c.compared, 2);
+  assert.equal(c.agree, 1);
+  assert.equal(c.disagree[0].change, '6b4c3e7');
+});
+
+test('fan-out width scales with usage headroom', () => {
+  assert.equal(width(0.8), 5);
+  assert.equal(width(0.3), 3);
+  assert.equal(width(0.1), 1);
+  assert.equal(width(null), null);
+});
+
+test('signal rows validate kind, verdict and basis; a ride defaults to basis ride', () => {
+  const now = new Date('2026-12-20T15:00:00Z');
+  assert.equal(row({ kind: 'ride', verdict: 'mixed' }, 2, now).basis, 'ride');
+  assert.equal(row({ kind: 'ride', verdict: 'mixed' }, 2, now).id, 's-3');
+  assert.throws(() => row({ kind: 'rating' }, 0), /verdict/);
+  assert.throws(() => row({ kind: 'vibe' }, 0), /kind/);
+  assert.equal(row({ resolve: 's-1', by: 'abc' }, 4, now).kind, 'resolve');
+});
+
+test('the owner ledger is refused inside the repo', () => {
+  assert.equal(outsideRepo(new URL('../metrics', import.meta.url).pathname), false);
+  assert.equal(outsideRepo('/tmp/loop-private'), true);
+});
+
+test('the repo state produces a lap without throwing', () => {
+  const l = lap(state({ scores: scores([['a1', 'live-01', 1, 6]]) }), 0.6);
+  assert.equal(l.width, 5);
+  assert.ok(Array.isArray(l.queue));
+});

@@ -1,0 +1,34 @@
+# 0010 One learning loop, a ratcheting bar, owner signals kept private
+
+- Status: accepted
+- Date: 2026-12-19
+
+## Context
+By day one the repo had many feedback parts (blind riders, held-out bank,
+eyes-off, pixel riders, replay, CI metrics, idea intake, retro) but no step
+that weighed them together, no home for the owner's reactions, a fixed bar,
+and rounds that stopped being logged (`metrics/rounds.jsonl` had 1 of 4).
+The owner is likely the only real tester, so his signal is scarce.
+
+## Decision
+One loop of eight stations (`docs/loop.md`), run as laps by the `loop`
+skill. The decide step is a script, `tools/loop/next.mjs` (`npm run loop`),
+with a fixed priority rule: unguarded incidents, open severity 4-3, owner
+reactions not yet answered, bar gaps, then owner and our ideas by rank.
+Severity lives in an append-only `metrics/findings.jsonl`. The bar is a
+ladder in `metrics/bar.json`; a rung is reached when it holds two rounds
+running and is never lowered except by a new ADR. Owner signals live in
+the project folder (`tools/loop/signal.mjs` refuses a path inside the repo)
+and are weighted by basis: on the bike 3, tried 2, from shots 1, unseen 0.5.
+
+## Options weighed
+- An agent judges priority fresh each lap: costs tokens, drifts, can't be audited.
+- Severity only in GitHub issue comments: unreadable offline and in tests.
+- Owner ratings in the repo: they can carry his words about his riding; public.
+- A fixed bar edited by hand: easy to lower quietly; no rising standard.
+
+## Consequences
+The queue is the same for every session and testable. Any session without
+the project folder sees no owner signals (the card says so). An empty
+findings ledger reads as unknown severity, not zero, so the bar can't be met
+by not logging. Findings text must stay generic (no real-account numbers).

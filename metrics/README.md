@@ -10,6 +10,8 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `ci.jsonl` | `node tools/metrics/pull.mjs` | one settled run of test-and-deploy on main |
 | `rounds.jsonl` | `node tools/metrics/rounds.mjs` | one UX round from `docs/ux-scores.csv` |
 | `variants.jsonl` | the agent that tried it, by hand | one variant of a change, tried or shipped |
+| `findings.jsonl` | whoever reads a round's misses, by hand | one usability finding, or a later status change to it |
+| `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),
@@ -44,3 +46,10 @@ of tried to shipped, per phase, shows whether we explore enough.
 One line per time main went red or the live site broke:
 `{"at": ISO start, "until": ISO end, "kind": "red-main" | "live-broken", "minutes": number, "sha": commit, "cause": "short", "caught_by": "ci" | "smoke" | "drill" | "person", "guard": "what now stops it"}`.
 Agents read it before planning; every incident needs a guard.
+
+## findings.jsonl
+`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit", "sha": commit seen at, "status": "open" | "fixed" | "verified" | "wontfix", "note": "short"}`.
+Status changes append a row with the same id (latest row wins; `fixed` adds
+the sha, `verified` means blind riders passed it after the fix). No numbers
+from the owner's real account. `tools/loop/next.mjs` counts open severity
+from here; an empty file reads as unknown, not zero.

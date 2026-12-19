@@ -22,6 +22,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Workflows | `.claude/skills/*/SKILL.md` | on demand |
 | Roles | `.claude/agents/` builder, blind-rider, judge | when spawned |
 | Kit self-measure | `node .claude/kit-check.mjs` | by retro |
+| The loop that runs all of this | `docs/loop.md`, skill `loop`, `npm run loop` | each lap |
 | Ideas and their fate | `docs/ideas.md` | by idea-intake |
 | Reverse-engineered references | `docs/absorb/` | by absorb |
 | Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
