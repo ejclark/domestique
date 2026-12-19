@@ -348,10 +348,10 @@ export class Workout {
   choose(i, timedOut = false, byLegs = false) {
     const offer = this.offer;
     if (!offer || !this.plan) return;
-    const { key, effort, label } = offer.options[i];
+    const { key, effort } = offer.options[i];
     const step = this.plan.current()?.kind;
     this.clearOffer();
-    if (!timedOut) this.bump(effort, label);
+    if (!timedOut) this.bump(effort, choiceWords(key, step));
     buzz('tap');
     if (key === 'extend') {
       this.plan.extend(60);
@@ -409,11 +409,25 @@ const WHY = { strong: 'after a strong interval', weak: 'after a missed interval'
  * @param {'up'|'down'|'flat'} dir
  * @param {number} delta whole percent from the plan as written
  * @param {string|null|undefined} why the last nudge's kind
- * @param {string|null} [label] the choice's button label, named so the rider can place it
+ * @param {string|null} [label] what the rider did, from choiceWords, so they can place it
  */
 export function planNote(dir, delta, why, label = null) {
   if (dir === 'flat' || !delta) return '';
-  const picked = (why === 'harder' || why === 'easier') && label ? `after you picked "${label}"` : WHY[why];
+  const picked = (why === 'harder' || why === 'easier') && label ? label : WHY[why];
   const reason = picked ? ` ${picked}` : '';
   return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
+}
+
+/**
+ * A choice said as what the rider did, so the plan note can be placed
+ * ("after you cut a rest short"), not a button label out of context.
+ * @param {string} key the option's key: extend, end or keep
+ * @param {string|undefined} kind the step it was offered in
+ */
+export function choiceWords(key, kind) {
+  const work = kind !== 'rest';
+  if (key === 'extend') return work ? 'after you added time to an interval' : 'after you took more rest';
+  if (key === 'end') return work ? 'after you ended an interval early' : 'after you cut a rest short';
+  if (key === 'keep') return work ? 'after you pushed on' : 'after you kept resting';
+  return null;
 }
