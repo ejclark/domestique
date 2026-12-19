@@ -80,7 +80,8 @@ export function bandLine(a, b, { bow = 3, faint = false } = {}) {
     const t = i / 10;
     return add(add(mul(a, (1 - t) ** 2), mul(mid, 2 * t * (1 - t))), mul(b, t * t));
   });
-  return [{ k: 'line', pts, w: 4, c: faint ? 'far' : 'kit' }];
+  // a navy edge parts the band from the leg it runs past
+  return [...(faint ? [] : [{ k: 'line', pts, w: 7, c: 'bg' }]), { k: 'line', pts, w: 4, c: faint ? 'far' : 'kit' }];
 }
 
 /** The band's middle flat under the shoes (x0..x1), on the floor. */
@@ -181,4 +182,23 @@ export function gripInset(x, y, grip, label) {
 export function curlHand(deg, { shoulder = [101, 50], upperDeg = 4 } = {}) {
   const elbow = add(shoulder, [28 * Math.sin((upperDeg * Math.PI) / 180), 28 * Math.cos((upperDeg * Math.PI) / 180)]);
   return add(elbow, [27 * Math.cos((deg * Math.PI) / 180), 27 * Math.sin((deg * Math.PI) / 180)]);
+}
+
+/**
+ * A small front-view panel (top-left at x, y): both feet on the middle of
+ * the band, an end rising to each hand. label is the cyan words under it.
+ */
+export function bandInset(x, y, label) {
+  const cx = x + 39;
+  const P = [{ k: 'rect', x, y, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  for (const s of [-1, 1]) {
+    P.push({ k: 'cap', a: [cx + s * 8, y + 22], b: [cx + s * 8, y + 42], w: 7, c: 'body' }); // shin
+    P.push({ k: 'cap', a: [cx + s * 8, y + 44], b: [cx + s * 13, y + 44], w: 5, c: 'body' }); // shoe
+    P.push(...bandLine([cx + s * 6, y + 47], [cx + s * 27, y + 20], { bow: s * 4 }));
+    P.push({ k: 'circle', at: [cx + s * 27, y + 19], r: 4, c: 'body' }); // hand
+  }
+  P.push({ k: 'line', pts: [[cx - 12, y + 47.5], [cx + 12, y + 47.5]], w: 3, c: 'kit' });
+  P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [cx, y + 58], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
 }

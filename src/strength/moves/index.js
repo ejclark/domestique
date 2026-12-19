@@ -4,12 +4,15 @@
  * docs/strength-moves.md) and add its line here; on a rebase conflict keep
  * both lines. Look moves up by lift id with technique.js moveFor().
  */
+export { default as bandCurl } from './band-curl.js';
 export { default as csRow } from './cs-row.js';
 export { default as curl } from './curl.js';
 export { default as dbHipThrust } from './db-hip-thrust.js';
 export { default as dbBench } from './db-bench.js';
+export { default as ezCurl } from './ez-curl.js';
 export { default as ezFloorPress } from './ez-floor-press.js';
 export { default as ezRdl } from './ez-rdl.js';
+export { default as ezReverseCurl } from './ez-reverse-curl.js';
 export { default as floorPress } from './floor-press.js';
 export { default as hammerCurl } from './hammer-curl.js';
 export { default as ezHipThrust } from './ez-hip-thrust.js';
