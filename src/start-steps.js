@@ -18,6 +18,7 @@
  */
 
 import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
+import { hrPlanNote } from './instructions.js';
 import { plannedLoad, ENGINE } from './zone-style.js';
 import { POWER_ZONES } from './zones.js';
 import { ownNumbers } from './preflight.js';
@@ -121,19 +122,21 @@ function renderCards() {
 export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }) {
   const guess = own[mode] ? '' : ' (a starting guess)';
   const by = mode === 'hr' ? `coached by heart rate, max ${maxHr} bpm${guess}` : `coached by power, FTP ${ftp} W${guess}`;
+  // by heart rate, a plan of short intervals says it goes by feel (H3; instructions.js hrPlanNote)
+  const hrNote = mode === 'hr' && hrPlanNote(plan) ? ` · ${hrPlanNote(plan)}` : '';
   // Simulate plays a cut-down version (plan.js quickSteps), so say so:
   // "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
   if (sim && plan.steps.length) {
     const quick = quickSteps(plan.steps);
     const reps = quick.filter((s) => s.kind === 'work').length;
-    return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}`;
+    return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}${hrNote}`;
   }
   // Steady's blurb says "an effort you set": say which, and where to change it
   // (the effort bar's −1% and +1%), so the rider isn't left guessing
   const holds = !plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0
     ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}: set it in Settings, Band, before you start; \u22121% and +1% change it as you ride`
     : '';
-  return `${plan.name} · ${cardLen(plan.steps)} · ${by}${holds}`;
+  return `${plan.name} · ${cardLen(plan.steps)} · ${by}${holds}${hrNote}`;
 }
 
 /** "76 to 90%" for a power zone (its top edge belongs to the next zone). */

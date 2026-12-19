@@ -14,7 +14,8 @@
  * yours and amber when it doesn't (lime means on target, amber act now);
  * the same summary in words ("Sam 1 zone harder") goes to screen readers.
  * A line of text for it cost the dial room on a phone (persona audit). A rider whose
- * packets stop arriving dims and reads "signal lost".
+ * packets stop arriving dims and reads "signal lost · your ride carries on":
+ * only their link dropped, so nobody stops for it (held-out ho-05).
  *
  * renderDuo runs once a second from renderLab (lab.js) and rebuilds only
  * when a row's text changes.
@@ -41,7 +42,7 @@ export function rowHtml(r, yourZone = -1) {
   return `<div class="duo-r" data-you="${r.you}" data-stale="${r.stale}">`
     + `<span class="duo-n"><i aria-hidden="true"></i>${esc(r.name)}</span>`
     + (r.stale
-      ? '<span class="duo-lost">signal lost</span>'
+      ? '<span class="duo-lost">signal lost \u00b7 your ride carries on</span>'
       : `<span><b>${esc(r.pct)}</b><em${match}>${esc(z)}</em>${small(r.watts)}</span>`
         + `<span><b>${esc(r.hr)}</b>${small(r.bpm)}</span>`
         + (r.you ? '<span></span>' : `<span><b>${esc(r.rpm)}</b><small>rpm</small></span>`))

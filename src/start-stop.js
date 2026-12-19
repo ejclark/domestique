@@ -7,6 +7,14 @@
 export const HOLD_MS = 900;
 
 /**
+ * The button's words while riding: stopping keeps the ride (Past rides), so
+ * it says so (held-out ho-13: only the Past rides hint did). A practice ride
+ * isn't saved, so it doesn't promise it.
+ * @param {boolean} practice a demo or practice ride
+ */
+export const stopLabel = (practice) => (practice ? 'Hold to stop' : 'Hold to stop & save');
+
+/**
  * @param {HTMLButtonElement} btn
  * @param {{isRiding: () => boolean, onStart: () => void, onStop: () => void}} handlers
  */

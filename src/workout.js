@@ -30,6 +30,9 @@ import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
 import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
+import { effortWords, hrPlanNote } from './instructions.js';
+
+export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ride-coach:plan';
@@ -44,6 +47,63 @@ export const mins = (ms) => {
   const m = Math.round(sec / 60);
   return `${m} minute${m === 1 ? '' : 's'}`;
 };
+
+/**
+ * Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart
+ * Rate; coach.js), so by heart rate a work step is said as how it should
+ * feel (Coggan's perceived exertion, instructions.js effortWords) with the
+ * band's top as the ceiling, and a rest gives heart rate that window to come
+ * down instead of a ceiling it can't meet yet (H3: "Ease under 137 beats"
+ * was said 30 s after 171).
+ */
+const LAG_WINDOW = 'within 2 minutes';
+const feelSaid = (step) => effortWords(step).replace('\u2013', ' to ');
+
+/** A rest's own line. @param {'hr'|'power'} mode @param {number} hi the rest's ceiling */
+export const restLine = (mode, hi) => (mode === 'hr' ? `Rest. Spin easy; heart rate drops under ${hi} ${LAG_WINDOW}.` : `Rest. Ease under ${hi} watts.`);
+
+/**
+ * The "Go." line as an interval starts (after a heads-up), or a rest's line.
+ * @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi
+ */
+export function goLine(step, mode, lo, hi) {
+  if (step.kind === 'rest') return restLine(mode, hi);
+  const feel = mode === 'hr' ? feelSaid(step) : '';
+  if (feel) return `Go. Feel ${feel}, heart rate up to ${hi} beats.`;
+  return `Go. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
+}
+
+/**
+ * The heads-up's "then ..." for the next step: what to do, not only the numbers.
+ * "then" ties the action to the change, so nobody eases off 10 s early (round 4 check);
+ * a rest has a ceiling, not a band (live-04, live-07), and by heart rate just "spin easy".
+ */
+export function headsUpRange(next, mode, lo, hi) {
+  const unit = mode === 'hr' ? 'beats' : 'watts';
+  if (next.kind === 'rest') return mode === 'hr' ? 'then spin easy' : `then ease under ${hi} ${unit}`;
+  const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
+  if (feel) return `then build to feel ${feel}`;
+  return `then ${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
+}
+
+/**
+ * The workout's last line reports what was done, never praises (H3: "Nice
+ * work" at 31% in band). By power, how many finished intervals hit their
+ * band (story.js stepVerdict); by heart rate, how many were ridden, since
+ * heart rate lags too much to grade an interval.
+ * @param {{mode: 'hr'|'power', checks: {watts: number, band: [number, number]}[], ridden?: number, reps: number}} s
+ */
+export function doneLine({ mode, checks, ridden = checks.length, reps }) {
+  const close = ' Ride easy as long as you like.';
+  const of = (n) => (n < reps ? `, of ${reps} planned` : '');
+  if (mode === 'power' && checks.length) {
+    const n = checks.length;
+    const ok = checks.filter((c) => stepVerdict('work', c.watts, c.band) === 'ok').length;
+    return `Workout done: ${ok === n ? `all ${n}` : `${ok} of ${n}`} interval${n === 1 ? '' : 's'} on target${of(n)}.${close}`;
+  }
+  if (!ridden) return `Workout done.${close}`;
+  return `Workout done: ${ridden === reps ? `all ${ridden}` : `${ridden} of ${reps}`} interval${reps === 1 ? '' : 's'} ridden.${close}`;
+}
 
 export class Workout {
   /**
@@ -162,6 +222,12 @@ export class Workout {
     return out;
   }
 
+  /** The workout's closing report (doneLine), from the intervals finished. */
+  doneText() {
+    const ridden = this.plan.steps.filter((st, i) => st.kind === 'work' && (this.plan.done || i < this.plan.idx)).length;
+    return doneLine({ mode: this.coach.mode, checks: this.intervalChecks(this.coach.anchors.power), ridden, reps: this.plan.reps() });
+  }
+
   /** The ride ended: put the rider's own band back. */
   stop() {
     if (this.coach) this.restoreBand(Date.now());
@@ -206,7 +272,7 @@ export class Workout {
     this.onBand();
     this.offered = new Set();
     this.hotSince = null;
-    const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
+    const mode = this.coach.mode;
     const warned = this.warned;
     this.warned = false;
     this.lastTick = null;
@@ -214,12 +280,17 @@ export class Workout {
     if (warned) {
       // the heads-up said what's coming: now just the go
       this.tone('go');
-      const go = step.kind === 'work' ? `Go. ${lo} to ${hi} ${unit}.` : step.kind === 'rest' ? `Rest. Ease under ${hi} ${unit}.` : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${unit}.`;
+      const go = step.kind === 'work' || step.kind === 'rest' ? goLine(step, mode, lo, hi) : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
       this.sayStep(now, `${lead}${go}${gained}`);
       return;
     }
-    const what = this.coach.mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
-    this.sayStep(now, `${lead}${stepName(step, this.plan.reps())}. ${mins(step.ms)} at ${what}.${gained}`);
+    const name = stepName(step, this.plan.reps());
+    // by heart rate an interval is said by feel with its ceiling, a rest with heart rate's window to come down (H3)
+    const feel = mode === 'hr' && step.kind === 'work' ? feelSaid(step) : '';
+    if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}, heart rate up to ${hi} beats.${gained}`);
+    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${mins(step.ms)}. Spin easy; heart rate drops under ${hi} ${LAG_WINDOW}.${gained}`);
+    const what = mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
+    this.sayStep(now, `${lead}${name}. ${mins(step.ms)} at ${what}.${gained}`);
   }
 
   /**
@@ -292,7 +363,7 @@ export class Workout {
       this.finishStep(prev);
       if (this.plan.done && !wasDone) {
         buzz('done');
-        this.say('Workout done. Nice work. Ride easy as long as you like.');
+        this.say(this.doneText());
       }
       else this.enterStep(now);
     }
@@ -329,11 +400,7 @@ export class Workout {
       const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
       const lift = next.kind === 'work' && next.lift === undefined ? { ...next, lift: this.level.level } : next;
       const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
-      const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
-      // Say what to do, not only the numbers: ease off into a rest, build into an interval
-      // "then" ties the action to the change, so nobody eases off 10 s early (round 4 check)
-      // a rest has a ceiling, not a band: the same "under 110" the panel and the corrections say (live-04, live-07)
-      const range = next.kind === 'rest' ? `then ease under ${hi} ${unit}` : `then ${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
+      const range = headsUpRange(lift, this.coach.mode, lo, hi);
       this.tone('heads');
       buzz('heads');
       this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
@@ -491,7 +558,7 @@ export class Workout {
       this.finishStep(prev);
       if (this.plan.done) {
         buzz('done');
-        this.say('Workout done.');
+        this.say(this.doneText());
       }
       else {
         this.warned = byLegs; // the choice was the heads-up: a short go line

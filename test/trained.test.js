@@ -21,7 +21,8 @@ test('trained: the most time measured in each level\u2019s efforts wins; an even
   assert.equal(lvl({ 3: 1200, 4: 300 }), 4); // 2 blocks of threshold beat 1.7 VO2 efforts
   assert.equal(lvl({ 3: 1200, 4: 400 }), 5); // 2.2 VO2 efforts beat 2 threshold blocks
   assert.equal(lvl({ 3: 1200, 4: 360 }), 5); // a tie: the harder one
-  assert.equal(lvl({ 4: 180, 5: 30 }), 6);
+  assert.equal(lvl({ 4: 180, 5: 30 }), 5); // less Z6 than Z5: the top of a VO2 effort, not anaerobic work (ho-14)
+  assert.equal(lvl({ 4: 30, 5: 30 }), 6);
 });
 
 test('trained: without enough hard time, the steadier of tempo and endurance with 10 minutes or more', () => {

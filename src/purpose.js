@@ -152,7 +152,13 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
     const close = near.length ? `, ${near.length} ${new Set(near).size === 1 ? NEAR[near[0]] : 'just off'}` : '';
     const f = n >= 2 ? fade(checks[0].watts, checks[n - 1].watts) : null;
     const head = ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target${close}`;
-    const tail = n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last';
+    // went out too hard (held-out ho-14: 238, 212, 187 W on 212–240): the fix is pacing, so say how,
+    // from the band's own bottom (the plan's Coggan level 5 floor, plan.js)
+    // the first in its band's top quarter or over it, the last under its band
+    const top = (c) => c.band[1] - (c.band[1] - c.band[0]) / 4;
+    const pace = n >= 2 && checks[0].watts >= top(checks[0]) && checks[n - 1].watts < checks[n - 1].band[0]
+      ? `; start the first near ${checks[0].band[0]} W so the last can hold it` : '';
+    const tail = (n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last') + pace;
     let growth = '';
     if (lastRun) {
       const d = lastRun.avgDiff;

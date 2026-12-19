@@ -19,9 +19,9 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton } from './start-stop.js';
+import { startStopButton, stopLabel } from './start-stop.js';
 import { roll } from './fx.js';
-import { watchItems, showSpotlight, lossLine } from './spotlight.js';
+import { watchItems, showSpotlight, lossLine, fallbackTarget, recentWatts } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
@@ -64,6 +64,8 @@ const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({ report: (type, detail) => note(type, detail), onHealth: (h) => health.set('voice', h) });
 const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
+let lostW = null; // power of the minute before the coached sensor went quiet
+let lostFallback = null; // what to ride to while it's gone
 const power3s = new RollingAvg(3000);
 const left10s = new RollingAvg(10000); // left pedal share, smoothed
 let rrSinceSample = []; // RR intervals (ms) from the chest strap, for HRV
@@ -148,7 +150,7 @@ const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
  * feature that shows something adds itself here and reads only the state.
  */
 const surfaces = new Surfaces()
-  .add('step card', (s) => renderInstructions(coach, s.plan))
+  .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
   .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes }))
@@ -158,7 +160,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done) }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw());
 
@@ -170,11 +172,15 @@ function tick() {
   const now = Date.now();
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
   const planned = Boolean(workout.plan && !workout.plan.done);
+  // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
+  const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW });
   for (const { kind, change } of sensors.watch.check(now)) {
-    const l = lossLine(kind, change, { mode: coach.mode, planned });
+    if (kind === coach.mode && change === 'lost') lostW = recentWatts(log.data.samples, sensors.watch.lastAt[kind]);
+    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind) });
     note(`${kind}-signal-${change}`);
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
+  lostFallback = sensors.watch.lostKinds().includes(coach.mode) ? fallbackOf(coach.mode) : null;
   log.sample(now, { ...live, rr: rrSinceSample, ...(coach.paused ? { held: true } : {}) });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
@@ -420,7 +426,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   $('lap').textContent = 'Lap';
   riding = true;
   document.body.dataset.riding = 'true';
-  $('start').textContent = 'Hold to stop';
+  $('start').textContent = stopLabel(demo); // stopping saves a real ride (ho-13)
   $('start').dataset.riding = true;
   $('resume').hidden = true;
   $('summary').hidden = true;
