@@ -289,6 +289,15 @@ export function zoneBar(m, secs) {
   return `<div class="sm-bar" role="img" aria-label="${m === 'power' ? 'power' : 'heart rate'} time in zones">${segs}</div>`;
 }
 
+/** With no power zones to name what it trained, where heart rate spent most of the ride. @param {{heart: number[]}} s */
+function hrMost(s) {
+  const h = s.heart ?? [];
+  const total = h.reduce((a, b) => a + b, 0);
+  if (!total || s.power?.some(Boolean)) return '';
+  const i = h.indexOf(Math.max(...h));
+  return `<p class="sm-trained">Heart rate mostly Z${i + 1}: ${Math.round(h[i] / 60)} of ${Math.round(total / 60)} min.</p>`;
+}
+
 /** Trust problems that a rider should see before the numbers (trust.js kinds). */
 const TRUST_PROBLEMS = ['lthr', 'ftp', 'gap-hr', 'gap-power', 'spike'];
 
@@ -311,7 +320,7 @@ export function summaryParts(s) {
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${s.relative.ratio.toFixed(1)} times your daily average · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
   const head = `<p class="sm-head">${s.effort ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
-  const trained = s.trained ? `<p class="sm-trained">Trained: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : '';
+  const trained = s.trained ? `<p class="sm-trained">Trained: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : hrMost(s);
   // how the work went: the efforts on a free ride, last time on a workout ridden before
   let went = '';
   if (s.lastRun) {

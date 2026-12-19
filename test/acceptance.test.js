@@ -726,6 +726,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const html = summaryHtml(strap);
   assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>load \d+ from heart rate · 60:00 moving<\/span>/);
   assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
+  assert.match(html, /<p class="sm-trained">Heart rate mostly Z\d: 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
   // under 20 minutes there is too little to call it
   assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
   // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
