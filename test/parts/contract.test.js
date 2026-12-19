@@ -179,3 +179,20 @@ test('one vocabulary: the coach bar, the trace pill, the zone rows and the gauge
   const { readFileSync } = await import('node:fs');
   for (const f of ['src/panels.js', 'src/trace.js', 'src/zone-bars.js']) assert.doesNotMatch(readFileSync(f, 'utf8'), /Under your band|Over your band|In your band'/, f);
 });
+
+test('the ride story uses the parts chip: filled only when an interval asks for action, quiet when on target; missed words get their own row', async () => {
+  const { StepLog, storyRows, storyHtml } = await import('../../src/story.js');
+  const { Plan } = await import('../../src/plan.js');
+  const plan = new Plan([{ kind: 'work', sec: 60, rep: 1 }, { kind: 'rest', sec: 60, rep: 1 }, { kind: 'work', sec: 60, rep: 2 }]);
+  const log = new StepLog();
+  for (let i = 0; i < 60; i++) log.add(0, { watts: 230, hr: 160 }, [212, 240], 'work', i * 1000); plan.advance();
+  for (let i = 0; i < 60; i++) log.add(1, { watts: 100, hr: 140 }, [0, 110], 'rest', i * 1000); plan.advance();
+  for (let i = 0; i < 60; i++) log.add(2, { watts: 190, hr: 170 }, [212, 240], 'work', i * 1000);
+  const html = storyHtml(storyRows(plan, log, 200, 190, null), 200, 190);
+  assert.match(html, /class="sy-chip pt-state pt-chip" data-v="ok" data-state="on" data-weight="quiet"/);
+  assert.match(html, /data-v="under" data-state="under" data-final/);
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('story.css', 'utf8');
+  assert.match(css, /"detail detail" "miss miss"/);
+  assert.match(css, /\.sy-detail\.sy-miss \{ grid-area: miss; \}/);
+});

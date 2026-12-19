@@ -36,6 +36,9 @@ const HI = 1.4; // and at the right
  * @param {[number, number]} band target range, same unit
  * @returns {'ok'|'low'|'high'|'under'|'over'|'hot'|null}
  */
+/** A verdict as a parts chip state (parts.css .pt-chip): one chip style on every screen. */
+const CHIP_STATE = { ok: 'on', under: 'under', over: 'over', hot: 'over' };
+
 export function stepVerdict(kind, avg, [lo, hi]) {
   if (avg === null || !Number.isFinite(avg)) return null;
   if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : avg > hi ? 'high' : 'ok';
@@ -305,7 +308,7 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
-    const chip = r.verdict ? `<span class="sy-chip" data-v="${r.verdict}" data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : '';
+    const chip = r.verdict ? `<span class="sy-chip pt-state pt-chip" data-v="${r.verdict}" data-state="${CHIP_STATE[r.verdict] ?? 'none'}"${r.verdict === 'ok' ? ' data-weight="quiet"' : ''} data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : ''; // the parts chip (parts.css)
     if (r.state === 'next') {
       return `<li class="sy-row" data-state="next" data-kind="${r.kind}"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
         + `<span class="sy-target">target ${target}</span></li>`;

@@ -165,3 +165,5 @@
 .pt-ready { margin-top: 8px; }
 .pt-why { margin: 8px 0 0; color: var(--text); line-height: 1.45; }
 .pt-cue { font: 800 15px var(--font-num); color: var(--warn); }
+/* A quiet chip for lists, where only the state that asks for action should be filled */
+.pt-chip[data-weight="quiet"] { background: transparent; color: var(--ok); border: 1.5px solid currentColor; }
