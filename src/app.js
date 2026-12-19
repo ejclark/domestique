@@ -122,7 +122,8 @@ const inBandPct = () =>
  * A research thread is checking this rule; tighten or drop it on its findings.
  */
 function driftCue() {
-  if (workout.plan) return null;
+  // coaching waits (Eric, Dec 19: we're still finding the format that tells the ride's story), so this tip lives in Lab
+  if (workout.plan || document.body.dataset.labDrift !== 'on') return null;
   const snap = stats.snapshot();
   return snap.movingMs >= 20 * 60 * 1000 ? stats.drift() : null;
 }
