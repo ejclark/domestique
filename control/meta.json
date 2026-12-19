@@ -1,6 +1,6 @@
 {
-  "before": "9641149de7d712b78367bfe18f58be6c3f31b591",
-  "after": "9641149de7d712b78367bfe18f58be6c3f31b591",
+  "before": "470219146df46ad42a1121e884e2ab0fb790536d",
+  "after": "470219146df46ad42a1121e884e2ab0fb790536d",
   "paths": 0,
   "kinds": {
     "visual": true,
@@ -13,11 +13,19 @@
     "night"
   ],
   "ms": {
-    "screens": 43290,
-    "voice": 43783,
-    "total": 44021
+    "voice": 41230,
+    "screens": 51193,
+    "total": 51285
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -76,16 +84,11 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": true,
-      "changed": 599,
-      "strong": 317,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 891,
-        "y0": 1315,
-        "x1": 926,
-        "y1": 1343
-      }
+      "box": null
     },
     {
       "screen": "stopped",
@@ -117,34 +120,39 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 1510435,
+      "strong": 604909,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 14,
+        "x1": 1045,
+        "y1": 4595
+      }
     },
     {
       "screen": "settings",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 1690425,
+      "strong": 586028,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 14,
+        "x1": 1045,
+        "y1": 4595
+      }
     },
     {
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 46,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 781,
-        "y0": 711,
-        "x1": 790,
-        "y1": 766
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -159,90 +167,89 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6163,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 81,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
     },
     {
       "screen": "demo-warmup",
       "theme": "night",
-      "kept": true,
-      "changed": 90952,
-      "strong": 43378,
+      "kept": false,
+      "changed": 6021,
+      "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 105,
-        "y0": 86,
-        "x1": 1015,
-        "y1": 1402
+        "x0": 81,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
       }
     },
     {
       "screen": "demo-effort",
       "theme": "day",
-      "kept": true,
-      "changed": 16889,
-      "strong": 10601,
+      "kept": false,
+      "changed": 6667,
+      "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 66,
-        "y0": 86,
-        "x1": 1012,
-        "y1": 1503
+        "x0": 85,
+        "y0": 95,
+        "x1": 1014,
+        "y1": 2292
       }
     },
     {
       "screen": "demo-effort",
       "theme": "night",
-      "kept": true,
-      "changed": 16891,
-      "strong": 10441,
+      "kept": false,
+      "changed": 6579,
+      "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 66,
-        "y0": 86,
-        "x1": 1012,
-        "y1": 1503
+        "x0": 85,
+        "y0": 95,
+        "x1": 1014,
+        "y1": 2292
       }
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6807,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 85,
+        "y0": 95,
+        "x1": 1014,
+        "y1": 2292
+      }
     },
     {
       "screen": "demo-end",
       "theme": "night",
-      "kept": true,
-      "changed": 386722,
-      "strong": 195177,
+      "kept": false,
+      "changed": 6716,
+      "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 31,
-        "y0": 86,
-        "x1": 1049,
-        "y1": 2003
+        "x0": 85,
+        "y0": 95,
+        "x1": 1014,
+        "y1": 2292
       }
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "kept": [
-    "stopped-day:changed",
-    "demo-warmup-night:changed",
-    "demo-effort-day:changed",
-    "demo-effort-night:changed",
-    "demo-end-night:changed"
+    "settings-day:changed",
+    "settings-night:changed"
   ]
 }
