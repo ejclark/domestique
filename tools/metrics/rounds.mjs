@@ -24,12 +24,15 @@ export function roundsFromCsv(csv) {
   const groups = new Map();
   for (const line of lines) {
     const r = Object.fromEntries(line.split(',').map((v, i) => [cols[i], v]));
-    const key = `${r.date}|${r.commit}|${r.method}`;
+    // Held-out rows (task ids ho-*) are their own round, so a tuned-bank
+    // score never hides a held-out one; tuned rounds keep the 3-part key.
+    const held = String(r.task || '').startsWith('ho-');
+    const key = `${r.date}|${r.commit}|${r.method}${held ? '|heldout' : ''}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
   return [...groups].map(([key, rs]) => {
-    const [date, commit, method] = key.split('|');
+    const [date, commit, method, held] = key.split('|');
     const by_persona = {};
     for (const r of rs) {
       const p = (by_persona[r.persona] ??= { n: 0, pass: 0 });
@@ -38,7 +41,7 @@ export function roundsFromCsv(csv) {
     }
     const eases = rs.map((r) => Number(r.ease)).filter((n) => n > 0);
     const pass = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
-    return { round: key, date, commit, method, tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, by_persona, source: 'docs/ux-scores.csv' };
+    return { round: key, date, commit, method, bank: held ? 'heldout' : 'tuned', tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, by_persona, source: 'docs/ux-scores.csv' };
   });
 }
 

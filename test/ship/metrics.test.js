@@ -58,6 +58,17 @@ test('roundsFromCsv folds score rows into one round with pass rate per persona',
   assert.deepEqual(r[0].by_persona, { new: { n: 2, pass: 1 }, owner: { n: 1, pass: 1 } });
 });
 
+test('roundsFromCsv keeps held-out rows (ho-*) as their own round', () => {
+  const r = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,live-01,new,1,7,blind\nd,c,ho-01,new,0,2,blind\n');
+  assert.equal(r.length, 2);
+  const tuned = r.find((x) => x.bank === 'tuned');
+  const held = r.find((x) => x.bank === 'heldout');
+  assert.equal(tuned.round, 'd|c|blind');
+  assert.equal(held.round, 'd|c|blind|heldout');
+  assert.equal(held.pass_rate, 0);
+  assert.equal(tuned.seq_mean, 7);
+});
+
 test('every metrics line is one JSON object with its key fields', () => {
   for (const [file, key] of [['ci.jsonl', 'run_id'], ['rounds.jsonl', 'round']]) {
     const lines = readFileSync(new URL(`../../metrics/${file}`, import.meta.url), 'utf8').split('\n').filter(Boolean);
