@@ -1,24 +1,21 @@
 {
-  "before": "ea90aef63be772ab85042854429f57872dcaa7ed",
-  "after": "544b5ea4bb434382a9de52bae106a06f835b3ac2",
-  "paths": 6,
+  "before": "aa83e1c30751e3cba22240cdda4dc793a2c41440",
+  "after": "6b8421116adaaacf7891bfbd061f0bea2791b9d6",
+  "paths": 3,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-scores.csv",
-      "metrics/loops.jsonl",
-      "test/acceptance/strength.test.js",
-      "test/strength/program.test.js"
+      "test/strength/moves-pulls.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 15684,
-    "total": 15837
+    "screens": 19468,
+    "total": 19580
   },
   "skipped": [],
   "screens": [
@@ -111,20 +108,14 @@
     {
       "screen": "demo-end",
       "theme": "day",
-      "kept": true,
-      "changed": 366642,
-      "strong": 193750,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 31,
-        "y0": 86,
-        "x1": 1049,
-        "y1": 2003
-      }
+      "box": null
     }
   ],
   "kept": [
-    "stopped-day:changed",
-    "demo-end-day:changed"
+    "stopped-day:changed"
   ]
 }

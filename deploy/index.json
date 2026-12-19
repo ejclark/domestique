@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6b84211",
+    "at": "2026-12-19T23:53:39.250Z",
+    "run": "50556106740",
+    "note": "Draw the dumbbell RDL in full; make the EZ RDL the harder step. Look at screens: stopped."
+  },
+  {
     "sha": "aa83e1c",
     "at": "2026-12-19T23:52:35.225Z",
     "run": "50556004102",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:00:54.936Z",
     "run": "50551049949",
     "note": "Log the UX research review of 75d0cb4 and its open re-test (P-211). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "544b5ea",
-    "at": "2026-12-19T23:00:19.608Z",
-    "run": "50550955248",
-    "note": "Day C rows with one arm, not the EZ bar; log strength round 5 (0.62). Look at screens: stopped, demo-end."
   }
 ]
