@@ -96,3 +96,9 @@ The first blind prompts pointed at images named `arc-over.png`; caught before an
 
 ## No record isn't proof of a default (Dec 19, W6, F-16)
 The summary called 200 W "the app's starting value, not yours" whenever Settings held no date for it, and a fold below said "set in Settings". The owner had set 200 W himself; a value typed before dates were kept, or typed equal to the default, leaves no stamp either. Rule: a claim about who set a value needs a record that proves it; with none, say what is known ("no date recorded; the app also starts at 200 W") and claim neither, and state each setting a number rests on once, in one place.
+
+## A fix the eval renderer never drew (Dec 19, F-1/F-2/F-3)
+09f96e9 wired sensor-loss fallbacks and the near-max line into app.js, and its unit tests passed, but the blind-rider screen builder (tools/ux-eval/screens.mjs) called watchItems and renderInstructions without the new inputs, so riders at ae29dcb still saw "All clear" and "follow power". The replay harness didn't speak the spotlight either. Rule: a new input to a surface goes into every caller (app.js, screens.mjs, tools/replay) in the same push, and the acceptance test asserts on the rendered prompt (liveScreen), not only on the pure function.
+
+## A simulated heart that lives near max (Dec 19)
+The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a 153 W steady ride reads 179 and a threshold block 189 on a 190 max (threshold 173). Once near max started to overrule the band, two frozen keys moved (live-06, live-12). Rule: before trusting a simulated screen for a heart-rate rule, check the rider's heart rate against the profile's threshold heart rate at that power; a fix to the model belongs to the replay owner and re-keys tasks, so it is its own push.

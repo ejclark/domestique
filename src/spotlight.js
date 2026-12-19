@@ -14,80 +14,108 @@
  */
 
 import { flash } from './fx.js';
-import { bandOf, targetOf } from './plan.js';
-import { effortWords } from './instructions.js';
+import { bandOf } from './plan.js';
+import { feelCue, HR_SHORT_SEC } from './instructions.js';
+import { hotHeart, hotLine, effortKind } from './heart-guard.js';
+
+export { nearMaxBpm } from './heart-guard.js';
 
 const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
 const CADENCE = { low: 70, high: 115 };
 const PEDALING_W = 40;
 
-const NAME = { power: { short: 'Power', long: 'Power meter' }, hr: { short: 'Heart rate', long: 'Heart rate' }, speed: { short: 'Speed sensor', long: 'Speed sensor' } };
+const NAME = { power: { short: 'Power', signal: 'power' }, hr: { short: 'Heart rate', signal: 'heart rate' }, speed: { short: 'Speed sensor', signal: 'speed' } };
 const TILE = { power: 'tile-watts', hr: 'tile-hr', speed: 'tile-mph' };
+
+/** What the rider rides by, in words. */
+const BY = { power: 'power', hr: 'heart rate', feel: 'feel' };
 
 /**
  * What the rider rides to while the coached sensor is gone (held-out ho-08:
- * strap silent, the screen still said "Hold 145-160 bpm"). Power if it is
- * reading: a workout step's own power target (plan.js), or on a steady ride
- * the power of the minute before the strap went quiet, the power that held
- * heart rate where it was. Otherwise effort by feel, with the step's
- * perceived exertion when it has one (Coggan, instructions.js effortWords).
- * A power ride that loses power falls back to feel: heart rate can't steer
- * short efforts (TrainerRoad: 90-120 s to answer an effort).
- * @param {{mode: 'hr'|'power', kind: string, step?: object|null, ftp: number, powerOk?: boolean, recentW?: number|null}} s
- *   kind: the sensor lost; powerOk: a power reading is coming in
- * @returns {{by: 'power'|'feel', screen: string, say: string}|null} null when the lost sensor isn't the coached one
+ * strap silent, the screen still said "Hold 145-160 bpm"; ho-09: power
+ * silent mid-interval, the heart-rate row still said "follow power").
+ * Heart-rate ride: power if it is reading, a workout step's own power
+ * target (plan.js), or on a steady ride the power of the minute before the
+ * strap went quiet, the power that held heart rate where it was. Power
+ * ride: heart rate on a steady effort of 4 minutes or more (the heart rate
+ * of the minute before power went quiet), since heart rate settles in 3 to
+ * 4 minutes (sources.js hr-at-power) but takes 90-120 s to answer a short
+ * effort (TrainerRoad). Otherwise effort by feel: the step's perceived
+ * exertion out of 10 (instructions.js feelCue), a rest "spin easy",
+ * a free ride "same effort as before".
+ * @param {{mode: 'hr'|'power', kind: string, step?: object|null, ftp: number, powerOk?: boolean, recentW?: number|null,
+ *   hrOk?: boolean, recentHr?: number|null, anchors?: object|null}} s kind: the sensor lost; powerOk/hrOk: that sensor is
+ *   reading; anchors: max and threshold heart rate, so a heart rate near max is never the one to hold (heart-guard.js)
+ * @returns {{by: 'power'|'hr'|'feel', detail: string, screen: string, say: string}|null}
+ *   null when the lost sensor isn't the coached one; detail is the short target ("about 128 W")
  */
-export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null }) {
+export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }) {
   if (kind !== mode || kind === 'speed') return null;
+  const verb = mode === 'power' ? 'keep the effort by' : 'ride by';
+  const make = (by, detail, said) => ({ by, detail, screen: `${verb} ${BY[by]}, ${detail}`, say: `${verb[0].toUpperCase()}${verb.slice(1)} ${BY[by]} now: ${said}` });
   if (mode === 'hr' && powerOk) {
     if (step && ftp > 0) {
       const [lo, hi] = bandOf(step, 'power', ftp);
-      if (step.kind === 'rest') return { by: 'power', screen: `ride under ${hi} W`, say: `Ride under ${hi} watts` };
-      return { by: 'power', screen: `ride ${lo}\u2013${hi} W`, say: `Ride ${lo} to ${hi} watts` };
+      if (step.kind === 'rest') return make('power', `under ${hi} W`, `under ${hi} watts`);
+      return make('power', `${lo}\u2013${hi} W`, `${lo} to ${hi} watts`);
     }
     if (Number.isFinite(recentW) && recentW > 0) {
       const w = Math.round(recentW);
-      return { by: 'power', screen: `ride about ${w} W`, say: `Ride about ${w} watts` };
+      return make('power', `about ${w} W`, `about ${w} watts`);
     }
   }
-  const feel = step?.kind === 'work' ? effortWords(step) : '';
-  if (feel) return { by: 'feel', screen: `feel ${feel}`, say: `Ride by feel, ${feel.replace('\u2013', ' to ')}` };
-  return { by: 'feel', screen: 'ride by feel', say: 'Ride by feel' };
+  const long = !step || step.kind !== 'work' || step.sec >= HR_SHORT_SEC;
+  const cool = !hotHeart({ hr: recentHr, anchors }); // a heart rate near max is no target to hold
+  if (mode === 'power' && hrOk && Number.isFinite(recentHr) && recentHr > 0 && cool && effortKind(step) === 'steady' && long) {
+    const b = Math.round(recentHr);
+    return make('hr', `about ${b} bpm`, `about ${b} beats`);
+  }
+  if (step?.kind === 'rest' || step?.kind === 'cooldown') return make('feel', 'spin easy', 'spin easy');
+  const feel = step ? feelCue(step) : '';
+  if (feel) return make('feel', feel, feel.replace('\u2013', ' to ').replace(' of 10 (10 = all out)', ' out of 10, where 10 is all out'));
+  return make('feel', 'same effort as before', 'the same effort as the last few minutes');
 }
 
 /**
- * Average power over the minute up to a moment (the strap's last reading),
- * from the ride log's 1 Hz samples; null with no power in it.
- * @param {{t: number, watts?: number|null}[]} samples
+ * Average of one reading over the minute up to a moment (the sensor's last
+ * reading), from the ride log's 1 Hz samples; null with none in it.
+ * @param {{t: number}[]} samples
  * @param {number} until ms
  * @param {number} [ms]
+ * @param {'watts'|'hr'} [field]
  */
-export function recentWatts(samples, until, ms = 60000) {
+export function recentAvg(samples, until, ms = 60000, field = 'watts') {
   let sum = 0;
   let n = 0;
   for (let i = (samples?.length ?? 0) - 1; i >= 0; i--) {
     const s = samples[i];
     if (s.t > until) continue;
     if (s.t < until - ms) break;
-    if (Number.isFinite(s.watts)) {
-      sum += s.watts;
+    if (Number.isFinite(s[field]) && s[field] > 0) {
+      sum += s[field];
       n += 1;
     }
   }
   return n ? sum / n : null;
 }
 
+/** Average power over the minute up to a moment; null with no power in it. @see recentAvg */
+export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, until, ms, 'watts');
+
 /**
  * What to show and say when a sensor goes quiet or comes back, and what the
  * coach falls back to. Losing the coached sensor stops the band cues (the
  * coach can't judge a band it can't read; coach.js zoneOf(null)), while a
  * workout's steps still change on time, and the rider gets something to ride
- * to (fallbackTarget); losing the other sensor leaves the coaching as it was.
+ * to (fallbackTarget); losing the other sensor leaves the coaching as it
+ * was, and one plain line says so (held-out ho-10). "Signal" is the word
+ * the rider already meets for a partner's lost link (duo-ui.js).
  * Speed falls back to the estimate from power (app.js).
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change
  * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>}} s
- * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad'}}
+ * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
+ *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
 export function lossLine(kind, change, { mode, planned, fallback = null }) {
   const n = NAME[kind];
@@ -98,71 +126,49 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
   }
   if (kind === 'speed') return { screen: 'Speed sensor lost: speed estimated from power', say: null, kind: 'warn', tone: 'warn' };
   if (coached) {
-    const f = fallback ?? { screen: 'ride by feel', say: 'Ride by feel' };
+    const f = fallback ?? fallbackTarget({ mode, kind, ftp: 0 });
     return {
-      screen: `${n.short} lost: ${f.screen}${planned ? ', steps still on time' : ''}`,
-      say: `${n.long} lost. ${planned ? `Steps still change on time; ${f.say[0].toLowerCase()}${f.say.slice(1)}` : f.say} until it's back.`,
+      screen: `No ${n.signal} signal: ${f.screen}`,
+      say: `${n.short} signal lost. ${f.say}.${planned ? ' Steps still change on time.' : ''}`,
       kind: 'step',
-      tone: 'bad',
+      tone: 'warn', // amber: act now (brand), not the red of "over your band"
+      act: true,
     };
   }
   const other = mode === 'hr' ? 'Heart rate' : 'Power';
-  return { screen: `${n.short} lost: ${other.toLowerCase()} coaching carries on`, say: `${n.long} lost. ${other} coaching carries on.`, kind: 'warn', tone: 'warn' };
+  return { screen: `No ${n.signal} signal: ${other.toLowerCase()} still leads, ride on`, say: `${n.short} signal lost. ${other} still leads; ride on.`, kind: 'warn', tone: 'warn' };
 }
-
-/**
- * Heart rate a steady effort shouldn't reach (held-out ho-11: 186, 98% of
- * max, read "All clear" on a steady power ride). Garmin's zone 5 starts at
- * 90% of max and is "unsustainable for long period of time" (sources.js
- * hr-zones); with a threshold heart rate set, it must also be past Friel's
- * zone 5a (100-102% of threshold, sources.js friel-hr-zones), above the
- * effort you can hold for an hour (threshold-hour), so a steady ride at
- * threshold (Eric's 173-175 on 173) isn't flagged.
- * @param {{hr?: number, lthr?: number}} anchors
- * @returns {number|null} bpm, or null with no max set
- */
-export function nearMaxBpm(anchors) {
-  const max = anchors?.hr;
-  if (!(max > 0)) return null;
-  return Math.max(0.9 * max, anchors.lthr > 0 ? 1.02 * anchors.lthr : 0);
-}
-
-/**
- * Is the step a steady effort (no plan, or a work block under Coggan's
- * level 5, 106% of FTP: tempo, sweet spot, threshold)? A VO2 interval is
- * meant to reach zone 5, and a rest or cool-down follows a hard effort
- * whose heart rate is still coming down, so neither counts.
- * @param {object|null} step
- */
-const steadyStep = (step) => !step || (step.kind === 'work' && targetOf(step, 'power')[0] < 1.06);
 
 /**
  * What to watch right now, most important first. A lost sensor comes first:
  * a band the coach can't read must never read "All clear".
  * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string,
- *   lost?: string[], planned?: boolean}} s
- * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string}[]}
+ *   lost?: string[], planned?: boolean, anchors?: object|null, step?: object|null, fallback?: ReturnType<typeof fallbackTarget>}} s
+ *   anchors: max, threshold heart rate and FTP; step: the workout step now (null on a free ride)
+ * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[]}
+ *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
 export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null }) {
   const items = [];
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
     const l = lossLine(kind, 'lost', { mode, planned, fallback: kind === mode ? fallback : null });
-    items.push({ key: `lost-${kind}`, target: TILE[kind], tone: l.tone, text: l.screen });
+    items.push({ key: `lost-${kind}`, target: TILE[kind], tone: l.tone, text: l.screen, ...(l.act ? { act: true } : {}) });
   }
   const active = phase !== 'stopped' && phase !== 'ramping';
-  const limit = nearMaxBpm(anchors);
-  if (active && limit && live.hr > 0 && live.hr >= limit && steadyStep(step)) {
-    // whatever is coached: a power band held while heart rate sits near max is no "All clear"
-    const hr = Math.round(live.hr);
-    const max = Math.round(anchors.hr);
-    items.push({ key: 'near-max', target: 'tile-hr', tone: 'bad', text: `Heart rate ${hr}, ${hr > max ? 'over' : 'near'} your max ${max}: ease off` });
+  // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, expected in a
+  // hard interval, coming down in a rest; never "All clear"
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort: effortKind(step) }) : null;
+  if (hot) {
+    const h = hotLine(hot);
+    items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true } : {}) });
   }
   if (active && zone === 'settling') {
     // heart rate following a new target: the rider has done their part
     items.push({ key: 'band', target: 'tile-hr', tone: 'calm', text: 'Heart rate catching up to the new target' });
   }
-  if (active && (zone === 'below' || zone === 'above')) {
+  // "under your band" under a heart rate near max on a steady effort would ask for more: the ease-off line stands alone
+  if (active && (zone === 'below' || zone === 'above') && !(hot?.kind === 'ease' && mode === 'power' && zone === 'below')) {
     items.push({
       key: 'band',
       target: mode === 'hr' ? 'tile-hr' : 'tile-watts',
@@ -198,11 +204,9 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
  * @returns {string|null}
  */
 export function spokenFor(item, live, snap) {
-  if (item.key === 'near-max') {
-    // the action first; drink: heart rate rises in step with dehydration (Montain and Coyle 1992, sources.js heat-thirst)
-    const m = /^Heart rate (\d+), (over|near) your max (\d+)/.exec(item.text);
-    return m ? `Heart rate ${m[1]}, ${m[2]} your max of ${m[3]}. Ease off and drink.` : null;
-  }
+  // heart-guard.js hotLine, the action first; a calm one (a hard interval, a rest) stays on screen only: the
+  // voice is busy with the steps there, and nothing needs doing
+  if (item.key === 'near-max') return item.act ? item.say ?? null : null;
   if (item.key === 'drift') {
     // say it plainly, with the likely cause and the fix: heart rate control drives the rest (Eric, Dec 19)
     const pct = snap?.driftPct;
@@ -223,10 +227,48 @@ export function spokenFor(item, live, snap) {
 }
 
 const SAY_AGAIN_MS = 180000;
+/** A line the voice held back is tried again after this: a warning needs 8 s since the last line (director.js). */
+const RETRY_MS = 10000;
+
+/**
+ * Say what the spotlight has this second: each item when it first appears
+ * (not again for a few minutes), and an act-now line near max again every
+ * few minutes while it stands, so an hour near max isn't one line at minute
+ * one (held-out ho-11). An act-now line goes as a warning, so a routine
+ * line doesn't hold it back, and counts as said only once it was spoken
+ * (LESSONS: commit state only after the side effect succeeds), so a dropped
+ * one is tried again 10 s later.
+ * @param {ReturnType<typeof watchItems>} items
+ * @param {{shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>}} mem updated here
+ * @param {number} t ms
+ * @param {object|null} live
+ * @param {object|null} snap
+ * @param {(words: string, kind: 'warn'|'info') => boolean} say true when it was spoken
+ * @returns {string[]} the words spoken
+ */
+export function spotlightSpeech(items, mem, t, live, snap, say) {
+  const out = [];
+  for (const i of items) {
+    const again = t - (mem.saidAt[i.key] ?? -Infinity) >= SAY_AGAIN_MS;
+    const repeat = i.key === 'near-max' && i.act;
+    if (!again || (mem.shown.has(i.key) && !repeat) || t - (mem.triedAt[i.key] ?? -Infinity) < RETRY_MS) continue;
+    const words = spokenFor(i, live, snap);
+    if (words) mem.triedAt[i.key] = t;
+    if (words && say(words, i.act ? 'warn' : 'info')) {
+      out.push(words);
+      mem.saidAt[i.key] = t;
+    }
+  }
+  mem.shown = new Set(items.filter((i) => !i.act || mem.saidAt[i.key] !== undefined).map((i) => i.key));
+  return out;
+}
+
+/** A fresh memory for spotlightSpeech. */
+export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {} });
+
 let lit = [];
 let lastTop = null;
-let shown = new Set();
-const saidAt = {};
+const mem = speechMemory();
 
 /**
  * Light the targets and fill the watch line. The top item pulses when it
@@ -239,16 +281,7 @@ const saidAt = {};
  */
 export function showSpotlight(items, coachSpoke = false, idle = 'All clear', voice = null, now = {}) {
   const $ = (id) => document.getElementById(id);
-  const t = Date.now();
-  for (const i of items) {
-    if (shown.has(i.key) || t - (saidAt[i.key] ?? -Infinity) < SAY_AGAIN_MS) continue;
-    const words = spokenFor(i, now.live, now.snap);
-    if (words && voice) {
-      voice.say(words, 'info');
-      saidAt[i.key] = t;
-    }
-  }
-  shown = new Set(items.map((i) => i.key));
+  spotlightSpeech(items, mem, Date.now(), now.live, now.snap, (words, kind) => Boolean(voice?.say(words, kind)));
   for (const id of lit) {
     const el = $(id);
     if (el && !items.some((i) => i.target === id)) delete el.dataset.spot;
@@ -262,6 +295,7 @@ export function showSpotlight(items, coachSpoke = false, idle = 'All clear', voi
   if (!watch) return;
   const top = items[0];
   watch.dataset.tone = top ? top.tone : 'ok';
+  watch.dataset.act = String(Boolean(top?.act));
   const text = top ? top.text + (items.length > 1 ? `  +${items.length - 1}` : '') : idle || 'All clear';
   const wt = $('watch-text');
   if (wt && wt.textContent !== text) wt.textContent = text;

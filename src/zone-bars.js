@@ -24,6 +24,8 @@ const NAME = { power: 'POWER', hr: 'HEART RATE' };
 // Off its guide, the uncoached row points back to the coached metric: bare "below guide" on heart rate read
 // as "raise it", the way round 11's testers read the heading arrow (W2 round 3).
 const FOLLOW = { power: 'power', hr: 'HR' };
+/** What a lost sensor's fallback rides by, in the row's few words (spotlight.js fallbackTarget). */
+const BY = { power: 'power', hr: 'heart rate', feel: 'feel' };
 /** Where each zone bar starts and ends, as a share of its anchor. */
 const ENDS = { power: [0, 2], hr: [0.5, 1.05] };
 const f1 = (n) => n.toFixed(1);
@@ -85,8 +87,11 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
  *   band: {power?: number[], hr?: number[]}, lead: 'power'|'hr', hrHeading?: number|null,
  *   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null}} d
  *   leftMs: time left in the workout step, for the coached row's countdown words
+ * @param {string[]} [d.lost] sensors gone quiet (sensors.js SensorWatch)
+ * @param {{by: 'power'|'hr'|'feel', detail: string}|null} [d.fallback] what to ride by while the coached sensor is lost
+ * @param {{kind: 'ease'|'spike'|'easing'}|null} [d.hot] heart rate near max (heart-guard.js hotHeart)
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -94,7 +99,9 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // one zone on screen (round 5 B): the other row is a number and a plain word, no bar, so it sits
   // closer, under a full-width slot kept for the drift line (kept empty, so rows never jump)
   const rows = { [order[0]]: 8, [order[1]]: 150 };
-  const drifting = live.hr != null && driftLine(drift) != null;
+  // drift is heart rate against power: stale the moment either sensor is lost (ho-08)
+  const drifting = live.hr != null && !lost.includes('hr') && !lost.includes('power') && driftLine(drift) != null;
+  const leadLost = lost.includes(lead) && (lead === 'power' ? live.watts : live.hr) == null;
   for (const m of order) {
     const top = rows[m];
     const v = m === 'power' ? live.watts : live.hr;
@@ -108,7 +115,18 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${m === 'power' ? 'W' : 'bpm'}</text>`);
     const tx = 172;
     // a sensor that never reported says so in words: "--" over an empty bar read as broken (W2 round 1)
-    if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} reading</text>`);
+    // a sensor that was reading and went quiet says "signal", the word a partner's lost link uses (duo-ui.js)
+    const gone = v == null && lost.includes(m);
+    if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} ${gone ? 'signal' : 'reading'}</text>`);
+    // the coached sensor gone: what to ride by now in its place, never its old target (held-out ho-08, ho-09)
+    if (gone && m === lead) {
+      const f = fallback ?? { by: 'feel', detail: 'same effort as before' };
+      const verb = lead === 'power' ? 'keep it by' : 'ride by';
+      const word = `${verb} ${BY[f.by]}`;
+      parts.push(`<text class="tr-mean" data-m="${m}" data-fallback="true" x="${tx}" y="${top + 36}" font-size="14.5">${f.detail}</text>`);
+      parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="true" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
+    }
     // in a step's last seconds the coached row's meaning line gives way to what's next, in the plan's
     // cyan: the dashed box alone didn't say what it was or when (W2 round 2)
     const upcoming = m === lead && next?.[m] ? next[m] : null;
@@ -138,16 +156,33 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     // instruction (the voice says "on hold" too; an arrow here contradicted it, live-11), and the
     // guide row has nothing to follow
     if (held && m === lead) parts.push(`<text class="tr-next" data-m="${m}" data-hold="true" x="${tx}" y="${top + 60}" font-size="17">On hold \u00B7 roll to resume</text>`);
-    const dir = held ? null : direction(v, band[m]);
-    if (dir) {
+    const dir = held || leadLost ? null : direction(v, band[m]);
+    // the coached sensor gone and this row is what to ride by now: say so, never "follow" a number that's gone
+    if (leadLost && m !== lead && v != null && fallback?.by === m) {
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="fallback" data-coached="false" x="${tx}" y="${top + 60}" font-size="17">ride by ${BY[m]} now</text>`);
+    }
+    // heart rate near max speaks on its row even with no guide to judge it by (a free ride, a short step)
+    const hotRow = Boolean(hot && m === 'hr' && v != null && !held && !leadLost);
+    if (dir || hotRow) {
       const coached = m === lead;
       const b = band[m];
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
-      const word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: `below guide \u00B7 follow ${FOLLOW[lead]}`, down: `above guide \u00B7 follow ${FOLLOW[lead]}`, ok: 'in guide' }[dir];
+      let word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: `below guide \u00B7 follow ${FOLLOW[lead]}`, down: `above guide \u00B7 follow ${FOLLOW[lead]}`, ok: 'in guide' }[dir];
+      // heart rate near max (heart-guard.js): on a steady effort an ease-off line, never "follow power" over
+      // a power row asking for more (F-21); in a hard interval it's expected and power keeps coaching
+      let act = coached && dir !== 'ok';
+      if (hotRow && (hot.kind === 'ease' || !coached)) {
+        word = { ease: coached ? '\u25BC near max \u00B7 ease off' : 'near max \u00B7 ease off', spike: 'normal in hard efforts', easing: 'let it come down' }[hot.kind] ?? word;
+        act = hot.kind === 'ease';
+      }
+      if (hot?.kind === 'ease' && m === 'power' && coached && dir !== 'down') {
+        word = 'ease off \u00B7 HR near max';
+        act = true;
+      }
       // the coached action in a filled amber pill: a shape of its own, so amber isn't read as zone 4 (round 11)
-      if (coached && dir !== 'ok') parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
-      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
+      if (act && word) parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
+      if (word) parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="${coached}"${hot && (hotRow || word.startsWith('ease off')) ? ` data-hot="${hot.kind}"` : ''} x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
     }
     // the zone bar, on the coached row only: equal-width zones, the one you're in lit
     if (m !== lead) continue;
@@ -158,7 +193,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (v == null) parts.push(`<rect class="zb-bar-empty" data-m="${m}" x="${X0}" y="${by}" width="${X1 - X0}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''}${v == null ? ' data-empty="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<text class="zb-key"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
-    if (band[m]) {
+    if (band[m] && !(v == null && lost.includes(m))) {
       const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
       const c = X0 + barPos(m, band[m][1], anchor) * (X1 - X0);
       parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${by - 5} L${f1(a)},${by + bh + 5} M${f1(c)},${by - 5} L${f1(c)},${by + bh + 5} M${f1(a)},${by - 5} L${f1(c)},${by - 5} M${f1(a)},${by + bh + 5} L${f1(c)},${by + bh + 5}"/>`);

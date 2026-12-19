@@ -38,8 +38,22 @@ export function effortWords(step) {
   return i < 0 ? '' : `${POWER_RPE[i]} of 10`;
 }
 
+/**
+ * How a work step should feel when there's nothing to ride by but feel (a
+ * lost sensor, spotlight.js fallbackTarget): its perceived exertion with
+ * the scale's top named, so a rider who has never used it can place it,
+ * "6–7 of 10 (10 = all out)".
+ * @param {object|null|undefined} step
+ */
+export function feelCue(step) {
+  if (!step) return '';
+  const [lo, hi] = targetOf(step, 'power');
+  const i = zoneIndex((lo + hi) / 2, 1, POWER_ZONES);
+  return i < 0 ? '' : `${POWER_RPE[i]} of 10 (10 = all out)`;
+}
+
 /** Intervals shorter than this spend half or more of their time with heart rate still catching up (2 x 120 s; TrainerRoad, Power vs Heart Rate). */
-const HR_SHORT_SEC = 240;
+export const HR_SHORT_SEC = 240;
 
 /**
  * Where the rider picks a plan, by heart rate: a plan of short intervals
@@ -79,14 +93,49 @@ export function doLine(kind, mode, low, high, step) {
 }
 
 /**
- * The panel's do line while the coached sensor is lost: the fallback the
- * spotlight and voice give (spotlight.js fallbackTarget), so a stale
- * "Hold 145–160 bpm" never stays up over a strap that's gone (ho-08).
- * @param {{screen: string}} fallback
+ * The panel's do line while the coached sensor is lost: what to ride by
+ * now, the same fallback the watch line and voice give (spotlight.js
+ * fallbackTarget), short enough for the big one-line do line (styles.css
+ * .plan-do: nowrap, about 22 characters on a phone), so a stale "Hold
+ * 145–160 bpm" never stays up over a strap that's gone (ho-08):
+ * "By power: about 128 W", "By feel: 6–7 of 10", "By heart rate: 165 bpm".
+ * @param {{by: 'power'|'hr'|'feel', detail: string}|null} fallback
  */
 export function lostDoLine(fallback) {
-  const t = fallback?.screen ?? 'ride by feel';
-  return `${t[0].toUpperCase()}${t.slice(1)}`;
+  if (!fallback?.by) return 'By feel: same effort';
+  if (fallback.by === 'hr') return `By heart rate: ${fallback.detail.replace(/^about /, '')}`;
+  if (fallback.by === 'power') return `By power: ${fallback.detail}`;
+  const d = fallback.detail.replace(/ \(.*\)$/, '');
+  return `By feel: ${d === 'same effort as before' ? 'same effort' : d}`;
+}
+
+/**
+ * The panel's do line with heart rate near max on a steady effort
+ * (heart-guard.js): the plan's band gives way to easing off, so the panel
+ * never says "Hold 190–210 W" over a row that says ease off (F-21). Short
+ * for the one-line do line; the watch line and the heart-rate row give the number.
+ * @param {{kind: string, hr: number}|null|undefined} hot
+ * @returns {string|null}
+ */
+export function hotDoLine(hot) {
+  return hot?.kind === 'ease' ? 'Ease off: HR near max' : null;
+}
+
+/**
+ * The next line while the coached sensor is lost, in what the rider rides by
+ * now: watts when power is the fallback, else the step's feel, so no stale
+ * bpm (or watts) target sits under the fallback (ho-08).
+ * "Rest · 3 min under 110 W", "Interval 2 of 5 · 3 min, feel 6–7 of 10", "Rest · 3 min, spin easy".
+ * @param {object|null} step the next step (with ms)
+ * @param {number} reps
+ * @param {{by: string}} lost the fallback
+ * @param {number} ftp
+ */
+export function nextLostLine(step, reps, lost, ftp) {
+  if (!step) return 'Finish';
+  if (lost.by === 'power') return nextLine(step, reps, 'power', ftp, 0);
+  const feel = step.kind === 'rest' || step.kind === 'cooldown' ? 'spin easy' : effortWords(step) ? `feel ${effortWords(step)}` : '';
+  return `${stepName(step, reps)} · ${span(step.ms)}${feel ? `, ${feel}` : ''}`;
 }
 
 /** A step's target as the panel says it: a band, or for a rest its ceiling, "under 140 W" (the voice says the same). */
@@ -158,7 +207,7 @@ export function renderInstructions(coach, plan, lost = null) {
     panel.dataset.kind = plan?.done ? 'done' : 'steady';
     panel.dataset.soon = 'false';
     set('plan-step', plan?.done ? 'Workout done' : 'Steady ride');
-    set('plan-do', lost && !plan?.done ? lostDoLine(lost) : doLine('steady', coach.mode, coach.low, coach.high));
+    set('plan-do', lost && !plan?.done ? lostDoLine(lost) : hotDoLine(coach.hot) ?? doLine('steady', coach.mode, coach.low, coach.high));
     set('plan-left', '');
     set('plan-next', plan?.done ? 'Ride easy as long as you like' : '');
     panel.style.setProperty('--p', '0');
@@ -170,9 +219,9 @@ export function renderInstructions(coach, plan, lost = null) {
   panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
-  set('plan-do', lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step));
+  set('plan-do', lost ? lostDoLine(lost) : hotDoLine(coach.hot) ?? doLine(step.kind, coach.mode, coach.low, coach.high, step));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
-  set('plan-next', nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
+  set('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
   panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
 }

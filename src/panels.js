@@ -122,6 +122,8 @@ export function renderCoachBar(coach, zone, phase, riding) {
   if (riding) {
     if (phase === 'stopped') state = 'On hold, stopped';
     else if (phase === 'ramping') state = 'Easing back in';
+    // heart rate near max on a steady effort (heart-guard.js): never "In your band" (held-out ho-11)
+    else if (coach.hot?.kind === 'ease') state = 'Heart rate near max: ease off';
     else state = { in: 'In your band', below: 'Under your band', above: 'Over your band', settling: 'Heart rate catching up' }[zone] ?? 'Waiting for a reading';
   }
   $('coach-state').textContent = state;

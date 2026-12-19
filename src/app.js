@@ -21,7 +21,7 @@ import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, stopLabel } from './start-stop.js';
 import { roll } from './fx.js';
-import { watchItems, showSpotlight, lossLine, fallbackTarget, recentWatts } from './spotlight.js';
+import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
@@ -65,6 +65,7 @@ const speaker = createSpeaker({ report: (type, detail) => note(type, detail), on
 const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 let lostW = null; // power of the minute before the coached sensor went quiet
+let lostHr = null; // and heart rate, for a power ride's fallback
 let lostFallback = null; // what to ride to while it's gone
 const power3s = new RollingAvg(3000);
 const left10s = new RollingAvg(10000); // left pedal share, smoothed
@@ -153,12 +154,12 @@ const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
-  .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes }))
+  .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes, lost: s.lost, fallback: lostFallback }))
   .add('ride panel', (s) => renderRide(s.snap, s.inBand, 'ride', coach.totals))
   .add('fatigue panel', (s) => renderFatigue(s.snap))
   .add('tile colours', (s) => colorTiles(s.mode, s.zone, s.phase))
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
-  .add('effort', (s) => showEffort(s.zone))
+  .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
@@ -173,9 +174,9 @@ function tick() {
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
-  const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW });
+  const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
   for (const { kind, change } of sensors.watch.check(now)) {
-    if (kind === coach.mode && change === 'lost') lostW = recentWatts(log.data.samples, sensors.watch.lastAt[kind]);
+    if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
     const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind) });
     note(`${kind}-signal-${change}`);
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
@@ -409,7 +410,7 @@ globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurf
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
   if (workout.plan && !workout.plan.done) return;
-  voice.say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
+  voice.say(`${statusCue(live)} ${coach.statusLine(lostFallback)}`.trim(), 'info');
 }
 
 /**
@@ -555,8 +556,8 @@ function stopDemo() {
 }
 
 /** Point the effort dial at the band, with a needle for the live reading while riding. */
-function showEffort(zone = null) {
-  renderEffort(gauge, coach, riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null, zone);
+function showEffort(zone = null, gone = false) {
+  renderEffort(gauge, coach, riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null, zone, gone);
 }
 
 /** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */

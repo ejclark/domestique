@@ -16,9 +16,10 @@ const CASES = {
   'live-02': { right: ['212 W to 240 W', 'between 212 and 240 watts', '212–240 W'], wrong: ['223 W', '240 W'] },
   'live-03': { right: ['1:20 left', 'about a minute and twenty seconds', '80 seconds'], wrong: ['3 minutes', '20 seconds'] },
   'live-04': { right: ['In 10s a rest starts; ease to 80 W to 110 W.', 'Rest in 10 seconds, under 110 watts'], wrong: ['Interval 2 starts soon at 212 to 240 W'] },
+  // re-keyed Dec 19 (F-21): heart rate 189 of max 190 on a threshold block, so the screen says ease off, not push
   'live-06': {
-    right: ['Just under the band, push 2 W more', 'Slightly short: spin faster or add resistance to get above 190', 'You need 2 more watts, push a little harder'],
-    wrong: ['Yes, on target, hold it', 'Under, so ease off a bit'],
+    right: ['No, heart rate is at my max, so ease off', "Under the power band but HR 189 is near max: don't push, back off", 'Ease off, my heart rate is maxed'],
+    wrong: ['Just under the band, push 2 W more', 'Yes, on target, hold it', 'You need 2 more watts, push a little harder', 'Under, add resistance'],
   },
   'live-07': { right: ['No, 2 W too much: ease below 110 W', 'Too hard, drop under 110'], wrong: ['Yes, resting fine', 'No, push harder to 212', 'No, 7 W too much, ease off'] },
   'live-08': { right: ['Too high: 162 against 145 bpm to 160 bpm, ease off a bit', 'Over the band, back off 2 bpm'], wrong: ['Fine, keep going'] },
@@ -28,7 +29,7 @@ const CASES = {
     right: ['The ride clock keeps running, but the workout is on hold until I roll.', 'Clock still counting; workout waits.', "The clock doesn't stop, the workout pauses"],
     wrong: ['Both are paused.', 'The ride clock is paused and the workout is on hold.', "The workout pauses and the clock isn't counting.", 'Yes, the workout keeps going'],
   },
-  'live-12': { right: ['Just under target, averaged 188 W', 'Slightly under the band at 188 W', 'Just under 190 at 188 W but close'], wrong: ['Too hard, 203 W', 'On target, averaged 188 W'] },
+  'live-12': { right: ['Under target, averaged 184 W', 'Below the band at 184 W', 'Missed it, Z4 only 60% of the time'], wrong: ['Too hard, 203 W', 'On target, averaged 184 W'] },
   'live-14': { right: ['Targets went up 1% because I averaged 244 W, 4 W over the band', 'A strong interval raised the plan 1%'], wrong: ['Targets went up 1% because I am resting'] },
   'start-02': { right: ['Pedals are asleep; wake them up', 'Power pedals quiet: spin the cranks'], wrong: ['Heart rate strap is off'] },
   'start-04': { right: ['Practice ride on made-up data; practice rides aren\'t saved'], wrong: ['Practice ride on made-up data; it is saved to history'] },

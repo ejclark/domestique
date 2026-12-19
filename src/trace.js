@@ -164,9 +164,10 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
+  if (lost.includes('hr') || lost.includes('power')) drift = null; // heart rate against power: stale once either is gone (ho-08)
   const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
     const box = textBox(x, y, size, str, anchor);
     (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(str), color, ...box });
@@ -200,17 +201,31 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     // coloured by state, and an arrow in the lane from your line to the corridor. Voice says the words.
     // stopped: the workout waits; say so where the instruction sits, in the plan's cyan (live-11)
     if (held && m === lead) parts.push(`<text class="tr-next" data-m="${m}" data-hold="true" x="${x}" y="99" font-size="17">On hold</text>`);
-    const dir = held ? null : direction(v, nowBand[m]);
-    if (dir && (m === 'power' || m === 'hr')) {
+    // the coached sensor gone: what to ride by now in the instruction's place, and no row "follows" it
+    // (held-out ho-08, ho-09; the watch line gives the whole sentence, zone-bars.js the Focus rows)
+    const leadLost = lost.includes(lead) && live[KEY[lead]] == null;
+    if (leadLost && (m === lead || (fallback?.by === m && v != null))) {
+      const short = { power: 'power', hr: 'HR', feel: 'feel' }[fallback?.by ?? 'feel'];
+      const word = m === lead ? `${lead === 'power' ? 'keep' : 'ride'} by ${short}` : 'use this now';
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="${m === lead}" x="${x}" y="99" font-size="17"><title>${m === lead ? `no ${NAME[m].toLowerCase()} signal, ${word}` : word}</title>${word}</text>`);
+    }
+    const dir = held || leadLost ? null : direction(v, nowBand[m]);
+    const hotHere = Boolean(hot && v != null && !held && !leadLost && ((m === 'hr' && (hot.kind === 'ease' || m !== lead)) || (m === 'power' && m === lead && hot.kind === 'ease' && dir !== 'down')));
+    if ((dir || hotHere) && (m === 'power' || m === 'hr')) {
       const coached = m === lead;
       const b = nowBand[m];
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
-      const word = coached
+      let word = coached
         ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir]
         : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
-      const said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
-      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
+      let said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
+      // heart rate near max (heart-guard.js): ease off on a steady effort, expected in a hard interval (F-21)
+      if (hotHere) {
+        word = m === 'power' ? 'ease off' : { ease: 'ease off', spike: 'normal now', easing: 'let it drop' }[hot.kind];
+        said = m === 'power' ? 'ease off, heart rate near max' : { ease: 'heart rate near max, ease off', spike: 'heart rate near max, normal in a hard interval', easing: 'heart rate near max, let it come down' }[hot.kind];
+      }
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir ?? 'none'}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
     }
   }
 
@@ -315,7 +330,7 @@ export class TraceView {
   /**
    * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
    */
-  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, lost = [], fallback = null }) {
     const ahead = bandsAhead({ plan, coach });
     // a redraw for the same second (switching views) adds no history
     if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
@@ -332,10 +347,10 @@ export class TraceView {
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen }).html;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null }).html;
       return;
     }
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null });
     this.el.innerHTML = svg;
   }
 }

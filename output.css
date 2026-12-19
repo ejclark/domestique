@@ -112,8 +112,10 @@ body[data-riding="true"][data-view="all"] .ride > .controls { order: 4; }
 body[data-riding="true"] #warn { display: none; }
 
 /* Focus: no watch words. A rider glances now and then and would miss them;
-   the lit tile shows where to look and the voice says what (spotlight.js). */
-body[data-riding="true"][data-view="focus"] .plan .watch { display: none; }
+   the lit tile shows where to look and the voice says what (spotlight.js).
+   Except an act-now line (amber: a coached sensor gone quiet, heart rate
+   near max on a steady effort): that one stays in view (held-out ho-08/09/11). */
+body[data-riding="true"][data-view="focus"] .plan .watch:not([data-act="true"]) { display: none; }
 
 /* The three pillars (pillars.js). Focus only: one row under the big dial,
    heart rate, power and cadence always in the same places, each with one

@@ -37,6 +37,7 @@
  */
 
 import { fixHint } from './fix.js';
+import { hotHeart } from './heart-guard.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -67,6 +68,10 @@ export class Coach {
   constructor({ mode = 'hr', low, high, opts = {} } = {}) {
     this.opts = { ...DEFAULTS, ...opts };
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
+    // what kind of effort this is, for a heart rate near max (heart-guard.js effortKind; workout.js sets it per step)
+    this.effort = 'steady';
+    this.hr = null;
+    this.hot = null; // heart rate near max this second (heart-guard.js hotHeart), whatever is coached
     this.setBand(mode, low ?? DEFAULT_BAND[mode][0], high ?? DEFAULT_BAND[mode][1]);
     this.reset();
   }
@@ -188,6 +193,8 @@ export class Coach {
     this.lastNow = now;
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;
+    this.hr = live.hr ?? null;
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effort });
     const cue = this.stepPhase(now, live) ?? null;
     const v = this.mode === 'hr' ? live.hr : live.watts;
     const zone = this.phase === 'stopped' ? null : this.zoneOf(v);
@@ -301,6 +308,12 @@ export class Coach {
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
     if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
+    // never "push" (nor "back in your band") with heart rate near max on a steady effort: the spotlight's
+    // ease-off line (spotlight.js) and the status line say what to do (F-21, held-out ho-11)
+    if (this.mode === 'power' && this.hot?.kind === 'ease' && zone !== 'above') {
+      this.outSince = null;
+      return null;
+    }
     // resting right: heart rate over the ceiling is still coming down, nothing to fix, so the out-of-band
     // clock starts over (as for settling) and a blip of power later waits its own 30 s
     const resting = zone === 'above' && this.ceilingOnly && this.resting();
@@ -354,14 +367,23 @@ export class Coach {
     return this.mode === 'hr' && Number.isFinite(this.watts) && ftp > 0 && this.watts / ftp < this.opts.restShare;
   }
 
-  /** @returns {string} short line for the periodic status cue */
-  statusLine() {
+  /**
+   * Short line for the periodic status cue. With the coached sensor lost it
+   * says what to ride by (spotlight.js fallbackTarget), and with heart rate
+   * near max on a steady effort it says ease off, never "in your band"
+   * (held-out ho-08, ho-11).
+   * @param {{say: string}|null} [lost] the fallback while the coached sensor is lost
+   * @returns {string}
+   */
+  statusLine(lost = null) {
     if (this.phase === 'stopped') return 'On hold.';
+    const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
+    if (lost?.say) return `No ${what.toLowerCase()} signal. ${lost.say}.`;
+    if (this.hot?.kind === 'ease') return `Heart rate ${this.hot.hr}, still ${this.hot.over ? 'over' : 'near'} your max. Ease off.`;
     const mins = Math.round(this.totals.inBandMs / 60000);
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
     // names what it judges: on a power ride "In your band" over a heart rate of 186 read as the heart rate (ho-11)
-    const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
     const where = nudged ? '' : ({ in: `${what} in your band`, below: `${what} under your band`, above: `${what} over your band` }[this.zone] ?? '');
     const time = mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : '';
     return [where && `${where}.`, time].filter(Boolean).join(' ');

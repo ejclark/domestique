@@ -30,7 +30,8 @@ test('ho-11: near-max heart rate on a steady ride surfaces plainly, power coache
   for (const [mode, zone] of [['power', 'in'], ['hr', 'above']]) {
     const items = watchItems({ live, snap, mode, zone, phase: 'rolling', anchors, step: null });
     assert.equal(items[0].key, 'near-max', mode);
-    assert.equal(items[0].tone, 'bad');
+    assert.equal(items[0].tone, 'warn'); // amber: act now (brand)
+    assert.equal(items[0].act, true);
     assert.match(items[0].text, /186/);
     assert.match(items[0].text, /max 190/);
     assert.match(items[0].text, /ease off/i);
@@ -42,18 +43,22 @@ test('ho-11: near-max heart rate on a steady ride surfaces plainly, power coache
 });
 
 // "My steady ride sits at 175 with threshold 173. Is that a warning?" Key: no, not above Friel's zone 5a (102% of threshold).
-// "Heart rate 186 in a VO2 interval?" Key: not a warning: a VO2 interval is meant to get there.
-test('ho-11: no near-max line at threshold on a steady ride, nor in a hard interval or a rest', () => {
+// "Heart rate 186 in a VO2 interval?" Key: not an ease-off: a VO2 interval is meant to get there, but it's
+// named calmly, never "All clear" (F-3); in a rest it says let it come down.
+test('ho-11: no near-max line at threshold on a steady ride; a calm line in a hard interval or a rest', () => {
   const at = (hr, step, a = anchors) => watchItems({ live: { hr, watts: 150, rpm: 88, leftPct: 50 }, snap, mode: 'power', zone: 'in', phase: 'rolling', anchors: a, step }).map((i) => i.key);
   assert.deepEqual(at(175, null), []);
   assert.deepEqual(at(176, null), []); // 101.7% of 173
   assert.deepEqual(at(177, null), ['near-max']); // 102.3% of 173
   assert.deepEqual(at(171, null, { hr: 190, power: 200 }), ['near-max']); // no threshold set: Garmin zone 5 from 90% of max
   assert.deepEqual(at(170, null, { hr: 190, power: 200 }), []);
-  assert.deepEqual(at(186, vo2Work()), []);
+  const calm = (hr, step) => watchItems({ live: { hr, watts: 150, rpm: 88, leftPct: 50 }, snap, mode: 'power', zone: 'in', phase: 'rolling', anchors, step }).map((i) => [i.key, i.tone, i.text]);
+  assert.deepEqual(calm(186, vo2Work()), [['near-max', 'calm', 'Heart rate 186, near your max 190: normal in a hard interval']]);
   const p = new Plan(PLANS.vo2.steps);
-  p.tick(600000 + 180000, true); // the rest after interval 1
-  assert.deepEqual(at(186, p.current()), []);
+  p.tick(600000, true);
+  p.tick(200000, true); // 20 s into the rest after interval 1
+  assert.equal(p.current().kind, 'rest');
+  assert.deepEqual(calm(186, p.current()), [['near-max', 'calm', 'Heart rate 186, near your max 190: spin easy and let it come down']]);
   const t = new Plan(PLANS.tempo.steps);
   t.tick(600000, true); // a 20 min tempo block is a steady effort
   assert.deepEqual(at(186, t.current()), ['near-max']);
@@ -67,21 +72,21 @@ test('ho-08: a lost strap drops its stale warning and gives a power fallback, el
   const steady = fallbackTarget({ mode: 'hr', kind: 'hr', step: null, ftp: 200, powerOk: true, recentW: 128.4 });
   const items = watchItems({ live, snap: { driftPct: 6.9 }, mode: 'hr', zone: null, phase: 'rolling', lost: ['hr'], anchors, fallback: steady });
   assert.deepEqual(items.map((i) => i.key), ['lost-hr']);
-  assert.equal(items[0].text, 'Heart rate lost: ride about 128 W');
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, "Heart rate lost. Ride about 128 watts until it's back.");
-  assert.equal(lostDoLine(steady), 'Ride about 128 W');
+  assert.equal(items[0].text, 'No heart rate signal: ride by power, about 128 W');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, 'Heart rate signal lost. Ride by power now: about 128 watts.');
+  assert.equal(lostDoLine(steady), 'By power: about 128 W');
   // in a workout: the step's own power target
   const work = fallbackTarget({ mode: 'hr', kind: 'hr', step: vo2Work(), ftp: 200, powerOk: true, recentW: 150 });
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true, fallback: work }).screen, 'Heart rate lost: ride 212–240 W, steps still on time');
-  assert.equal(lostDoLine(work), 'Ride 212–240 W');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true, fallback: work }).screen, 'No heart rate signal: ride by power, 212–240 W');
+  assert.equal(lostDoLine(work), 'By power: 212–240 W');
   // no power either: effort by feel, in a few words
   const feel = fallbackTarget({ mode: 'hr', kind: 'hr', step: vo2Work(), ftp: 200, powerOk: false, recentW: null });
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true, fallback: feel }).screen, 'Heart rate lost: feel 6–7 of 10, steps still on time');
-  assert.equal(lostDoLine(feel), 'Feel 6–7 of 10');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true, fallback: feel }).screen, 'No heart rate signal: ride by feel, 6–7 of 10 (10 = all out)');
+  assert.equal(lostDoLine(feel), 'By feel: 6–7 of 10');
   const bare = fallbackTarget({ mode: 'hr', kind: 'hr', step: null, ftp: 200, powerOk: false, recentW: null });
-  assert.equal(lostDoLine(bare), 'Ride by feel');
+  assert.equal(lostDoLine(bare), 'By feel: same effort');
   // the power meter lost on a power ride keeps "ride by feel", with the step's feel when it has one
-  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true, fallback: fallbackTarget({ mode: 'power', kind: 'power', step: vo2Work(), ftp: 200, powerOk: false }) }).screen, 'Power lost: feel 6–7 of 10, steps still on time');
+  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true, fallback: fallbackTarget({ mode: 'power', kind: 'power', step: vo2Work(), ftp: 200, powerOk: false }) }).screen, 'No power signal: keep the effort by feel, 6–7 of 10 (10 = all out)');
   // a power meter lost on a heart-rate ride drops the drift line too (it needs both)
   assert.deepEqual(watchItems({ live, snap: { driftPct: 6.9 }, mode: 'hr', zone: 'in', phase: 'rolling', lost: ['power'], anchors }).map((i) => i.key), ['lost-power']);
 });

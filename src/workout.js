@@ -20,6 +20,7 @@
  * back when the ride ends.
  */
 
+import { effortKind } from './heart-guard.js';
 import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.js';
 import { workoutStartLead } from './bookends.js';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
@@ -245,7 +246,10 @@ export class Workout {
   }
 
   restoreBand(now) {
-    if (this.coach) this.coach.ceilingOnly = false;
+    if (this.coach) {
+      this.coach.ceilingOnly = false;
+      this.coach.effort = 'steady'; // back to a steady ride (heart-guard.js effortKind)
+    }
     if (!this.saved || !this.coach) return;
     this.coach.retarget(this.saved.low, this.saved.high, now);
     this.onBand();
@@ -268,6 +272,7 @@ export class Workout {
     const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
     this.coach.ceilingOnly = step.kind === 'rest';
+    this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.js)
     this.coach.retarget(lo, hi, now);
     this.onBand();
     this.offered = new Set();

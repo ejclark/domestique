@@ -11,18 +11,21 @@ import { meaningOf } from '../../src/zone-style.js';
 import { spokenFor } from '../../src/spotlight.js';
 import { width } from '../../tools/audit/page.mjs';
 
-test('Q: How did my first interval go? A: 188 W, just under its 190–210 W band, never "on target" (live-12)', () => {
+// Dec 19 (F-21): the fader's heart rate sits at 189 of 190 in this threshold block, so the coach no longer
+// asks for more power and the interval averages 184 W, under (not just under) the band; the rule pinned here
+// (an average under the band is never "on target") is unchanged.
+test('Q: How did my first interval go? A: 184 W, under its 190–210 W band, never "on target" (live-12)', () => {
   const { screen, heard } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
   const row = screen.split('\n').find((l) => /^Interval 1 of 3 8:00/.test(l));
-  assert.match(row, /188 W/);
+  assert.match(row, /184 W/);
   assert.doesNotMatch(row, /ON TARGET/i, 'an average under the band is not on target');
-  assert.match(row, /JUST UNDER/);
+  assert.match(row, /▼ UNDER/);
   assert.doesNotMatch(screen, /1 of 1 finished on target/);
-  assert.match(screen, /0 of 1 finished on target · 1 just under · 2 to go/);
-  assert.match(screen, /^1 \u25BC 2 3$/m, 'the strip marks it with the chip\'s arrow, not a tick');
+  assert.match(screen, /0 of 1 finished on target · 2 to go/);
+  assert.match(screen, /^1 ! 2 3$/m, 'the strip marks a miss, not a tick (a just-under one gets the chip\'s arrow)');
   const said = heard.map((h) => (typeof h === 'string' ? h : h.text)).join(' ');
-  assert.doesNotMatch(said, /averaged 188 watts, on target/);
-  assert.match(said, /averaged 188 watts, just under target/);
+  assert.doesNotMatch(said, /averaged 184 watts, on target/);
+  assert.match(said, /averaged 184 watts, under target/);
 });
 
 test('interval verdict: "ok" only inside the band; the old 3% grace is named, not hidden', () => {

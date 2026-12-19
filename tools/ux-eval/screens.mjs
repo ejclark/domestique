@@ -27,7 +27,8 @@ import { PLANS, planSec } from '../../src/plan.js';
 import { statusCue } from '../../src/cue.js';
 import { RideStats } from '../../src/metrics.js';
 import { renderInstructions } from '../../src/instructions.js';
-import { watchItems } from '../../src/spotlight.js';
+import { watchItems, lossLine, fallbackTarget, recentAvg, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
+import { SILENT_MS } from '../../src/sensors.js';
 import { shownZone } from '../../src/ride-state.js';
 import { TraceView } from '../../src/trace.js';
 import { applyHrThreshold } from '../../src/zones.js';
@@ -116,6 +117,16 @@ export function liveScreen(o) {
     let phase = 'rolling';
     const room = createRoom('me');
     const mateState = mate ? createPartner(seeded(seed + 1), mate) : null;
+    // a dropped sensor is lost once silent SILENT_MS, as the app's SensorWatch (app.js tick): then the
+    // voice says what to ride by and every surface gets the same fallback
+    const samples = [];
+    const lostAt = (k) => (drop[k] ? drop[k] + SILENT_MS / 1000 : Infinity);
+    const lostNow = (sec) => ['hr', 'power'].filter((k) => sec >= lostAt(k));
+    let lostW = null;
+    let lostHr = null;
+    let fallback = null;
+    const spot = speechMemory();
+    const stepNow = () => (workout.plan && !workout.plan.done ? workout.plan.current() : null);
     for (let sec = 1; sec <= at; sec++) {
       vt += 1000;
       const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
@@ -134,22 +145,36 @@ export function liveScreen(o) {
           room.hear(readPacket({ v: VERSION, id: mate.id, n: mate.name, t: vt, p: on ? Math.round(mateState.pct * 100) / 100 : null, w: on ? mateState.watts : null, h: Math.round((mateState.hr / mate.maxHr) * 100) / 100, b: Math.round(mateState.hr), c: mateState.rpm || null }), vt);
         }
       }
+      samples.push({ t: vt, watts: live.watts, hr: live.hr });
+      const lost = lostNow(sec);
+      const fallbackOf = (kind) => fallbackTarget({ mode, kind, step: stepNow(), ftp: p.ftp, powerOk: !lost.includes('power') && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !lost.includes('hr') && live.hr > 0, recentHr: lostHr });
+      for (const kind of ['hr', 'power']) {
+        if (sec !== lostAt(kind)) continue;
+        if (kind === mode) [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(samples, START + (drop[kind] - 1) * 1000, 60000, f));
+        const l = lossLine(kind, 'lost', { mode, planned: Boolean(stepNow()), fallback: fallbackOf(kind) });
+        say(l.say, l.kind);
+      }
+      fallback = lost.includes(mode) ? fallbackOf(mode) : null;
       stats.add({ t: vt, ...live });
       const u = coach.update(vt, live);
       phase = u.phase;
       workout.tick({ now: vt, live, phase });
       if (u.cue) say(u.cue, 'nudge');
-      if ((!workout.plan || workout.plan.done) && sec % 60 === 0) say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
+      if ((!workout.plan || workout.plan.done) && sec % 60 === 0) say(`${statusCue(live)} ${coach.statusLine(fallback)}`.trim(), 'info');
+      // the spotlight speaks as the app's does (spotlight.js showSpotlight): a near-max line, drift, balance
+      const vNow = mode === 'hr' ? live.hr : live.watts;
+      const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback });
+      spotlightSpeech(itemsNow, spot, vt, live, stats.snapshot(), say);
       if (sec === at) trace.el = { innerHTML: '' };
-      trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout' });
+      trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout', lost, fallback });
     }
     const el = (id) => globalThis.document.getElementById(id);
     el('plan').style = { setProperty() {} }; // the fake DOM's style is a plain object
-    renderInstructions(coach, workout.plan);
+    renderInstructions(coach, workout.plan, fallback);
     workout.render(workout.plan?.current(), live);
     const v = mode === 'hr' ? live.hr : live.watts;
     const zone = shownZone(phase, coach.settling, coach.zoneOf(v));
-    const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase });
+    const items = watchItems({ live, snap: stats.snapshot(), mode, zone, phase, lost: lostNow(at), planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback });
     const txt = (id) => htmlToText(String(el(id).textContent || el(id).innerHTML || ''));
     const watch = items.length ? items[0].text + (items.length > 1 ? `  +${items.length - 1}` : '') : 'All clear';
     const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
@@ -163,7 +188,7 @@ export function liveScreen(o) {
       htmlToText(trace.el.innerHTML),
       mate && duoText(room, vt),
       view === 'workout' && `[Interval by interval]\n${htmlToText(String(el('story').innerHTML || ''))}`,
-      `[Effort control] −1%   target ${coach.low}–${coach.high} ${mode === 'hr' ? 'bpm' : 'W'}   +1%`,
+      `[Effort control] −1%   ${lostNow(at).includes(mode) ? 'no signal' : `target ${coach.low}–${coach.high} ${mode === 'hr' ? 'bpm' : 'W'}`}   +1%`,
       '[Buttons] Lap   Pause   Hold to stop',
     ].filter(Boolean);
     const recent = heard.filter((h) => vt - h.t <= 45000).map((h) => `"${h.text}" (${Math.round((vt - h.t) / 1000)} s ago)`);

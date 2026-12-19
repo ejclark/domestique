@@ -80,8 +80,10 @@ export function resizeBand(mode, low, high, dir) {
  * @param {Coach} coach
  * @param {number|null} value live reading for the needle
  * @param {string|null} zone
+ * @param {boolean} [gone] the coached sensor went quiet: its band waits, so the bar says so instead of a
+ *   target nobody can ride to (held-out ho-08)
  */
-export function renderEffort(gauge, coach, value, zone) {
+export function renderEffort(gauge, coach, value, zone, gone = false) {
   const anchor = anchorOf(coach);
   document.body.dataset.mode = coach.mode;
   gauge.update({ mode: coach.mode, low: coach.low, high: coach.high, anchor, value, zone });
@@ -90,7 +92,7 @@ export function renderEffort(gauge, coach, value, zone) {
   const pctEl = $('effort-pct');
   pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
-  $('effort-band').textContent = `${coach.low}–${coach.high} ${unit}`;
+  $('effort-band').textContent = gone ? 'no signal' : `${coach.low}–${coach.high} ${unit}`;
   // One tap moves the step's target 1% of FTP (or max HR): say it in the target's own unit
   const tap = Math.max(1, Math.round(anchor / 100));
   for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {

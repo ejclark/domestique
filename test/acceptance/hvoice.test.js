@@ -148,18 +148,20 @@ test('Q (held-out): My power meter goes silent mid-interval, coached by power. W
   assert.deepEqual(w.check(10000 + SILENT_MS - 1), [], 'one missed second is a glitch');
   assert.deepEqual(w.check(10000 + SILENT_MS), [{ kind: 'power', change: 'lost' }]);
   const items = watchItems({ live: { hr: 150, watts: null, rpm: null, leftPct: null }, snap: {}, mode: 'power', zone: null, phase: 'rolling', lost: w.lostKinds(), planned: true });
-  assert.equal(items[0].text, 'Power lost: ride by feel, steps still on time');
-  assert.equal(items[0].tone, 'bad');
+  // plain words: what's gone and what to ride by now (F-2); amber, the act-now colour
+  assert.equal(items[0].text, 'No power signal: keep the effort by feel, same effort as before');
+  assert.equal(items[0].tone, 'warn');
+  assert.equal(items[0].act, true);
   assert.equal(items[0].target, 'tile-watts');
 });
 
 test('Q (held-out): ...and what do I hear, and what does the coach fall back to?', () => {
-  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).say, "Power meter lost. Steps still change on time; ride by feel until it's back.");
-  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: false }).say, "Power meter lost. Ride by feel until it's back.");
+  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).say, 'Power signal lost. Keep the effort by feel now: the same effort as the last few minutes. Steps still change on time.');
+  assert.equal(lossLine('power', 'lost', { mode: 'power', planned: false }).say, 'Power signal lost. Keep the effort by feel now: the same effort as the last few minutes.');
   assert.equal(lossLine('power', 'lost', { mode: 'power', planned: true }).kind, 'step', 'never dropped behind a routine line');
-  assert.equal(lossLine('power', 'lost', { mode: 'hr', planned: true }).say, 'Power meter lost. Heart rate coaching carries on.');
-  assert.equal(lossLine('hr', 'lost', { mode: 'power', planned: true }).say, 'Heart rate lost. Power coaching carries on.');
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true }).say, "Heart rate lost. Steps still change on time; ride by feel until it's back.");
+  assert.equal(lossLine('power', 'lost', { mode: 'hr', planned: true }).say, 'Power signal lost. Heart rate still leads; ride on.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'power', planned: true }).say, 'Heart rate signal lost. Power still leads; ride on.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: true }).say, 'Heart rate signal lost. Ride by feel now: the same effort as the last few minutes. Steps still change on time.');
   assert.equal(lossLine('power', 'back', { mode: 'power', planned: true }).say, 'Power back. Coaching resumes.');
   assert.equal(lossLine('hr', 'back', { mode: 'power', planned: true }).say, 'Heart rate back.');
 });

@@ -7,13 +7,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { liveScreen, summaryScreen, historyScreen } from '../../tools/ux-eval/screens.mjs';
 
-test('a sensor that goes silent shows as no reading and a blinking dot', () => {
+test('a sensor that goes silent shows as no signal and a blinking dot', () => {
   const hr = liveScreen({ plan: 'vo2', at: 700, drop: { hr: 650 } }).screen;
   assert.match(hr, /sensors: HR \(blinking amber\) PWR\n/);
-  assert.match(hr, /no heart rate reading/);
+  assert.match(hr, /no heart rate signal/);
   const pw = liveScreen({ plan: 'vo2', at: 700, drop: { power: 690 } }).screen;
   assert.match(pw, /sensors: HR PWR \(blinking amber\)\n/);
-  assert.match(pw, /no power reading/);
+  assert.match(pw, /no power signal/);
   assert.match(pw, /no cadence reading/);
   assert.match(liveScreen({ plan: 'vo2', at: 700, drop: { hr: 800 } }).screen, /sensors: HR PWR\n/); // not yet
 });

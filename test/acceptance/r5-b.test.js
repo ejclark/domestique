@@ -27,7 +27,8 @@ test('Q: Which zone am I in, and is that the right one? A: power Z5, the zone th
   assert.match(m, /\n1 2 3 4 5 6 7\n/);
   assert.doesNotMatch(m, /^1 2 3 4 5$/m);
   assert.match(m, /HEART RATE\s+very hard, near max/);
-  assert.match(m, /189 bpm\s+above guide · follow power/);
+  // 189 of 190 in a VO2 interval: expected there, said calmly, never "follow power" (F-3, F-21)
+  assert.match(m, /189 bpm\s+normal in hard efforts/);
 });
 
 test('Q: Am I doing what I should? A: yes, on target, keep 212–240 W; heart rate is not the instruction (live-01)', () => {

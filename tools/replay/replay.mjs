@@ -27,6 +27,7 @@ import { statusCue } from '../../src/cue.js';
 import { shownZone } from '../../src/ride-state.js';
 import { KINDS, AS_CHIME } from '../../src/director.js';
 import { renderZones, resetZones } from '../../src/zone-panel.js';
+import { watchItems, spotlightSpeech, speechMemory } from '../../src/spotlight.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 
@@ -84,6 +85,7 @@ export function replay(o = {}) {
     const settled = []; // the same seconds judged as a rider could be (score's inBandSettledPct)
     let drawn = 0; // lines already given the screen they were heard against
     const ridden = [];
+    const spot = speechMemory();
     for (let sec = 1; sec <= total; sec++) {
       vt += 1000;
       const live = readings ? readings[sec - 1] : rider.next(targetFor(workout, coach));
@@ -100,10 +102,16 @@ export function replay(o = {}) {
       const hot = document.body.dataset.hot === 'true'; // a rest ridden hot: the screen calls it out
       const screen = { zone: shownZone(phase, coach.settling, coach.zoneOf(v)), low: coach.low, high: coach.high, mode, hot };
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen;
+      // the spotlight speaks as the app's does (spotlight.js showSpotlight): heart rate near max, balance, cadence
+      const step = workout.plan && !workout.plan.done ? workout.plan.current() : null;
+      const items = watchItems({ live, snap: {}, mode, zone: screen.zone, phase, planned: Boolean(step), anchors: coach.anchors, step });
+      spotlightSpeech(items, spot, vt, live, {}, say);
       const steady = !workout.plan || workout.plan.done;
       if (steady && cueSec && sec % cueSec === 0) say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
       const z = phase === 'stopped' ? 'stopped' : coach.zoneOf(mode === 'hr' ? live.hr : live.watts);
-      zones.push(z === 'below' && coach.ceilingOnly ? 'in' : z); // easier than a rest asks is fine
+      // easier than a rest asks is fine, and so is under a power band with heart rate near max on a steady
+      // effort: the coach said ease off (heart-guard.js)
+      zones.push(z === 'below' && (coach.ceilingOnly || (mode === 'power' && coach.hot?.kind === 'ease')) ? 'in' : z);
       settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z, v)));
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
     }
