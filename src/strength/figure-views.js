@@ -106,37 +106,64 @@ export function frontFault(j, part) {
   return (two ? ['near', 'far'] : ['near']).map((s) => ({ k: 'circle', at: frontPart(j, part, s), r: 8, c: 'none', stroke: 'amber', sw: 3 }));
 }
 
+/** Width and height of the view-from-above inset (wider when it says "lying down"). */
+export const INSET = { w: 72, wLying: 80, h: 84 };
+
 /**
- * A small view from above (top-left at x, y; 72 x 84): the shoulders and
- * upper arms of a lifter, head up the panel, each upper arm opened deg
- * from the body's side (0 tucked, 90 straight out: a T), with the angle
- * marked ("45°"). wrong: an angle to show too, dim (or amber, tone
- * 'amber', on the Don't card). label: the words under it.
+ * A small view from above (top-left at x, y; 72 x 84, 80 wide lying down):
+ * a whole lifter, head at the top, shoulders, torso, hips and legs, so the
+ * picture can't be read upside down. Each upper arm opens deg from the
+ * body's side, swinging from along the ribs (0, toward the hips) out to a
+ * T (90): "about 45° from the body" angles the arms toward the HIPS, never
+ * toward the head. The angle is marked on the right arm ("45°").
+ *   wrong: an angle to show too, dim, with a small ✕ (usually 90, the T);
+ *   fault: the Don't card: deg is the fault, so its elbows ring amber and
+ *     wrong (the right angle) stays dim with no ✕ (tone 'amber' = fault);
+ *   lying: the lifter is on their back (bench, floor): the panel says
+ *     "seen from above, lying down" (else "from above");
+ *   label: an optional line at the top (e.g. "elbows ~45°").
+ * Every mark stays inside the panel, and the panel inside the card.
  */
-export function fromAbove(x, y, deg, { wrong = null, tone = 'ghost', label = 'from above' } = {}) {
-  const W = 72;
-  const H = 84;
+export function fromAbove(x, y, deg, { wrong = null, tone = 'ghost', label = null, lying = false, fault = tone === 'amber' } = {}) {
+  const W = lying ? INSET.wLying : INSET.w;
+  const H = INSET.h;
+  x = Math.min(Math.max(x, 4), 196 - W);
   const cx = x + W / 2;
-  const sy = y + 30;
-  const L = 26;
+  const top = label ? 6 : 0; // room for the top line
+  const head = [cx, y + 13 + top];
+  const sy = y + 25 + top; // the shoulder line
+  const hipY = sy + 17;
+  const SH = 10; // half the shoulder width
+  const L = 18; // upper arm, seen from above
   const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   const arms = (d) => [-1, 1].map((s) => {
-    const sh = [cx + s * 10, sy];
+    const sh = [cx + s * SH, sy];
     return [sh, add(sh, [s * Math.sin(rad(d)) * L, Math.cos(rad(d)) * L])];
   });
-  if (wrong !== null) for (const [a, b] of arms(wrong)) P.push({ k: 'cap', a, b, w: 6, c: tone });
-  P.push({ k: 'cap', a: [cx, sy], b: [cx, sy + 30], w: 18, c: 'body' }, { k: 'cap', a: [cx - 10, sy], b: [cx + 10, sy], w: 9, c: 'body' });
-  P.push({ k: 'circle', at: [cx, sy - 8], r: 7, c: 'body' });
-  for (const [a, b] of arms(deg)) P.push({ k: 'cap', a, b, w: 6, c: 'body' });
-  // the angle, on the right arm: an arc from the body's side to the arm, and its degrees
-  const sh = [cx + 10, sy];
-  const r = 12;
+  if (wrong !== null) {
+    for (const [a, b] of arms(wrong)) P.push({ k: 'cap', a, b, w: 5, c: 'ghost' }, { k: 'circle', at: b, r: 3, c: 'ghost' });
+  }
+  // the lifter: legs, hips and torso, shoulders, a neck gap, then the head
+  for (const s of [-1, 1]) P.push({ k: 'cap', a: [cx + s * 5, hipY], b: [cx + s * 6, hipY + 11], w: 6, c: 'body' });
+  P.push({ k: 'poly', pts: [[cx - SH - 1, sy - 3], [cx + SH + 1, sy - 3], [cx + 8, hipY + 2], [cx - 8, hipY + 2]], c: 'body' });
+  P.push({ k: 'cap', a: [cx - SH, sy], b: [cx + SH, sy], w: 7, c: 'body' });
+  P.push({ k: 'circle', at: head, r: 5.5, c: 'body' });
+  for (const [a, b] of arms(deg)) P.push({ k: 'cap', a, b, w: 5, c: 'body' }, { k: 'circle', at: b, r: 3.4, c: 'body' });
+  if (fault) for (const [, b] of arms(deg)) P.push({ k: 'circle', at: b, r: 5, c: 'none', stroke: 'amber', sw: 2 });
+  if (wrong !== null && !fault) {
+    // a small ✕ just past the left wrong elbow, kept inside the panel
+    const [, b] = arms(wrong)[0];
+    P.push({ k: 'text', at: [Math.max(b[0] - 1, x + 6), b[1] - 5], s: '✕', size: 9, c: 'sub', anchor: 'middle', weight: 800 });
+  }
+  // the angle, on the right arm: from the body's side (toward the hips) to the arm
+  const sh = [cx + SH, sy];
+  const r = 10;
   const arc = Array.from({ length: 9 }, (_, i) => add(sh, [Math.sin(rad((deg * i) / 8)) * r, Math.cos(rad((deg * i) / 8)) * r]));
-  P.push({ k: 'line', pts: [add(sh, [0, r + 3]), sh], w: 1.4, c: 'cyan', dash: [2, 2] }, { k: 'line', pts: arc, w: 2, c: 'cyan' });
-  // the degrees sit past the arc, between the body's side and the arm
+  P.push({ k: 'line', pts: [sh, add(sh, [0, r + 4])], w: 1.2, c: 'cyan', dash: [2, 2] }, { k: 'line', pts: arc, w: 1.8, c: 'cyan' });
   const mid = add(sh, mul(unit([Math.sin(rad(deg / 2)), Math.cos(rad(deg / 2))]), r + 13));
-  P.push({ k: 'text', at: [Math.min(Math.max(mid[0], cx + 12), x + W - 11), Math.min(mid[1] + 4, y + H - 17)], s: `${deg}°`, size: 10, c: 'cyan', anchor: 'middle', weight: 800 });
-  P.push({ k: 'text', at: [cx, y + H - 5], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 });
+  P.push({ k: 'text', at: [Math.min(Math.max(mid[0] + 2, cx + 14), x + W - 10), Math.min(mid[1] + 4, hipY + 12)], s: `${deg}°`, size: 9, c: fault ? 'amber' : 'cyan', anchor: 'middle', weight: 800 });
+  if (label) P.push({ k: 'text', at: [cx, y + 11], s: label, size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
+  const view = lying ? ['seen from above,', 'lying down'] : ['from above'];
+  view.forEach((s, i) => P.push({ k: 'text', at: [cx, y + H - 4 - (view.length - 1 - i) * 9], s, size: 8, c: 'sub', anchor: 'middle', weight: 700 }));
   return P;
 }
-

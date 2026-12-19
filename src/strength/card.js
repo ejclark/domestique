@@ -122,6 +122,13 @@ export function poseOf(move, id) {
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
 const viewOf = (move, id) => (move.cards[typeof id === 'number' ? 'start' : id]?.view === 'front' ? 'front' : 'side');
 
+/** Is the lifter on their back on this card (an inset says "lying down")? inset.lying, else a side pose leaning 80°+ that faces -x (the bench and floor poses; a push-up faces +x). */
+export function lyingOf(move, id) {
+  const card = move.cards[id];
+  if (card.inset?.lying != null) return card.inset.lying;
+  return viewOf(move, id) === 'side' && (card.pose.face ?? 1) === -1 && Math.abs(card.pose.lean ?? 0) >= 80;
+}
+
 /** Joint positions for a card or rep frame, in the card's view (before any scale). */
 export function jointsOf(move, id) {
   const pose = poseOf(move, id);
@@ -251,7 +258,7 @@ export function scene(move, id, { mode = 'full' } = {}) {
   const out = [...frame, ...scaled(move, P), ...words];
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
-    out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, tone: mist ? 'amber' : 'ghost', label: i.label ?? 'from above' }));
+    out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
   if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
   if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));

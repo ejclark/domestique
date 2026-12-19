@@ -20,6 +20,7 @@
  * Every mark is a figure.js primitive in a theme color.
  */
 import { add, mul, sub, unit, lerp2, front, leg, arm, joints, FLOOR, THICK } from './figure.js';
+import { fromAbove } from './figure-views.js';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
 export function delts(j, c = 'lime') {
@@ -61,24 +62,13 @@ export function lyingFloor(near, far, more = {}) {
 }
 
 /**
- * A small view from above of a lifter lying on their back (head up the
- * card), for faults that only show from above: elbows flared out to the
- * sides (amber) over elbows tucked by the ribs (ghost). Top-left corner
- * at (x, y), 72 x 92.
+ * The flared-elbow fault seen from above, for a Don't card: figure-views.js
+ * fromAbove() with the elbows out in a T (amber rings) over the right
+ * angle, about 45° toward the hips (dim). Top-left corner at (x, y).
+ * lying: the lifter is flat on their back (the panel says so).
  */
-export function flareFromAbove(x, y) {
-  const cx = x + 36;
-  const sh = y + 34;
-  const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x, y, w: 72, h: 92, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
-  for (const s of [-1, 1]) P.push(cap([cx + s * 9, sh], [cx + s * 15, sh + 24], 6, 'ghost'), cap([cx + s * 15, sh + 24], [cx + s * 4, sh + 14], 5, 'ghost'));
-  P.push(cap([cx, sh + 2], [cx, sh + 34], 20, 'body'), { k: 'circle', at: [cx, sh - 12], r: 7, c: 'body' });
-  for (const s of [-1, 1]) {
-    P.push(cap([cx + s * 9, sh], [cx + s * 28, sh + 2], 6, 'body'), cap([cx + s * 28, sh + 2], [cx + s * 6, sh + 6], 5, 'body'));
-    P.push({ k: 'circle', at: [cx + s * 28, sh + 2], r: 5, c: 'amber' });
-  }
-  P.push({ k: 'text', at: [cx, y + 87], s: 'from above', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
-  return P;
+export function flareFromAbove(x, y, { lying = false, right = 45 } = {}) {
+  return fromAbove(x, y, 90, { wrong: right, fault: true, lying });
 }
 
 /**

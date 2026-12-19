@@ -61,7 +61,7 @@ export default {
     bottom: {
       pose: bottom,
       depthAt: { x0: 84, x1: 122, y: 110 },
-      inset: { above: 45, wrong: 60, at: [124, 34], label: 'elbows ~45°' },
+      inset: { above: 45, wrong: 90, at: [124, 34], label: 'elbows ~45°' },
       cues: [{ word: 'Beside\nmid-chest', part: 'hands', at: [6, 50] }, { word: 'Wrist over\nelbow', part: 'elbow', at: [6, 92] }],
     },
     up: {

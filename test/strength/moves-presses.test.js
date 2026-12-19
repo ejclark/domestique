@@ -90,7 +90,8 @@ test('close-grip press: dumbbells touch the lower chest with the elbows tucked; 
   assert.ok(b.near.elbow[0] < b.shoulder[0] - 20, 'elbow tucked toward the hips, not out level with the shoulder');
   assert.ok(b.near.wrist[1] > b.shoulder[1] - 24, 'dumbbells down at the chest');
   const p = scene(MOVES['close-press'], 'mistake');
-  assert.ok(p.some((x) => x.k === 'text' && x.s === 'from above'), 'view-from-above inset');
+  assert.ok(p.some((x) => x.k === 'text' && /from above/.test(x.s)), 'view-from-above inset');
+  assert.ok(p.some((x) => x.k === 'text' && x.s === 'lying down'), 'it says the lifter is lying down');
 });
 
 test('kickback: starts with the forearms hanging, upper arm high and still; only the forearm swings; the Don\'t drops the elbow', () => {

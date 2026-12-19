@@ -184,17 +184,61 @@ test('front view draws both sides bright (no far tone), its muscles on both side
   assert.ok(scene(raise, 'mistake').filter((p) => p.k === 'circle' && p.stroke === 'amber').length === 2, 'both shoulders ringed on the Don\'t card');
 });
 
-test('inset from above: elbows about 45° from the body, a 90° flare dim behind (amber on the Don\'t card), full cards only', () => {
+/** The box a primitive covers (text by a cautious glyph width). */
+function extent(p) {
+  if (p.k === 'cap') { const r = p.w / 2; return [Math.min(p.a[0], p.b[0]) - r, Math.min(p.a[1], p.b[1]) - r, Math.max(p.a[0], p.b[0]) + r, Math.max(p.a[1], p.b[1]) + r]; }
+  if (p.k === 'circle') { const r = p.r + (p.sw ?? 0) / 2; return [p.at[0] - r, p.at[1] - r, p.at[0] + r, p.at[1] + r]; }
+  if (p.k === 'line' || p.k === 'poly') { const xs = p.pts.map((q) => q[0]); const ys = p.pts.map((q) => q[1]); const r = (p.w ?? 0) / 2; return [Math.min(...xs) - r, Math.min(...ys) - r, Math.max(...xs) + r, Math.max(...ys) + r]; }
+  if (p.k === 'text') { const w = p.s.length * p.size * 0.6; const x0 = p.anchor === 'middle' ? p.at[0] - w / 2 : p.anchor === 'end' ? p.at[0] - w : p.at[0]; return [x0, p.at[1] - p.size * 0.75, x0 + w, p.at[1] + 2]; }
+  return [p.x, p.y, p.x + p.w, p.y + p.h];
+}
+
+test('inset from above: arms about 45° toward the HIPS (not the head), the T dim with a ✕, the Don\'t card rings the fault amber', () => {
   const P = fromAbove(120, 40, 45, { wrong: 90 });
   assert.ok(P.some((p) => p.k === 'text' && p.s === '45°'));
-  assert.ok(P.filter((p) => p.c === 'ghost').length === 2 && !P.some((p) => p.c === 'amber'));
-  assert.ok(fromAbove(120, 40, 90, { wrong: 45, tone: 'amber' }).some((p) => p.c === 'amber'));
-  for (const p of P.filter((q) => q.k === 'cap')) for (const pt of [p.a, p.b]) assert.ok(pt[0] >= 120 && pt[0] <= 192 && pt[1] >= 40 && pt[1] <= 124, 'inside its panel');
+  const head = P.find((p) => p.k === 'circle' && p.c === 'body' && p.r > 5);
+  const right = P.filter((p) => p.k === 'cap' && p.c === 'body' && p.w === 5);
+  assert.equal(right.length, 2, 'two upper arms');
+  for (const a of right) {
+    assert.ok(a.b[1] > a.a[1] + 10, 'the elbow sits below the shoulder: angled toward the hips');
+    assert.ok(Math.abs(Math.abs(a.b[0] - a.a[0]) - (a.b[1] - a.a[1])) < 0.5, 'at 45° from the body');
+    assert.ok(head.at[1] < a.a[1] - 8, 'the head is above the shoulders, apart from them');
+  }
+  const t = P.filter((p) => p.k === 'cap' && p.c === 'ghost');
+  assert.equal(t.length, 2, 'the wrong arms, dim');
+  for (const a of t) assert.ok(Math.abs(a.b[1] - a.a[1]) < 0.01, 'the wrong one is the T (90°)');
+  assert.ok(P.some((p) => p.s === '✕') && !P.some((p) => p.c === 'amber' || p.stroke === 'amber'));
+  assert.ok(P.some((p) => p.c === 'body' && p.k === 'cap' && p.w === 6), 'legs drawn: the picture has a head end and a feet end');
+  const D = fromAbove(120, 40, 90, { wrong: 45, fault: true });
+  assert.equal(D.filter((p) => p.stroke === 'amber').length, 2, 'the Don\'t card rings both flared elbows amber');
+  assert.ok(D.filter((p) => p.k === 'cap' && p.c === 'ghost').every((a) => a.b[1] > a.a[1] + 10) && !D.some((p) => p.s === '✕'), 'the right angle dim, no ✕');
+  assert.deepEqual(fromAbove(120, 40, 45, { lying: true }).filter((p) => p.c === 'sub').map((p) => p.s), ['seen from above,', 'lying down']);
+  assert.deepEqual(fromAbove(120, 40, 45).filter((p) => p.c === 'sub').map((p) => p.s), ['from above']);
   const m = { ...bench, cards: { ...bench.cards, bottom: { ...bench.cards.bottom, inset: { above: 45, wrong: 90, at: [124, 34] } }, mistake: { ...bench.cards.mistake, inset: { above: 90, wrong: 45, at: [124, 34] } } } };
   assert.ok(scene(m, 'bottom').some((p) => p.s === '45°'));
   assert.ok(!scene(m, 'bottom', { mode: 'thumb' }).some((p) => p.s === '45°') && !scene(m, 0.9, { mode: 'demo' }).some((p) => p.s === '45°'));
-  assert.ok(scene(m, 'mistake').some((p) => p.s === '90°') && scene(m, 'mistake').some((p) => p.c === 'amber' && p.k === 'cap' && p.w === 6), 'the Don\'t card shows the flare it warns about, the right angle in amber dim');
+  assert.ok(scene(m, 'mistake').some((p) => p.s === '90°') && scene(m, 'mistake').some((p) => p.stroke === 'amber' && p.k === 'circle' && p.r === 5), 'the Don\'t card shows the flare it warns about');
   assert.ok(!scene(m, 'bottom').some((p) => p.c === 'amber'), 'amber stays on the Don\'t card');
+});
+
+test('inset from above never runs past its panel, and the panel stays on the card (P-142)', () => {
+  for (const deg of [0, 15, 30, 45, 60, 75, 90]) for (const wrong of [null, 0, 45, 90]) for (const lying of [false, true]) for (const label of [null, 'elbows ~45°']) for (const fault of [false, true]) for (const x of [0, 124, 190]) {
+    const P = fromAbove(x, 34, deg, { wrong, lying, label, fault });
+    const [panel, ...rest] = P;
+    assert.ok(panel.x >= 4 && panel.x + panel.w <= 196, `panel on the card at x ${x}`);
+    for (const p of rest) {
+      const [x0, y0, x1, y1] = extent(p);
+      const where = `${deg}° wrong ${wrong} lying ${lying} label ${label} fault ${fault}: ${p.k} ${p.s ?? ''}`;
+      assert.ok(x0 >= panel.x + 0.5 && x1 <= panel.x + panel.w - 0.5 && y0 >= panel.y + 0.5 && y1 <= panel.y + panel.h - 0.5, `${where} [${[x0, y0, x1, y1].map((n) => n.toFixed(1))}] inside [${panel.x}, ${panel.y}, ${panel.x + panel.w}, ${panel.y + panel.h}]`);
+    }
+  }
+});
+
+test('a lying lift\'s inset says "seen from above, lying down"; a push-up\'s says "from above"', () => {
+  const sub = (id) => scene(MOVES[id], 'bottom').filter((p) => p.k === 'text' && p.c === 'sub' && p.s !== '✕').map((p) => p.s).join(' ');
+  for (const id of ['db-bench', 'floor-press', 'ez-floor-press']) assert.match(sub(id), /seen from above, lying down/, id);
+  assert.match(sub('push-up'), /^from above$/);
+  assert.doesNotMatch(sub('incline-press'), /lying down/);
 });
 
 test('scale: a standing overhead press fits under the title; the floor stays put; words keep their size', () => {

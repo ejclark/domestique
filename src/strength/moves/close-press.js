@@ -73,7 +73,7 @@ export default {
     mistake: {
       // flared elbows only show from above: an inset over the side view
       pose: bottom,
-      extra: () => flareFromAbove(6, 40),
+      extra: () => flareFromAbove(6, 40, { lying: true }),
     },
   },
 };
