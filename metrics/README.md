@@ -32,7 +32,7 @@ A row lands only once settled: a cancelled push waits for the run that
 shipped it, a red run for the run that turned main green.
 
 ## rounds.jsonl
-`round` (`date|commit|method`, plus `|heldout` for held-out rows), `date`,
+`round` (`date|commit|method`, plus `|heldout` or `|heldout-v2` for held-out rows), `date`,
 `commit`, `method` (`blind` · `screen`), `bank` (`tuned` · `heldout`: task ids
 `ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `seq_mean` (Single Ease Question,
 1-7, null if not asked), `by_persona` (`{persona: {n, pass}}`), `source`.
