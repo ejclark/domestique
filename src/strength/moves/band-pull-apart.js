@@ -5,8 +5,12 @@
  * arms in a T. The rep starts with the arms in front (starts: 'bottom'),
  * so the cards read Start, Pulled apart, Back in. Arms stay straight the
  * whole rep (bend 0: from the front a straight arm swinging round
- * foreshortens). Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results.
+ * foreshortens). Peloton bands are long tubes with a handle at each end
+ * (fix list r4): the hands grip the TUBE about shoulder-width and the
+ * handles hang outside them; the Set up card shows that grip big, from the
+ * front with the arms down, and the Finish card lowers the arms the same
+ * way. Move file format: docs/strength-moves.md. Cues are standard
+ * coaching cues, not trial results.
  */
 import { leg, arm, add, arrow, ghost } from '../figure.js';
 import { miniSide } from '../figure-pulls.js';
@@ -18,12 +22,25 @@ const stand = (near, more = {}) => ({ hip: [100, 97], lean: 0, head: 0, legs: FE
 const ahead = stand([119, 64]); // straight arms in front at chest height, pointing at you: hands a bit wider than the shoulders
 const tee = stand([166, 60]); // arms out wide, hands at chest height: the band across the chest, under the shoulders
 const half = stand([150, 62]); // on the way back in
+/** Arms down in front, hands on the tube about shoulder-width: how to hold it before raising it, and how to finish. */
+const down = { hip: [100, 97], lean: 0, head: 0, legs: FEET, arms: { near: arm([117, 108], 0), far: arm([83, 108], 0) } };
 /** Seen from the side (set up, and the start's inset): stacked (ankle, hip, shoulder, ear in one line), arms straight forward at chest height. */
 const side = { hip: [92, 98], lean: 0, head: 0, legs: { near: leg([93, 177], 0, -1), far: leg([90, 177], 0, -1) }, arms: { near: arm([146, 62], 1), far: arm([144, 61], 1) } };
-/** The band, in front of the chest and under the fists (a hold, so the loop draws it too). */
-const bandLine = (j) => {
+/**
+ * The band, in front of the chest and under the fists (a hold, so the loop
+ * draws it too), and beyond each fist the rest of the tube hanging to its
+ * handle: the hands hold the tube, not the handles. Front view only.
+ */
+const bandLine = (j, front = true) => {
   const pts = [add(j.far.wrist, [2, 0]), add(j.near.wrist, [-2, 0])];
-  return [{ k: 'line', pts, w: 7, c: 'bg' }, { k: 'line', pts, w: 3.5, c: 'kit' }]; // a navy edge parts it from the chest
+  const out = [{ k: 'line', pts, w: 7, c: 'bg' }, { k: 'line', pts, w: 3.5, c: 'kit' }]; // a navy edge parts it from the chest
+  if (!front) return out;
+  for (const [w, s] of [[j.near.wrist, 1], [j.far.wrist, -1]]) {
+    const end = add(w, [s * 7, 22]);
+    out.push({ k: 'line', pts: [w, add(w, [s * 7, 8]), end], w: 3, c: 'kit' });
+    out.push({ k: 'cap', a: add(end, [-8, 1]), b: add(end, [8, 1]), w: 6, c: 'kit' }); // the handle
+  }
+  return out;
 };
 
 export default {
@@ -32,34 +49,37 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Medium band, hands a bit wider than your shoulders, palms down. Stand tall, ribs down. Too hard? Widen your grip.',
+  setup: 'Medium band. Grip the tube, not the handles; hands about shoulder-width. Raise straight arms to chest height.',
   depth: 'arms out in a T, the band touching your chest',
   up: 'pull the band apart, arms long, elbows soft, until it touches your chest. Squeeze your shoulder blades.',
   down: 'let your arms come back in front, slowly, the band still a little tight.',
-  mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? widen grip', parts: ['shoulder'] },
+  finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
+  mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
+  tooHeavy: 'the shoulders shrug or the elbows bend: hands wider on the tube.',
   supports: [],
   sources: [],
   kit: () => [],
-  hold: (j) => ({ near: bandLine(j), far: [] }),
+  hold: (j) => ({ near: bandLine(j, j.view === 'front'), far: [] }),
   cards: {
     setup: {
-      // from the side: straight arms at chest height show plainly (a front view hides them)
-      pose: side,
+      // from the front, arms down: the grip on the tube shows big (fix list r4)
+      view: 'front',
+      pose: down,
       cues: [
-        { word: 'Arms straight,\nchest height', part: 'hands', at: [112, 84] },
-        { word: 'Ribs down', part: 'chest', at: [8, 100] },
-        { word: 'Stand\nstacked', part: 'hips', at: [8, 140] },
+        { word: 'Grip the\ntube', part: 'hands', at: [134, 84] },
+        { word: 'Handles\nhang', part: 'hands', side: 'far', at: [8, 134] },
+        { word: 'Stand tall,\nribs down', part: 'chest', side: 'far', at: [8, 50] },
       ],
     },
     start: {
       view: 'front',
       pose: ahead,
-      say: 'Arms straight in front at chest height, band a little tight. Shoulders down. Pick a band that leaves 2-3 reps in the tank.',
+      say: 'Arms at chest height, band a little tight. Can\'t reach your chest? Hands wider. Stop while you could do 1 more good rep.',
       cues: [
         { word: 'Arms\nstraight', part: 'hands', side: 'far', at: [8, 86] },
         { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 130] },
       ],
-      extra: () => miniSide(side, 128, 96, 68, 82, { label: 'from the side', src: [60, 30, 170, 182] }),
+      extra: () => miniSide(side, 132, 64, 66, 114, { label: 'from the side', src: [60, 30, 170, 182] }),
     },
     top: {
       view: 'front',
@@ -89,6 +109,16 @@ export default {
         { word: 'Arms long,\nelbows soft', part: 'elbow', side: 'far', at: [8, 92] },
       ],
       arrows: [{ a: [176, 112], b: [136, 112], label: 'back in 2 s', at: [194, 134], anchor: 'end' }],
+    },
+    finish: {
+      view: 'front',
+      pose: down,
+      title: 'Arms down',
+      cues: [
+        { word: 'Lower\nslowly', part: 'hands', at: [134, 84] },
+        { word: 'Band\nhangs', part: 'hands', side: 'far', at: [8, 134] },
+      ],
+      arrows: [{ a: [160, 112], b: [160, 150], label: '', at: [160, 112] }],
     },
     mistake: {
       view: 'front',

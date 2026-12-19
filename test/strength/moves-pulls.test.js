@@ -187,12 +187,12 @@ test('push-up: one straight line head to heels at the top and bottom, hands unde
 test('band moves: the band runs from the hand to its anchor, the anchor never moves, and the pull ends by the body', () => {
   const fp = MOVES['face-pull'];
   const br = MOVES['band-row'];
-  for (const [m, at] of [[fp, [186, 60]], [br, [130, 165]]]) {
+  for (const [m, at] of [[fp, [186, 38]], [br, [130, 165]]]) {
     assert.equal(m.starts, 'bottom', `${m.id}: the rep starts with the arms straight`);
     for (const c of cardsOf(m)) {
       const j = joints(m.cards[c].pose);
       const bands = m.kit(j, c).filter((p) => p.k === 'line' && p.c === 'kit');
-      assert.ok(bands.some((p) => dist(p.pts[0], j.near.wrist) < 3 && dist(p.pts[1], at) < 1), `${m.id} ${c}: band from the hand to the anchor`);
+      assert.ok(bands.some((p) => dist(p.pts[0], j.near.wrist) < 3 && dist(p.pts.at(-1), at) < 1), `${m.id} ${c}: band from the hand to the anchor`);
     }
   }
   const pulled = joints(fp.cards.top.pose);
@@ -201,7 +201,10 @@ test('band moves: the band runs from the hand to its anchor, the anchor never mo
   assert.ok(pulled.near.wrist[1] < pulled.near.elbow[1] - 6, 'hands end higher than the elbows (turned out, knuckles back)');
   // no door anchor strap in the owner's kit: the card says so and gives the post or the pull-apart
   assert.match(fp.setup, /^Needs a door anchor strap \(not in your kit yet\)/);
-  assert.match(fp.setup, /sturdy post at chest height, or do pull-aparts/);
+  assert.match(fp.setup, /sturdy post about face height, never a door handle/);
+  assert.match(fp.cards.start.say, /nicks/);
+  assert.match(fp.up, /turn your thumbs back as you pull/);
+  assert.match(fp.finish, /band goes slack/);
   const row = joints(fp.cards.mistake.pose);
   assert.ok(row.near.elbow[1] > row.shoulder[1] + 15, 'the Don\'t card drops the elbows');
   const seated = joints(br.cards.start.pose);
@@ -223,6 +226,17 @@ test('band pull-apart: from the front, arms straight in front at the start, a T 
   assert.ok(s.near.wrist[0] - s.far.wrist[0] < 80, 'start: hands not far past the shoulders');
   assert.ok(Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12 && t.near.wrist[0] - t.near.shoulder[0] > 45, 'top: a T');
   assert.ok(jointsOf(m, 'mistake').head[1] > t.head[1] + 4, 'the Don\'t card sinks the head between hiked shoulders');
+  // Peloton bands are tubes with handles (fix list r4): the hands grip the tube, the handles hang outside them
+  assert.equal(m.cards.setup.view, 'front', 'set up: the grip shown big from the front');
+  for (const c of ['setup', 'start', 'top']) {
+    const j = jointsOf(m, c);
+    const handles = m.hold(j, c).near.filter((p) => p.k === 'cap');
+    assert.equal(handles.length, 2, `${c}: two handles`);
+    for (const h of handles) assert.ok(h.a[1] > j.near.wrist[1] + 15, `${c}: the handles hang below the hands`);
+  }
+  assert.match(m.setup, /Grip the tube, not the handles/);
+  assert.match(m.cards.start.say, /Can't reach your chest\? Hands wider/);
+  assert.ok(m.cards.finish, 'a way out: arms down');
 });
 
 test('rear-delt fly: the hinge from the side at set up, arms hang then open wide from the front, light fixed dumbbells', () => {
