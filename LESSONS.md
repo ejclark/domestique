@@ -43,3 +43,6 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## A source-pattern test that watches one call misses the other
 The drift fix checked only renderRide calls, but renderFatigue is what sets drift. Test the outcome (the grid value), or every call that writes the field.
+
+## A first value isn't a record
+The summary called every length a "new record" on a first ride (5 at once), which cheapens the word. A record now needs an earlier best to beat; the first ride says its bests are saved.
