@@ -16,6 +16,9 @@ import { PULL_MUSCLES, paint, topView } from '../../src/strength/figure-pulls.js
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const painted = Object.values(MOVES).filter((m) => m.paint);
+/** The card with the arms long (the rep's start for starts: 'bottom'), and the pulled-in card. */
+const longCard = (m) => (m.starts === 'bottom' ? 'start' : 'bottom');
+const pulledCard = (m) => (m.starts === 'bottom' ? 'top' : 'start');
 
 test('a pull paints only muscles the library says it works, only on the rep cards', () => {
   assert.ok(painted.length >= 2);
@@ -25,7 +28,7 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of ['start', 'bottom', 'up']) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} shows the working muscle`);
+    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} shows the working muscle`);
     for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);
@@ -35,10 +38,11 @@ test('a pull paints only muscles the library says it works, only on the rep card
 test('rows: the arm hangs long at the bottom, and at the top the elbow is back by the torso', () => {
   for (const id of ['row', 'cs-row']) {
     const m = MOVES[id];
-    const b = joints(m.cards.bottom.pose);
+    assert.equal(m.starts, 'bottom', `${id}: the rep starts with the arm long`);
+    const b = joints(m.cards[longCard(m)].pose);
     assert.ok(dist(b.shoulder, b.near.wrist) > 50, `${id}: arm long at the bottom (${dist(b.shoulder, b.near.wrist).toFixed(1)})`);
     assert.ok(Math.abs(b.near.wrist[0] - b.shoulder[0]) < 6, `${id}: the dumbbell hangs under the shoulder`);
-    const t = joints(m.cards.start.pose);
+    const t = joints(m.cards[pulledCard(m)].pose);
     assert.ok(t.near.elbow[0] < t.shoulder[0] - 15, `${id}: the elbow ends behind the shoulder`);
     assert.ok(Math.abs(t.near.wrist[0] - t.near.elbow[0]) < 8, `${id}: forearm hangs under the elbow at the top`);
     assert.equal(m.tempo.down, 2);
@@ -49,7 +53,7 @@ test('rows: the arm hangs long at the bottom, and at the top the elbow is back b
 test('one-arm row: knee and hand on the bench, other foot flat on the floor, in every card', () => {
   const m = MOVES.row;
   const y = m.supports[0].y;
-  for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
+  for (const c of cardsOf(m)) {
     const j = joints(m.cards[c].pose);
     assert.ok(j.far.knee[1] > y - 9 && j.far.knee[1] < y, `${c}: far knee on the pad (${j.far.knee[1].toFixed(1)})`);
     assert.ok(j.far.wrist[1] > y - 9 && j.far.wrist[1] < y, `${c}: far hand on the pad`);
@@ -57,14 +61,21 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
     assert.ok(j.near.ankle[1] > FLOOR - 7, `${c}: near foot on the floor`);
   }
   const mist = joints(m.cards.mistake.pose);
-  const top = joints(m.cards.start.pose);
+  const top = joints(m.cards.top.pose);
   assert.ok(mist.shoulder[1] < top.shoulder[1] - 8, 'the Don\'t card swings the chest up');
+  const h = joints(m.cards.start.pose);
+  const deg = (Math.atan2(h.hip[1] - h.shoulder[1], h.shoulder[0] - h.hip[0]) * 180) / Math.PI;
+  assert.ok(deg > 5 && deg < 20, `torso about level (${deg.toFixed(1)}° up), not a shrug`);
+  assert.ok(Math.abs(h.far.wrist[0] - h.shoulder[0]) < 10, 'support hand under the shoulder');
+  assert.ok(top.near.wrist[0] < top.shoulder[0] - 15 && top.near.wrist[0] > top.hip[0], 'top: hand by the lower ribs, not up at the chest');
 });
 
 test('chest-supported row: the chest stays on the pad through the rep, and leaves it only on the Don\'t card', () => {
   const m = MOVES['cs-row'];
   const lean = (c) => m.cards[c].pose.lean;
-  for (const c of ['setup', 'start', 'bottom', 'up']) assert.equal(lean(c), 50, `${c}: torso along the incline`);
+  for (const c of cardsOf(m).filter((c) => c !== 'mistake')) assert.equal(lean(c), 50, `${c}: torso along the incline`);
+  assert.match(m.setup, /30-45°/);
+  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'start here'), 'where the dumbbells wait');
   assert.ok(lean('mistake') < 40);
 });
 
@@ -87,7 +98,7 @@ const kneeDeg = (j, s) => {
 test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot, knees soft, not a squat', () => {
   for (const id of ['rdl', 'sl-rdl', 'ez-row']) {
     const m = MOVES[id];
-    for (const c of ['start', 'bottom', 'up']) {
+    for (const c of id === 'ez-row' ? ['start'] : ['start', 'bottom', 'up']) {
       const j = joints(m.cards[c].pose);
       const midFoot = (j.near.heel[0] + j.near.toe[0]) / 2;
       const hand = id === 'sl-rdl' ? j.far.wrist : j.near.wrist;
@@ -96,6 +107,15 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
       assert.ok(k > 135 && k < 176, `${id} ${c}: knee soft (${k.toFixed(1)}°), not locked or squatting`);
     }
   }
+  for (const c of repCards(MOVES['ez-row'])) {
+    const j = joints(MOVES['ez-row'].cards[c].pose);
+    const k = kneeDeg(j, j.near);
+    assert.ok(k > 135 && k < 176, `ez-row ${c}: knee soft (${k.toFixed(1)}°)`);
+  }
+  const er = joints(MOVES['ez-row'].cards.top.pose);
+  const belly = er.hip[1] - (er.hip[1] - er.shoulder[1]) * 0.35;
+  assert.ok(Math.abs(er.near.wrist[1] - belly) < 18 && er.near.wrist[0] < er.shoulder[0] - 8, 'ez-row top: the bar at the belly button, not the chest');
+  assert.ok(scene(MOVES['ez-row'], 'setup').some((p) => p.k === 'rect' && p.w === 26), 'ez-row set up: the bar waits on the bench end');
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');

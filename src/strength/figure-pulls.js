@@ -19,8 +19,8 @@ export function pullMuscle(j, name, c = 'lime') {
   const f = front(j);
   const n = j.near;
   switch (name) {
-    // the lats and mid-back: a band down the back side of the torso
-    case 'back': return [{ k: 'cap', a: add(lerp2(j.hip, j.shoulder, 0.3), mul(f, -6.5)), b: add(lerp2(j.hip, j.shoulder, 0.82), mul(f, -6.5)), w: 9, c }];
+    // the lats: a band low down the back side of the torso, below where a rowing upper arm crosses it
+    case 'back': return [{ k: 'cap', a: add(lerp2(j.hip, j.shoulder, 0.16), mul(f, -6.5)), b: add(lerp2(j.hip, j.shoulder, 0.6), mul(f, -6.5)), w: 9, c }];
     // the back of the shoulder
     case 'rear-delts': return [{ k: 'circle', at: add(j.shoulder, mul(f, -7)), r: 6.5, c }];
     case 'biceps': {
@@ -122,5 +122,19 @@ export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30,
     { k: 'line', pts: [[x + 4, floor], [x + w - 4, floor]], w: 1.2, c: 'rule' },
     ...figure,
     { k: 'text', at: [x + w / 2, y + h - 4], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+  ];
+}
+
+/**
+ * The flat bench seen from its end (the long side points at you): the pad
+ * as a short block on its post. A bar laid across it waits at about knee
+ * height, so a beginner picks it up with a small hinge instead of off the
+ * floor. pad top at y, centred on x.
+ */
+export function benchEnd(x, y) {
+  return [
+    { k: 'line', pts: [[x, y + 8], [x, 179]], w: 5, c: 'kit' },
+    { k: 'line', pts: [[x - 13, 179], [x + 13, 179]], w: 5, c: 'kit' },
+    { k: 'rect', x: x - 13, y, w: 26, h: 9, rx: 3, c: 'panel', stroke: 'kit', sw: 2.6 },
   ];
 }

@@ -1,38 +1,48 @@
 /**
  * EZ-bar bent-over row: hinge forward with soft knees and a flat back, the
  * bar hanging under the shoulders over mid-foot; row it to the belly.
- * Cards start at the top of the row, so the rep reads down (lower, 2 s)
- * then up (row, 1 s). Move file format: docs/strength-moves.md. Cues are
+ * Set up picks the bar up off the end of the bench (a small hinge, not
+ * a pull off the floor); the rep starts with the arms
+ * long (starts: 'bottom'): row (1 s), then lower (2 s). Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results.
  */
 import { leg, arm, blend, add, ezEnd, ezFront, arrow, ghost } from '../figure.js';
-import { paint } from '../figure-pulls.js';
+import { paint, benchEnd } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const bent = (wrist, more = {}) => ({ hip: [68, 110], lean: 60, head: -14, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) }, ...more });
 
-const top = bent([100, 112]);
-const hang = bent([110, 139.5]);
+const top = bent([92, 117]); // bar at the belly button, elbows past the sides
+const hang = bent([110, 139.5]); // arms long, bar below the knees over mid-foot
+// set up: the bar waits across the end of the bench; a small hinge with a flat back picks it up
+const BENCH_X = 124;
+const pickup = { hip: [70, 108], lean: 66, head: -14, legs: FEET, arms: { near: arm([121, 137], 1), far: arm([118, 137], 1) } };
 
 export default {
   id: 'ez-row',
   short: 'Bent-over row',
+  starts: 'bottom',
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Lift the bar to your thighs, palms down on the outer angles. Soft knees; push the hips back until your chest is over the bar.',
-  depth: 'arms long, bar below the knees and over mid-foot, back still flat',
-  up: 'pull the bar to your belly, elbows back past your sides. Keep the chest low.',
-  finish: 'Stand up with the bar on your thighs, then bend the knees and set it down with a flat back.',
+  setup: 'Lay the bar across the end of the bench. Hinge with a flat back, hands on the outer angles, palms down. Stand tall, step back.',
+  depth: 'bar to your belly button, elbows past your sides',
+  up: 'pull the bar to your belly button, elbows back past your sides. Keep the chest low.',
+  down: 'arms get long again, bar below the knees, back still flat.',
+  finish: 'Stand up with the bar on your thighs, then bend the knees and set it down with a flat back. If your lower back tires, switch to the chest-supported row.',
   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, lighter bar', parts: ['hips'] },
   supports: [],
   sources: [],
-  kit: () => [],
+  kit: (j, card) => (card === 'setup' ? benchEnd(BENCH_X, 140) : []),
   hold: (j, card) => ({ near: [...paint(j, card, ['back']), ...ezEnd(add(j.near.wrist, [1, 1]))], far: [] }),
   cards: {
     setup: {
-      pose: hang,
-      cues: [{ word: 'Flat back', part: 'back', at: [8, 128] }, { word: 'Knees\nsoft', part: 'knee', at: [140, 128] }],
+      pose: pickup,
+      cues: [
+        { word: 'Flat back', part: 'back', at: [8, 96] },
+        { word: 'Bar on\nthe bench', part: 'hands', at: [140, 118] },
+        { word: 'Knees\nsoft', part: 'knee', at: [8, 140] },
+      ],
       extra: () => [
         { k: 'rect', x: 6, y: 34, w: 72, h: 50, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
         ...ezFront(42, 60, 62),
@@ -41,25 +51,28 @@ export default {
       ],
     },
     start: {
-      pose: top,
-      say: 'Row the bar to your belly first. Then lower over 2 s until your arms are long.',
-      cues: [{ word: 'Elbows\nback', part: 'elbow', at: [8, 56] }, { word: 'Chest\nstays low', part: 'chest', at: [140, 112] }],
-      arrows: [{ a: [176, 46], b: [176, 94], label: 'down\n2 s', at: [162, 60], anchor: 'end' }],
-    },
-    bottom: {
       pose: hang,
-      depthAt: { x0: 88, x1: 134, y: 158 },
+      say: 'Arms long, bar below the knees over mid-foot, knees soft. Big breath, brace your belly; eyes on the floor ahead.',
       cues: [
-        { word: 'Back still\nflat', part: 'back', at: [8, 56] },
+        { word: 'Back flat,\nneck long', part: 'back', at: [8, 56] },
         { word: 'Bar over\nmid-foot', part: 'hands', at: [140, 112] },
         { word: 'Knees\nsoft', part: 'knee', at: [148, 160] },
       ],
     },
-    up: {
-      pose: blend(top, hang, 0.45),
-      ghost: 'bottom',
-      cues: [{ word: 'Pull to\nyour belly', part: 'hands', at: [140, 106] }, { word: 'Hips stay\nback', part: 'hips', at: [8, 140] }],
-      arrows: [{ a: [176, 96], b: [176, 48], label: 'up\n1 s', at: [162, 68], anchor: 'end' }],
+    top: {
+      pose: top,
+      verb: 'row',
+      ghost: 'start',
+      depthAt: { x0: 74, x1: 110, y: 119 },
+      cues: [{ word: 'Bar to belly\nbutton', part: 'hands', at: [128, 136] }, { word: 'Elbows\nback', part: 'elbow', at: [8, 56] }],
+      arrows: [{ a: [176, 120], b: [176, 72], label: 'row\n1 s', at: [162, 90], anchor: 'end' }],
+    },
+    down: {
+      pose: blend(top, hang, 0.5),
+      verb: 'lower',
+      ghost: 'top',
+      cues: [{ word: 'Chest\nstays low', part: 'chest', at: [124, 160] }, { word: 'Hips stay\nback', part: 'hips', at: [8, 140] }],
+      arrows: [{ a: [176, 72], b: [176, 120], label: 'lower\n2 s', at: [162, 104], anchor: 'end' }],
     },
     mistake: {
       // the hips snap forward and the chest rises to swing the bar; ghost: the lean to hold

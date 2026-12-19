@@ -16,7 +16,21 @@ import { CARDS, cardsOf, farCard, badge, title, caption, steps, poseOf, scene, r
 import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { frontJoints, fromAbove } from '../../src/strength/figure-views.js';
 
-const row = MOVES.row;
+const live = MOVES.row;
+// a default (top-start) move to test against: the one-arm row's cards in the old order, built from
+// the live file so the fixture survives the row's own move to starts: 'bottom' (no verbs, plain titles)
+const plain = ({ verb, title: t, ...c }) => c;
+const row = live.starts !== 'bottom' ? live : {
+  ...live, starts: undefined, down: undefined,
+  cards: {
+    setup: live.cards.setup,
+    start: { ...plain(live.cards.top), depthAt: undefined, ghost: undefined, say: 'Row it up first, then lower over 2 s.',
+      arrows: [{ a: [186, 96], b: [186, 144], label: 'down\n2 s', at: [178, 126], anchor: 'end' }] },
+    bottom: { ...plain(live.cards.start), depthAt: { x0: 110, x1: 150, y: 156 } },
+    up: { ...plain(live.cards.down), ghost: 'bottom', arrows: [{ a: [186, 146], b: [186, 98], label: 'up\n1 s', at: [178, 112], anchor: 'end' }] },
+    mistake: live.cards.mistake,
+  },
+};
 // the one-arm row redrawn to start at the bottom: arm long, row up in 1 s, lower in 2 s
 const flip = {
   ...row,
