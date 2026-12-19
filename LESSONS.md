@@ -81,3 +81,6 @@ Coached by heart rate, the rest line said "averaged 179 watts, under target" to 
 
 ## An empty answer with no reason (Dec 19, intervals.icu)
 The first intervals.icu read said "No power curve for the last 6 weeks yet" and silently dropped the FTP date it promised, so the rider couldn't tell a bug from missing data or know what to do. Rule: when a read comes back empty, count what was there (rides, their source, which carry the field) and say the likely reason and the next step; show "date unknown" rather than leaving a promised field out.
+
+## A cleanup raced the process it cleaned up after (Dec 19, e2e)
+The first nightly `npm run e2e` passed every scenario, then crashed deleting Chrome's temp profile while the killed Chrome was still writing to it. It had never run on a machine with Chrome before it reached CI. Rule: wait for a child process to exit before removing what it writes to, and never let teardown fail a run whose checks passed.

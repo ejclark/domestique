@@ -12,7 +12,7 @@ npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
 npm run e2e -- --only icu                                    # scenarios matching "icu"
 ```
 Headless Chrome, a fresh empty profile per scenario, all side by side
-(~15 s, the demo ride is the long pole). No packages: `tools/e2e/run.mjs`
+(10-25 s with a cold Chrome; the demo ride is the long pole at ~9 s). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
 Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 

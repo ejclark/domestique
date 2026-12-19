@@ -51,7 +51,7 @@ it), build until it passes, then check the live page in both coaching modes
 (power and heart rate), day and night.
 
 ## End-to-end and the browser
-`npm run e2e` (headless Chrome, ~15 s): first run, demo ride, intervals.icu
+`npm run e2e` (headless Chrome, 10-25 s): first run, demo ride, intervals.icu
 connect in mock mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never
 a real key), diagnostics. Settings → Copy diagnostics gives a no-secrets blob
 to ask for instead of screenshots. Details: `docs/e2e.md`.
