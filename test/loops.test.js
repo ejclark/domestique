@@ -81,12 +81,14 @@ test('strength loop (P-85): measured by blind beginners on the technique picture
   const rows = csv(readFileSync(new URL('../docs/strength-scores.csv', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(rows[0]), ['date', 'commit', 'task', 'persona', 'pass', 'ease', 'method'], 'the same columns as the other score files');
   assert.ok(rows.every((r) => r.task === 'all' || /^[a-z0-9-]+$/.test(r.task)), 'round summaries or task ids only: no private answers in the repo');
-  const m = measures({ scores: [], eyesOff: [], findings: [], signals: [], strength: rows });
+  // Pinned to the first four logged rounds, so new rounds in the live file don't break the check.
+  const first = rows.slice(0, 4);
+  const m = measures({ scores: [], eyesOff: [], findings: [], signals: [], strength: first });
   assert.ok(Math.abs(m.now['strength.safe'] - 22 / 42) < 0.001, 'pictures round 2: 22 of 42 could do it');
   assert.ok(Math.abs(m.prev['strength.safe'] - 22 / 40) < 0.001, 'pictures round 1: 22 of 40');
   assert.equal(m.now['strength.pass'], 1, 'latest text lifters round: 30 of 30');
   assert.ok(Math.abs(m.prev['strength.pass'] - 23 / 24) < 0.001);
-  const extra = [...rows, { date: '2026-12-20', commit: 'abc1234', task: 'tech-bench', persona: 'beginner', pass: '1', ease: '6', method: 'pictures' }, { date: '2026-12-20', commit: 'abc1234', task: 'tech-rdl', persona: 'beginner', pass: '0', ease: '4', method: 'pictures' }];
+  const extra = [...first, { date: '2026-12-20', commit: 'abc1234', task: 'tech-bench', persona: 'beginner', pass: '1', ease: '6', method: 'pictures' }, { date: '2026-12-20', commit: 'abc1234', task: 'tech-rdl', persona: 'beginner', pass: '0', ease: '4', method: 'pictures' }];
   assert.equal(measures({ scores: [], eyesOff: [], findings: [], signals: [], strength: extra }).now['strength.safe'], 0.5, 'per-task rows of a new round average to its rate');
   const row = board(registry, { 'strength.safe': m.now['strength.safe'], prev: m.prev }, []).find((r) => r.id === 'strength');
   assert.equal(row.trend, 'slipping', '0.52 after 0.55');
