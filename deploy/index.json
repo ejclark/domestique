@@ -1,5 +1,11 @@
 [
   {
+    "sha": "839c661",
+    "at": "2026-12-19T23:13:41.074Z",
+    "run": "50552330939",
+    "note": "Draw the press way in and out with the dumbbell in front of the knee. Look at screens: demo-effort."
+  },
+  {
     "sha": "a136d27",
     "at": "2026-12-19T23:12:42.062Z",
     "run": "50552204347",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:38:15.609Z",
     "run": "50548809063",
     "note": "Keep near max quiet inside the plan's own heart-rate band; Pull the latest CI runs into the ledger. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "0a9589d",
-    "at": "2026-12-19T22:34:14.357Z",
-    "run": "50548466545",
-    "note": "Ride a truer simulated heart, and ease when told; Re-key live-06, -08, -09, -12 after the truer simulated heart. Nothing to rate: docs/test/tooling only."
   }
 ]
