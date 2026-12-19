@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cd69d04",
+    "at": "2026-12-19T21:35:05.834Z",
+    "run": "50542587146",
+    "note": "Point the unstaged-import incident at ADR 0019; log a push-speed spark. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "457c884",
     "at": "2026-12-19T21:33:58.348Z",
     "run": "50542467058",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:04:46.832Z",
     "run": "50539460283",
     "note": "Draw split squats and reverse lunge to the round-1 fix list; Log judge 10 re-key of 5 held-out keys that failed right answers; Draw band pull-apart and rear-delt fly from the front; +25 more. Look at screens: strength, strength (night)."
-  },
-  {
-    "sha": "ba41912",
-    "at": "2026-12-19T20:31:41.468Z",
-    "run": "50536203536",
-    "note": "Log F-46..F-49 fixed, P-33 assessment and three sparks. Nothing to rate: docs/test/tooling only."
   }
 ]
