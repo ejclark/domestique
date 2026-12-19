@@ -1,5 +1,11 @@
 [
   {
+    "sha": "67eb006",
+    "at": "2026-12-19T23:53:45.055Z",
+    "run": "50556173256",
+    "note": "Log two pulls r6 sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "6b84211",
     "at": "2026-12-19T23:53:39.250Z",
     "run": "50556106740",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:11:25.411Z",
     "run": "50552050183",
     "note": "Arms r5: exact lighter loads, outer bends, set-down labels; Log two sparks from the arms r5 pass. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "ecd0c4e",
-    "at": "2026-12-19T23:00:54.936Z",
-    "run": "50551049949",
-    "note": "Log the UX research review of 75d0cb4 and its open re-test (P-211). Nothing to rate: docs/test/tooling only."
   }
 ]
