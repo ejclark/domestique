@@ -68,7 +68,6 @@ jobs:
 
   publish:
     needs: shoot
-    if: ${{ !inputs.control }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -86,4 +85,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHORT: ${{ needs.shoot.outputs.short }}
-        run: bash tools/deploy-shots/publish.sh "out/$SHORT" deploy "$SHORT" "Deploy shots for $SHORT (run $GITHUB_RUN_ID)"
+          MODE: ${{ inputs.control && 'control' || 'deploy' }}
+        # a noise check goes to control/ (fetch.sh control), never into the deploy index
+        run: bash tools/deploy-shots/publish.sh "out/$SHORT" "$MODE" "$SHORT" "Deploy shots ($MODE) for $SHORT (run $GITHUB_RUN_ID)"

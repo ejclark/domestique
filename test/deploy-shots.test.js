@@ -113,6 +113,16 @@ test('compare: same pixels are the same; a visible pixel is found with its box; 
   assert.equal(taller.changed, 0, 'compared over the area both cover');
 });
 
+test('compare: a text edge moved by a fraction of a pixel is not a visible change; a new mark is', () => {
+  const edge = (at) => (x) => { const cov = Math.max(0, Math.min(1, x + 1 - at)); const v = Math.round(255 - 255 * cov); return [v, v, v, 255]; };
+  const a = png(20, 4, (x) => edge(10)(x));
+  const shifted = comparePng(a, png(20, 4, (x) => edge(10.6)(x)));
+  assert.ok(shifted.changed > 0, 'the edge pixels did change');
+  assert.equal(shifted.strong, 0, 'but only by a sub-pixel shift');
+  const dot = comparePng(a, png(20, 4, (x, y) => (x === 3 && y === 2 ? [0, 0, 0, 255] : edge(10)(x))));
+  assert.equal(dot.strong, 1);
+});
+
 test('visible: enough visibly changed pixels or a real size change; render noise is not a change', () => {
   // measured on two renders of the same screens (Dec 19): changed 2-7k pixels, only 0-12 of them visibly
   for (const noise of [{ changed: 2732, strong: 12, dh: 0 }, { changed: 2992, strong: 2, dh: 0 }, { changed: 2492, strong: 3, dh: 0 }, { changed: 400, strong: 0, dh: 1, sizeChanged: true }]) assert.equal(visible(noise), false, JSON.stringify(noise));

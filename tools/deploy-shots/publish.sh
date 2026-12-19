@@ -3,7 +3,8 @@
 # other workflows keep there, so pixel-eval and deploy-shots coexist.
 #
 #   publish.sh <src-dir> deploy <short-sha> <message>   # deploy-shots: replace deploy/<sha>, update deploy/index.json, keep 20
-#   publish.sh <src-dir> root - <message>               # pixel-eval: replace everything but deploy/
+#   publish.sh <src-dir> root - <message>               # pixel-eval: replace everything but deploy/ and control/
+#   publish.sh <src-dir> control <short-sha> <message>  # deploy-shots noise check: replace control/ (one, latest)
 #
 # Fetches the branch tip, changes only its own part, commits and pushes
 # (never forced, so a concurrent publish is never lost); on a rejected push
@@ -16,7 +17,7 @@ branch=pixel-shots
 url="https://github.com/$GITHUB_REPOSITORY.git"
 auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
 valid() { [[ "$1" =~ ^[0-9a-f]{7,40}$ ]]; }
-if [ "$mode" = deploy ] && ! valid "$sha"; then echo "bad sha: $sha" >&2; exit 1; fi
+if [ "$mode" != root ] && ! valid "$sha"; then echo "bad sha: $sha" >&2; exit 1; fi
 work="$(mktemp -d)"
 for try in 1 2 3 4 5; do
   rm -rf "$work/b"; mkdir "$work/b"; cd "$work/b"
@@ -30,8 +31,10 @@ for try in 1 2 3 4 5; do
     for old in $(node "$here/run.mjs" index deploy/index.json "$sha" "${GITHUB_RUN_ID:-}"); do
       valid "$old" && rm -rf "deploy/$old"
     done
+  elif [ "$mode" = control ]; then
+    rm -rf control; mkdir control; cp -a "$src"/. control/
   else
-    find . -mindepth 1 -maxdepth 1 ! -name .git ! -name deploy -exec rm -rf {} +
+    find . -mindepth 1 -maxdepth 1 ! -name .git ! -name deploy ! -name control -exec rm -rf {} +
     cp -a "$src"/. .
   fi
   git add -A

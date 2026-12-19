@@ -86,7 +86,8 @@ export const STRONG = 64;
  * @param {Buffer} a PNG @param {Buffer} b PNG
  * @returns {{same: boolean, changed: number, strong: number, total: number, box: {x0: number, y0: number, x1: number, y1: number}|null,
  *   width: number, height: number, sizeChanged: boolean, dh: number}}
- *   changed: pixels that differ at all; strong: pixels whose largest channel change is STRONG or more;
+ *   changed: pixels that differ at all; strong: pixels whose largest channel change is STRONG or more and
+ *   that a sub-pixel shift can't explain (each side outside the other's 3 × 3 neighbourhood range);
  *   box: around the strong pixels (else around any change), in after-image pixels; dh: after height minus before height
  */
 export function comparePng(a, b) {
@@ -117,7 +118,7 @@ export function comparePng(a, b) {
       if (!d) continue;
       changed++;
       grow(any, x, y);
-      if (d >= STRONG) {
+      if (d >= STRONG && !(within(B, j, A, x, y) && within(A, i, B, x, y))) {
         strong++;
         grow(big, x, y);
       }
@@ -126,6 +127,32 @@ export function comparePng(a, b) {
   const sizeChanged = A.width !== B.width || A.height !== B.height;
   const box = strong ? big : changed ? any : null;
   return { same: changed === 0 && !sizeChanged, changed, strong, total: width * height, box, width: B.width, height: B.height, sizeChanged, dh: B.height - A.height };
+}
+
+/** Slack, per channel, around a neighbourhood's range. */
+const SLACK = 8;
+
+/**
+ * Whether the pixel at offset `k` of `img` lies within the colour range of
+ * `other`'s 3 × 3 neighbourhood around (x, y): what a sub-pixel shift of
+ * the same picture produces (a text edge a fraction of a pixel over),
+ * unlike a glyph, line or colour that is really new.
+ */
+function within(img, k, other, x, y) {
+  for (let c = 0; c < 4; c++) {
+    let lo = 255;
+    let hi = 0;
+    for (let yy = Math.max(0, y - 1); yy <= Math.min(other.height - 1, y + 1); yy++) {
+      for (let xx = Math.max(0, x - 1); xx <= Math.min(other.width - 1, x + 1); xx++) {
+        const v = other.data[(yy * other.width + xx) * 4 + c];
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    const v = img.data[k + c];
+    if (v < lo - SLACK || v > hi + SLACK) return false;
+  }
+  return true;
 }
 
 /** Width and height from the IHDR chunk. @param {Buffer} buf */
