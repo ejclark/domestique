@@ -48,7 +48,8 @@ export function labFlags(dataset, ids) {
  * Build the second's ride state. Everything a surface may read is here.
  * @param {{now: number, live: object, phase: string, cue: string|null, mode: 'hr'|'power',
  *   zone: string|null, plan: object|null, snap: object, lab: Record<string, boolean>,
- *   ghost: object|null, breaths: number|null, inBand: number|null}} s
+ *   ghost: object|null, breaths: number|null, inBand: number|null, lost?: string[]}} s
+ *   lost: sensors silent long enough to count as gone (sensors.js SensorWatch)
  */
 export function rideState(s) {
   const drift = driftCue({ plan: s.plan, lab: s.lab, movingMs: s.snap.movingMs ?? 0, drift: s.snap.driftPct ?? null });
@@ -67,6 +68,7 @@ export function rideState(s) {
     ghost: s.lab.ghost ? s.ghost : null,
     breaths: s.breaths,
     inBand: s.inBand,
+    lost: Object.freeze([...(s.lost ?? [])]),
     lab: s.lab,
   });
 }

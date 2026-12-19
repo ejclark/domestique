@@ -19,13 +19,54 @@ const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
 const CADENCE = { low: 70, high: 115 };
 const PEDALING_W = 40;
 
+const NAME = { power: { short: 'Power', long: 'Power meter' }, hr: { short: 'Heart rate', long: 'Heart rate' }, speed: { short: 'Speed sensor', long: 'Speed sensor' } };
+const TILE = { power: 'tile-watts', hr: 'tile-hr', speed: 'tile-mph' };
+
 /**
- * What to watch right now, most important first.
- * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string}} s
+ * What to show and say when a sensor goes quiet or comes back, and what the
+ * coach falls back to. Losing the coached sensor stops the band cues (the
+ * coach can't judge a band it can't read; coach.js zoneOf(null)), while a
+ * workout's steps still change on time; losing the other sensor leaves the
+ * coaching as it was. Speed falls back to the estimate from power (app.js).
+ * @param {'power'|'hr'|'speed'} kind
+ * @param {'lost'|'back'} change
+ * @param {{mode: 'hr'|'power', planned: boolean}} s
+ * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad'}}
+ */
+export function lossLine(kind, change, { mode, planned }) {
+  const n = NAME[kind];
+  const coached = kind === mode;
+  if (change === 'back') {
+    if (kind === 'speed') return { screen: '', say: null, kind: 'warn', tone: 'warn' };
+    return { screen: '', say: coached ? `${n.short} back. Coaching resumes.` : `${n.short} back.`, kind: 'warn', tone: 'warn' };
+  }
+  if (kind === 'speed') return { screen: 'Speed sensor lost: speed estimated from power', say: null, kind: 'warn', tone: 'warn' };
+  if (coached) {
+    return {
+      screen: `${n.short} lost: ride by feel${planned ? ', steps still on time' : ''}`,
+      say: `${n.long} lost. ${planned ? 'Steps still change on time; ride' : 'Ride'} by feel until it's back.`,
+      kind: 'step',
+      tone: 'bad',
+    };
+  }
+  const other = mode === 'hr' ? 'Heart rate' : 'Power';
+  return { screen: `${n.short} lost: ${other.toLowerCase()} coaching carries on`, say: `${n.long} lost. ${other} coaching carries on.`, kind: 'warn', tone: 'warn' };
+}
+
+/**
+ * What to watch right now, most important first. A lost sensor comes first:
+ * a band the coach can't read must never read "All clear".
+ * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string,
+ *   lost?: string[], planned?: boolean}} s
  * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string}[]}
  */
-export function watchItems({ live, snap, mode, zone, phase }) {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false }) {
   const items = [];
+  const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
+  for (const kind of byWeight) {
+    const l = lossLine(kind, 'lost', { mode, planned });
+    items.push({ key: `lost-${kind}`, target: TILE[kind], tone: l.tone, text: l.screen });
+  }
   const active = phase !== 'stopped' && phase !== 'ramping';
   if (active && zone === 'settling') {
     // heart rate following a new target: the rider has done their part

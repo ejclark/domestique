@@ -8,7 +8,8 @@
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
 import { statusCue, balanceText } from './cue.js';
-import { speak, chime, unlockAudio } from './voice.js';
+import { createSpeaker, chime, unlockAudio } from './voice.js';
+import { platformHealth } from './platform-note.js';
 import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
@@ -20,7 +21,7 @@ import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton } from './start-stop.js';
 import { roll } from './fx.js';
-import { watchItems, showSpotlight } from './spotlight.js';
+import { watchItems, showSpotlight, lossLine } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
@@ -57,7 +58,11 @@ const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
-const voice = new Director({ speak: (text) => speak(text, note), chime });
+// a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
+const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : holdWakeLock(() => riding, note, wakeOpts)) });
+const wakeOpts = { onHealth: (h) => health.set('wake', h) };
+const speaker = createSpeaker({ report: (type, detail) => note(type, detail), onHealth: (h) => health.set('voice', h) });
+const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 const power3s = new RollingAvg(3000);
 const left10s = new RollingAvg(10000); // left pedal share, smoothed
@@ -153,7 +158,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done) }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw());
 
@@ -163,6 +168,13 @@ const surfaces = new Surfaces()
  */
 function tick() {
   const now = Date.now();
+  if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
+  const planned = Boolean(workout.plan && !workout.plan.done);
+  for (const { kind, change } of sensors.watch.check(now)) {
+    const l = lossLine(kind, change, { mode: coach.mode, planned });
+    note(`${kind}-signal-${change}`);
+    if (l.say && !coach.paused) voice.say(l.say, l.kind);
+  }
   log.sample(now, { ...live, rr: rrSinceSample, ...(coach.paused ? { held: true } : {}) });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
@@ -178,7 +190,7 @@ function tick() {
     now, live, phase, cue, mode: coach.mode, plan: workout.plan,
     zone: shownZone(phase, coach.settling, coach.zoneOf(v)),
     snap: stats.snapshot(), lab, ghost: lab.ghost ? workout.ghost() : null,
-    breaths: breath.rate(now), inBand: inBandPct(),
+    breaths: breath.rate(now), inBand: inBandPct(), lost: sensors.watch.lostKinds(),
   });
   if (cue) {
     note('coach-cue', { text: cue });
@@ -440,7 +452,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   log.save();
-  holdWakeLock(() => riding, note);
+  holdWakeLock(() => riding, note, wakeOpts);
 }
 
 /** (Re)start the periodic status cue at the chosen interval; 0 turns it off. */
@@ -466,6 +478,7 @@ function stopRide() {
   const demoRide = !log.storage; // a demo ride sets no records
   log.storage = localStorage; // a demo ride ran without saving
   releaseWakeLock();
+  health.set('wake', null); // the screen may sleep now
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
   const done = { plan: workout.planName(), intervals: workout.intervalAverages() }; // this ride's intervals, to race next time
@@ -665,7 +678,7 @@ async function main() {
   offerResume();
   sensors.reconnectKnown();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  $('test-cue').addEventListener('click', () => speak(`${statusCue(live)} ${coach.statusLine()}`.trim(), note));
+  $('test-cue').addEventListener('click', () => speaker.retry(`${statusCue(live)} ${coach.statusLine()}`.trim()));
   $('cue-sec').addEventListener('change', restartCues);
   $('download').addEventListener('click', () => log.download() || note('no-log-yet'));
   for (const id of ['cal-mph', 'cal-watts', 'cue-sec']) {
@@ -674,7 +687,7 @@ async function main() {
   }
   document.addEventListener('visibilitychange', () => {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
-    if (!document.hidden) holdWakeLock(() => riding, note);
+    if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down

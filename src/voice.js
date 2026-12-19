@@ -6,6 +6,8 @@
  * through Web Audio, unlocked by the same tap.
  */
 
+import { speechMs } from './director.js';
+
 let audio = null;
 
 /** Make sure Web Audio can play; call from a tap. */
@@ -43,23 +45,161 @@ export function chime(kind) {
   }
 }
 
+/** Priorities, as the director's kinds (director.js KINDS): step and choice 3, warn and nudge 2, info 1. */
+export const PRIORITY = { step: 3, choice: 3, warn: 2, nudge: 2, info: 1 };
+
 /**
- * Speak text, reporting when speech really starts and ends so the log can
- * show whether cues still play with the screen off.
- * @param {string} text
- * @param {(type: string, detail?: object) => void} report
+ * How long a line may wait behind a higher or equal one before it is stale,
+ * by priority. A step or warning still holds a few seconds late; a nudge is
+ * about the last few seconds of riding, so after 6 s it may no longer fit; a
+ * routine status line never waits (design choices, not sourced numbers).
  */
-export function speak(text, report) {
-  if (!('speechSynthesis' in globalThis)) {
-    report('speech-unsupported');
-    return;
+export const WAIT_MS = { 3: 30000, 2: 6000, 1: 0 };
+
+/** A line that hasn't started this long after speak() didn't play (Chrome drops some; iOS needs a tap first). */
+export const STALL_MS = 5000;
+
+/** Gap between cancel() and the next speak(): Chrome on Android can drop a speak() issued straight after cancel(). */
+export const AFTER_CANCEL_MS = 120;
+
+/** A line still "playing" well past its length lost its end event (a known Chrome quirk); free the voice. */
+const overdue = (line, t) => line.started && t - line.startedAt > 2 * speechMs(line.text) + 3000;
+
+/** Errors raised by our own cancel(): a line given way, not a broken voice. */
+const OWN_CUT = new Set(['interrupted', 'canceled']);
+
+/**
+ * The phone's voice with a priority queue (heuristic review H7). One line
+ * plays at a time and nothing cuts off a line of equal or higher priority:
+ * a step instruction always finishes. A higher line cuts off a lower one
+ * (a step change cuts in on a status line); an equal or lower line waits
+ * until the line playing ends, then plays if it isn't stale (WAIT_MS), or is
+ * dropped. Voice health (H6) goes to onHealth: 'ok' when a line starts,
+ * 'failed' on a real speech error or a line that never starts, 'unsupported'
+ * where there is no speech at all.
+ * @param {{synth?: object|null, Utterance?: Function, report?: (type: string, detail?: object) => void,
+ *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
+ *   setTimer?: Function, clearTimer?: Function}} [o]
+ */
+export function createSpeaker({
+  synth = globalThis.speechSynthesis ?? null,
+  Utterance = globalThis.SpeechSynthesisUtterance,
+  report = () => {},
+  onHealth = () => {},
+  now = () => Date.now(),
+  setTimer = (fn, ms) => setTimeout(fn, ms),
+  clearTimer = (h) => clearTimeout(h),
+} = {}) {
+  let current = null; // { text, p, u, started }
+  let waiting = []; // { text, p, at }
+  let stall = null;
+  let health = null;
+  const setHealth = (h, detail) => {
+    if (h === health) return;
+    health = h;
+    if (h !== 'ok') report(`voice-${h}`, detail);
+    onHealth(h);
+  };
+
+  function next() {
+    current = null;
+    const t = now();
+    waiting = waiting.filter((w) => t - w.at <= WAIT_MS[w.p]);
+    waiting.sort((a, b) => b.p - a.p || a.at - b.at);
+    const w = waiting.shift();
+    if (w) start(w.text, w.p);
   }
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.05;
-  u.onstart = () => report('speech-start', { text });
-  u.onend = () => report('speech-end');
-  u.onerror = (e) => report('speech-error', { error: e.error });
-  speechSynthesis.cancel(); // a newer cue replaces one still queued
-  speechSynthesis.speak(u);
-  report('speech-queued', { text });
+
+  function start(text, p) {
+    const u = new Utterance(text);
+    u.rate = 1.05;
+    const line = { text, p, u, started: false };
+    current = line;
+    const mine = () => current === line;
+    u.onstart = () => {
+      line.started = true;
+      line.startedAt = now();
+      if (stall) clearTimer(stall);
+      stall = null;
+      report('speech-start', { text });
+      setHealth('ok');
+    };
+    u.onend = () => {
+      report('speech-end');
+      if (mine()) next();
+    };
+    u.onerror = (e) => {
+      const error = e?.error;
+      report('speech-error', { error });
+      if (OWN_CUT.has(error)) return; // we cut it for a higher line; that line carries on
+      if (!mine()) return;
+      if (stall) clearTimer(stall);
+      stall = null;
+      setHealth('failed', { error });
+      next();
+    };
+    if (stall) clearTimer(stall);
+    stall = setTimer(() => {
+      stall = null;
+      if (!mine() || line.started) return;
+      setHealth('failed', { error: 'never-started' });
+      waiting = []; // the voice isn't playing; don't pile lines up behind it
+      current = null;
+      synth.cancel();
+    }, STALL_MS);
+    synth.speak(u);
+    report('speech-queued', { text });
+  }
+
+  return {
+    /**
+     * Speak a line at a priority (PRIORITY).
+     * @param {string} text
+     * @param {number} [p]
+     */
+    say(text, p = PRIORITY.info) {
+      if (!text) return;
+      if (!synth || !Utterance) {
+        report('speech-unsupported');
+        setHealth('unsupported');
+        return;
+      }
+      if (current && overdue(current, now())) {
+        report('speech-overdue', { text: current.text });
+        current = null;
+        synth.cancel();
+      }
+      if (!current) return start(text, p);
+      if (p > current.p) {
+        // a higher line cuts in: the lower one gives way, and so do lines waiting behind it (never above it)
+        waiting = [];
+        const cut = current;
+        current = { text, p, u: null, started: false }; // holds the slot through the gap
+        const slot = current;
+        synth.cancel();
+        report('speech-cut', { text: cut.text });
+        setTimer(() => {
+          if (current === slot) start(text, p);
+        }, AFTER_CANCEL_MS);
+        return;
+      }
+      if (WAIT_MS[p] > 0) waiting.push({ text, p, at: now() });
+      else report('speech-skipped', { text });
+    },
+
+    /**
+     * From a tap: clear a stuck voice and speak a short check line at once,
+     * inside the tap, so a browser that needs a gesture lets it play.
+     * @param {string} text
+     */
+    retry(text) {
+      if (!synth || !Utterance) return setHealth('unsupported');
+      waiting = [];
+      current = null;
+      if (synth.speaking || synth.pending) synth.cancel();
+      synth.resume?.();
+      start(text, PRIORITY.step);
+    },
+  };
 }
+

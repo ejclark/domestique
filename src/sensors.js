@@ -114,3 +114,71 @@ export class SensorLink {
     this.onStatus('off', {});
   }
 }
+
+/**
+ * Silence before a sensor counts as lost. Heart rate straps and power meters
+ * notify about once a second (Bluetooth Heart Rate and Cycling Power
+ * services), and power is already a 3 s average, so 5 s of nothing is a
+ * sensor gone quiet, not one missed packet (a design threshold).
+ */
+export const SILENT_MS = 5000;
+
+/**
+ * Does this notification carry a real reading? A strap off the skin sends 0 bpm.
+ * @param {'hr'|'power'|'speed'} kind
+ * @param {object} parsed
+ */
+export function isReading(kind, parsed) {
+  if (kind === 'hr') return parsed?.bpm > 0;
+  if (kind === 'power') return Number.isFinite(parsed?.watts);
+  return Boolean(parsed?.wheel);
+}
+
+/**
+ * Watches each sensor for silence, whether its link dropped or it is still
+ * linked but quiet (the held-out rider's power meter went silent
+ * mid-interval and the screen read "All clear"). Only a sensor that has sent
+ * a reading this session can be lost.
+ */
+export class SensorWatch {
+  constructor() {
+    this.lastAt = {};
+    this.gone = new Set();
+  }
+
+  /** A reading arrived. @param {string} kind @param {number} now */
+  seen(kind, now) {
+    this.lastAt[kind] = now;
+  }
+
+  /** Has this sensor been silent SILENT_MS or more? @param {string} kind @param {number} now */
+  lost(kind, now) {
+    const at = this.lastAt[kind];
+    return at !== undefined && now - at >= SILENT_MS;
+  }
+
+  /**
+   * What changed since the last check: a sensor lost or back, once each.
+   * @param {number} now
+   * @returns {{kind: string, change: 'lost'|'back'}[]}
+   */
+  check(now) {
+    const out = [];
+    for (const kind of Object.keys(this.lastAt)) {
+      const lost = this.lost(kind, now);
+      if (lost && !this.gone.has(kind)) {
+        this.gone.add(kind);
+        out.push({ kind, change: 'lost' });
+      } else if (!lost && this.gone.has(kind)) {
+        this.gone.delete(kind);
+        out.push({ kind, change: 'back' });
+      }
+    }
+    return out;
+  }
+
+  /** Sensors lost as of the last check. */
+  lostKinds() {
+    return [...this.gone];
+  }
+}

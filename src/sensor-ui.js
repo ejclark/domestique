@@ -4,7 +4,7 @@
  * Chrome allows it.
  */
 
-import { SensorLink } from './sensors.js';
+import { SensorLink, SensorWatch, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,16 +15,21 @@ const deviceKey = (kind) => `ride-coach:device:${kind}`;
  *   onStatus?: (kind: string, status: string, detail: object) => void, isLive?: (kind: string) => boolean}} hooks
  *   onStatus feeds the preflight list. A tap on a live sensor does nothing, so a brush
  *   against the screen can't drop it; a tap on a stuck or silent one opens the picker again
- * @returns {{setup: (kind: string, onData: Function) => void, reconnectKnown: () => Promise<void>}}
+ * @returns {{setup: (kind: string, onData: Function) => void, reconnectKnown: () => Promise<void>, watch: SensorWatch}}
+ *   watch knows when each sensor last sent a reading, so a quiet one is told, not hidden
  */
 export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => false }) {
   const links = {};
+  const watch = new SensorWatch();
 
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
   function setup(kind, onData) {
     const btn = $(`connect-${kind}`);
     const link = new SensorLink(kind, {
-      onData,
+      onData: (d) => {
+        if (isReading(kind, d)) watch.seen(kind, Date.now());
+        onData(d);
+      },
       onStatus: (status, detail) => {
         if (kind === 'speed') onWheel(status === 'connected');
         if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
@@ -78,5 +83,5 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
     );
   }
 
-  return { setup, reconnectKnown };
+  return { setup, reconnectKnown, watch };
 }
