@@ -1,5 +1,11 @@
 [
   {
+    "sha": "75d0cb4",
+    "at": "2026-12-19T22:56:25.697Z",
+    "run": "50550594496",
+    "note": "Put the action first on the live row when one is due (F-43). Look at screens: demo-effort."
+  },
+  {
     "sha": "2193989",
     "at": "2026-12-19T22:53:11.237Z",
     "run": "50550284256",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:18:43.566Z",
     "run": "50546869447",
     "note": "Make the program's first-session weights light enough to learn on. Look at screens: stopped, strength."
-  },
-  {
-    "sha": "2b82fb2",
-    "at": "2026-12-19T22:14:24.362Z",
-    "run": "50546424519",
-    "note": "Name the bands medium and heavy, as printed on Eric's Peloton bands. Look at screens: stopped."
   }
 ]
