@@ -532,3 +532,11 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-bar .effort-pct { display: none; }
 .effort-bar .effort-btn { font-size: 20px; }
 .effort-bar[data-zone="in"], .effort-bar[data-zone="below"], .effort-bar[data-zone="above"], .effort-bar[data-zone="settling"] { border-color: var(--edge); }
+
+/* Round 4: the step change. The countdown is neutral until the last seconds,
+   then turns amber (act now) and the next line leads with the turn's
+   direction, so a glance from the mount shows what's coming and which way. */
+.plan .plan-left { color: var(--strong); text-shadow: none; }
+.plan[data-soon="true"] .plan-left { color: var(--warn); text-shadow: 0 0 18px var(--glow-warn); }
+.plan[data-soon="true"][data-turn="down"] .plan-next::before { content: '\25BC  EASE OFF · '; color: var(--warn); }
+.plan[data-soon="true"][data-turn="up"] .plan-next::before { content: '\25B2  BUILD · '; color: var(--warn); }

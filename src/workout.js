@@ -238,10 +238,11 @@ export class Workout {
       const lift = next.kind === 'work' && next.lift === undefined ? { ...next, lift: this.level.level } : next;
       const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
       const unit = this.coach.mode === 'hr' ? 'beats' : 'watts';
-      const range = next.kind === 'rest' ? `under ${hi} ${unit}` : `${lo} to ${hi} ${unit}`;
+      // Say what to do, not only the numbers: ease off into a rest, build into an interval
+      const range = next.kind === 'rest' ? `ease off to under ${hi} ${unit}` : `${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
       this.tone('heads');
       buzz('heads');
-      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
+      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds: ${range}.`);
     }
     const sec = Math.ceil(left / 1000);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {

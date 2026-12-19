@@ -56,6 +56,21 @@ export function nextLine(step, reps, mode, anchor, leftMs) {
 }
 
 /**
+ * Which way the next step goes from this one: 'down', 'up' or '' (same or none),
+ * so the last seconds of a step can show the turn coming.
+ */
+export function turnOf(step, next, coach) {
+  if (!step || !next) return '';
+  const anchor = coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power;
+  const mid = (st) => {
+    const [lo, hi] = bandOf(st, coach.mode, anchor);
+    return (lo + hi) / 2;
+  };
+  const d = mid(next) - mid(step);
+  return Math.abs(d) < anchor * 0.05 ? '' : d < 0 ? 'down' : 'up';
+}
+
+/**
  * How early the next step is brought forward: 10 s in a real workout,
  * shorter in the quick demo, never under 4 s.
  * @param {number} pace 1 for real, under 1 for the demo
@@ -91,6 +106,7 @@ export function renderInstructions(coach, plan) {
   const left = plan.left();
   panel.dataset.kind = step.kind;
   panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
+  panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
   set('plan-do', doLine(step.kind, coach.mode, coach.low, coach.high));
   set('plan-left', clock(left));
