@@ -1,5 +1,11 @@
 [
   {
+    "sha": "457c884",
+    "at": "2026-12-19T21:33:58.348Z",
+    "run": "50542467058",
+    "note": "Push only through a tool that tests a clean checkout. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b1163ef",
     "at": "2026-12-19T21:33:51.911Z",
     "run": "50542403223",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T20:31:41.468Z",
     "run": "50536203536",
     "note": "Log F-46..F-49 fixed, P-33 assessment and three sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6e38f29",
-    "at": "2026-12-19T20:30:50.182Z",
-    "run": "50536130619",
-    "note": "Log 3 sparks and a lesson from technique engine v3. Nothing to rate: docs/test/tooling only."
   }
 ]
