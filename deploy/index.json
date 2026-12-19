@@ -1,5 +1,11 @@
 [
   {
+    "sha": "129cfb7",
+    "at": "2026-12-19T20:03:33.973Z",
+    "run": "50533325386",
+    "note": "Draw the bent-over row and both Romanian deadlift technique cards; Draw push-up, band row and face pull technique cards. Look at screens: stopped."
+  },
+  {
     "sha": "b219725",
     "at": "2026-12-19T20:02:57.058Z",
     "run": "50533249366",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:42:10.070Z",
     "run": "50531224632",
     "note": "Add lesson: pick the ADR number after the last rebase. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "dc9b69e",
-    "at": "2026-12-19T19:41:02.178Z",
-    "run": "50531087315",
-    "note": "Log 2 sparks from the technique cards: more lifts, blind re-judge. Nothing to rate: docs/test/tooling only."
   }
 ]
