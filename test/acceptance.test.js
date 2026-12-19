@@ -214,7 +214,7 @@ test('Q: What did tonight\u2019s ride train, in one line, from the zones I rode?
   const thr = [...ride(600, { watts: 140 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(240, { watts: 120 }), ...ride(480, { watts: 200 }), ...ride(300, { watts: 120 })];
   const s = rideSummary({ samples: thr, np: 180, movingMs: thr.length * 1000, ftp: 200, maxHr: 190 });
   assert.equal(s.trained.level, 4);
-  assert.match(summaryHtml(s), /Trained: threshold, 24 min in Z4\./); // at the top, short
+  assert.match(summaryHtml(s), /Trained, by power zones: threshold, 24 min in Z4\./); // at the top, short
   assert.match(summaryHtml(s), /Why threshold: Coggan's level 4, the 10 to 30 minute blocks\./); // the source, one tap down
   // a few seconds over the top don't steal the headline from 40 minutes at threshold
   assert.equal(trainedLine([0, 0, 0, 2400, 0, 35, 0]).level, 4);
@@ -726,7 +726,7 @@ test('Q: How hard was a heart-rate-only ride, and what is "% of FTP" a share of,
   const html = summaryHtml(strap);
   assert.match(html, /<p class="sm-head">(Hard|Very hard) ride · by heart rate <span>load \d+ from heart rate · 60:00 moving<\/span>/);
   assert.match(html, /Worked out from your threshold heart rate 173, set in Settings\./);
-  assert.match(html, /<p class="sm-trained">Heart rate mostly Z\d: 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
+  assert.match(html, /<p class="sm-trained">Heart rate zones: mostly Z\d, 60 of 60 min\.<\/p>/); // no power zones: where heart rate spent the ride
   // under 20 minutes there is too little to call it
   assert.equal(rideSummary({ samples: ride(600, { hr: 170 }), np: null, movingMs: 600000, ftp: 200, maxHr: 190, lthr: 173 }).effort, null);
   // a power ride names the weighted average beside the share of FTP, and the FTP it was worked out from
@@ -769,13 +769,13 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     };
     const s = build(freeRide(0, 200));
     const { top, more } = summaryParts(s);
-    const text = top.replace(/<[^>]+>/g, ' ');
+    const text = top.replace(/<details class="sm-key">.*?<\/details>/, '').replace(/<[^>]+>/g, ' '); // the folded word key is one tap away, not shown
     // one "how hard" verdict: the effort word with its share of FTP, the load against your own average, the time
     assert.match(top, /<p class="sm-head">Hard ride · 92% of FTP <span>load 126 · as much as 2\.3 days of your recent riding · 90:00 moving<\/span><\/p>/);
     assert.equal((text.match(/hard ride/gi) ?? []).length, 1);
     assert.doesNotMatch(text, /recover|Friel|Coggan|For you/); // the generic and cited lines wait below
     // what it trained, how the efforts went, whether to trust it: one short line each
-    assert.match(top, /<p class="sm-trained">Trained: VO2 max, 21 min in Z5\.<\/p>/);
+    assert.match(top, /<p class="sm-trained">Trained, by power zones: VO2 max, 21 min in Z5\.<\/p>/);
     assert.match(top, /^<p class="sm-purpose"><b>6 hard efforts of 4 min; the last was 7% under the first, a possible sign of tiring\.<\/b><\/p>/);
     assert.doesNotMatch(top, /sm-efforts1/); // the headline says it once
     assert.match(top, /<p class="sm-trust1" data-ok="true"><b>Numbers look sound:<\/b> sensors steady; the share of FTP weighs surges more than a plain average: 184 W against your FTP of 200 W \(plain average 168 W\)\.<\/p>/);
@@ -884,14 +884,14 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
   const samples = [...Array.from({ length: 1800 }, (_, i) => ({ t: i * 1000, watts: 225, hr: 165, rpm: 90 })), ...Array.from({ length: 600 }, (_, i) => ({ t: (1800 + i) * 1000, watts: 120, hr: 130, rpm: 85 }))];
   const s = rideSummary({ samples, np: 205, movingMs: 2400000, ftp: 200, maxHr: 190, lthr: 173, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), lthrAt: null, now, timeZone: 'UTC' });
   const { top, more } = summaryParts(s);
-  assert.match(top, /<b>Check the numbers:<\/b> Your FTP may be set low: you held 225 W for 20 min on Dec 19, and 95% of that is 214 W, above your FTP of 200 W \(set Dec 3\)\./);
-  assert.match(more, /Threshold heart rate 173 bpm \(date not recorded\)\./);
+  assert.match(top, /<b>Check the numbers:<\/b> Your FTP, the power you can hold for about an hour, is 200 W \(set Dec 3\) and looks low: you held 225 W for 20 minutes on Dec 19, which puts it nearer 214 W\. Your zones and how hard a ride counts come from FTP, so rides now read harder than they were\. You can raise it in Settings\./);
+  assert.match(more, /Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm \(date not recorded\)\./);
   assert.match(top, /% of FTP, which may be set low <span>/); // round 14: the headline number must not stand unqualified above its own warning
   // with rides that fit, the top still says when FTP was set
   const ok = rideSummary({ samples: samples.map((x) => ({ ...x, watts: x.watts === 225 ? 205 : x.watts })), np: 190, movingMs: 2400000, ftp: 200, maxHr: 190, free: true, practice: true, baselineRides: [], ftpAt: Date.UTC(2026, 11, 3, 12), now, timeZone: 'UTC' });
   const okTop = summaryParts(ok).top;
   assert.match(okTop, /against your FTP of 200 W, set Dec 3/);
-  assert.match(summaryParts(ok).more, /FTP 200 W \(set Dec 3\) fits your rides: 95% of your best 20 min in 6 weeks is 195 W\./);
+  assert.match(summaryParts(ok).more, /Your FTP, the power you can hold for about an hour, is 200 W \(set Dec 3\) and fits your rides, so your zones should be right: 95% of your best 20 minutes in the last 6 weeks is 195 W\./);
 });
 
 test('Q (Eric, Dec 19: "Intervals.icu is setup"): Can I connect my intervals.icu account so my key stays on my phone, and see my FTP, since when, and my power curve?', async () => {

@@ -303,13 +303,20 @@ export function zoneBar(m, secs) {
 }
 
 /** With no power zones to name what it trained, where heart rate spent most of the ride. @param {{heart: number[]}} s */
-function hrMost(s) {
+function hrMost(s, paced = false) {
   const h = s.heart ?? [];
   const total = h.reduce((a, b) => a + b, 0);
-  if (!total || s.power?.some(Boolean)) return '';
+  if (!total || (s.power?.some(Boolean) && !paced)) return '';
   const i = h.indexOf(Math.max(...h));
-  return `<p class="sm-trained">Heart rate mostly Z${i + 1}: ${Math.round(h[i] / 60)} of ${Math.round(total / 60)} min.</p>`;
+  return `<p class="sm-trained">Heart rate zones: mostly Z${i + 1}, ${Math.round(h[i] / 60)} of ${Math.round(total / 60)} min.</p>`;
 }
+
+/**
+ * A key to the words a new rider meets at the top (round 11 and 14: FTP, load
+ * and Z5 went unexplained), folded so it costs an experienced rider nothing.
+ * Sources: power-levels (Coggan's levels), training-load (an hour at FTP is 100).
+ */
+const KEY = '<details class="sm-key"><summary>What FTP, load and the zones mean</summary><p><b>FTP:</b> the power you can hold for about an hour. Your power zones and how hard a ride counts come from it.</p><p><b>Load:</b> how much the ride asked of you. An hour at FTP scores 100.</p><p><b>Zones:</b> power zones run Z1, easy, to Z7, all-out sprints; Z4 is about your hour effort, Z5 the very hard 3 to 8 minute efforts. Heart-rate zones run Z1 to Z5.</p></details>';
 
 /** Trust problems that a rider should see before the numbers (trust.js kinds). */
 const TRUST_PROBLEMS = ['lthr', 'ftp', 'ftp-drift', 'gap-hr', 'gap-power', 'spike'];
@@ -334,7 +341,10 @@ export function summaryParts(s) {
   const loadValue = Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null;
   const loadPart = loadValue == null ? '' : s.relative ? `load ${loadValue} · ${relativeDays(s.relative)} · ` : `load ${loadValue}${Number.isFinite(s.tss) ? ' (an hour at FTP is 100)' : ' from heart rate'} · `;
   const head = `<p class="sm-head">${s.effort ?? (s.title ? s.title : 'Ride done')}${pct} <span>${loadPart}${time}</span></p>`;
-  const trained = s.trained ? `<p class="sm-trained">Trained: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : hrMost(s);
+  // a ride paced by heart rate is credited by heart rate (round 14: "60 min in Z2" by power hid a heart-rate miss);
+  // otherwise the power line says which zones it counts
+  const paced = s.purpose?.mode === 'hr' && s.hasHr;
+  const trained = paced ? hrMost(s, true) : s.trained ? `<p class="sm-trained">Trained, by power zones: ${s.trained.name}, ${s.trained.sec < 60 ? `${Math.round(s.trained.sec)} s` : `${Math.round(s.trained.sec / 60)} min`} in Z${s.trained.level}.</p>` : hrMost(s);
   // how the work went: the efforts on a free ride, last time on a workout ridden before
   let went = '';
   const purpose = s.purpose ? `<p class="sm-purpose"><b>${s.purpose.headline}</b>${s.purpose.growth ? ` ${s.purpose.growth}` : ''}</p>` : '';
@@ -362,7 +372,8 @@ export function summaryParts(s) {
       : s.effortBy === 'hr' || s.hrLoad ? `; load from heart rate and your threshold of ${s.lthr}, close on steady riding` : '';
     trust = `<p class="sm-trust1" data-ok="true"><b>Numbers look sound:</b> sensors steady${rest}.</p>`;
   }
-  return { top: `${purpose}${head}${trained}${went}${trust}${recLine}`, more };
+  const key = s.effort || s.trained ? KEY : '';
+  return { top: `${purpose}${head}${key}${trained}${went}${trust}${recLine}`, more };
 }
 
 /** The summary's heading: the ride's title (round 11: a title line above the effort was a third headline). @param {{title?: string|null}} s @param {string} fallback */

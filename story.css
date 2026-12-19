@@ -149,6 +149,9 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm p { margin: 0; }
 .sm-purpose { margin: 0 0 10px; font-size: 16px; line-height: 1.35; color: var(--muted); } /* the productive headline: what the ride was for, and how it went */
 .sm-purpose b { display: block; font-size: 19px; font-weight: 800; color: var(--strong); margin-bottom: 2px; }
+.sm-key { margin: 2px 0 8px; font-size: 14px; color: var(--muted); } /* the words key: folded, one tap for a new rider */
+.sm-key summary { cursor: pointer; font-weight: 700; }
+.sm-key p { margin: 4px 0; }
 .sm-head { font-size: 22px; font-weight: 800; color: var(--strong); line-height: 1.2; }
 .sm-head span { display: block; font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .sm-load, .sm-hard { font-size: 16px; color: var(--text); }

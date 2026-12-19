@@ -16,39 +16,39 @@ test('a hard 20 minutes above what FTP predicts says FTP may be set low, by name
   const b = baselineCheck({ ftp: 200, ftpAt: set, lthr: 173, lthrAt: null, rides: [ride(7, { 1200: 225, 3600: 190 })], now, timeZone: 'UTC' });
   assert.equal(b.ftp.problem, true);
   assert.equal(b.ftp.estimate, 214);
-  assert.equal(b.ftp.text, 'Your FTP may be set low: you held 225 W for 20 min on Dec 12, and 95% of that is 214 W, above your FTP of 200 W (set Dec 3).');
-  assert.equal(b.lthr.text, 'Threshold heart rate 173 bpm (date not recorded).');
+  assert.equal(b.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3) and looks low: you held 225 W for 20 minutes on Dec 12, which puts it nearer 214 W. Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.');
+  assert.equal(b.lthr.text, 'Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm (date not recorded).');
 });
 
 test('an hour held above FTP counts too; the higher estimate wins', () => {
   const b = baselineCheck({ ftp: 200, ftpAt: set, rides: [ride(3, { 1200: 214, 3600: 210 })], now, timeZone: 'UTC' });
   assert.equal(b.ftp.estimate, 210);
-  assert.equal(b.ftp.text, 'Your FTP may be set low: you held 210 W for an hour on Dec 16, above your FTP of 200 W (set Dec 3).');
+  assert.equal(b.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3) and looks low: you held 210 W for a whole hour on Dec 16. Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.');
 });
 
 test('rides that fit FTP say so; a lower one says only an all-out effort can show a drop', () => {
   const fit = baselineCheck({ ftp: 200, ftpAt: set, rides: [ride(5, { 1200: 212 })], now, timeZone: 'UTC' });
   assert.equal(fit.ftp.problem, false);
-  assert.equal(fit.ftp.text, 'FTP 200 W (set Dec 3) fits your rides: 95% of your best 20 min in 6 weeks is 201 W.');
+  assert.equal(fit.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3) and fits your rides, so your zones should be right: 95% of your best 20 minutes in the last 6 weeks is 201 W.');
   const low = baselineCheck({ ftp: 200, ftpAt: null, rides: [ride(5, { 1200: 190 })], now, timeZone: 'UTC' });
   assert.equal(low.ftp.problem, false);
-  assert.equal(low.ftp.text, 'FTP 200 W (date not recorded): your hardest 20 min in 6 weeks gives 181 W, which shows FTP has dropped only if that was all-out.');
+  assert.equal(low.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded). Your hardest 20 minutes in the last 6 weeks points to 181 W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.');
 });
 
 test('the edges: 3% over is a problem, just under is not; rides older than 6 weeks do not count', () => {
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 206 })], now }).ftp.problem, true);
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 205 })], now }).ftp.problem, false);
-  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 194 })], now }).ftp.text.startsWith('FTP 200 W (date not recorded) fits'), true);
-  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 193 })], now }).ftp.text.includes('only if that was all-out'), true);
+  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 194 })], now }).ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded) and fits your rides, so your zones should be right: your best hour in the last 6 weeks is 194 W.');
+  assert.equal(baselineCheck({ ftp: 200, rides: [ride(1, { 3600: 193 })], now }).ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (date not recorded). Your hardest hour in the last 6 weeks points to 193 W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.');
   const old = baselineCheck({ ftp: 200, ftpAt: set, rides: [ride(43, { 1200: 260 })], now, timeZone: 'UTC' });
   assert.equal(old.ftp.problem, false);
-  assert.equal(old.ftp.text, 'FTP 200 W (set Dec 3); no hard 20-minute or hour effort in the last 6 weeks to check it against.');
+  assert.equal(old.ftp.text, 'Your FTP, the power you can hold for about an hour, is 200 W (set Dec 3), and your zones are set from it. No ride in the last 6 weeks had a hard 20 minutes or hour to check it against.');
   assert.equal(baselineCheck({ ftp: 200, rides: [ride(42, { 1200: 260 })], now }).ftp.problem, true); // day 42 still counts
 });
 
 test('no threshold heart rate: nothing to say about it', () => {
   assert.equal(baselineCheck({ ftp: 200, rides: [], now }).lthr, null);
-  assert.equal(baselineCheck({ ftp: 200, lthr: 173, lthrAt: set, rides: [], now, timeZone: 'UTC' }).lthr.text, 'Threshold heart rate 173 bpm (set Dec 3).');
+  assert.equal(baselineCheck({ ftp: 200, lthr: 173, lthrAt: set, rides: [], now, timeZone: 'UTC' }).lthr.text, 'Threshold heart rate, the heart rate you can hold for about an hour, is 173 bpm (set Dec 3).');
 });
 
 test('changing FTP or threshold heart rate stamps the day it was set; other settings do not', () => {

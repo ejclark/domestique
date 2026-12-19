@@ -38,22 +38,25 @@ export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, r
   const fromHour = hour ? hour.w : 0;
   const estimate = Math.max(fromTwenty, fromHour) || null;
   const set = setWords(ftpAt, timeZone);
+  // A new rider has never heard of FTP, so every line says what it is the first time (blind test, Dec 19: the bare word read as "the data is broken").
+  const yours = `Your FTP, the power you can hold for about an hour, is ${ftp} W (${set})`;
   let text;
   let problem = false;
   if (!estimate) {
-    text = `FTP ${ftp} W (${set}); no hard 20-minute or hour effort in the last 6 weeks to check it against.`;
+    text = `${yours}, and your zones are set from it. No ride in the last 6 weeks had a hard 20 minutes or hour to check it against.`;
   } else if (estimate >= ftp * (1 + FIT)) {
     problem = true;
-    text = fromHour >= fromTwenty
-      ? `Your FTP may be set low: you held ${hour.w} W for an hour on ${dateOf(hour.at, timeZone)}, above your FTP of ${ftp} W (${set}).`
-      : `Your FTP may be set low: you held ${twenty.w} W for 20 min on ${dateOf(twenty.at, timeZone)}, and 95% of that is ${fromTwenty} W, above your FTP of ${ftp} W (${set}).`;
+    const held = fromHour >= fromTwenty
+      ? `you held ${hour.w} W for a whole hour on ${dateOf(hour.at, timeZone)}.`
+      : `you held ${twenty.w} W for 20 minutes on ${dateOf(twenty.at, timeZone)}, which puts it nearer ${fromTwenty} W.`;
+    text = `${yours} and looks low: ${held} Your zones and how hard a ride counts come from FTP, so rides now read harder than they were. You can raise it in Settings.`;
+  } else if (estimate >= ftp * (1 - FIT)) {
+    const how = fromHour >= fromTwenty ? `your best hour in the last 6 weeks is ${fromHour} W` : `95% of your best 20 minutes in the last 6 weeks is ${fromTwenty} W`;
+    text = `${yours} and fits your rides, so your zones should be right: ${how}.`;
   } else {
-    const how = fromHour >= fromTwenty ? `your best hour in 6 weeks is ${fromHour} W` : `95% of your best 20 min in 6 weeks is ${fromTwenty} W`;
-    text = estimate >= ftp * (1 - FIT)
-      ? `FTP ${ftp} W (${set}) fits your rides: ${how}.`
-      : `FTP ${ftp} W (${set}): your hardest ${fromHour >= fromTwenty ? 'hour' : '20 min'} in 6 weeks gives ${estimate} W, which shows FTP has dropped only if that was all-out.`;
+    text = `${yours}. Your hardest ${fromHour >= fromTwenty ? 'hour' : '20 minutes'} in the last 6 weeks points to ${estimate} W, which means FTP has dropped only if you went all out. If you did, lower it in Settings so your zones fit.`;
   }
-  const hr = lthr > 0 ? { text: `Threshold heart rate ${lthr} bpm (${setWords(lthrAt, timeZone)}).` } : null;
+  const hr = lthr > 0 ? { text: `Threshold heart rate, the heart rate you can hold for about an hour, is ${lthr} bpm (${setWords(lthrAt, timeZone)}).` } : null;
   return { ftp: { text, problem, estimate }, lthr: hr };
 }
 

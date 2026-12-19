@@ -24,7 +24,7 @@ test('sample free ride: its summary says what it trained and lands a load', () =
   const { sum } = run(freeRide(0), { lthr: 173 });
   assert.ok(sum.trained);
   assert.ok(sum.tss > 50);
-  assert.match(summaryHtml(sum), /Trained:/);
+  assert.match(summaryHtml(sum), /Trained, by power zones:/);
 });
 
 test('sample strap-only ride: an hour, no power, a heart-rate load with threshold set', () => {
