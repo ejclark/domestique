@@ -1,5 +1,11 @@
 [
   {
+    "sha": "728cb03",
+    "at": "2026-12-19T19:40:47.519Z",
+    "run": "50530999083",
+    "note": "Draw lift technique as numbered cards from one file per lift; Show lifts as picture cards with a technique sheet and set demo. Look at screens: stopped, strength, strength (night)."
+  },
+  {
     "sha": "3831ae2",
     "at": "2026-12-19T19:37:15.292Z",
     "run": "50530689173",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:47:29.116Z",
     "run": "50525638990",
     "note": "Log F-1, F-2, F-3, F-21, F-29 fixed in f585559. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a712eaa",
-    "at": "2026-12-19T18:46:12.702Z",
-    "run": "50525466313",
-    "note": "Turn the strength page into a program built for the home kit. Look at screens: strength."
   }
 ]
