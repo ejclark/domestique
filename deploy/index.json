@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0d4b0f9",
+    "at": "2026-12-19T21:37:21.439Z",
+    "run": "50542790367",
+    "note": "Record the loop board after the sleep round. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "2ba9838",
     "at": "2026-12-19T21:37:07.557Z",
     "run": "50542743533",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:08:20.788Z",
     "run": "50539868294",
     "note": "Watch for deploys that stall and fail loudly when one does. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "3c531c9",
-    "at": "2026-12-19T21:07:40.709Z",
-    "run": "50539754655",
-    "note": "Draw the from-above inset with arms toward the hips. Look at screens: stopped."
   }
 ]
