@@ -638,3 +638,55 @@ test('Q: Is my heart rate lower than usual at the same steady power, a sign I am
   assert.deepEqual(s.hrAt, { 160: 140 });
   assert.match(summaryHtml(s), /<p class="sm-hrat">At a steady 160 W your heart rate was 140, 3% under/);
 });
+
+test('Q: What is my best power for each length, when did I set it, and which record is closest to beat?', async () => {
+  const { curveFromRides, chaseRecord, chaseText, recentRecords, powerCurveHtml } = await import('../src/power-curve.js');
+  const day = 86400000;
+  const now = 100 * day;
+  const b = (pairs) => pairs.map(([sec, w, best = false, was = null]) => ({ sec, w, best, was }));
+  const rides = [
+    { at: now - 90 * day, bests: b([[10, 500, true], [60, 300, true], [600, 210, true], [1800, 190, true]]) },
+    { at: now - 20 * day, bests: b([[10, 480], [60, 310, true, 300], [600, 200], [1800, 180]]) },
+    { at: now - 2 * day, bests: b([[10, 450], [60, 290], [600, 205], [1800, 182]]) },
+  ];
+  // the best for each length across every ride, with the day it was set
+  const curve = curveFromRides(rides, { 3600: 170 });
+  assert.deepEqual(curve[60], { w: 310, at: now - 20 * day });
+  assert.deepEqual(curve[600], { w: 210, at: now - 90 * day });
+  // a best saved before rides were kept still counts, with no date to show
+  assert.deepEqual(curve[3600], { w: 170, at: null });
+  // the record to chase: of the sustained lengths (10 min and up), the one the last 6 weeks came closest to
+  // short all-out lengths are left out, so the chase never pushes heart rate toward its top
+  const c = chaseRecord(curve, rides, now);
+  assert.deepEqual(c, { sec: 600, record: 210, recent: 205, short: 5 });
+  assert.equal(chaseText(c), 'Closest record to beat: 10 min. Your best is 210 W; in the last 6 weeks you held 205 W, 5 W short.');
+  // records set in the last 6 weeks, counted from the rides that set them; a first value is no record
+  assert.equal(recentRecords(rides, now), 1);
+  assert.equal(recentRecords([{ at: now - day, bests: b([[60, 200, true]]) }], now), 0);
+  // nothing to chase when every sustained record is recent, or there are no recent rides
+  assert.equal(chaseRecord(curve, [], now), null);
+  // the page: the curve, each length with its watts and date, and the chase line
+  const html = powerCurveHtml({ curve, last: rides[2].bests, chase: c, records: 1, timeZone: 'UTC' });
+  assert.match(html, /<svg class="pc-curve"/);
+  assert.match(html, /1 min<\/b> 310 W · Mar 22/);
+  assert.match(html, /1 hour<\/b> 170 W · date not kept/);
+  assert.match(html, /Closest record to beat: 10 min/);
+  assert.match(html, /1 record in the last 6 weeks/);
+  assert.equal(powerCurveHtml({ curve: {}, last: [], chase: null, records: 0 }), '');
+});
+
+test('Q: After a ride, does the summary just tell me about a new record, and leave the curve to its own place?', async () => {
+  const samples = Array.from({ length: 700 }, () => ({ watts: 220, hr: 150, rpm: 90 }));
+  const s = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190, saved: { 60: 200 } });
+  const html = summaryHtml(s);
+  assert.doesNotMatch(html, /<svg class="sm-curve"/);
+  assert.match(html, /<p class="sm-rec" data-best="true"><b>New record:<\/b> 1 min 220 W \(was 200\)[^<]*<a href="#curve"/);
+  // the flag comes right after the load line, before the accuracy section
+  assert.ok(html.indexOf('sm-rec') > html.indexOf('sm-load') && html.indexOf('sm-rec') < html.indexOf('sm-trust'));
+  // a first ride saves its bests but lists none as a record
+  const first = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190 });
+  assert.match(summaryHtml(first), /<p class="sm-rec">Your first bests are saved\. <a href="#curve"/);
+  // no record, no line
+  const none = rideSummary({ samples, np: 220, movingMs: 700000, ftp: 200, maxHr: 190, saved: { 10: 900, 30: 900, 60: 900, 180: 900, 600: 900 } });
+  assert.doesNotMatch(summaryHtml(none), /sm-rec/);
+});

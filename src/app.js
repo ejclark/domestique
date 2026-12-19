@@ -45,6 +45,7 @@ import { lastTime } from './last-time.js';
 import { steadyHr } from './hr-at-power.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
+import { setupCurve, renderCurve } from './curve-ui.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
@@ -219,10 +220,11 @@ const pastRides = globalThis.indexedDB ? new History(idbBackend()) : null;
 /** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
 let recentRides = [];
 async function renderHistory() {
-  if (!pastRides) return;
+  if (!pastRides) return renderCurve([], loadBests(localStorage));
   try {
     const rows = await pastRides.list();
     recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null, plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], hrAt: r.sum?.hrAt ?? {} }));
+    renderCurve(rows.map((r) => ({ at: r.id, bests: r.sum?.bests ?? [] })), loadBests(localStorage));
     const ol = $('history');
     ol.innerHTML = '';
     for (const r of rows) {
@@ -611,6 +613,7 @@ async function main() {
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();
+  setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();

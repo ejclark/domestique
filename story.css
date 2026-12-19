@@ -158,17 +158,23 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-nums li { font-size: 13px; color: var(--muted); }
 .sm-nums b { font-size: 20px; color: var(--strong); font-family: var(--font-num); }
 .sm-nums .sm-k { margin: 2px 0 0; font-size: 12px; }
-.sm-curve { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; } /* text scales with the chart: cap it so a tablet or laptop shows phone-sized labels */
-.sm-curve .sm-saved { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
-.sm-curve .sm-ride { fill: none; stroke: #a78bfa; stroke-width: 3; }
-:root[data-theme="day"] .sm-curve .sm-ride { stroke: #6d28d9; }
-.sm-curve .sm-dot { fill: #a78bfa; }
-:root[data-theme="day"] .sm-curve .sm-dot { fill: #6d28d9; }
-.sm-curve .sm-dot[data-best="true"] { fill: var(--ok); stroke: var(--panel-solid); stroke-width: 2; }
-.sm-curve .sm-cv { font-size: 13px; font-weight: 700; fill: var(--strong); font-family: var(--font-num); }
-.sm-curve .sm-ct { font-size: 13px; font-weight: 600; fill: var(--muted); }
+/* Your power curve (power-curve.js): its own place under Past rides; the summary only flags a record */
+.pc-curve { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; margin: 6px 0; } /* capped so a tablet shows phone-sized labels */
+.pc-curve .pc-all { fill: none; stroke: #a78bfa; stroke-width: 3; }
+.pc-curve .pc-last { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.pc-curve .pc-dot { fill: #a78bfa; }
+:root[data-theme="day"] .pc-curve .pc-all { stroke: #6d28d9; }
+:root[data-theme="day"] .pc-curve .pc-dot { fill: #6d28d9; }
+.pc-curve .pc-v { font-size: 13px; font-weight: 700; fill: var(--strong); font-family: var(--font-num); }
+.pc-curve .pc-t { font-size: 13px; font-weight: 600; fill: var(--muted); }
+.pc-key { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.pc-count, .pc-chase { font-size: 15px; color: var(--text); margin: 4px 0; }
+.pc-count { color: var(--ok); font-weight: 600; }
+.pc-list { list-style: none; padding: 0; margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 14px; color: var(--text); font-family: var(--font-num); }
+.pc-list b { color: var(--strong); }
 .sm-rec { font-size: 15px; color: var(--text); }
 .sm-rec[data-best="true"] b { color: var(--ok); }
+.sm-rec a { color: inherit; }
 
 /* Lab: zone bars in Focus (zone-bars.js) */
 /* the speed number: cadence's neutral, darkened by day */
@@ -213,3 +219,4 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-relative { margin: 4px 0 0; color: var(--text); }
 .sm-last { margin: 8px 0; color: var(--text); }
 .sm-hrat { margin: 8px 0; color: var(--text); }
+.linkish { background: none; border: 0; padding: 0; color: var(--strong); text-decoration: underline; font: inherit; cursor: pointer; }

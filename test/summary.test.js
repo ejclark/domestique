@@ -54,10 +54,8 @@ test('a hard 25-minute ride reads as hard, with time in Z5 and a best minute', (
   assert.equal(s.topHrSec, 600); // 175 of 190 is 92%: Z5
   const html = summaryHtml(s);
   assert.match(html, /Trained: VO2 max, with 10 min in Z5/); // the trained line says it; the Z5-or-higher line would repeat it
-  assert.match(html, /new record/i);
-  assert.match(html, /1 min 235 W/);
+  assert.match(html, /Your first bests are saved/); // a first ride's bests are a start, not records
   assert.match(html, /Load \d+<\/b> \(an hour at FTP is 100\) · most riders recover by tomorrow/);
-  assert.match(html, /<svg class="sm-curve"/);
   assert.match(html, /<b>235<\/b> W<span class="sm-k">max power/);
 });
 
