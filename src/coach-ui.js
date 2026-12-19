@@ -88,7 +88,7 @@ export function renderEffort(gauge, coach, value, zone) {
   const pctEl = $('effort-pct');
   pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
-  $('effort-band').textContent = `step target ${coach.low}–${coach.high} ${unit}`;
+  $('effort-band').textContent = `${coach.low}–${coach.high} ${unit}`;
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100

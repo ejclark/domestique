@@ -280,14 +280,17 @@ export class Workout {
   bump(kind) {
     const delta = this.level.nudge(kind);
     if (!delta) return;
+    this.why = kind; // the plan note says why the plan moved
     this.plan.setLevel(this.level.level);
     this.shift += delta;
   }
 
   /** Tap on the level: back to the plan as written. */
+  /* (this.why is cleared on reset below) */
   resetLevel() {
     if (!this.plan || this.level.level === 1) return;
     this.level = new Difficulty(1);
+    this.why = null;
     this.shift = 0;
     this.plan.setLevel(1);
     if (!this.demo) this.level.save(this.storage, this.running);
@@ -384,15 +387,30 @@ export class Workout {
     for (const id of ['plan-level', 'level-chip']) {
       const el = $(id);
       if (!el) continue;
-      const chip = id === 'level-chip'; // beside the effort %, so it says which percent it is
-      // The chip says what changed in plain words: the workout made harder or easier, by how much
+      const chip = id === 'level-chip'; // the plan note in the workout panel
+      // The note says who moved the plan, by how much and why, away from the step buttons
+      // so it never reads as the result of a tap (scorecard round 1)
       const delta = Math.round(Math.abs(this.level.level - 1) * 100);
-      // short enough to fit beside the target on a 412 px phone; the title says the rest
-      const text = chip ? (dir === 'flat' ? '' : `coach ${dir === 'up' ? 'raised' : 'eased'} plan ${delta}%`) : this.level.label();
+      const text = chip ? planNote(dir, delta, this.why) : this.level.label();
       if (el.textContent !== text) el.textContent = text;
-      if (chip) el.title = dir === 'flat' ? '' : `The coach ${dir === 'up' ? 'raised' : 'eased'} the rest of the plan ${delta}% from how your intervals went and the choices you made. Tap to adjust or reset.`;
       el.dataset.dir = dir;
     }
     this.strip?.draw(this.plan, this.trace, live);
   }
+}
+
+/** Why the plan last moved, in the rider's terms. */
+const WHY = { strong: 'after a strong interval', weak: 'after a missed interval', harder: 'when you chose harder', easier: 'when you chose easier' };
+
+/**
+ * The plan note: "Coach raised the plan 4% after a strong interval", or ''
+ * when the plan is as written.
+ * @param {'up'|'down'|'flat'} dir
+ * @param {number} delta whole percent from the plan as written
+ * @param {string|null|undefined} why the last nudge's kind
+ */
+export function planNote(dir, delta, why) {
+  if (dir === 'flat' || !delta) return '';
+  const reason = WHY[why] ? ` ${WHY[why]}` : '';
+  return `Coach ${dir === 'up' ? 'raised' : 'eased'} the plan ${delta}%${reason}`;
 }

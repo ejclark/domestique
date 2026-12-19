@@ -174,18 +174,19 @@
       </div>
       <canvas id="plan-strip" aria-label="Workout steps with your effort traced over them"></canvas>
       <p id="plan-next" class="plan-next"></p>
+      <p id="level-chip" class="level-chip" data-dir="flat"></p>
     </section>
 
     <!-- Session control: the effort target and the ride level the session has
          adapted to. 1% taps; the middle opens the Adjust panel. -->
     <section class="effort-bar">
-      <button id="effort-down" class="effort-btn" aria-label="This step 1 percent easier">&minus;<small>1% easier</small></button>
+      <button id="effort-down" class="effort-btn" aria-label="This step 1 percent easier">&minus;1%</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
         <span id="effort-pct" class="effort-pct">--%</span>
-        <span class="effort-meta"><span id="effort-band" class="effort-band"></span><span id="level-chip" class="level-chip" data-dir="flat"></span></span>
+        <span class="effort-meta"><span id="effort-band" class="effort-band"></span></span>
         <span class="track" aria-hidden="true"><i class="track-band"></i><i class="track-dot"></i></span>
       </button>
-      <button id="effort-up" class="effort-btn" aria-label="This step 1 percent harder">+<small>1% harder</small></button>
+      <button id="effort-up" class="effort-btn" aria-label="This step 1 percent harder">+1%</button>
     </section>
 
     <!-- This ride and Fatigue, compact while riding -->

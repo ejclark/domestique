@@ -511,3 +511,16 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-btn small { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
 /* The coach's plan change is a sentence with its actor, so the arrow would only repeat "raised" */
 .level-chip[data-dir="up"]::before, .level-chip[data-dir="down"]::before { content: none; }
+
+/* Round 2: the session control reads as a setting, not a reading.
+   The step's target watts lead, labelled; the % FTP sits under them in plain
+   cyan (plan), not a live-looking gradient; the buttons say what a tap does. */
+.effort-pct { font-size: 24px; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }
+.effort-band { font-size: clamp(16px, 4.6vw, 20px); font-weight: 800; color: var(--strong); }
+.effort-band::before { content: 'STEP TARGET'; display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); }
+.effort-bar .effort-btn { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+/* The plan note lives in the workout panel, in cyan (plan): who moved the plan and why */
+.plan .level-chip { margin: 6px 0 0; padding: 0; border: 0; background: none; box-shadow: none; font: 700 13px var(--font-text); white-space: normal; color: var(--accent); }
+.plan .level-chip:empty { display: none; }
+/* Rest countdown and progress keep 4.5:1 in day mode */
+:root[data-theme="day"] .plan[data-kind="rest"] { --kc: #3e4a63; }
