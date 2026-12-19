@@ -1,23 +1,22 @@
 {
-  "before": "0a9589d62cfeb12bb3403e0c0add0b082dcc1bc8",
-  "after": "8e7913adca1e5950f1f214475cec3f40f454380b",
-  "paths": 6,
+  "before": "839c6613e81b0d4eae9a7805f968127eced5260d",
+  "after": "ab4824a81d87d53a6cf4d29afabcb2a30f4aaefd",
+  "paths": 4,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "metrics/ci.jsonl",
-      "test/acceptance/evals.test.js"
+      "metrics/reviews.jsonl",
+      "test/strength/moves-legs.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 27818,
-    "voice": 44773,
-    "total": 45014
+    "screens": 22053,
+    "total": 22216
   },
   "skipped": [],
   "screens": [
@@ -83,15 +82,34 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "kept": []
 }
