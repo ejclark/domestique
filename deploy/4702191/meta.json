@@ -1,0 +1,25 @@
+{
+  "before": "7de22183a8051985bcc35c7d7900ac78a99abf6b",
+  "after": "470219146df46ad42a1121e884e2ab0fb790536d",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/deploy-shots.md",
+      "test/deploy-shots.test.js",
+      "test/pixel-eval.test.js",
+      "tools/deploy-shots/shots.mjs",
+      "tools/pixel-eval/harness.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
