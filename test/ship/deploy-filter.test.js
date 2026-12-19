@@ -1,0 +1,48 @@
+/** Docs-only pushes skip the deploy, code pushes always ship, doubt ships (docs/adr/0009). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { decide, isDocsPath } from '../../tools/ci/deploy-filter.mjs';
+
+const ahead = (...names) => ({ status: 'ahead', files: names.map((filename) => ({ filename })) });
+
+test('docs, metrics, the agent kit and Markdown are docs-only; site files are not', () => {
+  for (const p of ['docs/adr/0001-ship-safety.md', 'metrics/ci.jsonl', '.claude/skills/adr/SKILL.md', 'CLAUDE.md', 'LESSONS.md', 'src/notes.md']) assert.ok(isDocsPath(p), p);
+  for (const p of ['src/app.js', 'index.html', 'styles.css', 'sw.js', 'test/fixtures/icu/curve.json', '.github/workflows/deploy.yml', 'package.json', 'tools/ci/deploy-filter.mjs', 'docs.html']) assert.ok(!isDocsPath(p), p);
+});
+
+test('a push with only docs changes since live skips the deploy', () => {
+  const d = decide('abc1234', ahead('docs/ship-safety.md', 'metrics/ci.jsonl', 'CLAUDE.md'));
+  assert.equal(d.deploy, false);
+});
+
+test('one site file among docs ships, and the reason names it', () => {
+  const d = decide('abc1234', ahead('docs/a.md', 'src/app.js'));
+  assert.equal(d.deploy, true);
+  assert.match(d.reason, /src\/app\.js/);
+});
+
+test('a rename out of the site counts as a site change', () => {
+  assert.equal(decide('abc1234', { status: 'ahead', files: [{ filename: 'docs/old.js', previous_filename: 'src/old.js' }] }).deploy, true);
+});
+
+test('any doubt ships: unknown live, failed or non-fast-forward compare, empty or truncated list', () => {
+  assert.equal(decide(null, ahead('docs/a.md')).deploy, true);
+  assert.equal(decide('abc1234', null).deploy, true);
+  for (const status of ['behind', 'diverged', 'identical']) assert.equal(decide('abc1234', { ...ahead('docs/a.md'), status }).deploy, true, status);
+  assert.equal(decide('abc1234', ahead()).deploy, true);
+  assert.equal(decide('abc1234', ahead(...Array.from({ length: 300 }, (_, i) => `docs/${i}.md`))).deploy, true);
+});
+
+test('deploy.yml gates build, upload, deploy and smoke on the plan; tests always run', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const steps = yml.split(/\n      - /).slice(1);
+  const step = (re) => steps.find((s) => re.test(s)) ?? '';
+  const plan = step(/name: Plan/);
+  assert.match(plan, /if: github\.event_name == 'push'/, 'plan only filters pushes; rollbacks and drills always deploy');
+  assert.match(plan, /continue-on-error: true/, 'a broken filter must not block a ship');
+  const gated = /if: steps\.plan\.outputs\.deploy != 'false'/;
+  for (const re of [/name: Build site/, /upload-pages-artifact[^]*path: _site(?!_)/, /name: Deploy\n/, /name: Smoke\n/]) assert.match(step(re), gated, String(re));
+  assert.doesNotMatch(step(/name: Gate/), /steps\.plan/, 'tests run on every push');
+  assert.doesNotMatch(step(/name: Start tests/), /steps\.plan/);
+});

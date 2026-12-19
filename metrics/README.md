@@ -19,7 +19,8 @@ later run that shipped it; null if it never went live or was reverted),
 `push_to_live_s`, `verified_s` (push to smoke pass), `conclusion`,
 `red_minutes` (on the run that turned main red: until main was green again),
 `smoke` (`pass` · `fail` · `none` before the smoke check existed),
-`reverted` (auto-revert put the last green back), `batched` (cancelled or
+`reverted` (auto-revert put the last green back), `docs_only` (tested; deploy
+skipped because only docs, metrics, kit or Markdown changed, ADR 0009), `batched` (cancelled or
 superseded; shipped by a later run), `queue_s` (push to first job start),
 `step_s` (seconds per step name).
 

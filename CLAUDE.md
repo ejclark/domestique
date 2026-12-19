@@ -4,7 +4,8 @@ Domestique is a live voice ride coach for cycling: a phone web app (static
 site, no build, no dependencies) that reads Bluetooth power, heart rate and
 cadence, coaches by voice and haptics, and tells the after-ride story. The
 owner (Eric) rides a Peloton and Garmin; a real ride is the next milestone.
-`main` deploys to GitHub Pages on every green push.
+`main` deploys to GitHub Pages on every green push
+that changes the site (docs-only pushes test but skip it, `docs/adr/0009`).
 
 Read `LESSONS.md` before your first edit, every session. Add one entry per
 miss when you finish (what happened, then the rule that would have caught it).

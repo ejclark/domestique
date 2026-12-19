@@ -40,6 +40,16 @@ test('the run that turns main red owns the red minutes until green', () => {
   assert.equal(toRows([run(1, '10', 'success', live('10')), run(2, '12', 'failure', dead)]).length, 1);
 });
 
+test('a docs-only push is a settled row with no push-to-live, not a batched one', () => {
+  const f = runFacts({ event: 'push', head_sha: 'abcdef0123', created_at: '2026-12-19T10:00:00Z', display_title: 'x' }, [{ started_at: '2026-12-19T10:00:05Z', steps: [step('Docs only, skip deploy', '10', '11'), step('Gate', '11', '15'), step('Deploy', '15', '15', 'skipped')] }]);
+  assert.equal(f.docs_only, true);
+  assert.equal(f.live_at, null);
+  const rows = toRows([run(1, '10', 'success', f)]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].batched, false);
+  assert.equal(rows[0].push_to_live_s, null);
+});
+
 test('roundsFromCsv folds score rows into one round with pass rate per persona', () => {
   const r = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,a,new,1,6,blind\nd,c,b,new,0,4,blind\nd,c,c,owner,1,,blind\n');
   assert.equal(r.length, 1);

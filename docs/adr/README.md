@@ -1,0 +1,42 @@
+# Architecture decision records
+
+One file per structural decision, numbered `NNNN-kebab-title.md` (next free
+number; never reuse one). Write or update one in the same push as any
+structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
+changes by a new record that supersedes the old; the old one stays, with its
+status set to `superseded by NNNN`.
+
+Public repo: no names, keys, account IDs or health numbers in a record.
+
+## Template
+```md
+# NNNN Title in plain words
+
+- Status: proposed | accepted | superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+What forced a choice: the problem, the constraint, the evidence.
+
+## Decision
+What we do, stated so a cold session can follow it.
+
+## Options weighed
+- Option: one line on why not (or why).
+
+## Consequences
+What gets easier, what gets harder, what to watch.
+```
+
+## Index
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-ship-safety.md) | Ship safety: gate, smoke, auto-revert, one-step rollback | accepted |
+| [0002](0002-external-data-live-check.md) | External data through a live check that prints only pass/fail | accepted |
+| [0003](0003-no-personal-data-in-repo.md) | No personal data in the public repo | accepted |
+| [0004](0004-garmin-via-intervals-icu.md) | Garmin as source of truth, reached via intervals.icu | accepted |
+| [0005](0005-blind-measurement.md) | Measurement: frozen tasks, blind riders, separate key judge | accepted |
+| [0006](0006-workstreams-own-files.md) | Parallel workstreams own files; full tests after every rebase | accepted |
+| [0007](0007-shared-base-product-lines.md) | Shared base plus product lines | proposed |
+| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
+| [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |

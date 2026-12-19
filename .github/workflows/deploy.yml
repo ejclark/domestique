@@ -4,7 +4,9 @@
 # fails put the last green build back live in the same job. PRs only test.
 # A manual run with a sha puts that commit live (one-step rollback,
 # tools/rollback.sh); drill=true fails the smoke on purpose to prove the
-# auto-revert.
+# auto-revert. A push that changes only docs/, metrics/, .claude/ or *.md
+# since what is live runs the tests and skips build, deploy and smoke
+# (tools/ci/deploy-filter.mjs, docs/adr/0009).
 name: test-and-deploy
 run-name: ${{ inputs.sha && format('rollback to {0}', inputs.sha) || (inputs.drill && 'revert drill') || '' }}
 
@@ -43,6 +45,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
       actions: read
@@ -72,6 +75,20 @@ jobs:
         run: |
           (npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
           (google-chrome --headless=new --no-sandbox --disable-gpu --dump-dom about:blank > /dev/null 2>&1 &)
+      # Docs-only since what is live: test, but leave the site alone. Any
+      # doubt or error deploys (outputs empty reads as deploy).
+      - name: Plan
+        id: plan
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: node tools/ci/deploy-filter.mjs --sha "$GITHUB_SHA" --url "$SITE_URL" | tee -a "$GITHUB_OUTPUT"
+        shell: bash -o pipefail {0}
+      - name: Docs only, skip deploy
+        if: steps.plan.outputs.deploy == 'false'
+        env:
+          REASON: ${{ steps.plan.outputs.reason }}
+        run: |
+          echo "Docs-only push, live site unchanged: $REASON" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check out the rollback commit
         if: inputs.sha
         uses: actions/checkout@v4
@@ -79,10 +96,12 @@ jobs:
           ref: ${{ inputs.sha }}
           path: _rollback
       - name: Build site
+        if: steps.plan.outputs.deploy != 'false'
         run: |
           echo "BUILT=$(git -C "$SRC" rev-parse HEAD)" >> "$GITHUB_ENV"
           .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
       - uses: actions/upload-pages-artifact@v3
+        if: steps.plan.outputs.deploy != 'false'
         with:
           path: _site
       - name: Gate
@@ -93,9 +112,11 @@ jobs:
           if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
       - name: Deploy
         id: deploy
+        if: steps.plan.outputs.deploy != 'false'
         uses: actions/deploy-pages@v4
       - name: Smoke
         id: smoke
+        if: steps.plan.outputs.deploy != 'false'
         run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Auto-revert: only when this build reached Pages and failed its smoke,

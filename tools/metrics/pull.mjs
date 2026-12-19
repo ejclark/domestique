@@ -32,6 +32,7 @@ export function runFacts(run, jobs) {
   const deploy = find(/^(Deploy|Run actions\/deploy-pages@v\d)$/);
   const smoke = find(/^Smoke$/);
   const revert = find(/^Revert$/);
+  const docsOnly = Boolean(find(/^Docs only/)); // tested, deploy skipped (docs/adr/0009)
   const started = jobs.filter((j) => j.conclusion !== 'skipped').map((j) => j.started_at).filter(Boolean).sort()[0];
   const step_s = {};
   for (const s of steps) {
@@ -47,6 +48,7 @@ export function runFacts(run, jobs) {
     verified_at: smoke?.conclusion === 'success' ? smoke.completed_at : null,
     smoke: smoke ? (smoke.conclusion === 'success' ? 'pass' : 'fail') : 'none',
     reverted: revert?.conclusion === 'success',
+    docs_only: docsOnly,
     queue_s: secs(run.created_at, started),
     step_s,
   };
@@ -66,8 +68,8 @@ export function toRows(runs) {
   const rows = [];
   for (const r of sorted) {
     const f = r.facts;
-    const row = { run_id: r.id, sha: r.head_sha.slice(0, 7), kind: f.kind, deployed_sha: f.deployed_sha, pushed_at: r.created_at, live_at: f.live_at, push_to_live_s: null, verified_s: null, conclusion: r.conclusion, red_minutes: 0, smoke: f.smoke, reverted: f.reverted, batched: false, queue_s: f.queue_s, step_s: f.step_s };
-    if (r.event === 'push' && (r.conclusion === 'cancelled' || (r.conclusion === 'success' && !f.live_at))) {
+    const row = { run_id: r.id, sha: r.head_sha.slice(0, 7), kind: f.kind, deployed_sha: f.deployed_sha, pushed_at: r.created_at, live_at: f.live_at, push_to_live_s: null, verified_s: null, conclusion: r.conclusion, red_minutes: 0, smoke: f.smoke, reverted: f.reverted, docs_only: Boolean(f.docs_only), batched: false, queue_s: f.queue_s, step_s: f.step_s };
+    if (r.event === 'push' && (r.conclusion === 'cancelled' || (r.conclusion === 'success' && !f.live_at && !f.docs_only))) {
       const g = nextGreen(r);
       if (!g) continue; // not settled yet
       row.live_at = g.facts.live_at;

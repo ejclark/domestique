@@ -18,6 +18,18 @@ breaks. Confidence in the process, not a frozen demo build.
    main), deploys it and smoke-checks it. The run stays red so the break is
    seen. Main's history is never rewritten; the next push ships as usual.
 
+**Docs-only pushes** (only `docs/`, `metrics/`, `.claude/` or `*.md` changed
+since what is live) run step 1's tests and skip build, deploy and smoke: a
+short hold on the ship queue instead of a full ship. The Plan step
+(`tools/ci/deploy-filter.mjs`) compares the push against the live
+`version.json` through GitHub's compare API, not against the previous push,
+so a code push cancelled in the queue or reverted by the smoke still ships
+with the next push of any kind. Any doubt (live version unreadable, compare
+failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
+`metrics/ci.jsonl` marks these runs `docs_only` with no push-to-live, and
+`pulse.html` shows new metrics rows after the next code ship. Why:
+`docs/adr/0009-docs-only-pushes-skip-deploy.md`.
+
 A running ship always finishes (smoke and revert included) before the next
 starts; only the newest waiting push runs next, carrying every commit before it.
 
