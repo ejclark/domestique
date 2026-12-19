@@ -1,5 +1,11 @@
 [
   {
+    "sha": "551e79a",
+    "at": "2026-12-19T17:54:44.614Z",
+    "run": "50520070615",
+    "note": "Fold cyclist research into the ranked research backlog. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a4b18e4",
     "at": "2026-12-19T17:54:05.249Z",
     "run": "50519957491",

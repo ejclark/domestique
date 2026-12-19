@@ -1,0 +1,24 @@
+{
+  "before": "9b39249a85112abac5be4a42a51c13dedd747fe4",
+  "after": "551e79a972e34ea1d193ffeb328f1e8ea60e6795",
+  "paths": 4,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/absorb/adaptive-plan-with-reasons.md",
+      "docs/absorb/ask-your-own-data.md",
+      "docs/ideas.md",
+      "docs/research-backlog.md"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
