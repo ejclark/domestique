@@ -1,6 +1,6 @@
 {
-  "before": "cb8f66ecd8ff4757746ec476deb40a89dcbf7f64",
-  "after": "c941e506c00fb8b9464ae32da0a66eed4b01af3e",
+  "before": "682d7e64721ea9fd7c1af3069a93f643e64c1f46",
+  "after": "54d62a2049496124b34b04d7842b517ec84b3ff0",
   "paths": 1,
   "kinds": {
     "visual": false,
@@ -14,7 +14,7 @@
     "day"
   ],
   "ms": {
-    "total": 10
+    "total": 8
   },
   "skipped": [],
   "kept": []
