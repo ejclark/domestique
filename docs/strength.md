@@ -116,7 +116,8 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
 - `npm run audit`, `npm run e2e` and the deploy smoke don't open this page.
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
   the network-first service worker.
-- Starting weights are guesses for a lifter who already trains; the first
+- Starting weights are light first-session guesses for someone still learning
+  the lifts (coach review, Dec 19: 2-3 reps in the tank); the first
   session fixes them. No "how did set 1 feel" auto-adjust yet.
 - Marking a day done without the coach logs no numbers, so nothing moves up
   from it; Edit weights is the manual path.

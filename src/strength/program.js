@@ -22,58 +22,62 @@ import { estimates } from './planner.js';
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
 
-/** Starting weights are guesses for a lifter who already trains (docs/strength.md); the first session fixes them. */
+/**
+ * Starting weights are first-session guesses for someone still learning the
+ * lifts (the coach's round 3 review, Dec 19): light enough to learn the
+ * pattern with 2-3 reps in the tank; the adjust rule climbs from set 1.
+ */
 export const DAYS = {
   f3a: { id: 'f3a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 3, 8, 12, 25), S('row', 3, 8, 12, 40),
-    S('db-bench', 3, 8, 12, 40), S('ez-rdl', 3, 8, 12, 85),
-    S('leg-extension', 3, 12, 15, 20), S('ez-curl', 3, 10, 12, 45),
-    S('lateral-raise', 2, 12, 20, 15), S('band-pull-apart', 2, 15, 20, 1),
+    S('rfe-split-squat', 3, 8, 12, 15), S('row', 3, 8, 12, 30),
+    S('db-bench', 3, 8, 12, 30), S('ez-rdl', 3, 8, 12, 50),
+    S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
+    S('lateral-raise', 2, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
   ] },
   f3b: { id: 'f3b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
-    S('ez-hip-thrust', 3, 8, 12, 115), S('cs-row', 3, 8, 12, 30),
-    S('incline-press', 3, 8, 12, 35), S('leg-curl', 3, 10, 15, 20),
-    S('goblet-squat', 3, 10, 15, 50), S('seated-ohp', 3, 8, 12, 30),
-    S('skull-crusher', 2, 10, 15, 40), S('face-pull', 2, 15, 20, 1),
+    S('ez-hip-thrust', 3, 8, 12, 70), S('cs-row', 3, 8, 12, 20),
+    S('incline-press', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 10),
+    S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 20),
+    S('skull-crusher', 2, 10, 15, 30), S('face-pull', 2, 15, 20, 1),
   ] },
   f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, EZ-bar row, bench, arms', items: [
-    S('reverse-lunge', 3, 8, 12, 25), S('ez-row', 3, 8, 12, 85),
-    S('db-bench', 3, 8, 12, 40), S('sl-rdl', 3, 10, 12, 35),
-    S('leg-extension', 2, 15, 20, 20), S('hammer-curl', 3, 10, 12, 25),
-    S('lateral-raise', 3, 12, 20, 15), S('triceps', 2, 10, 15, 35),
+    S('reverse-lunge', 3, 8, 12, 15), S('ez-row', 3, 8, 12, 50),
+    S('db-bench', 3, 8, 12, 30), S('sl-rdl', 3, 10, 12, 15),
+    S('leg-extension', 2, 15, 20, 10), S('hammer-curl', 3, 10, 12, 15),
+    S('lateral-raise', 3, 12, 20, 5), S('triceps', 2, 10, 15, 8),
   ] },
   f2a: { id: 'f2a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 4, 8, 12, 25), S('row', 4, 8, 12, 40),
-    S('db-bench', 4, 8, 12, 40), S('ez-rdl', 4, 8, 12, 85),
-    S('leg-extension', 3, 12, 15, 20), S('ez-curl', 3, 10, 12, 45),
-    S('lateral-raise', 3, 12, 20, 15), S('triceps', 3, 10, 15, 35),
+    S('rfe-split-squat', 4, 8, 12, 15), S('row', 4, 8, 12, 30),
+    S('db-bench', 4, 8, 12, 30), S('ez-rdl', 4, 8, 12, 50),
+    S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
+    S('lateral-raise', 3, 12, 20, 5), S('triceps', 3, 10, 15, 8),
   ] },
   f2b: { id: 'f2b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
-    S('ez-hip-thrust', 4, 8, 12, 115), S('cs-row', 4, 8, 12, 30),
-    S('incline-press', 4, 8, 12, 35), S('leg-curl', 3, 10, 15, 20),
-    S('goblet-squat', 3, 10, 15, 50), S('seated-ohp', 3, 8, 12, 30),
-    S('hammer-curl', 3, 10, 12, 25), S('face-pull', 3, 15, 20, 1),
+    S('ez-hip-thrust', 4, 8, 12, 70), S('cs-row', 4, 8, 12, 20),
+    S('incline-press', 4, 8, 12, 25), S('leg-curl', 3, 10, 15, 10),
+    S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 20),
+    S('hammer-curl', 3, 10, 12, 15), S('face-pull', 3, 15, 20, 1),
   ] },
   u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, rows, arms', items: [
-    S('db-bench', 4, 8, 12, 40), S('row', 4, 8, 12, 40),
-    S('seated-ohp', 3, 8, 12, 30), S('ez-row', 3, 8, 12, 85),
-    S('ez-curl', 3, 10, 12, 45), S('skull-crusher', 3, 10, 15, 40),
-    S('lateral-raise', 3, 12, 20, 15), S('band-pull-apart', 2, 15, 20, 1),
+    S('db-bench', 4, 8, 12, 30), S('row', 4, 8, 12, 30),
+    S('seated-ohp', 3, 8, 12, 20), S('ez-row', 3, 8, 12, 50),
+    S('ez-curl', 3, 10, 12, 30), S('skull-crusher', 3, 10, 15, 30),
+    S('lateral-raise', 3, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
   ] },
   l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, Romanian deadlift', items: [
-    S('rfe-split-squat', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 20, { alt: 'sl-rdl' }),
-    S('ez-rdl', 3, 8, 12, 85), S('leg-extension', 3, 12, 15, 20),
+    S('rfe-split-squat', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10, { alt: 'sl-rdl' }),
+    S('ez-rdl', 3, 8, 12, 50), S('leg-extension', 3, 12, 15, 10),
     S('calf-raise', 3, 10, 15, 40),
   ] },
   u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, raises, arms', items: [
-    S('incline-press', 4, 8, 12, 35), S('cs-row', 4, 8, 12, 30),
-    S('lateral-raise', 3, 12, 20, 15), S('face-pull', 3, 15, 20, 1),
-    S('hammer-curl', 3, 10, 12, 25), S('triceps', 3, 10, 15, 35),
+    S('incline-press', 4, 8, 12, 25), S('cs-row', 4, 8, 12, 20),
+    S('lateral-raise', 3, 12, 20, 5), S('face-pull', 3, 15, 20, 1),
+    S('hammer-curl', 3, 10, 12, 15), S('triceps', 3, 10, 15, 8),
   ] },
   l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
-    S('reverse-lunge', 3, 8, 12, 25), S('leg-curl', 3, 10, 15, 20),
-    S('ez-hip-thrust', 3, 8, 12, 115), S('leg-extension', 3, 12, 15, 20),
-    S('sl-rdl', 2, 10, 12, 35), S('calf-raise', 3, 10, 15, 40),
+    S('reverse-lunge', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
+    S('ez-hip-thrust', 3, 8, 12, 70), S('leg-extension', 3, 12, 15, 10),
+    S('sl-rdl', 2, 10, 12, 15), S('calf-raise', 3, 10, 15, 40),
   ] },
 };
 

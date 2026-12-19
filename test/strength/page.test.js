@@ -82,7 +82,7 @@ test('the program screen: Day A today, header with minutes, first lift then Star
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets · supersets');
   assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
   assert.equal($('lead').childElementCount, 1, 'one big card before Start');
-  assert.match(text('lead'), /Rear-foot-elevated split squat3 × 8-12 each side \(aim 10\) · 25 lb each hand/);
+  assert.match(text('lead'), /Rear-foot-elevated split squat3 × 8-12 each side \(aim 10\) · 15 lb each hand/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: big lifts stop with 1 to 3 reps left/);
@@ -191,17 +191,17 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('done').click(); // warm-up 2
   $('skip').click();
   assert.equal(text('label'), 'Set 1 of 3 · superset A');
-  assert.equal(text('target'), '10 reps each side × 25 lb each hand');
+  assert.equal(text('target'), '10 reps each side × 15 lb each hand');
   assert.match(text('note'), /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set/);
   assert.equal(text('rir'), 'Stop with 1 to 3 reps left in the tank');
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:15');
   assert.equal($('ask').hidden, false);
-  assert.match(text('logged'), /Logged Rear-foot-elevated split squat: 10 reps × 25 lb each hand/);
+  assert.match(text('logged'), /Logged Rear-foot-elevated split squat: 10 reps × 15 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
-  assert.match(text('logged'), /11 reps × 22\.5 lb each hand/);
+  assert.match(text('logged'), /11 reps × 12\.5 lb each hand/);
   find($('rir-row'), '2').click();
   assert.equal($('ask').hidden, true);
   assert.match(text('answered'), /logged/);
@@ -215,7 +215,7 @@ test('Finish saves the session by day, moves the logged lift on, and Day B is ne
   const saved = JSON.parse(storage.get(KEY));
   assert.equal(saved.sessions.length, 1);
   assert.equal(saved.sessions[0].dayId, 'f3a');
-  assert.deepEqual(saved.lifts['rfe-split-squat'], { weight: 22.5, reps: 12, tempo: false, guess: false, last: 'hold' });
+  assert.deepEqual(saved.lifts['rfe-split-squat'], { weight: 12.5, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this phone/);
   $('again').click();
   assert.match(text('today-title'), /^Today · Day B/);

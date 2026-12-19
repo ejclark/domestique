@@ -40,8 +40,8 @@ test('an odd item out runs as straight sets', () => {
 
 test('warm-up: two light sets of the first lift at about 50% and 75%, rounded down to a real dumbbell setting', () => {
   const steps = buildSteps(dayA, { kit });
-  // 25 lb: 12.5 is a setting; 75% = 18.75 rounds down to 17.5 (the 552 steps 2.5 lb to 25)
-  assert.deepEqual(steps.slice(0, 2).map((s) => [s.kind, s.weight, s.reps, s.side]), [['warmup', 12.5, 8, true], ['warmup', 17.5, 5, true]]);
+  // 15 lb: 50% = 7.5 is a setting; 75% = 11.25 rounds down to 10 (the 552 steps 2.5 lb to 25)
+  assert.deepEqual(steps.slice(0, 2).map((s) => [s.kind, s.weight, s.reps, s.side]), [['warmup', 7.5, 8, true], ['warmup', 10, 5, true]]);
   assert.equal(steps.filter((s) => s.kind === 'work').length, 22);
 });
 
