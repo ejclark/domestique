@@ -61,7 +61,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const CX = 150;
 const CY = 150;
 const R = 118;
-const ZONES = ['#3b82f6', '#22b8cf', '#3ddc84', '#ffb020', '#ff5a5a'];
+const ZONES = ['#3b82f6', '#22b8cf', '#3ddc84', '#fde12d', '#ff5a5a'];
 
 const point = (a, r = R) => [CX + r * Math.cos(a), CY - r * Math.sin(a)];
 

@@ -66,7 +66,7 @@ test('page audit catches a zone colour that fades on the day panel', () => {
   const story = readFileSync(new URL('../story.css', import.meta.url), 'utf8');
   const theme = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
   assert.ok(zoneContrast(story, theme).every((r) => r.ok));
-  const bad = story.replace(/(tr-zone\[data-z="4"\][^{]*\{ fill: )#a35f00/, '$1#ffb020');
+  const bad = story.replace(/(tr-zone\[data-z="4"\][^{]*\{ fill: )#6f5f00/, '$1#ffb020');
   assert.ok(zoneContrast(bad, theme).find((r) => r.persona === 'day' && !r.ok));
 });
 

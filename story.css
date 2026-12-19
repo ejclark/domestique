@@ -91,7 +91,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 /* Zone colours, one palette for Focus and Data. Stripes are faint; the zone you're in is lit. */
 .zs { fill-opacity: 0.2; }
 .zscale { fill: var(--zc) !important; stroke: none !important; }
-[data-z="1"] { --zc: #7c8db5; } [data-z="2"] { --zc: #3b82f6; } [data-z="3"] { --zc: #3ddc84; } [data-z="4"] { --zc: #ffb020; }
+[data-z="1"] { --zc: #7c8db5; } [data-z="2"] { --zc: #3b82f6; } [data-z="3"] { --zc: #3ddc84; } [data-z="4"] { --zc: #fde12d; }
 [data-z="5"] { --zc: #ff6a3d; } [data-z="6"] { --zc: #ff4d6d; } [data-z="7"] { --zc: #c084fc; }
 [data-m="hr"][data-z="5"] { --zc: #ff4d6d; }
 .zs { fill: var(--zc) !important; stroke: none !important; }
@@ -102,7 +102,7 @@ body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="1"] { fill: #4a5878; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="2"] { fill: #1d4ed8; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="3"] { fill: #15803d; }
-:root[data-theme="day"] .trace-svg .tr-zone[data-z="4"] { fill: #a35f00; }
+:root[data-theme="day"] .trace-svg .tr-zone[data-z="4"] { fill: #6f5f00; } /* dark yellow, apart from the act-now amber */
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="5"] { fill: #c2410c; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="6"], :root[data-theme="day"] .trace-svg .tr-zone[data-m="hr"][data-z="5"] { fill: #b3123a; }
 :root[data-theme="day"] .trace-svg .tr-zone[data-z="7"] { fill: #7e22ce; }
@@ -136,10 +136,11 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 /* The state line under each number: calm text, coloured by state, no pill (Eric: the pill felt primitive) */
 .trace-svg text.tr-state { font-weight: 800; letter-spacing: 0.01em; }
 .trace-svg text.tr-state[data-coached="true"][data-dir="ok"] { fill: var(--ok); }
-.trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: var(--warn); }
+.trace-svg .tr-act { fill: var(--warn); } /* the action in a filled pill: amber means "act now" and nothing else */
+.trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: #0b0f1a; }
 .trace-svg text.tr-state[data-coached="false"] { fill: var(--muted); font-weight: 700; }
 :root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"][data-dir="ok"] { fill: var(--ok); stroke: none; }
-:root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: var(--warn); stroke: none; }
+:root[data-theme="day"] .trace-svg text.tr-state[data-coached="true"]:not([data-dir="ok"]) { fill: #ffffff; stroke: none; }
 :root[data-theme="day"] .trace-svg text.tr-state[data-coached="false"] { fill: var(--muted); stroke: none; }
 .trace-svg .tr-nudge line, .trace-svg .tr-nudge path { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 

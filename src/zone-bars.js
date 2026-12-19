@@ -95,6 +95,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
       const word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
+      // the coached action in a filled amber pill: a shape of its own, so amber isn't read as zone 4 (round 11)
+      if (coached && dir !== 'ok') parts.push(`<rect class="tr-act" x="${tx - 6}" y="${top + 44}" width="${f1(word.length * 17 * 0.58 + 12)}" height="22" rx="6"/>`);
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
     }
     // the zone bar: equal-width zones, the one you're in lit

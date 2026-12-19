@@ -30,8 +30,9 @@ export const VIEW = '-16 -20 232 154';
 const GAP = 1.6; // degrees between zone segments
 
 /** Zone colors, low to high. Heart rate uses the first four plus red. */
-export const ZONE_COLORS = ['#7c8db5', '#3b82f6', '#3ddc84', '#ffb020', '#ff6a3d', '#ff4d6d', '#c084fc'];
-export const HR_COLORS = ['#7c8db5', '#3b82f6', '#3ddc84', '#ffb020', '#ff4d6d'];
+// zone 4 is yellow, not the amber that means 'act now' (round 11: one colour carried both)
+export const ZONE_COLORS = ['#7c8db5', '#3b82f6', '#3ddc84', '#fde12d', '#ff6a3d', '#ff4d6d', '#c084fc'];
+export const HR_COLORS = ['#7c8db5', '#3b82f6', '#3ddc84', '#fde12d', '#ff4d6d'];
 
 /**
  * Ring angle for a value on a scale, clamped to the ring.

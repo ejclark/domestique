@@ -804,3 +804,39 @@ test('Q (round 12): How long was I in each zone, without decoding colours?', asy
   const html = zoneBar('power', [180, 2100, 1680, 0, 1260, 180, 20]);
   assert.match(html, /<p class="sm-bar-k">Z1 3 min · Z2 35 min · Z3 28 min · Z5 21 min · Z6 3 min<\/p>/); // under a minute left out
 });
+
+test('Q (round 11 open): Does amber mean only "act now", with zone 4 a colour of its own and the action in a shape of its own?', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const theme = css('theme.css');
+  const story = css('story.css');
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const hue = (h) => {
+    const [r, g, b] = hex(h);
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const d = mx - mn;
+    const x = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (x * 60 + 360) % 360;
+  };
+  const lum = (h) => hex(h).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const dayAt = theme.indexOf('[data-theme="day"]');
+  const warnNight = theme.slice(0, dayAt).match(/--warn:\s*(#[0-9a-f]{6})/i)[1];
+  const warnDay = theme.slice(dayAt).match(/--warn:\s*(#[0-9a-f]{6})/i)[1];
+  const panelDay = theme.slice(dayAt).match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1];
+  const z4 = story.match(/\[data-z="4"\] \{ --zc: (#[0-9a-f]{6}); \}/)[1];
+  const z4Day = story.match(/data-theme="day"\] \.trace-svg \.tr-zone\[data-z="4"\] \{ fill: (#[0-9a-f]{6}); \}/)[1];
+  // zone 4 is yellow, apart from amber by hue, at night and as day text; still readable by day
+  assert.ok(Math.abs(hue(z4) - hue(warnNight)) >= 12, `night: zone 4 ${z4} vs act-now ${warnNight}`);
+  assert.ok(Math.abs(hue(z4Day) - hue(warnDay)) >= 12, `day: zone 4 ${z4Day} vs act-now ${warnDay}`);
+  assert.ok(ratio(z4Day, panelDay) >= 4.5);
+  // the coached action sits in a filled amber pill, words dark on it by night and light by day
+  const { zoneBarsSvg } = await import('../src/zone-bars.js');
+  const svg = (watts) => zoneBarsSvg({ live: { watts, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, band: { power: [80, 110] }, lead: 'power' }).svg;
+  assert.match(svg(207), /<rect class="tr-act"[^>]*\/><text class="tr-state" data-m="power" data-dir="down" data-coached="true"[^>]*>▼ 97 W less<\/text>/);
+  assert.doesNotMatch(svg(100), /tr-act/); // on target: no pill
+  assert.match(story, /\.trace-svg \.tr-act \{ fill: var\(--warn\); \}/);
+  assert.ok(ratio('#0b0f1a', warnNight) >= 4.5);
+  assert.ok(ratio('#ffffff', warnDay) >= 4.5);
+});

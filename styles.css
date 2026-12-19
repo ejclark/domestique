@@ -389,7 +389,7 @@ body[data-riding="true"][data-view="focus"][data-dialed="true"] .plan .watch { m
 .zbar i:nth-child(1) { --s: var(--s0); background: #7c8db5; }
 .zbar i:nth-child(2) { --s: var(--s1); background: #3b82f6; }
 .zbar i:nth-child(3) { --s: var(--s2); background: #3ddc84; }
-.zbar i:nth-child(4) { --s: var(--s3); background: #ffb020; }
+.zbar i:nth-child(4) { --s: var(--s3); background: #fde12d; }
 .zbar i:nth-child(5) { --s: var(--s4); background: #ff4d6d; }
 .zbar.z7 i:nth-child(5) { background: #ff6a3d; }
 .zbar.z7 i:nth-child(6) { --s: var(--s5); background: #ff4d6d; }
