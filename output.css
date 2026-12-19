@@ -17,11 +17,10 @@ body[data-riding="true"][data-view="focus"] #session { display: none; }
 body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-watts { display: none; }
 body[data-riding="true"][data-view="focus"][data-hero="hr"] #tile-out { grid-column: 1 / -1; }
 /* The big dial carries the number, the target and the step; nothing under it */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .meta,
-body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs { display: none !important; }
+body[data-riding="true"][data-view="focus"] .tile.is-hero .meta { display: none !important; }
 body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
 body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-rows: minmax(0, 1fr); }
-body[data-riding="true"][data-view="focus"][data-dialed="true"] .tile.is-hero .zlabel { display: none !important; }
+
 /* The dial is a wide 210-degree arc (about 3:2, see ring.js VIEW), sized to
    the panel's width or height, whichever runs out first, so it fills a short,
    wide panel instead of leaving empty sides. The readout sits a little low,
@@ -94,7 +93,7 @@ body[data-riding="true"] .tile-out { display: flex; }
 .gauge-svg[data-zone="settling"] .gauge-band { stroke: var(--accent); }
 .coach-state[data-zone="settling"] { color: var(--accent); }
 .watch[data-tone="calm"] { background: rgba(34, 211, 238, 0.1); border-color: rgba(34, 211, 238, 0.45); color: var(--accent); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="settling"] .dial .dgap { background: rgba(34, 211, 238, 0.2); color: var(--accent); box-shadow: none; }
+
 
 /* All, grouped by question: Now (heart rate and power, then the equation
    that explains power, which carries cadence so its own tile goes), Next
@@ -145,19 +144,16 @@ body[data-riding="true"][data-view="focus"] #tile-out { grid-column: 1 / -1; }
    line, the gap pill and the target line keep their places even when
    empty, and the gap is three fixed slots, arrow, number, unit, so a
    reading that changes every second only changes digits. */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag,
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband { display: block; min-height: 1.25em; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:empty,
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:empty { visibility: hidden; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap[data-shape] { display: grid; grid-template-columns: 1.1em 3ch 2.3em; align-items: baseline; column-gap: 4px; width: max-content; min-height: 1.3em; line-height: 1.3; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap[data-shape=""] { visibility: hidden; }
-.dgap .ga { font-style: normal; text-align: center; }
-.dgap .gn { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dgap .gu { text-align: left; font-size: 0.7em; font-weight: 800; letter-spacing: 0.02em; }
-.dgap[data-shape="mark"] .ga { grid-column: 1 / -1; }
-.dgap[data-shape="mark"] .gn,
-.dgap[data-shape="mark"] .gu { display: none; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="settling"] .dial .dgap[data-shape="mark"] .ga { animation: blink 1.6s ease-in-out infinite; }
+
+
+
+
+
+
+
+
+
+
 
 /* Pillars hold their shape too: the number in a fixed box, the arrow beside it. */
 

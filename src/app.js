@@ -103,11 +103,8 @@ function render() {
     live.speedSource = live.mph === null ? null : 'power';
   }
   $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est.' : 'mph';
-  roll($('hr'), live.hr);
-  roll($('watts'), live.watts);
+  // the live numbers themselves are drawn by the trace (trace.js); the retired dial's copies are gone
   live.leftPct = left10s.value(now);
-  showBalance($('tile-watts'), balanceText(live.watts, live.leftPct, balanceSideKnown), live.leftPct);
-  roll($('rpm'), live.rpm);
   roll($('mph'), live.mph, 1);
   requestAnimationFrame(render);
 }
@@ -117,6 +114,19 @@ const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
 /** One second of the ride: log, metrics, coach, chart, panels. */
+/**
+ * Heart-rate drift as a cue, provisional (Eric, Dec 19: coaching must rest on sources).
+ * Aerobic decoupling (Pw:HR, Friel) is read over a long steady effort, so the cue
+ * speaks only on a ride with no plan (intervals make heart rate rise by design)
+ * and after 20 moving minutes. Data still shows the number from 10 minutes.
+ * A research thread is checking this rule; tighten or drop it on its findings.
+ */
+function driftCue() {
+  if (workout.plan) return null;
+  const snap = stats.snapshot();
+  return snap.movingMs >= 20 * 60 * 1000 ? stats.drift() : null;
+}
+
 function tick() {
   const now = Date.now();
   log.sample(now, { ...live, rr: rrSinceSample });
@@ -131,7 +141,7 @@ function tick() {
   const zone = phase === 'stopped' ? null : coach.settling ? 'settling' : coach.zoneOf(v); // what every output shows
   renderInstructions(coach, workout.plan);
   renderDialTarget(coach, workout.plan, live);
-  trace.update({ live, coach, plan: workout.plan, now, drift: stats.drift(), ghost: document.body.dataset.labGhost === 'on' ? workout.ghost() : null });
+  trace.update({ live, coach, plan: workout.plan, now, drift: driftCue(), ghost: document.body.dataset.labGhost === 'on' ? workout.ghost() : null });
   if (cue) {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
@@ -143,7 +153,8 @@ function tick() {
   renderCoachBar(coach, zone, phase, true);
   showEffort(zone);
   renderHero({ live, snap, coach, breaths: breath.rate(now), now });
-  showSpotlight(watchItems({ live, snap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent, voice, { live, snap });
+  const cueSnap = { ...snap, driftPct: driftCue() }; // drift is only said where it means something (see driftCue)
+  showSpotlight(watchItems({ live, snap: cueSnap, mode: coach.mode, zone, phase }), Boolean(cue), $('coach-state').textContent, voice, { live, snap: cueSnap });
   $('clock').textContent = clock(snap.elapsedMs);
   chart.draw();
 }

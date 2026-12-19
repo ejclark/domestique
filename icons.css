@@ -8,7 +8,7 @@
 /* In the dial (SVG groups) */
 .mi path { fill: var(--text); }
 .mi-in { transform-box: fill-box; transform-origin: center; }
-.zi-icon { opacity: 0.9; }
+
 
 /* Beside HTML text: a mask in the text's own colour */
 #tile-hr .dial .unit::before, #tile-watts .dial .unit::before, #tile-rpm > .unit::before,

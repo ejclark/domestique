@@ -34,8 +34,8 @@ body[data-riding="true"][data-view="lab"] .ride > .trace { order: 0; }
 .trace-svg .tr-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .trace-svg .tr-now { stroke: var(--strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .trace-svg .tr-target { font-size: 11px; }
-.trace-svg .tr-dir[data-dir="ok"] { fill: var(--ok); }
-.trace-svg .tr-dir:not([data-dir="ok"]) { fill: var(--warn); }
+
+
 
 /* Day: the same hues, dark enough to read on white. */
 :root[data-theme="day"] .trace-svg [data-m="power"] { fill: #6d28d9; stroke: #6d28d9; }
@@ -57,8 +57,7 @@ body[data-riding="true"][data-view="focus"] .lab-chips { position: static; max-w
 body[data-riding="true"][data-view="focus"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
 
 /* All: the dials go; each tile keeps its time in zones, named in its colour. */
-body[data-riding="true"][data-view="all"] #tile-hr .dialbox,
-body[data-riding="true"][data-view="all"] #tile-watts .dialbox { display: none !important; }
+
 /* The trace is taller than the dials were, so All scrolls: the trace, the
    workout and the ± controls come first; the detail tiles, the ride totals
    and Stop follow below. Focus stays one screen. */

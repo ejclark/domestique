@@ -19,10 +19,10 @@
  */
 
 /* ---------- The sweep's meaning color ---------- */
-.zring { --sw: var(--zc, var(--accent)); }
-.tile[data-gap="in"] .zring { --sw: var(--ok); }
-.tile[data-gap="up"] .zring, .tile[data-gap="down"] .zring { --sw: var(--warn); }
-.tile[data-gap="settling"] .zring { --sw: var(--accent); }
+
+
+
+
 
 /* ---------- The instrument ---------- */
 .zr-track { stroke: var(--track); stroke-width: 13; stroke-linecap: butt; }
@@ -42,25 +42,25 @@
 
 /* Inner gauge: the other pillar against its own zones, drawn like the
    outer bezel but slimmer, so the lead carries the weight (rings.js) */
-.zi-seg { fill: none; stroke-width: 2.2; opacity: 0.45; stroke-linecap: butt; }
-.zi-seg[data-on="true"] { stroke-width: 3.6; opacity: 1; }
-.zi-track, .zi-band { stroke-width: 4.5; }
-.zi-sweep { fill: none; stroke: var(--zi); stroke-width: 4.5; opacity: 0.55; transition: d 0.9s cubic-bezier(0.34, 1.2, 0.64, 1), stroke 0.5s; }
-.zi-band { opacity: 0.9; }
-.zi-label { font-size: 6.5px; fill: var(--zi, var(--muted)); }
-.zi-cad { font-family: var(--font-num); font-weight: 700; fill: var(--text); }
-.zi-cad-v { font-size: 10px; }
-.zi-cad-u { font-size: 5.5px; letter-spacing: 0.06em; fill: var(--muted); }
-.zi-cad[data-state="in"] .zi-cad-v { fill: var(--ok); }
-.zi-cad[data-state="act"] .zi-cad-v, .zi-cad[data-state="act"] .zi-cad-u { fill: var(--warn); }
-:root[data-theme="day"] .zi-seg { opacity: 0.75; }
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Pillar rails: the same zones up the side of each trace (zone-rail.js) */
-.pz-zone { opacity: 0.35; }
-.pz-zone[data-on="true"] { opacity: 1; }
-.pz-sweet { fill: var(--ok); opacity: 0.35; }
-.pz-sweet[data-on="true"] { opacity: 1; }
-:root[data-theme="day"] .pz-zone { opacity: 0.6; }
+
+
+
+
+
 
 /* The number: lit by its meaning at night */
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { text-shadow: 0 0 30px color-mix(in srgb, var(--sw, var(--accent)) 40%, transparent); }
@@ -69,7 +69,7 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { text-shad
 .tile.is-hero[data-gap="in"] .dial { --sw: var(--ok); }
 .tile.is-hero[data-gap="up"] .dial, .tile.is-hero[data-gap="down"] .dial { --sw: var(--warn); }
 /* The step and its clock drop to the ring's open bottom, clear of the rings */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag { order: 9; margin: 6px 0 0; font-size: clamp(10px, calc(var(--d) * 0.034), 13px); letter-spacing: 0.14em; }
+
 
 /* ---------- Wind behind the dial ---------- */
 body[data-riding="true"][data-view="focus"] .tile.is-hero { position: relative; overflow: hidden; isolation: isolate; }
@@ -116,9 +116,9 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] {
 
 
 
-.sp-area { fill: currentColor; opacity: 0.16; }
-.sp-line { stroke: currentColor !important; stroke-width: 1.8; }
-.sp-dot { fill: currentColor; }
+
+
+
 /* Each card wears a slanted rider bar in its state color, the lead card two */
 
 

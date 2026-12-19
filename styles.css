@@ -270,10 +270,10 @@ button.pf-row:active { background: rgba(255, 255, 255, 0.04); transform: none; }
 .pf-row[data-tone="bad"] .state { color: var(--bad); }
 .pf-row[data-tone="bad"] .pf-hint { color: var(--text); }
 .pf-optional .pf-name { color: color-mix(in srgb, var(--text) 75%, transparent); }
-.pf-plan .pf-mark { border-color: var(--accent); opacity: 1; background: radial-gradient(circle, var(--accent) 0 3px, transparent 4px); }
-.pf-seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); }
-.pf-seg button { min-height: 34px; padding: 0 10px; font-size: 13px; font-weight: 700; border: none; border-radius: 999px; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted); }
-.pf-seg button[data-on="true"] { color: #03140a; background: linear-gradient(135deg, var(--accent), var(--ok)); }
+
+
+
+
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Start reads as ready only when it is; otherwise it says what's missing */
@@ -313,51 +313,51 @@ body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { display: grid;
 body[data-riding="true"][data-view="focus"] .tile.is-hero .num { font-size: clamp(64px, 14dvh, 170px); }
 /* Small tiles: just the number, its unit and a zone pill in the corner */
 body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) { padding: 22px 4px 6px; }
-body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .zlabel { top: 5px; right: auto; left: 6px; }
-body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .zlabel b { font-size: 10px; padding: 1px 6px; }
+
+
 body[data-riding="true"][data-view="focus"] .tile:not(.is-hero) .split { display: none; }
 /* The big panel's explaining numbers */
 .meta { display: none; width: 100%; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .meta { display: flex; }
 .hero-enter { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .mchips { display: flex; justify-content: center; gap: 8px; width: 100%; }
-.mchips > span, .mlr > span { position: relative; flex: 1 1 0; min-width: 0; max-width: 9em; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 7px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); overflow: hidden; }
+.mchips > span { position: relative; flex: 1 1 0; min-width: 0; max-width: 9em; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 7px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); overflow: hidden; }
 .mchips > span[hidden] { display: none; }
-.mchips b, .mlr b { font-size: clamp(18px, 3dvh, 28px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
-.mchips small, .mlr small, .mnote { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mchips b { font-size: clamp(18px, 3dvh, 28px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.mchips small, .mnote { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mchips small i { font-style: normal; color: var(--text); text-transform: none; letter-spacing: 0; }
-.mlr { display: flex; justify-content: space-between; gap: 10px; width: 86%; }
-.mlr > span:first-child b { color: var(--accent); }
-.mlr > span:last-child b { color: var(--warn); }
+
+
+
 @property --mv { syntax: '<number>'; inherits: true; initial-value: -5; }
-.mtrack { position: relative; display: block; width: 86%; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(59, 130, 246, 0.35), rgba(61, 220, 132, 0.35), rgba(255, 176, 32, 0.35), rgba(255, 77, 109, 0.4)); }
-.mtrack-band { position: absolute; top: -3px; bottom: -3px; left: calc(var(--mb0, 0) * 1%); width: calc((var(--mb1, 0) - var(--mb0, 0)) * 1%); border: 2px solid #fff; border-radius: 8px; box-shadow: 0 0 12px rgba(255, 255, 255, 0.5); }
-.mtrack-dot { position: absolute; top: 50%; left: calc(var(--mv) * 1%); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.9); transition: --mv 0.9s cubic-bezier(0.34, 1.45, 0.64, 1); }
-#tile-rpm[data-sweet="in"] .mtrack-dot { background: var(--ok); box-shadow: 0 0 14px var(--glow-ok); }
-#tile-rpm[data-sweet="low"] .mtrack-dot, #tile-rpm[data-sweet="high"] .mtrack-dot { background: var(--warn); box-shadow: 0 0 14px var(--glow-warn); }
+
+
+
+
+
 
 /* Zones: badge on every view, dial around the big number, time-in-zone bar */
 .tile { --zc: transparent; }
-.dialbox, .dial { display: contents; }
-.zring, .zlabel, .zn, .lrs { display: none; }
-body[data-riding="true"] .tile[data-z]:not([data-z=""]) .zlabel { display: block; position: absolute; top: 8px; right: 8px; }
-.zlabel b { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--zc); color: #0b0f1a; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; box-shadow: 0 0 12px -2px var(--zc); transition: background 0.5s, box-shadow 0.5s; }
+.dial { display: contents; }
+
+
+
 body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] { background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--zc) 22%, transparent), transparent 70%), var(--panel, rgba(255, 255, 255, 0.04)); transition: background 0.6s; }
 /* The dial is as big as the room left over and always square: the box is a
    size container, the dial takes the smaller of its width and height */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dialbox { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; container-type: size; }
+
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial { --d: min(100cqw, 100cqh); display: flex; position: relative; flex-direction: column; align-items: center; justify-content: center; width: var(--d); height: var(--d); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .zring { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .num { font-size: calc(var(--d) * 0.3); line-height: 1; text-shadow: 0 0 24px var(--zc); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .unit { margin-top: 2px; font-size: clamp(9px, calc(var(--d) * 0.045), 12px); }
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .split,
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .lr { display: none; }
 /* Left/right split, folded into the dial under the unit */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .lrs:not(:empty) { display: block; margin-top: 3px; font-size: clamp(10px, calc(var(--d) * 0.05), 14px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); opacity: 0.8; white-space: pre; }
-#balance[data-spot] ~ .lrs { color: var(--warn); opacity: 1; text-shadow: 0 0 10px var(--glow-warn); }
+
+
 /* Zone pill sits in the ring's opening at the bottom; its name lives in the caption under the zone bar */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel { position: absolute; top: auto; right: auto; left: 50%; bottom: 1%; transform: translateX(-50%); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size: 13px; padding: 3px 9px; }
+
+
 .zr-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 14; stroke-linecap: round; }
 .zr-seg { fill: none; stroke-width: 11; opacity: 0.28; transition: opacity 0.5s, stroke-width 0.5s; }
 .zr-seg[data-on="true"] { opacity: 1; stroke-width: 15; filter: drop-shadow(0 0 7px currentColor); }
@@ -365,17 +365,17 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .zlabel b { font-size:
 /* The workout on the dial: step and countdown above the number, the gap to
    target under it, a time ring that runs down with the step, and the next
    band ghosted in the last seconds (dial-target.js). */
-.dtag, .dgap, .dband { display: none; }
+
 .tile { --tk: var(--accent); }
 .tile[data-kind="work"] { --tk: #ff6a3d; }
 .tile[data-kind="rest"] { --tk: #9fb0d0; }
 .tile[data-kind="warmup"], .tile[data-kind="cooldown"] { --tk: #3b82f6; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:not(:empty) { display: block; margin-bottom: 2px; max-width: 72%; font-size: clamp(11px, calc(var(--d) * 0.042), 14px); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tk); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero[data-soon="true"] .dial .dtag { color: var(--text); animation: blink 1s ease-in-out infinite; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty) { display: block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: clamp(13px, calc(var(--d) * 0.055), 18px); font-weight: 800; font-variant-numeric: tabular-nums; color: #0b0f1a; background: var(--warn); box-shadow: 0 0 14px -3px var(--glow-warn); transition: background 0.4s, box-shadow 0.4s; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="in"] .dial .dgap { background: var(--ok); box-shadow: 0 0 14px -3px var(--glow-ok); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="down"] .dial .dgap { background: var(--bad); box-shadow: 0 0 14px -3px var(--glow-bad); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { display: block; margin-top: 3px; font-size: clamp(9px, calc(var(--d) * 0.04), 12px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+
+
+
+
+
 .zr-next { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; opacity: 0.7; animation: blink 1s ease-in-out infinite; }
 /* Focus names the step you're in (name, what to do, time left) above what's next:
    with only the next step showing, riders read a rest against the next

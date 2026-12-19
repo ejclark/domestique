@@ -31,33 +31,33 @@ body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(
 .zr-num { font: 600 13px var(--font-num); fill: var(--muted); letter-spacing: 0.02em; }
 
 /* The two side readings under the ring's ends: the second pillar, cadence */
-.zi-label, body .zi-cad { font-family: var(--font-num); font-weight: 700; }
-.zi-v, body .zi-cad-v { font-size: 20.5px; fill: var(--strong); }
-.zi-u, .zi-z, body .zi-cad-u { font-size: 9px; letter-spacing: 0.06em; fill: var(--muted); }
-.zi-z { fill: var(--zi, var(--muted)); }
-:root[data-theme="day"] .zi-z { fill: var(--strong); }
-.zr-inner[data-act="true"] .zi-v, .zr-inner[data-act="true"] .zi-u { fill: var(--warn); }
+
+
+
+
+
+
 
 /* The middle column: the pill you act on, the target and step you check */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap:not(:empty) { font-size: 33px; padding: 2px 10px; margin-top: 6px; }
+
 /* Fit (audit): the pill sits between the side readings, so it drops its
    unit (the unit is printed just above it) and its slots shrink to an
    arrow and three digits: about 108 px, inside the 135 px between them. */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap[data-shape] { grid-template-columns: 0.8em 3ch; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap .gu { display: none; }
+
+
 /* The target line: a small label and the range, wrapping inside the gap */
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband { max-width: 142px; margin-inline: auto; line-height: 1.15; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband .bv { white-space: nowrap; }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband .bk { font-size: 15px; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dband:not(:empty) { font-size: 21px; letter-spacing: 0; color: var(--text); }
-body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dtag:not(:empty) { font-size: 21px; max-width: 80%; }
+
+
+
+
+
 body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .unit { font-size: 15px; }
 body[data-riding="true"] .plan-next, body[data-riding="true"] .plan[data-soon="true"] .plan-next { font-size: 21px; white-space: normal; color: var(--text); }
 
 /* Day mode, read in sun: white on deeper fills clears 7:1 (audit) */
-:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .dgap { color: #fff; background: #7a4400; }
-:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="in"] .dial .dgap { background: #2f5c00; }
-:root[data-theme="day"] body[data-riding="true"][data-view="focus"] .tile.is-hero[data-gap="down"] .dial .dgap { background: #9e1f18; }
+
+
+
 
 /* Ride controls: 48 px at least, for a sweaty thumb */
 body[data-riding="true"] .views button { min-height: 48px; }
@@ -78,5 +78,5 @@ body[data-riding="true"] .views button { min-height: 48px; }
    same size as the outer ring's (10 units failed the Peloton persona; it
    asked for 13), with their unit under the top one, so each ring says
    what it measures. */
-.zi-num { font: 600 13px var(--font-num); fill: var(--muted); opacity: 0.9; }
-.zi-num-u { font: 700 9px var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; fill: var(--muted); }
+
+

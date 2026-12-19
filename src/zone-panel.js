@@ -9,7 +9,7 @@
  */
 
 import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time, loadWord } from './zones.js';
-import { buildRing, updateRing, setRingScale, ZONE_COLORS, HR_COLORS } from './ring.js';
+import { ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const $ = (id) => document.getElementById(id);
 const HR_SCALE = [0.5, 1.0];
@@ -32,13 +32,8 @@ export const reservePct = () => (reserve ? reserve.pct() : 100);
 /** VO2 work so far this ride, in ms. */
 export const vo2Ms = () => vo2Time(powerClock.ms, hrClock.ms);
 
-/** Draw both zone dials once. */
-export function setupZones() {
-  const hr = $('zr-hr');
-  const power = $('zr-power');
-  if (hr) buildRing(hr, HR_ZONES, HR_SCALE, HR_COLORS);
-  if (power) buildRing(power, POWER_ZONES, POWER_SCALE, ZONE_COLORS);
-}
+/** Nothing to draw up front since the zone dials were retired (Dec 19); kept so callers stay simple. */
+export function setupZones() {}
 
 /** Start a new ride's zone clocks and reserve. */
 export function resetZones() {
@@ -62,10 +57,6 @@ function paint(kind, { tile, value, anchor, zones, colors, clock: zc, band, extr
     el.dataset.z = z >= 0 ? zones[z].key : '';
     el.style.setProperty('--zc', z >= 0 ? colors[z] : 'transparent');
   }
-  setRingScale($(`zr-${kind}`), anchor);
-  updateRing($(`zr-${kind}`), value ? value / anchor : null, z, band ? [band[0] / anchor, band[1] / anchor] : null);
-  set(`zk-${kind}`, z >= 0 ? `Z${z + 1}` : '');
-  set(`zn-${kind}`, z >= 0 ? `${zones[z].name}${extra}` : '');
   const bar = $(`zb-${kind}`);
   zc.shares().forEach((s, i) => bar?.style.setProperty(`--s${i}`, s.toFixed(1)));
   // The caption under the zone bar names the zone and how long you've spent in it
