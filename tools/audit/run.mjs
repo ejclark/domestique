@@ -27,9 +27,9 @@ const planAt = (key, ms) => { const p = new Plan(PLANS[key].steps); p.tick(ms, t
 
 /** The ride situations a rider meets, drawn as the live page draws them. */
 export const SITUATIONS = [
-  { name: 'VO2 interval, under target', live: { watts: 198, hr: 176, rpm: 96 }, plan: planAt('vo2', 660000), c: coach() },
+  { name: 'VO2 interval, under target', live: { watts: 198, hr: 176, rpm: 96, mph: 19.6, speedSource: 'power' }, plan: planAt('vo2', 660000), c: coach() },
   { name: 'rest, heart rate still high', live: { watts: 100, hr: 168, rpm: 85 }, plan: planAt('vo2', 790000), c: coach({ low: 80, high: 110 }) },
-  { name: 'steady ride coached by heart rate', live: { watts: 165, hr: 152, rpm: 88 }, plan: null, c: coach({ mode: 'hr', low: 140, high: 155 }) },
+  { name: 'steady ride coached by heart rate', live: { watts: 165, hr: 152, rpm: 88, mph: 17.8, speedSource: 'wheel' }, plan: null, c: coach({ mode: 'hr', low: 140, high: 155 }) },
   { name: 'free ride, heart rate creeping (Lab tip on)', live: { watts: 180, hr: 160, rpm: 90 }, plan: null, c: coach({ low: 170, high: 190 }), drift: 6.4 },
   { name: 'sensors not sending yet', live: { watts: null, hr: null, rpm: null }, plan: planAt('threshold', 60000), c: coach({ low: 112, high: 150 }) },
 ];

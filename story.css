@@ -169,10 +169,13 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-rec[data-best="true"] b { color: var(--ok); }
 
 /* Lab: zone bars in Focus (zone-bars.js) */
+/* the speed number: cadence's neutral, darkened by day */
+:root[data-theme="day"] .trace-svg [data-m="speed"] { fill: #3e4a63; }
 /* :root and the double class outrank the day theme's per-metric fill on .trace-svg [data-m] */
 :root .trace-svg.zb rect.zb-seg[data-z] { fill: var(--zc); stroke: none; opacity: 0.3; }
 :root .trace-svg.zb rect.zb-seg[data-lit="true"] { opacity: 1; }
-.zb .zb-key { fill: #0b0f1a; font-weight: 800; }
+.zb .zb-key { fill: var(--strong); font-weight: 800; opacity: 0.75; } /* on a dimmed segment: light at night, dark by day */
+.zb .zb-key[data-lit="true"] { fill: #0b0f1a; opacity: 1; } /* on the bright lit segment, either theme */
 :root .trace-svg.zb path.zb-target[data-m] { fill: none; stroke: var(--strong); stroke-width: 2.5; }
 :root .trace-svg.zb path.zb-mark[data-m] { fill: var(--strong); stroke: none; }
 .zb .zb-heading line { stroke: var(--strong); stroke-width: 2.5; }

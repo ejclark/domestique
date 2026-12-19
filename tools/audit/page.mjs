@@ -66,7 +66,7 @@ export function texts(svg) {
     const w = width(str, size);
     const anchor = attr(tag, 'text-anchor') ?? 'start';
     const x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
-    out.push({ cls, m: attr(tag, 'data-m'), z: attr(tag, 'data-z'), str, size, x0, x1: x0 + w, y0: y - size * 0.8, y1: y + size * 0.2 });
+    out.push({ cls, m: attr(tag, 'data-m'), z: attr(tag, 'data-z'), fill: attr(tag, 'fill'), str, size, x0, x1: x0 + w, y0: y - size * 0.8, y1: y + size * 0.2 });
   }
   return out;
 }
@@ -124,6 +124,9 @@ export function layoutChecks(svg, live = {}) {
     const extra = all.filter((t) => t.str === String(Math.round(v)) && t.cls !== 'tr-num' && t.cls !== 'tr-scale').length;
     if (n !== 1 || extra) dup.push(`${m} ${Math.round(v)}×${n + extra}`);
   }
+  // a big number with no colour of its own draws black, invisible at night (Dec 19, the speed number)
+  const bare = all.filter((t) => t.cls === 'tr-num' && !t.fill).map((t) => t.m);
+  rows.push({ persona: 'night', what: 'every big number has its own colour', value: bare.join(', ') || 'all coloured', need: 'all coloured', ok: !bare.length, sev: 3 });
   rows.push({ persona: 'repeats', what: 'each live number shown once', value: dup.join(', ') || 'once each', need: 'once each', ok: !dup.length, sev: 2 });
   return rows;
 }

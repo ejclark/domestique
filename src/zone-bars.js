@@ -102,7 +102,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const n = ZONES[m].length;
     const zw = (X1 - X0) / n;
     for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
-    for (let i = 0; i < n; i++) parts.push(`<text class="zb-key" x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
+    for (let i = 0; i < n; i++) parts.push(`<text class="zb-key"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
     if (band[m]) {
       const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
       const c = X0 + barPos(m, band[m][1], anchor) * (X1 - X0);
@@ -125,7 +125,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // current speed on the same row; from power indoors, so marked as an estimate
   if (Number.isFinite(live.mph)) {
     const est = live.speedSource === 'power' ? ' est.' : '';
-    parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="280" font-size="34" text-anchor="end">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="300" font-size="14.5" text-anchor="end">mph${est}</text>`);
+    parts.push(`<text class="tr-num" data-m="speed" x="${X1}" y="280" font-size="34" text-anchor="end" fill="${COLOR.rpm}">${live.mph.toFixed(1)}</text><text class="tr-unit" data-m="speed" x="${X1}" y="300" font-size="14.5" text-anchor="end">mph${est}</text>`);
   }
   // the ride's story so far: time in the hard zones
   if (zoneMs) {

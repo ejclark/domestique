@@ -80,3 +80,8 @@ test('page audit catches the Dec 19 live bug: two zone tags in capitals running 
   const caps = clean().replace(/(class="tr-zone"[^>]*>)[^<]+</g, '$1Z4 THRESHOLD<');
   assert.ok(failsOn(layoutChecks(caps, live), 'header text'));
 });
+
+test('page audit catches the Dec 19 night bug: a big number with no colour', () => {
+  const bad = clean().replace('</svg>', '<text class="tr-num" data-m="speed" x="380" y="300" font-size="34" text-anchor="end">17.9</text></svg>');
+  assert.ok(failsOn(layoutChecks(bad, live), 'every big number'));
+});
