@@ -58,7 +58,7 @@ export const EXERCISES = Object.fromEntries([
   X('skull-crusher', 'EZ-bar skull crusher', ['ezbar', 'bench'], 'ez', 'isolation', ['triceps'], { alt: 'triceps' }),
   X('triceps', 'Overhead dumbbell triceps extension', ['dumbbells'], 'one', 'isolation', ['triceps'], { alt: 'push-up', start: 8 }),
   X('close-press', 'Close-grip dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['triceps'], { also: ['chest'], alt: 'triceps', start: 35 }),
-  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'each', 'isolation', ['triceps'], { alt: 'triceps', harder: 'skull-crusher', start: 5 }),
+  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'one', 'isolation', ['triceps'], { side: true, alt: 'triceps', harder: 'skull-crusher', start: 5 }),
   // pull
   X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', harder: 'ez-row', start: 30 }),
   X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row', harder: 'ez-row' }),
