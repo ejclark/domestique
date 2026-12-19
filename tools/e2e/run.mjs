@@ -82,9 +82,16 @@ function localSha(root) {
 function launch(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const stop = () => {
+  const exited = new Promise((r) => proc.once('exit', r));
+  /** Kill Chrome, wait for it to let go of the profile, then delete the profile. */
+  const stop = async () => {
     proc.kill('SIGKILL');
-    rmSync(profile, { recursive: true, force: true });
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      /* a temp folder left behind is harmless */
+    }
   };
   return new Promise((resolve, reject) => {
     let err = '';
@@ -267,7 +274,7 @@ export async function e2e({ url, only, chrome = findChrome() } = {}) {
     return { ok: results.every((r) => r.ok), base: url ? base : 'local', ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
-    browser.stop();
+    await browser.stop();
     local?.close();
   }
 }
