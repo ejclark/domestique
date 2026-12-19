@@ -114,10 +114,17 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
     const k = kneeDeg(j, j.near);
     assert.ok(k > 135 && k < 176, `ez-row ${c}: knee soft (${k.toFixed(1)}°)`);
   }
-  const er = joints(MOVES['ez-row'].cards.top.pose);
-  const belly = er.hip[1] - (er.hip[1] - er.shoulder[1]) * 0.35;
-  assert.ok(Math.abs(er.near.wrist[1] - belly) < 18 && er.near.wrist[0] < er.shoulder[0] - 8, 'ez-row top: the bar at the belly button, not the chest');
-  assert.ok(scene(MOVES['ez-row'], 'setup').some((p) => p.k === 'rect' && p.w === 26), 'ez-row set up: the bar waits on the bench end');
+  const et = joints(MOVES['ez-row'].cards.top.pose);
+  const belly = et.hip[1] - (et.hip[1] - et.shoulder[1]) * 0.35;
+  assert.ok(Math.abs(et.near.wrist[1] - belly) < 18 && et.near.wrist[0] < et.shoulder[0] - 8, 'ez-row top: the bar at the belly button, not the chest');
+  // getting in and out (fix list r3): the knees bend to take the bar off the bench end, then stand tall; Put it back reverses it
+  const er = MOVES['ez-row'];
+  assert.equal(er.cards.setup.frames.length, 2, 'ez-row: two-step set-up');
+  const [pick, tall] = er.cards.setup.frames.map((f) => joints(f.pose));
+  assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up 1: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
+  assert.ok(kneeDeg(tall, tall.near) > 165 && tall.shoulder[1] < 55, 'ez-row set up 2: standing tall');
+  assert.ok(scene(er, 'finish').some((p) => p.k === 'rect' && p.w === 26), 'ez-row Put it back: the bar goes back on the bench end');
+  assert.match(er.setup, /once the one-arm and chest-supported rows feel solid/);
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');
@@ -131,6 +138,9 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.far.heel[1] < j.far.toe[1] - 8, `${c}: back heel up, toes down`);
   }
   assert.match(m.setup, /opposite the standing leg/);
+  for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${m.cards[c].say ?? ''} ${(m.cards[c].cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
+  assert.match(m.setup, /All reps on one side, then switch/);
+  assert.match(m.finish, /Not yet/);
   assert.match(m.finish, /lift the back foot/);
   assert.ok(!m.cards.bottom.behind, 'the foot-up version is off the Bottom card');
   assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'it has its own card');
@@ -208,4 +218,29 @@ test('rear-delt fly: the hinge from the side at set up, arms hang then open wide
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40, 'top: arms out wide');
   assert.ok(m.cards.mistake.pose.lean < 40 && m.cards.top.pose.lean > 60, 'the Don\'t card swings the chest up');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the hinge from the side on the Start card');
+});
+
+test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, knees bend to get the bar on and off the bench', () => {
+  for (const id of ['ez-rdl', 'ez-row']) {
+    const m = MOVES[id];
+    const plates = scene(m, 'start').filter((p) => p.k === 'circle' && p.c === 'none' && p.stroke === 'kit');
+    assert.ok(plates.length && plates.every((p) => p.r <= 11), `${id}: a small plate, not a 45`);
+    assert.match(m.setup, /Outer angles/);
+    assert.equal(m.tempo.down, 2, `${id}: lowers in 2 s like the others`);
+    const put = joints(m.cards.finish.pose);
+    assert.ok(kneeDeg(put, put.near) < 120, `${id}: the bar goes back with the knees bent`);
+    assert.ok(scene(m, 'finish').some((p) => p.k === 'rect' && p.w === 26), `${id}: onto the bench end`);
+  }
+  assert.ok(scene(MOVES['ez-rdl'], 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'ez-rdl set up: step 1 bends the knees');
+  assert.ok(!/3 s/.test(MOVES['ez-rdl'].cards.start.say));
+});
+
+test('chest-supported row: the dumbbells start on the floor, are picked up and put down one at a time', () => {
+  const m = MOVES['cs-row'];
+  assert.match(m.setup, /on the floor/);
+  assert.match(m.setup, /one at a time/);
+  assert.match(m.finish, /one at a time/);
+  assert.match(m.depth, /elbows back past your ribs/);
+  assert.ok(m.cards.top.cues.some((q) => /past your ribs/.test(q.word)), 'one phrase for the elbows');
+  assert.equal(m.cards.finish.pose.lean, 45, 'put them down with the chest still on the pad');
 });

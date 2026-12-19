@@ -1,13 +1,13 @@
 /**
  * Single-leg Romanian deadlift, drawn as the beginner's kickstand version:
  * the back foot's toes stay lightly on the floor for balance while the
- * standing leg does the work (the Then switch card shows, small, the foot-up
- * version for once balance allows). One dumbbell in the hand opposite the standing
+ * standing leg does the work (the Then switch card shows, small and dimmed, the
+ * foot-up version as not yet). One dumbbell in the hand opposite the standing
  * leg. The near leg stands; the dumbbell is in the far hand, drawn dim. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
  * trial results.
  */
-import { leg, arm, add } from '../figure.js';
+import { leg, arm, add, ghost } from '../figure.js';
 import { dbEnd, miniSide } from '../figure-pulls.js';
 
 // the kickstand: the back foot's toes stay lightly down (heel up) and slide back as the hips hinge,
@@ -26,12 +26,12 @@ export default {
   bail: 'hinge',
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
-  tempo: { down: 3, up: 1 },
-  setup: 'Dumbbell in the hand opposite the standing leg (the front leg). Other foot a half step back, toes just touching. Front knee soft.',
+  tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
+  setup: 'Dumbbell in the hand opposite the standing leg. Back toes: a kickstand, almost no weight. All reps on one side, then switch.',
   depth: 'stop at a strong thigh stretch or before your back rounds, even above the knee',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
   perSide: 'Do all the reps on one leg, then switch legs and hands.',
-  finish: 'Stand tall, then switch legs and hands. Once balance is easy, lift the back foot off the floor, in line with your back.',
+  finish: 'Stand tall, then switch legs and hands. Not yet: once balance is easy, lift the back foot in line with your back.',
   mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
   supports: [],
   sources: [],
@@ -43,23 +43,21 @@ export default {
       pose: start,
       cues: [
         { word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] },
-        { word: 'Toes just\ntouch', part: 'foot', side: 'far', at: [8, 128] },
-        { word: 'Knee soft', part: 'knee', at: [128, 140] },
+        { word: 'Toes: balance\nonly', part: 'foot', side: 'far', at: [8, 128] },
       ],
     },
     start: {
       pose: start,
-      say: 'Big breath, brace. Push the hips back over 3 s, weight on the front heel. Back toes only balance.',
-      cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 152] }, { word: 'Hips\nsquare', part: 'hips', at: [128, 70] }],
-      arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n3 s', at: [30, 62] }],
+      say: 'Big breath, brace. Push the hips back over 2 s, weight on the standing heel.',
+      cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 152] }, { word: 'Standing\nknee soft', part: 'knee', at: [128, 110] }],
+      arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n2 s', at: [30, 62] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 90, x1: 134, y: 147 },
       cues: [
         { word: 'Flat back,\nneck long', part: 'back', at: [30, 44] },
-        { word: 'Hips square,\nboth face down', part: 'hips', at: [100, 160] },
-        { word: 'Back leg\nlong', part: 'knee', side: 'far', at: [8, 108] },
+        { word: 'Hips square', part: 'hips', at: [112, 166] },
       ],
     },
     up: {
@@ -78,7 +76,12 @@ export default {
         { word: 'Stand tall', part: 'shoulder', at: [8, 50] },
         { word: 'Other leg,\nother hand', part: 'foot', side: 'far', at: [8, 140] },
       ],
-      extra: () => miniSide(lifted, 118, 34, 78, 84, { label: 'later: foot up', src: [0, 60, 150, 182], more: (j) => dbEnd(add(j.far.wrist, [1, 1]), { faint: true }) }),
+      // the next level, dimmed: not for now
+      extra: () => [
+        ...ghost(miniSide(lifted, 118, 34, 78, 84, { label: '', src: [0, 60, 150, 182], more: (j) => dbEnd(add(j.far.wrist, [1, 1]), { faint: true }) }), 'far'),
+        { k: 'text', at: [157, 113], s: 'not yet:', size: 9, c: 'sub', anchor: 'middle', weight: 800 },
+        { k: 'text', at: [157, 124], s: 'foot up later', size: 9, c: 'sub', anchor: 'middle', weight: 800 },
+      ],
     },
     mistake: {
       pose: pose([86, 108], 52, [116, 150], [46, 167], { upper: 106, head: 26 }),

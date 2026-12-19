@@ -1,22 +1,30 @@
 /**
- * EZ-bar bent-over row: hinge forward with soft knees and a flat back, the
- * bar hanging under the shoulders over mid-foot; row it to the belly.
- * Set up picks the bar up off the end of the bench (a small hinge, not
- * a pull off the floor); the rep starts with the arms
- * long (starts: 'bottom'): row (1 s), then lower (2 s). Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results.
+ * EZ-bar bent-over row, the later row (after the one-arm and
+ * chest-supported rows feel solid): hinge forward with soft knees and a
+ * flat back, the bar hanging around the knees over mid-foot; row it to the
+ * belly. Set up is two moments (fix list r3): the knees bend to lift the
+ * bar off the bench end, then stand tall and step back; Put it back
+ * reverses it. The rep starts with the arms long (starts: 'bottom'): row
+ * (1 s), then lower (2 s). Small plates: the start load. Move file format:
+ * docs/strength-moves.md. Cues are standard coaching cues, not trial
+ * results.
  */
-import { leg, arm, blend, add, ezEnd, ezFront, arrow, ghost } from '../figure.js';
-import { paint, benchEnd } from '../figure-pulls.js';
+import { leg, arm, blend, add, arrow, ghost } from '../figure.js';
+import { paint, benchEnd, ezEndSmall } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const bent = (wrist, more = {}) => ({ hip: [70, 108], lean: 46, head: -8, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) }, ...more });
 
 const top = bent([86, 98]); // bar at the belly button, elbows past the sides
-const hang = bent([106, 128]); // arms long, bar at the knees over mid-foot, chest about 45°
-// set up: the bar waits across the end of the bench; a small hinge with a flat back picks it up
-const BENCH_X = 124;
-const pickup = { hip: [70, 108], lean: 66, head: -14, legs: FEET, arms: { near: arm([121, 137], 1), far: arm([118, 137], 1) } };
+const hang = bent([106, 128]); // arms long, bar hanging around the knees over mid-foot, chest about 45°
+// set up: the bar waits across the end of the bench at knee height; the KNEES bend (chest up, back flat) to reach it
+const BENCH_X = 132;
+const pickup = { hip: [74, 120], lean: 45, head: -6, legs: { near: leg([96, 177], 0, -1), far: leg([92, 177], 0, -1) },
+  arms: { near: arm([122, 137], 1), far: arm([119, 137], 1) } };
+/** Set up 2: standing tall with the bar on the thighs, stepped back from the bench end. */
+const tall = { hip: [79, 97.7], lean: 2, head: 0, legs: { near: leg([81, 177], 0, -1), far: leg([77, 177], 0, -1) },
+  arms: { near: arm([87, 103], 1), far: arm([84, 103], 1) } };
+const bar = (j) => ezEndSmall(add(j.near.wrist, [1, 1]));
 
 export default {
   id: 'ez-row',
@@ -25,37 +33,29 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bar across the bench end. Hinge to it like the lift: hips back, flat back. Hands on the outer angles, palms down. Stand, step back.',
+  setup: 'Later: once the one-arm and chest-supported rows feel solid. Outer angles, palms down. Knees bend to lift the bar off the bench.',
   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
   up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
   down: 'arms get long again, bar at the knees, back still flat.',
-  finish: 'Stand up with the bar on your thighs, then bend the knees and set it down with a flat back. If your lower back tires, switch to the chest-supported row.',
+  finish: 'Stand tall, step to the bench end and bend your knees to set the bar back on it. Lower back tired? Do the chest-supported row.',
   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean; swinging means go lighter', parts: ['hips'] },
   supports: [],
   sources: [],
-  kit: (j, card) => (card === 'setup' ? benchEnd(BENCH_X, 140) : []),
-  hold: (j, card) => ({ near: [...paint(j, card, ['back']), ...ezEnd(add(j.near.wrist, [1, 1]))], far: [] }),
+  kit: (j, card) => (card === 'setup' || card === 'finish' ? benchEnd(BENCH_X, 140) : []),
+  hold: (j, card) => ({ near: [...paint(j, card, ['back']), ...bar(j)], far: [] }),
   cards: {
     setup: {
-      pose: pickup,
-      cues: [
-        { word: 'Hips back,\nflat back', part: 'back', at: [8, 92] },
-        { word: 'Bar on\nthe bench', part: 'hands', at: [140, 118] },
-        { word: 'Knees\nsoft', part: 'knee', at: [8, 140] },
-      ],
-      extra: () => [
-        { k: 'rect', x: 6, y: 34, w: 72, h: 50, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
-        ...ezFront(42, 60, 62),
-        { k: 'text', at: [42, 44], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
-        { k: 'text', at: [42, 80], s: 'palms down', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+      frames: [
+        { pose: pickup, say: 'Knees bend, lift it off' },
+        { pose: tall, say: 'Stand tall, step back' },
       ],
     },
     start: {
       pose: hang,
-      say: 'Chest about 45°; hold it the whole set. Arms long, bar over mid-foot, knees soft. Brace your belly.',
+      say: 'Hinge to about 45°, back flat, knees soft. Bar hangs around your knees. Pick a weight that leaves 2-3 reps in the tank.',
       cues: [
         { word: 'Chest at 45°,\nback flat', part: 'back', at: [8, 50] },
-        { word: 'Bar over\nmid-foot', part: 'hands', at: [140, 112] },
+        { word: 'Bar by\nyour knees', part: 'hands', at: [140, 106] },
         { word: 'Knees\nsoft', part: 'knee', at: [148, 160] },
       ],
     },
@@ -77,6 +77,14 @@ export default {
       ghost: 'top',
       cues: [{ word: 'Chest\nstays low', part: 'chest', at: [124, 160] }, { word: 'Hips stay\nback', part: 'hips', at: [8, 140] }],
       arrows: [{ a: [176, 72], b: [176, 120], label: 'lower\n2 s', at: [162, 104], anchor: 'end' }],
+    },
+    finish: {
+      pose: pickup,
+      title: 'Put it back',
+      cues: [
+        { word: 'Knees bend', part: 'knee', at: [8, 150] },
+        { word: 'Back flat,\nchest up', part: 'back', at: [8, 60] },
+      ],
     },
     mistake: {
       // the hips snap forward and the chest rises to swing the bar; ghost: the lean to hold
