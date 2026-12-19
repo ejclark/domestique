@@ -168,11 +168,12 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-rec[data-best="true"] b { color: var(--ok); }
 
 /* Lab: zone bars in Focus (zone-bars.js) */
-.zb .zb-seg { fill: var(--zc); opacity: 0.3; }
-.zb .zb-seg[data-lit="true"] { opacity: 1; }
+/* :root and the double class outrank the day theme's per-metric fill on .trace-svg [data-m] */
+:root .trace-svg.zb rect.zb-seg[data-z] { fill: var(--zc); stroke: none; opacity: 0.3; }
+:root .trace-svg.zb rect.zb-seg[data-lit="true"] { opacity: 1; }
 .zb .zb-key { fill: #0b0f1a; font-weight: 800; }
-.zb .zb-target { fill: none; stroke: var(--strong); stroke-width: 2.5; }
-.zb .zb-mark { fill: var(--strong); }
+:root .trace-svg.zb path.zb-target[data-m] { fill: none; stroke: var(--strong); stroke-width: 2.5; }
+:root .trace-svg.zb path.zb-mark[data-m] { fill: var(--strong); stroke: none; }
 .zb .zb-heading line { stroke: var(--strong); stroke-width: 2.5; }
 .zb .zb-heading path { fill: var(--strong); }
 .zb .zb-story { fill: var(--strong); font-weight: 700; }

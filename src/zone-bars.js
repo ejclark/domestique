@@ -5,7 +5,7 @@
  * against the trace: each metric is a big number over a bar of its zones,
  * equal width each because a zone is a range you're in, not a distance.
  * The bar carries the live marker, the target bracket and, for heart rate,
- * an arrow to where it's heading in 30 s (it trails power by 30 to 90 s,
+ * an arrow to where it's heading in 20 s (it trails power by 30 to 90 s,
  * the one thing the trace's time axis gave). The space saved tells the
  * ride's story: time in the harder zones so far.
  *
@@ -45,7 +45,7 @@ export function barPos(m, v, anchor) {
  * @param {{t: number, hr: number|null}[]} history
  * @returns {number|null}
  */
-export function heading(history, sec = 30) {
+export function heading(history, sec = 20) {
   const pts = history.filter((h) => Number.isFinite(h.hr)).slice(-sec);
   if (pts.length < 10) return null;
   const t0 = pts[0].t;
@@ -56,7 +56,7 @@ export function heading(history, sec = 30) {
   const num = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0);
   const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
   if (!den) return null;
-  return ys[ys.length - 1] + (num / den) * sec;
+  return ys[ys.length - 1] + (num / den) * sec; // a short horizon: heart rate bends as it nears its level
 }
 
 const mins = (ms) => `${Math.round(ms / 60000)} min`;
@@ -112,9 +112,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       const x = X0 + barPos(m, v, anchor) * (X1 - X0);
       if (m === 'hr' && Number.isFinite(hrHeading) && Math.abs(hrHeading - v) >= 2) {
         const hx = X0 + barPos(m, hrHeading, anchor) * (X1 - X0);
-        if (Math.abs(hx - x) >= 6) parts.push(`<g class="zb-heading"><line x1="${f1(x)}" x2="${f1(hx)}" y1="${by + bh + 12}" y2="${by + bh + 12}"/><path d="M${f1(hx)},${by + bh + 12} l${hx > x ? -7 : 7},-5 l0,10 z"/></g>`);
+        if (Math.abs(hx - x) >= 6) parts.push(`<g class="zb-heading"><line x1="${f1(x + (hx > x ? 9 : -9))}" x2="${f1(hx)}" y1="${by + bh + 8}" y2="${by + bh + 8}"/><path d="M${f1(hx)},${by + bh + 8} l${hx > x ? -7 : 7},-5 l0,10 z"/></g>`);
       }
-      parts.push(`<path class="zb-mark" data-m="${m}" d="M${f1(x)},${by - 2} l-7,-10 l14,0 z M${f1(x - 1.5)},${by} h3 v${bh} h-3 z"/>`);
+      // pointers above and below the bar, so the zone number inside stays readable
+      parts.push(`<path class="zb-mark" data-m="${m}" d="M${f1(x)},${by - 1} l-7,-11 l14,0 z M${f1(x)},${by + bh + 1} l-7,11 l14,0 z"/>`);
     }
   }
   // cadence as a tip: one line

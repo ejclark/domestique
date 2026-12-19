@@ -14,7 +14,7 @@ test('zones get equal room on the bar, whatever their width in watts', () => {
 
 test('heart rate heading follows the last 30 s slope', () => {
   const rising = Array.from({ length: 30 }, (_, i) => ({ t: i * 1000, hr: 150 + i * 0.5 }));
-  assert.ok(Math.abs(heading(rising) - (164.5 + 15)) < 0.5);
+  assert.ok(Math.abs(heading(rising) - (164.5 + 10)) < 0.5);
   assert.equal(heading(rising.slice(0, 5)), null);
 });
 
