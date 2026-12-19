@@ -118,3 +118,15 @@ body:not([data-riding="true"])[data-step="3"] .controls { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .step-1, .step-2, .step-3 { animation: none; }
 }
+
+/* ---------- Step 2: the numbers the coach uses, and the words on the cards ---------- */
+/* A plan action (cyan): it changes what the ride will ask of you, not what to do now */
+.wk-numbers {
+  display: block; margin: 10px 2px 0; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: transparent;
+  color: var(--accent); font: 700 13px/1 var(--font-text); letter-spacing: 0.04em;
+}
+.wk-key { margin: 12px 2px 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.wk-key summary { min-height: 44px; display: flex; align-items: center; color: var(--text); font-weight: 600; cursor: pointer; }
+.wk-key p { margin: 0 0 8px; }
+.wk-key b { color: var(--text); }

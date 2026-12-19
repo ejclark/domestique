@@ -13,11 +13,14 @@
  *
  * Runs before app.js (module scripts run in page order), so the workout
  * cards exist when the workout picker wires every [data-plan] button.
- * profileBars and stepOf are pure and tested; the rest wires the page.
+ * profileBars, stepOf, goLine and wordsKey are pure and tested; the rest
+ * wires the page.
  */
 
 import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
-import { plannedLoad } from './zone-style.js';
+import { plannedLoad, ENGINE } from './zone-style.js';
+import { POWER_ZONES } from './zones.js';
+import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -101,13 +104,20 @@ function renderCards() {
   }
 }
 
-/** Step 3's line: what is about to be ridden, on what numbers. */
-function summary() {
-  const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
-  const by = $('mode')?.value === 'hr' ? `max HR ${$('max-hr')?.value}` : `FTP ${$('ftp')?.value} W`;
+/**
+ * Step 3's line: what is about to be ridden, coached by which number, and
+ * whether that number is the rider's own or our starting guess. It names
+ * the number the coach really uses (heart rate or power), not always FTP.
+ * @param {{plan: {name: string, steps: object[]}, mode: 'hr'|'power', ftp: number|string,
+ *   maxHr: number|string, own: {power: boolean, hr: boolean}, sim?: boolean}} o
+ * @returns {string}
+ */
+export function goLine({ plan, mode, ftp, maxHr, own, sim = false }) {
+  const guess = own[mode] ? '' : ' (a starting guess)';
+  const by = mode === 'hr' ? `coached by heart rate, max ${maxHr} bpm${guess}` : `coached by power, FTP ${ftp} W${guess}`;
   // Simulate plays a cut-down version (plan.js quickSteps), so say so:
   // "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
-  if (document.body.dataset.sim === 'true' && plan.steps.length) {
+  if (sim && plan.steps.length) {
     const quick = quickSteps(plan.steps);
     const reps = quick.filter((s) => s.kind === 'work').length;
     return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}`;
@@ -115,8 +125,54 @@ function summary() {
   return `${plan.name} · ${lengthText(plan.steps)} · ${by}`;
 }
 
+/** "76 to 90%" for a power zone (its top edge belongs to the next zone). */
+const pctOf = (z) => `${Math.round(z.lo * 100)} to ${Math.round(z.hi * 100) - 1}%`;
+
+/**
+ * The words on the workout cards, in plain language, folded under them so it
+ * costs a rider who knows them nothing. Same wording as the after-ride key
+ * (summary.js) for FTP and load; the zone ranges come from zones.js and the
+ * feel words from zone-style.js ENGINE, so they can't drift from the ride.
+ * Sources: power-levels (Coggan), training-load (an hour at FTP is 100).
+ * @returns {string} html
+ */
+export function wordsKey() {
+  const [, , z3, z4, z5] = POWER_ZONES;
+  return '<details class="wk-key"><summary>What FTP, load and the zones mean</summary>'
+    + '<p><b>FTP:</b> the power you can hold for about an hour. Each workout\'s targets are a share of it.</p>'
+    + '<p><b>Load:</b> how much a ride asks of you. An hour at FTP scores 100.</p>'
+    + `<p><b>Z3 tempo</b> (${pctOf(z3)} of FTP): ${ENGINE[2]}. <b>Sweet spot</b> (88 to 94%): just under FTP, between Z3 and Z4. `
+    + `<b>Z4 threshold</b> (${pctOf(z4)}): about your hour effort, ${ENGINE[3]}. `
+    + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use.</p></details>`;
+}
+
+/** Step 3's line, from the page. */
+function summary() {
+  const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
+  return goLine({
+    plan,
+    mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
+    ftp: $('ftp')?.value,
+    maxHr: $('max-hr')?.value,
+    own: ownNumbers(localStorage),
+    sim: document.body.dataset.sim === 'true',
+  });
+}
+
+/** "Set my numbers": open Settings at FTP, so "change in Settings" is one tap. */
+function openNumbers() {
+  const box = $('ftp');
+  const settings = box?.closest?.('details');
+  if (settings) settings.open = true;
+  box?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  box?.focus?.({ preventScroll: true });
+}
+
 function setupSteps() {
   renderCards();
+  const key = $('wk-key');
+  if (key) key.innerHTML = wordsKey();
+  $('pf-numbers')?.addEventListener('click', openNumbers);
   const body = document.body;
   let asked = null;
   const show = () => {

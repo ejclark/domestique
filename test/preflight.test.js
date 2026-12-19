@@ -1,7 +1,7 @@
 /** Preflight checks: a sensor counts as ready only once real numbers arrive. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkState, rowView, readiness, baseText, STALE_MS, QUIET_MS } from '../src/preflight.js';
+import { checkState, rowView, readiness, numbersLine, ownNumbers, STALE_MS, QUIET_MS } from '../src/preflight.js';
 
 const now = 100_000;
 
@@ -43,7 +43,15 @@ test('Start names what is missing', () => {
   assert.equal(readiness({ hr: 'off', power: 'off' }).start, 'Start without sensors');
 });
 
-test('baseline line under the workout picker', () => {
-  assert.equal(baseText('250', '185'), 'FTP 250 W · max HR 185. Load 100 is an hour at FTP. Change in Settings');
-  assert.equal(baseText('', ''), 'Set FTP and max heart rate in Settings');
+test('numbers line under the workout picker: theirs, guesses, or one of each', () => {
+  assert.equal(numbersLine({ ftp: '250', maxHr: '185', own: { power: true, hr: true } }), 'Your numbers: FTP 250 W, max heart rate 185. Load 100 is an hour at FTP.');
+  const mixed = numbersLine({ ftp: '250', maxHr: '190', own: { power: true, hr: false } });
+  assert.match(mixed, /^FTP 250 W, max heart rate 190 \(a starting guess\)\./);
+  assert.doesNotMatch(mixed, /Don't know yours/);
+  assert.match(mixed, /Heart-rate zones come from max heart rate\./);
+  assert.match(numbersLine({ ftp: '200', maxHr: '185', own: { power: false, hr: true } }), /^FTP 200 W \(a starting guess\), max heart rate 185\. FTP is/);
+});
+
+test('bad saved settings read as nothing set', () => {
+  assert.deepEqual(ownNumbers({ getItem: () => '{bad' }), { power: false, hr: false });
 });

@@ -4,7 +4,8 @@
  * not worn (or left on the dresser) shows up before the ride, while
  * there's still time to fix it. The Start button says what's missing.
  *
- * The pure parts (checkState, rowView, readiness) are tested in node;
+ * The pure parts (checkState, rowView, readiness, ownNumbers, numbersLine)
+ * are tested in node;
  * setupPreflight wires them to the page.
  */
 
@@ -88,15 +89,46 @@ export function readiness(states) {
   return { ready: false, missing, start, summary };
 }
 
+/** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
+const COACH_KEY = 'ride-coach:coach';
+const GUESS = { power: 200, hr: 190 }; // coach-ui.js DEFAULT_ANCHORS
+
 /**
- * The numbers the coaching rests on, for the workout row.
- * @param {string|number|undefined} ftp
- * @param {string|number|undefined} maxHr
+ * Has the rider set FTP and max heart rate themselves, or are they still the
+ * app's starting guesses? Set means stamped when changed (baseline.js), or
+ * saved at a value other than the guess (riders from before the stamp).
+ * @param {{getItem: (k: string) => string|null}} storage
+ * @returns {{power: boolean, hr: boolean}}
  */
-export function baseText(ftp, maxHr) {
-  const parts = [Number(ftp) > 0 && `FTP ${ftp} W`, Number(maxHr) > 0 && `max HR ${maxHr}`].filter(Boolean);
-  // the load scale is said once here, not on every workout card
-  return parts.length ? `${parts.join(' · ')}. Load 100 is an hour at FTP. Change in Settings` : 'Set FTP and max heart rate in Settings';
+export function ownNumbers(storage) {
+  let saved = {};
+  try {
+    saved = JSON.parse(storage.getItem(COACH_KEY)) ?? {};
+  } catch {
+    /* bad JSON: nothing set */
+  }
+  const own = (k) => Boolean(saved.anchorsAt?.[k]) || (Number(saved.anchors?.[k]) > 0 && Number(saved.anchors[k]) !== GUESS[k]);
+  return { power: own('power'), hr: own('hr') };
+}
+
+/**
+ * The numbers the coaching rests on, under the workout cards. A new rider
+ * meets FTP here first, so it says what FTP is, whether 200 W is theirs or
+ * our guess, and how to get a real one (sources.js 'ftp-estimate'). The load
+ * scale is said once here, not on every card (sources.js 'training-load').
+ * @param {{ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}} n
+ * @returns {string}
+ */
+export function numbersLine({ ftp, maxHr, own }) {
+  const load = 'Load 100 is an hour at FTP.';
+  if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}. ${load}`;
+  const tag = (mine) => (mine ? '' : ' (a starting guess)');
+  const head = !own.power && !own.hr
+    ? `Starting guesses: FTP ${ftp} W, max heart rate ${maxHr}.`
+    : `FTP ${ftp} W${tag(own.power)}, max heart rate ${maxHr}${tag(own.hr)}.`;
+  const ftpHow = own.power ? '' : ' FTP is the power you can hold for about an hour, and workout targets are a share of it. Don\'t know yours? Keep the guess for now (targets may feel off), set it from your Garmin or intervals.icu rides, or use 95% of your best hard 20 minutes.';
+  const hrHow = own.hr ? '' : ' Heart-rate zones come from max heart rate.';
+  return `${head}${ftpHow}${hrHow} ${load}`;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -134,7 +166,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     const r = readiness(st);
     // Guide, don't list: only the next thing to fix shows its hint
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(kind === r.missing[0]);
-    $('pf-base').textContent = baseText($('ftp')?.value, $('max-hr')?.value);
+    $('pf-base').textContent = numbersLine({ ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) });
     document.body.dataset.ready = String(r.ready);
     $('pf-summary').textContent = r.summary;
     $('preflight').dataset.ready = String(r.ready);
