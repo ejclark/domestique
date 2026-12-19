@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * intervals.icu contract check: does Domestique read Eric's real account the
+ * way the app will? (Eric, Dec 19: "We need a more effective way to enable
+ * you to connect and perform e2e tests".)
+ *
+ *   ICU_ATHLETE_ID=i123 ICU_API_KEY=... node tools/icu-contract/run.mjs
+ *
+ * Runs the app's own readIcu (src/icu.js) against the live API, then checks
+ * the raw answers' shapes: the field names the parser relies on, rides by
+ * source, and which fields carry power or thresholds. The repo is public, so
+ * the report holds no personal numbers: never the key, no watts, heart
+ * rates, dates, names, places or ids. Pass/fail, counts and field names only.
+ * Exits 0 with a "skipped" line when the secrets aren't set, 1 when a
+ * contract check fails.
+ */
+import { readIcu, authHeader, viaStrava } from '../../src/icu.js';
+
+const athlete = process.env.ICU_ATHLETE_ID?.trim() || '0';
+const key = process.env.ICU_API_KEY?.trim();
+if (!key) {
+  console.log('intervals.icu contract check skipped: ICU_API_KEY is not set.');
+  process.exit(0);
+}
+
+const BASE = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}`;
+const get = async (path) => {
+  const res = await fetch(BASE + path, { headers: { Authorization: authHeader(key), Accept: 'application/json' } });
+  return { status: res.status, json: res.ok ? await res.json() : null };
+};
+const now = Date.now();
+const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+const keysOf = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).sort() : []);
+
+const app = await readIcu({ athlete, key }, { now });
+const [ath, c42, c1y, acts] = await Promise.all([
+  get(''),
+  get('/power-curves.json?type=Ride&curves=42d'),
+  get('/power-curves.json?type=Ride&curves=1y'),
+  get(`/activities?oldest=${day(now - 365 * 86400000)}&newest=${day(now)}`),
+]);
+
+const list = Array.isArray(acts.json) ? acts.json : [];
+const bySource = {};
+const byMonth = {};
+const fieldHits = { icu_ftp: 0, lthr: 0, icu_average_watts: 0, average_watts: 0, icu_weighted_avg_watts: 0, device_watts: 0, _note: 0 };
+for (const a of list) {
+  const src = viaStrava(a) ? 'STRAVA' : a?.source ?? '(none)';
+  bySource[src] = (bySource[src] ?? 0) + 1;
+  const m = String(a?.start_date_local ?? '').slice(0, 7) || '(no date)';
+  byMonth[m] ??= {};
+  byMonth[m][src] = (byMonth[m][src] ?? 0) + 1;
+  for (const f of Object.keys(fieldHits)) if (a?.[f] !== undefined && a?.[f] !== null && a?.[f] !== false) fieldHits[f] += 1;
+}
+const fieldNames = [...new Set(list.flatMap((a) => Object.keys(a ?? {})))].sort();
+const curveShape = (r) => ({ status: r.status, top: keysOf(r.json), list0: keysOf(r.json?.list?.[0]), secs: (r.json?.list?.[0]?.secs ?? r.json?.secs ?? []).length });
+const ride = (ath.json?.sportSettings ?? []).find((s) => (s.types ?? []).some((t) => /Ride/.test(t)));
+
+const checks = [
+  ['athlete read', ath.status === 200],
+  ['cycling sport settings found', !!ride],
+  ['42-day curve answered', c42.status === 200],
+  ['curve shape is one the parser reads (list[0].secs or top-level secs)', !!(c42.json?.list?.[0]?.secs || c42.json?.secs || (Array.isArray(c42.json?.list) && !c42.json.list.length))],
+  ['1-year curve id accepted', c1y.status === 200],
+  ['activities read', acts.status === 200 && Array.isArray(acts.json)],
+  ['app read ok', app.ok === true],
+];
+
+// The repo is public, so its run logs are too: print no personal numbers (no watts, heart rates,
+// dates or ride names), only pass/fail, counts by source and field names.
+const yes = (b) => (b ? 'yes' : 'no');
+const r = app.rides ?? {};
+console.log(`## intervals.icu contract check, ${new Date(now).toISOString()}\n`);
+console.log('| Check | Result |\n|---|---|');
+for (const [name, pass] of checks) console.log(`| ${name} | ${pass ? 'pass' : 'FAIL'} |`);
+console.log(`\n**App read:** ok ${yes(app.ok)}; FTP present ${yes(app.ftp)}; FTP date found ${yes(app.ftpSince)}; threshold HR present ${yes(app.lthr)}; threshold HR date found ${yes(app.lthrSince)}`);
+console.log(`**Power curve:** window ${app.curve?.window ?? 'none'}; lengths read ${app.curve?.bests?.length ?? 0} of 8`);
+console.log(`**Rides counted by the app:** recent ${r.recent ?? 0}, via Strava only ${r.strava ?? 0}, with power ${r.power ?? 0}, Garmin+Strava duplicates ${r.dupes ?? 0}`);
+console.log(`**Activities in the last year, by source:** ${JSON.stringify(bySource)}`);
+console.log(`**By month and source:** ${JSON.stringify(byMonth)}`);
+console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
+console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
+console.log(`**Sport settings fields:** ${ride ? keysOf(ride).join(', ') : 'none'}`);
+console.log(`**Activity field names seen:** ${fieldNames.join(', ')}`);
+process.exit(checks.every(([, p]) => p) ? 0 : 1);
