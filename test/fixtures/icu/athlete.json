@@ -1,0 +1,32 @@
+{
+  "id": "fixture-athlete",
+  "name": "Fixture Rider",
+  "sex": null,
+  "city": null,
+  "state": null,
+  "country": null,
+  "timezone": "UTC",
+  "icu_weight": 72,
+  "sportSettings": [
+    {
+      "id": 101,
+      "types": ["Ride", "VirtualRide", "GravelRide", "MountainBikeRide"],
+      "ftp": 230,
+      "indoor_ftp": null,
+      "lthr": 165,
+      "max_hr": 188,
+      "power_zones": [55, 75, 90, 105, 120, 150, 999],
+      "hr_zones": [137, 153, 162, 170, 175, 180, 188]
+    },
+    {
+      "id": 102,
+      "types": ["Run", "VirtualRun"],
+      "ftp": null,
+      "indoor_ftp": null,
+      "lthr": 170,
+      "max_hr": 190,
+      "power_zones": null,
+      "hr_zones": [140, 155, 165, 172, 178, 183, 190]
+    }
+  ]
+}

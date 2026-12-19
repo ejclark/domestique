@@ -1,0 +1,55 @@
+{
+ "after_kj": 0,
+ "list": [
+  {
+   "id": "1y",
+   "start_date_local": "2025-12-15",
+   "end_date_local": "2026-12-15",
+   "secs": [
+    1,
+    5,
+    10,
+    15,
+    30,
+    60,
+    120,
+    180,
+    300,
+    600,
+    1200,
+    1800,
+    3600
+   ],
+   "values": [
+    900,
+    760,
+    650,
+    560,
+    430,
+    345,
+    300,
+    275,
+    258,
+    244,
+    231,
+    221,
+    210
+   ],
+   "activity_id": [
+    "fixture-ride-01",
+    "fixture-ride-02",
+    "fixture-ride-03",
+    "fixture-ride-04",
+    "fixture-ride-01",
+    "fixture-ride-02",
+    "fixture-ride-03",
+    "fixture-ride-04",
+    "fixture-ride-01",
+    "fixture-ride-02",
+    "fixture-ride-03",
+    "fixture-ride-04",
+    "fixture-ride-01"
+   ]
+  }
+ ]
+}
