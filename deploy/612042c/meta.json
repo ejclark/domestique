@@ -1,0 +1,100 @@
+{
+  "before": "4fd42385d3b67385b43ab5f5bf5ecabb74c4fe4a",
+  "after": "612042c5558070596a1f55e5db77d7eaec8502ed",
+  "paths": 14,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": true,
+    "other": [
+      "LESSONS.md",
+      "metrics/findings.jsonl",
+      "test/acceptance.test.js",
+      "test/acceptance/w6-totals.test.js",
+      "test/summary.test.js",
+      "test/ux/screens.test.js",
+      "tools/ux-eval/screens.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 23450,
+    "total": 23533
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 522677,
+      "strong": 205839,
+      "dh": 140,
+      "box": {
+        "x0": 50,
+        "y0": 611,
+        "x1": 720,
+        "y1": 2281
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "summary-day:changed"
+  ]
+}

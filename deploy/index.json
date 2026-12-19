@@ -1,5 +1,11 @@
 [
   {
+    "sha": "612042c",
+    "at": "2026-12-19T20:11:55.508Z",
+    "run": "50534155464",
+    "note": "Show distance, calories and a fitness line (F-44, F-45); Log F-44 and F-45 fixed, 3 sparks and a lesson. Look at screens: summary."
+  },
+  {
     "sha": "a354f3a",
     "at": "2026-12-19T20:11:31.437Z",
     "run": "50534103519",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T19:52:54.562Z",
     "run": "50532291884",
     "note": "Log sparks: give the strength and recovery loops a measure. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "cb8f66e",
-    "at": "2026-12-19T19:52:23.371Z",
-    "run": "50532237992",
-    "note": "Run a learning loop in every area, with a board that tracks each. Nothing to rate: docs/test/tooling only."
   }
 ]
