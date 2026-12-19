@@ -1,5 +1,11 @@
 [
   {
+    "sha": "13f6b54",
+    "at": "2026-12-19T19:23:29.140Z",
+    "run": "50529239595",
+    "note": "Ease to a number near max; direction first; countdown biggest. Look at screens: focus, rest, stopped, settings; voice: 204 spoken lines differ in 12 rides (voice-diff.md)."
+  },
+  {
     "sha": "444e869",
     "at": "2026-12-19T19:23:25.048Z",
     "run": "50529304291",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T18:27:57.143Z",
     "run": "50523577633",
     "note": "Zoom live gauges to their band and fix clipped state words. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "64251ed",
-    "at": "2026-12-19T18:27:33.852Z",
-    "run": "50523497174",
-    "note": "Hold the dry-backlog flag until sparks have a week of history. Nothing to rate: docs/test/tooling only."
   }
 ]
