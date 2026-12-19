@@ -54,8 +54,8 @@ export function yoke(j) {
 }
 
 /** Amber shrug marks: small arrows up off each shoulder toward the ears. */
-export function shrug(j) {
-  return [-1, 1].flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -24]), { c: 'amber', w: 3 }));
+export function shrug(j, sides = [-1, 1]) {
+  return sides.flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -24]), { c: 'amber', w: 3 }));
 }
 
 /**

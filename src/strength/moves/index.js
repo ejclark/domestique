@@ -5,6 +5,7 @@
  * both lines. Look moves up by lift id with technique.js moveFor().
  */
 export { default as bandCurl } from './band-curl.js';
+export { default as bandLateralRaise } from './band-lateral-raise.js';
 export { default as csRow } from './cs-row.js';
 export { default as curl } from './curl.js';
 export { default as dbHipThrust } from './db-hip-thrust.js';
@@ -18,6 +19,7 @@ export { default as hammerCurl } from './hammer-curl.js';
 export { default as ezHipThrust } from './ez-hip-thrust.js';
 export { default as inclinePress } from './incline-press.js';
 export { default as lateralRaise } from './lateral-raise.js';
+export { default as leanLateralRaise } from './lean-lateral-raise.js';
 export { default as legCurl } from './leg-curl.js';
 export { default as legExtension } from './leg-extension.js';
 export { default as reverseLunge } from './reverse-lunge.js';

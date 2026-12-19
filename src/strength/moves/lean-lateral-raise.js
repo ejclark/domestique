@@ -1,0 +1,86 @@
+/**
+ * Lean-away lateral raise, seen from the front: one hand holds a door
+ * frame, the body leans away from it, the free arm raises out to the side.
+ * The lean keeps the side delt working from the very bottom. Move file
+ * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
+ * standard coaching cues, not trial results (no source in sources.js
+ * covers form).
+ */
+import { leg, arm, blend } from '../figure.js';
+import { delt, frontBody, yoke, dbEnd, note, shrug, doorFrame } from '../figure-arms.js';
+
+const DOOR = 56;
+const lean = (wrist) => ({
+  hip: [102, 99], lean: 12, head: -4,
+  legs: { near: leg([97, 177], 0, -1), far: leg([84, 177], 180, 1) },
+  arms: { near: arm(wrist, -1), far: arm([DOOR + 5, 62], 1) },
+});
+const bottom = lean([126, 102]);
+const top = lean([166, 58]);
+const FRONT = note([196, 196], 'front view', { anchor: 'end' });
+const lime = (j) => [...yoke(j), ...delt(j, 'near')];
+
+export default {
+  id: 'lean-lateral-raise',
+  short: 'Lean-away raise',
+  muscles: [], // side delt: drawn lime by figure-arms.js delt()
+  tempo: { down: 2, up: 1 },
+  setup: 'Stand side-on to a door frame, feet close to it. Hold it at shoulder height and lean away. Dumbbell in the free hand.',
+  depth: 'arm hanging straight down from the shoulder, then raise again',
+  up: 'lead with the elbow out to the side and stop at shoulder height.',
+  perSide: 'Do all the reps on one arm, then turn around and switch.',
+  mistake: { fault: 'Shrugging up high', fix: 'shoulder down, stop level', parts: [] }, // marked by the shrug arrow
+  supports: [],
+  sources: [],
+  kit: () => doorFrame(DOOR, 40),
+  hold: (j) => ({ near: [...frontBody(j), ...dbEnd(j.near.wrist)], far: [] }),
+  cards: {
+    setup: {
+      pose: bottom,
+      cues: [
+        { word: 'Hold the\nframe', part: 'hands', side: 'far', at: [6, 92] },
+        { word: 'Lean\naway', part: 'chest', at: [138, 60] },
+        { word: 'Feet by\nthe frame', part: 'foot', side: 'far', at: [6, 140] },
+      ],
+      extra: (j) => [...yoke(j), ...FRONT],
+    },
+    start: {
+      pose: top,
+      say: 'Raise to shoulder height to begin. Lower over 2 s, out to the side.',
+      cues: [
+        { word: 'Shoulder\nheight', part: 'hands', at: [140, 140] },
+        { word: 'Arm holding\nstays long', part: 'elbow', side: 'far', at: [6, 100] },
+      ],
+      arrows: [{ a: [188, 76], b: [176, 124], bow: -10, label: 'down\n2 s', at: [136, 92] }],
+      extra: (j) => [...lime(j), ...FRONT],
+    },
+    bottom: {
+      pose: bottom,
+      depthAt: { x0: 128, x1: 162, y: 106 },
+      cues: [
+        { word: 'Arm\nhangs', part: 'hands', at: [140, 126] },
+        { word: 'Body\nstays still', part: 'hips', at: [6, 140] },
+      ],
+      extra: (j) => [...lime(j), ...FRONT],
+    },
+    up: {
+      pose: blend(top, bottom, 0.45),
+      ghost: 'bottom',
+      cues: [
+        { word: 'Lead with\nthe elbow', part: 'elbow', at: [136, 46] },
+        { word: 'Shoulder\ndown', part: 'shoulder', at: [6, 100] },
+      ],
+      arrows: [{ a: [160, 132], b: [186, 88], bow: 14, label: 'up\n1 s', at: [166, 150] }],
+      extra: (j) => [...lime(j), ...FRONT],
+    },
+    mistake: {
+      pose: lean([164, 38]),
+      extra: (j) => [
+        ...yoke(j), ...shrug(j, [1]),
+        { k: 'line', pts: [[128, 58], [190, 58]], w: 2, c: 'cyan', dash: [5, 3] },
+        ...note([190, 70], 'stop here', { anchor: 'end', c: 'cyan' }),
+        ...FRONT,
+      ],
+    },
+  },
+};
