@@ -70,8 +70,10 @@ const mins = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(
 export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null }) {
   const parts = [];
   const said = [];
-  const rows = { power: 8, hr: 128 };
-  for (const m of ['power', 'hr']) {
+  // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
+  const order = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
+  const rows = { [order[0]]: 8, [order[1]]: 128 };
+  for (const m of order) {
     const top = rows[m];
     const v = m === 'power' ? live.watts : live.hr;
     const anchor = m === 'power' ? ftp : maxHr;
@@ -79,10 +81,12 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const shown = v == null ? '--' : String(Math.round(v));
     said.push(`${NAME[m].toLowerCase()} ${shown}`);
     parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
-    parts.push(`<text class="tr-num" data-m="${m}" x="${X0}" y="${top + 62}" font-size="50" fill="${COLOR[m]}">${shown}</text>`);
+    parts.push(`<text class="tr-num" data-m="${m}"${v == null ? ' data-empty="true"' : ''} x="${X0}" y="${top + 62}" font-size="50" fill="${COLOR[m]}">${shown}</text>`);
     const numW = shown.length * 50 * 0.6;
     parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${m === 'power' ? 'W' : 'bpm'}</text>`);
     const tx = 172;
+    // a sensor that never reported says so in words: "--" over an empty bar read as broken (W2 round 1)
+    if (v == null) parts.push(`<text class="tr-mean" data-m="${m}" data-empty="true" x="${tx}" y="${top + 16}" font-size="17">no ${NAME[m].toLowerCase()} reading</text>`);
     if (z) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
       const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
@@ -104,7 +108,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const bh = 22;
     const n = ZONES[m].length;
     const zw = (X1 - X0) / n;
-    for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
+    if (v == null) parts.push(`<rect class="zb-bar-empty" data-m="${m}" x="${X0}" y="${by}" width="${X1 - X0}" height="${bh}" rx="3"/>`);
+    for (let i = 0; i < n; i++) parts.push(`<rect class="zb-seg" data-m="${m}" data-z="${i + 1}"${z && z.i === i ? ' data-lit="true"' : ''}${v == null ? ' data-empty="true"' : ''} x="${f1(X0 + i * zw + 1)}" y="${by}" width="${f1(zw - 2)}" height="${bh}" rx="3"/>`);
     for (let i = 0; i < n; i++) parts.push(`<text class="zb-key"${z && z.i === i ? ' data-lit="true"' : ''} x="${f1(X0 + (i + 0.5) * zw)}" y="${by + 16}" font-size="14.5" text-anchor="middle">${i + 1}</text>`);
     if (band[m]) {
       const a = X0 + barPos(m, band[m][0], anchor) * (X1 - X0);
@@ -130,7 +135,9 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   }
   // cadence as a tip: one line
   const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
-  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="276" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text><text class="tr-num" data-m="rpm" x="${X0 + 92}" y="280" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="280" font-size="15">rpm</text>`);
+  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="276" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text>`);
+  if (live.rpm == null) parts.push(`<text class="tr-mean" data-m="rpm" data-empty="true" x="${X0 + 92}" y="280" font-size="17">no cadence reading</text>`);
+  else parts.push(`<text class="tr-num" data-m="rpm" x="${X0 + 92}" y="280" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="280" font-size="15">rpm</text>`);
   said.push(`cadence ${rpm}`);
   // current speed on the same row; from power indoors, so marked as an estimate
   if (Number.isFinite(live.mph)) {
