@@ -42,7 +42,7 @@ test('page audit catches round 9: the zone scale drawn wide across the labels', 
 });
 
 test('page audit catches round 7: the zone tag on top of the numbers', () => {
-  const bad = clean().replace(/(class="tr-zone"[^>]*)y="115"/, '$1y="72"');
+  const bad = clean().replace(/(class="tr-zone"[^>]*)y="121"/, '$1y="72"');
   assert.ok(failsOn(layoutChecks(bad, live), 'header text'));
 });
 

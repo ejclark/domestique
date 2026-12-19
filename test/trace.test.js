@@ -79,7 +79,7 @@ test('only the coached metric says how far and which way; the other says where i
   assert.match(power, /below guide/);
   const hr = traceSvg({ live, history: [], now: 0, ftp: 200, maxHr: 190, ahead, lead: 'hr' }).svg;
   assert.match(hr, /data-m="hr" data-dir="up" data-coached="true"/);
-  assert.match(hr, /\u25B2 12 bpm under target/); // 162 - 150
+  assert.match(hr, /\u25B2 12 bpm more/); // 162 - 150
   const history = [{ t: -1000, watts: 228, hr: 150, rpm: 95, band: { hr: [162, 181] } }, { t: 0, watts: 228, hr: 150, rpm: 95, band: { hr: [162, 181] } }];
   const withLine = traceSvg({ live, history, now: 0, ftp: 200, maxHr: 190, ahead, lead: 'hr' }).svg;
   assert.match(withLine, /class="tr-nudge" data-dir="up"/); // and an arrow in the lane, from your line toward the corridor
@@ -105,7 +105,7 @@ test('the trace speaks zones: stripes behind each lane and the zone you are in',
 test('each zone says what it means in plain words: engine for heart rate, how long for power', async () => {
   const { traceSvg } = await import('../src/trace.js');
   const { svg } = traceSvg({ live: { watts: 230, hr: 175, rpm: 90 }, history: [], now: 0, ftp: 200, maxHr: 190, ahead: {}, lead: 'power' });
-  assert.match(svg, /class="tr-mean" data-m="power"[^>]*>efforts of 3 to 8 min</);
+  assert.match(svg, /class="tr-mean" data-m="power"[^>]*>3–8 min efforts</);
   assert.match(svg, /class="tr-mean" data-m="hr"[^>]*>very hard, near your max</);
   const { plannedLoad } = await import('../src/zone-style.js');
   const { PLANS, TARGETS } = await import('../src/plan.js');

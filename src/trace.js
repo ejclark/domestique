@@ -24,7 +24,7 @@ import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 
 export const W = 400;
-export const H = 360;
+export const H = 376;
 export const PAST_S = 90;
 export const AHEAD_S = 60;
 // Power is violet, not amber: amber means act now, so an amber power number always
@@ -34,8 +34,9 @@ const NAME = { power: 'POWER', hr: 'HEART RATE', rpm: 'CADENCE' };
 const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
 const PLOT = { x0: 12, x1: 342, label: 390 };
-// The header has three rows: name, number, then state pill and zone; lanes start under them
-const LANES = { power: [138, 226], hr: [236, 292], rpm: [302, 332] };
+// The header has rows for name, number, push cue, zone and meaning; lanes start under them.
+// Sized by the page audit (tools/audit/page.mjs): the push cue and zone read at a glance from 60 cm.
+export const LANES = { power: [154, 242], hr: [252, 308], rpm: [318, 348] };
 const OK = '#a8d936';
 const ACT = '#ffb020';
 const MUTED = '#8a9abb';
@@ -155,19 +156,20 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     const [x, size] = cols[m];
     const v = live[KEY[m]];
     const shown = v == null ? '--' : Math.round(v);
-    text('label', m, x, 22, 14, NAME[m], { cls: 'tr-name', color: COLOR[m] });
+    text('label', m, x, 22, 14.5, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
     const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
     if (z) {
-      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="115" font-size="12">${z.key} ${z.name.toUpperCase()}</text>`);
+      parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="121" font-size="17">${z.key} ${z.name.toUpperCase()}</text>`);
       // what the zone means: which engine (heart rate), how long it can be held (power)
       const drifting = m === 'hr' && Number.isFinite(drift) && drift >= 5;
-      parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${x}" y="130" font-size="11.5">${meaningOf(m, z.i, drift)}</text>`);
+      parts.push(`<text class="tr-mean" data-m="${m}"${drifting ? ' data-drift="true"' : ''} x="${x}" y="141" font-size="14.5">${meaningOf(m, z.i, drift)}</text>`);
     }
     const box = text('value', m, x, 72, size, shown, { cls: 'tr-num', color: COLOR[m] });
     const ub = text('label', m, box.x + box.w + 5, 72, 15, UNIT[m], { cls: 'tr-unit' });
     // State under the number (Eric, Dec 19: the shouting PUSH pill worked but felt primitive).
-    // Now one calm line in sentence case that says how far and which way ("▲ 12 W under target"),
+    // Now one calm line that says which way and how far ("▲ 12 W more"), short enough to read
+    // at a glance from 60 cm at 17 units (page audit),
     // coloured by state, and an arrow in the lane from your line to the corridor. Voice says the words.
     const dir = direction(v, nowBand[m]);
     if (dir && (m === 'power' || m === 'hr')) {
@@ -176,10 +178,10 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
       const word = coached
-        ? { up: `\u25B2 ${gap} ${u} under target`, down: `\u25BC ${gap} ${u} over target`, ok: '\u2713 on target' }[dir]
+        ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir]
         : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
       const said = coached ? { up: 'go up', down: 'ease off', ok: 'on target' }[dir] : `${NAME[m].toLowerCase()} ${word}`;
-      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${x}" y="96" font-size="13"><title>${said}</title>${word}</text>`);
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${x}" y="99" font-size="17"><title>${said}</title>${word}</text>`);
     }
   }
 
@@ -242,9 +244,9 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   }
 
   parts.push(`<line class="tr-now" x1="${f1(xNow)}" x2="${f1(xNow)}" y1="${LANES.power[0] - 6}" y2="${LANES.rpm[1] + 4}"/>`);
-  parts.push(`<text class="tr-time" x="${PLOT.x0}" y="352" font-size="12">90 s ago</text>`);
-  parts.push(`<text class="tr-time" x="${f1(xNow)}" y="352" font-size="12" text-anchor="middle">now</text>`);
-  parts.push(`<text class="tr-time" x="${PLOT.x1}" y="352" font-size="12" text-anchor="end">next 60 s</text>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x0}" y="368" font-size="14.5">90 s ago</text>`);
+  parts.push(`<text class="tr-time" x="${f1(xNow)}" y="368" font-size="14.5" text-anchor="middle">now</text>`);
+  parts.push(`<text class="tr-time" x="${PLOT.x1}" y="368" font-size="14.5" text-anchor="end">next 60 s</text>`);
 
   const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${live[KEY[m]] == null ? 'no reading' : Math.round(live[KEY[m]])} ${UNIT[m]}`).join(', ');
   const svg = `<svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;

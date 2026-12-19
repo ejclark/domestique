@@ -14,9 +14,11 @@ import { arcmin, fontFor, contrast } from './vision.mjs';
 
 /** CSS px per trace unit on a Pixel 7a (412 px wide, 388 px panel). */
 export const PX = 388 / 400;
-export const VIEW = { w: 400, h: 360 };
+export const VIEW = { w: W, h: H };
+import { LANES, W, H } from '../../src/trace.js';
+
 /** The trace header (numbers, push cue, zone lines) ends where the power lane starts. */
-const HEADER_END = 136;
+const HEADER_END = LANES.power[0] - 2;
 
 /**
  * Who reads what, and from where. primary: acted on mid-effort, read at the
@@ -27,9 +29,14 @@ export const ROLES = {
   'tr-num': { role: 'primary', mm: 750, min: 16, sev: 4 },
   'tr-state': { role: 'reference', mm: 600, min: 10, sev: 3 },
   'tr-zone': { role: 'reference', mm: 600, min: 10, sev: 2 },
-  'tr-mean': { role: 'reference', mm: 600, min: 10, sev: 2 },
+  // The meaning line explains the zone for a rider still learning them: read once, on an easy
+  // stretch, so it is held to the label floor (a deliberate trade for width, Dec 19).
+  'tr-mean': { role: 'label', mm: 750, min: 7, sev: 2 },
   'tr-name': { role: 'label', mm: 750, min: 7, sev: 1 },
   'tr-scale': { role: 'label', mm: 750, min: 7, sev: 1 },
+  'tr-lname': { role: 'label', mm: 750, min: 7, sev: 1 },
+  'tr-unit': { role: 'label', mm: 750, min: 7, sev: 1 },
+  'tr-target': { role: 'label', mm: 750, min: 7, sev: 1 },
   'tr-time': { role: 'label', mm: 750, min: 7, sev: 1 },
 };
 

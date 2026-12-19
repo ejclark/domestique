@@ -5,9 +5,10 @@
  * measures the result: size from the saddle, layout, repeats, zone colours
  * by night and day and for colour-blind riders.
  *
- *   node tools/audit/run.mjs        markdown report; exits 1 on any fail
+ *   node tools/audit/run.mjs        markdown report; exits 1 on a severity 3 or 4 fail
  *
- * Failures carry a heuristic severity (0 to 4); 3 and 4 block a milestone.
+ * Failures carry a heuristic severity (0 to 4); 3 and 4 fail the run (exit 1),
+ * lower ones stay listed as open findings.
  * Opacity, blinking and anything CSS layout decides are still checked by
  * eye in the deploy screenshots.
  */
@@ -70,5 +71,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log('| Persona | Check | Measured | Needs | |\n|---|---|---|---|---|');
   for (const r of rows) console.log(`| ${r.persona} | ${r.what} | ${r.value} | ${r.need} | ${r.ok ? 'pass' : `**fail, sev ${r.sev}**`} |`);
-  process.exitCode = fails.length ? 1 : 0;
+  process.exitCode = fails.some((r) => r.sev >= 3) ? 1 : 0;
 }

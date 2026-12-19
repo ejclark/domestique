@@ -15,7 +15,7 @@ import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
  * roughly tracks lactate, so the words say "likely".
  */
 export const ENGINE = ['easy, recovering', 'aerobic, all day', 'aerobic, steady', 'hard, lactate likely building', 'very hard, near your max'];
-export const HOLD = ['active recovery', 'all-day pace', 'tempo, steady', 'efforts of 10 to 30 min', 'efforts of 3 to 8 min', 'efforts of 30 s to 3 min', 'very short, all out'];
+export const HOLD = ['active recovery', 'all-day pace', 'tempo, steady', '10–30 min efforts', '3–8 min efforts', '30 s–3 min efforts', 'very short, all out'];
 /** Which source in sources.js backs each list of words. */
 export const SOURCED = { ENGINE: 'hr-engine', HOLD: 'power-levels' };
 
