@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2ba9838",
+    "at": "2026-12-19T21:37:07.557Z",
+    "run": "50542743533",
+    "note": "Rename the ride story's st- classes to sy-. Look at screens: stopped, stopped (night)."
+  },
+  {
     "sha": "4773a25",
     "at": "2026-12-19T21:36:21.278Z",
     "run": "50542682689",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:07:40.709Z",
     "run": "50539754655",
     "note": "Draw the from-above inset with arms toward the hips. Look at screens: stopped."
-  },
-  {
-    "sha": "d8c54d4",
-    "at": "2026-12-19T21:06:23.410Z",
-    "run": "50539652221",
-    "note": "Add src/format.js, one writer for dates, times and lengths. Look at screens: stopped."
   }
 ]
