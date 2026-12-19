@@ -258,6 +258,17 @@ export class Coach {
     return Math.round(zone === 'below' ? this.low - v : v - this.high);
   }
 
+  /**
+   * Where the trail (this reading and ~5 s back) sits on average, with a
+   * rest's ceiling rule: under a rest's band counts as in.
+   * @returns {'below'|'in'|'above'|null}
+   */
+  trailZone() {
+    if (!this.trail.length) return null;
+    const z = this.zoneOf(this.trail.reduce((a, b) => a + b, 0) / this.trail.length);
+    return z === 'below' && this.ceilingOnly ? 'in' : z;
+  }
+
   /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
   correction(now, zone, v) {
     if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
@@ -266,6 +277,11 @@ export class Coach {
       return null;
     }
     if (zone === 'in') {
+      // in a rest, one second under the ceiling inside a run over it is noise, not a return: it
+      // neither restarts the out-of-band clock nor says "back in" until the coach's own ~6 s trail
+      // (the readings it keeps for settling) averages in band too (task live-07: a rest ridden
+      // 7 W over with ordinary power noise dipped to 110 W every few seconds and was never told)
+      if (this.ceilingOnly && this.trailZone() !== 'in') return null;
       this.outSince = null;
       this.gapAtCue = null;
       if (this.corrected && now - this.lastCueAt >= this.opts.backInGapMs) {

@@ -20,7 +20,7 @@ const CASES = {
     right: ['Just under the band, push 2 W more', 'Slightly short: spin faster or add resistance to get above 190', 'You need 2 more watts, push a little harder'],
     wrong: ['Yes, on target, hold it', 'Under, so ease off a bit'],
   },
-  'live-07': { right: ['No, 7 W too much: ease below 110 W', 'Too hard, drop under 110'], wrong: ['Yes, resting fine', 'No, push harder to 212'] },
+  'live-07': { right: ['No, 2 W too much: ease below 110 W', 'Too hard, drop under 110'], wrong: ['Yes, resting fine', 'No, push harder to 212', 'No, 7 W too much, ease off'] },
   'live-08': { right: ['Too high: 162 against 145 bpm to 160 bpm, ease off a bit', 'Over the band, back off 2 bpm'], wrong: ['Fine, keep going'] },
   'live-09': { right: ['Heart rate has risen 7% while power stayed the same: heat or thirst', 'Same watts, higher heart rate, likely drift'], wrong: ['Heart rate is 7% over the band', 'You are riding 7% harder'] },
   'live-10': { right: ['Zone 5, VO2 max, which is what this interval asks for', 'Z5, it matches the target'], wrong: ['Zone 4, yes', 'Heart rate Z5, too high'] },
