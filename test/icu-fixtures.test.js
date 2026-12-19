@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readIcu, parseAthlete, parseCurve, rideCounts } from '../src/icu.js';
 import { mockFetch, route, scenarioOf, shiftDates, FIXTURE_NOW } from '../src/mock.js';
-import { shapePaths, drift, findSecrets } from '../src/shape.js';
+import { shapePaths, drift, findSecrets, applicable } from '../src/shape.js';
 import { ICU_FIELDS } from '../tools/icu-contract/fields.mjs';
 
 const dir = new URL('fixtures/icu/', import.meta.url);
@@ -112,4 +112,11 @@ test('only intervals.icu is mocked; other addresses pass through; the flag is st
   assert.equal(scenarioOf('?mock=icu-401&smoke=1'), 'icu-401');
   assert.equal(scenarioOf('?mock=prod'), null);
   assert.equal(scenarioOf(''), null);
+});
+
+test('an empty live list skips its item fields instead of calling them drift', () => {
+  const fields = ICU_FIELDS.curve42d.fields;
+  assert.deepEqual(applicable(fields, shapePaths({ list: [] })).map((f) => f.path), ['list']);
+  assert.equal(applicable(fields, shapePaths(fx('power-curve-42d.json'))).length, fields.length);
+  assert.deepEqual(applicable(ICU_FIELDS.activities.fields, shapePaths([])), []);
 });

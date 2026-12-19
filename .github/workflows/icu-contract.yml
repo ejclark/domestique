@@ -28,3 +28,13 @@ jobs:
           ICU_API_KEY: ${{ secrets.ICU_API_KEY }}
         run: node tools/icu-contract/run.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
+      # Field drift: do the live answers still carry the fields the app reads,
+      # with the same types, as test/fixtures/icu/ (and so mock mode) do?
+      # Prints field paths and types only (tools/icu-contract/shape.mjs).
+      - name: Compare live field shapes with the fixtures
+        if: always()
+        env:
+          ICU_ATHLETE_ID: ${{ secrets.ICU_ATHLETE_ID }}
+          ICU_API_KEY: ${{ secrets.ICU_API_KEY }}
+        run: node tools/icu-contract/shape.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}

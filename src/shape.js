@@ -67,6 +67,13 @@ export function drift(live, fields) {
 }
 
 /**
+ * The fields worth checking against a live answer: a list item's fields are
+ * skipped when that list came back empty (no rides or no curve isn't drift).
+ * @param {{path: string}[]} fields @param {Map<string, Set<string>>} live
+ */
+export const applicable = (fields, live) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
+
+/**
  * Patterns that must never leave the phone or land in the repo: API keys
  * (long runs mixing letters and digits), basic-auth headers, intervals.icu
  * athlete ids (i + digits), e-mail addresses.
