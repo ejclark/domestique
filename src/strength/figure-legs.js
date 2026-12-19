@@ -22,12 +22,12 @@ export function calf(j, c = 'lime') {
 /**
  * The leg attachment's lever: a post from the bench frame up to the pivot
  * (beside the knee), the arm out to the roller pad, the pad, and a plate on
- * the horn at the lever's middle. side (+1 or -1) picks which side of the
- * lever the horn sticks out on, so the plate clears the leg.
+ * the weight peg at the lever's middle. side (+1 or -1) picks which side of
+ * the lever the peg sticks out on, so the plate clears the leg.
  */
 export function lever({ pivot, pad, post, plate = true, side = 1 }) {
   const d = unit(sub(pad, pivot));
-  // the horn sticks out of the lever's middle, on the side away from the leg
+  // the weight peg sticks out of the lever's middle, on the side away from the leg
   const mid = lerp2(pivot, pad, 0.5);
   const horn = add(mid, mul([d[1], -d[0]], -side * 12));
   const p = [];
@@ -62,7 +62,8 @@ export function dbEnd(at, { faint = false, r = 9.5 } = {}) {
  */
 export function hangs(cards, side) {
   const poses = [...Object.values(cards).map((c) => c.pose)];
-  for (let i = 0; i <= 40; i++) poses.push(blend(cards.start.pose, cards.bottom.pose, i / 40));
+  const far = (cards.top ?? cards.bottom).pose; // the far end of the rep (Top when the rep starts at the bottom)
+  for (let i = 0; i <= 40; i++) poses.push(blend(cards.start.pose, far, i / 40));
   return poses.map((pose) => {
     const s = joints(pose)[side];
     const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
@@ -145,4 +146,13 @@ export function tracksInset(x, y, { label = 'hip-width' } = {}) {
   for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10, y + 68], [cx + s * 10, y + 76]], w: 1.6, c: 'cyan' });
   P.push({ k: 'text', at: [cx, y + H - 1], s: label, size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
+}
+
+/** A cyan ring on the attachment's pivot, with its name: "line your knee up with this". */
+export function pivotMark(at, label = 'pivot', labelAt = null) {
+  const t = labelAt ?? [at[0] + 12, at[1] + 22];
+  return [
+    { k: 'circle', at, r: 9, c: 'none', stroke: 'cyan', sw: 2.4 },
+    { k: 'text', at: t, s: label, size: 10, c: 'cyan', anchor: 'start', weight: 800 },
+  ];
 }
