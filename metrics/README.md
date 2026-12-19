@@ -54,3 +54,8 @@ Status changes append a row with the same id (latest row wins; `fixed` adds
 the sha, `verified` means blind riders passed it after the fix). No numbers
 from the owner's real account. `tools/loop/next.mjs` counts open severity
 from here; an empty file reads as unknown, not zero.
+
+Opportunities share the file: `{"id": "P-n", "kind": "opportunity", "at", "task", "where": "the opening, generic words", "source": "rider" | "expert" | "owner" | "bright-spot" | "data" | "research" | "ours", "stream", "moves": points of task success or ease it may add, "confidence": 0-1, "cost": "S" | "M" | "L", "status": "open" | "queued" | "taken" | "dropped", "idea": "O-n" if shaped into one}`.
+They never count as severity; `next.mjs` ranks them with ideas in the grow
+lane (`rank` if given, else moves x confidence / cost, S=1 M=3 L=8).
+

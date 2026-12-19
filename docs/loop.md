@@ -19,20 +19,39 @@ the `loop` skill; the decide step is `npm run loop`.
 |---|---|---|---|---|
 | 1 | Intake | Owner ideas, his reactions, real rides, demos, and our own ideas come in | `idea-intake`, `absorb`, `tools/loop/signal.mjs`, ride debrief (skill `loop`) | `docs/ideas.md` rows, private signals |
 | 2 | Evidence | Every source lands in a ledger, weighted by how it was formed | see the evidence ladder | `docs/ux-scores.csv`, `metrics/*.jsonl` |
-| 3 | Decide | One ranked queue and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
+| 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
 | 4 | Build | One slice per stream (by files); open design questions get competing variants | `stream-pickup`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
 | 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, pixel, replay, expert friction; a sensei can veto score-gaming | `scored-loop` | score rows, findings |
 | 6 | Ship | Push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots |
 | 7 | Learn | Ledgers updated, owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
 | 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, `retro` | `metrics/bar.json` |
 
-## Decide: the priority rule
-`next.mjs` orders the queue the same way every lap, so nobody argues it:
-1. An incident with no guard.
-2. Open severity 4, then 3 (`metrics/findings.jsonl`): these block shipping.
-3. Owner reactions marked worse or mixed that nothing has answered yet.
-4. Gaps in the current rung of the bar.
-5. Ideas, the owner's (I-n) and ours (O-n) in one list by rank, so they compete.
+## Decide: two lanes, both served every lap
+Friction is a good signal, but finding openings doesn't need friction (the
+owner, Dec 19). So `next.mjs` ranks two lanes, and every lap takes work from
+both. Severity 3-4 blocks **shipping**, never **exploring**.
+
+**Fix lane**, in this order: an incident with no guard; open severity 4, then
+3 (`metrics/findings.jsonl`); owner reactions marked worse or mixed that
+nothing has answered; gaps in the current rung of the bar.
+
+**Grow lane**, by rank: bright spots (changes the owner liked on the bike or
+a device: build on them first), then the owner's ideas (I-n), ours (O-n) and
+logged opportunities (P-n) in one list, so they compete.
+
+### Where opportunities come from (no friction needed)
+- **Bright spots**: what the owner or riders rated better. Ask what else the
+  same move would fix, and where else it applies.
+- **Rider and expert wishes**: in every round, riders and UX experts answer one
+  open question beside the tasks (what would make this more useful to you
+  right now?) and log openings as opportunities, not findings.
+- **Unused data**: what Garmin and intervals.icu already hold that no screen
+  uses (sleep, HRV, history, power curve trends).
+- **The owner's habits**: steps he still does by hand around a ride or a
+  lift that the app could take off his plate ("maximize time").
+- **The field**: research backlog, table stakes, absorbed references,
+  adjacent domains (strength, recovery, fuel).
+- **Our own play**: a proof of concept nobody asked for, wargamed first.
 
 Fan-out width per open design question: `--headroom` 0-1 (usage left before
 the weekly reset) gives 5, 3 or 1 variants. Explore work is not gated by cost.
@@ -72,8 +91,12 @@ message, word for word, and logs his answer with `signal.mjs --kind ride`:
   `kind: demo` signals; each stumble becomes a finding with `source: demo`.
 
 ## The bar ratchets
-`metrics/bar.json` holds rungs: Ride-ready, Unseen, Real road, Effortless.
-Each carries the checks below it. A rung is reached when every check holds
+`metrics/bar.json` holds rungs: Ride-ready, Voice alone, Real road, Effortless.
+Each carries the checks below it. **The held-out bank is what counts**; the
+tuned bank (whose keys builders have seen) is only a floor that must not
+slip, so the loop can't climb by teaching to the test. On each promotion the
+retro moves the held-out bank into the tuned one and a separate judge writes
+a fresh held-out set before any builder sees it. A rung is reached when every check holds
 now and at the previous round; then the next rung is the bar. Targets are
 never lowered and rungs never deleted except by an ADR. Past the top rung the
 retro adds a harder one (candidates: minutes from open to riding, the
@@ -99,7 +122,7 @@ decisions the check-in rule in `CLAUDE.md` reserves for him.
 |---|---|---|
 | `docs/ux-scores.csv`, `docs/eyes-off-scores.csv` | repo | `score.mjs` |
 | `metrics/rounds.jsonl` | repo | `rounds.mjs`, at the close of every round |
-| `metrics/findings.jsonl` | repo, generic words only | whoever reads the misses (schema: `metrics/README.md`) |
+| `metrics/findings.jsonl` | repo, generic words only | problems (F-n) and opportunities (P-n, `kind: opportunity`), by whoever reads a round (schema: `metrics/README.md`) |
 | `metrics/variants.jsonl`, `incidents.jsonl`, `ci.jsonl` | repo | see `metrics/README.md` |
 | `metrics/bar.json` | repo | `next.mjs --promote`, retro |
 | owner signals, ride logs, held-out bank | project folder only (ADR 0003) | `signal.mjs`, the ride debrief |

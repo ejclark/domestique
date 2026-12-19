@@ -1,41 +1,108 @@
 {
-  "about": "The bar ratchets (docs/loop.md). Rungs are cumulative: each carries the checks before it, a later rung overriding a measure. A rung is reached when every check holds now and at the previous round (node tools/loop/next.mjs --promote). Never lower a target or delete a rung except by an ADR. Past the top rung, the retro writes a harder one.",
+  "about": "The bar ratchets (docs/loop.md). Rungs are cumulative: each carries the checks before it, a later rung overriding a measure. The held-out bank is what counts; the tuned bank is a regression floor only, so the loop can't climb on tasks builders have seen (ADR 0010). A rung is reached when every check holds now and at the previous round (node tools/loop/next.mjs --promote); on each promotion the retro retires the held-out bank into the tuned one and a separate judge writes a fresh held-out set. Never lower a target or delete a rung except by an ADR. Past the top rung, the retro writes a harder one.",
   "rungs": [
     {
       "id": "r1",
       "name": "Ride-ready",
       "criteria": [
-        { "measure": "tuned.pass", "op": ">=", "target": 0.9, "label": "Task success, tuned bank" },
-        { "measure": "tuned.seq", "op": ">=", "target": 6, "label": "Ease (SEQ), tuned bank" },
-        { "measure": "sev34.open", "op": "<=", "target": 0, "label": "No severity 3-4 open" }
+        {
+          "measure": "heldout.pass",
+          "op": ">=",
+          "target": 0.9,
+          "label": "Task success, held-out bank"
+        },
+        {
+          "measure": "heldout.seq",
+          "op": ">=",
+          "target": 6,
+          "label": "Ease (SEQ), held-out bank"
+        },
+        {
+          "measure": "sev34.open",
+          "op": "<=",
+          "target": 0,
+          "label": "No severity 3-4 open"
+        },
+        {
+          "measure": "tuned.pass",
+          "op": ">=",
+          "target": 0.9,
+          "label": "Floor: task success, tuned bank",
+          "floor": true
+        },
+        {
+          "measure": "tuned.seq",
+          "op": ">=",
+          "target": 6,
+          "label": "Floor: ease, tuned bank",
+          "floor": true
+        }
       ]
     },
     {
       "id": "r2",
-      "name": "Unseen",
+      "name": "Voice alone",
       "criteria": [
-        { "measure": "heldout.pass", "op": ">=", "target": 0.9, "label": "Task success, held-out bank" },
-        { "measure": "heldout.seq", "op": ">=", "target": 6, "label": "Ease (SEQ), held-out bank" },
-        { "measure": "eyesoff.pass", "op": ">=", "target": 0.7, "label": "Voice alone, screen hidden" }
+        {
+          "measure": "eyesoff.pass",
+          "op": ">=",
+          "target": 0.7,
+          "label": "Voice alone, screen hidden"
+        },
+        {
+          "measure": "sev2.open",
+          "op": "<=",
+          "target": 10,
+          "label": "Severity 2 open, at most 10"
+        }
       ]
     },
     {
       "id": "r3",
       "name": "Real road",
       "criteria": [
-        { "measure": "owner.rides", "op": ">=", "target": 1, "label": "Owner's real rides debriefed" },
-        { "measure": "owner.notWorse", "op": ">=", "target": 0.8, "label": "Owner: last 5 judged changes not worse" },
-        { "measure": "sev2.open", "op": "<=", "target": 5, "label": "Severity 2 open, at most 5" }
+        {
+          "measure": "owner.rides",
+          "op": ">=",
+          "target": 1,
+          "label": "Owner's real rides debriefed"
+        },
+        {
+          "measure": "owner.notWorse",
+          "op": ">=",
+          "target": 0.8,
+          "label": "Owner: last 5 judged changes not worse"
+        },
+        {
+          "measure": "sev2.open",
+          "op": "<=",
+          "target": 5,
+          "label": "Severity 2 open, at most 5"
+        }
       ]
     },
     {
       "id": "r4",
       "name": "Effortless",
       "criteria": [
-        { "measure": "tuned.seq", "op": ">=", "target": 6.5, "label": "Ease (SEQ), tuned bank" },
-        { "measure": "heldout.seq", "op": ">=", "target": 6.5, "label": "Ease (SEQ), held-out bank" },
-        { "measure": "eyesoff.pass", "op": ">=", "target": 0.85, "label": "Voice alone, screen hidden" },
-        { "measure": "owner.notWorse", "op": ">=", "target": 0.9, "label": "Owner: last 5 judged changes not worse" }
+        {
+          "measure": "heldout.seq",
+          "op": ">=",
+          "target": 6.5,
+          "label": "Ease (SEQ), held-out bank"
+        },
+        {
+          "measure": "eyesoff.pass",
+          "op": ">=",
+          "target": 0.85,
+          "label": "Voice alone, screen hidden"
+        },
+        {
+          "measure": "owner.notWorse",
+          "op": ">=",
+          "target": 0.9,
+          "label": "Owner: last 5 judged changes not worse"
+        }
       ]
     }
   ],

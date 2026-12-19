@@ -23,16 +23,20 @@ test('rounds split tuned from held-out tasks and keep file order', () => {
 test('rungs are cumulative and a later rung overrides a measure', () => {
   const r4 = criteriaOf(bar, 3);
   assert.ok(r4.some((c) => c.measure === 'sev34.open'), 'rung 1 check carried up');
-  assert.equal(r4.find((c) => c.measure === 'tuned.seq').target, 6.5);
+  assert.equal(r4.find((c) => c.measure === 'heldout.seq').target, 6.5);
 });
 
 test('a rung is earned only when every check holds now and at the previous round', () => {
-  const good = scores([['a1', 'live-01', 1, 6], ['b2', 'live-01', 1, 6]]);
-  const once = scores([['a1', 'live-01', 0, 3], ['b2', 'live-01', 1, 6]]);
+  const good = scores([['a1', 'live-01', 1, 6], ['a1', 'ho-01', 1, 6], ['b2', 'live-01', 1, 6], ['b2', 'ho-01', 1, 6]]);
+  const once = scores([['a1', 'live-01', 1, 6], ['a1', 'ho-01', 0, 3], ['b2', 'live-01', 1, 6], ['b2', 'ho-01', 1, 6]]);
+  const tunedOnly = scores([['a1', 'live-01', 1, 7], ['b2', 'live-01', 1, 7]]);
+  const floorBroken = scores([['a1', 'live-01', 1, 6], ['a1', 'ho-01', 1, 6], ['b2', 'live-01', 0, 2], ['b2', 'ho-01', 1, 6]]);
   const ok = { findings: [{ id: 'F-1', severity: 3, status: 'fixed' }] };
   assert.equal(barStatus(bar, measures(state({ scores: good, ...ok }))).earned, true);
   assert.equal(barStatus(bar, measures(state({ scores: once, ...ok }))).earned, false);
   assert.equal(barStatus(bar, measures(state({ scores: good }))).earned, false, 'empty findings ledger is unknown, not zero');
+  assert.equal(barStatus(bar, measures(state({ scores: tunedOnly, ...ok }))).earned, false, 'tuned tasks alone never climb');
+  assert.equal(barStatus(bar, measures(state({ scores: floorBroken, ...ok }))).earned, false, 'tuned bank is a floor');
 });
 
 test('reached rungs move the bar up; past the top it asks for a harder rung', () => {
@@ -56,8 +60,8 @@ test('queue order: severity 3-4, unanswered owner reactions, bar gaps, then idea
     signals: [{ id: 's-1', kind: 'rating', verdict: 'worse', basis: 'tried', note: 'n' }] });
   const m = measures(s);
   const q = queue(s, m, barStatus(bar, m));
-  assert.deepEqual(q.map((x) => x.kind).slice(0, 3), ['finding', 'owner', 'bar']);
-  assert.deepEqual(q.filter((x) => x.kind === 'idea').map((x) => x.what), ['I-1 High', 'O-1 Low'], 'kept ideas leave the queue');
+  assert.deepEqual(q.fix.map((x) => x.kind).slice(0, 3), ['finding', 'owner', 'bar']);
+  assert.deepEqual(q.grow.filter((x) => x.kind === 'idea').map((x) => x.what), ['I-1 High', 'O-1 Low'], 'kept ideas leave the queue');
 });
 
 test('parseIdeas reads id, status, rank and whose idea it is', () => {
@@ -97,5 +101,20 @@ test('the owner ledger is refused inside the repo', () => {
 test('the repo state produces a lap without throwing', () => {
   const l = lap(state({ scores: scores([['a1', 'live-01', 1, 6]]) }), 0.6);
   assert.equal(l.width, 5);
-  assert.ok(Array.isArray(l.queue));
+  assert.ok(Array.isArray(l.queue.fix) && Array.isArray(l.queue.grow));
+});
+
+test('opportunities rank with ideas in the grow lane and never count as severity', () => {
+  const ideas = '### O-1: Mid  (2026-12-19, shaped, explore, W3, -)\n- Score: rank 2\n';
+  const findings = [
+    { id: 'F-1', where: 'bug', severity: 3, status: 'fixed' },
+    { id: 'P-1', kind: 'opportunity', where: 'riders asked to see last week', source: 'rider', moves: 10, confidence: 0.6, cost: 'S', status: 'open' },
+    { id: 'P-2', kind: 'opportunity', where: 'small', source: 'expert', rank: 0.5, status: 'open' },
+  ];
+  const s = state({ ideas, findings, signals: [{ id: 's-1', kind: 'rating', verdict: 'better', basis: 'tried', change: 'zone label' }] });
+  const m = measures(s);
+  assert.equal(m.now['sev34.open'], 0);
+  const q = queue(s, m, barStatus(bar, m));
+  assert.deepEqual(q.grow.map((x) => x.kind), ['bright', 'opportunity', 'idea', 'opportunity']);
+  assert.equal(q.fix.some((x) => x.kind === 'opportunity'), false);
 });

@@ -21,6 +21,17 @@ running and is never lowered except by a new ADR. Owner signals live in
 the project folder (`tools/loop/signal.mjs` refuses a path inside the repo)
 and are weighted by basis: on the bike 3, tried 2, from shots 1, unseen 0.5.
 
+### Amended the same day
+- Two lanes, served every lap: **fix** (incidents, severity 4-3, owner
+  reactions not yet answered, bar gaps) and **grow** (bright spots, ideas,
+  opportunities). The owner: "recognition for where there is opportunities
+  doesn't require friction." With one queue, ideas waited behind every open
+  problem. Severity 3-4 blocks shipping, not exploring.
+- Opportunities are rows in `metrics/findings.jsonl` with `kind:
+  opportunity` (P-n), ranked with ideas, never counted as severity.
+- The held-out bank counts for the bar; the tuned bank is a floor only.
+  Round 6 showed why: tuned 100% / ease 6.2 against held-out 82% / ease 3.9.
+
 ## Options weighed
 - An agent judges priority fresh each lap: costs tokens, drifts, can't be audited.
 - Severity only in GitHub issue comments: unreadable offline and in tests.

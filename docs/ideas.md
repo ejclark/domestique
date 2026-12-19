@@ -80,3 +80,12 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Score: moves panel-vs-owner agreement; confidence 0.4; cost M; rank 1.0.
 - Outcome: -
 
+### I-1: Opportunities without friction  (2026-12-19, kept, explore, kit, -)
+> "Frustration points are good, recognition for where there is opportunities doesn't require friction" (Domestique channel, learning loop thread)
+- Construct: the loop must look for openings in what works and what's
+  unused, not only in what hurts; growth can't wait for zero friction.
+- Variants: a grow lane served every lap; opportunity rows beside findings.
+  Ours: O-4, O-5 compete in that lane.
+- Outcome: kept. next.mjs ranks fix and grow lanes; P-n opportunity rows in
+  metrics/findings.jsonl; ADR 0010 amended.
+

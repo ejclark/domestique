@@ -11,15 +11,19 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
 ## A lap
 1. `npm run loop -- --headroom <0-1>` (usage left before the weekly reset).
    Read the whole card: bar checks, queue, calibration, width.
-2. Take the top items. Severity 3-4 and unanswered owner reactions are not
-   skippable. One slice per stream by files (`stream-pickup`); a slice that
-   is an open design question goes to `fan-out-reconcile` at the card's width.
-3. Make at least one O-n idea from this lap's evidence (a miss pattern, a
-   research backlog item, an absorb) and add it to `docs/ideas.md`, ranked.
+2. Take the top of **both lanes**. Fix lane: severity 3-4 and unanswered
+   owner reactions are not skippable. Grow lane: at least one item every lap,
+   even while fixes are open (severity blocks shipping, not exploring). One
+   slice per stream by files (`stream-pickup`); an open design question goes
+   to `fan-out-reconcile` at the card's width.
+3. Add at least one opening from a no-friction source (`docs/loop.md`: bright
+   spots, rider wishes, unused data, the owner's habits, the field) as an
+   O-n idea or a P-n opportunity row, ranked.
 4. Evaluate with `scored-loop`. Held-out rows keep task ids `ho-*` and their
-   bank stays in the project folder (`score.mjs --bank`). Every miss with
-   severity 2+ is a row in `metrics/findings.jsonl`; a fix appends a row with
-   the same id and `status: fixed` plus the sha.
+   bank stays in the project folder (`score.mjs --bank`); held-out is the
+   bank the bar counts. Every miss with severity 2+ is a row in
+   `metrics/findings.jsonl` (a fix appends the same id, `status: fixed`, sha);
+   every opening riders or experts name is a P-n row with `kind: opportunity`.
 5. Ship by the push rule; deploy shots go on the owner's rating card.
 6. Close: `node tools/metrics/rounds.mjs`, variants rows, ideas' outcome,
    LESSONS entry per miss, stream log line with `skills=loop`.

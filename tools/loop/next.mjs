@@ -63,6 +63,16 @@ export function roundsOf(rows, keep) {
 }
 
 const isHeldOut = (r) => /^ho-/.test(r.task);
+/** A findings row is a problem unless it is an opportunity (kind: opportunity). */
+const isProblem = (f) => f.kind !== 'opportunity';
+const COST = { S: 1, M: 3, L: 8 };
+
+/** Rank an opportunity like an idea: points it may move x confidence / cost. */
+export function oppRank(o) {
+  if (o.rank !== undefined && o.rank !== null) return Number(o.rank);
+  const moves = Number(o.moves) || 0;
+  return moves ? Math.round((moves * (Number(o.confidence) || 0.5)) / (COST[o.cost] || 3) * 10) / 10 : null;
+}
 
 /** Latest row per id wins (append-only ledgers update by appending). */
 export function latestById(rows) {
@@ -96,8 +106,8 @@ export function measures(s) {
   const tuned = roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r));
   const held = roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r));
   const eyes = roundsOf(s.eyesOff, () => true);
-  const findings = latestById(s.findings);
-  const open = (sev) => (s.findings.length ? findings.filter((f) => f.status === 'open' && Number(f.severity) >= sev).length : null);
+  const findings = latestById(s.findings).filter(isProblem);
+  const open = (sev) => (findings.length ? findings.filter((f) => f.status === 'open' && Number(f.severity) >= sev).length : null);
   const open34 = open(3);
   const open2 = open(2);
   const sigs = ownerSignals(s.signals);
@@ -174,24 +184,36 @@ export function width(headroom) {
 }
 
 /**
- * The ranked queue for the next round. Order is the loop's priority rule:
- * unguarded incidents, open severity 4-3, owner reactions not yet answered,
- * gaps in the current rung, then ideas (his and ours competing by rank).
+ * The next round's work in two lanes, served every lap (docs/loop.md):
+ * fix (unguarded incidents, open severity 4-3, owner reactions not yet
+ * answered, bar gaps) and grow (owner and our ideas, logged opportunities,
+ * and bright spots: changes the owner liked on the bike or a device, to
+ * build on). Severity 3-4 blocks shipping, not exploring.
+ * @returns {{fix: object[], grow: object[]}}
  */
 export function queue(s, m, status) {
-  const q = [];
-  for (const i of s.incidents.filter((x) => !x.guard)) q.push({ why: 'incident without a guard', what: i.cause, plain: i.cause, kind: 'incident' });
-  const open = latestById(s.findings).filter((f) => f.status === 'open' && Number(f.severity) >= 3)
+  const fix = [];
+  for (const i of s.incidents.filter((x) => !x.guard)) fix.push({ why: 'incident without a guard', what: i.cause, plain: i.cause, kind: 'incident' });
+  const open = latestById(s.findings).filter((f) => isProblem(f) && f.status === 'open' && Number(f.severity) >= 3)
     .sort((a, b) => b.severity - a.severity);
-  for (const f of open) q.push({ why: `severity ${f.severity} open (blocks ship)`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'finding' });
-  for (const g of ownerSignals(s.signals).filter((x) => !x.resolvedBy && ['worse', 'mixed'].includes(x.verdict)))
-    q.push({ why: `owner said ${g.verdict} (${g.basis})`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: g.note || 'your last reaction', kind: 'owner' });
+  for (const f of open) fix.push({ why: `severity ${f.severity} open (blocks ship)`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'finding' });
+  const sigs = ownerSignals(s.signals).filter((x) => !x.resolvedBy);
+  for (const g of sigs.filter((x) => ['worse', 'mixed'].includes(x.verdict)))
+    fix.push({ why: `owner said ${g.verdict} (${g.basis})`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: g.note || 'your last reaction', kind: 'owner' });
   for (const c of status.checks.filter((x) => !x.met))
-    q.push({ why: `bar gap: ${c.label}`, what: `${c.measure} is ${fmt(c.value)}, needs ${c.op} ${c.target}`, plain: c.label, kind: 'bar' });
-  const ideas = parseIdeas(s.ideas).filter((x) => ['new', 'shaped', 'queued'].includes(x.status))
-    .sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
-  for (const x of ideas) q.push({ why: `${x.owner ? "owner's" : 'our'} idea, rank ${x.rank ?? 'not scored'}`, what: `${x.id} ${x.name}`, plain: x.name, kind: 'idea' });
-  return q;
+    fix.push({ why: `bar gap: ${c.label}`, what: `${c.measure} is ${fmt(c.value)}, needs ${c.op} ${c.target}`, plain: c.label, kind: 'bar' });
+
+  const grow = [];
+  for (const g of sigs.filter((x) => x.verdict === 'better' && ['ride', 'tried'].includes(x.basis)))
+    grow.push({ rank: 99, why: `bright spot: owner liked it (${g.basis}), build on it`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: `build on ${g.change || g.note}`, kind: 'bright' });
+  for (const x of parseIdeas(s.ideas).filter((i) => ['new', 'shaped', 'queued'].includes(i.status)))
+    grow.push({ rank: x.rank, why: `${x.owner ? "owner's" : 'our'} idea, rank ${x.rank ?? 'not scored'}`, what: `${x.id} ${x.name}`, plain: x.name, kind: 'idea' });
+  for (const o of latestById(s.findings).filter((f) => !isProblem(f) && ['open', 'shaped', 'queued'].includes(f.status || 'open'))) {
+    const rank = oppRank(o);
+    grow.push({ rank, why: `opportunity (${o.source || 'unsourced'}), rank ${rank ?? 'not scored'}`, what: `${o.id} ${o.where}${o.task ? ` [${o.task}]` : ''}`, stream: o.stream, plain: o.where, kind: 'opportunity' });
+  }
+  grow.sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
+  return { fix, grow };
 }
 
 const fmt = (v) => (v === null || v === undefined ? 'no data' : Number.isInteger(v) ? String(v) : v.toFixed(2));
@@ -228,8 +250,13 @@ export function text(l) {
   if (b.earned) out.push('  Earned: run --promote to raise the bar.');
   if (!l.findingsLogged) out.push('  Note: metrics/findings.jsonl is empty, so open severity is unknown, not zero.');
   if (!l.hasPrivate) out.push('  Note: no private folder here, so owner signals are not counted.');
-  out.push('', 'Next (in order):');
-  l.queue.slice(0, 8).forEach((x, i) => out.push(`  ${i + 1}. ${x.what}  ← ${x.why}${x.stream ? `, ${x.stream}` : ''}`));
+  const lane = (name, xs) => {
+    out.push('', `${name}:`);
+    if (!xs.length) out.push('  (empty)');
+    xs.slice(0, 6).forEach((x, i) => out.push(`  ${i + 1}. ${x.what}  ← ${x.why}${x.stream ? `, ${x.stream}` : ''}`));
+  };
+  lane('Fix lane (blocks shipping when severity 3-4)', l.queue.fix);
+  lane('Grow lane (every lap takes at least one, whatever the fix lane holds)', l.queue.grow);
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
   out.push(`Fan-out: ${l.width ? `${l.width} variants per open design question` : 'pass --headroom 0-1 to size it'}`);
@@ -244,11 +271,12 @@ export function ownerText(l) {
   const b = l.bar;
   const met = b.checks.filter((c) => c.met).length;
   const gap = b.checks.find((c) => !c.met);
-  const top = l.queue.slice(0, 3).map((x) => short(x.plain)).join('; ');
+  const top = (xs) => xs.slice(0, 2).map((x) => short(x.plain)).join('; ') || 'nothing queued';
   return [
     `Climb: step ${b.index + 1} (${b.rung?.name ?? '?'}), ${met} of ${b.checks.length} checks held.`,
     gap ? `Biggest gap: ${gap.label} (${fmt(gap.value)}, aiming for ${gap.target}).` : 'Every check held. Next round proves it twice, then the bar goes up.',
-    `Next up: ${top || 'nothing queued'}.`,
+    `Next fixes: ${top(l.queue.fix)}.`,
+    `Next opportunities: ${top(l.queue.grow)}.`,
     `Your reactions: ${l.calibration.compared ? `the test riders agreed with you on ${l.calibration.agree} of ${l.calibration.compared} changes` : 'none matched to a change yet'}.`,
   ].join('\n');
 }
