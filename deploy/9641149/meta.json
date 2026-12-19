@@ -1,22 +1,26 @@
 {
-  "before": "df7cef05bb1306d37d4d816cb1ff8bbaad61b195",
-  "after": "2193989d082b31fd8ef3777ad85e58ed92b6e895",
-  "paths": 3,
+  "before": "90024c7b53d12c236abdd5d26f537a5c446e8f6f",
+  "after": "9641149de7d712b78367bfe18f58be6c3f31b591",
+  "paths": 18,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "test/strength/technique.test.js",
-      "test/strength/words.test.js"
+      "docs/strength-scores.csv",
+      "metrics/loops.jsonl",
+      "test/strength/engine.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-presses.test.js",
+      "test/strength/moves-pulls.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 22606,
-    "total": 22725
+    "screens": 21627,
+    "total": 21721
   },
   "skipped": [],
   "screens": [
@@ -33,57 +37,37 @@
       "screen": "focus",
       "theme": "day",
       "kept": false,
-      "changed": 5592,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 997,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
       "kept": false,
-      "changed": 5165,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 75,
-        "y0": 95,
-        "x1": 997,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "stopped",
       "theme": "day",
       "kept": false,
-      "changed": 4823,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 292,
-        "x1": 1013,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 18281,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 67,
-        "y0": 46,
-        "x1": 985,
-        "y1": 3140
-      }
+      "box": null
     },
     {
       "screen": "settings",
@@ -96,6 +80,33 @@
     },
     {
       "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
       "theme": "day",
       "kept": false,
       "changed": 0,
