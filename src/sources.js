@@ -75,6 +75,10 @@ export const SOURCES = {
     url: 'https://pubmed.ncbi.nlm.nih.gov/22382171/',
     note: "Skiba's W' balance model, the reserve above FTP.",
   },
+  'tss-vs-hrtss': {
+    url: 'https://www.trainingpeaks.com/learn/articles/training-with-tss-vs-hrtss-whats-the-difference/',
+    note: 'Power load (TSS) gives the most accurate picture; heart-rate load (hrTSS) is best on steady efforts and falls away on short, intense ones, because heart rate responds too slowly to weight efforts above threshold.',
+  },
 };
 
 /** The guidance a rider meets by default, and the source behind each. */
@@ -97,6 +101,9 @@ export const CUES = {
   'hr-load-table': 'hr-load',
   'hr-load-zones': 'friel-hr-zones',
   'focus-glance': 'glance-time',
+  'load-check': 'tss-vs-hrtss',
+  'load-check-anchors': 'threshold-hour',
+  'load-check-heat': 'heat-thirst',
 };
 
 /** Coaching rules with no source yet: each stays an off-by-default Lab experiment. */

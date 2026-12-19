@@ -318,3 +318,32 @@ test('Q: What does Domestique promise, and can I check where its advice comes fr
   assert.match(more, /id="why"/);
   assert.match(page, /<a [^>]*href="#why"[^>]*>Rides beside you\. Speaks when it counts\.<\/a>/);
 });
+
+test('Q: Do my power load and heart-rate load agree, and if not, which do I go by?', () => {
+  const np = (w) => w; // steady rides: normalized power equals the steady watts
+  const hour = 3600000;
+  const sum = (samples, w) => rideSummary({ samples, np: np(w), movingMs: samples.length * 1000, ftp: 200, maxHr: 190, lthr: 173 });
+  // steady 180 W (load 81) at 165 bpm (zone 4 in Friel's table, 80 an hour): they agree
+  let s = sum(ride(3600, { watts: 180, hr: 165 }), 180);
+  assert.equal(s.tss, 81);
+  assert.deepEqual(s.loadCheck, { hr: 80, kind: 'agree' });
+  assert.match(summaryHtml(s), /Load 81<\/b>[^<]*Heart rate agrees: 80\./);
+  // steady 150 W (load 56) at 140 bpm (zone 1, 30 an hour): one anchor is off
+  s = sum(ride(3600, { watts: 150, hr: 140 }), 150);
+  assert.equal(s.loadCheck.kind, 'hr-low');
+  assert.match(summaryHtml(s), /Heart rate says 30, lower than power on a steady ride\. Your FTP may be set low, or your threshold heart rate high\./);
+  // steady 150 W at 175 bpm (100 an hour): heart rate reads high
+  s = sum(ride(3600, { watts: 150, hr: 175 }), 150);
+  assert.equal(s.loadCheck.kind, 'hr-high');
+  assert.match(summaryHtml(s), /Heart rate says 100, higher than power\. Heat and dehydration raise heart rate, or your threshold heart rate may be set low, or your FTP high\./);
+  // intervals above threshold: heart rate lags them, so it reads low and power is the one to go by
+  const ints = [];
+  for (let i = 0; i < 30; i++) ints.push(...ride(60, { watts: 300, hr: 150 }), ...ride(60, { watts: 100, hr: 145 }));
+  const t = ints.map((x, i) => ({ ...x, t: i * 1000 }));
+  s = rideSummary({ samples: t, np: 240, movingMs: hour, ftp: 200, maxHr: 190, lthr: 173 });
+  assert.equal(s.loadCheck.kind, 'lags');
+  assert.match(summaryHtml(s), /It lags short, hard efforts, so it reads low on a ride like this; the power load is the one to go by\./);
+  // no check without a threshold heart rate, or on a short ride
+  assert.equal(rideSummary({ samples: ride(3600, { watts: 180, hr: 165 }), np: 180, movingMs: hour, ftp: 200, maxHr: 190 }).loadCheck, null);
+  assert.equal(sum(ride(600, { watts: 180, hr: 140 }), 180).loadCheck, null);
+});

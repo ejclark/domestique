@@ -13,6 +13,7 @@ import { wkg } from './weight.js';
 import { trustLines, trustHtml } from './trust.js';
 import { trainedLine } from './trained.js';
 import { findEfforts, effortsHtml } from './efforts.js';
+import { loadCheck, loadCheckText } from './load-check.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1800, 3600];
@@ -185,12 +186,16 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const steady = efforts.length >= 2 ? null : steadyRide({ power, heart, movingMs, driftPct });
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
+  const check = Number.isFinite(tss)
+    ? loadCheck({ tss: Math.round(tss), hr: hrLoad(hrs, lthr)?.value ?? null, movingMs, hardEfforts: efforts.filter((e) => e.watts > ftp).length })
+    : null;
   return {
     trained: trainedLine(power),
     efforts: free ? efforts : [],
     trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
     laps,
     hrLoad: byHr,
+    loadCheck: check,
     hasHr: hrs.some((h) => Number.isFinite(h) && h > 0),
     lthrSet: lthr > 0,
     moveHours: movingMs / 3600000,
@@ -294,7 +299,8 @@ export function zoneBar(m, secs) {
 export function summaryHtml(s) {
   const time = `${s.moving} moving${s.total ? ` · ${s.total} in all` : ''}`;
   const head = `<p class="sm-head">${s.effort ?? 'Ride done'} <span>${time}</span></p>`;
-  let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}</p>`;
+  const checked = s.loadCheck ? `. ${loadCheckText(s.loadCheck)}` : '';
+  let load = s.tss === null ? '' : `<p class="sm-load"><b>Load ${s.tss}</b> · ${s.recovery}${checked}</p>`;
   if (s.tss === null && s.hrLoad) {
     // Friel: a whole workout over an hour can't average 100 an hour, so more says the threshold is set low
     // said once: the trust block already says so when the ride sat over threshold for more than an hour
