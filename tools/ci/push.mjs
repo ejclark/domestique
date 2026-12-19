@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The shared push for every builder (CLAUDE.md push rule, ADR 0019):
- * refuse untracked code files, rebase on main, run the full tests on a
+ * refuse untracked code files, rebase on main, refuse merge-conflict
+ * markers in changed files and unparseable metrics rows, run the full tests on a
  * clean checkout of the commit (so a file that was never committed fails
  * here, not on main), then push; if main moved meanwhile, repeat.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
@@ -11,7 +12,7 @@
  *   node tools/ci/push.mjs --dry    everything but the push
  */
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,6 +25,23 @@ const NOT_CODE = /^(docs|metrics)\//;
 /** The untracked code files in a `git ls-files --others --exclude-standard` listing. */
 export function untrackedCode(listing) {
   return listing.split('\n').map((s) => s.trim()).filter((p) => p && CODE.test(p) && !NOT_CODE.test(p));
+}
+
+/**
+ * Line numbers (1-based) of merge-conflict markers. A bare ======= counts only
+ * beside a <<<<<<< or >>>>>>> line, so a Markdown setext heading is safe.
+ */
+export function conflictLines(text) {
+  const lines = text.split('\n');
+  const ends = lines.map((l, i) => (/^(<{7}|>{7})( |$)/.test(l) ? i + 1 : 0)).filter(Boolean);
+  if (!ends.length) return [];
+  const mids = lines.map((l, i) => (/^={7}$/.test(l) ? i + 1 : 0)).filter(Boolean);
+  return [...ends, ...mids].sort((a, b) => a - b);
+}
+
+/** Line numbers (1-based) of non-blank JSONL lines that don't parse. */
+export function badJsonl(text) {
+  return text.split('\n').map((l, i) => { if (!l.trim()) return 0; try { JSON.parse(l); return 0; } catch { return i + 1; } }).filter(Boolean);
 }
 
 /** A rejected push because main moved on (worth a fresh rebase and test), not a real failure. */
@@ -44,6 +62,19 @@ function cleanTest(root) {
 }
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
 
+/** Conflict markers in files this push changes, and unparseable metrics rows anywhere. */
+function hygiene(root) {
+  const changed = sh('git diff --name-only origin/main...HEAD', { cwd: root }).split('\n').filter(Boolean);
+  const out = [];
+  for (const f of changed) {
+    try { for (const n of conflictLines(readFileSync(join(root, f), 'utf8'))) out.push(`${f}:${n} merge-conflict marker`); } catch { /* deleted or binary */ }
+  }
+  for (const f of readdirSync(join(root, 'metrics')).filter((x) => x.endsWith('.jsonl'))) {
+    for (const n of badJsonl(readFileSync(join(root, 'metrics', f), 'utf8'))) out.push(`metrics/${f}:${n} row does not parse`);
+  }
+  return out;
+}
+
 function main(dry) {
   const root = sh('git rev-parse --show-toplevel').trim();
   const loose = untrackedCode(sh('git ls-files --others --exclude-standard', { cwd: root }));
@@ -53,6 +84,11 @@ function main(dry) {
   }
   for (let attempt = 1; attempt <= 3; attempt++) {
     sh('git pull --rebase -q origin main', { cwd: root });
+    const dirty = hygiene(root);
+    if (dirty.length) {
+      console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
+      return 1;
+    }
     const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
     try {
       console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
