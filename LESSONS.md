@@ -145,3 +145,6 @@ The replay rider's heart rate is 95 + 0.42 W plus drift up to 18 bpm (25 for the
 
 ## A mark that exists isn't a mark you can see (Dec 19, technique engine v3)
 The first front-view figure passed "both delts lime" (two lime primitives in the scene), but the arms were drawn after the muscles, so neither showed in the PNG. Rule: a test that counts marks proves they're drawn, not visible; for anything layered (muscles, faults, insets), look at the rendered picture, and draw highlights after whatever can cover them.
+
+## A piped test run pushed red (Dec 19, legs technique round 2)
+`npm test 2>&1 | grep -E "^# (pass|fail)"; git push` printed "fail 1" and pushed anyway: the pipe hid npm's exit code, and an acceptance test (test/acceptance/strength.test.js) pins the split squat's set-up words verbatim, so a caption rewrite turned main red for a few minutes. Rule: gate the push on npm's own exit code (`npm test > log && git push`, never through a pipe), and grep test/acceptance for a caption before rewording it.
