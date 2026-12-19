@@ -599,4 +599,7 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .icu-when { display: block; font-size: 0.85em; color: var(--muted); }
 .icu-in-use { margin: 6px 0; font-weight: 600; }
 .icu-curve { margin: 10px 0 4px; }
+.curve-history { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--edge); }
+.curve-history ul { margin: 6px 0; padding-left: 18px; }
+.curve-history li { margin: 3px 0; }
 .icu .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

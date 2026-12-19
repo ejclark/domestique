@@ -9,6 +9,7 @@
  */
 import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
+import { historyView } from './icu-history-view.js';
 import { stampAnchor } from './baseline.js';
 
 export const ICU_LAST = 'ride-coach:icu-last';
@@ -41,6 +42,17 @@ const put = (el, text) => {
   el.textContent = text ?? '';
   el.hidden = !text;
 };
+
+/** "How your bests changed" (icu-history-view.js) in Your power curve. */
+function renderHistory(v) {
+  const box = $('curve-history');
+  if (!box) return;
+  box.hidden = !v;
+  if (!v) return;
+  $('curve-history-head').textContent = v.head;
+  $('curve-history-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  put($('curve-history-action'), v.action);
+}
 
 /**
  * @param {{coach: import('./coach.js').Coach & {anchors: object, anchorsAt?: object}, storage: Storage, onChange: () => void}} p
@@ -80,6 +92,7 @@ export function setupIcu({ coach, storage, onChange }) {
     put(el.next, s.curve?.next);
     const curveIcu = $('curve-icu'); // "Your power curve" shows the same bests, with their source
     if (curveIcu) put(curveIcu, icuBestsLine(last.good));
+    renderHistory(historyView(last.good, Date.now()));
     return s;
   };
 
