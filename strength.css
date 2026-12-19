@@ -41,7 +41,7 @@ body.lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .guide p { color: var(--text); font-size: 15px; line-height: 1.45; margin: 6px 0; }
 .plan { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
 .plan > li { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
-.plan .group { color: var(--muted); font: 600 13px var(--font-text); text-transform: uppercase; letter-spacing: 0.04em; }
+.plan .group, .lift .lead-group { color: var(--muted); font: 600 13px var(--font-text); text-transform: uppercase; letter-spacing: 0.04em; }
 .lift-row { display: grid; grid-template-columns: 2.2em 1fr; gap: 8px; align-items: start; }
 .lift-words { display: grid; gap: 2px; }
 .lift-row b { color: var(--strong); font-size: 18px; }
