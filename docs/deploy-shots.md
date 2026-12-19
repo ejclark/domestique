@@ -1,0 +1,42 @@
+# Deploy shots: something to rate each deploy by
+
+The owner rates every deploy Better / Worse / Neutral / Mixed. Text alone
+gives him nothing to judge, so each deploy gets a folder of before/after
+artifacts that fit the change.
+
+**After you push and it deploys**, fetch the folder and put its path in your
+deploy report:
+
+```sh
+tools/deploy-shots/fetch.sh <short-sha>     # or: latest
+# -> /mnt/project-files/deploy-shots/<short-sha>/  (prints NOTE.md and the paths)
+```
+
+It is ready about 1-2 minutes after the deploy goes live (workflow
+`deploy-shots`, which runs after `test-and-deploy`, never inside it).
+
+## What's in a folder
+
+| File | When | What |
+|---|---|---|
+| `NOTE.md` | always | one line: what changed and what to look at; the range; where on each screen |
+| `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 390 × 844 at DPR 2; only screens whose pixels differ (a screen only one side has is kept alone) |
+| `voice-diff.md` | coach, director, cue, voice, workout, plan, difficulty or bookends changed | spoken lines that differ, with ride time, over 16 simulated rides |
+| `numbers.md` | the after-ride numbers changed | two columns, before and after |
+| `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |
+
+Screens: start, focus (1:30 into rep 1 of 5 × 3 VO2), rest, stopped,
+summary (whole card), settings (intervals.icu in `?mock=icu`), strength.
+Day theme; night too when the change touches night styling. Nothing visible
+or audible changed: `NOTE.md` alone says "Nothing to rate".
+
+Before is the commit the previous push deploy shipped (else the parent);
+both are served locally from git worktrees with this checkout's harness.
+Synthetic data only (seeded rides, mock fixtures, fresh Chrome profile);
+the repo is public. Audio clips and GIFs are not made yet.
+
+Run by hand: Actions → deploy-shots → Run workflow (after, before), or
+locally `node tools/deploy-shots/run.mjs --before <sha> --after <sha> --out dir`
+(screens need Chrome). Code: `tools/deploy-shots/`; tests:
+`test/deploy-shots.test.js`. Published to `deploy/<sha>/` on the
+`pixel-shots` branch (last 20 kept, beside pixel-eval's files).

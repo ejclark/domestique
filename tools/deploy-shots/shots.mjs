@@ -1,0 +1,274 @@
+/**
+ * Deploy shots, the camera: render the fixed screens (plan.mjs SCREENS) of
+ * one checkout of the app in headless Chrome at phone size, from seeded
+ * synthetic states, so a deploy's before and after can be compared pixel
+ * for pixel.
+ *
+ * The app is served from the given checkout (an old commit's worktree, or
+ * the new one), but `/tools/` is served from this checkout, so the pixel
+ * riders' harness (tools/pixel-eval/harness.mjs) and replay riders drive
+ * old and new the same way. version.json is fixed, so the build stamp
+ * doesn't differ; Math.random is seeded; time is virtual (Dec 18, 2026,
+ * 5 PM Central). No real account or ride: the owner profile is the text
+ * screens' synthetic one and Settings reads the ?mock=icu fixtures.
+ *
+ * Screens: start (sensors linked, before a ride), focus (5 × 3 VO2, 1:30
+ * into rep 1), rest (1:30 into the first rest), stopped (right after Stop),
+ * summary (the whole after-ride card), settings (Settings opened, intervals.icu
+ * connected in mock mode), strength (strength.html).
+ */
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { harnessSource } from '../pixel-eval/harness.mjs';
+import { seedStorage, rideSpec, VIEWPORT, EPOCH, TZ } from '../pixel-eval/shoot.mjs';
+
+const TOOLS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
+const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+/** The ride the live screens come from: the text screens' owner, 5 × 3 VO2, steady rider. */
+export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'owner', view: 'focus', seed: 7 };
+/** Seconds into that ride: 1:30 into rep 1 (it starts at 10:00) and 1:30 into the rest after it. */
+export const AT = { focus: 690, rest: 870 };
+/** The tallest clip, in CSS pixels, for screens shot whole (summary, settings). */
+const MAX_CLIP = 3200;
+const SEEDED_RANDOM = '(() => { let s = 20261218; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); })();';
+
+/**
+ * Serve `root`, with /tools/ from this checkout and a fixed version.json.
+ * @param {string} root @returns {Promise<{url: string, close: () => void}>}
+ */
+export function serveCheckout(root) {
+  const server = createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (rel === '/version.json') return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end('{"version":"deploy-shots"}');
+    const base = rel.startsWith('/tools/') ? TOOLS_ROOT : root;
+    let file = normalize(join(base, rel));
+    if (!file.startsWith(normalize(base + sep)) && file !== normalize(base)) return res.writeHead(403).end();
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file)) return res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+}
+
+function launch(chrome) {
+  const profile = mkdtempSync(join(tmpdir(), 'domestique-ds-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--font-render-hinting=none', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const exited = new Promise((r) => proc.once('exit', r));
+  const stop = async () => {
+    proc.kill('SIGKILL');
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      /* a temp folder left behind is harmless */
+    }
+  };
+  return new Promise((resolve, reject) => {
+    let err = '';
+    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    proc.stderr.on('data', (d) => {
+      err += d;
+      const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
+      if (m) {
+        clearTimeout(t);
+        resolve({ ws: m[1], stop });
+      }
+    });
+    proc.on('exit', (code) => reject(new Error(`Chrome exited (${code}): ${err.slice(-300)}`)));
+  });
+}
+
+async function connect(url) {
+  const ws = new WebSocket(url);
+  let next = 1;
+  const pending = new Map();
+  const listeners = [];
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+    } else if (msg.method) listeners.forEach((fn) => fn(msg));
+  };
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = () => reject(new Error('DevTools socket failed'));
+  });
+  const send = (method, params = {}, sessionId) => {
+    const id = next++;
+    ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+  };
+  return { ws, send, listeners };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Open a fresh phone tab with the harness in place; returns helpers. */
+async function tab(cdp, theme, storage) {
+  const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  const s = (m, p) => cdp.send(m, p, sessionId);
+  await Promise.all(['Runtime.enable', 'Page.enable'].map((m) => s(m)));
+  await s('Emulation.setDeviceMetricsOverride', VIEWPORT);
+  await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await s('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'Linux armv8l' });
+  await s('Emulation.setTimezoneOverride', { timezoneId: TZ });
+  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: theme === 'night' ? 'dark' : 'light' }] });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: SEEDED_RANDOM });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage }) });
+  const evaluate = async (expression) => {
+    const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+    return r.result.value;
+  };
+  /** Navigate; resolves 'ok', or 'missing' when the page is a 404. */
+  const go = async (url) => {
+    let status = 0;
+    cdp.listeners.push((m) => {
+      if (m.sessionId === sessionId && m.method === 'Network.responseReceived' && m.params.type === 'Document') status = m.params.response.status;
+    });
+    await s('Network.enable');
+    await s('Page.navigate', { url });
+    for (let i = 0; i < 100; i++) {
+      await sleep(100);
+      if (status && (await evaluate('document.readyState').catch(() => '')) !== 'loading') break;
+    }
+    return status === 404 ? 'missing' : 'ok';
+  };
+  /** Wait for the app's boot signal (older commits without one: its Start button after 10 s). */
+  const booted = async () => {
+    for (let i = 0; i < 75; i++) {
+      if (await evaluate('Boolean(window.__px?.booted)').catch(() => false)) return;
+      if (i >= 50 && (await evaluate('Boolean(document.getElementById("start"))').catch(() => false))) return;
+      await sleep(200);
+    }
+    throw new Error('the app did not boot in 15 s');
+  };
+  const settle = async () => {
+    await evaluate('document.fonts ? document.fonts.ready.then(() => true) : true').catch(() => {});
+    await sleep(250);
+  };
+  /** Screenshot the viewport, or the element matched by `sel` whole (from the top of the page). */
+  const shot = async (sel) => {
+    await settle();
+    if (!sel) return Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top + scrollY), width: innerWidth, height: Math.min(${MAX_CLIP}, Math.ceil(r.height)) }; })()`);
+    if (!box) return null;
+    const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
+    return Buffer.from(data, 'base64');
+  };
+  const close = () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+  return { evaluate, go, booted, shot, close };
+}
+
+/** The summary's numbers as label -> value, read from the page. */
+const NUMBERS = `(() => { const o = {}; const t = document.getElementById('sum-title'); if (t) o.title = t.textContent.trim();
+  for (const st of document.querySelectorAll('#summary .stat')) { const k = st.querySelector('.k')?.textContent.trim(); const v = st.querySelector('.v')?.textContent.trim(); if (k) o[k] = v ?? ''; }
+  return o; })()`;
+
+/** The jobs for one checkout and theme; each returns {screen: png|null} (+ numbers). */
+const JOBS = {
+  async ride(t, base) {
+    await t.go(base);
+    await t.booted();
+    await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: AT.focus }))})`);
+    const out = { focus: await t.shot() };
+    await t.evaluate(`window.__px.advance(${(AT.rest - AT.focus) * 1000}).then(() => window.__px.advance(400, 16))`);
+    out.rest = await t.shot();
+    await t.evaluate(`(async () => { const b = document.getElementById('start');
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await window.__px.advance(1300, 50);
+      b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      await window.__px.advance(1500, 50); scrollTo(0, 0); await window.__px.advance(200, 16); return true; })()`);
+    out.stopped = await t.shot();
+    out.summary = await t.shot('#summary');
+    out.numbers = await t.evaluate(NUMBERS);
+    return out;
+  },
+  async start(t, base) {
+    await t.go(base);
+    await t.booted();
+    await sleep(1500);
+    return { start: await t.shot() };
+  },
+  async settings(t, base) {
+    await t.go(`${base}?mock=icu`);
+    await t.booted();
+    const sel = await t.evaluate(`(() => {
+      let d = document.getElementById('icu')?.closest('details');
+      if (!d) d = [...document.querySelectorAll('details.settings')].find((x) => /^\\s*Settings\\s*$/.test(x.querySelector('summary')?.textContent ?? ''));
+      let top = null;
+      while (d) { d.open = true; top = d; d = d.parentElement?.closest('details'); }
+      if (!top) return null;
+      top.id ||= 'ds-settings';
+      top.scrollIntoView();
+      return '#' + top.id; })()`);
+    await sleep(2500); // the mock intervals.icu read
+    return { settings: sel ? await t.shot(sel) : null };
+  },
+  async strength(t, base) {
+    if ((await t.go(`${base}strength.html`)) === 'missing') return { strength: null };
+    await sleep(1500);
+    return { strength: await t.shot() };
+  },
+};
+
+/** Which job makes each screen. */
+export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength' };
+
+/** localStorage for a job: the owner on 5 × 3 VO2 with two known sensors; Settings also has a mock intervals.icu key. */
+export function storageFor(job, theme) {
+  const seed = seedStorage(RIDE, theme);
+  if (job === 'settings') seed['ride-coach:icu'] = JSON.stringify({ athlete: 'mock', key: 'mock-key-not-real' });
+  return seed;
+}
+
+/**
+ * Shoot the screens of several checkouts.
+ * @param {{roots: Record<string, string>, screens: string[], themes: string[], chrome: string, concurrency?: number}} o
+ *   roots: label (before/after) -> checkout folder
+ * @returns {Promise<Record<string, Record<string, {png: Buffer|null, error?: string}> & {numbers?: object}>>} label -> "screen|theme" -> shot
+ */
+export async function shootCheckouts({ roots, screens, themes, chrome, concurrency = 4 }) {
+  const servers = Object.fromEntries(await Promise.all(Object.entries(roots).map(async ([k, root]) => [k, await serveCheckout(root)])));
+  const browser = await launch(chrome);
+  const cdp = await connect(browser.ws);
+  const jobs = [...new Set(screens.map((s) => JOB_OF[s]))];
+  const work = [];
+  for (const label of Object.keys(roots)) for (const theme of themes) for (const job of jobs) work.push({ label, theme, job });
+  const out = Object.fromEntries(Object.keys(roots).map((k) => [k, {}]));
+  let i = 0;
+  try {
+    await Promise.all(Array.from({ length: Math.min(concurrency, work.length) }, async () => {
+      while (i < work.length) {
+        const { label, theme, job } = work[i++];
+        const t = await tab(cdp, theme, storageFor(job, theme));
+        try {
+          const r = await JOBS[job](t, servers[label].url);
+          for (const [screen, png] of Object.entries(r)) {
+            if (screen === 'numbers') out[label].numbers = png;
+            else if (screens.includes(screen)) out[label][`${screen}|${theme}`] = { png };
+          }
+        } catch (err) {
+          for (const screen of screens.filter((s) => JOB_OF[s] === job)) out[label][`${screen}|${theme}`] = { png: null, error: err.message };
+        } finally {
+          await t.close();
+        }
+      }
+    }));
+  } finally {
+    cdp.ws.close();
+    await browser.stop();
+    for (const s of Object.values(servers)) s.close();
+  }
+  return out;
+}

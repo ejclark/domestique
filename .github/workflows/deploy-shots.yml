@@ -1,0 +1,84 @@
+# Deploy shots: after each deploy, a folder of before/after artifacts the
+# owner can rate it from (docs/deploy-shots.md). Screens whose pixels
+# changed (phone size, seeded synthetic states, previous vs new commit both
+# served locally), the coach's spoken lines that changed (tools/replay),
+# changed after-ride numbers and a one-line NOTE.md. Runs after
+# test-and-deploy finishes, as its own workflow, so it never slows or blocks
+# a push going live. Published to deploy/<sha>/ on the orphan branch
+# `pixel-shots` (sessions reach it through api.github.com:
+# tools/deploy-shots/fetch.sh). Only the publish job can write.
+name: deploy-shots
+run-name: deploy shots ${{ inputs.after || github.event.workflow_run.head_sha }}
+
+on:
+  workflow_run:
+    workflows: [test-and-deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      after:
+        description: 'Commit to show (empty = head of main)'
+        required: false
+      before:
+        description: 'Commit to compare against (empty = the parent of after)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  shoot:
+    # a push that went live; not PR checks, rollbacks or failed ships
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      short: ${{ steps.range.outputs.short }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick the range
+        id: range
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ inputs.after || github.event.workflow_run.head_sha }}
+          BEFORE: ${{ inputs.before }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node tools/deploy-shots/run.mjs range | tee -a "$GITHUB_OUTPUT"
+      - name: Shoot before and after
+        run: node tools/deploy-shots/run.mjs --before ${{ steps.range.outputs.before }} --after ${{ steps.range.outputs.after }} --out "out/${{ steps.range.outputs.short }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-shots
+          path: out/
+          retention-days: 14
+
+  publish:
+    needs: shoot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-shots
+          path: out
+      - name: Add the folder to the pixel-shots branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHORT: ${{ needs.shoot.outputs.short }}
+        run: bash tools/deploy-shots/publish.sh "out/$SHORT" deploy "$SHORT" "Deploy shots for $SHORT (run $GITHUB_RUN_ID)"

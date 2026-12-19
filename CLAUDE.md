@@ -68,6 +68,9 @@ git pull --rebase origin main && npm test && git push origin HEAD:main
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - On HTTP 429 wait 5 s and retry once, else wait a minute.
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
+- After it deploys, run `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after
+  live) and put `/mnt/project-files/deploy-shots/<short-sha>/` in your deploy
+  report: before/after screens, voice diff, NOTE.md for the owner's rating.
 
 ## Who owns what
 Work is split into workstreams by **files**, so builders don't collide.
