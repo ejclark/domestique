@@ -27,7 +27,7 @@ test('F-35: near max, every surface says ease to about 150 W and none shows the 
   const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.match(line(screen, '[Workout panel]'), /Ease to about 150 W/);
   assert.match(line(screen, 'Check:'), /near your max 190: ease to about 150 W$/);
-  assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n158 W ▼ ease to 150 W/);
+  assert.match(main(screen), /▼ ease to 150 W 158 W\nPOWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
   // F-46: the band shows once, small and on hold, never as what to ride
   const rest = screen.replace(/.*Planned 190–210 W, on hold.*/, '');
@@ -61,7 +61,7 @@ test('F-35: the easy number comes from zone 2 of FTP; once there, hold it while 
 
 test('F-35: coached by heart rate, the heart-rate row eases to the power number and power never says follow HR', () => {
   const { screen } = liveScreen({ plan: 'threshold', mode: 'hr', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
-  assert.match(main(screen), /HEART RATE near max: ease off\nnow Z4 Threshold · 0:30 left\n181 bpm ▼ ease to 150 W/);
+  assert.match(main(screen), /▼ ease to 150 W 181 bpm\nHEART RATE near max: ease off\nnow Z4 Threshold · 0:30 left/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: ease to 150 W/);
   assert.doesNotMatch(screen.replace(/.*Planned 168–183 bpm, on hold.*/, ''), /follow HR|168–183|target Z4/);
 });
@@ -82,7 +82,7 @@ test('F-36: power lost with heart rate near max: one easy-spin instruction, no b
 // Key: below target: go harder, 46 W more; the zone you're in and the zone asked for sit under it, labelled.
 test('F-40: under the band, the power row says one plain direction first and the zones second', () => {
   const m = main(liveScreen({ plan: 'vo2', at: 612, persona: 'lagger', profile: 'new' }).screen);
-  assert.match(m, /POWER below target: go harder\nnow Z3 · target Z5 · 2:48 left\n166 W ▲ 46 W more/);
+  assert.match(m, /▲ 46 W more 166 W\nPOWER below target: go harder\nnow Z3 · target Z5 · 2:48 left/);
   // no bare zone tag over a bare "target Z5", the stack a beginner read as an error
   assert.doesNotMatch(m, /POWER Z\d/);
   assert.doesNotMatch(m, /^target Z\d/m);
@@ -96,8 +96,7 @@ test('F-40: under the band, the power row says one plain direction first and the
 // the screen name the same cause and the same fix, never "drop two gears" over a screen saying drink.
 test('F-38: over the band while drifting, the voice and the screen give the same cause and the same fix', () => {
   const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', heart: { driftPct: 36 } });
-  assert.match(main(screen), /HEART RATE above target: ease off/);
-  assert.match(main(screen), /162 bpm ▼ 2 bpm less/);
+  assert.match(main(screen), /▼ 2 bpm less 162 bpm\nHEART RATE above target: ease off/);
   assert.match(main(screen), /Drink: heart rate \+7% at the same power/);
   assert.ok(heard.some((h) => /"Heart rate over 160, up 7 percent at the same power\. Drink, and ease off a little\."/.test(h)), heard.join(' | '));
   assert.doesNotMatch(heard.join(' '), /two gears/);

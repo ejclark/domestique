@@ -49,7 +49,7 @@ test('Q: My heart rate is creeping up 7%: what does that mean? A: up 7% at the s
   assert.match(m, /not a harder effort/i);
   assert.match(m, /some drift/);
   // the zone line on the coached row stays the coached zone, not a second message
-  assert.match(m, /HEART RATE above target: ease off\nnow Z\d/);
+  assert.match(m, /▼ \d+ bpm less \d+ bpm\nHEART RATE above target: ease off\nnow Z\d/);
 });
 
 test('Q: Is my heart rate OK, what do I do? A: over the band, 2 bpm less; power row is a plain word, no second zone (live-08)', () => {

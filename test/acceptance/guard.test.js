@@ -93,7 +93,7 @@ test('F-21: heart rate near max on a threshold block: every surface says ease of
   // F-35: ease off to a number, on every surface, and nothing shows the interval's band
   assert.match(screen, /Check: Heart rate 181, near your max 190: ease to about 150 W/);
   assert.match(screen, /Interval 1 of 3 {3}Ease to about 150 W/);
-  assert.match(main(screen), /POWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left\n\d+ W ▼ ease to 150 W/);
+  assert.match(main(screen), /▼ ease to 150 W \d+ W\nPOWER HR near max: ease off\nnow Z3 · easy Z2 · 0:30 left/);
   assert.match(main(screen), /181 bpm near your max/);
   assert.match(screen, /\[Effort control\] −1% {3}heart rate near max: ease to 150 W/);
   // F-46: the plan's band shows once, small and on hold ("Planned 190–210 W, on hold"), never as what to ride

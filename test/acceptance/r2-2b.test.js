@@ -33,7 +33,7 @@ test('Q (live-07): "I\'m in a rest. Am I resting right?" Voice and screen name t
   for (const n of said.match(/\d+(?= watts)/g) ?? []) assert.equal(n, '110', said);
   assert.match(screen, /Rest {3}Under 110 W/, 'the workout panel says the same target as the voice');
   assert.match(screen, /target 80–110 W/);
-  assert.match(screen, /1\d\d W ▼ \d+ W less/, 'and the live number still shows how far over');
+  assert.match(screen, /▼ \d+ W less 1\d\d W/, 'and the live number still shows how far over');
 });
 
 test('Q: by power, does any spoken correction say a gap instead of a target? (rests ridden hot, and over and under an interval)', () => {
