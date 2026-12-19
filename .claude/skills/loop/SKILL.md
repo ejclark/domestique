@@ -33,9 +33,8 @@ or tapped without looking. A worse or mixed one enters the next lap's queue;
 when a sha answers it, `signal.mjs --resolve s-n --by <sha>`.
 
 ## Real ride debrief (after each ride he does)
-1. Ask three tap-sized questions in one message: how it felt overall (better,
-   worse, same, mixed than last time), the one moment it confused or annoyed
-   him, and anything the coach said that was wrong.
+1. The coordinator asks the three questions in `docs/loop.md`, word for
+   word; a builder never asks them itself.
 2. Log it: `signal.mjs --kind ride --verdict <his> --note "<his moment>"`.
 3. If he sends the ride log (the app's download, or the FIT from Garmin),
    keep it in the project folder only; replay it privately

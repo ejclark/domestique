@@ -58,7 +58,13 @@ reaction is not overruled by riders; it can be questioned only by his own
 later reaction on the bike.
 
 ## Intake from real rides and demos
-- **Real ride** (`loop` skill, ride debrief): three tap-sized questions to the
+The coordinator asks the owner these three after each real ride, in one
+message, word for word, and logs his answer with `signal.mjs --kind ride`:
+1. "How did that ride feel next to your last one: better, worse, about the same, or mixed?"
+2. "Was there one moment it confused or annoyed you? Just the moment is enough."
+3. "Did the coach say anything that was wrong?"
+
+- **Real ride** (`loop` skill, ride debrief): the three questions above to the
   owner, his ride log replayed privately (`tools/replay/run.mjs --log`), each
   miss becomes a finding, and each confusing moment becomes a new scenario in
   the private held-out bank. Every real ride grows the unseen test set.
