@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bf0c3d4",
+    "at": "2026-12-19T23:11:25.411Z",
+    "run": "50552050183",
+    "note": "Arms r5: exact lighter loads, outer bends, set-down labels; Log two sparks from the arms r5 pass. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "ecd0c4e",
     "at": "2026-12-19T23:00:54.936Z",
     "run": "50551049949",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T22:29:28.059Z",
     "run": "50547987335",
     "note": "Log strength round 4 (0.43, persona wording changed) and three sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "1ff2ea1",
-    "at": "2026-12-19T22:29:11.094Z",
-    "run": "50547939105",
-    "note": "Round 4 engine: clearer EZ-bar loads, lighter presses, no anchor needed. Look at screens: stopped, strength."
   }
 ]

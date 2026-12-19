@@ -1,26 +1,22 @@
 {
-  "before": "7b8902ac236086107a2df69f11a791774515406b",
-  "after": "1ff2ea1b09a0af0e6b06c05b73edaecc0ca26ee6",
-  "paths": 10,
+  "before": "ecd0c4eafe1c345ddf65294470b467e55c3bdc86",
+  "after": "bf0c3d47939875742278abf526ad7d8a63c870a5",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-moves.md",
-      "test/acceptance/strength.test.js",
-      "test/strength/page.test.js",
-      "test/strength/planner.test.js",
-      "test/strength/program.test.js",
-      "test/strength/words.test.js"
+      "metrics/findings.jsonl",
+      "test/strength/moves-arms.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 14985,
-    "total": 15130
+    "screens": 26270,
+    "total": 26356
   },
   "skipped": [],
   "screens": [
@@ -54,16 +50,11 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": true,
-      "changed": 599,
-      "strong": 317,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 891,
-        "y0": 1315,
-        "x1": 926,
-        "y1": 1343
-      }
+      "box": null
     },
     {
       "screen": "summary",
@@ -86,20 +77,39 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 1988,
-      "strong": 1009,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 802,
-        "y0": 1081,
-        "x1": 992,
-        "y1": 1112
-      }
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "kept": [
-    "stopped-day:changed",
-    "strength-day:changed"
-  ]
+  "kept": []
 }
