@@ -180,12 +180,14 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const power = zoneSeconds(watts, ftp, POWER_ZONES);
   const heart = zoneSeconds(hrs, maxHr, HR_ZONES);
   const best = Object.fromEntries(BEST_WINDOWS.map((sec) => [sec, meanMax(watts, sec)]));
-  const steady = steadyRide({ power, heart, movingMs, driftPct });
+  const efforts = findEfforts(ridden, ftp);
+  // drift compares halves of a steady effort; a ride with two or more hard efforts isn't one
+  const steady = efforts.length >= 2 ? null : steadyRide({ power, heart, movingMs, driftPct });
   if (steady) steady.prev = [...steadyBefore].reverse().find((r) => r.zone === steady.zone) ?? null;
   const byHr = Number.isFinite(tss) ? null : hrLoad(hrs, lthr);
   return {
     trained: trainedLine(power),
-    efforts: free ? findEfforts(ridden, ftp) : [],
+    efforts: free ? efforts : [],
     trust: trustLines({ samples: ridden, np, movingMs, ftp, lthr, speedEst }),
     laps,
     hrLoad: byHr,

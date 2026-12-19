@@ -259,3 +259,15 @@ test('Q: A short dip or one-second spike does not split or invent an effort, and
   add(60, 120);
   assert.deepEqual(findEfforts(secs, 200).map((e) => e.sec), [208, 60, 60]);
 });
+
+test('Q: My free ride had six hard efforts. Does the summary still treat it as a steady ride for drift?', async () => {
+  const { freeRide } = await import('../src/sample-rides.js');
+  const { RideStats } = await import('../src/metrics.js');
+  const samples = freeRide(0);
+  const st = new RideStats();
+  for (const x of samples) st.add(x);
+  const snap = st.snapshot();
+  const s = rideSummary({ samples, np: snap.np, movingMs: snap.movingMs, ftp: 200, maxHr: 190, driftPct: snap.driftPct, free: true });
+  assert.equal(s.steady, null);
+  assert.doesNotMatch(summaryHtml(s), /against your power from the first half to the second/);
+});
