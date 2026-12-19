@@ -51,7 +51,7 @@ export default {
   short: 'Bench press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad and seat flat. Sit, dumbbells on thighs. Lie back as your knees push them up. First set at 5 lb to practice.',
+  setup: 'Back pad and seat flat. Sit, dumbbells on thighs. Lie back as your knees push them up.',
   depth: 'dumbbells beside your mid-chest, a light stretch',
   up: 'press to straight arms over your shoulders. Stop while you could still do 2-3 more good reps.',
   finish: 'Lower them to your chest, hold them tight, knees up, rock up to sitting; they land on your thighs. Never drop them out to the sides.',

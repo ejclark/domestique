@@ -64,7 +64,7 @@ export function strengthScreens() {
   // a full Day A, bench already at the heaviest dumbbell: the split squat goes up, the bench hits the ceiling
   const lifts = { 'db-bench': { weight: 52.5, reps: 12, guess: false } };
   const w = resolveDay('f3a', { kit, lifts });
-  const plan = { 'rfe-split-squat': [12, 12, 12], row: [12, 12, 10], 'db-bench': [12, 12, 12], 'ez-rdl': [11, 10, 10], 'leg-extension': [15, 15, 15], 'ez-curl': [12, 12, 12], 'lateral-raise': [16, 15], 'band-pull-apart': [20, 20] };
+  const plan = { 'split-squat': [12, 12, 12], row: [12, 12, 10], 'db-bench': [12, 12, 12], rdl: [11, 10, 10], 'leg-extension': [15, 15, 15], 'ez-curl': [12, 12, 12], 'lateral-raise': [16, 15], 'band-pull-apart': [20, 20] };
   const s = new Session(buildSteps(w, { kit, superset: true }));
   let t = 0;
   s.start(t);

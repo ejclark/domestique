@@ -23,7 +23,7 @@ const liftLines = (screen) => today(screen).split('\n').filter((l) => /^ {2}\d[A
 test('the first screen is today: header, two compact rows, the first lift\'s pictures with its numbers, Start, then the rest', () => {
   const p = screens.pick;
   const at = (re) => { const m = p.match(re); assert.ok(m, `pick shows ${re}`); return m.index; };
-  const order = [/^# Today · Day A · about 36 min$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Rear-foot-elevated split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^\[Big button\] Start Day A$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
+  const order = [/^# Today · Day A · about 36 min$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^\[Big button\] Start Day A$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 8, 'Start is within the first screen');
   assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
@@ -33,14 +33,14 @@ test('the first screen is today: header, two compact rows, the first lift\'s pic
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
   has('pick', /^# Today · Day A · about 36 min$/m, /^Split squat, bench, row · 22 sets · supersets$/m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
-  has('pick', /1A Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
+  has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
   has('pick', /2A Dumbbell bench press: 3 × 8-12 \(aim 10\) · 20 lb each hand/);
   assert.equal(liftLines('pick').length, 8, 'eight lifts listed');
 });
 
 test('Q2 / P-37 "How heavy on split squats?" 10 lb each hand; said once that weights are guesses, with the rule for after set 1', () => {
-  has('pick', /1A Rear-foot-elevated split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
+  has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /How heavy: weights are starting guesses\. After set 1: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\. A step is the next dumbbell setting, or a pair of 2\.5s \(\+5 lb\) on a bar\. The program's own rule, not from a study\./);
   assert.equal(screens.pick.match(/starting guess/gi).length, 1, 'the guess is said once, not on every line');
   has('pick', /How hard: big lifts stop with 1 to 3 reps left/);
@@ -48,13 +48,13 @@ test('Q2 / P-37 "How heavy on split squats?" 10 lb each hand; said once that wei
 });
 
 test('Q3 / P-39 "How do I put 85 on the EZ bar?" Which plates on each side, and the bar\'s own weight as an estimate', () => {
-  has('pick', /2B EZ-bar Romanian deadlift: 3 × 8-12 \(aim 10\) · 50 lb total on the EZ bar: bar \(about 20 lb, an estimate\) \+ a 10 and a 5 on each side/);
+  has('pick', /3B EZ-bar curl: 3 × 10-12 \(aim 11\) · 30 lb total on the EZ bar: bar \(about 20 lb, an estimate\) \+ a 5 on each side/);
   has('pick', /3A Leg extension \(bench attachment\): 3 × 12-15 \(aim 14\) · 10 lb of plates: a 5 on each peg/);
 });
 
 test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts, says what it skips, and the switch and plan show the same minutes', () => {
   has('pick-short', /\[Switch on\] Short day: about 20 min, main lifts only/, /# Today · Day B · about 20 min/, /12 sets/);
-  has('pick-short', /skipped Goblet squat, Seated dumbbell shoulder press, EZ-bar skull crusher, Rear-delt fly \(light dumbbells\)/, /They come back next time/);
+  has('pick-short', /skipped Goblet squat, Seated dumbbell shoulder press, Dumbbell kickback, Rear-delt fly \(light dumbbells\)/, /They come back next time/);
   assert.equal(liftLines('pick-short').length, 4);
   const base = { days: 3, phase: 'build', kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: BATCH_NOW, now: BATCH_NOW };
   for (const superset of [true, false]) {
@@ -73,7 +73,7 @@ test('Q5 "My 52.5s are too easy for presses, now what?" The summary names the ne
 
 test('Q6 "When do I go up in weight, and by how much?" Top of the range at the planned effort; the next real setting', () => {
   has('pick', /when every set reaches the top of the range at that effort, use the next weight \(dumbbells go up 2\.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2\.5s, \+5 lb\)/, /Otherwise keep the weight and get one more rep/);
-  has('summary', /Rear-foot-elevated split squat.*Up next time: 10 lb each hand → 12.5 lb each hand, aim for 8 reps/);
+  has('summary', /Split squat.*Up next time: 10 lb each hand → 12.5 lb each hand, aim for 8 reps/);
 });
 
 test('Q7 "Which days this week? What if I can do 4?" Suggested days, and a setting for 2, 3 or 4 days', () => {
@@ -107,7 +107,7 @@ test('Q10 "Did Day A Monday without the coach. What now?" It marks Day A done an
 });
 
 test('Q11 "What exactly do I do right now?" (coach) The lift, reps each side x weight, how close to failure, one Done button', () => {
-  has('set', /HUGE: Rear-foot-elevated split squat/, /10 reps each side × 10 lb each hand/, /Giant button.*Done/);
+  has('set', /HUGE: Split squat/, /10 reps each side × 10 lb each hand/, /Giant button.*Done/);
 });
 
 test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each set starts', () => {
@@ -116,16 +116,16 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
-  has('tech', /^# Rear-foot-elevated split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · 4 Step down · ✕ Front heel lifts/);
-  has('tech', /1\. Set up: Dumbbells in hand first\. Pad flat \(0°\)\. Stand a long stride in front, back to the bench\. Reach one foot back, laces down\./);
+  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · /);
+  has('tech', /1\. Set up: .*long step forward.*a dumbbell at each side\./);
 });
 
 test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {
-  has('tech', /Don't: front heel lifts: Fix: heel down, longer stride\./);
+  has('tech', /Don't: chest folds forward: Fix: chest tall/);
 });
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {
-  has('rest', /HUGE countdown: 0:48/, /Next: Rear-foot-elevated split squat, set 2 of 3: 10 reps each side × 10 lb each hand/);
+  has('rest', /HUGE countdown: 0:48/, /Next: Split squat, set 2 of 3: 10 reps each side × 10 lb each hand/);
   has('rest', /Reps left in the tank\? \[0\] \[1\] \[2\] \[3\] \[4\+\]/);
 });
 

@@ -10,14 +10,14 @@ const dayA = resolveDay('f3a', { kit });
 
 test('straight sets: every set of a lift, then the next, 90 s rests, none after the last', () => {
   const steps = buildSteps(dayA, { kit, warmup: false });
-  assert.deepEqual(order(steps).slice(0, 4), ['rfe-split-squat1', 'rfe-split-squat2', 'rfe-split-squat3', 'row1']);
+  assert.deepEqual(order(steps).slice(0, 4), ['split-squat1', 'split-squat2', 'split-squat3', 'row1']);
   assert.ok(steps.slice(0, -1).every((s) => s.restSec === 90));
   assert.equal(steps.at(-1).restSec, 0);
 });
 
 test('supersets alternate the pair: A1 B1 A2 B2 A3 B3, a 15 s move after A, 75 s shared rest after B', () => {
   const steps = buildSteps(dayA, { kit, warmup: false, superset: true });
-  assert.deepEqual(order(steps).slice(0, 6), ['rfe-split-squat1', 'row1', 'rfe-split-squat2', 'row2', 'rfe-split-squat3', 'row3']);
+  assert.deepEqual(order(steps).slice(0, 6), ['split-squat1', 'row1', 'split-squat2', 'row2', 'split-squat3', 'row3']);
   assert.equal(steps[0].restSec, TIMING.MOVE);
   assert.equal(steps[0].pair, 'A');
   assert.equal(steps[1].restSec, TIMING.ROUND_REST);
@@ -28,7 +28,7 @@ test('supersets alternate the pair: A1 B1 A2 B2 A3 B3, a 15 s move after A, 75 s
 test('a pair with unequal sets finishes the longer one with full rests', () => {
   const w = { items: [{ ...dayA.items[0], sets: 3 }, { ...dayA.items[1], sets: 2 }] };
   const steps = buildSteps(w, { kit, warmup: false, superset: true });
-  assert.deepEqual(order(steps), ['rfe-split-squat1', 'row1', 'rfe-split-squat2', 'row2', 'rfe-split-squat3']);
+  assert.deepEqual(order(steps), ['split-squat1', 'row1', 'split-squat2', 'row2', 'split-squat3']);
   assert.equal(steps[2].restSec, TIMING.MOVE);
   assert.equal(steps.at(-1).restSec, 0);
 });

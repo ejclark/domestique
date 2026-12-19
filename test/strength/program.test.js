@@ -37,9 +37,10 @@ test('with no kit at all, every program day still resolves to lifts that need no
   for (const n of [2, 3, 4]) for (const id of SPLITS[n].days) for (const it of resolveDay(id, { kit: none }).items) assert.equal(EXERCISES[it.ex].kit.length, 0, `${id} ${it.ex}`);
 });
 
-test('legs get real load despite the 52.5 lb cap: split squats, EZ-bar hinge and hip thrust, leg extension, single-leg work', () => {
+test('legs start on the easier versions (owner, Dec 19), each with its harder lift next on the ladder', () => {
   const lifts = new Set(week(3).flatMap((w) => w.items.map((it) => it.ex)));
-  for (const ex of ['rfe-split-squat', 'ez-rdl', 'ez-hip-thrust', 'leg-extension', 'sl-rdl', 'reverse-lunge']) assert.ok(lifts.has(ex), ex);
+  for (const ex of ['split-squat', 'rdl', 'db-hip-thrust', 'leg-extension', 'sl-rdl', 'reverse-lunge']) assert.ok(lifts.has(ex), ex);
+  for (const [easy, hard] of [['split-squat', 'rfe-split-squat'], ['rdl', 'ez-rdl'], ['db-hip-thrust', 'ez-hip-thrust'], ['kickback', 'skull-crusher']]) assert.equal(EXERCISES[easy].harder, hard, easy);
 });
 
 test('3 days: every major muscle gets about 10 hard sets a week (8 to 22), counting indirect sets as half', () => {
@@ -175,15 +176,15 @@ test('with a preacher pad, other block-2 swaps keep their own starting guess', (
 
 /** The program as the owner reads it (strength-program.md): lift sets x range @ starting guess (beginner-light since Dec 19). */
 const PROGRAM = {
-  f3a: 'rfe-split-squat 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | ez-rdl 3x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 2x12-20 @5 | band-pull-apart 2x15-20 @1',
-  f3b: 'ez-hip-thrust 3x8-12 @40 | cs-row 3x8-12 @20 | incline-press 3x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | skull-crusher 2x10-15 @20 | face-pull 2x15-20 @1',
+  f3a: 'split-squat 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 2x12-20 @5 | band-pull-apart 2x15-20 @1',
+  f3b: 'db-hip-thrust 3x8-12 @25 | cs-row 3x8-12 @20 | incline-press 3x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | kickback 2x10-15 @5 | face-pull 2x15-20 @1',
   f3c: 'reverse-lunge 3x8-12 @15 | row 3x8-12 @20 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
-  f2a: 'rfe-split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | ez-rdl 4x8-12 @50 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
-  f2b: 'ez-hip-thrust 4x8-12 @40 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
-  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | skull-crusher 3x10-15 @20 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
-  l4a: 'rfe-split-squat 3x8-12 @10 | leg-curl 3x10-15 @10 | ez-rdl 3x8-12 @50 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @40',
+  f2a: 'split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | rdl 4x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
+  f2b: 'db-hip-thrust 4x8-12 @25 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @10 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
+  u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | kickback 3x10-15 @5 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
+  l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @10 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @40',
   u4b: 'incline-press 4x8-12 @15 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | face-pull 3x15-20 @1 | hammer-curl 3x10-12 @12.5 | triceps 3x10-15 @8',
-  l4b: 'reverse-lunge 3x8-12 @15 | leg-curl 3x10-15 @10 | ez-hip-thrust 3x8-12 @40 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',
+  l4b: 'reverse-lunge 3x8-12 @15 | leg-curl 3x10-15 @10 | db-hip-thrust 3x8-12 @25 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',
 };
 
 test('the program table matches the owner\'s one-page program, and target reps start mid-range', () => {

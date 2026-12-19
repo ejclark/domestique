@@ -55,7 +55,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'First set with the empty bar to practice. Brace, knees soft. Stop while you could still do 2-3 more good reps.',
+      say: 'Brace, knees soft. Stop while you could still do 2-3 more good reps.',
       cues: [{ word: 'Knees soft,\nthey stay', part: 'knee', at: [128, 128] }, { word: 'Bar on\nyour legs', part: 'hands', at: [128, 60] }],
       arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n2 s', at: [30, 66] }],
     },

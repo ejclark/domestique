@@ -137,7 +137,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.match(m.cards.start.say, /elbows about 45° from your sides/);
     assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
-    assert.match(m.setup, /First set at 5 lb to practice\./, `${id}: one light practice set, then the start weight (r6)`);
+    assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
     assert.match(m.finish, /hold them tight, knees up, rock up to sitting/, `${id}: how to roll up holding two dumbbells (r5)`);
     // r5: the dumbbell on the knee is drawn in front (not hidden behind the thigh or forearm), halo and all
@@ -159,7 +159,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
 
 test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Kick one up, then the other\. First set at 5 lb to practice\./);
+  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Kick one up, then the other\.$/);
   assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
   // r5: the kick is one full-size picture: the near knee up, its dumbbell standing on it, drawn over the body
   assert.ok(!m.cards.setup.frames && m.cards.setup.title === 'Get in');

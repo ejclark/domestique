@@ -61,7 +61,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'First set: no dumbbell, fingertips on a wall. Weight on the standing heel. Stop with 2-3 good reps left.',
+      say: 'Wobbly? Fingertips on a wall. Weight on the standing heel. Stop with 2-3 good reps left.',
       cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 152] }, { word: 'Standing\nknee soft', part: 'knee', at: [128, 110] }],
       arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n2 s', at: [30, 62] }],
     },

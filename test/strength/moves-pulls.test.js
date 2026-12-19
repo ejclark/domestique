@@ -171,7 +171,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
   assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
-  assert.match(m.cards.start.say, /^First set: no dumbbell, fingertips on a wall/);
+  assert.match(m.cards.start.say, /^Wobbly\? Fingertips on a wall/);
 });
 
 test('push-up: one straight line head to heels at the top and bottom, hands under the shoulders, hips sag only on the Don\'t card', () => {
@@ -304,7 +304,7 @@ test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, kn
   const rdl = MOVES['ez-rdl'];
   assert.ok(scene(rdl, 'bottom').some((p) => p.k === 'text' && p.s === 'at hip height'), 'ez-rdl bottom: the phone side-check');
   assert.match(rdl.depth, /^most people stop around the knee/);
-  assert.match(rdl.cards.start.say, /^First set with the empty bar to practice/);
+  assert.doesNotMatch(rdl.cards.start.say, /practice/i);
   assert.ok(scene(rdl, 'setup').some((p) => p.k === 'text' && p.s === 'outer bends'), 'ez-rdl: hands on the outer bends');
   assert.ok(!/3 s/.test(MOVES['ez-rdl'].cards.start.say));
 });

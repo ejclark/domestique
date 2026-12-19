@@ -34,16 +34,16 @@ export const EXERCISES = Object.fromEntries([
   // legs
   X('rfe-split-squat', 'Rear-foot-elevated split squat', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat', harder: 'rfe-1half', start: 15 }),
   X('rfe-1half', 'Rear-foot-elevated split squat, 1½ reps', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat' }),
-  X('split-squat', 'Split squat', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', start: 15 }),
+  X('split-squat', 'Split squat', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', harder: 'rfe-split-squat', start: 10 }),
   X('goblet-squat', 'Goblet squat', ['dumbbells'], 'one', 'compound', ['quads', 'glutes'], { alt: 'bodyweight-squat', harder: 'rfe-split-squat', start: 25 }),
   X('reverse-lunge', 'Reverse lunge', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', harder: 'rfe-split-squat' }),
   X('leg-extension', 'Leg extension (bench attachment)', ['legext'], 'plates', 'isolation', ['quads'], { alt: 'split-squat' }),
   X('leg-curl', 'Lying leg curl (bench attachment)', ['legcurl'], 'plates', 'isolation', ['hamstrings'], { alt: 'rdl' }),
   X('ez-rdl', 'EZ-bar Romanian deadlift', ['ezbar'], 'ez', 'compound', ['hamstrings', 'glutes'], { alt: 'rdl' }),
-  X('rdl', 'Dumbbell Romanian deadlift', ['dumbbells'], 'each', 'compound', ['hamstrings', 'glutes'], { alt: 'glute-bridge', harder: 'ez-rdl', start: 35 }),
+  X('rdl', 'Dumbbell Romanian deadlift', ['dumbbells'], 'each', 'compound', ['hamstrings', 'glutes'], { alt: 'glute-bridge', harder: 'ez-rdl', start: 15 }),
   X('sl-rdl', 'Single-leg Romanian deadlift', ['dumbbells'], 'one', 'compound', ['hamstrings', 'glutes'], { side: true, alt: 'glute-bridge', harder: 'ez-rdl', start: 15 }),
   X('ez-hip-thrust', 'EZ-bar hip thrust (back on the bench)', ['ezbar', 'bench'], 'ez', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'db-hip-thrust' }),
-  X('db-hip-thrust', 'Dumbbell hip thrust (back on the bench)', ['dumbbells', 'bench'], 'one', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'glute-bridge', harder: 'ez-hip-thrust', start: 50 }),
+  X('db-hip-thrust', 'Dumbbell hip thrust (back on the bench)', ['dumbbells', 'bench'], 'one', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'glute-bridge', harder: 'ez-hip-thrust', start: 25 }),
   X('calf-raise', 'Single-leg calf raise', ['dumbbells'], 'one', 'isolation', ['calves'], { side: true, alt: 'calf-raise-bw' }),
   // push
   X('db-bench', 'Dumbbell bench press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
@@ -58,7 +58,7 @@ export const EXERCISES = Object.fromEntries([
   X('skull-crusher', 'EZ-bar skull crusher', ['ezbar', 'bench'], 'ez', 'isolation', ['triceps'], { alt: 'triceps' }),
   X('triceps', 'Overhead dumbbell triceps extension', ['dumbbells'], 'one', 'isolation', ['triceps'], { alt: 'push-up', start: 8 }),
   X('close-press', 'Close-grip dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['triceps'], { also: ['chest'], alt: 'triceps', start: 35 }),
-  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'each', 'isolation', ['triceps'], { alt: 'triceps', start: 8 }),
+  X('kickback', 'Dumbbell kickback', ['dumbbells'], 'each', 'isolation', ['triceps'], { alt: 'triceps', harder: 'skull-crusher', start: 5 }),
   // pull
   X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', harder: 'ez-row', start: 30 }),
   X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row', harder: 'ez-row' }),

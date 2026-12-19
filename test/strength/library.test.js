@@ -55,7 +55,7 @@ test('every exercise names real alts and harder lifts', () => {
 
 test('no EZ bar: the EZ lifts swap to dumbbell versions at a guessed weight', () => {
   const w = fitKit({ items: [{ ex: 'ez-rdl', sets: 3, low: 8, high: 12, reps: 10, weight: 85 }, { ex: 'ez-curl', sets: 3, low: 10, high: 12, reps: 11, weight: 45 }] }, { ...kit, ezbar: false });
-  assert.deepEqual(w.items.map((it) => [it.ex, it.weight, it.guess, it.swappedFrom]), [['rdl', 35, true, 'ez-rdl'], ['curl', 20, true, 'ez-curl']]);
+  assert.deepEqual(w.items.map((it) => [it.ex, it.weight, it.guess, it.swappedFrom]), [['rdl', 15, true, 'ez-rdl'], ['curl', 20, true, 'ez-curl']]);
 });
 
 test('no bench: bench press becomes a floor press, split squat a plain split squat, weight kept', () => {
@@ -78,7 +78,7 @@ test('starting guesses for loads with no weight to carry over', () => {
   assert.equal(startFor(E['face-pull'], kit, E.row, 40), 1);
   assert.equal(startFor(E['ez-row'], kit, E['band-row'], 2), 40, 'from a band: the bar plus a 10 a side');
   assert.equal(startFor(E['ez-row'], kit, E['ez-curl'], 45), 45, 'bar to bar keeps the weight');
-  assert.equal(startFor(E.rdl, kit, E['leg-curl'], 20), 35, 'from attachment plates: the lift\'s own start');
+  assert.equal(startFor(E.rdl, kit, E['leg-curl'], 20), 15, 'from attachment plates: the lift\'s own start');
 });
 
 test('a slot\'s own swap is used only when the kit lacks the lift', () => {

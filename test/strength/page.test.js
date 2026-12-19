@@ -82,7 +82,7 @@ test('the program screen: Day A today, header with minutes, first lift then Star
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets · supersets');
   assert.match(text('lead-group'), /1\. Superset \(alternate 1A and 1B\) · rest 15 s between, 75 s after each pair/);
   assert.equal($('lead').childElementCount, 1, 'one big card before Start');
-  assert.match(text('lead'), /Rear-foot-elevated split squat3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
+  assert.match(text('lead'), /Split squat3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: big lifts stop with 1 to 3 reps left/);
@@ -125,16 +125,17 @@ test('the short-day switch and the plan show the same minutes', () => {
 });
 
 test('tapping a lift opens its technique sheet: five cards in order, then the steps in words; Close comes back', () => {
-  const squat = $('lead').all().find((e) => e.dataset.lift === 'rfe-split-squat');
+  const squat = $('lead').all().find((e) => e.dataset.lift === 'split-squat');
   squat.click();
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
-  assert.equal(text('tech-title'), 'Rear-foot-elevated split squat');
-  // round 4: the way out (step the back foot down, then switch) is its own Finish card before the Don't
-  assert.deepEqual($('tech-cards').children.map((c) => c.dataset.card), ['setup', 'start', 'bottom', 'up', 'finish', 'mistake']);
-  assert.deepEqual($('tech-cards').children.map((c) => c.tagName), ['DIV', 'BUTTON', 'BUTTON', 'BUTTON', 'DIV', 'DIV'], 'Start, Bottom and Up play on tap');
-  assert.match($('tech-cards').children[5].innerHTML, /Front heel lifts/);
-  assert.match(text('tech-steps'), /Set up.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't: front heel lifts Fix: heel down, longer stride\./s);
+  assert.equal(text('tech-title'), 'Split squat');
+  // the plan's first lift is the easier split squat (owner, Dec 19): its cards in order, rep cards play on tap
+  const cards = $('tech-cards').children.map((c) => c.dataset.card);
+  assert.deepEqual([cards[0], cards[1], cards.at(-1)], ['setup', 'start', 'mistake']);
+  assert.ok(['start', 'bottom', 'up'].every((c) => cards.includes(c)));
+  assert.equal($('tech-cards').children.find((c) => c.dataset.card === 'bottom').tagName, 'BUTTON', 'rep cards play on tap');
+  assert.match(text('tech-steps'), /Set up.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't:/s);
   $('tech-close').click();
   assert.equal($('tech').hidden, true);
   assert.equal($('pick').hidden, false);
@@ -181,7 +182,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
 test('a real workout: Done starts the rest, one tap logs reps in reserve, weight − moves to the real setting below', () => {
   $('start').click();
   advance(2000);
-  assert.equal(text('exercise'), 'Rear-foot-elevated split squat');
+  assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('label'), 'Warm-up 1 of 2');
   assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
   assert.match($('demo-fig').innerHTML, /<svg /);
@@ -199,7 +200,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:15');
   assert.equal($('ask').hidden, false);
-  assert.match(text('logged'), /Logged Rear-foot-elevated split squat: 10 reps × 10 lb each hand/);
+  assert.match(text('logged'), /Logged Split squat: 10 reps × 10 lb each hand/);
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
   assert.match(text('logged'), /11 reps × 8 lb each hand/);
@@ -216,7 +217,7 @@ test('Finish saves the session by day, moves the logged lift on, and Day B is ne
   const saved = JSON.parse(storage.get(KEY));
   assert.equal(saved.sessions.length, 1);
   assert.equal(saved.sessions[0].dayId, 'f3a');
-  assert.deepEqual(saved.lifts['rfe-split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
+  assert.deepEqual(saved.lifts['split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this phone/);
   $('again').click();
   assert.match(text('today-title'), /^Today · Day B/);

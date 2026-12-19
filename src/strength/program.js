@@ -23,22 +23,25 @@ import { estimates } from './planner.js';
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
 
 /**
+ * Lifts start at the easier version where a beginner learns faster alone
+ * (split squat with both feet down, dumbbell RDL and hip thrust, kickbacks);
+ * each one's `harder` lift comes next on the ceiling ladder (owner, Dec 19).
  * Starting weights are first-session guesses for someone still learning the
  * lifts (the coach's round 3 review, Dec 19): light enough to learn the
  * pattern with 2-3 reps in the tank; the adjust rule climbs from set 1.
  */
 export const DAYS = {
   f3a: { id: 'f3a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 3, 8, 12, 10), S('row', 3, 8, 12, 20),
-    S('db-bench', 3, 8, 12, 20), S('ez-rdl', 3, 8, 12, 50),
+    S('split-squat', 3, 8, 12, 10), S('row', 3, 8, 12, 20),
+    S('db-bench', 3, 8, 12, 20), S('rdl', 3, 8, 12, 15),
     S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
     S('lateral-raise', 2, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
   ] },
   f3b: { id: 'f3b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
-    S('ez-hip-thrust', 3, 8, 12, 40), S('cs-row', 3, 8, 12, 20),
+    S('db-hip-thrust', 3, 8, 12, 25), S('cs-row', 3, 8, 12, 20),
     S('incline-press', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
-    S('skull-crusher', 2, 10, 15, 20), S('face-pull', 2, 15, 20, 1),
+    S('kickback', 2, 10, 15, 5), S('face-pull', 2, 15, 20, 1),
   ] },
   f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, row, bench, arms', items: [
     S('reverse-lunge', 3, 8, 12, 15), S('row', 3, 8, 12, 20),
@@ -47,13 +50,13 @@ export const DAYS = {
     S('lateral-raise', 3, 12, 20, 5), S('triceps', 2, 10, 15, 8),
   ] },
   f2a: { id: 'f2a', name: 'Day A', focus: 'Split squat, bench, row', items: [
-    S('rfe-split-squat', 4, 8, 12, 10), S('row', 4, 8, 12, 20),
-    S('db-bench', 4, 8, 12, 20), S('ez-rdl', 4, 8, 12, 50),
+    S('split-squat', 4, 8, 12, 10), S('row', 4, 8, 12, 20),
+    S('db-bench', 4, 8, 12, 20), S('rdl', 4, 8, 12, 15),
     S('leg-extension', 3, 12, 15, 10), S('ez-curl', 3, 10, 12, 30),
     S('lateral-raise', 3, 12, 20, 5), S('triceps', 3, 10, 15, 8),
   ] },
   f2b: { id: 'f2b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
-    S('ez-hip-thrust', 4, 8, 12, 40), S('cs-row', 4, 8, 12, 20),
+    S('db-hip-thrust', 4, 8, 12, 25), S('cs-row', 4, 8, 12, 20),
     S('incline-press', 4, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
@@ -61,12 +64,12 @@ export const DAYS = {
   u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, rows, arms', items: [
     S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
     S('seated-ohp', 3, 8, 12, 15), S('ez-row', 3, 8, 12, 50),
-    S('ez-curl', 3, 10, 12, 30), S('skull-crusher', 3, 10, 15, 20),
+    S('ez-curl', 3, 10, 12, 30), S('kickback', 3, 10, 15, 5),
     S('lateral-raise', 3, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
   ] },
   l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, Romanian deadlift', items: [
-    S('rfe-split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 10, { alt: 'sl-rdl' }),
-    S('ez-rdl', 3, 8, 12, 50), S('leg-extension', 3, 12, 15, 10),
+    S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 10, { alt: 'sl-rdl' }),
+    S('rdl', 3, 8, 12, 15), S('leg-extension', 3, 12, 15, 10),
     S('calf-raise', 3, 10, 15, 40),
   ] },
   u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, raises, arms', items: [
@@ -76,7 +79,7 @@ export const DAYS = {
   ] },
   l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
     S('reverse-lunge', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
-    S('ez-hip-thrust', 3, 8, 12, 40), S('leg-extension', 3, 12, 15, 10),
+    S('db-hip-thrust', 3, 8, 12, 25), S('leg-extension', 3, 12, 15, 10),
     S('sl-rdl', 2, 10, 12, 15), S('calf-raise', 3, 10, 15, 40),
   ] },
 };
