@@ -43,11 +43,11 @@ What gets easier, what gets harder, what to watch.
 | [0004](0004-garmin-via-intervals-icu.md) | Garmin as source of truth, reached via intervals.icu | accepted |
 | [0005](0005-blind-measurement.md) | Measurement: frozen tasks, blind riders, separate key judge | accepted |
 | [0006](0006-workstreams-own-files.md) | Parallel workstreams own files; full tests after every rebase | accepted |
-| [0007](0007-shared-base-product-lines.md) | Shared base plus product lines | proposed |
+| [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
 | [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
 | [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | accepted |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
 | [0012](0012-start-screen-first-question.md) | The start screen asks one question first, then the setup on one screen | accepted |
 | [0013](0013-technique-pictures.md) | Lift technique pictures: one engine, one file per lift, picture first | accepted |
-| [0014](0014-pwa-or-native-shell.md) | Stay a web app now; a thin native shell (Capacitor) only when evidence asks | proposed |
+| [0014](0014-pwa-or-native-shell.md) | Stay a web app now (it covers the owner's Pixel 6); a thin native shell only when evidence asks | proposed |

@@ -1,7 +1,9 @@
 # Domestique: start here
 
-Domestique is a live voice ride coach for cycling: a phone web app (static
-site, no build, no dependencies) that reads Bluetooth power, heart rate and
+Domestique is one training app (ADR 0007: Ride coach and Recovery, then
+Strength, then Fuel), led by a live voice ride coach: a phone web app (static
+site, no build, no dependencies; the owner's phone is a Pixel 6 in Chrome,
+ADR 0014) that reads Bluetooth power, heart rate and
 cadence, coaches by voice and haptics, and tells the after-ride story. The
 owner (Eric) rides a Peloton and Garmin; a real ride is the next milestone.
 `main` deploys to GitHub Pages on every green push
