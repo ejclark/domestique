@@ -1,5 +1,11 @@
 [
   {
+    "sha": "248ba0e",
+    "at": "2026-12-19T18:05:45.797Z",
+    "run": "50521106939",
+    "note": "Say \"Ease under\" when a rest rides just over its ceiling. Look at screens: stopped; voice: 41 spoken lines differ in 4 rides (voice-diff.md)."
+  },
+  {
     "sha": "ae29dcb",
     "at": "2026-12-19T18:05:43.402Z",
     "run": "50521183619",
@@ -22,12 +28,6 @@
     "at": "2026-12-19T18:04:09.913Z",
     "run": "50520995226",
     "note": "Give zones, metrics and status one colour job each. Look at screens: focus, focus (night), rest, rest (night)."
-  },
-  {
-    "sha": "248ba0e",
-    "at": "2026-12-19T18:02:26.700Z",
-    "run": "50520782273",
-    "note": "Say \"Ease under\" when a rest rides just over its ceiling. Look at screens: settings; voice: 41 spoken lines differ in 4 rides (voice-diff.md)."
   },
   {
     "sha": "ecd175d",
