@@ -1,19 +1,25 @@
 {
-  "before": "826e4f797c54f48be9002a8724aae3274c0d27b2",
-  "after": "8dc9253aa1b996378b64e3d683972e9813393a7a",
-  "paths": 4,
+  "before": "2b82fb200067621f1d8cbeab4730ab9c08bd3798",
+  "after": "b8d5deb2eaaf4e0c5849a63afdb786f98be7e49d",
+  "paths": 6,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
-    "other": []
+    "other": [
+      "docs/strength.md",
+      "test/acceptance/strength.test.js",
+      "test/strength/page.test.js",
+      "test/strength/planner.test.js",
+      "test/strength/program.test.js"
+    ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 19646,
-    "total": 19764
+    "screens": 15265,
+    "total": 15381
   },
   "skipped": [],
   "screens": [
@@ -47,11 +53,16 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 599,
+      "strong": 317,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 891,
+        "y0": 1315,
+        "x1": 926,
+        "y1": 1343
+      }
     },
     {
       "screen": "summary",
@@ -74,12 +85,20 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 4166,
+      "strong": 3192,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 780,
+        "y0": 1081,
+        "x1": 997,
+        "y1": 1113
+      }
     }
   ],
-  "kept": []
+  "kept": [
+    "stopped-day:changed",
+    "strength-day:changed"
+  ]
 }

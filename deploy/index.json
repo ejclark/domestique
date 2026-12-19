@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b8d5deb",
+    "at": "2026-12-19T22:18:43.566Z",
+    "run": "50546869447",
+    "note": "Make the program's first-session weights light enough to learn on. Look at screens: stopped, strength."
+  },
+  {
     "sha": "2b82fb2",
     "at": "2026-12-19T22:14:24.362Z",
     "run": "50546424519",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T21:41:39.094Z",
     "run": "50543230004",
     "note": "Log round 9: held-out v2 82% (96% once two fixed screens are re-keyed), 26 fixes verified; Refuse conflict markers and broken ledger rows before a push. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "8dc9253",
-    "at": "2026-12-19T21:41:26.088Z",
-    "run": "50543131177",
-    "note": "Shoulder presses and overhead triceps: knee-kick set-up, one elbow cue. Nothing to rate: no screen or spoken line differs."
   }
 ]
