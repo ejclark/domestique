@@ -83,7 +83,7 @@ export const FULL_H = PIC + CAP_LINES * LINE + 10;
  * card of that move gets SAFE_LINES more caption lines so the row stays even.
  */
 export const BAIL = {
-  press: 'lower to your chest, then roll up to sitting.',
+  press: 'lower them to your chest, hold them tight, knees up, rock up to sitting.',
   skull: 'bend your elbows, bring the bar to your chest, not your face.',
   overhead: 'lower to your shoulders, then your thighs.',
   hinge: 'bend your knees and set the weight down; never round your back to finish.',

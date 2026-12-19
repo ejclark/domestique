@@ -348,13 +348,13 @@ test('no spotter: a bail flag draws the way out on the far card and the load rul
   const { BAIL, LOAD_RULE, safety, fullH, FULL_H, PIC } = await import('../../src/strength/card.js');
   const want = { press: ['db-bench', 'floor-press', 'ez-floor-press', 'incline-press', 'close-press'], skull: ['skull-crusher'], overhead: ['ohp', 'seated-ohp', 'ez-ohp'], hinge: ['rdl', 'ez-rdl', 'sl-rdl'] };
   for (const [kind, list] of Object.entries(want)) for (const id of list) assert.equal(MOVES[id].bail, kind, id);
-  assert.match(BAIL.press, /lower to your chest, then roll up to sitting/);
+  assert.match(BAIL.press, /lower them to your chest, hold them tight, knees up, rock up to sitting/, 'riders couldn\'t picture rolling up holding two dumbbells');
   assert.match(BAIL.skull, /bend your elbows, bring the bar to your chest, not your face/);
   assert.match(BAIL.overhead, /lower to your shoulders, then your thighs/);
   assert.equal(LOAD_RULE, 'stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step.');
   const b = MOVES['db-bench'];
   const words = (P) => P.filter((p) => p.k === 'text' && p.at[1] > PIC).map((p) => (p.lead ?? '') + p.s).join(' ').replace(/\u00a0/g, ' ');
-  assert.match(words(scene(b, 'bottom')), /Stuck\? lower to your chest, then roll up to sitting\./);
+  assert.match(words(scene(b, 'bottom')), /Stuck\? lower them to your chest, hold them tight, knees up, rock up to sitting\./);
   // a move with no tooHeavy of its own shows the shared load rule; the bench names its own sign (fix list r4)
   assert.match(words(scene({ ...b, tooHeavy: undefined }, 'mistake')), /Too heavy\? stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step\./);
   assert.match(words(scene(b, 'mistake')), /Too heavy\? elbows flare or the dumbbells wobble: 2\.5 lb lighter on the dial\./);
