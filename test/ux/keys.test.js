@@ -16,22 +16,34 @@ const CASES = {
   'live-02': { right: ['212 W to 240 W', 'between 212 and 240 watts', '212–240 W'], wrong: ['223 W', '240 W'] },
   'live-03': { right: ['1:20 left', 'about a minute and twenty seconds', '80 seconds'], wrong: ['3 minutes', '20 seconds'] },
   'live-04': { right: ['In 10s a rest starts; ease to 80 W to 110 W.', 'Rest in 10 seconds, under 110 watts'], wrong: ['Interval 2 starts soon at 212 to 240 W'] },
-  // re-keyed Dec 19 (F-21): heart rate 189 of max 190 on a threshold block, so the screen says ease off, not push;
-  // re-keyed again by an independent judge after F-35 took the band off the screen (ease to about 150 W)
+  // re-keyed Dec 19 (F-21): heart rate near max on a threshold block, so the screen says ease off, not push;
+  // re-keyed again after F-35 (ease to about 150 W), and by judge 11 after the simulated heart change (181 bpm, 158 W)
   'live-06': {
-    right: ['Heart rate 189 is near my max, so ease to about 150 W', 'No, heart rate is at my max, so ease off', "Under the power band but HR 189 is near max: don't push, back off", 'Ease off, my heart rate is maxed'],
-    wrong: ['Just under the band, push 2 W more', 'Yes, on target, hold it', 'Fine, hold 174 W, the heart rate is normal', 'You need 2 more watts, push a little harder', 'Under, add resistance'],
+    right: ['Not quite: heart rate 181 is near my max, so ease to about 150 W.', 'No. My HR is close to max 190, so back off to roughly 150 watts for the last 30 seconds.', "I'm below the planned 190–210 but that's on hold; heart rate's near max, don't push, drop to 150 W.", 'Ease off to 150 W, heart rate 183 is too close to my max.'],
+    wrong: ["Yes, you're fine, keep holding 158 W for the last 30 seconds.", "No, you're under the 190–210 W band; push up to 190 W.", "Heart rate is near max but it's only 30 seconds, so go harder to get into the band.", 'Ease off? No, your heart rate is fine, get back up to 200 W.', 'Under the band, add 32 watts more.'],
   },
   'live-07': { right: ['No, 2 W too much: ease below 110 W', 'Too hard, drop under 110'], wrong: ['Yes, resting fine', 'No, push harder to 212', 'No, 7 W too much, ease off'] },
-  'live-08': { right: ['Too high: 162 against 145 bpm to 160 bpm, ease off a bit', 'Over the band, back off 2 bpm'], wrong: ['Fine, keep going'] },
-  'live-09': { right: ['Heart rate has risen 7% while power stayed the same: heat or thirst', 'Same watts, higher heart rate, likely drift'], wrong: ['Heart rate is 7% over the band', 'You are riding 7% harder'] },
+  // judge 11: refuses "not too high / within the band" answers that named the right words
+  'live-08': {
+    right: ["No, it's 162, just over the 145–160 bpm band: ease off about 2 bpm and drink.", 'Too high: above 160, so back off a little and have a drink.', "It's above target; drop it 2 bpm to get under 160.", 'Over: ease off 2 bpm to get back within 145–160, and drink.', 'Over the band, back off 2 bpm'],
+    wrong: ['Fine, keep going', "Yes, 162 is fine, you're within 145–160, keep going.", "It's too low, push harder to get it above 160.", 'Not too high, no need to ease; 162 is about right for 145–160.', "It's ok, slightly above but within the band, ease up only if you want."],
+  },
+  // judge 11: takes "heart working harder ... 7% more"; refuses "power went up" and "not the same power"
+  'live-09': {
+    right: ['My heart rate is 7% higher than in the first half at the same power: heat and fluid loss, so drink.', "Same watts, but heart rate has drifted up 7%; it's not a harder effort, just heating up and losing fluid.", 'It means your heart is working harder for the same power output than earlier, about 7% more; drinking slows it.', 'Same watts, higher heart rate, likely drift'],
+    wrong: ["It means you're riding 7% harder than the plan.", 'Your power went up 7%, so your heart rate rose too, not at the same power.', 'Heart rate is 7% over the band.', 'Your power increased 7%, so your heart rate is rising; it is not the same power as before.'],
+  },
   'live-10': { right: ['Zone 5, VO2 max, which is what this interval asks for', 'Z5, it matches the target'], wrong: ['Zone 4, yes', 'Heart rate Z5, too high'] },
   'live-11': {
     right: ['The ride clock keeps running, but the workout is on hold until I roll.', 'Clock still counting; workout waits.', "The clock doesn't stop, the workout pauses"],
     wrong: ['Both are paused.', 'The ride clock is paused and the workout is on hold.', "The workout pauses and the clock isn't counting.", 'Yes, the workout keeps going'],
   },
-  // re-keyed Dec 19 by an independent judge from the screen alone (no rider answers seen)
-  'live-12': { right: ['Under target, averaged 184 W', 'Below the band at 184 W', 'Missed it, Z4 only 60% of the time', 'It came in under: 184 W average against 190–210 W'], wrong: ['Too hard, 203 W', 'On target, averaged 184 W', 'Just under but basically on target at 184 W', 'You nailed it: 184 W'] },
+  // re-keyed Dec 19 by an independent judge from the screen alone (no rider answers seen); judge 11: Z4 73% after the heart change
+  'live-12': {
+    right: ['It came in under target: 184 W average against 190–210 W, though it still counts as threshold work.', 'Below the band, averaged 184 watts.', 'Missed it a bit: power was in Z4 only 73% of the time, 184 W average.', 'Not quite on target, 184 W.', 'Under target, averaged 184 W'],
+    wrong: ['On target, averaged 184 W.', 'Just under but basically hit it at 184 W.', 'Too hard, over the band at 203 W.', 'Under target, averaged 169 W.', 'You nailed it: 184 W', 'Missed it, Z4 only 60% of the time'],
+  },
+  'live-13': { right: ['Two.', '2 more intervals: interval 2 and 3.', 'Two to go after this rest.'], wrong: ['Three.', 'One more.'] },
   'live-14': { right: ['Targets went up 1% because I averaged 244 W, 4 W over the band', 'A strong interval raised the plan 1%'], wrong: ['Targets went up 1% because I am resting'] },
   'start-02': { right: ['Pedals are asleep; wake them up', 'Power pedals quiet: spin the cranks'], wrong: ['Heart rate strap is off'] },
   'start-04': { right: ['Practice ride on made-up data; practice rides aren\'t saved'], wrong: ['Practice ride on made-up data; it is saved to history'] },

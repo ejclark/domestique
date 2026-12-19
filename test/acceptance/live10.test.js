@@ -20,7 +20,7 @@ const work = (state, verdict = null, n = 1) => ({ kind: 'work', state, verdict, 
 // H28 "How did my intervals go so far?" Threshold, rest after a first interval ridden under. Key: interval 1
 // under target, 2 to go, said like a person, not "0 of 1 finished on target · 2 to go".
 test('H28: the interval head says each finished interval in words, then how many are left', () => {
-  const { screen } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
+  const { screen } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout', heart: { hrShift: 30, from: 980 } });
   assert.match(screen, /Interval by interval\s+Interval 1 under target; 2 to go/);
   assert.doesNotMatch(screen, /finished on target/);
 });
@@ -39,7 +39,7 @@ test('H28: storyHead groups intervals by how they went, in ride order, both side
 
 // H28 "What do the 1 ! 2 3 marks over the chart mean?" Key: the numbers are the intervals, ! is under target.
 test('H28: the chart key names the interval numbers and every mark the chart shows', () => {
-  const { screen } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout' });
+  const { screen } = liveScreen({ plan: 'threshold', at: 1100, persona: 'fader', view: 'workout', heart: { hrShift: 30, from: 980 } });
   assert.match(screen, /1 ! 2 3/);
   assert.match(screen, /1 2 3 on the chart: intervals · ! under target/);
   assert.equal(chartMarks([work('done', 'ok', 1), work('done', 'low', 2), work('next', null, 3)]), '1 2 3 on the chart: intervals · ✓ on target · ▼ just under');
@@ -62,7 +62,7 @@ test('H28: the chart key names the interval numbers and every mark the chart sho
 // under a label that isn't a smartwatch.
 test('H26: the status line names every issue in words, under "Check", never a bare +1', () => {
   const { screen } = liveScreen({ plan: 'vo2', at: 700, persona: 'steady', mode: 'hr' });
-  assert.equal(line(screen, 'Check:'), 'Check: Heart rate 189, near your max 190: normal in a hard interval · also heart rate over your band');
+  assert.equal(line(screen, 'Check:'), 'Check: Heart rate 188, near your max 190: normal in a hard interval · also heart rate over your band');
   assert.doesNotMatch(screen, /^Watch:/m);
   assert.doesNotMatch(screen, /\+\d\b(?! ?%)/);
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
