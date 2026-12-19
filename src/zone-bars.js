@@ -15,7 +15,7 @@ import { ZONES, zoneOf, meaningOf } from './zone-style.js';
 import { direction } from './trace.js';
 
 export const W = 400;
-export const H = 330;
+export const H = 340;
 const X0 = 12;
 const X1 = 388;
 const COLOR = { power: '#a78bfa', hr: '#ff4d6d', rpm: '#c8d3e6' };
@@ -94,10 +94,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
       const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
       const u = m === 'power' ? 'W' : 'bpm';
       const word = coached ? { up: `\u25B2 ${gap} ${u} more`, down: `\u25BC ${gap} ${u} less`, ok: '\u2713 on target' }[dir] : { up: 'below guide', down: 'above guide', ok: 'in guide' }[dir];
-      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 62}" font-size="17">${word}</text>`);
+      parts.push(`<text class="tr-state" data-m="${m}" data-dir="${dir}" data-coached="${coached}" x="${tx}" y="${top + 60}" font-size="17">${word}</text>`);
     }
     // the zone bar: equal-width zones, the one you're in lit
-    const by = top + 74;
+    const by = top + 80; // clear of the push cue above, so the pointer never touches its words
     const bh = 22;
     const n = ZONES[m].length;
     const zw = (X1 - X0) / n;
@@ -120,14 +120,14 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   }
   // cadence as a tip: one line
   const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
-  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="262" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text><text class="tr-num" data-m="rpm" x="${X0 + 92}" y="266" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="266" font-size="15">rpm</text>`);
+  parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="276" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text><text class="tr-num" data-m="rpm" x="${X0 + 92}" y="280" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="280" font-size="15">rpm</text>`);
   said.push(`cadence ${rpm}`);
   // the ride's story so far: time in the hard zones
   if (zoneMs) {
     const p = zoneMs.power;
     const hard = [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]].filter(([, ms]) => ms >= 60000);
     const line = hard.length ? `This ride: ${hard.map(([k, ms]) => `${k} ${mins(ms)}`).join(' · ')}` : 'This ride: no time in Z4 or harder yet';
-    parts.push(`<text class="tr-mean zb-story" x="${X0}" y="306" font-size="17">${line}</text>`);
+    parts.push(`<text class="tr-mean zb-story" x="${X0}" y="322" font-size="17">${line}</text>`);
   }
   return { svg: `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>` };
 }

@@ -164,11 +164,17 @@ function tick() {
     note('coach-cue', { text: cue });
     if (voice.say(cue, 'nudge')) buzz(nudgeBuzz(dir));
   }
-  surfaces.draw(state, (name, err) => {
-    note('surface-error', { surface: name, error: String(err) });
-    console.error(name, err);
-  });
+  lastState = state;
+  drawSurfaces(state);
 }
+
+/** The state last drawn, so a view switch redraws at once instead of a second later. */
+let lastState = null;
+const drawSurfaces = (state) => surfaces.draw(state, (name, err) => {
+  note('surface-error', { surface: name, error: String(err) });
+  console.error(name, err);
+});
+globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurfaces(lastState));
 
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {

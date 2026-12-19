@@ -274,10 +274,11 @@ export class TraceView {
    */
   update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false }) {
     const ahead = bandsAhead({ plan, coach });
-    this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
+    // a redraw for the same second (switching views) adds no history
+    if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
-    const prev = this.history[this.history.length - 2];
-    const dt = prev ? Math.min(5000, now - prev.t) : 0;
+    const dt = this.lastT && now > this.lastT ? Math.min(5000, now - this.lastT) : 0;
+    this.lastT = now;
     for (const [m, v, anchor] of [['power', live.watts, coach.anchors.power], ['hr', live.hr, coach.anchors.hr]]) {
       const z = zoneOf(m, v, anchor);
       if (z && dt) this.zoneMs[m][z.i] += dt;
