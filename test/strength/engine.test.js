@@ -89,7 +89,9 @@ test('the picture label on today\'s list names the two thumbnails', () => {
   assert.equal(thumbLabel(flip), '1 Start, 2 Top');
 });
 
-const bench = MOVES['db-bench'];
+// db-bench draws its own Finish card now; the fixture is the bench press without it
+const { finish: _drawn, ...noFinish } = MOVES['db-bench'].cards;
+const bench = { ...MOVES['db-bench'], cards: noFinish };
 // the bench press with a Finish card: dumbbells to the chest, then the thighs, then sit up
 const fin = { ...bench, cards: { ...bench.cards, finish: { pose: bench.cards.bottom.pose, cues: bench.cards.bottom.cues } } };
 

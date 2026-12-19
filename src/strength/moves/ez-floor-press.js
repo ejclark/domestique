@@ -6,10 +6,11 @@
  * results (no source in sources.js covers form).
  */
 import { leg, arm, blend, add, ezEnd, ezFront } from '../figure.js';
-import { lyingFloor } from '../figure-presses.js';
+import { lyingFloor, overShoulder } from '../figure-presses.js';
 
 const lying = (near) => lyingFloor(near, add(near, [3, -2]));
-const start = lying([118, 119]);
+const top = overShoulder(lying([0, 0]));
+const start = lyingFloor(top, add(top, [4, 0]));
 const bottom = lying([91, 148.5]);
 // front view of the grip: hands on the straight part, outside the angles
 const grip = () => {
@@ -25,10 +26,10 @@ export default {
   short: 'EZ floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit, knees bent, bar on your thighs, hands just wider than your shoulders. Lie back with the bar at your chest.',
+  setup: 'Sit behind the bar; roll it up your shins to your thighs. Hands just wider than shoulders. Lie back, bar at chest.',
   depth: 'upper arms rest on the floor; pause a beat there',
-  up: 'press the bar up over your shoulders, wrists straight.',
-  finish: 'Lower the bar to your chest, then roll up to sitting with it on your thighs.',
+  up: 'press to straight arms, the bar over your shoulders, wrists straight.',
+  finish: 'Lower the bar to your chest, then roll up to sitting with it on your thighs, and roll it down your shins.',
   mistake: { fault: 'Wrists bend back', fix: 'knuckles up, wrists straight', parts: ['hands'] },
   supports: [],
   sources: [],
@@ -46,20 +47,27 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Lower the bar over 2 s to your lower chest, elbows about 45° from your body.',
-      cues: [{ word: 'Bar over\nshoulders', part: 'hands', at: [130, 52] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
+      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
+      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
       arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 68, x1: 114, y: 148.5 },
-      cues: [{ word: 'Upper arm\non the floor', part: 'elbow', at: [110, 80] }, { word: 'Wrist over\nelbow', part: 'hands', at: [28, 56] }],
+      inset: { above: 45, wrong: 60, at: [124, 34], label: 'elbows ~45°' },
+      cues: [{ word: 'Upper arm\non the floor', part: 'elbow', at: [6, 96] }, { word: 'Wrist over\nelbow', part: 'hands', at: [6, 50] }],
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Wrists\nstraight', part: 'hands', at: [130, 56] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
+      cues: [{ word: 'Press to\nstraight arms', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
       arrows: [{ a: [156, 146], b: [156, 100], label: 'up\n1 s', at: [162, 116] }],
+    },
+    finish: {
+      pose: lying([100, 140]),
+      title: 'Finish safely',
+      cues: [{ word: 'Bar to\nchest', part: 'hands', at: [6, 50] }, { word: 'Knees\nbent', part: 'knee', at: [6, 104] }],
+      arrows: [{ a: [150, 140], b: [100, 92], bow: 14, label: 'roll up\nto sit', at: [128, 70] }],
     },
     mistake: {
       // the bar sits behind the wrist, bending it back toward the head

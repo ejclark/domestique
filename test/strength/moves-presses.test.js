@@ -8,28 +8,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene } from '../../src/strength/card.js';
+import { scene, cardsOf, repCards, jointsOf, toCard } from '../../src/strength/card.js';
 import { joints, FLOOR, THICK } from '../../src/strength/figure.js';
 
-const J = (id, card) => joints(MOVES[id].cards[card].pose);
+const J = (id, card) => jointsOf(MOVES[id], card);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const has = (id) => Boolean(MOVES[id]);
 
 test('presses: the working muscle shows in lime on the Start, Bottom and Up cards only', () => {
   for (const id of ['incline-press', 'seated-ohp', 'skull-crusher', 'triceps', 'ez-floor-press', 'floor-press', 'ohp', 'ez-ohp', 'close-press', 'kickback'].filter(has)) {
-    for (const c of ['start', 'bottom', 'up']) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}`);
-    for (const c of ['setup', 'mistake']) assert.ok(!scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}: no lime`);
+    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}`);
+    for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => p.c === 'lime'), `${id} ${c}: no lime`);
   }
 });
 
-test('incline press: dumbbells over the shoulders at the top, forearm upright at the bottom, the Don\'t card sits up', () => {
+test('incline press: straight arms over the shoulders at the top, forearm upright at the bottom, the Don\'t card flares the elbows', () => {
   const s = J('incline-press', 'start');
-  assert.ok(Math.abs(s.near.wrist[0] - s.shoulder[0]) <= 4 && s.near.wrist[1] < s.shoulder[1] - 45, 'over the shoulders');
+  assert.ok(Math.abs(s.near.wrist[0] - s.shoulder[0]) <= 1 && dist(s.shoulder, s.near.wrist) > 54, 'straight arms over the shoulders');
   const b = J('incline-press', 'bottom');
   assert.ok(Math.abs(b.near.wrist[0] - b.near.elbow[0]) <= 3, 'wrist stacked over the elbow');
   const lean = (j) => (Math.atan2(j.shoulder[0] - j.hip[0], j.hip[1] - j.shoulder[1]) * 180) / Math.PI;
   assert.ok(lean(s) > 45 && lean(s) < 62, `torso about 30-45° above flat (lean ${lean(s).toFixed(0)}° from upright)`);
-  assert.ok(lean(J('incline-press', 'mistake')) < 35, 'the Don\'t card sits much more upright');
+  assert.ok(scene(MOVES['incline-press'], 'mistake').some((x) => x.k === 'text' && x.s === 'from above'), 'the flare shows from above');
+  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '45°'), 'the Bottom card shows 45° from above');
 });
 
 test('shoulder presses: arms near straight overhead at the top, forearm upright at chin height at the bottom', () => {
@@ -96,4 +97,18 @@ test('kickback: hinged with the upper arm high and still; only the forearm swing
   assert.ok(dist(s.shoulder, s.near.wrist) > 52 && s.near.wrist[0] < s.hip[0], 'arm straight back past the hip at the top');
   const m = J('kickback', 'mistake');
   assert.ok(m.near.elbow[1] > b.near.elbow[1] + 15, 'the Don\'t card drops the elbow');
+});
+
+// lifts still being redrawn this round (removed as each lands)
+const later = new Set(['seated-ohp', 'ohp', 'ez-ohp', 'skull-crusher', 'triceps']);
+
+test('every press ends with straight arms over the shoulder joints, and has a Finish card (the safe way out)', () => {
+  for (const id of ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'seated-ohp', 'ohp', 'ez-ohp'].filter(has).filter((x) => !later.has(x))) {
+    const m = MOVES[id];
+    const t = J(id, m.starts === 'bottom' ? 'top' : 'start');
+    assert.ok(dist(t.shoulder, t.near.wrist) > 54, `${id}: arms straight at the top (soft lockout)`);
+    assert.ok(Math.abs(t.near.wrist[0] - t.shoulder[0]) <= 3, `${id}: hands right over the shoulder joints`);
+    assert.ok(cardsOf(m).includes('finish'), `${id}: a Finish card`);
+  }
+  for (const id of ['skull-crusher', 'triceps'].filter((x) => !later.has(x))) assert.ok(cardsOf(MOVES[id]).includes('finish'), `${id}: a Finish card`);
 });

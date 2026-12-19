@@ -6,15 +6,16 @@
  * covers form).
  */
 import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
-import { triceps, lime, flareFromAbove } from '../figure-presses.js';
+import { triceps, lime, flareFromAbove, overShoulder } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
-const lying = (near) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(add(near, [2, -2]), -1) } });
+const lying = (near, far = add(near, [2, -2])) => ({ face: -1, hip: [78, 128], lean: 90, upper: 90, head: 6, legs: FEET, arms: { near: arm(near, -1), far: arm(far, -1) } });
 // palms facing: the handles run head to foot, so each dumbbell shows its full length,
 // and the pair sit side by side (the far one dim, just behind)
 const pair = (j) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) });
-const start = lying([119, 76]);
+const top = overShoulder(lying([0, 0]));
+const start = lying(top, add(top, [3, 0]));
 const bottom = lying([103, 107]);
 
 export default {
@@ -22,10 +23,10 @@ export default {
   short: 'Close-grip press',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the end, dumbbells on your thighs. Lie back and press them up, palms facing, the dumbbells touching.',
+  setup: 'Sit on the end, dumbbells on your thighs. Lie back and press them up to straight arms, palms facing, dumbbells touching.',
   depth: 'dumbbells touch your lower chest, elbows by your ribs',
-  up: 'press up until your arms are straight, dumbbells still touching.',
-  finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs.',
+  up: 'press up to straight arms over your shoulders, dumbbells still touching.',
+  finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
   mistake: { fault: 'Elbows flare out', fix: 'tuck elbows by your ribs', parts: [] },
   supports: [BENCH],
   sources: [],
@@ -45,9 +46,9 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Lower over 2 s to your lower chest, elbows brushing your sides.',
-      cues: [{ word: 'Dumbbells\ntouching', part: 'hands', at: [130, 50] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
-      arrows: [{ a: [36, 52], b: [36, 98], label: 'down\n2 s', at: [46, 68] }],
+      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows brushing your sides.',
+      cues: [{ word: 'Straight arms,\ntouching', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+      arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
       extra: lime(triceps),
     },
     bottom: {
@@ -59,9 +60,15 @@ export default {
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Still\ntouching', part: 'hands', at: [130, 50] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
-      arrows: [{ a: [36, 100], b: [36, 54], label: 'up\n1 s', at: [46, 72] }],
+      cues: [{ word: 'Still\ntouching', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
+      arrows: [{ a: [152, 104], b: [152, 56], label: 'up\n1 s', at: [160, 76] }],
       extra: lime(triceps),
+    },
+    finish: {
+      pose: lying([108, 112]),
+      title: 'Finish safely',
+      cues: [{ word: 'Dumbbells\nto chest', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
+      arrows: [{ a: [150, 104], b: [100, 54], bow: 16, label: 'rock up\nto sit', at: [124, 46] }],
     },
     mistake: {
       // flared elbows only show from above: an inset over the side view
