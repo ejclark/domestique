@@ -6,7 +6,7 @@
  * covers form).
  */
 import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
-import { triceps, lime, flareFromAbove, overShoulder, kneeDrive } from '../figure-presses.js';
+import { triceps, lime, flareFromAbove, overShoulder, kneeDrive, feetUp } from '../figure-presses.js';
 
 const BENCH = { x0: 60, x1: 172, y: 140 };
 const FEET = { near: leg([39, 177], 0, 1), far: leg([45, 177], 0, 1) };
@@ -17,6 +17,8 @@ const pair = (j) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, 
 const top = overShoulder(lying([0, 0]));
 const start = lying(top, add(top, [3, 0]));
 const bottom = lying([103, 107]);
+// lying back, one knee driving its dumbbell up to the chest: that foot is off the floor
+const drive = kneeDrive(lying([0, 0]), [106, 92]);
 // seated on the bench end, dumbbells upright on the thighs
 const seated = {
   face: -1, hip: [76, 130], lean: 10, head: 0,
@@ -35,7 +37,7 @@ export default {
   up: 'press up to straight arms over your shoulders, dumbbells still touching.',
   finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
   mistake: { fault: 'Elbows flare out', fix: 'tuck elbows by your ribs', parts: [] },
-  supports: [BENCH],
+  supports: [BENCH, ...feetUp(drive)], // the knee-drive step lifts one foot
   sources: [],
   kit: () => bench(BENCH),
   hold: (j, card) => (card === 'setup'
@@ -47,7 +49,7 @@ export default {
       pose: seated,
       frames: [
         { pose: seated, say: 'Sit, dumbbells on thighs' },
-        { pose: kneeDrive(lying([0, 0]), [106, 92]), say: 'Lie back; one knee at a time drives each up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] },
+        { pose: drive, say: 'Lie back; one knee at a time drives each up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] },
       ],
     },
     start: {

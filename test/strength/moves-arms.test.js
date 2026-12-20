@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene, cardsOf, farCard, repCards, jointsOf, caption } from '../../src/strength/card.js';
+import { scene, cardsOf, cardOf, setupCards, farCard, repCards, jointsOf, caption } from '../../src/strength/card.js';
 
 const ARMS = ['lateral-raise', 'ez-curl', 'hammer-curl', 'curl', 'incline-curl', 'lean-lateral-raise', 'ez-reverse-curl', 'preacher-curl', 'band-lateral-raise', 'band-curl'];
 const drawn = ARMS.filter((id) => MOVES[id]);
@@ -22,7 +22,7 @@ test('every arm lift starts at the bottom: Start is the low pose, Top the high o
   for (const id of drawn) {
     const m = MOVES[id];
     assert.equal(m.starts, 'bottom', id);
-    assert.deepEqual(cardsOf(m).slice(0, 4), ['setup', 'start', 'top', 'down'], id);
+    assert.deepEqual(cardsOf(m).slice(setupCards(m).length - 1, setupCards(m).length + 3), ['setup', 'start', 'top', 'down'], id);
     const s = jointsOf(m, 'start');
     const t = jointsOf(m, farCard(m));
     assert.ok(s.near.wrist[1] > t.near.wrist[1] + 25, `${id}: the hand starts low and rises at the top`);
@@ -35,7 +35,7 @@ test('arm moves light the working muscle on the rep cards, never on the set-up, 
   for (const id of drawn) {
     const m = MOVES[id];
     for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}`);
-    for (const c of ['setup', 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}`);
+    for (const c of [...setupCards(m), 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}`);
   }
 });
 
@@ -61,7 +61,7 @@ test('lateral raises: drawn from the front, arms level with the shoulders at the
     if (id !== 'band-lateral-raise') assert.match(m.setup, /light fixed dumbbell/i, `${id}: names the light fixed dumbbells`);
   }
   const lr = MOVES['lateral-raise'];
-  for (const c of cardsOf(lr).filter((x) => x !== 'finish')) assert.equal(lr.cards[c].view, 'front', `lateral-raise ${c} is a real front view (the side-on set-down excepted)`);
+  for (const c of cardsOf(lr).filter((x) => x !== 'finish' && x !== 'setup-1')) assert.equal(cardOf(lr, c).view, 'front', `lateral-raise ${c} is a real front view (the side-on pick-up and set-down excepted)`);
   assert.ok(scene(lr, 'top').some((p) => p.k === 'text' && /30°/.test(p.s)), 'the top card shows the arms about 30° forward, from above');
 });
 

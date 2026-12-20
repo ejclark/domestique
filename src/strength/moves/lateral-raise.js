@@ -65,7 +65,7 @@ export default {
       // two steps (r4): off the bench end knees bent, back flat (side); then stand tall (front)
       frames: [
         { pose: pick, say: 'Knees bent, back flat' },
-        { view: F, pose: sides, say: 'Stand tall, knees soft' },
+        { view: F, pose: sides, say: 'Stand tall, knees soft', extra: plates }, // full size: the plates over the hands, as on Start
       ],
     },
     start: {

@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { cardsOf, scene } from '../../src/strength/card.js';
+import { cardsOf, cardOf, stepIndex, scene } from '../../src/strength/card.js';
 import { FLOOR, THICK, joints } from '../../src/strength/figure.js';
 
 const HANGING = { 'leg-extension': ['near', 'far'], 'leg-curl': ['near', 'far'], 'calf-raise': ['far'] };
@@ -27,7 +27,7 @@ test('only lifts whose feet really leave the floor list hanging feet', () => {
     // the sides that don't hang stand on a drawn surface in every card
     const real = (m.supports ?? []).filter((s) => !s.hang);
     for (const c of cardsOf(m)) {
-      const j = joints(m.cards[c].pose);
+      const j = joints(cardOf(m, c).pose);
       for (const side of ['near', 'far'].filter((s) => !HANGING[m.id].includes(s))) {
         const s = j[side];
         const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
@@ -44,15 +44,15 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const m = MOVES[id];
     assert.equal(m.starts, 'bottom', `${id}: the rep starts at the bottom (Start = the real starting position)`);
     const bench = m.supports.find((s) => !s.hang);
-    for (const c of cardsOf(m).filter((k) => !m.cards[k].frames)) {
+    for (const c of cardsOf(m).filter((k) => stepIndex(m, k) === null)) {
       const j = joints(m.cards[c].pose);
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
       if (j.hip.out) continue; // the way off: heels slid out from under the roller (round 6)
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);
     }
-    // the set-up marks the pivot the knee lines up with (the Start card when the set-up is two small frames)
-    const at = m.cards.setup.frames ? 'start' : 'setup';
+    // the set-up marks the pivot the knee lines up with (the Start card when the set-up is steps)
+    const at = stepIndex(m, 'setup') !== null ? 'start' : 'setup';
     const ring = scene(m, at).find((p) => p.k === 'circle' && p.stroke === 'cyan');
     const k = joints(m.cards[at].pose).near.knee;
     assert.ok(ring && Math.hypot(ring.at[0] - k[0], ring.at[1] - k[1]) < 5, `${id}: pivot ring on the knee`);
@@ -166,7 +166,7 @@ test('calf raises: start heels down, up on the balls of the feet on top, knees s
 test('glute bridge and bodyweight squat: shoulders stay down / heels stay down, the depth each names', () => {
   if (has('glute-bridge')) {
     const m = MOVES['glute-bridge'];
-    for (const c of cardsOf(m)) assert.ok(joints(m.cards[c].pose).shoulder[1] > FLOOR - 16, `bridge ${c}: shoulders on the floor`);
+    for (const c of cardsOf(m)) assert.ok(joints(cardOf(m, c).pose).shoulder[1] > FLOOR - 16, `bridge ${c}: shoulders on the floor`);
     assert.equal(m.starts, 'bottom', 'bridge: the rep starts on the floor');
     const t = joints(m.cards.top.pose);
     const k = angleAt(t.hip, t.near.knee, t.near.ankle);

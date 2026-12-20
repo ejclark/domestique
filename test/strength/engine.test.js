@@ -295,26 +295,72 @@ test('front view: standing legs are straight and hip-width, never knock-kneed (c
   }
 });
 
-test('two-step set-up: setup.frames draws two small numbered figures with their words, an arrow between, no cues', async () => {
-  const { FRAME, inFrame, describe, PIC } = await import('../../src/strength/card.js');
+test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N; the last keeps the id setup', async () => {
+  const { cardsOf, setupCards, cardOf, stepIndex, title, caption, describe, steps, jointsOf, sheetCards, PIC } = await import('../../src/strength/card.js');
   const b = MOVES['db-bench'];
   const lieBack = { ...b.cards.start.pose };
-  const m = { ...b, cards: { ...b.cards, setup: { ...b.cards.setup, frames: [
-    { pose: b.cards.setup.pose, say: 'Sit, dumbbells on thighs' },
-    { pose: lieBack, say: 'Lie back, knees drive them up' }] } } };
-  const P = scene(m, 'setup');
-  const said = P.filter((p) => p.k === 'text' && p.size === 10).map((p) => p.s).join(' ');
-  assert.equal(said, 'Sit, dumbbells on thighs Lie back, knees drive them up');
-  assert.deepEqual(P.filter((p) => p.k === 'text' && p.c === 'ink' && p.size === 11).map((p) => p.s), ['1', '2'], 'numbered 1 and 2');
-  assert.equal(P.filter((p) => p.k === 'line' && p.c === 'rule' && p.w === 1.5).length, 2, 'each frame has its own floor, the card floor goes');
-  assert.ok(!P.some((p) => p.k === 'circle' && p.c === 'text' && p.stroke === 'bg'), 'no cue leaders: the frames\' words are the cues');
-  assert.ok(P.some((p) => p.k === 'poly' && p.c === 'cyan'), 'an arrow from 1 to 2');
-  assert.deepEqual(inFrame(1, [0, FLOOR]), [FRAME.w, FRAME.floor]);
-  for (const p of P.filter((q) => q.k === 'text' && q.size === 10)) assert.ok(p.at[1] <= PIC - 2 && p.at[0] + p.s.length * 6 <= PIC, `"${p.s}" inside the picture`);
-  assert.match(describe(m, 'setup'), /1: Sit, dumbbells on thighs\. 2: Lie back/);
-  assert.equal(poseOf({ ...m, cards: { ...m.cards, setup: { frames: m.cards.setup.frames } } }, 'setup'), lieBack, 'with no pose of its own, a framed set-up reads its last frame');
-  const plain = { ...b, cards: { ...b.cards, setup: { ...b.cards.setup, frames: undefined } } }; // the bench draws two frames now
-  assert.ok(scene(plain, 'setup').some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR), 'a move without frames draws as before');
+  const sit = b.cards.setup.pose;
+  const m = { ...b, cards: { ...b.cards, setup: { frames: [
+    { pose: sit, say: 'Sit, dumbbells on thighs' },
+    { pose: sit, say: 'Feet flat, grip tight' },
+    { pose: lieBack, say: 'Lie back, knees drive them up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] }] } } };
+  // order: the steps first, the last one is 'setup' (the start line and every 'setup' caller keep working)
+  assert.deepEqual(setupCards(m), ['setup-1', 'setup-2', 'setup']);
+  assert.deepEqual(cardsOf(m).slice(0, 4), ['setup-1', 'setup-2', 'setup', 'start']);
+  assert.deepEqual(['setup-1', 'setup-2', 'setup'].map((c) => title(m, c)), ['Set up 1', 'Set up 2', 'Set up 3']);
+  assert.deepEqual(sheetCards(m).slice(0, 4), ['0 Set up 1', '0 Set up 2', '0 Set up 3', '1 Start']);
+  assert.equal(stepIndex(m, 'setup-2'), 1);
+  assert.equal(stepIndex(b, 'setup'), null, 'a one-picture set-up has no steps');
+  // full size: the step draws its own pose at card scale (same joints as the plain pose), with the set-up kit
+  assert.deepEqual(jointsOf(m, 'setup-1').head, joints(sit).head);
+  assert.deepEqual(jointsOf(m, 'setup').head, joints(lieBack).head);
+  const P1 = scene(m, 'setup-1', { start: 'Start: 25 lb each hand' });
+  assert.ok(P1.some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.c === 'rule'), 'the card floor, one figure, full size');
+  const bench = b.kit(joints(sit), 'setup').find((p) => p.k === 'rect' || p.k === 'poly');
+  assert.ok(P1.some((p) => JSON.stringify(p) === JSON.stringify(bench)), 'the bench at full scale, not shrunk');
+  assert.ok(!P1.some((p) => p.k === 'text' && p.lead === 'Start:'), 'only the last step says the start weight');
+  assert.ok(P1.some((p) => p.k === 'text' && p.s === 'Set up 1'), 'titled Set up 1');
+  assert.ok(P1.some((p) => p.k === 'text' && p.s === '0'), 'badge 0: before the rep');
+  assert.equal(caption(m, 'setup-1'), 'Sit, dumbbells on thighs.', 'the step\'s words are its caption');
+  assert.ok(P1.some((p) => p.k === 'text' && /Sit, dumbbells on thighs/.test(p.s)));
+  assert.ok(!P1.some((p) => p.c === 'lime'), 'no working muscle on a set-up step');
+  // the last step: its arrow, its words first (they fit), the move's set-up words, the start line
+  const P3 = scene(m, 'setup', { start: 'Start: 25 lb each hand' });
+  assert.ok(P3.some((p) => p.k === 'poly' && p.c === 'cyan'), 'the step\'s arrow');
+  assert.ok(P3.some((p) => p.k === 'text' && p.lead === 'Start:' && p.at[1] === PIC - 5), 'the last step owns the start line');
+  const cap = P3.filter((p) => p.k === 'text' && p.at[1] > PIC);
+  assert.equal(cap[0].s, 'Lie back, knees drive them', 'its own words lead the caption');
+  assert.equal(cap[0].c, 'cyan');
+  assert.ok(cap.some((p) => /Back pad and seat flat/.test(p.s)), 'then the move\'s set-up words');
+  assert.equal(caption(m, 'setup'), b.setup);
+  assert.equal(cardOf(m, 'setup').pose, lieBack);
+  // words: the alt text and the sheet follow the cards
+  assert.match(describe(m, 'setup-2'), /^0, Set up 2\. Feet flat, grip tight\.$/);
+  assert.match(describe(m, 'setup'), /^0, Set up 3\. Lie back, knees drive them up\. Back pad/);
+  assert.deepEqual(steps(m).slice(0, 4).map((x) => x.label), ['Set up 1', 'Set up 2', 'Set up 3', 'Down in 2 s']);
+  assert.match(steps(m)[2].text, /^Lie back, knees drive them up\. Back pad and seat flat/);
+  // a move without frames draws as before: one Set up card
+  assert.deepEqual(cardsOf(b).slice(0, 2), ['setup', 'start']);
+  assert.equal(steps(b)[0].label, 'Set up');
+});
+
+test('every move with set-up steps: one full-size card a step, numbered, each with its words and the move\'s own kit', async () => {
+  const { setupCards, cardsOf, caption, fullH } = await import('../../src/strength/card.js');
+  const stepped = Object.values(MOVES).filter((m) => m.cards.setup.frames);
+  assert.ok(stepped.length >= 15, `${stepped.length} moves with steps`);
+  for (const m of stepped) {
+    const ids = setupCards(m);
+    assert.equal(ids.length, m.cards.setup.frames.length, m.id);
+    assert.equal(ids.at(-1), 'setup', m.id);
+    assert.deepEqual(cardsOf(m).slice(0, ids.length + 1), [...ids, 'start'], m.id);
+    for (const [i, c] of ids.entries()) {
+      const P = scene(m, c, { start: 'Start: 25 lb each hand' });
+      assert.ok(P.some((p) => p.k === 'text' && p.s === `Set up ${i + 1}`), `${m.id} ${c}: titled`);
+      assert.equal(P.filter((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.w === 1.5).length, 1, `${m.id} ${c}: one full-size floor`);
+      assert.ok(P.every((p) => p.k !== 'text' || p.at[1] <= fullH(m)), `${m.id} ${c}: words inside the card`);
+      if (c !== 'setup') assert.ok(P.some((p) => p.k === 'text' && p.at[1] > 200 && caption(m, c).startsWith(p.s)), `${m.id} ${c}: its step's words`);
+    }
+  }
 });
 
 test('starting weight: the Set up card and the set screen demo say the plan\'s start weight under the floor; band lifts name the band', async () => {

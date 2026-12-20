@@ -66,8 +66,7 @@ export default {
   mistake: { fault: 'Low back arches', fix: 'ribs down; stop at a straight line', parts: ['back'] },
   supports: [],
   sources: [],
-  // the small set-up frames name the wall once (frame 1), so the label doesn't sit on the arrow between them
-  kit: (j, card) => (card === 'setup' && !j.hip.thighs ? [...wall({ label: '' }), ...bench(BENCH)] : benchKit()),
+  kit: () => benchKit(), // every Set up step is its own full-size card: each names the wall
   hold: (j, card) => ({ near: card === 'finish' ? ezEndSmall(onThighs(j), { clip: true }) : [...thickPad(j), ...ezEndSmall(j.hip.thighs ? ON_THIGHS : onHips(j, 25), { clip: true })], far: [] }),
   cards: {
     // getting in is the hard part: the bar goes on (on a thick pad) while sitting, then the back goes onto the edge

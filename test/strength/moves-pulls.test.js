@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene, cardsOf, farCard, repCards, jointsOf } from '../../src/strength/card.js';
+import { scene, cardsOf, cardOf, farCard, repCards, jointsOf } from '../../src/strength/card.js';
 import { joints, FLOOR } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 import { PULL_MUSCLES, paint, topView, PAD, ON_PAD } from '../../src/strength/figure-pulls.js';
@@ -152,7 +152,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.far.heel[1] < j.far.toe[1] - 8, `${c}: back heel up, toes down`);
   }
   assert.match(m.setup, /opposite the standing leg/);
-  for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${m.cards[c].say ?? ''} ${(m.cards[c].cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
+  for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${cardOf(m, c).say ?? ''} ${(cardOf(m, c).cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
   assert.match(m.setup, /All reps on one side, then switch/);
   // r5: the kickstand toe just behind the standing heel (not lunge-far), sides named, the hand-over standing tall
   for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
@@ -334,7 +334,7 @@ test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with
   assert.equal(m.tempo.down, 2);
   for (const id of ['rdl', 'ez-rdl']) {
     const t = MOVES[id];
-    const words = [t.setup, t.finish, ...cardsOf(t).map((c) => `${t.cards[c].say ?? ''} ${(t.cards[c].cues ?? []).map((q) => q.word).join(' ')}`)].join(' ');
+    const words = [t.setup, t.finish, ...cardsOf(t).map((c) => `${cardOf(t, c).say ?? ''} ${(cardOf(t, c).cues ?? []).map((q) => q.word).join(' ')}`)].join(' ');
     assert.doesNotMatch(words, /practice|\bbrace\b/i, `${id}: no practice line, no gym slang`);
     assert.doesNotMatch(`${t.setup} ${t.cards.start.say}`, /\d+ lb/, `${id}: the start line owns the weight`);
   }

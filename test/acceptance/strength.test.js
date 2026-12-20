@@ -116,8 +116,9 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
-  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up · 1 Start · 2 Bottom · 3 Up · /);
-  has('tech', /1\. Set up: .*long step forward.*a dumbbell at each side\./);
+  // the way in is its own full-size pictures, one a step (blind rounds 5-8: insets too small to call it safe)
+  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up 1 · 0 Set up 2 · 1 Start · 2 Bottom · 3 Up · /);
+  has('tech', /1\. Set up 1: Knees bent, back flat, lift\./, /2\. Set up 2: Left foot a long step forward\. .*a dumbbell at each side\./);
 });
 
 test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {

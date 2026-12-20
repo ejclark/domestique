@@ -10,8 +10,11 @@
  * 0.8) shrinks the figure, its kit and marks toward the floor's middle so
  * a standing overhead press fits under the title (cue boxes and all text
  * keep their place and size; cue leaders follow the body).
- * A Set up card may be two small frames (cards.setup.frames: [{ pose,
- * say }, { pose, say }]): "1 sit" -> "2 lie back", numbered, words under.
+ * A Set up may be steps (cards.setup.frames: [{ pose, say, arrows? },
+ * ...]): each step is its own full-size card, "Set up 1", "Set up 2", ...,
+ * left to right; earlier steps get ids 'setup-1', 'setup-2', ..., and the
+ * last keeps the id 'setup' (its caption, the start line). Blind riders
+ * would not call a lift safe while the way in was two half-size insets.
  * A move may add a 4 Finish card (the safe way out after the last rep,
  * captioned with its finish words) before the Don't card.
  * A card's verb / title words replace Up, Down or Top (a face pull reads
@@ -43,9 +46,38 @@ export const farCard = (move) => (low(move) ? 'top' : 'bottom');
 export const backCard = (move) => (low(move) ? 'down' : 'up');
 /** The cards that play the rep when tapped. */
 export const repCards = (move) => ['start', farCard(move), backCard(move)];
-/** A move's cards, left to right (a Finish card, the safe way out after the last rep, when drawn). */
+/** The Set up step frames of a move (2 or more), or null for a one-picture Set up. */
+const framesOf = (move) => (move.cards.setup?.frames?.length >= 2 ? move.cards.setup.frames : null);
+/** The Set up card ids, in order: ['setup'], or 'setup-1', 'setup-2', ... then 'setup' (the last step). */
+export function setupCards(move) {
+  const f = framesOf(move);
+  return f ? [...f.slice(1).map((_, i) => `setup-${i + 1}`), 'setup'] : ['setup'];
+}
+/** Is this card id a Set up card ('setup' or a step 'setup-N')? */
+export const isSetup = (id) => typeof id === 'string' && /^setup(-\d+)?$/.test(id);
+/** A Set up step's frame index (0-based) for an id, or null (no steps, or not a Set up card). */
+export function stepIndex(move, id) {
+  const f = framesOf(move);
+  if (!f || !isSetup(id)) return null;
+  return id === 'setup' ? f.length - 1 : Number(id.slice(6)) - 1;
+}
+/**
+ * The card a card id draws: move.cards[id], or for a Set up step its frame
+ * as a card (a frame is a card: pose, say, view, arrows, and optionally
+ * cues, extra, behind, ghost, and its own hold / kit); the last step also
+ * keeps the Set up card's own marks where its frame sets none.
+ */
+export function cardOf(move, id) {
+  const i = stepIndex(move, id);
+  if (i === null) return move.cards[id];
+  const f = framesOf(move)[i];
+  if (id !== 'setup') return f;
+  const { frames, title: _, ...own } = move.cards.setup;
+  return { ...own, ...f };
+}
+/** A move's cards, left to right: its Set up step(s), Start, the far end, the way back, a Finish card (the safe way out after the last rep) when drawn, Don't. */
 export function cardsOf(move) {
-  return ['setup', 'start', farCard(move), backCard(move), ...(move.cards.finish ? ['finish'] : []), 'mistake'];
+  return [...setupCards(move), 'start', farCard(move), backCard(move), ...(move.cards.finish ? ['finish'] : []), 'mistake'];
 }
 /** Seconds of the rep's first half (start -> far end) and second half. */
 export const firstHalf = (move) => (low(move) ? move.tempo.up : move.tempo.down);
@@ -63,8 +95,8 @@ export function tempoLine(move) {
   const parts = low(move) ? [[v.up, move.tempo.up], [v.down, move.tempo.down]] : [[v.down, move.tempo.down], [v.up, move.tempo.up]];
   return cap1(parts.map(([w, n]) => `${w} ${n} s`).join(', '));
 }
-/** A card's badge: 0..3 in order, ✕ for the Don't card. */
-export const badge = (move, id) => BADGE[id];
+/** A card's badge: 0..3 in order (every Set up step is 0), ✕ for the Don't card. */
+export const badge = (move, id) => (isSetup(id) ? BADGE.setup : BADGE[id]);
 /** The sheet's card list in words: "0 Set up", "1 Start", ... */
 export const sheetCards = (move) => cardsOf(move).map((c) => `${badge(move, c)} ${title(move, c)}`);
 /** What today's list says its two thumbnails are. */
@@ -122,14 +154,27 @@ export function wrap(text, max) {
 /** The card's title: the step's name, or on the Don't card the fault itself. */
 export function title(move, id) {
   if (id === 'mistake') return move.mistake.fault;
+  const i = stepIndex(move, id);
+  if (i !== null) return `${move.cards.setup.title ?? 'Set up'} ${i + 1}`; // "Set up 1", or the move's own word: "Get in 1"
   const card = move.cards[id] ?? {};
   if (card.title) return card.title;
   if (id === 'up' || id === 'down') return cap1(verbs(move)[id]);
   return TITLE[id];
 }
 
-/** The words under a card's picture. */
+/** A step's words as a sentence ("Sit, dumbbells on thighs."). */
+const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** The last Set up step's own words, as a sentence, unless the move's set-up words already say them; else ''. */
+function lastSay(move, id) {
+  if (id !== 'setup' || stepIndex(move, id) === null) return '';
+  const say = cardOf(move, id).say;
+  return plain(move.setup).includes(plain(say)) ? '' : sentence(say);
+}
+
+/** The words under a card's picture (a Set up step: its say; the last step: the move's setup). */
 export function caption(move, id) {
+  if (isSetup(id) && id !== 'setup') return sentence(cardOf(move, id).say);
   switch (id) {
     case 'setup': return move.setup;
     case 'start': return move.cards.start.say;
@@ -145,16 +190,15 @@ export function caption(move, id) {
 /** The pose a card (or a rep frame t in 0..1) draws. */
 export function poseOf(move, id) {
   if (typeof id === 'number') return blend(move.cards.start.pose, move.cards[farCard(move)].pose, id);
-  const card = move.cards[id];
-  return card.pose ?? card.frames?.at(-1).pose; // a two-step set-up: its last frame
+  return cardOf(move, id).pose; // a Set up step: its frame's pose
 }
 
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
-const viewOf = (move, id) => (move.cards[typeof id === 'number' ? 'start' : id]?.view === 'front' ? 'front' : 'side');
+const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
 
 /** Is the lifter on their back on this card (an inset says "lying down")? inset.lying, else a side pose leaning 80°+ that faces -x (the bench and floor poses; a push-up faces +x). */
 export function lyingOf(move, id) {
-  const card = move.cards[id];
+  const card = cardOf(move, id);
   if (card.inset?.lying != null) return card.inset.lying;
   const pose = poseOf(move, id);
   return viewOf(move, id) === 'side' && (pose.face ?? 1) === -1 && Math.abs(pose.lean ?? 0) >= 80;
@@ -195,36 +239,6 @@ function xform(prims, T, k, { sizeToo = false } = {}) {
   });
 }
 
-/** Two-step set-up: each small frame's scale and floor line (picture units). */
-export const FRAME = { k: 0.5, floor: 142, w: PIC / 2, sayChars: 14, sayLines: 3 }; // the line under them: the start weight
-/** Where frame i (0 or 1) of a two-step set-up draws a pose point. */
-export const inFrame = (i, pt) => [i * FRAME.w + pt[0] * FRAME.k, FRAME.floor - (FLOOR - pt[1]) * FRAME.k];
-
-/**
- * A two-step set-up (cards.setup.frames: [{ pose, say, arrows? }, x2]):
- * two small figures side by side, each with the move's kit and hold, its
- * own floor, a numbered badge and a few words under it, an arrow between.
- */
-function setupFrames(move, card) {
-  const out = [];
-  card.frames.forEach((f, i) => {
-    const j = f.view === 'front' ? frontJoints(f.pose) : joints(f.pose);
-    const b = f.view === 'front' ? frontBody(j) : body(j);
-    const hold = move.hold(j, 'setup');
-    const P = [...move.kit(j, 'setup'), ...b.farArm, ...hold.far, ...b.farLeg, ...b.trunk, ...b.nearLeg, ...hold.near, ...b.nearArm];
-    for (const a of f.arrows ?? []) P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
-    const x0 = i * FRAME.w;
-    out.push({ k: 'line', pts: [[x0 + 6, FRAME.floor], [x0 + FRAME.w - 6, FRAME.floor]], w: 1.5, c: 'rule' });
-    out.push(...xform(P, (pt) => inFrame(i, pt), FRAME.k));
-    const lines = wrap(f.say, FRAME.sayChars);
-    out.push({ k: 'circle', at: [x0 + 14, 46], r: 8, c: 'cyan' }, { k: 'text', at: [x0 + 14, 50], s: String(i + 1), size: 11, c: 'ink', anchor: 'middle', weight: 800 });
-    lines.forEach((s, n) => out.push({ k: 'text', at: [x0 + 6, FRAME.floor + 15 + n * 12], s, size: 10, c: 'text', anchor: 'start', weight: 800 }));
-  });
-  out.push({ k: 'line', pts: [[FRAME.w, 44], [FRAME.w, FRAME.floor + 4]], w: 1, c: 'rule', dash: [3, 3] });
-  out.push(...arrow([FRAME.w - 9, 96], [FRAME.w + 9, 96], { w: 4 }));
-  return out;
-}
-
 /** Label box of a cue (multi-line with \n), kept inside the picture. */
 export function cueBox(cue, size = 11) {
   const lines = cue.word.split('\n');
@@ -253,7 +267,7 @@ function titleBar(move, id) {
   const lines = mist ? wrap(title(move, id), 20) : [title(move, id)];
   return [
     { k: 'circle', at: [17, 17], r: 11, c: mist ? 'amber' : 'cyan' },
-    { k: 'text', at: [17, 21.5], s: BADGE[id], size: 13, c: 'ink', anchor: 'middle', weight: 800 },
+    { k: 'text', at: [17, 21.5], s: badge(move, id), size: 13, c: 'ink', anchor: 'middle', weight: 800 },
     ...lines.map((s, i) => ({ k: 'text', at: [34, 22 + i * 15], s, size: 14, c: mist ? 'amber' : 'text', anchor: 'start', weight: 800 })),
   ];
 }
@@ -269,10 +283,15 @@ function captionBand(move, id, plates = null) {
   const lead = colon > 0 && colon < 16 ? text.slice(0, colon + 1) : '';
   const c = id === 'mistake' ? 'amber' : 'cyan';
   const P = [{ k: 'line', pts: [[6, PIC + 1], [PIC - 6, PIC + 1]], w: 1, c: 'rule' }];
-  lines.forEach((s, i) => {
+  // The last Set up step: its own words first ("Shoulder blades on the bench edge."), if they fit.
+  const say = lastSay(move, id) ? wrap(lastSay(move, id), CAP_CHARS) : [];
+  const top = say.length && lines.length + say.length <= capLines(move) - (safety(move, id) ? SAFE_LINES : 0) ? say.length : 0;
+  say.slice(0, top).forEach((s, i) => P.push({ k: 'text', at: [6, PIC + 15 + i * LINE], s, size: CAP_SIZE, c: 'cyan', anchor: 'start', weight: 800 }));
+  lines.forEach((s, n) => {
+    const i = n + top;
     const y = PIC + 15 + i * LINE;
-    const own = plates && i === lines.length - 1;
-    const hasLead = own || (i === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead));
+    const own = plates && n === lines.length - 1;
+    const hasLead = own || (n === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead));
     if (own) { P.push({ k: 'text', at: [6, y], s: s.slice('Plates:'.length), lead: 'Plates:', lc: c, size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 }); return; }
     P.push({ k: 'text', at: [6, y], s: hasLead ? s.slice(lead.length) : s, ...(hasLead ? { lead, lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
   });
@@ -280,7 +299,7 @@ function captionBand(move, id, plates = null) {
   if (safe) {
     const q = safe.indexOf('?') + 1; // the lead, in the card's color: "Stuck?" (cyan, the plan) / "Too heavy?" (amber)
     wrap(safe, CAP_CHARS).forEach((s, i) => {
-      const y = PIC + 15 + (lines.length + i) * LINE + 4;
+      const y = PIC + 15 + (top + lines.length + i) * LINE + 4;
       P.push({ k: 'text', at: [6, y], s: i === 0 ? s.slice(q) : s, ...(i === 0 ? { lead: safe.slice(0, q), lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
     });
   }
@@ -312,12 +331,13 @@ export function startLine(text) {
 export function scene(move, id, { mode = 'full', start = null } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
-  const card = move.cards[key];
+  const card = cardOf(move, key);
+  const kk = isSetup(key) ? 'setup' : key; // a Set up step draws the move's set-up kit and hold
   const mist = key === 'mistake';
   const front = viewOf(move, id) === 'front';
   const j = jointsOf(move, id);
   const f = front ? frontBody(j) : body(j);
-  const hold = move.hold(j, key);
+  const hold = (card.hold ?? move.hold)(j, kk); // a Set up step may hold the load its own way
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = [];
   frame.push({ k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 });
@@ -330,15 +350,15 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
     P.push(...g.farArm, ...g.farLeg, ...g.trunk, ...g.nearLeg, ...ghost([...gh.near]), ...g.nearArm);
   }
   if (card.behind && t === null) P.push(...card.behind(j));
-  P.push(...move.kit(j, key));
+  P.push(...(card.kit ?? move.kit)(j, kk));
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...f.nearLeg);
-  const works = !mist && key !== 'setup' && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
+  const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
   if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
   P.push(...hold.near, ...f.nearArm);
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
-  else if (card.extra && key !== 'setup') P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
+  else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...depthLine(depth.x0, depth.x1, depth.y));
   const words = []; // arrow words: placed with the figure, kept at their size
@@ -346,18 +366,17 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
       P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
+      if (!a.label) continue; // a step's arrow may carry no words
       const at = toCard(move, a.at);
       a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const framed = key === 'setup' && card.frames && t === null && mode === 'full';
-  if (framed) frame.pop(); // each small frame has its own floor
-  const out = framed ? [...frame, ...setupFrames(move, card)] : [...frame, ...scaled(move, P), ...words];
+  const out = [...frame, ...scaled(move, P), ...words];
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
-  if (mode === 'full' && t === null && !framed) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
+  if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
   if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
   // Set up card: the total under the floor, the plates as a caption line, if it fits.
@@ -405,22 +424,25 @@ export function cardSvg(move, id, opts = {}) {
 
 /** A card in words (alt text): what the picture and its caption say. */
 export function describe(move, id) {
-  const card = move.cards[id];
+  const card = cardOf(move, id);
   const cues = (card.cues ?? []).map((c) => c.word.replace(/\n/g, ' ')).join('. ');
-  const arrows = (card.arrows ?? []).map((a) => a.label.replace(/\n/g, ' ')).join(', ');
+  const arrows = (card.arrows ?? []).map((a) => (a.label ?? '').replace(/\n/g, ' ')).filter(Boolean).join(', ');
   const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${badge(move, id)}, ${title(move, id)}`;
-  const frames = (card.frames ?? []).map((f, i) => `${i + 1}: ${f.say}`).join('. ');
-  return [head, frames, cues, arrows, caption(move, id), safety(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  const say = lastSay(move, id); // the last step: its own words (unless the set-up says them), then the set-up
+  return [head, say, cues, arrows, caption(move, id), safety(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
 }
 
 /** The sheet's words, in the cards' order (text second, under the pictures). */
 export function steps(move) {
   const v = verbs(move);
   const up = { label: `${cap1(v.up)} in ${move.tempo.up} s`, text: move.up };
+  // one line a Set up card: "Set up 1" (its step's words) ... the last one adds the move's set-up words
+  const set = setupCards(move).map((id) => (id !== 'setup' ? { label: title(move, id), text: caption(move, id) }
+    : stepIndex(move, id) === null ? { label: 'Set up', text: move.setup } : { label: title(move, id), text: [lastSay(move, id), move.setup].filter(Boolean).join(' ') }));
   const list = low(move)
-    ? [{ label: 'Set up', text: move.setup }, { label: 'Start', text: move.cards.start.say }, up,
+    ? [...set, { label: 'Start', text: move.cards.start.say }, up,
       { label: 'How far', text: `${move.depth}.` }, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.down }]
-    : [{ label: 'Set up', text: move.setup }, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.cards.start.say },
+    : [...set, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.cards.start.say },
       { label: 'How deep', text: `${move.depth}.` }, up];
   if (move.finish) list.push({ label: 'When the set is done', text: move.finish });
   if (move.perSide) list.push({ label: 'Each side', text: move.perSide });

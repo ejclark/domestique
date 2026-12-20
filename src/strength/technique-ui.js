@@ -5,7 +5,8 @@
  *    A lift with no move file yet gets a plain "picture coming" card, never
  *    a broken image.
  *  - the technique sheet (#tech): every card left to right (card.js
- *    cardsOf: 0 Set up, 1 Start, 2 Bottom or Top, 3 Up or Down, Don't),
+ *    cardsOf: 0 Set up (one card a step when it has steps), 1 Start,
+ *    2 Bottom or Top, 3 Up or Down, Don't),
  *    then the same steps in words. Tap a 1-3 card to loop the rep at its
  *    tempo; with reduced motion a tap flips between the still 1 and 2.
  *  - showDemo(): the set screen's looping rep above the Done button.

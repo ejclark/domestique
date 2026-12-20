@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
-import { CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, safety, fullH, capLines, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
+import { cardOf, stepIndex, CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, safety, fullH, capLines, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
 import { frontPart } from '../../src/strength/figure-views.js';
 import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -53,7 +53,7 @@ test('the move file format is documented on one screen, with a template', () => 
 test('every move has its cards in order: 0 Set up, 1 Start, 2 Bottom (or Top), 3 Up (or Down), Don\'t', () => {
   assert.deepEqual(CARDS, ['setup', 'start', 'bottom', 'up', 'mistake']);
   for (const id of ids) for (const c of cardsOf(MOVES[id])) {
-    assert.ok(MOVES[id].cards[c]?.pose || MOVES[id].cards[c]?.frames?.length === 2, `${id} ${c}`);
+    assert.ok(cardOf(MOVES[id], c)?.pose, `${id} ${c}`);
     assert.ok(scene(MOVES[id], c).length > 25, `${id} ${c} draws something`);
   }
 });
@@ -97,8 +97,8 @@ test('the RDL way up says hips forward in words on its arrow, not a bare sideway
 });
 
 test('cues: 2 or 3 per card, short, only on that card, each on a body part the figure has', () => {
-  for (const id of ids) for (const c of doCards(MOVES[id]).filter((k) => !MOVES[id].cards[k].frames)) {
-    const cues = MOVES[id].cards[c].cues;
+  for (const id of ids) for (const c of doCards(MOVES[id]).filter((k) => stepIndex(MOVES[id], k) === null || cardOf(MOVES[id], k).cues)) {
+    const cues = cardOf(MOVES[id], c).cues;
     assert.ok(cues.length >= 2 && cues.length <= 3, `${id} ${c}: ${cues.length} cues`);
     const j = jointsOf(MOVES[id], c);
     for (const q of cues) {
@@ -118,10 +118,10 @@ test('split squat cue wording: the front knee may travel, the heel stays, the ba
 });
 
 test('cue labels stay inside the picture, below the title, clear of each other and the head', () => {
-  for (const id of ids) for (const c of doCards(MOVES[id]).filter((k) => !MOVES[id].cards[k].frames)) {
+  for (const id of ids) for (const c of doCards(MOVES[id]).filter((k) => stepIndex(MOVES[id], k) === null || cardOf(MOVES[id], k).cues)) {
     const m = MOVES[id];
     const head = toCard(m, jointsOf(m, c).head);
-    const boxes = m.cards[c].cues.map((q) => cueBox(q));
+    const boxes = cardOf(m, c).cues.map((q) => cueBox(q));
     boxes.forEach((b, i) => {
       assert.ok(b.x >= 3 && b.x + b.w <= PIC - 3 && b.y >= 32 && b.y + b.h <= PIC, `${id} ${c} cue ${i} inside`);
       const near = [Math.min(Math.max(head[0], b.x), b.x + b.w), Math.min(Math.max(head[1], b.y), b.y + b.h)];
@@ -295,15 +295,14 @@ test('a rep loops at its tempo: down, a short hold, up, a short hold', () => {
   assert.equal(repPhase(tempo, 4), 0, 'one rep is 4 s, then it starts again');
 });
 
-test('a two-step set-up (setup.frames) has exactly 2 frames, each with a pose and a few words that fit under it', async () => {
-  const { FRAME } = await import('../../src/strength/card.js');
+test('set-up steps (setup.frames): 2 or more, each a pose and a short caption that fits under its full-size picture', () => {
   for (const id of ids) {
     const f = MOVES[id].cards.setup.frames;
     if (!f) continue;
-    assert.equal(f.length, 2, `${id}: two frames`);
+    assert.ok(f.length >= 2, `${id}: two steps or more`);
     for (const x of f) {
       assert.ok(x.pose && x.say, `${id}: pose and say`);
-      assert.ok(wrap(x.say, FRAME.sayChars).length <= FRAME.sayLines, `${id}: "${x.say}" fits ${FRAME.sayLines} lines of ${FRAME.sayChars}`);
+      assert.ok(wrap(x.say, CAP_CHARS).length <= 2, `${id}: "${x.say}" fits 2 caption lines`);
     }
   }
 });

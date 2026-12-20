@@ -11,7 +11,7 @@
  * coaching cues, not trial results (no source in sources.js covers form).
  */
 import { leg, add, bench } from '../figure.js';
-import { dbEnd, ghostPose, towel, wall } from '../figure-legs.js';
+import { dbEnd, ghostPose, towel } from '../figure-legs.js';
 import { thrust, onHips, top, low, repCards, benchKit, BENCH } from './ez-hip-thrust.js';
 
 // sitting on the floor, back to the bench, the dumbbell on the thighs just behind the knees
@@ -38,8 +38,7 @@ export default {
   mistake: { fault: 'Feet too far out', fix: 'feet closer, shins upright on top', parts: ['shin'] },
   supports: [],
   sources: [],
-  // the small set-up frames name the wall once (frame 1), so the label doesn't sit on the arrow between them
-  kit: (j, card) => (card === 'setup' && !j.hip.thighs ? [...wall({ label: '' }), ...bench(BENCH)] : benchKit()),
+  kit: () => benchKit(), // every Set up step is its own full-size card: each names the wall
   hold: (j, card) => ({
     near: j.hip.thighs
       ? [...(card === 'setup' ? [] : onFloor(FLOOR_SPOT)), ...dbEnd(ON_THIGHS, { r: 11 })]
