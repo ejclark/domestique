@@ -1,21 +1,21 @@
 {
-  "before": "4ddc8e948b79442f581765ec92c8d5b26e171a25",
-  "after": "63930dc690507692486741753076a64e4c574dab",
+  "before": "0ee256ebea56d818c680fa4a5b2c1417352c8c1f",
+  "after": "d994cf3947cd3edd7a63fe8b6178d35d6859659b",
   "paths": 2,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
-      "metrics/findings.jsonl"
+      "test/loop.test.js",
+      "tools/loop/next.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 7
+    "total": 11
   },
   "skipped": [],
   "kept": []

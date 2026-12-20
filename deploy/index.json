@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d994cf3",
+    "at": "2026-12-20T04:23:35.693Z",
+    "run": "50580455240",
+    "note": "Show the owner's slice of the held-out round beside the bar. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "0ee256e",
     "at": "2026-12-20T04:21:51.663Z",
     "run": "50580291062",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:05:20.281Z",
     "run": "50568290482",
     "note": "Print part pages on demand; stop committing them. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "63930dc",
-    "at": "2026-12-20T01:54:00.913Z",
-    "run": "50567331250",
-    "note": "Queue scripting and self-running efficiency audit for after the reset. Nothing to rate: docs/test/tooling only."
   }
 ]
