@@ -29,6 +29,7 @@ export const RULES = [
   { rule: 'Every part state is drawn with words; no mark stands alone', check: 'test/parts/contract.test.js' },
   { rule: 'A cluster or screen draws only the parts in its slots', check: 'test/parts/tree.test.js' },
   { rule: 'A new piece has a title, the rider question it answers, a fidelity and mock states', check: 'checkCatalog in src/parts.js, test/parts/contract.test.js' },
+  { rule: 'Part docs and llms.txt regenerate from the catalogue: npm run parts:docs -- --write', check: 'test/parts/docs.test.js' },
   { rule: 'A structural commit writes or names an ADR', check: '.claude/kit-check.mjs' },
   { rule: 'Severity 3 or 4 open blocks shipping, never exploring', check: 'npm run audit, docs/loop.md' },
 ];
