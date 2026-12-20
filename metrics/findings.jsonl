@@ -508,3 +508,9 @@
 {"id":"P-305","at":"2026-12-20","status":"fixed","sha":"d994cf3","note":"owner slice watch line on the lap card"}
 {"id":"F-60","at":"2026-12-20","status":"fixed","sha":"d6218f1","note":"time left leads the row in cool-down, warm-up, rest and long holds (gauge thread)"}
 {"id":"F-60","at":"2026-12-20","status":"verified","retest":"held-out v3 re-test of hv3-live-01 (text render, rider without glasses): 3 of 3 passed, ease 6.0, was 2.3 with one fail","sha":"d6218f1"}
+{"id":"P-311","at":"2026-12-20","status":"fixed","sha":"39f0d16","note":"audit follow-up batch"}
+{"id":"P-316","at":"2026-12-20","status":"fixed","sha":"39f0d16","note":"audit follow-up batch"}
+{"id":"P-318","at":"2026-12-20","status":"fixed","sha":"39f0d16","note":"audit follow-up batch"}
+{"id":"P-312","at":"2026-12-20","status":"fixed","sha":"39f0d16","note":"not a bug: zero needs a connected, still crank (so it shows before power reads); the strip draws on the next tick"}
+{"id":"P-317","at":"2026-12-20","status":"fixed","sha":"39f0d16","note":"not a bug: zero needs a connected, still crank (so it shows before power reads); the strip draws on the next tick"}
+{"id":"P-319","kind":"opportunity","type":"opportunity","at":"2026-12-20","where":"npm test's --test-force-exit (f76d32d) ends test/acceptance.test.js after 34 of its 47 tests with no failure: the whole run reads 1564 where node --test without it reads 1597, so 33 rider-question tests silently stop gating. Find what ends the file early, or drop the flag and fix the hang at its source","source":"data","from":"39f0d16","stream":"W1","status":"open","moves":20,"confidence":0.9,"cost":"S"}
