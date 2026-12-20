@@ -218,3 +218,6 @@ The first focus build made `rank()` read metrics/focus.json by default; the spar
 
 ## Moments passed, the workout didn't (Dec 20, arc evals)
 Every frozen task asks about one second, and they passed; a whole heart-rate VO2 workout heard end to end graded each interval in watts the rider wasn't shown, five times word for word, never named the last interval, promised a heart-rate drop in every rest and never followed up. Rule: score whole transcripts too (`--suite arc`), and have blind listeners hear the arc before trusting a builder's own checks. A related trap: a silence metric that counts any speech rose when halfway lines filled silences out of band without addressing them; gate the new line on being in band and let it yield to corrections, then compare the metric against main ride by ride.
+
+## A camera that skips a view hides its slips (Dec 20, UI audit)
+Struck-through trace labels and a zone frame on a digit had shipped unseen: the deploy camera never shoots Workout, Lab, the group ride or heart-rate mode. Rule: before trusting deploy cards for a screen, check the camera shoots it (P-318).
