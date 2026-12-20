@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c36f8c0",
+    "at": "2026-12-20T07:24:57.150Z",
+    "run": "50596212795",
+    "note": "Make performance a measured North Star: cost ledger, lap card. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c8377f6",
     "at": "2026-12-20T07:19:29.111Z",
     "run": "50595721891",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:33:07.003Z",
     "run": "50581236432",
     "note": "Name the rest's ceiling on the target control; warm the pretend partner; Shoot Workout, Lab, group ride and heart-rate mode in deploy shots. Look at screens: rest, group."
-  },
-  {
-    "sha": "584e9d8",
-    "at": "2026-12-20T04:31:01.627Z",
-    "run": "50581070695",
-    "note": "Mark F-60 fixed at d6218f1 and verified by the held-out re-test. Nothing to rate: docs/test/tooling only."
   }
 ]
