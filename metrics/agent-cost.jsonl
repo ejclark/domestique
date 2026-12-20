@@ -12,3 +12,5 @@
 {"at":"2026-12-20","kind":"rider","agents":21,"tokens":3536383,"name":"round 10","task":"blind round 10, tuned and held-out"}
 {"at":"2026-12-20","kind":"rider","agents":3,"tokens":490665,"name":"f60 re-test","task":"F-60 blind re-test"}
 {"at":"2026-12-20","kind":"rider","agents":1,"tokens":171828,"name":"multi-rider test","task":"multi-rider test"}
+{"at":"2026-12-20T07:32:29.391Z","kind":"builder","agents":1,"tokens":296724,"sha":"c36f8c0","task":"perf1: performance North Star metrics"}
+{"at":"2026-12-20T07:32:29.443Z","kind":"reviewer","agents":1,"tokens":188736,"sha":"cbc0ed8","task":"review of screen diffing 167ad5e"}
