@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f6f8ded",
+    "at": "2026-12-20T18:45:35.076Z",
+    "run": "50664986954",
+    "note": "Keep the zone strip's target bracket off its digits (P-310). Look at screens: focus, rest, lab, group, focus-hr."
+  },
+  {
     "sha": "8bc1808",
     "at": "2026-12-20T18:38:55.303Z",
     "run": "50664284832",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:46:23.961Z",
     "run": "50598053380",
     "note": "Close out panel riders: reviews walked and three sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "966310a",
-    "at": "2026-12-20T07:44:54.451Z",
-    "run": "50597917191",
-    "note": "Ride batches as one-agent panels; budget riders per task. Nothing to rate: docs/test/tooling only."
   }
 ]
