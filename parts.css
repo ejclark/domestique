@@ -171,3 +171,27 @@
 .pt-cue { font: 800 15px var(--font-num); color: var(--warn); }
 /* A quiet chip for lists, where only the state that asks for action should be filled */
 .pt-chip[data-weight="quiet"] { background: transparent; color: var(--ok); border: 1.5px solid currentColor; }
+
+/* Colour jobs (src/part-colours.js): every theme token as a swatch, its job
+   and the surfaces it reads on. Swatches paint var(--token) set inline as
+   --cj-sw / --cj-fg / --cj-bg, so this sheet stays tokens-only. */
+.cj { border-top: 1px solid var(--rule); margin-top: 12px; }
+.cj-kind { padding: 6px 0 4px; }
+.cj-kind h3 { font: 700 17px var(--font-num); color: var(--strong); margin: 10px 0 2px; }
+.cj-kjob { color: var(--muted); font-size: 14px; }
+.cj-list, .cj-pairs { list-style: none; margin: 0; padding: 0; }
+.cj-tok { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--edge); }
+.cj-sw { width: 48px; height: 48px; border-radius: 10px; background: var(--cj-sw); border: 1px solid var(--rule); box-sizing: border-box; }
+.cj-sw-font { display: flex; align-items: center; justify-content: center; background: var(--panel-solid); color: var(--strong); font: 700 13px var(--cj-font); }
+.cj-sw-shadow { background: var(--panel-solid); box-shadow: var(--shadow); }
+.cj-sw-glow { background: var(--panel-solid); box-shadow: 0 0 14px 2px var(--cj-sw); }
+.cj-body { min-width: 0; }
+.cj-head { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.cj-head b { font: 700 15px var(--font-num); color: var(--strong); }
+.cj-head code { font: 500 13px var(--font-num); color: var(--muted); overflow-wrap: anywhere; }
+.cj-job { margin: 0 0 4px; color: var(--text); font-size: 15px; }
+.cj-pairs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; margin: 4px 0; font-size: 14px; color: var(--text); }
+.cj-pairs b { font: 600 13px var(--font-num); color: var(--text); }
+.cj-sample { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 30px; border-radius: 6px; background: var(--cj-bg); color: var(--cj-fg); border: 1px solid var(--rule); font: 700 15px var(--font-text); box-sizing: border-box; }
+.cj-sample-mark i { width: 22px; height: 10px; border-radius: 3px; background: var(--cj-fg); }
+.cj-known { display: block; color: var(--muted); font-size: 13px; }

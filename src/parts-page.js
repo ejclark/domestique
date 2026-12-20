@@ -11,6 +11,7 @@
  *   ?theme=day|night                     (read by parts.html)
  *   ?bare                                pieces only, no intro (pictures)
  *   ?variants=bar,arc                    only those variant columns
+ *   ?colours                             only the Colour jobs section
  *
  * galleryHtml is pure (test/parts/page.test.js); the rest wires the DOM.
  */
@@ -19,6 +20,8 @@ import { LEVELS, DATA, readsOf, cleanView, fits } from './parts.js';
 import { esc } from './part-atoms.js';
 import { mockData, MOCK_LABELS } from './part-mock.js';
 import { load, save, withPick, encode, decodeAll, loadViews, saveViews } from './part-picks.js';
+import { tokenTable } from './tokens.js';
+import { colourJobsHtml } from './part-colours.js';
 import { usesAll, usedIn } from './part-tree.js';
 
 let tree;
@@ -55,7 +58,7 @@ const LINES = { ride: 'Ride', recovery: 'Recovery', strength: 'Strength', fuel: 
 export function readOptions(search) {
   const q = new URLSearchParams(search);
   const list = (k) => (q.get(k) ? q.get(k).split(',').map((s) => s.trim()).filter(Boolean) : null);
-  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare'), variants: list('variants') };
+  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare'), variants: list('variants'), colours: q.has('colours') };
 }
 
 /** The pieces to show, in level order. */
@@ -123,6 +126,25 @@ ${reads.length ? `<ul class="gal-reads" aria-label="Data this view reads">${read
 ${saved}`;
 }
 
+/**
+ * Fill the Colour jobs section from the theme.css this page loaded (its
+ * stamped href, so a deploy reads its own sheet), for the page's theme.
+ * Shown on the full gallery and alone with ?colours.
+ */
+async function colours(opts) {
+  const el = document.getElementById('colours');
+  el.hidden = !(opts.colours || (!opts.only && !opts.level));
+  if (el.hidden) return;
+  const theme = document.documentElement.dataset.theme === 'day' ? 'day' : 'night';
+  try {
+    const href = document.querySelector('link[href^="theme.css"]')?.href ?? 'theme.css';
+    el.innerHTML = colourJobsHtml(tokenTable(await (await fetch(href)).text()), theme);
+    if (location.hash === '#colour-jobs') el.scrollIntoView();
+  } catch {
+    el.innerHTML = '<h2 class="gal-level">Colour jobs</h2><p>Couldn\'t read theme.css; <code>npm run parts:tokens</code> shows the same list.</p>';
+  }
+}
+
 /** Wire the page. */
 function main() {
   const opts = readOptions(location.search);
@@ -132,9 +154,10 @@ function main() {
   let views = fromLink?.views.length ? fromLink.views : loadViews(localStorage, CATALOG);
   let draft = views[0] ?? cleanView({ name: 'My view', fill: CATALOG['template.view'].demo }, CATALOG);
   let previewState = 'on';
-  const showBuilder = !opts.only && !opts.level;
+  const showBuilder = !opts.only && !opts.level && !opts.colours;
   const $ = (id) => document.getElementById(id);
   document.body.classList.toggle('gal-bare', opts.bare);
+  colours(opts);
   const bar = () => {
     const n = Object.keys(picks).length;
     $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n}${views.length ? ` and ${views.length} view${views.length === 1 ? '' : 's'}` : ''})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
@@ -157,6 +180,7 @@ function main() {
     if (showBuilder) el.innerHTML = builderHtml(draft, picks, previewState, views);
   };
   const paint = () => {
+    if (opts.colours) return;
     const y = scrollY;
     const xs = [...document.querySelectorAll('.gal-cols')].map((el) => [el.closest('.gal-piece').id, el.scrollLeft]);
     $('gallery').innerHTML = galleryHtml(opts, picks);

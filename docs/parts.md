@@ -11,6 +11,19 @@ the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
 
 `npm run parts:catalog` prints every piece as JSON: level, fidelity, question, variants, states and each key it reads with that key's meaning. It comes from the same code as the gallery, so it can't drift. `--level molecule` narrows it; `--picks '<copied picks line>'` adds which variant each piece draws for that rider. Every part on a page also carries `data-part` and `data-state`, so an agent can read a screen as well as a person can.
 
+## Colour jobs
+
+Every custom property in `theme.css` is declared in `src/tokens.js` with its
+job (one sentence: what it's for and where it must not go), its kind, and, for
+a colour drawn as text or a mark, the surfaces it reads on with the contrast
+it needs (4.5:1 text, 3:1 mark). Inks made for a fill are pairs with that fill
+(`--on-warn` on `--warn`, `--on-bright` on the zone fills). `npm run
+parts:tokens` prints them as JSON (`--text` for one fact per line, `--kind
+status` for one kind); the gallery's Colour jobs section shows the same list
+(`parts.html?colours&theme=day`). Add a token: declare its job and pairs in
+`src/tokens.js`; the test (`test/parts/tokens.test.js`) refuses an undeclared
+one, and a pair under its need unless it is listed as `known` with a reason.
+
 ## Build a view
 In the gallery: choose a layout, pick a part for each space (any molecule or
 organism, grouped by product line), Save view. Views travel in the copied
