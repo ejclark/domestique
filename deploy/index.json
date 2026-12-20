@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6374a95",
+    "at": "2026-12-20T01:22:07.282Z",
+    "run": "50564412927",
+    "note": "Draw the bench, incline and seated press way in as three steps. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "100877a",
     "at": "2026-12-20T01:06:23.187Z",
     "run": "50562909124",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:22:54.450Z",
     "run": "50558899151",
     "note": "Add the lesson: derived views render after first paint. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "71f7398",
-    "at": "2026-12-20T00:21:41.888Z",
-    "run": "50558789010",
-    "note": "Log the five review walks of the shadcn/ui absorb (pass). Nothing to rate: docs/test/tooling only."
   }
 ]
