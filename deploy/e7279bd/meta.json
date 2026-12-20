@@ -1,0 +1,360 @@
+{
+  "before": "2690e3557e8af2c7986844ec3d34ab7833e059f4",
+  "after": "e7279bdb7de1dfe38fec2309676ebadea302b26d",
+  "paths": 7,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "metrics/findings.jsonl",
+      "test/acceptance/f43.test.js",
+      "test/acceptance/r5-b.test.js",
+      "test/zone-bars-key.test.js"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 70294,
+    "total": 70496
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": true,
+      "changed": 491543,
+      "strong": 111290,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 1092,
+        "x1": 1049,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": true,
+      "changed": 572312,
+      "strong": 103831,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 1092,
+        "x1": 1049,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 94073,
+      "strong": 62558,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 576,
+        "x1": 984,
+        "y1": 1074
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": true,
+      "changed": 94460,
+      "strong": 64347,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 576,
+        "x1": 983,
+        "y1": 1074
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": true,
+      "changed": 5317,
+      "strong": 2510,
+      "dh": 0,
+      "box": {
+        "x0": 68,
+        "y0": 2266,
+        "x1": 605,
+        "y1": 2299
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 475889,
+      "strong": 224325,
+      "dh": 8,
+      "box": {
+        "x0": 65,
+        "y0": 737,
+        "x1": 1003,
+        "y1": 3153
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": true,
+      "changed": 482616,
+      "strong": 218985,
+      "dh": 8,
+      "box": {
+        "x0": 65,
+        "y0": 737,
+        "x1": 1003,
+        "y1": 3153
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 75692,
+      "strong": 13641,
+      "dh": 0,
+      "box": {
+        "x0": 806,
+        "y0": 1197,
+        "x1": 1065,
+        "y1": 1272
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": true,
+      "changed": 90208,
+      "strong": 3351,
+      "dh": 0,
+      "box": {
+        "x0": 823,
+        "y0": 1207,
+        "x1": 1046,
+        "y1": 1260
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": true,
+      "changed": 93809,
+      "strong": 62764,
+      "dh": 0,
+      "box": {
+        "x0": 86,
+        "y0": 254,
+        "x1": 984,
+        "y1": 752
+      }
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": true,
+      "changed": 94142,
+      "strong": 64548,
+      "dh": 0,
+      "box": {
+        "x0": 86,
+        "y0": 254,
+        "x1": 984,
+        "y1": 752
+      }
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": true,
+      "changed": 94146,
+      "strong": 62531,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 576,
+        "x1": 984,
+        "y1": 1074
+      }
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": true,
+      "changed": 94510,
+      "strong": 64303,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 576,
+        "x1": 983,
+        "y1": 1074
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "start-day:changed",
+    "start-night:changed",
+    "focus-day:changed",
+    "focus-night:changed",
+    "stopped-night:changed",
+    "summary-day:changed",
+    "summary-night:changed",
+    "settings-day:changed",
+    "settings-night:changed",
+    "lab-day:changed",
+    "lab-night:changed",
+    "group-day:changed",
+    "group-night:changed"
+  ]
+}

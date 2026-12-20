@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e7279bd",
+    "at": "2026-12-20T15:06:05.461Z",
+    "run": "50641310835",
+    "note": "Lead with the answer, not watts, for older riders (F-43); Close out F-43: re-test logged, lesson 87, three sparks. Look at screens: start, start (night), focus, focus (night), stopped (night), summary, summary (night), settings, settings (night), lab, lab (night), group, group (night)."
+  },
+  {
     "sha": "2690e35",
     "at": "2026-12-20T12:19:07.226Z",
     "run": "50624152075",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:16:43.458Z",
     "run": "50595439528",
     "note": "Give the lab two exits: graduate ghost and zone facts, retire four; Log ux-research review of workout types. Look at screens: lab."
-  },
-  {
-    "sha": "cbc0ed8",
-    "at": "2026-12-20T07:14:46.437Z",
-    "run": "50595292831",
-    "note": "Log independent review of 167ad5e: ux-research changes, architect pass. Nothing to rate: docs/test/tooling only."
   }
 ]
