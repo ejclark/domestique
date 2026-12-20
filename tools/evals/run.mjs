@@ -4,7 +4,7 @@
  * each scored as a pass rate with a 95% interval (docs/evals.md, ADR 0020).
  *
  *   node tools/evals/run.mjs                 every suite (the voice sweep, 84 rides, takes ~4 min)
- *   node tools/evals/run.mjs --suite agents  one suite: voice | readiness | difficulty | agents | closes
+ *   node tools/evals/run.mjs --suite agents  one suite: voice | readiness | difficulty | agents | plants | closes
  *   node tools/evals/run.mjs --gherkin       print the cases as Given / When / Then, run nothing
  *   node tools/evals/run.mjs --json          one JSON object for agents
  *   node tools/evals/run.mjs --record        append one row per case to metrics/evals.jsonl
@@ -25,6 +25,18 @@ export const SUITES = {
   readiness: async () => (await import('./coach.mjs')).readinessCases(),
   difficulty: async () => (await import('./coach.mjs')).difficultyCases(),
   agents: async () => (await import('./agents.mjs')).agentCases(),
+  plants: async () => {
+    const { readFileSync } = await import('node:fs');
+    const { runPlant } = await import('./plant.mjs');
+    const plants = JSON.parse(readFileSync(new URL('./plants.json', import.meta.url), 'utf8')).plants;
+    return [{
+      id: 'M-1', area: 'museum', kind: 'regression',
+      given: "a fixed finding's bug, planted back in a scratch copy (tools/evals/plants.json)",
+      when: 'the tests that name the finding run',
+      then: [{ it: 'at least one of them fails', check: (r) => r.result === 'caught' || `${r.result}: ran ${r.tests.join(', ') || 'no test'}` }],
+      samples: () => plants.map((p) => ({ ...runPlant(p), label: `${p.id} ${p.why}` })),
+    }];
+  },
   closes: async () => (await import('./closes.mjs')).closeCases(),
 };
 

@@ -40,7 +40,7 @@ test('E-1 And with a threshold HR set, the band never lowers the guard below its
 });
 
 test('E-1 When every replay rider rides threshold by heart rate, Then no near-max line is heard over an in-band screen', () => {
-  for (const persona of ['steady', 'stopper', 'fader', 'ignorer']) {
+  for (const persona of ['steady', 'stopper', 'fader', 'ignorer', 'eager']) { // eager is the rider who reaches the band top
     const r = replay({ persona, plan: 'threshold', mode: 'hr', lthr: null }); // the coach has no threshold, as in E-1
     const inBand = r.lines.filter((l) => /near your max/i.test(l.text) && l.screen?.zone === 'in');
     assert.deepEqual(inBand.map((l) => `${persona} ${Math.round(l.t / 1000)}s: ${l.text}`), []);

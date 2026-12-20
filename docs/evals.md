@@ -29,8 +29,13 @@ test that names its id (`F-n` in the title or a comment). `node
 tools/evals/museum.mjs` lists coverage and any gap; `test/evals.test.js`
 fails the push when a fix has no named test. A problem no code can check
 (a process miss) says so with a row `{"id": "F-n", "guard": "none: why"}`
-and is listed apart. It checks that a test names the problem, not yet that
-the test fails without the fix: planting each bug (P-275) is the next step.
+and is listed apart. It checks that a test names the problem; `node tools/evals/plant.mjs`
+checks the test still fails when the bug comes back: each plant in
+`tools/evals/plants.json` puts one fixed finding's bug back in a scratch copy
+and runs the tests that name it (suite `plants`, case M-1, about 1 minute).
+First run (Dec 20): 5 of 6 caught; the escape was E-1's watch-line plant,
+which only the gate caught and the gate didn't name F-57. Named now: 6 of 6.
+Add a plant whenever a fix is a code change a one-line edit can undo.
 At start (Dec 20): 42 of 51 named; 49 of 49 after tagging the tests that
 already guarded them, one new test (F-50) and two marked as process misses.
 

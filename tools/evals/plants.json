@@ -1,0 +1,11 @@
+{
+  "about": "Planted bugs for the bug museum (tools/evals/plant.mjs, docs/evals.md). Each plant puts one fixed finding's bug back: in a scratch copy of the repo, replace `find` (exactly once) with `replace` in `file`, then run every test file that names the finding. The plant is caught when at least one of them fails. Add a plant when a finding's fix is a code change a one-line edit can undo.",
+  "plants": [
+    { "id": "F-57a", "finding": "F-57", "file": "src/heart-guard.js", "find": "const top = effort === 'steady'", "replace": "const top = false && effort === 'steady'", "why": "the band lift off: near max fires at the plan's own band top again" },
+    { "id": "F-57b", "finding": "F-57", "file": "src/spotlight.js", "find": "live.watts, step, was: held", "replace": "live.watts, was: held", "why": "the watch line drops the step, as 6746b9f did" },
+    { "id": "F-14", "finding": "F-14", "file": "src/director.js", "find": "if (busy && rule.p <= this.playing && rule.p < 3) return false;", "replace": "", "why": "any line may cut in on any other again" },
+    { "id": "F-35", "finding": "F-35", "file": "src/heart-guard.js", "find": "const hi = Math.floor((z2.hi * ftp) / 5) * 5;", "replace": "const hi = Math.round(1.05 * ftp);", "why": "near max eases to the interval's band top, not an easy number" },
+    { "id": "F-49", "finding": "F-49", "file": "src/spotlight.js", "find": "export const URGENT_AGAIN_MS = 30000;", "replace": "export const URGENT_AGAIN_MS = 180000;", "why": "an unheeded near-max line comes back only every 3 minutes again" },
+    { "id": "F-50", "finding": "F-50", "file": "tools/loop/reviewers.mjs", "find": "for (const f of untracked) {", "replace": "for (const f of []) {", "why": "a new untracked file's content no longer reaches the lenses" }
+  ]
+}

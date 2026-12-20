@@ -1,7 +1,8 @@
 /**
  * Eval gate: a fast slice of the voice evals (tools/evals, docs/evals.md) in
  * `npm test`, so the shared push (tools/ci/push.mjs) and CI both run it and a
- * coach slip fails the push instead of reaching the live site (owner's pick,
+ * coach slip fails the push instead of reaching the live site; it guards E-1
+ * (F-57) in every reader of the near-max judgment (owner's pick,
  * Dec 19: "1").
  *
  * Why a slice and not the full sweep: the full run is ~4 min. Here every plan

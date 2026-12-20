@@ -102,3 +102,21 @@ test('bug museum: merges a finding\'s rows, ranks the unguarded worst first, and
   assert.deepEqual(m.exempt.map((e) => e.id), ['F-4']);
   assert.equal(m.coverage, 1 / 3);
 });
+
+test('planted bugs: a plant applies only when its text matches exactly once, and finds the tests naming its finding', async () => {
+  const { applyPlant, testsNaming } = await import('../tools/evals/plant.mjs');
+  assert.equal(applyPlant('a b c', { find: 'b', replace: 'x' }), 'a x c');
+  assert.equal(applyPlant('a b b', { find: 'b', replace: 'x' }), null, 'ambiguous: stale, never caught');
+  assert.equal(applyPlant('a c', { find: 'b', replace: 'x' }), null, 'gone: stale');
+  assert.ok(testsNaming('F-57').includes('test/evals-gate.test.js'));
+});
+
+test('planted bugs: every plant still finds its text and a test naming its finding', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { applyPlant, testsNaming } = await import('../tools/evals/plant.mjs');
+  const { plants } = JSON.parse(readFileSync(new URL('../tools/evals/plants.json', import.meta.url), 'utf8'));
+  for (const p of plants) {
+    assert.notEqual(applyPlant(readFileSync(new URL(`../${p.file}`, import.meta.url), 'utf8'), p), null, `${p.id}: its text moved; update the plant`);
+    assert.ok(testsNaming(p.finding).length, `${p.id}: no test names ${p.finding}`);
+  }
+});
