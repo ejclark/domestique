@@ -39,3 +39,15 @@ purpose records `keep` with its reason.
   ledgers, parallel appends can collide on rebase (push.mjs refuses conflict
   markers) and two checkouts can file the same breach once each.
 - Repeated agent steps join the audit once a ledger records them (F-67).
+
+## Amendment (Dec 20, independent review ab0f8b9)
+- A ratchet streak is 3 readings that share no data: windows that don't
+  overlap (each run reads the 7 days before it, so three runs a day apart
+  were about one week), or 3 separate rounds for the round metrics
+  (`agents_per_round`, `tokens_per_round`, `tokens_per_agent`; each run
+  records `last_round`). Only data after the metric's last ratchet counts.
+- Union merge leaves ratchet rows in no meaningful order, so a budget is
+  the tightest of budgets.json and its ratchet rows (min for max budgets,
+  max for min budgets), never the last row. `tools/ci/ledgers.mjs` keys
+  `budget-ratchets.jsonl` by `metric|from`: two ratchets from one budget
+  are two parallel runs and are caught after the rebase.

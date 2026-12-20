@@ -127,6 +127,12 @@ test('the repo ledgers pass the union-merge check: rows parse, files end with a 
   assert.deepEqual(problems, []);
 });
 
+test('ledger check: two budget ratchets from the same budget (parallel runs union-merged) are caught; a chain is not', () => {
+  const r = (metric, from, to) => JSON.stringify({ at: '2026-12-20', metric, from, to, by: 'efficiency.mjs' });
+  const { problems } = check({ 'budget-ratchets.jsonl': [r('red_mains', 3, 2), r('red_mains', 2, 1), r('gate_median_s', 20, 18), r('gate_median_s', 20, 17)].join('\n') + '\n' }, []);
+  assert.deepEqual(problems, ['metrics/budget-ratchets.jsonl: key gate_median_s|20 logged twice'], problems.join('\n'));
+});
+
 test('ledger check: a second first row for a new id, a round logged twice, a broken row and a missing newline are each caught', () => {
   const sp = (id, where) => JSON.stringify({ id, kind: 'opportunity', where, status: 'open' });
   const files = {
@@ -137,7 +143,7 @@ test('ledger check: a second first row for a new id, a round logged twice, a bro
   };
   const { problems, clashes } = check(files, []);
   assert.deepEqual(clashes, [{ id: 'P-500', count: 2 }], 'a status row and a correction row are not first rows');
-  assert.ok(problems.some((p) => /rounds\.jsonl: round key r1 logged twice/.test(p)));
+  assert.ok(problems.some((p) => /rounds\.jsonl: key r1 logged twice/.test(p)));
   assert.ok(!problems.some((p) => /round-cost/.test(p)), 'one round, two parts is fine');
   assert.ok(problems.some((p) => /ci\.jsonl:2 row does not parse/.test(p)));
   assert.ok(problems.some((p) => /ci\.jsonl: no newline/.test(p)));

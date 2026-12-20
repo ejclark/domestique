@@ -35,6 +35,7 @@ import { trace, reviewerStats, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
 import { weight, line as focusLine, loadFocus } from './focus.mjs';
 import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
+import { isBlind, scopeOf, effectiveSample } from '../ux-eval/method.mjs';
 import { training, lines as perfLines, load as loadPerf } from '../metrics/performance.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -59,6 +60,9 @@ export function csv(text = '') {
 /**
  * Group score rows into rounds (date|commit|method), in file order, keeping
  * only rows that pass the filter. Each round: pass rate, mean ease, n.
+ * Panel rows (blind-panel, ADR 0029) key as blind, so a round is one round;
+ * its interval is drawn on the effective sample (ci.n: a panel's riders
+ * count once per task; method.mjs, review ab0f8b9).
  * @param {object[]} rows score rows
  * @param {(r: object) => boolean} keep
  */
@@ -66,17 +70,18 @@ export function roundsOf(rows, keep, bankOf = () => '') {
   const groups = new Map();
   for (const r of rows.filter(keep)) {
     const b = bankOf(r.task);
-    const k = `${r.date}|${r.commit}|${r.method}${b ? `|${b}` : ''}`;
+    const k = `${r.date}|${r.commit}|${scopeOf(r.method)}${b ? `|${b}` : ''}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   }
   return [...groups].map(([key, rs]) => {
     const eases = rs.map((r) => Number(r.ease)).filter((n) => n > 0);
     const x = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
+    const eff = effectiveSample(rs);
     return {
       key, commit: rs[0].commit, bank: bankOf(rs[0].task) || 'tuned', tasks: new Set(rs.map((r) => r.task)).size, n: rs.length, x,
       pass: x / rs.length,
-      ci: adjustedWald(x, rs.length),
+      ci: adjustedWald(eff.x, eff.n),
       seq: eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : null,
     };
   });
@@ -152,12 +157,12 @@ export function parseIdeas(md = '') {
 export function measures(s) {
   // the bar reads full rounds only; each held-out bank version is its own round
   const banks = { sizes: s.bankSizes ?? new Map(), recorded: s.rounds ?? [] };
-  const tuned = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r)), banks);
-  const held = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r), heldBank), banks);
+  const tuned = fullRounds(roundsOf(s.scores, (r) => isBlind(r.method) && !isHeldOut(r)), banks);
+  const held = fullRounds(roundsOf(s.scores, (r) => isBlind(r.method) && isHeldOut(r), heldBank), banks);
   const eyes = roundsOf(s.eyesOff, () => true);
   // The owner is the primary real tester (P-305): his persona's share of the latest full held-out round,
   // shown beside the bar, not gated (6 or so answers a round is too few to gate on)
-  const ownerOf = (r) => (r ? roundsOf(s.scores, (x) => x.method === 'blind' && x.persona === 'owner' && `${x.date}|${x.commit}|${x.method}|${heldBank(x.task)}` === r.key, heldBank)[0] ?? null : null);
+  const ownerOf = (r) => (r ? roundsOf(s.scores, (x) => isBlind(x.method) && x.persona === 'owner' && `${x.date}|${x.commit}|${scopeOf(x.method)}|${heldBank(x.task)}` === r.key, heldBank)[0] ?? null : null);
   const ownerNow = ownerOf(held.at(-1));
   // strength: lifter task rounds (pass), and technique-picture rounds (could do it safely: yes)
   const lift = roundsOf(s.strength ?? [], (r) => r.method !== 'pictures');

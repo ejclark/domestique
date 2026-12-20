@@ -11,7 +11,11 @@
  * - meanCi: t-interval for a mean rating (SEQ 1-7), for a round's ease.
  *
  * Caveat every caller repeats: these treat each task attempt as independent.
- * One rider answering ten tasks is a cluster, so the true interval is wider.
+ * One rider answering ten tasks is a cluster, so the true interval is wider;
+ * panel riders inside one agent are counted once per task (method.mjs
+ * effectiveSample) before an interval is drawn.
+ * - binomTail, pooledMean: the independence check's chance line and its
+ *   gaps pooled across rounds (round-report.mjs, ADR 0029).
  */
 
 /** z for a two-sided confidence level we use. */
@@ -68,3 +72,37 @@ export function meanCi(xs) {
 
 /** "70-95%" for an interval of proportions. */
 export const pct = (ci) => (ci ? `${Math.round(ci.lo * 100)}-${Math.round(ci.hi * 100)}%` : '-');
+
+/**
+ * Exact binomial upper tail P(X >= k) for X ~ Binomial(n, p): how often
+ * chance alone gives k or more at this sample size.
+ * @param {number} k @param {number} n @param {number} p
+ */
+export function binomTail(k, n, p) {
+  if (k <= 0) return 1;
+  if (k > n || p <= 0) return 0;
+  if (p >= 1) return 1;
+  let term = (1 - p) ** n, sum = 0; // P(X = 0), then each next term by the ratio
+  for (let i = 0; i <= n; i++) {
+    if (i >= k) sum += term;
+    term *= ((n - i) / (i + 1)) * (p / (1 - p));
+  }
+  return Math.min(1, sum);
+}
+
+/**
+ * 95% t-interval for the mean of values pooled from parts kept as sums
+ * (each {n, sum, sq}: count, sum and sum of squares), so rounds can be
+ * pooled without keeping every value.
+ * @param {Array<{n: number, sum: number, sq: number}>} parts
+ * @returns {{mean: number, lo: number, hi: number, n: number} | null} null under 2 values
+ */
+export function pooledMean(parts) {
+  const n = parts.reduce((a, p) => a + (p?.n || 0), 0);
+  if (n < 2) return null;
+  const sum = parts.reduce((a, p) => a + (p?.sum || 0), 0), sq = parts.reduce((a, p) => a + (p?.sq || 0), 0);
+  const mean = sum / n;
+  const sd = Math.sqrt(Math.max(0, (sq - (sum * sum) / n) / (n - 1)));
+  const half = ((T95[n - 2] ?? 1.96) * sd) / Math.sqrt(n);
+  return { mean, lo: mean - half, hi: mean + half, n };
+}

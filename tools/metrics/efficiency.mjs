@@ -5,7 +5,7 @@
  * earn their keep. Reads the ledgers, checks each number against its budget
  * in metrics/budgets.json, and corrects itself with no human step: a breach
  * or a layer with zero catches files a top-ranked spark (tools/loop/spark.mjs),
- * and a budget beaten for 3 days running ratchets tighter (never looser).
+ * and a budget beaten in 3 separate windows (or rounds) ratchets tighter (never looser).
  *
  *   node tools/metrics/efficiency.mjs                     human summary, last 7 days
  *   node tools/metrics/efficiency.mjs --json              raw JSON for agents
@@ -192,7 +192,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     { layer: 'smoke', runs: smokeRuns, catches: caught.length },
     { layer: 'evals', runs: evalRuns, catches: values.eval_catches + values.eval_pending },
   ].map((l) => ({ ...l, zero: l.runs >= min && l.catches === 0, kept: budgets.layers?.[l.layer]?.keep || null, corrected: corrected(l.layer) }));
-  return { window: { since, until, days: Math.round((Date.parse(until) - Date.parse(since)) / 864e5 * 10) / 10 }, values, lenses, layers };
+  return { window: { since, until, days: Math.round((Date.parse(until) - Date.parse(since)) / 864e5 * 10) / 10 }, values, last_round: last ? last.round : null, lenses, layers };
 }
 
 /**
@@ -215,29 +215,62 @@ export function check(values, budgets) {
 /** The worst breach (largest share past its budget), or null. */
 export const worst = (checks) => checks.filter((c) => c.ok === false).sort((a, b) => b.over - a.over)[0] || null;
 
+/** Metrics read from the latest costed round, not the window: their streak counts rounds. */
+export const ROUND_METRICS = ['agents_per_round', 'tokens_per_round', 'tokens_per_agent'];
+
+/** A run's window start: its `since`, else the default window before its `at`. */
+const startOf = (r) => r.since || new Date(Date.parse(r.at) - WINDOW_DAYS * 864e5).toISOString();
+
 /**
- * Tighten budgets a streak of runs has beaten: one run per UTC day (the last
- * that day), the newest `runs` days including this one, each better than the
- * current budget by the margin, all after that metric's last ratchet (so it
- * tightens at most once per streak). The budget moves `step` of the way toward
- * the least good value of the streak, rounded toward it for integer metrics,
- * never past `floor` (max) or `ceil` (min), and never looser.
+ * The runs a streak may count, newest first, each with data no other shares
+ * (review ab0f8b9: three 7-day windows a day apart are one week of data).
+ * Window metrics: from the newest run back, the next run counted is the
+ * newest that ended at or before the counted one's window began. Round
+ * metrics: one run per distinct `last_round` (the newest reading it). Only
+ * runs whose data starts after `after` (the metric's last ratchet day) count.
+ * @param {object[]} runs efficiency rows, oldest first ({at, since?, last_round?, values})
+ * @param {{round?: boolean, after?: string}} o
+ */
+export function separateRuns(runs, { round = false, after = '' } = {}) {
+  const t = (x) => Date.parse(x);
+  const newest = [...runs].filter((r) => r?.at && r.values).sort((a, b) => t(b.at) - t(a.at));
+  if (round) {
+    const seen = new Set(), out = [];
+    for (const r of newest) if (r.last_round && !seen.has(r.last_round) && day(r.at) > after) { seen.add(r.last_round); out.push(r); }
+    return out;
+  }
+  const out = [];
+  for (const r of newest) {
+    if (day(startOf(r)) <= after) break; // its window reaches back to (or before) the last ratchet
+    if (!out.length || t(r.at) <= t(startOf(out.at(-1)))) out.push(r);
+  }
+  return out;
+}
+
+/**
+ * Tighten budgets a streak has beaten: the newest `runs` separate readings
+ * (separateRuns: non-overlapping windows, or separate rounds for
+ * ROUND_METRICS), this run included and all after that metric's last ratchet
+ * (so it tightens at most once per streak), each better than the current
+ * budget by the margin. The budget moves `step` of the way toward the least
+ * good value of the streak, rounded toward it for integer metrics, never past
+ * `floor` (max) or `ceil` (min), and never looser.
  * @param {object} budgets metrics/budgets.json
  * @param {object[]} history earlier efficiency.jsonl rows
- * @param {object} current this run's row ({at, values})
+ * @param {object} current this run's row ({at, since, last_round, values})
  * @returns {{budgets: object, changes: Array<{metric, from, to}>}}
  */
 export function ratchet(budgets, history, current) {
   const { runs = 3, margin = 0.1, step = 0.5 } = budgets.ratchet || {};
-  const perDay = new Map();
-  for (const r of [...history, current]) if (r?.at && r.values) perDay.set(day(r.at), r);
-  const days = [...perDay.values()];
+  const all = [...history, current];
   const out = structuredClone(budgets);
   const changes = [];
   for (const [metric, b] of Object.entries(out.metrics || {})) {
-    // a streak starts over after each ratchet of this metric: only days after the last one count
+    // a streak starts over after each ratchet of this metric: only data after the last one counts
     const last = (out.ratchets || []).filter((x) => x.metric === metric).map((x) => x.at).sort().at(-1) || '';
-    const streak = days.filter((r) => day(r.at) > last).slice(-runs);
+    const counted = separateRuns(all, { round: ROUND_METRICS.includes(metric), after: last });
+    if (counted[0] !== current) continue; // this run must be one of the readings
+    const streak = counted.slice(0, runs);
     if (streak.length < runs) continue;
     const vals = streak.map((r) => r.values[metric]);
     if (vals.some((v) => typeof v !== 'number')) continue;
@@ -312,7 +345,7 @@ export function sparksFor(res, findings, { from = null, now = new Date(), budget
 export function row(res, { now = new Date(), sha = null, filed = [], ratcheted = [] } = {}) {
   const w = worst(res.checks);
   return {
-    at: now.toISOString(), sha, since: res.window.since, values: res.values,
+    at: now.toISOString(), sha, since: res.window.since, last_round: res.last_round ?? null, values: res.values,
     passing: res.checks.filter((c) => c.ok === true).length, budgets: res.checks.filter((c) => c.ok !== null).length,
     breaches: res.checks.filter((c) => c.ok === false).map((c) => c.metric),
     worst: w ? { metric: w.metric, value: w.value, budget: w.budget, over: w.over } : null,
@@ -370,14 +403,20 @@ export function summary(res, { prev = null, budgets = {}, filed = [], ratcheted 
 }
 
 /**
- * Budgets as they stand: budgets.json (hand-seeded) with each append-only
- * ratchet row ({at, metric, from, to}, metrics/budget-ratchets.jsonl) applied
- * in file order. Union merge keeps both sides of a rebase, so two builders'
- * ratchets never conflict; a row for an unknown metric is ignored.
+ * Budgets as they stand: budgets.json (hand-seeded) with the append-only
+ * ratchet rows ({at, metric, from, to}, metrics/budget-ratchets.jsonl) on
+ * top. Union merge keeps both sides of a rebase and may leave a looser row
+ * last, so file order means nothing (review ab0f8b9): each metric takes the
+ * tightest of its seed and its rows (min for a max budget, max for a min
+ * budget); a row for an unknown metric is ignored. Only an ADR loosens.
  */
 export function withRatchets(budgets, rows = []) {
   const out = structuredClone(budgets);
-  for (const x of rows) if (out.metrics?.[x.metric] && typeof x.to === 'number') out.metrics[x.metric].budget = x.to;
+  for (const x of rows) {
+    const m = out.metrics?.[x.metric];
+    if (!m || typeof x.to !== 'number') continue;
+    m.budget = m.dir === 'min' ? Math.max(m.budget, x.to) : Math.min(m.budget, x.to);
+  }
   out.ratchets = [...(out.ratchets || []), ...rows.filter((x) => out.metrics?.[x.metric])];
   return out;
 }
@@ -406,7 +445,7 @@ export function record({ root = ROOT, now = new Date(), since = null, file = fal
   const prev = s.history.at(-1) || null;
   let filed = [], ratcheted = [];
   if (doRatchet) {
-    const r = ratchet(s.budgets, s.history, { at: now.toISOString(), values: res.values });
+    const r = ratchet(s.budgets, s.history, { at: now.toISOString(), since: from, last_round: res.last_round ?? null, values: res.values });
     ratcheted = r.changes;
     if (ratcheted.length) {
       const at = day(now);

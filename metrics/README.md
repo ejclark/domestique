@@ -20,7 +20,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 | `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (`npm run loop -- --write`: coordinator or nightly) | one run of the process-cost audit against its budgets (ADR 0023) |
 | `budgets.json` | seeded by hand; never rewritten by scripts | one budget per process metric (not JSONL); ratchets apply on top |
-| `budget-ratchets.jsonl` | `efficiency.mjs --ratchet` (`npm run loop -- --write`) | one tightened budget `{at, metric, from, to, by}`; the last row per metric is its budget |
+| `budget-ratchets.jsonl` | `efficiency.mjs --ratchet` (`npm run loop -- --write`) | one tightened budget `{at, metric, from, to, by}`; the tightest row per metric is its budget (union merge leaves no order); `metric\|from` is unique (`tools/ci/ledgers.mjs`) |
 | `focus.json` | the coordinator, at the owner's word | product-line focus: demoted-line items rank below the lead line until `until` (`tools/loop/focus.mjs`; not JSONL) |
 
 ## ci.jsonl
@@ -41,7 +41,7 @@ shipped it, a red run for the run that turned main green.
 
 ## rounds.jsonl
 `round` (`date|commit|method`, plus `|heldout` or `|heldout-vN` (v2, v3, ...) for held-out rows), `date`,
-`commit`, `method` (`blind` · `screen`), `bank` (`tuned` · `heldout`: task ids
+`commit`, `method` (`blind` · `screen`; `blind-panel` score rows fold in as `blind`), `bank` (`tuned` · `heldout`: task ids
 `ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `pass_ci95` (`[lo, hi]`, 95% adjusted Wald,
 `tools/ux-eval/stats.mjs`; rows from Dec 19 on), `seq_mean` (Single Ease Question,
 1-7, null if not asked), `scale` (`seq` standard wording, `legacy` our older
@@ -51,7 +51,11 @@ shipped it, a red run for the run that turned main green.
 card's bar skips it; rows from Dec 20 on), `bank_size` (the bank's recorded
 size: tasks.json for tuned, the size `round.mjs report --log` read for a
 held-out bank; with it, `slice` is always written, true or false, and
-readers trust it instead of guessing; `tools/ux-eval/bank-size.mjs`), `by_persona` (`{persona: {n, pass}}`), `source`.
+readers trust it instead of guessing; `tools/ux-eval/bank-size.mjs`), `panel` (riders per panel agent, when
+panel rows are in the round) with `n_eff` (observations: a task's panel riders count once; `pass_ci95` is drawn on these,
+`tools/ux-eval/method.mjs`), `agents` (agents that rode the bank, from `round.mjs report --log`), `independence`
+(on the checked bank: `{round, matched, habit, agreement, gaps: {matched, mean: {success, ease: {n, sum, sq}}}, flags,
+accepted?}`; gaps pool across rounds, ADR 0029), `by_persona` (`{persona: {n, pass}}`), `source`.
 Bar before a real ride (docs/ux-eval.md): pass ≥ 0.9, SEQ ≥ 6, no severity
 3-4 open.
 
@@ -132,7 +136,8 @@ latest row: `evals.coach` and `evals.agents` are mean capability rates,
 `evals.regression` the share of regression cases at 100% (docs/evals.md).
 
 ## efficiency.jsonl
-`{"at": ISO time, "sha": HEAD (7), "since": window start, "values": {metric:
+`{"at": ISO time, "sha": HEAD (7), "since": window start, "last_round": the
+round-cost key the round metrics read (null if none), "values": {metric:
 number}, "passing": budgets met, "budgets": budgets with data, "breaches":
 [metric], "worst": {"metric", "value", "budget", "over": share past it} or
 null, "zero_catch": [layer: "lens:<id>" | "smoke" | "evals"], "filed": [P-n],

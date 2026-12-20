@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { adjustedWald } from '../ux-eval/stats.mjs';
 import { SEQ_STEM } from '../ux-eval/seq.mjs';
 import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
+import { scopeOf, effectiveSample, PANEL_METHOD } from '../ux-eval/method.mjs';
 
 const CSV = new URL('../../docs/ux-scores.csv', import.meta.url);
 const FILE = new URL('../../metrics/rounds.jsonl', import.meta.url);
@@ -37,7 +38,11 @@ export function heldoutOf(id) {
  * find" wording) when `scaleOf` can tell.
  * A round that scored fewer distinct tasks than its bank holds is a slice
  * (`slice: true`, `slice_of`: the bank's size), so its score is never read
- * as the full set's. Bank size is recorded, not guessed (review 8104a0e):
+ * as the full set's. Panel rows (method blind-panel, ADR 0029) fold into
+ * their blind round; the round records `panel` (riders per agent), `n_eff`
+ * (observations: a task's panel riders count once) and, from round.mjs
+ * report --log, `agents` and the `independence` check, and `pass_ci95` is
+ * drawn on the effective sample (review ab0f8b9). Bank size is recorded, not guessed (review 8104a0e):
  * `explicit[bank]` ({size, slice, date, commit}: what round.mjs report --log
  * knows; slice applies to that date and commit's round only), else
  * `bankSize(bank)` (tools/ux-eval/bank-size.mjs: tasks.json for the tuned
@@ -46,7 +51,7 @@ export function heldoutOf(id) {
  * with no recorded size falls back to the most distinct tasks any round of
  * it scored (legacy banks, each ran in full before slices existed).
  * @param {string} csv text of docs/ux-scores.csv
- * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean}>}} [o]
+ * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean, agents?: number, panel?: number, independence?: object}>}} [o]
  * @returns {object[]}
  */
 export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null, explicit = {} } = {}) {
@@ -58,7 +63,8 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
     // Held-out rows (task ids ho-*) are their own round, so a tuned-bank
     // score never hides a held-out one; tuned rounds keep the 3-part key.
     const held = heldoutOf(r.task);
-    const key = `${r.date}|${r.commit}|${r.method}${held ? `|${held}` : ''}`;
+    // panel rows (blind-panel) join their blind round: one round, one key (ADR 0029)
+    const key = `${r.date}|${r.commit}|${scopeOf(r.method)}${held ? `|${held}` : ''}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
@@ -85,9 +91,13 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
     }
     const eases = rs.map((r) => Number(r.ease)).filter((n) => n > 0);
     const pass = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
-    const ci = adjustedWald(pass, rs.length);
+    // the interval counts a panel's riders once per task (review ab0f8b9); the point estimate stays per answer
+    const eff = effectiveSample(rs);
+    const ci = adjustedWald(eff.x, eff.n);
+    const panelled = rs.some((r) => r.method === PANEL_METHOD);
+    const told = ex.commit && mine ? { ...(Number.isInteger(ex.agents) ? { agents: ex.agents } : {}), ...(ex.independence ? { independence: ex.independence } : {}) } : {};
     const scale = method === 'blind' || method === 'live' ? scaleOf(commit) : null;
-    return { round: key, date, commit, method, bank: held || 'tuned', tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, pass_ci95: [ci.lo, ci.hi].map((v) => Math.round(v * 1000) / 1000), seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, ...(scale ? { scale } : {}), ...slice, by_persona, source: 'docs/ux-scores.csv' };
+    return { round: key, date, commit, method, bank: held || 'tuned', tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, pass_ci95: [ci.lo, ci.hi].map((v) => Math.round(v * 1000) / 1000), seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, ...(scale ? { scale } : {}), ...slice, ...(panelled ? { panel: (ex.commit && mine && ex.panel) || eff.panel, n_eff: eff.n } : {}), ...told, by_persona, source: 'docs/ux-scores.csv' };
   });
 }
 

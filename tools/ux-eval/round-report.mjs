@@ -12,6 +12,7 @@
 import { scoreRound, headline, byPersona } from './score.mjs';
 import { aggregate } from './friction.mjs';
 import { heldoutOf } from '../metrics/rounds.mjs';
+import { binomTail, pooledMean } from './stats.mjs';
 
 /** Ease at or under this counts as "hard" for corroboration (owner's bar is 6; 4 is the scale's middle). */
 export const HARD_EASE = 4;
@@ -237,7 +238,20 @@ export function costFlags({ date, commit, parts, tokens, round }) {
 }
 
 /** Independence check lines (ADR 0029): a panel this alike is clone thinking; a gap this wide says the panel drifted from a separate rider. */
-export const CLONE_OVERLAP = 0.7, GAP_SUCCESS = 15, GAP_EASE = 1.0;
+/**
+ * The independence check (ADR 0029 as amended after review ab0f8b9). Word
+ * overlap is shown, never flagged: separate riders already overlap about
+ * 0.75 and a panel is told to vary its wording, so overlap can't see shared
+ * judgment. What can: the separate rider's pass/fail against the panel
+ * majority on the same tasks (flagged when chance at that sample size
+ * rarely gives as many disagreements, ALPHA), and its success and ease gaps
+ * against the panel rider whose reading habit it wears and against the panel
+ * mean, pooled across rounds and flagged only when the pooled 95% interval
+ * excludes zero with at least POOL_MIN tasks (one round's gap on ~15 tasks
+ * is noise: 15 points is about 1.7 standard errors).
+ */
+export const CLONE_OVERLAP = 0.7, ALPHA = 0.05, POOL_MIN = 10;
+
 
 const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
 const wordSet = (s) => new Set(String(s ?? '').toLowerCase().match(/[a-z0-9']+/g) ?? []);
@@ -266,24 +280,117 @@ const sum = (rows) => {
   return { n: rows.length, pass: rows.filter((r) => r.pass).length, successPct: rows.length ? Math.round((100 * rows.filter((r) => r.pass).length) / rows.length) : null, ease: e.length ? r1(e.reduce((a, b) => a + b, 0) / e.length) : null };
 };
 
+const byTask = (rows) => { const m = new Map(); for (const r of rows) m.set(r.task, [...(m.get(r.task) ?? []), r]); return m; };
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const pts = (x) => Math.round(x * 100);
+
 /**
- * The round's independence check: each panel's word overlap (flag over
- * CLONE_OVERLAP), and the separate rider against the panel on its batch
- * (flag a success gap over GAP_SUCCESS points or an ease gap over GAP_EASE).
- * A missing separate reply is a gap to rerun, not a flag.
- * @param {{panels: Array<{name: string, part: string, overlap: number|null}>, check: {name?: string, part: string, panel: string, panelRows: object[], sepRows: object[]}|null}} o check.panel: the panel agent's name
- * @returns {{panels: object[], check: {name, part, panelName, separate, panel, gap}|{missing: true}|null, flags: string[]}}
+ * Pass/fail agreement: on each task the separate rider and the panel both
+ * answered (a tied panel has no majority and is skipped), does the separate
+ * rider's pass/fail differ from the panel majority? The chance line treats
+ * every rider as an independent draw at the round's pooled pass rate p on
+ * those tasks: a majority of N passes with probability M (ties left out), so
+ * a rider differs from it with q = p(1 - M) + (1 - p)M; the flag is an exact
+ * binomial tail under ALPHA. Real tasks differ in difficulty, which lowers
+ * true disagreement, so the line is conservative.
+ * @param {Array<{task, pass}>} panelRows @param {Array<{task, pass}>} sepRows
+ * @returns {{n: number, disagree: number, share: number|null, expected: number|null, p: number|null, flag: boolean}}
+ */
+export function agreement(panelRows, sepRows) {
+  const panel = byTask(panelRows), sep = byTask(sepRows);
+  let n = 0, disagree = 0, passes = 0, answers = 0, size = 0;
+  for (const [task, ss] of sep) {
+    const ps = panel.get(task);
+    if (!ps?.length) continue;
+    const share = ps.filter((r) => r.pass).length / ps.length;
+    if (share === 0.5) continue;
+    n++;
+    size = Math.max(size, ps.length);
+    if (!!ss[0].pass !== share > 0.5) disagree++;
+    passes += ps.filter((r) => r.pass).length + ss.filter((r) => r.pass).length;
+    answers += ps.length + ss.length;
+  }
+  if (!n) return { n, disagree, share: null, expected: null, p: null, flag: false };
+  const p = passes / answers;
+  const choose = (a, b) => { let c = 1; for (let i = 1; i <= b; i++) c = (c * (a - b + i)) / i; return c; };
+  const at = (k) => choose(size, k) * p ** k * (1 - p) ** (size - k);
+  let up = 0, down = 0;
+  for (let k = 0; k <= size; k++) { if (k * 2 > size) up += at(k); else if (k * 2 < size) down += at(k); }
+  const M = up + down ? up / (up + down) : 0.5;
+  const q = p * (1 - M) + (1 - p) * M;
+  const tail = binomTail(disagree, n, q);
+  return { n, disagree, share: r4(disagree / n), expected: r4(q), p: r4(tail), flag: tail < ALPHA };
+}
+
+/**
+ * Paired gaps, separate rider minus the other rows, per shared task (the
+ * other rows averaged on each task): success (pass 1/0) and ease, kept as
+ * sums ({n, sum, sq}) so rounds pool without keeping every value.
+ * @param {Array<{task, pass, ease}>} sepRows @param {Array<{task, pass, ease}>} otherRows
+ */
+export function pairedGaps(sepRows, otherRows) {
+  const other = byTask(otherRows);
+  const acc = () => ({ n: 0, sum: 0, sq: 0 });
+  const success = acc(), ease = acc();
+  const add = (a, d) => { a.n++; a.sum = r4(a.sum + d); a.sq = r4(a.sq + d * d); };
+  for (const [task, ss] of byTask(sepRows)) {
+    const os = other.get(task);
+    if (!os?.length) continue;
+    const s = ss[0];
+    add(success, (s.pass ? 1 : 0) - os.filter((r) => r.pass).length / os.length);
+    const oe = os.map((r) => r.ease).filter((x) => x != null);
+    if (s.ease != null && oe.length) add(ease, s.ease - oe.reduce((a, b) => a + b, 0) / oe.length);
+  }
+  return { success, ease };
+}
+
+const COMPARE = { matched: 'the matched panel rider (same reading habit)', mean: 'the panel mean' };
+
+/**
+ * Gaps pooled across rounds: this round's paired gaps plus every earlier
+ * round's (rounds.jsonl `independence.gaps`). A flag when a pooled 95%
+ * interval of at least POOL_MIN tasks lies wholly on one side of zero.
+ * The separate rider's habit rotates by round, so pooled against the panel
+ * mean the habits balance out.
+ * @param {object[]} history rounds.jsonl rows (those without independence gaps are skipped)
+ * @param {{matched?: object|null, mean?: object|null}} current pairedGaps per comparison
+ */
+export function pooledGaps(history, current) {
+  const parts = [...history.map((r) => r?.independence?.gaps).filter(Boolean), current].filter(Boolean);
+  const out = { flags: [] };
+  for (const c of Object.keys(COMPARE)) {
+    out[c] = {};
+    for (const m of ['success', 'ease']) {
+      const got = parts.map((g) => g?.[c]?.[m]).filter((x) => x?.n > 0);
+      const pooled = pooledMean(got);
+      out[c][m] = pooled ? { ...pooled, rounds: got.length } : null;
+      if (pooled && pooled.n >= POOL_MIN && (pooled.hi < 0 || pooled.lo > 0)) {
+        const v = m === 'success' ? (x) => `${pts(x)} points` : (x) => r1(x);
+        out.flags.push(`pooled over ${got.length} rounds (${pooled.n} tasks): separate rider vs ${COMPARE[c]}, ${m} gap ${v(pooled.mean)} (95% CI ${v(pooled.lo)} to ${v(pooled.hi)}), not zero: shared judgment or a habit the panel doesn't ride`);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The round's independence check: each panel's word overlap (information
+ * only), and the separate rider against the panel on its batch: pass/fail
+ * agreement (flagged against chance) and paired gaps against the matched
+ * panel rider and the panel mean (pooled across rounds by pooledGaps; never
+ * flagged from one round). A missing separate reply is a gap to rerun.
+ * @param {{panels: Array<{name: string, part: string, overlap: number|null}>, check: {name?: string, part: string, panel: string, matched?: string|null, panelRows: object[], sepRows: object[]}|null}} o check.panel: the panel agent's name; check.matched: the rider tag whose habit the separate rider wears
+ * @returns {{panels: object[], check: object|null, flags: string[]}}
  */
 export function independence({ panels, check }) {
   const flags = [];
-  for (const p of panels) if (p.overlap != null && p.overlap > CLONE_OVERLAP) flags.push(`${p.name} answers overlap ${p.overlap} (over ${CLONE_OVERLAP}): clone thinking, riders in one agent copying each other`);
   if (!check) return { panels, check: null, flags };
   if (!check.sepRows.length) return { panels, check: { name: check.name, part: check.part, panelName: check.panel, missing: true }, flags };
-  const separate = sum(check.sepRows), panel = sum(check.panelRows);
-  const gap = { success: Math.abs(separate.successPct - panel.successPct), ease: separate.ease != null && panel.ease != null ? r1(Math.abs(separate.ease - panel.ease)) : null };
-  if (gap.success > GAP_SUCCESS) flags.push(`separate rider vs ${check.panel}: success ${separate.successPct}% vs ${panel.successPct}%, ${gap.success} points apart (over ${GAP_SUCCESS})`);
-  if (gap.ease != null && gap.ease > GAP_EASE) flags.push(`separate rider vs ${check.panel}: ease ${separate.ease} vs ${panel.ease}, ${gap.ease} apart (over ${GAP_EASE})`);
-  return { panels, check: { name: check.name, part: check.part, panelName: check.panel, separate, panel, gap }, flags };
+  const matchedRows = check.matched ? check.panelRows.filter((r) => r.rider === check.matched) : [];
+  const agree = agreement(check.panelRows, check.sepRows);
+  if (agree.flag) flags.push(`separate rider vs ${check.panel}: pass/fail differs from the panel majority on ${agree.disagree} of ${agree.n} tasks; chance at this sample size gives that ${Math.round(agree.p * 1000) / 10}% of the time (independent riders differ on ${pts(agree.expected)}%)`);
+  const gaps = { matched: matchedRows.length ? pairedGaps(check.sepRows, matchedRows) : null, mean: pairedGaps(check.sepRows, check.panelRows) };
+  return { panels, check: { name: check.name, part: check.part, panelName: check.panel, matched: check.matched ?? null, separate: sum(check.sepRows), panel: sum(check.panelRows), matchedSum: matchedRows.length ? sum(matchedRows) : null, agreement: agree, gaps }, flags };
 }
 
 /** Candidate process finding rows, one per independence flag (never appended by the tool). */
@@ -291,14 +398,22 @@ export function processFindings({ flags, round, commit, at, firstId }) {
   return flags.map((f, i) => ({ id: `F-${firstId + i}`, at, task: null, where: 'blind round: panel riders', severity: null, heuristic: null, stream: null, source: 'process', sha: commit, status: 'candidate', evidence: `round ${round}: ${f}`, note: 'a process finding about the rider method, not the app: re-run the batch with separate riders before trusting its scores', draft: true }));
 }
 
+/** "-12 to 3" for a pooled interval, in points for success. */
+const span = (x, m) => (x ? (m === 'success' ? `${pts(x.mean)} points (95% CI ${pts(x.lo)} to ${pts(x.hi)}, ${x.n} tasks, ${x.rounds} rounds)` : `${r1(x.mean)} (95% CI ${r1(x.lo)} to ${r1(x.hi)}, ${x.n} tasks, ${x.rounds} rounds)`) : '-');
+
 /** The Independence check section of report.md, or [] when the round had no panel. */
 export function independenceMd(ind) {
   if (!ind || (!ind.panels.length && !ind.check)) return [];
-  const out = ['', '## Independence check', '', `Panels (one agent answering as several riders) against one separate rider; flags at overlap over ${CLONE_OVERLAP}, success gap over ${GAP_SUCCESS} points, ease gap over ${GAP_EASE}.`, ''];
-  for (const p of ind.panels) out.push(`- ${p.name} (${p.part}): word overlap ${p.overlap ?? '- (fewer than 2 replies)'}`);
+  const out = ['', '## Independence check', '', `Panels (one agent answering as several riders) against one separate rider wearing one panel rider's habit. Flags: pass/fail disagreement with the panel majority past chance (p < ${ALPHA}), or a gap pooled across rounds whose 95% interval excludes zero (${POOL_MIN}+ tasks). Word overlap is information only.`, ''];
+  for (const p of ind.panels) out.push(`- ${p.name} (${p.part}): word overlap ${p.overlap ?? '- (fewer than 2 replies)'}${p.overlap != null && p.overlap > CLONE_OVERLAP ? ' (high: read the answers side by side)' : ''}`);
   const c = ind.check;
-  if (c?.missing) out.push(`- separate rider ${c.name ?? ''}: reply missing, no gap check (rerun it)`);
-  else if (c) out.push(`- separate rider ${c.name}: success ${c.separate.successPct}% (${c.separate.pass}/${c.separate.n}), ease ${c.separate.ease ?? '-'} · panel: success ${c.panel.successPct}% (${c.panel.pass}/${c.panel.n}), ease ${c.panel.ease ?? '-'} · gap ${c.gap.success} points, ease ${c.gap.ease ?? '-'}`);
+  if (c?.missing) out.push(`- separate rider ${c.name ?? ''}: reply missing, no check (rerun it)`);
+  else if (c) {
+    out.push(`- separate rider ${c.name}${c.matched ? ` (habit of ${c.matched})` : ''}: success ${c.separate.successPct}% (${c.separate.pass}/${c.separate.n}), ease ${c.separate.ease ?? '-'} · panel: success ${c.panel.successPct}% (${c.panel.pass}/${c.panel.n}), ease ${c.panel.ease ?? '-'}${c.matchedSum ? ` · matched rider: success ${c.matchedSum.successPct}%, ease ${c.matchedSum.ease ?? '-'}` : ''}`);
+    const a = c.agreement;
+    out.push(`- agreement: differs from the panel majority on ${a.disagree} of ${a.n} tasks${a.n ? ` (chance line ${pts(a.expected)}%, p ${a.p})` : ''}`);
+  }
+  if (ind.pooled) for (const k of Object.keys(COMPARE)) out.push(`- pooled vs ${COMPARE[k]}: success ${span(ind.pooled[k]?.success, 'success')}; ease ${span(ind.pooled[k]?.ease, 'ease')}`);
   out.push('', ind.flags.length ? `Flags (each a candidate process finding in findings-draft.jsonl): ${ind.flags.join('; ')}` : 'No flags.');
   return out;
 }

@@ -58,3 +58,24 @@ measured batch size, not prompt weight.
   `--panel 0`.
 - Batch size can change without touching the rider budget; the budget now
   moves only when per-task text or the shared preamble does.
+
+## Amendment (Dec 20, independent review ab0f8b9)
+The architect and ux-research lenses found the panel counted as if each
+rider were independent, and the check unable to see shared judgment.
+- Panel riders' rows are method `blind-panel` (`tools/ux-eval/method.mjs`);
+  the separate rider stays `blind`. Every reader keys both as blind (one
+  round, `date|commit|blind`), but intervals use the effective sample: per
+  task, a panel's riders are one observation. `rounds.jsonl` records
+  `panel`, `n_eff`, `agents` and the round's `independence` record.
+- Word overlap no longer flags (separate riders overlap ~0.75 and the panel
+  is told to vary wording). The round flags only when the separate rider's
+  pass/fail differs from the panel majority more often than chance allows
+  at that sample size (exact binomial, every rider an independent draw at
+  the pooled pass rate; p < 0.05).
+- The separate rider wears one panel rider's habit, rotated as its batch
+  recurs. Its success and ease gaps to that rider and to the panel mean are
+  kept as sums and pooled across rounds; a flag needs a pooled 95% interval
+  clear of zero over 10+ tasks. One round's gap (15 points on ~15 tasks is
+  ~1.7 standard errors) is never a flag.
+- `report --log` refuses while a flag is open unless `--accept-flags
+  "<reason>"`; the reason is kept on the round's row.

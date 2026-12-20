@@ -6,7 +6,7 @@
  *
  *   node tools/ux-eval/round.mjs prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
  *                                     [--bank <tuned bank>] [--panel 3] [--riders 3] [--batch 15] [--force] [--changed-since <sha>]
- *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial]
+ *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial] [--accept-flags "<reason>"]
  *
  * prep renders three parts into <dir>/tuned, <dir>/experts, <dir>/heldout
  * with render.mjs (tuned: --batch 15 --bank-personas --ask; experts:
@@ -18,7 +18,8 @@
  * ({answers: [b<i>-p1-r1.json ...]}, panelPrompt); --panel 0 brings back
  * --riders separate agents per batch. Experts stay one separate agent per
  * batch. Plus one separate rider per round (riderPrompt, check: true) on a
- * panel batch rotated by round number, the independence check. It prints
+ * panel batch rotated by round number, wearing one panel rider's habit
+ * (rotated too), the independence check. It prints
  * the agent count (batches + 1) and a cost estimate (agents x the per-agent
  * average in metrics/round-cost.jsonl).
  *
@@ -37,17 +38,23 @@
  *
  * report joins each part's replies into <dir>/<part>/all.json, grades the
  * blind parts with score.mjs (dry unless --log; each panel rider counts as
- * a rider), and writes <dir>/report.md (with an Independence check: word
- * overlap within each panel, the separate rider against its panel; flags
- * become candidate process rows in findings-draft.jsonl)
+ * a rider), and writes <dir>/report.md (with an Independence check: the
+ * separate rider's pass/fail agreement with its panel's majority against
+ * chance, and its gaps to the matched panel rider and the panel mean pooled
+ * across rounds from metrics/rounds.jsonl (--rounds-file); word overlap is
+ * shown, not flagged; flags become candidate process rows in
+ * findings-draft.jsonl)
  * (success with 95% CI and ease per bank, per-task ease lowest first, misses
  * with the failing must group and the answer quoted, expert severity 3+ with
  * blind-rider corroboration, ideas by task) and <dir>/findings-draft.jsonl:
  * candidate F rows under ADR 0015's rule, for the session to review. It
  * never appends findings. --log appends the blind rows to docs/ux-scores.csv,
  * folds rounds (tools/metrics/rounds.mjs) and, with --tokens, writes
- * round-cost rows; it refuses a partial round (missing or unreadable
- * replies) unless --partial, and a round already logged at that date and
+ * round-cost rows; panel riders' rows go in as method blind-panel, the
+ * separate rider's as blind (review ab0f8b9). It refuses a partial round
+ * (missing or unreadable replies) unless --partial, a round with an open
+ * independence flag unless --accept-flags "<reason>" (the reason is kept on
+ * the round's rounds.jsonl row), and a round already logged at that date and
  * commit. Expert answers are read for friction only, never logged as
  * scores. Dependency-free.
  */
@@ -62,7 +69,8 @@ import { bankOf, ranFull } from './bank-size.mjs';
 import { DEFAULT_BATCH } from './render.mjs';
 import { costRow } from '../metrics/round-cost.mjs';
 import { changedTasks, sample, SAMPLE } from './changed.mjs';
-import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags, wordOverlap, independence, processFindings } from './round-report.mjs';
+import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags, wordOverlap, independence, pooledGaps, processFindings } from './round-report.mjs';
+import { methodFor } from './method.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const RENDER = fileURLToPath(new URL('./render.mjs', import.meta.url));
@@ -73,8 +81,8 @@ export const PANEL = 3;
 export const PANEL_STYLES = ['skims', 'reads every word', 'is impatient', 'is new to the jargon', 'glances between efforts'];
 export const PARTS = ['tuned', 'experts', 'heldout'];
 
-/** The one-file rider prompt (blind-rider agent): read one batch, write one JSON file, say done. */
-export const riderPrompt = (batch, answer) => `Read the file ${batch} and do exactly what it says. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. Write the JSON array your answer calls for to ${answer} using the Write tool, then make your final message only the word done.`;
+/** The one-file rider prompt (blind-rider agent): read one batch, write one JSON file, say done. habit: a panel rider's reading habit to wear (the check rider). */
+export const riderPrompt = (batch, answer, habit = null) => `Read the file ${batch} and do exactly what it says${habit ? `, as a rider who ${habit}` : ''}. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. Write the JSON array your answer calls for to ${answer} using the Write tool, then make your final message only the word done.`;
 
 const letter = (i) => String.fromCharCode(65 + i);
 
@@ -162,15 +170,20 @@ export function agentsFor({ round, part, dir, batches, riders, panel = 0 }) {
 
 /**
  * The round's one separate rider (the independence check, ADR 0029): the
- * existing one-file prompt on a panel batch picked by round number, so the
- * checked batch rotates. null when the round has no panel.
+ * one-file prompt on a panel batch picked by round number, so the checked
+ * batch rotates, wearing one panel rider's reading habit (review ab0f8b9),
+ * which turns over each time the batch comes round again, so it is compared
+ * with that rider like for like and, pooled over rounds, with the panel
+ * mean. `matched` is that rider's answer file. null when the round has no panel.
  * @param {{round: number, panels: object[]}} o panels: panel agents in spawn order
  */
 export function checkRider({ round, panels }) {
   if (!panels.length) return null;
   const p = panels[round % panels.length];
+  const k = Math.floor(round / panels.length) % p.answers.length;
+  const habit = PANEL_STYLES[k % PANEL_STYLES.length];
   const answer = p.answers[0].replace(/-p1-r1\.json$/, '-s1.json');
-  return { name: p.name.replace(/-panel$/, '-sep'), part: p.part, kind: 'separate', check: true, panel: p.name, batch: p.batch, answer, prompt: riderPrompt(p.batch, answer) };
+  return { name: p.name.replace(/-panel$/, '-sep'), part: p.part, kind: 'separate', check: true, panel: p.name, habit, matched: p.answers[k], batch: p.batch, answer, prompt: riderPrompt(p.batch, answer, habit) };
 }
 
 /** Every answer file an agent writes. */
@@ -276,11 +289,11 @@ export function parseTokens(s) {
  * a slice, so no reader has to guess (review 8104a0e).
  * @returns {Record<string, {size?: number, slice: boolean, date: string, commit: string}>}
  */
-export function explicitBanks({ date, commit, blind }) {
+export function explicitBanks({ date, commit, blind, independence = null }) {
   const out = {};
   for (const p of blind) {
     const key = bankOf(p.rows[0]?.task);
-    out[key] = { ...(p.bank_size ? { size: p.bank_size } : {}), slice: !!p.slice, date, commit };
+    out[key] = { ...(p.bank_size ? { size: p.bank_size } : {}), slice: !!p.slice, date, commit, ...(Number.isInteger(p.agents) ? { agents: p.agents } : {}), ...(p.panel ? { panel: p.panel } : {}), ...(independence && independence.part === p.part ? { independence: (({ part, ...rest }) => rest)(independence) } : {}) };
   }
   return out;
 }
@@ -288,11 +301,14 @@ export function explicitBanks({ date, commit, blind }) {
 /**
  * Append a graded round to the scores CSV, fold rounds, and log its cost.
  * Paths and the fold are injectable so tests never touch the repo's ledgers.
- * @param {{date: string, commit: string, round: any, blind: Array<{part: string, rows: object[]}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|object|null}} o
+ * Panel riders' rows go in as method blind-panel, every other rider's as
+ * blind (methodFor, by rider tag; review ab0f8b9); the fold learns each
+ * part's agents and panel size and the round's independence record.
+ * @param {{date: string, commit: string, round: any, blind: Array<{part: string, rows: object[], agents?: number, panel?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|object|null, independence?: object|null}} o
  * @param {{csv?: string, costFile?: string, fold?: () => string}} [io]
  * @returns {string[]} what it did, one line each
  */
-export function logRound({ date, commit, round, blind, cost, tokens = null }, io = {}) {
+export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }, io = {}) {
   const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
   const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
   const fold = io.fold ?? ((ex) => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mjs'), '--explicit', JSON.stringify(ex)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
@@ -300,9 +316,9 @@ export function logRound({ date, commit, round, blind, cost, tokens = null }, io
   const have = existsSync(csv) ? readFileSync(csv, 'utf8').split('\n').filter((l) => l.startsWith(`${date},${commit},`) && ids.has(l.split(',')[2])) : [];
   if (have.length) throw new Error(`docs/ux-scores.csv already has ${have.length} rows for ${date} at ${commit}; not logging twice`);
   if (!existsSync(csv)) writeFileSync(csv, `${CSV_HEADER}\n`);
-  const lines = blind.flatMap((p) => csvLines(p.rows, date, commit, 'blind'));
+  const lines = blind.flatMap((p) => p.rows.map((r) => csvLines([r], date, commit, methodFor(r.rider))[0]));
   appendFileSync(csv, `${lines.join('\n')}\n`);
-  const did = [`Logged ${lines.length} rows to docs/ux-scores.csv`, String(fold(explicitBanks({ date, commit, blind })) ?? '').trim()];
+  const did = [`Logged ${lines.length} rows to docs/ux-scores.csv`, String(fold(explicitBanks({ date, commit, blind, independence })) ?? '').trim()];
   if (tokens != null) {
     const rows = costFlags({ date, commit, parts: cost, tokens, round }).map((f) => costRow(f));
     appendFileSync(costFile, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
@@ -332,14 +348,15 @@ export function report(o, io = {}) {
     const answered = new Set(joined.answers.map((a) => a.id));
     const tasks = loadBank(meta.bank).tasks.filter((t) => meta.tasks.includes(t.id) && answered.has(t.id));
     const unanswered = meta.tasks.filter((id) => !answered.has(id));
-    blind.push({ part: meta.part, bank: meta.bank, ...(meta.bank_size ? { bank_size: meta.bank_size } : {}), slice: !!meta.slice, graded: gradePart(tasks, joined.answers), answers: joined.answers, missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.flatMap(answerFiles).length });
+    blind.push({ part: meta.part, bank: meta.bank, ...(meta.bank_size ? { bank_size: meta.bank_size } : {}), slice: !!meta.slice, agents: agents.length, panel: meta.panel || 0, graded: gradePart(tasks, joined.answers), answers: joined.answers, missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.flatMap(answerFiles).length });
   }
   const hard = hardTasks(blind.map((p) => ({ part: p.part, rows: p.graded.rows })));
   const expert = expertSev3(expertAnswers, hard);
   const ideas = ideasByTask([...blind.flatMap((p) => p.graded.rows.map((r) => ({ id: r.task, rider: `${p.part}/${r.rider}`, idea: r.idea }))), ...expertAnswers.map((a) => ({ ...a, rider: `experts/${a.rider}` }))]);
   const findings = io.findings ?? join(ROOT, 'metrics/findings.jsonl');
   const appFindings = draftFindings({ expert, hard, round: spawn.round, commit, at: date, firstId: nextFindingId(jsonl(findings)) });
-  const ind = independenceOf(spawn, blind);
+  const history = jsonl(resolve(typeof o['rounds-file'] === 'string' ? o['rounds-file'] : join(ROOT, 'metrics/rounds.jsonl'))).filter((r) => !(r.date === date && r.commit === commit));
+  const ind = independenceOf(spawn, blind, history);
   const drafts = [...appFindings, ...processFindings({ flags: ind.flags, round: spawn.round, commit, at: date, firstId: nextFindingId([...jsonl(findings), ...appFindings]) })];
   writeFileSync(join(out, 'report.md'), reportMd({ round: spawn.round, commit, parts: blind, expert, expertMissing, ideas, drafts, independence: ind }));
   writeFileSync(join(out, 'findings-draft.jsonl'), drafts.map((d) => JSON.stringify(d)).join('\n') + (drafts.length ? '\n' : ''));
@@ -351,15 +368,23 @@ export function report(o, io = {}) {
   lines.push(`Wrote ${join(out, 'report.md')} and findings-draft.jsonl (${drafts.length} rows: ${drafts.filter((d) => d.status === 'open').length} open, ${drafts.filter((d) => d.status === 'candidate').length} candidate); review before appending`);
   if (!o.log) { lines.push('Dry run: nothing logged (pass --log to append scores, fold rounds and, with --tokens, log cost)'); return lines; }
   if (gaps.length && !o.partial) throw new Error(`not logging a partial round (${gaps.join(', ')}); rerun those riders or pass --partial`);
-  return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows, slice: p.slice, ...(p.bank_size ? { bank_size: p.bank_size } : {}) })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null }, io)];
+  // an open independence flag means the panel's numbers may not stand alone (review ab0f8b9): fix it, or log with a stated reason
+  const accepted = typeof o['accept-flags'] === 'string' && o['accept-flags'].trim() ? o['accept-flags'].trim() : null;
+  if (ind.flags.length && !accepted) throw new Error(`not logging with ${ind.flags.length} open independence flag${ind.flags.length === 1 ? '' : 's'} (${ind.flags.join('; ')}); rerun the batch with --panel 0, or pass --accept-flags "<reason>"`);
+  if (ind.flags.length) lines.push(`accepted ${ind.flags.length} open independence flag${ind.flags.length === 1 ? '' : 's'}: ${accepted}`);
+  const c = ind.check && !ind.check.missing ? ind.check : null;
+  const record = c ? { part: c.part, round: spawn.round, ...(c.matched ? { matched: c.matched } : {}), ...(spawn.agents.find((a) => a.check)?.habit ? { habit: spawn.agents.find((a) => a.check).habit } : {}), agreement: c.agreement, gaps: c.gaps, flags: ind.flags, ...(accepted && ind.flags.length ? { accepted } : {}) } : null;
+  return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows, slice: p.slice, agents: p.agents, panel: p.panel, ...(p.bank_size ? { bank_size: p.bank_size } : {}) })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null, independence: record }, io)];
 }
 
 /**
  * The round's independence check from its graded blind parts: each panel's
  * word overlap, and the separate rider against the panel it shares a batch
- * with (riders are tagged by answer file: b<i>-p1-r<k> and b<i>-s1).
+ * with (riders are tagged by answer file: b<i>-p1-r<k> and b<i>-s1), its
+ * habit's panel rider as `matched`; gaps pool with `history` (rounds.jsonl
+ * rows) and a pooled flag joins the round's flags.
  */
-export function independenceOf(spawn, blind) {
+export function independenceOf(spawn, blind, history = []) {
   const tag = (f) => basename(f, '.json');
   const panels = spawn.agents.filter((a) => a.kind === 'panel').map((a) => {
     const tags = new Set(a.answers.map(tag));
@@ -369,8 +394,11 @@ export function independenceOf(spawn, blind) {
   const sep = spawn.agents.find((a) => a.check);
   const pa = sep && spawn.agents.find((a) => a.name === sep.panel);
   const rows = (sep && blind.find((p) => p.part === sep.part)?.graded.rows) ?? [];
-  const check = sep && pa ? { name: sep.name, part: sep.part, panel: pa.name, panelRows: rows.filter((r) => pa.answers.map(tag).includes(r.rider)), sepRows: rows.filter((r) => r.rider === tag(sep.answer)) } : null;
-  return independence({ panels, check });
+  const check = sep && pa ? { name: sep.name, part: sep.part, panel: pa.name, matched: sep.matched ? tag(sep.matched) : null, panelRows: rows.filter((r) => pa.answers.map(tag).includes(r.rider)), sepRows: rows.filter((r) => r.rider === tag(sep.answer)) } : null;
+  const ind = independence({ panels, check });
+  if (!ind.check || ind.check.missing) return ind;
+  const pooled = pooledGaps(history, ind.check.gaps);
+  return { ...ind, pooled, flags: [...ind.flags, ...pooled.flags] };
 }
 
 const reportHeadline = (p) => {
@@ -400,7 +428,7 @@ function main(argv) {
     return;
   }
   if (cmd === 'report') { for (const l of report(f)) console.log(l); return; }
-  console.error('usage: node tools/ux-eval/round.mjs prep --round N --out <dir> [--heldout <bank.json>] [--full|--slice]\n       node tools/ux-eval/round.mjs report --out <dir> [--commit sha] [--log [--tokens N]] [--partial]');
+  console.error('usage: node tools/ux-eval/round.mjs prep --round N --out <dir> [--heldout <bank.json>] [--full|--slice]\n       node tools/ux-eval/round.mjs report --out <dir> [--commit sha] [--log [--tokens N]] [--partial] [--accept-flags "<reason>"]');
   process.exitCode = 2;
 }
 

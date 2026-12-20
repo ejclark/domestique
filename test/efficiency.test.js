@@ -124,23 +124,36 @@ test('check: max and min budgets, beat by the margin, worst breach by share over
   assert.equal(check({ push_to_live_median_s: 40.6 }, budgets())[0].beat, false);
 });
 
-test('ratchet: three days beating the budget tightens it toward the least good value, never looser', () => {
-  const day = (d, v) => ({ at: `2026-12-${d}T10:00:00Z`, values: v });
+test('ratchet: three non-overlapping windows beating the budget tighten it toward the least good value, never looser', () => {
+  // each run reads the 7 days before it: runs a week apart are three separate weeks of data (review ab0f8b9)
+  const wk = (d, v) => ({ at: `2026-12-${String(d).padStart(2, '0')}T10:00:00Z`, since: new Date(Date.parse(`2026-12-${String(d).padStart(2, '0')}T10:00:00Z`) - 7 * 864e5).toISOString(), values: v });
   const b = budgets();
-  const hist = [day(17, { push_to_live_median_s: 30, red_mains: 0, sparks_acted_ratio: 0.05 }), day(18, { push_to_live_median_s: 36, red_mains: 0, sparks_acted_ratio: 0.04 }), day(18, { push_to_live_median_s: 34, red_mains: 0, sparks_acted_ratio: 0.04 })];
-  const { budgets: nb, changes } = ratchet(b, hist, day(19, { push_to_live_median_s: 32, red_mains: 0, sparks_acted_ratio: 0.06 }));
+  const hist = [wk(5, { push_to_live_median_s: 30, red_mains: 0, sparks_acted_ratio: 0.05 }), wk(10, { push_to_live_median_s: 20, red_mains: 0, sparks_acted_ratio: 0.09 }), wk(12, { push_to_live_median_s: 34, red_mains: 0, sparks_acted_ratio: 0.04 })];
+  const { budgets: nb, changes } = ratchet(b, hist, wk(19, { push_to_live_median_s: 32, red_mains: 0, sparks_acted_ratio: 0.06 }));
   const by = Object.fromEntries(changes.map((c) => [c.metric, c]));
-  assert.deepEqual(by.push_to_live_median_s, { metric: 'push_to_live_median_s', from: 45, to: 39.5 }, 'last row per day: 30, 34, 32; halfway from 45 to 34');
+  assert.deepEqual(by.push_to_live_median_s, { metric: 'push_to_live_median_s', from: 45, to: 39.5 }, 'windows ending 19, 12, 5 (the 10th overlaps the 12th\'s week): 32, 34, 30; halfway from 45 to 34');
   assert.deepEqual(by.red_mains, { metric: 'red_mains', from: 1, to: 0 }, 'integer, toward the value, floor 0');
   assert.deepEqual(by.sparks_acted_ratio, { metric: 'sparks_acted_ratio', from: 0.03, to: 0.035 }, 'min: up toward the least good, 0.04');
   assert.equal(nb.metrics.push_to_live_median_s.budget, 39.5);
   assert.equal(b.metrics.push_to_live_median_s.budget, 45, 'input untouched');
   assert.equal(nb.ratchets.length, 3);
-  assert.equal(ratchet(b, hist.slice(0, 1), day(19, { push_to_live_median_s: 32 })).changes.length, 0, 'two days is not a streak');
-  assert.equal(ratchet(b, hist, day(19, { push_to_live_median_s: 44 })).changes.some((c) => c.metric === 'push_to_live_median_s'), false, 'one day inside the margin breaks it');
-  const again = ratchet(nb, [day(17, { red_mains: 0 }), day(18, { red_mains: 0 })], day(19, { red_mains: 0 }));
+  const day = (d, v) => ({ at: `2026-12-${d}T10:00:00Z`, since: `2026-12-${d - 7}T10:00:00Z`, values: v });
+  assert.equal(ratchet(b, [day(17, { push_to_live_median_s: 30 }), day(18, { push_to_live_median_s: 30 })], day(19, { push_to_live_median_s: 30 })).changes.length, 0, 'three days running is one week of data, not a streak');
+  assert.equal(ratchet(b, hist.slice(0, 1), wk(19, { push_to_live_median_s: 32 })).changes.length, 0, 'two windows is not a streak');
+  assert.equal(ratchet(b, hist, wk(19, { push_to_live_median_s: 44 })).changes.some((c) => c.metric === 'push_to_live_median_s'), false, 'one window inside the margin breaks it');
+  const again = ratchet(nb, [wk(5, { red_mains: 0 }), wk(12, { red_mains: 0 })], wk(19, { red_mains: 0 }));
   assert.equal(again.changes.some((c) => c.metric === 'red_mains'), false, 'at the floor it stays');
   for (const c of [...changes, ...again.changes]) assert.ok(b.metrics[c.metric].dir === 'max' ? c.to < c.from : c.to > c.from, `never looser: ${c.metric}`);
+});
+
+test('ratchet: a round metric needs three separate rounds, however many runs read the same one', () => {
+  const b = budgets();
+  const run = (d, round, v) => ({ at: `2026-12-${String(d).padStart(2, '0')}T10:00:00Z`, since: `2026-11-${String(d).padStart(2, '0')}T10:00:00Z`, last_round: round, values: { tokens_per_agent: v } });
+  const same = [run(1, 'r1', 100000), run(8, 'r1', 100000)];
+  assert.equal(ratchet(b, same, run(15, 'r1', 100000)).changes.length, 0, 'one round read three times');
+  const three = ratchet(b, [run(1, 'r1', 100000), run(2, 'r2', 120000)], run(3, 'r3', 110000));
+  assert.deepEqual(three.changes, [{ metric: 'tokens_per_agent', from: 150000, to: 135000 }], 'three rounds, even on three days');
+  assert.equal(ratchet(b, [run(2, 'r2', 120000)], run(3, null, 110000)).changes.length, 0, 'a run with no round costed adds no round');
 });
 
 test('sparksFor files each breach and zero-catch layer once, with evidence, ranked into the top 10', () => {
@@ -181,9 +194,9 @@ test('record --file --ratchet on fixture ledgers: appends sparks and one row, de
   const f = fixture();
   const w = (name, rows) => writeFileSync(join(dir, 'metrics', name), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   w('ci.jsonl', f.ci); w('incidents.jsonl', f.incidents); w('reviews.jsonl', f.reviews); w('evals.jsonl', f.evals); w('findings.jsonl', f.findings); w('round-cost.jsonl', f.cost);
-  const b = budgets(); b.metrics.red_mains.budget = 3; // beaten by margin (1 <= 2.7) on two earlier days and today
+  const b = budgets(); b.metrics.red_mains.budget = 3; // beaten by margin (1 <= 2.7) in two earlier separate weeks and this one
   writeFileSync(join(dir, 'metrics', 'budgets.json'), JSON.stringify(b));
-  w('efficiency.jsonl', [{ at: '2026-12-18T01:00:00Z', values: { red_mains: 1 } }, { at: '2026-12-19T01:00:00Z', values: { red_mains: 0 } }]);
+  w('efficiency.jsonl', [{ at: '2026-12-06T01:00:00Z', since: '2026-11-29T01:00:00Z', values: { red_mains: 1 } }, { at: '2026-12-13T01:00:00Z', since: '2026-12-06T01:00:00Z', values: { red_mains: 0 } }]);
   const root = pathToFileURL(dir + '/');
   const out = record({ root, now: NOW, file: true, doRatchet: true, sha: 'abc1234' });
   assert.ok(out.row.filed.length >= 2, out.text);
@@ -197,7 +210,7 @@ test('record --file --ratchet on fixture ledgers: appends sparks and one row, de
   assert.equal(effRows[2].sha, 'abc1234');
   const second = record({ root, now: new Date(NOW.getTime() + 60000), file: true, doRatchet: true });
   assert.deepEqual(second.row.filed, [], 'same breaches, still open: nothing new');
-  assert.deepEqual(second.row.ratcheted, [], 'a new streak needs three days after the last ratchet');
+  assert.deepEqual(second.row.ratcheted, [], 'a new streak needs three windows after the last ratchet');
   assert.equal(readFileSync(join(dir, 'metrics', 'efficiency.jsonl'), 'utf8').trim().split('\n').length, 3, 'an identical run the same day adds no row');
   const card = efficiencyLine(effRows[2]);
   assert.match(card, /^Efficiency: budgets passing \d+\/\d+; worst breach /);
@@ -225,24 +238,12 @@ test('metrics/budgets.json and efficiency.jsonl: budgets have a direction and a 
   }
 });
 
-test('withRatchets: append-only ratchet rows set the budget in file order; unknown metrics are ignored', () => {
-  const b = { metrics: { red_mains: { dir: 'max', budget: 3 } }, ratchets: [] };
-  const out = withRatchets(b, [{ at: '2026-12-20', metric: 'red_mains', from: 3, to: 2 }, { at: '2026-12-23', metric: 'red_mains', from: 2, to: 1 }, { at: '2026-12-23', metric: 'gone', from: 1, to: 0 }]);
-  assert.equal(out.metrics.red_mains.budget, 1);
-  assert.equal(out.ratchets.length, 2);
+test('withRatchets: the tightest ratchet row per metric wins, whatever order union merge left them in; unknown metrics are ignored', () => {
+  const b = { metrics: { red_mains: { dir: 'max', budget: 3 }, sparks_acted_ratio: { dir: 'min', budget: 0.03 } }, ratchets: [] };
+  const out = withRatchets(b, [{ at: '2026-12-20', metric: 'red_mains', from: 3, to: 1 }, { at: '2026-12-20', metric: 'red_mains', from: 3, to: 2 }, { at: '2026-12-23', metric: 'gone', from: 1, to: 0 }, { at: '2026-12-20', metric: 'sparks_acted_ratio', from: 0.03, to: 0.05 }, { at: '2026-12-21', metric: 'sparks_acted_ratio', from: 0.03, to: 0.04 }]);
+  assert.equal(out.metrics.red_mains.budget, 1, 'max budget: the lowest row, though a looser one came last');
+  assert.equal(out.metrics.sparks_acted_ratio.budget, 0.05, 'min budget: the highest row');
+  assert.equal(out.ratchets.length, 4);
   assert.equal(b.metrics.red_mains.budget, 3, 'input untouched');
-});
-
-test('context budget: always_loaded_bytes per role from context.mjs, checked like any max budget', () => {
-  const ctx = { builder: { bytes: 17831, parts: [] }, rider: { bytes: 45775, bytes_per_task: 4600, parts: [] }, reviewer: { bytes: 12191, parts: [] } };
-  const v = compute({ ...fixture(), context: ctx }, { since: SINCE, now: NOW, budgets: budgets() }).values;
-  assert.deepEqual([v.always_loaded_bytes_builder, v.always_loaded_bytes_rider, v.always_loaded_bytes_reviewer, v.rider_bytes_per_task], [17831, 45775, 12191, 4600]);
-  assert.equal(compute(fixture(), { since: SINCE, now: NOW, budgets: budgets() }).values.always_loaded_bytes_builder, null, 'no measurement, no value (never a zero)');
-  const c = check({ always_loaded_bytes_builder: 19000 }, { metrics: { always_loaded_bytes_builder: { dir: 'max', budget: 18000, integer: true } } });
-  assert.equal(c[0].ok, false);
-  assert.ok(HINT.always_loaded_bytes_builder, 'a breach says where to cut');
-  const real = JSON.parse(readFileSync(new URL('../metrics/budgets.json', import.meta.url), 'utf8')).metrics;
-  for (const m of ['always_loaded_bytes_builder', 'rider_bytes_per_task', 'always_loaded_bytes_reviewer']) assert.equal(real[m]?.dir, 'max', `budget for ${m}`);
-  assert.equal(real.always_loaded_bytes_rider, undefined, 'the rider is budgeted per task, not per batch file (ADR 0029)');
-  assert.ok(HINT.rider_bytes_per_task, 'a rider breach says where to cut');
+  assert.equal(withRatchets({ metrics: { red_mains: { dir: 'max', budget: 1 } } }, [{ metric: 'red_mains', from: 3, to: 2 }]).metrics.red_mains.budget, 1, 'a row never loosens past budgets.json');
 });

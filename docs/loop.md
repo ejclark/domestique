@@ -164,9 +164,10 @@ means work has stopped queueing up work, and the retro asks why.
 sparks acted on, reopened fixes and tokens per round, each against its
 budget in `metrics/budgets.json`. A breach, or a layer that caught nothing
 over 5+ runs (path-only or remove), becomes a top-10 spark with its numbers,
-filed once while open; a budget beaten 3 days running tightens, never
-loosens (an appended row in `metrics/budget-ratchets.jsonl`; budgets.json is
-never rewritten). The lap card's Efficiency line shows budgets passing and the worst
+filed once while open; a budget beaten in 3 non-overlapping windows (3
+separate rounds for round metrics) tightens, never loosens (an appended row
+in `metrics/budget-ratchets.jsonl`, the tightest row per metric wins;
+budgets.json is never rewritten). The lap card's Efficiency line shows budgets passing and the worst
 breach. `--json` for raw numbers.
 
 ## The bar ratchets

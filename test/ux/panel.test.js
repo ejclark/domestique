@@ -2,9 +2,9 @@
  * Panel riders (ADR 0029): one agent answers a batch as several riders in
  * turn (tuned and held-out), plus one separate rider per round on a batch
  * rotated by round number as the independence check. report counts each
- * panel rider as a rider and adds an Independence check (word overlap within
- * each panel, separate-vs-panel gap), whose flags become candidate process
- * findings. Replies here are synthetic, written by the test.
+ * panel rider as a rider and adds an Independence check (word overlap shown;
+ * flags from agreement against chance and pooled gaps, test/ux/panel-stats),
+ * whose flags become candidate process findings. Replies here are synthetic, written by the test.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { plan, agentsFor, panelPrompt, checkRider, PANEL, report } from '../../tools/ux-eval/round.mjs';
-import { wordOverlap, independence, processFindings, costFlags, CLONE_OVERLAP, GAP_SUCCESS, GAP_EASE } from '../../tools/ux-eval/round-report.mjs';
+import { wordOverlap, independence, processFindings, costFlags, CLONE_OVERLAP } from '../../tools/ux-eval/round-report.mjs';
 
 const FX = new URL('../fixtures/ux-round/', import.meta.url).pathname;
 const TOOL = new URL('../../tools/ux-eval/round.mjs', import.meta.url).pathname;
@@ -51,7 +51,7 @@ test('checkRider: one separate rider per round, on a panel batch rotated by roun
     .concat(agentsFor({ round: 11, part: 'heldout', dir: '/h', batches: ['batch-1.md'], riders: 3, panel: 3 }));
   const c = checkRider({ round: 11, panels });
   assert.deepEqual([c.name, c.part, c.batch, c.answer, c.kind, c.check, c.panel], ['r11-heldout-b1-sep', 'heldout', '/h/batch-1.md', '/h/b1-s1.json', 'separate', true, 'r11-heldout-b1-panel'], '11 mod 3 = 2: the third panel batch');
-  assert.match(c.prompt, /^Read the file \/h\/batch-1\.md and do exactly what it says\./, 'the existing one-file prompt');
+  assert.match(c.prompt, /^Read the file \/h\/batch-1\.md and do exactly what it says, as a rider who skims\./, 'the one-file prompt, wearing a panel rider\'s habit');
   assert.equal(checkRider({ round: 12, panels }).panel, 'r11-tuned-b1-panel');
   assert.equal(checkRider({ round: 13, panels }).panel, 'r11-tuned-b2-panel');
   assert.equal(checkRider({ round: 12, panels: [] }), null, 'no panel, no check');
@@ -64,17 +64,13 @@ test('wordOverlap: mean pairwise word overlap per task; identical answers are 1'
   assert.equal(wordOverlap([{ id: 'a', answer: 'solo', rider: 'p1' }]), null, 'one rider has nothing to overlap');
 });
 
-test('independence: flags clone thinking over 0.7 and a separate-vs-panel gap over 15 points or 1.0 ease, not at the line', () => {
-  assert.deepEqual([CLONE_OVERLAP, GAP_SUCCESS, GAP_EASE], [0.7, 15, 1]);
+test('independence: overlap over 0.7 is shown, not flagged; a missing reply is a gap to rerun', () => {
+  assert.equal(CLONE_OVERLAP, 0.7);
   const rows = (pass, ease, rider, n = 20) => Array.from({ length: n }, (_, i) => ({ task: `t${i}`, rider, pass: i < pass, ease }));
-  const at = independence({ panels: [{ name: 'p', part: 'tuned', overlap: 0.7 }], check: { part: 'tuned', panel: 'p', panelRows: rows(17, 5, 'b1-p1-r1'), sepRows: rows(14, 6, 'b1-s1') } });
-  assert.deepEqual([at.check.separate.successPct, at.check.panel.successPct, at.check.gap.success, at.check.gap.ease], [70, 85, 15, 1]);
-  assert.deepEqual(at.flags, [], 'exactly at each line is fine');
-  const over = independence({ panels: [{ name: 'p', part: 'tuned', overlap: 0.71 }], check: { part: 'tuned', panel: 'p', panelRows: rows(17, 5, 'b1-p1-r1'), sepRows: rows(13, 6.1, 'b1-s1') } });
-  assert.equal(over.flags.length, 3);
-  assert.match(over.flags[0], /p.*overlap 0\.71.*clone/);
-  assert.match(over.flags[1], /success.*20 points/);
-  assert.match(over.flags[2], /ease.*1\.1/);
+  const panelRows = ['r1', 'r2', 'r3'].flatMap((r) => rows(17, 5, `b1-p1-${r}`));
+  const ind = independence({ panels: [{ name: 'p', part: 'tuned', overlap: 0.71 }], check: { part: 'tuned', panel: 'p', panelRows, sepRows: rows(14, 6, 'b1-s1') } });
+  assert.deepEqual(ind.flags, [], 'a 15-point gap in one round and high overlap are not flags');
+  assert.deepEqual([ind.check.separate.successPct, ind.check.panel.successPct, ind.check.agreement.disagree], [70, 85, 3]);
   const none = independence({ panels: [], check: { part: 'tuned', panel: 'p', panelRows: rows(1, 5, 'x'), sepRows: [] } });
   assert.deepEqual([none.flags, none.check.missing], [[], true], 'a missing reply is a gap to rerun, not a finding');
 });
@@ -110,23 +106,23 @@ test('prep with the default panel: agents = batches + 1, kinds marked, the estim
   assert.equal(spawn.estimate.agents, 4);
 });
 
-test('report with a panel: each panel rider counts; an independence section; a clone panel and a gap become process candidates', () => {
+test('report with a panel: each panel rider counts; an independence section; two tasks are too few to flag', () => {
   const { out, spawn } = panelRound(12);
   const panel = spawn.agents.find((a) => a.name === 'r12-tuned-b1-panel');
   const same = [{ id: 'fx-start-01', answer: 'Tap Show me a ride to practice.', ease: 6 }, { id: 'fx-set-01', answer: 'Set my FTP in settings.', ease: 6 }];
-  for (const f of panel.answers) writeFileSync(f, JSON.stringify(same)); // three identical riders: clone thinking
+  for (const f of panel.answers) writeFileSync(f, JSON.stringify(same)); // three identical riders: high overlap, shown only
   writeFileSync(spawn.agents.find((a) => a.check).answer, JSON.stringify([{ id: 'fx-start-01', answer: 'No idea.', ease: 2 }, { id: 'fx-set-01', answer: 'Import from Garmin.', ease: 3 }]));
-  const lines = report({ out, commit: 'abc1234' }, { findings: join(out, 'none.jsonl') });
+  const lines = report({ out, commit: 'abc1234', 'rounds-file': join(out, 'none.jsonl') }, { findings: join(out, 'none.jsonl') });
   assert.ok(lines.some((l) => /^tuned: 75% \(6\/8\)/.test(l)), lines.join('\n'));
-  assert.ok(lines.some((l) => /^independence: 3 flags/.test(l)), lines.join('\n'));
+  assert.ok(lines.some((l) => /^independence: 0 flags/.test(l)), lines.join('\n'));
   const md = readFileSync(join(out, 'report.md'), 'utf8');
   assert.match(md, /\| tuned \| 4 \| 8 \|/, '3 panel riders + the separate rider');
   assert.match(md, /## Independence check/);
-  assert.match(md, /r12-tuned-b1-panel \(tuned\): word overlap 1/);
-  assert.match(md, /separate rider r12-tuned-b1-sep: success 0% \(0\/2\), ease 2\.5 · panel: success 100% \(6\/6\), ease 6 · gap 100 points, ease 3\.5/);
-  const drafts = readFileSync(join(out, 'findings-draft.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-  const proc = drafts.filter((d) => d.source === 'process');
-  assert.equal(proc.length, 3);
-  assert.ok(proc.every((d) => d.status === 'candidate'));
+  assert.match(md, /r12-tuned-b1-panel \(tuned\): word overlap 1 \(high: read the answers side by side\)/);
+  assert.match(md, /separate rider r12-tuned-b1-sep \(habit of b1-p1-r1\): success 0% \(0\/2\), ease 2\.5 · panel: success 100% \(6\/6\), ease 6 · matched rider: success 100%, ease 6/);
+  assert.match(md, /agreement: differs from the panel majority on 2 of 2 tasks \(chance line \d+%, p 0\.\d+\)/);
+  assert.match(md, /pooled vs the matched panel rider \(same reading habit\): success -100 points/);
+  const drafts = readFileSync(join(out, 'findings-draft.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  assert.equal(drafts.filter((d) => d.source === 'process').length, 0);
   assert.equal(new Set(drafts.map((d) => d.id)).size, drafts.length, 'ids stay unique across blind and process rows');
 });

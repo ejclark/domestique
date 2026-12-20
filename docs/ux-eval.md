@@ -118,7 +118,8 @@ session spends two commands, not ~25 hand steps:
    riders in turn (default 3: one skims, one reads every word, one is
    impatient) and writes one file each; experts get one separate agent per
    batch; and one **separate** rider (the one-file prompt, `check: true`)
-   rides a panel batch rotated by round number as the independence check.
+   rides a panel batch rotated by round number as the independence check,
+   wearing one panel rider's reading habit (rotated as the batch recurs).
    Agents = batches + 1 (`--panel 0` brings back separate riders). It prints
    the agent count and a cost estimate from `metrics/round-cost.jsonl`.
    Held-out: odd rounds run the **slice** (5 tasks spread across areas;
@@ -154,20 +155,26 @@ session spends two commands, not ~25 hand steps:
    or severity 4 opens it; only blind fails count as riders, and blind
    riders finding an expert's task hard is noted as `corroboration` but
    leaves it a candidate until a second rider or a reviewer confirms).
-   Its **Independence check** gives each panel's answer word overlap (over
-   0.7 flags clone thinking) and the separate rider's success and ease
-   against its panel's (a gap over 15 points or 1.0 ease flags); each flag
-   is a candidate process row in the draft. A flagged batch reruns with
-   `--panel 0` before its scores are trusted.
+   Its **Independence check** (ADR 0029, amended after review ab0f8b9)
+   flags the separate rider's pass/fail disagreeing with the panel majority
+   more often than chance allows at that sample size (p < 0.05), and its
+   success or ease gap to the matched panel rider or the panel mean when the
+   gap pooled across rounds (`rounds.jsonl` `independence`) has a 95%
+   interval clear of zero (10+ tasks); one round's gap is never a flag. Word
+   overlap is shown only. Each flag is a candidate process row in the draft;
+   a flagged batch reruns with `--panel 0` before its scores are trusted.
 4. **Review the draft**: read the misses (the keys are lenient), merge rows
    that repeat an existing finding, fill `where`, `stream` and blind rows'
    severity, drop `draft`. The tool never appends findings.
 5. **Append and log**: append the reviewed rows to `metrics/findings.jsonl`,
    then `round.mjs report --out <dir> --commit <sha> --log --tokens T`
    (T: the riders' total tokens, or `tuned=N,heldout=N,experts=N`) appends
-   the blind rows to `docs/ux-scores.csv`, folds `rounds.mjs` and writes the
-   round-cost rows. It refuses a partial round (`--partial` to override)
-   and a round already logged at that date and commit. Expert answers feed
+   the blind rows to `docs/ux-scores.csv` (panel riders as method
+   `blind-panel`, read as blind everywhere, their interval on the effective
+   sample: one observation per task per panel), folds `rounds.mjs` and writes the
+   round-cost rows. It refuses a partial round (`--partial` to override),
+   one with an open independence flag (`--accept-flags "<reason>"`, kept on
+   the round's row) and a round already logged at that date and commit. Expert answers feed
    friction only, never scores. Then fix, and rerun the same tasks.
 
 A rider's start-load budget is bytes per task (`rider_bytes_per_task` in

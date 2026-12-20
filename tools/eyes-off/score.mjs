@@ -15,11 +15,12 @@ import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs
 import { execSync } from 'node:child_process';
 import { scoreRound, csvLines, CSV_HEADER } from '../ux-eval/score.mjs';
 import { bankPath, loadBank, positionals } from '../ux-eval/bank.mjs';
+import { isBlind } from '../ux-eval/method.mjs';
 
 export const METHOD = 'eyes-off';
 
 /**
- * The latest blind row per task in a ux-scores.csv text (later rows win).
+ * The latest blind row (blind or blind-panel) per task in a ux-scores.csv text (later rows win).
  * @param {string} csv
  * @returns {Map<string, {pass: boolean, ease: number|null, commit: string}>}
  */
@@ -27,7 +28,7 @@ export function latestBlind(csv) {
   const out = new Map();
   for (const line of csv.split('\n').slice(1)) {
     const [, commit, task, , pass, ease, method] = line.split(',');
-    if (method?.trim() !== 'blind') continue;
+    if (!isBlind(method?.trim())) continue; // panel riders (blind-panel) are blind too
     out.set(task, { pass: pass === '1', ease: ease === '' ? null : Number(ease), commit });
   }
   return out;

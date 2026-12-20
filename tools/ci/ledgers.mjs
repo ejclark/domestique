@@ -12,7 +12,9 @@
  *   a correction (`correction: true` rows restate `where` on purpose; status
  *   updates carry no `where`). Ids that already had several first rows
  *   before this check are grandfathered (GRANDFATHERED), never rewritten;
- * - round keys are unique: `round` in rounds.jsonl, `round|part` in round-cost.jsonl.
+ * - round keys are unique: `round` in rounds.jsonl, `round|part` in round-cost.jsonl;
+ *   and `metric|from` in budget-ratchets.jsonl: two ratchets from one budget
+ *   are two parallel runs union-merged (review ab0f8b9; readers keep the tightest).
  *
  * On a P-n first-row clash the push renumbers the builder's own rows (lines
  * its commits add that main lacks) to the next free id (spark.mjs nextId)
@@ -36,6 +38,7 @@ export const GRANDFATHERED = ['F-1', 'F-2', 'F-3', 'F-4', 'F-6', 'F-15', 'F-16',
 export const KEYS = {
   'rounds.jsonl': (r) => r.round,
   'round-cost.jsonl': (r) => (r.round ? `${r.round}|${r.part ?? ''}` : null),
+  'budget-ratchets.jsonl': (r) => (r.metric ? `${r.metric}|${r.from}` : null),
 };
 
 /** Parse JSONL text into {row, line} pairs plus the 1-based numbers of lines that don't parse. */
@@ -82,7 +85,7 @@ export function check(files, grandfathered = GRANDFATHERED) {
       clashes = firstRowClashes(rows.map((x) => x.row), grandfathered);
       for (const c of clashes) problems.push(`metrics/findings.jsonl: ${c.id} has ${c.count} first rows (rows with "where"); one id, one first row`);
     }
-    if (KEYS[name]) for (const k of duplicateKeys(rows.map((x) => x.row), KEYS[name])) problems.push(`metrics/${name}: round key ${k} logged twice`);
+    if (KEYS[name]) for (const k of duplicateKeys(rows.map((x) => x.row), KEYS[name])) problems.push(`metrics/${name}: key ${k} logged twice`);
   }
   return { problems, clashes };
 }
