@@ -1,0 +1,25 @@
+/*
+ * Polish: small layout fixes from the UI audit of Dec 20, 2026, kept in one
+ * sheet so each owner's sheet stays theirs. Every rule names the screen and
+ * what it fixed; fold a rule into its owner's sheet when that file is next
+ * touched. Colours are theme tokens only (test/acceptance/col.test.js).
+ */
+
+/* Ride, step header: a number never splits from its unit or range ("212–" / "240 W") */
+.nb { white-space: nowrap; }
+
+/* Ride, Stop: 0.22em tracking at 17 px wrapped "Hold 1 second to stop" onto three
+   lines, the loudest block on every ride screen; Lap's tracking fits it on two */
+body[data-riding="true"] .controls .start[data-riding="true"] { letter-spacing: 0.06em; line-height: 1.2; }
+
+/* Start, preflight: Zero the pedals and its hint sat flush to the card edge, unlike the sensor rows */
+.preflight .zero-box { margin: 2px 16px 12px; }
+.preflight .zero-box .hint { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+
+/* Settings: the 6em input rule clipped the file picker ("Choose Fil") and the key's hint */
+.settings .fit-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.settings .fit-pick input[type="file"] { width: 100%; max-width: 100%; }
+.settings .icu #icu-key { width: min(100%, 17em); }
+
+/* Workout view, trace: each lane's name keeps a panel-coloured halo where its line runs past */
+:root:root .trace-svg text.tr-lname[data-m] { paint-order: stroke; stroke: var(--panel-solid); stroke-width: 4px; stroke-linejoin: round; }

@@ -251,7 +251,10 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     const next = (ahead[m] ?? []).map((b) => seg(b, false));
     if (past.length) parts.push(`<path class="tr-band tr-past" data-m="${m}" d="${corridorPath(past)}" fill="${COLOR[m]}"/>`);
     if (next.length) parts.push(`<path class="tr-band" data-m="${m}" d="${corridorPath(next)}" fill="${COLOR[m]}"/>`);
+    // the lane's name is painted after its line (below), so the trace never strikes through it (UI audit Dec 20)
+    const nameAt = parts.length;
     text('label', m, PLOT.x0 + 6, top + 13, 11, NAME[m], { cls: 'tr-lname', color: COLOR[m] });
+    const laneName = parts.splice(nameAt, 1)[0];
     // Its own scale on the right: top and bottom of the lane, and FTP.
     const ticks = m === 'power' ? [sc[1], ftp, sc[0]] : [sc[1], sc[0]];
     for (const v of ticks) {
@@ -292,6 +295,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
         }
       }
     }
+    parts.push(laneName);
   }
 
   parts.push(`<line class="tr-now" x1="${f1(xNow)}" x2="${f1(xNow)}" y1="${LANES.power[0] - 6}" y2="${LANES.rpm[1] + 4}"/>`);

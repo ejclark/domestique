@@ -107,7 +107,9 @@ export class ShowRide extends DemoRide {
  * @returns {string}
  */
 export function showNote(fullSec = planSec(PLANS[SHOW_PLAN].steps)) {
-  return `2-minute preview of a ${Math.round(fullSec / 60)}-minute workout (${PLANS[SHOW_PLAN].name}), played fast on made-up data. Not saved.`;
+  // name the short version's interval count, so "Interval 1 of 3" under "5 × 3 min" reads as intended (UI audit Dec 20)
+  const shown = quickSteps(PLANS[SHOW_PLAN].steps).filter((st) => st.kind === 'work').length;
+  return `2-minute preview of a ${Math.round(fullSec / 60)}-minute workout (${PLANS[SHOW_PLAN].name}) as ${shown} short intervals, played fast on made-up data. Not saved.`;
 }
 
 /**

@@ -59,6 +59,7 @@ test('Q3 "What will I see and hear in the show ride?" A step change, an on-targe
 
 test('Q4 "Is this the real thing or sped up?" The show says it is a sped-up preview of a longer workout, and not saved', () => {
   assert.match(showNote(), /^2-minute preview of a 47-minute workout/);
+  assert.match(showNote(), /as 3 short intervals/, "the short version names its own interval count (Interval 1 of 3 under 5 × 3)");
   assert.match(showNote(), /made-up data/);
   assert.match(showNote(), /Not saved/);
   assert.match(html, /id="show-note"/);

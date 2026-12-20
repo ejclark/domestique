@@ -213,6 +213,33 @@ const set = (id, text) => {
   if (el && el.textContent !== text) el.textContent = text;
 };
 
+/** A number with its unit or range ("212–240 W", "3 min", "under 110 W"): the pieces a line must not split. */
+const KEEP = /(?:under )?\d+(?:[–-]\d+)?(?: of \d+)? (?:W|bpm|s|min)\b/g;
+
+/**
+ * Wrap each number-and-unit run of `text` in a no-wrap span, so a wrapped
+ * line breaks between phrases, never inside "212–240 W" (UI audit Dec 20:
+ * the rest's next line read "212–" / "240 W" on a Pixel 6). The text is
+ * the same; only where the line may break changes.
+ * @param {string} text @returns {string} markup
+ */
+export function keepTogether(text) {
+  const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  let out = '';
+  let at = 0;
+  for (const m of text.matchAll(KEEP)) {
+    out += esc(text.slice(at, m.index)) + `<span class="nb">${esc(m[0])}</span>`;
+    at = m.index + m[0].length;
+  }
+  return out + esc(text.slice(at));
+}
+
+/** set(), but the line may only break between phrases (keepTogether). */
+const setKept = (id, text) => {
+  const el = $(id);
+  if (el && el.textContent !== text) el.innerHTML = keepTogether(text);
+};
+
 /**
  * Fill the panel once a second.
  * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}} coach
@@ -244,6 +271,6 @@ export function renderInstructions(coach, plan, lost = null) {
   set('plan-was', plannedLine(coach.hot, step, coach));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
-  set('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
+  setKept('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
   panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
 }
