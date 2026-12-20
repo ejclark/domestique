@@ -1,5 +1,11 @@
 [
   {
+    "sha": "584e9d8",
+    "at": "2026-12-20T04:31:01.627Z",
+    "run": "50581070695",
+    "note": "Mark F-60 fixed at d6218f1 and verified by the held-out re-test. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b66121d",
     "at": "2026-12-20T04:29:45.048Z",
     "run": "50580949417",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:13:19.471Z",
     "run": "50569081848",
     "note": "Run the efficiency audit as a script that files its own breaches; Mark F-68 fixed and log its reviews. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c594024",
-    "at": "2026-12-20T02:09:43.275Z",
-    "run": "50568699197",
-    "note": "Strength r8 content: hinge stop cue, triceps forearms, goblet grip. Nothing to rate: no screen or spoken line differs."
   }
 ]
