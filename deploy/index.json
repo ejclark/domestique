@@ -1,5 +1,11 @@
 [
   {
+    "sha": "060cc51",
+    "at": "2026-12-20T00:32:32.576Z",
+    "run": "50559807772",
+    "note": "Bank the lesson: a leader's unexplained lead is a learn signal. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "2cd5368",
     "at": "2026-12-20T00:31:35.614Z",
     "run": "50559716855",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:55:04.853Z",
     "run": "50556275426",
     "note": "Log the security-privacy walk of 67eb006 (pass). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "67eb006",
-    "at": "2026-12-19T23:53:45.055Z",
-    "run": "50556173256",
-    "note": "Log two pulls r6 sparks. Nothing to rate: docs/test/tooling only."
   }
 ]

@@ -1,0 +1,23 @@
+{
+  "before": "2cd5368625154d630ecae350154cea1359219e57",
+  "after": "060cc515e93a1c821bbfac4a94576c8d19a6f21a",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/absorb/SKILL.md",
+      "LESSONS.md",
+      "docs/loop.md"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}
