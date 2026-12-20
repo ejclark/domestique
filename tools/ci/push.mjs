@@ -7,12 +7,15 @@
  * here, not on main), then push; if main moved meanwhile, repeat.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
  * file never staged) passed the builder's own `npm test` and broke main.
+ * A rebase that conflicts is aborted (P-294): the branch is left as it was,
+ * the conflicting files are printed with the next step, and the push stops;
+ * a conflict is never retried as if main had only moved on.
  *
  *   node tools/ci/push.mjs          rebase, clean-test, push HEAD to main
  *   node tools/ci/push.mjs --dry    everything but the push
  */
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -46,6 +49,36 @@ export function badJsonl(text) {
 
 /** A rejected push because main moved on (worth a fresh rebase and test), not a real failure. */
 export const movedOn = (stderr) => /non-fast-forward|fetch first|rejected/.test(stderr);
+
+/** The paths a `git diff --name-only --diff-filter=U` listing names (unmerged files). */
+export const unmerged = (listing) => listing.split('\n').map((s) => s.trim()).filter(Boolean);
+
+/** Is a rebase stopped in this repo (left by a conflict or a crash)? */
+function rebasing(root) {
+  const git = sh('git rev-parse --git-dir', { cwd: root }).trim();
+  const dir = git.startsWith('/') ? git : join(root, git);
+  return existsSync(join(dir, 'rebase-merge')) || existsSync(join(dir, 'rebase-apply'));
+}
+
+/**
+ * `git pull --rebase origin main`, without leaving a half-done rebase behind.
+ * @returns {{ok: true} | {ok: false, conflicts: string[], error: string}}
+ *   conflicts: the files that clashed (the rebase was aborted); empty when the pull failed another way
+ */
+export function pullRebase(root) {
+  try {
+    sh('git pull --rebase -q origin main', { cwd: root });
+    return { ok: true };
+  } catch (e) {
+    const error = String(e.stderr || e.message).trim();
+    let conflicts = [];
+    if (rebasing(root)) {
+      try { conflicts = unmerged(sh('git diff --name-only --diff-filter=U', { cwd: root })); } catch { /* listing failed: still abort */ }
+      try { sh('git rebase --abort', { cwd: root }); } catch { /* nothing to abort */ }
+    }
+    return { ok: false, conflicts, error };
+  }
+}
 
 const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 
@@ -82,8 +115,20 @@ function main(dry) {
     console.error(`Refusing: untracked code files. Commit them, or move scratch out of the repo:\n  ${loose.join('\n  ')}`);
     return 1;
   }
+  if (rebasing(root)) {
+    console.error('Refusing: a rebase is stopped here. Finish it (git rebase --continue) or drop it (git rebase --abort), then push again.');
+    return 1;
+  }
   for (let attempt = 1; attempt <= 5; attempt++) {
-    sh('git pull --rebase -q origin main', { cwd: root });
+    const pull = pullRebase(root);
+    if (!pull.ok && pull.conflicts.length) {
+      console.error(`Refusing: your commits conflict with main in ${pull.conflicts.length} file(s); the rebase was aborted and your branch is as it was:\n  ${pull.conflicts.join('\n  ')}\nNext: git pull --rebase origin main, fix those files, git add them, git rebase --continue, then run this again.`);
+      return 1;
+    }
+    if (!pull.ok) {
+      console.error(`Refusing: git pull --rebase origin main failed (no conflict; nothing changed):\n${pull.error.split('\n').slice(0, 6).join('\n')}`);
+      return 1;
+    }
     const dirty = hygiene(root);
     if (dirty.length) {
       console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
@@ -115,4 +160,10 @@ function main(dry) {
   return 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = main(process.argv.includes('--dry'));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try { process.exitCode = main(process.argv.includes('--dry')); } catch (e) {
+    // Any other git failure: one clear line, never a stack trace.
+    console.error(`push stopped: ${String(e.stderr || e.message).trim().split('\n').slice(0, 4).join('\n')}`);
+    process.exitCode = 1;
+  }
+}

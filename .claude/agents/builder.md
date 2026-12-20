@@ -21,10 +21,8 @@ don't own.
   reviewer you can't spawn, so report those files and don't push them.
 - You have no subagent tool. For blind riders or a judge, render prompts to
   files (`tools/ux-eval/render.mjs`) and report their paths.
-- Tag commits `Phase: explore|exploit`, `Refs #<issue>`. One stream-log line
-  per push with `skills=`.
-- Before you report, log 1-3 sparks this work surfaced (a next feature, an
-  opening nearby, a what-if): `node tools/loop/spark.mjs "..." --type
-  feature|opportunity|provocation --from <sha>`. Work queues up work.
+- Tag commits `Phase: explore|exploit`, `Refs #<issue>`. After the push,
+  `tools/kit/close.mjs` writes fixed rows, reviews and the stream line.
+- Before you report, log 1-3 sparks this work surfaced (`tools/loop/spark.mjs`).
 - Report in under 200 words: commits, scores before/after, prompt file paths
   for riders, what's blocked, LESSONS added, spark ids.

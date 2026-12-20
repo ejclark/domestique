@@ -203,3 +203,9 @@ A blind rider costs about 155k tokens of fixed overhead whatever it does, and bu
 ## Templated sparks fold into one (Dec 20, F-68)
 The efficiency audit's first breach sparks shared one sentence frame, so sparks.mjs folded them as near-duplicates (word overlap 0.6+) and only one reached the top 10. Rule: a machine-written spark leads with its own subject and a hint in distinct words, keeps the shared frame short, and its test checks the pairwise overlap stays under FOLD.
 
+
+## A test pinned to what history happens to hold (Dec 20, P-290)
+My close-out CLI test picked "the last commit that touched push.mjs" as its sha and asserted which lenses it routes to; the lens set changes the moment the next commit touches that file (mine did), so the assertion was true only until push. Rule: a test that reads real git history asserts only what holds for any commit it could pick (the lens the picked file always triggers), or builds its own temp repo.
+
+## The bug planter wrote to the real ledgers (Dec 20, P-290)
+Running tools/mutate on close.mjs flipped `typeof f.ledger === 'string'`, so the test's temp paths fell back to the defaults and the mutants appended junk fixed rows to metrics/findings.jsonl, metrics/reviews.jsonl and the shared kit stream log; I saw it only in `git status` before pushing. Rule: a tool that writes ledgers picks its paths with plain `??` (no comparison a mutant can flip), and after any mutation run, `git status` and the project-folder logs are checked before the commit.

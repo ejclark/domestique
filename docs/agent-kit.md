@@ -34,6 +34,15 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 Spawning: only the session with the Agent tool (the orchestrator) can spawn
 agents. Builders render rider prompts to files and hand back the paths.
 
+## Briefs and close-out are scripts (P-290)
+The orchestrator writes only the task paragraph; the boilerplate (setup with
+the real origin, off-limits files, commit identity and trailer, push rule,
+lenses, close-out, sparks, report shape) is printed by
+`node tools/kit/brief.mjs --task "..." --name <slug> [--findings F-1] [--files "<globs>"] [--no-src] [--private-ok]`.
+After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
+appends the fixed rows, review rows and stream line, and prints the lenses
+that sha needs; commit that and push once more.
+
 ## Stream log line (one per push)
 `/mnt/project-files/domestique/streams/<stream>.log`:
 `<ISO time> <sha> phase=<explore|exploit> skills=<a,b> <what changed, for a rider>`
