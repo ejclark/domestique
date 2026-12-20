@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6ed7747",
+    "at": "2026-12-20T00:50:21.204Z",
+    "run": "50561462048",
+    "note": "Write the reference pattern: AI as the development engine. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b0bf87e",
     "at": "2026-12-20T00:47:21.133Z",
     "run": "50561216662",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:07:33.036Z",
     "run": "50557471548",
     "note": "Pin the Settings shot's scroll so the mock tag lands the same. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d415db7",
-    "at": "2026-12-20T00:06:29.618Z",
-    "run": "50557363527",
-    "note": "Log strength round 8: 35 of 60 (0.58 +-0.12), coach accuracy 5.75. Nothing to rate: docs/test/tooling only."
   }
 ]
