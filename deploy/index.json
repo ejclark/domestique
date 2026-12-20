@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8bc1808",
+    "at": "2026-12-20T18:38:55.303Z",
+    "run": "50664284832",
+    "note": "Give every workout card its top zone and time at Z5+ (P-345). Look at screens: start, stopped, settings."
+  },
+  {
     "sha": "cc8be87",
     "at": "2026-12-20T18:30:38.878Z",
     "run": "50663368742",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:44:54.451Z",
     "run": "50597917191",
     "note": "Ride batches as one-agent panels; budget riders per task. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7ec0a94",
-    "at": "2026-12-20T07:35:18.321Z",
-    "run": "50597118505",
-    "note": "Log two more agent runs in the cost ledger. Nothing to rate: docs/test/tooling only."
   }
 ]
