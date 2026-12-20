@@ -1,5 +1,11 @@
 [
   {
+    "sha": "48930da",
+    "at": "2026-12-20T04:33:31.226Z",
+    "run": "50581309152",
+    "note": "Close the audit follow-ups; log the 33 tests force-exit skips. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "39f0d16",
     "at": "2026-12-20T04:33:07.003Z",
     "run": "50581236432",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:19:49.747Z",
     "run": "50569689516",
     "note": "Script the blind round: prep renders and lists riders, report reads them. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "691a4de",
-    "at": "2026-12-20T02:17:05.800Z",
-    "run": "50569371164",
-    "note": "Put set-up words and the start line on the first Get in card. Nothing to rate: no screen or spoken line differs."
   }
 ]
