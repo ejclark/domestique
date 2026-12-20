@@ -123,6 +123,11 @@ jobs:
             fails=$(grep -m1 '^# fail ' "$RUNNER_TEMP/test.log" | awk '{print $3}'); rc=$([ "${fails:-1}" = 0 ] && echo 0 || echo 1)
             echo "Tests ended but the process did not exit; reading the summary (fail ${fails:-?})"
           else echo "Tests did not finish in 6 min"; cat "$RUNNER_TEMP/test.log"; exit 124; fi
+          # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
+          # the run must count at least the floor in test/floor.json (P-319).
+          ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
+          floor=$(node -p "require('./test/floor.json').tests")
+          if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
           if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
       - name: Deploy
         id: deploy

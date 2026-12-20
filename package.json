@@ -5,7 +5,7 @@
   "description": "Live voice coaching for cycling, as a phone web app",
   "type": "module",
   "scripts": {
-    "test": "node --test --test-force-exit test/*.test.js test/*/*.test.js",
+    "test": "node --test test/*.test.js test/*/*.test.js",
     "info": "node tools/info.mjs",
     "serve": "python3 -m http.server 8000",
     "audit": "node tools/audit/run.mjs",

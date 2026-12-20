@@ -99,7 +99,12 @@ function cleanTest(root) {
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    return sh('npm test 2>&1', { cwd: dir, timeout: 300000 }).split('\n').filter((l) => /^# (pass|fail)/.test(l)).join(', ');
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000 });
+    const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
+    const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
+    // the deploy gate fails under the floor too (P-319); say so here, before the queue
+    if (ran < floor) throw new Error(`only ${ran} tests ran; the floor is ${floor} (test/floor.json). A test file stopped early or was dropped; if a removal is intended, lower the floor in the same commit.`);
+    return out.split('\n').filter((l) => /^# (tests|pass|fail)/.test(l)).join(', ');
   } finally {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
