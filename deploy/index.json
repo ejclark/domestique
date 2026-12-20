@@ -1,5 +1,11 @@
 [
   {
+    "sha": "27a759e",
+    "at": "2026-12-20T02:05:36.267Z",
+    "run": "50568362294",
+    "note": "Log a spark: hold the clock for the start-screen deploy shot. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7fcd766",
     "at": "2026-12-20T02:05:20.281Z",
     "run": "50568290482",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:05:59.470Z",
     "run": "50562837960",
     "note": "Log the review walks of the recipes push (pass); Fix the independent review's notes on info, registry and tests. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "8ac58c4",
-    "at": "2026-12-20T01:04:35.083Z",
-    "run": "50562731824",
-    "note": "Let a link open straight to a day; say 'tap to pick a day'. Look at screens: strength."
   }
 ]
