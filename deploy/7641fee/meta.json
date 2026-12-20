@@ -1,14 +1,12 @@
 {
-  "before": "464264159324f7143dc58fb7b0e050ae69e1f501",
-  "after": "85bb3b61453cf1c5de2177aa0fcfa316d18887ba",
-  "paths": 3,
+  "before": "5bfe81b8f8c04e1394d71005f5304ced26aef166",
+  "after": "7641feed28578f15902a8ffbca211d6e9cdf44ea",
+  "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "CLAUDE.md",
-      "metrics/budgets.json",
       "metrics/findings.jsonl"
     ]
   },
@@ -16,7 +14,7 @@
     "day"
   ],
   "ms": {
-    "total": 12
+    "total": 10
   },
   "skipped": [],
   "kept": []

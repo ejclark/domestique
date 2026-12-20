@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7641fee",
+    "at": "2026-12-20T04:57:13.206Z",
+    "run": "50583316964",
+    "note": "Close P-320 with the flat Data feed. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5bfe81b",
     "at": "2026-12-20T04:56:52.748Z",
     "run": "50583244128",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:25:40.832Z",
     "run": "50570232643",
     "note": "Union-merge the append-only ledgers on rebase. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "85bb3b6",
-    "at": "2026-12-20T02:24:56.850Z",
-    "run": "50570150036",
-    "note": "Questions for the owner go first, with tappable answers; keep smoke. Nothing to rate: docs/test/tooling only."
   }
 ]
