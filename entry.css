@@ -20,6 +20,8 @@ body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"] :i
 /* Demo: the two practice rides first; no sensors, numbers, readiness or real Start (Watch it ride shows once Simulate is on) */
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="demo"] :is(#preflight, #ready-today, .go-numbers, #comeback) { display: none !important; }
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="demo"]:not([data-sim="true"]) :is(.go, .controls) { display: none !important; }
+/* Demo is always simulating (entry-intent.js syncSim): no switch and no "Simulating" banner, just Watch it ride under the picked workout */
+body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="demo"] :is(#fork .sim-row, .sim-note) { display: none !important; }
 /* the pitch: Show me a ride at full size with its promise, as on the first visit */
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="demo"] .show-go { min-height: 72px; padding: 14px 16px; }
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="demo"] .show-go b { font-size: 20px; }

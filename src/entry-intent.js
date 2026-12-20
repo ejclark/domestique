@@ -42,6 +42,22 @@ export const ENTRY_CHARTERS = {
 /** The intent to open with: the one kept on this phone, else ride. @param {string|null} kept */
 export const intentOf = (kept) => (INTENTS.includes(kept) ? kept : 'ride');
 
+/**
+ * Demo is simulation, so it has no Simulate switch: pick a workout, then one
+ * button watches it ride (Eric, Dec 20: "One button"). Ride never simulates.
+ * Build & test keeps the switch, where real sensors or played ones is the test.
+ * Toggles through the switch itself so its label and the summary stay in step.
+ * @param {Document} doc @param {string} intent
+ */
+export function syncSim(doc, intent) {
+  const want = intent === 'demo' ? true : intent === 'ride' ? false : null;
+  const on = doc.body.dataset.sim === 'true';
+  if (want === null || want === on) return;
+  const sw = doc.getElementById('sim');
+  if (sw) sw.click();
+  else doc.body.dataset.sim = String(want);
+}
+
 /** Wire the intent switch and the workout fold. */
 export function setupIntent(store = globalThis.localStorage) {
   const doc = globalThis.document;
@@ -51,6 +67,7 @@ export function setupIntent(store = globalThis.localStorage) {
     body.dataset.intent = intent;
     try { store?.setItem(INTENT_KEY, intent); } catch {}
     doc.querySelectorAll('[data-intent-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.intentPick === intent)));
+    syncSim(doc, intent);
   };
   let kept = null;
   try { kept = store?.getItem(INTENT_KEY) ?? null; } catch {}
