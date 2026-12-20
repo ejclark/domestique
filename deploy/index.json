@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c594024",
+    "at": "2026-12-20T02:09:43.275Z",
+    "run": "50568699197",
+    "note": "Strength r8 content: hinge stop cue, triceps forearms, goblet grip. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "ecdaec0",
     "at": "2026-12-20T02:07:14.445Z",
     "run": "50568515414",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:22:07.282Z",
     "run": "50564412927",
     "note": "Draw the bench, incline and seated press way in as three steps. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "100877a",
-    "at": "2026-12-20T01:06:23.187Z",
-    "run": "50562909124",
-    "note": "Log three sparks and the architect review of the recipes push. Nothing to rate: docs/test/tooling only."
   }
 ]
