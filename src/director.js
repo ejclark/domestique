@@ -20,6 +20,9 @@ export const KINDS = {
   warn: { p: 2, quiet: 8000 },
   nudge: { p: 2, quiet: 15000 },
   info: { p: 1, quiet: 40000 },
+  // a fact a step promised, like heart rate coming down in a rest (arc.js): after a short quiet, never over a
+  // line, and it starts no quiet gap of its own, so a nudge or warning right after it still plays
+  report: { p: 2, quiet: 8000 },
 };
 
 /** Lines the coach says that read better as a chime. */
@@ -63,7 +66,8 @@ export class Director {
     if (this.recent.size > 40) this.recent.delete(this.recent.keys().next().value);
     this.until = now + speechMs(text);
     this.playing = rule.p;
-    this.lastAt = now;
+    // a report (halfway, heart rate coming down) yields: it never starts a quiet gap that holds back a correction
+    if (kind !== 'report') this.lastAt = now;
     this.out.speak(text);
     return true;
   }

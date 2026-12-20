@@ -165,3 +165,16 @@ returns no focus to the effort bar (C-2, C-3).
   ("That one stayed under 212 watts, so it added little VO2 work"). Logged as
   candidate findings; the judge's "unit" criterion was too strict on status
   readouts, so its rate is not trusted yet.
+
+## Workout arc (suite `arc`, cases W-1..W-6)
+`node tools/evals/run.mjs --suite arc` (about 1 minute) rides 16 whole
+structured workouts (vo2 and threshold, power and heart rate, four riders)
+and asks what the moment-by-moment tasks can't: is the last interval called
+the last, is a heart-rate ride graded in beats, does each heart-rate rest say
+how fast the beats came down, does a miss come with what to do next (and not
+the same sentence three times), does the closing line carry one number from
+the ride, and is a long interval ever spoken inside. First run (Dec 20, main
+8104a0e): mean 30%; with `src/arc.js` 98%. The builder wrote both the checks
+and the fix, so the number is a claim until blind listeners agree: the first
+two (a rider, a coach, order swapped) preferred the new voice 3 of 3 each and
+rated wanting it 2 → 5 and 2 → 4 of 7 (`/mnt/project-files/domestique/arc/`).

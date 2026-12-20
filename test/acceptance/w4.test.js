@@ -53,9 +53,10 @@ test('Q: Coached by heart rate, I held my heart-rate band. Does the coach call m
   const said = r.lines.filter((l) => l.spoken).map((l) => l.text);
   assert.deepEqual(said.filter((t) => /watts, (under|over|on) target|(Easing|Bumping) the rest of the ride/.test(t)), []);
   assert.deepEqual(disagreeing(r), []);
-  // the VO2 credit still comes: it counts time over 106% of FTP when there's a power meter, a sourced fact
-  // about the interval, not a grade against the band shown
-  assert.ok(said.some((t) => /That one (added \d+ seconds of|stayed under \d+ watts, so it added little) VO2 work\./.test(t)));
+  // the VO2 credit still comes when earned (time over 106% of FTP with a power meter); a miss is told in beats,
+  // the peak against the ceiling the screen showed, never "stayed under 212 watts" (arc eval W-2, Dec 20)
+  assert.ok(said.some((t) => /That one (added \d+ seconds of VO2 work|peaked at \d+ beats)|Peaked at \d+, still under \d+/.test(t)));
+  assert.deepEqual(r.lines.filter((l) => l.spoken && l.kind === 'step' && /\bwatts\b/.test(l.text)).map((l) => l.text), []);
   // by power the verdict stays, as TrainerRoad shows after each interval
   const p = replay({ persona: 'steady', plan: 'vo2', mode: 'power', seconds: 800 });
   assert.ok(p.lines.some((l) => l.spoken && /That one averaged \d+ watts, (on|under|over) target\./.test(l.text)));

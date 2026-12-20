@@ -46,8 +46,8 @@ export function chime(kind) {
   }
 }
 
-/** Priorities, as the director's kinds (director.js KINDS): step and choice 3, warn and nudge 2, info 1. */
-export const PRIORITY = { step: 3, choice: 3, warn: 2, nudge: 2, info: 1 };
+/** Priorities, as the director's kinds (director.js KINDS): step and choice 3, warn, nudge and report 2, info 1. */
+export const PRIORITY = { step: 3, choice: 3, warn: 2, nudge: 2, report: 2, info: 1 };
 
 /**
  * How long a line may wait behind a higher or equal one before it is stale,
