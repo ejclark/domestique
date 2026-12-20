@@ -31,6 +31,10 @@ Friction is a good signal, but finding openings doesn't need friction (the
 owner, Dec 19). So `next.mjs` ranks two lanes, and every lap takes work from
 both. Severity 3-4 blocks **shipping**, never **exploring**.
 
+**Learn triggers** (owner, Dec 20): a respected source recommends something,
+or a product leads its field while its talking points don't explain why. Either
+starts an `absorb` pass at step 0 (why it leads), in the grow lane.
+
 **Fix lane**, in this order: an incident with no guard; open severity 4, then
 3 (`metrics/findings.jsonl`); owner reactions marked worse or mixed that
 nothing has answered; gaps in the current rung of the bar.

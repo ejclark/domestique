@@ -9,6 +9,14 @@ Outcome: we can do what the reference does for its user, in our own design,
 proven by a test, without copying it. Worked example:
 `docs/absorb/trainerroad-progression-levels.md`.
 
+## 0. Why does it lead? (when it's a leader or a respected pick)
+A field leader, or a pick from someone the owner respects, is a signal before
+it is a reference. Before judging it, list why it leads in five lenses:
+adoption loop (how people start and spread it), tooling for agents, behavior
+it guarantees, craft of its defaults, community. Fan out one researcher per
+lens. If its lead isn't explained by what you found, the gap is the finding:
+keep digging (LESSONS, Dec 20, shadcn/ui).
+
 ## 1. Outcome (what it achieves, not what it looks like)
 2-4 rider jobs ("When <situation>, I want <capability>, so I can <result>")
 and acceptance criteria a blind rider could check. Write one line on what it
