@@ -56,7 +56,7 @@ export default {
   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
   perSide: 'All reps with the right arm, then switch: right knee and hand on the bench, dumbbell in your left hand.',
   mistake: { fault: 'Torso twists to heave it', fix: 'shoulders square, or 2.5 lb lighter', parts: ['shoulder'] },
-  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
+  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter (5 lb above 25). Put it back in its cradle and turn the dial.',
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),

@@ -1,28 +1,35 @@
 /**
  * Single-leg Romanian deadlift, drawn as the beginner's kickstand version:
- * the back foot's toes stay lightly on the floor for balance while the
- * standing leg does the work. One dumbbell in the hand opposite the standing
- * leg. The near leg stands; the dumbbell is in the far hand, drawn dim.
- * Round 4: the Set up card's small panel lifts the dumbbell off the floor
- * with bent knees, the Bottom card shows the hips level from above, and the
- * Finish card sets it down the same way. Round 5: the kickstand toe sits
- * just behind the standing heel, sides named, the phone side-check on the
- * Bottom card, and the foot-up version is gone from the Finish card. Move file
- * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results.
+ * the back foot's toes touch the floor by the front heel for balance only
+ * (they don't lift) while the standing leg does the work. One dumbbell in
+ * the hand opposite the standing leg. The near leg stands; the dumbbell is
+ * in the far hand, drawn dim. Fix list r7: the kickstand toe sits just
+ * behind the standing heel, on the floor, on every card; three numbered
+ * Set up steps (out of the cradle to beside the feet, knees bent to pick it
+ * up, stand on one foot); switching sides is "both feet down, then pass it
+ * to the other hand"; the standing knee keeps the same small bend; the
+ * Bottom card's back check is plain words and a phone on a stand (the old
+ * phone-with-a-lens icon read as "film"). The Bottom card still shows the
+ * hips level from above. Move file format: docs/strength-moves.md. Cues are
+ * standard coaching cues, not trial results.
  */
 import { leg, arm, add } from '../figure.js';
-import { dbEnd, floorPick, hipsFromAbove, phoneCheck, flatEdge } from '../figure-pulls.js';
+import { dbEnd, floorPick, hipsFromAbove, planWords, PHONE_WORDS, flatEdge, fromCradle } from '../figure-pulls.js';
 
-// the kickstand (fix list r5): the back foot's toes rest lightly just behind the standing heel (heel up)
-// and stay there while the hips hinge, never a lunge-length stride. The figure faces right, so the
-// near (standing) leg is the lifter's right and the dumbbell is in the left hand.
-const KICK = [75, 167];
+// the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
+// (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
+// lunge-length stride. The figure faces right, so the near (standing) leg is the lifter's right and
+// the dumbbell is in the left hand.
+const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: legs(), arms: { near: arm(add(wrist, [-4, -2]), 1), far: arm(wrist, 1) } });
 
-const start = pose([99, 97.7], 2, [108, 103]);
-const bottom = pose([81, 105], 72, [110, 140], { head: -2 }); // standing shin near vertical; neck long, eyes on the floor ahead
+// the standing knee keeps the same small bend (as the dumbbell RDL): it sits about a hand's width
+// forward of the ankle and stays there on Start, Bottom and Up; the hips go back round it
+const start = pose([98, 99.6], 2, [108, 104]);
+const bottom = pose([80, 110.9], 72, [110, 141], { head: -2 }); // neck long, eyes on the floor ahead
+/** Set up 1: both feet down, hands empty, the dumbbell just set beside the feet. */
+const twoFeet = { ...start, legs: { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) } };
 /** Off the floor and back: both feet down, knees bent, back flat, the dumbbell beside the feet. */
 const pick = floorPick({ hip: [76, 130], lean: 75, wrist: [124, 172] });
 const bell = (j) => dbEnd(add(j.far.wrist, [1, 1]), { faint: true });
@@ -33,13 +40,14 @@ export default {
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'Stand on your right foot, dumbbell in the left hand: opposite the standing leg. Toes by the heel. All reps on one side, then switch.',
-  depth: 'stop at a strong thigh stretch or before your back rounds, even above the knee',
+  setup: 'Stand on your right foot, dumbbell in the left hand. Back toes touch the floor by your standing heel, for balance only.',
+  // the hard stop first, the dumbbell RDL's words (fix list r7)
+  depth: 'stop at a strong stretch in the back of your standing leg, or as soon as your back starts to round, whichever comes first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
-  perSide: 'All reps standing on your right foot, then pass the dumbbell to your right hand and stand on your left foot.',
-  finish: 'Standing tall, pass the dumbbell to your other hand and switch feet. After the last side, bend your knees to set it down.',
+  perSide: 'All reps standing on your right foot. Then put both feet down, pass it to your right hand and stand on your left foot.',
+  finish: 'Both feet down, pass it to the other hand. After the last side, bend your knees to set it down. Never drop it: it breaks the dials.',
   mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
-  tooHeavy: 'hips open or back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
+  tooHeavy: 'hips open or back rounds: 2.5 lb lighter (5 lb above 25). Put it back in its cradle and turn the dial.',
   supports: [],
   sources: [],
   kit: () => [],
@@ -47,34 +55,37 @@ export default {
   hold: (j) => ({ near: bell(j), far: [] }),
   cards: {
     setup: {
-      // two full-size steps (round 8: the pick-up as a small panel was too small to call safe):
-      // 1, off the floor with both knees bent and the back flat; 2, standing tall on one leg
+      // three numbered steps (fix list r7): where the dumbbell comes from, the pick-up as its own step
+      // (both knees bent, back flat; not rep 1), then standing on one foot with the kickstand toes down
       pose: start,
       frames: [
+        { pose: twoFeet, say: 'Out of its cradle, set it beside your feet', hold: () => ({ near: [], far: [] }),
+          extra: () => fromCradle([125, 173], { n: 1, x0: 152, w: 40, label: 'cradle' }) },
         { pose: pick, say: 'Both knees bent, back flat, pick it up', hold: (j) => ({ near: bell(j), far: [] }),
           cues: [{ word: 'Back\nflat', part: 'back', at: [30, 60] }, { word: 'Knees\nbend', part: 'knee', at: [148, 134] }] },
         { pose: start, say: 'Stand on your right foot',
-          cues: [{ word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] }, { word: 'Toes: balance\nonly', part: 'foot', side: 'far', at: [8, 128] }] },
+          cues: [{ word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] }, { word: 'Back toes\ntouch, no lift', part: 'foot', side: 'far', at: [8, 128] }] },
       ],
     },
     start: {
       pose: start,
       say: 'Wobbly? Fingertips on a wall. Weight on the standing heel. Stop with 2-3 good reps left.',
-      cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 152] }, { word: 'Standing\nknee soft', part: 'knee', at: [128, 110] }],
+      cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 156] }, { word: 'Small knee\nbend,\nkeep it', part: 'knee', at: [128, 110] }],
       arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n2 s', at: [30, 62] }],
     },
     bottom: {
       pose: bottom,
-      depthAt: { x0: 90, x1: 134, y: 147 },
+      depthAt: { x0: 90, x1: 134, y: 148 },
       cues: [
-        { word: 'Flat back,\nneck long', part: 'back', at: [30, 44] },
+        { word: 'Back toes\nstay down', part: 'foot', side: 'far', at: [6, 140] },
         { word: 'Hips square', part: 'hips', at: [112, 166] },
       ],
-      // hips level from above; see your own back: film the first set from the side, the back one straight line
-      extra: (j) => [...hipsFromAbove(140, 100), ...flatEdge(j), ...phoneCheck(12, 94, [70, 105], ['film from', 'the side,', 'hip height'])],
+      // hips level from above; see your own back (fix list r7): plain words across the top (no phone
+      // drawing here: the kickstand cue needs the room the stand would take)
+      extra: (j) => [...hipsFromAbove(140, 100), ...flatEdge(j), ...planWords([6, 41], PHONE_WORDS)],
     },
     up: {
-      pose: pose([88, 101.5], 32, [109, 114], { head: -6 }),
+      pose: pose([88, 104.2], 32, [109, 115], { head: -6 }),
       ghost: 'bottom',
       cues: [{ word: 'Squeeze\nglute', part: 'glutes', at: [8, 120] }, { word: 'Stand tall', part: 'shoulder', at: [8, 52] }],
       arrows: [

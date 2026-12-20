@@ -264,20 +264,56 @@ export function ezClipsPanel(x, y, lines = ['clips on', 'the ends', '', 'hands o
 }
 
 /**
- * See your own back (fix list r5): a phone propped at hip height off to the
- * side, filming (a dashed sight line to the hip), and the words under it.
- * Pairs with a straight cyan edge along the back (flatEdge). x, y: the
- * phone's top-left; to: where the sight line ends (the hip).
+ * Check your back with your phone (fix list r7: the old phone-with-a-lens
+ * and sight line read as a film icon): a phone standing on a small tripod,
+ * its middle at hip height (x, y: the phone's centre), plain words beside
+ * or above it saying what to do. No lens, no sight line.
  */
-export function phoneCheck(x, y, to, lines = ['film it from', 'the side', 'at hip height']) {
-  const P = [
-    { k: 'line', pts: [[x + 13, y + 10], to], w: 1.6, c: 'cyan', dash: [3, 3] },
-    { k: 'rect', x, y, w: 12, h: 20, rx: 2.5, c: 'panel', stroke: 'cyan', sw: 2 },
-    { k: 'circle', at: [x + 6, y + 4.5], r: 1.6, c: 'cyan' },
+export function phoneStand(x, y, { floor = 182 } = {}) {
+  const foot = y + 13;
+  return [
+    // the tripod: a post under the phone and three legs to the floor
+    { k: 'line', pts: [[x, y + 10], [x, foot]], w: 2.2, c: 'rule' },
+    { k: 'line', pts: [[x, foot], [x - 9, floor - 1]], w: 2, c: 'rule' },
+    { k: 'line', pts: [[x, foot], [x, floor - 1]], w: 2, c: 'rule' },
+    { k: 'line', pts: [[x, foot], [x + 9, floor - 1]], w: 2, c: 'rule' },
+    // the phone upright on its clamp, screen toward you
+    { k: 'rect', x: x - 6.5, y: y - 11, w: 13, h: 22, rx: 2.5, c: 'panel', stroke: 'cyan', sw: 2 },
+    { k: 'rect', x: x - 4, y: y - 8, w: 8, h: 15, rx: 1, c: 'cyan' },
   ];
-  lines.forEach((s, i) => P.push({ k: 'text', at: [x - 2, y + 32 + i * 10], s, size: 9, c: 'cyan', anchor: 'start', weight: 800 }));
+}
+
+/** Plain words in the picture, one text primitive a line (cyan: the plan). at: the first line's start. */
+export function planWords(at, lines, { size = 9, gap = 10, anchor = 'start' } = {}) {
+  return lines.map((s, i) => ({ k: 'text', at: [at[0], at[1] + i * gap], s, size, c: 'cyan', anchor, weight: 800 }));
+}
+
+/** The words for the back check, as the r7 fix list wrote them, in lines that fit across the top of a card. */
+export const PHONE_WORDS = ['Not sure your back is flat? Prop', 'your phone at hip height and film', 'one set from the side.'];
+
+/**
+ * Where the dumbbells come from (fix list r7): a SelectTech cradle on the
+ * floor (dim: the stand, not the load), a dashed cyan arrow to the
+ * dumbbells set down beside the feet. at: where the dumbbells sit.
+ */
+export function fromCradle(at, { x0 = 150, w = 44, n = 2, label = 'cradles' } = {}) {
+  const P = [
+    { k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 },
+    { k: 'text', at: [x0 + w / 2, 162], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+    ...arrowLine([x0 + 4, 172], add(at, [14, -2])),
+  ];
+  for (let i = n - 1; i >= 0; i--) P.push(...dbEnd(add(at, [i * 4, 0]), { faint: i > 0 }));
   return P;
 }
+
+const arrowLine = (a, b) => {
+  const d = unit(sub(b, a));
+  const n = [-d[1], d[0]];
+  return [
+    { k: 'line', pts: [a, b], w: 2.2, c: 'cyan', dash: [4, 3] },
+    { k: 'poly', pts: [b, add(add(b, mul(d, -7)), mul(n, 4)), add(add(b, mul(d, -7)), mul(n, -4))], c: 'cyan' },
+  ];
+};
 
 /** A straight edge laid on the back, hip to head: what "back one straight line" looks like (cyan: the plan). */
 export function flatEdge(j, { off = 14.5 } = {}) {
