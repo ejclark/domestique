@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a54a0e0",
+    "at": "2026-12-20T00:13:33.047Z",
+    "run": "50558014303",
+    "note": "Drop the Settings scroll pin: it didn't move the mock tag. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "cb9127d",
     "at": "2026-12-20T00:07:33.036Z",
     "run": "50557471548",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:21:27.450Z",
     "run": "50553116081",
     "note": "Log P-209 and P-210 fixed, six lens walks and three sparks for 60e7917. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c9c1445",
-    "at": "2026-12-19T23:21:12.272Z",
-    "run": "50553021163",
-    "note": "Hip thrust and goblet squat: bar slides up the thighs, shake-test the dial; Log the security-privacy walk of cea49e1's spark rows. Nothing to rate: no screen or spoken line differs."
   }
 ]
