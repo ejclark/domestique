@@ -34,7 +34,8 @@ export default {
   depth: 'hands beside your ears, above your elbows',
   up: 'pull toward your face and apart; turn your thumbs back as you pull. Hands end beside your ears, above your elbows.',
   down: 'let your arms go straight toward the post, slowly, band still a little tight.',
-  finish: 'After the last rep, step toward the post until the band goes slack, then lift it off. No post? Do pull-aparts instead.',
+  // r7: one claim: with no anchor the plan swaps in the rear-delt fly (library alt), so the card says the same
+  finish: 'After the last rep, step toward the post until the band goes slack, then lift it off. No post? Do the rear-delt fly.',
   mistake: { fault: 'Elbows drop into a row', fix: 'elbows high, hands up by your ears', parts: ['elbow'] },
   tooHeavy: 'the elbows drop or you lean back: the medium band, or step closer to the post.',
   supports: [],

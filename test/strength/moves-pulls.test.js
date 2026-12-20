@@ -260,7 +260,7 @@ test('band pull-apart: from the front, arms straight in front at the start, a T 
   assert.match(m.cards.start.say, /Can't reach your chest\? Hands wider/);
   assert.match(m.setup, /^Check the tube for nicks by the handles/, 'r5: check the tube first');
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
-  assert.match(m.up, /comes to your chest, arms staying long/);
+  assert.match(m.up, /comes to your chest, arms almost straight, elbows soft/); // r7: one claim on every card
   assert.ok(m.cards.finish, 'a way out: arms down');
 });
 

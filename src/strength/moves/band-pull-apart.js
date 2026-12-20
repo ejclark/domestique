@@ -49,13 +49,14 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width; raise straight arms.',
+  // r7: one claim on every card: "arms almost straight, elbows soft" (it said straight arms here, elbows soft there)
+  setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width. Arms almost straight, elbows soft.',
   depth: 'arms out in a T, the band touching your chest',
-  up: 'pull the band apart until it comes to your chest, arms staying long, elbows soft. Squeeze your shoulder blades.',
+  up: 'until the band comes to your chest, arms almost straight, elbows soft; squeeze your back.',
   down: 'let your arms come back in front, slowly, the band still a little tight.',
   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
-  tooHeavy: 'the shoulders shrug or the elbows bend: hands wider on the tube.',
+  tooHeavy: 'the shoulders shrug or the elbows bend more than a little: hands wider on the tube.',
   supports: [],
   sources: [],
   kit: () => [],
@@ -74,9 +75,9 @@ export default {
     start: {
       view: 'front',
       pose: ahead,
-      say: 'Arms at chest height, band a little tight. Can\'t reach your chest? Hands wider. Stop while you could still do 2-3 more good reps.',
+      say: 'Arms almost straight at chest height. Can\'t reach your chest? Hands wider. Stop while you could still do 2-3 more good reps.',
       cues: [
-        { word: 'Arms\nstraight', part: 'hands', side: 'far', at: [8, 86] },
+        { word: 'Arms almost\nstraight,\nelbows soft', part: 'elbow', side: 'far', at: [8, 80] },
         { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 130] },
       ],
       extra: () => miniSide(side, 132, 64, 66, 114, { label: 'from the side', src: [60, 30, 170, 182] }),
@@ -89,9 +90,8 @@ export default {
       ghost: 'start',
       depthAt: { x0: 22, x1: 178, y: 58 },
       cues: [
-        { word: 'Band to chest,\narms long', part: 'chest', at: [96, 136] },
-        { word: 'Elbows\nsoft', part: 'elbow', side: 'far', at: [8, 132] },
-        { word: 'Shoulders\ndown', part: 'shoulder', side: 'far', at: [8, 166] },
+        { word: 'Band to\nyour chest', part: 'chest', at: [118, 136] },
+        { word: 'Arms almost\nstraight,\nelbows soft', part: 'elbow', side: 'far', at: [8, 124] }, // r7: shoulders down lives on Start and Don't
       ],
       arrows: [
         { a: [128, 90], b: [172, 90], label: 'apart 1 s', at: [150, 112], anchor: 'middle' },
@@ -106,7 +106,7 @@ export default {
       ghost: 'top',
       cues: [
         { word: 'Slow, band\nstays tight', part: 'hands', at: [116, 150] },
-        { word: 'Arms long,\nelbows soft', part: 'elbow', side: 'far', at: [8, 92] },
+        { word: 'Arms almost\nstraight,\nelbows soft', part: 'elbow', side: 'far', at: [8, 88] },
       ],
       arrows: [{ a: [176, 112], b: [136, 112], label: 'back in 2 s', at: [194, 134], anchor: 'end' }],
     },
