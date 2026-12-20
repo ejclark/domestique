@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4316d94",
+    "at": "2026-12-20T01:25:23.743Z",
+    "run": "50564718793",
+    "note": "Gear cards and curls/raise r7: floor pick-ups, named dumbbells. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "cbeaaf5",
     "at": "2026-12-20T01:24:19.573Z",
     "run": "50564626011",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:26:30.497Z",
     "run": "50559226999",
     "note": "Log a lesson: one picture pattern drawn two ways. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7a3f234",
-    "at": "2026-12-20T00:25:37.117Z",
-    "run": "50559123346",
-    "note": "Move the press and hinge pick-up panels onto full-size steps. Nothing to rate: no screen or spoken line differs."
   }
 ]

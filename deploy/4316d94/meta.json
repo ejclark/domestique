@@ -1,25 +1,24 @@
 {
-  "before": "f5363052f808a2c4c0710f58e9ebdd698b4b3004",
-  "after": "7a3f23478a61f5e74dc382f0b0c1702a2477f236",
+  "before": "cbeaaf5da53fda800867265f2eff0d2cbaa59c04",
+  "after": "4316d941c6d33e780d27719f3a8a8ec05cc9e166",
   "paths": 12,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl",
-      "test/strength/engine.test.js",
-      "test/strength/moves-presses.test.js",
-      "test/strength/moves-pulls.test.js",
-      "test/strength/technique.test.js"
+      "test/strength/gear.test.js",
+      "test/strength/moves-arms.test.js",
+      "test/strength/page.test.js",
+      "test/strength/words.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 14285,
-    "total": 14405
+    "screens": 18310,
+    "total": 18461
   },
   "skipped": [],
   "screens": [
