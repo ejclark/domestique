@@ -1,5 +1,5 @@
 {
-  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review. `pathsAdded` and `independentAdded` apply only to files the change adds (a new page is structural; editing one is routine). `areaIgnore` areas (tests, docs, ledgers) don't count toward `crossAreas`.",
+  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review. `pathsAdded` and `independentAdded` apply only to files the change adds (a new page is structural; editing one is routine). `areaIgnore` areas (tests, docs, ledgers) don't count toward `crossAreas`. dual-audience, performance, systems and product trigger only on their own files (Dec 20 process audit: across 57 reviews they raised nothing on the broad triggers); see lenses.md.",
   "lenses": [
     {
       "id": "ux-research",
@@ -53,12 +53,12 @@
       "id": "systems",
       "name": "Systems engineer",
       "independent": [],
-      "why": "CI, deploy, data flow between devices, services and ledgers",
+      "why": "CI, deploy, smoke and rollback: the path from a push to the live site",
       "paths": [
-        "^\\.github/",
-        "^tools/(ci|ship|smoke|rollback|deploy-shots|e2e|metrics|icu-contract)",
+        "^\\.github/workflows/",
+        "^tools/(ci|smoke|rollback)/",
+        "^tools/rollback\\.sh$",
         "^sw\\.js$",
-        "^src/(icu|ble|link|duo|fit|sync|store)[^/]*\\.js$",
         "^metrics/ci\\."
       ],
       "content": []
@@ -85,10 +85,12 @@
       "id": "product",
       "name": "Product manager",
       "independent": [],
-      "why": "roadmap, scope, sequencing across streams, the ranked backlog",
+      "why": "vision, roadmap and the bar's targets: scope and sequencing across streams",
       "paths": [
-        "^docs/(ideas|research-backlog|feature-map|loop|strength|vision)",
-        "^metrics/(bar|loops)\\.json$"
+        "^docs/vision",
+        "roadmap",
+        "^PRODUCT",
+        "^metrics/bar\\.json$"
       ],
       "content": [],
       "pathsAdded": [
@@ -138,15 +140,12 @@
       "independent": [],
       "why": "page weight, start time, frame budget mid-ride, battery",
       "paths": [
-        "^index\\.html$",
         "^sw\\.js$",
-        "^src/(app|ble-parse|coach|gauge|chart|fx)\\.js$",
+        "^\\.github/workflows/build-site",
+        "^src/(app|ble-parse|coach|director|gauge|chart|fx|zone-bars)\\.js$",
         "\\.(png|jpe?g|svg|woff2?)$"
       ],
-      "content": [
-        "setInterval\\(",
-        "requestAnimationFrame"
-      ]
+      "content": []
     },
     {
       "id": "dual-audience",
@@ -154,12 +153,10 @@
       "independent": [],
       "why": "surfaces both AI and people read: docs, ADRs, CLI output, ledgers, dashboards",
       "paths": [
-        "^docs/",
-        "^tools/.*\\.mjs$",
+        "^docs/adr/",
         "^metrics/README\\.md$",
-        "^\\.claude/",
-        "^CLAUDE\\.md$",
-        "^README\\.md$",
+        "^tools/info\\.mjs$",
+        "^tools/loop/(next|loops|sparks)\\.mjs$",
         "^pulse\\.(html|js)$"
       ],
       "content": []

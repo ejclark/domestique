@@ -167,6 +167,21 @@ test('router: files and added lines pull in the right lenses', () => {
   assert.match(routeText([]), /none needed/);
 });
 
+test('router: the four quiet lenses fire only on their own files (Dec 20 audit)', () => {
+  const ids = (files, added = []) => route(files, added, registry).map((r) => r.id);
+  const quiet = ['dual-audience', 'performance', 'systems', 'product'];
+  const none = (files, added, why) => assert.deepEqual(ids(files, added).filter((id) => quiet.includes(id)), [], why);
+  none(['tools/loop/spark.mjs', 'docs/loop.md', 'docs/ideas.md', 'CLAUDE.md'], [], 'kit and docs edits');
+  none(['index.html', 'src/spotlight.js', 'tools/ux-eval/screens.mjs'], ['setInterval(tick, 1000)'], 'a copy change on the page');
+  none(['tools/metrics/round-cost.mjs', 'tools/deploy-shots/shots.mjs', 'src/link-ui.js'], [], 'tools and devices outside the deploy path');
+  assert.ok(ids(['src/coach.js']).includes('performance'), 'ride hot path');
+  assert.ok(ids(['sw.js']).includes('performance') && ids(['sw.js']).includes('systems'), 'service worker');
+  assert.ok(ids(['tools/ci/push.mjs']).includes('systems'), 'push gate');
+  assert.ok(ids(['docs/vision.md']).includes('product'), 'vision');
+  assert.ok(ids(['tools/info.mjs']).includes('dual-audience'), 'CLI card agents read first');
+  assert.ok(ids(['metrics/README.md']).includes('dual-audience'), 'ledger schemas');
+});
+
 test('a review row names a known lens and a verdict', () => {
   const r = reviewRow({ log: 'architect', verdict: 'changes', raised: 'F-60, F-61', sha: 'abc1234' }, registry);
   assert.deepEqual(r.raised, ['F-60', 'F-61']);

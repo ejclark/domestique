@@ -64,3 +64,19 @@ commits needing an independent reviewer, all on ADRs, the task bank and
 scoring, key-handling code and workflows, on a measurement-heavy day. Watch
 that share in `metrics/reviews.jsonl`; if it stays above a quarter on
 ordinary days, narrow `independent` further.
+
+## Narrow triggers for four quiet lenses (Dec 20)
+A same-day process audit of 57 logged reviews found dual-audience (9),
+performance (5), systems (3) and product (3) raised nothing: their broad
+triggers (every doc, every tool, any `setInterval` line, every ideas edit)
+pulled them into routine diffs. Those four now fire only on their own files
+(each section's "Fires on" line in `lenses.md`): dual-audience on ADRs,
+`metrics/README.md` and the CLI cards agents read first; performance on
+`sw.js`, the build step, ride hot paths and images, with no added-line
+triggers; systems on workflows, `tools/ci|smoke|rollback` and `sw.js`;
+product on vision, roadmap, the bar's targets and a new page. The other five
+keep their nets. Replayed over the last 200 commits: 1.54 lenses a commit
+before, 1.18 after; the four fired 112 times before, 38 after. Harder: a
+change that concerns a quiet lens outside its files needs the pusher to walk
+it by hand (`--show`). Watch escapes in those areas; widen a trigger only
+with a finding that it would have caught.

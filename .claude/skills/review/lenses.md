@@ -7,6 +7,13 @@ could get it wrong or a builder could break something, 4 harm, data loss or
 a leak). Log it in `metrics/findings.jsonl` with `source: "review"` and
 `reviewer: "<lens id>"`; then `reviewers.mjs --log` the review.
 
+**Narrow triggers** (Dec 20 process audit: across 57 reviews, dual-audience,
+performance, systems and product raised nothing on broad triggers such as
+every doc or every tool). Those four fire only on their own files, named on
+each section's "Fires on" line; ux-research, architect, data,
+security-privacy and accessibility keep their wider nets. Walk a quiet lens
+by hand when you know a change concerns it (`--show` names the section).
+
 ## ux-research
 Principles: a change is a hypothesis until a measure says so; the method
 must not teach to the test; one rider's view is a lead, not a verdict.
@@ -38,6 +45,7 @@ owner per file; boundaries keep streams from colliding; prefer reversible.
   people (ADR 0018)?
 
 ## systems
+Fires on: `.github/workflows/`, `tools/ci|smoke|rollback`, `sw.js`, `metrics/ci.*`.
 Principles: every push is safe to ship; failures are loud and roll back;
 data flows one way with a named source of truth (Garmin wins).
 - Can this turn main red or break the live page? Which gate, smoke or
@@ -63,6 +71,7 @@ in one place; pick the structure for the access pattern.
 - Round trips tested field by field against the format's own spec?
 
 ## product
+Fires on: `docs/vision*`, any `roadmap` path, `PRODUCT*`, `metrics/bar.json`, a new top-level page.
 Principles: the owner gives outcomes, we own the how; every lap serves both
 lanes; scope cut before quality cut; one roadmap picture, epics not stories.
 - Which outcome or epic does this move, and which number shows it?
@@ -99,6 +108,7 @@ stay on the phone or in repo secrets; least data leaves the device.
 - Workflow changes: secrets only where needed; output prints pass/fail.
 
 ## performance
+Fires on: `sw.js`, the build-site step, ride hot paths (`src/app|ble-parse|coach|director|gauge|chart|fx|zone-bars.js`), images and fonts.
 Principles: the phone is mid-ride and on battery; start fast, stay smooth,
 never drop a sensor packet.
 - Page weight: new images or fonts sized and compressed? Lazy where possible.
@@ -109,6 +119,7 @@ never drop a sensor packet.
 - Measured, not guessed: a number before and after where it matters.
 
 ## dual-audience
+Fires on: `docs/adr/`, `metrics/README.md`, the CLI cards agents read first (`tools/info.mjs`, `tools/loop/next|loops|sparks.mjs`), `pulse.*`.
 Principles (ADR 0018): most of what we build outside the UI is read by
 agents first; people still traverse it. Serve both with one artifact.
 - Structured data behind every view: a `--json` (or JSONL, CSV) for any

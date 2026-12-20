@@ -44,5 +44,5 @@ no lens covers.
 
 ## 5. Product lens on plans, not only diffs
 Roadmap check-ins, scope cuts, sequencing across streams and the ranked
-backlog: walk `## product` on the plan (`--files docs/ideas.md` style), and
+backlog: walk `## product` on the plan (`reviewers.mjs --files docs/vision.md --show` prints it), and
 put cuts and deferrals in as sparks so nothing is silently dropped.
