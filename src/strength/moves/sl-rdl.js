@@ -40,7 +40,8 @@ export default {
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'Stand on your right foot, dumbbell in the left hand. Back toes touch the floor by your standing heel, for balance only.',
+  // r8: these words now lead Get in 1 (before the cradle), so they preview where the reps start
+  setup: 'The reps start on your right foot, dumbbell in the left hand. Back toes touch the floor by your standing heel, for balance only.',
   // the hard stop first, the dumbbell RDL's words (fix list r7)
   depth: 'stop when you feel a strong stretch behind your standing knee, or your hand is just below it, whichever is first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',

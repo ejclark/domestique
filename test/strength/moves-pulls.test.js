@@ -170,7 +170,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.near.heel[0] - j.far.toe[0] > 0 && j.near.heel[0] - j.far.toe[0] < 10, `${c}: back toes just behind the standing heel (${(j.near.heel[0] - j.far.toe[0]).toFixed(1)})`);
     assert.ok(j.far.toe[1] > FLOOR - 5, `${c}: back toes on the floor`);
   }
-  assert.match(m.setup, /^Stand on your right foot, dumbbell in the left hand/);
+  assert.match(m.setup, /^The reps start on your right foot, dumbbell in the left hand/); // r8: leads Get in 1, so a preview
   assert.match(m.finish, /^Both feet down, pass it to the other hand\./);
   assert.match(m.setup, /Back toes touch the floor by your standing heel, for balance only\./);
   assert.ok(!scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'no foot-up version on the way out');
@@ -336,7 +336,7 @@ test('chest-supported row: the dumbbells start on the floor, are picked up and p
 
 test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with bent knees, phone side-check, one effort rule', () => {
   const m = MOVES.rdl;
-  assert.match(m.setup, /^Stand tall, palms facing you, feet hip-width\. The reps start from here\.$/);
+  assert.match(m.setup, /^The reps start standing tall, palms facing you, feet hip-width\.$/); // r8: leads Get in 1, so a preview
   // r7: three numbered steps: out of the cradles, the pick-up on its own, stand tall
   assert.deepEqual(setupCards(m), ['setup-1', 'setup-2', 'setup']);
   assert.match(cardOf(m, 'setup-1').say, /cradles/);

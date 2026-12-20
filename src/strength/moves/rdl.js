@@ -36,7 +36,8 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'Stand tall, palms facing you, feet hip-width. The reps start from here.',
+  // r8: these words now lead Get in 1 (before the cradles), so they preview where the reps start
+  setup: 'The reps start standing tall, palms facing you, feet hip-width.',
   // a feel cue a beginner can sense leads (fix list r8: riders still couldn't tell where to stop)
   depth: 'stop when you feel a strong stretch behind your knees, or hands just below your knees, whichever comes first',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',

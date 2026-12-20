@@ -23,7 +23,8 @@ export default {
   short: 'Reverse lunge',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track. Wobbly? Start with no weights.',
+  // r8: these words now lead Get in 1 (before the cradles): the no-weights option first, then a preview of the reps
+  setup: 'Wobbly? Start with no weights. The reps start standing tall, palms in; step back along your own track.',
   depth: 'back knee stops just above the floor, never touching it. Front shin about upright, knee in line with your toes',
   up: 'push through the front heel, not the back toes. Bring your feet together, then do the next rep.',
   perSide: 'Right foot steps back for all reps, then switch: left foot back (or alternate once it feels steady).',

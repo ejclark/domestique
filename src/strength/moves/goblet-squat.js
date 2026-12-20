@@ -27,7 +27,8 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Shake-test the dial first: plates must not move. Hug it upright by the handle, palms under the top plate.',
+  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Start, beside its inset
+  setup: 'Shake-test the dial first: plates must not move.',
   depth: 'as deep as you can with heels down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
   finish: 'Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.',
@@ -48,7 +49,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Feet a bit wider than shoulders, toes turned out a little. Sit down between your heels over 2 s.',
+      say: 'Hug it to your chest: palms under the top plate. Feet a bit wider than shoulders, toes out a little. Sit down over 2 s.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
       // front view of the grip: the bell upright, both palms cupped under its top plate

@@ -321,9 +321,11 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
     // r8: held by the handle, palms under the top plate, after a shake-test (the triceps card says SelectTech ends can slide)
-    assert.match(m.setup, /^Shake-test the dial first: plates must not move\. Hug it upright by the handle, palms under the top plate\.$/);
+    assert.match(m.setup, /^Shake-test the dial first: plates must not move\.$/);
+    assert.match(m.cards.setup.frames[1].say, /by the handle/);
+    assert.match(m.cards.start.say, /^Hug it to your chest: palms under the top plate\./);
     assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
-    assert.match(m.cards.start.say, /Feet a bit wider than shoulders, toes turned out a little/);
+    assert.match(m.cards.start.say, /Feet a bit wider than shoulders, toes out a little/);
     assert.match(m.depth, /stop before your back rounds/);
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }

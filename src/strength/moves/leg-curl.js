@@ -145,7 +145,8 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Pads flat (0°). Pull the pin to move the roller: it sits just above your heels, on the lower calf. A plate on each peg.',
+  // r8: these words lead Get in 1, beside the roller step: no repeat of the pin or the plates
+  setup: 'Pads flat (0°). The roller ends up just above your heels, on the lower calf, knees at the pivot.',
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',
