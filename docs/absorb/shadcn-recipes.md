@@ -15,7 +15,7 @@ doesn't fit, with the reason.
 | Registry format | `registry.json` index + one `registry-item.json` per item (files, dependencies, cssVars, docs) | Adopt | `npm run parts:registry` emits it (generated, not committed) | Done Dec 20 (no cssVars: our names would overwrite a host's); before serving `r/` (P-257), strip source comments, which quote the owner |
 | Project info for agents | `components.json` + `info --json` the skill runs first | Adapt | `npm run info` (picture + rules with their checks) | Done |
 | Agent skill and rules | short checkable rules, which component for which need, its own evals | Adapt | `.claude/skills/parts`, `forNeed` in `info` | Done; skill evals queued (P-256) |
-| Per-component docs + llms.txt | markdown page per component, one-line index | Adopt (llms.txt convention) | `npm run parts:docs`, `llms.txt` | Done |
+| Per-component docs + llms.txt | markdown page per component, one-line index | Adopt (llms.txt convention) | `npm run parts:docs` on demand, static `llms.txt` | Done; committed pages cut Dec 20 |
 | Composition trees | "what wraps what" per component | Adapt | catalogue `uses` / `usedIn`, `--tree` | Done |
 | data-slot / variant names | every element named for styling and selection | Adapt | `data-part`, `data-variant`, `data-state` on every part | Done |
 | Token pairs | surface + foreground, one radius base, dark overrides same names | Adapt | `src/tokens.js` jobs and pairs | Done; their token names skipped (below) |

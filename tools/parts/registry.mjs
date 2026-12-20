@@ -62,7 +62,7 @@ export function closure(entry, read = (rel) => readFileSync(join(ROOT, rel), 'ut
 /** One file entry: repo path, type, and the same path from the project root as target. */
 const fileEntry = (rel, read) => ({ path: rel, type: 'registry:file', target: `~/${rel}`, content: read(rel) });
 
-const docsFor = (what) => `Agents: read ${HOMEPAGE}/blob/main/llms.txt first, then only the page you need under docs/parts/<id>.md (${what}). Every part is plain HTML from data, coloured only by theme tokens.`;
+const docsFor = (what) => `Agents: read ${HOMEPAGE}/blob/main/llms.txt first, then only the page you need with npm run parts:docs -- <id> (${what}). Every part is plain HTML from data, coloured only by theme tokens.`;
 
 /**
  * Every item, content inlined, in install order.

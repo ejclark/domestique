@@ -1,61 +1,25 @@
 # Domestique
 
-> One training app led by a live voice ride coach: a static web app (plain HTML, CSS and ES modules, no build, no dependencies) that reads Bluetooth power, heart rate and cadence, coaches by voice, and tells the after-ride story. Wind Tunnel brand: navy night, lime on target, amber caution, cyan the plan. Its screens are built from a parts library (atoms, gauges, clusters, templates, pages); each part below has its own page, generated from the catalogue.
+> One training app led by a live voice ride coach: a static web app (plain HTML, CSS and ES modules, no build, no dependencies) that reads Bluetooth power, heart rate and cadence, coaches by voice, and tells the after-ride story. Wind Tunnel brand: navy night, lime on target, amber caution, cyan the plan. Screens are built from a parts library (atoms, gauges, clusters, templates, pages).
 
 ## Start here
 - [CLAUDE.md](CLAUDE.md): what the app is, the bar, principles, how to test and push
 - [LESSONS.md](LESSONS.md): past misses and the rule each one taught; read before editing
+- [docs/ai-engine.md](docs/ai-engine.md): the reference pattern for AI as the development engine
 - [docs/agent-kit.md](docs/agent-kit.md): skills, agents and how the kit is measured
-- [docs/ai-engine.md](docs/ai-engine.md): the reference pattern for AI as the development engine, layer by layer
 
 ## Decisions
 - [docs/adr/README.md](docs/adr/README.md): every architecture decision record, by number
 
 ## Parts
 - [docs/parts.md](docs/parts.md): how parts work, how to add a metric, variant or view
-
-### Atoms
-- [Number](docs/parts/atom.number.md): How much, and in what unit?
-- [State word](docs/parts/atom.state.md): Am I where I should be?
-- [Trend](docs/parts/atom.trend.md): Which way is it going?
-- [Source](docs/parts/atom.source.md): Where did this number come from?
-
-### Molecules (gauges)
-- [Power now](docs/parts/gauge.power.md): Am I making the power the coach asks for?
-- [Heart rate now](docs/parts/gauge.hr.md): Is my heart rate where the coach wants it?
-- [Cadence now](docs/parts/gauge.cadence.md): Am I pedalling at the speed the step asks for?
-- [HRV, 7-day average](docs/parts/gauge.hrv.md): Is my body absorbing the training?
-- [Resting heart rate, 7-day average](docs/parts/gauge.resting-hr.md): Is my resting heart rate normal this week?
-- [Sleep last night](docs/parts/gauge.sleep.md): Did I sleep enough?
-- [Reps this set](docs/parts/gauge.reps.md): Did this set land in the rep range?
-- [Rest](docs/parts/gauge.rest.md): Can I start the next set?
-- [Protein today](docs/parts/gauge.protein.md): Am I eating enough protein to build muscle?
-- [Energy today](docs/parts/gauge.kcal.md): Am I eating for the goal (build or lean out)?
-- [Push to live](docs/parts/gauge.push-to-live.md): How fast does a change reach the phone?
-
-### Organisms
-- [Effort right now](docs/parts/cluster.effort-now.md): What should I do with my legs this second?
-- [Recovery today](docs/parts/cluster.recovery-today.md): Is my body ready for a hard day?
-- [Best power](docs/parts/cluster.bests.md): Am I getting stronger, and which record is in reach?
-- [This set](docs/parts/cluster.strength-set.md): What am I lifting, and when do I go again?
-- [Fuel today](docs/parts/cluster.fuel-today.md): Am I eating for today’s goal?
-- [How we ship](docs/parts/cluster.ship.md): Is the team shipping fast and safely?
-- [Live trace](docs/parts/cluster.trace.md): Where have I been, where am I, and what is coming next?
-- [Your power curve](docs/parts/cluster.power-curve.md): Am I getting stronger, which records are new, and which is in reach?
-
-### Templates
-- [Your view](docs/parts/template.view.md): What do I want to see, my way?
-
-### Pages
-- [Ride: live](docs/parts/screen.ride.md): Mid-ride, at a glance: am I doing what was asked?
-- [Morning check](docs/parts/screen.morning.md): Before training: how ready am I, and what’s in reach?
-- [Lift: between sets](docs/parts/screen.lift.md): Between sets: did that count, and when do I go?
-- [Team pulse](docs/parts/screen.team.md): How is the build going, as one glance?
+- `npm run parts:docs -- --list`: every part, one line with the rider question it answers
+- `npm run parts:docs -- <id>`: one part's page, printed from the catalogue
+- `npm run parts:catalog -- --tree <id>`: what a part is built from
 
 ## Colour jobs
 - [src/tokens.js](src/tokens.js): every theme token with its job and contrast pairs
-- `npm run parts:tokens`: the same as JSON (`--text` for one fact per line)
+- `npm run parts:tokens -- --text`: the same, one fact per line
 
 ## Commands
 - `npm run info`: the current picture, the enforced rules and every command (`--json` for agents)
-- `npm run parts:docs -- <id>`: one part's page; `--write` regenerates docs/parts and llms.txt

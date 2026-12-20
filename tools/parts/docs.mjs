@@ -1,24 +1,19 @@
 #!/usr/bin/env node
 /**
- * One markdown page per catalogue piece, plus llms.txt at the repo root, so
- * an agent loads just the piece it needs instead of whole source files (an
- * idea absorbed from shadcn/ui, ADR 0022). Generated from the same code as
- * the catalogue JSON (catalogJson, composition, DATA), never hand-written,
- * so the pages can't drift; `npm test` fails when they are stale.
+ * One markdown page per catalogue piece, printed on demand, so an agent loads
+ * just the piece it needs instead of whole source files (absorbed from
+ * shadcn/ui, ADR 0022). Built from the same code as the catalogue JSON, never
+ * written to disk: a Dec 20 with/without check found committed pages cost a
+ * regenerate step on every catalogue change and saved nothing.
  *
- *   npm run parts:docs -- gauge.power   print one piece's page
- *   npm run parts:docs -- --write       write docs/parts/<id>.md and llms.txt,
- *                                       remove pages for pieces that are gone
- *   npm run parts:docs -- --check       exit 1 if the files on disk are stale
+ *   npm run parts:docs -- gauge.power   one piece's page
+ *   npm run parts:docs -- --list        every piece, one line: id, title, question
  *
  * An unknown id exits 1 and names the closest ids.
  */
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { catalogJson, composition } from './catalog.mjs';
 import { CATALOG } from '../../src/part-catalog.js';
-import { LEVELS } from '../../src/parts.js';
 import { mockData, MOCK_STATES } from '../../src/part-mock.js';
 import { treeText } from '../../src/part-tree.js';
 import * as atoms from '../../src/part-atoms.js';
@@ -27,8 +22,7 @@ import * as clusters from '../../src/part-clusters.js';
 import * as templates from '../../src/part-templates.js';
 import { draw } from '../../src/part-catalog.js';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const HEADER = 'Generated from the parts catalogue by `npm run parts:docs -- --write`; do not edit by hand.';
+const HEADER = 'Printed from the parts catalogue by `npm run parts:docs`.';
 
 /** Which src/part-*.js file and export defines each id (checked, not declared). */
 const MODULES = [['src/part-atoms.js', atoms], ['src/part-gauges.js', gauges], ['src/part-clusters.js', clusters], ['src/part-templates.js', templates]];
@@ -79,7 +73,7 @@ export function pageFor(p) {
     '```',
     '',
     '## Used in',
-    ...(p.usedIn.length ? p.usedIn.map((i) => `- [${i}](${i}.md): ${title(i)}`) : ['- nothing yet (a top-level piece)']),
+    ...(p.usedIn.length ? p.usedIn.map((i) => `- ${i}: ${title(i)}`) : ['- nothing yet (a top-level piece)']),
     '',
     '## Colours',
     '- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`',
@@ -96,78 +90,10 @@ export function pageFor(p) {
   return out.join('\n');
 }
 
-const LEVEL_HEAD = { atom: 'Atoms', molecule: 'Molecules (gauges)', organism: 'Organisms', template: 'Templates', page: 'Pages' };
 
-/** @param {ReturnType<typeof catalogJson>} all @returns {string} the llms.txt index */
-export function llmsTxt(all) {
-  return [
-    '# Domestique',
-    '',
-    '> One training app led by a live voice ride coach: a static web app (plain HTML, CSS and ES modules, no build, no dependencies) that reads Bluetooth power, heart rate and cadence, coaches by voice, and tells the after-ride story. Wind Tunnel brand: navy night, lime on target, amber caution, cyan the plan. Its screens are built from a parts library (atoms, gauges, clusters, templates, pages); each part below has its own page, generated from the catalogue.',
-    '',
-    '## Start here',
-    '- [CLAUDE.md](CLAUDE.md): what the app is, the bar, principles, how to test and push',
-    '- [LESSONS.md](LESSONS.md): past misses and the rule each one taught; read before editing',
-    '- [docs/agent-kit.md](docs/agent-kit.md): skills, agents and how the kit is measured',
-    '- [docs/ai-engine.md](docs/ai-engine.md): the reference pattern for AI as the development engine, layer by layer',
-    '',
-    '## Decisions',
-    '- [docs/adr/README.md](docs/adr/README.md): every architecture decision record, by number',
-    '',
-    '## Parts',
-    '- [docs/parts.md](docs/parts.md): how parts work, how to add a metric, variant or view',
-    ...LEVELS.flatMap((level) => {
-      const ps = all.filter((p) => p.level === level);
-      return ps.length ? ['', `### ${LEVEL_HEAD[level] ?? level}`, ...ps.map((p) => `- [${p.title}](docs/parts/${p.id}.md): ${p.question ?? 'no rider question'}`)] : [];
-    }),
-    '',
-    '## Colour jobs',
-    '- [src/tokens.js](src/tokens.js): every theme token with its job and contrast pairs',
-    '- `npm run parts:tokens`: the same as JSON (`--text` for one fact per line)',
-    '',
-    '## Commands',
-    '- `npm run info`: the current picture, the enforced rules and every command (`--json` for agents)',
-    '- `npm run parts:docs -- <id>`: one part\'s page; `--write` regenerates docs/parts and llms.txt',
-    '',
-  ].join('\n');
-}
-
-/** Every generated file, path relative to the repo root -> content. @returns {Map<string, string>} */
-export function generate() {
-  const all = catalogJson();
-  const files = new Map(all.map((p) => [`docs/parts/${p.id}.md`, pageFor(p)]));
-  files.set('llms.txt', llmsTxt(all));
-  return files;
-}
-
-/**
- * What differs between `root` and a fresh generation: missing or changed
- * files, and stale pages under docs/parts for pieces that are gone.
- * @param {string} [root] @returns {string[]} one line per problem; empty when in step
- */
-export function check(root = ROOT) {
-  const files = generate();
-  const problems = [];
-  for (const [rel, text] of files) {
-    const p = join(root, rel);
-    if (!existsSync(p)) problems.push(`missing ${rel}`);
-    else if (readFileSync(p, 'utf8') !== text) problems.push(`stale ${rel}`);
-  }
-  for (const rel of onDisk(root)) if (!files.has(rel)) problems.push(`no such part ${rel}`);
-  return problems;
-}
-
-/** @param {string} root @returns {string[]} docs/parts/*.md on disk, relative */
-const onDisk = (root) => (existsSync(join(root, 'docs/parts')) ? readdirSync(join(root, 'docs/parts')).filter((f) => f.endsWith('.md')).map((f) => `docs/parts/${f}`) : []);
-
-/** Write every page and llms.txt under `root`, remove stale pages. @param {string} [root] */
-export function write(root = ROOT) {
-  const files = generate();
-  mkdirSync(join(root, 'docs/parts'), { recursive: true });
-  for (const [rel, text] of files) writeFileSync(join(root, rel), text);
-  const gone = onDisk(root).filter((rel) => !files.has(rel));
-  for (const rel of gone) rmSync(join(root, rel));
-  return { written: files.size, removed: gone };
+/** Every piece, one line each: id, title and the rider question. @returns {string} */
+export function listText() {
+  return catalogJson().map((p) => `${p.id}  ${p.title}: ${p.question ?? 'no rider question'}`).join('\n');
 }
 
 /** Ids nearest to a mistyped one: shared characters in order, then length gap. @param {string} id */
@@ -185,19 +111,10 @@ export function closest(id, n = 5) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
-  if (args.includes('--write')) {
-    const { written, removed } = write();
-    console.log(`wrote ${written} files${removed.length ? `; removed ${removed.join(', ')}` : ''}`);
-  } else if (args.includes('--check')) {
-    const problems = check();
-    if (problems.length) {
-      console.error(`${problems.join('\n')}\nParts docs are out of step with the catalogue: run npm run parts:docs -- --write`);
-      process.exit(1);
-    }
-    console.log('parts docs in step');
-  } else {
+  if (args.includes('--list')) console.log(listText());
+  else {
     const id = args.find((a) => !a.startsWith('--'));
-    if (!id) { console.error('usage: npm run parts:docs -- <id> | --write | --check'); process.exit(2); }
+    if (!id) { console.error('usage: npm run parts:docs -- <id> | --list'); process.exit(2); }
     const p = catalogJson().find((x) => x.id === id);
     if (!p) { console.error(`no part "${id}"; closest: ${closest(id).join(', ')}`); process.exit(1); }
     process.stdout.write(pageFor(p));

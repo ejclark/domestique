@@ -34,7 +34,6 @@ for?" is `gauge.power`). Reuse and pick a variant before you add.
 - Convention: select parts in tests and CSS by `data-part` (with
   `data-variant`, `data-state`), never by position or attribute order; the
   gallery's Pick buttons also carry `data-variant`, so pair it with `data-part`.
-- After a catalogue change: `npm run parts:docs -- --write` (docs test).
 
 ## 4. Show and hand off
 New piece starts `fidelity: 'draft'`; the gallery shows it in every mock

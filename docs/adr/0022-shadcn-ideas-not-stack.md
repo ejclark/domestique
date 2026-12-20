@@ -29,7 +29,8 @@ led to: `docs/ai-engine.md`.
      catalogue `uses` / `usedIn`, `--tree`, atoms carry `data-part`.
   3. The catalogue stays the registry: one JSON source agents read first.
   4. A doc page per part, loaded on demand (its per-component docs and
-     llms.txt): `npm run parts:docs`, `docs/parts/<id>.md`, `llms.txt`.
+     llms.txt): `npm run parts:docs` prints on demand (committed pages
+     cut Dec 20 after a with/without check), static `llms.txt`.
   5. One project-context call agents run first (its `info --json`):
      `npm run info`, rules listed only with the check that enforces them.
   6. Adopt its registry format directly, with credit (open schema, MIT):
