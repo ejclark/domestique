@@ -1,5 +1,11 @@
 [
   {
+    "sha": "691a4de",
+    "at": "2026-12-20T02:17:05.800Z",
+    "run": "50569371164",
+    "note": "Put set-up words and the start line on the first Get in card. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "05bd3bf",
     "at": "2026-12-20T02:13:19.471Z",
     "run": "50569081848",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:25:23.743Z",
     "run": "50564718793",
     "note": "Gear cards and curls/raise r7: floor pick-ups, named dumbbells. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "cbeaaf5",
-    "at": "2026-12-20T01:24:19.573Z",
-    "run": "50564626011",
-    "note": "Fix the hinge cards: plain back check, hard stop, kickstand; Log two sparks from the r7 hinge fixes. Nothing to rate: no screen or spoken line differs."
   }
 ]
