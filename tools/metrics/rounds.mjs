@@ -3,7 +3,7 @@
  * Fold docs/ux-scores.csv into metrics/rounds.jsonl: one row per UX round
  * (date, commit, method), appended once; rows already there are kept.
  *
- *   node tools/metrics/rounds.mjs [--dry]
+ *   node tools/metrics/rounds.mjs [--dry] [--explicit '{"heldout-v4":{"size":15,"slice":true}}']
  *
  * Fields: see metrics/README.md. Dependency-free.
  */
@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { adjustedWald } from '../ux-eval/stats.mjs';
 import { SEQ_STEM } from '../ux-eval/seq.mjs';
+import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
 
 const CSV = new URL('../../docs/ux-scores.csv', import.meta.url);
 const FILE = new URL('../../metrics/rounds.jsonl', import.meta.url);
@@ -36,14 +37,19 @@ export function heldoutOf(id) {
  * find" wording) when `scaleOf` can tell.
  * A round that scored fewer distinct tasks than its bank holds is a slice
  * (`slice: true`, `slice_of`: the bank's size), so its score is never read
- * as the full set's. Bank size: `bankSize(bank)` when it knows (the tuned
- * bank's tasks.json), else the most distinct tasks any round of that bank
- * scored (held-out banks live outside the repo; each ran in full at least once).
+ * as the full set's. Bank size is recorded, not guessed (review 8104a0e):
+ * `explicit[bank]` ({size, slice, date, commit}: what round.mjs report --log
+ * knows; slice applies to that date and commit's round only), else
+ * `bankSize(bank)` (tools/ux-eval/bank-size.mjs: tasks.json for the tuned
+ * bank, recorded `bank_size` rows for held-out banks); a round sized that
+ * way carries `bank_size` and an explicit `slice` true or false. Only a bank
+ * with no recorded size falls back to the most distinct tasks any round of
+ * it scored (legacy banks, each ran in full before slices existed).
  * @param {string} csv text of docs/ux-scores.csv
- * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null}} [o]
+ * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean}>}} [o]
  * @returns {object[]}
  */
-export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null } = {}) {
+export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null, explicit = {} } = {}) {
   const [head, ...lines] = csv.trim().split('\n');
   const cols = head.split(',');
   const groups = new Map();
@@ -64,8 +70,13 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
   }
   return [...groups].map(([key, rs]) => {
     const [date, commit, method, held] = key.split('|');
-    const size = bankSize(held || 'tuned') ?? seen.get(held || 'tuned');
-    const slice = distinct(rs) < size ? { slice: true, slice_of: size } : {};
+    const bank = held || 'tuned';
+    const ex = explicit[bank] || {};
+    const mine = !ex.commit || (ex.commit === commit && ex.date === date); // slice is told for the logged round only
+    const recorded = ex.size ?? bankSize(bank);
+    const size = recorded ?? seen.get(bank);
+    const isSlice = mine && typeof ex.slice === 'boolean' ? ex.slice : distinct(rs) < size;
+    const slice = recorded ? { bank_size: recorded, slice: isSlice, ...(isSlice ? { slice_of: recorded } : {}) } : isSlice ? { slice: true, slice_of: size } : {};
     const by_persona = {};
     for (const r of rs) {
       const p = (by_persona[r.persona] ??= { n: 0, pass: 0 });
@@ -99,8 +110,10 @@ export function gitScaleOf(cwd = new URL('../../', import.meta.url).pathname) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const have = new Set(existsSync(FILE) ? readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).round) : []);
-  const tuned = JSON.parse(readFileSync(new URL('../../test/ux/tasks.json', import.meta.url), 'utf8')).tasks.length;
-  const fresh = roundsFromCsv(readFileSync(CSV, 'utf8'), { scaleOf: gitScaleOf(), bankSize: (b) => (b === 'tuned' ? tuned : null) }).filter((r) => !have.has(r.round));
+  const { sizes: known } = loadSizes();
+  const i = process.argv.indexOf('--explicit'); // round.mjs report --log: {bank: {size, slice}} for the round it logs
+  const explicit = i > 0 ? JSON.parse(process.argv[i + 1]) : {};
+  const fresh = roundsFromCsv(readFileSync(CSV, 'utf8'), { scaleOf: gitScaleOf(), bankSize: (b) => sizeOf(b, known), explicit }).filter((r) => !have.has(r.round));
   if (process.argv.includes('--dry')) fresh.forEach((r) => console.log(JSON.stringify(r)));
   else if (fresh.length) appendFileSync(FILE, fresh.map((r) => JSON.stringify(r)).join('\n') + '\n');
   console.error(`rounds.jsonl: +${fresh.length}`);

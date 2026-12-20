@@ -9,6 +9,7 @@
  *   node tools/loop/next.mjs --owner         five plain lines for the owner
  *   node tools/loop/next.mjs --headroom 0.6  scale fan-out width to usage left (0-1)
  *   node tools/loop/next.mjs --promote       record the next bar rung if earned
+ *   node tools/loop/next.mjs --write         run the efficiency audit with writes first (coordinator, nightly)
  *
  * Sources: docs/ux-scores.csv (tuned tasks; held-out rows are task ids ho-* and hv<N>-*;
  * slice rounds are skipped for the bar),
@@ -18,10 +19,12 @@
  * metrics/incidents.jsonl, metrics/variants.jsonl, docs/ideas.md, and the
  * owner's signals in $LOOP_PRIVATE_DIR/owner-signals.jsonl (default
  * /mnt/project-files/domestique/loop; absent in CI, which is fine), and the
- * last metrics/efficiency.jsonl row. Before the card, main() runs the
- * efficiency audit with --file --ratchet (tools/metrics/efficiency.mjs, ADR
- * 0023), so a process budget breach is a ranked spark with no human step;
- * --no-efficiency, CI, or LOOP_NO_EFFICIENCY=1 skips it.
+ * last metrics/efficiency.jsonl row. Read-only by default (every builder
+ * runs it): only `--write` first runs the efficiency audit with --file
+ * --ratchet (tools/metrics/efficiency.mjs, ADR 0023), so a process budget
+ * breach becomes a ranked spark with no human step. The coordinator (or a
+ * nightly) runs `npm run loop -- --write`; CI or LOOP_NO_EFFICIENCY=1 skips
+ * it even then.
  * Dependency-free; every function below is pure except load() and main().
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -31,6 +34,7 @@ import { adjustedWald, pct } from '../ux-eval/stats.mjs';
 import { trace, reviewerStats, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
 import { weight, line as focusLine, loadFocus } from './focus.mjs';
+import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const PRIVATE_DIR = process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop';
@@ -81,14 +85,22 @@ export function roundsOf(rows, keep, bankOf = () => '') {
 export const heldBank = (task = '') => { const v = /^hv(\d+)-/.exec(task); return v ? `heldout-v${v[1]}` : /^ho-/.test(task) ? 'heldout' : null; };
 const isHeldOut = (r) => heldBank(r.task) !== null;
 /**
- * Drop slice rounds: fewer distinct tasks than the most any round of the
- * same bank scored (tools/ux-eval/slice.mjs; rounds.mjs marks them
- * `slice: true`), so a 5-task slice is never read as the full set.
+ * Drop slice rounds (tools/ux-eval/slice.mjs), so a 5-task slice is never
+ * read as the full set. A round that metrics/rounds.jsonl records with
+ * `bank_size` is a slice exactly when that row says `slice: true` (round.mjs
+ * report --log writes it); otherwise a round with fewer distinct tasks than
+ * its bank's recorded size (tools/ux-eval/bank-size.mjs, the same helper
+ * rounds.mjs reads: tasks.json for the tuned bank) is a slice. Only a bank
+ * with no recorded size falls back to the most tasks any of its rounds
+ * scored (legacy banks; review 8104a0e).
+ * @param {object[]} rounds roundsOf() output
+ * @param {{sizes?: Map<string, number>, recorded?: object[]}} [o] sizes: bank-size sizes(); recorded: rounds.jsonl rows
  */
-export function fullRounds(rounds) {
+export function fullRounds(rounds, { sizes: known = new Map(), recorded = [] } = {}) {
   const most = new Map();
   for (const r of rounds) most.set(r.bank, Math.max(most.get(r.bank) || 0, r.tasks));
-  return rounds.filter((r) => r.tasks >= most.get(r.bank));
+  const told = new Map(recorded.filter((x) => 'bank_size' in x && typeof x.slice === 'boolean').map((x) => [x.round, x.slice]));
+  return rounds.filter((r) => (told.has(r.key) ? !told.get(r.key) : r.tasks >= sizeOf(r.bank, known, most.get(r.bank))));
 }
 /** A findings row is a problem unless it is an opportunity (kind: opportunity). */
 const isProblem = (f) => f.kind !== 'opportunity';
@@ -138,8 +150,9 @@ export function parseIdeas(md = '') {
  */
 export function measures(s) {
   // the bar reads full rounds only; each held-out bank version is its own round
-  const tuned = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r)));
-  const held = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r), heldBank));
+  const banks = { sizes: s.bankSizes ?? new Map(), recorded: s.rounds ?? [] };
+  const tuned = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r)), banks);
+  const held = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r), heldBank), banks);
   const eyes = roundsOf(s.eyesOff, () => true);
   // strength: lifter task rounds (pass), and technique-picture rounds (could do it safely: yes)
   const lift = roundsOf(s.strength ?? [], (r) => r.method !== 'pictures');
@@ -311,6 +324,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     reviews: jsonl(r('metrics/reviews.jsonl')),
     efficiency: jsonl(r('metrics/efficiency.jsonl')).at(-1) || null,
     focus: loadFocus(new URL('metrics/focus.json', root)),
+    ...(({ rounds, sizes }) => ({ rounds, bankSizes: sizes }))(loadSizes(root)),
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
     hasPrivate: existsSync(privateDir),
@@ -394,11 +408,14 @@ export function ownerText(l) {
   ].join('\n');
 }
 
+/** Run the writing efficiency audit before the card? Only on --write, never in CI (CI never writes metrics). */
+export const shouldAudit = (argv = [], env = {}) => argv.includes('--write') && !env.CI && !env.LOOP_NO_EFFICIENCY;
+
 async function main(argv) {
   const has = (f) => argv.includes(f);
   const hv = argv[argv.indexOf('--headroom') + 1];
   // self-correcting efficiency audit before the card: breaches become ranked sparks (ADR 0023)
-  if (!has('--no-efficiency') && !process.env.CI && !process.env.LOOP_NO_EFFICIENCY) {
+  if (shouldAudit(argv, process.env)) {
     try {
       const { record, headSha } = await import('../metrics/efficiency.mjs');
       const { row } = record({ file: true, doRatchet: true, sha: headSha() });
@@ -419,4 +436,4 @@ async function main(argv) {
   return 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });

@@ -116,11 +116,15 @@ session spends two commands, not ~25 hand steps:
    per rider agent (3 per tuned and held-out batch, 1 per expert batch) with
    its batch, its answer path and the exact one-file rider prompt. It prints
    the agent count and a cost estimate from `metrics/round-cost.jsonl`.
-   Held-out: odd rounds run the **slice** (5 tasks spread across areas,
-   rotating so every task comes up once every 3 rounds; `slice.mjs`), even
-   rounds the **full set** (`--full` or `--slice` overrides). The honest
-   number is the full held-out set: `rounds.mjs` marks a round with fewer
-   distinct tasks than its bank `slice: true`, and the lap card's held-out
+   Held-out: odd rounds run the **slice** (5 tasks spread across areas;
+   `slice.mjs`), even rounds the **full set**: with 3 slices and slices
+   only on odd rounds, each slice comes back every 6 rounds, and every task
+   is seen at least every 2 rounds through the full set (`--full` or `--slice` overrides). The honest
+   number is the full held-out set: `report --log` records each bank's size
+   and whether the round was a slice on its `rounds.jsonl` row (`bank_size`,
+   `slice`; `bank-size.mjs` is the one helper `rounds.mjs` and the lap card
+   read), prep refuses a slice of a bank never run in full (run `--full`
+   first), and the lap card's held-out
    bar check skips slices, so a slice score is a drift check on its own
    tasks, never compared with a full round.
 2. **Spawn**: the session holding the Agent tool spawns one fresh
@@ -134,8 +138,10 @@ session spends two commands, not ~25 hand steps:
    the answer quoted, expert severity 3+ with corroboration: the same task
    was hard for blind riders, ease 4 or under or a fail; riders' ideas by
    task) and `<dir>/findings-draft.jsonl`: candidate F rows under the
-   severity rule (one rider stays `candidate`; two riders, corroboration, a
-   held-out miss or severity 4 opens it).
+   severity rule (one rider stays `candidate`; two riders, a held-out miss
+   or severity 4 opens it; only blind fails count as riders, and blind
+   riders finding an expert's task hard is noted as `corroboration` but
+   leaves it a candidate until a second rider or a reviewer confirms).
 4. **Review the draft**: read the misses (the keys are lenient), merge rows
    that repeat an existing finding, fill `where`, `stream` and blind rows'
    severity, drop `draft`. The tool never appends findings.

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compute, check, worst, ratchet, sparksFor, summary, record, median, percentile, breachKey } from '../tools/metrics/efficiency.mjs';
+import { compute, check, worst, ratchet, sparksFor, summary, record, median, percentile, breachKey, load as loadEff, withRatchets } from '../tools/metrics/efficiency.mjs';
 import { top, overlap, FOLD } from '../tools/loop/sparks.mjs';
 import { efficiencyLine, lap, text } from '../tools/loop/next.mjs';
 
@@ -175,7 +175,7 @@ test('summary: budgets, breaches, zero-catch layers, and an analogy only for wha
   assert.match(same, /nothing moved since the last run/);
 });
 
-test('record --file --ratchet on fixture ledgers: appends sparks and one row, dedupes, writes tighter budgets', () => {
+test('record --file --ratchet on fixture ledgers: appends sparks and one row, dedupes, appends tighter budgets', () => {
   const dir = mkdtempSync(join(tmpdir(), 'eff-'));
   mkdirSync(join(dir, 'metrics'));
   const f = fixture();
@@ -188,7 +188,10 @@ test('record --file --ratchet on fixture ledgers: appends sparks and one row, de
   const out = record({ root, now: NOW, file: true, doRatchet: true, sha: 'abc1234' });
   assert.ok(out.row.filed.length >= 2, out.text);
   assert.deepEqual(out.row.ratcheted, [{ metric: 'red_mains', from: 3, to: 2 }]);
-  assert.equal(JSON.parse(readFileSync(join(dir, 'metrics', 'budgets.json'), 'utf8')).metrics.red_mains.budget, 2);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'metrics', 'budgets.json'), 'utf8')).metrics.red_mains.budget, 3, 'budgets.json is never rewritten');
+  const rat = readFileSync(join(dir, 'metrics', 'budget-ratchets.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(rat.map((x) => [x.metric, x.from, x.to]), [['red_mains', 3, 2]], 'the ratchet is one appended row');
+  assert.equal(loadEff(root).budgets.metrics.red_mains.budget, 2, 'load applies the ratchet rows');
   const effRows = readFileSync(join(dir, 'metrics', 'efficiency.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(effRows.length, 3);
   assert.equal(effRows[2].sha, 'abc1234');
@@ -220,4 +223,12 @@ test('metrics/budgets.json and efficiency.jsonl: budgets have a direction and a 
   for (const r of rows) {
     assert.ok(r.at && r.values && Number.isInteger(r.passing) && Number.isInteger(r.budgets) && Array.isArray(r.filed) && Array.isArray(r.zero_catch), JSON.stringify(r).slice(0, 80));
   }
+});
+
+test('withRatchets: append-only ratchet rows set the budget in file order; unknown metrics are ignored', () => {
+  const b = { metrics: { red_mains: { dir: 'max', budget: 3 } }, ratchets: [] };
+  const out = withRatchets(b, [{ at: '2026-12-20', metric: 'red_mains', from: 3, to: 2 }, { at: '2026-12-23', metric: 'red_mains', from: 2, to: 1 }, { at: '2026-12-23', metric: 'gone', from: 1, to: 0 }]);
+  assert.equal(out.metrics.red_mains.budget, 1);
+  assert.equal(out.ratchets.length, 2);
+  assert.equal(b.metrics.red_mains.budget, 3, 'input untouched');
 });

@@ -11,7 +11,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, statSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { plan, agentsFor, riderPrompt, perAgent, parseTokens, logRound, report, flags } from '../../tools/ux-eval/round.mjs';
+import { plan, agentsFor, riderPrompt, perAgent, parseTokens, logRound, report, flags, checkOut, explicitBanks } from '../../tools/ux-eval/round.mjs';
 import { parseAnswers, joinReplies, gradePart, taskTable, hardTasks, draftStatus, draftFindings, heldoutKey, costFlags, nextFindingId, expertSev3, quote, reportMd } from '../../tools/ux-eval/round-report.mjs';
 
 const FX = new URL('../fixtures/ux-round/', import.meta.url).pathname;
@@ -22,7 +22,9 @@ const replies = JSON.parse(readFileSync(join(FX, 'answers.json'), 'utf8'));
 /** Prep a fixture round into a fresh folder and drop in the synthetic replies. */
 function fixtureRound(round = 11) {
   const out = mkdtempSync(join(tmpdir(), 'round-'));
-  const log = execFileSync('node', [TOOL, 'prep', '--round', String(round), '--out', out, '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json')]).toString();
+  const ledger = join(out, 'rounds.jsonl'); // the fixture held-out bank ran in full once, so an odd round may slice it
+  writeFileSync(ledger, `${JSON.stringify({ round: 'd|c|blind|heldout-v9', bank: 'heldout-v9', bank_size: 6, slice: false })}\n`);
+  const log = execFileSync('node', [TOOL, 'prep', '--round', String(round), '--out', out, '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json'), '--rounds-file', ledger]).toString();
   return { out, log, spawn: JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8')) };
 }
 const dropReplies = (out) => { for (const [k, v] of Object.entries(replies)) if (k !== 'note') writeFileSync(join(out, `${k}.json`), typeof v === 'string' ? v : JSON.stringify(v)); };
@@ -71,10 +73,10 @@ test('taskTable puts the lowest ease first and gradePart keeps each row\'s rider
   assert.deepEqual(taskTable(g.rows).map((t) => [t.task, t.ease, t.pass]), [['b', 4, 1], ['a', 7, 1]]);
 });
 
-test('draftStatus follows the severity rule: one rider stays a candidate; two riders, corroboration, a held-out miss or severity 4 open it', () => {
+test('draftStatus follows the severity rule: one rider stays a candidate; two riders, a held-out miss or severity 4 open it', () => {
   assert.equal(draftStatus({ riders: 1, severity: 3 }), 'candidate');
   assert.equal(draftStatus({ riders: 2, severity: 3 }), 'open');
-  assert.equal(draftStatus({ riders: 1, corroborated: true, severity: 3 }), 'open');
+  assert.equal(draftStatus({ riders: 1, corroborated: true, severity: 3 }), 'candidate', 'blind corroboration alone does not confirm (ADR 0015, review 8104a0e)');
   assert.equal(draftStatus({ riders: 1, heldoutMiss: true }), 'open');
   assert.equal(draftStatus({ riders: 1, severity: 4 }), 'open');
 });
@@ -87,6 +89,15 @@ test('draftFindings: an uncorroborated single expert sev3 and a single tuned mis
   const d = draftFindings({ expert, hard, round: 11, commit: 'abc', at: '2026-12-20', firstId: nextFindingId([{ id: 'F-9' }, { id: 'P-50' }, { id: 'F-12' }]) });
   assert.deepEqual(d.map((r) => [r.id, r.task, r.status, r.source, r.severity]), [['F-13', 'x', 'candidate', 'expert', 3], ['F-14', 'y', 'candidate', 'blind', null]]);
   assert.ok(d.every((r) => r.draft === true));
+});
+
+test('draftFindings: an expert sev3 corroborated only by a blind fail stays a candidate with the corroboration noted; low-ease passes are not riders', () => {
+  const expertAnswers = [{ id: 'x', rider: 'b1', friction: [{ heuristic: 'H4', severity: 3, where: 'Row A', note: 'n' }] }];
+  const hard = new Map([['x', { n: 3, fails: 1, low: 0, ease: 5, part: 'tuned' }], ['z', { n: 3, fails: 1, low: 2, ease: 4, part: 'tuned' }]]);
+  const d = draftFindings({ expert: expertSev3(expertAnswers, hard), hard, round: 11, commit: 'abc', at: '2026-12-20', firstId: 1 });
+  assert.deepEqual(d.map((r) => [r.task, r.status]), [['x', 'candidate'], ['z', 'candidate']]);
+  assert.match(d[0].corroboration, /x: blind 1\/3 fail/);
+  assert.match(d[0].evidence, /corroborated/);
 });
 
 test('heldoutKey and costFlags give the rounds.jsonl keys round-cost.mjs expects', () => {
@@ -137,7 +148,8 @@ test('report on the fixture replies: banks, lowest ease first, misses, corrobora
   const all = JSON.parse(readFileSync(join(out, 'tuned', 'all.json'), 'utf8'));
   assert.equal(all.length, 6);
   const drafts = readFileSync(join(out, 'findings-draft.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-  assert.deepEqual(drafts.map((d) => [d.task, d.status, d.source]), [['fx-start-01', 'open', 'expert'], ['fx-set-01', 'open', 'expert'], ['hv9-start-01', 'open', 'heldout']]);
+  assert.deepEqual(drafts.map((d) => [d.task, d.status, d.source]), [['fx-start-01', 'candidate', 'expert'], ['fx-set-01', 'candidate', 'expert'], ['hv9-start-01', 'open', 'heldout']], 'one expert rider corroborated by blind riders stays a candidate (ADR 0015)');
+  assert.ok(drafts[0].corroboration, 'the corroboration is noted on the draft');
 });
 
 test('report --log refuses a partial round, then logs scores, folds and cost once, into injected ledgers', () => {
@@ -223,4 +235,38 @@ test('a task nobody answered is a gap to rerun, not a miss or a finding', () => 
   const drafts = readFileSync(join(out, 'findings-draft.jsonl'), 'utf8');
   assert.doesNotMatch(drafts, /hv9-start-03/);
   assert.match(drafts, /"id":"F-1"/, 'ids follow the findings ledger it read (empty here)');
+});
+
+test('prep --out: outside the repo or gitignored is fine; anywhere else in the repo is refused (review 8104a0e)', () => {
+  const root = '/repo';
+  assert.equal(checkOut('/tmp/r11', root, () => false), '/tmp/r11');
+  assert.equal(checkOut('/repo/tools/ux-eval/out/r11', root, () => true), '/repo/tools/ux-eval/out/r11');
+  assert.throws(() => checkOut('/repo/docs/r11', root, () => false), /inside the repo and not gitignored/);
+  assert.throws(() => checkOut('/repo', root, () => true), /inside the repo/);
+  assert.equal(checkOut('/repository/x', root, () => false), '/repository/x', 'a sibling folder with a longer name is outside');
+  const r = spawnSync('node', [TOOL, 'prep', '--round', '11', '--out', new URL('../../docs/round-x', import.meta.url).pathname, '--bank', join(FX, 'tuned.json')]);
+  assert.notEqual(r.status, 0);
+  assert.match(String(r.stderr), /not gitignored/);
+});
+
+test('prep refuses a slice of a held-out bank never run in full; --full runs it (review 8104a0e)', () => {
+  const out = mkdtempSync(join(tmpdir(), 'round-'));
+  const empty = join(out, 'none.jsonl');
+  writeFileSync(empty, '');
+  const r = spawnSync('node', [TOOL, 'prep', '--round', '11', '--out', join(out, 'r'), '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json'), '--rounds-file', empty]);
+  assert.notEqual(r.status, 0);
+  assert.match(String(r.stderr), /heldout-v9 has never run in full/);
+  const ok = spawnSync('node', [TOOL, 'prep', '--round', '11', '--full', '--out', join(out, 'f'), '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json'), '--rounds-file', empty]);
+  assert.equal(ok.status, 0, String(ok.stderr));
+  const spawn = JSON.parse(readFileSync(join(out, 'f', 'spawn.json'), 'utf8'));
+  assert.deepEqual(spawn.parts.map((p) => [p.part, p.bank_size]), [['tuned', JSON.parse(readFileSync(join(FX, 'tuned.json'), 'utf8')).tasks.length], ['experts', JSON.parse(readFileSync(join(FX, 'tuned.json'), 'utf8')).tasks.length], ['heldout', 6]]);
+});
+
+test('report --log tells the rounds fold each bank\'s size and whether it was a slice', () => {
+  const ex = explicitBanks({ date: 'd', commit: 'c', blind: [{ part: 'tuned', rows: [{ task: 'fx-set-01' }], slice: false, bank_size: 4 }, { part: 'heldout', rows: [{ task: 'hv9-set-01' }], slice: true, bank_size: 6 }] });
+  assert.deepEqual(ex, { tuned: { size: 4, slice: false, date: 'd', commit: 'c' }, 'heldout-v9': { size: 6, slice: true, date: 'd', commit: 'c' } });
+  let told = null;
+  const dir = mkdtempSync(join(tmpdir(), 'log-'));
+  logRound({ date: 'd2', commit: 'c2', round: 1, blind: [{ part: 'heldout', rows: [{ task: 'hv9-set-01', persona: 'new', pass: true, ease: 6 }], slice: true, bank_size: 6 }], cost: [] }, { csv: join(dir, 's.csv'), costFile: join(dir, 'c.jsonl'), fold: (e) => { told = e; return 'folded'; } });
+  assert.deepEqual(told, { 'heldout-v9': { size: 6, slice: true, date: 'd2', commit: 'c2' } });
 });

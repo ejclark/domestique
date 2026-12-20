@@ -20,7 +20,8 @@ test('a sensor that goes silent shows as no signal and a blinking dot', () => {
 
 test('a partner shows in the group ride panel, and as signal lost once packets stop', () => {
   const s = liveScreen({ plan: 'vo2', at: 700, partner: true }).screen;
-  assert.match(s, /\[Group ride riders: power as % of each rider's own FTP, heart rate as % of their own max\]/); // F-65: what the shares are of
+  assert.match(s, /\[Group ride panel\]\n\(screen reader only: Group ride riders: power as % of each rider's own FTP, heart rate as % of their own max\)/); // F-65: what the shares are of
+  assert.doesNotMatch(s, /\[Group ride riders/, 'the aria-label is never shown as visible screen text (review 8104a0e)');
   assert.match(s, /Power %FTP   HR %max/);
   assert.match(s, /\nYou \d+% Z\d/);
   assert.match(s, /\nSam \d+% Z\d \((lime|amber)\) \d+ W/);

@@ -17,8 +17,9 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 | `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
-| `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (each `npm run loop`) | one run of the process-cost audit against its budgets (ADR 0023) |
-| `budgets.json` | seeded by hand; tightened only by `efficiency.mjs --ratchet` | one budget per process metric (not JSONL) |
+| `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (`npm run loop -- --write`: coordinator or nightly) | one run of the process-cost audit against its budgets (ADR 0023) |
+| `budgets.json` | seeded by hand; never rewritten by scripts | one budget per process metric (not JSONL); ratchets apply on top |
+| `budget-ratchets.jsonl` | `efficiency.mjs --ratchet` (`npm run loop -- --write`) | one tightened budget `{at, metric, from, to, by}`; the last row per metric is its budget |
 | `focus.json` | the coordinator, at the owner's word | product-line focus: demoted-line items rank below the lead line until `until` (`tools/loop/focus.mjs`; not JSONL) |
 
 ## ci.jsonl
@@ -46,7 +47,10 @@ shipped it, a red run for the run that turned main green.
 "how easy was it to find" wording; absent where not asked or unknown), `slice`
 (`true` when the round scored fewer distinct tasks than its bank holds, with
 `slice_of`: the bank's size; a slice score is never the full set's, and the lap
-card's bar skips it; rows from Dec 20 on), `by_persona` (`{persona: {n, pass}}`), `source`.
+card's bar skips it; rows from Dec 20 on), `bank_size` (the bank's recorded
+size: tasks.json for tuned, the size `round.mjs report --log` read for a
+held-out bank; with it, `slice` is always written, true or false, and
+readers trust it instead of guessing; `tools/ux-eval/bank-size.mjs`), `by_persona` (`{persona: {n, pass}}`), `source`.
 Bar before a real ride (docs/ux-eval.md): pass ≥ 0.9, SEQ ≥ 6, no severity
 3-4 open.
 
@@ -76,6 +80,9 @@ Agents read it before planning; every incident needs a guard.
 
 ## findings.jsonl
 `{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review" | "eval", "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
+One id, one first row (ADR 0024, `tools/ci/ledgers.mjs`, checked on every
+push): only the row that claims the id carries `where`; status changes leave
+it out, and a text fix appends `{"id", "at", "correction": true, "where", "note"}`.
 Status changes append a row with the same id (latest row wins; `fixed` adds
 the sha, `verified` means blind riders passed it after the fix: append it with
 `node tools/loop/research.mjs --verify F-n --by "<round: result>"`, or `--reopen`

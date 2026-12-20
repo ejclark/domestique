@@ -37,7 +37,8 @@
         "^index\\.html$",
         "^sw\\.js$",
         "^CLAUDE\\.md$",
-        "^\\.claude/"
+        "^\\.claude/",
+        "^\\.gitattributes$"
       ],
       "content": [],
       "crossAreas": 3,
@@ -59,7 +60,8 @@
         "^tools/(ci|smoke|rollback)/",
         "^tools/rollback\\.sh$",
         "^sw\\.js$",
-        "^metrics/ci\\."
+        "^metrics/ci\\.",
+        "^\\.gitattributes$"
       ],
       "content": []
     },

@@ -84,7 +84,8 @@ function duoText(room, now) {
     .replace(/<\/span>/g, '</span> ');
   // the heads as the screen reads them, each icon named (power, heart rate)
   const [who, pw, hr, rpm] = DUO_HEAD;
-  return `[${DUO_LABEL}]\n${who}   Power ${pw}   HR ${hr}   ${rpm}\n${htmlToText(html)}`;
+  // DUO_LABEL is the panel's aria-label: heard, never seen, so it is marked (review 8104a0e)
+  return `[Group ride panel]\n(screen reader only: ${DUO_LABEL})\n${who}   Power ${pw}   HR ${hr}   ${rpm}\n${htmlToText(html)}`;
 }
 
 /**

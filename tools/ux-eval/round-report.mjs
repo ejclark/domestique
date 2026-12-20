@@ -136,11 +136,15 @@ export function ideasByTask(answers) {
 
 /**
  * ADR 0015's severity rule as a function: open when two or more riders
- * found it, a second source corroborates it, it is a held-out blind miss,
- * or it is severity 4; otherwise a candidate.
+ * found it (for blind riders, fails only: a pass at low ease is no second
+ * rider), it is a held-out blind miss, or it is severity 4; otherwise a
+ * candidate. Blind riders finding the task hard corroborates an expert's
+ * single severity 3 but does not confirm it (only a second rider of the same
+ * kind or a reviewer does, ADR 0015; review 8104a0e): the draft stays a
+ * candidate and its evidence notes the corroboration.
  */
-export function draftStatus({ riders = 0, corroborated = false, heldoutMiss = false, severity = null }) {
-  return riders >= 2 || corroborated || heldoutMiss || severity === 4 ? 'open' : 'candidate';
+export function draftStatus({ riders = 0, heldoutMiss = false, severity = null }) {
+  return riders >= 2 || heldoutMiss || severity === 4 ? 'open' : 'candidate';
 }
 
 /** Next free F-n id after the ledger's highest. @param {object[]} rows findings.jsonl rows */
@@ -163,12 +167,12 @@ export function draftFindings({ expert, hard, round, commit, at, firstId }) {
   for (const g of expert) {
     g.tasks.forEach((t) => covered.add(t));
     const heuristic = g.heuristic.split(' ')[0];
-    rows.push({ id: `F-${id++}`, at, task: g.tasks[0] ?? null, where: g.where, severity: g.maxSeverity, heuristic: heuristic === 'H?' ? null : heuristic, stream: null, source: 'expert', sha: commit, status: draftStatus({ riders: g.riders, corroborated: g.corroborated.length > 0, severity: g.maxSeverity }), evidence: `round ${round}: ${g.riders} expert rider(s) sev ${g.maxSeverity} on ${g.tasks.join(' ')}${g.corroborated.length ? `; corroborated, ${g.corroborated.join('; ')}` : '; not corroborated by blind riders'}`, note: quote(g.notes[0] ?? '', 200), draft: true });
+    rows.push({ id: `F-${id++}`, at, task: g.tasks[0] ?? null, where: g.where, severity: g.maxSeverity, heuristic: heuristic === 'H?' ? null : heuristic, stream: null, source: 'expert', sha: commit, status: draftStatus({ riders: g.riders, severity: g.maxSeverity }), ...(g.corroborated.length ? { corroboration: g.corroborated.join('; ') } : {}), evidence: `round ${round}: ${g.riders} expert rider(s) sev ${g.maxSeverity} on ${g.tasks.join(' ')}${g.corroborated.length ? `; corroborated, ${g.corroborated.join('; ')}` : '; not corroborated by blind riders'}`, note: quote(g.notes[0] ?? '', 200), draft: true });
   }
   for (const [task, h] of hard) {
     if (covered.has(task)) continue;
     const heldout = h.part === 'heldout';
-    const riders = h.fails + h.low;
+    const riders = h.fails; // only fails count as riders who found it; low-ease passes are in the evidence
     rows.push({ id: `F-${id++}`, at, task, where: null, severity: null, heuristic: null, stream: null, source: heldout ? 'heldout' : 'blind', sha: commit, status: draftStatus({ riders, heldoutMiss: heldout && h.fails > 0 }), evidence: `round ${round}: ${hardText(h)}`, note: 'write where (what the rider meets) and judge severity from the misses before appending', draft: true });
   }
   return rows;

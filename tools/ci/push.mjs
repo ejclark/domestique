@@ -10,15 +10,21 @@
  * A rebase that conflicts is aborted (P-294): the branch is left as it was,
  * the conflicting files are printed with the next step, and the push stops;
  * a conflict is never retried as if main had only moved on.
+ * Ledgers are union-merged (.gitattributes, ADR 0024), so after each rebase
+ * tools/ci/ledgers.mjs checks them: every row parses, each file ends with a
+ * newline, one first row per finding id, unique round keys. A P-n the
+ * builder's commits claim that main claimed meanwhile is renumbered to the
+ * next free id and committed; any other clash refuses the push.
  *
  *   node tools/ci/push.mjs          rebase, clean-test, push HEAD to main
  *   node tools/ci/push.mjs --dry    everything but the push
  */
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { check, readLedgers, renumber } from './ledgers.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
 const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
@@ -102,10 +108,32 @@ function hygiene(root) {
   for (const f of changed) {
     try { for (const n of conflictLines(readFileSync(join(root, f), 'utf8'))) out.push(`${f}:${n} merge-conflict marker`); } catch { /* deleted or binary */ }
   }
-  for (const f of readdirSync(join(root, 'metrics')).filter((x) => x.endsWith('.jsonl'))) {
-    for (const n of badJsonl(readFileSync(join(root, 'metrics', f), 'utf8'))) out.push(`metrics/${f}:${n} row does not parse`);
+  return [...out, ...ledgerGuard(root)];
+}
+
+/** Lines a diff adds (`+` lines, not the `+++` header). */
+export const addedLines = (diff) => diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
+
+/**
+ * The union-merge check after a rebase (ledgers.mjs, ADR 0024): renumber the
+ * builder's own clashing P-n rows and commit that, then return what is
+ * still wrong (unparseable rows, missing final newlines, refused id clashes,
+ * round keys logged twice).
+ */
+function ledgerGuard(root) {
+  const first = check(readLedgers(root));
+  if (!first.clashes.length) return first.problems;
+  const file = join(root, 'metrics', 'findings.jsonl');
+  const mine = new Set(addedLines(sh('git diff --unified=0 origin/main...HEAD -- metrics/findings.jsonl', { cwd: root })));
+  const r = renumber(readFileSync(file, 'utf8'), mine, first.clashes);
+  if (r.renamed.length) {
+    writeFileSync(file, r.text);
+    const what = r.renamed.map((x) => `${x.from} → ${x.to}`).join(', ');
+    sh('git add metrics/findings.jsonl', { cwd: root });
+    sh(`git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "Renumber sparks that clashed on rebase: ${what}" -m "Union merge kept main's rows and ours under the same ids (ADR 0024); ours move to the next free ids." -m "Phase: exploit"`, { cwd: root });
+    console.log(`renumbered your clashing spark ids: ${what} (cite the new ids from here on)`);
   }
-  return out;
+  return check(readLedgers(root)).problems;
 }
 
 function main(dry) {

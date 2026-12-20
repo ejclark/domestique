@@ -10,16 +10,18 @@
  *   node tools/metrics/efficiency.mjs                     human summary, last 7 days
  *   node tools/metrics/efficiency.mjs --json              raw JSON for agents
  *   node tools/metrics/efficiency.mjs --since 2026-12-18  another window start
- *   node tools/metrics/efficiency.mjs --file --ratchet    what `npm run loop` runs:
+ *   node tools/metrics/efficiency.mjs --file --ratchet    what `npm run loop -- --write` runs
+ *        (the coordinator or a nightly, never every builder's lap):
  *        append a row to metrics/efficiency.jsonl, file breaches as sparks
- *        (deduped while open), write tightened budgets back
+ *        (deduped while open), append tightened budgets to
+ *        metrics/budget-ratchets.jsonl (budgets.json is never rewritten)
  *
  * Sources: metrics/ci.jsonl, incidents.jsonl, reviews.jsonl, evals.jsonl,
  * findings.jsonl, round-cost.jsonl (schemas: metrics/README.md). Repeated
  * agent steps are omitted until a ledger records them (F-67).
  * Dependency-free; every function is pure except load(), record() and main().
  */
-import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { totals } from './round-cost.mjs';
@@ -346,20 +348,34 @@ export function summary(res, { prev = null, budgets = {}, filed = [], ratcheted 
   return out.join('\n');
 }
 
+/**
+ * Budgets as they stand: budgets.json (hand-seeded) with each append-only
+ * ratchet row ({at, metric, from, to}, metrics/budget-ratchets.jsonl) applied
+ * in file order. Union merge keeps both sides of a rebase, so two builders'
+ * ratchets never conflict; a row for an unknown metric is ignored.
+ */
+export function withRatchets(budgets, rows = []) {
+  const out = structuredClone(budgets);
+  for (const x of rows) if (out.metrics?.[x.metric] && typeof x.to === 'number') out.metrics[x.metric].budget = x.to;
+  out.ratchets = [...(out.ratchets || []), ...rows.filter((x) => out.metrics?.[x.metric])];
+  return out;
+}
+
 /** Read the ledgers and budgets; missing files read as empty. */
 export function load(root = ROOT) {
   const r = (p) => (existsSync(new URL(p, root)) ? readFileSync(new URL(p, root), 'utf8') : '');
   return {
     ci: jsonl(r('metrics/ci.jsonl')), incidents: jsonl(r('metrics/incidents.jsonl')), reviews: jsonl(r('metrics/reviews.jsonl')),
     evals: jsonl(r('metrics/evals.jsonl')), findings: jsonl(r('metrics/findings.jsonl')), cost: jsonl(r('metrics/round-cost.jsonl')),
-    history: jsonl(r('metrics/efficiency.jsonl')), budgets: JSON.parse(r('metrics/budgets.json') || '{"metrics":{}}'),
+    history: jsonl(r('metrics/efficiency.jsonl')),
+    budgets: withRatchets(JSON.parse(r('metrics/budgets.json') || '{"metrics":{}}'), jsonl(r('metrics/budget-ratchets.jsonl'))),
   };
 }
 
 /**
  * One audit run. With file, appends sparks and the ledger row (skipping a row
- * that repeats the last one the same day); with doRatchet, writes tightened
- * budgets back.
+ * that repeats the last one the same day); with doRatchet, appends tightened
+ * budgets to metrics/budget-ratchets.jsonl (never rewrites budgets.json).
  */
 export function record({ root = ROOT, now = new Date(), since = null, file = false, doRatchet = false, sha = null } = {}) {
   const s = load(root);
@@ -372,7 +388,8 @@ export function record({ root = ROOT, now = new Date(), since = null, file = fal
     const r = ratchet(s.budgets, s.history, { at: now.toISOString(), values: res.values });
     ratcheted = r.changes;
     if (ratcheted.length) {
-      writeFileSync(new URL('metrics/budgets.json', root), JSON.stringify(r.budgets, null, 2) + '\n');
+      const at = day(now);
+      appendFileSync(new URL('metrics/budget-ratchets.jsonl', root), ratcheted.map((c) => JSON.stringify({ at, ...c, by: 'efficiency.mjs' })).join('\n') + '\n');
       s.budgets = r.budgets;
       res.checks = check(res.values, s.budgets);
     }

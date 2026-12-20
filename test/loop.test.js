@@ -183,3 +183,24 @@ test('a fixed or dropped candidate leaves the card; no candidates means no secti
   assert.equal(queue(s, m, barStatus(bar, m)).candidates.length, 0);
   assert.doesNotMatch(text(lap(s)), /Candidates/);
 });
+
+test('npm run loop is read-only by default: the writing efficiency audit runs only on --write, never in CI', async () => {
+  const { shouldAudit } = await import('../tools/loop/next.mjs');
+  assert.equal(shouldAudit([], {}), false);
+  assert.equal(shouldAudit(['--json'], {}), false);
+  assert.equal(shouldAudit(['--write'], {}), true);
+  assert.equal(shouldAudit(['--write'], { CI: 'true' }), false);
+  assert.equal(shouldAudit(['--write'], { LOOP_NO_EFFICIENCY: '1' }), false);
+});
+
+test('the bar reads recorded bank sizes: a new bank whose first round is a slice is skipped, not read as the full set (review 8104a0e)', async () => {
+  const { fullRounds } = await import('../tools/loop/next.mjs');
+  const slice = [1, 2, 3, 4, 5].map((i) => ['a1', `hv4-live-0${i}`, 1, 7]);
+  const rows = scores(slice);
+  const rounds = roundsOf(rows, () => true, (t) => (/^hv4-/.test(t) ? 'heldout-v4' : ''));
+  assert.equal(fullRounds(rounds).length, 1, 'the old guess reads 5 of 5 as full');
+  assert.equal(fullRounds(rounds, { sizes: new Map([['heldout-v4', 15]]) }).length, 0, 'recorded size 15: a slice');
+  assert.equal(fullRounds(rounds, { recorded: [{ round: '2026-12-19|a1|blind|heldout-v4', bank_size: 15, slice: true }] }).length, 0, 'the recorded slice flag decides');
+  const m = measures(state({ scores: rows, rounds: [{ round: '2026-12-19|a1|blind|heldout-v4', bank: 'heldout-v4', bank_size: 15, slice: true }], bankSizes: new Map([['heldout-v4', 15]]) }));
+  assert.equal(m.now['heldout.pass'], null, 'no full held-out round yet: no data, not 1.00');
+});

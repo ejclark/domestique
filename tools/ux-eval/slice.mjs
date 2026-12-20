@@ -1,8 +1,10 @@
 /**
  * The held-out slice for a round: a few tasks picked deterministically by
- * round number, spread across areas, rotating so every task is in a slice
- * once every ceil(bank / size) rounds (3 rounds for a 15-task bank in slices
- * of 5). Each blind rider costs ~155k tokens of fixed overhead (Dec 20
+ * round number, spread across areas. The slice index cycles through
+ * ceil(bank / size) slices by round number (3 for a 15-task bank in slices
+ * of 5), but slices run alone only on odd rounds, so each slice comes back
+ * every 6 rounds (lcm of 3 and FULL_EVERY 2); every task is still seen at
+ * least every 2 rounds through the full set on even rounds. Each blind rider costs ~155k tokens of fixed overhead (Dec 20
  * process audit), so a slice every round and the full held-out set every
  * other round keeps the honest number fresh at a third of the riders.
  * A slice score is never the full set's: tools/metrics/rounds.mjs marks

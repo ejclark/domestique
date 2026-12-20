@@ -21,8 +21,11 @@ evals: "path-only or remove"), source data and cost S with high moves and
 confidence so it ranks in the top 10, tagged `breach` so it is not filed
 again while one is open. With `--ratchet`, a budget beaten by a margin on 3
 days running moves halfway toward the measured value; the script never
-loosens a budget (only an ADR does). `npm run loop` (`tools/loop/next.mjs`)
-runs it with both flags before the lap card and shows an Efficiency line, so
+loosens a budget (only an ADR does); a ratchet is an appended row in
+`metrics/budget-ratchets.jsonl` (union-merged), never a rewrite of
+budgets.json. `npm run loop -- --write` (`tools/loop/next.mjs`; the
+coordinator or a nightly, since plain `npm run loop` is read-only for every
+builder, independent review at 8104a0e) runs it with both flags before the lap card and shows an Efficiency line, so
 a breach becomes a ranked loop item with no human step. CI never runs it
 with writes (CI never writes metrics). A layer that was changed records
 `corrected` in budgets.json and is judged afresh from then; one kept on

@@ -116,3 +116,80 @@ test('every metrics line is one JSON object with its key fields', () => {
     for (const l of lines) assert.ok(JSON.parse(l)[key] !== undefined, `${file}: ${l.slice(0, 60)}`);
   }
 });
+
+// Union-merged ledgers (ADR 0024, independent review at 8104a0e): the push checks them after each rebase.
+import { check, readLedgers, firstRowClashes, renumber, GRANDFATHERED } from '../../tools/ci/ledgers.mjs';
+import { addedLines } from '../../tools/ci/push.mjs';
+import { fileURLToPath } from 'node:url';
+
+test('the repo ledgers pass the union-merge check: rows parse, files end with a newline, one first row per id, unique round keys', () => {
+  const { problems } = check(readLedgers(fileURLToPath(new URL('../../', import.meta.url))));
+  assert.deepEqual(problems, []);
+});
+
+test('ledger check: a second first row for a new id, a round logged twice, a broken row and a missing newline are each caught', () => {
+  const sp = (id, where) => JSON.stringify({ id, kind: 'opportunity', where, status: 'open' });
+  const files = {
+    'findings.jsonl': [sp('P-500', 'ours'), sp('P-500', 'theirs'), JSON.stringify({ id: 'P-500', status: 'queued' }), JSON.stringify({ id: 'P-501', where: 'fixed text', correction: true }), sp('P-501', 'x')].join('\n') + '\n',
+    'rounds.jsonl': [JSON.stringify({ round: 'r1' }), JSON.stringify({ round: 'r1' })].join('\n') + '\n',
+    'round-cost.jsonl': [JSON.stringify({ round: 'r1', part: 'tuned' }), JSON.stringify({ round: 'r1', part: 'experts' })].join('\n') + '\n',
+    'ci.jsonl': '{"a":1}\n{"b":',
+  };
+  const { problems, clashes } = check(files, []);
+  assert.deepEqual(clashes, [{ id: 'P-500', count: 2 }], 'a status row and a correction row are not first rows');
+  assert.ok(problems.some((p) => /rounds\.jsonl: round key r1 logged twice/.test(p)));
+  assert.ok(!problems.some((p) => /round-cost/.test(p)), 'one round, two parts is fine');
+  assert.ok(problems.some((p) => /ci\.jsonl:2 row does not parse/.test(p)));
+  assert.ok(problems.some((p) => /ci\.jsonl: no newline/.test(p)));
+});
+
+test('ledger check: history with several first rows is grandfathered, not rewritten', () => {
+  const rows = [{ id: 'F-1', where: 'a' }, { id: 'F-1', where: 'a', status: 'fixed' }];
+  assert.deepEqual(firstRowClashes(rows, ['F-1']), []);
+  assert.deepEqual(firstRowClashes(rows, []), [{ id: 'F-1', count: 2 }]);
+  assert.ok(GRANDFATHERED.includes('F-1') && GRANDFATHERED.length === 35);
+});
+
+test('renumber: the builder\'s own clashing spark moves to the next free id; an F-n clash or theirs alone is refused', () => {
+  const theirs = JSON.stringify({ id: 'P-7', kind: 'opportunity', where: 'theirs' });
+  const ours = JSON.stringify({ id: 'P-7', kind: 'opportunity', where: 'ours' });
+  const ourUpdate = JSON.stringify({ id: 'P-7', status: 'queued' });
+  const f1 = JSON.stringify({ id: 'F-9', where: 'a' }), f2 = JSON.stringify({ id: 'F-9', where: 'b' });
+  const text = [theirs, ours, ourUpdate, f1, f2, ''].join('\n');
+  const r = renumber(text, new Set([ours, ourUpdate, f2]), [{ id: 'P-7' }, { id: 'F-9' }]);
+  assert.deepEqual(r.renamed, [{ from: 'P-7', to: 'P-8' }]);
+  assert.deepEqual(r.refused, ['F-9']);
+  const rows = r.text.trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(rows.map((x) => x.id), ['P-7', 'P-8', 'P-8', 'F-9', 'F-9'], 'our status row follows our spark; theirs keeps its id');
+  assert.ok(r.text.endsWith('\n'));
+  assert.deepEqual(renumber(text, new Set(), [{ id: 'P-7' }]).refused, ['P-7'], 'no row of ours: refuse');
+  assert.deepEqual(addedLines('+++ b/x\n@@ -1 +1 @@\n+{"id":"P-1"}\n-{"id":"P-0"}'), ['{"id":"P-1"}']);
+});
+
+// Recorded bank sizes (review 8104a0e): a new bank's first-round slice is never read as the full set.
+import { sizes, ranFull, sizeOf, bankOf } from '../../tools/ux-eval/bank-size.mjs';
+
+test('roundsFromCsv: a new bank whose first round is a slice is marked a slice from the recorded size, not guessed full', () => {
+  const head = 'date,commit,task,persona,pass,ease,method\n';
+  const slice5 = [1, 2, 3, 4, 5].map((i) => `d,a,hv4-live-0${i},new,1,7,blind`).join('\n');
+  const guessed = roundsFromCsv(head + slice5);
+  assert.equal(guessed[0].slice, undefined, 'the old guess: 5 of 5 seen reads as full');
+  const told = roundsFromCsv(head + slice5, { explicit: { 'heldout-v4': { size: 15, slice: true, date: 'd', commit: 'a' } } });
+  assert.deepEqual([told[0].bank, told[0].bank_size, told[0].slice, told[0].slice_of], ['heldout-v4', 15, true, 15]);
+  const full = roundsFromCsv(head + slice5, { bankSize: (b) => (b === 'heldout-v4' ? 5 : null) });
+  assert.deepEqual([full[0].bank_size, full[0].slice], [5, false], 'recorded rows say slice false explicitly');
+});
+
+test('bank-size: recorded sizes win, legacy banks fall back, and a bank never run in full is known', () => {
+  const rounds = [{ bank: 'heldout-v3', tasks: 45 }, { bank: 'heldout-v4', bank_size: 15, slice: true }, { bank: 'tuned', bank_size: 99, slice: false }];
+  const known = sizes(rounds, 30);
+  assert.equal(known.get('tuned'), 30, 'tuned size comes from tasks.json, never a row');
+  assert.equal(sizeOf('heldout-v4', known, 5), 15);
+  assert.equal(sizeOf('heldout-v3', known, 15), 15, 'legacy guess only when nothing is recorded');
+  assert.equal(sizeOf('heldout-v9', known), null);
+  assert.equal(ranFull('heldout-v3', rounds), true, 'legacy bank: any row counts');
+  assert.equal(ranFull('heldout-v4', rounds), false, 'recorded slices only');
+  assert.equal(ranFull('heldout-v4', [...rounds, { bank: 'heldout-v4', bank_size: 15, slice: false }]), true);
+  assert.equal(ranFull('heldout-v9', rounds), false, 'never run');
+  assert.deepEqual(['hv4-a-01', 'ho-01', 'live-01'].map(bankOf), ['heldout-v4', 'heldout', 'tuned']);
+});

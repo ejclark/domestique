@@ -35,12 +35,13 @@
  * scores. Dependency-free.
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, appendFileSync } from 'node:fs';
-import { join, resolve, basename } from 'node:path';
+import { join, resolve, basename, relative, isAbsolute } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { loadBank, DEFAULT_BANK } from './bank.mjs';
 import { csvLines, CSV_HEADER } from './score.mjs';
 import { SLICE_SIZE, FULL_EVERY } from './slice.mjs';
+import { bankOf, ranFull } from './bank-size.mjs';
 import { DEFAULT_BATCH } from './render.mjs';
 import { costRow } from '../metrics/round-cost.mjs';
 import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags } from './round-report.mjs';
@@ -103,13 +104,34 @@ const jsonl = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n
 const gitHead = () => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch { return null; } };
 const fmt = (n) => n.toLocaleString('en-US');
 
+/**
+ * Refuse an --out inside the repo unless git ignores it (review 8104a0e):
+ * rendered prompts and held-out keys must never be committable.
+ * @param {string} out absolute path
+ * @param {string} root repo root
+ * @param {(p: string) => boolean} ignored is a repo path gitignored?
+ */
+export function checkOut(out, root = ROOT, ignored = gitIgnored) {
+  const rel = relative(root, out);
+  if (rel.startsWith('..') || isAbsolute(rel)) return out;
+  if (!rel || !ignored(out)) throw new Error(`--out ${out} is inside the repo and not gitignored, so rendered prompts (and held-out keys) could be committed; use a folder outside the repo (for example under /tmp) or a gitignored one such as tools/ux-eval/out/`);
+  return out;
+}
+const gitIgnored = (p) => { try { execFileSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
+
 /** prep: render every part and write spawn.json. Returns the spawn object. */
 export function prep(o) {
   const round = Number(o.round);
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
-  const out = resolve(o.out);
+  const out = checkOut(resolve(o.out));
   const parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, full: !!o.full, slice: !!o.slice });
+  // a slice is a drift check against a full round of the same bank: a bank never run in full runs in full first (review 8104a0e)
+  const recorded = jsonl(resolve(typeof o['rounds-file'] === 'string' ? o['rounds-file'] : join(ROOT, 'metrics/rounds.jsonl')));
+  for (const p of parts.filter((x) => x.slice)) {
+    const key = bankOf(loadBank(p.bank).tasks[0]?.id);
+    if (!ranFull(key, recorded)) throw new Error(`${key} has never run in full (metrics/rounds.jsonl), so a slice of it would have nothing to stand beside; run this round with --full first`);
+  }
   for (const p of PARTS) {
     const dir = join(out, p);
     const answers = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
@@ -124,7 +146,7 @@ export function prep(o) {
     const { batches, ids } = rendered(dir);
     const a = agentsFor({ round, part: p.part, dir, batches, riders: p.riders });
     agents.push(...a);
-    meta.push({ part: p.part, bank: p.bank, dir, ...(p.slice ? { slice: true } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
+    meta.push({ part: p.part, bank: p.bank, bank_size: loadBank(p.bank).tasks.length, dir, ...(p.slice ? { slice: true } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
   }
   const avg = perAgent(jsonl(join(ROOT, 'metrics/round-cost.jsonl')));
   const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
@@ -144,6 +166,21 @@ export function parseTokens(s) {
 }
 
 /**
+ * What this round knows about its banks, for the rounds fold (rounds.mjs
+ * --explicit): each blind part's bank key, recorded size and whether it was
+ * a slice, so no reader has to guess (review 8104a0e).
+ * @returns {Record<string, {size?: number, slice: boolean, date: string, commit: string}>}
+ */
+export function explicitBanks({ date, commit, blind }) {
+  const out = {};
+  for (const p of blind) {
+    const key = bankOf(p.rows[0]?.task);
+    out[key] = { ...(p.bank_size ? { size: p.bank_size } : {}), slice: !!p.slice, date, commit };
+  }
+  return out;
+}
+
+/**
  * Append a graded round to the scores CSV, fold rounds, and log its cost.
  * Paths and the fold are injectable so tests never touch the repo's ledgers.
  * @param {{date: string, commit: string, round: any, blind: Array<{part: string, rows: object[]}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|object|null}} o
@@ -153,14 +190,14 @@ export function parseTokens(s) {
 export function logRound({ date, commit, round, blind, cost, tokens = null }, io = {}) {
   const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
   const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
-  const fold = io.fold ?? (() => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mjs')], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
+  const fold = io.fold ?? ((ex) => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mjs'), '--explicit', JSON.stringify(ex)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
   const ids = new Set(blind.flatMap((p) => p.rows.map((r) => r.task)));
   const have = existsSync(csv) ? readFileSync(csv, 'utf8').split('\n').filter((l) => l.startsWith(`${date},${commit},`) && ids.has(l.split(',')[2])) : [];
   if (have.length) throw new Error(`docs/ux-scores.csv already has ${have.length} rows for ${date} at ${commit}; not logging twice`);
   if (!existsSync(csv)) writeFileSync(csv, `${CSV_HEADER}\n`);
   const lines = blind.flatMap((p) => csvLines(p.rows, date, commit, 'blind'));
   appendFileSync(csv, `${lines.join('\n')}\n`);
-  const did = [`Logged ${lines.length} rows to docs/ux-scores.csv`, fold().trim()];
+  const did = [`Logged ${lines.length} rows to docs/ux-scores.csv`, String(fold(explicitBanks({ date, commit, blind })) ?? '').trim()];
   if (tokens != null) {
     const rows = costFlags({ date, commit, parts: cost, tokens, round }).map((f) => costRow(f));
     appendFileSync(costFile, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
@@ -190,7 +227,7 @@ export function report(o, io = {}) {
     const answered = new Set(joined.answers.map((a) => a.id));
     const tasks = loadBank(meta.bank).tasks.filter((t) => meta.tasks.includes(t.id) && answered.has(t.id));
     const unanswered = meta.tasks.filter((id) => !answered.has(id));
-    blind.push({ part: meta.part, bank: meta.bank, slice: !!meta.slice, graded: gradePart(tasks, joined.answers), missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.length });
+    blind.push({ part: meta.part, bank: meta.bank, ...(meta.bank_size ? { bank_size: meta.bank_size } : {}), slice: !!meta.slice, graded: gradePart(tasks, joined.answers), missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.length });
   }
   const hard = hardTasks(blind.map((p) => ({ part: p.part, rows: p.graded.rows })));
   const expert = expertSev3(expertAnswers, hard);
@@ -206,7 +243,7 @@ export function report(o, io = {}) {
   lines.push(`Wrote ${join(out, 'report.md')} and findings-draft.jsonl (${drafts.length} rows: ${drafts.filter((d) => d.status === 'open').length} open, ${drafts.filter((d) => d.status === 'candidate').length} candidate); review before appending`);
   if (!o.log) { lines.push('Dry run: nothing logged (pass --log to append scores, fold rounds and, with --tokens, log cost)'); return lines; }
   if (gaps.length && !o.partial) throw new Error(`not logging a partial round (${gaps.join(', ')}); rerun those riders or pass --partial`);
-  return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null }, io)];
+  return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows, slice: p.slice, ...(p.bank_size ? { bank_size: p.bank_size } : {}) })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null }, io)];
 }
 
 const reportHeadline = (p) => {
