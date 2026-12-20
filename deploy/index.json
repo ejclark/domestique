@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b31dd42",
+    "at": "2026-12-20T01:48:04.273Z",
+    "run": "50566772827",
+    "note": "Log the review walks of the health, close-reason and pattern push; Fix the test-time claim; record the agent-tools with/without check. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a3cda10",
     "at": "2026-12-20T01:46:48.416Z",
     "run": "50566661816",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:56:05.596Z",
     "run": "50562001616",
     "note": "Log spark: one effort rule across voice, plan and cards. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "62d5cc9",
-    "at": "2026-12-20T00:55:07.048Z",
-    "run": "50561914145",
-    "note": "Put sets and reps on each lift's Set up card; log round 10 (0.65). Nothing to rate: no screen or spoken line differs."
   }
 ]
