@@ -21,12 +21,19 @@ import { rng } from './core.mjs';
 export const PLANS = ['steady', 'vo2', 'threshold'];
 export const MODES = ['power', 'hr'];
 
+/**
+ * Rider profiles the sweep rides: the owner's ratio (replay's default, threshold HR known), and a new rider
+ * who never set a threshold HR (the coach has none). E-1 lived only in the second: a sweep with one profile
+ * stopped catching it once replay's default changed (Dec 19), so profiles are an axis, not a default.
+ */
+export const PROFILES = { owner: {}, 'no-lthr': { lthr: null } };
+
 /** The voice sweep, ridden once and shared by the voice cases. @param {{seeds?: number[]}} o */
 export function voiceSweep({ seeds = [7, 23] } = {}) {
   const out = [];
-  for (const plan of PLANS) for (const mode of MODES) for (const persona of Object.keys(PERSONAS)) for (const seed of seeds) {
-    const r = replay({ persona, plan, mode, seed });
-    out.push({ label: `${plan}/${mode}/${persona}/seed ${seed}`, plan, mode, persona, seed, lines: r.lines, score: r.score });
+  for (const plan of PLANS) for (const mode of MODES) for (const persona of Object.keys(PERSONAS)) for (const [profile, p] of Object.entries(PROFILES)) for (const seed of seeds) {
+    const r = replay({ persona, plan, mode, seed, ...p });
+    out.push({ label: `${plan}/${mode}/${persona}/${profile}/seed ${seed}`, plan, mode, persona, profile, seed, lines: r.lines, score: r.score });
   }
   return out;
 }

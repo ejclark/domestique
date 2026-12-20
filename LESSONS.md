@@ -189,3 +189,7 @@ The first way-in frames for the close-grip press pushed the dim far foot through
 
 ## A fixture with extra text hid its own edge (Dec 20, part health)
 The "one character is something" case drew a dash plus the words "no reading", so a planted `text.length > 1` still passed; the bug planter caught it. Rule: an edge fixture holds only what the edge is about (the dash alone), and the mutation tool runs on any new checker before it ships.
+
+## A rewrite dropped an argument, and every test still passed (Dec 19, E-1 back)
+6ec340f passed the workout step to every near-max reader; 20 minutes later 6746b9f rewrote the watch line's call and left the step out, so the voice said "near your max" inside the plan's band again. The unit test read heart-guard alone, and the acceptance replay rode the new default rider, who has a threshold HR, so the bug's condition never came up. Rule: a regression check proves it can still fail: plant the bug it guards after changing riders or defaults (the eval gate's header says how), and give the sweep the rider profile the bug needs as its own axis.
+

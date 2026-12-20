@@ -17,6 +17,13 @@ node tools/evals/judge.mjs --render --out <dir>   # model-as-judge prompt for sp
 node tools/evals/judge.mjs --score <dir>/lines.json a.json b.json
 ```
 
+**On every push:** `test/evals-gate.test.js` runs a fast slice (about 4 s)
+inside `npm test`, so the shared push and CI both run it: every plan x mode x
+persona on the quick plan, plus edge riders with no threshold heart rate on
+the full first threshold block. It was proven by planting E-1 twice; both
+plants fail it. Re-plant after changing the riders or the slice: a gate that
+can't catch its own bug is decoration.
+
 Two kinds of case:
 - **Regression**: guards what works. Must stay at 100%; the run exits 1 when
   one slips. A capability case that holds steadily graduates to regression.
@@ -48,7 +55,7 @@ time on the loop board.
 
 | Id | Kind | Behavior (Then) | Grader | Samples |
 |---|---|---|---|---|
-| V-1 | regression | no spoken line contradicts the screen it was heard with | code | 3 plans x 2 modes x 7 riders x 2 seeds |
+| V-1 | regression | no spoken line contradicts the screen it was heard with | code | 3 plans x 2 modes x 7 riders x 2 profiles (threshold HR set or not) x 2 seeds |
 | V-2 | regression | by heart rate, never "near your max" over an in-band screen (E-1) | code | heart-rate rides of the sweep |
 | V-3 | capability | step changes, choices and warnings are never dropped | code | sweep |
 | V-4 | capability | under 30 s of silence while out of band | code | sweep |
@@ -123,6 +130,13 @@ returns no focus to the effort bar (C-2, C-3).
   change in the coach; say so in the commit (as `docs/ux-keys-changelog.md`).
 
 ## What the evals caught (Dec 19)
+- **E-1 came back within 20 minutes, caught by the gate's first run:**
+  6746b9f rewrote the watch line's near-max call and dropped the step that
+  6ec340f passed, so the voice said "near your max" inside the band again
+  while the screen didn't. Nothing failed: the acceptance test's replay rode
+  the new default rider (threshold HR known), and the unit test reads
+  heart-guard alone. Re-fixed with the gate; the full sweep now rides both
+  profiles.
 - **E-1, fixed in 6ec340f:** with no threshold heart rate set, the threshold
   plan's heart-rate band tops out at 90% of max, where the near-max guard
   starts, so at the band's own top the coach said "near your max, ease to

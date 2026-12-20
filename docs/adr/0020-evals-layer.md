@@ -30,16 +30,18 @@ noise and history, so the way to judge them is to sample those widely.
   `coach` (evals.coach) and `agents` (evals.agents).
 - A finding from a sweep becomes an acceptance test in
   `test/acceptance/evals.test.js`, so `npm test` holds it on every push.
-- The full run is ~4 minutes, so it stays out of `npm test` (about 5 s) and
-  out of CI for now; it runs per lap and after voice or decision changes.
+- The full run is ~4 minutes, so it runs per lap and after voice or
+  decision changes. A slice of about 4 s (`test/evals-gate.test.js`) runs in
+  `npm test`, so every push and CI run gates on it (owner's pick, Dec 19).
+  The slice is checked by planting the bug it guards.
 
 ## Consequences
 - The coach's judgment is measured where riders actually vary, not only at
   the points a builder chose.
 - A judge or grader can be wrong; every report reads the failures first
   (`docs/evals.md`). The first V-2 run had a grader bug, caught that way.
-- Not in CI yet: a slip can land and be caught a lap later. A fast subset in
-  CI is a spark.
+- The gate covers only what its slice and edge riders reach; anything else
+  is caught a lap later by the full run.
 
 ## Addendum (2026-12-20): close reasons
 Sheets, dialogs and voice lines record why they went away
