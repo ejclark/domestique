@@ -40,3 +40,7 @@ body[data-view="lab"] .views::before { transform: translateX(300%); }
 
 /* The rest card belongs to Focus alone */
 body:not([data-view="focus"]) .rest-card, body:not([data-rest="on"]) .rest-card { display: none !important; }
+
+/* Focus in a hold (rest, warm-up, cool-down): the live row already shows the time left as its biggest
+   reading (F-60), so the step card's countdown steps aside: one number, one place (P-322, blind riders) */
+body[data-riding="true"][data-view="focus"]:has(.tr-count[data-left="true"]) #plan-left { visibility: hidden; }

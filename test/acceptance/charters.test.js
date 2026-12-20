@@ -65,3 +65,10 @@ test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and va
   assert.ok(!g.flatMap((x) => x.rows).some(([, v]) => /on target|easy|hard|higher than usual/.test(v)), 'no verdicts in the raw feed');
   assert.match(feedHtml(g), /<dt>Average<\/dt><dd>163 W<\/dd>/);
 });
+
+test('Q5 (P-322) "How long is left in this rest?" Focus says it once: the step card yields while the live row shows time left', () => {
+  const css = readFileSync(new URL('../../view-charters.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-view="focus"\]:has\(\.tr-count\[data-left="true"\]\) #plan-left \{ visibility: hidden; \}/);
+  const bars = readFileSync(new URL('../../src/zone-bars.js', import.meta.url), 'utf8');
+  assert.match(bars, /class="tr-count" data-m="\$\{m\}" data-left="true"/, 'the live row marks its time-left reading');
+});
