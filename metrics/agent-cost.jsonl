@@ -15,3 +15,6 @@
 {"at":"2026-12-20T07:32:29.391Z","kind":"builder","agents":1,"tokens":296724,"sha":"c36f8c0","task":"perf1: performance North Star metrics"}
 {"at":"2026-12-20T07:32:29.443Z","kind":"reviewer","agents":1,"tokens":188736,"sha":"cbc0ed8","task":"review of screen diffing 167ad5e"}
 {"at":"2026-12-20T07:45:53.630Z","kind":"builder","agents":1,"tokens":273820,"sha":"966310a","task":"panel1: panel riders, per-task rider budget"}
+{"at":"2026-12-20T08:04:52.664Z","kind":"reviewer","agents":1,"tokens":203283,"sha":"ab0f8b9","task":"combined-review-0023-0024-0029-panel"}
+{"at":"2026-12-20T08:04:52.710Z","kind":"builder","agents":1,"tokens":321705,"sha":"ff67cf0","task":"rev29fix"}
+{"at":"2026-12-20T08:04:52.752Z","kind":"builder","agents":1,"tokens":247640,"sha":"ca27bfb","task":"themes"}
