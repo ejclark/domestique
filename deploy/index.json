@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2cd5368",
+    "at": "2026-12-20T00:31:35.614Z",
+    "run": "50559716855",
+    "note": "Log strength round 9 (0.58 again, coach 5.55) and three sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "8bc7609",
     "at": "2026-12-20T00:26:30.497Z",
     "run": "50559226999",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:53:45.055Z",
     "run": "50556173256",
     "note": "Log two pulls r6 sparks. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6b84211",
-    "at": "2026-12-19T23:53:39.250Z",
-    "run": "50556106740",
-    "note": "Draw the dumbbell RDL in full; make the EZ RDL the harder step. Look at screens: stopped."
   }
 ]
