@@ -29,3 +29,22 @@ test('Q3 the no-wrap class and the polish sheet are on the page, loaded last', (
   assert.equal(links.at(-1), 'polish.css');
   assert.match(readFileSync(new URL('../../polish.css', import.meta.url), 'utf8'), /\.nb \{ white-space: nowrap; \}/);
 });
+
+test('Q4 (P-316) "Is Alex really working?" A partner switched on mid-interval joins at a heart rate that matches the effort', async () => {
+  const { partnerPacket } = await import('../../src/partner.js');
+  const { readPacket } = await import('../../src/duo.js');
+  const p = readPacket(partnerPacket({ watts: 230, hr: 187, rpm: 96 }, { anchors: { power: 200, hr: 190 } }, 1000));
+  assert.ok(p.p > 1, `share of FTP ${p.p}`);
+  assert.ok(p.h >= 0.85, `joins near your share of max, not at rest: ${p.h}`);
+  assert.ok(p.b <= 182, 'never past the pretend rider\'s own max');
+});
+
+test('Q5 (P-311) "What is the rest asking?" The target control names the rest\'s ceiling, as the step header does', async () => {
+  const { effortBandText } = await import('../../src/coach-ui.js');
+  const { doLine } = await import('../../src/instructions.js');
+  assert.equal(effortBandText({ mode: 'power', low: 80, high: 110 }, false, 'rest'), 'under 110 W');
+  assert.equal(doLine('rest', 'power', 80, 110), 'Under 110 W');
+  assert.equal(effortBandText({ mode: 'hr', low: 120, high: 149 }, false, 'rest'), 'under 149 bpm');
+  assert.equal(effortBandText({ mode: 'power', low: 212, high: 240 }, false, 'work'), '212–240 W', 'work steps keep their band');
+  assert.equal(effortBandText({ mode: 'power', low: 80, high: 110 }, true, 'rest'), 'no signal');
+});

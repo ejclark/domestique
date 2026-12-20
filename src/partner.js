@@ -93,7 +93,12 @@ function markRing(hero, f) {
  * @returns {string}
  */
 export function partnerPacket(live, coach, now = Date.now()) {
-  state ??= createPartner();
+  if (!state) {
+    state = createPartner();
+    // switched on mid-ride, Alex has been riding beside you: start at your share of max heart rate, not at rest,
+    // so the panel never shows 115% FTP at 38% of max for its first minute (UI audit, P-316)
+    if (live.watts && live.hr && coach.anchors.hr) state.hr = Math.max(PARTNER.restHr, Math.min(PARTNER.maxHr, PARTNER.maxHr * (live.hr / coach.anchors.hr)));
+  }
   const dt = last ? Math.min(5, Math.max(0, (now - last) / 1000)) : 1;
   last = now;
   const yourPct = live.watts && coach.anchors.power ? live.watts / coach.anchors.power : null;

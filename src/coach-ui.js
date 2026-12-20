@@ -91,11 +91,15 @@ export function resizeBand(mode, low, high, dir) {
  * band while every other line says ease off (F-35).
  * @param {{mode: 'hr'|'power', low: number, high: number, hot?: {kind: string, to?: {effort: string}}|null}} coach
  * @param {boolean} [gone] the coached sensor is lost
+ * @param {string} [kind] the step's kind (instructions.js sets it on #plan): a rest shows its ceiling
  */
-export function effortBandText(coach, gone = false) {
+export function effortBandText(coach, gone = false, kind = '') {
   if (coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
   if (gone) return 'no signal';
-  return `${coach.low}\u2013${coach.high} ${coach.mode === 'hr' ? 'bpm' : 'W'}`;
+  const unit = coach.mode === 'hr' ? 'bpm' : 'W';
+  // a rest names its ceiling, as the step header and the voice do ("Under 110 W"), not a band (P-311)
+  if (kind === 'rest') return `under ${coach.high} ${unit}`;
+  return `${coach.low}\u2013${coach.high} ${unit}`;
 }
 
 export function renderEffort(gauge, coach, value, zone, gone = false) {
@@ -107,7 +111,7 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
   const pctEl = $('effort-pct');
   pctEl.textContent = `${effortPct(coach.low, coach.high, anchor)}%`;
   pctEl.dataset.of = coach.mode === 'hr' ? 'max HR' : 'FTP';
-  $('effort-band').textContent = effortBandText(coach, gone);
+  $('effort-band').textContent = effortBandText(coach, gone, $('plan')?.dataset.kind ?? '');
   // One tap moves the step's target 1% of FTP (or max HR): say it in the target's own unit
   const tap = Math.max(1, Math.round(anchor / 100));
   for (const [id, sign] of [['effort-down', '−'], ['effort-up', '+']]) {
