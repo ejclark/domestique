@@ -1,0 +1,28 @@
+{
+  "before": "30c034b230906fba20af81402f39782a027bcd2f",
+  "after": "827009f8509a1a88cc7f62bcb369e9e02782b93e",
+  "paths": 8,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/adr/0028-retest-changed-screens.md",
+      "docs/adr/README.md",
+      "docs/ux-eval.md",
+      "test/ux/changed.test.js",
+      "test/ux/round.test.js",
+      "tools/ux-eval/changed.mjs",
+      "tools/ux-eval/round-report.mjs",
+      "tools/ux-eval/round.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 7
+  },
+  "skipped": [],
+  "kept": []
+}

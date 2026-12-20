@@ -1,5 +1,11 @@
 [
   {
+    "sha": "827009f",
+    "at": "2026-12-20T07:30:49.216Z",
+    "run": "50596676991",
+    "note": "Re-test only the task screens that changed since a commit; Keep full held-out rounds full; give new tasks their first ride. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "30c034b",
     "at": "2026-12-20T07:25:53.154Z",
     "run": "50596293903",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:37:59.142Z",
     "run": "50581700329",
     "note": "Note P-315's cause for the summary headline work. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "48930da",
-    "at": "2026-12-20T04:33:31.226Z",
-    "run": "50581309152",
-    "note": "Close the audit follow-ups; log the 33 tests force-exit skips. Nothing to rate: docs/test/tooling only."
   }
 ]
