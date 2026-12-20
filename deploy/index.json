@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a703773",
+    "at": "2026-12-20T15:26:21.492Z",
+    "run": "50643665688",
+    "note": "Record ADR 0031 and correct the re-test claims after review. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "8d9fb1d",
     "at": "2026-12-20T15:24:58.696Z",
     "run": "50643444734",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:25:53.154Z",
     "run": "50596293903",
     "note": "Close out the performance North Star: reviews and sparks P-327..P-329. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c36f8c0",
-    "at": "2026-12-20T07:24:57.150Z",
-    "run": "50596212795",
-    "note": "Make performance a measured North Star: cost ledger, lap card. Nothing to rate: docs/test/tooling only."
   }
 ]

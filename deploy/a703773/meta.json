@@ -1,0 +1,24 @@
+{
+  "before": "8d9fb1dee52ec0c0ab217603b0b238540d043e27",
+  "after": "a703773a2ac6edcc162fa13ba21534b9a3699454",
+  "paths": 4,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/adr/0031-pixel-start-summary-and-summary-bottom-line.md",
+      "docs/adr/README.md",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
