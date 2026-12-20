@@ -74,6 +74,7 @@ test('numbers: ranges share a unit, durations compare in seconds, labels give ba
 
 test('sample: what a must alternative pins, for its numbers', () => {
   assert.equal(sample('4 ?w'), '4 w');
+  assert.deepEqual(numbers(sample('(vo2|5 ?x ?3)[\\s\\S]{0,80}\\b47\\b')).map((t) => t.value), [47], 'a bounded gap pins no number');
   assert.equal(sample('\\b80 ?s'), '80 s');
   assert.equal(sample('(1|one|a) min\\w*,? (and )?(20|twenty)'), '1 min , 20');
   assert.equal(sample('212\\s*(w|watts|bpm)?\\s*(–|—|-|to|and)\\s*240'), '212 – 240');

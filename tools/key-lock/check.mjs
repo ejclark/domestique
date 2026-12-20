@@ -110,7 +110,9 @@ export function onScreen(tok, screenNums) {
  * @param {string} re
  */
 export function sample(re) {
-  let s = re.replace(/\\[bB]|\^|\$/g, '').replace(/\\s[*+?]?| \?/g, ' ').replace(/\.\{\d+,?\d*\}|\\[dw][*+?]?/g, ' ');
+  let s = re.replace(/\\[bB]|\^|\$/g, '').replace(/\\s[*+?]?| \?/g, ' ').replace(/\.\{\d+,?\d*\}|\\[dw][*+?]?/g, ' ')
+    // a bounded gap like [\s\S]{0,80} is a span, not a pinned number (start-05 re-key, P-345)
+    .replace(/\[[^\]]*\]\{\d+,?\d*\}|\{\d+,?\d*\}/g, ' ');
   for (let k = 0; k < 10; k++) {
     const prev = s;
     s = s.replace(/\((?:\?:)?([^()]*)\)\?/g, '').replace(/\((?:\?:)?([^()]*)\)/g, (m, body) => body.split('|')[0]);

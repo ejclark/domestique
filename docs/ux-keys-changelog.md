@@ -179,3 +179,11 @@ Ruled from the screens alone (rendered at b939a1c), without rider answers or sco
 ## 2026-12-20, F-61 label change (held-out)
 
 - hv3-start-02 (held-out; key text not copied here): `must[1]` and the middle evidence group now take the strap-only Start button's new label ("Start with heart rate only") in place of "Start without power"; `mustNot` adds naming Simulate first, like the other wrong buttons. Re-keyed by an independent judge from the rendered screen alone, without rider answers or scores: 3 right and 3 wrong samples, 0 misgrades, evidence on screen. Reason: F-61 relabelled the button, so the old key failed every correct answer. The re-key came after the first re-test scored 0 of 4 under the old key (every answer named the new label); that round was then graded with the new key. The baseline before the change was graded with the old key.
+
+## 2026-12-20, start-05 independent re-key (P-345)
+
+Screen states three hardness measures on each card and they disagree: the hardest effort zone (10 × 30 s anaerobic, Z6, which the zones note calls "harder than VO2 max"), the most load (3 × 8 min threshold, load 55, and load is "how much a ride asks of you"), and very hard with the most load among very hard (5 × 3 min VO2). An owner who reads zones off FTP can rightly pick any of the three; the old key took only VO2. New key takes any of the three paired with its own length (anaerobic ~30 min, threshold 52, VO2 47) in either order; a length from another card ("anaerobic, 47 min"), a workout no stated measure makes hardest (tempo, sweet spot) or no length fails. The old wrong sample "3 × 8 threshold, 52 minutes" is now right.
+
+- old/new `must`: `[["vo2","5 ?× ?3","5 x 3","five.{0,10}3.min"],["47"]]` → one group of name+length pairs (either order, within 80 characters): VO2 (`vo2|5 ?[×x] ?3|five.{0,10}3.min`) with `\b47\b`; anaerobic (`anaerobic|10 ?[×x] ?30|ten.{0,12}30.s`) with `\b30[ -]?min|half an hour|thirty min`; threshold (`threshold|3 ?[×x] ?8|three.{0,10}8.min`) with `\b52\b`
+- new `mustNot`: a name directly followed by another card's length (`anaerobic … 47|52 min`, `vo2 … 30|52 min`, `threshold … 47|30 min`)
+- new `evidence`: all three cards with length and feel/load, and the Z6 "harder than VO2 max" line
