@@ -1,5 +1,11 @@
 [
   {
+    "sha": "30c034b",
+    "at": "2026-12-20T07:25:53.154Z",
+    "run": "50596293903",
+    "note": "Close out the performance North Star: reviews and sparks P-327..P-329. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c36f8c0",
     "at": "2026-12-20T07:24:57.150Z",
     "run": "50596212795",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:33:31.226Z",
     "run": "50581309152",
     "note": "Close the audit follow-ups; log the 33 tests force-exit skips. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "39f0d16",
-    "at": "2026-12-20T04:33:07.003Z",
-    "run": "50581236432",
-    "note": "Name the rest's ceiling on the target control; warm the pretend partner; Shoot Workout, Lab, group ride and heart-rate mode in deploy shots. Look at screens: rest, group."
   }
 ]
