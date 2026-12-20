@@ -42,7 +42,7 @@ const cards = {
     // and the plate leave the hands half way; the two stills say it better
     loop: false,
     frames: [
-      { pose: loading, say: 'Knees bent, plate on each peg', arrows: [{ a: [76, 110], b: [90, 130], bow: 0 }] },
+      { pose: loading, say: 'Knees bent, plate on each peg, clips on', arrows: [{ a: [76, 110], b: [90, 130], bow: 0 }] },
       { pose: low, say: 'Sit, shins under the roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },
     ],
   },
@@ -83,7 +83,8 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad all the way up (85°), seat flat. Before you sit, roller just above your ankles. Plate on each peg, clips on.',
+  // r8: the roller's extension spot first, to match the leg curl's roller step (no picture fits beside the bench)
+  setup: 'Pull the pin, roller to the hole nearest the pivot, pin in. Back pad all the way up (85°), seat flat.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
   down: 'lower the pad until your knees are back at about 90°, plates not resting.',

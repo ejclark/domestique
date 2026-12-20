@@ -143,3 +143,11 @@ test('drawings are our own: the gear modules import only the drawing engine and 
     assert.doesNotMatch(src, /<image|\.png|\.jpe?g|\.webp|https?:\/\//, `${f} draws, it doesn't load pictures`);
   }
 });
+
+test('r8: gear PNGs list 1..7 by file name, and the bands card says how to hold both bands', async () => {
+  const { gearStem } = await import('../../src/strength/gear.js');
+  const files = GEAR.map(gearStem);
+  assert.deepEqual([...files].sort(), files, 'sorted by name = the sheet order');
+  assert.equal(files[0], 'gear-1-dumbbells');
+  assert.match(gearDescribe(gearFor('bands')), /Both bands: in each hand, hold one handle of each band, so they pull side by side/);
+});

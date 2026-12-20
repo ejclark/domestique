@@ -270,6 +270,9 @@ test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the
   for (const s of ['near', 'far']) assert.ok(t[s].elbow[1] <= t[s].wrist[1] - 4, `${s}: elbow above the hand`);
   assert.ok(Math.abs(t.near.elbow[1] - t.near.shoulder[1]) < 5, 'elbows at shoulder height');
   assert.match(`${m.setup} ${m.cards.setup.frames[1].say}`, /knees soft/i);
+  // r8 (coach): where they sit comes first (the set-up words lead Get in 1), then pick up, then stand; no weight number
+  assert.match(m.setup, /^The light fixed dumbbells sit on the floor beside your feet\.$/);
+  assert.doesNotMatch(m.cards.setup.frames.map((f) => f.say).join(' '), /\d+ lb/);
   // the plate face is nearer you than the fist: drawn after (over) the hands on the rep cards
   for (const c of ['start', 'top', 'down']) {
     const p = scene(m, c);

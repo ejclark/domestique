@@ -46,26 +46,30 @@ const atPeg = standing(add(pegAt(REST), [9, -2]), 'plates');
 // set-up step 3: kneeling on the bench, hands down on the pad, about to walk them forward
 const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([126, 134], 180, 1), far: leg([122, 134], 180, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
 /**
- * Close-up of the roller swap (top-left x, y; 84 x 84): the lever as a bar
- * from its pivot, two holes, the roller dim at the near hole (extensions) and
- * bright at the far hole (curls), a cyan arrow between, the pin above the far
- * hole. How the real roller moves isn't on the maker's page: drawn generically.
+ * Close-up of the roller swap (top-left x, y; 88 x 104): the lever as a bar
+ * from its pivot at the bench end, two holes, the roller dim at the hole
+ * nearest the bench (extensions) and bright at the hole farthest from it
+ * (curls), a cyan arrow between, the pin above the far hole. Fix list r8:
+ * the 84-unit close-up read as tiny and "far hole" didn't say far from
+ * what, so it is bigger and the label names the direction. How the real
+ * roller moves isn't on the maker's page: drawn generically.
  */
 const rollerInset = (x, y) => {
-  const P = [{ k: 'rect', x, y, w: 84, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
-  P.push({ k: 'text', at: [x + 42, y + 12], s: 'close-up', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
-  const by = y + 44;
-  P.push({ k: 'circle', at: [x + 10, by], r: 4.5, c: 'kit' }, { k: 'cap', a: [x + 10, by], b: [x + 77, by], w: 7, c: 'kit' });
-  P.push({ k: 'text', at: [x + 12, by + 18], s: 'pivot', size: 8, c: 'sub', anchor: 'middle', weight: 800 });
-  for (const hx of [x + 36, x + 64]) P.push({ k: 'circle', at: [hx, by], r: 2, c: 'panel' });
-  P.push({ k: 'circle', at: [x + 36, by], r: 10, c: 'none', stroke: 'ghost', sw: 3 });
-  P.push({ k: 'circle', at: [x + 64, by], r: 10, c: 'none', stroke: 'kit', sw: 3 });
+  const P = [{ k: 'rect', x, y, w: 88, h: 104, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'text', at: [x + 44, y + 13], s: 'close-up', size: 9.5, c: 'text', anchor: 'middle', weight: 800 });
+  const by = y + 50;
+  P.push({ k: 'circle', at: [x + 11, by], r: 5.5, c: 'kit' }, { k: 'cap', a: [x + 11, by], b: [x + 82, by], w: 8, c: 'kit' });
+  P.push({ k: 'text', at: [x + 5, by + 20], s: 'pivot', size: 9, c: 'sub', anchor: 'start', weight: 800 });
+  for (const hx of [x + 40, x + 68]) P.push({ k: 'circle', at: [hx, by], r: 2.4, c: 'panel' });
+  P.push({ k: 'circle', at: [x + 40, by], r: 11.5, c: 'none', stroke: 'ghost', sw: 3.4 });
+  P.push({ k: 'circle', at: [x + 68, by], r: 11.5, c: 'none', stroke: 'kit', sw: 3.4 });
   // the pin: a T-handle above the far hole
-  P.push({ k: 'line', pts: [[x + 64, by - 12], [x + 64, by - 22]], w: 2.4, c: 'cyan' }, { k: 'line', pts: [[x + 58, by - 22], [x + 70, by - 22]], w: 2.4, c: 'cyan' });
-  P.push({ k: 'text', at: [x + 53, by - 18], s: 'pin', size: 9, c: 'cyan', anchor: 'end', weight: 800 });
-  // slide: near hole -> far hole, under the bar
-  P.push({ k: 'line', pts: [[x + 36, by + 16], [x + 56, by + 16]], w: 2.6, c: 'cyan' }, { k: 'poly', pts: [[x + 63, by + 16], [x + 55, by + 11], [x + 55, by + 21]], c: 'cyan' });
-  P.push({ k: 'text', at: [x + 60, by + 32], s: 'far hole', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'line', pts: [[x + 68, by - 14], [x + 68, by - 26]], w: 2.8, c: 'cyan' }, { k: 'line', pts: [[x + 61, by - 26], [x + 75, by - 26]], w: 2.8, c: 'cyan' });
+  P.push({ k: 'text', at: [x + 57, by - 21], s: 'pull pin', size: 10, c: 'cyan', anchor: 'end', weight: 800 });
+  // slide: the hole nearest the bench -> the hole farthest from it, under the bar
+  P.push({ k: 'line', pts: [[x + 40, by + 19], [x + 59, by + 19]], w: 2.8, c: 'cyan' }, { k: 'poly', pts: [[x + 67, by + 19], [x + 58, by + 13.5], [x + 58, by + 24.5]], c: 'cyan' });
+  P.push({ k: 'text', at: [x + 58, by + 36], s: 'farthest from', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
+  P.push({ k: 'text', at: [x + 58, by + 46], s: 'the bench', size: 9, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 };
 /** The lever before anyone is on it, for the standing steps: roller pinned at the far hole. */
@@ -91,8 +95,8 @@ const cards = {
     // left, so the bench would jump between steps; the four stills say it better
     loop: false,
     frames: [
-      { pose: atRoller, say: 'Pull pin, slide roller to the far hole, pin in',
-        extra: () => [...rollerInset(4, 36), ...kitNote([8, 134], ['pads flat (0°)'], null)] },
+      { pose: atRoller, say: 'Roller to the hole farthest from the bench',
+        extra: () => rollerInset(4, 34) },
       { pose: atPeg, say: 'Plate on each peg, clips on', hold: (j) => ({ near: plateInHand(PLATE_AT(j)), far: [] }),
         extra: () => kitNote([8, 100], ['then a clip', 'on each peg'], add(pegAt(REST), [-8, -6])) },
       { pose: kneel, say: 'Kneel, walk hands forward, lie face down', behind: () => ghostPose(heelsOut),
@@ -102,8 +106,10 @@ const cards = {
   },
   start: {
     pose: straight,
-    say: 'Knees in line with the pivot. Hold the front of the pad (or the bench legs), hips and belly pressed into the pad.',
-    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [70, 88] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [118, 48] }, { word: 'Toes to\nshins', part: 'foot', at: [146, 88] }],
+    // r8: "knees in line with the pivot" in words a rider can see: just past the end of the bench pad
+    say: 'Knees just past the end of the bench pad, in line with the pivot. Hold the front of the pad (or the bench legs), hips pressed down.',
+    // r8: "toes to shins" was a puzzle: said in full
+    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [30, 88] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [118, 48] }, { word: 'Toes pulled\ntoward shins', part: 'foot', at: [140, 88] }],
     extra: (j) => pivotMark(pivot(j), 'pivot', [140, 162]),
   },
   top: {
@@ -139,7 +145,7 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Pads flat (0°). The roller sits just above your heels, on the lower calf. Knees in line with the pivot.',
+  setup: 'Pads flat (0°). Pull the pin to move the roller: it sits just above your heels, on the lower calf. A plate on each peg.',
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',

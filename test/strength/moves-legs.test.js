@@ -224,7 +224,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match([MOVES[id].setup, ...(MOVES[id].cards.setup.frames ?? []).map((f) => f.say)].join(' '), /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
-    assert.match(m.setup, /Back pad all the way up \(85°\), seat flat\. Before you sit, roller just above your ankles/);
+    assert.match(m.setup, /^Pull the pin, roller to the hole nearest the pivot, pin in\. Back pad all the way up \(85°\), seat flat\.$/); // r8: the roller move first, as on the leg curl
     // getting in is drawn: a plate going onto a peg, then shins under the roller
     assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
     // the roller note's leader ends on the roller, not on the pivot
@@ -232,7 +232,14 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     const leader = scene(m, 'start').filter((p) => p.k === 'line' && p.c === 'sub').at(-1);
     assert.ok(roller && leader && Math.hypot(leader.pts[1][0] - roller.at[0], leader.pts[1][1] - roller.at[1]) < 9, 'roller note points at the roller');
   }
-  if (has('leg-curl')) assert.match(MOVES['leg-curl'].setup, /roller sits just above your heels, on the lower calf/);
+  if (has('leg-curl')) {
+    assert.match(MOVES['leg-curl'].setup, /just above your heels, on the lower calf/);
+    // r8: the direction in plain words, the knees placed by what a rider sees, no "toes to shins" puzzle
+    assert.match(MOVES['leg-curl'].cards.setup.frames[0].say, /hole farthest from the bench/);
+    assert.match(MOVES['leg-curl'].cards.start.say, /^Knees just past the end of the bench pad/);
+    assert.ok(!MOVES['leg-curl'].cards.start.cues.some((q) => q.word === 'Toes to\nshins'));
+    assert.ok(!scene(MOVES['leg-curl'], 'setup-1').some((p) => p.k === 'text' && p.s === 'far hole'), 'no bare "far hole"');
+  }
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
     const cues = Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word);

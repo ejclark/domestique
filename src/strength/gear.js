@@ -81,7 +81,9 @@ export const GEAR = [
       { word: 'heavy\n(harder)', at: [76, 164], to: BAND.heavy },
       { word: 'handle', at: [8, 92], to: BAND.handle },
     ],
-    lines: ['Medium is the lighter band, heavy the harder one; both bands: hold the two together.', 'Handles: one on each end.'],
+    // r8: "hold the two together" was unclear: one handle of each band in each hand
+    // (the picture's labels already say medium is lighter, heavy harder)
+    lines: ['Both bands: in each hand, hold one handle of each band, so they pull side by side.', 'Handles: one on each end.'],
   },
 ];
 
@@ -92,6 +94,12 @@ export const partName = (p) => p.name ?? p.word.replace(/\n/g, ' ');
 export const gearFor = (id) => GEAR.find((g) => g.id === id) ?? null;
 /** A card's number on its badge (1, 2, ...). */
 export const gearBadge = (g) => String(GEAR.indexOf(g) + 1);
+/**
+ * A card's file stem for review pictures: the badge number first, so a folder
+ * listed by name (the blind rounds' strip) reads 1..7 in the sheet's order
+ * (fix list r8: the strip ran 7,3,1,6,4,5,2 because it sorted by id).
+ */
+export const gearStem = (g) => `gear-${gearBadge(g)}-${g.id}`;
 
 /** A named part: its box, a leader from the box's nearest edge, a dot on the part. */
 export function partShapes(part) {

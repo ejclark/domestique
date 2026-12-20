@@ -9,7 +9,7 @@
  * --move draws a move file that isn't registered yet (its default export,
  * or an array of moves), e.g. to try an engine option before a lift uses it.
  * --start draws a lifter's starting weight on the Set up card and the rep frames.
- * --gear draws the "Your gear" cards instead (src/strength/gear.js): gear-<id>.png,
+ * --gear draws the "Your gear" cards instead (src/strength/gear.js): gear-<n>-<id>.png (badge first, so they list in order),
  * by default into /mnt/project-files/domestique/technique/gear.
  * Writes <lift>-<card>.png (full cards), with --thumb <lift>-<card>-thumb.png,
  * with --morph <lift>-m<t>.png frames of the rep, and with --getin
@@ -26,7 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { cardsOf, farCard, fullH, FULL_H, PIC, scene } from '../../src/strength/card.js';
 import { PALETTE } from '../../src/strength/figure.js';
-import { GEAR, gearScene } from '../../src/strength/gear.js';
+import { GEAR, gearScene, gearStem } from '../../src/strength/gear.js';
 import { wayIn, wayScene } from '../../src/strength/getin.js';
 
 const args = process.argv.slice(2);
@@ -36,7 +36,7 @@ const extra = args.includes('--move') ? [(await import(pathToFileURL(resolve(arg
 const out = args.find((a, i) => !a.startsWith('--') && !['--only', '--move', '--start'].includes(args[i - 1])) ?? (args.includes('--gear') ? '/mnt/project-files/domestique/technique/gear' : '/mnt/project-files/domestique/technique/v4');
 mkdirSync(out, { recursive: true });
 const frames = [];
-if (args.includes('--gear')) for (const g of GEAR) if (!only || g.id === only) frames.push({ file: join(out, `gear-${g.id}.png`), h: FULL_H, prims: gearScene(g) });
+if (args.includes('--gear')) for (const g of GEAR) if (!only || g.id === only) frames.push({ file: join(out, `${gearStem(g)}.png`), h: FULL_H, prims: gearScene(g) });
 for (const move of args.includes('--gear') ? [] : extra.length ? extra : Object.values(MOVES)) {
   if (only && move.id !== only) continue;
   for (const c of cardsOf(move)) frames.push({ file: join(out, `${move.id}-${c}.png`), h: fullH(move), prims: scene(move, c, { start }) });

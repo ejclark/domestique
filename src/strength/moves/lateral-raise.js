@@ -1,8 +1,8 @@
 /**
  * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
  * the arms move out to the sides, which a side view can't show). Set up is
- * two steps: squat down to the fixed 5 lb dumbbells on the floor beside
- * your feet, knees bent and back flat (side view, figure-g4.js; fix list
+ * where the light fixed dumbbells sit (beside your feet), then two steps:
+ * squat down to them, knees bent and back flat (side view, figure-g4.js; fix list
  * r7), then stand tall with soft knees (front view); the Finish card sets
  * them back the same way
  * (fix list r4: a way in and a way out, drawn). The rep starts at the
@@ -46,8 +46,10 @@ export default {
   starts: 'bottom',
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step
-  setup: 'They sit on the floor beside your feet. Stand tall, knees soft, dumbbells at your thighs.',
+  // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step.
+  // r8 (coach): where they are comes first; these words lead Get in 1, then pick up, then stand.
+  // No weight number: the start line owns it.
+  setup: 'The light fixed dumbbells sit on the floor beside your feet.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
   down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
@@ -68,13 +70,13 @@ export default {
       frames: [
         {
           pose: pick,
-          say: 'Squat down, back flat, pick up the fixed 5 lb dumbbells',
+          say: 'Squat down, back flat, pick them up',
           cues: [
             { word: 'Back flat', part: 'back', at: [112, 50] },
             { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
           ],
         },
-        { view: F, pose: sides, say: 'Stand tall, knees soft', extra: plates }, // full size: the plates over the hands, as on Start
+        { view: F, pose: sides, say: 'Stand tall, knees soft, dumbbells at your thighs', extra: plates }, // full size: the plates over the hands, as on Start
       ],
     },
     start: {
