@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cb9127d",
+    "at": "2026-12-20T00:07:33.036Z",
+    "run": "50557471548",
+    "note": "Pin the Settings shot's scroll so the mock tag lands the same. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d415db7",
     "at": "2026-12-20T00:06:29.618Z",
     "run": "50557363527",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:21:12.272Z",
     "run": "50553021163",
     "note": "Hip thrust and goblet squat: bar slides up the thighs, shake-test the dial; Log the security-privacy walk of cea49e1's spark rows. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "60e7917",
-    "at": "2026-12-19T23:20:13.055Z",
-    "run": "50552887118",
-    "note": "Read a free ride's own surge as a hard effort near max. Look at screens: stopped, settings, demo-effort."
   }
 ]
