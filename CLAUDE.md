@@ -7,7 +7,8 @@ coaches by voice and haptics, and tells the after-ride story. The owner
 (Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
 deploys to Pages on every green push that changes the site (ADR 0009).
 
-Read `LESSONS.md` before your first edit, every session. Add one entry per
+Run `npm run info` first (the project's current picture and the enforced
+rules, `--json` for agents). Read `LESSONS.md` before your first edit, every session. Add one entry per
 miss when you finish (what happened, then the rule that would have caught it).
 
 ## The bar (judge every change against it)
