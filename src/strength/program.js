@@ -78,7 +78,7 @@ export const DAYS = {
     S('hammer-curl', 3, 10, 12, 12.5), S('triceps', 3, 10, 15, 8),
   ] },
   l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
-    S('reverse-lunge', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 5),
+    S('reverse-lunge', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5),
     S('db-hip-thrust', 3, 8, 12, 25), S('leg-extension', 3, 12, 15, 10),
     S('sl-rdl', 2, 10, 12, 15), S('calf-raise', 3, 10, 15, 40),
   ] },

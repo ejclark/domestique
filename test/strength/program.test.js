@@ -184,7 +184,7 @@ const PROGRAM = {
   u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | kickback 3x10-15 @5 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',
   l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @40',
   u4b: 'incline-press 4x8-12 @15 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | face-pull 3x15-20 @1 | hammer-curl 3x10-12 @12.5 | triceps 3x10-15 @8',
-  l4b: 'reverse-lunge 3x8-12 @15 | leg-curl 3x10-15 @5 | db-hip-thrust 3x8-12 @25 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',
+  l4b: 'reverse-lunge 3x8-12 @10 | leg-curl 3x10-15 @5 | db-hip-thrust 3x8-12 @25 | leg-extension 3x12-15 @10 | sl-rdl 2x10-12 @15 | calf-raise 3x10-15 @40',
 };
 
 test('the program table matches the owner\'s one-page program, and target reps start mid-range', () => {
