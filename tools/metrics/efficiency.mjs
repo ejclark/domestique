@@ -81,6 +81,8 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
   const steps = (name) => ci.map((r) => r.step_s?.[name]).filter((x) => typeof x === 'number');
   const live = ci.filter((r) => r.kind === 'push' && typeof r.push_to_live_s === 'number').map((r) => r.push_to_live_s);
   const red = ci.filter((r) => r.red_minutes > 0);
+  // time to first failure: how long a failing run holds the pages queue before it says so (Dec 20: 6 min each)
+  const failS = ci.filter((r) => r.conclusion === 'failure' && r.step_s).map((r) => Object.values(r.step_s).reduce((a, x) => a + (typeof x === 'number' ? x : 0), 0));
 
   // smoke: a fail is a real catch only when an incident says smoke caught a live break that wasn't a drill
   const incidents = (s.incidents || []).filter((i) => inWin(i.at));
@@ -143,6 +145,8 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     gate_median_s: median(steps('Gate')),
     test_step_median_s: median(steps('npm test')),
     smoke_step_median_s: median(steps('Smoke')),
+    time_to_fail_median_s: median(failS),
+    failed_runs: failS.length,
     red_mains: red.length,
     red_minutes: r1(red.reduce((a, r) => a + r.red_minutes, 0)),
     red_latest: red.map((r) => r.pushed_at).sort().at(-1) || null,
@@ -251,6 +255,7 @@ export const HINT = {
   push_to_live_p90_s: 'look at the slowest tenth of pushes: queueing behind the pages lock, batched runs, Pages lag',
   gate_median_s: 'profile the test suite and split or speed its slowest files',
   test_step_median_s: 'profile the test suite and split or speed its slowest files',
+  time_to_fail_median_s: 'a failing run should stop as soon as tests end: check the gate reads the test summary and node exits (--test-force-exit)',
   red_mains: 'read incidents.jsonl for each red push and give it a guard in tools/ci/push.mjs',
   red_minutes: 'shorten how long main stays red: revert sooner, alert the pusher',
   smoke_false_alarms: 'make smoke wait out Pages propagation before it fails',
@@ -274,7 +279,7 @@ export function sparksFor(res, findings, { from = null, now = new Date(), budget
   const live = new Set(timelines(findings).filter((t) => t.latest.breach && LIVE.includes(t.latest.status || 'open')).map((t) => t.latest.breach));
   const win = `${res.window.since.slice(0, 10)} to ${res.window.until.slice(0, 10)}`;
   const v = res.values;
-  const evidence = { push_to_live_median_s: `${v.deploys} deploys, p90 ${v.push_to_live_p90_s} s, gate median ${v.gate_median_s} s`, push_to_live_p90_s: `${v.deploys} deploys, median ${v.push_to_live_median_s} s`, gate_median_s: `tests step ${v.test_step_median_s ?? '-'} s`, red_mains: `${v.red_minutes} red minutes, latest at ${v.red_latest}`, red_minutes: `${v.red_mains} red mains, latest at ${v.red_latest}`, smoke_false_alarms: `${v.smoke_fail} smoke fails, ${v.smoke_fail_drill} drills, ${v.smoke_real_catches} real catches`, tokens_per_round: `${v.agents_per_round} agents, ${v.tokens_per_agent} tokens each`, tokens_per_agent: `${v.agents_per_round} agents, ${v.tokens_per_round} tokens in the round`, sparks_acted_ratio: `${v.sparks_acted} of ${v.sparks_logged} sparks acted on, ${v.sparks_expired} expired`, reopen_rate: `${v.fixes_reopened} of ${v.fixes} fixes reopened` };
+  const evidence = { push_to_live_median_s: `${v.deploys} deploys, p90 ${v.push_to_live_p90_s} s, gate median ${v.gate_median_s} s`, push_to_live_p90_s: `${v.deploys} deploys, median ${v.push_to_live_median_s} s`, gate_median_s: `tests step ${v.test_step_median_s ?? '-'} s`, time_to_fail_median_s: `${v.failed_runs} failed runs`, red_mains: `${v.red_minutes} red minutes, latest at ${v.red_latest}`, red_minutes: `${v.red_mains} red mains, latest at ${v.red_latest}`, smoke_false_alarms: `${v.smoke_fail} smoke fails, ${v.smoke_fail_drill} drills, ${v.smoke_real_catches} real catches`, tokens_per_round: `${v.agents_per_round} agents, ${v.tokens_per_agent} tokens each`, tokens_per_agent: `${v.agents_per_round} agents, ${v.tokens_per_round} tokens in the round`, sparks_acted_ratio: `${v.sparks_acted} of ${v.sparks_logged} sparks acted on, ${v.sparks_expired} expired`, reopen_rate: `${v.fixes_reopened} of ${v.fixes} fixes reopened` };
   const todo = [];
   for (const c of res.checks.filter((c) => c.ok === false)) {
     const unit = budgets.metrics?.[c.metric]?.unit || '';
@@ -309,6 +314,7 @@ const ANALOGY = {
   push_to_live_p90_s: (v) => `the slow pit stops (1 in 10) take ${v} s`,
   gate_median_s: (v) => `the gate is the start-line bike check: ${v} s`,
   test_step_median_s: (v) => `the test step is the warm-up: ${v} s`,
+  time_to_fail_median_s: (v) => `a flat takes ${v} s to notice: the whole bunch waits behind it`,
   red_mains: (v) => `main went red ${v} time${v === 1 ? '' : 's'}: crashes in the bunch`,
   red_minutes: (v) => `the road was blocked ${v} min in all`,
   smoke_false_alarms: (v) => `the smoke alarm went off ${v} time${v === 1 ? '' : 's'} with no fire`,

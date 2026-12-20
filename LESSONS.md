@@ -221,3 +221,6 @@ Every frozen task asks about one second, and they passed; a whole heart-rate VO2
 
 ## A camera that skips a view hides its slips (Dec 20, UI audit)
 Struck-through trace labels and a zone frame on a digit had shipped unseen: the deploy camera never shoots Workout, Lab, the group ride or heart-rate mode. Rule: before trusting deploy cards for a screen, check the camera shoots it (P-318).
+
+## A test that passed everywhere but CI, and a failure that took 6 minutes to say so (Dec 20, deploy queue)
+fe2a56c added a CLI test that read git history. push.mjs tested a full worktree, so it passed; CI checks out one commit deep, so 8 runs in a row failed on it. Each held the deploy queue 6 minutes, because the test process lingered after printing its summary and the gate waited for an exit code, while other builders' pushes queued behind. Rule: test what CI tests (push.mjs now tests a one-commit-deep copy), and make a failure fast: `--test-force-exit`, and the gate answers from the test summary. Time to first failure is a budget in the efficiency audit.

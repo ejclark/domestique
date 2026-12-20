@@ -88,14 +88,19 @@ export function pullRebase(root) {
 
 const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 
-/** Run npm test on a clean worktree of HEAD; returns the tail of the output or throws. */
+/**
+ * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,
+ * so a test that leans on git history fails here and not in the deploy queue
+ * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
+ * Returns the tail of the output or throws.
+ */
 function cleanTest(root) {
   const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
-  sh(`git worktree add --detach -q "${dir}" HEAD`, { cwd: root });
+  const head = sh('git rev-parse HEAD', { cwd: root }).trim();
+  sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
     return sh('npm test 2>&1', { cwd: dir, timeout: 300000 }).split('\n').filter((l) => /^# (pass|fail)/.test(l)).join(', ');
   } finally {
-    sh(`git worktree remove --force "${dir}"`, { cwd: root });
     rmSync(dirname(dir), { recursive: true, force: true });
   }
 }

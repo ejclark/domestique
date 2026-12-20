@@ -9,6 +9,7 @@
     "test_step_median_s": { "dir": "max", "budget": 10, "unit": " s" },
     "red_mains": { "dir": "max", "budget": 1, "integer": true, "floor": 0 },
     "red_minutes": { "dir": "max", "budget": 5, "unit": " min", "floor": 0 },
+    "time_to_fail_median_s": { "dir": "max", "budget": 90, "unit": " s", "floor": 30, "baseline": 360 },
     "smoke_false_alarms": { "dir": "max", "budget": 3, "integer": true, "floor": 0, "baseline": 3 },
     "tokens_per_round": { "dir": "max", "budget": 3600000, "integer": true, "baseline": 3536383 },
     "tokens_per_agent": { "dir": "max", "budget": 170000, "integer": true, "baseline": 168399 },
