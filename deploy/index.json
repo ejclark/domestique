@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c41df85",
+    "at": "2026-12-20T08:06:06.364Z",
+    "run": "50599803037",
+    "note": "Close out rev29fix: six lenses walked and three sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "ff67cf0",
     "at": "2026-12-20T08:04:40.939Z",
     "run": "50599659035",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:08:42.806Z",
     "run": "50594737430",
     "note": "Add a context budget per agent role and a LESSONS Rules index. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "1d469de",
-    "at": "2026-12-20T06:58:28.262Z",
-    "run": "50593839785",
-    "note": "Widen P-323 to workout feedback, per the owner. Nothing to rate: docs/test/tooling only."
   }
 ]
