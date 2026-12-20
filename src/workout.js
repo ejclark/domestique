@@ -34,6 +34,7 @@ import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from '
 import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
 import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
+import { restCard, renderRest } from './rest-view.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
@@ -261,6 +262,7 @@ export class Workout {
     const story = $('story');
     if (story) story.innerHTML = '';
     this.free = null;
+    renderRest(null);
   }
 
   restoreBand(now) {
@@ -278,6 +280,11 @@ export class Workout {
   enterStep(now, lead = '') {
     const step = this.plan.current();
     if (!step) return;
+    // the rest view's facts about the interval just ridden, kept before its counters reset (rest-view.js)
+    const before = this.plan.steps[this.plan.idx - 1];
+    this.restFrom = step.kind === 'rest' && before?.kind === 'work'
+      ? { rep: before.rep, watts: this.log?.avg(this.plan.idx - 1)?.watts ?? null, band: bandOf(before, 'power', this.coach.anchors.power), peak: this.repHrMax || null, hrEnd: this.liveHr ?? null }
+      : null;
     this.repSum = 0;
     this.repN = 0;
     this.repHrMax = 0;
@@ -411,6 +418,9 @@ export class Workout {
       this.repHrMax = Math.max(this.repHrMax, live.hr);
       this.hrPeak = Math.max(this.hrPeak, live.hr);
     }
+    if (Number.isFinite(live.hr)) this.liveHr = live.hr;
+    const rf = !this.plan.done && step?.kind === 'rest' ? this.restFrom : null;
+    renderRest(rf ? restCard({ kind: 'rest', mode: this.coach.mode, ...rf, reps: this.plan.reps(), ceiling: bandOf(step, 'hr', anchors.hr)[1], hrNow: live.hr }) : null);
     if (moving && step?.kind === 'work' && !this.plan.done && this.mid) {
       // inside a long interval: halfway with time left, and the last minute of the last one (round 2 listeners)
       const due = midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });

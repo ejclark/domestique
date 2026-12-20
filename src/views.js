@@ -1,17 +1,21 @@
 /**
- * Ride views (Eric, Dec 18: one glance view, one view for everything
- * else, one for experiments):
- * - focus: the trace and plan on one screen, nothing to scroll
- * - all (shown as "Workout"): the lanes, then the ride's story in one scroll:
- *   interval by interval, the last 10 minutes, time in zones, ride totals.
- *   Focus keeps the trace, the workout card and the controls.
+ * Ride views, each answering one rider question (charters: src/view-charters.js;
+ * Eric, Dec 19 10:34-10:42 PM: "a more explicit purpose defined for each view",
+ * "one view should revolve around the workout", "one view should be raw data"):
+ * - focus: what do I do this second? (a rest turns it into the rest view, rest-view.js)
+ * - all (shown as "Workout"): how is this workout going, and what's left?
+ * - data: every number, raw: the lanes, zone times, ride so far
  * - lab: the experiments, their switches and readouts
+ *
+ * Workout and Data share the scrolling layout (body[data-view="all"]); which
+ * of them is showing is body[data-lens] ("workout" or "data"), and
+ * view-charters.css shows each one's own sections.
  *
  * Switch with the pills in the ride bar or by swiping sideways on the
  * ride screen (not on the dial, which drags). The choice is remembered.
  */
 
-export const VIEWS = ['focus', 'all', 'lab'];
+export const VIEWS = ['focus', 'all', 'data', 'lab'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
@@ -37,8 +41,11 @@ export function setupViews(storage) {
   const main = document.querySelector('main.ride');
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
-    if (body.dataset.view === view) return;
-    body.dataset.view = view;
+    const layout = view === 'data' ? 'all' : view;
+    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : '';
+    if (body.dataset.view === layout && (body.dataset.lens ?? '') === lens) return;
+    body.dataset.view = layout;
+    body.dataset.lens = lens;
     storage.setItem(KEY, view);
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
     if (main) main.scrollTop = 0; // each view opens at its top
@@ -61,7 +68,7 @@ export function setupViews(storage) {
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
-    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(body.dataset.view, dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(body.dataset.lens === 'data' ? 'data' : body.dataset.view, dx < 0 ? 1 : -1));
   });
   set(storage.getItem(KEY) ?? 'focus');
   return set;

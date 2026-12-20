@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="story.css">
   <link rel="stylesheet" href="feedback.css">
   <link rel="stylesheet" href="parts.css">
+  <link rel="stylesheet" href="view-charters.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -91,6 +92,7 @@
     <nav class="views" aria-label="Ride view">
       <button data-view-pill="focus" role="tab">Focus</button>
       <button data-view-pill="all" role="tab">Workout</button>
+      <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
     </nav>
     <span class="dots" aria-label="Sensors">
@@ -223,6 +225,12 @@
     <!-- Workout panel: what to do now and how long is left, how you're doing
          (the watch line, the strip), and the next step lined up before it
          arrives. A fork (pivot) drops over the watch line and strip, never the step itself, so nothing moves. -->
+    <!-- Rest view: in a workout's rest, Focus answers "Am I recovered for the next one?" (rest-view.js) -->
+    <section id="rest-card" class="rest-card ride-only" aria-label="This rest" hidden>
+      <p class="rest-k">Recover</p>
+      <p id="rest-last" class="rest-last"></p>
+      <p id="rest-heart" class="rest-heart" hidden></p>
+    </section>
     <section id="plan" class="plan" data-kind="steady" aria-live="off">
       <div class="plan-now">
         <span id="plan-step" class="plan-step">Steady ride</span>

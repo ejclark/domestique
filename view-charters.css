@@ -1,0 +1,34 @@
+/*
+ * Each ride view shows only what answers its question (src/view-charters.js).
+ * Workout and Data share the scrolling layout (body[data-view="all"]);
+ * body[data-lens] says which one is up. Colours are theme tokens only.
+ */
+
+/* Workout: how is this workout going, and what's left? The plan card and interval by interval. */
+body[data-riding="true"][data-lens="workout"] .ride > :is(.trace, .tiles, #session, .mini, .chart) { display: none !important; }
+body[data-riding="true"][data-lens="workout"] #plan-strip { display: none !important; } /* the interval chart below draws the plan once */
+
+/* Data: every number, raw. The lanes, zone times, ride so far and the 10-minute chart; no step card or story. */
+body[data-riding="true"][data-lens="data"] .ride > :is(.story, #plan) { display: none !important; }
+body[data-riding="true"][data-lens="data"] .ride > .chart { display: block !important; }
+
+/* Rest view: in Focus during a rest, the card sits in the room under the step card. */
+.rest-card { display: none; }
+body[data-riding="true"][data-view="focus"][data-rest="on"] .ride > .rest-card:not([hidden]) {
+  display: grid; gap: 6px; order: 0; margin: 0 0 8px; padding: 12px 14px;
+  border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge);
+}
+.rest-card .rest-k { margin: 0; font: 700 12px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.rest-card .rest-last, .rest-card .rest-heart { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3; color: var(--text); }
+.rest-card .rest-heart { color: var(--hr); }
+
+/* The pill bar holds four views: Focus, Workout, Data, Lab (the sliding marker follows) */
+.views { grid-template-columns: repeat(4, 1fr); }
+.views::before { width: calc((100% - 6px) / 4); }
+.views button { letter-spacing: 0.02em; }
+body[data-view="all"] .views::before { transform: translateX(100%); }
+body[data-view="all"][data-lens="data"] .views::before { transform: translateX(200%); }
+body[data-view="lab"] .views::before { transform: translateX(300%); }
+
+/* The rest card belongs to Focus alone */
+body:not([data-view="focus"]) .rest-card, body:not([data-rest="on"]) .rest-card { display: none !important; }
