@@ -1,5 +1,11 @@
 [
   {
+    "sha": "50f7c68",
+    "at": "2026-12-20T00:43:35.687Z",
+    "run": "50560820480",
+    "note": "Log the review walks of the info and part-docs push (pass). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "79021cc",
     "at": "2026-12-20T00:42:10.862Z",
     "run": "50560720959",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:57:32.419Z",
     "run": "50556472883",
     "note": "Park the shot clock after boot so deploy shots repeat. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7de2218",
-    "at": "2026-12-19T23:56:24.397Z",
-    "run": "50556369184",
-    "note": "Redraw kickback as the one-arm bench version; r6 press fixes; Log three sparks from the press round 6 fixes. Look at screens: demo-effort."
   }
 ]
