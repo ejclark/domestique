@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d82149c",
+    "at": "2026-12-20T00:47:16.742Z",
+    "run": "50561147667",
+    "note": "Play the set-up steps as a looping get-in motion on tap. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "2946fb4",
     "at": "2026-12-20T00:45:27.742Z",
     "run": "50561030079",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:03:12.384Z",
     "run": "50556971619",
     "note": "Draw the way in and out of the new beginner legs lifts; Log three legs r6 sparks for bb5646e; Capture whole-element deploy shots once, as before; +1 more. Look at screens: strength."
-  },
-  {
-    "sha": "7db62a8",
-    "at": "2026-12-20T00:00:02.797Z",
-    "run": "50556718026",
-    "note": "Correct F-63..F-66 fixed sha to 39f8dbe after the push rebase. Nothing to rate: docs/test/tooling only."
   }
 ]
