@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cbc0ed8",
+    "at": "2026-12-20T07:14:46.437Z",
+    "run": "50595292831",
+    "note": "Log independent review of 167ad5e: ux-research changes, architect pass. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b176d78",
     "at": "2026-12-20T07:11:01.564Z",
     "run": "50594925931",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:26:18.413Z",
     "run": "50580697087",
     "note": "Fail fast: tests exit when done, the gate reads the summary, push tests like CI. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "4856fb7",
-    "at": "2026-12-20T04:24:21.608Z",
-    "run": "50580528671",
-    "note": "Close P-305 with the owner slice on the lap card. Nothing to rate: docs/test/tooling only."
   }
 ]
