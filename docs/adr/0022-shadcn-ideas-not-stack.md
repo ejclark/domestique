@@ -18,7 +18,7 @@ Full read and mapping: `docs/absorb/shadcn-ui.md`.
 - Don't adopt the stack. React, Tailwind and Radix each need a build and
   packages; its components are forms, menus and overlays, while ours are
   live metric displays tied to ride state, which it doesn't offer.
-- Adopt three of its ideas, natively:
+- Adopt four of its ideas, natively:
   1. Every design token has a declared job and its pairs (shadcn's
      surface / foreground convention): `src/tokens.js`, enforced by
      `test/parts/tokens.test.js`, `npm run parts:tokens`, gallery
@@ -27,6 +27,8 @@ Full read and mapping: `docs/absorb/shadcn-ui.md`.
      data-slot names): `src/part-tree.js` finds what each part draws;
      catalogue `uses` / `usedIn`, `--tree`, atoms carry `data-part`.
   3. The catalogue stays the registry: one JSON source agents read first.
+  4. A doc page per part, loaded on demand (its per-component docs and
+     llms.txt): `npm run parts:docs`, `docs/parts/<id>.md`, `llms.txt`.
 - Later, only if evidence asks: a shared registry other apps pull parts
   from, and native accessible primitives (`<dialog>` sheets).
 

@@ -11,6 +11,8 @@ the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
 
 `npm run parts:catalog` prints every piece as JSON: level, fidelity, question, variants, states and each key it reads with that key's meaning. It comes from the same code as the gallery, so it can't drift. `--level molecule` narrows it; `--picks '<copied picks line>'` adds which variant each piece draws for that rider. Every part on a page also carries `data-part` and `data-state`, so an agent can read a screen as well as a person can.
 
+One piece at a time: `npm run parts:docs -- gauge.power` prints that piece's page (its question, variants and default, states, each key it reads with its meaning, Built from / Used in, colour tokens, how to draw it, which file defines it). The same pages sit in `docs/parts/<id>.md`, indexed one line each in `llms.txt` at the repo root; load only the page you need instead of the source. They are generated, never edited: after a catalogue or parts CSS change run `npm run parts:docs -- --write`, or `test/parts/docs.test.js` fails.
+
 ## Colour jobs
 
 Every custom property in `theme.css` is declared in `src/tokens.js` with its
