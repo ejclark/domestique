@@ -185,3 +185,13 @@ tasks, plus `blind-rider.md` and the panel prompt once
 Limits: prompts are text, so colour, size and motion aren't tested here
 (the page audit and live checks cover those); the regex keys are lenient by
 design, so read the failing answers, not just the percentage.
+
+Render changes (the text riders read follows the page; a change here starts a
+new baseline for the screens it touches):
+- Dec 20 (F-61): the start screen after the first visit shows the intent
+  tabs on Ride and no practice row (the Ride path hides it, entry.css, since
+  5c71178), and a sensor row's hint only where the page shows it (the next
+  thing to fix, or a sensor that's paired but silent). Start-task text rounds
+  from 5c71178 to this change read a render that lagged the page; compare
+  start tasks only within one side of it. Still lagging: the workout list,
+  which the page folds to the picked card (P-343).

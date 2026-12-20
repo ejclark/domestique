@@ -323,13 +323,13 @@ const block = (html, open, tag) => {
   return i < 0 ? '' : html.slice(i, html.indexOf(`</${tag}>`, i) + tag.length + 3);
 };
 /** Drop the elements CSS hides (start.css), by an opening-tag pattern, from a slice of markup. */
-const hideAll = (html, res) => res.reduce((h, re) => h.replace(re, ''), html);
 
 /**
  * The start screen before a ride, as start.css shows it for the rider's
  * entry (start-steps.js entryOf; ADR 0012): a first visit sees one question
- * with two answers; after "Set up my bike" the practice row, sensor rows,
- * workout cards and Start, top to bottom; a returning rider (one who paired
+ * with two answers; after "Set up my bike" the intent switch on Ride, sensor
+ * rows, workout cards and Start, top to bottom (the ride and Start
+ * first when what's in hand is enough, F-61); a returning rider (one who paired
  * sensors, the owner) sees the ride and Start first.
  * @param {{hr?: string, power?: string, speed?: string, profile?: string, plan?: string, entry?: string}} o
  *   sensor states (preflight.js checkState); plan: the picked workout (Steady by default);
@@ -342,22 +342,26 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const at = entry ?? (profile === 'owner' ? 'ride' : Object.values(states).some((x) => x !== 'off') ? 'setup' : 'choose');
   const html = page();
   const head = htmlToText(block(html, '<header class="brandbar', 'header'));
-  let fork = block(html, '<section id="fork"', 'section');
-  if (at !== 'choose') {
-    fork = hideAll(fork, [/<h2 class="fork-q">[\s\S]*?<\/h2>/, /<button id="setup-bike"[\s\S]*?<\/button>/, /<p class="show-why">[\s\S]*?<\/p>/, /(?<=<\/b>)<small>[\s\S]*?<\/small>/]);
-  }
-  const practice = htmlToText(fork);
   if (at === 'choose') {
-    return { screen: ['[Start screen]', head, practice, FOLDS].join('\n') };
+    return { screen: ['[Start screen]', head, htmlToText(block(html, '<section id="fork"', 'section')), FOLDS].join('\n') };
   }
+  // after the first question the intent switch shows, on Ride (the default, entry-intent.js), and the Ride path
+  // hides the practice row (entry.css); the text used to keep that row, so riders read two demo buttons the
+  // page doesn't draw (F-61 re-test). The demos live under Demo.
+  const tabs = '[tabs: Ride (picked) | Demo | Build & test]';
+  const ready = preflight.readiness(states);
+  // enough to ride (a strap-only rider, F-61): entry.css puts the ride and Start first, then sensors, then workouts
+  const enough = preflight.enoughToRide ? preflight.enoughToRide(states, 'hr') : false;
+  // a row's hint shows only on the next thing to fix or a sensor that's paired but silent (styles.css .pf-hint,
+  // preflight.js paint: no next fix once what's in hand is enough); the text used to show every hint
   const rows = Object.entries(states).map(([k, s]) => {
     const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
-    return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value} — ${v.hint}]`;
+    const shown = (!enough && k === ready.missing[0]) || v.tone === 'bad';
+    return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value}${shown ? ` — ${v.hint}` : ''}]`;
   });
   // what the ride will coach by, on its own line under the Preflight head, as preflight.js paint fills it
   // from Settings (F-48); hidden (empty) unless the coached sensor reads and another one needed doesn't
   const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
-  const ready = preflight.readiness(states);
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
   const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
   const feel = (pl) => (steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
@@ -370,8 +374,9 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   ];
   const sensors = [`Preflight   ${ready.summary}`, coachNote, ...rows].filter(Boolean);
   const workouts = ['Workout', ...cards, key];
-  const parts = at === 'ride' ? [...ride, ...sensors, ...workouts, practice] : [practice, ...sensors, ...workouts, ...ride];
-  return { screen: ['[Start screen]', head, ...parts, FOLDS].join('\n') };
+  const parts = enough ? [...ride, ...sensors, ...workouts]
+    : at === 'ride' ? [...ride, ...sensors, ...workouts] : [...sensors, ...workouts, ...ride];
+  return { screen: ['[Start screen]', head, tabs, ...parts, FOLDS].join('\n') };
 }
 
 const FOLDS = '▸ Past rides (tap to open)   ▸ Your power curve (tap to open)   ▸ Why Domestique (tap to open)   ▸ More (tap to open)   ▸ Settings (tap to open)   ▸ Lab (tap to open)';
