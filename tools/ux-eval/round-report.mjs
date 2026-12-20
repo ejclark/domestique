@@ -182,9 +182,9 @@ const cell = (s) => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ');
 
 /**
  * The round report in Markdown.
- * @param {{round: any, commit: string, parts: Array<{part: string, bank: string, slice?: boolean, graded: ReturnType<typeof gradePart>, missing: string[], broken: object[], riders: number}>, expert: object[], expertMissing?: string[], ideas: Map, drafts: object[]}} o
+ * @param {{round: any, commit: string, parts: Array<{part: string, bank: string, slice?: boolean, graded: ReturnType<typeof gradePart>, missing: string[], broken: object[], riders: number}>, expert: object[], expertMissing?: string[], ideas: Map, drafts: object[], independence?: object|null}} o independence: independence()'s result
  */
-export function reportMd({ round, commit, parts, expert, expertMissing = [], ideas, drafts }) {
+export function reportMd({ round, commit, parts, expert, expertMissing = [], ideas, drafts, independence: ind = null }) {
   const out = [`# Round ${round} at ${commit}`, ''];
   out.push('## Banks', '', '| bank | riders | answers | result |', '|---|---|---|---|');
   for (const p of parts) out.push(`| ${p.part}${p.slice ? ' (slice: a drift check, not the full set)' : ''} | ${p.riders} | ${p.graded.rows.length} | ${headline(p.graded)} |`);
@@ -210,6 +210,7 @@ export function reportMd({ round, commit, parts, expert, expertMissing = [], ide
   out.push('', '## Riders\' ideas by task', '');
   if (!ideas.size) out.push('None.');
   for (const [task, list] of ideas) out.push(`- ${task}: ${list.map((i) => `"${i.idea}" (${i.rider}${i.persona ? `, ${i.persona}` : ''})`).join('; ')}`);
+  out.push(...independenceMd(ind));
   out.push('', '## Draft findings', '', `${drafts.length} rows in findings-draft.jsonl (${drafts.filter((d) => d.status === 'open').length} open, ${drafts.filter((d) => d.status === 'candidate').length} candidate). Review each: merge with an existing F row if it repeats one, fill stream and where in generic words (public repo, ADR 0003), judge blind rows' severity, drop the draft field, renumber if the ledger moved since this report, then append to metrics/findings.jsonl. Nothing was appended.`);
   return `${out.join('\n')}\n`;
 }
@@ -222,14 +223,82 @@ export function heldoutKey(ids) {
 /**
  * round-cost.jsonl flags per part, for round-cost.mjs's costRow. tokens: a
  * round total (split by agents) or {tuned, heldout, experts}.
- * A part narrowed by --changed-since notes its counts (changed, sample, skipped).
- * @param {{date: string, commit: string, parts: Array<{part: string, agents: number, key?: string, slice?: boolean, selection?: {since: string, changed: number, sample: string[], skipped: number}}>, tokens: number|Record<string, number>, round: any}} o
+ * A part narrowed by --changed-since notes its counts (changed, sample, skipped);
+ * a panel part notes its panel size, so panel rounds stay marked (ADR 0029).
+ * @param {{date: string, commit: string, parts: Array<{part: string, agents: number, panel?: number, key?: string, slice?: boolean, selection?: {since: string, changed: number, sample: string[], skipped: number}}>, tokens: number|Record<string, number>, round: any}} o
  */
 export function costFlags({ date, commit, parts, tokens, round }) {
   const total = parts.reduce((s, p) => s + p.agents, 0);
   return parts.filter((p) => p.agents > 0).map((p) => {
     const t = typeof tokens === 'number' ? Math.round((tokens * p.agents) / total) : tokens[p.part];
     const key = p.part === 'tuned' ? `${date}|${commit}|blind` : p.part === 'experts' ? `${date}|${commit}|blind|experts` : `${date}|${commit}|blind|${p.key}`;
-    return { round: key, part: p.part, agents: String(p.agents), tokens: String(t), ...(p.slice ? { slice: true } : {}), note: `round ${round}, logged by round.mjs report${typeof tokens === 'number' ? '; round total split by agents' : ''}${p.selection ? `; changed-since ${p.selection.since}: changed ${p.selection.changed}, sample ${p.selection.sample.length}, skipped ${p.selection.skipped}` : ''}` };
+    return { round: key, part: p.part, agents: String(p.agents), tokens: String(t), ...(p.slice ? { slice: true } : {}), note: `round ${round}, logged by round.mjs report${typeof tokens === 'number' ? '; round total split by agents' : ''}${p.selection ? `; changed-since ${p.selection.since}: changed ${p.selection.changed}, sample ${p.selection.sample.length}, skipped ${p.selection.skipped}` : ''}${p.panel ? `; panel riders, ${p.panel} per agent (ADR 0029)` : ''}` };
   });
+}
+
+/** Independence check lines (ADR 0029): a panel this alike is clone thinking; a gap this wide says the panel drifted from a separate rider. */
+export const CLONE_OVERLAP = 0.7, GAP_SUCCESS = 15, GAP_EASE = 1.0;
+
+const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
+const wordSet = (s) => new Set(String(s ?? '').toLowerCase().match(/[a-z0-9']+/g) ?? []);
+const jaccard = (a, b) => { const A = wordSet(a), B = wordSet(b); if (!A.size && !B.size) return 1; let n = 0; for (const w of A) if (B.has(w)) n++; return n / (A.size + B.size - n); };
+
+/**
+ * Word overlap within a panel: per task, the mean Jaccard overlap of word
+ * sets over every pair of riders; then the mean over tasks. null when no
+ * task has two riders. (LESSONS, Dec 20: one agent's panel 0.42, separate
+ * riders 0.75.)
+ * @param {object[]} answers one panel's answers, each with id, answer, rider
+ */
+export function wordOverlap(answers) {
+  const byTask = new Map();
+  for (const a of answers) byTask.set(a.id, [...(byTask.get(a.id) ?? []), a.answer]);
+  const per = [...byTask.values()].filter((xs) => xs.length > 1).map((xs) => {
+    const pairs = xs.flatMap((x, i) => xs.slice(i + 1).map((y) => jaccard(x, y)));
+    return pairs.reduce((s, v) => s + v, 0) / pairs.length;
+  });
+  return per.length ? r2(per.reduce((s, v) => s + v, 0) / per.length) : null;
+}
+
+/** Success % and mean ease of graded rows. */
+const sum = (rows) => {
+  const e = rows.map((r) => r.ease).filter((x) => x != null);
+  return { n: rows.length, pass: rows.filter((r) => r.pass).length, successPct: rows.length ? Math.round((100 * rows.filter((r) => r.pass).length) / rows.length) : null, ease: e.length ? r1(e.reduce((a, b) => a + b, 0) / e.length) : null };
+};
+
+/**
+ * The round's independence check: each panel's word overlap (flag over
+ * CLONE_OVERLAP), and the separate rider against the panel on its batch
+ * (flag a success gap over GAP_SUCCESS points or an ease gap over GAP_EASE).
+ * A missing separate reply is a gap to rerun, not a flag.
+ * @param {{panels: Array<{name: string, part: string, overlap: number|null}>, check: {name?: string, part: string, panel: string, panelRows: object[], sepRows: object[]}|null}} o check.panel: the panel agent's name
+ * @returns {{panels: object[], check: {name, part, panelName, separate, panel, gap}|{missing: true}|null, flags: string[]}}
+ */
+export function independence({ panels, check }) {
+  const flags = [];
+  for (const p of panels) if (p.overlap != null && p.overlap > CLONE_OVERLAP) flags.push(`${p.name} answers overlap ${p.overlap} (over ${CLONE_OVERLAP}): clone thinking, riders in one agent copying each other`);
+  if (!check) return { panels, check: null, flags };
+  if (!check.sepRows.length) return { panels, check: { name: check.name, part: check.part, panelName: check.panel, missing: true }, flags };
+  const separate = sum(check.sepRows), panel = sum(check.panelRows);
+  const gap = { success: Math.abs(separate.successPct - panel.successPct), ease: separate.ease != null && panel.ease != null ? r1(Math.abs(separate.ease - panel.ease)) : null };
+  if (gap.success > GAP_SUCCESS) flags.push(`separate rider vs ${check.panel}: success ${separate.successPct}% vs ${panel.successPct}%, ${gap.success} points apart (over ${GAP_SUCCESS})`);
+  if (gap.ease != null && gap.ease > GAP_EASE) flags.push(`separate rider vs ${check.panel}: ease ${separate.ease} vs ${panel.ease}, ${gap.ease} apart (over ${GAP_EASE})`);
+  return { panels, check: { name: check.name, part: check.part, panelName: check.panel, separate, panel, gap }, flags };
+}
+
+/** Candidate process finding rows, one per independence flag (never appended by the tool). */
+export function processFindings({ flags, round, commit, at, firstId }) {
+  return flags.map((f, i) => ({ id: `F-${firstId + i}`, at, task: null, where: 'blind round: panel riders', severity: null, heuristic: null, stream: null, source: 'process', sha: commit, status: 'candidate', evidence: `round ${round}: ${f}`, note: 'a process finding about the rider method, not the app: re-run the batch with separate riders before trusting its scores', draft: true }));
+}
+
+/** The Independence check section of report.md, or [] when the round had no panel. */
+export function independenceMd(ind) {
+  if (!ind || (!ind.panels.length && !ind.check)) return [];
+  const out = ['', '## Independence check', '', `Panels (one agent answering as several riders) against one separate rider; flags at overlap over ${CLONE_OVERLAP}, success gap over ${GAP_SUCCESS} points, ease gap over ${GAP_EASE}.`, ''];
+  for (const p of ind.panels) out.push(`- ${p.name} (${p.part}): word overlap ${p.overlap ?? '- (fewer than 2 replies)'}`);
+  const c = ind.check;
+  if (c?.missing) out.push(`- separate rider ${c.name ?? ''}: reply missing, no gap check (rerun it)`);
+  else if (c) out.push(`- separate rider ${c.name}: success ${c.separate.successPct}% (${c.separate.pass}/${c.separate.n}), ease ${c.separate.ease ?? '-'} · panel: success ${c.panel.successPct}% (${c.panel.pass}/${c.panel.n}), ease ${c.panel.ease ?? '-'} · gap ${c.gap.success} points, ease ${c.gap.ease ?? '-'}`);
+  out.push('', ind.flags.length ? `Flags (each a candidate process finding in findings-draft.jsonl): ${ind.flags.join('; ')}` : 'No flags.');
+  return out;
 }

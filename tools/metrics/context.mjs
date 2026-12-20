@@ -10,12 +10,17 @@
  * - builder: CLAUDE.md, what its brief points it at in LESSONS.md (the Rules
  *   index at the top when there is one, else the last 3 entries), its agent
  *   file and the brief's own boilerplate (tools/kit/brief.mjs).
- * - rider: its agent file, the one-line spawn prompt and the largest batch
- *   file a round renders for the tuned bank (round.mjs's tuned arguments).
+ * - rider: its agent file, the spawn prompt (round.mjs panelPrompt, the
+ *   default kind) and the largest batch file a round renders for the tuned
+ *   bank (round.mjs's tuned arguments). Budgeted per task (ADR 0029):
+ *   rider_bytes_per_task = largest batch bytes / tasks in it + the shared
+ *   preamble (agent file and spawn prompt) once, so a bigger batch of the
+ *   same tasks doesn't read as a heavier rider.
  * - reviewer: its agent file, the review skill and lenses.md.
  *
- * efficiency.mjs reads measure() as always_loaded_bytes_<role> and checks
- * each against metrics/budgets.json, so the numbers ratchet down. Pure parts
+ * efficiency.mjs reads measure() as always_loaded_bytes_<role> plus
+ * rider_bytes_per_task and checks each budgeted one against
+ * metrics/budgets.json, so the numbers ratchet down. Pure parts
  * (lessonsLoad, lastEntries, rulesIndex) take text; measure() reads files.
  */
 import { readFileSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -47,14 +52,22 @@ export function lessonsLoad(text) {
   return idx ? { name: 'LESSONS.md (Rules index)', text: idx } : { name: 'LESSONS.md (last 3 entries)', text: lastEntries(text, 3) };
 }
 
-/** The largest batch file a tuned round renders, rendered into a temp folder. */
+/** Tasks in a rendered batch file: one "# Task <id>" heading each. */
+export const tasksIn = (text) => (String(text).match(/^# Task /gm) ?? []).length;
+
+/** Bytes per task: the batch split over its tasks plus the shared preamble once; null with no tasks. */
+export const bytesPerTask = ({ batch, tasks, preamble }) => (tasks > 0 ? Math.round(batch / tasks) + preamble : null);
+
+/** The largest batch file a tuned round renders (bytes and tasks in it), rendered into a temp folder. */
 function riderBatch(root) {
   const dir = mkdtempSync(join(tmpdir(), 'context-'));
   try {
     execFileSync(process.execPath, [join(root, 'tools/ux-eval/render.mjs'), '--out', dir, '--batch', '15', '--bank-personas', '--ask'], { cwd: root, stdio: 'ignore' });
     const batches = readdirSync(dir).filter((f) => /^batch-\d+\.md$/.test(f));
     const big = batches.map((f) => ({ f, n: statSync(join(dir, f)).size })).sort((a, b) => b.n - a.n)[0];
-    return big ? { name: `largest tuned batch file (${batches.length} batches)`, bytes: big.n } : { name: 'tuned batch file', bytes: 0 };
+    if (!big) return { name: 'tuned batch file', bytes: 0, tasks: 0 };
+    const tasks = tasksIn(readFileSync(join(dir, big.f), 'utf8'));
+    return { name: `largest tuned batch file (${batches.length} batches, ${tasks} tasks in it)`, bytes: big.n, tasks };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -67,20 +80,23 @@ export async function measure(root = ROOT) {
   const read = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : '');
   const file = (p) => ({ name: p, bytes: bytes(read(p)) });
   const { brief } = await import(pathToFileURL(join(root, 'tools/kit/brief.mjs')).href);
-  const { riderPrompt } = await import(pathToFileURL(join(root, 'tools/ux-eval/round.mjs')).href);
+  const { panelPrompt, PANEL } = await import(pathToFileURL(join(root, 'tools/ux-eval/round.mjs')).href);
+  const batch = riderBatch(root);
+  const preamble = [file('.claude/agents/blind-rider.md'), { name: 'spawn prompt (round.mjs panelPrompt)', bytes: bytes(panelPrompt('/tmp/r/tuned/batch-1.md', Array.from({ length: PANEL }, (_, i) => `/tmp/r/tuned/b1-p1-r${i + 1}.json`))) }];
   const lessons = lessonsLoad(read('LESSONS.md'));
   const roles = {
     builder: [file('CLAUDE.md'), { name: lessons.name, bytes: bytes(lessons.text) }, file('.claude/agents/builder.md'), { name: 'brief boilerplate (brief.mjs)', bytes: bytes(brief({ task: 'x', name: 'x' })) }],
-    rider: [file('.claude/agents/blind-rider.md'), { name: 'spawn prompt (round.mjs riderPrompt)', bytes: bytes(riderPrompt('/tmp/r/tuned/batch-1.md', '/tmp/r/tuned/b1-r1.json')) }, riderBatch(root)],
+    rider: [...preamble, { name: batch.name, bytes: batch.bytes }],
     reviewer: [file('.claude/agents/reviewer.md'), file('.claude/skills/review/SKILL.md'), file('.claude/skills/review/lenses.md')],
   };
   const out = Object.fromEntries(Object.entries(roles).map(([k, parts]) => [k, { bytes: parts.reduce((s, p) => s + p.bytes, 0), parts }]));
+  out.rider.bytes_per_task = bytesPerTask({ batch: batch.bytes, tasks: batch.tasks, preamble: preamble.reduce((s, p) => s + p.bytes, 0) });
   out.builder.lessons_whole = bytes(read('LESSONS.md')); // what an agent loads if it follows CLAUDE.md's "read LESSONS.md" instead
   return out;
 }
 
-/** efficiency.mjs values: always_loaded_bytes_<role>. */
-export const values = (m) => Object.fromEntries(ROLES.map((r) => [`always_loaded_bytes_${r}`, m?.[r]?.bytes ?? null]));
+/** efficiency.mjs values: always_loaded_bytes_<role> and rider_bytes_per_task (the rider's budgeted unit). */
+export const values = (m) => ({ ...Object.fromEntries(ROLES.map((r) => [`always_loaded_bytes_${r}`, m?.[r]?.bytes ?? null])), rider_bytes_per_task: m?.rider?.bytes_per_task ?? null });
 
 async function main(argv) {
   const m = await measure();
@@ -88,6 +104,7 @@ async function main(argv) {
   for (const [role, v] of Object.entries(m)) {
     console.log(`${role}: ${v.bytes.toLocaleString('en-US')} bytes`);
     for (const p of v.parts) console.log(`  ${p.bytes.toLocaleString('en-US').padStart(7)}  ${p.name}`);
+    if (v.bytes_per_task) console.log(`  ${v.bytes_per_task.toLocaleString('en-US').padStart(7)}  per task (largest batch / its tasks + preamble once; the budgeted unit, ADR 0029)`);
     if (v.lessons_whole) console.log(`  (LESSONS.md whole is ${v.lessons_whole.toLocaleString('en-US')} bytes, for an agent that reads all of it)`);
   }
 }

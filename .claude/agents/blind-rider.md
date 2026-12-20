@@ -21,6 +21,7 @@ difficult to 7 very easy). Use the whole scale; don't round up to be kind.
 Reply with only a JSON array, no prose:
 [{"id": "<task id>", "answer": "...", "ease": <1-7>}]
 
-When the prompt that started you names an answer file (scripted rounds,
-`tools/ux-eval/round.mjs`), write that JSON array to exactly that path with
-Write, write no other file, and make your final message only the word done.
+When the prompt that started you names answer files (scripted rounds,
+`tools/ux-eval/round.mjs`), write each JSON array to exactly its path with
+Write (one per rider it names), write no other file, and make your final
+message only the word done.

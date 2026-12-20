@@ -91,7 +91,7 @@ One line per time main went red or the live site broke:
 Agents read it before planning; every incident needs a guard.
 
 ## findings.jsonl
-`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review" | "eval", "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
+`{"id": "F-n", "at": date, "task": task id or null, "where": "what the rider meets, generic words", "severity": 0-4 (Nielsen), "heuristic": "H1".., "stream": "W2", "source": "blind" | "heldout" | "heldout-evidence" | "expert" | "owner" | "ride" | "demo" | "audit" | "review" | "eval" | "process" (a rider-method flag, round.mjs Independence check; ADR 0029), "reviewer": "<lens id>" (source review; ADR 0017), "sha": commit seen at, "status": "candidate" | "open" | "fixed" | "verified" | "wontfix", "confirmed_by": "who confirmed a candidate" (optional), "retest": "what re-test showed it" (on verified or reopened rows), "note": "short"}`.
 One id, one first row (ADR 0024, `tools/ci/ledgers.mjs`, checked on every
 push): only the row that claims the id carries `where`; status changes leave
 it out, and a text fix appends `{"id", "at", "correction": true, "where", "note"}`.

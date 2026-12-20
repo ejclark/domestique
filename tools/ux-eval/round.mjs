@@ -5,7 +5,7 @@
  * same deterministic step twice, script it").
  *
  *   node tools/ux-eval/round.mjs prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
- *                                     [--bank <tuned bank>] [--riders 3] [--batch 15] [--force] [--changed-since <sha>]
+ *                                     [--bank <tuned bank>] [--panel 3] [--riders 3] [--batch 15] [--force] [--changed-since <sha>]
  *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial]
  *
  * prep renders three parts into <dir>/tuned, <dir>/experts, <dir>/heldout
@@ -13,9 +13,13 @@
  * --mode expert --ask --batch 15, mixed personas; held-out: like tuned, the
  * round's 5-task slice (slice.mjs) on odd rounds, the full set on even
  * rounds or with --full), then writes <dir>/spawn.json: one entry per rider
- * agent ({name, part, batch, answer, prompt}; 3 riders per tuned and
- * held-out batch, 1 per expert batch) with the exact one-file rider prompt.
- * It prints the agent count and a cost estimate (agents x the per-agent
+ * agent, each marked kind panel|separate (ADR 0029). Tuned and held-out ride
+ * as panels: one agent per batch answers it as --panel N riders in turn
+ * ({answers: [b<i>-p1-r1.json ...]}, panelPrompt); --panel 0 brings back
+ * --riders separate agents per batch. Experts stay one separate agent per
+ * batch. Plus one separate rider per round (riderPrompt, check: true) on a
+ * panel batch rotated by round number, the independence check. It prints
+ * the agent count (batches + 1) and a cost estimate (agents x the per-agent
  * average in metrics/round-cost.jsonl).
  *
  * --changed-since <sha>: tuned and held-out riders get only the tasks whose
@@ -28,10 +32,14 @@
  * note; files the screen render can't show are listed as a warning.
  *
  * The session holding the Agent tool spawns one blind-rider per spawn.json
- * entry, passing `prompt` verbatim; each writes its JSON to `answer`.
+ * entry, passing `prompt` verbatim; each writes its JSON to `answer`, or a
+ * panel to every file in `answers`.
  *
  * report joins each part's replies into <dir>/<part>/all.json, grades the
- * blind parts with score.mjs (dry unless --log), and writes <dir>/report.md
+ * blind parts with score.mjs (dry unless --log; each panel rider counts as
+ * a rider), and writes <dir>/report.md (with an Independence check: word
+ * overlap within each panel, the separate rider against its panel; flags
+ * become candidate process rows in findings-draft.jsonl)
  * (success with 95% CI and ease per bank, per-task ease lowest first, misses
  * with the failing must group and the answer quoted, expert severity 3+ with
  * blind-rider corroboration, ideas by task) and <dir>/findings-draft.jsonl:
@@ -54,31 +62,56 @@ import { bankOf, ranFull } from './bank-size.mjs';
 import { DEFAULT_BATCH } from './render.mjs';
 import { costRow } from '../metrics/round-cost.mjs';
 import { changedTasks, sample, SAMPLE } from './changed.mjs';
-import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags } from './round-report.mjs';
+import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags, wordOverlap, independence, processFindings } from './round-report.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const RENDER = fileURLToPath(new URL('./render.mjs', import.meta.url));
 export const RIDERS = 3;
+/** Riders one panel agent answers as, per tuned and held-out batch (ADR 0029); 0 means separate riders. */
+export const PANEL = 3;
+/** Each panel rider's reading habit, in turn (repeats past five). */
+export const PANEL_STYLES = ['skims', 'reads every word', 'is impatient', 'is new to the jargon', 'glances between efforts'];
 export const PARTS = ['tuned', 'experts', 'heldout'];
 
 /** The one-file rider prompt (blind-rider agent): read one batch, write one JSON file, say done. */
 export const riderPrompt = (batch, answer) => `Read the file ${batch} and do exactly what it says. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. Write the JSON array your answer calls for to ${answer} using the Write tool, then make your final message only the word done.`;
 
+const letter = (i) => String.fromCharCode(65 + i);
+
 /**
- * What to render for each part: render.mjs arguments and riders per batch.
+ * The panel prompt (ADR 0029): one agent answers one batch as answers.length
+ * riders in turn, each with its own reading habit, and writes one file per
+ * rider. Measured (LESSONS, Dec 20): 172k tokens for three riders against
+ * 500k for three agents, with equal scores and more varied answers.
+ * @param {string} batch the batch file
+ * @param {string[]} answers one answer file per rider, in rider order
+ */
+export function panelPrompt(batch, answers) {
+  const n = answers.length;
+  const who = answers.map((_, i) => `rider ${letter(i)} ${PANEL_STYLES[i % PANEL_STYLES.length]}`).join(', ');
+  const to = answers.map((f, i) => `rider ${letter(i)} to ${f}`).join(', ');
+  return `Read the file ${batch} and do what it says ${n} times, as ${n} different riders in turn: ${who}. Each rider answers every task on their own: vary the wording and the ease where a real person would, and never copy an earlier rider's answer. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. With the Write tool, write each rider's JSON array as the file asks: ${to}. Then make your final message only the word done.`;
+}
+
+/**
+ * What to render for each part: render.mjs arguments, riders per batch and
+ * panel size. Tuned and held-out ride as one panel agent per batch (panel
+ * riders, ADR 0029) unless panel is 0, which means `riders` separate agents;
+ * experts are always one separate agent per batch.
  * Held-out runs a slice on odd rounds and the full set on even ones
  * (slice.mjs FULL_EVERY), unless --full or --slice says otherwise.
- * @param {{round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, full?: boolean, slice?: boolean}} o
+ * @param {{round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, panel?: number, full?: boolean, slice?: boolean}} o
  */
-export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, full = false, slice = false }) {
+export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, panel = PANEL, full = false, slice = false }) {
   const b = ['--batch', String(batch)];
+  const blind = panel > 0 ? { riders: panel, panel } : { riders, panel: 0 };
   const parts = [
-    { part: 'tuned', bank: tuned, args: [...b, '--bank-personas', '--ask'], riders },
-    { part: 'experts', bank: tuned, args: ['--mode', 'expert', '--ask', ...b], riders: 1 },
+    { part: 'tuned', bank: tuned, args: [...b, '--bank-personas', '--ask'], ...blind },
+    { part: 'experts', bank: tuned, args: ['--mode', 'expert', '--ask', ...b], riders: 1, panel: 0 },
   ];
   if (heldout) {
     const sliced = slice || (!full && round % FULL_EVERY !== 0);
-    parts.push({ part: 'heldout', bank: heldout, args: [...b, '--bank-personas', '--ask', ...(sliced ? ['--slice', String(SLICE_SIZE), '--round', String(round)] : [])], riders, slice: sliced });
+    parts.push({ part: 'heldout', bank: heldout, args: [...b, '--bank-personas', '--ask', ...(sliced ? ['--slice', String(SLICE_SIZE), '--round', String(round)] : [])], ...blind, slice: sliced });
   }
   return parts;
 }
@@ -107,16 +140,41 @@ export function narrow(parts, changes, round, n = SAMPLE) {
 }
 
 /**
- * spawn.json's agents for one rendered part.
- * @param {{round: number, part: string, dir: string, batches: string[], riders: number}} o batches: batch file names in order
+ * spawn.json's agents for one rendered part: with a panel, one agent per
+ * batch ({kind: 'panel', answers: [b<i>-p1-r1.json ...]}); without, riders
+ * separate agents per batch ({kind: 'separate', answer}).
+ * @param {{round: number, part: string, dir: string, batches: string[], riders: number, panel?: number}} o batches: batch file names in order
  */
-export function agentsFor({ round, part, dir, batches, riders }) {
+export function agentsFor({ round, part, dir, batches, riders, panel = 0 }) {
+  if (panel > 0) {
+    return batches.map((file, i) => {
+      const batch = join(dir, file);
+      const answers = Array.from({ length: panel }, (_, r) => join(dir, `b${i + 1}-p1-r${r + 1}.json`));
+      return { name: `r${round}-${part}-b${i + 1}-panel`, part, kind: 'panel', batch, answers, prompt: panelPrompt(batch, answers) };
+    });
+  }
   return batches.flatMap((file, i) => Array.from({ length: riders }, (_, r) => {
     const tag = `b${i + 1}${riders > 1 ? `-r${r + 1}` : ''}`;
     const batch = join(dir, file), answer = join(dir, `${tag}.json`);
-    return { name: `r${round}-${part}-${tag}`, part, batch, answer, prompt: riderPrompt(batch, answer) };
+    return { name: `r${round}-${part}-${tag}`, part, kind: 'separate', batch, answer, prompt: riderPrompt(batch, answer) };
   }));
 }
+
+/**
+ * The round's one separate rider (the independence check, ADR 0029): the
+ * existing one-file prompt on a panel batch picked by round number, so the
+ * checked batch rotates. null when the round has no panel.
+ * @param {{round: number, panels: object[]}} o panels: panel agents in spawn order
+ */
+export function checkRider({ round, panels }) {
+  if (!panels.length) return null;
+  const p = panels[round % panels.length];
+  const answer = p.answers[0].replace(/-p1-r1\.json$/, '-s1.json');
+  return { name: p.name.replace(/-panel$/, '-sep'), part: p.part, kind: 'separate', check: true, panel: p.name, batch: p.batch, answer, prompt: riderPrompt(p.batch, answer) };
+}
+
+/** Every answer file an agent writes. */
+export const answerFiles = (a) => a.answers ?? [a.answer];
 
 /** Batch files in a rendered folder, in number order, and the task ids its prompt files name. */
 export function rendered(dir) {
@@ -158,7 +216,9 @@ export function prep(o, io = {}) {
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
   const out = checkOut(resolve(o.out));
-  let parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, full: !!o.full, slice: !!o.slice });
+  const panel = o.panel == null ? PANEL : Number(o.panel);
+  if (!Number.isInteger(panel) || panel < 0) throw new Error('--panel N: riders per panel agent (0: separate riders)');
+  let parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, panel, full: !!o.full, slice: !!o.slice });
   const since = typeof o['changed-since'] === 'string' ? o['changed-since'] : null;
   const changes = since ? (io.changes ?? changedTasks)({ from: since, to: 'HEAD', banks: [...new Set(parts.map((p) => p.bank))] }) : null;
   if (changes) parts = narrow(parts, changes, round);
@@ -180,12 +240,18 @@ export function prep(o, io = {}) {
     mkdirSync(dir, { recursive: true });
     log.push(`${p.part}: ${execFileSync(process.execPath, [RENDER, '--bank', p.bank, '--out', dir, ...p.args], { cwd: ROOT }).toString().trim().replace(/\n/g, ' ')}`);
     const { batches, ids } = rendered(dir);
-    const a = agentsFor({ round, part: p.part, dir, batches, riders: p.riders });
+    const a = agentsFor({ round, part: p.part, dir, batches, riders: p.riders, panel: p.panel });
     agents.push(...a);
-    meta.push({ part: p.part, bank: p.bank, bank_size: loadBank(p.bank).tasks.length, dir, ...(p.slice ? { slice: true } : {}), ...(p.selection ? { selection: p.selection } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
+    meta.push({ part: p.part, bank: p.bank, bank_size: loadBank(p.bank).tasks.length, dir, ...(p.slice ? { slice: true } : {}), ...(p.selection ? { selection: p.selection } : {}), tasks: ids, batches: batches.length, panel: p.panel, riders: a.reduce((s, x) => s + answerFiles(x).length, 0), agents: a.length });
+  }
+  const check = checkRider({ round, panels: agents.filter((a) => a.kind === 'panel') });
+  if (check) {
+    agents.push(check);
+    const m = meta.find((x) => x.part === check.part);
+    m.riders += 1; m.agents += 1;
   }
   const avg = perAgent(jsonl(join(ROOT, 'metrics/round-cost.jsonl')));
-  const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, ...(changes ? { changed_since: { from: changes.from, to: changes.to, unseen: changes.unseen ?? [] } } : {}), parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
+  const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, ...(changes ? { changed_since: { from: changes.from, to: changes.to, unseen: changes.unseen ?? [] } } : {}), ...(check ? { check: { name: check.name, part: check.part, panel: check.panel } } : {}), parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
   writeFileSync(join(out, 'spawn.json'), `${JSON.stringify(spawn, null, 2)}\n`);
   return { spawn, log };
 }
@@ -257,25 +323,28 @@ export function report(o, io = {}) {
   let expertAnswers = [], expertMissing = [], expertBroken = [];
   for (const meta of spawn.parts) {
     const agents = spawn.agents.filter((a) => a.part === meta.part);
-    const joined = joinReplies(agents.map((a) => ({ rider: basename(a.answer, '.json'), text: readOr(a.answer) })));
+    const joined = joinReplies(agents.flatMap(answerFiles).map((f) => ({ rider: basename(f, '.json'), text: readOr(f) })));
     writeFileSync(join(meta.dir, 'all.json'), `${JSON.stringify(joined.answers, null, 2)}\n`);
     const key = meta.part === 'heldout' ? heldoutKey(meta.tasks) : null;
-    cost.push({ part: meta.part, agents: agents.length, ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}), ...(meta.selection ? { selection: meta.selection } : {}) });
+    cost.push({ part: meta.part, agents: agents.length, ...(meta.panel ? { panel: meta.panel } : {}), ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}), ...(meta.selection ? { selection: meta.selection } : {}) });
     if (meta.part === 'experts') { expertAnswers = joined.answers; expertMissing = joined.missing; expertBroken = joined.broken; continue; }
     // grade only tasks someone answered (as score.mjs does): a missing reply is a gap to rerun, not a rider's miss
     const answered = new Set(joined.answers.map((a) => a.id));
     const tasks = loadBank(meta.bank).tasks.filter((t) => meta.tasks.includes(t.id) && answered.has(t.id));
     const unanswered = meta.tasks.filter((id) => !answered.has(id));
-    blind.push({ part: meta.part, bank: meta.bank, ...(meta.bank_size ? { bank_size: meta.bank_size } : {}), slice: !!meta.slice, graded: gradePart(tasks, joined.answers), missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.length });
+    blind.push({ part: meta.part, bank: meta.bank, ...(meta.bank_size ? { bank_size: meta.bank_size } : {}), slice: !!meta.slice, graded: gradePart(tasks, joined.answers), answers: joined.answers, missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.flatMap(answerFiles).length });
   }
   const hard = hardTasks(blind.map((p) => ({ part: p.part, rows: p.graded.rows })));
   const expert = expertSev3(expertAnswers, hard);
   const ideas = ideasByTask([...blind.flatMap((p) => p.graded.rows.map((r) => ({ id: r.task, rider: `${p.part}/${r.rider}`, idea: r.idea }))), ...expertAnswers.map((a) => ({ ...a, rider: `experts/${a.rider}` }))]);
   const findings = io.findings ?? join(ROOT, 'metrics/findings.jsonl');
-  const drafts = draftFindings({ expert, hard, round: spawn.round, commit, at: date, firstId: nextFindingId(jsonl(findings)) });
-  writeFileSync(join(out, 'report.md'), reportMd({ round: spawn.round, commit, parts: blind, expert, expertMissing, ideas, drafts }));
+  const appFindings = draftFindings({ expert, hard, round: spawn.round, commit, at: date, firstId: nextFindingId(jsonl(findings)) });
+  const ind = independenceOf(spawn, blind);
+  const drafts = [...appFindings, ...processFindings({ flags: ind.flags, round: spawn.round, commit, at: date, firstId: nextFindingId([...jsonl(findings), ...appFindings]) })];
+  writeFileSync(join(out, 'report.md'), reportMd({ round: spawn.round, commit, parts: blind, expert, expertMissing, ideas, drafts, independence: ind }));
   writeFileSync(join(out, 'findings-draft.jsonl'), drafts.map((d) => JSON.stringify(d)).join('\n') + (drafts.length ? '\n' : ''));
   const lines = blind.map((p) => `${p.part}${p.slice ? ' (slice)' : ''}: ${reportHeadline(p)}`);
+  if (ind.panels.length || ind.check) lines.push(`independence: ${ind.flags.length} flag${ind.flags.length === 1 ? '' : 's'}${ind.check?.missing ? ' (separate rider reply missing)' : ''}${ind.flags.length ? `: ${ind.flags.join('; ')}` : ''}`);
   lines.push(`experts: ${expertAnswers.length} answers, ${expert.length} friction groups at severity 3+ (${expert.filter((g) => g.corroborated.length).length} corroborated)`);
   const gaps = [...blind.flatMap((p) => [...p.missing, ...p.broken.map((b) => b.rider)].map((m) => `${p.part}/${m}`)), ...[...expertMissing, ...expertBroken.map((b) => b.rider)].map((m) => `experts/${m}`)];
   if (gaps.length) lines.push(`missing or unreadable replies: ${gaps.join(', ')}`);
@@ -283,6 +352,25 @@ export function report(o, io = {}) {
   if (!o.log) { lines.push('Dry run: nothing logged (pass --log to append scores, fold rounds and, with --tokens, log cost)'); return lines; }
   if (gaps.length && !o.partial) throw new Error(`not logging a partial round (${gaps.join(', ')}); rerun those riders or pass --partial`);
   return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows, slice: p.slice, ...(p.bank_size ? { bank_size: p.bank_size } : {}) })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null }, io)];
+}
+
+/**
+ * The round's independence check from its graded blind parts: each panel's
+ * word overlap, and the separate rider against the panel it shares a batch
+ * with (riders are tagged by answer file: b<i>-p1-r<k> and b<i>-s1).
+ */
+export function independenceOf(spawn, blind) {
+  const tag = (f) => basename(f, '.json');
+  const panels = spawn.agents.filter((a) => a.kind === 'panel').map((a) => {
+    const tags = new Set(a.answers.map(tag));
+    const answers = blind.find((p) => p.part === a.part)?.answers ?? [];
+    return { name: a.name, part: a.part, overlap: wordOverlap(answers.filter((x) => tags.has(x.rider))) };
+  });
+  const sep = spawn.agents.find((a) => a.check);
+  const pa = sep && spawn.agents.find((a) => a.name === sep.panel);
+  const rows = (sep && blind.find((p) => p.part === sep.part)?.graded.rows) ?? [];
+  const check = sep && pa ? { name: sep.name, part: sep.part, panel: pa.name, panelRows: rows.filter((r) => pa.answers.map(tag).includes(r.rider)), sepRows: rows.filter((r) => r.rider === tag(sep.answer)) } : null;
+  return independence({ panels, check });
 }
 
 const reportHeadline = (p) => {
@@ -305,9 +393,10 @@ function main(argv) {
     for (const l of log) console.log(l);
     const by = spawn.parts.map((p) => `${p.part} ${p.agents}${p.selection ? ` (${selectionText(p.selection)})` : p.slice ? ' (slice)' : ''}`).join(', ');
     if (spawn.changed_since?.unseen.length) console.log(`Warning: ${spawn.changed_since.from}..${spawn.changed_since.to} changed site files the screen render can't show, so riders can't see them either: ${spawn.changed_since.unseen.join(', ')}`);
-    console.log(`${spawn.agents.length} rider agents (${by}); spawn list: ${join(spawn.out, 'spawn.json')}`);
+    const kinds = ['panel', 'separate'].map((k) => `${spawn.agents.filter((a) => a.kind === k).length} ${k}`).join(', ');
+    console.log(`${spawn.agents.length} rider agents (${by}; ${kinds}); spawn list: ${join(spawn.out, 'spawn.json')}`);
     console.log(spawn.estimate ? `Estimated cost: ${spawn.agents.length} agents x ~${fmt(spawn.estimate.tokens_per_agent)} tokens each (metrics/round-cost.jsonl average) = ~${fmt(spawn.estimate.tokens)} tokens` : 'Estimated cost: no measured rows in metrics/round-cost.jsonl yet');
-    console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt, then node tools/ux-eval/round.mjs report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
+    console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt (a panel entry writes every file in its answers), then node tools/ux-eval/round.mjs report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
     return;
   }
   if (cmd === 'report') { for (const l of report(f)) console.log(l); return; }

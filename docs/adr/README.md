@@ -65,3 +65,4 @@ What gets easier, what gets harder, what to watch.
 | [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | accepted |
 | [0027](0027-lab-exits.md) | Every lab experiment leaves by a door: graduate or retire, each with an exit test | accepted |
 | [0028](0028-retest-changed-screens.md) | Re-test only the task screens that changed, plus a drift sample | accepted |
+| [0029](0029-panel-riders-per-task-budget.md) | Ride a batch as a panel in one agent; budget rider start-load per task | accepted |

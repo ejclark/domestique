@@ -19,12 +19,12 @@ const TOOL = new URL('../../tools/ux-eval/round.mjs', import.meta.url).pathname;
 const REPO_CSV = new URL('../../docs/ux-scores.csv', import.meta.url).pathname;
 const replies = JSON.parse(readFileSync(join(FX, 'answers.json'), 'utf8'));
 
-/** Prep a fixture round into a fresh folder and drop in the synthetic replies. */
+/** Prep a fixture round (separate riders, --panel 0, the layout answers.json was written for) into a fresh folder. */
 function fixtureRound(round = 11) {
   const out = mkdtempSync(join(tmpdir(), 'round-'));
   const ledger = join(out, 'rounds.jsonl'); // the fixture held-out bank ran in full once, so an odd round may slice it
   writeFileSync(ledger, `${JSON.stringify({ round: 'd|c|blind|heldout-v9', bank: 'heldout-v9', bank_size: 6, slice: false })}\n`);
-  const log = execFileSync('node', [TOOL, 'prep', '--round', String(round), '--out', out, '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json'), '--rounds-file', ledger]).toString();
+  const log = execFileSync('node', [TOOL, 'prep', '--round', String(round), '--out', out, '--bank', join(FX, 'tuned.json'), '--heldout', join(FX, 'heldout.json'), '--rounds-file', ledger, '--panel', '0']).toString();
   return { out, log, spawn: JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8')) };
 }
 const dropReplies = (out) => { for (const [k, v] of Object.entries(replies)) if (k !== 'note') writeFileSync(join(out, `${k}.json`), typeof v === 'string' ? v : JSON.stringify(v)); };
@@ -112,7 +112,7 @@ test('heldoutKey and costFlags give the rounds.jsonl keys round-cost.mjs expects
 
 test('prep on the fixture banks: renders three parts and one spawn entry per rider', () => {
   const { out, log, spawn } = fixtureRound(11);
-  assert.match(log, /7 rider agents \(tuned 3, experts 1, heldout 3 \(slice\)\)/);
+  assert.match(log, /7 rider agents \(tuned 3, experts 1, heldout 3 \(slice\); 0 panel, 7 separate\)/);
   assert.match(log, /Estimated cost: 7 agents x ~[\d,]+ tokens each/);
   assert.deepEqual(spawn.parts.map((p) => [p.part, p.tasks.length, p.agents]), [['tuned', 2, 3], ['experts', 2, 1], ['heldout', 3, 3]]);
   assert.deepEqual(spawn.parts[2].tasks, ['hv9-set-02', 'hv9-start-01', 'hv9-start-03'], 'round 11 slice of the 6-task fixture bank');

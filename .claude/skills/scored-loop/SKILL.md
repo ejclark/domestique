@@ -17,9 +17,12 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
 - **Full round** (every 3 features, or before a real ride), scripted (F-67):
   `node tools/ux-eval/round.mjs prep --round R --out <dir> --heldout <bank>`
   (tuned, expert and held-out batches, slice on odd rounds, full set on even;
-  writes `spawn.json`) → spawn one blind-rider per entry, `prompt` verbatim →
+  tuned and held-out ride as one panel agent per batch, plus one separate
+  rider as the independence check, ADR 0029; writes `spawn.json`) → spawn
+  one blind-rider per entry, `prompt` verbatim →
   `round.mjs report --out <dir> --commit <sha>` (`report.md`, dry
-  `findings-draft.jsonl`) → review the drafts and append them yourself (the
+  `findings-draft.jsonl`; a flagged Independence check means rerun that
+  batch with `--panel 0`) → review the drafts and append them yourself (the
   tool never does) → `report ... --log --tokens T` (scores, rounds, cost).
   Log riders' good ideas with `tools/loop/spark.mjs --source rider|expert`;
   also `npm run audit` and `node tools/replay/run.mjs --all --md`. Details:

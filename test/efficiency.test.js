@@ -234,13 +234,15 @@ test('withRatchets: append-only ratchet rows set the budget in file order; unkno
 });
 
 test('context budget: always_loaded_bytes per role from context.mjs, checked like any max budget', () => {
-  const ctx = { builder: { bytes: 17831, parts: [] }, rider: { bytes: 45775, parts: [] }, reviewer: { bytes: 12191, parts: [] } };
+  const ctx = { builder: { bytes: 17831, parts: [] }, rider: { bytes: 45775, bytes_per_task: 4600, parts: [] }, reviewer: { bytes: 12191, parts: [] } };
   const v = compute({ ...fixture(), context: ctx }, { since: SINCE, now: NOW, budgets: budgets() }).values;
-  assert.deepEqual([v.always_loaded_bytes_builder, v.always_loaded_bytes_rider, v.always_loaded_bytes_reviewer], [17831, 45775, 12191]);
+  assert.deepEqual([v.always_loaded_bytes_builder, v.always_loaded_bytes_rider, v.always_loaded_bytes_reviewer, v.rider_bytes_per_task], [17831, 45775, 12191, 4600]);
   assert.equal(compute(fixture(), { since: SINCE, now: NOW, budgets: budgets() }).values.always_loaded_bytes_builder, null, 'no measurement, no value (never a zero)');
   const c = check({ always_loaded_bytes_builder: 19000 }, { metrics: { always_loaded_bytes_builder: { dir: 'max', budget: 18000, integer: true } } });
   assert.equal(c[0].ok, false);
   assert.ok(HINT.always_loaded_bytes_builder, 'a breach says where to cut');
   const real = JSON.parse(readFileSync(new URL('../metrics/budgets.json', import.meta.url), 'utf8')).metrics;
-  for (const r of ['builder', 'rider', 'reviewer']) assert.equal(real[`always_loaded_bytes_${r}`]?.dir, 'max', `budget for ${r}`);
+  for (const m of ['always_loaded_bytes_builder', 'rider_bytes_per_task', 'always_loaded_bytes_reviewer']) assert.equal(real[m]?.dir, 'max', `budget for ${m}`);
+  assert.equal(real.always_loaded_bytes_rider, undefined, 'the rider is budgeted per task, not per batch file (ADR 0029)');
+  assert.ok(HINT.rider_bytes_per_task, 'a rider breach says where to cut');
 });

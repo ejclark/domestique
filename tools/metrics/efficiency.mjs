@@ -269,7 +269,7 @@ export const HINT = {
   tokens_per_round: 'spawn fewer agents per round: bigger rider batches, held-out slices',
   tokens_per_agent: 'cut each rider brief and its fixed context',
   always_loaded_bytes_builder: 'node tools/metrics/context.mjs names the parts; trim the biggest (CLAUDE.md, the LESSONS Rules index, builder.md, brief.mjs)',
-  always_loaded_bytes_rider: 'node tools/metrics/context.mjs names the parts; the batch file dominates: hoist lines every task repeats into the batch head',
+  rider_bytes_per_task: 'node tools/metrics/context.mjs names the parts; per-task text dominates: hoist lines every task repeats into the batch head, trim blind-rider.md and the panel prompt',
   always_loaded_bytes_reviewer: 'node tools/metrics/context.mjs names the parts; trim lenses.md and the review skill',
   sparks_acted_ratio: 'act on the top ten sparks or let them expire; log fewer, better sparks',
   reopen_rate: 're-test each fix with the check that found it before calling it fixed',
@@ -355,7 +355,7 @@ export function summary(res, { prev = null, budgets = {}, filed = [], ratcheted 
   out.push(`  ship: ${v.deploys} deploys, push to live median ${v.push_to_live_median_s} s, p90 ${v.push_to_live_p90_s} s; gate ${v.gate_median_s} s, tests ${v.test_step_median_s ?? '-'} s, smoke ${v.smoke_step_median_s ?? '-'} s; red mains ${v.red_mains} (${v.red_minutes} min); auto-reverts ${v.auto_reverts} (+${v.auto_reverts_drill} drills)`);
   out.push(`  smoke: ${v.smoke_pass} pass, ${v.smoke_fail} fail (${v.smoke_fail_drill} drills, ${v.smoke_false_alarms} false alarms, ${v.smoke_real_catches} real catches)`);
   out.push(`  reviews: ${v.reviews} walked, ${v.review_raised} raised, ${v.review_became_finding} became findings; evals: ${v.eval_runs} runs, ${v.eval_cases} cases, ${v.eval_catches} real catches (${v.eval_pending} pending)`);
-  if (v.always_loaded_bytes_builder != null) out.push(`  context at start: builder ${v.always_loaded_bytes_builder} B, rider ${v.always_loaded_bytes_rider} B, reviewer ${v.always_loaded_bytes_reviewer} B (tools/metrics/context.mjs)`);
+  if (v.always_loaded_bytes_builder != null) out.push(`  context at start: builder ${v.always_loaded_bytes_builder} B, rider ${v.always_loaded_bytes_rider} B (${v.rider_bytes_per_task ?? '-'} B per task), reviewer ${v.always_loaded_bytes_reviewer} B (tools/metrics/context.mjs)`);
   out.push(`  sparks: ${v.sparks_logged} logged, ${v.sparks_acted} acted on, ${v.sparks_expired} expired; fixes reopened ${v.fixes_reopened} of ${v.fixes}; last round ${v.agents_per_round ?? '-'} agents, ${v.tokens_per_round ?? '-'} tokens (${v.tokens_per_agent ?? '-'} per agent)`);
   for (const c of res.checks.filter((c) => c.ok === false)) out.push(`  ✗ ${c.metric} ${c.value} (budget ${c.dir === 'max' ? '≤' : '≥'} ${c.budget})`);
   const zero = res.layers.filter((l) => l.zero);

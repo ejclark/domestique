@@ -113,8 +113,13 @@ session spends two commands, not ~25 hand steps:
    renders tuned (`--batch 15 --bank-personas --ask`), experts (`--mode
    expert --ask --batch 15`, mixed personas) and held-out into
    `<dir>/tuned|experts|heldout`, and writes `<dir>/spawn.json`: one entry
-   per rider agent (3 per tuned and held-out batch, 1 per expert batch) with
-   its batch, its answer path and the exact one-file rider prompt. It prints
+   per agent, marked `kind: panel|separate` (ADR 0029). Each tuned and
+   held-out batch gets one **panel** agent that answers it as `--panel N`
+   riders in turn (default 3: one skims, one reads every word, one is
+   impatient) and writes one file each; experts get one separate agent per
+   batch; and one **separate** rider (the one-file prompt, `check: true`)
+   rides a panel batch rotated by round number as the independence check.
+   Agents = batches + 1 (`--panel 0` brings back separate riders). It prints
    the agent count and a cost estimate from `metrics/round-cost.jsonl`.
    Held-out: odd rounds run the **slice** (5 tasks spread across areas;
    `slice.mjs`), even rounds the **full set**: with 3 slices and slices
@@ -136,10 +141,11 @@ session spends two commands, not ~25 hand steps:
 2. **Spawn**: the session holding the Agent tool spawns one fresh
    blind-rider per `spawn.json` entry, passing `prompt` verbatim (no repo
    access, no memory of the keys; whoever wrote or read the keys can't be a
-   rider). Each writes its JSON array to its `answer` path.
+   rider). Each writes its JSON array to its `answer` path; a panel writes
+   one per rider to its `answers` paths.
 3. **Report**: `node tools/ux-eval/round.mjs report --out <dir> --commit <sha>`
-   joins each part's replies into `all.json`, grades them with `score.mjs`
-   (dry), and writes `<dir>/report.md` (success with 95% CI and ease per
+   joins each part's replies into `all.json` (each panel rider counts as a
+   rider), grades them with `score.mjs` (dry), and writes `<dir>/report.md` (success with 95% CI and ease per
    bank, per-task ease lowest first, misses with the failing must group and
    the answer quoted, expert severity 3+ with corroboration: the same task
    was hard for blind riders, ease 4 or under or a fail; riders' ideas by
@@ -148,6 +154,11 @@ session spends two commands, not ~25 hand steps:
    or severity 4 opens it; only blind fails count as riders, and blind
    riders finding an expert's task hard is noted as `corroboration` but
    leaves it a candidate until a second rider or a reviewer confirms).
+   Its **Independence check** gives each panel's answer word overlap (over
+   0.7 flags clone thinking) and the separate rider's success and ease
+   against its panel's (a gap over 15 points or 1.0 ease flags); each flag
+   is a candidate process row in the draft. A flagged batch reruns with
+   `--panel 0` before its scores are trusted.
 4. **Review the draft**: read the misses (the keys are lenient), merge rows
    that repeat an existing finding, fill `where`, `stream` and blind rows'
    severity, drop `draft`. The tool never appends findings.
@@ -158,6 +169,11 @@ session spends two commands, not ~25 hand steps:
    round-cost rows. It refuses a partial round (`--partial` to override)
    and a round already logged at that date and commit. Expert answers feed
    friction only, never scores. Then fix, and rerun the same tasks.
+
+A rider's start-load budget is bytes per task (`rider_bytes_per_task` in
+`metrics/budgets.json`, ADR 0029): the largest tuned batch's bytes over its
+tasks, plus `blind-rider.md` and the panel prompt once
+(`node tools/metrics/context.mjs`).
 
 Limits: prompts are text, so colour, size and motion aren't tested here
 (the page audit and live checks cover those); the regex keys are lenient by
