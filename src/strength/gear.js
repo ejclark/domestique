@@ -13,7 +13,7 @@
  */
 import { PIC, FULL_H, CAP_LINES, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
 import { FLOOR } from './figure.js';
-import { dumbbellCard, benchCard, legCard, positionsCard, ezCard, bandsCard, DB, BENCH, LEGS, EZB, BAND } from './gear-draw.js';
+import { dumbbellCard, lightCard, benchCard, legCard, positionsCard, ezCard, bandsCard, DB, BENCH, LEGS, EZB, BAND } from './gear-draw.js';
 
 const LINE = 13;
 const CAP_SIZE = 11;
@@ -32,7 +32,14 @@ export const GEAR = [
       { word: 'plates', at: [48, 90], to: DB.plates },
       { word: 'cradle', at: [118, 160], to: DB.cradle },
     ],
-    lines: ['Dial: turn both while it sits in its cradle, then lift it straight up.', 'Shake-test: plates must not move.'],
+    // r7: never drop one, with the reason, so it isn't read as banning the Stuck? bailout
+    lines: ['Dials: set both in the cradle, lift straight up.', 'Shake-test: no plate moves.', 'Never drop one: it breaks the dials.'],
+  },
+  {
+    // r7: the light lifts name "the fixed 5 lb dumbbells"; a card shows which ones those are
+    id: 'light-dumbbells', title: 'Fixed dumbbells', kit: 'the fixed 3, 5 and 8 lb dumbbells', draw: lightCard,
+    parts: [],
+    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair the start line names.'],
   },
   {
     id: 'bench', floor: true, title: 'Bench notches', kit: 'the bench (back pad and seat)', draw: benchCard,
@@ -50,7 +57,7 @@ export const GEAR = [
       { word: 'roller', at: [150, 146], to: LEGS.roller },
       { word: 'handle', at: [44, 56], to: LEGS.handle },
     ],
-    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Roller: just above ankles.'],
+    lines: ['Pegs: a plate on each, clips on.', 'Pivot: knee lines up here.', 'Roller: just above ankles or heels.'],
   },
   {
     id: 'leg-positions', title: 'Extension or curl', kit: 'the leg attachment, its two ways', draw: positionsCard,

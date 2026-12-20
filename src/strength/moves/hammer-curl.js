@@ -3,22 +3,22 @@
  * side-on: the dumbbell shows whole, its handle front to back at the
  * bottom and upright from forearm-level to the top (figure-arms.js
  * hammerDb), so it never reads as a palms-up curl. Set up is two steps:
- * lift the dumbbells off the end of the bench with the knees bent and the
- * back flat (figure-arms.js dbPickPose),
- * then stand tall (fix list r4 Global 4); the rep starts at the bottom,
+ * out of the cradles and onto the floor beside your feet, then squat down,
+ * back flat, to pick them up (fix list r7; figure-g4.js) and stand tall;
+ * the rep starts at the bottom,
  * arms straight, and stops with the forearms nearly upright, the elbows at
  * the sides (r4: the words now say what the top drawing shows); the Finish
  * card sets them down the same way. Move file format:
  * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
  * coaching cues, not trial results (no source in sources.js covers form).
  */
-import { bench } from '../figure.js';
-import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbPickPose, dbFlat, PICK_BENCH } from '../figure-arms.js';
+import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbFlat } from '../figure-arms.js';
+import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }));
 const top = standSide(curlHand(-64, { upperDeg: 0 })); // upper arm upright, forearm nearly upright: plainly not the Don't card's drift
-const pick = dbPickPose();
-const onBench = (card) => card === 'setup' || card === 'finish';
+const pick = dbFloorPick(); // r7: off the floor, squatting, as its own step
+const onFloor = (card) => card === 'setup' || card === 'finish';
 const lime = (j) => biceps(j);
 
 export default {
@@ -27,24 +27,36 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells on the end of the bench. Stand close so your back stays flat, bend your knees, grab them palms in, stand tall.',
+  setup: 'SelectTech pair: squat down to pick them up, stand tall. Knees bent, back flat; palms in.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides, palms still facing each other',
   up: 'curl both arms together until your forearms are nearly upright, palms in. Elbows at your sides.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells back on the bench pad. Never drop them.',
+  finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
   mistake: { fault: 'Elbows drift forward', fix: 'elbows stay by your ribs', parts: ['elbow'] },
   tooHeavy: 'your elbows drift or your body swings. Go 2.5 lb lighter: back in their cradles, turn the dials.',
   supports: [],
   sources: [],
-  kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
-  hold: (j, card) => (onBench(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: hammerDb(j), far: hammerDb(j, 'far') }),
+  kit: () => [],
+  hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: hammerDb(j), far: hammerDb(j, 'far') }),
   cards: {
     setup: {
-      // two steps (r4): lift them off the bench end knees bent, back flat; then stand tall
+      // r7: where they come from first (out of the cradles, beside your feet), then the floor pick-up as its own step
       frames: [
-        { pose: pick, say: 'Knees bent, back flat' },
-        { pose: bottom, say: 'Stand tall, palms in' },
+        {
+          pose: bottom,
+          say: 'Out of the cradles, set them beside your feet',
+          hold: () => ({ near: [], far: [] }),
+          kit: () => [...cradlesToFeet(), ...floorDbs()],
+        },
+        {
+          pose: pick,
+          say: 'Squat down to pick them up, stand tall',
+          cues: [
+            { word: 'Back flat', part: 'back', at: [112, 50] },
+            { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
+          ],
+        },
       ],
     },
     start: {
@@ -83,9 +95,9 @@ export default {
       title: 'Set them down',
       pose: pick,
       cues: [
-        { word: 'Back flat', part: 'back', at: [6, 84] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 150] },
-        { word: 'Dumbbells\non the pad', part: 'hands', at: [140, 92] }, // r5: "Back on the pad" read as your back
+        { word: 'Back flat', part: 'back', at: [112, 50] },
+        { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
+        { word: 'Beside\nyour feet', part: 'hands', at: [138, 140] }, // r7: on the floor, where they were picked up
       ],
     },
     mistake: {

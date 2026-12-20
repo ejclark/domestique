@@ -99,6 +99,32 @@ export function dumbbellCard() {
   return P;
 }
 
+// ---- 1b the fixed light dumbbells -------------------------------------------
+
+/** One fixed dumbbell from the side: a handle and two six-sided heads, k = its size. */
+function fixedDb(cx, cy, k) {
+  const half = 16;
+  const hw = 6 * k;
+  const hh = 11 * k;
+  const head = (x) => [
+    { k: 'poly', pts: [[x - hw, cy - hh + 3], [x - hw + 3, cy - hh], [x + hw - 3, cy - hh], [x + hw, cy - hh + 3], [x + hw, cy + hh - 3], [x + hw - 3, cy + hh], [x - hw + 3, cy + hh], [x - hw, cy + hh - 3]], c: 'panel', stroke: 'kit', sw: KIT_W },
+    { k: 'line', pts: [[x - hw + 2, cy], [x + hw - 2, cy]], w: 1, c: 'far' },
+  ];
+  return [{ k: 'cap', a: [cx - half, cy], b: [cx + half, cy], w: 5, c: 'kit' }, ...head(cx - half - hw), ...head(cx + half + hw)];
+}
+
+/** The three fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
+const LIGHTS = [[3, 0.8, 62], [5, 1, 106], [8, 1.25, 158]];
+
+export function lightCard() {
+  const P = [];
+  for (const [lb, k, y] of LIGHTS) {
+    P.push(...fixedDb(84, y, k));
+    P.push(txt([134, y + 5], `${lb} lb`, { size: 15, c: 'cyan', anchor: 'start' }));
+  }
+  return P;
+}
+
 // ---- 2 the bench: back pad and seat notches ----------------------------------
 
 export const BACK_NOTCHES = [0, 15, 30, 45, 60, 75, 85];
@@ -180,7 +206,8 @@ export function positionsCard() {
   }
   const words = (x, y, lines) => lines.map((s, i) => txt([x, y + i * 12], s, { size: 10, c: 'text', anchor: 'start' }));
   P.push(...words(14, 66, ['back pad up,', 'roller on the', 'front of your', 'shins']));
-  P.push(...words(114, 134, ['pads flat,', 'roller on the', 'backs of your', 'heels']));
+  // r7: the curl's roller sits just above the heels (on the lower calf), as the leg curl's cards say
+  P.push(...words(114, 134, ['pads flat,', 'roller just', 'above your', 'heels']));
   return P;
 }
 

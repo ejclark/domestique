@@ -152,11 +152,11 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   $('gear-row').click();
   assert.equal($('gear').hidden, false);
   assert.equal($('pick').hidden, true);
-  assert.deepEqual($('gear-cards').children.map((c) => c.dataset.gear), ['dumbbells', 'bench', 'leg-attachment', 'leg-positions', 'ez-bar', 'bands']);
+  assert.deepEqual($('gear-cards').children.map((c) => c.dataset.gear), ['dumbbells', 'light-dumbbells', 'bench', 'leg-attachment', 'leg-positions', 'ez-bar', 'bands']);
   assert.ok($('gear-cards').children.every((c) => c.className === 'st-tech-card' && /<svg class="st-fig" viewBox="0 0 200 275"/.test(c.innerHTML)), 'the technique sheet\'s card and size');
-  assert.equal($('gear-steps').childElementCount, 6);
-  assert.match(text('gear-steps'), /Adjustable dumbbells Named: dial \(one on each end\), plates, cradle\. Dial: turn both while it sits in its cradle/);
-  assert.match(text('gear-meta'), /6 cards/);
+  assert.equal($('gear-steps').childElementCount, 7);
+  assert.match(text('gear-steps'), /Adjustable dumbbells Named: dial \(one on each end\), plates, cradle\. Dials: set both in the cradle/);
+  assert.match(text('gear-meta'), /7 cards/);
   assert.equal(JSON.parse(storage.get(KEY)).gearSeen, true, 'seen once is remembered on this phone');
   $('gear-close').click();
   assert.equal($('gear').hidden, true);

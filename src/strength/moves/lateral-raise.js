@@ -1,9 +1,10 @@
 /**
  * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
  * the arms move out to the sides, which a side view can't show). Set up is
- * two steps: lift the light fixed dumbbells off the end of the bench, knees
- * bent and back flat (side view, figure-arms.js dbPickPose), then stand tall
- * with soft knees (front view); the Finish card sets them back the same way
+ * two steps: squat down to the fixed 5 lb dumbbells on the floor beside
+ * your feet, knees bent and back flat (side view, figure-g4.js; fix list
+ * r7), then stand tall with soft knees (front view); the Finish card sets
+ * them back the same way
  * (fix list r4: a way in and a way out, drawn). The rep starts at the
  * bottom, dumbbells at the sides of the thighs (no weight number in the
  * words: the start line under the Set up picture owns it). The arms rise a
@@ -14,8 +15,9 @@
  * Cues are standard coaching cues, not trial results (no source in
  * sources.js covers form).
  */
-import { leg, arm, bench, dumbbell } from '../figure.js';
-import { dbEnd, planeInset, shrug, dbPickPose, PICK_BENCH } from '../figure-arms.js';
+import { leg, arm, dumbbell } from '../figure.js';
+import { dbEnd, planeInset, shrug } from '../figure-arms.js';
+import { dbFloorPick } from '../figure-g4.js';
 
 const legs = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
 // bend 0 (figure-views.js): the arm drawn straight from shoulder to hand, shortened as it points a
@@ -30,7 +32,7 @@ const R = 53; // a touch short of the full 55: elbows soft
 const at = (deg) => [115 + R * Math.sin((deg * Math.PI) / 180), 52 + R * Math.cos((deg * Math.PI) / 180)];
 const sides = both(at(10), 0); // dumbbells at the sides of the thighs; a slight elbow bend doesn't show from the front
 const top = both(at(80)); // elbows at shoulder height, the hands a little below them (r4)
-const pick = dbPickPose();
+const pick = dbFloorPick(); // r7: off the floor beside your feet, squatting, as its own step
 const F = 'front';
 // light fixed dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
 // The front plate is nearer you than the fist that holds the handle, so the full cards draw it again
@@ -44,27 +46,34 @@ export default {
   starts: 'bottom',
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  setup: 'Light fixed dumbbells on the end of the bench. Stand close, bend your knees, back flat, lift them off, stand tall, knees soft.',
+  // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step
+  setup: 'They sit on the floor beside your feet. Stand tall, knees soft, the dumbbells at the sides of your thighs.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
   down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, step to the bench end, bend your knees, back flat, and set the dumbbells on the pad. Never drop them.',
+  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells on the floor beside your feet.',
   // r5: the fix is the body cue; the Too heavy line names the lighter pair from the 5 lb first-session start
   mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop at shoulder height', parts: ['shoulder'] },
-  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the 3 lb dumbbells.',
+  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the fixed 3 lb dumbbells.',
   supports: [],
   sources: [],
-  // the bench only where the side-view pick-up and set-down are drawn
-  kit: (j, card) => ((card === 'setup' || card === 'finish') && j.view !== 'front' ? bench(PICK_BENCH) : []),
+  kit: () => [],
   hold: (j) => (j.view === 'front'
     ? { near: [...small(j.near.wrist), ...small(j.far.wrist)], far: [] }
     : { near: dumbbell(j.near.wrist, { scale: 0.7 }), far: dumbbell(j.far.wrist, { scale: 0.7, faint: true }) }),
   cards: {
     setup: {
       view: F,
-      // two steps (r4): off the bench end knees bent, back flat (side); then stand tall (front)
+      // two steps: squat down to the floor, knees bent, back flat (side); then stand tall (front)
       frames: [
-        { pose: pick, say: 'Knees bent, back flat' },
+        {
+          pose: pick,
+          say: 'Squat down, back flat, pick up the fixed 5 lb dumbbells',
+          cues: [
+            { word: 'Back flat', part: 'back', at: [112, 50] },
+            { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
+          ],
+        },
         { view: F, pose: sides, say: 'Stand tall, knees soft', extra: plates }, // full size: the plates over the hands, as on Start
       ],
     },
@@ -106,9 +115,9 @@ export default {
       title: 'Set them down',
       pose: pick,
       cues: [
-        { word: 'Back flat', part: 'back', at: [6, 84] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 150] },
-        { word: 'Dumbbells\non the pad', part: 'hands', at: [140, 92] }, // r5: "Back on the pad" read as your back
+        { word: 'Back flat', part: 'back', at: [112, 50] },
+        { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
+        { word: 'Beside\nyour feet', part: 'hands', at: [138, 140] }, // r7: on the floor, where they were picked up
       ],
     },
     mistake: {

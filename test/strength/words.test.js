@@ -81,9 +81,9 @@ test('wrap-up line', () => {
 test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {
   const { startText } = await import('../../src/strength/words.js');
   const { startLine } = await import('../../src/strength/card.js');
-  assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: 30 lb total (20 lb bar + 5 each side)', 'beginners read "30 lb on the EZ bar" as plates only');
-  assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: 20 lb total (empty 20 lb bar)');
-  assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: 85 lb total (20 lb bar + 25+5+2.5 each side)');
+  assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: about 30 lb total (20 lb bar + 5 each side)', 'beginners read "30 lb on the EZ bar" as plates only');
+  assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: about 20 lb total (empty 20 lb bar)');
+  assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: about 85 lb total (20 lb bar + 25+5+2.5 each side)');
   assert.equal(startText({ load: 'plates', weight: 10 }), 'Start: 5 lb on each peg');
   assert.equal(startText({ load: 'plates', weight: 0 }), 'Start: 0 lb of plates');
   assert.equal(startText({ load: 'each', weight: 15 }), 'Start: 15 lb each hand');
@@ -94,7 +94,7 @@ test('P-197: picture start lines spell out the EZ-bar total and the plates on ea
 
 test('P-197: a saved kit without a plates list still gets plate words', async () => {
   const { startText } = await import('../../src/strength/words.js');
-  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: 30 lb total (20 lb bar + 5 each side)');
+  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: about 30 lb total (20 lb bar + 5 each side)');
   assert.equal(startText({ load: 'plates', weight: 10 }, {}), 'Start: 5 lb on each peg');
 });
 

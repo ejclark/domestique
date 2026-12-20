@@ -22,7 +22,7 @@ const movesDir = new URL('../../src/strength/moves/', import.meta.url);
 const moveWords = readdirSync(movesDir).map((f) => readFileSync(new URL(f, movesDir), 'utf8')).join('\n');
 
 test('one card a kit piece, in the order a beginner meets it, ids unique', () => {
-  assert.deepEqual(GEAR.map((g) => g.id), ['dumbbells', 'bench', 'leg-attachment', 'leg-positions', 'ez-bar', 'bands']);
+  assert.deepEqual(GEAR.map((g) => g.id), ['dumbbells', 'light-dumbbells', 'bench', 'leg-attachment', 'leg-positions', 'ez-bar', 'bands']);
   assert.equal(gearFor('bench').title, 'Bench notches');
   assert.equal(gearFor('nope'), null);
 });
@@ -42,6 +42,10 @@ test('every gear word the lift cards assume is named on a gear card, and the lif
   // the two positions of the leg attachment, each with where the roller goes
   assert.match(named(gearFor('leg-positions')), /sit for extensions, face down for curls/);
   assert.match(all, /knee/);
+  // r7 (coach: B4 vs the gear card): the curl's roller is just above the heels, never "backs of your heels"
+  const pos = gearScene(gearFor('leg-positions')).filter((p) => p.k === 'text').map((p) => p.s).join(' ');
+  assert.match(pos, /roller just above your heels/);
+  assert.doesNotMatch(`${pos} ${all}`, /backs of your heels/);
 });
 
 test('the bench card draws every notch with its angle, flat and all the way up, as the lift cards count them', () => {
@@ -100,12 +104,19 @@ test('every word stays inside the card: labels in the picture, clear of the titl
 
 test('the dumbbell card says how the dial works and the shake-test; the leg attachment names pegs, roller and pivot with what each is for', () => {
   const db = gearFor('dumbbells');
-  assert.match(db.lines[0], /^Dial: turn .* in its cradle, then lift it straight up\.$/);
-  assert.match(db.lines[1], /^Shake-test: plates must not move\.$/);
+  assert.match(db.lines[0], /^Dials: set both in the cradle, lift straight up\.$/);
+  assert.match(db.lines[1], /^Shake-test: no plate moves\.$/);
+  // r7: never drop one, with the reason (so it isn't read as banning the Stuck? bailout)
+  assert.match(db.lines[2], /^Never drop one: it breaks the dials\.$/);
+  // r7: the fixed light dumbbells the light lifts name, each weight on the picture
+  const light = gearFor('light-dumbbells');
+  assert.match(light.lines.join(' '), /3, 5 and 8 lb, for the lightest lifts/);
+  const lt = gearScene(light).filter((p) => p.k === 'text').map((p) => p.s);
+  for (const w of ['3 lb', '5 lb', '8 lb']) assert.ok(lt.includes(w), w);
   assert.deepEqual(db.parts.map((p) => p.word.split(/[,:\n]/)[0]), ['dial', 'plates', 'cradle']);
   const leg = gearFor('leg-attachment');
   assert.deepEqual(leg.parts.map((p) => p.word.split(/[:\n]/)[0]), ['pegs', 'pivot', 'roller', 'handle']);
-  assert.match(leg.lines.join(' '), /Pegs: a plate on each, clips on\. Pivot: knee lines up here\. Roller: just above ankles\./);
+  assert.match(leg.lines.join(' '), /Pegs: a plate on each, clips on\. Pivot: knee lines up here\. Roller: just above ankles or heels\./);
   const ez = gearFor('ez-bar');
   assert.match(ez.lines[0], /^Outer bends: the wider grip/);
   assert.match(gearDescribe(ez), /Named: outer bends, inner bends, plates, clip/);
@@ -118,9 +129,9 @@ test('the sheet in words (blind lifters see this): every card, then each card\'s
   assert.equal(vm.cards[0], '1 Adjustable dumbbells');
   const t = toText(vm);
   assert.match(t, /^# Your gear \[Close\]$/m);
-  assert.match(t, /^Pictures, left to right: 1 Adjustable dumbbells · 2 Bench notches · 3 Leg attachment · 4 Extension or curl · 5 EZ bar · 6 Bands$/m);
-  assert.match(t, /^1\. Adjustable dumbbells: Named: dial \(one on each end\), plates, cradle\. Dial: /m);
-  assert.match(t, /^3\. Leg attachment: Named: pegs \(plates go here\), pivot, roller, handle\./m);
+  assert.match(t, /^Pictures, left to right: 1 Adjustable dumbbells · 2 Fixed dumbbells · 3 Bench notches · 4 Leg attachment · 5 Extension or curl · 6 EZ bar · 7 Bands$/m);
+  assert.match(t, /^1\. Adjustable dumbbells: Named: dial \(one on each end\), plates, cradle\. Dials: /m);
+  assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, roller, handle\./m);
   assert.match(t, /\[Big button\] Back to the workout$/);
   assert.equal(GEAR_ROW, 'New to this gear? 30-second look');
   assert.match(GEAR_LATER, /^Your gear/);

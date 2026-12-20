@@ -23,7 +23,8 @@ export function weightText(step) {
  * (bands by name, in plain words), "Start: bodyweight".
  */
 export function startText(step, kit = DEFAULT_KIT) {
-  if (step.load === 'ez') return `Start: ${step.weight} lb total (${barPlates(step.weight, kit)})`;
+  // r7: the bar's weight is an estimate until weighed, so the total is "about"
+  if (step.load === 'ez') return `Start: about ${step.weight} lb total (${barPlates(step.weight, kit)})`;
   if (step.load === 'plates') {
     const used = step.weight ? perSide(step.weight / 2, kit.plates ?? PLATES) : [];
     return used?.length ? `Start: ${used.join(' + ')} lb on each peg` : `Start: ${weightText(step)}`;
