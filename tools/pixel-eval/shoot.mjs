@@ -19,8 +19,10 @@
  * localStorage (profile, mode, workout, theme, view, two known sensors),
  * fakes Web Bluetooth and speech, and runs the page on virtual time; the
  * ride is a replay rider (same persona and seed as the text screens) feeding
- * the real sensor path from Start to the task's second. Live-ride tasks only
- * for now; other screens are listed in the manifest as skipped.
+ * the real sensor path from Start to the task's second. Live-ride tasks, the
+ * start screen (each sensor live or paired but quiet) and the strap-only
+ * after-ride summary (P-338); other screens are listed in the manifest as
+ * skipped. Reduced motion is on, so no shot lands mid-animation (lesson 87).
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -45,6 +47,14 @@ export const EPOCH = Date.UTC(2026, 11, 18, 23, 0);
 export const TZ = 'America/Chicago';
 /** Live state options the harness can't reach yet (a sensor going silent, a linked partner). */
 const UNSUPPORTED = ['drop', 'partner'];
+/** Start-screen sensor states the harness reaches: reading, or paired but silent (P-338). */
+export const START_STATES = ['live', 'quiet'];
+/**
+ * After-ride summaries the harness can ride (P-338): a strap-only hour, the pedals paired but silent, coached
+ * by heart rate, stopped and the summary scrolled into view. A replay rider, so its numbers are close to the
+ * text screens' made-up ride (sample-rides.js strapOnlyRide), not equal: grade by the key's meaning.
+ */
+export const SUMMARY_RIDES = { strap: { plan: 'steady', mode: 'hr', persona: 'steady', at: 3600, quiet: ['power'] } };
 
 /**
  * Pick the tasks to shoot and say why any are left out.
@@ -59,7 +69,14 @@ export function selectTasks(bank, ids = STARTER_IDS) {
     const t = bank.tasks.find((x) => x.id === id);
     const extra = UNSUPPORTED.filter((k) => t?.state?.[k]);
     if (!t) skipped.push({ id, why: 'not in the bank' });
-    else if (t.screen !== 'live') skipped.push({ id, why: `screen "${t.screen}" not built yet (live only)` });
+    else if (t.screen === 'start') {
+      const off = ['hr', 'power'].filter((k) => !START_STATES.includes(t.state?.[k]));
+      if (off.length) skipped.push({ id, why: `start state ${off.map((k) => `${k} "${t.state?.[k]}"`).join(', ')} not built yet (live or quiet only)` });
+      else tasks.push(t);
+    } else if (t.screen === 'summary') {
+      if (SUMMARY_RIDES[t.state?.ride]) tasks.push(t);
+      else skipped.push({ id, why: `summary ride "${t.state?.ride}" not built yet (strap only)` });
+    } else if (t.screen !== 'live') skipped.push({ id, why: `screen "${t.screen}" not built yet (live, start, summary)` });
     else if (!Number.isFinite(t.state?.at)) skipped.push({ id, why: 'no ride second (state.at)' });
     else if (extra.length) skipped.push({ id, why: `state option ${extra.join(', ')} not built yet` });
     else tasks.push(t);
@@ -78,6 +95,18 @@ export function liveState(state) {
 
 /** One key per distinct state, so two tasks on the same screen share one ride. @param {object} state */
 export const stateKey = (state) => JSON.stringify(liveState(state));
+
+/**
+ * A task's state as the harness drives it: the live state with its defaults; on the start screen the
+ * two sensors' states over the new rider's numbers; after a ride, the ride its summary comes from.
+ * @param {{screen: string, state: object}} task
+ */
+export function screenState(task) {
+  const st = task.state ?? {};
+  if (task.screen === 'start') return { plan: 'vo2', mode: 'power', profile: st.profile ?? 'new', hr: st.hr, power: st.power };
+  if (task.screen === 'summary') return { ...SUMMARY_RIDES[st.ride], profile: st.profile ?? 'owner', ride: st.ride };
+  return liveState(st);
+}
 
 /**
  * localStorage seeds that put the app in this state before it boots.
@@ -118,8 +147,9 @@ export function shotPlan(tasks, themes = THEMES) {
   const out = new Map();
   for (const t of tasks) {
     for (const theme of themes) {
-      const key = `${stateKey(t.state)}|${theme}`;
-      if (!out.has(key)) out.set(key, { key, theme, state: liveState(t.state), files: [], tasks: [] });
+      const screen = t.screen ?? 'live';
+      const key = `${screen}|${JSON.stringify(screenState({ ...t, screen }))}|${theme}`;
+      if (!out.has(key)) out.set(key, { key, screen, theme, state: screenState({ ...t, screen }), files: [], tasks: [] });
       const shot = out.get(key);
       shot.tasks.push(t.id);
       shot.files.push(`${t.id}-${theme}.png`);
@@ -275,7 +305,7 @@ async function shoot(cdp, base, shot, out) {
       if (i > 100) throw new Error('the app did not boot in 20 s');
       await new Promise((r) => setTimeout(r, 200));
     }
-    const rode = await evaluate(`window.__px.ride(${JSON.stringify(rideSpec(shot.state))})`);
+    const rode = await drive(evaluate, shot);
     await new Promise((r) => setTimeout(r, 300)); // paint
     const text = await evaluate('document.body.innerText');
     const inView = await evaluate(IN_VIEW);
@@ -289,6 +319,30 @@ async function shoot(cdp, base, shot, out) {
   } finally {
     await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   }
+}
+
+/** Hold Stop for 1.3 s on the virtual clock, as a rider would, then bring the summary into view. */
+const STOP_AND_SHOW = `(async () => { const b = document.getElementById('start');
+  b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await window.__px.advance(1300, 50);
+  b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await window.__px.advance(1500, 50);
+  document.getElementById('summary')?.scrollIntoView({ behavior: 'instant', block: 'start' }); await window.__px.advance(300, 16);
+  return { clock: document.getElementById('clock')?.textContent ?? null, heard: [] }; })()`;
+
+/**
+ * Put the booted page into the shot's state: ride to the second (live), feed the preflight (start), or
+ * ride the summary's ride and stop (summary). Resolves {clock, heard}.
+ */
+async function drive(evaluate, shot) {
+  if (shot.screen === 'start') {
+    const live = ['hr', 'power'].filter((k) => shot.state[k] === 'live');
+    await evaluate(`window.__px.sensors(${JSON.stringify({ live, secs: 9 })})`);
+    return { clock: null, heard: [] };
+  }
+  if (shot.screen === 'summary') {
+    await evaluate(`window.__px.ride(${JSON.stringify({ ...rideSpec(shot.state), quiet: shot.state.quiet })})`);
+    return evaluate(STOP_AND_SHOW);
+  }
+  return evaluate(`window.__px.ride(${JSON.stringify(rideSpec(shot.state))})`);
 }
 
 /** Run `fn` over `items`, `n` at a time. */

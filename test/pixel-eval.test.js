@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { loadBank } from '../tools/ux-eval/bank.mjs';
-import { STARTER_IDS, selectTasks, liveState, seedStorage, rideSpec, shotPlan, manifest, evidenceOn, stateKey } from '../tools/pixel-eval/shoot.mjs';
+import { STARTER_IDS, selectTasks, liveState, seedStorage, rideSpec, shotPlan, manifest, evidenceOn, stateKey, screenState, SUMMARY_RIDES } from '../tools/pixel-eval/shoot.mjs';
 import { install, harnessSource } from '../tools/pixel-eval/harness.mjs';
 import { promptFor, promptsFor, HEAD } from '../tools/pixel-eval/prompts.mjs';
 import { parseHeartRate, parseCyclingPower } from '../src/ble-parse.js';
@@ -38,11 +38,11 @@ test('the starter five are live tasks the harness can reach, nothing skipped', (
 });
 
 test('screens not built yet, unknown ids and unsupported options are skipped with a reason', () => {
-  const summary = bank.tasks.find((t) => t.screen === 'summary');
+  const summary = bank.tasks.find((t) => t.screen === 'summary' && !SUMMARY_RIDES[t.state?.ride]);
   const dropped = bank.tasks.find((t) => t.screen === 'live' && t.state?.drop);
   const { tasks, skipped } = selectTasks(bank, [summary.id, 'nope-99', ...(dropped ? [dropped.id] : [])]);
   assert.equal(tasks.length, 0);
-  assert.match(skipped[0].why, /summary.*not built/);
+  assert.match(skipped[0].why, /summary ride .* not built/);
   assert.match(skipped[1].why, /not in the bank/);
   if (dropped) assert.match(skipped[2].why, /drop/);
 });
@@ -54,6 +54,19 @@ test('a state gets the text screens\' defaults, and equal states share one ride'
   assert.equal(plan.length, 8, '4 distinct states x 2 themes');
   const shared = plan.find((s) => s.tasks.includes('live-03') && s.theme === 'night');
   assert.deepEqual(shared.files, ['live-03-night.png', 'live-10-night.png']);
+});
+
+test('P-338: the start screen (sensors live or quiet) and the strap-only summary are shot; other kinds say why not', () => {
+  const { tasks, skipped } = selectTasks(bank, ['start-02', 'sum-06']);
+  assert.deepEqual(tasks.map((t) => t.id), ['start-02', 'sum-06']);
+  assert.deepEqual(skipped, []);
+  assert.deepEqual(screenState(byId('start-02')), { plan: 'vo2', mode: 'power', profile: 'new', hr: 'live', power: 'quiet' });
+  assert.deepEqual(screenState(byId('sum-06')), { plan: 'steady', mode: 'hr', persona: 'steady', at: 3600, quiet: ['power'], profile: 'owner', ride: 'strap' });
+  const off = selectTasks({ tasks: [{ id: 'x', screen: 'start', state: { hr: 'off', power: 'live' } }] }, ['x']);
+  assert.match(off.skipped[0].why, /hr "off" not built/);
+  const plan = shotPlan(tasks, ['day']);
+  assert.deepEqual(plan.map((p) => p.screen), ['start', 'summary']);
+  assert.deepEqual(shotPlan(selectTasks(bank, ['live-10']).tasks, ['day'])[0].state, liveState(byId('live-10').state), 'live states unchanged');
 });
 
 test('storage seeds set mode, plan, theme, profile and the two known sensors', () => {
@@ -229,4 +242,25 @@ test('harness: live-08 eager rider coached by heart rate rides over 160 bpm, und
   await px.ride(rideSpec(byId('live-08').state));
   const hr = px.readings.at(-1).hr;
   assert.ok(hr > 160 && hr < 190, `heart rate ${hr}`);
+});
+
+test('harness: before a ride, a live strap reads and quiet pedals send nothing (start-02)', async () => {
+  const { win } = fakeWindow();
+  const px = install(win, { epoch: EPOCH, pump: false });
+  const got = { hr: 0, power: 0 };
+  px.chars['px-hr'].addEventListener('characteristicvaluechanged', () => got.hr++);
+  px.chars['px-power'].addEventListener('characteristicvaluechanged', () => got.power++);
+  await px.sensors({ live: ['hr'], secs: 9 });
+  assert.deepEqual(got, { hr: 9, power: 0 });
+  assert.ok(px.now - EPOCH >= 9000, 'past the 6 s quiet threshold on the held clock');
+});
+
+test('harness: a quiet sensor stays silent through a ride (strap-only summary)', async () => {
+  const { win } = fakeWindow();
+  const px = install(win, { epoch: EPOCH, pump: false });
+  let power = 0;
+  px.chars['px-power'].addEventListener('characteristicvaluechanged', () => power++);
+  await px.ride({ ...rideSpec(screenState(byId('sum-06'))), at: 120, quiet: ['power'] });
+  assert.equal(power, 0);
+  assert.ok(px.readings.at(-1).hr > 100, 'the strap still reads');
 });

@@ -265,15 +265,32 @@ export function install(win, opts) {
     encode: { hrPacket, powerPacket },
     chars,
     /**
+     * Before a ride: the sensors in `live` send a reading each second for `secs` seconds on the held
+     * clock, the rest stay paired but silent, so the start screen's preflight reaches "live" or "quiet"
+     * (preflight.js QUIET_MS). Then the page scrolls to the top and settles.
+     * @param {{live?: Array<'hr'|'power'>, secs?: number}} o
+     */
+    async sensors({ live = [], secs = 9 } = {}) {
+      hold();
+      for (let i = 0; i < secs; i++) {
+        if (live.includes('hr')) chars['px-hr'].emit(hrPacket(96 + i));
+        if (live.includes('power')) chars['px-power'].emit(powerPacket(0, 50, i, i * 1024));
+        await advance(1000, 100);
+      }
+      win.scrollTo?.({ top: 0, behavior: 'instant' });
+      await advance(300, 16);
+      return { secs };
+    },
+    /**
      * Ride from Start to `at` seconds as a replay rider, then settle a few
      * frames (inside the same second) so the screen is drawn.
      * @param {{at: number, persona?: string, seed?: number, plan?: string, mode?: 'hr'|'power',
      *   ftp: number, maxHr: number, lthr?: number, heart?: {hrShift?: number, from?: number, driftPct?: number}, band: [number, number], settleMs?: number}} spec
-     *   band: the coached band (bpm or W) a free ride aims at, as the text screens do
+     *   band: the coached band (bpm or W) a free ride aims at, as the text screens do; quiet: sensors that stay silent
      * @returns {Promise<{clock: string|null, heard: Array<{ago: number, text: string}>, readings: number}>}
      */
     async ride(spec) {
-      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400 } = spec;
+      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400, quiet = [] } = spec;
       const base = opts.base ?? win.document.baseURI;
       hold(); // before the imports: their real-time load must not move the clock
       const [{ Rider }, P] = await Promise.all([
@@ -308,8 +325,9 @@ export function install(win, opts) {
             lastRev = now - (frac / perSec) * 1000;
           }
         }
-        chars['px-hr'].emit(hrPacket(r.hr));
-        chars['px-power'].emit(powerPacket(r.watts, r.leftPct, revs, Math.round(((lastRev - epoch) / 1000) * 1024)));
+        // a sensor in `quiet` stays paired but silent (a strap-only ride: the pedals never send)
+        if (!quiet.includes('hr')) chars['px-hr'].emit(hrPacket(r.hr));
+        if (!quiet.includes('power')) chars['px-power'].emit(powerPacket(r.watts, r.leftPct, revs, Math.round(((lastRev - epoch) / 1000) * 1024)));
         if (pl) pl.tick(1000, r.watts > 0);
         px.readings.push({ t: now, hr: r.hr, watts: r.watts, rpm: r.rpm });
       };
