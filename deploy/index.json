@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ab0f8b9",
+    "at": "2026-12-20T07:51:55.344Z",
+    "run": "50598524857",
+    "note": "Log independent architect and ux-research reviews of ADRs 0023/0024/0029. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "0c236b4",
     "at": "2026-12-20T07:48:50.551Z",
     "run": "50598276032",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T06:30:57.866Z",
     "run": "50591442780",
     "note": "Close P-321 and P-322. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "e1caef7",
-    "at": "2026-12-20T06:30:04.249Z",
-    "run": "50591306347",
-    "note": "Say a rest's time left once in Focus. Look at screens: rest."
   }
 ]
