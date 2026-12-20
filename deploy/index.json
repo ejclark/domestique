@@ -1,5 +1,11 @@
 [
   {
+    "sha": "117a04c",
+    "at": "2026-12-20T07:46:23.961Z",
+    "run": "50598053380",
+    "note": "Close out panel riders: reviews walked and three sparks. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "966310a",
     "at": "2026-12-20T07:44:54.451Z",
     "run": "50597917191",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:57:13.206Z",
     "run": "50583316964",
     "note": "Close P-320 with the flat Data feed. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "5bfe81b",
-    "at": "2026-12-20T04:56:52.748Z",
-    "run": "50583244128",
-    "note": "Make Data a flat feed of numbers in groups. Nothing to rate: no screen or spoken line differs."
   }
 ]
