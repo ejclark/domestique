@@ -13,25 +13,20 @@
     "night"
   ],
   "ms": {
-    "screens": 48333,
-    "voice": 48339,
-    "total": 48597
+    "screens": 65295,
+    "voice": 70313,
+    "total": 70609
   },
   "skipped": [],
   "screens": [
     {
       "screen": "start",
       "theme": "day",
-      "kept": true,
-      "changed": 635942,
-      "strong": 187182,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 34,
-        "y0": 1087,
-        "x1": 1015,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "start",
@@ -219,7 +214,6 @@
     "changed": 0
   },
   "kept": [
-    "start-day:changed",
     "settings-day:changed"
   ]
 }
