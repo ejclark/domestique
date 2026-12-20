@@ -17,6 +17,7 @@ import { steps as moveSteps, sheetCards, thumbLabel, tempoLine, LOAD_RULE } from
 import { estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
 import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
+import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
@@ -162,6 +163,8 @@ export function programView(s) {
     start: `Start ${DAYS[pick].name}`,
     markDone: `I did ${DAYS[pick].name} without the coach`,
     show: 'Show me: a 1-minute made-up workout, no input',
+    // Your gear (gear.js): a compact row near the top until opened once, then only the button under the plan
+    gear: { first: !s.gearSeen, row: GEAR_ROW, sub: GEAR_ROW_SUB, later: GEAR_LATER },
     workout: w,
   };
 }
@@ -248,6 +251,7 @@ export function toText(vm, { open = [] } = {}) {
       push(`  [Switch] Hands-free: say "done", then a number for reps left`);
       push(`  ${vm.kitLine} [Equipment]`);
     }
+    if (vm.gear.first) push(`[Row ›] ${vm.gear.row}: ${vm.gear.sub}`);
     push(vm.today.lead.label);
     lift(vm.today.lead.lift, true);
     push(`[Big button] ${vm.start}`);
@@ -258,6 +262,7 @@ export function toText(vm, { open = [] } = {}) {
       push(`${g.label} · ${g.rest}`);
       for (const l of g.lifts) lift(l, false);
     }
+    push(`[Button] ${vm.gear.later}`);
     push(`[Button] ${vm.markDone}`);
     push('## How it moves up');
     for (const r of vm.rules) push(r);
@@ -273,6 +278,13 @@ export function toText(vm, { open = [] } = {}) {
     push('## In words');
     vm.steps.forEach((st, k) => push(`${k + 1}. ${st.label}: ${st.text}`));
     push('Standard coaching cues, not results from a study. Drawings are our own.');
+    push('[Big button] Back to the workout');
+  } else if (vm.screen === 'gear') {
+    push(`# ${vm.title} [Close]`);
+    push(vm.meta);
+    push(`Pictures, left to right: ${vm.cards.join(' · ')}`);
+    push('## In words');
+    vm.steps.forEach((st, k) => push(`${k + 1}. ${st.label}: ${st.text}`));
     push('[Big button] Back to the workout');
   } else if (vm.screen === 'set') {
     push(`Top bar: ${vm.progress} · [Finish]`);

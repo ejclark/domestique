@@ -26,6 +26,8 @@ test('the first screen is today: header, two compact rows, the first lift\'s pic
   const order = [/^# Today · Day A · about 36 min$/m, /^\[Row ›\] This week: /m, /^\[Row ›\] Plan settings: /m, /^ {2}1A Split squat: .*\[Big pictures: 1 Start, 2 Bottom · tap: how to do it\]$/m, /^\[Big button\] Start Day A$/m, /^ {2}1B One-arm dumbbell row: /m, /^ {2}2A /m].map(at);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
   assert.ok(p.split('\n').indexOf('[Big button] Start Day A') <= 8, 'Start is within the first screen');
+  // a first-time lifter: one compact row names the gear words the cards assume, above the first lift
+  assert.ok(at(/^\[Row ›\] New to this gear\? 30-second look: dials, notches, pegs, clips, bands$/m) < order[3], 'the gear row sits above the first lift');
   assert.doesNotMatch(p, /Days a week:|Phase:|Suggested week/, 'settings and the week wait behind their rows');
   has('pick', /\[Row ›\] This week: Mon Day A \(next up\) · Wed Day B · Fri Day C/, /\[Row ›\] Plan settings: 3 days a week · Build · full day, about 36 min · supersets on/);
 });

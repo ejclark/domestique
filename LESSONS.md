@@ -180,3 +180,6 @@ The brief said "the lifts with setup.frames" are the ones riders called unsafe, 
 
 ## A leader judged by its talking points (Dec 20, shadcn absorb)
 The owner relayed a principal architect's pick, shadcn/ui. My first pass judged it on the usual talking points (published research, accessibility claims), found little, and took two ideas. The owner: if the usual talking points miss yet it leads, that gap is the signal; something is not on our radar. A second pass on why it leads (adoption loop, a CLI and docs built for coding agents, behavior contracts, whole-screen blocks) found a dozen ideas the first missed. Rule: when a respected source recommends something or it leads its field, run a "why does it lead" pass (absorb step 0) before judging; if its lead isn't explained by what you found, keep digging, don't conclude.
+
+## A new card type overflowed its caption band (Dec 20, gear cards)
+The first "Your gear" render ran two captions to six lines (the band holds five) and put two label boxes over each other; no test covered a card type that isn't a move file, and only the PNGs showed it. Rule: a new kind of card gets the size checks the technique cards have (caption lines <= CAP_LINES, label boxes inside the picture and apart, text widths) in its first test, before the first render.

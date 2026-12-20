@@ -53,12 +53,15 @@
           </div>
         </details>
       </div><!-- /settings-panel -->
+      <!-- Your gear (gear.js): near the top until opened once, then a button under the plan -->
+      <button id="gear-row" class="st-row-btn st-gear-row" type="button" aria-controls="gear"><b id="gear-row-title">New to this gear? 30-second look ›</b><span id="gear-row-sub"></span></button>
 
       <p id="lead-group" class="st-group st-lead-group"></p>
       <div id="lead"></div>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
       <div class="st-guide"><p id="guess"></p><p id="effort"></p><p id="load"></p></div>
       <ol id="plan" class="st-plan"></ol>
+      <button id="gear-later" class="st-ghost st-wide" type="button" aria-controls="gear">Your gear: what the cards call each part</button>
       <button id="mark" class="st-ghost st-wide" type="button">Mark done</button>
       <p id="last" class="st-sub"></p>
 
@@ -108,6 +111,16 @@
       <ol id="tech-steps" class="st-tech-steps"></ol>
       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
+    </section>
+
+    <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
+      <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button">Close</button></div>
+      <p id="gear-meta" class="st-sub"></p>
+      <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
+      <h2>In words</h2>
+      <ol id="gear-steps" class="st-tech-steps"></ol>
+      <p class="st-sub">Drawings are our own, not the makers' pictures.</p>
+      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
     </section>
 
     <section id="summary" hidden>

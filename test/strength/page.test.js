@@ -67,7 +67,7 @@ const find = (root, label) => root.all().find((e) => e.tagName === 'BUTTON' && e
 
 test('the first screen is today: header, This week and Plan settings rows, the first lift card, Start, then the rest (strength.html order)', () => {
   const pos = (id) => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
-  const order = ['today-title', 'week-row', 'settings-row', 'lead', 'start', 'guess', 'plan', 'mark'].map(pos);
+  const order = ['today-title', 'week-row', 'settings-row', 'gear-row', 'lead', 'start', 'guess', 'plan', 'gear-later', 'mark'].map(pos);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   const panel = (id) => html.slice(html.indexOf(`<div id="${id}"`), html.indexOf('</div><!-- /' + id + ' -->'));
   for (const id of ['days', 'phase', 'short', 'superset', 'listen', 'kit']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
@@ -139,6 +139,32 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   assert.match(text('tech-steps'), /Set up 1.*Set up 2.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't:/s);
   $('tech-close').click();
   assert.equal($('tech').hidden, true);
+  assert.equal($('pick').hidden, false);
+});
+
+test('Your gear: a compact row near the top until opened once, a sheet of picture cards like the technique sheet, then a button under the plan', () => {
+  assert.equal($('gear-row').hidden, false, 'a first-time lifter sees the row near the top');
+  assert.equal(text('gear-row-title'), 'New to this gear? 30-second look ›');
+  assert.equal(text('gear-row-sub'), 'dials, notches, pegs, clips, bands');
+  assert.match(html, /<button id="gear-row"[^>]*><b id="gear-row-title">[^<]*<\/b><span id="gear-row-sub"><\/span><\/button>/, 'one slim row: title and its few words inside the button');
+  assert.equal(text('gear-later'), 'Your gear: what the cards call each part');
+  assert.equal($('gear').hidden, true);
+  $('gear-row').click();
+  assert.equal($('gear').hidden, false);
+  assert.equal($('pick').hidden, true);
+  assert.deepEqual($('gear-cards').children.map((c) => c.dataset.gear), ['dumbbells', 'bench', 'leg-attachment', 'leg-positions', 'ez-bar', 'bands']);
+  assert.ok($('gear-cards').children.every((c) => c.className === 'st-tech-card' && /<svg class="st-fig" viewBox="0 0 200 275"/.test(c.innerHTML)), 'the technique sheet\'s card and size');
+  assert.equal($('gear-steps').childElementCount, 6);
+  assert.match(text('gear-steps'), /Adjustable dumbbells Named: dial \(one on each end\), plates, cradle\. Dial: turn both while it sits in its cradle/);
+  assert.match(text('gear-meta'), /6 cards/);
+  assert.equal(JSON.parse(storage.get(KEY)).gearSeen, true, 'seen once is remembered on this phone');
+  $('gear-close').click();
+  assert.equal($('gear').hidden, true);
+  assert.equal($('pick').hidden, false);
+  assert.equal($('gear-row').hidden, true, 'after one look the top row steps aside');
+  $('gear-later').click();
+  assert.equal($('gear').hidden, false, 'still one tap away from under the plan');
+  $('gear-done').click();
   assert.equal($('pick').hidden, false);
 });
 

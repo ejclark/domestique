@@ -10,6 +10,7 @@ import { resolveDay } from './program.js';
 import { Session } from './session.js';
 import { summarize } from './summary.js';
 import { programView, liveView, summaryView, techView, toText } from './render.js';
+import { gearView } from './gear.js';
 
 const kit = DEFAULT_KIT;
 /** A Monday noon, so "this week" and the suggested days read the same every run. */
@@ -47,6 +48,8 @@ export function strengthScreens() {
   // one tap on the first lift's pictures
   const lead = programView(base).today.lead.lift;
   out.tech = toText(techView(lead.id, lead.start));
+  // one tap on "New to this gear? 30-second look"
+  out.gear = toText(gearView());
 
   const dayA = resolveDay('f3a', { kit });
   const first = new Session(buildSteps(dayA, { kit, superset: true }));

@@ -31,6 +31,9 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-row-btn b { color: var(--strong); }
 .st-row-btn span { color: var(--muted); font: 600 13px/1.25 var(--font-text); }
 .st-row-btn[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+/* Your gear: one slim full-width row under the two (gear-ui.js), shown until opened once */
+.st-lift button.st-gear-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: 100%; min-height: 44px; padding: 6px 12px; margin: 2px 0 0; }
+.st-gear-row b { color: var(--mark-cyan); }
 .st-panel { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 2px 12px 8px; margin: 8px 0; }
 .st-panel h2 { margin-top: 12px; }
 .st-lead-group { margin: 12px 0 6px; }

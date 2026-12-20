@@ -6,7 +6,7 @@
  * summary (summary.js), saved with store.js. Voice and chimes reuse the
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
  * stays awake with wake.js. Lifts show as picture cards and the set screen
- * loops the lift's rep (technique-ui.js).
+ * loops the lift's rep (technique-ui.js); "Your gear" names the kit's parts (gear-ui.js).
  */
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
@@ -24,6 +24,7 @@ import { parseHeard } from './heard.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
+import { wireGear } from './gear-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -80,6 +81,10 @@ function drawPick() {
     return b;
   }));
   $('suggest').textContent = vm.suggest;
+  $('gear-row').hidden = !vm.gear.first;
+  $('gear-row-title').textContent = `${vm.gear.row} ›`;
+  $('gear-row-sub').textContent = vm.gear.sub;
+  $('gear-later').textContent = vm.gear.later;
   $('lead-group').textContent = vm.today.lead.label;
   $('lead').replaceChildren(liftCard(vm.today.lead.lift, { lead: true }));
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
@@ -370,5 +375,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 wirePick();
 wireLive();
 wireTechnique();
+wireGear({ onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
 drawPick();
 document.documentElement.dataset.ready = 'strength';

@@ -93,7 +93,7 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
 `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
-blind lifters). DOM: `main.js` and `technique-ui.js`; reuses `voice.js`,
+blind lifters). DOM: `main.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
 `haptics.js`, `wake.js` read-only.
 
 ## Technique pictures
@@ -105,6 +105,13 @@ the lift's rep above Done (a still with reduced motion). Engine: `figure.js`
 `moves/` (format: `docs/strength-moves.md`, ADR 0013). Review PNGs:
 `node tools/strength/frames.mjs <dir> --thumb --morph`. Cues are standard
 coaching cues, not trial results, and the sheet says so.
+
+"Your gear" (`gear.js`, drawings `gear-draw.js`, DOM `gear-ui.js`): one card
+a kit piece naming the parts the lift cards' words assume (dial and cradle,
+bench notches, pegs, roller, pivot, extension vs curl, EZ-bar bends and clips,
+the two bands). A slim row under This week / Plan settings until opened once
+(`gearSeen`), then a button under the plan. PNGs:
+`node tools/strength/frames.mjs --gear`.
 
 ```sh
 node --test test/strength/*.test.js test/acceptance/strength.test.js

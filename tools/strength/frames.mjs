@@ -4,11 +4,13 @@
  * drawn from the same primitives the page's SVG uses (src/strength/card.js
  * scene()), so the pictures match the page.
  *
- *   node tools/strength/frames.mjs [outDir] [--morph] [--thumb] [--only <id>] [--move <file.mjs>] [--start "Start: 25 lb each hand"]
+ *   node tools/strength/frames.mjs [outDir] [--gear] [--morph] [--thumb] [--only <id>] [--move <file.mjs>] [--start "Start: 25 lb each hand"]
  *
  * --move draws a move file that isn't registered yet (its default export,
  * or an array of moves), e.g. to try an engine option before a lift uses it.
  * --start draws a lifter's starting weight on the Set up card and the rep frames.
+ * --gear draws the "Your gear" cards instead (src/strength/gear.js): gear-<id>.png,
+ * by default into /mnt/project-files/domestique/technique/gear.
  * Writes <lift>-<card>.png (full cards), with --thumb <lift>-<card>-thumb.png,
  * and with --morph <lift>-m<t>.png frames of the rep. Needs python3 with PIL
  * (tools/strength/draw.py).
@@ -20,17 +22,19 @@ import { join } from 'node:path';
 import { MOVES } from '../../src/strength/technique.js';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { cardsOf, farCard, fullH, PIC, scene } from '../../src/strength/card.js';
+import { cardsOf, farCard, fullH, FULL_H, PIC, scene } from '../../src/strength/card.js';
 import { PALETTE } from '../../src/strength/figure.js';
+import { GEAR, gearScene } from '../../src/strength/gear.js';
 
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const start = args.includes('--start') ? args[args.indexOf('--start') + 1] : null;
 const extra = args.includes('--move') ? [(await import(pathToFileURL(resolve(args[args.indexOf('--move') + 1])).href)).default].flat() : [];
-const out = args.find((a, i) => !a.startsWith('--') && !['--only', '--move', '--start'].includes(args[i - 1])) ?? '/mnt/project-files/domestique/technique/v4';
+const out = args.find((a, i) => !a.startsWith('--') && !['--only', '--move', '--start'].includes(args[i - 1])) ?? (args.includes('--gear') ? '/mnt/project-files/domestique/technique/gear' : '/mnt/project-files/domestique/technique/v4');
 mkdirSync(out, { recursive: true });
 const frames = [];
-for (const move of extra.length ? extra : Object.values(MOVES)) {
+if (args.includes('--gear')) for (const g of GEAR) if (!only || g.id === only) frames.push({ file: join(out, `gear-${g.id}.png`), h: FULL_H, prims: gearScene(g) });
+for (const move of args.includes('--gear') ? [] : extra.length ? extra : Object.values(MOVES)) {
   if (only && move.id !== only) continue;
   for (const c of cardsOf(move)) frames.push({ file: join(out, `${move.id}-${c}.png`), h: fullH(move), prims: scene(move, c, { start }) });
   if (args.includes('--thumb')) for (const c of ['start', farCard(move)]) frames.push({ file: join(out, `${move.id}-${c}-thumb.png`), h: PIC, prims: scene(move, c, { mode: 'thumb' }) });
