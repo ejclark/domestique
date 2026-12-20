@@ -1,6 +1,8 @@
 /**
- * Goblet squat: one dumbbell held upright against the chest, both palms
- * cupped under its top plate (the SelectTech dial fully clicked in first),
+ * Goblet squat: one SelectTech held upright, hugged to the chest, thumbs
+ * around the handle and both palms under the top plate's inner edge (the
+ * dial shake-tested first: fix list r8, the triceps card says a SelectTech's
+ * ends can slide, so this card says how to know they won't),
  * squatting down between the heels. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
@@ -25,7 +27,7 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Bell on your chest, palms under the top plate. Feet a bit wider than shoulders, toes turned out a little.',
+  setup: 'Shake-test the dial first: plates must not move. Hug it upright by the handle, palms under the top plate.',
   depth: 'as deep as you can with heels down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
   finish: 'Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.',
@@ -41,12 +43,12 @@ export default {
       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
-        { pose: start, say: 'Squat down to pick it up, shake-test it, stand tall', behind: () => ghostPose(floorPick) },
+        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
       ],
     },
     start: {
       pose: start,
-      say: 'Palms under the top plate. Loose? Hold the handle across your chest, both hands. Sit down between your heels over 2 s.',
+      say: 'Feet a bit wider than shoulders, toes turned out a little. Sit down between your heels over 2 s.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
       // front view of the grip: the bell upright, both palms cupped under its top plate

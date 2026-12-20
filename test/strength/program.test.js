@@ -178,7 +178,7 @@ test('with a preacher pad, other block-2 swaps keep their own starting guess', (
 const PROGRAM = {
   f3a: 'split-squat 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 2x12-20 @5 | band-pull-apart 2x15-20 @1',
   f3b: 'db-hip-thrust 3x8-12 @25 | cs-row 3x8-12 @20 | incline-press 3x8-12 @15 | leg-curl 3x10-15 @5 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | kickback 2x10-15 @5 | face-pull 2x15-20 @1',
-  f3c: 'reverse-lunge 3x8-12 @15 | row 3x8-12 @20 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
+  f3c: 'reverse-lunge 3x8-12 @10 | row 3x8-12 @20 | db-bench 3x8-12 @20 | sl-rdl 3x10-12 @15 | leg-extension 2x15-20 @10 | hammer-curl 3x10-12 @12.5 | lateral-raise 3x12-20 @5 | triceps 2x10-15 @8',
   f2a: 'split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | rdl 4x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
   f2b: 'db-hip-thrust 4x8-12 @25 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @5 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
   u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | seated-ohp 3x8-12 @15 | ez-row 3x8-12 @50 | ez-curl 3x10-12 @30 | kickback 3x10-15 @5 | lateral-raise 3x12-20 @5 | band-pull-apart 2x15-20 @1',

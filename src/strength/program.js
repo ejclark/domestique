@@ -44,7 +44,7 @@ export const DAYS = {
     S('kickback', 2, 10, 15, 5), S('face-pull', 2, 15, 20, 1),
   ] },
   f3c: { id: 'f3c', name: 'Day C', focus: 'Lunge, row, bench, arms', items: [
-    S('reverse-lunge', 3, 8, 12, 15), S('row', 3, 8, 12, 20),
+    S('reverse-lunge', 3, 8, 12, 10), S('row', 3, 8, 12, 20), // r8: 10 lb each hand, like the split squat
     S('db-bench', 3, 8, 12, 20), S('sl-rdl', 3, 10, 12, 15),
     S('leg-extension', 2, 15, 20, 10), S('hammer-curl', 3, 10, 12, 12.5),
     S('lateral-raise', 3, 12, 20, 5), S('triceps', 2, 10, 15, 8),

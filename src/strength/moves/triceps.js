@@ -63,9 +63,11 @@ export default {
   scale: 0.88,
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad one notch below all the way up (75°), seat one notch up (10°). Use the fixed 8 lb dumbbell: its ends can\'t slide.',
-  depth: 'forearms about level behind your head',
-  up: 'straighten the elbows until it is overhead; elbows point up. Stop while you could still do 2-3 more good reps.',
+  // r8: no weight number here (the start line owns it); the setup words lead Get in 1, so they stay short
+  setup: 'Back pad one notch below the top (75°), seat one notch up (10°). Use a fixed dumbbell: its ends can\'t slide.',
+  // r8: riders feared lowering behind the head: how far is theirs to choose, up to forearms level
+  depth: 'only as far as feels easy; forearms about level is the deepest, less is fine',
+  up: 'only the forearms move; elbows stay pointing up. Stop while you could still do 2-3 more good reps.',
   finish: 'Bend your elbows and bring it down in front to your chest, then onto your thigh.',
   tooHeavy: 'elbows flare or your back arches: use the fixed 5 lb dumbbell.', // the start is the 8 lb fixed one
   mistake: { fault: 'Elbows flare out wide', fix: 'elbows point up, shoulder-width', parts: [] },
@@ -83,9 +85,9 @@ export default {
       pose: blend(atChest, start, 0.5),
       ghost: 'start',
       frames: [
-        { pose: onThigh, say: 'Stand it on end on your thigh, both hands round it', hold: () => ({ near: [], far: [] }), extra: (j) => standing(j),
+        { pose: onThigh, say: 'Stand it on end on your thigh', hold: () => ({ near: [], far: [] }), extra: (j) => standing(j),
           cues: [{ word: 'On end,\non your thigh', part: 'hands', at: [4, 64] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }] },
-        { pose: atChest, say: 'Lift it to your chest, palms under the top plate', hold: bare, extra: shown,
+        { pose: atChest, say: 'Lift it to your chest; both hands cup the top plate', hold: bare, extra: shown,
           cues: [{ word: 'Cup the\ntop plate', part: 'hands', at: [4, 64] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }],
           arrows: [{ a: [62, 132], b: [66, 108], bow: -3, label: '', at: [0, 0] }] },
         { pose: blend(atChest, start, 0.5), say: 'Press it straight up in front of your face', hold: bare, extra: shown,
@@ -104,13 +106,15 @@ export default {
     bottom: {
       pose: bottom,
       depthAt: { x0: 104, x1: 150, y: 55 },
-      cues: [{ word: 'Elbows up,\ndon\'t flare', part: 'elbow', at: [6, 52] }, { word: 'Clears\nthe pad', part: 'hands', at: [140, 120] }],
+      // r8: riders feared the neck: elbows by the ears, the dumbbell behind the head
+      cues: [{ word: 'Elbows by ears,\ndon\'t flare', part: 'elbow', at: [6, 52] }, { word: 'Behind head,\nnot near neck', part: 'hands', at: [130, 112] }],
       extra: lime(tri),
     },
     up: {
       pose: half,
       ghost: 'bottom',
-      cues: [{ word: 'Only the\nelbows move', part: 'elbow', at: [6, 52] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 128] }],
+      // r8: "only the elbows move" read backwards: the forearms move, the elbows stay up
+      cues: [{ word: 'Forearms move,\nelbows stay up', part: 'elbow', at: [6, 52] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 128] }],
       arrows: [{ a: [168, 96], b: [168, 48], label: 'up\n1 s', at: [176, 64] }],
       extra: lime(tri),
     },

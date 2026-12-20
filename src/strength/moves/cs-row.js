@@ -41,7 +41,7 @@ export default {
   down: 'let your arms hang straight down again, chest still on the pad.',
   finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, or 2.5 lb lighter', parts: ['chest'] },
-  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter (5 lb above 25). Put them back in the cradles and turn the dials.',
+  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter. Put them back in the cradles and turn the dials.',
   supports: [],
   sources: [],
   // set up and finish: the dumbbells that aren't in a hand sit on the floor under the pad's front

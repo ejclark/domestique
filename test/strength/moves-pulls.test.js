@@ -15,7 +15,7 @@ import { EXERCISES } from '../../src/strength/library.js';
 import { PULL_MUSCLES, paint, topView, PAD, ON_PAD, PHONE_WORDS } from '../../src/strength/figure-pulls.js';
 
 /** The back check's words as drawn on a card (fix list r7), joined into one sentence. */
-const PHONE_SENTENCE = 'Not sure your back is flat? Prop your phone at hip height and film one set from the side.';
+const PHONE_SENTENCE = 'Back flat? Film one set from the side, phone at hip height.';
 const phoneWords = (m, c) => scene(m, c).filter((p) => p.k === 'text' && p.c === 'cyan' && PHONE_WORDS.includes(p.s)).map((p) => p.s).join(' ');
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -64,7 +64,7 @@ test('one-arm row: the dumbbell starts and ends on the floor under the working s
     assert.ok(j.hip[1] > t.hip[1] + 6, `${c}: the standing knee bends to get there, not a rounded reach`);
   }
   assert.match(m.setup, /^Back pad flat\. Left knee and hand on the bench, dumbbell in your right hand/, 'sides named (fix list r5)');
-  assert.match(m.tooHeavy, /2\.5 lb lighter \(5 lb above 25\)\. Put it back in its cradle and turn the dial/);
+  assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   assert.match(m.finish, /gently/);
 });
 
@@ -184,7 +184,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   assert.ok(cardOf(m, 'setup-2').cues.some((q) => q.word === 'Knees\nbend'), 'Set up 2: the pick-up, full size, knees bent (round 8)');
   assert.match(cardOf(m, 'setup-1').say, /cradle/, 'Set up 1: where the dumbbell comes from (r7)');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
-  assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter \(5 lb above 25\)\. Put it back in its cradle and turn the dial/);
+  assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   assert.match(m.cards.start.say, /^Wobbly\? Fingertips on a wall/);
 });
 
@@ -328,7 +328,7 @@ test('chest-supported row: the dumbbells start on the floor, are picked up and p
   assert.match(m.setup, /on the floor/);
   assert.match(m.setup, /one at a time/);
   assert.match(m.finish, /one at a time/);
-  assert.match(m.tooHeavy, /2\.5 lb lighter \(5 lb above 25\)\. Put them back in the cradles and turn the dials\.$/);
+  assert.match(m.tooHeavy, /2\.5 lb lighter\. Put them back in the cradles and turn the dials\.$/);
   assert.match(m.depth, /elbows back past your ribs/);
   assert.ok(m.cards.top.cues.some((q) => /past your ribs/.test(q.word)), 'one phrase for the elbows');
   assert.equal(m.cards.finish.pose.lean, 45, 'put them down with the chest still on the pad');
@@ -349,14 +349,14 @@ test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with
   assert.equal(phoneWords(m, 'bottom'), PHONE_SENTENCE, 'bottom: the back check in plain words (r7)');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'rect' && p.stroke === 'cyan' && p.w === 13), 'bottom: a phone on a stand');
   assert.ok(!scene(m, 'bottom').some((p) => p.k === 'circle' && p.c === 'cyan' && p.r < 2), 'bottom: no lens dot (the film icon)');
-  assert.match(m.depth, /^stop at a strong stretch in the backs of your legs, or as soon as your back starts to round, whichever comes first$/);
+  assert.match(m.depth, /^stop when you feel a strong stretch behind your knees, or hands just below your knees, whichever comes first$/);
   // r7: knees bent a little, drawn: the knee about a hand's width forward of the ankle on Start, the same bend on every rep card
   const st = joints(m.cards.start.pose);
   assert.ok(st.near.knee[0] - st.near.ankle[0] >= 6 && st.near.knee[0] - st.near.ankle[0] <= 11, `start: knee a hand's width forward (${(st.near.knee[0] - st.near.ankle[0]).toFixed(1)})`);
   const knees = ['start', 'bottom', 'up'].map((c) => joints(m.cards[c].pose).near.knee);
   assert.ok(knees.every((k) => Math.hypot(k[0] - knees[0][0], k[1] - knees[0][1]) < 1.5), 'the knee stays where it is on every rep card');
   assert.match(m.cards.start.say, /Stop while you could still do 2-3 more good reps\./);
-  assert.match(m.tooHeavy, /: 2\.5 lb lighter \(5 lb above 25\)\. Put them back in the cradles and turn the dials\.$/);
+  assert.match(m.tooHeavy, /: 2\.5 lb lighter\. Put them back in the cradles and turn the dials\.$/);
   assert.equal(m.tempo.down, 2);
   for (const id of ['rdl', 'ez-rdl']) {
     const t = MOVES[id];

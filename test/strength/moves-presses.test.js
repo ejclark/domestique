@@ -258,7 +258,15 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
 test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75°), in and out straight up and down in front', () => {
   const m = MOVES.triceps;
   assert.doesNotMatch(m.setup + m.finish, /SelectTech|adjustable|dial/, 'fixed dumbbells only');
-  assert.match(m.setup, /^Back pad one notch below all the way up \(75°\), seat one notch up \(10°\)\. Use the fixed 8 lb dumbbell: its ends can't slide\.$/);
+  assert.match(m.setup, /^Back pad one notch below the top \(75°\), seat one notch up \(10°\)\. Use a fixed dumbbell: its ends can't slide\.$/);
+  assert.doesNotMatch(m.setup, /\d+ lb/, 'r8: the start line owns the weight');
+  // r8: one grip phrase on every card that names the grip; the Up card: forearms move, elbows stay up
+  assert.match(m.cards.start.say, /both hands cup the top plate, thumbs around the handle/i);
+  assert.match(cardOf(m, 'setup-2').say, /both hands cup the top plate/);
+  assert.match(m.up, /^only the forearms move; elbows stay pointing up\./);
+  assert.match(m.cards.up.cues[0].word.replace(/\n/g, ' '), /^Forearms move, elbows stay up$/);
+  assert.match(m.depth, /less is fine/);
+  assert.ok(m.cards.bottom.cues.some((q) => /not near neck/.test(q.word.replace(/\n/g, ' '))), 'bottom: behind the head, never near the neck');
   assert.equal(m.tooHeavy, 'elbows flare or your back arches: use the fixed 5 lb dumbbell.');
   assert.match(m.cards.start.say, /^Both hands cup the top plate, thumbs around the handle\./);
   // r7: one back position; never "sit forward" (it fought "back on the pad")

@@ -288,8 +288,8 @@ export function planWords(at, lines, { size = 9, gap = 10, anchor = 'start' } = 
   return lines.map((s, i) => ({ k: 'text', at: [at[0], at[1] + i * gap], s, size, c: 'cyan', anchor, weight: 800 }));
 }
 
-/** The words for the back check, as the r7 fix list wrote them, in lines that fit across the top of a card. */
-export const PHONE_WORDS = ['Not sure your back is flat? Prop', 'your phone at hip height and film', 'one set from the side.'];
+/** The words for the back check, in lines that fit across the top of a card (r7 wording, cut short in r8). */
+export const PHONE_WORDS = ['Back flat? Film one set from the', 'side, phone at hip height.'];
 
 /**
  * Where the dumbbells come from (fix list r7): a SelectTech cradle on the

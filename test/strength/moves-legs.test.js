@@ -251,7 +251,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     // round 7: out of the cradle (dial fully clicked in, drawn as a note), then picked up and shake-tested
     assert.match(m.cards.setup.frames[0].say, /^Out of the cradle/);
     assert.ok(scene(m, 'setup-1').some((p) => p.k === 'text' && /clicked in/.test(p.s)), 'dial fully clicked in, on the picture');
-    assert.match(m.cards.setup.frames[1].say, /^Squat down to pick it up, shake-test it/);
+    assert.match(m.cards.setup.frames[1].say, /^Squat down to pick it up by the handle/); // r8: the shake-test leads the set-up words
     assert.match(m.finish, /Never drop it: it breaks the dials/);
     // the pick-up: knees bent, the bell on the floor
     const f = m.cards.setup.frames[0].pose;
@@ -313,8 +313,10 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   }
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
-    assert.match(m.cards.start.say, /Loose\? Hold the handle across your chest, both hands/);
-    assert.match(m.setup, /Feet a bit wider than shoulders, toes turned out a little/);
+    // r8: held by the handle, palms under the top plate, after a shake-test (the triceps card says SelectTech ends can slide)
+    assert.match(m.setup, /^Shake-test the dial first: plates must not move\. Hug it upright by the handle, palms under the top plate\.$/);
+    assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
+    assert.match(m.cards.start.say, /Feet a bit wider than shoulders, toes turned out a little/);
     assert.match(m.depth, /stop before your back rounds/);
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }

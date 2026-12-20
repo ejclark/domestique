@@ -37,12 +37,12 @@ export default {
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
   setup: 'Stand tall, palms facing you, feet hip-width. The reps start from here.',
-  // the hard stop first (fix list r7)
-  depth: 'stop at a strong stretch in the backs of your legs, or as soon as your back starts to round, whichever comes first',
+  // a feel cue a beginner can sense leads (fix list r8: riders still couldn't tell where to stop)
+  depth: 'stop when you feel a strong stretch behind your knees, or hands just below your knees, whichever comes first',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
   finish: 'Stand tall, then bend your knees, back flat, and set the dumbbells down beside your feet. Never drop them: it breaks the dials.',
   mistake: { fault: 'Knees bend into a squat', fix: 'hips back, shins stay upright', parts: ['knee'] },
-  tooHeavy: 'the back rounds or the dumbbells drift off your legs: 2.5 lb lighter (5 lb above 25). Put them back in the cradles and turn the dials.',
+  tooHeavy: 'the back rounds or the dumbbells drift off your legs: 2.5 lb lighter. Put them back in the cradles and turn the dials.',
   supports: [],
   sources: [],
   kit: () => [],

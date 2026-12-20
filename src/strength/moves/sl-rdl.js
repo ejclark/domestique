@@ -42,12 +42,12 @@ export default {
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
   setup: 'Stand on your right foot, dumbbell in the left hand. Back toes touch the floor by your standing heel, for balance only.',
   // the hard stop first, the dumbbell RDL's words (fix list r7)
-  depth: 'stop at a strong stretch in the back of your standing leg, or as soon as your back starts to round, whichever comes first',
+  depth: 'stop when you feel a strong stretch behind your standing knee, or your hand is just below it, whichever is first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
   perSide: 'All reps standing on your right foot. Then put both feet down, pass it to your right hand and stand on your left foot.',
   finish: 'Both feet down, pass it to the other hand. After the last side, bend your knees to set it down. Never drop it: it breaks the dials.',
   mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
-  tooHeavy: 'hips open or back rounds: 2.5 lb lighter (5 lb above 25). Put it back in its cradle and turn the dial.',
+  tooHeavy: 'hips open or back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   supports: [],
   sources: [],
   kit: () => [],
