@@ -1,0 +1,26 @@
+{
+  "before": "ab0f8b9130e43dd714dd0a36028f62776d7f625c",
+  "after": "ca27bfb46027e471bf3fbdb62f76b66442377354",
+  "paths": 6,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/builder.md",
+      ".claude/skills/retro/SKILL.md",
+      ".claude/skills/stream-pickup/SKILL.md",
+      "LESSONS.md",
+      "test/kit/lessons.test.js",
+      "tools/kit/lessons.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
