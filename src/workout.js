@@ -419,7 +419,8 @@ export class Workout {
       if (due === 'half' && inBand && this.say(halfwaySaid({ mode: this.coach.mode, leftMs: this.plan.left(), hr: live.hr, lastPeak: this.prevPeak }), 'report')) this.mid.half = true;
       if (due === 'last' && this.say(LAST_MINUTE_SAID, 'report')) this.mid.last = true;
     }
-    if (step?.kind === 'rest' && !this.plan.done) {
+    // the recovery report belongs before the heads-up: after it, the next interval is the only news (quick demo)
+    if (step?.kind === 'rest' && !this.plan.done && this.plan.left() > 12000) {
       const back = this.recovery?.tick(dt, live.hr);
       if (back) this.say(back, 'report');
     }
