@@ -14,7 +14,10 @@
     "tokens_per_round": { "dir": "max", "budget": 3600000, "integer": true, "baseline": 3536383 },
     "tokens_per_agent": { "dir": "max", "budget": 170000, "integer": true, "baseline": 168399 },
     "sparks_acted_ratio": { "dir": "min", "budget": 0.03, "baseline": 0.033 },
-    "reopen_rate": { "dir": "max", "budget": 0.1, "floor": 0, "baseline": 0.039 }
+    "reopen_rate": { "dir": "max", "budget": 0.1, "floor": 0, "baseline": 0.039 },
+    "always_loaded_bytes_builder": { "dir": "max", "budget": 18000, "integer": true, "unit": " B", "baseline": 13002, "note": "context.mjs, Dec 20; baseline read only the last 3 LESSONS entries as brief.mjs asked, while CLAUDE.md and builder.md said read LESSONS.md whole (49,269 B); now the 82-line Rules index" },
+    "always_loaded_bytes_rider": { "dir": "max", "budget": 46000, "integer": true, "unit": " B", "baseline": 45775, "note": "context.mjs, Dec 20; the largest tuned batch file is 44,174 B of it" },
+    "always_loaded_bytes_reviewer": { "dir": "max", "budget": 12500, "integer": true, "unit": " B", "baseline": 12191, "note": "context.mjs, Dec 20: reviewer agent, review skill, lenses.md" }
   },
   "layers": {
     "lens:dual-audience": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },

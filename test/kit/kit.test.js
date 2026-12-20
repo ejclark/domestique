@@ -16,13 +16,14 @@ test('the brief carries every rule an orchestrator used to type', () => {
     'git remote set-url origin "$(git -C /home/claude/ship2 remote get-url origin)"',
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
     'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',
-    'node tools/ci/push.mjs', 'before 9:45 PM US Central',
+    'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
     'node tools/loop/reviewers.mjs --show',
     'node tools/kit/close.mjs --sha <sha> --findings F-1,P-2 --stream kit',
     'node tools/loop/spark.mjs', 'Edit only tools/x/*', 'never src/',
     'Never open rider answers', 'held-out banks', 'mcp__hearthbot__', 'Final message (under 200 words)',
   ]) assert.ok(b.includes(must), `missing: ${must}`);
   assert.ok(b.includes('ADR 0003'), 'public-repo rule by default');
+  assert.doesNotMatch(b, /before \d|US Central|last entries/, 'no push cutoff unless asked; Rules index, not last entries');
 });
 
 test('the brief stays short, and its options change only their lines', () => {

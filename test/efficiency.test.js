@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compute, check, worst, ratchet, sparksFor, summary, record, median, percentile, breachKey, load as loadEff, withRatchets } from '../tools/metrics/efficiency.mjs';
+import { compute, check, worst, ratchet, sparksFor, summary, record, median, percentile, breachKey, load as loadEff, withRatchets, HINT } from '../tools/metrics/efficiency.mjs';
 import { top, overlap, FOLD } from '../tools/loop/sparks.mjs';
 import { efficiencyLine, lap, text } from '../tools/loop/next.mjs';
 
@@ -231,4 +231,16 @@ test('withRatchets: append-only ratchet rows set the budget in file order; unkno
   assert.equal(out.metrics.red_mains.budget, 1);
   assert.equal(out.ratchets.length, 2);
   assert.equal(b.metrics.red_mains.budget, 3, 'input untouched');
+});
+
+test('context budget: always_loaded_bytes per role from context.mjs, checked like any max budget', () => {
+  const ctx = { builder: { bytes: 17831, parts: [] }, rider: { bytes: 45775, parts: [] }, reviewer: { bytes: 12191, parts: [] } };
+  const v = compute({ ...fixture(), context: ctx }, { since: SINCE, now: NOW, budgets: budgets() }).values;
+  assert.deepEqual([v.always_loaded_bytes_builder, v.always_loaded_bytes_rider, v.always_loaded_bytes_reviewer], [17831, 45775, 12191]);
+  assert.equal(compute(fixture(), { since: SINCE, now: NOW, budgets: budgets() }).values.always_loaded_bytes_builder, null, 'no measurement, no value (never a zero)');
+  const c = check({ always_loaded_bytes_builder: 19000 }, { metrics: { always_loaded_bytes_builder: { dir: 'max', budget: 18000, integer: true } } });
+  assert.equal(c[0].ok, false);
+  assert.ok(HINT.always_loaded_bytes_builder, 'a breach says where to cut');
+  const real = JSON.parse(readFileSync(new URL('../metrics/budgets.json', import.meta.url), 'utf8')).metrics;
+  for (const r of ['builder', 'rider', 'reviewer']) assert.equal(real[`always_loaded_bytes_${r}`]?.dir, 'max', `budget for ${r}`);
 });

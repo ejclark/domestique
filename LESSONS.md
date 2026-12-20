@@ -1,17 +1,106 @@
 # Lessons
 
-Read this at the start of every round. Each round: write the rider's
-question and its answer key as a failing test in `test/acceptance.test.js`
-first, build until it passes, then check it on the live page. Add every
-miss here, one entry each: what happened, then the rule that would have
-caught it. Keep entries short; merge an entry into an older one when they
-teach the same thing.
+Read the Rules below at the start of every session: one line per lesson,
+the rule only. Open an entry when its rule bears on your work. Each round:
+write the rider's question and its answer key as a failing test in
+`test/acceptance/<stream>.test.js` first, build until it passes, then check
+it on the live page. Add every miss as one entry (what happened, then the
+rule that would have caught it) and its rule as one line at the end of
+Rules; a test (`node tools/kit/lessons.mjs --check`) keeps the two in step,
+and `--archive` moves entries older than a week to docs/lessons-archive.md,
+their rules staying here. Merge an entry into an older one when they teach
+the same thing.
 
 Adopted from Eric's mentor (github.com/zpratt/lousy-agents, lousy-list):
 spec first and outside-in, fast feedback the agent runs itself, a lessons
 file read before edits and added to at the end. Their Vitest and Biome
 setup doesn't fit a no-build static page; `node --test`, `node --check`
 and the page audit (`npm run audit`) are our fast loop.
+
+## Rules (read these first; one per lesson, in entry order; the entries below and docs/lessons-archive.md say why)
+- Quote what a source says a number means; test the label against its words.
+- Check a source threshold's scope against Eric's real rides; add his ride as a test.
+- When a number breaks its own definition, say what that means.
+- Test the shortest real case (a quick workout's first interval), not only long rides.
+- Commit state only after the side effect it depends on succeeds.
+- Keep simulated data inside real limits, and test its range.
+- Style zone parts with scoped selectors; any new data-m text gets its own day rule.
+- Calibrate every audit check against a known past bug before trusting it.
+- Check each new mark live against the text already there; drop it if another view says it.
+- Check both coaching modes (power and heart rate) live.
+- Pin every sourced number and timing edge on both sides (59.9 s, 60 s); mutate after logic edits.
+- Work expected values out from the source table or documented rule, never memory.
+- Pin an odd-but-unhit timing as-is and log the candidate fix to the backlog.
+- Check a file format field by field against its profile; decode a real export with the vendor's tool.
+- Fix a tool's false alarm in the tool, with a known case in its own test.
+- Trace a new counting state (pause, stop, demo) through every reader of the samples.
+- A sensor that never reported reads as missing (a dash), never zero.
+- When a mutation score looks wrong, read the survivors before writing tests.
+- A promise in copy must match the default ride; test it names no Lab-only behaviour.
+- Keep the inline boot guard: reload once on a failed start, then say so.
+- Test the outcome, or every call that writes the field, not one call pattern.
+- A record needs an earlier best to beat; a first ride's bests are just saved.
+- Run the full method (key, blind riders, heuristics) every few features, not only per change.
+- After a cut, retest the same questions against the earlier score.
+- A colour check also asks what draws the eye first, and whether that is the instruction.
+- Without a sourced threshold, state the numbers and leave the verdict word out.
+- A default that shapes coaching says it's a guess until the rider sets it, and how to fix it.
+- Build screen lines in pure functions tested in both modes; pass values, not lookups.
+- Walk the first run as a rider with no sensors and an iPhone.
+- Every mark that answers a question carries its answer in words (what, how much, when).
+- A judgment shown and spoken is computed once, on the same readings.
+- Before trusting a harness score, read one full transcript per mode.
+- Speak about effort in the unit the screen is coaching.
+- An empty read says what was there, the likely reason and the next step.
+- Wait for a child process to exit before cleaning up after it; teardown never fails a pass.
+- A timer that needs a state held must survive one noisy reading; test with real noise.
+- Any pixel comparison gets a control run (same commit both sides) first.
+- Anything a blind rider can read is part of the test: opaque file names, keys hidden.
+- A claim about who set a value needs a record; with none, claim neither.
+- A new input to a surface reaches every caller (app.js, screens.mjs, replay) in one push.
+- Check a simulated heart against the profile's threshold heart rate at that power.
+- A new page word lands in screens.mjs in the same push; read both renders.
+- Prefix a part's own classes (pt-c-, pt-s-) so no layout class collides.
+- Every input a shared judgment reads changes in one place for every reader.
+- The prompt builder reads a gated value through the app's gate.
+- A verdict that keeps a setting needs evidence at or above it.
+- An addition to a spoken line fits its time or moves to the screen; rerun the replays.
+- In a fan-out, keep scratch in /tmp/<variant>/ and check a picture's timestamp.
+- Test every hand and foot reaches its mark, and text at the largest type size.
+- Pick the ADR number after the last pull --rebase; renumber on a README conflict.
+- A control that promises a number shows it from the same function as the result.
+- Find a screen line by what it is, never by its index.
+- An act-now line the rider ignored returns within 30 s, shorter, then backs off.
+- Never wrap the mutation tool in timeout; read git diff after every run.
+- A rider-model fix is its own re-key push, keys written before riders see it.
+- For layered pictures, look at the render; counting marks proves drawn, not visible.
+- Gate a push on npm's own exit code, never through a pipe.
+- When a picture's size changes, grep the CSS for a fixed size or ratio on it.
+- Log sparks after the last pull --rebase; on a conflict rerun spark.mjs, never renumber.
+- Test a clean checkout; never push with untracked files under src/, test/, tools/.
+- After a stash pop, check git diff --check before committing; stop on a failed pop.
+- A task showing a state the rider acts on sets it explicitly and checks its neighbours.
+- Count an oscillation in a replay with a rider who acts on every line, before and after.
+- A new string on a fixed-width SVG row gets a width test against its slot.
+- Anything a screenshot depends on runs on the virtual clock from a fixed instant.
+- Derived renders run after first paint or reuse the paint's pass.
+- Before changing how a picture draws, grep every way the code draws it.
+- When a respected source leads, run a "why does it lead" pass before judging.
+- A new card type gets the size checks the technique cards have.
+- Interpolate an angle the short way; a motion test checks every frame.
+- An edge fixture holds only the edge; mutate any new checker before it ships.
+- A regression check proves it can still fail: plant the bug it guards.
+- When one ledger reader learns a new shape, grep every other reader; mark partial rounds.
+- If an agent does the same deterministic step twice, script it, and log tokens.
+- A machine-written spark leads with its own subject; test pairwise overlap.
+- A test reading real git history asserts only what holds for any commit, or builds a temp repo.
+- A tool that writes ledgers picks paths with plain ??; check git status after mutating.
+- ls a path before creating a file; a new file must show as ?? in git status.
+- Pure functions take dated or repo-wide settings as arguments; only load()/main() read files.
+- Score whole transcripts too (--suite arc); blind listeners hear the arc.
+- Before trusting deploy cards for a screen, check the camera shoots it.
+- Test what CI tests (one commit deep), and make a failure fast.
+- Say what a role loads at start in one place, measured by context.mjs; others point there.
 
 ## Numbers and sources
 - **Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -224,3 +313,6 @@ Struck-through trace labels and a zone frame on a digit had shipped unseen: the 
 
 ## A test that passed everywhere but CI, and a failure that took 6 minutes to say so (Dec 20, deploy queue)
 fe2a56c added a CLI test that read git history. push.mjs tested a full worktree, so it passed; CI checks out one commit deep, so 8 runs in a row failed on it. Each held the deploy queue 6 minutes, because the test process lingered after printing its summary and the gate waited for an exit code, while other builders' pushes queued behind. Rule: test what CI tests (push.mjs now tests a one-commit-deep copy), and make a failure fast: the gate answers from the test summary. (Not `--test-force-exit`: it cut one file short and 12 tests silently stopped guarding deploys, P-319; a test-count floor in test/floor.json now fails the gate and push.mjs on any silent drop.) Time to first failure is a budget in the efficiency audit.
+
+## Three instructions on what to read disagreed (Dec 20, context budget)
+brief.mjs told builders to read the last entries of LESSONS.md; builder.md and CLAUDE.md said read LESSONS.md, so a builder loaded between 1.9 KB and 38 KB of it depending on which line it followed, and the cost of a spawn couldn't be measured. Rule: what a role loads at start is said in one place and measured (`tools/metrics/context.mjs`); every other file points there.

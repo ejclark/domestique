@@ -425,7 +425,8 @@ async function main(argv) {
   if (shouldAudit(argv, process.env)) {
     try {
       const { record, headSha } = await import('../metrics/efficiency.mjs');
-      const { row } = record({ file: true, doRatchet: true, sha: headSha() });
+      const { measure } = await import('../metrics/context.mjs'); // bytes each agent role loads at start, so the context budget ratchets too
+      const { row } = record({ file: true, doRatchet: true, sha: headSha(), context: await measure().catch(() => null) });
       if (!has('--json') && (row.filed.length || row.ratcheted.length)) console.log(`Efficiency audit: filed ${row.filed.join(', ') || 'nothing'}; ratcheted ${row.ratcheted.map((c) => `${c.metric} ${c.from} → ${c.to}`).join(', ') || 'nothing'}\n`);
     } catch (e) { console.error(`efficiency audit skipped: ${e.message}`); }
   }

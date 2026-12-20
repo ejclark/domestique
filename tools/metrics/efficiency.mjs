@@ -17,7 +17,9 @@
  *        metrics/budget-ratchets.jsonl (budgets.json is never rewritten)
  *
  * Sources: metrics/ci.jsonl, incidents.jsonl, reviews.jsonl, evals.jsonl,
- * findings.jsonl, round-cost.jsonl (schemas: metrics/README.md). Repeated
+ * findings.jsonl, round-cost.jsonl (schemas: metrics/README.md), and the
+ * bytes each agent role loads at start (context.mjs measure(), passed in as
+ * `context`: always_loaded_bytes_<role>). Repeated
  * agent steps are omitted until a ledger records them (F-67).
  * Dependency-free; every function is pure except load(), record() and main().
  */
@@ -27,6 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { totals } from './round-cost.mjs';
 import { spark } from '../loop/spark.mjs';
 import { ACTED } from '../loop/sparks.mjs';
+import { values as contextValues } from './context.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const WINDOW_DAYS = 7;
@@ -175,6 +178,7 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     agents_per_round: last ? last.agents : null,
     tokens_per_round: last ? last.agent_tokens : null,
     tokens_per_agent: last ? Math.round(last.agent_tokens / last.agents) : null,
+    ...contextValues(s.context),
   };
 
   // layers that catch: each lens, smoke, evals; zero catches over enough runs is flagged
@@ -261,6 +265,9 @@ export const HINT = {
   smoke_false_alarms: 'make smoke wait out Pages propagation before it fails',
   tokens_per_round: 'spawn fewer agents per round: bigger rider batches, held-out slices',
   tokens_per_agent: 'cut each rider brief and its fixed context',
+  always_loaded_bytes_builder: 'node tools/metrics/context.mjs names the parts; trim the biggest (CLAUDE.md, the LESSONS Rules index, builder.md, brief.mjs)',
+  always_loaded_bytes_rider: 'node tools/metrics/context.mjs names the parts; the batch file dominates: hoist lines every task repeats into the batch head',
+  always_loaded_bytes_reviewer: 'node tools/metrics/context.mjs names the parts; trim lenses.md and the review skill',
   sparks_acted_ratio: 'act on the top ten sparks or let them expire; log fewer, better sparks',
   reopen_rate: 're-test each fix with the check that found it before calling it fixed',
 };
@@ -341,6 +348,7 @@ export function summary(res, { prev = null, budgets = {}, filed = [], ratcheted 
   out.push(`  ship: ${v.deploys} deploys, push to live median ${v.push_to_live_median_s} s, p90 ${v.push_to_live_p90_s} s; gate ${v.gate_median_s} s, tests ${v.test_step_median_s ?? '-'} s, smoke ${v.smoke_step_median_s ?? '-'} s; red mains ${v.red_mains} (${v.red_minutes} min); auto-reverts ${v.auto_reverts} (+${v.auto_reverts_drill} drills)`);
   out.push(`  smoke: ${v.smoke_pass} pass, ${v.smoke_fail} fail (${v.smoke_fail_drill} drills, ${v.smoke_false_alarms} false alarms, ${v.smoke_real_catches} real catches)`);
   out.push(`  reviews: ${v.reviews} walked, ${v.review_raised} raised, ${v.review_became_finding} became findings; evals: ${v.eval_runs} runs, ${v.eval_cases} cases, ${v.eval_catches} real catches (${v.eval_pending} pending)`);
+  if (v.always_loaded_bytes_builder != null) out.push(`  context at start: builder ${v.always_loaded_bytes_builder} B, rider ${v.always_loaded_bytes_rider} B, reviewer ${v.always_loaded_bytes_reviewer} B (tools/metrics/context.mjs)`);
   out.push(`  sparks: ${v.sparks_logged} logged, ${v.sparks_acted} acted on, ${v.sparks_expired} expired; fixes reopened ${v.fixes_reopened} of ${v.fixes}; last round ${v.agents_per_round ?? '-'} agents, ${v.tokens_per_round ?? '-'} tokens (${v.tokens_per_agent ?? '-'} per agent)`);
   for (const c of res.checks.filter((c) => c.ok === false)) out.push(`  ✗ ${c.metric} ${c.value} (budget ${c.dir === 'max' ? '≤' : '≥'} ${c.budget})`);
   const zero = res.layers.filter((l) => l.zero);
@@ -383,8 +391,8 @@ export function load(root = ROOT) {
  * that repeats the last one the same day); with doRatchet, appends tightened
  * budgets to metrics/budget-ratchets.jsonl (never rewrites budgets.json).
  */
-export function record({ root = ROOT, now = new Date(), since = null, file = false, doRatchet = false, sha = null } = {}) {
-  const s = load(root);
+export function record({ root = ROOT, now = new Date(), since = null, file = false, doRatchet = false, sha = null, context = null } = {}) {
+  const s = { ...load(root), context };
   const from = since || new Date(now.getTime() - WINDOW_DAYS * 864e5).toISOString();
   const res = compute(s, { since: from, now, budgets: s.budgets });
   res.checks = check(res.values, s.budgets);
@@ -416,13 +424,14 @@ export function headSha(root = ROOT) {
   try { return execSync('git rev-parse --short=7 HEAD', { cwd: new URL(root).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; }
 }
 
-function main(argv) {
+async function main(argv) {
   const has = (f) => argv.includes(f);
   const since = has('--since') ? argv[argv.indexOf('--since') + 1] : null;
-  const out = record({ since, file: has('--file'), doRatchet: has('--ratchet'), sha: headSha() });
+  const { measure } = await import('./context.mjs');
+  const out = record({ since, file: has('--file'), doRatchet: has('--ratchet'), sha: headSha(), context: await measure().catch(() => null) });
   console.log(has('--json') ? JSON.stringify({ ...out.res, row: out.row }, null, 2) : out.text);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
+  main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exitCode = 1; });
 }

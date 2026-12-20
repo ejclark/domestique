@@ -8,14 +8,14 @@
  *
  *   node tools/kit/brief.mjs --task "<one paragraph>" --name <slug>
  *        [--findings F-1,P-2] [--files "<owned globs>"] [--no-src] [--private-ok]
- *        [--stream <id>] [--push-by "9:45 PM US Central"]
+ *        [--stream <id>] [--push-by "<time and zone>"]
  *
  * --no-src      tools, docs and skills only: never src/ or the app's pages and sheets
  * --private-ok  may read the private project folder for context (still never committed)
+ * --push-by     a push cutoff, only when an evening needs one (no default)
  */
 import { pathToFileURL } from 'node:url';
 
-export const DEFAULT_PUSH_BY = '9:45 PM US Central';
 const PROJECT = '/mnt/project-files/domestique';
 
 /** The setup line: a clone of the local mirror whose origin is the real remote (a local origin can't push). */
@@ -36,7 +36,6 @@ export function brief(o) {
   const ids = o.findings || [];
   const idText = ids.length ? ids.join(' and ') : 'the finding';
   const stream = o.stream || 'kit';
-  const pushBy = o.pushBy || DEFAULT_PUSH_BY;
   const limits = [
     o.files ? `Edit only ${o.files}; need another file, say so in your report.` : 'Edit only the files your task needs; ask before touching a hotspot (CLAUDE.md, Who owns what).',
     o.noSrc && 'Change tools, docs and skills only: never src/, the root *.html pages or root *.css sheets.',
@@ -53,7 +52,7 @@ export function brief(o) {
     '',
     'Setup:',
     `\`${setup(o.name)}\``,
-    'Read CLAUDE.md, the last entries of LESSONS.md and .claude/agents/builder.md first.',
+    'Read CLAUDE.md, the Rules index at the top of LESSONS.md and .claude/agents/builder.md first.',
     '',
     'Limits:',
     ...limits.map((l) => `- ${l}`),
@@ -62,7 +61,7 @@ export function brief(o) {
     '- Failing test first; run `npm test` (300 s timeout).',
     '- Walk the lenses `node tools/loop/reviewers.mjs --show` names (skill `review`).',
     `- Commit with \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`: imperative subject under 72 chars naming ${idText}, a why-body, \`Phase: explore|exploit\`, and the trailer \`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\`.`,
-    `- Push only with \`node tools/ci/push.mjs\`, before ${pushBy}; never push another way, red, or forced. A conflict stops it: fix, then run it again.`,
+    `- Push only with \`node tools/ci/push.mjs\`${o.pushBy ? `, before ${o.pushBy}` : ''}; never push another way, red, or forced. A conflict stops it: fix, then run it again.`,
     `- Close out with the pushed sha: \`node tools/kit/close.mjs --sha <sha>${ids.length ? ` --findings ${ids.join(',')}` : ''} --stream ${stream} --note "<what changed, for a rider>" --walked <lenses you walked>\`; log 1-3 sparks (\`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>\`); commit that and push once more.`,
     '',
     'Final message (under 200 words): pushed shas, the `npm test` pass/fail line, what is blocked, LESSONS added, spark ids, and the deploy-shots path if the site changed.',

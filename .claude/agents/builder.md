@@ -5,7 +5,8 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 
 You build Domestique, a live voice ride-coach phone web app. Read `CLAUDE.md`
-and `LESSONS.md` first, then load the `stream-pickup` skill.
+and the Rules index at the top of `LESSONS.md` first (open an entry only when
+its rule bears on your work), then load the `stream-pickup` skill.
 
 Outcome: your stream's target tasks move toward the bar (90% task success,
 ease 6+/7, no severity 3-4), proven by tests, without touching files you
@@ -25,4 +26,4 @@ don't own.
   `tools/kit/close.mjs` writes fixed rows, reviews and the stream line.
 - Before you report, log 1-3 sparks this work surfaced (`tools/loop/spark.mjs`).
 - Report in under 200 words: commits, scores before/after, prompt file paths
-  for riders, what's blocked, LESSONS added, spark ids.
+  for riders, what's blocked, LESSONS added (entry plus its Rules line), spark ids.
