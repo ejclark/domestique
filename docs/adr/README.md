@@ -62,3 +62,4 @@ What gets easier, what gets harder, what to watch.
 | [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
 | [0024](0024-union-merged-ledgers-id-check.md) | Union-merged ledgers, checked for id clashes after every rebase | accepted |
 | [0025](0025-view-charters.md) | Each ride view answers one question, written as a charter | accepted |
+| [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | accepted |

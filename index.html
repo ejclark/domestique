@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="feedback.css">
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="view-charters.css">
+  <link rel="stylesheet" href="entry.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -71,6 +72,7 @@
   <script type="module" src="src/diag.js"></script><!-- before app.js: notes intervals.icu calls for Copy diagnostics -->
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
+  <script type="module" src="src/entry-intent.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/show.js"></script>
   <script type="module" src="src/feedback.js"></script>
@@ -115,6 +117,13 @@
     <h1 class="wordmark lockup"><svg class="mark echelon" viewBox="6 14 86 70" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg><span>Domestique</span></h1>
     <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
   </header>
+
+  <!-- What are you here to do? Ride a workout, watch a demo, or build and test the app (entry-intent.js; Eric, Dec 20) -->
+  <nav id="intent" class="intent setup-only" aria-label="What are you here to do?">
+    <button data-intent-pick="ride" aria-pressed="true">Ride</button>
+    <button data-intent-pick="demo" aria-pressed="false">Demo</button>
+    <button data-intent-pick="test" aria-pressed="false">Build &amp; test</button>
+  </nav>
 
   <!-- Today's readiness (readiness.js via icu-ui.js): the daily answer, shown only when intervals.icu has
        Garmin HRV with a normal range, so a first-time visitor never sees it and the demo path stays clear.
@@ -164,6 +173,7 @@
       <div class="comeback-do"><button id="comeback-use"></button><button id="comeback-skip"></button><button id="comeback-undo" hidden></button></div>
     </section>
     <div id="wk-cards" class="wk-cards"></div>
+    <button id="wk-more" class="wk-more" type="button" aria-expanded="false">Change workout</button>
     <div id="wk-key"></div>
   </section>
 
@@ -340,7 +350,7 @@
     </section>
 
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
-    <details class="settings history-box">
+    <details class="settings history-box" data-for="ride">
       <summary>Past rides</summary>
       <p id="history-empty" class="hint">Each ride lands here when you stop. Practice rides (Show me a ride, Simulate) and test presses under a minute don't.</p>
       <p id="history-trend" class="history-trend" hidden></p>
@@ -348,7 +358,7 @@
     </details>
 
     <!-- Your power curve: best power for each length across kept rides (power-curve.js) -->
-    <details id="curve" class="settings curve-box">
+    <details id="curve" class="settings curve-box" data-for="ride">
       <summary>Your power curve</summary>
       <div id="curve-body"></div>
       <p id="curve-empty" class="hint">Your best power for each length, from 10 seconds to an hour, builds here from your rides. <button id="curve-sample" class="linkish" type="button">See a sample</button></p>
@@ -359,7 +369,7 @@
     <!-- Why Domestique: its own row (round 11: no tester found it inside More) -->
     <details id="why" class="settings why"><summary>Why Domestique</summary><div id="why-body"></div></details>
 
-    <details class="settings">
+    <details class="settings" data-for="test">
       <summary>More</summary>
       <section class="tools">
         <button id="demo">Demo ride</button>
@@ -372,7 +382,7 @@
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
     </details>
 
-    <details class="settings">
+    <details class="settings" data-for="ride test">
       <summary>Settings</summary>
       <label>Coach by
         <select id="coach-mode">
@@ -427,7 +437,7 @@
       <button id="replay">Replay last saved ride</button>
     </details>
 
-    <details class="settings lab">
+    <details class="settings lab" data-for="test">
       <summary>Lab</summary>
       <p class="hint">Experiments, off by default and kept out of the main design. Try one on a ride, then decide if it earns a place.</p>
       <div id="lab-list"></div>
@@ -452,7 +462,7 @@
       <div class="link-btns"><button id="ls-scan" hidden>Scan their reply</button><button id="ls-close">Close</button></div>
     </dialog>
 
-    <details class="settings">
+    <details class="settings" data-for="test">
       <summary>Event log</summary>
       <ol id="events" class="events" reversed></ol>
     </details>
