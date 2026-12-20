@@ -39,8 +39,9 @@ export const CHARTERS = {
     question: 'What are all my numbers, raw?',
     moment: 'any time a rider wants every number, unfiltered',
     act: 'none: read and compare',
-    shows: ['live lanes for power, heart rate and cadence', 'zone times now', 'ride so far: load, share of FTP, time above 106% FTP', 'averages, energy, heart-rate creep, left/right, moving time', 'the 10-minute chart'],
-    leaves: ['the step card', 'interval by interval'],
+    // Eric, Dec 19 10:51 PM: "a flat data feed, organized/clustered by groupings"
+    shows: ['a flat feed of label and value rows, in groups: power, heart rate, cadence and speed, ride so far, time in zones, settings in use, sensors'],
+    leaves: ['charts and lanes', 'verdicts and warnings', 'the step card', 'interval by interval'],
   },
   lab: {
     pill: 'Lab',

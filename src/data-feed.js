@@ -1,0 +1,80 @@
+/**
+ * The Data view (charter: "What are all my numbers, raw?"): a flat feed of
+ * label and value rows, grouped (Eric, Dec 19 10:51 PM: "The data is
+ * intended to be flat data feed, organized/clustered by groupings"). No
+ * charts, no verdicts: a number the ride has no reading for shows "--",
+ * never 0. Each group's rows are built from the one ride state (ride-state.js)
+ * by a pure function, so the feed has a structured twin for agents (ADR 0018).
+ */
+import { HR_ZONES, POWER_ZONES, clock } from './zones.js';
+
+const DASH = '--';
+const num = (v, unit = '', d = 0) => (Number.isFinite(v) ? `${v.toFixed(d)}${unit ? ` ${unit}` : ''}` : DASH);
+const pct = (v, of) => (Number.isFinite(v) && of ? `${Math.round((v / of) * 100)}%` : DASH);
+const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
+
+/**
+ * The feed's groups, top to bottom.
+ * @param {{live: object, snap: object, ftp: number, maxHr: number, mode: 'hr'|'power', totals?: object|null,
+ *   zones?: {power: number[], hr: number[]}|null, lost?: string[]}} s
+ * @returns {{title: string, rows: [string, string][]}[]}
+ */
+export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [] }) {
+  const lr = Number.isFinite(live.leftPct) ? `${Math.round(live.leftPct)} / ${Math.round(100 - live.leftPct)}` : DASH;
+  const avgLr = Number.isFinite(snap.avgLeftPct) ? `${Math.round(snap.avgLeftPct)} / ${Math.round(100 - snap.avgLeftPct)}` : DASH;
+  const groups = [
+    { title: 'Power', rows: [
+      ['Now (3 s average)', num(live.watts, 'W')], ['Now, share of FTP', pct(live.watts, ftp)],
+      ['Average', num(snap.avgWatts, 'W')], ['Weighted average (normalized)', num(snap.np, 'W')],
+      ['Energy', num(snap.kj, 'kJ')], ['Left / right now, %', lr], ['Left / right average, %', avgLr],
+    ] },
+    { title: 'Heart rate', rows: [
+      ['Now', num(live.hr > 0 ? live.hr : null, 'bpm')], ['Now, share of max', pct(live.hr > 0 ? live.hr : null, maxHr)],
+      ['Average', num(snap.avgHr, 'bpm')], ['Highest', num(snap.maxHr, 'bpm')],
+      ['Creep at the same power (decoupling)', Number.isFinite(snap.driftPct) ? `${snap.driftPct > 0 ? '+' : ''}${snap.driftPct.toFixed(1)}%` : DASH],
+    ] },
+    { title: 'Cadence and speed', rows: [
+      ['Cadence now', num(live.rpm, 'rpm')], ['Cadence average', num(snap.avgRpm, 'rpm')],
+      [live.speedSource === 'power' ? 'Speed now (estimated from power)' : 'Speed now', num(live.mph, 'mph', 1)],
+    ] },
+    { title: 'Ride so far', rows: [
+      ['Elapsed', time(snap.elapsedMs)], ['Moving', time(snap.movingMs)],
+      ['In the target band', totals?.activeMs ? `${Math.round((totals.inBandMs / totals.activeMs) * 100)}%` : DASH],
+      ['Stopped', time(totals?.stoppedMs)],
+    ] },
+  ];
+  const zoneRows = (list, ms) => list.map((z, i) => [`Z${i + 1} ${z.name}`, time(ms?.[i] ?? 0)]);
+  if (zones) {
+    groups.push({ title: 'Time in power zones', rows: zoneRows(POWER_ZONES, zones.power) });
+    groups.push({ title: 'Time in heart-rate zones', rows: zoneRows(HR_ZONES, zones.hr) });
+  }
+  groups.push({ title: 'Settings in use', rows: [
+    ['Coached by', mode === 'hr' ? 'heart rate' : 'power'], ['FTP', num(ftp, 'W')], ['Max heart rate', num(maxHr, 'bpm')],
+  ] });
+  groups.push({ title: 'Sensors', rows: [
+    ['Power', lost.includes('power') ? 'signal lost' : Number.isFinite(live.watts) ? 'reading' : 'no reading'],
+    ['Heart rate', lost.includes('hr') ? 'signal lost' : live.hr > 0 ? 'reading' : 'no reading'],
+  ] });
+  return groups;
+}
+
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The feed as markup: a heading and a label/value list per group. */
+export function feedHtml(groups) {
+  return groups.map((g) => `<section class="df-group"><h3 class="df-h">${esc(g.title)}</h3><dl class="df-rows">`
+    + g.rows.map(([k, v]) => `<div class="df-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')
+    + '</dl></section>').join('');
+}
+
+let sig = '';
+/** Draw the feed, only while the Data view is up. */
+export function renderFeed(groups) {
+  const doc = globalThis.document;
+  const el = doc?.getElementById('data-feed');
+  if (!el || doc.body.dataset.lens !== 'data') return;
+  const html = feedHtml(groups);
+  if (html === sig) return;
+  sig = html;
+  el.innerHTML = html;
+}

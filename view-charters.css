@@ -8,9 +8,17 @@
 body[data-riding="true"][data-lens="workout"] .ride > :is(.trace, .tiles, #session, .mini, .chart) { display: none !important; }
 body[data-riding="true"][data-lens="workout"] #plan-strip { display: none !important; } /* the interval chart below draws the plan once */
 
-/* Data: every number, raw. The lanes, zone times, ride so far and the 10-minute chart; no step card or story. */
-body[data-riding="true"][data-lens="data"] .ride > :is(.story, #plan) { display: none !important; }
-body[data-riding="true"][data-lens="data"] .ride > .chart { display: block !important; }
+/* Data: every number, raw, as a flat feed in groups (Eric, Dec 19 10:51 PM); no charts, verdicts, step card or story. */
+.data-feed { display: none; }
+body[data-riding="true"][data-lens="data"] .ride > :is(.story, #plan, .trace, .tiles, #session, .mini, .chart) { display: none !important; }
+body[data-riding="true"][data-lens="data"] .ride > .data-feed { display: grid; gap: 10px; order: -1; margin: 0 0 8px; }
+.df-group { padding: 10px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge); }
+.df-h { margin: 0 0 6px; font: 700 12px var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.df-rows { margin: 0; display: grid; }
+.df-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--rule); }
+.df-row:first-child { border-top: none; }
+.df-row dt { color: var(--muted); font-size: 15px; }
+.df-row dd { margin: 0; color: var(--text); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
 /* Rest view: in Focus during a rest, the card sits in the room under the step card. */
 .rest-card { display: none; }

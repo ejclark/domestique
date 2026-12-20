@@ -29,6 +29,9 @@ const set = (id, text) => {
 /** Reserve above FTP left, 0 to 100 (100 before the ride starts). */
 export const reservePct = () => (reserve ? reserve.pct() : 100);
 
+/** Time in each zone so far, ms, power and heart rate (copies, for the Data feed: data-feed.js). */
+export const zoneMs = () => ({ power: [...powerClock.ms], hr: [...hrClock.ms] });
+
 /** VO2 work so far this ride, in ms. */
 export const vo2Ms = () => vo2Time(powerClock.ms, hrClock.ms);
 

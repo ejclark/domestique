@@ -30,7 +30,7 @@ test('Q2 one view revolves around the workout and one is raw data, and they show
   assert.match(CHARTERS.all.question, /workout/i);
   assert.match(CHARTERS.data.question, /raw/i);
   assert.match(css, /data-lens="workout"\] \.ride > :is\(\.trace, \.tiles, #session, \.mini, \.chart\) \{ display: none/);
-  assert.match(css, /data-lens="data"\] \.ride > :is\(\.story, #plan\) \{ display: none/);
+  assert.match(css, /data-lens="data"\] \.ride > :is\(\.story, #plan, \.trace, \.tiles, #session, \.mini, \.chart\) \{ display: none/);
 });
 
 test('Q3 (rest view) "How did that interval go, and am I coming down?" in the unit the screen coaches', () => {
@@ -46,4 +46,22 @@ test('Q3 (rest view) "How did that interval go, and am I coming down?" in the un
   assert.equal(restCard({ kind: 'rest', mode: 'power', rep: 1, reps: 5, hrEnd: 150, hrNow: 149 }).heart, 'Heart rate 149 bpm, not coming down yet');
   assert.equal(restCard({ kind: 'work', mode: 'power', rep: 1, reps: 5 }), null);
   assert.equal(restCard({ kind: 'rest', mode: 'power', rep: 0, reps: 5 }), null, 'a rest before any interval shows nothing');
+});
+
+test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and value rows in groups, with dashes for what was never read', async () => {
+  const { feedGroups, feedHtml } = await import('../../src/data-feed.js');
+  const g = feedGroups({ live: { watts: 226, hr: 187, rpm: 96, mph: 21.9, speedSource: 'power', leftPct: 49 }, snap: { avgWatts: 163.4, np: 181, kj: 131, avgHr: 150, maxHr: 188, avgRpm: 90, elapsedMs: 900000, movingMs: 880000, driftPct: -5.5, avgLeftPct: 49 }, ftp: 200, maxHr: 190, mode: 'power', totals: { activeMs: 600000, inBandMs: 588000, stoppedMs: 20000 }, zones: { power: [60000, 600000, 0, 0, 180000, 0, 0], hr: [0, 0, 0, 0, 0] }, lost: [] });
+  assert.deepEqual(g.map((x) => x.title), ['Power', 'Heart rate', 'Cadence and speed', 'Ride so far', 'Time in power zones', 'Time in heart-rate zones', 'Settings in use', 'Sensors']);
+  const row = (t, k) => g.find((x) => x.title === t).rows.find(([l]) => l === k)[1];
+  assert.equal(row('Power', 'Now (3 s average)'), '226 W');
+  assert.equal(row('Power', 'Now, share of FTP'), '113%');
+  assert.equal(row('Heart rate', 'Creep at the same power (decoupling)'), '-5.5%');
+  assert.equal(row('Cadence and speed', 'Speed now (estimated from power)'), '21.9 mph');
+  assert.equal(row('Ride so far', 'In the target band'), '98%');
+  assert.equal(row('Time in power zones', 'Z5 VO2 max'), '3:00');
+  const none = feedGroups({ live: {}, snap: {}, ftp: 200, maxHr: 190, mode: 'hr', lost: ['power'] });
+  assert.equal(none.find((x) => x.title === 'Power').rows[0][1], '--', 'never read: a dash, not 0');
+  assert.equal(none.find((x) => x.title === 'Sensors').rows[0][1], 'signal lost');
+  assert.ok(!g.flatMap((x) => x.rows).some(([, v]) => /on target|easy|hard|higher than usual/.test(v)), 'no verdicts in the raw feed');
+  assert.match(feedHtml(g), /<dt>Average<\/dt><dd>163 W<\/dd>/);
 });
