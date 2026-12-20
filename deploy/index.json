@@ -1,5 +1,11 @@
 [
   {
+    "sha": "79021cc",
+    "at": "2026-12-20T00:42:10.862Z",
+    "run": "50560720959",
+    "note": "Give agents the project's picture in one call: npm run info; Add per-part doc pages, llms.txt and parts:docs; Keep part docs to catalogue facts so CSS and script edits can't stale them; +2 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "060cc51",
     "at": "2026-12-20T00:32:32.576Z",
     "run": "50559807772",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:56:24.397Z",
     "run": "50556369184",
     "note": "Redraw kickback as the one-arm bench version; r6 press fixes; Log three sparks from the press round 6 fixes. Look at screens: demo-effort."
-  },
-  {
-    "sha": "f83530b",
-    "at": "2026-12-19T23:55:04.853Z",
-    "run": "50556275426",
-    "note": "Log the security-privacy walk of 67eb006 (pass). Nothing to rate: docs/test/tooling only."
   }
 ]
