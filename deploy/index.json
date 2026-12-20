@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ff67cf0",
+    "at": "2026-12-20T08:04:40.939Z",
+    "run": "50599659035",
+    "note": "Count panel riders honestly and ratchet budgets on separate data. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d02ad1f",
     "at": "2026-12-20T08:01:54.597Z",
     "run": "50599415143",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T06:58:28.262Z",
     "run": "50593839785",
     "note": "Widen P-323 to workout feedback, per the owner. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7d66982",
-    "at": "2026-12-20T06:57:34.744Z",
-    "run": "50593764107",
-    "note": "Queue the owner's voice framing with the adaptive coach. Nothing to rate: docs/test/tooling only."
   }
 ]
