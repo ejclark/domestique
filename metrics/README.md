@@ -17,6 +17,8 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 | `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
+| `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (each `npm run loop`) | one run of the process-cost audit against its budgets (ADR 0023) |
+| `budgets.json` | seeded by hand; tightened only by `efficiency.mjs --ratchet` | one budget per process metric (not JSONL) |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),
@@ -108,3 +110,25 @@ reviews, raised, real (later fixed, verified, or confirmed), noise (wontfix).
 One row per case per recorded run. `tools/loop/loops.mjs` reads each case's
 latest row: `evals.coach` and `evals.agents` are mean capability rates,
 `evals.regression` the share of regression cases at 100% (docs/evals.md).
+
+## efficiency.jsonl
+`{"at": ISO time, "sha": HEAD (7), "since": window start, "values": {metric:
+number}, "passing": budgets met, "budgets": budgets with data, "breaches":
+[metric], "worst": {"metric", "value", "budget", "over": share past it} or
+null, "zero_catch": [layer: "lens:<id>" | "smoke" | "evals"], "filed": [P-n],
+"ratcheted": [{"metric", "from", "to"}]}`. Values: `deploys`,
+`push_to_live_median_s`, `push_to_live_p90_s`, `gate_median_s`,
+`test_step_median_s`, `smoke_step_median_s`, `red_mains`, `red_minutes`,
+`smoke_pass|fail|fail_drill|real_catches|false_alarms` (a real catch is an
+incident caught_by smoke, kind live-broken, not a drill), `auto_reverts`
+(+`_drill`), `reviews`, `review_raised`, `review_became_finding`,
+`eval_runs|cases|catches|pending`, `sparks_logged|acted|expired`,
+`sparks_acted_ratio` (the audit's own breach sparks excluded), `fixes`,
+`fixes_reopened`, `reopen_rate`, `agents_per_round`, `tokens_per_round`,
+`tokens_per_agent` (latest costed round). A run identical to the last row
+on the same day adds no row. Breach sparks in findings.jsonl carry
+`"breach": "efficiency:<metric or layer>"`. Budgets: `{"dir": "max" | "min",
+"budget", "unit", "baseline" (the Dec 20 hand audit), "integer", "floor" |
+"ceil"}`; `ratchet` `{runs, margin, step}`; `layers.<id>.corrected` (judge
+afresh from then) or `.keep` (why a zero-catch layer stays); `ratchets` logs
+each tightening.

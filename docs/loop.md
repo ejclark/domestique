@@ -156,6 +156,16 @@ and a later spark can revive the idea.
 The lap card's Backlog line counts sparks per commit over 7 days; under 0.3
 means work has stopped queueing up work, and the retro asks why.
 
+## Process cost corrects itself
+`npm run loop` first runs `tools/metrics/efficiency.mjs --file --ratchet`
+(ADR 0023): push to live, gate, red mains, smoke, lens and eval catches,
+sparks acted on, reopened fixes and tokens per round, each against its
+budget in `metrics/budgets.json`. A breach, or a layer that caught nothing
+over 5+ runs (path-only or remove), becomes a top-10 spark with its numbers,
+filed once while open; a budget beaten 3 days running tightens, never
+loosens. The lap card's Efficiency line shows budgets passing and the worst
+breach. `--json` for raw numbers.
+
 ## The bar ratchets
 `metrics/bar.json` holds rungs: Ride-ready, Voice alone, Real road, Effortless.
 Each carries the checks below it. **The held-out bank is what counts**; the

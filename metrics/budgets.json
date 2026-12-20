@@ -1,0 +1,25 @@
+{
+  "about": "Process-cost budgets for tools/metrics/efficiency.mjs (F-68, ADR 0023). dir max: the value must stay at or under budget; min: at or over. baseline: the Dec 20 hand audit's number, for the first run's comparison. Ratchet: when a metric beats its budget by `margin` on `runs` days in a row, `--ratchet` moves the budget `step` of the way toward the least good of those values (integer metrics round toward it; never past floor or ceil; never looser). Only an ADR loosens a budget. layers: `corrected` restarts a layer's zero-catch count after it was changed (path-only); `keep` records why a zero-catch layer stays, which stops it being filed.",
+  "ratchet": { "runs": 3, "margin": 0.1, "step": 0.5 },
+  "zero_catch_min_runs": 5,
+  "metrics": {
+    "push_to_live_median_s": { "dir": "max", "budget": 45, "unit": " s", "baseline": 42 },
+    "push_to_live_p90_s": { "dir": "max", "budget": 90, "unit": " s", "baseline": 81 },
+    "gate_median_s": { "dir": "max", "budget": 20, "unit": " s", "baseline": 15 },
+    "test_step_median_s": { "dir": "max", "budget": 10, "unit": " s" },
+    "red_mains": { "dir": "max", "budget": 1, "integer": true, "floor": 0 },
+    "red_minutes": { "dir": "max", "budget": 5, "unit": " min", "floor": 0 },
+    "smoke_false_alarms": { "dir": "max", "budget": 3, "integer": true, "floor": 0, "baseline": 3 },
+    "tokens_per_round": { "dir": "max", "budget": 3600000, "integer": true, "baseline": 3536383 },
+    "tokens_per_agent": { "dir": "max", "budget": 170000, "integer": true, "baseline": 168399 },
+    "sparks_acted_ratio": { "dir": "min", "budget": 0.03, "baseline": 0.033 },
+    "reopen_rate": { "dir": "max", "budget": 0.1, "floor": 0, "baseline": 0.039 }
+  },
+  "layers": {
+    "lens:dual-audience": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
+    "lens:performance": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
+    "lens:systems": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
+    "lens:product": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" }
+  },
+  "ratchets": []
+}

@@ -1,0 +1,38 @@
+# 0023 Efficiency budgets that file their own breaches and ratchet tighter
+
+- Status: accepted
+- Date: 2026-12-20
+
+## Context
+The owner asked (Dec 19) for performance and efficiency checks that detect
+and correct with no human in the loop, and asked whether each process layer
+is worth its cost. That night a session audited process cost by hand: push to
+live, the gate, red mains, smoke, review lenses, evals, sparks, reopened
+fixes and tokens per round. A hand audit is a repeated step that costs tokens
+every time and runs only when someone remembers (F-68).
+
+## Decision
+`tools/metrics/efficiency.mjs` computes the audit from the ledgers over a
+window (default 7 days) and checks each number against `metrics/budgets.json`
+(one budget per metric, max or min). Each run appends a row to
+`metrics/efficiency.jsonl`. With `--file` it appends a spark for every budget
+breach and every layer that caught nothing over enough runs (lenses, smoke,
+evals: "path-only or remove"), source data and cost S with high moves and
+confidence so it ranks in the top 10, tagged `breach` so it is not filed
+again while one is open. With `--ratchet`, a budget beaten by a margin on 3
+days running moves halfway toward the measured value; the script never
+loosens a budget (only an ADR does). `npm run loop` (`tools/loop/next.mjs`)
+runs it with both flags before the lap card and shows an Efficiency line, so
+a breach becomes a ranked loop item with no human step. CI never runs it
+with writes (CI never writes metrics). A layer that was changed records
+`corrected` in budgets.json and is judged afresh from then; one kept on
+purpose records `keep` with its reason.
+
+## Consequences
+- The audit costs nothing to repeat; agents read raw JSON (`--json`), the
+  owner reads one analogy line per number that moved.
+- Budgets only tighten, so the bar for process cost climbs like the UX bar.
+- Each builder's lap may append a row and sparks; like other append-only
+  ledgers, parallel appends can collide on rebase (push.mjs refuses conflict
+  markers) and two checkouts can file the same breach once each.
+- Repeated agent steps join the audit once a ledger records them (F-67).

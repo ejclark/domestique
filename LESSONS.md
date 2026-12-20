@@ -199,3 +199,7 @@ The "one character is something" case drew a dash plus the words "no reading", s
 
 ## The same deterministic step, done by agents again and again (Dec 20, process audit)
 A blind rider costs about 155k tokens of fixed overhead whatever it does, and builders hand-walked lens triage, key checks and round reports that a script gives the same answer to. The owner, Dec 19: scripts cost tokens once to write and are free to run. Rule: if an agent does the same deterministic step twice, script it, and log tokens per round before and after (metrics/round-cost.jsonl).
+
+## Templated sparks fold into one (Dec 20, F-68)
+The efficiency audit's first breach sparks shared one sentence frame, so sparks.mjs folded them as near-duplicates (word overlap 0.6+) and only one reached the top 10. Rule: a machine-written spark leads with its own subject and a hint in distinct words, keeps the shared frame short, and its test checks the pairwise overlap stays under FOLD.
+

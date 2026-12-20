@@ -17,7 +17,11 @@
  * 'pictures' = could_do yes on technique pictures), metrics/bar.json, metrics/findings.jsonl,
  * metrics/incidents.jsonl, metrics/variants.jsonl, docs/ideas.md, and the
  * owner's signals in $LOOP_PRIVATE_DIR/owner-signals.jsonl (default
- * /mnt/project-files/domestique/loop; absent in CI, which is fine).
+ * /mnt/project-files/domestique/loop; absent in CI, which is fine), and the
+ * last metrics/efficiency.jsonl row. Before the card, main() runs the
+ * efficiency audit with --file --ratchet (tools/metrics/efficiency.mjs, ADR
+ * 0023), so a process budget breach is a ranked spark with no human step;
+ * --no-efficiency, CI, or LOOP_NO_EFFICIENCY=1 skips it.
  * Dependency-free; every function below is pure except load() and main().
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -296,6 +300,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     incidents: jsonl(r('metrics/incidents.jsonl')),
     variants: jsonl(r('metrics/variants.jsonl')),
     reviews: jsonl(r('metrics/reviews.jsonl')),
+    efficiency: jsonl(r('metrics/efficiency.jsonl')).at(-1) || null,
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
     hasPrivate: existsSync(privateDir),
@@ -310,7 +315,7 @@ export function lap(s, headroom = null) {
   const q = queue(s, m, status);
   const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
   const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date()) };
-  return { measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  return { measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
@@ -337,12 +342,25 @@ export function text(l) {
   const k = l.backlog;
   out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}${k.warming ? '. Under a week of sparks, so no dry flag yet' : ''}`);
   if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
+  const e = efficiencyLine(l.efficiency);
+  if (e) out.push('', e);
   if (l.sparks) out.push('', sparksText(l.sparks.top, l.sparks.open));
   if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers));
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);
   out.push(`Fan-out: ${l.width ? `${l.width} variants per open design question` : 'pass --headroom 0-1 to size it'}`);
   return out.join('\n');
+}
+
+/**
+ * One line on process cost from the last efficiency run (metrics/efficiency.jsonl):
+ * budgets passing, the worst breach, zero-catch layers. null with no run yet.
+ */
+export function efficiencyLine(e) {
+  if (!e) return null;
+  const w = e.worst ? `; worst breach ${e.worst.metric} ${e.worst.value} vs ${e.worst.budget}` : '; no breach';
+  const z = e.zero_catch?.length ? `; zero catches (path-only or remove): ${e.zero_catch.join(', ')}` : '';
+  return `Efficiency: budgets passing ${e.passing}/${e.budgets}${w}${z} (${String(e.at).slice(0, 16)}; node tools/metrics/efficiency.mjs)`;
 }
 
 /** First clause of a line, for the owner's glance. */
@@ -364,9 +382,17 @@ export function ownerText(l) {
   ].join('\n');
 }
 
-function main(argv) {
+async function main(argv) {
   const has = (f) => argv.includes(f);
   const hv = argv[argv.indexOf('--headroom') + 1];
+  // self-correcting efficiency audit before the card: breaches become ranked sparks (ADR 0023)
+  if (!has('--no-efficiency') && !process.env.CI && !process.env.LOOP_NO_EFFICIENCY) {
+    try {
+      const { record, headSha } = await import('../metrics/efficiency.mjs');
+      const { row } = record({ file: true, doRatchet: true, sha: headSha() });
+      if (!has('--json') && (row.filed.length || row.ratcheted.length)) console.log(`Efficiency audit: filed ${row.filed.join(', ') || 'nothing'}; ratcheted ${row.ratcheted.map((c) => `${c.metric} ${c.from} → ${c.to}`).join(', ') || 'nothing'}\n`);
+    } catch (e) { console.error(`efficiency audit skipped: ${e.message}`); }
+  }
   const s = load();
   const l = lap(s, has('--headroom') ? Number(hv) : null);
   if (has('--promote')) {
@@ -381,4 +407,4 @@ function main(argv) {
   return 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });

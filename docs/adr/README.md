@@ -59,3 +59,4 @@ What gets easier, what gets harder, what to watch.
 | [0020](0020-evals-layer.md) | Evals: behavior cases (Given / When / Then) scored over many samples | accepted |
 | [0021](0021-board-moves-on-events.md) | The project board moves on GitHub events | accepted |
 | [0022](0022-shadcn-ideas-not-stack.md) | Take shadcn/ui's ideas (token jobs, shown composition), not its React stack | accepted |
+| [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
