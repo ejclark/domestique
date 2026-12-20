@@ -1,22 +1,24 @@
 {
-  "before": "ffb71b370e81fa12d01d230cd8e996774de7ebca",
-  "after": "fc1f01b507dd447680f6df0a09d021acd98870a4",
-  "paths": 5,
+  "before": "7db62a895c088b0fb1cbd5ac5fa314bf3a0710ad",
+  "after": "1d068fcd5f3c963610f2ad736cfa7af7344e74b1",
+  "paths": 12,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      "docs/deploy-shots.md",
       "metrics/findings.jsonl",
-      "test/strength/moves-presses.test.js"
+      "test/strength/moves-legs.test.js",
+      "tools/deploy-shots/shots.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 18755,
-    "total": 18872
+    "screens": 29966,
+    "total": 30058
   },
   "skipped": [],
   "screens": [
@@ -77,11 +79,16 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 27575,
+      "strong": 10104,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 74,
+        "y0": 587,
+        "x1": 296,
+        "y1": 787
+      }
     },
     {
       "screen": "demo-warmup",
@@ -111,5 +118,7 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed"
+  ]
 }
