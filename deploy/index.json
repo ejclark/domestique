@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1e735d6",
+    "at": "2026-12-20T01:05:59.470Z",
+    "run": "50562837960",
+    "note": "Log the review walks of the recipes push (pass); Fix the independent review's notes on info, registry and tests. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "8ac58c4",
     "at": "2026-12-20T01:04:35.083Z",
     "run": "50562731824",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:20:44.428Z",
     "run": "50558667190",
     "note": "Queue F-60..F-62 at the top for after the demo; P-236 fixed. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "bd1c837",
-    "at": "2026-12-20T00:19:00.807Z",
-    "run": "50558487577",
-    "note": "Show me says it plays the first 2 of 3 intervals (P-236). Nothing to rate: no screen or spoken line differs."
   }
 ]

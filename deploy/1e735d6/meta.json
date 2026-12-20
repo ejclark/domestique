@@ -1,22 +1,29 @@
 {
-  "before": "d7a3c47c2d51759f19045255333a05ba5bde10c0",
-  "after": "bd1c837248b9ae0331397c56631c873ddb0e4a16",
-  "paths": 4,
+  "before": "8ac58c4691eacc478c138ec5771aba8031782e71",
+  "after": "1e735d6fafd3cab6d6fa203db6cc81206e00973b",
+  "paths": 10,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "test/show-lead.test.js"
+      ".claude/skills/parts/SKILL.md",
+      "docs/absorb/shadcn-recipes.md",
+      "docs/adr/0022-shadcn-ideas-not-stack.md",
+      "metrics/reviews.jsonl",
+      "test/parts/docs.test.js",
+      "test/parts/registry.test.js",
+      "test/parts/tree.test.js",
+      "tools/info.mjs",
+      "tools/parts/registry.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 32125,
-    "voice": 37401,
-    "total": 37645
+    "screens": 27448,
+    "total": 27543
   },
   "skipped": [],
   "screens": [
@@ -69,15 +76,10 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 4311,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 33,
-        "y0": 1205,
-        "x1": 972,
-        "y1": 3131
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -116,13 +118,5 @@
       "box": null
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "kept": []
 }
