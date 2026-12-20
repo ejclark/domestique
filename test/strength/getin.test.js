@@ -25,8 +25,11 @@ test('the lifts riders named get a way-in loop: steps then Start (presses, hip t
   // the last step's pose is Start's: no still second in the loop
   // round 7: the hip thrust is five steps now (wall, shake-test, sit, towel, edge)
   assert.deepEqual(wayIn(MOVES['db-hip-thrust']).at(-1), 'start');
-  // one Set up card with a ghost Start: Set up -> Start
-  assert.deepEqual(wayIn(MOVES.triceps), ['setup', 'start']);
+  // fix list r7: the triceps' way in is three steps now (on the thigh, to the chest, pressed up)
+  assert.deepEqual(wayIn(MOVES.triceps), ['setup-1', 'setup-2', 'setup', 'start']);
+  // one Set up card with a ghost Start: Set up -> Start (no lift uses it since r7; a stand-in move keeps it pinned)
+  const one = { ...MOVES.triceps, cards: { ...MOVES.triceps.cards, setup: { pose: MOVES.triceps.cards.setup.pose, ghost: 'start' } } };
+  assert.deepEqual(wayIn(one), ['setup', 'start']);
 });
 
 test('no loop where it cannot be drawn cleanly: a front-view step, loop: false, a one-card Set up with no ghost Start', () => {

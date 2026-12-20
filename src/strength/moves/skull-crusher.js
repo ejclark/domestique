@@ -42,7 +42,7 @@ const over = overShoulder(lying([0, 0]));
 const pressed = lying(over, add(over, [-3, 1]));
 const bar = (j) => ({ near: ezEndEmpty(j.near.wrist), far: [] });
 // the Finish card's small step 2 (sit up); the way in draws sitting full size (setup.frames)
-const panel = (n, say) => mini(seated, { box: { x: 4, y: 34, w: 74, h: 74 }, k: 0.42, from: [76, 130], to: [44, 82], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: bar, n, say });
+const panel = (n, say) => mini(seated, { box: { x: 122, y: 34, w: 74, h: 74 }, k: 0.42, from: [76, 130], to: [162, 82], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: bar, n, say });
 
 export default {
   id: 'skull-crusher',
@@ -50,11 +50,11 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'After kickbacks feel easy. Back pad flat. Sit, bar held on your chest. Lie back, then press it up.',
+  setup: 'After kickbacks feel easy. Back pad flat. Bar on the floor by the bench end; lift it with a flat back.',
   depth: 'the bar stops a hand\'s width above your head, never over your face; upper arms still',
   up: 'straighten your elbows only; the upper arms stay still. Stop while you could still do 2-3 more good reps.',
-  finish: 'Push your elbows forward and lower the bar to your chest, like a close-grip press. Hold it there and sit up, then set it down.',
-  tooHeavy: 'elbows flare or upper arms move: use one 8 lb dumbbell instead (the overhead extension).', // the start is the empty bar: no plates to take off
+  finish: 'Push your elbows forward and lower the bar to your chest, like a close-grip press. Hold it, sit up, set it on the floor.',
+  tooHeavy: 'elbows flare or upper arms move: use the fixed 8 lb dumbbell instead (the overhead extension).', // the start is the empty bar: no plates to take off
   mistake: { fault: 'Elbows flare out', fix: 'elbows point up, no wider than hands', parts: [] },
   supports: [BENCH],
   sources: [],
@@ -68,7 +68,7 @@ export default {
       pose: onChest,
       frames: [
         // the bar end on top (extra): at full size the near arm would hide it
-        { pose: seated, say: 'Sit, bar held on your chest', hold: () => ({ near: [], far: [] }), extra: (j) => bar(j).near },
+        { pose: seated, say: 'Squat to lift it off the floor; sit, bar on chest', hold: () => ({ near: [], far: [] }), extra: (j) => bar(j).near },
         { pose: onChest, say: 'Lie back holding it, then press it up', ghost: 'start', // arms straight up: where the press ends
           cues: [{ word: 'Lie back\nholding it', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
           arrows: [{ a: [142, 106], b: [142, 72], label: 'press\nup', at: [152, 84] }] },
@@ -99,9 +99,10 @@ export default {
     finish: {
       pose: onChest,
       title: 'Finish safely',
-      // 1 (the big figure): bar to the chest, held there; 2 (the panel): sat up, bar still on the chest
-      cues: [{ word: '1 Hold bar\non chest', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
-      arrows: [{ a: [104, 98], b: [84, 80], bow: -3, label: '', at: [0, 0] }],
+      // 1 (the big figure): bar to the chest, held there; 2 (the panel, top right): sat up, bar still on the chest.
+      // r7: the labels read in order, left to right (1 top left, 2 top right)
+      cues: [{ word: '1 Hold bar\non chest', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
+      arrows: [{ a: [112, 94], b: [124, 78], bow: -3, label: '', at: [0, 0] }],
       extra: () => panel('2', 'sit up'),
     },
     mistake: {
