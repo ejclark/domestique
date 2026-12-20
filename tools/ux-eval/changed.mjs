@@ -35,7 +35,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve, posix } from 'node:path';
+import { join, resolve, relative, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_BANK, loadBank } from './bank.mjs';
 
@@ -153,7 +153,30 @@ export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root =
   const a = rs(root, from), b = rs(root, to);
   const ha = render(root, a, paths), hb = a === b ? ha : render(root, b, paths);
   const blind = io.unseen ? io.unseen(root, a, b) : a === b ? [] : unseenAt(root, a, b);
-  return { from: a.slice(0, 7), to: b.slice(0, 7), unseen: blind, banks: paths.map((p) => ({ bank: p, ...diffHashes(loadBank(p).tasks.map((t) => t.id), ha[p], hb[p]) })) };
+  const known = io.idsAt ?? idsAt;
+  return { from: a.slice(0, 7), to: b.slice(0, 7), unseen: blind, banks: paths.map((p) => {
+    const d = diffHashes(loadBank(p).tasks.map((t) => t.id), ha[p], hb[p]);
+    // a task the bank didn't have at `from` is new: it needs its first ride (review of 167ad5e)
+    const before = known(root, a, p);
+    if (!before) return { bank: p, ...d };
+    const added = d.unchanged.filter((id) => !before.has(id));
+    return { bank: p, changed: d.changed.concat(added), unchanged: d.unchanged.filter((id) => before.has(id)), total: d.total, added };
+  }) };
+}
+
+/**
+ * Task ids a bank held at a commit, or null when git doesn't track it there
+ * (a held-out bank kept outside the repo has no history to compare).
+ * @param {string} root @param {string} sha @param {string} bankPath
+ * @returns {Set<string>|null}
+ */
+export function idsAt(root, sha, bankPath) {
+  const rel = relative(root, bankPath);
+  if (rel.startsWith('..')) return null;
+  try {
+    const txt = execFileSync('git', ['show', `${sha}:${rel}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return new Set((JSON.parse(txt).tasks || []).map((t) => t.id));
+  } catch { return null; }
 }
 
 /** Static relative imports of a module's source text. */
@@ -170,7 +193,7 @@ export const importsOf = (src) => [...src.matchAll(/(?:from\s+|import\s*\(\s*|im
  * @returns {string[]}
  */
 export function unseen(files, closure) {
-  return files.filter((f) => (/^src\/.*\.m?js$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f));
+  return files.filter((f) => (/^src\/.*\.m?js$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f) || f === 'index.html');
 }
 
 /** Repo paths screens.mjs imports, directly or not, at one commit (read with git show). */
@@ -189,7 +212,7 @@ export function closureAt(root, sha, start = SCREENS_REL) {
 
 /** Site files changed between two commits that the screen render can't show. */
 export function unseenAt(root, a, b) {
-  const files = git(root, ['diff', '--name-only', a, b, '--', 'src/', '*.css']).split('\n').filter(Boolean);
+  const files = git(root, ['diff', '--name-only', a, b, '--', 'src/', '*.css', 'index.html']).split('\n').filter(Boolean);
   return unseen(files, closureAt(root, b));
 }
 

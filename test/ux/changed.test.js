@@ -43,7 +43,7 @@ test('median, importsOf and unseen', () => {
   assert.equal(median([0, 0.13, 0, 0.5]), 0.065);
   assert.equal(median([]), null);
   assert.deepEqual(importsOf("import { a } from '../../src/a.js';\nimport * as b from \"./b.mjs\";\nconst c = await import('../c.js');\nimport x from 'node:fs';"), ['../../src/a.js', './b.mjs', '../c.js']);
-  assert.deepEqual(unseen(['src/a.js', 'src/b.js', 'styles.css', 'index.html', 'docs/x.md'], new Set(['src/a.js'])), ['src/b.js', 'styles.css']);
+  assert.deepEqual(unseen(['src/a.js', 'src/b.js', 'styles.css', 'index.html', 'docs/x.md'], new Set(['src/a.js'])), ['src/b.js', 'styles.css', 'index.html']); // index.html too: the render never draws it (review of 167ad5e)
 });
 
 /** A temp repo with a tiny screens.mjs whose text comes from src/words.js. */
@@ -92,4 +92,15 @@ test('changedTasks: a side with no screens.mjs marks every task changed (injecte
   writeFileSync(bank, JSON.stringify({ personas: {}, tasks: [{ id: 'a' }, { id: 'b' }] }));
   const io = { resolve: (_, ref) => ref.padEnd(40, '0'), render: (_, sha, banks) => ({ [banks[0]]: sha.startsWith('old') ? null : { a: '1', b: '2' } }), unseen: () => [] };
   assert.deepEqual(changedTasks({ from: 'old', to: 'new', banks: [bank] }, io).banks[0].changed, ['a', 'b']);
+});
+
+test('a task the bank did not have at the old commit counts as changed (review of 167ad5e)', async () => {
+  const { changedTasks } = await import('../../tools/ux-eval/changed.mjs');
+  const { DEFAULT_BANK, loadBank } = await import('../../tools/ux-eval/bank.mjs');
+  const ids = loadBank(DEFAULT_BANK).tasks.map((t) => t.id);
+  const same = Object.fromEntries(ids.map((id) => [id, 'h']));
+  const io = { resolve: (_r, s) => s, render: (_r, _s, banks) => Object.fromEntries(banks.map((b) => [b, same])), unseen: () => [], idsAt: () => new Set(ids.slice(1)) };
+  const r = changedTasks({ from: 'aaaaaaa', to: 'bbbbbbb' }, io);
+  assert.deepEqual(r.banks[0].changed, [ids[0]]);
+  assert.deepEqual(r.banks[0].added, [ids[0]]);
 });

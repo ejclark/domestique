@@ -94,6 +94,8 @@ export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, ride
 export function narrow(parts, changes, round, n = SAMPLE) {
   return parts.map((p) => {
     if (p.part === 'experts') return p;
+    // a full held-out round (even round or --full) stays full: it is the honest bar (review of 167ad5e)
+    if (p.part === 'heldout' && !p.slice) return p;
     const c = changes.banks.find((b) => b.bank === p.bank);
     if (!c) throw new Error(`--changed-since has no screen diff for ${p.bank}`);
     const picked = sample(c.unchanged, round, n, p.part);

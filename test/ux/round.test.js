@@ -316,3 +316,12 @@ test('prep --changed-since: spawn.json records changed, sample and skipped; the 
   const note = costFlags({ date: 'd', commit: 'c', round: 11, tokens: 600, parts: [{ part: 'heldout', agents: 3, key: 'heldout-v9', slice: true, selection: h.selection }] })[0].note;
   assert.match(note, /changed-since abc1234: changed 1, sample 3, skipped 2/);
 });
+
+test('--changed-since leaves a full held-out round full (review of 167ad5e)', async () => {
+  const { narrow } = await import('../../tools/ux-eval/round.mjs');
+  const parts = [{ part: 'heldout', bank: 'h.json', args: ['--bank', 'h.json'], riders: 3, slice: false }, { part: 'heldout', bank: 'h.json', args: ['--slice', '5', '--round', '11'], riders: 3, slice: true }];
+  const changes = { from: 'aaaaaaa', banks: [{ bank: 'h.json', changed: ['hv3-a'], unchanged: ['hv3-b', 'hv3-c', 'hv3-d', 'hv3-e'], total: 5 }] };
+  const [full, sliced] = narrow(parts, changes, 12);
+  assert.equal(full, parts[0], 'full round untouched');
+  assert.ok(sliced.args.includes('--ids'));
+});
