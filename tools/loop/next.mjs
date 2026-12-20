@@ -154,6 +154,10 @@ export function measures(s) {
   const tuned = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r)), banks);
   const held = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r), heldBank), banks);
   const eyes = roundsOf(s.eyesOff, () => true);
+  // The owner is the primary real tester (P-305): his persona's share of the latest full held-out round,
+  // shown beside the bar, not gated (6 or so answers a round is too few to gate on)
+  const ownerOf = (r) => (r ? roundsOf(s.scores, (x) => x.method === 'blind' && x.persona === 'owner' && `${x.date}|${x.commit}|${x.method}|${heldBank(x.task)}` === r.key, heldBank)[0] ?? null : null);
+  const ownerNow = ownerOf(held.at(-1));
   // strength: lifter task rounds (pass), and technique-picture rounds (could do it safely: yes)
   const lift = roundsOf(s.strength ?? [], (r) => r.method !== 'pictures');
   const pics = roundsOf(s.strength ?? [], (r) => r.method === 'pictures');
@@ -173,6 +177,7 @@ export function measures(s) {
       'eyesoff.pass': at(eyes, -1, 'pass'),
       'strength.pass': at(lift, -1, 'pass'), 'strength.safe': at(pics, -1, 'pass'),
       'sev34.open': open34, 'sev34.candidates': candidates34, 'sev2.open': open2,
+      'heldout.owner.pass': ownerNow?.pass ?? null, 'heldout.owner.seq': ownerNow?.seq ?? null, 'heldout.owner.n': ownerNow?.n ?? 0,
       'owner.notWorse': notWorse, 'owner.rides': sigs.filter((g) => g.kind === 'ride').length,
     },
     prev: {
@@ -350,6 +355,8 @@ export function text(l) {
   if (l.focus) out.unshift(l.focus);
   const ci = (c) => (l.measures.ci?.[c.measure] ? ` [95% CI ${pct(l.measures.ci[c.measure])}, n ${l.measures.ci[c.measure].n}]` : '');
   for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)}${ci(c)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
+  const own = l.measures.now;
+  if (own['heldout.owner.n']) out.push(`  · Owner slice, held-out (watch, not gated): pass ${fmt(own['heldout.owner.pass'])}, ease ${fmt(own['heldout.owner.seq'])}, n ${own['heldout.owner.n']}${own['heldout.owner.n'] < 10 ? ' (too few to read alone)' : ''}`);
   if (b.earned) out.push('  Earned: run --promote to raise the bar.');
   if (!l.findingsLogged) out.push('  Note: metrics/findings.jsonl is empty, so open severity is unknown, not zero.');
   if (!l.hasPrivate) out.push('  Note: no private folder here, so owner signals are not counted.');

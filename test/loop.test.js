@@ -204,3 +204,17 @@ test('the bar reads recorded bank sizes: a new bank whose first round is a slice
   const m = measures(state({ scores: rows, rounds: [{ round: '2026-12-19|a1|blind|heldout-v4', bank: 'heldout-v4', bank_size: 15, slice: true }], bankSizes: new Map([['heldout-v4', 15]]) }));
   assert.equal(m.now['heldout.pass'], null, 'no full held-out round yet: no data, not 1.00');
 });
+
+test('P-305: the owner persona gets its own slice of the latest full held-out round, shown but not gated', () => {
+  const rows = csv(['date,commit,task,persona,pass,ease,method',
+    '2026-12-19,a1,hv3-live-01,owner,1,6,blind', '2026-12-19,a1,hv3-live-01,new,0,2,blind',
+    '2026-12-19,a1,hv3-live-02,owner,0,3,blind', '2026-12-19,a1,hv3-live-02,new,1,5,blind',
+    '2026-12-19,a1,live-01,owner,0,1,blind'].join('\n'));
+  const m = measures(state({ scores: rows }));
+  assert.equal(m.now['heldout.owner.n'], 2, 'only the owner rows of the held-out round, not the tuned one');
+  assert.equal(m.now['heldout.owner.pass'], 0.5);
+  assert.equal(m.now['heldout.owner.seq'], 4.5);
+  assert.equal(m.now['heldout.pass'], 0.5, 'the whole round is unchanged');
+  assert.ok(!bar.rungs.some((r) => r.criteria.some((c) => c.measure.startsWith('heldout.owner'))), 'a watch line, not a gate');
+  assert.match(text(lap(state({ scores: rows }))), /Owner slice, held-out \(watch, not gated\): pass 0\.50, ease 4\.50, n 2 \(too few to read alone\)/);
+});
