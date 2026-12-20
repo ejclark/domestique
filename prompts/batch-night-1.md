@@ -6,7 +6,8 @@ Who you are: You ride a lot and train with numbers. Your max heart rate is 190, 
 Where you are: Live ride, Focus. This is a phone app that coaches a bike ride by voice.
 
 What the phone screen shows: open this image and look at it: /home/runner/work/domestique/domestique/pixel-out/live-01-night.png
-You have not heard anything from the voice coach in the last 45 seconds.
+What you just heard from the voice coach:
+- "Halfway, 90 seconds left." (10 s ago)
 
 Your question: Am I doing what I'm supposed to right now? Do I need to change anything?
 
@@ -20,7 +21,8 @@ Who you are: You are new to training with power and heart rate. You know roughly
 Where you are: Live ride, Focus. This is a phone app that coaches a bike ride by voice.
 
 What the phone screen shows: open this image and look at it: /home/runner/work/domestique/domestique/pixel-out/live-03-night.png
-You have not heard anything from the voice coach in the last 45 seconds.
+What you just heard from the voice coach:
+- "Halfway, 90 seconds left." (10 s ago)
 
 Your question: How long until this hard part is over?
 
@@ -50,7 +52,8 @@ Who you are: You are new to training with power and heart rate. You know roughly
 Where you are: Live ride, Focus. This is a phone app that coaches a bike ride by voice.
 
 What the phone screen shows: open this image and look at it: /home/runner/work/domestique/domestique/pixel-out/live-10-night.png
-You have not heard anything from the voice coach in the last 45 seconds.
+What you just heard from the voice coach:
+- "Halfway, 90 seconds left." (10 s ago)
 
 Your question: Which zone am I in, and is that the right one for this part?
 
