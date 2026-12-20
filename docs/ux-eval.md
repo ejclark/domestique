@@ -106,27 +106,46 @@ for before and after a ride; e2e checks it nightly.
 Riders drive a round's cost: each blind rider agent carries ~155k tokens of
 fixed overhead (Dec 20 process audit; per-round totals in
 `metrics/round-cost.jsonl`), so batches are 15 prompts and the held-out bank
-runs as a rotating slice.
-1. Tuned bank: `node tools/ux-eval/render.mjs --batch` (15 a batch, so 30
-   tasks are 2 riders).
-2. Held-out bank: every round runs a **slice**,
-   `render.mjs --bank <held-out tasks.json> --slice 5 --round R --batch`
-   (R = this round's number): 5 tasks spread across areas, rotating so every
-   task comes up once every 3 rounds (`tools/ux-eval/slice.mjs`). **Even
-   rounds run the full held-out set** instead (drop `--slice`; it holds the
-   slice). The honest number is the full held-out set: `rounds.mjs` marks a
-   round with fewer distinct tasks than its bank `slice: true`, and the lap
-   card's held-out bar check skips slices, so a slice score is read as a
-   drift check on its own tasks, never compared with a full round.
-3. Give each `batch-N.md` to one fresh rider (a new subagent with no repo
-   access and no memory of the keys). Whoever wrote or read the keys can't
-   be a rider.
-4. Join the JSON replies into one array; `node tools/ux-eval/score.mjs answers.json`
-   (`--bank` for held-out), then `node tools/metrics/rounds.mjs`.
-5. Log the round's cost: `node tools/metrics/round-cost.mjs --round "<round key>"
-   --agents N --tokens T` (from the agents' usage).
-6. For each fail or ease under 6: what the rider got wrong, its severity,
-   the owning stream. Fix, then rerun the same tasks against this score.
+runs as a rotating slice. Everything but spawning riders and judging the
+misses is one script (`tools/ux-eval/round.mjs`, F-67), so the orchestrating
+session spends two commands, not ~25 hand steps:
+1. **Prep**: `node tools/ux-eval/round.mjs prep --round R --out <dir> --heldout <held-out tasks.json>`
+   renders tuned (`--batch 15 --bank-personas --ask`), experts (`--mode
+   expert --ask --batch 15`, mixed personas) and held-out into
+   `<dir>/tuned|experts|heldout`, and writes `<dir>/spawn.json`: one entry
+   per rider agent (3 per tuned and held-out batch, 1 per expert batch) with
+   its batch, its answer path and the exact one-file rider prompt. It prints
+   the agent count and a cost estimate from `metrics/round-cost.jsonl`.
+   Held-out: odd rounds run the **slice** (5 tasks spread across areas,
+   rotating so every task comes up once every 3 rounds; `slice.mjs`), even
+   rounds the **full set** (`--full` or `--slice` overrides). The honest
+   number is the full held-out set: `rounds.mjs` marks a round with fewer
+   distinct tasks than its bank `slice: true`, and the lap card's held-out
+   bar check skips slices, so a slice score is a drift check on its own
+   tasks, never compared with a full round.
+2. **Spawn**: the session holding the Agent tool spawns one fresh
+   blind-rider per `spawn.json` entry, passing `prompt` verbatim (no repo
+   access, no memory of the keys; whoever wrote or read the keys can't be a
+   rider). Each writes its JSON array to its `answer` path.
+3. **Report**: `node tools/ux-eval/round.mjs report --out <dir> --commit <sha>`
+   joins each part's replies into `all.json`, grades them with `score.mjs`
+   (dry), and writes `<dir>/report.md` (success with 95% CI and ease per
+   bank, per-task ease lowest first, misses with the failing must group and
+   the answer quoted, expert severity 3+ with corroboration: the same task
+   was hard for blind riders, ease 4 or under or a fail; riders' ideas by
+   task) and `<dir>/findings-draft.jsonl`: candidate F rows under the
+   severity rule (one rider stays `candidate`; two riders, corroboration, a
+   held-out miss or severity 4 opens it).
+4. **Review the draft**: read the misses (the keys are lenient), merge rows
+   that repeat an existing finding, fill `where`, `stream` and blind rows'
+   severity, drop `draft`. The tool never appends findings.
+5. **Append and log**: append the reviewed rows to `metrics/findings.jsonl`,
+   then `round.mjs report --out <dir> --commit <sha> --log --tokens T`
+   (T: the riders' total tokens, or `tuned=N,heldout=N,experts=N`) appends
+   the blind rows to `docs/ux-scores.csv`, folds `rounds.mjs` and writes the
+   round-cost rows. It refuses a partial round (`--partial` to override)
+   and a round already logged at that date and commit. Expert answers feed
+   friction only, never scores. Then fix, and rerun the same tasks.
 
 Limits: prompts are text, so colour, size and motion aren't tested here
 (the page audit and live checks cover those); the regex keys are lenient by

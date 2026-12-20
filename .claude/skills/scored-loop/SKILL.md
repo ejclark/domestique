@@ -14,24 +14,27 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
 - **Quick check** (after a change): `node tools/ux-eval/evidence.mjs`, then
   3 blind personas (new rider, owner, fader) on the tasks for the area touched:
   `node tools/ux-eval/render.mjs --area <live|start|settings|summary|history>`.
-- **Full round** (every 3 features, or before a real ride): all tasks, blind,
-  `render.mjs --batch --ask` (15 a batch), one fresh rider per batch (`--ask`
-  adds the open "what would make this more useful right now?" question; log
-  the good ideas with `tools/loop/spark.mjs --source rider|expert`), plus
-  `npm run audit` and `node tools/replay/run.mjs --all --md` for voice.
-- **Held-out, every round**: `render.mjs --bank <held-out> --slice 5 --round R
-  --batch`; even rounds run the full set, the only honest number (slices are
-  marked `slice: true`). Log each round's agents and tokens with
-  `tools/metrics/round-cost.mjs`. Details: `docs/ux-eval.md` "Running a blind round".
+- **Full round** (every 3 features, or before a real ride), scripted (F-67):
+  `node tools/ux-eval/round.mjs prep --round R --out <dir> --heldout <bank>`
+  (tuned, expert and held-out batches, slice on odd rounds, full set on even;
+  writes `spawn.json`) → spawn one blind-rider per entry, `prompt` verbatim →
+  `round.mjs report --out <dir> --commit <sha>` (`report.md`, dry
+  `findings-draft.jsonl`) → review the drafts and append them yourself (the
+  tool never does) → `report ... --log --tokens T` (scores, rounds, cost).
+  Log riders' good ideas with `tools/loop/spark.mjs --source rider|expert`;
+  also `npm run audit` and `node tools/replay/run.mjs --all --md`. Details:
+  `docs/ux-eval.md` "Running a blind round".
 
 ## Blind riders
 - A rider is a fresh agent (`.claude/agents/blind-rider.md`) that reads one
   prompt file and replies with JSON. Whoever wrote or read the answer keys
   can't be a rider, and riders never see the repo.
 - Only the session that holds the Agent tool can spawn riders. A builder
-  without it renders the batches, writes their paths in its report, and stops.
-- Join replies into `answers.json`; `node tools/ux-eval/score.mjs answers.json`
-  appends to `docs/ux-scores.csv` (method `blind`).
+  without it runs `round.mjs prep`, puts the `spawn.json` path in its report,
+  and stops.
+- `round.mjs report` joins replies and grades them; a one-off quick check can
+  still use `node tools/ux-eval/score.mjs answers.json` (appends to
+  `docs/ux-scores.csv`, method `blind`).
 
 ## Read the misses (the regex keys are lenient; read answers, not just %)
 For each fail or ease under 6: what the rider concluded, why the screen led

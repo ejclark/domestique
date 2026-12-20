@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * A blind round in two commands, so the orchestrating session stops doing
+ * its ~25 deterministic steps by hand (F-67; LESSONS: "if an agent does the
+ * same deterministic step twice, script it").
+ *
+ *   node tools/ux-eval/round.mjs prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
+ *                                     [--bank <tuned bank>] [--riders 3] [--batch 15] [--force]
+ *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial]
+ *
+ * prep renders three parts into <dir>/tuned, <dir>/experts, <dir>/heldout
+ * with render.mjs (tuned: --batch 15 --bank-personas --ask; experts:
+ * --mode expert --ask --batch 15, mixed personas; held-out: like tuned, the
+ * round's 5-task slice (slice.mjs) on odd rounds, the full set on even
+ * rounds or with --full), then writes <dir>/spawn.json: one entry per rider
+ * agent ({name, part, batch, answer, prompt}; 3 riders per tuned and
+ * held-out batch, 1 per expert batch) with the exact one-file rider prompt.
+ * It prints the agent count and a cost estimate (agents x the per-agent
+ * average in metrics/round-cost.jsonl).
+ *
+ * The session holding the Agent tool spawns one blind-rider per spawn.json
+ * entry, passing `prompt` verbatim; each writes its JSON to `answer`.
+ *
+ * report joins each part's replies into <dir>/<part>/all.json, grades the
+ * blind parts with score.mjs (dry unless --log), and writes <dir>/report.md
+ * (success with 95% CI and ease per bank, per-task ease lowest first, misses
+ * with the failing must group and the answer quoted, expert severity 3+ with
+ * blind-rider corroboration, ideas by task) and <dir>/findings-draft.jsonl:
+ * candidate F rows under ADR 0015's rule, for the session to review. It
+ * never appends findings. --log appends the blind rows to docs/ux-scores.csv,
+ * folds rounds (tools/metrics/rounds.mjs) and, with --tokens, writes
+ * round-cost rows; it refuses a partial round (missing or unreadable
+ * replies) unless --partial, and a round already logged at that date and
+ * commit. Expert answers are read for friction only, never logged as
+ * scores. Dependency-free.
+ */
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, appendFileSync } from 'node:fs';
+import { join, resolve, basename } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { loadBank, DEFAULT_BANK } from './bank.mjs';
+import { csvLines, CSV_HEADER } from './score.mjs';
+import { SLICE_SIZE, FULL_EVERY } from './slice.mjs';
+import { DEFAULT_BATCH } from './render.mjs';
+import { costRow } from '../metrics/round-cost.mjs';
+import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags } from './round-report.mjs';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const RENDER = fileURLToPath(new URL('./render.mjs', import.meta.url));
+export const RIDERS = 3;
+export const PARTS = ['tuned', 'experts', 'heldout'];
+
+/** The one-file rider prompt (blind-rider agent): read one batch, write one JSON file, say done. */
+export const riderPrompt = (batch, answer) => `Read the file ${batch} and do exactly what it says. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. Write the JSON array your answer calls for to ${answer} using the Write tool, then make your final message only the word done.`;
+
+/**
+ * What to render for each part: render.mjs arguments and riders per batch.
+ * Held-out runs a slice on odd rounds and the full set on even ones
+ * (slice.mjs FULL_EVERY), unless --full or --slice says otherwise.
+ * @param {{round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, full?: boolean, slice?: boolean}} o
+ */
+export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, full = false, slice = false }) {
+  const b = ['--batch', String(batch)];
+  const parts = [
+    { part: 'tuned', bank: tuned, args: [...b, '--bank-personas', '--ask'], riders },
+    { part: 'experts', bank: tuned, args: ['--mode', 'expert', '--ask', ...b], riders: 1 },
+  ];
+  if (heldout) {
+    const sliced = slice || (!full && round % FULL_EVERY !== 0);
+    parts.push({ part: 'heldout', bank: heldout, args: [...b, '--bank-personas', '--ask', ...(sliced ? ['--slice', String(SLICE_SIZE), '--round', String(round)] : [])], riders, slice: sliced });
+  }
+  return parts;
+}
+
+/**
+ * spawn.json's agents for one rendered part.
+ * @param {{round: number, part: string, dir: string, batches: string[], riders: number}} o batches: batch file names in order
+ */
+export function agentsFor({ round, part, dir, batches, riders }) {
+  return batches.flatMap((file, i) => Array.from({ length: riders }, (_, r) => {
+    const tag = `b${i + 1}${riders > 1 ? `-r${r + 1}` : ''}`;
+    const batch = join(dir, file), answer = join(dir, `${tag}.json`);
+    return { name: `r${round}-${part}-${tag}`, part, batch, answer, prompt: riderPrompt(batch, answer) };
+  }));
+}
+
+/** Batch files in a rendered folder, in number order, and the task ids its prompt files name. */
+export function rendered(dir) {
+  const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+  const batches = files.filter((f) => /^batch-\d+\.md$/.test(f)).sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+  const ids = [...new Set(files.filter((f) => !batches.includes(f)).map((f) => f.replace(/\.md$/, '').split('--')[0]))].sort();
+  return { batches, ids };
+}
+
+/** Per-agent token average from round-cost rows (measured, not projected), or null. */
+export function perAgent(rows) {
+  const real = rows.filter((r) => !r.projected && r.agents > 0 && r.agent_tokens > 0);
+  const a = real.reduce((s, r) => s + r.agents, 0);
+  return a ? Math.round(real.reduce((s, r) => s + r.agent_tokens, 0) / a) : null;
+}
+
+const jsonl = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : []);
+const gitHead = () => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch { return null; } };
+const fmt = (n) => n.toLocaleString('en-US');
+
+/** prep: render every part and write spawn.json. Returns the spawn object. */
+export function prep(o) {
+  const round = Number(o.round);
+  if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
+  if (!o.out) throw new Error('prep needs --out <dir>');
+  const out = resolve(o.out);
+  const parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, full: !!o.full, slice: !!o.slice });
+  for (const p of PARTS) {
+    const dir = join(out, p);
+    const answers = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
+    if (answers.length && !o.force) throw new Error(`${dir} already holds replies (${answers.slice(0, 3).join(', ')}…); pick a new --out or pass --force`);
+  }
+  const agents = [], meta = [], log = [];
+  for (const p of parts) {
+    const dir = join(out, p.part);
+    if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith('.md') || x.endsWith('.json'))) rmSync(join(dir, f));
+    mkdirSync(dir, { recursive: true });
+    log.push(`${p.part}: ${execFileSync(process.execPath, [RENDER, '--bank', p.bank, '--out', dir, ...p.args], { cwd: ROOT }).toString().trim().replace(/\n/g, ' ')}`);
+    const { batches, ids } = rendered(dir);
+    const a = agentsFor({ round, part: p.part, dir, batches, riders: p.riders });
+    agents.push(...a);
+    meta.push({ part: p.part, bank: p.bank, dir, ...(p.slice ? { slice: true } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
+  }
+  const avg = perAgent(jsonl(join(ROOT, 'metrics/round-cost.jsonl')));
+  const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
+  writeFileSync(join(out, 'spawn.json'), `${JSON.stringify(spawn, null, 2)}\n`);
+  return { spawn, log };
+}
+
+/** Read a reply file, or null when it isn't there. */
+const readOr = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
+
+/** "N" or "tuned=N,heldout=N,experts=N" to a number or a per-part map. */
+export function parseTokens(s) {
+  if (/^\d+$/.test(String(s))) return Number(s);
+  const m = Object.fromEntries(String(s).split(',').map((kv) => kv.split('=')).map(([k, v]) => [k.trim(), Number(v)]));
+  if (!Object.keys(m).length || Object.entries(m).some(([k, v]) => !PARTS.includes(k) || !Number.isInteger(v) || v < 1)) throw new Error('--tokens N (round total) or tuned=N,heldout=N,experts=N');
+  return m;
+}
+
+/**
+ * Append a graded round to the scores CSV, fold rounds, and log its cost.
+ * Paths and the fold are injectable so tests never touch the repo's ledgers.
+ * @param {{date: string, commit: string, round: any, blind: Array<{part: string, rows: object[]}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|object|null}} o
+ * @param {{csv?: string, costFile?: string, fold?: () => string}} [io]
+ * @returns {string[]} what it did, one line each
+ */
+export function logRound({ date, commit, round, blind, cost, tokens = null }, io = {}) {
+  const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
+  const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
+  const fold = io.fold ?? (() => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mjs')], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
+  const ids = new Set(blind.flatMap((p) => p.rows.map((r) => r.task)));
+  const have = existsSync(csv) ? readFileSync(csv, 'utf8').split('\n').filter((l) => l.startsWith(`${date},${commit},`) && ids.has(l.split(',')[2])) : [];
+  if (have.length) throw new Error(`docs/ux-scores.csv already has ${have.length} rows for ${date} at ${commit}; not logging twice`);
+  if (!existsSync(csv)) writeFileSync(csv, `${CSV_HEADER}\n`);
+  const lines = blind.flatMap((p) => csvLines(p.rows, date, commit, 'blind'));
+  appendFileSync(csv, `${lines.join('\n')}\n`);
+  const did = [`Logged ${lines.length} rows to docs/ux-scores.csv`, fold().trim()];
+  if (tokens != null) {
+    const rows = costFlags({ date, commit, parts: cost, tokens, round }).map((f) => costRow(f));
+    appendFileSync(costFile, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+    did.push(...rows.map((r) => `round-cost: ${r.round} ${r.part} ${r.agents} agents, ${fmt(r.agent_tokens)} tokens`));
+  }
+  return did;
+}
+
+/** report: join, grade, write report.md and findings-draft.jsonl; with --log, log. */
+export function report(o, io = {}) {
+  if (!o.out) throw new Error('report needs --out <dir> (the folder prep wrote spawn.json to)');
+  const out = resolve(o.out);
+  const spawn = JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8'));
+  const commit = typeof o.commit === 'string' ? o.commit : spawn.commit;
+  if (!commit) throw new Error('report needs --commit <sha> (the commit the riders saw)');
+  const date = typeof o.date === 'string' ? o.date : new Date().toISOString().slice(0, 10);
+  const blind = [], cost = [];
+  let expertAnswers = [], expertMissing = [], expertBroken = [];
+  for (const meta of spawn.parts) {
+    const agents = spawn.agents.filter((a) => a.part === meta.part);
+    const joined = joinReplies(agents.map((a) => ({ rider: basename(a.answer, '.json'), text: readOr(a.answer) })));
+    writeFileSync(join(meta.dir, 'all.json'), `${JSON.stringify(joined.answers, null, 2)}\n`);
+    const key = meta.part === 'heldout' ? heldoutKey(meta.tasks) : null;
+    cost.push({ part: meta.part, agents: agents.length, ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}) });
+    if (meta.part === 'experts') { expertAnswers = joined.answers; expertMissing = joined.missing; expertBroken = joined.broken; continue; }
+    // grade only tasks someone answered (as score.mjs does): a missing reply is a gap to rerun, not a rider's miss
+    const answered = new Set(joined.answers.map((a) => a.id));
+    const tasks = loadBank(meta.bank).tasks.filter((t) => meta.tasks.includes(t.id) && answered.has(t.id));
+    const unanswered = meta.tasks.filter((id) => !answered.has(id));
+    blind.push({ part: meta.part, bank: meta.bank, slice: !!meta.slice, graded: gradePart(tasks, joined.answers), missing: [...joined.missing, ...unanswered.map((id) => `no answer for ${id}`)], broken: joined.broken, riders: agents.length });
+  }
+  const hard = hardTasks(blind.map((p) => ({ part: p.part, rows: p.graded.rows })));
+  const expert = expertSev3(expertAnswers, hard);
+  const ideas = ideasByTask([...blind.flatMap((p) => p.graded.rows.map((r) => ({ id: r.task, rider: `${p.part}/${r.rider}`, idea: r.idea }))), ...expertAnswers.map((a) => ({ ...a, rider: `experts/${a.rider}` }))]);
+  const findings = io.findings ?? join(ROOT, 'metrics/findings.jsonl');
+  const drafts = draftFindings({ expert, hard, round: spawn.round, commit, at: date, firstId: nextFindingId(jsonl(findings)) });
+  writeFileSync(join(out, 'report.md'), reportMd({ round: spawn.round, commit, parts: blind, expert, expertMissing, ideas, drafts }));
+  writeFileSync(join(out, 'findings-draft.jsonl'), drafts.map((d) => JSON.stringify(d)).join('\n') + (drafts.length ? '\n' : ''));
+  const lines = blind.map((p) => `${p.part}${p.slice ? ' (slice)' : ''}: ${reportHeadline(p)}`);
+  lines.push(`experts: ${expertAnswers.length} answers, ${expert.length} friction groups at severity 3+ (${expert.filter((g) => g.corroborated.length).length} corroborated)`);
+  const gaps = [...blind.flatMap((p) => [...p.missing, ...p.broken.map((b) => b.rider)].map((m) => `${p.part}/${m}`)), ...[...expertMissing, ...expertBroken.map((b) => b.rider)].map((m) => `experts/${m}`)];
+  if (gaps.length) lines.push(`missing or unreadable replies: ${gaps.join(', ')}`);
+  lines.push(`Wrote ${join(out, 'report.md')} and findings-draft.jsonl (${drafts.length} rows: ${drafts.filter((d) => d.status === 'open').length} open, ${drafts.filter((d) => d.status === 'candidate').length} candidate); review before appending`);
+  if (!o.log) { lines.push('Dry run: nothing logged (pass --log to append scores, fold rounds and, with --tokens, log cost)'); return lines; }
+  if (gaps.length && !o.partial) throw new Error(`not logging a partial round (${gaps.join(', ')}); rerun those riders or pass --partial`);
+  return [...lines, ...logRound({ date, commit, round: spawn.round, blind: blind.map((p) => ({ part: p.part, rows: p.graded.rows })), cost, tokens: o.tokens != null && o.tokens !== true ? parseTokens(o.tokens) : null }, io)];
+}
+
+const reportHeadline = (p) => {
+  const k = p.graded.rows.filter((r) => r.pass).length;
+  return `${p.graded.successPct}% (${k}/${p.graded.rows.length}), ease ${p.graded.ease ?? '-'}`;
+};
+
+/** --flag value pairs; a flag with no value is true. */
+export function flags(argv) {
+  const f = {};
+  for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] != null && !argv[i + 1].startsWith('--') ? argv[++i] : true;
+  return f;
+}
+
+function main(argv) {
+  const [cmd, ...rest] = argv;
+  const f = flags(rest);
+  if (cmd === 'prep') {
+    const { spawn, log } = prep(f);
+    for (const l of log) console.log(l);
+    const by = spawn.parts.map((p) => `${p.part} ${p.agents}${p.slice ? ' (slice)' : ''}`).join(', ');
+    console.log(`${spawn.agents.length} rider agents (${by}); spawn list: ${join(spawn.out, 'spawn.json')}`);
+    console.log(spawn.estimate ? `Estimated cost: ${spawn.agents.length} agents x ~${fmt(spawn.estimate.tokens_per_agent)} tokens each (metrics/round-cost.jsonl average) = ~${fmt(spawn.estimate.tokens)} tokens` : 'Estimated cost: no measured rows in metrics/round-cost.jsonl yet');
+    console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt, then node tools/ux-eval/round.mjs report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
+    return;
+  }
+  if (cmd === 'report') { for (const l of report(f)) console.log(l); return; }
+  console.error('usage: node tools/ux-eval/round.mjs prep --round N --out <dir> [--heldout <bank.json>] [--full|--slice]\n       node tools/ux-eval/round.mjs report --out <dir> [--commit sha] [--log [--tokens N]] [--partial]');
+  process.exitCode = 2;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
+}

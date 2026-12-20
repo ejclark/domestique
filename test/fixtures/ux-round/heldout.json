@@ -1,0 +1,147 @@
+{
+  "note": "Synthetic held-out bank for test/ux/round.test.js (ids hv9-*); not a real held-out set.",
+  "personas": {
+    "new": "You have never used this app.",
+    "owner": "You ride with power and heart rate."
+  },
+  "tasks": [
+    {
+      "id": "hv9-start-01",
+      "area": "start",
+      "where": "Start, first run",
+      "persona": "new",
+      "screen": "start",
+      "state": {
+        "profile": "new"
+      },
+      "question": "Are practice rides saved?",
+      "key": "No.",
+      "evidence": [
+        [
+          "not saved"
+        ]
+      ],
+      "must": [
+        [
+          "not saved",
+          "\\bno\\b"
+        ]
+      ]
+    },
+    {
+      "id": "hv9-start-02",
+      "area": "start",
+      "where": "Start, first run",
+      "persona": "new",
+      "screen": "start",
+      "state": {
+        "profile": "new"
+      },
+      "question": "What does Simulate any workout do?",
+      "key": "Plays a workout sped up.",
+      "evidence": [
+        [
+          "sped up"
+        ]
+      ],
+      "must": [
+        [
+          "sped up",
+          "faster"
+        ]
+      ]
+    },
+    {
+      "id": "hv9-set-01",
+      "area": "settings",
+      "where": "Settings open",
+      "persona": "owner",
+      "screen": "settings",
+      "state": {
+        "profile": "owner"
+      },
+      "question": "Is there a save button?",
+      "key": "No, it saves when you leave the box.",
+      "evidence": [
+        [
+          "No save button"
+        ]
+      ],
+      "must": [
+        [
+          "no save",
+          "automatic",
+          "leave the box"
+        ]
+      ]
+    },
+    {
+      "id": "hv9-set-02",
+      "area": "settings",
+      "where": "Settings open",
+      "persona": "owner",
+      "screen": "settings",
+      "state": {
+        "profile": "owner"
+      },
+      "question": "What is my max heart rate set to?",
+      "key": "190 bpm.",
+      "evidence": [
+        [
+          "190"
+        ]
+      ],
+      "must": [
+        [
+          "190"
+        ]
+      ]
+    },
+    {
+      "id": "hv9-set-03",
+      "area": "settings",
+      "where": "Settings open",
+      "persona": "owner",
+      "screen": "settings",
+      "state": {
+        "profile": "owner"
+      },
+      "question": "Is weight required?",
+      "key": "No, optional.",
+      "evidence": [
+        [
+          "optional"
+        ]
+      ],
+      "must": [
+        [
+          "optional",
+          "\\bno\\b"
+        ]
+      ]
+    },
+    {
+      "id": "hv9-start-03",
+      "area": "start",
+      "where": "Start, first run",
+      "persona": "new",
+      "screen": "start",
+      "state": {
+        "profile": "new"
+      },
+      "question": "How long is Show me a ride?",
+      "key": "About 2 minutes.",
+      "evidence": [
+        [
+          "2 minutes"
+        ]
+      ],
+      "must": [
+        [
+          "2 min",
+          "two min"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic bank for test/ux/round.test.js: made-up tasks on real screens, not the frozen bank.",
+  "personas": { "new": "You have never used this app.", "owner": "You ride with power and heart rate." },
+  "tasks": [
+    { "id": "fx-start-01", "area": "start", "where": "Start, first run", "persona": "new", "screen": "start", "state": { "profile": "new" }, "question": "Can I try it without a bike?", "key": "Yes: Show me a ride.", "evidence": [["Show me a ride"]], "must": [["show me a ride", "practice"]] },
+    { "id": "fx-set-01", "area": "settings", "where": "Settings open", "persona": "owner", "screen": "settings", "state": { "profile": "owner" }, "question": "Where do I put my FTP?", "key": "The FTP box in Settings.", "evidence": [["FTP"]], "must": [["ftp"]], "mustNot": ["garmin"] }
+  ]
+}

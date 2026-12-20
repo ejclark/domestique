@@ -17,6 +17,18 @@ const CSV = new URL('../../docs/ux-scores.csv', import.meta.url);
 const FILE = new URL('../../metrics/rounds.jsonl', import.meta.url);
 
 /**
+ * The held-out bank a task id belongs to: `heldout-vN` for `hvN-*`,
+ * `heldout` for `ho-*`, '' for a tuned task. One function so every reader of
+ * the ledger folds ids the same way (round.mjs report uses it too).
+ * @param {string} id
+ */
+export function heldoutOf(id) {
+  const s = String(id || '');
+  const v = /^hv(\d+)-/.exec(s);
+  return v ? `heldout-v${v[1]}` : s.startsWith('ho-') ? 'heldout' : '';
+}
+
+/**
  * Rounds from score rows: pass rate overall and per persona, its 95%
  * adjusted Wald interval (`pass_ci95`, tools/ux-eval/stats.mjs), mean ease
  * (SEQ), and which ease wording the riders saw (`scale`: `seq` for the
@@ -39,9 +51,7 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
     const r = Object.fromEntries(line.split(',').map((v, i) => [cols[i], v]));
     // Held-out rows (task ids ho-*) are their own round, so a tuned-bank
     // score never hides a held-out one; tuned rounds keep the 3-part key.
-    const id = String(r.task || '');
-    const v = /^hv(\d+)-/.exec(id);
-    const held = v ? `heldout-v${v[1]}` : id.startsWith('ho-') ? 'heldout' : '';
+    const held = heldoutOf(r.task);
     const key = `${r.date}|${r.commit}|${r.method}${held ? `|${held}` : ''}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);

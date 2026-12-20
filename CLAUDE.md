@@ -43,6 +43,7 @@ npm test                                  # ~1,500 tests, 30 s alone, 2+ min bes
 npm run audit                             # page audit; severity 3+ fails
 node tools/ux-eval/evidence.mjs           # is each task's answer on screen
 node tools/ux-eval/render.mjs --batch     # blind-rider prompts (15 a batch), no keys
+node tools/ux-eval/round.mjs prep|report  # a whole blind round: spawn.json, then report.md + draft findings
 node tools/ux-eval/score.mjs answers.json # grade with 95% CI, append ux-scores
 node tools/replay/run.mjs --all --plan vo2  # voice coach vs simulated riders
 node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits

@@ -1,0 +1,102 @@
+{
+  "note": "Synthetic rider replies for test/ux/round.test.js, keyed by part/reply file. Made up; no real rider wrote these.",
+  "tuned/b1-r1": [
+    {
+      "id": "fx-start-01",
+      "answer": "Yes, tap Show me a ride.",
+      "ease": 7,
+      "idea": "Say how long the practice ride takes."
+    },
+    {
+      "id": "fx-set-01",
+      "answer": "The FTP box.",
+      "ease": 6,
+      "idea": ""
+    }
+  ],
+  "tuned/b1-r2": "Here you go:\n```json\n[{ \"id\": \"fx-start-01\", \"answer\": \"I think Show me a ride.\", \"ease\": 5 }, { \"id\": \"fx-set-01\", \"answer\": \"Import it from Garmin.\", \"ease\": 3, \"idea\": \"Let me type FTP on the start screen.\" }]\n```",
+  "tuned/b1-r3": [
+    {
+      "id": "fx-start-01",
+      "answer": "Not sure, maybe set up my bike.",
+      "ease": 2
+    },
+    {
+      "id": "fx-set-01",
+      "answer": "Settings, FTP box.",
+      "ease": 4
+    }
+  ],
+  "experts/b1": [
+    {
+      "id": "fx-start-01",
+      "persona": "beginner",
+      "answer": "Show me a ride.",
+      "ease": 5,
+      "friction": [
+        {
+          "heuristic": "H2",
+          "severity": 3,
+          "where": "Start: practice ride buttons",
+          "note": "Two practice buttons read alike; I could pick the wrong one."
+        }
+      ],
+      "idea": "One practice button."
+    },
+    {
+      "id": "fx-set-01",
+      "persona": "owner",
+      "answer": "FTP box.",
+      "ease": 6,
+      "friction": [
+        {
+          "heuristic": "H8",
+          "severity": 3,
+          "where": "Settings: intervals.icu paragraph",
+          "note": "Long paragraph pushes the boxes down."
+        },
+        {
+          "heuristic": "H4",
+          "severity": 1,
+          "where": "Settings: units",
+          "note": "lb and kg toggle looks like a label."
+        }
+      ]
+    }
+  ],
+  "heldout/b1-r1": [
+    {
+      "id": "hv9-set-02",
+      "answer": "190 bpm.",
+      "ease": 7
+    },
+    {
+      "id": "hv9-start-01",
+      "answer": "No, they are not saved.",
+      "ease": 6
+    },
+    {
+      "id": "hv9-start-03",
+      "answer": "About 2 minutes.",
+      "ease": 6,
+      "idea": "Show a countdown."
+    }
+  ],
+  "heldout/b1-r2": [
+    {
+      "id": "hv9-set-02",
+      "answer": "190.",
+      "ease": 6
+    },
+    {
+      "id": "hv9-start-01",
+      "answer": "Yes, saved to history.",
+      "ease": 3
+    },
+    {
+      "id": "hv9-start-03",
+      "answer": "Two minutes or so.",
+      "ease": 5
+    }
+  ]
+}
