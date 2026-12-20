@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d5b2d54",
+    "at": "2026-12-20T01:02:30.190Z",
+    "run": "50562506578",
+    "note": "One effort rule for the beginner block: 2-3 good reps left, everywhere. Look at screens: strength."
+  },
+  {
     "sha": "3836a46",
     "at": "2026-12-20T01:00:37.098Z",
     "run": "50562358025",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:17:41.002Z",
     "run": "50558383961",
     "note": "Show what each part is built from, found by drawing it; Declare a job and contrast pairs for every theme token; Record why we take shadcn/ui's ideas, not its stack; +2 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "60259a9",
-    "at": "2026-12-20T00:16:37.017Z",
-    "run": "50558266325",
-    "note": "Draw each set-up step as its own full-size card. Nothing to rate: no screen or spoken line differs."
   }
 ]
