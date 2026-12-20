@@ -1,23 +1,21 @@
 {
-  "before": "3c45ff2a8f9569496834f6ab73745a7474232791",
-  "after": "c59f7e009ed1272b35038b25a6f6006c74a2b9d5",
-  "paths": 5,
+  "before": "85232d1dd1b50127021ba6e23c210ef3719746fb",
+  "after": "00312ea0432420b4a940eb2357957d8c60d10ef7",
+  "paths": 3,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "test/acceptance/types.test.js",
-      "test/acceptance/w3.test.js"
+      "test/acceptance/sim-button.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 39733,
-    "voice": 39739,
-    "total": 39994
+    "screens": 26870,
+    "total": 26993
   },
   "skipped": [],
   "screens": [
@@ -34,71 +32,46 @@
       "screen": "focus",
       "theme": "day",
       "kept": false,
-      "changed": 5588,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 997,
-        "y1": 2294
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
       "kept": false,
-      "changed": 8462,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 73,
-        "y0": 95,
-        "x1": 1012,
-        "y1": 2294
-      }
+      "box": null
     },
     {
       "screen": "stopped",
       "theme": "day",
       "kept": false,
-      "changed": 4607,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 314,
-        "x1": 1014,
-        "y1": 2238
-      }
+      "box": null
     },
     {
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 18281,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 67,
-        "y0": 45,
-        "x1": 985,
-        "y1": 3139
-      }
+      "box": null
     },
     {
       "screen": "settings",
       "theme": "day",
-      "kept": true,
-      "changed": 74743,
-      "strong": 21558,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 806,
-        "y0": 1197,
-        "x1": 1065,
-        "y1": 1303
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -173,15 +146,5 @@
       "box": null
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
-  "kept": [
-    "settings-day:changed"
-  ]
+  "kept": []
 }

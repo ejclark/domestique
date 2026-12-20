@@ -1,5 +1,11 @@
 [
   {
+    "sha": "00312ea",
+    "at": "2026-12-20T12:16:17.868Z",
+    "run": "50623812345",
+    "note": "Make Demo one button: pick a workout, Watch it ride. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "85232d1",
     "at": "2026-12-20T08:08:22.304Z",
     "run": "50600027615",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:11:01.564Z",
     "run": "50594925931",
     "note": "Close out the context budget: reviews and sparks P-324..P-326. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c59f7e0",
-    "at": "2026-12-20T07:10:25.266Z",
-    "run": "50594845546",
-    "note": "Add common workout types as training options. Look at screens: settings."
   }
 ]
