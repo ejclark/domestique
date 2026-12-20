@@ -28,3 +28,15 @@ doesn't fit, with the reason.
 | MCP server | search/browse/install tools over the registry | Skip | agents here run the CLIs directly; it would wrap them | Revisit if outside tools need it |
 | React, Tailwind, Radix | the stack | Skip | breaks ADR 0008 (no build, no dependencies) | - |
 | Default grey look | neutral palette its defaults ship | Skip | its own author says apps "started looking the same"; Wind Tunnel stays | - |
+
+## Measured (Dec 20): do the agent tools earn their place?
+Same task (add a draft water gauge to Fuel today), 3 agents with `npm run info`,
+part doc pages, llms.txt and the parts skill, 3 without, run side by side.
+All 6 passed with equivalent results. With the tools: about 193k tokens each
+(same as without), 16.7 tool calls vs 13.3, 287 s vs 219 s; the extra time was
+mostly regenerating the committed doc pages. n = 3 a side and token counts are
+dominated by fixed context, so this is a weak signal, but it points one way.
+Decision: stop committing per-part pages (print them on demand instead) so a
+catalogue change carries no regenerate step; keep `info` and the skill until a
+harder task shows whether they help. Every agent also hit the wrong test-time
+claim in CLAUDE.md (said 5 s, took 30-130 s), now fixed.

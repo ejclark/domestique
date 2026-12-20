@@ -39,7 +39,7 @@ before your first edit, every session; add one entry per miss when you finish.
 
 ## Test and measure
 ```sh
-npm test                                  # ~80 files, ~5 s; must be green
+npm test                                  # ~1,500 tests, 30 s alone, 2+ min beside other builders: give it a 300 s timeout
 npm run audit                             # page audit; severity 3+ fails
 node tools/ux-eval/evidence.mjs           # is each task's answer on screen
 node tools/ux-eval/render.mjs --batch 10  # blind-rider prompts, no keys
