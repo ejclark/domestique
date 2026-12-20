@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ccb328e",
+    "at": "2026-12-20T15:39:11.804Z",
+    "run": "50644944659",
+    "note": "Put how far a heart-rate load holds on the big line (P-342); Point the P-342 row at its commit d797db9. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "a703773",
     "at": "2026-12-20T15:26:21.492Z",
     "run": "50643665688",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:30:49.216Z",
     "run": "50596676991",
     "note": "Re-test only the task screens that changed since a commit; Keep full held-out rounds full; give new tasks their first ride. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "30c034b",
-    "at": "2026-12-20T07:25:53.154Z",
-    "run": "50596293903",
-    "note": "Close out the performance North Star: reviews and sparks P-327..P-329. Nothing to rate: docs/test/tooling only."
   }
 ]
