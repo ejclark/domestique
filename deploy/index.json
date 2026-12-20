@@ -1,5 +1,11 @@
 [
   {
+    "sha": "27658da",
+    "at": "2026-12-20T01:35:00.191Z",
+    "run": "50565585268",
+    "note": "Legs r7 audit: cradle step on goblet and RFE, EZ hip thrust in order; Log two sparks from the legs r7 round. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "5afdb71",
     "at": "2026-12-20T01:33:09.461Z",
     "run": "50565457914",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:45:05.045Z",
     "run": "50560911505",
     "note": "Add Your gear cards naming the kit parts the lift cards assume. Look at screens: strength."
-  },
-  {
-    "sha": "50f7c68",
-    "at": "2026-12-20T00:43:35.687Z",
-    "run": "50560820480",
-    "note": "Log the review walks of the info and part-docs push (pass). Nothing to rate: docs/test/tooling only."
   }
 ]
