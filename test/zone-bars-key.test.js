@@ -82,7 +82,8 @@ test('zone bars key: the heart-rate drift flag shows from 5 bpm, never on power'
 test('zone bars key: the target bracket and your pointer sit at their zone positions', () => {
   // on target, so the zone-led row's slim strip (F-43): top 96, 18 tall
   const s = svg({ live: { watts: 110 }, band: { power: [110, 152] } });
-  assert.match(s, new RegExp(`class="zb-target" data-m="power" d="M${X(1 / 7)},91 L${X(1 / 7)},119 M${X(2 / 7)},91`));
+  // corner stubs above and below the strip (P-310): top stubs 91 to 99, bottom 112 to 119
+  assert.match(s, new RegExp(`class="zb-target" data-m="power" d="M${X(1 / 7)},91 L${X(1 / 7)},99 M${X(2 / 7)},91 L${X(2 / 7)},99 M${X(1 / 7)},112 L${X(1 / 7)},119 `));
   assert.match(s, new RegExp(`class="zb-mark" data-m="power" d="M${X(1 / 7)},95 `));
   const n = svg({ live: { watts: 110 }, next: { power: [110, 152] } });
   assert.match(n, new RegExp(`class="zb-next" data-m="power" x="${X(1 / 7)}" y="80" width="${(376 / 7).toFixed(1)}"`));

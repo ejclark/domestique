@@ -177,7 +177,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   if (bracket && !(v == null && lost.includes(m))) {
     const a = X0 + barPos(m, bracket[0], anchor) * (X1 - X0);
     const c = X0 + barPos(m, bracket[1], anchor) * (X1 - X0);
-    parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${by - 5} L${f1(a)},${by + bh + 5} M${f1(c)},${by - 5} L${f1(c)},${by + bh + 5} M${f1(a)},${by - 5} L${f1(c)},${by - 5} M${f1(a)},${by + bh + 5} L${f1(c)},${by + bh + 5}"/>`);
+    // corner stubs above and below the strip, not full sides: a side through the strip ran over the zone digit it
+    // sat on, so where to aim read two ways (P-310, UI audit)
+    const t0 = by - 5, t1 = by + 3, b0 = by + bh - 2, b1 = by + bh + 5;
+    parts.push(`<path class="zb-target" data-m="${m}" d="M${f1(a)},${t0} L${f1(a)},${t1} M${f1(c)},${t0} L${f1(c)},${t1} M${f1(a)},${b0} L${f1(a)},${b1} M${f1(c)},${b0} L${f1(c)},${b1} M${f1(a)},${t0} L${f1(c)},${t0} M${f1(a)},${b1} L${f1(c)},${b1}"/>`);
   }
   // the next step's target, dashed, in its last 15 s: where to be next (Eric, Dec 19), as
   // TrainerRoad and Zwift show the coming block; on the coached bar only
@@ -190,7 +193,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const x = X0 + barPos(m, v, anchor) * (X1 - X0);
     if (m === 'hr' && Number.isFinite(hrHeading) && Math.abs(hrHeading - v) >= 2) {
       const hx = X0 + barPos(m, hrHeading, anchor) * (X1 - X0);
-      if (Math.abs(hx - x) >= 6) parts.push(`<g class="zb-heading"><line x1="${f1(x + (hx > x ? 9 : -9))}" x2="${f1(hx)}" y1="${by + bh + 8}" y2="${by + bh + 8}"/><path d="M${f1(hx)},${by + bh + 8} l${hx > x ? -7 : 7},-5 l0,10 z"/></g>`);
+      // only where the arrowhead clears the pointer's lower tip (7 wide each side) and its own 7-long head (P-310)
+      if (Math.abs(hx - x) >= 16) parts.push(`<g class="zb-heading"><line x1="${f1(x + (hx > x ? 9 : -9))}" x2="${f1(hx)}" y1="${by + bh + 8}" y2="${by + bh + 8}"/><path d="M${f1(hx)},${by + bh + 8} l${hx > x ? -7 : 7},-5 l0,10 z"/></g>`);
     }
     // pointers above and below the bar, so the zone number inside stays readable
     parts.push(`<path class="zb-mark" data-m="${m}" d="M${f1(x)},${by - 1} l${f1(-7 * pk)},${f1(-11 * pk)} l${f1(14 * pk)},0 z M${f1(x)},${by + bh + 1} l${f1(-7 * pk)},${f1(11 * pk)} l${f1(14 * pk)},0 z"/>`);
