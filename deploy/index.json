@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e772810",
+    "at": "2026-12-20T01:38:28.604Z",
+    "run": "50565940794",
+    "note": "Log the security walk of the arms and gear sparks push (pass). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "9e8a4e6",
     "at": "2026-12-20T01:37:36.361Z",
     "run": "50565820224",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:47:21.133Z",
     "run": "50561216662",
     "note": "Log a spark from the way-in loop (P-259). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d82149c",
-    "at": "2026-12-20T00:47:16.742Z",
-    "run": "50561147667",
-    "note": "Play the set-up steps as a looping get-in motion on tap. Nothing to rate: no screen or spoken line differs."
   }
 ]
