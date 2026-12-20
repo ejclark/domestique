@@ -57,7 +57,7 @@ atoms named on a drawn screen). No rider task: nothing on a ride screen moved.
 
 ## 6. What it taught, and next
 Found by the token pass: by day, zone fills Z1-Z5 and Z7 sit at 1.7-3.0:1 on
-the white panel (known, fix after the demo). Next only on evidence: a shared
+the white panel (known, fix next; the demo hold is lifted). Next only on evidence: a shared
 parts registry for the owner's other apps; native `<dialog>` sheets with
 focus return; fold the older hand-listed contrast checks into the registry.
 Sources: ui.shadcn.com/docs, /docs/theming, /docs/registry, /docs/skills,
