@@ -1,5 +1,11 @@
 [
   {
+    "sha": "80f1c88",
+    "at": "2026-12-20T04:40:08.548Z",
+    "run": "50581873752",
+    "note": "Run every test again; fail the gate on a silent drop in test count. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "1ab6992",
     "at": "2026-12-20T04:37:59.142Z",
     "run": "50581700329",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:21:30.966Z",
     "run": "50569863909",
     "note": "Plant each fixed bug back and check its named test fails. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "92fa92f",
-    "at": "2026-12-20T02:20:45.942Z",
-    "run": "50569765661",
-    "note": "Mark F-67 fixed, log its reviews and the next script to write. Nothing to rate: docs/test/tooling only."
   }
 ]
