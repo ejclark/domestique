@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d7a3c47",
+    "at": "2026-12-20T00:17:41.002Z",
+    "run": "50558383961",
+    "note": "Show what each part is built from, found by drawing it; Declare a job and contrast pairs for every theme token; Record why we take shadcn/ui's ideas, not its stack; +2 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "60259a9",
     "at": "2026-12-20T00:16:37.017Z",
     "run": "50558266325",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:26:10.618Z",
     "run": "50553583812",
     "note": "Move board cards from issue and PR events (ADR 0021). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a50b429",
-    "at": "2026-12-19T23:24:47.219Z",
-    "run": "50553373927",
-    "note": "Spell out the stuck-rep way out for presses. Nothing to rate: no screen or spoken line differs."
   }
 ]
