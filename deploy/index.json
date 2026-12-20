@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ef9cdc7",
+    "at": "2026-12-20T18:19:53.732Z",
+    "run": "50662176145",
+    "note": "Say Ready with heart rate only above a strap-only rider's sensors (F-71). Look at screens: start-strap."
+  },
+  {
     "sha": "f504a15",
     "at": "2026-12-20T18:06:44.494Z",
     "run": "50660776271",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:34:04.418Z",
     "run": "50597011451",
     "note": "Bank two performance lessons with measured deltas. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "772bcc7",
-    "at": "2026-12-20T07:32:33.132Z",
-    "run": "50596870501",
-    "note": "Trim the builder agent file under its start-load budget. Nothing to rate: docs/test/tooling only."
   }
 ]
