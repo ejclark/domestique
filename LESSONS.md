@@ -209,3 +209,9 @@ My close-out CLI test picked "the last commit that touched push.mjs" as its sha 
 
 ## The bug planter wrote to the real ledgers (Dec 20, P-290)
 Running tools/mutate on close.mjs flipped `typeof f.ledger === 'string'`, so the test's temp paths fell back to the defaults and the mutants appended junk fixed rows to metrics/findings.jsonl, metrics/reviews.jsonl and the shared kit stream log; I saw it only in `git status` before pushing. Rule: a tool that writes ledgers picks its paths with plain `??` (no comparison a mutant can flip), and after any mutation run, `git status` and the project-folder logs are checked before the commit.
+
+## A new test file overwrote an existing one by name (Dec 20, focus10)
+I wrote `test/focus.test.js` for the ranking focus without looking; the repo already had one for `src/focus.js`, and Write replaced it. Only `git status` showing `M` instead of `??` caught it before the commit. Rule: before creating a file, `ls` its path (or `git ls-files <path>`); a new file must show as `??` in `git status`, and a test file is named for its module's folder when the bare name is taken (`test/loop-focus.test.js`).
+
+## A dated repo setting leaked into undated unit tests (Dec 20, focus10)
+The first focus build made `rank()` read metrics/focus.json by default; the sparks tests use random words (bench, curl, squat) and fixed dates, so they started failing only because "today" fell inside the focus window, and would have passed again on Dec 22. Rule: pure functions take dated or repo-wide settings as an argument with a neutral default (null); only `load()`/`main()` read the file.
