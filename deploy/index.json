@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6114c29",
+    "at": "2026-12-20T19:25:21.256Z",
+    "run": "50669321606",
+    "note": "Keep a held-out answer's number out of the P-351 note. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c486871",
     "at": "2026-12-20T19:21:42.654Z",
     "run": "50668849842",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T08:01:54.597Z",
     "run": "50599415143",
     "note": "Close out P-333: themed Rules index reviewed, one spark. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ca27bfb",
-    "at": "2026-12-20T08:00:34.222Z",
-    "run": "50599296173",
-    "note": "Group the LESSONS Rules index by theme, citing entry ids. Nothing to rate: docs/test/tooling only."
   }
 ]
