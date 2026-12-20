@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7fcd766",
+    "at": "2026-12-20T02:05:20.281Z",
+    "run": "50568290482",
+    "note": "Print part pages on demand; stop committing them. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "63930dc",
     "at": "2026-12-20T01:54:00.913Z",
     "run": "50567331250",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:04:35.083Z",
     "run": "50562731824",
     "note": "Let a link open straight to a day; say 'tap to pick a day'. Look at screens: strength."
-  },
-  {
-    "sha": "d5b2d54",
-    "at": "2026-12-20T01:02:30.190Z",
-    "run": "50562506578",
-    "note": "One effort rule for the beginner block: 2-3 good reps left, everywhere. Look at screens: strength."
   }
 ]
