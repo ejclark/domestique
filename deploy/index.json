@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7d66982",
+    "at": "2026-12-20T06:57:34.744Z",
+    "run": "50593764107",
+    "note": "Queue the owner's voice framing with the adaptive coach. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5c71178",
     "at": "2026-12-20T06:42:02.225Z",
     "run": "50592366033",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:32:56.663Z",
     "run": "50570888220",
     "note": "Log independent reviews of the round script, slices, budgets and union merge. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a7aec5a",
-    "at": "2026-12-20T02:31:30.656Z",
-    "run": "50570757462",
-    "note": "Record round 12 blind-beginner score (0.575, 23 of 40). Nothing to rate: docs/test/tooling only."
   }
 ]

@@ -1,20 +1,20 @@
 {
-  "before": "b096523d83f587c124cabd314f7531b34fd1a153",
-  "after": "a7aec5af8d214fa4fdc545e92549659bd6967f79",
+  "before": "5c711789bd394691d350d3e9d9f71d898c74307c",
+  "after": "7d669824ab72840cd636287285f1dcd301aeecc8",
   "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-scores.csv"
+      "metrics/findings.jsonl"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 9
+    "total": 11
   },
   "skipped": [],
   "kept": []
