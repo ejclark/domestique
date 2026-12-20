@@ -27,6 +27,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; keeping a setting needs evidence at or above it [3, 26, 46]
 - A default says it's a guess and how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - When a respected source leads, ask why before judging [68]
+- Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case and both coaching modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
@@ -290,6 +291,9 @@ A scratch camera for start and summary shots skipped the deploy camera's animati
 
 ## 88. The text screen showed demo buttons the page hides (Dec 20, F-61)
 The start screen's text render kept the practice row (Show me a ride, Simulate) after the first question, but the Ride path hides it (entry.css), so blind riders on the strap-only start read two demo buttons and called the screen crowded; the deploy shot showed the intent tabs instead. Caught by setting the strap-only shot beside the rider prompt. Rule: before a rider round on a screen, hold its text render against the deploy shot of that state and render only what the page draws.
+
+## 89. Copy can't settle a question with three right answers (Dec 20, P-345)
+"Which workout is hardest?" has three honest answers on our cards (peak zone, total load, longest at very hard) and the key takes one. Adding minutes at the top level to the hard cards made owner riders reason harder and pick the peak zone: success fell from 3 of 3 to 2 of 4, so it was reverted before push. Rule: when riders split between defensible answers, settle the definition (a stated order, or a key review) before changing copy.
 
 ## Performance
 - **84. CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.

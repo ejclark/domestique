@@ -117,7 +117,10 @@ export function readiness(states) {
   // way to see a ride at all, not a count (first-run walkthrough, Dec 19).
   // No "above": a returning rider's screen puts Show me below Start.
   const idle = Object.keys(CHECKS).every((k) => states[k] === 'off' || states[k] === 'nobt' || states[k] === undefined);
-  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Show me a ride works without them' : `${live} of ${need.length} ready`;
+  // F-71 (picture riders): with only a strap, "1 of 2 ready" in the caution colour made riders second-guess a
+  // ride they could start, so it says what the button says; pedals paired but asleep still flag
+  const summary = quiet ? `${CHECKS[quiet].name}: no numbers` : idle ? 'No sensors? Show me a ride works without them'
+    : states[missing[0]] === 'off' && other ? `Ready with ${CHECKS[other].noun} only` : `${live} of ${need.length} ready`;
   return { ready: false, missing, start, summary, idle };
 }
 

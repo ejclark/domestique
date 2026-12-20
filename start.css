@@ -167,3 +167,7 @@ body[data-show="true"] .show-note {
 /* ---------- Beside Start: guesses, and the way to set them (F-25) ---------- */
 .go-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .go-numbers .wk-numbers { margin: 0; }
+
+/* What's in hand is enough to ride (preflight.js enoughToRide, F-71): the head says so in the go colour, as the
+   Start button does, not "1 of 2 ready" in caution */
+.preflight[data-enough="true"] .pf-summary { color: var(--ok); }

@@ -40,7 +40,8 @@ test('Start names what is missing', () => {
   assert.equal(noHr.start, 'Start with power only'); // F-61: no strap connected, so the button says what the ride uses
   assert.equal(readiness({ hr: 'connecting', power: 'live' }).start, 'Start without heart rate \u00b7 Strap not reading: wet the pads, then tap Heart rate strap');
   assert.equal(readiness({ hr: 'live', power: 'quiet' }).start, 'Start without power \u00b7 Pedals asleep: spin the cranks to wake them');
-  assert.equal(noHr.summary, '1 of 2 ready');
+  assert.equal(noHr.summary, 'Ready with power only'); // F-71: the head says what the button says
+  assert.equal(readiness({ hr: 'connecting', power: 'live' }).summary, '1 of 2 ready');
   assert.equal(readiness({ hr: 'quiet', power: 'live' }).summary, 'Heart rate strap: no numbers');
   assert.equal(readiness({ hr: 'off', power: 'off' }).start, 'Start without sensors \u00b7 clock and voice cues only, not saved');
 });
