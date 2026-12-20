@@ -108,3 +108,8 @@ body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not(
 .lab-stroke svg { flex: 0 0 auto; width: 34px; height: 34px; overflow: visible; }
 .lab-stroke small { font: 600 13px var(--font-text); color: var(--text); }
 .lab-stroke small::before { content: 'Lab · '; color: var(--accent); }
+/* What would graduate each experiment, and what already left the lab (ADR 0027) */
+.lab-x .lab-exit { color: var(--muted); font-style: italic; }
+.lab-left { margin: 16px 0 4px; }
+.lab-left small { display: block; line-height: 1.4; color: var(--muted); }
+.lab-left b { color: var(--text); font-weight: 600; }
