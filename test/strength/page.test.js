@@ -85,7 +85,7 @@ test('the program screen: Day A today, header with minutes, first lift then Star
   assert.match(text('lead'), /Split squat3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
-  assert.match(text('effort'), /^How hard: big lifts stop with 1 to 3 reps left/);
+  assert.match(text('effort'), /^How hard: stop each set while you could still do 2 to 3 more good reps/);
   assert.equal($('plan').childElementCount, 4, 'the rest of pair 1, then three pairs');
   assert.match(text('plan'), /1\. Superset, continued · rest 15 s between, 75 s after each pair(Picture coming)?1BOne-arm dumbbell row/);
   assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
@@ -257,7 +257,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   assert.equal(text('label'), 'Set 1 of 3 · superset A');
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set/);
-  assert.equal(text('rir'), 'Stop with 1 to 3 reps left in the tank');
+  assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:15');

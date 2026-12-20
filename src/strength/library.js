@@ -122,7 +122,10 @@ export const KIT_PIECES = [
 ];
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
-export const RIR = { compound: [1, 3], isolation: [0, 1] };
+// Beginner block (Dec 19): every lift stops with 2-3 reps in reserve, the picture cards' rule, since the owner is still learning the lifts.
+export const RIR = { compound: [2, 3], isolation: [2, 3] };
+/** How close to failure a set may land and still count toward going up (the progression rule; unchanged). */
+export const RIR_FLOOR = { compound: [1, 3], isolation: [0, 1] };
 
 /** Does the kit cover this exercise? */
 export const hasKit = (ex, kit) => ex.kit.every((k) => Boolean(kit[k]));

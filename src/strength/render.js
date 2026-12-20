@@ -25,7 +25,7 @@ export const RIR_HINT = 'Most people guess about one rep low.';
 export const SHORT_MIN = 25;
 export const KIT_LINE = 'Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.';
 
-export const EFFORT_LINE = 'How hard: big lifts stop with 1 to 3 reps left in the tank; small lifts (curls, raises, extensions, bands) 0 to 1. Most people guess about one rep low.';
+export const EFFORT_LINE = 'How hard: stop each set while you could still do 2 to 3 more good reps, on every lift. Most people guess about one rep low.';
 export const RULE_LINES = [
   'Going up: when every set reaches the top of the range at that effort, use the next weight (dumbbells go up 2.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2.5s, +5 lb) and start again at the bottom of the range.',
   'Otherwise keep the weight and get one more rep.',

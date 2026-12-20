@@ -23,7 +23,7 @@
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
  * Bands climb medium band → heavy → both before the ladder.
  */
-import { EXERCISES, RIR, nextWeight, startFor } from './library.js';
+import { EXERCISES, RIR_FLOOR, nextWeight, startFor } from './library.js';
 
 /** The top of a widened rep range, and the most sets the ladder adds to. */
 export const CEILING = { high: 20, maxSets: 5 };
@@ -47,7 +47,7 @@ export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
-  const [rirLow] = RIR[ex.kind];
+  const [rirLow] = RIR_FLOOR[ex.kind];
   const topAll = sets.every((s) => s.reps >= item.high);
   const tooClose = sets.some((s) => s.rir != null && s.rir < rirLow);
   const fewest = Math.min(...sets.map((s) => s.reps));

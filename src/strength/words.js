@@ -71,12 +71,12 @@ export function nextSetText(step) {
   return `${step.name}, ${set}: ${targetText(step)}`;
 }
 
-/** The reps-in-reserve aim: "Stop with 1 to 3 left" (reps-in-reserve). */
+/** The reps-in-reserve aim in the picture cards' words: "Stop while you could still do 2 to 3 more good reps". */
 export function rirText(step) {
   if (step.kind === 'warmup') return 'Easy: stop well short';
   const [a, b] = step.rir;
   if (a === 0) return `Go close: 0 to ${b} reps left in the tank`;
-  return `Stop with ${a} to ${b} reps left in the tank`;
+  return `Stop while you could still do ${a} to ${b} more good reps`;
 }
 
 /** Seconds as the rest clock shows them: 1:30, 0:09. */

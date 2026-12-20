@@ -45,7 +45,7 @@ test('Q2 / P-37 "How heavy on split squats?" 10 lb each hand; said once that wei
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /How heavy: weights are starting guesses\. After set 1: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\. A step is the next dumbbell setting, or a pair of 2\.5s \(\+5 lb\) on a bar\. The program's own rule, not from a study\./);
   assert.equal(screens.pick.match(/starting guess/gi).length, 1, 'the guess is said once, not on every line');
-  has('pick', /How hard: big lifts stop with 1 to 3 reps left/);
+  has('pick', /How hard: stop each set while you could still do 2 to 3 more good reps, on every lift/);
   has('set', /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set\. Couldn't reach the low end\? One step lighter\./);
 });
 
@@ -113,8 +113,8 @@ test('Q11 "What exactly do I do right now?" (coach) The lift, reps each side x w
 });
 
 test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each set starts', () => {
-  has('set', /^Big: Stop with 1 to 3 reps left in the tank$/m);
-  assert.equal(speechFor({ type: 'go', step: { kind: 'work', rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 reps left in the tank.');
+  has('set', /^Big: Stop while you could still do 2 to 3 more good reps$/m);
+  assert.equal(speechFor({ type: 'go', step: { kind: 'work', rir: [1, 3] } }).say, 'Go. Stop while you could still do 1 to 3 more good reps.');
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
