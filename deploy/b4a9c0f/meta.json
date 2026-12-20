@@ -1,23 +1,25 @@
 {
-  "before": "24ab1a54b1b1c8b2977c9811bf31e984d8139d66",
-  "after": "3964eb0761cbec6fd44a9acd59b201d9dec6716e",
-  "paths": 6,
+  "before": "8dd0ec061bddb98c360608d8cae42e72d2545bea",
+  "after": "b4a9c0ff68bb424008262764a04500b25f8b20ce",
+  "paths": 13,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl",
-      "test/strength/getin.test.js",
-      "test/strength/moves-presses.test.js"
+      "test/strength/gear.test.js",
+      "test/strength/moves-arms.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-pulls.test.js",
+      "tools/strength/frames.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 24301,
-    "total": 24608
+    "screens": 13619,
+    "total": 13750
   },
   "skipped": [],
   "screens": [
@@ -25,46 +27,71 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4551,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 48,
+        "y0": 292,
+        "x1": 1013,
+        "y1": 2400
+      }
     },
     {
       "screen": "focus",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5592,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 85,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
     },
     {
       "screen": "rest",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5165,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 75,
+        "y0": 95,
+        "x1": 997,
+        "y1": 2292
+      }
     },
     {
       "screen": "stopped",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4823,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 48,
+        "y0": 292,
+        "x1": 1013,
+        "y1": 2400
+      }
     },
     {
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 18281,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 67,
+        "y0": 46,
+        "x1": 985,
+        "y1": 3140
+      }
     },
     {
       "screen": "settings",
