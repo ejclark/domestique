@@ -1,0 +1,21 @@
+{
+  "before": "a54a0e00645b73dcfbc405cf5bb3f3fb3613ed17",
+  "after": "241d48e0520b11e3f9eda5707e3338778ddcb7b8",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/ux-keys-changelog.md"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
