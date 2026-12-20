@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c59f7e0",
+    "at": "2026-12-20T07:10:25.266Z",
+    "run": "50594845546",
+    "note": "Add common workout types as training options. Look at screens: settings."
+  },
+  {
     "sha": "3c45ff2",
     "at": "2026-12-20T07:08:42.806Z",
     "run": "50594737430",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:23:35.693Z",
     "run": "50580455240",
     "note": "Show the owner's slice of the held-out round beside the bar. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "0ee256e",
-    "at": "2026-12-20T04:21:51.663Z",
-    "run": "50580291062",
-    "note": "Hand the workout-arc sparks to the UI audit thread. Nothing to rate: docs/test/tooling only."
   }
 ]
