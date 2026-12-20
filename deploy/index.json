@@ -1,5 +1,11 @@
 [
   {
+    "sha": "772bcc7",
+    "at": "2026-12-20T07:32:33.132Z",
+    "run": "50596870501",
+    "note": "Trim the builder agent file under its start-load budget. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "827009f",
     "at": "2026-12-20T07:30:49.216Z",
     "run": "50596676991",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:40:08.548Z",
     "run": "50581873752",
     "note": "Run every test again; fail the gate on a silent drop in test count. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "1ab6992",
-    "at": "2026-12-20T04:37:59.142Z",
-    "run": "50581700329",
-    "note": "Note P-315's cause for the summary headline work. Nothing to rate: docs/test/tooling only."
   }
 ]

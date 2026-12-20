@@ -1,20 +1,20 @@
 {
-  "before": "48930dadbd3ad8ec521f1dc246ce5d2d602cac61",
-  "after": "1ab69925fd02b6bcf4e480dbd016f94bd8af4cbd",
+  "before": "827009f8509a1a88cc7f62bcb369e9e02782b93e",
+  "after": "772bcc7e5ca8d051143b063978ded25469cbc2ca",
   "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl"
+      ".claude/agents/builder.md"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 11
+    "total": 12
   },
   "skipped": [],
   "kept": []
