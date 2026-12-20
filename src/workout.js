@@ -158,6 +158,7 @@ export class Workout {
     this.coach = coach;
     this.demo = demo;
     this.running = key;
+    if (globalThis.document?.body) document.body.dataset.wtype = PLANS[key]?.type ?? 'free'; // views can tune per workout type (plan.js WORKOUT_TYPES)
     this.saved ??= { low: coach.low, high: coach.high };
     this.clearOffer();
     const full = PLANS[key].steps;
@@ -262,6 +263,7 @@ export class Workout {
     const story = $('story');
     if (story) story.innerHTML = '';
     this.free = null;
+    if (globalThis.document?.body) delete document.body.dataset.wtype;
     renderRest(null);
   }
 

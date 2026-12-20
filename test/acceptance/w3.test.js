@@ -160,6 +160,6 @@ test('Q12 "Which workout did I pick, and how hard is each?" (F-33) The picked ca
   assert.equal(cards.length, Object.keys(PLANS).length);
   assert.equal(cards.filter((l) => /^\[card, picked ✓:/.test(l)).length, 1, 'exactly one picked');
   assert.match(cards.find((l) => /picked/.test(l)), /Steady/);
-  for (const l of cards.slice(1)) assert.match(l, /min · load \d+ · (moderate|hard|very hard)/);
+  for (const l of cards.slice(1)) assert.match(l, /min · load \d+ · (easy|moderate|hard|very hard)/);
   assert.match(s, /5 × 3 min VO2 · 47 min · load 48 · very hard/);
 });

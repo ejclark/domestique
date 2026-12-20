@@ -189,13 +189,15 @@ const pctOf = (z) => `${Math.round(z.lo * 100)} to ${Math.round(z.hi * 100) - 1}
  * @returns {string} html
  */
 export function wordsKey() {
-  const [, , z3, z4, z5] = POWER_ZONES;
+  const [z1, z2, z3, z4, z5, z6] = POWER_ZONES;
   return '<details class="wk-key"><summary>What FTP, load and the zones mean</summary>'
     + '<p><b>FTP:</b> the power you can hold for about an hour. Each workout\'s targets are a share of it.</p>'
     + '<p><b>Load:</b> how much a ride asks of you. An hour at FTP scores 100.</p>'
-    + `<p><b>Z3 tempo</b> (${pctOf(z3)} of FTP): ${ENGINE[2]}. <b>Sweet spot</b> (88 to 94%): just under FTP, between Z3 and Z4. `
+    + `<p><b>Z1 recovery</b> (under ${Math.round(z1.hi * 100)}% of FTP): ${ENGINE[0]}. <b>Z2 endurance</b> (${pctOf(z2)}): ${ENGINE[1]}. `
+    + `<b>Z3 tempo</b> (${pctOf(z3)}): ${ENGINE[2]}. <b>Sweet spot</b> (88 to 94%): just under FTP, between Z3 and Z4. `
     + `<b>Z4 threshold</b> (${pctOf(z4)}): about your hour effort, ${ENGINE[3]}. `
-    + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use.</p>`
+    + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use. `
+    + `<b>Z6 anaerobic</b> (${pctOf(z6)}): harder than VO2 max, in efforts of 30 seconds to 3 minutes.</p>`
     // the rider's numbers and how to get a real FTP (preflight.js numbersLine paints it)
     + '<p id="pf-base" class="wk-base"></p></details>';
 }

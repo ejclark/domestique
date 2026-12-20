@@ -36,16 +36,41 @@ function intervals(reps, workSec, restSec) {
 const aim = (steps, target, hrTarget) => steps.map((s) => (s.kind === 'work' ? { ...s, target, hrTarget } : s));
 
 /**
+ * The common workout types, one per training level (Coggan's power levels,
+ * src/sources.js 'power-levels'; Eric, Dec 20 1:01 AM: "what are the common
+ * workout types? We should provide these workout types, which become
+ * training options, and also populated for demo too. This enables dashboards
+ * and widgets to be further customized between the different workouts").
+ * `trains` says in a line what each type is for; a plan names its type, and
+ * a ride carries it on body[data-wtype] so views can be tuned per type.
+ */
+export const WORKOUT_TYPES = {
+  free: { name: 'Free ride', level: null, trains: 'whatever you choose: you set the effort' },
+  recovery: { name: 'Recovery', level: 1, trains: 'easy spinning that helps you recover between hard days' },
+  endurance: { name: 'Endurance', level: 2, trains: 'your aerobic base, the long steady riding most training rests on' },
+  tempo: { name: 'Tempo', level: 3, trains: 'steady aerobic power you can hold for a long time' },
+  sweetspot: { name: 'Sweet spot', level: 3, trains: 'FTP, with less strain than threshold work' },
+  threshold: { name: 'Threshold', level: 4, trains: 'FTP itself: the power you can hold for about an hour' },
+  vo2: { name: 'VO2 max', level: 5, trains: 'the top of your aerobic engine, in efforts of 3 to 8 minutes' },
+  anaerobic: { name: 'Anaerobic', level: 6, trains: 'short, very hard efforts above VO2 max, 30 seconds to 3 minutes' },
+};
+
+/**
  * The workouts on offer, easiest first. Steady has no steps: the effort dial
  * alone sets the band. `short` names a workout on a button, `blurb` says in
- * a line what it is for, on the start screen's workout cards.
+ * a line what it is for, on the start screen's workout cards; `type` is its
+ * WORKOUT_TYPES key. A single long block carries a `label` ("Easy spin"), so
+ * it isn't called "Interval 1 of 1".
  */
 export const PLANS = {
-  steady: { name: 'Steady', short: 'Steady', blurb: 'Ride as long as you like at an effort you set.', steps: [] },
-  tempo: { name: '20 min tempo', short: 'Tempo 20', blurb: 'One steady 20 minutes in Z3 tempo.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
-  sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', blurb: 'Two 12-minute blocks just under FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
-  threshold: { name: '3 × 8 min threshold', short: '3 × 8', blurb: 'Three 8-minute blocks at FTP, in Z4.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
-  vo2: { name: '5 × 3 min VO2', short: '5 × 3', blurb: 'Five 3-minute efforts in Z5, very hard.', steps: intervals(5, 180, 180) },
+  steady: { name: 'Steady', short: 'Steady', type: 'free', blurb: 'Ride as long as you like at an effort you set.', steps: [] },
+  recovery: { name: '30 min recovery spin', short: 'Recovery', type: 'recovery', blurb: 'Thirty easy minutes in Z1 to help you recover.', steps: [{ kind: 'work', sec: 1800, rep: 1, label: 'Easy spin', target: [0.4, 0.55], hrTarget: [0.5, 0.62] }] },
+  endurance: { name: '60 min endurance', short: 'Endurance', type: 'endurance', blurb: 'An hour of steady Z2, the base most training rests on.', steps: [{ kind: 'warmup', sec: 600 }, { kind: 'work', sec: 2400, rep: 1, label: 'Endurance', target: [0.6, 0.72], hrTarget: [0.62, 0.72] }, { kind: 'cooldown', sec: 600 }] },
+  tempo: { name: '20 min tempo', short: 'Tempo 20', type: 'tempo', blurb: 'One steady 20 minutes in Z3 tempo.', steps: aim(intervals(1, 1200, 0), [0.76, 0.87], [0.75, 0.83]) },
+  sweetspot: { name: '2 × 12 min sweet spot', short: '2 × 12', type: 'sweetspot', blurb: 'Two 12-minute blocks just under FTP.', steps: aim(intervals(2, 720, 300), [0.88, 0.94], [0.8, 0.87]) },
+  threshold: { name: '3 × 8 min threshold', short: '3 × 8', type: 'threshold', blurb: 'Three 8-minute blocks at FTP, in Z4.', steps: aim(intervals(3, 480, 240), [0.95, 1.05], [0.82, 0.9]) },
+  vo2: { name: '5 × 3 min VO2', short: '5 × 3', type: 'vo2', blurb: 'Five 3-minute efforts in Z5, very hard.', steps: intervals(5, 180, 180) },
+  anaerobic: { name: '10 × 30 s anaerobic', short: '10 × 30 s', type: 'anaerobic', blurb: 'Ten 30-second efforts in Z6, with 30 seconds easy between.', steps: aim(intervals(10, 30, 30), [1.21, 1.4], [0.82, 0.95]) },
 };
 
 /** A workout's whole length in seconds. @param {Step[]} steps */
@@ -197,6 +222,7 @@ export function bandOf(step, mode, anchor) {
 
 /** "Interval 2 of 5", "Rest", "Warm-up". @param {Step} step @param {number} reps */
 export function stepName(step, reps) {
+  if (step.label) return step.label;
   return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
 }
 
