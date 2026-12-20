@@ -370,7 +370,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
     'Your ride',
     steps.goLine({ plan: PLANS[plan], mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: 145, high: 160 } }),
     `[button: ${ready.start}]`,
-    `${preflight.guessNote?.(numbers) ?? ''} [button: Set my numbers]`,
+    `${preflight.guessNote?.(numbers, { hrOnly: enough }) ?? ''} [button: Set my numbers]`,
   ];
   const sensors = [`Preflight   ${ready.summary}`, coachNote, ...rows].filter(Boolean);
   const workouts = ['Workout', ...cards, key];

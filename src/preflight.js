@@ -227,9 +227,13 @@ export function numbersLine({ ftp, maxHr, own }) {
  * is numbersLine's job, in the fold under the workout cards; the button next
  * to this line opens Settings at FTP.
  * @param {{ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}} n
+ * @param {{hrOnly?: boolean}} [o] hrOnly: what's in hand is enough and the ride coaches by heart rate
  * @returns {string}
  */
-export function guessNote({ ftp, maxHr, own }) {
+export function guessNote({ ftp, maxHr, own }, { hrOnly = false } = {}) {
+  // a heart-rate-only rider (strap enough, coached by heart rate): their ride never uses FTP, so the line says
+  // only the number it does use (P-347: picture riders read FTP under Start as power talk that wasn't for them)
+  if (hrOnly) return own.hr ? `Your max heart rate: ${maxHr}.` : `Max heart rate ${maxHr} is a starting guess, so heart-rate targets may feel off.`;
   if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}.`;
   if (!own.power && !own.hr) return `FTP ${ftp} W and max heart rate ${maxHr} are starting guesses, so targets may feel off.`;
   return own.power ? `Max heart rate ${maxHr} is a starting guess; FTP ${ftp} W is yours.` : `FTP ${ftp} W is a starting guess, so targets may feel off.`;
@@ -284,7 +288,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(!enough && kind === r.missing[0]);
     const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) };
     if ($('pf-base')) $('pf-base').textContent = numbersLine(numbers);
-    if ($('pf-guess')) $('pf-guess').textContent = guessNote(numbers);
+    if ($('pf-guess')) $('pf-guess').textContent = guessNote(numbers, { hrOnly: enough && mode === 'hr' });
     document.body.dataset.ready = String(r.ready);
     $('pf-summary').textContent = document.body.dataset.sim === 'true' ? 'Simulated: played for you' : r.summary;
     $('preflight').dataset.ready = String(r.ready);
