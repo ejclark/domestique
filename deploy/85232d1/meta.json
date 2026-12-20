@@ -1,0 +1,23 @@
+{
+  "before": "c41df851122764da7f11c988a12bf2813b46e795",
+  "after": "85232d1dd1b50127021ba6e23c210ef3719746fb",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/adr/0030-themed-lessons-index.md",
+      "docs/adr/README.md",
+      "metrics/agent-cost.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
