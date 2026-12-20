@@ -91,6 +91,8 @@ export const textW = (str, size) => [...str].reduce((t, ch) => t + size * (ch ==
 
 /** Seconds before a step change that the coached row turns into the countdown (F-22). */
 export const COUNT_S = 10;
+/** A hold this long or longer counts as a steady block: its time left leads the row (F-60). */
+export const STEADY_MS = 5 * 60000;
 /** The next step's kind in the countdown's few words. */
 const KIND_WORD = { work: 'Interval', rest: 'Rest', cooldown: 'Cool-down', warmup: 'Warm-up' };
 
@@ -149,6 +151,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   // only the biggest thing, and it was watts while "rest in 10 s" sat small)
   const leadV = lead === 'power' ? live.watts : live.hr;
   const counting = Boolean(next?.[lead]) && Number.isFinite(nextIn) && nextIn <= COUNT_S && leadV != null && !held && !leadLost;
+  // on target in a hold, time left leads the coached row (F-60); the other row's number steps down so it stays the biggest
+  const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: gapOf(leadV, band[lead]), unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
+  const holding = !counting && leadWords && !leadWords.act && Number.isFinite(leftMs) && leftMs >= 1000 && !next?.[lead]
+    && (['cooldown', 'warmup', 'rest'].includes(stepKind) || leftMs >= STEADY_MS);
   /** The coached row's zone strip, its caption and markers; by is the strip's top (F-43 rows sit it lower). */
   const drawBar = ({ m, v, z, anchor, easing, by, bh = 22 }) => {
   const pk = bh < 22 ? 0.7 : 1; // keys stay 14.5 (the 7 arcmin label floor) // a slimmer strip under an action row: smaller keys and pointers
@@ -211,11 +217,18 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
         drawBar({ m, v, z, anchor, easing, by: top + 88, bh: 18 });
         continue;
       }
+      // on target in a cool-down, warm-up, rest or long steady hold: time left is the biggest reading (F-60, round 10:
+      // older riders without glasses asked "how long is left" and saw "110 W" biggest; 3 of 3 asked for this)
+      if (holding) {
+        timeRow({ parts, m, top, shown, u, words: w, leftMs, mean: zoneMean({ m, z, band, anchor, leftMs: null, easing, hot, ftp, words: w }) });
+        drawBar({ m, v, z, anchor, easing, by: top + 88, bh: 18 });
+        continue;
+      }
     }
     parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
     // while the coached row counts down, the other row's number steps down too (still primary size), so the
     // countdown is the biggest thing on the panel (F-22)
-    const numSize = counting ? 40 : 50;
+    const numSize = counting || holding ? 40 : 50;
     parts.push(`<text class="tr-num" data-m="${m}"${v == null ? ' data-empty="true"' : ''} x="${X0}" y="${top + 62}" font-size="${numSize}" fill="${COLOR[m]}">${shown}</text>`);
     const numW = shown.length * numSize * 0.6;
     parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${u}</text>`);
@@ -393,6 +406,25 @@ function zoneMean({ m, z, band, anchor, leftMs, easing, hot, ftp, words }) {
  * riders, two without reading glasses, pictures blurred to arm's length): glance ease 7.0 against 3.75
  * for the old small pill; 3 of 4 asked for the target zone back, so the line names it (F-43).
  */
+/**
+ * On target in a hold (cool-down, warm-up, rest, a long steady block): the time left is the biggest
+ * reading, in the plan's words ("3:40 left"), the number at primary size beside it, then the status and
+ * the zone line, then the slim zone strip (F-60). No amber box: amber means act now, and nothing is due.
+ */
+function timeRow({ parts, m, top, shown, u, words, leftMs, mean }) {
+  const t = `${clock(Math.max(0, leftMs))} left`;
+  const numW = textW(shown, 34) + 6 + textW(u, 15);
+  const size = [50, 46, 42].find((fs) => textW(t, fs) * 1.12 + 14 + numW <= X1 - X0) ?? 38;
+  parts.push(`<text class="tr-count" data-m="${m}" data-left="true" x="${X0}" y="${top + 34}" font-size="${size}">${t}</text>`);
+  const nx = X0 + textW(t, size) * 1.12 + 14;
+  parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${top + 34}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
+  parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 34}" font-size="15">${u}</text>`);
+  parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 56}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+  parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${f1(X0 + textW(NAME[m], 14.5) + 10)}" y="${top + 56}" font-size="16">${words.say}</text>`);
+  const ms = [15, 14.5, 14].find((fs) => textW(mean, fs) <= X1 - X0) ?? 13.5;
+  parts.push(`<text class="tr-mean" data-m="${m}" x="${X0}" y="${top + 74}" font-size="${ms}">${mean}</text>`);
+}
+
 function actRow({ parts, m, top, shown, u, words, mean, hot }) {
   // the number keeps primary size (34, the audit's 16 arcmin) on the cue's line, to its right
   const numW = textW(shown, 34) + 6 + textW(u, 15);
