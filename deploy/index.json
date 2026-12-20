@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7a3f234",
+    "at": "2026-12-20T00:25:37.117Z",
+    "run": "50559123346",
+    "note": "Move the press and hinge pick-up panels onto full-size steps. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "f536305",
     "at": "2026-12-20T00:22:54.450Z",
     "run": "50558899151",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:52:35.225Z",
     "run": "50556004102",
     "note": "Show the hammer grip from the front on Top and Down; Log two arm-picture sparks. Look at screens: stopped, demo-effort, demo-end."
-  },
-  {
-    "sha": "b939a1c",
-    "at": "2026-12-19T23:48:32.473Z",
-    "run": "50555671651",
-    "note": "Log round 10: held-out v3 rounds, 7 findings, 4 sparks. Nothing to rate: docs/test/tooling only."
   }
 ]
