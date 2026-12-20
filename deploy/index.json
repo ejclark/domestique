@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d415db7",
+    "at": "2026-12-20T00:06:29.618Z",
+    "run": "50557363527",
+    "note": "Log strength round 8: 35 of 60 (0.58 +-0.12), coach accuracy 5.75. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "1d068fc",
     "at": "2026-12-20T00:03:12.384Z",
     "run": "50556971619",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:20:13.055Z",
     "run": "50552887118",
     "note": "Read a free ride's own surge as a hard effort near max. Look at screens: stopped, settings, demo-effort."
-  },
-  {
-    "sha": "cea49e1",
-    "at": "2026-12-19T23:19:06.104Z",
-    "run": "50552802270",
-    "note": "Check the band first; name the chest-supported row's notch. Nothing to rate: no screen or spoken line differs."
   }
 ]
