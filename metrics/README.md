@@ -19,6 +19,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 | `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (each `npm run loop`) | one run of the process-cost audit against its budgets (ADR 0023) |
 | `budgets.json` | seeded by hand; tightened only by `efficiency.mjs --ratchet` | one budget per process metric (not JSONL) |
+| `focus.json` | the coordinator, at the owner's word | product-line focus: demoted-line items rank below the lead line until `until` (`tools/loop/focus.mjs`; not JSONL) |
 
 ## ci.jsonl
 `run_id`, `sha` (7), `kind` (`push` · `rollback` · `drill` · `manual`),

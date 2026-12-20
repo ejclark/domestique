@@ -19,13 +19,17 @@
  * 2.5; research and review 2; ours 1.5; byproduct 1. Recency: 1 / (1 + days
  * old / 7). Near-identical sparks (word overlap 0.6+, FOLD) fold into the best one.
  * "Reached the top 10" is replayed from the ledger's dates, day by day, so it
- * needs no extra ledger. Expiry appends {"id", "status": "expired",
+ * needs no extra ledger, and ignores the focus (below), so a line demoted for
+ * a few days never expires for it. Focus (metrics/focus.json, focus.mjs):
+ * while in force, a demoted-line spark's score is multiplied by its factor
+ * (0.25), so it ranks below the lead line; it ends by itself. Expiry appends {"id", "status": "expired",
  * "expired_at", "by", "note"} (append-only: rows are never rewritten; the
  * spark's own `at` stays its logging date). Dependency-free.
  */
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { jsonl, latestById, oppRank } from './next.mjs';
+import { loadFocus, weight } from './focus.mjs';
 
 const FILE = new URL('../../metrics/findings.jsonl', import.meta.url);
 export const TOP = 10;
@@ -66,10 +70,11 @@ const isOpen = (o) => (o.status || 'open') === 'open';
  * best first.
  * @param {object[]} sparks opportunity rows (latest state)
  * @param {Date|string} on the day to rank on
+ * @param {object|null} focus product-line focus (focus.mjs); default none, so unit callers stay pure and undated
  * @returns {Array<{id: string, score: number, where: string, source: string, at: string, type: string, dupes: string[]}>}
  */
-export function rank(sparks, on = new Date()) {
-  const scored = sparks.filter(isOpen).map((o) => ({ o, s: score(o, on) }))
+export function rank(sparks, on = new Date(), focus = null) {
+  const scored = sparks.filter(isOpen).map((o) => ({ o, s: score(o, on) * weight(o, focus, on) }))
     .sort((a, b) => b.s - a.s || num(b.o.id) - num(a.o.id));
   const kept = [];
   for (const x of scored) {
@@ -83,7 +88,7 @@ export function rank(sparks, on = new Date()) {
 const num = (id) => Number(String(id).replace(/\D/g, '')) || 0;
 
 /** The top n open sparks today. */
-export const top = (findings, on = new Date(), n = TOP) => rank(sparksOf(findings), on).slice(0, n);
+export const top = (findings, on = new Date(), n = TOP, focus = null) => rank(sparksOf(findings), on, focus).slice(0, n);
 
 /**
  * Every spark id that sat in the top n on any day from the first spark to
@@ -99,7 +104,7 @@ export function everTop(findings, on = new Date(), n = TOP) {
     const today = day(new Date(d));
     const pool = all.filter((o) => o.at && o.at <= today && !ACTED.includes(o.status) && !(o.status === 'expired' && o.expired_at && o.expired_at <= today))
       .map((o) => ({ ...o, status: 'open' }));
-    for (const r of rank(pool, today).slice(0, n)) { seen.add(r.id); r.dupes.forEach((id) => seen.add(id)); }
+    for (const r of rank(pool, today, null).slice(0, n)) { seen.add(r.id); r.dupes.forEach((id) => seen.add(id)); }
   }
   return seen;
 }
@@ -130,7 +135,7 @@ function main(argv) {
     console.log(`${argv.includes('--dry') ? 'Would expire' : 'Expired'} ${fresh.length} spark${fresh.length === 1 ? '' : 's'}${fresh.length ? `: ${fresh.map((r) => r.id).join(', ')}` : ''}`);
     return;
   }
-  const list = top(rows);
+  const list = top(rows, new Date(), TOP, loadFocus());
   const open = sparksOf(rows).filter(isOpen).length;
   console.log(argv.includes('--json') ? JSON.stringify({ open, top: list }, null, 2) : text(list, open));
 }

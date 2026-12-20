@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { adjustedWald, pct } from '../ux-eval/stats.mjs';
 import { trace, reviewerStats, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
+import { weight, line as focusLine, loadFocus } from './focus.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const PRIVATE_DIR = process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop';
@@ -230,7 +231,10 @@ export function width(headroom) {
  * fix (unguarded incidents, open severity 4-3, owner reactions not yet
  * answered, bar gaps) and grow (owner and our ideas, logged opportunities,
  * and bright spots: changes the owner liked on the bike or a device, to
- * build on). Severity 3-4 blocks shipping, not exploring. Candidates
+ * build on). Severity 3-4 blocks shipping, not exploring. While a focus is
+ * in force (s.focus, which load() reads from metrics/focus.json; none by default), demoted-line
+ * fix items move after the rest and demoted grow ranks are multiplied by its
+ * factor, so they sort below the lead line until it expires. Candidates
  * (one rider's severity 3, unconfirmed) are listed apart and block nothing.
  * @returns {{fix: object[], grow: object[], candidates: object[]}}
  */
@@ -248,6 +252,10 @@ export function queue(s, m, status) {
     fix.push({ why: `owner said ${g.verdict} (${g.basis})`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: g.note || 'your last reaction', kind: 'owner' });
   for (const c of status.checks.filter((x) => !x.met))
     fix.push({ why: `bar gap: ${c.label}`, what: `${c.measure} is ${fmt(c.value)}, needs ${c.op} ${c.target}`, plain: c.label, kind: 'bar' });
+  const focus = s.focus ?? null;
+  const on = s.now ?? new Date();
+  const w = (x) => weight(x, focus, on);
+  fix.sort((a, b) => w(b) - w(a)); // stable: demoted items keep their order, after the rest
 
   const grow = [];
   for (const g of sigs.filter((x) => x.verdict === 'better' && ['ride', 'tried'].includes(x.basis)))
@@ -255,11 +263,12 @@ export function queue(s, m, status) {
   for (const x of parseIdeas(s.ideas).filter((i) => ['new', 'shaped', 'queued'].includes(i.status)))
     grow.push({ rank: x.rank, why: `${x.owner ? "owner's" : 'our'} idea, rank ${x.rank ?? 'not scored'}`, what: `${x.id} ${x.name}`, plain: x.name, kind: 'idea' });
   // Sparks: only the top 10 open ones are read (tools/loop/sparks.mjs), plus any already shaped or queued.
-  const topIds = new Set(topSparks(s.findings, s.now ?? new Date()).map((r) => r.id));
+  const topIds = new Set(topSparks(s.findings, on, undefined, focus).map((r) => r.id));
   for (const o of latestById(s.findings).filter((f) => !isProblem(f) && (topIds.has(f.id) || ['shaped', 'queued'].includes(f.status)))) {
     const rank = oppRank(o);
     grow.push({ rank, why: `opportunity (${o.source || 'unsourced'}), rank ${rank ?? 'not scored'}`, what: `${o.id} ${o.where}${o.task ? ` [${o.task}]` : ''}`, stream: o.stream, plain: o.where, kind: 'opportunity' });
   }
+  for (const g of grow) if (w(g) !== 1) { g.rank = g.rank === null || g.rank === undefined ? null : Math.round(g.rank * w(g) * 100) / 100; g.why += ', ranked below (focus)'; }
   grow.sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
   return { fix, grow, candidates };
 }
@@ -301,6 +310,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     variants: jsonl(r('metrics/variants.jsonl')),
     reviews: jsonl(r('metrics/reviews.jsonl')),
     efficiency: jsonl(r('metrics/efficiency.jsonl')).at(-1) || null,
+    focus: loadFocus(new URL('metrics/focus.json', root)),
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
     hasPrivate: existsSync(privateDir),
@@ -314,14 +324,16 @@ export function lap(s, headroom = null) {
   const status = barStatus(s.bar, m);
   const q = queue(s, m, status);
   const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
-  const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date()) };
-  return { measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  const focus = s.focus ?? null;
+  const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date(), undefined, focus) };
+  return { focus: focusLine(focus, s.now ?? new Date()), measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
 export function text(l) {
   const b = l.bar;
   const out = [`Bar: rung ${b.index + 1}, ${b.rung?.name ?? '?'} (${b.reached} reached)${b.top ? '; top rung held: add a harder one (retro)' : ''}`];
+  if (l.focus) out.unshift(l.focus);
   const ci = (c) => (l.measures.ci?.[c.measure] ? ` [95% CI ${pct(l.measures.ci[c.measure])}, n ${l.measures.ci[c.measure].n}]` : '');
   for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)}${ci(c)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
   if (b.earned) out.push('  Earned: run --promote to raise the bar.');

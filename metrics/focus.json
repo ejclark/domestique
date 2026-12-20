@@ -1,0 +1,7 @@
+{
+  "lead": "cycling",
+  "demote": "strength",
+  "until": "2026-12-22T04:00:00Z",
+  "why": "Owner, Dec 19: strength is lesser priority until after the Monday usage reset; concentrate on cycling for the rest of the week. Ranking only: strength items stay logged, they sort below cycling until 'until' passes.",
+  "factor": 0.25
+}
