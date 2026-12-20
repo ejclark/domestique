@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0c236b4",
+    "at": "2026-12-20T07:48:50.551Z",
+    "run": "50598276032",
+    "note": "Tighten Rules index wording to keep builders under the start budget. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "117a04c",
     "at": "2026-12-20T07:46:23.961Z",
     "run": "50598053380",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T06:30:04.249Z",
     "run": "50591306347",
     "note": "Say a rest's time left once in Focus. Look at screens: rest."
-  },
-  {
-    "sha": "7641fee",
-    "at": "2026-12-20T04:57:13.206Z",
-    "run": "50583316964",
-    "note": "Close P-320 with the flat Data feed. Nothing to rate: docs/test/tooling only."
   }
 ]

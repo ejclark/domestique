@@ -1,12 +1,14 @@
 {
-  "before": "5bfe81b8f8c04e1394d71005f5304ced26aef166",
-  "after": "7641feed28578f15902a8ffbca211d6e9cdf44ea",
-  "paths": 1,
+  "before": "117a04c678ba25b0a6c537c6269f6ca8681e04cb",
+  "after": "0c236b4675bb3fa834640723605b8f164ca6056f",
+  "paths": 3,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
+      "LESSONS.md",
+      "metrics/agent-cost.jsonl",
       "metrics/findings.jsonl"
     ]
   },
@@ -14,7 +16,7 @@
     "day"
   ],
   "ms": {
-    "total": 10
+    "total": 9
   },
   "skipped": [],
   "kept": []
