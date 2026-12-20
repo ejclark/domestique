@@ -187,3 +187,4 @@ Screen states three hardness measures on each card and they disagree: the hardes
 - old/new `must`: `[["vo2","5 ?× ?3","5 x 3","five.{0,10}3.min"],["47"]]` → one group of name+length pairs (either order, within 80 characters): VO2 (`vo2|5 ?[×x] ?3|five.{0,10}3.min`) with `\b47\b`; anaerobic (`anaerobic|10 ?[×x] ?30|ten.{0,12}30.s`) with `\b30[ -]?min|half an hour|thirty min`; threshold (`threshold|3 ?[×x] ?8|three.{0,10}8.min`) with `\b52\b`
 - new `mustNot`: a name directly followed by another card's length (`anaerobic … 47|52 min`, `vo2 … 30|52 min`, `threshold … 47|30 min`)
 - new `evidence`: all three cards with length and feel/load, and the Z6 "harder than VO2 max" line
+- start-05 evidence only: the two very hard cards' patterns allow 40 characters between length and feel word (was 20). Reason: P-345 put each card's top zone before its feel word ("47 min · load 48 · top Z5, very hard"); `must` and grading unchanged.

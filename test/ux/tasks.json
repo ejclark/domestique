@@ -126,7 +126,7 @@
       "screen": "start", "state": {"hr": "live", "power": "live"},
       "question": "Which workout is the hardest, and roughly how long does it take?",
       "key": "Any workout a measure on its card supports, with that workout's own length: 10 × 30 s anaerobic, about 30 min (hardest zone: Z6, which the zones note calls harder than VO2 max); 3 × 8 min threshold, about 52 min (most load, 55); or 5 × 3 min VO2, about 47 min (very hard, most load of the very hard cards).",
-      "evidence": [["5 × 3 min VO2.{0,10}47 min.{0,20}very hard"], ["10 × 30 s anaerobic.{0,10}30 min.{0,20}very hard"], ["3 × 8 min threshold.{0,10}52 min.{0,5}load 55"], ["Z6 anaerobic.{0,40}harder than VO2 max"]],
+      "evidence": [["5 × 3 min VO2.{0,10}47 min.{0,40}very hard"], ["10 × 30 s anaerobic.{0,10}30 min.{0,40}very hard"], ["3 × 8 min threshold.{0,10}52 min.{0,5}load 55"], ["Z6 anaerobic.{0,40}harder than VO2 max"]],
       "must": [["(vo2|5 ?[×x] ?3|five.{0,10}3.min)[\\s\\S]{0,80}\\b47\\b", "\\b47\\b[\\s\\S]{0,80}(vo2|5 ?[×x] ?3|five.{0,10}3.min)", "(anaerobic|10 ?[×x] ?30|ten.{0,12}30.s)[\\s\\S]{0,80}(\\b30[ -]?min|half an hour|thirty min)", "(\\b30[ -]?min|half an hour|thirty min)[\\s\\S]{0,80}(anaerobic|10 ?[×x] ?30|ten.{0,12}30.s)", "(threshold|3 ?[×x] ?8|three.{0,10}8.min)[\\s\\S]{0,80}\\b52\\b", "\\b52\\b[\\s\\S]{0,80}(threshold|3 ?[×x] ?8|three.{0,10}8.min)"]],
       "mustNot": ["anaerobic[\\s,:·(–—-]{1,4}(about |around |roughly |~)?(47|52) ?min", "vo2( max)?[\\s,:·(–—-]{1,4}(about |around |roughly |~)?(30|52) ?min", "threshold[\\s,:·(–—-]{1,4}(about |around |roughly |~)?(47|30) ?min"] },
     { "id": "set-01", "area": "settings", "where": "Settings, opened", "persona": "new",

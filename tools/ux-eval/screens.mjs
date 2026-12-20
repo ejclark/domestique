@@ -364,7 +364,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
   const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
-  const feel = (pl) => (steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
+  const feel = (pl) => (steps.cardMeasure ? ` · ${steps.cardMeasure(pl)}` : steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
   const cards = Object.entries(PLANS).map(([k, pl]) => `[card${k === plan ? ', picked ✓' : ''}: ${pl.name} · ${steps.cardLen(pl.steps)}${feel(pl)} · ${pl.blurb}]`);
   const ride = [
     'Your ride',

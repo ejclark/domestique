@@ -20,7 +20,7 @@
  *
  * Runs before app.js (module scripts run in page order), so the workout
  * cards exist when the workout picker wires every [data-plan] button.
- * profileBars, entryOf, cardLen, cardFeel, goLine and wordsKey are pure and
+ * profileBars, entryOf, cardLen, cardFeel, cardMeasure, goLine and wordsKey are pure and
  * tested; the rest wires the page.
  */
 
@@ -106,6 +106,32 @@ export function cardFeel(plan) {
   }));
   return FEEL[top] ?? FEEL[FEEL.length - 1];
 }
+/** A step's power zone index, from the middle of its target (whole percent, as the zones are stated). */
+const stepZone = (s) => {
+  const [lo, hi] = s.target ?? TARGETS[s.kind].power;
+  return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES);
+};
+/** Zone index of Z5 (VO2 max), from which a card counts its minutes. */
+const Z5 = 4;
+
+/**
+ * The same short measures on every card, so riders compare like with like
+ * (P-345: two cards said only "very hard" while load ranked a third higher):
+ * the top zone with its feel word, and from Z5 up the minutes spent there.
+ * Length and load are on the card's other line (cardLen). "top Z5, very hard
+ * · 15 min at Z5+"; Steady keeps "any effort".
+ * @param {{steps: {kind: string, sec: number, target?: number[]}[]}} plan
+ * @returns {string}
+ */
+export function cardMeasure(plan) {
+  if (!plan.steps.length) return cardFeel(plan);
+  const top = Math.max(...plan.steps.map(stepZone));
+  const head = `top Z${top + 1}, ${cardFeel(plan)}`;
+  if (top < Z5) return head;
+  const sec = plan.steps.filter((s) => stepZone(s) >= Z5).reduce((n, s) => n + s.sec, 0);
+  return `${head} \u00b7 ${Math.max(1, Math.round(sec / 60))} min at Z5+`;
+}
+
 /** Checked against POWER_RPE's length, so a new level can't go unworded. */
 export const FEEL_LEVELS = FEEL.length === POWER_RPE.length;
 
@@ -140,7 +166,7 @@ function renderCards() {
     b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-feel"></span><span class="wk-pick">\u2713 Picked</span><span class="wk-blurb"></span>`;
     b.querySelector('.wk-name').textContent = plan.name;
     b.querySelector('.wk-len').textContent = cardLen(plan.steps);
-    b.querySelector('.wk-feel').textContent = cardFeel(plan);
+    b.querySelector('.wk-feel').textContent = cardMeasure(plan);
     b.querySelector('.wk-blurb').textContent = plan.blurb;
     b.appendChild(drawProfile(plan.steps));
     box.appendChild(b);
