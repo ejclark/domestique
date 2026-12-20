@@ -1,0 +1,21 @@
+{
+  "before": "f76d32d5f43def62e108ddbeb387778ac7d2835a",
+  "after": "b66121d8fc7a063f5ba198783a7fe7fcde4526f5",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/round-cost.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
