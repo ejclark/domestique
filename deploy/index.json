@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3c45ff2",
+    "at": "2026-12-20T07:08:42.806Z",
+    "run": "50594737430",
+    "note": "Add a context budget per agent role and a LESSONS Rules index. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "1d469de",
     "at": "2026-12-20T06:58:28.262Z",
     "run": "50593839785",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:21:51.663Z",
     "run": "50580291062",
     "note": "Hand the workout-arc sparks to the UI audit thread. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b5c255d",
-    "at": "2026-12-20T04:17:01.536Z",
-    "run": "50579818634",
-    "note": "Script builder briefs and close-out; abort a conflicted push rebase; Close out P-290 and P-294 with the new close.mjs; Rank strength below cycling until the Monday reset; +12 more. Look at screens: start, focus, rest, stopped, summary, settings, demo-warmup, demo-effort, demo-end; voice: 161 spoken lines differ in 9 rides (voice-diff.md)."
   }
 ]

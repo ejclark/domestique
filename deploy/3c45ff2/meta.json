@@ -1,0 +1,32 @@
+{
+  "before": "1d469def0559d4e8f34928a95d94efe00e1d4373",
+  "after": "3c45ff2a8f9569496834f6ab73745a7474232791",
+  "paths": 12,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/builder.md",
+      "LESSONS.md",
+      "metrics/budgets.json",
+      "test/context-budget.test.js",
+      "test/efficiency.test.js",
+      "test/kit/kit.test.js",
+      "test/kit/lessons.test.js",
+      "tools/kit/brief.mjs",
+      "tools/kit/lessons.mjs",
+      "tools/loop/next.mjs",
+      "tools/metrics/context.mjs",
+      "tools/metrics/efficiency.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
