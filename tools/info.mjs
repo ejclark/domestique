@@ -48,7 +48,7 @@ export function info() {
   return {
     app: 'Domestique: one training app (ride coach, recovery, strength, fuel); static site, no build, no dependencies (ADR 0008)',
     device: 'Pixel 6 in Chrome; day and night themes',
-    startHere: ['CLAUDE.md', 'LESSONS.md', 'llms.txt', 'docs/parts.md', 'docs/adr/README.md'],
+    startHere: ['CLAUDE.md', 'LESSONS.md', 'llms.txt', 'docs/ai-engine.md', 'docs/parts.md', 'docs/adr/README.md'],
     rules: RULES,
     commands: Object.entries(pkg.scripts).map(([name, cmd]) => ({ name: `npm run ${name}`.replace('npm run test', 'npm test'), cmd })),
     parts: {

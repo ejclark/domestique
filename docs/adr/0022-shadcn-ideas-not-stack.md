@@ -12,7 +12,8 @@ an agent skill that reads project info as JSON). It is built on React,
 Tailwind and Radix. Domestique is plain HTML, CSS and ES modules with no
 build and no dependencies (ADR 0008) and already owns all its code, with a
 parts library (ADR 0011) whose catalogue prints as JSON (ADR 0018).
-Full read and mapping: `docs/absorb/shadcn-ui.md`.
+Full read and mapping: `docs/absorb/shadcn-ui.md`; the reusable pattern it
+led to: `docs/ai-engine.md`.
 
 ## Decision
 - Don't adopt the stack. React, Tailwind and Radix each need a build and

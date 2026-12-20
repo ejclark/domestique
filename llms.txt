@@ -6,6 +6,7 @@
 - [CLAUDE.md](CLAUDE.md): what the app is, the bar, principles, how to test and push
 - [LESSONS.md](LESSONS.md): past misses and the rule each one taught; read before editing
 - [docs/agent-kit.md](docs/agent-kit.md): skills, agents and how the kit is measured
+- [docs/ai-engine.md](docs/ai-engine.md): the reference pattern for AI as the development engine, layer by layer
 
 ## Decisions
 - [docs/adr/README.md](docs/adr/README.md): every architecture decision record, by number
