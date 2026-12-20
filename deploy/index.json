@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3836a46",
+    "at": "2026-12-20T01:00:37.098Z",
+    "run": "50562358025",
+    "note": "Add the parts skill, variant names and the shadcn recipe sort; Publish parts and theme as a shadcn-format registry. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "1785f51",
     "at": "2026-12-20T00:56:05.596Z",
     "run": "50562001616",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:16:37.017Z",
     "run": "50558266325",
     "note": "Draw each set-up step as its own full-size card. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "241d48e",
-    "at": "2026-12-20T00:14:32.053Z",
-    "run": "50558132207",
-    "note": "Log held-out v3 key widening (live-05, sum-03, hist-01). Nothing to rate: docs/test/tooling only."
   }
 ]
