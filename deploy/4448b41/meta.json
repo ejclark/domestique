@@ -1,25 +1,19 @@
 {
-  "before": "cbc0ed8fe3e515e3ce03defe3894f1d1bca10c53",
-  "after": "b28b60210e748dd3a38bd9aaac38ae1450006b89",
-  "paths": 7,
+  "before": "e7279bdb7de1dfe38fec2309676ebadea302b26d",
+  "after": "4448b4152baff8f7577fcbcb78c98f67c04692ec",
+  "paths": 1,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
-    "other": [
-      "docs/adr/0027-lab-exits.md",
-      "docs/adr/README.md",
-      "metrics/reviews.jsonl",
-      "test/acceptance/lab-exits.test.js",
-      "test/wind.test.js"
-    ]
+    "other": []
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 25022,
-    "total": 25150
+    "screens": 28691,
+    "total": 28948
   },
   "skipped": [],
   "screens": [
@@ -27,19 +21,29 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 2,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 259,
+        "y0": 2184,
+        "x1": 259,
+        "y1": 2185
+      }
     },
     {
       "screen": "focus",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 32297,
+      "strong": 26192,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 87,
+        "y0": 569,
+        "x1": 984,
+        "y1": 764
+      }
     },
     {
       "screen": "rest",
@@ -72,15 +76,10 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 4311,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 33,
-        "y0": 1187,
-        "x1": 972,
-        "y1": 3205
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -131,24 +130,29 @@
       "screen": "lab",
       "theme": "day",
       "kept": true,
-      "changed": 254498,
-      "strong": 185777,
+      "changed": 33006,
+      "strong": 27324,
       "dh": 0,
       "box": {
-        "x0": 82,
-        "y0": 1257,
-        "x1": 1008,
-        "y1": 2375
+        "x0": 87,
+        "y0": 247,
+        "x1": 984,
+        "y1": 442
       }
     },
     {
       "screen": "group",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 32302,
+      "strong": 26298,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 87,
+        "y0": 569,
+        "x1": 984,
+        "y1": 764
+      }
     },
     {
       "screen": "focus-hr",
@@ -161,6 +165,8 @@
     }
   ],
   "kept": [
-    "lab-day:changed"
+    "focus-day:changed",
+    "lab-day:changed",
+    "group-day:changed"
   ]
 }

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4448b41",
+    "at": "2026-12-20T15:10:35.101Z",
+    "run": "50641875028",
+    "note": "Clear the zone answer's descenders from the status line (F-43). Look at screens: focus, lab, group."
+  },
+  {
     "sha": "e7279bd",
     "at": "2026-12-20T15:06:05.461Z",
     "run": "50641310835",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:19:29.111Z",
     "run": "50595721891",
     "note": "Log reviews of the lab exits. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b28b602",
-    "at": "2026-12-20T07:16:43.458Z",
-    "run": "50595439528",
-    "note": "Give the lab two exits: graduate ghost and zone facts, retire four; Log ux-research review of workout types. Look at screens: lab."
   }
 ]
