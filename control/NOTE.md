@@ -1,9 +1,7 @@
-# Deploy cb9127d
+# Deploy 24ab1a5
 
-no commits. Look at screens: settings.
+no commits. Nothing to rate: no screen or spoken line differs.
 
-Range: cb9127d..cb9127d (0 commits)
-
-- settings (day): top, 0.4% of pixels
+Range: 24ab1a5..24ab1a5 (0 commits)
 
 Audio clips are out of scope for now; the spoken words are in voice-diff.md.

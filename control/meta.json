@@ -1,6 +1,6 @@
 {
-  "before": "cb9127d133fb3de82abe6f17470556308b6dc9f2",
-  "after": "cb9127d133fb3de82abe6f17470556308b6dc9f2",
+  "before": "24ab1a54b1b1c8b2977c9811bf31e984d8139d66",
+  "after": "24ab1a54b1b1c8b2977c9811bf31e984d8139d66",
   "paths": 0,
   "kinds": {
     "visual": true,
@@ -13,9 +13,9 @@
     "night"
   ],
   "ms": {
-    "screens": 65295,
-    "voice": 70313,
-    "total": 70609
+    "screens": 66808,
+    "voice": 78327,
+    "total": 78560
   },
   "skipped": [],
   "screens": [
@@ -112,16 +112,11 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": true,
-      "changed": 279183,
-      "strong": 21442,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 806,
-        "y0": 627,
-        "x1": 1065,
-        "y1": 734
-      }
+      "box": null
     },
     {
       "screen": "settings",
@@ -213,7 +208,5 @@
     "rides": 16,
     "changed": 0
   },
-  "kept": [
-    "settings-day:changed"
-  ]
+  "kept": []
 }
