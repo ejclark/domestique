@@ -133,7 +133,7 @@ test('F-48: the Start button gives the fix alone, in every sensor state', () => 
   assert.equal(readiness({ hr: 'quiet', power: 'live' }).start, 'Start without heart rate · Strap not reading: wet the pads and snug the strap');
   assert.equal(readiness({ hr: 'live', power: 'live' }).start, 'Start ride');
   assert.match(readiness({ hr: 'off', power: 'off' }).start, /^Start without sensors/);
-  assert.match(readiness({ hr: 'off', power: 'live' }).start, /^Start without heart rate · Strap/);
+  assert.equal(readiness({ hr: 'off', power: 'live' }).start, 'Start with power only'); // F-61: no strap at all
   assert.doesNotMatch(startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen, /\[button: Start without power · Coaches by/);
 });
 

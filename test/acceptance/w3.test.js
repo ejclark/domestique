@@ -125,9 +125,9 @@ test('Q10 "It says Start without power. Why, and what do I do?" (F-41) The butto
   assert.match(quiet.start, /^Start without power · /);
   assert.match(quiet.start, /asleep/i);
   assert.match(quiet.start, /spin the cranks/i);
-  const off = readiness({ hr: 'live', power: 'off', speed: 'off' });
-  assert.match(off.start, /^Start without power · [^·]*spin the cranks/i);
-  assert.match(readiness({ hr: 'off', power: 'live' }).start, /^Start without heart rate · [^·]*(strap|pads)/i);
+  // F-61: pedals not connected at all is a strap-only rider, so the button says what the ride uses (f61.test.js)
+  assert.equal(readiness({ hr: 'live', power: 'off', speed: 'off' }).start, 'Start with heart rate only');
+  assert.match(readiness({ hr: 'quiet', power: 'live' }).start, /^Start without heart rate · [^·]*(strap|pads)/i);
   // watts arrive: the button turns into plain Start ride
   assert.equal(readiness({ hr: 'live', power: 'live', speed: 'off' }).start, 'Start ride');
   const s = startScreen({ hr: 'live', power: 'quiet', profile: 'new' }).screen;

@@ -40,6 +40,14 @@ body[data-riding="true"] .wk-more { display: none; }
 /* Ride, sensors not ready yet: connect first, so the preflight and workout come before Start (which then
    reads "Start without sensors" as the fallback); once ready, Start ride leads again (blind round entry-r1) */
 body:not([data-riding="true"])[data-entry="ride"][data-intent="ride"]:has(#preflight[data-ready="false"]) main.ride { order: 3; }
+/* Ride, what's in hand is enough (the coached sensor reads, another doesn't: a strap-only rider, F-61): the rider
+   can ride, so the ride and its Start lead, as they do once every sensor reads, then the sensors (which say the
+   strap is enough), then the workout list; on a first setup and a return alike. Round 10: an older rider found
+   Start below the cards and definitions; the re-test with Start under the sensors still asked for it on top.
+   Placed after the rule above so it wins the tie. */
+body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"]:has(#preflight[data-enough="true"]) :is(.go, main.ride, .go-numbers) { order: 1; }
+body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"]:has(#preflight[data-enough="true"]) .preflight { order: 2; }
+body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"]:has(#preflight[data-enough="true"]) .workouts { order: 3; }
 
 /* Build & test: its own tools first, then Simulate (testing a setting on any workout), then the hardware check */
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] :is(.brandbar, #intent, #warn, #resume) { order: -2; }

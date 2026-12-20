@@ -13,7 +13,8 @@
  * depends on the runner's speed (P-225). No real account or ride: the owner profile is the text
  * screens' synthetic one and Settings reads the ?mock=icu fixtures.
  *
- * Screens: start (sensors linked, before a ride), focus (5 × 3 VO2, 1:30
+ * Screens: start (sensors linked, before a ride), start-strap (a new rider with
+ * only a strap, the whole start screen), focus (5 × 3 VO2, 1:30
  * into rep 1), rest (1:30 into the first rest), stopped (right after Stop),
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
  * connected in mock mode), strength (strength.html), and the "Show me a
@@ -315,6 +316,14 @@ const JOBS = {
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode: 'hr', at: AT.focus }))})`);
     return { 'focus-hr': await t.shot() };
   },
+  // A rider with only a strap (F-61): the strap reads, the pedals were never paired; the whole start screen,
+  // so the shot shows where Start sits against the sensors and the workout list.
+  async strap(t, base) {
+    await t.go(base);
+    await t.booted();
+    await t.evaluate('window.__px.sensors({ live: ["hr"], secs: 9 }).then(() => true)');
+    return { 'start-strap': await t.shot('body') };
+  },
   async start(t, base) {
     await t.go(base);
     await t.booted();
@@ -344,10 +353,23 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr' };
+export const JOB_OF = { start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr' };
+
+/**
+ * localStorage for the strap-only start (F-61): a new rider on a steady ride
+ * coached by heart rate, who has paired only a strap, so the pedals stay
+ * "Not connected" rather than paired and asleep.
+ * @param {string} theme
+ */
+export function strapStorage(theme) {
+  const seed = seedStorage({ ...RIDE, plan: 'steady', mode: 'hr', profile: 'new' }, theme);
+  delete seed['ride-coach:device:power'];
+  return seed;
+}
 
 /** localStorage for a job: the owner on 5 × 3 VO2 with two known sensors; Settings also has a mock intervals.icu key. */
 export function storageFor(job, theme) {
+  if (job === 'strap') return strapStorage(theme);
   const seed = seedStorage(job === 'hr' ? { ...RIDE, mode: 'hr' } : RIDE, theme);
   if (job === 'settings') seed['ride-coach:icu'] = JSON.stringify({ athlete: 'mock', key: 'mock-key-not-real' });
   return seed;

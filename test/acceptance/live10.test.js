@@ -108,8 +108,8 @@ test('F-48: strap only, a line by the sensors says the ride coaches by heart rat
     const pre = s.indexOf('Preflight');
     const note = s.indexOf('Your strap is enough: this ride coaches by heart rate, 145–160 bpm. Without the pedals, no watts show.');
     assert.ok(pre >= 0 && note > pre && note < s.indexOf('[button: Heart rate strap'), `${profile}: under the Preflight head, above the rows`);
-    // the button keeps the fix alone, no longer the place the answer hides
-    assert.match(s, /\[button: Start without power · Pedals not reading: spin the cranks, then tap Power pedals\]/);
+    // the button says what the ride uses (F-61), no longer the place the answer hides
+    assert.match(s, /\[button: Start with heart rate only\]/);
   }
   const plan = startScreen({ hr: 'live', power: 'off', profile: 'new', plan: 'threshold' }).screen;
   assert.match(plan, /Your strap is enough: this ride coaches by heart rate\. Without the pedals, no watts show\./);
@@ -124,7 +124,7 @@ test('F-48: coachNote speaks only when the coached sensor reads and another one 
   assert.equal(coachNote({ hr: 'off', power: 'live' }, band), '');
   assert.equal(coachNote({ hr: 'off', power: 'off' }, band), '');
   assert.equal(coachNote({ hr: 'live', power: 'off' }, {}), '');
-  assert.equal(readiness({ hr: 'live', power: 'off' }).start, 'Start without power · Pedals not reading: spin the cranks, then tap Power pedals');
+  assert.equal(readiness({ hr: 'live', power: 'off' }).start, 'Start with heart rate only'); // F-61
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.match(html, /<header class="pf-head">[\s\S]*?<\/header>\s*(<!--[\s\S]*?-->\s*)?<p id="pf-coach"/);
 });

@@ -5,7 +5,7 @@
  * there's still time to fix it. The Start button says what's missing.
  *
  * The pure parts (checkState, rowView, readiness, ownNumbers, numbersLine,
- * guessNote)
+ * guessNote, enoughToRide)
  * are tested in node;
  * setupPreflight wires them to the page.
  */
@@ -105,7 +105,13 @@ export function readiness(states) {
   // arrive the next paint turns it into plain "Start ride".
   // What the ride coaches by is no longer said here: it sits on its own line by the sensors (coachNote, F-48
   // reopened: on the button's second line it didn't help, ease 3.0), so the button keeps the fix alone.
-  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved' : `Start without ${CHECKS[missing[0]].noun} \u00b7 ${FIX[missing[0]](states[missing[0]])}`;
+  // F-61: a rider with only a strap (the pedals not connected at all) got a pedal fix on the button, and an older
+  // rider couldn't tell it was the way to ride: the button says what the ride uses. Pedals that are paired but
+  // asleep or reconnecting keep the fix, since that rider does have pedals (tuned start-02).
+  const other = need.find((k) => !missing.includes(k));
+  const start = missing.length === need.length ? 'Start without sensors \u00b7 clock and voice cues only, not saved'
+    : states[missing[0]] === 'off' && other ? `Start with ${CHECKS[other].noun} only`
+      : `Start without ${CHECKS[missing[0]].noun} \u00b7 ${FIX[missing[0]](states[missing[0]])}`;
   const quiet = missing.find((k) => states[k] === 'quiet');
   // Nothing on and nothing coming: a rider with no sensors to hand needs the
   // way to see a ride at all, not a count (first-run walkthrough, Dec 19).
@@ -151,6 +157,19 @@ export function coachNote(states, o = {}) {
   if (!g || states[o.mode] !== 'live' || need.every((k) => states[k] === 'live')) return '';
   const what = by.replace(/^Coaches by /, '').replace(': ', ', ');
   return `Your ${g.mine} enough: this ride coaches by ${what}. Without the ${g.other}, ${g.lost}.`;
+}
+
+/**
+ * Is what's in hand enough to ride? The coached sensor reads and another one
+ * needed doesn't (a strap-only rider coached by heart rate): coachNote says
+ * so by the sensors, and the Ride path then puts Start right under them,
+ * before the workout list (F-61: Start sat below the cards and definitions).
+ * @param {Record<string, string>} states checkState per kind
+ * @param {'hr'|'power'} mode what the ride coaches by
+ */
+export function enoughToRide(states, mode) {
+  const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
+  return states[mode] === 'live' && CHECKS[mode]?.need === true && need.some((k) => states[k] !== 'live');
 }
 
 /** Where start-steps.js keeps the picked workout (its PLAN_KEY); 'steady' or none is a ride with no plan. */
@@ -255,8 +274,11 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
       pfCoach.textContent = document.body.dataset.sim === 'true' ? '' : note;
       pfCoach.hidden = !pfCoach.textContent;
     }
+    // enough to ride (F-61): what's in hand is enough, so no missing sensor is "the next thing to fix" and Start
+    // takes the go look, not the caution one; entry.css also moves Start up under the sensors on the Ride path
+    const enough = document.body.dataset.sim !== 'true' && enoughToRide(st, mode);
     // Guide, don't list: only the next thing to fix shows its hint
-    for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(kind === r.missing[0]);
+    for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(!enough && kind === r.missing[0]);
     const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) };
     if ($('pf-base')) $('pf-base').textContent = numbersLine(numbers);
     if ($('pf-guess')) $('pf-guess').textContent = guessNote(numbers);
@@ -264,6 +286,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     $('pf-summary').textContent = document.body.dataset.sim === 'true' ? 'Simulated: played for you' : r.summary;
     $('preflight').dataset.ready = String(r.ready);
     $('preflight').dataset.idle = String(Boolean(r.idle));
+    $('preflight').dataset.enough = String(enough);
     if (!isRiding()) {
       const [label, note] = r.start.split(' \u00b7 ');
       $('start').textContent = label;
@@ -272,7 +295,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
         small.textContent = note;
         $('start').append(small);
       }
-      $('start').dataset.ready = String(r.ready);
+      $('start').dataset.ready = r.ready ? 'true' : enough ? 'enough' : 'false';
     }
     if (r.ready && !wasReady) onReady();
     wasReady = r.ready;

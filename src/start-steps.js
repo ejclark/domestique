@@ -170,9 +170,10 @@ export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }
     return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}${hrNote}`;
   }
   // Steady's blurb says "an effort you set": say which, and where to change it
-  // (the effort bar's −1% and +1%), so the rider isn't left guessing
+  // (the effort bar's −1% and +1%), so the rider isn't left guessing. Worded as an option, "To change it": "set it
+  // in Settings before you start" read as a step owed before Start (F-61 re-test, an older strap-only rider)
   const holds = !plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0
-    ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}: set it in Settings, Band, before you start; \u22121% and +1% change it as you ride`
+    ? `. Holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}. To change it, use Settings, Band, before you start, or \u22121% and +1% as you ride`
     : '';
   return `${plan.name} · ${cardLen(plan.steps)} · ${by}${holds}${hrNote}`;
 }
