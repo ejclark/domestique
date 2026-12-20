@@ -51,7 +51,8 @@ problem can't hide for long.
 
 **Grow lane**, by rank: bright spots (changes the owner liked on the bike or
 a device: build on them first), then the owner's ideas (I-n), ours (O-n) and
-logged opportunities (P-n) in one list, so they compete.
+the top 10 open sparks (P-n, ranked by `tools/loop/sparks.mjs`) in one list,
+so they compete.
 
 ### Where opportunities come from (no friction needed)
 - **Bright spots**: what the owner or riders rated better. Ask what else the
@@ -136,8 +137,22 @@ every piece of work, a builder's slice, a rider round, a lap, ends by logging
 1-3 **sparks**: a feature to build next, an opening nearby, or a provocation
 (a what-if worth playing with), even when the work went fine.
 `node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>`
-appends a P-n row; ranked ones compete in the grow lane, and the newest open
-provocation shows on the lap card for anyone with spare usage to prototype.
+appends a P-n row, and the newest open provocation shows on the lap card for
+anyone with spare usage to prototype.
+
+**1-3 sparks; only the top 10 are read; untouched sparks expire after 7
+days.** Logging stays cheap and wide, reading stays narrow (Dec 20 audit:
+274 sparks logged, 9 acted on). `node tools/loop/sparks.mjs` ranks the open
+ones by value (moves x confidence / cost, when given), source (rider, owner
+and bright spots over expert and data, over research and ours, over
+byproduct) and recency, folding near-identical ones into the best (each
+duplicate lifts it); the lap card shows those ten and the grow lane takes
+sparks from them alone. Give a spark `--source`, `--moves`, `--confidence`
+and `--cost` when you know them: that is how it climbs. A spark 7+ days old
+that never reached the top 10 (replayed from the ledger's dates) and was
+never acted on is expired by `node tools/loop/sparks.mjs --expire` (each lap;
+`--dry` to preview): an appended `status: "expired"` row, so nothing is lost
+and a later spark can revive the idea.
 The lap card's Backlog line counts sparks per commit over 7 days; under 0.3
 means work has stopped queueing up work, and the retro asks why.
 
@@ -145,7 +160,9 @@ means work has stopped queueing up work, and the retro asks why.
 `metrics/bar.json` holds rungs: Ride-ready, Voice alone, Real road, Effortless.
 Each carries the checks below it. **The held-out bank is what counts**; the
 tuned bank (whose keys builders have seen) is only a floor that must not
-slip, so the loop can't climb by teaching to the test. **Every two rounds**
+slip, so the loop can't climb by teaching to the test. A held-out slice
+(5 tasks a round, `slice: true` in `metrics/rounds.jsonl`) never stands in
+for the full set; the bar reads full rounds only. **Every two rounds**
 (and on each promotion) the held-out bank moves into the tuned one and a
 separate judge rotates in a fresh held-out set before any builder or rider
 sees it, so held-out keys never get old enough to teach to. A rung is reached when every check holds

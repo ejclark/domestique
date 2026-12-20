@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runFacts, toRows } from '../../tools/metrics/pull.mjs';
 import { roundsFromCsv } from '../../tools/metrics/rounds.mjs';
+import { costRow, partOf, totals, PARTS } from '../../tools/metrics/round-cost.mjs';
 
 const step = (name, a, b, conclusion = 'success') => ({ name, started_at: `2026-12-19T10:00:${a}Z`, completed_at: `2026-12-19T10:00:${b}Z`, conclusion });
 const run = (id, t, conclusion, facts, over = {}) => ({ id, head_sha: `${id}abcdef0`, event: 'push', status: 'completed', conclusion, created_at: `2026-12-19T10:${t}:00Z`, updated_at: `2026-12-19T10:${t}:40Z`, facts, ...over });
@@ -74,8 +75,42 @@ test('roundsFromCsv keeps held-out rows (ho-*) as their own round', () => {
   assert.equal(v3[0].bank, 'heldout-v3');
 });
 
+test('roundsFromCsv marks a round with fewer distinct tasks than its bank as a slice', () => {
+  const head = 'date,commit,task,persona,pass,ease,method\n';
+  const full = ['hv3-live-01', 'hv3-sum-01', 'hv3-start-01'].map((t) => `d,a,${t},new,1,6,blind`).join('\n');
+  const r = roundsFromCsv(`${head}${full}\nd,b,hv3-live-01,new,1,7,blind\nd,b,hv3-live-01,pro,1,7,blind\nd,a,live-01,new,1,6,blind\n`, { bankSize: (b) => (b === 'tuned' ? 30 : null) });
+  const by = Object.fromEntries(r.map((x) => [x.round, x]));
+  assert.equal(by['d|a|blind|heldout-v3'].slice, undefined, 'the full held-out set');
+  assert.deepEqual([by['d|b|blind|heldout-v3'].slice, by['d|b|blind|heldout-v3'].slice_of], [true, 3], 'two riders on one task is still a 1-task slice');
+  assert.deepEqual([by['d|a|blind'].slice, by['d|a|blind'].slice_of], [true, 30], 'tuned size from the bank file');
+});
+
+test('round-cost rows: a rounds key, whole agents and tokens, the part from the key', () => {
+  const at = new Date('2026-12-20T01:00:00Z');
+  const r = costRow({ round: '2026-12-19|9641149|blind|heldout-v3', agents: '9', tokens: '1472647' }, at);
+  assert.deepEqual(r, { at: at.toISOString(), round: '2026-12-19|9641149|blind|heldout-v3', part: 'heldout', agents: 9, agent_tokens: 1472647, tokens_per_agent: 163627 });
+  assert.equal(partOf('2026-12-19|9641149|blind'), 'tuned');
+  assert.equal(partOf('2026-12-19|9641149|blind|experts'), 'experts');
+  assert.equal(costRow({ round: '2026-12-21|c|blind|heldout-v3', agents: '1', tokens: '9', slice: true }).slice, true);
+  assert.throws(() => costRow({ round: 'round 10', agents: '9', tokens: '1' }), /--round/);
+  assert.throws(() => costRow({ round: '2026-12-19|x|blind', agents: '0', tokens: '1' }), /--agents/);
+  assert.throws(() => costRow({ round: '2026-12-19|x|blind', agents: '2', tokens: 'lots' }), /--tokens/);
+  const t = totals([r, costRow({ round: '2026-12-19|9641149|blind', agents: '9', tokens: '1503213' }, at), { round: 'projected|x', agents: 11, projected: true }]);
+  assert.deepEqual(t, [{ round: '2026-12-19|9641149', agents: 18, agent_tokens: 2975860, parts: { heldout: 9, tuned: 9 } }], 'projections never count');
+});
+
+test('round-cost.jsonl: every line parses, measured rows carry agents and tokens', () => {
+  const rows = readFileSync(new URL('../../metrics/round-cost.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  assert.ok(rows.length > 0);
+  for (const r of rows) {
+    assert.ok(typeof r.round === 'string' && Number.isInteger(r.agents) && r.agents > 0, JSON.stringify(r).slice(0, 80));
+    assert.ok(r.projected === true || (Number.isInteger(r.agent_tokens) && PARTS.includes(r.part)), JSON.stringify(r).slice(0, 80));
+  }
+  assert.equal(totals(rows).find((t) => t.round === '2026-12-19|9641149').agent_tokens, 3536383, 'round 10 seed');
+});
+
 test('every metrics line is one JSON object with its key fields', () => {
-  for (const [file, key] of [['ci.jsonl', 'run_id'], ['rounds.jsonl', 'round']]) {
+  for (const [file, key] of [['ci.jsonl', 'run_id'], ['rounds.jsonl', 'round'], ['round-cost.jsonl', 'round']]) {
     const lines = readFileSync(new URL(`../../metrics/${file}`, import.meta.url), 'utf8').split('\n').filter(Boolean);
     assert.ok(lines.length > 0, file);
     for (const l of lines) assert.ok(JSON.parse(l)[key] !== undefined, `${file}: ${l.slice(0, 60)}`);

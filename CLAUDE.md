@@ -42,7 +42,7 @@ before your first edit, every session; add one entry per miss when you finish.
 npm test                                  # ~1,500 tests, 30 s alone, 2+ min beside other builders: give it a 300 s timeout
 npm run audit                             # page audit; severity 3+ fails
 node tools/ux-eval/evidence.mjs           # is each task's answer on screen
-node tools/ux-eval/render.mjs --batch 10  # blind-rider prompts, no keys
+node tools/ux-eval/render.mjs --batch     # blind-rider prompts (15 a batch), no keys
 node tools/ux-eval/score.mjs answers.json # grade with 95% CI, append ux-scores
 node tools/replay/run.mjs --all --plan vo2  # voice coach vs simulated riders
 node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
@@ -68,9 +68,9 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
-- **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`).
-- **Expert review**: `node tools/loop/reviewers.mjs` names the lenses your diff
-  needs (architect, systems, data, product, security...); walk them (skill `review`).
+- **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`);
+  only the top 10 are read; untouched sparks expire after 7 days (`tools/loop/sparks.mjs`).
+- **Expert review**: `node tools/loop/reviewers.mjs` names the lenses to walk (skill `review`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.

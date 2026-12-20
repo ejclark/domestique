@@ -15,10 +15,14 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
   3 blind personas (new rider, owner, fader) on the tasks for the area touched:
   `node tools/ux-eval/render.mjs --area <live|start|settings|summary|history>`.
 - **Full round** (every 3 features, or before a real ride): all tasks, blind,
-  `render.mjs --batch 10 --ask`, one fresh rider per batch (`--ask` adds the
-  open "what would make this more useful right now?" question; log the good
-  ideas with `tools/loop/spark.mjs --source rider|expert`), plus `npm run audit`
-  and `node tools/replay/run.mjs --all --md` for voice.
+  `render.mjs --batch --ask` (15 a batch), one fresh rider per batch (`--ask`
+  adds the open "what would make this more useful right now?" question; log
+  the good ideas with `tools/loop/spark.mjs --source rider|expert`), plus
+  `npm run audit` and `node tools/replay/run.mjs --all --md` for voice.
+- **Held-out, every round**: `render.mjs --bank <held-out> --slice 5 --round R
+  --batch`; even rounds run the full set, the only honest number (slices are
+  marked `slice: true`). Log each round's agents and tokens with
+  `tools/metrics/round-cost.mjs`. Details: `docs/ux-eval.md` "Running a blind round".
 
 ## Blind riders
 - A rider is a fresh agent (`.claude/agents/blind-rider.md`) that reads one

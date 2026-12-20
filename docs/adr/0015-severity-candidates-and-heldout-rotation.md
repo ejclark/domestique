@@ -31,3 +31,19 @@ held-out miss, that set starts teaching to the test (ADR 0005).
 The bar can move on confirmed problems only; the card keeps candidates in
 view so each gets a second look within a round. Rotation costs a judge pass
 every two rounds.
+
+## Held-out slices between full rounds (Dec 20)
+Each blind rider agent costs ~155k tokens of fixed overhead (Dec 20 process
+audit), so riders, not tasks, set a round's cost (round 10: 21 agents,
+3,536,383 tokens; `metrics/round-cost.jsonl`). Decision: batches of 15
+prompts (`render.mjs --batch`), and every round runs a 5-task held-out slice
+(`render.mjs --slice 5 --round R`, `tools/ux-eval/slice.mjs`: systematic
+pick across areas, rotating so every task comes up once every 3 rounds),
+with the full held-out set on even rounds. The full set stays the honest
+number: `rounds.mjs` marks rounds with fewer distinct tasks than their bank
+`slice: true`, and `next.mjs` skips slice rounds (and reads each held-out
+bank version, `ho-*` and `hv<N>-*`, as held-out) for the bar. Weighed: a
+full held-out set every round (honest every round, twice the riders); a
+random slice (cheaper, but not reproducible and can miss a task for many
+rounds). Harder: a regression in a task outside this round's slice waits up
+to two rounds for the full set; the rotation counts as a look at those keys.

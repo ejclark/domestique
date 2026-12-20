@@ -22,11 +22,16 @@ const FILE = new URL('../../metrics/rounds.jsonl', import.meta.url);
  * (SEQ), and which ease wording the riders saw (`scale`: `seq` for the
  * standard Single Ease Question, `legacy` for our older "how easy was it to
  * find" wording) when `scaleOf` can tell.
+ * A round that scored fewer distinct tasks than its bank holds is a slice
+ * (`slice: true`, `slice_of`: the bank's size), so its score is never read
+ * as the full set's. Bank size: `bankSize(bank)` when it knows (the tuned
+ * bank's tasks.json), else the most distinct tasks any round of that bank
+ * scored (held-out banks live outside the repo; each ran in full at least once).
  * @param {string} csv text of docs/ux-scores.csv
- * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null}} [o]
+ * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null}} [o]
  * @returns {object[]}
  */
-export function roundsFromCsv(csv, { scaleOf = () => null } = {}) {
+export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null } = {}) {
   const [head, ...lines] = csv.trim().split('\n');
   const cols = head.split(',');
   const groups = new Map();
@@ -41,8 +46,16 @@ export function roundsFromCsv(csv, { scaleOf = () => null } = {}) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
+  const distinct = (rs) => new Set(rs.map((r) => r.task)).size;
+  const seen = new Map();
+  for (const [key, rs] of groups) {
+    const bank = key.split('|')[3] || 'tuned';
+    seen.set(bank, Math.max(seen.get(bank) || 0, distinct(rs)));
+  }
   return [...groups].map(([key, rs]) => {
     const [date, commit, method, held] = key.split('|');
+    const size = bankSize(held || 'tuned') ?? seen.get(held || 'tuned');
+    const slice = distinct(rs) < size ? { slice: true, slice_of: size } : {};
     const by_persona = {};
     for (const r of rs) {
       const p = (by_persona[r.persona] ??= { n: 0, pass: 0 });
@@ -53,7 +66,7 @@ export function roundsFromCsv(csv, { scaleOf = () => null } = {}) {
     const pass = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
     const ci = adjustedWald(pass, rs.length);
     const scale = method === 'blind' || method === 'live' ? scaleOf(commit) : null;
-    return { round: key, date, commit, method, bank: held || 'tuned', tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, pass_ci95: [ci.lo, ci.hi].map((v) => Math.round(v * 1000) / 1000), seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, ...(scale ? { scale } : {}), by_persona, source: 'docs/ux-scores.csv' };
+    return { round: key, date, commit, method, bank: held || 'tuned', tasks: rs.length, pass_rate: Math.round((pass / rs.length) * 1000) / 1000, pass_ci95: [ci.lo, ci.hi].map((v) => Math.round(v * 1000) / 1000), seq_mean: eases.length ? Math.round((eases.reduce((a, b) => a + b, 0) / eases.length) * 10) / 10 : null, ...(scale ? { scale } : {}), ...slice, by_persona, source: 'docs/ux-scores.csv' };
   });
 }
 
@@ -76,7 +89,8 @@ export function gitScaleOf(cwd = new URL('../../', import.meta.url).pathname) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const have = new Set(existsSync(FILE) ? readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).round) : []);
-  const fresh = roundsFromCsv(readFileSync(CSV, 'utf8'), { scaleOf: gitScaleOf() }).filter((r) => !have.has(r.round));
+  const tuned = JSON.parse(readFileSync(new URL('../../test/ux/tasks.json', import.meta.url), 'utf8')).tasks.length;
+  const fresh = roundsFromCsv(readFileSync(CSV, 'utf8'), { scaleOf: gitScaleOf(), bankSize: (b) => (b === 'tuned' ? tuned : null) }).filter((r) => !have.has(r.round));
   if (process.argv.includes('--dry')) fresh.forEach((r) => console.log(JSON.stringify(r)));
   else if (fresh.length) appendFileSync(FILE, fresh.map((r) => JSON.stringify(r)).join('\n') + '\n');
   console.error(`rounds.jsonl: +${fresh.length}`);

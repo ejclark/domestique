@@ -2,8 +2,8 @@
  * Write one blind-rider prompt per task: only what the rider sees (and just
  * heard) plus the question, never the answer key.
  *
- *   node tools/ux-eval/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch 10]
- *                                 [--personas beginner,pro,...] [--bank-personas] [--mode expert] [--seq legacy]
+ *   node tools/ux-eval/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch [15]]
+ *                                 [--slice 5 --round 11] [--personas beginner,pro,...] [--bank-personas] [--mode expert] [--seq legacy]
  *
  * --bank reads another task bank in the same format (default test/ux/tasks.json).
  *
@@ -33,7 +33,13 @@
  *
  * --batch N also writes batch-1.md, batch-2.md...: N prompts each under one
  * instruction asking for a JSON array, ready to hand to one fresh rider each;
- * their replies concatenated are score.mjs's answers.json.
+ * their replies concatenated are score.mjs's answers.json. --batch alone is
+ * 15 a batch (DEFAULT_BATCH): each rider agent costs ~155k tokens of fixed
+ * overhead (Dec 20 audit), so fewer, fuller batches cut a round's cost.
+ *
+ * --slice N --round R renders only the round's held-out slice: N tasks
+ * spread across areas, rotating with R so every task comes up once every
+ * ceil(bank / N) rounds (slice.mjs). Even rounds also run the full set.
  *
  * Default out is tools/ux-eval/out/ (not committed). See docs/ux-eval.md.
  */
@@ -43,6 +49,18 @@ import { bankPath, loadBank } from './bank.mjs';
 import { personaText, fits, mixFor } from './personas.mjs';
 import { SWEATY_PRIMER } from './sweaty.mjs';
 import { SEQ_STEM, SEQ_ENDS } from './seq.mjs';
+import { sliceFor } from './slice.mjs';
+
+/** Prompts per rider when --batch is given without a number. */
+export const DEFAULT_BATCH = 15;
+
+/** Batch size from argv: --batch N, --batch alone is DEFAULT_BATCH, absent is 0 (no batches). */
+export function batchSize(argv) {
+  const i = argv.indexOf('--batch');
+  if (i < 0) return 0;
+  const n = Number(argv[i + 1]);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_BATCH;
+}
 
 export { SEQ_STEM, SEQ_ENDS };
 /** The ease line under a task, standard SEQ or our older wording (--seq legacy). */
@@ -140,10 +158,15 @@ function main(argv) {
   const opt = (k) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : null);
   const bank = loadBank(bankPath(argv));
   const ids = opt('ids')?.split(',');
-  const tasks = bank.tasks.filter((t) => (!ids || ids.includes(t.id)) && (!opt('area') || t.area === opt('area')));
+  let tasks = bank.tasks.filter((t) => (!ids || ids.includes(t.id)) && (!opt('area') || t.area === opt('area')));
+  if (argv.includes('--slice')) {
+    const sl = sliceFor(tasks, { size: Number(opt('slice')), round: Number(opt('round')) });
+    tasks = sl.tasks;
+    console.log(`Round ${opt('round')}: held-out slice ${sl.index + 1} of ${sl.of} (${tasks.map((t) => t.id).join(', ')})${sl.full ? '. Even round: run the full held-out set instead (drop --slice), which holds this slice' : ''}`);
+  }
   const out = opt('out') ?? new URL('./out/', import.meta.url).pathname;
   mkdirSync(out, { recursive: true });
-  const n = Number(opt('batch'));
+  const n = batchSize(argv);
   const mode = opt('mode') === 'expert' ? 'expert' : null;
   const pairs = riderPairs(tasks, { personas: opt('personas')?.split(',') ?? null, mix: n > 0 && !argv.includes('--bank-personas') });
   const riders = pairs.some(([, p]) => p);

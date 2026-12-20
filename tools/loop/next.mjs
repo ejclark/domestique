@@ -10,7 +10,8 @@
  *   node tools/loop/next.mjs --headroom 0.6  scale fan-out width to usage left (0-1)
  *   node tools/loop/next.mjs --promote       record the next bar rung if earned
  *
- * Sources: docs/ux-scores.csv (tuned tasks; held-out rows are task ids ho-*),
+ * Sources: docs/ux-scores.csv (tuned tasks; held-out rows are task ids ho-* and hv<N>-*;
+ * slice rounds are skipped for the bar),
  * docs/eyes-off-scores.csv, docs/strength-scores.csv (strength rounds: one
  * summary row per round, task 'all', pass = the round's rate; method
  * 'pictures' = could_do yes on technique pictures), metrics/bar.json, metrics/findings.jsonl,
@@ -24,6 +25,7 @@ import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { adjustedWald, pct } from '../ux-eval/stats.mjs';
 import { trace, reviewerStats, text as researchText } from './research.mjs';
+import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const PRIVATE_DIR = process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop';
@@ -50,10 +52,11 @@ export function csv(text = '') {
  * @param {object[]} rows score rows
  * @param {(r: object) => boolean} keep
  */
-export function roundsOf(rows, keep) {
+export function roundsOf(rows, keep, bankOf = () => '') {
   const groups = new Map();
   for (const r of rows.filter(keep)) {
-    const k = `${r.date}|${r.commit}|${r.method}`;
+    const b = bankOf(r.task);
+    const k = `${r.date}|${r.commit}|${r.method}${b ? `|${b}` : ''}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   }
@@ -61,7 +64,7 @@ export function roundsOf(rows, keep) {
     const eases = rs.map((r) => Number(r.ease)).filter((n) => n > 0);
     const x = rs.reduce((s, r) => s + (Number(r.pass) || 0), 0);
     return {
-      key, commit: rs[0].commit, n: rs.length, x,
+      key, commit: rs[0].commit, bank: bankOf(rs[0].task) || 'tuned', tasks: new Set(rs.map((r) => r.task)).size, n: rs.length, x,
       pass: x / rs.length,
       ci: adjustedWald(x, rs.length),
       seq: eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : null,
@@ -69,7 +72,19 @@ export function roundsOf(rows, keep) {
   });
 }
 
-const isHeldOut = (r) => /^ho-/.test(r.task);
+/** Held-out bank of a task id: ho-* is the first bank, hv<N>-* bank vN; null for the tuned bank. */
+export const heldBank = (task = '') => { const v = /^hv(\d+)-/.exec(task); return v ? `heldout-v${v[1]}` : /^ho-/.test(task) ? 'heldout' : null; };
+const isHeldOut = (r) => heldBank(r.task) !== null;
+/**
+ * Drop slice rounds: fewer distinct tasks than the most any round of the
+ * same bank scored (tools/ux-eval/slice.mjs; rounds.mjs marks them
+ * `slice: true`), so a 5-task slice is never read as the full set.
+ */
+export function fullRounds(rounds) {
+  const most = new Map();
+  for (const r of rounds) most.set(r.bank, Math.max(most.get(r.bank) || 0, r.tasks));
+  return rounds.filter((r) => r.tasks >= most.get(r.bank));
+}
 /** A findings row is a problem unless it is an opportunity (kind: opportunity). */
 const isProblem = (f) => f.kind !== 'opportunity';
 /**
@@ -117,8 +132,9 @@ export function parseIdeas(md = '') {
  * @param {object} s state from load()
  */
 export function measures(s) {
-  const tuned = roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r));
-  const held = roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r));
+  // the bar reads full rounds only; each held-out bank version is its own round
+  const tuned = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && !isHeldOut(r)));
+  const held = fullRounds(roundsOf(s.scores, (r) => r.method === 'blind' && isHeldOut(r), heldBank));
   const eyes = roundsOf(s.eyesOff, () => true);
   // strength: lifter task rounds (pass), and technique-picture rounds (could do it safely: yes)
   const lift = roundsOf(s.strength ?? [], (r) => r.method !== 'pictures');
@@ -234,7 +250,9 @@ export function queue(s, m, status) {
     grow.push({ rank: 99, why: `bright spot: owner liked it (${g.basis}), build on it`, what: `${g.id} ${g.change || ''} ${g.note || ''}`.trim(), plain: `build on ${g.change || g.note}`, kind: 'bright' });
   for (const x of parseIdeas(s.ideas).filter((i) => ['new', 'shaped', 'queued'].includes(i.status)))
     grow.push({ rank: x.rank, why: `${x.owner ? "owner's" : 'our'} idea, rank ${x.rank ?? 'not scored'}`, what: `${x.id} ${x.name}`, plain: x.name, kind: 'idea' });
-  for (const o of latestById(s.findings).filter((f) => !isProblem(f) && ['open', 'shaped', 'queued'].includes(f.status || 'open'))) {
+  // Sparks: only the top 10 open ones are read (tools/loop/sparks.mjs), plus any already shaped or queued.
+  const topIds = new Set(topSparks(s.findings, s.now ?? new Date()).map((r) => r.id));
+  for (const o of latestById(s.findings).filter((f) => !isProblem(f) && (topIds.has(f.id) || ['shaped', 'queued'].includes(f.status)))) {
     const rank = oppRank(o);
     grow.push({ rank, why: `opportunity (${o.source || 'unsourced'}), rank ${rank ?? 'not scored'}`, what: `${o.id} ${o.where}${o.task ? ` [${o.task}]` : ''}`, stream: o.stream, plain: o.where, kind: 'opportunity' });
   }
@@ -291,7 +309,8 @@ export function lap(s, headroom = null) {
   const status = barStatus(s.bar, m);
   const q = queue(s, m, status);
   const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
-  return { measures: m, bar: status, queue: q, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date()) };
+  return { measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
@@ -318,6 +337,7 @@ export function text(l) {
   const k = l.backlog;
   out.push('', `Backlog: ${k.open} open in the grow lane; ${k.sparks7d} sparks in 7 days${k.commits7d ? ` from ${k.commits7d} commits (${k.yield.toFixed(2)} per commit)` : ''}${k.dry ? '. DRY: work is not queueing up work; every builder logs 1-3 sparks (tools/loop/spark.mjs)' : ''}${k.warming ? '. Under a week of sparks, so no dry flag yet' : ''}`);
   if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
+  if (l.sparks) out.push('', sparksText(l.sparks.top, l.sparks.open));
   if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers));
   const c = l.calibration;
   out.push('', `Panel vs owner: ${c.compared ? `${c.agree} of ${c.compared} agree` : 'nothing compared yet'}${c.disagree.length ? `; disagree on ${c.disagree.map((d) => d.change).join(', ')} (re-brief personas or keys)` : ''}`);

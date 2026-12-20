@@ -10,7 +10,7 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
   screen state, a persona (new rider, owner, fading rider), an answer key as
   regexes, and `evidence`: what the screen itself must show. Never edit a
   task's meaning; add a new id so scores stay comparable.
-- **Prompts**, `node tools/ux-eval/render.mjs [--ids a,b] [--batch 10]`:
+- **Prompts**, `node tools/ux-eval/render.mjs [--ids a,b] [--batch [15]] [--slice 5 --round R]`:
   renders each screen with the app's own code (real Coach, Workout, zone bars
   and summary) into `tools/ux-eval/out/`, with no key.
 - **Answer on screen**, `node tools/ux-eval/evidence.mjs`: a one-second,
@@ -45,8 +45,9 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
 - **Quick check**, after a change: `evidence.mjs`, then 3 personas (new,
   owner, fader) blind on the tasks for the screen you touched
   (`render.mjs --area live`).
-- **Full round**, every 3 features: all 30 tasks, blind, in batches of 10
-  (mixed personas), expert mode on at least one batch.
+- **Full round**, every 3 features: all 30 tasks, blind, in batches of 15
+  (mixed personas), expert mode on at least one batch, plus the held-out
+  slice (or the full held-out set on even rounds; see below).
 
 ## Who rides (personas, expert mode, group rides)
 - **Library**, `tools/ux-eval/personas.mjs`: beginner, returning, owner
@@ -102,12 +103,29 @@ on the bike. The MacBook Pro browser (1512 × 860) is the second viewport,
 for before and after a ride; e2e checks it nightly.
 
 ## Running a blind round
-1. `node tools/ux-eval/render.mjs --batch 10`.
-2. Give each `batch-N.md` to one fresh rider (a new subagent with no repo
+Riders drive a round's cost: each blind rider agent carries ~155k tokens of
+fixed overhead (Dec 20 process audit; per-round totals in
+`metrics/round-cost.jsonl`), so batches are 15 prompts and the held-out bank
+runs as a rotating slice.
+1. Tuned bank: `node tools/ux-eval/render.mjs --batch` (15 a batch, so 30
+   tasks are 2 riders).
+2. Held-out bank: every round runs a **slice**,
+   `render.mjs --bank <held-out tasks.json> --slice 5 --round R --batch`
+   (R = this round's number): 5 tasks spread across areas, rotating so every
+   task comes up once every 3 rounds (`tools/ux-eval/slice.mjs`). **Even
+   rounds run the full held-out set** instead (drop `--slice`; it holds the
+   slice). The honest number is the full held-out set: `rounds.mjs` marks a
+   round with fewer distinct tasks than its bank `slice: true`, and the lap
+   card's held-out bar check skips slices, so a slice score is read as a
+   drift check on its own tasks, never compared with a full round.
+3. Give each `batch-N.md` to one fresh rider (a new subagent with no repo
    access and no memory of the keys). Whoever wrote or read the keys can't
    be a rider.
-3. Join the JSON replies into one array; `node tools/ux-eval/score.mjs answers.json`.
-4. For each fail or ease under 6: what the rider got wrong, its severity,
+4. Join the JSON replies into one array; `node tools/ux-eval/score.mjs answers.json`
+   (`--bank` for held-out), then `node tools/metrics/rounds.mjs`.
+5. Log the round's cost: `node tools/metrics/round-cost.mjs --round "<round key>"
+   --agents N --tokens T` (from the agents' usage).
+6. For each fail or ease under 6: what the rider got wrong, its severity,
    the owning stream. Fix, then rerun the same tasks against this score.
 
 Limits: prompts are text, so colour, size and motion aren't tested here

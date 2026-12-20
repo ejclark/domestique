@@ -9,6 +9,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 |---|---|---|
 | `ci.jsonl` | `node tools/metrics/pull.mjs` | one settled run of test-and-deploy on main |
 | `rounds.jsonl` | `node tools/metrics/rounds.mjs` | one UX round from `docs/ux-scores.csv` |
+| `round-cost.jsonl` | `node tools/metrics/round-cost.mjs` | agents and tokens one part of a UX round cost |
 | `variants.jsonl` | the agent that tried it, by hand | one variant of a change, tried or shipped |
 | `findings.jsonl` | whoever reads a round's misses, by hand | one usability finding, or a later status change to it |
 | `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
@@ -39,9 +40,25 @@ shipped it, a red run for the run that turned main green.
 `ho-*` fold into their own row so the two scores never blend), `tasks`, `pass_rate` (0-1), `pass_ci95` (`[lo, hi]`, 95% adjusted Wald,
 `tools/ux-eval/stats.mjs`; rows from Dec 19 on), `seq_mean` (Single Ease Question,
 1-7, null if not asked), `scale` (`seq` standard wording, `legacy` our older
-"how easy was it to find" wording; absent where not asked or unknown), `by_persona` (`{persona: {n, pass}}`), `source`.
+"how easy was it to find" wording; absent where not asked or unknown), `slice`
+(`true` when the round scored fewer distinct tasks than its bank holds, with
+`slice_of`: the bank's size; a slice score is never the full set's, and the lap
+card's bar skips it; rows from Dec 20 on), `by_persona` (`{persona: {n, pass}}`), `source`.
 Bar before a real ride (docs/ux-eval.md): pass ≥ 0.9, SEQ ≥ 6, no severity
 3-4 open.
+
+## round-cost.jsonl
+`{"at": ISO time, "round": rounds.jsonl key (plus "|experts" for an expert
+pass), "part": "tuned" | "heldout" | "experts" | "other", "agents": agents
+spawned, "agent_tokens": their total tokens, "tokens_per_agent", "slice":
+true for a held-out slice (optional), "note"}`. One line per part of a
+round, logged at the round's close with
+`node tools/metrics/round-cost.mjs --round "<key>" --agents N --tokens T`;
+`--show` totals per round. Each rider agent carries ~155k tokens of fixed
+overhead, so `agents` is the lever (batches of 15, held-out slices). A row
+with `"projected": true` (and `parts`) is a forecast to compare against,
+never a measurement. Seeded with round 10 (Dec 19, 9641149): 21 agents,
+3,536,383 tokens.
 
 ## variants.jsonl
 Write one line when you try a variant, and another when one ships:
@@ -70,9 +87,13 @@ confirmed. No numbers
 from the owner's real account. `tools/loop/next.mjs` counts open severity
 from here; an empty file reads as unknown, not zero.
 
-Opportunities share the file: `{"id": "P-n", "kind": "opportunity", "at", "task", "where": "the opening, generic words", "source": "rider" | "expert" | "owner" | "bright-spot" | "data" | "research" | "ours", "stream", "moves": points of task success or ease it may add, "confidence": 0-1, "cost": "S" | "M" | "L", "status": "open" | "queued" | "taken" | "dropped", "idea": "O-n" if shaped into one}`.
-They never count as severity; `next.mjs` ranks them with ideas in the grow
-lane (`rank` if given, else moves x confidence / cost, S=1 M=3 L=8).
+Opportunities share the file: `{"id": "P-n", "kind": "opportunity", "at", "task", "where": "the opening, generic words", "source": "rider" | "expert" | "owner" | "bright-spot" | "data" | "research" | "ours", "stream", "moves": points of task success or ease it may add, "confidence": 0-1, "cost": "S" | "M" | "L", "status": "open" | "queued" | "taken" | "dropped" | "expired", "idea": "O-n" if shaped into one}`.
+They never count as severity; `tools/loop/sparks.mjs` ranks the open ones
+(value: `rank` if given, else moves x confidence / cost, S=1 M=3 L=8; x source
+weight; x recency; near-duplicates folded) and only the top 10 reach the grow
+lane. `sparks.mjs --expire` appends `{"id", "status": "expired", "expired_at",
+"by", "note"}` for sparks 7+ days old that never reached the top 10 and were
+never acted on; the spark's own `at` stays its logging date.
 
 ## reviews.jsonl
 `{"at": ISO time, "sha": commit reviewed, "lens": "architect" | ... (ids in

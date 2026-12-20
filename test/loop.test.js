@@ -22,6 +22,16 @@ test('rounds split tuned from held-out tasks and keep file order', () => {
   assert.equal(m.now['heldout.pass'], 0);
 });
 
+test('the bar reads full rounds: slices and other bank versions never stand in for the held-out set', () => {
+  const full = [1, 2, 3].map((i) => ['a1', `hv3-live-0${i}`, 0, 4]);
+  const slice = [['b2', 'hv3-live-01', 1, 7]];
+  const tunedFull = [['a1', 'live-01', 1, 6], ['a1', 'live-02', 1, 6]];
+  const m = measures(state({ scores: scores([...tunedFull, ...full, ...slice, ['b2', 'live-01', 1, 7]]) }));
+  assert.equal(m.now['heldout.pass'], 0, 'the 1-task slice after the full v3 round is skipped');
+  assert.equal(m.now['tuned.seq'], 6, 'hv3 rows are held-out, not tuned; the 1-task tuned check is a slice too');
+  assert.equal(m.rounds.heldout, 1);
+});
+
 test('rungs are cumulative and a later rung overrides a measure', () => {
   const r4 = criteriaOf(bar, 3);
   assert.ok(r4.some((c) => c.measure === 'sev34.open'), 'rung 1 check carried up');
