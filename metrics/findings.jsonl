@@ -505,3 +505,4 @@
 {"id": "P-306", "status": "queued", "at": "2026-12-20", "stream": "ui-audit", "note": "handed to the Domestique UI audit thread with the lovable cycling line (Eric, Dec 20); hand-off in that thread's notes"}
 {"id": "P-307", "status": "queued", "at": "2026-12-20", "stream": "ui-audit", "note": "handed to the Domestique UI audit thread with the lovable cycling line (Eric, Dec 20); hand-off in that thread's notes"}
 {"id": "P-308", "status": "queued", "at": "2026-12-20", "stream": "ui-audit", "note": "handed to the Domestique UI audit thread with the lovable cycling line (Eric, Dec 20); hand-off in that thread's notes"}
+{"id":"P-305","at":"2026-12-20","status":"fixed","sha":"d994cf3","note":"owner slice watch line on the lap card"}
