@@ -227,7 +227,19 @@ export function renderPiece(id, data, env) {
   };
   const input = piece.level === 'atom' ? data : view(data, piece.reads ?? []);
   const html = piece.variants[name].render(input, ctx, opts);
-  return piece.level === 'atom' ? namePart(html, id) : html;
+  return nameVariant(piece.level === 'atom' ? namePart(html, id) : html, name);
+}
+
+/**
+ * Name the variant that drew a part on its outermost element
+ * (`data-variant`), beside `data-part` and `data-state`, so a test, an eval
+ * or an agent reading the page selects by meaning, never by class order
+ * (shadcn/ui's data-slot and variant names, the mechanic only; ADR 0022).
+ * @param {string} html @param {string} name
+ * @returns {string}
+ */
+export function nameVariant(html, name) {
+  return html.replace(/^<([a-z][a-z0-9]*)((?:\s[^>]*?)?)(\/?)>/i, (tag, el, attrs, self) => (/\sdata-variant=/.test(attrs) ? tag : `<${el} data-variant="${name}"${attrs}${self}>`));
 }
 
 /**

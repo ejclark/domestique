@@ -108,7 +108,7 @@ test('a piece\'s own variant class never reuses a layout class (a section named 
     if (p.level === 'atom') continue;
     for (const v of Object.keys(p.variants)) {
       const html = draw(p.id, mockData('on'), { variant: v });
-      const outer = html.match(/^<[a-z]+ class="([^"]+)"/)[1].split(' ');
+      const outer = html.match(/^<[a-z]+[^>]*? class="([^"]+)"/)[1].split(" "); // the class wherever it sits in the tag
       for (const bad of ['pt-grid', 'pt-bento', 'pt-pair']) assert.ok(!outer.includes(bad), `${p.id} ${v}: outer element has ${bad}`);
     }
   }

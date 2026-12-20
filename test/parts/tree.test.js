@@ -79,3 +79,13 @@ test('a drawn screen names every atom it holds, not just its gauges', () => {
   assert.equal(namePart('', 'atom.x'), '', 'a hidden atom draws nothing');
   assert.equal(namePart('plain words', 'atom.x'), 'plain words');
 });
+
+test('every drawn part names the variant that drew it', async () => {
+  const { nameVariant } = await import('../../src/parts.js');
+  const html = draw('cluster.effort-now', mockData('on'), { picks: { 'gauge.hr': 'arc' } });
+  assert.match(html, /<section data-variant="[a-z-]+" class="pt-cluster/);
+  assert.match(html, /<div data-variant="arc" class="pt-gauge pt-arc[^"]*" data-part="gauge\.hr"/);
+  assert.match(html, /data-variant="chip" data-part="atom\.state"|data-part="atom\.state"[^>]*data-variant="chip"|data-variant="chip"[^>]*data-part="atom\.state"/);
+  assert.equal(nameVariant('<b data-variant="x">1</b>', 'y'), '<b data-variant="x">1</b>', 'an inner name is kept');
+  assert.equal(nameVariant('', 'y'), '');
+});

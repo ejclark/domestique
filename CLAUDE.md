@@ -7,9 +7,8 @@ coaches by voice and haptics, and tells the after-ride story. The owner
 (Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
 deploys to Pages on every green push that changes the site (ADR 0009).
 
-Run `npm run info` first (the project's current picture and the enforced
-rules, `--json` for agents). Read `LESSONS.md` before your first edit, every session. Add one entry per
-miss when you finish (what happened, then the rule that would have caught it).
+Run `npm run info` first (current picture, enforced rules; `--json`). Read `LESSONS.md`
+before your first edit, every session; add one entry per miss when you finish.
 
 ## The bar (judge every change against it)
 - **90% task success** on the frozen task bank (`test/ux/tasks.json`).
@@ -103,6 +102,7 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `fan-out-reconcile` | an open design problem worth 3-5 competing variants |
 | `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
 | `absorb` | the owner gives an example or reference to learn from |
+| `parts` | adding or changing a part, gauge, token or gallery piece |
 | `loop` | a lap: what next, owner reactions, real-ride debriefs, demos |
 | `retro` | end of a round or every ~5 pushes: find and fix kit waste |
 | `adr` | a structural judgment call: record why in `docs/adr/` |
