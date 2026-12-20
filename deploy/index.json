@@ -1,5 +1,11 @@
 [
   {
+    "sha": "62d5cc9",
+    "at": "2026-12-20T00:55:07.048Z",
+    "run": "50561914145",
+    "note": "Put sets and reps on each lift's Set up card; log round 10 (0.65). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "6ed7747",
     "at": "2026-12-20T00:50:21.204Z",
     "run": "50561462048",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:13:33.047Z",
     "run": "50558014303",
     "note": "Drop the Settings scroll pin: it didn't move the mock tag. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "cb9127d",
-    "at": "2026-12-20T00:07:33.036Z",
-    "run": "50557471548",
-    "note": "Pin the Settings shot's scroll so the mock tag lands the same. Nothing to rate: docs/test/tooling only."
   }
 ]
