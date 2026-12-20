@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9e8a4e6",
+    "at": "2026-12-20T01:37:36.361Z",
+    "run": "50565820224",
+    "note": "Pull-apart, rear-delt fly, face pull r7: one claim per card, named kit; Log two sparks from the arms and gear r7 round. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "787a4c5",
     "at": "2026-12-20T01:36:10.253Z",
     "run": "50565665164",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:47:16.742Z",
     "run": "50561147667",
     "note": "Play the set-up steps as a looping get-in motion on tap. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "2946fb4",
-    "at": "2026-12-20T00:45:27.742Z",
-    "run": "50561030079",
-    "note": "Log a spark from the Your gear cards (P-258). Nothing to rate: docs/test/tooling only."
   }
 ]
