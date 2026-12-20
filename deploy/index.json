@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a7aec5a",
+    "at": "2026-12-20T02:31:30.656Z",
+    "run": "50570757462",
+    "note": "Record round 12 blind-beginner score (0.575, 23 of 40). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b096523",
     "at": "2026-12-20T02:28:30.513Z",
     "run": "50570492864",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:46:48.416Z",
     "run": "50566661816",
     "note": "Record round 11 blind-beginner score (0.67, 40 of 60). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "e479244",
-    "at": "2026-12-20T01:41:01.403Z",
-    "run": "50566142973",
-    "note": "Rear-delt fly setup: name the fixed dumbbells without a weight. Nothing to rate: no screen or spoken line differs."
   }
 ]
