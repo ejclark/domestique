@@ -4,7 +4,7 @@
  * each scored as a pass rate with a 95% interval (docs/evals.md, ADR 0020).
  *
  *   node tools/evals/run.mjs                 every suite (the voice sweep, 84 rides, takes ~4 min)
- *   node tools/evals/run.mjs --suite agents  one suite: voice | readiness | difficulty | agents | plants | closes
+ *   node tools/evals/run.mjs --suite agents  one suite: voice | readiness | difficulty | agents | plants | closes | arc
  *   node tools/evals/run.mjs --gherkin       print the cases as Given / When / Then, run nothing
  *   node tools/evals/run.mjs --json          one JSON object for agents
  *   node tools/evals/run.mjs --record        append one row per case to metrics/evals.jsonl
@@ -38,6 +38,7 @@ export const SUITES = {
     }];
   },
   closes: async () => (await import('./closes.mjs')).closeCases(),
+  arc: async () => (await import('./arc.mjs')).arcCases(),
 };
 
 /**

@@ -33,6 +33,7 @@ import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
+import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
@@ -93,10 +94,11 @@ export function headsUpRange(next, mode, lo, hi) {
  * work" at 31% in band). By power, how many finished intervals hit their
  * band (story.js stepVerdict); by heart rate, how many were ridden, since
  * heart rate lags too much to grade an interval.
- * @param {{mode: 'hr'|'power', checks: {watts: number, band: [number, number]}[], ridden?: number, reps: number}} s
+ * learned (arc.js learnedSaid) adds one thing from this ride's own numbers.
+ * @param {{mode: 'hr'|'power', checks: {watts: number, band: [number, number]}[], ridden?: number, reps: number, learned?: string}} s
  */
-export function doneLine({ mode, checks, ridden = checks.length, reps }) {
-  const close = ' Ride easy as long as you like.';
+export function doneLine({ mode, checks, ridden = checks.length, reps, learned = '' }) {
+  const close = `${learned} Ride easy as long as you like.`;
   const of = (n) => (n < reps ? `, of ${reps} planned` : '');
   if (mode === 'power' && checks.length) {
     const n = checks.length;
@@ -168,6 +170,12 @@ export class Workout {
     this.lastHotCue = -Infinity;
     this.offered = new Set();
     this.gained = '';
+    this.recovery = new RecoveryWatch(); // heart rate coming down in each rest, said by beats (arc.js)
+    this.repHrMax = 0;
+    this.hrPeak = 0;
+    this.roomy = false;
+    this.lastVerdict = null;
+    this.streak = 1;
     const last = $('m-vo2-last');
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
@@ -228,7 +236,15 @@ export class Workout {
   /** The workout's closing report (doneLine), from the intervals finished. */
   doneText() {
     const ridden = this.plan.steps.filter((st, i) => st.kind === 'work' && (this.plan.done || i < this.plan.idx)).length;
-    return doneLine({ mode: this.coach.mode, checks: this.intervalChecks(this.coach.anchors.power), ridden, reps: this.plan.reps() });
+    const checks = this.intervalChecks(this.coach.anchors.power);
+    const learned = learnedSaid({ mode: this.coach.mode, checks, fastest: this.recovery?.fastest() ?? null, peak: this.hrPeak });
+    return doneLine({ mode: this.coach.mode, checks, ridden, reps: this.plan.reps(), learned });
+  }
+
+  /** The rep of the last interval before the current step, or 0. */
+  lastRep() {
+    for (let i = this.plan.idx - 1; i >= 0; i--) if (this.plan.steps[i].kind === 'work') return this.plan.steps[i].rep ?? 0;
+    return 0;
   }
 
   /** The ride ended: put the rider's own band back. */
@@ -264,6 +280,8 @@ export class Workout {
     if (!step) return;
     this.repSum = 0;
     this.repN = 0;
+    this.repHrMax = 0;
+    this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
     this.gained = '';
@@ -279,6 +297,9 @@ export class Workout {
     this.coach.step = step;
     this.coach.retarget(lo, hi, now);
     this.onBand();
+    // by heart rate, each rest reports how fast the beats came down (A-3)
+    if (this.coach.mode === 'hr' && step.kind === 'rest') this.recovery?.start(this.lastRep(), hi, step.ms);
+    else this.recovery?.stop();
     this.offered = new Set();
     this.hotSince = null;
     const mode = this.coach.mode;
@@ -386,6 +407,22 @@ export class Workout {
       this.repSum += live.watts;
       this.repN += 1;
     }
+    if (moving && step?.kind === 'work' && Number.isFinite(live.hr)) {
+      this.repHrMax = Math.max(this.repHrMax, live.hr);
+      this.hrPeak = Math.max(this.hrPeak, live.hr);
+    }
+    if (moving && step?.kind === 'work' && !this.plan.done && this.mid) {
+      // inside a long interval: halfway with time left, and the last minute of the last one (round 2 listeners)
+      const due = midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
+      // out of the band, the nudge is the line that matters: a halfway would hold it back 15 s (voice eval V-4)
+      const inBand = this.coach.zoneOf(this.coach.mode === 'hr' ? live.hr : live.watts) === 'in';
+      if (due === 'half' && inBand && this.say(halfwaySaid({ mode: this.coach.mode, leftMs: this.plan.left(), hr: live.hr, lastPeak: this.prevPeak }), 'report')) this.mid.half = true;
+      if (due === 'last' && this.say(LAST_MINUTE_SAID, 'report')) this.mid.last = true;
+    }
+    if (step?.kind === 'rest' && !this.plan.done) {
+      const back = this.recovery?.tick(dt, live.hr);
+      if (back) this.say(back, 'report');
+    }
     if (moving && step) {
       const f = live.watts !== null && live.watts !== undefined ? live.watts / anchors.power : live.hr ? (live.hr / anchors.hr) * 1.2 : null;
       if (f !== null) this.trace.push({ t: this.plan.elapsed(), f, step: this.plan.idx });
@@ -416,7 +453,7 @@ export class Workout {
       const range = headsUpRange(lift, this.coach.mode, lo, hi);
       this.tone('heads');
       buzz('heads');
-      this.say(`${stepName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
+      this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
     }
     const sec = Math.ceil(left / 1000);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
@@ -456,7 +493,10 @@ export class Workout {
     }
     // the interval's average, said with the next line, as TrainerRoad shows after each interval
     const v = stepVerdict('work', avg, band);
-    const how = { ok: ', on target', low: ', just under target', high: ', just over target', under: ', under target', over: ', over target' }[v] ?? '';
+    // the same miss again is a pattern: count it, so the third "just under" isn't heard word for word (A-4)
+    this.streak = v !== 'ok' && v === this.lastVerdict ? (this.streak ?? 1) + 1 : 1;
+    this.lastVerdict = v;
+    const how = ({ ok: ', on target', low: ', just under target', high: ', just over target', under: ', under target', over: ', over target' }[v] ?? '') + (this.streak > 1 ? `, ${this.streak} in a row` : '');
     this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${miss}${credit}`;
   }
 
@@ -473,6 +513,16 @@ export class Workout {
     // a VO2 interval that never got there is worth a word too: that's the lesson
     const vo2Step = targetOf(step, 'power')[0] >= 1.06;
     const floor = Math.round(1.06 * this.coach.anchors.power);
+    if (this.coach.mode === 'hr') {
+      // coached by beats, graded in beats: the peak against the ceiling said, never watts the rider wasn't shown (A-2)
+      const hi = bandOf(step, 'hr', this.coach.anchors.hr)[1];
+      const more = this.plan.steps.slice(this.plan.idx + 1).some((s) => s.kind === 'work');
+      const roomy = Number.isFinite(this.repHrMax) && this.repHrMax > 0 && hi - this.repHrMax >= 6;
+      this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : peakSaid(this.repHrMax, hi, more, this.roomy);
+      this.roomy = roomy;
+      this.prevPeak = this.repHrMax || null;
+      return;
+    }
     this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';
   }
 

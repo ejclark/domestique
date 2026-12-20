@@ -215,3 +215,6 @@ I wrote `test/focus.test.js` for the ranking focus without looking; the repo alr
 
 ## A dated repo setting leaked into undated unit tests (Dec 20, focus10)
 The first focus build made `rank()` read metrics/focus.json by default; the sparks tests use random words (bench, curl, squat) and fixed dates, so they started failing only because "today" fell inside the focus window, and would have passed again on Dec 22. Rule: pure functions take dated or repo-wide settings as an argument with a neutral default (null); only `load()`/`main()` read the file.
+
+## Moments passed, the workout didn't (Dec 20, arc evals)
+Every frozen task asks about one second, and they passed; a whole heart-rate VO2 workout heard end to end graded each interval in watts the rider wasn't shown, five times word for word, never named the last interval, promised a heart-rate drop in every rest and never followed up. Rule: score whole transcripts too (`--suite arc`), and have blind listeners hear the arc before trusting a builder's own checks. A related trap: a silence metric that counts any speech rose when halfway lines filled silences out of band without addressing them; gate the new line on being in band and let it yield to corrections, then compare the metric against main ride by ride.

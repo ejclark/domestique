@@ -27,10 +27,11 @@ test('director key: the kinds keep their published priorities and gaps', () => {
     warn: { p: 2, quiet: 8000 },
     nudge: { p: 2, quiet: 15000 },
     info: { p: 1, quiet: 40000 },
+    report: { p: 2, quiet: 8000 },
   });
 });
 
-for (const [kind, gap] of [['warn', 8000], ['nudge', 15000], ['info', 40000]]) {
+for (const [kind, gap] of [['warn', 8000], ['nudge', 15000], ['report', 8000], ['info', 40000]]) {
   test(`director key: a ${kind} waits exactly ${gap / 1000} s after the last line`, () => {
     const { d, at } = rig();
     d.say('Go', 'step'); // ends at 960 ms
@@ -109,4 +110,16 @@ test('director key: spokeWithin is strict at its edge', () => {
   at(6000);
   assert.equal(d.spokeWithin(5001), true);
   assert.equal(d.spokeWithin(5000), false);
+});
+
+test('director key: a report starts no quiet gap, so a nudge right after it still plays', () => {
+  const { d, at } = rig();
+  d.say('Halfway, 90 seconds left.', 'report'); // ends at 600 + 4 x 360 = 2,040 ms
+  at(2040);
+  assert.equal(d.say('Push above 212 watts.', 'nudge'), true);
+  // while a report plays, an equal-priority line still waits its turn
+  const r = rig();
+  r.d.say('Halfway, 90 seconds left.', 'report');
+  r.at(2039);
+  assert.equal(r.d.say('Push above 212 watts.', 'nudge'), false);
 });
