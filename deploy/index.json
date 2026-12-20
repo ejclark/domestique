@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e479244",
+    "at": "2026-12-20T01:41:01.403Z",
+    "run": "50566142973",
+    "note": "Rear-delt fly setup: name the fixed dumbbells without a weight. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "e772810",
     "at": "2026-12-20T01:38:28.604Z",
     "run": "50565940794",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:50:21.204Z",
     "run": "50561462048",
     "note": "Write the reference pattern: AI as the development engine. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b0bf87e",
-    "at": "2026-12-20T00:47:21.133Z",
-    "run": "50561216662",
-    "note": "Log a spark from the way-in loop (P-259). Nothing to rate: docs/test/tooling only."
   }
 ]
