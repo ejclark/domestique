@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c486871",
+    "at": "2026-12-20T19:21:42.654Z",
+    "run": "50668849842",
+    "note": "Keep Steady's default power band inside zone 3 (P-349, P-350). Look at voice: 286 spoken lines differ in 7 rides (voice-diff.md)."
+  },
+  {
     "sha": "344ee78",
     "at": "2026-12-20T19:05:51.554Z",
     "run": "50667043041",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T08:00:34.222Z",
     "run": "50599296173",
     "note": "Group the LESSONS Rules index by theme, citing entry ids. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "ab0f8b9",
-    "at": "2026-12-20T07:51:55.344Z",
-    "run": "50598524857",
-    "note": "Log independent architect and ux-research reviews of ADRs 0023/0024/0029. Nothing to rate: docs/test/tooling only."
   }
 ]
