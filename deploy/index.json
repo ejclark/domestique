@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b096523",
+    "at": "2026-12-20T02:28:30.513Z",
+    "run": "50570492864",
+    "note": "Log spark P-294: push.mjs should abort a conflicted rebase. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "2cdf761",
     "at": "2026-12-20T02:27:41.339Z",
     "run": "50570372749",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:41:01.403Z",
     "run": "50566142973",
     "note": "Rear-delt fly setup: name the fixed dumbbells without a weight. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "e772810",
-    "at": "2026-12-20T01:38:28.604Z",
-    "run": "50565940794",
-    "note": "Log the security walk of the arms and gear sparks push (pass). Nothing to rate: docs/test/tooling only."
   }
 ]
