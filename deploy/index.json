@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2946fb4",
+    "at": "2026-12-20T00:45:27.742Z",
+    "run": "50561030079",
+    "note": "Log a spark from the Your gear cards (P-258). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "dede80c",
     "at": "2026-12-20T00:45:05.045Z",
     "run": "50560911505",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:00:02.797Z",
     "run": "50556718026",
     "note": "Correct F-63..F-66 fixed sha to 39f8dbe after the push rebase. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c6a0cdd",
-    "at": "2026-12-19T23:58:53.928Z",
-    "run": "50556611529",
-    "note": "Name the practice rides and say drift one way (F-63..F-66); Log F-63..F-66 fixed at 0b020bd, reviews and two sparks. Nothing to rate: no screen or spoken line differs."
   }
 ]
