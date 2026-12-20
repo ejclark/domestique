@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b5c255d",
+    "at": "2026-12-20T04:17:01.536Z",
+    "run": "50579818634",
+    "note": "Script builder briefs and close-out; abort a conflicted push rebase; Close out P-290 and P-294 with the new close.mjs; Rank strength below cycling until the Monday reset; +12 more. Look at screens: start, focus, rest, stopped, summary, settings, demo-warmup, demo-effort, demo-end; voice: 161 spoken lines differ in 9 rides (voice-diff.md)."
+  },
+  {
     "sha": "8104a0e",
     "at": "2026-12-20T02:32:56.663Z",
     "run": "50570888220",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:51:51.708Z",
     "run": "50567127426",
     "note": "Fire four quiet review lenses only on their own files; Rank sparks, slice held-out rounds, log round cost. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b31dd42",
-    "at": "2026-12-20T01:48:04.273Z",
-    "run": "50566772827",
-    "note": "Log the review walks of the health, close-reason and pattern push; Fix the test-time claim; record the agent-tools with/without check. Nothing to rate: docs/test/tooling only."
   }
 ]

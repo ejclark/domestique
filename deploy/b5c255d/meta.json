@@ -1,0 +1,225 @@
+{
+  "before": "8104a0e8a311cf2dab7386d32d15feb804861851",
+  "after": "b5c255dea4f5e3ff4499bcbbf7ce43785124dad2",
+  "paths": 58,
+  "kinds": {
+    "visual": true,
+    "voice": true,
+    "numbers": false,
+    "other": [
+      ".claude/agents/builder.md",
+      ".claude/skills/review/lenses.json",
+      "LESSONS.md",
+      "docs/absorb/shadcn-ui.md",
+      "docs/adr/0015-severity-candidates-and-heldout-rotation.md",
+      "docs/adr/0023-efficiency-budgets-self-correct.md",
+      "docs/adr/0024-union-merged-ledgers-id-check.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/evals.md",
+      "docs/loop.md",
+      "docs/ux-eval.md",
+      "metrics/README.md",
+      "metrics/budgets.json",
+      "metrics/findings.jsonl",
+      "metrics/focus.json",
+      "metrics/reviews.jsonl",
+      "test/acceptance/arc.test.js",
+      "test/acceptance/polish.test.js",
+      "test/acceptance/s2.test.js",
+      "test/acceptance/w4.test.js",
+      "test/director-key.test.js",
+      "test/efficiency.test.js",
+      "test/eyes-off.test.js",
+      "test/kit/kit.test.js",
+      "test/loop-focus.test.js",
+      "test/loop.test.js",
+      "test/parts/time-left.test.js",
+      "test/ship/metrics.test.js",
+      "test/ship/push.test.js",
+      "test/ux/round.test.js",
+      "test/ux/screens.test.js",
+      "tools/ci/ledgers.mjs",
+      "tools/ci/push.mjs",
+      "tools/evals/arc.mjs",
+      "tools/evals/run.mjs",
+      "tools/kit/brief.mjs",
+      "tools/kit/close.mjs",
+      "tools/loop/focus.mjs",
+      "tools/loop/next.mjs",
+      "tools/loop/sparks.mjs",
+      "tools/metrics/efficiency.mjs",
+      "tools/metrics/rounds.mjs",
+      "tools/ux-eval/bank-size.mjs",
+      "tools/ux-eval/round-report.mjs",
+      "tools/ux-eval/round.mjs",
+      "tools/ux-eval/screens.mjs",
+      "tools/ux-eval/slice.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 30774,
+    "voice": 39075,
+    "total": 39179
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": true,
+      "changed": 297254,
+      "strong": 58239,
+      "dh": 0,
+      "box": {
+        "x0": 37,
+        "y0": 1644,
+        "x1": 1013,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 303683,
+      "strong": 39407,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1924,
+        "x1": 1049,
+        "y1": 2302
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 408041,
+      "strong": 114154,
+      "dh": 0,
+      "box": {
+        "x0": 85,
+        "y0": 421,
+        "x1": 1049,
+        "y1": 2302
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": true,
+      "changed": 310515,
+      "strong": 65133,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 1571,
+        "x1": 1048,
+        "y1": 2400
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 91205,
+      "strong": 25044,
+      "dh": 0,
+      "box": {
+        "x0": 65,
+        "y0": 180,
+        "x1": 999,
+        "y1": 1340
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 1603394,
+      "strong": 489874,
+      "dh": 73,
+      "box": {
+        "x0": 32,
+        "y0": 121,
+        "x1": 1065,
+        "y1": 4606
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": true,
+      "changed": 333163,
+      "strong": 62781,
+      "dh": 0,
+      "box": {
+        "x0": 68,
+        "y0": 259,
+        "x1": 1049,
+        "y1": 2302
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 339131,
+      "strong": 69086,
+      "dh": 0,
+      "box": {
+        "x0": 68,
+        "y0": 259,
+        "x1": 1049,
+        "y1": 2302
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": true,
+      "changed": 339271,
+      "strong": 69086,
+      "dh": 0,
+      "box": {
+        "x0": 68,
+        "y0": 259,
+        "x1": 1049,
+        "y1": 2302
+      }
+    }
+  ],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 161
+  },
+  "kept": [
+    "start-day:changed",
+    "focus-day:changed",
+    "rest-day:changed",
+    "stopped-day:changed",
+    "summary-day:changed",
+    "settings-day:changed",
+    "demo-warmup-day:changed",
+    "demo-effort-day:changed",
+    "demo-end-day:changed"
+  ]
+}
