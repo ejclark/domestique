@@ -42,9 +42,11 @@ export default {
       behind: (j) => [], extra: (j) => [] },       // optional extra marks behind / in front
     // or set-up steps: frames: [{ pose: seated, say: 'Sit, dumbbells on thighs', hold: upright },
     //   { pose: lying, say: 'Lie back, knees drive them up' }]  one FULL-SIZE card a step, left to right:
-    //   ids 'setup-1', 'setup-2', ..., the last is 'setup' (start line, the move's setup caption, and the
-    //   card's own cues/extra); titles "Set up 1", "Set up 2" (or the card's title + n: "Get in 1").
-    //   A frame is a card: pose, say (<= 2 caption lines), view, arrows, cues, extra, and its own hold/kit.
+    //   ids 'setup-1', 'setup-2', ..., the last is 'setup' (it keeps the card's own cues/extra);
+    //   titles "Set up 1", "Set up 2" (or the card's title + n: "Get in 1").
+    //   r8: step 1 carries the move's setup words (prep: notches, shake-test, cradles), its say if it
+    //   fits, the start line and Reps/Plates; later steps show only their say (<= 5 lines; step 1 <= 2).
+    //   A frame is a card: pose, say, view, arrows, cues, extra, and its own hold/kit.
     start: { pose: start, say: 'Lower over 2 s.', cues: [...],
       arrows: [{ a: [36, 52], b: [36, 96], label: 'down\n2 s', at: [46, 70] }] }, // must say down tempo
     bottom: { pose: bottomPose, depthAt: { x0: 64, x1: 104, y: 177 }, cues: [...] },

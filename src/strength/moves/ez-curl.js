@@ -63,7 +63,7 @@ export default {
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
   // r7: load and lift it on the floor; "outer bends" in words a beginner can find
-  setup: 'Bend your knees, squat down, back flat, hands on the outer bends (farthest from the middle). Lift it, back flat.',
+  setup: 'Bend your knees, back flat, hands on the outer bends (farthest from the middle).',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright. Elbows by your sides, wrists straight, body still.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',

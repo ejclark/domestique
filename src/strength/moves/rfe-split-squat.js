@@ -39,7 +39,7 @@ export default {
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'After split squats feel easy. Pad flat (0°): a long stride in front, back to it. Reach one foot back.',
+  setup: 'After split squats feel easy. Pad flat (0°): a long stride in front, back to it.',
   depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',
   up: 'push the floor away through the front heel and stand tall.',
   perSide: 'Right foot back for all reps, then switch: left foot back. Back hip strains? Do it with both feet on the floor (the split squat).',

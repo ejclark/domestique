@@ -13,8 +13,12 @@
  * A Set up may be steps (cards.setup.frames: [{ pose, say, arrows? },
  * ...]): each step is its own full-size card, "Set up 1", "Set up 2", ...,
  * left to right; earlier steps get ids 'setup-1', 'setup-2', ..., and the
- * last keeps the id 'setup' (its caption, the start line). Blind riders
- * would not call a lift safe while the way in was two half-size insets.
+ * last keeps the id 'setup'. The FIRST step card carries the move's set-up
+ * words (bench notches, shake-test, out of the cradles), then its own
+ * step words if they fit, and the start line (weight, reps, plates); every
+ * later step shows only its own words. Blind riders read set-up words on
+ * the last step (already lying back, pressing) as backwards, and would not
+ * call a lift safe while the way in was two half-size insets.
  * A move may add a 4 Finish card (the safe way out after the last rep,
  * captioned with its finish words) before the Don't card.
  * A card's verb / title words replace Up, Down or Top (a face pull reads
@@ -53,6 +57,8 @@ export function setupCards(move) {
   const f = framesOf(move);
   return f ? [...f.slice(1).map((_, i) => `setup-${i + 1}`), 'setup'] : ['setup'];
 }
+/** The card that carries the move's set-up words and the start line: the first Set up card ('setup-1', or 'setup' with no steps). */
+export const firstSetup = (move) => setupCards(move)[0];
 /** Is this card id a Set up card ('setup' or a step 'setup-N')? */
 export const isSetup = (id) => typeof id === 'string' && /^setup(-\d+)?$/.test(id);
 /** A Set up step's frame index (0-based) for an id, or null (no steps, or not a Set up card). */
@@ -165,18 +171,17 @@ export function title(move, id) {
 /** A step's words as a sentence ("Sit, dumbbells on thighs."). */
 const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-/** The last Set up step's own words, as a sentence, unless the move's set-up words already say them; else ''. */
-function lastSay(move, id) {
-  if (id !== 'setup' || stepIndex(move, id) === null) return '';
+/** The first Set up step's own words, as a sentence, unless the move's set-up words already say them; else ''. */
+export function firstSay(move, id) {
+  if (id !== firstSetup(move) || stepIndex(move, id) === null) return '';
   const say = cardOf(move, id).say;
   return plain(move.setup).includes(plain(say)) ? '' : sentence(say);
 }
 
-/** The words under a card's picture (a Set up step: its say; the last step: the move's setup). */
+/** The words under a card's picture (the first Set up card: the move's setup; a later step: its own say). */
 export function caption(move, id) {
-  if (isSetup(id) && id !== 'setup') return sentence(cardOf(move, id).say);
+  if (isSetup(id)) return id === firstSetup(move) ? move.setup : sentence(cardOf(move, id).say);
   switch (id) {
-    case 'setup': return move.setup;
     case 'start': return move.cards.start.say;
     case 'bottom': return `How deep: ${move.depth}.`;
     case 'up': case 'top': return `${cap1(verbs(move).up)} in ${move.tempo.up} s: ${move.up}`;
@@ -276,8 +281,16 @@ function titleBar(move, id) {
 function captionBand(move, id, extras = []) {
   const text = caption(move, id);
   const lines = wrap(text, CAP_CHARS);
+  const cap = lines.length;
+  // The first Set up step: after the move's set-up words, the step's own words
+  // ("Sit on the end, dumbbells on your thighs."), in cyan, if they fit
+  // beside the reps and plates.
+  const say = firstSay(move, id) ? wrap(firstSay(move, id), CAP_CHARS) : [];
+  const fits = say.length && cap + say.length + extras.length <= capLines(move) - (safety(move, id) ? SAFE_LINES : 0);
+  if (fits) lines.push(...say);
+  const said = fits ? say.length : 0;
   // The reps and an EZ-bar start's plates ("Reps: 3 × 8-12", "Plates: 20 lb bar
-  // + 10+5 each side") get their own caption lines on the Set up card, so the
+  // + 10+5 each side") get their own caption lines on that card, so the
   // start line under the floor stays big.
   const own = new Map();
   for (const [lead, val] of extras) { own.set(lines.length, lead); lines.push(`${lead} ${val}`); }
@@ -285,13 +298,9 @@ function captionBand(move, id, extras = []) {
   const lead = colon > 0 && colon < 16 ? text.slice(0, colon + 1) : '';
   const c = id === 'mistake' ? 'amber' : 'cyan';
   const P = [{ k: 'line', pts: [[6, PIC + 1], [PIC - 6, PIC + 1]], w: 1, c: 'rule' }];
-  // The last Set up step: its own words first ("Shoulder blades on the bench edge."), if they fit.
-  const say = lastSay(move, id) ? wrap(lastSay(move, id), CAP_CHARS) : [];
-  const top = say.length && lines.length + say.length <= capLines(move) - (safety(move, id) ? SAFE_LINES : 0) ? say.length : 0;
-  say.slice(0, top).forEach((s, i) => P.push({ k: 'text', at: [6, PIC + 15 + i * LINE], s, size: CAP_SIZE, c: 'cyan', anchor: 'start', weight: 800 }));
   lines.forEach((s, n) => {
-    const i = n + top;
-    const y = PIC + 15 + i * LINE;
+    const y = PIC + 15 + n * LINE;
+    if (n >= cap && n < cap + said) { P.push({ k: 'text', at: [6, y], s, size: CAP_SIZE, c: 'cyan', anchor: 'start', weight: 800 }); return; }
     const mine = own.get(n);
     const hasLead = n === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead);
     if (mine) { P.push({ k: 'text', at: [6, y], s: s.slice(mine.length), lead: mine, lc: c, size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 }); return; }
@@ -301,7 +310,7 @@ function captionBand(move, id, extras = []) {
   if (safe) {
     const q = safe.indexOf('?') + 1; // the lead, in the card's color: "Stuck?" (cyan, the plan) / "Too heavy?" (amber)
     wrap(safe, CAP_CHARS).forEach((s, i) => {
-      const y = PIC + 15 + (top + lines.length + i) * LINE + 4;
+      const y = PIC + 15 + (lines.length + i) * LINE + 4;
       P.push({ k: 'text', at: [6, y], s: i === 0 ? s.slice(q) : s, ...(i === 0 ? { lead: safe.slice(0, q), lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
     });
   }
@@ -391,15 +400,16 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
   if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
-  // Set up card: the total under the floor, the plates as a caption line, if it fits.
-  const split = start && key === 'setup' && mode === 'full' && t === null ? splitStart(start) : null;
+  // first Set up card: the total under the floor, the plates as a caption line, if it fits.
+  const first = key === firstSetup(move); // the first Set up card owns the start line
+  const split = start && first && mode === 'full' && t === null ? splitStart(start) : null;
   const extras = split ? [...(split.reps ? [['Reps:', split.reps]] : []), ...(split.plates ? [['Plates:', split.plates]] : [])] : [];
   const free = capLines(move) - (safety(move, key) ? SAFE_LINES : 0) - wrap(caption(move, key), CAP_CHARS).length;
   const room = extras.length > 0 && extras.length <= free;
   if (mode === 'full' && t === null) out.push(...captionBand(move, key, room ? extras : []));
   // The set screen's demo shows the weight only (the set screen states the reps).
   const shown = room || (mode === 'demo' && splitStart(start ?? '')) ? splitStart(start).total : start;
-  if (start && ((key === 'setup' && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(shown));
+  if (start && ((first && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(shown));
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 
@@ -444,17 +454,17 @@ export function describe(move, id) {
   const cues = (card.cues ?? []).map((c) => c.word.replace(/\n/g, ' ')).join('. ');
   const arrows = (card.arrows ?? []).map((a) => (a.label ?? '').replace(/\n/g, ' ')).filter(Boolean).join(', ');
   const head = id === 'mistake' ? `Don't: ${move.mistake.fault.toLowerCase()}` : `${badge(move, id)}, ${title(move, id)}`;
-  const say = lastSay(move, id); // the last step: its own words (unless the set-up says them), then the set-up
-  return [head, say, cues, arrows, caption(move, id), safety(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  const say = firstSay(move, id); // the first step: the set-up words, then its own words (unless the set-up says them)
+  const words = say ? [caption(move, id), say, cues, arrows] : [cues, arrows, caption(move, id)];
+  return [head, ...words, safety(move, id)].filter(Boolean).join('. ').replace(/\.\./g, '.');
 }
 
 /** The sheet's words, in the cards' order (text second, under the pictures). */
 export function steps(move) {
   const v = verbs(move);
   const up = { label: `${cap1(v.up)} in ${move.tempo.up} s`, text: move.up };
-  // one line a Set up card: "Set up 1" (its step's words) ... the last one adds the move's set-up words
-  const set = setupCards(move).map((id) => (id !== 'setup' ? { label: title(move, id), text: caption(move, id) }
-    : stepIndex(move, id) === null ? { label: 'Set up', text: move.setup } : { label: title(move, id), text: [lastSay(move, id), move.setup].filter(Boolean).join(' ') }));
+  // one line a Set up card, in the cards' order: the first leads with the move's set-up words, then its step's words; later steps: their own words
+  const set = setupCards(move).map((id) => ({ label: stepIndex(move, id) === null ? 'Set up' : title(move, id), text: [caption(move, id), firstSay(move, id)].filter(Boolean).join(' ') }));
   const list = low(move)
     ? [...set, { label: 'Start', text: move.cards.start.say }, up,
       { label: 'How far', text: `${move.depth}.` }, { label: `${cap1(v.down)} in ${move.tempo.down} s`, text: move.down }]

@@ -45,7 +45,7 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Lean back: pad edge just under your shoulder blades. Hands on the plates at each end, not the dials.',
+  setup: 'Hands on the plates at each end, not the dials.',
   depth: 'knees, hips and shoulders in one line, no higher',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',

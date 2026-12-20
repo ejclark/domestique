@@ -295,14 +295,16 @@ test('a rep loops at its tempo: down, a short hold, up, a short hold', () => {
   assert.equal(repPhase(tempo, 4), 0, 'one rep is 4 s, then it starts again');
 });
 
-test('set-up steps (setup.frames): 2 or more, each a pose and a short caption that fits under its full-size picture', () => {
+test('set-up steps (setup.frames): 2 or more, each a pose and a caption that fits under its full-size picture', () => {
   for (const id of ids) {
     const f = MOVES[id].cards.setup.frames;
     if (!f) continue;
     assert.ok(f.length >= 2, `${id}: two steps or more`);
-    for (const x of f) {
+    for (const [i, x] of f.entries()) {
       assert.ok(x.pose && x.say, `${id}: pose and say`);
-      assert.ok(wrap(x.say, CAP_CHARS).length <= 2, `${id}: "${x.say}" fits 2 caption lines`);
+      // the first step shares its band with the move's set-up words and the reps; a later step has its band to itself
+      const max = i === 0 ? 2 : CAP_LINES;
+      assert.ok(wrap(x.say, CAP_CHARS).length <= max, `${id}: "${x.say}" fits ${max} caption lines`);
     }
   }
 });

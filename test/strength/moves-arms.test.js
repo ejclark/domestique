@@ -302,7 +302,7 @@ test('r5 EZ curl: "outer bends (farthest from the middle)"; r7: loaded and lifte
   const m = MOVES['ez-curl'];
   assert.match(m.setup, /hands on the outer bends \(farthest from the middle\)/);
   assert.match(m.cards.setup.frames[0].say, /^Load the bar on the floor: a plate each side, clips on$/);
-  assert.match(m.setup, /^Bend your knees, squat down, back flat, .*Lift it, back flat\./);
+  assert.match(m.setup, /^Bend your knees, back flat, hands on the outer bends/); // r8: shorter, so Get in 1 fits the set-up words, its step and the plates
   assert.match(m.finish, /set it on the floor\.$/);
   assert.doesNotMatch(`${m.setup} ${m.finish} ${cueText(m)}`, /pad|bench/i, 'nothing goes on the bench pad');
   // the hands reach the bar where it lies (its plate resting on the floor)

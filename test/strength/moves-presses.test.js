@@ -146,7 +146,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.ok(dist(k.near.wrist, jointsOf(m, 'bottom').near.wrist) < 12, `${id}: Get in 2, the kicked dumbbell is up at the chest`);
     assert.equal(poseOf(m, 'setup'), m.cards.bottom.pose, `${id}: Get in 3 presses up from the chest`);
     assert.equal(cardOf(m, 'setup').ghost, 'start', `${id}: Get in 3 shows straight arms as a ghost`);
-    assert.match(cardOf(m, 'setup-2').say, /^Lie back\. Kick the right knee up, then the left/);
+    assert.match(cardOf(m, 'setup-2').say, /^Hold both tight\. Lie back and kick the right knee up so that dumbbell rides to your chest, then the left/); // r8: say what the kick does
     const sit = jointsOf(m, 'setup-1');
     assert.ok(sit.hip[1] < FLOOR - 30, `${id}: Get in 1 sits on the bench`);
     const s1 = scene(m, 'setup-1');

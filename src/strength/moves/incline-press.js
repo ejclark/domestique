@@ -78,7 +78,7 @@ export default {
         // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
         { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit back against the pad, dumbbells on your thighs',
           cues: [{ word: 'Hips back\nto the pad', part: 'hips', at: [124, 156] }, { word: 'Dumbbells\non thighs', part: 'hands', at: [6, 50] }] },
-        { pose: kick, say: 'Lie back. Kick the right knee up, then the left',
+        { pose: kick, say: 'Hold both tight. Lie back and kick the right knee up so that dumbbell rides to your chest, then the left',
           hold: (j) => ({ near: [], far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }) }),
           extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }),
           cues: [{ word: 'Knee kicks it\nto chest', part: 'knee', at: [4, 46] }, { word: 'Then the\nleft knee', part: 'knee', side: 'far', at: [74, 156] }],

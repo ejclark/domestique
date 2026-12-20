@@ -26,7 +26,7 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Squat down to pick them up, stand tall. Knees bent, back flat on the way down; palms forward.',
+  setup: 'Knees bent, back flat on the way down; palms forward.',
   depth: 'curl until your forearms are nearly upright, elbows at your sides',
   up: 'curl both arms together until your forearms are nearly upright. Elbows at your sides, body still.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',

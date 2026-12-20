@@ -71,11 +71,11 @@ export default {
         { pose: thighs(), say: 'Sit, back on the pad, dumbbells on thighs', hold: (q) => ({ near: [], far: dumbbell(q.far.wrist, { deg: 90, faint: true }) }), extra: (q) => dumbbell(q.near.wrist, { deg: 90 }),
           cues: [{ word: 'Dumbbells\non thighs', part: 'hands', at: [4, 84] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 132] }] },
         // fix list r7: the kick drawn big (knee high, the dumbbell full size and in front), and both dumbbells come up
-        { pose: kickOne, say: 'Kick the right knee up: dumbbell to shoulder',
+        { pose: kickOne, say: 'Hold both tight. Kick the right knee up so that dumbbell rides to your right shoulder',
           cues: [{ word: 'Right knee\nkicks it up', part: 'knee', at: [4, 46] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 132] }],
           arrows: [{ a: [50, 112], b: [62, 70], bow: -8, label: '', at: [0, 0] }],
           extra: (j) => [...ghost(dumbbell([82, 74], { deg: -15, scale: 0.8 })), ...inFront(j, { scale: 1, nudge: [1, 0] })] },
-        { pose: kickTwo, say: 'Then the left knee kicks the other one up',
+        { pose: kickTwo, say: 'Then kick the left knee up so the other one rides to your left shoulder',
           hold: (q) => ({ near: held(q.near.wrist), far: [] }),
           cues: [{ word: 'Left knee\nkicks it up', part: 'knee', side: 'far', at: [4, 46] }, { word: 'Right one\nstays up', part: 'hands', at: [132, 46] }],
           arrows: [{ a: [44, 120], b: [58, 78], bow: -8, label: '', at: [0, 0] }],

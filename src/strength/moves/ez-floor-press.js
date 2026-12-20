@@ -36,7 +36,7 @@ export default {
   short: 'EZ floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the floor; lift the bar onto your thighs (small plates won\'t roll). Hands just past shoulder-width. Lie back.',
+  setup: 'Sit on the floor; lift the bar onto your thighs (small plates won\'t roll). Hands just past shoulder-width.',
   depth: 'upper arms rest on the floor; pause a beat there',
   up: 'press to straight arms, the bar over your shoulders, wrists straight.',
   finish: 'Lower the bar to your chest, then roll up to sitting with it on your thighs, and lift it off to the floor.',

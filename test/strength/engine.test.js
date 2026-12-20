@@ -296,8 +296,8 @@ test('front view: standing legs are straight and hip-width, never knock-kneed (c
   }
 });
 
-test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N; the last keeps the id setup', async () => {
-  const { cardsOf, setupCards, cardOf, stepIndex, title, caption, describe, steps, jointsOf, sheetCards, PIC } = await import('../../src/strength/card.js');
+test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N; the last keeps the id setup; the first says the set-up words and the start', async () => {
+  const { cardsOf, setupCards, cardOf, stepIndex, title, caption, describe, steps, jointsOf, sheetCards, firstSetup, PIC } = await import('../../src/strength/card.js');
   const b = bench; // one Set up picture, no steps
   const lieBack = { ...b.cards.start.pose };
   const sit = b.cards.setup.pose;
@@ -305,8 +305,10 @@ test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N;
     { pose: sit, say: 'Sit, dumbbells on thighs' },
     { pose: sit, say: 'Feet flat, grip tight' },
     { pose: lieBack, say: 'Lie back, knees drive them up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] }] } } };
-  // order: the steps first, the last one is 'setup' (the start line and every 'setup' caller keep working)
+  // order: the steps first, the last one is 'setup'; the first owns the set-up words and the start line
   assert.deepEqual(setupCards(m), ['setup-1', 'setup-2', 'setup']);
+  assert.equal(firstSetup(m), 'setup-1');
+  assert.equal(firstSetup(b), 'setup');
   assert.deepEqual(cardsOf(m).slice(0, 4), ['setup-1', 'setup-2', 'setup', 'start']);
   assert.deepEqual(['setup-1', 'setup-2', 'setup'].map((c) => title(m, c)), ['Set up 1', 'Set up 2', 'Set up 3']);
   assert.deepEqual(sheetCards(m).slice(0, 4), ['0 Set up 1', '0 Set up 2', '0 Set up 3', '1 Start']);
@@ -319,30 +321,36 @@ test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N;
   assert.ok(P1.some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.c === 'rule'), 'the card floor, one figure, full size');
   const pad = b.kit(joints(sit), 'setup').find((p) => p.k === 'rect' || p.k === 'poly');
   assert.ok(P1.some((p) => JSON.stringify(p) === JSON.stringify(pad)), 'the bench at full scale, not shrunk');
-  assert.ok(!P1.some((p) => p.k === 'text' && p.lead === 'Start:'), 'only the last step says the start weight');
+  assert.ok(P1.some((p) => p.k === 'text' && p.lead === 'Start:' && p.at[1] === PIC - 5), 'the first step owns the start line: the weight before you pick anything up');
   assert.ok(P1.some((p) => p.k === 'text' && p.s === 'Set up 1'), 'titled Set up 1');
   assert.ok(P1.some((p) => p.k === 'text' && p.s === '0'), 'badge 0: before the rep');
-  assert.equal(caption(m, 'setup-1'), 'Sit, dumbbells on thighs.', 'the step\'s words are its caption');
-  assert.ok(P1.some((p) => p.k === 'text' && /Sit, dumbbells on thighs/.test(p.s)));
+  assert.equal(caption(m, 'setup-1'), b.setup, 'the first step\'s caption is the move\'s set-up words (bench notches, shake-test)');
+  const cap1 = P1.filter((p) => p.k === 'text' && p.at[1] > PIC);
+  assert.ok(/Back pad and seat flat/.test(cap1[0].lead + cap1[0].s) || /Back pad and seat flat/.test(cap1[0].s), 'the set-up words lead (blind riders read them on the last step as backwards)');
+  const sayAt = cap1.findIndex((p) => /Sit, dumbbells on/.test(p.s));
+  assert.ok(sayAt > 0 && cap1[sayAt].c === 'cyan', 'then the step\'s own words, in cyan');
   assert.ok(!P1.some((p) => p.c === 'lime'), 'no working muscle on a set-up step');
-  // the last step: its arrow, its words first (they fit), the move's set-up words, the start line
+  // later steps, the last included: their arrow and only their own words, no start line
   const P3 = scene(m, 'setup', { start: 'Start: 25 lb each hand' });
   assert.ok(P3.some((p) => p.k === 'poly' && p.c === 'cyan'), 'the step\'s arrow');
-  assert.ok(P3.some((p) => p.k === 'text' && p.lead === 'Start:' && p.at[1] === PIC - 5), 'the last step owns the start line');
+  assert.ok(!P3.some((p) => p.k === 'text' && p.lead === 'Start:'), 'only the first step says the start weight');
   const cap = P3.filter((p) => p.k === 'text' && p.at[1] > PIC);
-  assert.equal(cap[0].s, 'Lie back, knees drive them', 'its own words lead the caption');
-  assert.equal(cap[0].c, 'cyan');
-  assert.ok(cap.some((p) => /Back pad and seat flat/.test(p.s)), 'then the move\'s set-up words');
-  assert.equal(caption(m, 'setup'), b.setup);
+  assert.deepEqual(cap.map((p) => p.s).join(' '), 'Lie back, knees drive them up.', 'only its own words');
+  assert.equal(caption(m, 'setup'), 'Lie back, knees drive them up.');
+  assert.equal(caption(m, 'setup-2'), 'Feet flat, grip tight.');
   assert.equal(cardOf(m, 'setup').pose, lieBack);
   // words: the alt text and the sheet follow the cards
+  assert.match(describe(m, 'setup-1'), /^0, Set up 1\. Back pad and seat flat.*Sit, dumbbells on thighs\./);
   assert.match(describe(m, 'setup-2'), /^0, Set up 2\. Feet flat, grip tight\.$/);
-  assert.match(describe(m, 'setup'), /^0, Set up 3\. Lie back, knees drive them up\. Back pad/);
+  assert.match(describe(m, 'setup'), /^0, Set up 3\. Lie back, knees drive them up\.$/);
   assert.deepEqual(steps(m).slice(0, 4).map((x) => x.label), ['Set up 1', 'Set up 2', 'Set up 3', 'Down in 2 s']);
-  assert.match(steps(m)[2].text, /^Lie back, knees drive them up\. Back pad and seat flat/);
+  assert.match(steps(m)[0].text, /^Back pad and seat flat.* Sit, dumbbells on thighs\.$/);
+  assert.equal(steps(m)[2].text, 'Lie back, knees drive them up.');
   // a move without frames draws as before: one Set up card
   assert.deepEqual(cardsOf(b).slice(0, 2), ['setup', 'start']);
   assert.equal(steps(b)[0].label, 'Set up');
+  assert.equal(steps(b)[0].text, b.setup);
+  assert.equal(caption(b, 'setup'), b.setup);
 });
 
 test('every move with set-up steps: one full-size card a step, numbered, each with its words and the move\'s own kit', async () => {
@@ -359,8 +367,27 @@ test('every move with set-up steps: one full-size card a step, numbered, each wi
       assert.ok(P.some((p) => p.k === 'text' && p.s === `${m.cards.setup.title ?? 'Set up'} ${i + 1}`), `${m.id} ${c}: titled`);
       assert.equal(P.filter((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.w === 1.5).length, 1, `${m.id} ${c}: one full-size floor`);
       assert.ok(P.every((p) => p.k !== 'text' || p.at[1] <= fullH(m)), `${m.id} ${c}: words inside the card`);
-      if (c !== 'setup') assert.ok(P.some((p) => p.k === 'text' && p.at[1] > 200 && caption(m, c).startsWith(p.s)), `${m.id} ${c}: its step's words`);
+      assert.ok(P.some((p) => p.k === 'text' && p.at[1] > 200 && caption(m, c).startsWith(((p.lead ?? '') + p.s).replace(/\u00a0/g, ' '))), `${m.id} ${c}: its words`);
+      assert.equal(P.some((p) => p.k === 'text' && p.lead === 'Start:'), i === 0, `${m.id} ${c}: only the first step says the start`);
     }
+  }
+});
+
+test('r8: every stepped move\'s first card fits its set-up words, its own step words and the plan\'s reps (and EZ plates) in its band', async () => {
+  const { firstSetup, firstSay, CAP_CHARS, wrap, PIC } = await import('../../src/strength/card.js');
+  const { startText } = await import('../../src/strength/words.js');
+  const { withReps } = await import('../../src/strength/render.js');
+  const { EXERCISES } = await import('../../src/strength/library.js');
+  const W = { each: 15, one: 20, plates: 20, ez: 30, band: 1, body: 0 };
+  for (const m of Object.values(MOVES).filter((x) => x.cards.setup.frames)) {
+    const ex = EXERCISES[m.id];
+    const start = withReps(startText({ load: ex?.load ?? 'each', weight: W[ex?.load ?? 'each'] }), '3 × 8-12 each side');
+    const P = scene(m, firstSetup(m), { start }).filter((p) => p.k === 'text' && p.at[1] > PIC);
+    const text = P.map((p) => (p.lead ?? '') + p.s).join(' ').replace(/\u00a0/g, ' ');
+    assert.ok(text.startsWith(wrap(m.setup, CAP_CHARS)[0].replace(/\u00a0/g, ' ')), `${m.id}: the set-up words lead`);
+    if (firstSay(m, firstSetup(m))) assert.ok(text.includes(firstSay(m, firstSetup(m))), `${m.id}: "${firstSay(m, firstSetup(m))}" fits after the set-up words`);
+    assert.ok(P.some((p) => p.lead === 'Reps:'), `${m.id}: the reps fit (${start})`);
+    if (ex?.load === 'ez') assert.ok(P.some((p) => p.lead === 'Plates:'), `${m.id}: the plates fit`);
   }
 });
 
@@ -375,13 +402,14 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   assert.equal(startText({ load: 'body', weight: 0 }), 'Start: bodyweight');
   const said = (P) => P.filter((p) => p.k === 'text' && p.lead === 'Start:').map((p) => p.lead + p.s);
   const b = MOVES['db-bench'];
-  assert.deepEqual(said(scene(b, 'setup', { start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand']);
+  assert.deepEqual(said(scene(b, 'setup-1', { start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand'], 'the first Get in card');
+  assert.deepEqual(said(scene(b, 'setup', { start: 'Start: 25 lb each hand' })), [], 'not the last Get in card');
   assert.deepEqual(said(scene(b, 0.4, { mode: 'demo', start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand'], 'the set screen\'s loop');
   assert.deepEqual(said(scene(b, 'bottom', { mode: 'demo', start: 'Start: 25 lb each hand' })), ['Start: 25 lb each hand'], 'the still demo (reduced motion)');
   for (const c of ['start', 'bottom', 'mistake']) assert.deepEqual(said(scene(b, c, { start: 'Start: 25 lb each hand' })), [], `${c}: only the Set up card`);
   assert.deepEqual(said(scene(b, 'setup', { mode: 'thumb', start: 'x' })), []);
-  const p = said(scene(b, 'setup', { start: 'Start: 40 lb on the EZ bar' }));
-  const line = scene(b, 'setup', { start: 'Start: 40 lb on the EZ bar' }).find((q) => q.lead === 'Start:');
+  const p = said(scene(b, 'setup-1', { start: 'Start: 40 lb on the EZ bar' }));
+  const line = scene(b, 'setup-1', { start: 'Start: 40 lb on the EZ bar' }).find((q) => q.lead === 'Start:');
   assert.ok(line.at[1] > FLOOR + 8 && line.at[1] < PIC && 8 + p[0].length * 11 * 0.6 <= PIC - 2, 'under the floor, inside the picture');
   const it = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 25 };
   assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand · 3 × 8-12', 'the plan\'s weight and reps, the same ones its line shows');

@@ -26,7 +26,7 @@ export default {
   short: 'Push-up',
   muscles: ['chest', 'triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'On all fours, hands a bit wider than your shoulders. Step back onto your toes, body in one line. Too hard? Do them on your knees.',
+  setup: 'Too hard? Keep knees down.',
   depth: 'chest about a fist above the floor, body still straight',
   up: 'push the floor away until your arms are straight. Hips rise with your chest.',
   mistake: { fault: 'Hips sag to the floor', fix: 'glutes tight; hips sag? drop to knees', parts: ['hips'] },
@@ -37,7 +37,7 @@ export default {
   cards: {
     setup: {
       frames: [
-        { pose: fours, say: 'Hands under shoulders, knees down' },
+        { pose: fours, say: 'Hands a bit wider than shoulders, knees down' },
         { pose: top, say: 'Step back onto toes, one line' },
       ],
     },

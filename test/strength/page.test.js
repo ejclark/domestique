@@ -184,7 +184,8 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
   assert.match(card('setup-1').innerHTML, /Tap to play/);
   card('setup').click();
   assert.equal(card('setup').attrs['aria-pressed'], 'false', 'a second tap stops it');
-  assert.match(card('setup').innerHTML, /Start:.*25 lb each hand/s, 'the stopped Set up card keeps its weight line');
+  assert.match(card('setup-1').innerHTML, /Start:.*25 lb each hand/s, 'the first Get in card keeps its weight line, with the set-up words');
+  assert.doesNotMatch(card('setup').innerHTML, /Start:<\/tspan>/, 'the last Get in card shows only its own step');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
   try {
     const n = card('setup-1');

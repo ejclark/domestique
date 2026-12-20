@@ -47,7 +47,7 @@ export default {
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
   // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step
-  setup: 'They sit on the floor beside your feet. Stand tall, knees soft, the dumbbells at the sides of your thighs.',
+  setup: 'They sit on the floor beside your feet. Stand tall, knees soft, dumbbells at your thighs.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
   down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
