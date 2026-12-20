@@ -196,3 +196,6 @@ The "one character is something" case drew a dash plus the words "no reading", s
 
 ## Two readers of one ledger drifted, and the bar read a re-test (Dec 20, process audit)
 `rounds.mjs` learned the newer held-out banks (`hv<N>-*` task ids) and folds each into its own round; `next.mjs` still read only `ho-*` as held-out, so round 10's v3 riders were counted as tuned (tuned n 135) and the bar's held-out check read a 6-task v1 re-test (1.00, n 18) instead of the full v3 set (0.89, n 45). Rule: when one reader of a ledger learns a new id shape or round kind, grep for every other reader in the same push (`rg "ho-" tools/`), and a partial round is marked a slice so no reader takes it for the full set.
+
+## The same deterministic step, done by agents again and again (Dec 20, process audit)
+A blind rider costs about 155k tokens of fixed overhead whatever it does, and builders hand-walked lens triage, key checks and round reports that a script gives the same answer to. The owner, Dec 19: scripts cost tokens once to write and are free to run. Rule: if an agent does the same deterministic step twice, script it, and log tokens per round before and after (metrics/round-cost.jsonl).
