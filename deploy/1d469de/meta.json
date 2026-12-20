@@ -1,20 +1,20 @@
 {
-  "before": "a7aec5af8d214fa4fdc545e92549659bd6967f79",
-  "after": "8104a0e8a311cf2dab7386d32d15feb804861851",
+  "before": "7d669824ab72840cd636287285f1dcd301aeecc8",
+  "after": "1d469def0559d4e8f34928a95d94efe00e1d4373",
   "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/reviews.jsonl"
+      "metrics/findings.jsonl"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 11
+    "total": 10
   },
   "skipped": [],
   "kept": []

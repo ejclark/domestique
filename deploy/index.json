@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1d469de",
+    "at": "2026-12-20T06:58:28.262Z",
+    "run": "50593839785",
+    "note": "Widen P-323 to workout feedback, per the owner. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7d66982",
     "at": "2026-12-20T06:57:34.744Z",
     "run": "50593764107",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:17:01.536Z",
     "run": "50579818634",
     "note": "Script builder briefs and close-out; abort a conflicted push rebase; Close out P-290 and P-294 with the new close.mjs; Rank strength below cycling until the Monday reset; +12 more. Look at screens: start, focus, rest, stopped, summary, settings, demo-warmup, demo-effort, demo-end; voice: 161 spoken lines differ in 9 rides (voice-diff.md)."
-  },
-  {
-    "sha": "8104a0e",
-    "at": "2026-12-20T02:32:56.663Z",
-    "run": "50570888220",
-    "note": "Log independent reviews of the round script, slices, budgets and union merge. Nothing to rate: docs/test/tooling only."
   }
 ]
