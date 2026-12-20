@@ -1,5 +1,11 @@
 [
   {
+    "sha": "966310a",
+    "at": "2026-12-20T07:44:54.451Z",
+    "run": "50597917191",
+    "note": "Ride batches as one-agent panels; budget riders per task. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7ec0a94",
     "at": "2026-12-20T07:35:18.321Z",
     "run": "50597118505",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:56:52.748Z",
     "run": "50583244128",
     "note": "Make Data a flat feed of numbers in groups. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4f94132",
-    "at": "2026-12-20T04:50:42.212Z",
-    "run": "50582777402",
-    "note": "Queue what the charters round's blind riders flagged. Nothing to rate: docs/test/tooling only."
   }
 ]
