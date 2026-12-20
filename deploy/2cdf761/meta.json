@@ -1,22 +1,21 @@
 {
-  "before": "787a4c52d1b474f2fa88b0e6df49503e888f34c0",
-  "after": "9e8a4e60b15c6bd125a96b22e4d98974fde11f47",
-  "paths": 5,
+  "before": "2148a6fec2434b939b65049a34e8ad0fda92e8be",
+  "after": "2cdf761e55818581ed671ea4c2a440342ea055fa",
+  "paths": 2,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl",
-      "test/strength/moves-pulls.test.js"
+      "test/strength/program.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 25517,
-    "total": 25672
+    "screens": 17789,
+    "total": 17883
   },
   "skipped": [],
   "screens": [

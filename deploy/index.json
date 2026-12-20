@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2cdf761",
+    "at": "2026-12-20T02:27:41.339Z",
+    "run": "50570372749",
+    "note": "Start the 4-day plan's reverse lunge at 10 lb too. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "2148a6f",
     "at": "2026-12-20T02:25:40.832Z",
     "run": "50570232643",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:38:28.604Z",
     "run": "50565940794",
     "note": "Log the security walk of the arms and gear sparks push (pass). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "9e8a4e6",
-    "at": "2026-12-20T01:37:36.361Z",
-    "run": "50565820224",
-    "note": "Pull-apart, rear-delt fly, face pull r7: one claim per card, named kit; Log two sparks from the arms and gear r7 round. Nothing to rate: no screen or spoken line differs."
   }
 ]
