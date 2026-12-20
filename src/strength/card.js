@@ -273,12 +273,14 @@ function titleBar(move, id) {
 }
 
 /** The caption band: a colored lead ("How deep:"), then the words, wrapped. */
-function captionBand(move, id, plates = null) {
+function captionBand(move, id, extras = []) {
   const text = caption(move, id);
   const lines = wrap(text, CAP_CHARS);
-  // The plates for an EZ-bar start ("20 lb bar + 10+5 each side") get their own
-  // caption line on the Set up card, so the start line under the floor stays big.
-  if (plates) lines.push(`Plates: ${plates}`);
+  // The reps and an EZ-bar start's plates ("Reps: 3 × 8-12", "Plates: 20 lb bar
+  // + 10+5 each side") get their own caption lines on the Set up card, so the
+  // start line under the floor stays big.
+  const own = new Map();
+  for (const [lead, val] of extras) { own.set(lines.length, lead); lines.push(`${lead} ${val}`); }
   const colon = text.indexOf(':');
   const lead = colon > 0 && colon < 16 ? text.slice(0, colon + 1) : '';
   const c = id === 'mistake' ? 'amber' : 'cyan';
@@ -290,9 +292,9 @@ function captionBand(move, id, plates = null) {
   lines.forEach((s, n) => {
     const i = n + top;
     const y = PIC + 15 + i * LINE;
-    const own = plates && n === lines.length - 1;
-    const hasLead = own || (n === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead));
-    if (own) { P.push({ k: 'text', at: [6, y], s: s.slice('Plates:'.length), lead: 'Plates:', lc: c, size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 }); return; }
+    const mine = own.get(n);
+    const hasLead = n === 0 && lead && s.replace(/\u00a0/g, ' ').startsWith(lead);
+    if (mine) { P.push({ k: 'text', at: [6, y], s: s.slice(mine.length), lead: mine, lc: c, size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 }); return; }
     P.push({ k: 'text', at: [6, y], s: hasLead ? s.slice(lead.length) : s, ...(hasLead ? { lead, lc: c } : {}), size: CAP_SIZE, c: 'text', anchor: 'start', weight: 700 });
   });
   const safe = safety(move, id);
@@ -310,10 +312,14 @@ function captionBand(move, id, plates = null) {
  * The lifter's starting weight under the floor ("Start: 25 lb each hand",
  * from the plan: words.js startText), so the picture and the plan agree.
  */
-/** "Start: 50 lb total (20 lb bar + 10+5 each side)" -> its total and its plates, or null. */
+/**
+ * "Start: 50 lb total · 3 × 8-12 (20 lb bar + 10+5 each side)" -> its total,
+ * reps and plates, or null when there is nothing to split off.
+ */
 export function splitStart(text) {
-  const m = /^(Start: .+?) \((.+)\)$/.exec(text);
-  return m ? { total: m[1], plates: m[2] } : null;
+  const m = /^(Start: .+?)(?: · ([^(]+?))?(?: \((.+)\))?$/.exec(text);
+  if (!m || (!m[2] && !m[3])) return null;
+  return { total: m[1], ...(m[2] ? { reps: m[2] } : {}), ...(m[3] ? { plates: m[3] } : {}) };
 }
 
 export function startLine(text) {
@@ -387,9 +393,13 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
   // Set up card: the total under the floor, the plates as a caption line, if it fits.
   const split = start && key === 'setup' && mode === 'full' && t === null ? splitStart(start) : null;
-  const room = split && wrap(caption(move, key), CAP_CHARS).length + 1 <= capLines(move) - (safety(move, key) ? SAFE_LINES : 0);
-  if (mode === 'full' && t === null) out.push(...captionBand(move, key, room ? split.plates : null));
-  if (start && ((key === 'setup' && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(room ? split.total : start));
+  const extras = split ? [...(split.reps ? [['Reps:', split.reps]] : []), ...(split.plates ? [['Plates:', split.plates]] : [])] : [];
+  const free = capLines(move) - (safety(move, key) ? SAFE_LINES : 0) - wrap(caption(move, key), CAP_CHARS).length;
+  const room = extras.length > 0 && extras.length <= free;
+  if (mode === 'full' && t === null) out.push(...captionBand(move, key, room ? extras : []));
+  // The set screen's demo shows the weight only (the set screen states the reps).
+  const shown = room || (mode === 'demo' && splitStart(start ?? '')) ? splitStart(start).total : start;
+  if (start && ((key === 'setup' && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(shown));
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
 

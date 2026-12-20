@@ -67,6 +67,17 @@ export function loadText(it, kit) {
  * and some aren't, so the guessed ones say "guess" (when all are, the
  * header line says it once instead).
  */
+/**
+ * The start line with the plan's sets and reps (round 10: picture-only riders
+ * asked "how many reps?"): "Start: 15 lb each hand · 3 × 8-12", and for an
+ * EZ-bar start the reps go before the plates so the plates can split onto the
+ * caption: "Start: 30 lb total · 3 × 10-12 (20 lb bar + 5 each side)".
+ */
+export function withReps(start, reps) {
+  const i = start.indexOf(' (');
+  return i > 0 && start.endsWith(')') ? `${start.slice(0, i)} · ${reps}${start.slice(i)}` : `${start} · ${reps}`;
+}
+
 export function liftLine(it, kit, { markGuess = false } = {}) {
   const ex = EXERCISES[it.ex];
   const each = ex.side ? ' each side' : '';
@@ -78,7 +89,7 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
   else if (markGuess && isGuess(it)) notes.push('guess');
   if (it.last === 'up') notes.push('up from last time');
-  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: startText({ load: ex.load, weight: it.weight }, kit) };
+  return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: withReps(startText({ load: ex.load, weight: it.weight }, kit), `${it.sets} × ${it.low}-${it.high}${each}`) };
 }
 
 /** A day's workout as the plain list: groups in order, each with its rest. */

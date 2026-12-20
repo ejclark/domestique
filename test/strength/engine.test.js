@@ -384,10 +384,10 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   const line = scene(b, 'setup', { start: 'Start: 40 lb on the EZ bar' }).find((q) => q.lead === 'Start:');
   assert.ok(line.at[1] > FLOOR + 8 && line.at[1] < PIC && 8 + p[0].length * 11 * 0.6 <= PIC - 2, 'under the floor, inside the picture');
   const it = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 25 };
-  assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand', 'the plan\'s weight, the same one its line shows');
+  assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand · 3 × 8-12', 'the plan\'s weight and reps, the same ones its line shows');
   assert.match(liftLine(it, DEFAULT_KIT).line, /25 lb each hand/);
   const band = Object.values(EXERCISES).find((e) => e.load === 'band');
-  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavy band');
+  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavy band · 2 × 12-15');
   assert.match(toText(techView('db-bench', 'Start: 25 lb each hand')), /Under the Set up picture: Start: 25 lb each hand/);
 });
 

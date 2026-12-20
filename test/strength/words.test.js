@@ -125,3 +125,13 @@ test('round 4 engine: own too-heavy line without a bail flag; a long EZ start sp
   if (plates) { assert.equal(startP.s.trim(), '30 lb total'); assert.equal(startP.size, 11); assert.match(plates.s, /20 lb bar \+ 5 each side/); }
   else assert.match(startP.s, /20 lb bar/, 'no room in the caption: the whole line, shrunk');
 });
+
+test('round 10: the start line carries the plan\'s sets and reps; EZ plates still split onto the caption', async () => {
+  const { withReps } = await import('../../src/strength/render.js');
+  const { splitStart } = await import('../../src/strength/card.js');
+  assert.equal(withReps('Start: 15 lb each hand', '3 × 8-12 each side'), 'Start: 15 lb each hand · 3 × 8-12 each side');
+  const ez = withReps('Start: 30 lb total (20 lb bar + 5 each side)', '3 × 10-12');
+  assert.equal(ez, 'Start: 30 lb total · 3 × 10-12 (20 lb bar + 5 each side)');
+  assert.deepEqual(splitStart(ez), { total: 'Start: 30 lb total', reps: '3 × 10-12', plates: '20 lb bar + 5 each side' });
+  assert.deepEqual(splitStart('Start: 15 lb each hand · 3 × 8-12 each side'), { total: 'Start: 15 lb each hand', reps: '3 × 8-12 each side' });
+});
