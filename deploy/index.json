@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2690e35",
+    "at": "2026-12-20T12:19:07.226Z",
+    "run": "50624152075",
+    "note": "Log accessibility review of one-button Demo. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "00312ea",
     "at": "2026-12-20T12:16:17.868Z",
     "run": "50623812345",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:14:46.437Z",
     "run": "50595292831",
     "note": "Log independent review of 167ad5e: ux-research changes, architect pass. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b176d78",
-    "at": "2026-12-20T07:11:01.564Z",
-    "run": "50594925931",
-    "note": "Close out the context budget: reviews and sparks P-324..P-326. Nothing to rate: docs/test/tooling only."
   }
 ]
