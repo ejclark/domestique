@@ -4,7 +4,8 @@
  * feature support (Bluetooth, speech, wake lock), the settings that shape
  * coaching (mode, FTP, max and threshold heart rate), and the intervals.icu
  * calls made since the page opened: path, status, time and field shapes
- * (names and types, never values).
+ * (names and types, never values), and why sheets, dialogs and voice lines
+ * went away (close-reasons.js: counts by surface x reason, the last few).
  *
  * Never in the blob: the API key, athlete id, names, e-mail or places. Paths
  * show the athlete as {id} and drop date queries; every string is passed
@@ -14,6 +15,10 @@
  * on page open; it returns the original promise and never changes a call.
  */
 import { shapeLines, redact } from './shape.js';
+import { closes as closeLog } from './close-reasons.js';
+
+/** Close records carried in the blob (the summary covers all kept). */
+const LAST_CLOSES = 20;
 
 const ICU = /^https:\/\/intervals\.icu\/api\/v1\/athlete\/[^/?]*/;
 const MAX_CALLS = 8;
@@ -69,9 +74,10 @@ const json = (storage, key) => {
 
 /**
  * The diagnostics blob. Pure apart from what it is handed.
- * @param {{nav: Navigator, win: object, storage: Storage, version: string, log: object[], now: number}} env
+ * @param {{nav: Navigator, win: object, storage: Storage, version: string, log: object[], now: number,
+ *   closes?: {summary: () => object, recent: () => object[]}}} env closes: a close log (close-reasons.js); none, null in the blob
  */
-export function diagnostics({ nav, win, storage, version, log, now }) {
+export function diagnostics({ nav, win, storage, version, log, now, closes = null }) {
   const coach = json(storage, 'ride-coach:coach') ?? {};
   const last = json(storage, 'ride-coach:icu-last')?.read ?? null;
   const has = (b) => !!b;
@@ -113,6 +119,7 @@ export function diagnostics({ nav, win, storage, version, log, now }) {
       },
       calls: log.slice(),
     },
+    closes: closes && { summary: closes.summary(), last: closes.recent().slice(-LAST_CLOSES) },
   };
   return redact(blob);
 }
@@ -124,7 +131,7 @@ function setup() {
   const box = document.getElementById('diag-text');
   if (!btn || !box) return;
   btn.addEventListener('click', async () => {
-    const text = JSON.stringify(diagnostics({ nav: navigator, win: window, storage: localStorage, version: document.getElementById('version')?.textContent ?? 'dev', log: calls, now: Date.now() }), null, 1);
+    const text = JSON.stringify(diagnostics({ nav: navigator, win: window, storage: localStorage, version: document.getElementById('version')?.textContent ?? 'dev', log: calls, now: Date.now(), closes: closeLog() }), null, 1);
     box.value = text;
     const kb = `${(text.length / 1024).toFixed(1)} KB`;
     try {

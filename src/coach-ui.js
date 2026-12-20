@@ -10,6 +10,7 @@ import { stampAnchor } from './baseline.js';
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 import { holdRepeat } from './hold-repeat.js';
+import { tracker } from './close-reasons.js';
 
 const KEY = 'ride-coach:coach';
 /** Starting guesses until the rider enters their own. */
@@ -200,23 +201,43 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
   return gauge;
 }
 
-/** Open and close the Adjust panel, and wire its choices. */
-function wireAdjustPanel(coach, onChange, gauge) {
-  const sheet = $('adjust');
+/**
+ * Open and close the Adjust sheet: the effort bar opens it, Done or a tap
+ * on the backdrop closes it (slides out, hidden after 280 ms). Each close
+ * records why (close-reasons.js: close-button or backdrop); recording only.
+ * @param {{sheet: HTMLElement, opener: EventTarget, done: EventTarget, backdrop: EventTarget}} els
+ * @param {{onOpen?: () => void, track?: ReturnType<typeof tracker>, frame?: (fn: () => void) => void, later?: (fn: () => void, ms: number) => void}} [o]
+ */
+export function wireAdjustSheet({ sheet, opener, done, backdrop }, {
+  onOpen = () => {},
+  track = tracker('adjust'),
+  frame = (fn) => requestAnimationFrame(fn),
+  later = (fn, ms) => setTimeout(fn, ms),
+} = {}) {
   const open = () => {
     sheet.hidden = false;
-    requestAnimationFrame(() => {
+    frame(() => {
       sheet.dataset.open = 'true';
-      gauge.teach(); // show the band can be dragged, until it has been
+      onOpen();
     });
+    track.open();
   };
-  const close = () => {
+  const close = (reason) => {
     sheet.dataset.open = 'false';
-    setTimeout(() => (sheet.hidden = true), 280);
+    later(() => (sheet.hidden = true), 280);
+    track.close(reason);
   };
-  $('effort-open').addEventListener('click', open);
-  $('adjust-done').addEventListener('click', close);
-  $('adjust-backdrop').addEventListener('click', close);
+  opener.addEventListener('click', open);
+  done.addEventListener('click', () => close('close-button'));
+  backdrop.addEventListener('click', () => close('backdrop'));
+}
+
+/** Open and close the Adjust panel, and wire its choices. */
+function wireAdjustPanel(coach, onChange, gauge) {
+  wireAdjustSheet(
+    { sheet: $('adjust'), opener: $('effort-open'), done: $('adjust-done'), backdrop: $('adjust-backdrop') },
+    { onOpen: () => gauge.teach() }, // show the band can be dragged, until it has been
+  );
   for (const mode of ['hr', 'power']) {
     $(`adj-${mode}`).addEventListener('click', () => {
       coach.setBand(mode, ...coach.bands[mode]);

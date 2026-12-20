@@ -15,6 +15,8 @@
  * (test/acceptance/s2.test.js); setupFeedback wires the sheet.
  */
 
+import { watchDialog } from './close-reasons.js';
+
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = 'ride-coach:feedback';
 
@@ -129,6 +131,7 @@ function setupFeedback() {
   const form = dialog.querySelector('.fb-form');
   const out = dialog.querySelector('.fb-out');
   const json = dialog.querySelector('.fb-json');
+  const watch = watchDialog(dialog, 'feedback'); // why it closed (close-reasons.js); recording only
 
   const offer = document.createElement('button');
   offer.id = 'feedback-open';
@@ -144,11 +147,15 @@ function setupFeedback() {
     form.hidden = false;
     out.hidden = true;
     dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
+    watch.opened();
   };
   offer.addEventListener('click', open);
   form.addEventListener('submit', (e) => {
     const why = e.submitter?.value;
-    if (why !== 'save') return; // "Back to the summary" closes the dialog (method="dialog"), marks kept
+    if (why !== 'save') {
+      watch.because('close-button'); // "Back to the summary" closes the dialog (method="dialog"), marks kept
+      return;
+    }
     e.preventDefault();
     const rec = feedbackRecord({ ...readForm(form), date: today(), commit: $('version')?.textContent?.trim() || 'unknown' });
     saveFeedback(localStorage, rec);
@@ -168,7 +175,10 @@ function setupFeedback() {
   const share = dialog.querySelector('.fb-share');
   if (!navigator.share) share.hidden = true;
   share.addEventListener('click', () => navigator.share?.({ title: 'Domestique feedback', text: json.value }).catch(() => {}));
-  dialog.querySelector('.fb-close').addEventListener('click', () => dialog.close?.() ?? dialog.removeAttribute('open'));
+  dialog.querySelector('.fb-close').addEventListener('click', () => {
+    watch.because('close-button');
+    return dialog.close?.() ?? dialog.removeAttribute('open');
+  });
 
   // only a show ride's summary offers it; a real ride's summary stays as it was
   new MutationObserver(() => {

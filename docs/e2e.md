@@ -70,7 +70,9 @@ Settings, under the intervals.icu block. Copies JSON: build, user agent,
 screen, Bluetooth/speech/wake-lock support, mode, FTP, max and threshold
 heart rate, cue interval, mock scenario, whether a key is saved, the last
 read (presence and counts, no values) and each intervals.icu call since the
-page opened (path with `{id}`, status, ms, field shapes). Every string is
+page opened (path with `{id}`, status, ms, field shapes), and why sheets,
+dialogs and voice lines went away (`closes`: counts by surface x reason and
+the newest 20 records; vocabulary in `docs/evals.md`). Every string is
 redacted for key, athlete-id and e-mail patterns (`src/shape.js`). Ask the
 owner to paste it instead of sending screenshots.
 

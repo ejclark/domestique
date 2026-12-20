@@ -40,3 +40,12 @@ noise and history, so the way to judge them is to sample those widely.
   (`docs/evals.md`). The first V-2 run had a grader bug, caught that way.
 - Not in CI yet: a slip can land and be caught a lap later. A fast subset in
   CI is a spark.
+
+## Addendum (2026-12-20): close reasons
+Sheets, dialogs and voice lines record why they went away
+(`src/close-reasons.js`, a fixed vocabulary; mechanic from Base UI and Radix
+open-change events). Suite `closes` asserts it through a fake DOM and a
+seeded speaker (C-1..C-5, `docs/evals.md`); known gaps (Adjust has no
+Escape, returns no focus) are capability cases at 0%, not fixes. The log is
+recording only, stays on the phone (last 200) and reaches agents through
+Copy diagnostics, with no text or rider numbers (ADR 0003).

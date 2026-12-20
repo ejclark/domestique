@@ -7,6 +7,7 @@
  */
 
 import { speechMs } from './director.js';
+import { record } from './close-reasons.js';
 
 let audio = null;
 
@@ -79,7 +80,12 @@ const OWN_CUT = new Set(['interrupted', 'canceled']);
  * where there is no speech at all.
  * @param {{synth?: object|null, Utterance?: Function, report?: (type: string, detail?: object) => void,
  *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
- *   setTimer?: Function, clearTimer?: Function}} [o]
+ *   setTimer?: Function, clearTimer?: Function,
+ *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void}} [o]
+ * Every line said leaves exactly once through onGone, with why (close-reasons.js
+ * REASONS: finished, replaced, stale, skipped, timeout, error, cleared) and the
+ * time it was asked for; `what` is 'voice.p' + its priority, never its text.
+ * Recording only: onGone can't change what is spoken or when.
  */
 export function createSpeaker({
   synth = globalThis.speechSynthesis ?? null,
@@ -89,7 +95,18 @@ export function createSpeaker({
   now = () => Date.now(),
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (h) => clearTimeout(h),
+  onGone = record,
 } = {}) {
+  /** A line left the voice: note why, once, and never let the note break the voice. */
+  const gone = (line, reason) => {
+    if (!line || line.gone) return;
+    line.gone = true;
+    try {
+      onGone(`voice.p${line.p}`, reason, line.at, now());
+    } catch {
+      /* a bad note must not stop the coach */
+    }
+  };
   let current = null; // { text, p, u, started }
   let waiting = []; // { text, p, at }
   let stall = null;
@@ -104,16 +121,16 @@ export function createSpeaker({
   function next() {
     current = null;
     const t = now();
-    waiting = waiting.filter((w) => t - w.at <= WAIT_MS[w.p]);
+    waiting = waiting.filter((w) => t - w.at <= WAIT_MS[w.p] || gone(w, 'stale')); // gone() is falsy: a stale line leaves, noted
     waiting.sort((a, b) => b.p - a.p || a.at - b.at);
     const w = waiting.shift();
-    if (w) start(w.text, w.p);
+    if (w) start(w.text, w.p, w.at);
   }
 
-  function start(text, p) {
+  function start(text, p, at = now()) {
     const u = new Utterance(text);
     u.rate = 1.05;
-    const line = { text, p, u, started: false };
+    const line = { text, p, u, started: false, at };
     current = line;
     const mine = () => current === line;
     u.onstart = () => {
@@ -126,7 +143,10 @@ export function createSpeaker({
     };
     u.onend = () => {
       report('speech-end');
-      if (mine()) next();
+      if (mine()) {
+        gone(line, 'finished');
+        next();
+      }
     };
     u.onerror = (e) => {
       const error = e?.error;
@@ -136,6 +156,7 @@ export function createSpeaker({
       if (stall) clearTimer(stall);
       stall = null;
       setHealth('failed', { error });
+      gone(line, 'error');
       next();
     };
     if (stall) clearTimer(stall);
@@ -143,6 +164,8 @@ export function createSpeaker({
       stall = null;
       if (!mine() || line.started) return;
       setHealth('failed', { error: 'never-started' });
+      gone(line, 'timeout');
+      for (const w of waiting) gone(w, 'cleared');
       waiting = []; // the voice isn't playing; don't pile lines up behind it
       current = null;
       synth.cancel();
@@ -166,25 +189,31 @@ export function createSpeaker({
       }
       if (current && overdue(current, now())) {
         report('speech-overdue', { text: current.text });
+        gone(current, 'timeout');
         current = null;
         synth.cancel();
       }
       if (!current) return start(text, p);
       if (p > current.p) {
         // a higher line cuts in: the lower one gives way, and so do lines waiting behind it (never above it)
+        for (const w of waiting) gone(w, 'replaced');
         waiting = [];
         const cut = current;
-        current = { text, p, u: null, started: false }; // holds the slot through the gap
+        gone(cut, 'replaced');
+        current = { text, p, u: null, started: false, at: now() }; // holds the slot through the gap
         const slot = current;
         synth.cancel();
         report('speech-cut', { text: cut.text });
         setTimer(() => {
-          if (current === slot) start(text, p);
+          if (current === slot) start(text, p, slot.at);
         }, AFTER_CANCEL_MS);
         return;
       }
       if (WAIT_MS[p] > 0) waiting.push({ text, p, at: now() });
-      else report('speech-skipped', { text });
+      else {
+        report('speech-skipped', { text });
+        gone({ p, at: now() }, 'skipped');
+      }
     },
 
     /**
@@ -194,6 +223,8 @@ export function createSpeaker({
      */
     retry(text) {
       if (!synth || !Utterance) return setHealth('unsupported');
+      for (const w of waiting) gone(w, 'cleared');
+      gone(current, 'cleared');
       waiting = [];
       current = null;
       if (synth.speaking || synth.pending) synth.cancel();
