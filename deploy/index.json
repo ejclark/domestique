@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ca1fe78",
+    "at": "2026-12-20T18:51:47.099Z",
+    "run": "50665582493",
+    "note": "Say most time at all-day pace when the ride was harder (P-315). Look at screens: summary."
+  },
+  {
     "sha": "f6f8ded",
     "at": "2026-12-20T18:45:35.076Z",
     "run": "50664986954",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:48:50.551Z",
     "run": "50598276032",
     "note": "Tighten Rules index wording to keep builders under the start budget. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "117a04c",
-    "at": "2026-12-20T07:46:23.961Z",
-    "run": "50598053380",
-    "note": "Close out panel riders: reviews walked and three sparks. Nothing to rate: docs/test/tooling only."
   }
 ]
