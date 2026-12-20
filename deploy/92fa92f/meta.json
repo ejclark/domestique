@@ -1,0 +1,22 @@
+{
+  "before": "f1f861f5cabb334912f39e6809f8053e9e9d6338",
+  "after": "92fa92f0f313ea4471f7d7c825ce965d2852e827",
+  "paths": 2,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}

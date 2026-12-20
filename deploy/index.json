@@ -1,5 +1,11 @@
 [
   {
+    "sha": "92fa92f",
+    "at": "2026-12-20T02:20:45.942Z",
+    "run": "50569765661",
+    "note": "Mark F-67 fixed, log its reviews and the next script to write. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "f1f861f",
     "at": "2026-12-20T02:19:49.747Z",
     "run": "50569689516",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:28:49.119Z",
     "run": "50564960129",
     "note": "Add a Health grid scoring every part per variant and state; Record why sheets, dialogs and voice lines go away; Add the repair pass and run-it-and-look layers to the pattern. Look at screens: start, settings."
-  },
-  {
-    "sha": "129220b",
-    "at": "2026-12-20T01:27:13.225Z",
-    "run": "50564859508",
-    "note": "Legs r7: cradle and pick-up steps, hip thrust in order, leg curl roller. Nothing to rate: no screen or spoken line differs."
   }
 ]
