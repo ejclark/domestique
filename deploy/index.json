@@ -1,5 +1,11 @@
 [
   {
+    "sha": "85bb3b6",
+    "at": "2026-12-20T02:24:56.850Z",
+    "run": "50570150036",
+    "note": "Questions for the owner go first, with tappable answers; keep smoke. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "4642641",
     "at": "2026-12-20T02:24:12.966Z",
     "run": "50570067831",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:36:10.253Z",
     "run": "50565665164",
     "note": "Pass the workout step to the watch line's near-max call again; Gate every push on a fast slice of the voice evals. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "27658da",
-    "at": "2026-12-20T01:35:00.191Z",
-    "run": "50565585268",
-    "note": "Legs r7 audit: cradle step on goblet and RFE, EZ hip thrust in order; Log two sparks from the legs r7 round. Nothing to rate: no screen or spoken line differs."
   }
 ]
