@@ -16,7 +16,7 @@
  * which only shows from above.
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
-import { overShoulder, flareFromAbove, kneesUp, mini, benchSeat, feetUp, inFront } from '../figure-presses.js';
+import { overShoulder, flareFromAbove, kneesUp, kneeDrive, mini, benchSeat, feetUp, inFront } from '../figure-presses.js';
 
 const BENCH = { x0: 34, x1: 176, y: 140, incline: 30, hinge: 92, seat: 10 };
 const SEAT = { x0: 34, x1: 92, y: 140 };
@@ -30,19 +30,24 @@ const pair = (j) => ({
 const top = overShoulder(reclined([0, 0]));
 const start = reclined(top, add(top, [4, 0]));
 const bottom = reclined([100, 88]);
-// sitting up on the seat, dumbbells standing on the thighs
+// Get in 1: sitting back, hips against the 30° pad and leaning on it (not upright on the seat edge),
+// the dumbbells standing on end on the thighs, hands on them
 const seated = {
-  face: -1, hip: [84, 127], lean: 12, head: 0,
+  face: -1, hip: [86, 127], lean: 38, upper: 44, head: -8,
   legs: FEET,
-  arms: { near: arm([56, 110], 1), far: arm([61, 106], 1) },
+  arms: { near: arm([66, 106], 1), far: arm([71, 103], 1) },
 };
 const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) });
-// lying back on the pad with them: thighs pulled up (knee above the hip), the dumbbells standing on the front
-// of the thighs, elbows by the ribs; drawn in front (inFront) so the thigh and forearm don't hide them.
-// The way out is the same picture run backwards.
+// Get in 2: lying back on the pad, the right (near) knee kicked up under its dumbbell, which rides up to the
+// chest; the left one is already there (kicked first is fine too: one knee, then the other)
+const kick = kneeDrive(reclined([0, 0]), [96, 92], { ankle: [40, 104], foot: 160, far: [5, -2] });
+// Get in 3: both at the chest, feet flat: press up to straight arms (the Start pose, drawn as a ghost)
+const atChest = bottom;
+// the way out: lying back on the pad with them: thighs pulled up (knee above the hip), the dumbbells standing
+// on the front of the thighs, elbows by the ribs; drawn in front (inFront) so the thigh and forearm don't hide them.
 const lieBack = kneesUp(reclined([0, 0]), [100, 98], { ankle: [50, 112], foot: 150, bend: -1 });
-// both panels top left: on the right the head is (lying back, it sits high on the incline)
-const panel = (n, say) => mini(seated, { box: { x: 4, y: 34, w: 64, h: 60 }, k: 0.38, from: [84, 127], to: [38, 80], kit: () => benchSeat(BENCH), hold: upright, n, say });
+// the Finish card's panel, top left: on the right the head is (lying back, it sits high on the incline)
+const panel = (n, say) => mini(seated, { box: { x: 4, y: 34, w: 64, h: 60 }, k: 0.36, from: [86, 127], to: [32, 82], kit: () => benchSeat(BENCH), hold: upright, n, say });
 
 export default {
   id: 'incline-press',
@@ -50,27 +55,37 @@ export default {
   short: 'Incline press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Shake-test each dial: plates must not move. Lie back, knees up.',
+  setup: 'Back pad 2nd notch up from flat (30°), seat one notch up (10°). Shake-test each dial: plates must not move. Then put them by the bench.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',
-  finish: 'Lower them to your chest, hold them tight, knees up, rock up to sitting; they land on your thighs. Never drop them out to the sides.',
+  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Never drop them out to the sides: it breaks the dials.',
   tooHeavy: 'elbows flare or they wobble: 2.5 lb lighter (back in its cradle, turn the dial).',
   mistake: { fault: 'Elbows flare to a T', fix: 'elbows about 45° from your sides', parts: ['elbow'] },
-  supports: [SEAT, ...feetUp(lieBack)],
+  supports: [SEAT, ...feetUp(lieBack, kick)],
   sources: [],
   kit: () => benchSeat(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
   cards: {
     setup: {
-      // the way in is the scariest step with no spotter (fix list r4, r5): two full-size steps (Get in 1, Get in 2),
-      // once a small panel inside the big picture, which blind riders found too small to call safe (round 8)
+      // the way in is the scariest step with no spotter (fix list r4, r5, r7): three full-size steps. Round 10's
+      // riders couldn't see how the dumbbells got from the thighs to straight arms, so the knee kick gets its own
+      // card, and Get in 1 sits back against the pad (an upright sit on the seat edge read as the wrong place).
       title: 'Get in',
-      pose: lieBack,
+      pose: atChest,
+      ghost: 'start',
+      hold: (j) => pair(j),
       frames: [
         // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
-        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit, dumbbells on thighs' },
-        { pose: lieBack, say: 'Lie back, knees up', extra: (j) => inFront(j, { nudge: [3, 1] }),
-          cues: [{ word: 'Lie back,\nknees up', part: 'knee', at: [112, 44] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }] },
+        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit back against the pad, dumbbells on your thighs',
+          cues: [{ word: 'Hips back\nto the pad', part: 'hips', at: [124, 156] }, { word: 'Dumbbells\non thighs', part: 'hands', at: [6, 50] }] },
+        { pose: kick, say: 'Lie back. Kick the right knee up, then the left',
+          hold: (j) => ({ near: [], far: dumbbell(j.far.wrist, { deg: -28, scale: 0.8, faint: true }) }),
+          extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }),
+          cues: [{ word: 'Knee kicks it\nto chest', part: 'knee', at: [4, 46] }, { word: 'Then the\nleft knee', part: 'knee', side: 'far', at: [74, 156] }],
+          arrows: [{ a: [64, 128], b: [70, 104], bow: -3, label: '', at: [0, 0] }] },
+        { pose: atChest, say: 'Press up to straight arms',
+          cues: [{ word: 'Feet flat', part: 'foot', at: [6, 150] }, { word: 'Back on\nthe pad', part: 'back', at: [128, 150] }],
+          arrows: [{ a: [170, 104], b: [170, 58], label: '', at: [0, 0] }] },
       ],
     },
     start: {

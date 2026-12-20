@@ -136,25 +136,31 @@ test('every press ends with straight arms over the shoulder joints, and has a Fi
 test('round 4: bench and incline get in and out on full-size cards, bench settings in words, their own too-heavy sign', () => {
   for (const id of ['db-bench', 'incline-press']) {
     const m = MOVES[id];
-    // round 8: each step of the way in is its own full-size card (a small panel was too small to call safe)
-    assert.deepEqual(setupCards(m), ['setup-1', 'setup'], `${id}: two full-size steps`);
-    assert.deepEqual(['setup-1', 'setup'].map((c) => title(m, c)), ['Get in 1', 'Get in 2']);
-    const j = joints(m.cards.setup.pose);
-    assert.ok(j.near.knee[1] < j.hip[1] - 25 && j.far.knee[1] < j.hip[1] - 25, `${id}: lying back, both knees up under the dumbbells`);
-    assert.equal(poseOf(m, 'setup'), m.cards.setup.pose, `${id}: Get in 2 is the knees-up picture`);
+    // round 8: each step of the way in is its own full-size card; fix list r7: sit, kick each knee (dumbbells to
+    // the chest), press up to straight arms
+    assert.deepEqual(setupCards(m), ['setup-1', 'setup-2', 'setup'], `${id}: three full-size steps`);
+    assert.deepEqual(['setup-1', 'setup-2', 'setup'].map((c) => title(m, c)), ['Get in 1', 'Get in 2', 'Get in 3']);
+    const k = jointsOf(m, 'setup-2');
+    assert.ok(k.near.knee[1] < k.hip[1] - 25 && k.far.knee[1] > k.hip[1] - 5, `${id}: Get in 2, one knee kicked up, the other foot down`);
+    assert.ok(dist(k.near.wrist, jointsOf(m, 'bottom').near.wrist) < 12, `${id}: Get in 2, the kicked dumbbell is up at the chest`);
+    assert.equal(poseOf(m, 'setup'), m.cards.bottom.pose, `${id}: Get in 3 presses up from the chest`);
+    assert.equal(cardOf(m, 'setup').ghost, 'start', `${id}: Get in 3 shows straight arms as a ghost`);
+    assert.match(cardOf(m, 'setup-2').say, /^Lie back\. Kick the right knee up, then the left/);
     const sit = jointsOf(m, 'setup-1');
-    assert.ok(Math.abs(sit.shoulder[0] - sit.hip[0]) < 20 && sit.hip[1] < FLOOR - 30, `${id}: Get in 1 sits upright on the bench`);
+    assert.ok(sit.hip[1] < FLOOR - 30, `${id}: Get in 1 sits on the bench`);
     const s1 = scene(m, 'setup-1');
     assert.ok(s1.findLastIndex((p) => p.k === 'poly' && p.stroke === 'kit') > s1.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), `${id}: Get in 1 draws the dumbbell on the thigh over the body`);
     const f = joints(m.cards.finish.pose);
     assert.ok(f.near.knee[1] < f.hip[1] - 25 && Math.abs(f.near.wrist[1] - f.shoulder[1]) < 30, `${id}: way out, dumbbells at the chest, knees up`);
-    assert.equal(m.cards.finish.pose, m.cards.setup.pose, `${id}: the way out is the way in run backwards (same picture)`);
+    const fj = joints(m.cards.finish.pose);
+    assert.ok(fj.near.knee[1] < fj.hip[1] - 25 && fj.far.knee[1] < fj.hip[1] - 25, `${id}: the way out, both knees up under the dumbbells`);
     const fin = scene(m, 'finish');
     assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up') && fin.some((p) => p.k === 'text' && p.s === '2'), `${id}: the Finish card draws step 2, sitting up`);
     assert.ok(!fin.some((p) => p.c === 'lime'), `${id}: no lime on the way out`);
     const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
     assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
-    assert.doesNotMatch(m.setup, /or 45°|one knee at a time/, `${id}: one default, the knees push both`);
+    assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
+    assert.match(m.finish, /Never drop them out to the sides: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
     assert.match(m.cards.start.say, /elbows about 45° from your sides/);
     assert.equal(m.cards.bottom.inset.label, '✓ elbows 45°', `${id}: the inset says which arms are right`);
     assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
@@ -162,15 +168,20 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
     assert.match(m.finish, /hold them tight, knees up, rock up to sitting/, `${id}: how to roll up holding two dumbbells (r5)`);
     // r5: the dumbbell on the knee is drawn in front (not hidden behind the thigh or forearm), halo and all
-    for (const c of ['setup', 'finish']) {
+    for (const c of ['setup-2', 'finish']) {
       const P = scene(m, c);
       const halo = P.findIndex((p) => p.k === 'poly' && p.stroke === 'bg');
       assert.ok(halo > P.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), `${id} ${c}: the dumbbell on the knees is drawn over the body`);
-      const w = joints(m.cards[c].pose).near;
-      assert.ok(w.wrist[0] > w.knee[0] && w.wrist[1] > w.knee[1], `${id} ${c}: hands on the dumbbells just past and below the knees, on the thighs`);
+      const w = jointsOf(m, c).near;
+      assert.ok(w.wrist[0] > w.knee[0], `${id} ${c}: hands on the dumbbells past the knee, toward the chest`);
     }
   }
   assert.match(MOVES['db-bench'].setup, /^Back pad and seat flat\./);
+  // r7: Get in 1 on the incline sits back against the 30° pad, leaning on it, not upright on the seat edge
+  const sit = jointsOf(MOVES['incline-press'], 'setup-1');
+  const lean = (Math.atan2(sit.shoulder[0] - sit.hip[0], sit.hip[1] - sit.shoulder[1]) * 180) / Math.PI;
+  assert.ok(lean > 30 && lean < 60, `incline Get in 1 leans back on the pad (${lean.toFixed(0)}°)`);
+  assert.ok(sit.hip[0] > 84, 'incline Get in 1: hips back by the hinge');
   const pad = MOVES['incline-press'].kit().find((p) => p.k === 'cap');
   assert.ok(Math.abs((Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI - 30) < 3, 'the back pad is drawn at about 30°');
   assert.match(MOVES['incline-press'].setup, /^Back pad 2nd notch up from flat \(30°\), seat one notch up \(10°\)/, 'bench settings as notches: 15° is the 1st (r6)');
@@ -180,22 +191,29 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
 
 test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Shake-test each dial: plates must not move\. Kick each one up\.$/);
+  assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Shake-test each dial: plates must not move\. Then set them by the seat\.$/);
   assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
-  // r5: the kick is one full-size picture: the near knee up, its dumbbell standing on it, drawn over the body
-  assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2'], 'round 8: sitting, then the kick, each full size');
-  const k = joints(m.cards.setup.pose);
-  assert.ok(k.near.knee[1] < k.hip[1] - 20 && k.far.knee[1] > k.hip[1] - 5, 'one knee up, the other foot down');
+  // r7: three full-size steps, and BOTH dumbbells come up: the right knee kicks one, then the left knee the other
+  assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2', 'Get in 3']);
+  assert.ok(!m.scale, 'no shrink: the kick is drawn big');
+  const k = jointsOf(m, 'setup-2');
+  assert.ok(k.near.knee[1] < k.hip[1] - 30 && k.far.knee[1] > k.hip[1] - 5, 'Get in 2: the right knee high, the left foot down');
   assert.ok(k.near.wrist[1] < k.near.knee[1] && Math.abs(k.near.wrist[0] - k.near.knee[0]) < 10, 'the hand on the dumbbell standing on that knee');
-  const set = scene(m, 'setup');
-  assert.ok(set.findIndex((p) => p.k === 'poly' && p.stroke === 'bg') > set.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), 'the kicked dumbbell is drawn over the thigh');
+  const k2 = jointsOf(m, 'setup');
+  assert.ok(k2.far.knee[1] < k2.hip[1] - 20 && k2.near.knee[1] > k2.hip[1] - 5, 'Get in 3: the left knee up, the right foot down');
+  assert.ok(dist(k2.near.wrist, J('seated-ohp', 'start').near.wrist) < 3, 'Get in 3: the right one already at its shoulder');
+  assert.match(cardOf(m, 'setup-2').say, /right knee/);
+  assert.match(cardOf(m, 'setup').say, /left knee/);
+  for (const c of ['setup-2', 'setup']) {
+    const set = scene(m, c);
+    assert.ok(set.findIndex((p) => p.k === 'poly' && p.stroke === 'bg') > set.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), `${c}: the kicked dumbbell is drawn over the thigh`);
+  }
   const s1 = scene(m, 'setup-1');
   assert.ok(s1.findLastIndex((p) => p.k === 'poly' && p.stroke === 'kit') > s1.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), 'Get in 1: the near dumbbell on its thigh drawn over the body');
   assert.ok(m.cards.top.cues.some((q) => /forehead/.test(q.word)) && !m.cards.top.cues.some((q) => /neutral/.test(q.word)), 'the head moves once past the forehead, on the Top card only');
-  assert.match(m.up, /pass your forehead, move your head forward a little/);
+  assert.match(m.up, /Once they pass your forehead, move your head slightly forward between your arms\./);
   assert.doesNotMatch(m.setup, /75°/);
   assert.doesNotMatch(m.up, /biceps by your ears/);
-  assert.match(m.up, /move your head forward a little/);
   assert.doesNotMatch(m.up, /slightly through/, 'plain words, not gym slang');
   const t = J('seated-ohp', 'top');
   assert.ok(t.head[0] < t.near.elbow[0] - 3, 'the head shows in front of the arm at the top');

@@ -18,9 +18,10 @@ const samePt = (p, q, e = 1e-6) => near(p[0], q[0], e) && near(p[1], q[1], e);
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
 test('the lifts riders named get a way-in loop: steps then Start (presses, hip thrust, leg curl, triceps)', () => {
-  assert.deepEqual(wayIn(MOVES['db-bench']), ['setup-1', 'setup', 'start']);
-  assert.deepEqual(wayIn(MOVES['incline-press']), ['setup-1', 'setup', 'start']);
-  assert.deepEqual(wayIn(MOVES['seated-ohp']), ['setup-1', 'setup', 'start']);
+  // fix list r7: sit, kick each knee up (dumbbells to the chest), press up
+  assert.deepEqual(wayIn(MOVES['db-bench']), ['setup-1', 'setup-2', 'setup', 'start']);
+  assert.deepEqual(wayIn(MOVES['incline-press']), ['setup-1', 'setup-2', 'setup', 'start']);
+  assert.deepEqual(wayIn(MOVES['seated-ohp']), ['setup-1', 'setup-2', 'setup', 'start']);
   // the last step's pose is Start's: no still second in the loop
   assert.deepEqual(wayIn(MOVES['db-hip-thrust']), ['setup-1', 'start']);
   assert.deepEqual(wayIn(MOVES['leg-curl']), ['setup-1', 'start']);

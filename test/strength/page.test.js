@@ -189,7 +189,9 @@ test('the way in plays on tap: Set up steps and Finish are buttons; reduced moti
   try {
     const n = card('setup-1');
     n.click();
-    assert.equal(n.dataset.shown, 'setup', 'reduced motion: the next still, no loop');
+    assert.equal(n.dataset.shown, 'setup-2', 'reduced motion: the next still, no loop');
+    n.click();
+    assert.equal(n.dataset.shown, 'setup');
     assert.match(n.innerHTML, /Tap: next step/);
     n.click();
     assert.equal(n.dataset.shown, 'start');
