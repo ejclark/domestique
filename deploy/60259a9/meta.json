@@ -1,22 +1,28 @@
 {
-  "before": "4dcb8b06c0085189c6c1dbc4145a6f82859b5935",
-  "after": "cf2172e384fbdd67ce283932195686b5a1bdc483",
-  "paths": 4,
+  "before": "241d48e0520b11e3f9eda5707e3338778ddcb7b8",
+  "after": "60259a93ab25144f8162b5821afdfab247c883b1",
+  "paths": 14,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/findings.jsonl",
-      "test/strength/moves-legs.test.js"
+      "docs/strength-moves.md",
+      "test/acceptance/strength.test.js",
+      "test/strength/engine.test.js",
+      "test/strength/moves-arms.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-pulls.test.js",
+      "test/strength/page.test.js",
+      "test/strength/technique.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 22927,
-    "total": 23091
+    "screens": 21509,
+    "total": 21596
   },
   "skipped": [],
   "screens": [
@@ -50,16 +56,11 @@
     {
       "screen": "stopped",
       "theme": "day",
-      "kept": true,
-      "changed": 599,
-      "strong": 317,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 891,
-        "y0": 1315,
-        "x1": 926,
-        "y1": 1343
-      }
+      "box": null
     },
     {
       "screen": "summary",
@@ -82,16 +83,11 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 12004,
-      "strong": 9994,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 711,
-        "y0": 650,
-        "x1": 912,
-        "y1": 921
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -105,16 +101,11 @@
     {
       "screen": "demo-effort",
       "theme": "day",
-      "kept": true,
-      "changed": 363421,
-      "strong": 191404,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 31,
-        "y0": 86,
-        "x1": 1049,
-        "y1": 2003
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
@@ -126,9 +117,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "stopped-day:changed",
-    "strength-day:changed",
-    "demo-effort-day:changed"
-  ]
+  "kept": []
 }

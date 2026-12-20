@@ -1,5 +1,11 @@
 [
   {
+    "sha": "60259a9",
+    "at": "2026-12-20T00:16:37.017Z",
+    "run": "50558266325",
+    "note": "Draw each set-up step as its own full-size card. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "241d48e",
     "at": "2026-12-20T00:14:32.053Z",
     "run": "50558132207",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:24:47.219Z",
     "run": "50553373927",
     "note": "Spell out the stuck-rep way out for presses. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "cf2172e",
-    "at": "2026-12-19T23:23:17.828Z",
-    "run": "50553259394",
-    "note": "Name the working side on split squat and lunge; tilt the front shin; Log three legs r5 sparks (P-222..P-224). Look at screens: stopped, strength, demo-effort."
   }
 ]
