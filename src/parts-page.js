@@ -12,6 +12,7 @@
  *   ?bare                                pieces only, no intro (pictures)
  *   ?variants=bar,arc                    only those variant columns
  *   ?colours                             only the Colour jobs section
+ *   ?health                              only the Health section (src/part-health.js)
  *
  * galleryHtml is pure (test/parts/page.test.js); the rest wires the DOM.
  */
@@ -23,6 +24,7 @@ import { load, save, withPick, encode, decodeAll, loadViews, saveViews } from '.
 import { tokenTable } from './tokens.js';
 import { colourJobsHtml } from './part-colours.js';
 import { usesAll, usedIn } from './part-tree.js';
+import { healthAll, healthHtml } from './part-health.js';
 
 let tree;
 /**
@@ -62,7 +64,7 @@ const LINES = { ride: 'Ride', recovery: 'Recovery', strength: 'Strength', fuel: 
 export function readOptions(search) {
   const q = new URLSearchParams(search);
   const list = (k) => (q.get(k) ? q.get(k).split(',').map((s) => s.trim()).filter(Boolean) : null);
-  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare'), variants: list('variants'), colours: q.has('colours') };
+  return { only: list('only'), level: q.get('level'), states: list('states'), picks: q.get('picks'), bare: q.has('bare'), variants: list('variants'), colours: q.has('colours'), health: q.has('health') };
 }
 
 /** The pieces to show, in level order. */
@@ -149,6 +151,22 @@ async function colours(opts) {
   }
 }
 
+/**
+ * Fill the Health section: every piece, variant and state checked from its
+ * drawing. It draws every cell again, so it runs in an idle callback after
+ * first paint (LESSONS: derived views render after first paint). Shown on the
+ * full gallery and alone with ?health; never in pictures (?bare).
+ */
+function health(opts) {
+  const el = document.getElementById('parts-health');
+  el.hidden = opts.bare || !(opts.health || (!opts.only && !opts.level && !opts.colours));
+  if (el.hidden) return;
+  (window.requestIdleCallback ?? setTimeout)(() => {
+    el.innerHTML = healthHtml(healthAll(CATALOG), MOCK_LABELS);
+    if (location.hash === '#health') el.scrollIntoView();
+  });
+}
+
 /** Fill the Built from / Used in rows once the page has painted. */
 function fillTrees() {
   composition();
@@ -164,10 +182,11 @@ function main() {
   let views = fromLink?.views.length ? fromLink.views : loadViews(localStorage, CATALOG);
   let draft = views[0] ?? cleanView({ name: 'My view', fill: CATALOG['template.view'].demo }, CATALOG);
   let previewState = 'on';
-  const showBuilder = !opts.only && !opts.level && !opts.colours;
+  const showBuilder = !opts.only && !opts.level && !opts.colours && !opts.health;
   const $ = (id) => document.getElementById(id);
   document.body.classList.toggle('gal-bare', opts.bare);
-  colours(opts);
+  if (!opts.health) colours(opts);
+  health(opts);
   const bar = () => {
     const n = Object.keys(picks).length;
     $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n}${views.length ? ` and ${views.length} view${views.length === 1 ? '' : 's'}` : ''})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
@@ -190,7 +209,7 @@ function main() {
     if (showBuilder) el.innerHTML = builderHtml(draft, picks, previewState, views);
   };
   const paint = () => {
-    if (opts.colours) return;
+    if (opts.colours || opts.health) return;
     const y = scrollY;
     const xs = [...document.querySelectorAll('.gal-cols')].map((el) => [el.closest('.gal-piece').id, el.scrollLeft]);
     $('gallery').innerHTML = galleryHtml(opts, picks);

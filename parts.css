@@ -195,3 +195,28 @@
 .cj-sample { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 30px; border-radius: 6px; background: var(--cj-bg); color: var(--cj-fg); border: 1px solid var(--rule); font: 700 15px var(--font-text); box-sizing: border-box; }
 .cj-sample-mark i { width: 22px; height: 10px; border-radius: 3px; background: var(--cj-fg); }
 .cj-known { display: block; color: var(--muted); font-size: 13px; }
+
+/* Health (src/part-health.js): one row per piece, one cell per variant and
+   state. Status by job, always with its word: lime ok, amber warn, red fail.
+   Each cell is a 44 px+ tap target that opens to every check's words. */
+.hl { border-top: 1px solid var(--rule); margin-top: 12px; }
+.hl-row { padding: 10px 0 4px; border-top: 1px solid var(--edge); }
+.hl-row h3 { margin: 0 0 6px; font: 700 16px var(--font-num); color: var(--strong); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.hl-row h3 a { color: var(--strong); padding: 6px 0; }
+.hl-tally { font: 500 13px var(--font-text); color: var(--muted); }
+.hl-cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.hl-cell { background: var(--panel-solid); border: 1px solid var(--edge); border-left: 4px solid var(--muted); border-radius: 8px; }
+.hl-cell summary { min-height: 44px; box-sizing: border-box; padding: 5px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1px; cursor: pointer; list-style: none; }
+.hl-cell summary::-webkit-details-marker { display: none; }
+.hl-where { font: 500 13px var(--font-text); color: var(--muted); }
+.hl-word { font: 700 14px var(--font-text); color: var(--text); overflow-wrap: anywhere; }
+.hl-cell[data-status="ok"] { border-left-color: var(--ok); }
+.hl-cell[data-status="ok"] .hl-word { color: var(--ok); }
+.hl-cell[data-status="warn"] { border-left-color: var(--warn); }
+.hl-cell[data-status="warn"] .hl-word { color: var(--warn); }
+.hl-cell[data-status="fail"] { border-left-color: var(--bad); }
+.hl-cell[data-status="fail"] .hl-word { color: var(--bad); }
+.hl-checks { list-style: none; margin: 0; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 3px; font: 500 13px var(--font-text); color: var(--text); }
+.hl-checks b { font: 600 12px var(--font-num); color: var(--muted); display: block; }
+.hl-checks li[data-ok="false"] { color: var(--strong); }
+.gal-bare .hl { display: none; }

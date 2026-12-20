@@ -30,6 +30,10 @@ status` for one kind); the gallery's Colour jobs section shows the same list
 `src/tokens.js`; the test (`test/parts/tokens.test.js`) refuses an undeclared
 one, and a pair under its need unless it is listed as `known` with a reason.
 
+## Health
+
+Every piece in every variant and mock state (atoms: each sample) is one cell, checked from its drawing alone (`src/part-health.js`): it draws without an error, shows something, its root names its part and variant (a gauge also its state), every state it shows is in words, it writes no colour value, and it reads only the data it declares. A cell is ok, warn (a naming slip) or fail, with the reason in words. The gallery's Health section shows the grid (`parts.html?health`, filled after first paint, hidden with `?bare`; tap a cell for each check); `npm run parts:health` prints one cell a line, `--json` the same rows, `--id <piece>` one piece, and exits 1 on any fail. Contrast is per colour token in Colour jobs; no piece declares a text size yet, so text fit isn't checked; the checks read HTML, so night and day give the same cells. Absorbed from shadcn/ui's registry health scores and pinned-state pages (the mechanic only).
+
 ## What a piece is built from
 
 `npm run parts:catalog -- --tree screen.ride` prints a piece and everything it draws, one piece a line; with no id, every page and template. Each catalogue record also has `uses` (in draw order) and `usedIn`. Found by drawing every variant in every mock state (`src/part-tree.js`), never declared, so it can't drift; the gallery shows the same as Built from / Used in links. A cluster that draws a gauge missing from its `slots` fails `test/parts/tree.test.js`. Atoms carry `data-part` too, so a drawn screen names every part down to the number.

@@ -14,7 +14,8 @@
     "parts:catalog": "node tools/parts/catalog.mjs",
     "parts:tokens": "node tools/parts/tokens.mjs",
     "parts:docs": "node tools/parts/docs.mjs",
-    "parts:registry": "node tools/parts/registry.mjs"
+    "parts:registry": "node tools/parts/registry.mjs",
+    "parts:health": "node tools/parts/health.mjs"
   },
   "engines": {
     "node": ">=20"

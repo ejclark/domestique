@@ -186,3 +186,6 @@ The first "Your gear" render ran two captions to six lines (the band holds five)
 
 ## An angle blended the long way (Dec 20, way-in loop)
 The first way-in frames for the close-grip press pushed the dim far foot through the floor: figure.js blend lerps a foot angle, and sitting (180°) to lying (0°) went through 90°, toes straight down. Every key card was fine; only the in-between frames showed it, and only in the PNGs. Rule: an angle interpolated between two keys turns the short way (half a turn: the side that stays clear of the floor), and a motion test checks every in-between frame against the floor and the hands, not just the keys.
+
+## A fixture with extra text hid its own edge (Dec 20, part health)
+The "one character is something" case drew a dash plus the words "no reading", so a planted `text.length > 1` still passed; the bug planter caught it. Rule: an edge fixture holds only what the edge is about (the dash alone), and the mutation tool runs on any new checker before it ships.
