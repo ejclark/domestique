@@ -13,7 +13,8 @@
     "loop": "node tools/loop/next.mjs",
     "parts:catalog": "node tools/parts/catalog.mjs",
     "parts:tokens": "node tools/parts/tokens.mjs",
-    "parts:docs": "node tools/parts/docs.mjs"
+    "parts:docs": "node tools/parts/docs.mjs",
+    "parts:registry": "node tools/parts/registry.mjs"
   },
   "engines": {
     "node": ">=20"

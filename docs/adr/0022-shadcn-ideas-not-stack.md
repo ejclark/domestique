@@ -19,7 +19,7 @@ led to: `docs/ai-engine.md`.
 - Don't adopt the stack. React, Tailwind and Radix each need a build and
   packages; its components are forms, menus and overlays, while ours are
   live metric displays tied to ride state, which it doesn't offer.
-- Adopt five of its ideas, natively:
+- Adopt six of its ideas, natively:
   1. Every design token has a declared job and its pairs (shadcn's
      surface / foreground convention): `src/tokens.js`, enforced by
      `test/parts/tokens.test.js`, `npm run parts:tokens`, gallery
@@ -32,6 +32,8 @@ led to: `docs/ai-engine.md`.
      llms.txt): `npm run parts:docs`, `docs/parts/<id>.md`, `llms.txt`.
   5. One project-context call agents run first (its `info --json`):
      `npm run info`, rules listed only with the check that enforces them.
+  6. Adopt its registry format directly, with credit (open schema, MIT):
+     `npm run parts:registry`, generated at deploy, never committed.
 - After the Dec 20 demo: accessibility as behavior (W3C APG keyboard and
   touch rules as Given/When/Then cases), one native `<dialog>` sheet, a
   states kit (empty, loading, stale, lost). Later on evidence: a shared

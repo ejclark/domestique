@@ -13,6 +13,10 @@ the shape is not. Fidelity: draft → standard (blind-tested) → bespoke.
 
 One piece at a time: `npm run parts:docs -- gauge.power` prints that piece's page (its question, variants and default, states, each key it reads with its meaning, Built from / Used in, colour tokens, how to draw it, which file defines it). The same pages sit in `docs/parts/<id>.md`, indexed one line each in `llms.txt` at the repo root; load only the page you need instead of the source. They are generated, never edited: after a catalogue or parts CSS change run `npm run parts:docs -- --write`, or `test/parts/docs.test.js` fails.
 
+## Registry (shadcn format)
+
+`npm run parts:registry` prints the parts and theme as a registry in shadcn/ui's open format (adopted directly, with credit: its registry schema, MIT), so its CLI, its MCP server or any agent that reads that format can list and install them. Two items: `domestique-theme` (theme.css and src/tokens.js; `cssVars` mirrors theme.css with day as `light`, night as `dark`) and `domestique-parts-core` (exactly the files `src/part-catalog.js` imports, plus parts.css, each with an explicit target so it installs into any project). Gauges are specs in one file, so there is no item per gauge. Items inline every file's content, so `r/` is generated, never committed (it is in `.gitignore`): `npm run parts:registry -- --write` (or `--out <dir>`) writes `r/registry.json` and `r/<name>.json`, `--check` says whether a folder is in step. `test/parts/registry.test.js` checks it in memory, including installing the parts into an empty folder and drawing a gauge. Serving `r/` on the site is a later step.
+
 ## Colour jobs
 
 Every custom property in `theme.css` is declared in `src/tokens.js` with its
