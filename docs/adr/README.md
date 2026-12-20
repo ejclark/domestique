@@ -67,3 +67,4 @@ What gets easier, what gets harder, what to watch.
 | [0028](0028-retest-changed-screens.md) | Re-test only the task screens that changed, plus a drift sample | accepted |
 | [0029](0029-panel-riders-per-task-budget.md) | Ride a batch as a panel in one agent; budget rider start-load per task | accepted |
 | [0030](0030-themed-lessons-index.md) | Group the LESSONS Rules index by theme, each line citing its entries; keep it under 5 KB | accepted |
+| [0031](0031-pixel-start-summary-and-summary-bottom-line.md) | Pixel riders shoot start and the strap-only summary; the summary render opens with its bottom line; ad-hoc pixel rounds are direction only | accepted |
