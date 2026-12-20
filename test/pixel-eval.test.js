@@ -86,7 +86,7 @@ test('storage seeds set mode, plan, theme, profile and the two known sensors', (
 });
 
 test('the ride spec carries the persona, second, coached band and the rider\'s heart', () => {
-  assert.deepEqual(rideSpec(byId('live-11').state), { at: 290, persona: 'stopper', seed: 7, plan: 'steady', mode: 'power', ftp: 200, maxHr: 190, lthr: 173, heart: {}, band: [140, 170] });
+  assert.deepEqual(rideSpec(byId('live-11').state), { at: 290, persona: 'stopper', seed: 7, plan: 'steady', mode: 'power', ftp: 200, maxHr: 190, lthr: 173, heart: {}, band: [155, 180] });
   // a task's hot heart rides along, so the page shot shows the same near max as the text screen
   assert.deepEqual(rideSpec(byId('live-06').state).heart, { hrShift: 30, from: 980 });
 });

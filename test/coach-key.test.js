@@ -19,9 +19,9 @@ const ride = (c, t0, t1, live, every = 1000) => {
 
 test('coach key: the default bands and step sizes', () => {
   assert.deepEqual(STEP, { hr: 5, power: 10 });
-  assert.deepEqual(DEFAULT_BAND, { hr: [133, 151], power: [140, 170] }); // heart rate inside Garmin zone 3 at the 190 guess (F-24)
+  assert.deepEqual(DEFAULT_BAND, { hr: [133, 151], power: [155, 180] }); // both inside zone 3 at the starting guesses: max HR 190 (F-24), FTP 200 (P-349)
   const c = new Coach({ mode: 'power' });
-  assert.deepEqual([c.low, c.high], [140, 170]);
+  assert.deepEqual([c.low, c.high], [155, 180]);
   assert.equal(new Coach({ mode: 'hr', low: 160, high: 150 }).bandText(), '150 to 160');
 });
 
