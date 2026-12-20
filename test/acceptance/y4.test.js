@@ -33,7 +33,8 @@ const strap = () => summaryScreen({ ride: 'strap', profile: 'owner' }).screen;
 const section = (text, from, to) => text.slice(text.indexOf(from), to ? text.indexOf(to) : undefined);
 
 test('sum-06: the heart-rate load caveat sits beside the load, above the fold, in one short line', () => {
-  const hard = section(strap(), 'How hard was it?', '▸ What');
+  // since F-62 both open the summary in its bottom line, the load on the big line and the caveat right under it
+  const hard = section(strap(), '[After-ride summary]', 'What did it train?');
   assert.match(hard, /load 73 from heart rate/);
   const line = hard.split('\n').find((l) => /low on short, hard efforts/.test(l));
   assert.ok(line, `caveat beside the load:\n${hard}`);

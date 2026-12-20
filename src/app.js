@@ -242,8 +242,8 @@ function factsEngine(s) {
 
 /** The summary: the short top in view, the rest (and the tiles) in the collapsed "More about this ride". */
 function showStory(sum) {
-  const { top, more } = summaryParts(sum);
-  $('sum-story').innerHTML = top;
+  const { bottom, top, more } = summaryParts(sum);
+  $('sum-story').innerHTML = bottom + top; // the bottom line first (F-62)
   $('sum-more-body').innerHTML = more;
   $('sum-more').open = false;
 }

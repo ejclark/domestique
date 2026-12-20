@@ -294,8 +294,8 @@ function summaryFor(ride, profile, opts = {}) {
  * @param {{ride: keyof RIDES, profile?: string, fade?: number, reps?: number}} o
  */
 export function summaryScreen({ ride, profile = 'owner', ...opts }) {
-  const { top, more } = summaryParts(summaryFor(ride, profile, opts));
-  return { screen: `[After-ride summary]\n${htmlToText(top)}\n\n▸ More (folded; the rider can tap to open)\n${htmlToText(more)}` };
+  const { bottom, top, more } = summaryParts(summaryFor(ride, profile, opts));
+  return { screen: `[After-ride summary]\n${htmlToText(bottom + top)}\n\n▸ More (folded; the rider can tap to open)\n${htmlToText(more)}` };
 }
 
 const PAST = ['steady', 'workout', 'pushing', 'easy'];

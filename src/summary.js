@@ -7,6 +7,7 @@
  * power levels, and best efforts on mean-maximal power. Garmin's 0 to 5
  * training effect is their own model, so it isn't imitated.
  */
+import { bottomLineHtml } from './bottom-line.js';
 import { lapsHtml } from './laps.js';
 import { POWER_ZONES, POWER_RPE, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
 import { wkg } from './weight.js';
@@ -447,7 +448,7 @@ const folded = (label, html) => (html ? `<details class="sm-qd"><summary>${label
  * I trust the numbers; then a new record. Each question's working, cited, is
  * folded under it. The rest (averages, zones, each effort) goes to More.
  * @param {ReturnType<typeof rideSummary>} s
- * @returns {{top: string, more: string}}
+ * @returns {{bottom: string, top: string, more: string}} bottom: the big bottom line that opens the summary (bottom-line.js, F-62)
  */
 export function summaryParts(s) {
   // no power on this ride: FTP lines don't apply, and the load comes from heart rate
@@ -502,7 +503,6 @@ export function summaryParts(s) {
   // F-44: distance and calories, the totals bike and watch apps lead with, under the verdict so it stays first
   // a ride saved before kJ was kept (history.js reopens it) has no line rather than a wrong "needs power"
   const totals = 'kj' in s ? `<p class="sm-totals">${totalsLine(s)}</p>` : '';
-  const hard = question('hard', 'How hard was it?', [head, caveat, totals], hardFold);
 
   // 3. recovered tomorrow: TrainingPeaks' band for the load, the whole scale folded
   let recAnswer = '';
@@ -565,19 +565,25 @@ export function summaryParts(s) {
   const list = trustQ ? '' : trustHtml([...(s.trust ?? []), ...basis]);
 
   const { recLine, more } = moreHtml(s, list);
-  return { top: `${job}${hard}${recover}${ftpQ}${trustQ}${recLine}`, more };
+  // F-62, P-340: the bottom line first, big: how hard, the load and its source, whether to trust it, tomorrow.
+  // The short effort word, not the trained line beside it (that stays in How hard was it?).
+  const check = problems.length > 0;
+  const bottom = bottomLineHtml({ word: s.verdict?.word ?? word, load: loadValue, fromHr: hrLoadOnly, trust: HR_LOAD_CAVEAT, recovery: recoveryLine(loadValue), check });
+  // the heart-rate caveat is said once: in the bottom line when it carries it, else beside the load (y4)
+  const hard = question('hard', 'How hard was it?', [head, bottom && hrLoadOnly && !check ? '' : caveat, totals], hardFold);
+  return { bottom, top: `${job}${hard}${recover}${ftpQ}${trustQ}${recLine}`, more };
 }
 
 /** The summary's heading: the ride's title (round 11: a title line above the effort was a third headline). @param {{title?: string|null}} s @param {string} fallback */
 export const rideHeading = (s, fallback) => s?.title ?? fallback;
 
 /**
- * The whole summary as one piece: the top, then the rest.
+ * The whole summary as one piece: the bottom line (F-62), the top, then the rest.
  * @param {ReturnType<typeof rideSummary>} s
  */
 export function summaryHtml(s) {
-  const { top, more } = summaryParts(s);
-  return `${top}${more}`;
+  const { bottom, top, more } = summaryParts(s);
+  return `${bottom}${top}${more}`;
 }
 
 /** More: averages, zones, each effort (index.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */

@@ -535,8 +535,8 @@ test('Q: On a strap-only ride, does the summary say how far to trust a load from
   const samples = strapOnlyRide(0);
   const s = rideSummary({ samples, np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(s.trust.some((l) => l.kind === 'hr-load'));
-  // said beside the load (y4, sum-06), not folded under the trust list
-  assert.match(summaryHtml(s), /<p class="sm-hr-caveat">Heart-rate load: close on steady riding, low on short, hard efforts\.<\/p>/);
+  // said beside the load (y4, sum-06), not folded under the trust list: in the bottom line under it since F-62
+  assert.match(summaryHtml(s), /<p class="sm-bottom-small">Heart-rate load: close on steady riding, low on short, hard efforts\.<\/p>/);
   // a ride with power doesn't get that line
   const p = rideSummary({ samples: ride(3600, { watts: 150, hr: 140 }), np: 150, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(!p.trust.some((l) => l.kind === 'hr-load'));
@@ -806,7 +806,7 @@ test('Q: Does the top of the summary answer "hard, productive, accurate?" in abo
     const bad = build(freeRide(0, 200).map((x, i) => (i > 600 && i < 2000 ? { ...x, hr: null } : x)));
     assert.match(summaryParts(bad).top, /<p class="sm-trust1" data-ok="false"><b>Check the numbers:<\/b> Heart rate dropped out/);
     // the whole summary is the top, then the rest
-    assert.equal(summaryHtml(s), `${top}${more}`);
+    assert.equal(summaryHtml(s), `${summaryParts(s).bottom}${top}${more}`); // the bottom line opens it (F-62)
   } finally {
     applyHrThreshold(null, 190);
   }
