@@ -7,7 +7,7 @@
  * covers form).
  */
 import { bench, dumbbell, leg, arm, blend, add, joints, SEG, THICK } from '../figure.js';
-import { tracksFront, checkLine } from '../figure-legs.js';
+import { tracksFront, checkLine, cradleTo, ghostPose } from '../figure-legs.js';
 
 const BENCH = { x0: 6, x1: 70, y: 140 };
 const BACK = [64, 135]; // back ankle, laces on the bench
@@ -24,6 +24,14 @@ const start = stance([107, 105], 4, -4);
 const bottom = stance([108, 134], 10, -6); // shin tilted forward: the knee over the middle of the foot
 const MIDFOOT = FRONT[0] + 6; // the middle of the front foot (heel 136, toes 155)
 // set-up step 1: dumbbells already in hand, standing tall where the front foot goes, back to the bench
+// set-up steps 1-2: out of the cradles to the floor by the feet, then squat down to pick them up (fix list r7)
+const ON_FLOOR = 182 - 8.5 - 3;
+const pickUp = (x) => ({
+  hip: [x - 24, 148], lean: 55, head: -8,
+  legs: { near: leg([x, 177], 0, -1), far: leg([x - 4, 177], 0, -1) },
+  arms: { near: arm([x + 32, ON_FLOOR], -1), far: arm([x + 29, ON_FLOOR], -1) },
+});
+const pick = pickUp(104);
 const tall = (() => { const p = { hip: [138, 98], lean: 1, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([136, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
 
 export default {
@@ -31,7 +39,7 @@ export default {
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'After split squats feel easy. Dumbbells in hand first. Pad flat (0°): a long stride in front, back to it. Reach one foot back.',
+  setup: 'After split squats feel easy. Pad flat (0°): a long stride in front, back to it. Reach one foot back.',
   depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',
   up: 'push the floor away through the front heel and stand tall.',
   perSide: 'Right foot back for all reps, then switch: left foot back. Back hip strains? Do it with both feet on the floor (the split squat).',
@@ -47,6 +55,8 @@ export default {
     setup: {
       pose: start,
       frames: [
+        { pose: pick, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(164, [152, 156], { w: 32, labelAt: [172, 195] }) },
+        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(pick) },
         { pose: tall, say: 'A long stride from the bench', arrows: [{ a: [128, 166], b: [72, 128], bow: -16 }] },
         { pose: start, say: 'Reach right foot back, laces down' },
       ],

@@ -112,7 +112,7 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
   }
   if (has('ez-hip-thrust')) {
     // round 6: the set-up names the easier lift first, so the straight-middle words moved to Start
-    assert.match(MOVES['ez-hip-thrust'].setup, /long side against a wall\. Clips on\. Bar's middle on a thick hip pad/, 'the bar sits on a thick pad');
+    assert.match(MOVES['ez-hip-thrust'].setup, /bar's middle on a thick hip pad/, 'the bar sits on a thick pad');
     assert.match(MOVES['ez-hip-thrust'].cards.start.say, /Bar's straight middle over your hip bones/);
   }
   // getting in is the hard part (fix list r2): sit with the load on a towel first, then the back onto the edge
@@ -192,7 +192,10 @@ test('round 3 legs: hip thrust says where the hands hold and the chin at the top
   }
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
-    assert.match(m.setup, /^After split squats feel easy\. Dumbbells in hand first/, 'the harder step; weights first, then the back foot goes up');
+    assert.match(m.setup, /^After split squats feel easy\./, 'the harder step');
+    // round 7: weights first (out of the cradles, picked up off the floor), then the back foot goes up
+    assert.match(m.cards.setup.frames[0].say, /^Out of the cradles/);
+    assert.match(m.cards.setup.frames[1].say, /^Squat down to pick them up, stand tall/);
     assert.doesNotMatch(m.setup, /shins out/);
     assert.match(m.cards.start.say, /Right foot back on the bench/);
     assert.match(m.depth, /front knee over the middle of your foot is fine, front heel flat/);
@@ -217,7 +220,8 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     assert.doesNotMatch(text, /in the tank/, `${id}: plain words, no gym slang`);
   }
   // bench lifts say the exact setting in words on Set up (Nighthawk notches)
-  for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match(MOVES[id].setup, /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
+  // (round 7: on the Set up card or the set-up step that sets the bench)
+  for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match([MOVES[id].setup, ...(MOVES[id].cards.setup.frames ?? []).map((f) => f.say)].join(' '), /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
     assert.match(m.setup, /Back pad all the way up \(85°\), seat flat\. Before you sit, roller just above your ankles/);
@@ -240,11 +244,15 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   if (has('ez-hip-thrust')) {
     const m = MOVES['ez-hip-thrust'];
     assert.ok(scene(m, 'top').some((p) => p.k === 'circle' && p.stroke === 'cyan' && p.r < 6), 'clips drawn on the bar');
-    assert.match(m.cards.setup.frames[0].say, /Sit, bar on thighs, slide to hips/);
+    assert.match(m.cards.setup.frames[1].say, /Clips on\. Sit, bar on thighs, slide to hips/);
   }
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
-    assert.match(m.setup, /Dial fully clicked in, then shake-test it: plates must not move/);
+    // round 7: out of the cradle (dial fully clicked in, drawn as a note), then picked up and shake-tested
+    assert.match(m.cards.setup.frames[0].say, /^Out of the cradle/);
+    assert.ok(scene(m, 'setup-1').some((p) => p.k === 'text' && /clicked in/.test(p.s)), 'dial fully clicked in, on the picture');
+    assert.match(m.cards.setup.frames[1].say, /^Squat down to pick it up, shake-test it/);
+    assert.match(m.finish, /Never drop it: it breaks the dials/);
     // the pick-up: knees bent, the bell on the floor
     const f = m.cards.setup.frames[0].pose;
     const j = joints(f);
@@ -295,9 +303,9 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     // first session: bar + 10 a side, so the step down is the empty bar; a practice line on the scary lift
     assert.match(m.tooHeavy, /take off the 10s and use the empty 20 lb bar/);
     assert.match(m.cards.start.say, /^Pad edge just under your shoulder blades/);
-    assert.match(m.setup, /long side against a wall/);
-    // set-up step 1 draws the bar on the thighs, above where it sits on the hips
-    const f = m.cards.setup.frames[0];
+    assert.match(m.cards.setup.frames[0].say, /long side against a wall/);
+    // set-up step 2 draws the bar on the thighs, above where it sits on the hips
+    const f = m.cards.setup.frames[1];
     const bar = m.hold(joints(f.pose), 'setup').near.find((p) => p.k === 'circle' && p.stroke === 'kit' && p.r > 8);
     const onHip = m.hold(joints(m.cards.start.pose), 'setup').near.find((p) => p.k === 'circle' && p.stroke === 'kit' && p.r > 8);
     assert.ok(bar.at[1] < joints(f.pose).hip[1] - 20 && bar.at[0] > joints(f.pose).hip[0] + 15, 'bar drawn on the thighs');
@@ -321,7 +329,7 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   }
   if (has('rfe-split-squat')) {
     const m = MOVES['rfe-split-squat'];
-    assert.match(m.cards.setup.frames[1].say, /right foot back/);
+    assert.match(m.cards.setup.frames.at(-1).say, /right foot back/);
     assert.match(m.cards.start.say, /Wobbly\? Do your first set with no weights/);
     // "front knee over the middle of your foot": the shin tilts forward at the bottom, the knee near mid-foot
     const b = joints(m.cards.bottom.pose);

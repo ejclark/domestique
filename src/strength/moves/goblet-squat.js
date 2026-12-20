@@ -6,7 +6,7 @@
  * results (no source in sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
-import { kneeInset, cupInset } from '../figure-legs.js';
+import { kneeInset, cupInset, cradleTo, ghostPose, kitNote } from '../figure-legs.js';
 
 const FEET = { near: leg([104, 177], 0, -1), far: leg([100, 177], 0, -1) };
 const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, -1]), 1) } });
@@ -25,10 +25,10 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dial fully clicked in, then shake-test it: plates must not move. Feet a bit wider than shoulders, toes turned out a little.',
+  setup: 'Bell on your chest, palms under the top plate. Feet a bit wider than shoulders, toes turned out a little.',
   depth: 'as deep as you can with heels down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
-  finish: 'Stop while you could still do 2-3 more good reps. Stand tall, then knees bent, back flat, set the bell down. Never drop it.',
+  finish: 'Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.',
   tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   mistake: { fault: 'Chest drops, back rounds', fix: 'chest up; stop before your back rounds', parts: ['back'] },
   supports: [],
@@ -38,9 +38,10 @@ export default {
   cards: {
     setup: {
       pose: start,
+      // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
-        { pose: floorPick, say: 'Shake-test dial, lift back flat' },
-        { pose: start, say: 'Bell on chest, palms under top' },
+        { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
+        { pose: start, say: 'Squat down to pick it up, shake-test it, stand tall', behind: () => ghostPose(floorPick) },
       ],
     },
     start: {

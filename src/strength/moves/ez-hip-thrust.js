@@ -8,7 +8,7 @@
  * cues, not trial results (no source in sources.js covers form). The
  * poses are shared with the dumbbell hip thrust (db-hip-thrust.js).
  */
-import { bench, leg, arm, blend, add, front, mul } from '../figure.js';
+import { bench, leg, arm, blend, add, front, mul, joints } from '../figure.js';
 import { ghostPose, wall, thickPad, ezEndSmall } from '../figure-legs.js';
 
 export const BENCH = { x0: 8, x1: 46, y: 143 };
@@ -20,6 +20,23 @@ export const onHips = (j, r) => add(j.hip, mul(front(j), r));
 /** The bench against the wall: the wall stops it sliding back under the thrust. */
 export const benchKit = () => [...wall({ labelAt: [10, 100] }), ...bench(BENCH)];
 
+/** Standing beside the bench (hip x hx), hands as given (null: hanging at the sides). */
+export const standing = (hx, hands = null) => {
+  const p = { hip: [hx, 99], lean: 1, head: 0, legs: { near: leg([hx + 4, 177], 0, -1), far: leg([hx - 2, 177], 0, -1) } };
+  const sh = joints({ ...p, arms: { near: arm([hx, 120], -1), far: arm([hx, 120], -1) } }).shoulder;
+  const w = hands ?? add(sh, [1, 54.4]);
+  return { ...p, arms: { near: arm(w, -1), far: arm(add(w, [-3, -1]), -1) } };
+};
+/** The bench against the wall, seen from above (top-left x, y): its long side touches the wall. */
+export const benchAbove = (x, y) => {
+  const P = [{ k: 'rect', x, y, w: 74, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'text', at: [x + 37, y + 11], s: 'from above', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
+  P.push({ k: 'rect', x: x + 6, y: y + 16, w: 62, h: 4, rx: 1, c: 'panel', stroke: 'rule', sw: 1.2 });
+  P.push({ k: 'text', at: [x + 37, y + 28], s: 'wall', size: 8, c: 'sub', anchor: 'middle', weight: 800 });
+  P.push({ k: 'rect', x: x + 10, y: y + 32, w: 54, h: 13, rx: 2, c: 'panel', stroke: 'kit', sw: 1.8 });
+  P.push({ k: 'text', at: [x + 37, y + 58], s: 'long side to wall', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+};
 export const top = thrust([88, 136], -90, [88, 121]);
 export const low = thrust([79, 164], -54.3, [87, 152]);
 export const sit = thrust([62, 168], -10, [76, 165], { head: 5 });
@@ -57,7 +74,7 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'After dumbbell hip thrusts feel easy. Bench flat (0°), long side against a wall. Clips on. Bar\'s middle on a thick hip pad.',
+  setup: 'After dumbbell hip thrusts feel easy. Lean back: shoulder blades on the pad edge, bar\'s middle on a thick hip pad.',
   depth: 'knees, hips and shoulders in one line, no higher',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
@@ -73,7 +90,9 @@ export default {
     setup: {
       pose: low,
       frames: [
-        { pose: sitThighs, say: 'Sit, bar on thighs, slide to hips', arrows: [{ a: [108, 128], b: [104, 158], bow: 0 }] },
+        // round 7: in order, one step a card: the bench to the wall first, then the bar on, then the back
+        { pose: standing(92), say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
+        { pose: sitThighs, say: 'Clips on. Sit, bar on thighs, slide to hips', arrows: [{ a: [108, 128], b: [104, 158], bow: 0 }] },
         { pose: low, say: 'Shoulder blades on the pad edge' },
       ],
     },
