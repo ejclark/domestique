@@ -102,6 +102,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before trusting deploy cards for a screen, check the camera shoots it.
 - Test what CI tests (one commit deep), and make a failure fast.
 - Say what a role loads at start in one place, measured by context.mjs; others point there.
+- Ride a batch as several personas in one agent; keep one separate rider per round as the independence check.
+- Re-test only screens whose text changed, plus a fixed drift sample; full held-out rounds stay full.
 
 ## Numbers and sources
 - **Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -320,3 +322,5 @@ brief.mjs told builders to read the last entries of LESSONS.md; builder.md and C
 
 ## Performance
 - **CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.
+- **One agent can ride as three riders (Dec 20, planning):** a blind rider costs ~155k tokens of fixed harness setup whatever it reads, so docs trims barely move rider cost; the number of agents does. One agent answered tuned batch 1 as riders A, B and C, against three separate riders on the same file. delta: 3 agents 500k tokens → 1 agent 172k (-66%); task success 93% vs 87% (separate riders failed live-09 three times on one wording), ease means within 0.5 per task; answers varied more, not less (word overlap 0.42 vs 0.75, ease spread 0.54 vs 0.28), so separate riders were the clones. Rule: ride a batch as several personas in one agent, and keep one separate rider per round as the independence check.
+- **Most deploys change no rider screen (Dec 20, vdom1):** re-rendering every task's screen text at both commits (tools/ux-eval/changed.mjs) showed 9 of the last 10 site commits changed 0 of 30 tuned tasks and 1 changed 4. delta: a typical re-test round 30 tuned tasks → 3 (the drift sample), tuned riders 6 → 3; 7 of 10 commits changed files the text render can't show (CSS, intents), listed as unseen. Rule: re-test only changed screens plus a fixed drift sample (`round.mjs prep --changed-since`); full held-out rounds stay full.
