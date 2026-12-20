@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ecdaec0",
+    "at": "2026-12-20T02:07:14.445Z",
+    "run": "50568515414",
+    "note": "Fail the push when a fixed problem has no test that names it. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "27a759e",
     "at": "2026-12-20T02:05:36.267Z",
     "run": "50568362294",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:06:23.187Z",
     "run": "50562909124",
     "note": "Log three sparks and the architect review of the recipes push. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "1e735d6",
-    "at": "2026-12-20T01:05:59.470Z",
-    "run": "50562837960",
-    "note": "Log the review walks of the recipes push (pass); Fix the independent review's notes on info, registry and tests. Nothing to rate: no screen or spoken line differs."
   }
 ]
