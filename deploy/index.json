@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4b1c136",
+    "at": "2026-12-20T06:30:57.866Z",
+    "run": "50591442780",
+    "note": "Close P-321 and P-322. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "e1caef7",
     "at": "2026-12-20T06:30:04.249Z",
     "run": "50591306347",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:28:30.513Z",
     "run": "50570492864",
     "note": "Log spark P-294: push.mjs should abort a conflicted rebase. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "2cdf761",
-    "at": "2026-12-20T02:27:41.339Z",
-    "run": "50570372749",
-    "note": "Start the 4-day plan's reverse lunge at 10 lb too. Nothing to rate: no screen or spoken line differs."
   }
 ]
