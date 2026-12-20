@@ -1,5 +1,11 @@
 [
   {
+    "sha": "24ab1a5",
+    "at": "2026-12-20T01:28:49.119Z",
+    "run": "50564960129",
+    "note": "Add a Health grid scoring every part per variant and state; Record why sheets, dialogs and voice lines go away; Add the repair pass and run-it-and-look layers to the pattern. Look at screens: start, settings."
+  },
+  {
     "sha": "129220b",
     "at": "2026-12-20T01:27:13.225Z",
     "run": "50564859508",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:32:32.576Z",
     "run": "50559807772",
     "note": "Bank the lesson: a leader's unexplained lead is a learn signal. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "2cd5368",
-    "at": "2026-12-20T00:31:35.614Z",
-    "run": "50559716855",
-    "note": "Log strength round 9 (0.58 again, coach 5.55) and three sparks. Nothing to rate: docs/test/tooling only."
   }
 ]
