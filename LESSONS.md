@@ -62,7 +62,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 ### Pictures
-- Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant; deploy cards cover only screens the camera shoots [37, 56, 65, 81]
+- Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
 - Fit-test new strings, card types and the largest type size in their slot; limbs reach their marks; angles blend the short way, every frame checked [49, 64, 69, 70]
 ### Performance
@@ -283,6 +283,9 @@ fe2a56c added a CLI test that read git history. push.mjs tested a full worktree,
 
 ## 83. Three instructions on what to read disagreed (Dec 20, context budget)
 brief.mjs told builders to read the last entries of LESSONS.md; builder.md and CLAUDE.md said read LESSONS.md, so a builder loaded between 1.9 KB and 38 KB of it depending on which line it followed, and the cost of a spawn couldn't be measured. Rule: what a role loads at start is said in one place and measured (`tools/metrics/context.mjs`); every other file points there.
+
+## 87. A half-run fade confounded a pixel rider round (Dec 20, F-43)
+A scratch camera for start and summary shots skipped the deploy camera's animation freeze, so one start shot caught Preflight mid-fade (its `rise` runs on real time); three older riders called it "too pale to read" and rated it 2 to 3, where the same screen frozen rated 4 to 5. Caught by measuring that region's contrast across every rider image (stddev 9.9 against 20 and up). Rule: finish or park every animation before a rider picture, and check the pictures' contrast before trusting their scores.
 
 ## Performance
 - **84. CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.
