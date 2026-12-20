@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8dd0ec0",
+    "at": "2026-12-20T02:21:30.966Z",
+    "run": "50569863909",
+    "note": "Plant each fixed bug back and check its named test fails. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "92fa92f",
     "at": "2026-12-20T02:20:45.942Z",
     "run": "50569765661",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:32:38.965Z",
     "run": "50565343069",
     "note": "Triceps on one 75° pad with a 3-step way in; name fixed dumbbells; Log two sparks from the presses r7 fixes. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "24ab1a5",
-    "at": "2026-12-20T01:28:49.119Z",
-    "run": "50564960129",
-    "note": "Add a Health grid scoring every part per variant and state; Record why sheets, dialogs and voice lines go away; Add the repair pass and run-it-and-look layers to the pattern. Look at screens: start, settings."
   }
 ]
