@@ -28,7 +28,10 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 Screens: start, focus (1:30 into rep 1 of 5 × 3 VO2), rest, stopped,
 summary (whole card), settings (intervals.icu in `?mock=icu`), strength,
 and the Show me ride (docs/demo.md) at 0:15, 0:54 and 1:58 (`demo-warmup`,
-`demo-effort`, `demo-end`).
+`demo-effort`, `demo-end`), plus Workout, Lab and the group ride with the
+pretend partner at the focus moment (`workout`, `lab`, `group`) and focus
+coached by heart rate (`focus-hr`), added after the Dec 20 audit found slips
+in views the camera skipped (P-318).
 Day theme; night too when the change touches night styling. Nothing visible
 or audible changed: `NOTE.md` alone says "Nothing to rate".
 

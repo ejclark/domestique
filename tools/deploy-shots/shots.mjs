@@ -18,7 +18,9 @@
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
  * connected in mock mode), strength (strength.html), and the "Show me a
  * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
- * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers.
+ * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers;
+ * Workout, Lab and the group ride (pretend partner) at the focus moment, and
+ * focus coached by heart rate (P-318).
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -291,6 +293,28 @@ const JOBS = {
     out['demo-end'] = await t.shot();
     return out;
   },
+  // The views the ride job doesn't cover (P-318: struck-through trace labels and a zone frame on a digit shipped
+  // unseen): Workout and Lab at the focus moment, the group ride with the pretend partner, and heart-rate coaching.
+  async views(t, base) {
+    await t.go(base);
+    await t.booted();
+    await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: AT.focus }))})`);
+    const pill = (v) => t.evaluate(`(() => { document.querySelector('[data-view-pill="${v}"]')?.click(); scrollTo({ top: 0, behavior: 'instant' }); return window.__px.advance(2500, 100); })()`);
+    await pill('all');
+    const out = { workout: await t.shot() };
+    await pill('lab');
+    out.lab = await t.shot();
+    await t.evaluate(`(() => { document.querySelector('input[data-lab="partner"]')?.click(); return window.__px.advance(3000, 100); })()`);
+    await pill('focus');
+    out.group = await t.shot();
+    return out;
+  },
+  async hr(t, base) {
+    await t.go(base);
+    await t.booted();
+    await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode: 'hr', at: AT.focus }))})`);
+    return { 'focus-hr': await t.shot() };
+  },
   async start(t, base) {
     await t.go(base);
     await t.booted();
@@ -320,11 +344,11 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show' };
+export const JOB_OF = { start: 'start', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr' };
 
 /** localStorage for a job: the owner on 5 × 3 VO2 with two known sensors; Settings also has a mock intervals.icu key. */
 export function storageFor(job, theme) {
-  const seed = seedStorage(RIDE, theme);
+  const seed = seedStorage(job === 'hr' ? { ...RIDE, mode: 'hr' } : RIDE, theme);
   if (job === 'settings') seed['ride-coach:icu'] = JSON.stringify({ athlete: 'mock', key: 'mock-key-not-real' });
   return seed;
 }
