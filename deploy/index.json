@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8d9fb1d",
+    "at": "2026-12-20T15:24:58.696Z",
+    "run": "50643444734",
+    "note": "Let pixel riders shoot the start screen and strap-only summary (P-338); Open the summary with one big bottom line (F-62, P-340); Close out F-62, P-340, P-338: re-test logged, two sparks. Look at screens: summary."
+  },
+  {
     "sha": "4448b41",
     "at": "2026-12-20T15:10:35.101Z",
     "run": "50641875028",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:24:57.150Z",
     "run": "50596212795",
     "note": "Make performance a measured North Star: cost ledger, lap card. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c8377f6",
-    "at": "2026-12-20T07:19:29.111Z",
-    "run": "50595721891",
-    "note": "Log reviews of the lab exits. Nothing to rate: docs/test/tooling only."
   }
 ]
