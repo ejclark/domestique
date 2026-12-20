@@ -226,7 +226,21 @@ export function renderPiece(id, data, env) {
     atom: (atomId, args) => renderPiece(atomId, args, { catalog, picks }),
   };
   const input = piece.level === 'atom' ? data : view(data, piece.reads ?? []);
-  return piece.variants[name].render(input, ctx, opts);
+  const html = piece.variants[name].render(input, ctx, opts);
+  return piece.level === 'atom' ? namePart(html, id) : html;
+}
+
+/**
+ * Name an atom's outermost element with `data-part`, as every gauge, cluster
+ * and screen already names itself, so a drawn screen shows its whole
+ * composition to an agent reading the page (and to a selector), down to the
+ * number and the state word. It goes first, so `class="…" data-state=…`
+ * reads exactly as before for every test and selector written against it.
+ * @param {string} html @param {string} id
+ * @returns {string}
+ */
+export function namePart(html, id) {
+  return html.replace(/^<([a-z][a-z0-9]*)((?:\s[^>]*?)?)(\/?)>/i, (tag, name, attrs, self) => (/\sdata-part=/.test(attrs) ? tag : `<${name} data-part="${id}"${attrs}${self}>`));
 }
 
 /**

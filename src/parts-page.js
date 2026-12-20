@@ -19,6 +19,25 @@ import { LEVELS, DATA, readsOf, cleanView, fits } from './parts.js';
 import { esc } from './part-atoms.js';
 import { mockData, MOCK_LABELS } from './part-mock.js';
 import { load, save, withPick, encode, decodeAll, loadViews, saveViews } from './part-picks.js';
+import { usesAll, usedIn } from './part-tree.js';
+
+let tree;
+/** What each piece draws and what draws it, worked out once (src/part-tree.js). */
+function composition() {
+  if (!tree) { const uses = usesAll(CATALOG, mockData); tree = { uses, usedIn: usedIn(uses) }; }
+  return tree;
+}
+
+/**
+ * The "Built from" and "Used in" lines: each piece a link to its own
+ * section, so a person walks the composition the way an agent reads it.
+ * @param {string} id @returns {string}
+ */
+export function compositionHtml(id) {
+  const { uses, usedIn: by } = composition();
+  const row = (label, ids) => (ids?.length ? `<p class="gal-tree"><span>${label}</span>${ids.map((k) => `<a href="#${esc(k)}">${esc(CATALOG[k]?.title ?? k)}</a>`).join('')}</p>` : '');
+  return row('Built from', uses[id]) + row('Used in', by[id]);
+}
 
 const LEVEL_NAMES = {
   atom: 'Atoms: single marks',
@@ -70,7 +89,7 @@ export function galleryHtml(opts, picks) {
     const chips = reads.length ? `<ul class="gal-reads" aria-label="Data it reads">${reads.map((k) => `<li title="${esc(DATA[k].what)} (${esc(DATA[k].unit)}), from ${esc(DATA[k].from)}">${esc(k)}</li>`).join('')}</ul>` : '';
     const cols = Object.keys(p.variants).filter((v) => !opts.variants || opts.variants.includes(v)).map((name) => column(p, name, picks, opts.states)).join('');
     const tag = ` <span class="gal-tag" data-fidelity="${p.fidelity}">${p.fidelity}${p.fidelity === 'bespoke' ? ', drawn whole' : ''}</span>`;
-    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}${tag}</h2><p class="gal-q">${esc(p.question)}</p>${chips}<div class="gal-cols">${cols}</div></section>`;
+    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}${tag}</h2><p class="gal-q">${esc(p.question)}</p>${compositionHtml(p.id)}${chips}<div class="gal-cols">${cols}</div></section>`;
   }).join('');
 }
 

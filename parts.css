@@ -87,7 +87,7 @@
 .pt-curve .pt-tick { fill: var(--muted); font: 500 11px var(--font-num); }
 .pt-table { width: 100%; border-collapse: collapse; font: 500 15px var(--font-num); color: var(--text); }
 .pt-table th, .pt-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--edge); }
-.pt-table thead th { color: var(--muted); font: 600 13px var(--font-text); }
+.pt-table thead th { color: var(--muted); font: 600 14px var(--font-text); }
 
 /* ---------- the gallery ---------- */
 .gal { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font-family: var(--font-text); }
@@ -103,6 +103,10 @@
 .gal-level { margin: 22px 0 8px; font: 700 14px var(--font-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .gal-piece { border-top: 1px solid var(--rule); padding: 14px 0 6px; }
 .gal-q { color: var(--text); }
+/* Built from / Used in (src/part-tree.js): the composition, each piece a link to its section */
+.gal-tree { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; font: 600 14px var(--font-text); }
+.gal-tree span { color: var(--muted); min-width: 5.5em; }
+.gal-tree a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; padding: 6px 0; }
 .gal-reads { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; padding: 0; list-style: none; }
 .gal-reads li { font: 500 12px var(--font-num); color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; }
 .gal-cols { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
