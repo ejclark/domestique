@@ -568,7 +568,7 @@ export function summaryParts(s) {
   // F-62, P-340: the bottom line first, big: how hard, the load and its source, whether to trust it, tomorrow.
   // The short effort word, not the trained line beside it (that stays in How hard was it?).
   const check = problems.length > 0;
-  const bottom = bottomLineHtml({ word: s.verdict?.word ?? word, load: loadValue, fromHr: hrLoadOnly, trust: HR_LOAD_CAVEAT, recovery: recoveryLine(loadValue), check });
+  const bottom = bottomLineHtml({ word: s.verdict?.word ?? word, load: loadValue, fromHr: hrLoadOnly, recovery: recoveryLine(loadValue), check });
   // the heart-rate caveat is said once: in the bottom line when it carries it, else beside the load (y4)
   const hard = question('hard', 'How hard was it?', [head, bottom && hrLoadOnly && !check ? '' : caveat, totals], hardFold);
   return { bottom, top: `${job}${hard}${recover}${ftpQ}${trustQ}${recLine}`, more };

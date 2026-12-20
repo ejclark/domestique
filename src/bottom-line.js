@@ -16,20 +16,28 @@
 const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 /**
+ * How far to trust a load from heart rate, in Friel's hrTSS scope (summary.js HR_LOAD_CAVEAT): its reassuring
+ * half rides on the big line beside the load (P-342: skimmers read only that line), its warning right under it.
+ */
+export const HR_TRUST = { big: 'close on steady riding', small: 'Heart rate reads low on short, hard efforts.' };
+
+/**
  * The bottom line, as text: the big line, then one short line each for trust and tomorrow.
- * @param {{word?: string|null, load?: number|null, fromHr?: boolean, trust?: string|null, recovery?: string|null, check?: boolean}} o
- *   word: the effort word ("Moderate ride"); load: the ride's load (TSS, or from heart rate when fromHr);
- *   trust: what a heart-rate load is good for (summary.js HR_LOAD_CAVEAT), said when fromHr; recovery:
+ * @param {{word?: string|null, load?: number|null, fromHr?: boolean, recovery?: string|null, check?: boolean}} o
+ *   word: the effort word ("Moderate ride"); load: the ride's load (TSS, or from heart rate when fromHr, then
+ *   with HR_TRUST beside and under it); recovery:
  *   TrainingPeaks' expectation for that load (summary.js recoveryLine); check: a trust problem is named
  *   below ("Check the numbers"), so nothing here may read as sound
  * @returns {{big: string, lines: string[]}|null} null when there's nothing to say (no effort word, no load)
  */
-export function bottomLineText({ word = null, load = null, fromHr = false, trust = null, recovery = null, check = false } = {}) {
-  const loadPart = Number.isFinite(load) ? `load ${Math.round(load)}${fromHr ? ' from heart rate' : ''}` : '';
+export function bottomLineText({ word = null, load = null, fromHr = false, recovery = null, check = false } = {}) {
+  const hr = fromHr && Number.isFinite(load);
+  // a heart-rate load says on the big line how far it holds (P-342), unless a named problem means it may not
+  const loadPart = Number.isFinite(load) ? `load ${Math.round(load)}${hr ? ` from heart rate${check ? '' : `, ${HR_TRUST.big}`}` : ''}` : '';
   const big = [word, loadPart].filter(Boolean).join(' \u00B7 ');
   if (!big) return null;
-  // trust first (the question a strap-only rider asks next), then tomorrow; a named problem outranks the reassurance
-  const said = check ? 'Check the numbers below first.' : fromHr && loadPart ? trust : null;
+  // then the warning half, and tomorrow; a named problem outranks the reassurance
+  const said = check ? 'Check the numbers below first.' : hr ? HR_TRUST.small : null;
   const lines = [said, recovery && `${cap(recovery)}.`].filter(Boolean);
   return { big: cap(big), lines };
 }

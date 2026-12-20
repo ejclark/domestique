@@ -535,8 +535,8 @@ test('Q: On a strap-only ride, does the summary say how far to trust a load from
   const samples = strapOnlyRide(0);
   const s = rideSummary({ samples, np: null, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(s.trust.some((l) => l.kind === 'hr-load'));
-  // said beside the load (y4, sum-06), not folded under the trust list: in the bottom line under it since F-62
-  assert.match(summaryHtml(s), /<p class="sm-bottom-small">Heart-rate load: close on steady riding, low on short, hard efforts\.<\/p>/);
+  // said beside the load (y4, sum-06), not folded under the trust list: on the bottom line's big line since F-62/P-342
+  assert.match(summaryHtml(s), /<p class="sm-bottom-big">[^<]*load 73 from heart rate, close on steady riding<\/p><p class="sm-bottom-small">Heart rate reads low on short, hard efforts\.<\/p>/);
   // a ride with power doesn't get that line
   const p = rideSummary({ samples: ride(3600, { watts: 150, hr: 140 }), np: 150, movingMs: 3600000, ftp: 200, maxHr: 190, lthr: 173 });
   assert.ok(!p.trust.some((l) => l.kind === 'hr-load'));

@@ -36,10 +36,12 @@ test('sum-06: the heart-rate load caveat sits beside the load, above the fold, i
   // since F-62 both open the summary in its bottom line, the load on the big line and the caveat right under it
   const hard = section(strap(), '[After-ride summary]', 'What did it train?');
   assert.match(hard, /load 73 from heart rate/);
-  const line = hard.split('\n').find((l) => /low on short, hard efforts/.test(l));
-  assert.ok(line, `caveat beside the load:\n${hard}`);
-  assert.match(line, /close on steady riding/);
-  assert.ok(line.length <= 80, `one short line: ${line}`);
+  // P-342: its reassuring half on the load's own line, its warning on the next, each short
+  const lines = hard.split('\n');
+  const at = lines.findIndex((l) => /load 73 from heart rate, close on steady riding/.test(l));
+  assert.ok(at >= 0, `caveat beside the load:\n${hard}`);
+  assert.match(lines[at + 1], /low on short, hard efforts/);
+  for (const l of lines.slice(at, at + 2)) assert.ok(l.length <= 80, `short lines: ${l}`);
 });
 
 test('sum-06: the caveat is said once, not again under "What they rest on"', () => {

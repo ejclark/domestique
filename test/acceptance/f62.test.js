@@ -19,8 +19,9 @@ const body = (screen) => screen.split('\n').slice(1).filter((l) => l.trim());
 
 test('Q1 strap-only ride: the summary opens with the load from heart rate and what it is good for', () => {
   const lines = body(summaryScreen({ ride: 'strap', profile: 'owner' }).screen);
-  assert.match(lines[0], /^[A-Z][a-z]+ ride · load 73 from heart rate$/, lines[0]);
-  assert.equal(lines[1], 'Heart-rate load: close on steady riding, low on short, hard efforts.');
+  // P-342: skimmers read only the big line, so how far the load holds rides on it
+  assert.match(lines[0], /^[A-Z][a-z]+ ride · load 73 from heart rate, close on steady riding$/, lines[0]);
+  assert.equal(lines[1], 'Heart rate reads low on short, hard efforts.');
   assert.equal(lines[2], 'Most riders recover by tomorrow.');
 });
 
@@ -33,7 +34,7 @@ test('Q2 a power ride: effort, load and tomorrow, with no heart-rate caveat', ()
 });
 
 test('Q3 a trust problem is said instead of reassurance; nothing to say, no block', () => {
-  assert.deepEqual(bottomLineText({ word: 'Hard ride', load: 160, fromHr: true, trust: 'Heart-rate load: close on steady riding.', recovery: 'some tiredness tomorrow, gone in 2 days', check: true }),
+  assert.deepEqual(bottomLineText({ word: 'Hard ride', load: 160, fromHr: true, recovery: 'some tiredness tomorrow, gone in 2 days', check: true }),
     { big: 'Hard ride · load 160 from heart rate', lines: ['Check the numbers below first.', 'Some tiredness tomorrow, gone in 2 days.'] });
   assert.equal(bottomLineText({}), null);
   assert.equal(bottomLineText({ word: 'Easy ride', load: 29.6 }).big, 'Easy ride · load 30', 'the load rounds as the How hard line does');
