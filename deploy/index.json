@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b0bf87e",
+    "at": "2026-12-20T00:47:21.133Z",
+    "run": "50561216662",
+    "note": "Log a spark from the way-in loop (P-259). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d82149c",
     "at": "2026-12-20T00:47:16.742Z",
     "run": "50561147667",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:06:29.618Z",
     "run": "50557363527",
     "note": "Log strength round 8: 35 of 60 (0.58 +-0.12), coach accuracy 5.75. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "1d068fc",
-    "at": "2026-12-20T00:03:12.384Z",
-    "run": "50556971619",
-    "note": "Draw the way in and out of the new beginner legs lifts; Log three legs r6 sparks for bb5646e; Capture whole-element deploy shots once, as before; +1 more. Look at screens: strength."
   }
 ]
