@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b176d78",
+    "at": "2026-12-20T07:11:01.564Z",
+    "run": "50594925931",
+    "note": "Close out the context budget: reviews and sparks P-324..P-326. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c59f7e0",
     "at": "2026-12-20T07:10:25.266Z",
     "run": "50594845546",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:24:21.608Z",
     "run": "50580528671",
     "note": "Close P-305 with the owner slice on the lap card. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d994cf3",
-    "at": "2026-12-20T04:23:35.693Z",
-    "run": "50580455240",
-    "note": "Show the owner's slice of the held-out round beside the bar. Nothing to rate: docs/test/tooling only."
   }
 ]
