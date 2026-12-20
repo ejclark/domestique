@@ -1,0 +1,31 @@
+{
+  "before": "691a4de7dc4942a07c1968ff1de718df8bd1c442",
+  "after": "f1f861f5cabb334912f39e6809f8053e9e9d6338",
+  "paths": 11,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/blind-rider.md",
+      ".claude/skills/scored-loop/SKILL.md",
+      "CLAUDE.md",
+      "docs/ux-eval.md",
+      "test/fixtures/ux-round/answers.json",
+      "test/fixtures/ux-round/heldout.json",
+      "test/fixtures/ux-round/tuned.json",
+      "test/ux/round.test.js",
+      "tools/metrics/rounds.mjs",
+      "tools/ux-eval/round-report.mjs",
+      "tools/ux-eval/round.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
