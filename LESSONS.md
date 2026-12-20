@@ -174,3 +174,6 @@ The pixel harness runs the page on virtual time, but until `ride()` stopped its 
 
 ## A derived view drew the whole catalogue a second time (Dec 20, shadcn absorb)
 The gallery's Built from rows came from drawing every piece in every variant and state, on page load, before the gallery's own pass drew them all again: about 80 ms more in Node, a few hundred on a phone, and ?only pictures paid it to show one piece. An independent architect review caught it, not a test. Rule: anything derived by rendering runs after first paint (idle callback) or reuses the paint's own pass, and picture modes skip what they don't show.
+
+## Two names for one picture pattern (Dec 20, setup steps)
+The brief said "the lifts with setup.frames" are the ones riders called unsafe, but half the named lifts (db-bench, incline-press, seated-ohp, rdl, sl-rdl) drew their first step a different way: a hand-made mini/miniSide panel inside a full-size card, which the engine change alone never touched. Caught only by rendering and looking at each named lift. Rule: before changing how a pattern draws, grep every way the code draws that picture (here frames, mini(, miniSide(, stepBadge() and check the named examples use the path you're changing.
