@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f504a15",
+    "at": "2026-12-20T18:06:44.494Z",
+    "run": "50660776271",
+    "note": "Draw the start screen's text as the page draws it after first visit; Put Start with heart rate only on top for a strap-only rider (F-61); Log the review lenses walked for F-61. Look at screens: start-strap."
+  },
+  {
     "sha": "ccb328e",
     "at": "2026-12-20T15:39:11.804Z",
     "run": "50644944659",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:32:33.132Z",
     "run": "50596870501",
     "note": "Trim the builder agent file under its start-load budget. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "827009f",
-    "at": "2026-12-20T07:30:49.216Z",
-    "run": "50596676991",
-    "note": "Re-test only the task screens that changed since a commit; Keep full held-out rounds full; give new tasks their first ride. Nothing to rate: docs/test/tooling only."
   }
 ]
