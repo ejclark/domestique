@@ -1,0 +1,32 @@
+{
+  "before": "c594024c185be26f6da0dc133d02f5ce0148e29d",
+  "after": "05bd3bf0bbf5922385572bf41b3259670c648518",
+  "paths": 12,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/adr/0023-efficiency-budgets-self-correct.md",
+      "docs/adr/README.md",
+      "docs/loop.md",
+      "metrics/README.md",
+      "metrics/budgets.json",
+      "metrics/efficiency.jsonl",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl",
+      "test/efficiency.test.js",
+      "tools/loop/next.mjs",
+      "tools/metrics/efficiency.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
