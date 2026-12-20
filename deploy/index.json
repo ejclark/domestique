@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2d5cf8e",
+    "at": "2026-12-20T00:20:44.428Z",
+    "run": "50558667190",
+    "note": "Queue F-60..F-62 at the top for after the demo; P-236 fixed. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "bd1c837",
     "at": "2026-12-20T00:19:00.807Z",
     "run": "50558487577",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:46:40.278Z",
     "run": "50555457121",
     "note": "Start on easier versions of four lifts; drop the practice lines. Look at screens: strength."
-  },
-  {
-    "sha": "9641149",
-    "at": "2026-12-19T23:35:46.678Z",
-    "run": "50554441785",
-    "note": "One practice rule, right notch counts, safer stuck cues; log round 6. Nothing to rate: no screen or spoken line differs."
   }
 ]
