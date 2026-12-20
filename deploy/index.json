@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1785f51",
+    "at": "2026-12-20T00:56:05.596Z",
+    "run": "50562001616",
+    "note": "Log spark: one effort rule across voice, plan and cards. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "62d5cc9",
     "at": "2026-12-20T00:55:07.048Z",
     "run": "50561914145",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:14:32.053Z",
     "run": "50558132207",
     "note": "Log held-out v3 key widening (live-05, sum-03, hist-01). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a54a0e0",
-    "at": "2026-12-20T00:13:33.047Z",
-    "run": "50558014303",
-    "note": "Drop the Settings scroll pin: it didn't move the mock tag. Nothing to rate: docs/test/tooling only."
   }
 ]
