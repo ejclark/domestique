@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8bc7609",
+    "at": "2026-12-20T00:26:30.497Z",
+    "run": "50559226999",
+    "note": "Log a lesson: one picture pattern drawn two ways. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "7a3f234",
     "at": "2026-12-20T00:25:37.117Z",
     "run": "50559123346",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:53:39.250Z",
     "run": "50556106740",
     "note": "Draw the dumbbell RDL in full; make the EZ RDL the harder step. Look at screens: stopped."
-  },
-  {
-    "sha": "aa83e1c",
-    "at": "2026-12-19T23:52:35.225Z",
-    "run": "50556004102",
-    "note": "Show the hammer grip from the front on Top and Down; Log two arm-picture sparks. Look at screens: stopped, demo-effort, demo-end."
   }
 ]

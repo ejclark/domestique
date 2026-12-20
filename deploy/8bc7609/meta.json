@@ -1,0 +1,21 @@
+{
+  "before": "7a3f23478a61f5e74dc382f0b0c1702a2477f236",
+  "after": "8bc76093bf2a7517d43d037d17d21b04f96769d0",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
