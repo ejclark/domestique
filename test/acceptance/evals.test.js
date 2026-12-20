@@ -3,7 +3,7 @@
  * Given / When / Then, found by an eval sweep (tools/evals) and pinned here so
  * the deterministic suite holds it on every push.
  *
- * E-1 (Dec 19, found by the voice sweep over plan x mode x persona): a rider
+ * E-1, ledger F-57 (Dec 19, found by the voice sweep over plan x mode x persona): a rider
  * with no threshold heart rate set rides the 3 x 8 threshold plan by heart
  * rate. The plan's heart-rate band tops out at 90% of max, the same line
  * where the near-max guard starts, so at the band's own top the voice said

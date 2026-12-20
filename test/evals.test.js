@@ -78,3 +78,27 @@ test('loop summary: regression share at 100%, capability means per area, latest 
 test('readiness and difficulty evals hold on a small sample', () => {
   for (const c of [...readinessCases(20), ...difficultyCases(40)]) assert.equal(runCase(c).ok, true, c.id);
 });
+
+test('bug museum: every fixed problem has a test that names it, so a fix cannot quietly come undone', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { latest, named, museum } = await import('../tools/evals/museum.mjs');
+  const rows = readFileSync(new URL('../metrics/findings.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const { execFileSync } = await import('node:child_process');
+  const text = execFileSync('git', ['grep', '-h', '-o', '-E', '\\bF-[0-9]+\\b', '--', 'test'], { cwd: new URL('..', import.meta.url), maxBuffer: 16 << 20 }).toString();
+  const m = museum(latest(rows), named(text));
+  assert.deepEqual(m.unguarded.map((u) => u.id), [],
+    'a finding marked fixed needs a test that names its id (title or comment). Name it in the test that guards it, or add {"id": "F-n", "guard": "none: why"} to metrics/findings.jsonl when no code can check it (docs/evals.md, bug museum)');
+});
+
+test('bug museum: merges a finding\'s rows, ranks the unguarded worst first, and lists exempt ones apart', async () => {
+  const { latest, named, museum } = await import('../tools/evals/museum.mjs');
+  const f = latest([
+    { id: 'F-1', status: 'open', severity: 2 }, { id: 'F-1', status: 'fixed' },
+    { id: 'F-2', status: 'fixed', severity: 3 }, { id: 'F-3', status: 'verified', severity: 1 },
+    { id: 'F-4', status: 'fixed' }, { id: 'F-4', guard: 'none: process' }, { id: 'P-9', status: 'open' },
+  ]);
+  const m = museum(f, named('test("x (F-3)")'));
+  assert.deepEqual(m.unguarded.map((u) => u.id), ['F-2', 'F-1']);
+  assert.deepEqual(m.exempt.map((e) => e.id), ['F-4']);
+  assert.equal(m.coverage, 1 / 3);
+});

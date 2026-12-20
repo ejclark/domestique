@@ -152,11 +152,11 @@ test('router: files and added lines pull in the right lenses', () => {
   assert.ok(ids(['src/plan.js'], ['const k = apiKey; // api_key']).includes('security-privacy'), 'content trigger');
   assert.deepEqual(ids(['LESSONS.md']), [], 'a lessons entry needs no expert');
   assert.ok(ids(['src/plan.js', 'tools/replay/run.mjs', '.github/workflows/x.yml']).includes('architect'), 'spans three code areas');
-  assert.ok(!ids(['src/focus.js', 'views.css', 'test/acceptance/w2.test.js']).includes('architect'), 'a screen change with its test is not cross-cutting');
-  assert.deepEqual(ids(['metrics/findings.jsonl']), ['security-privacy'], 'a spark or finding row: public text, nothing else');
-  assert.ok(ids(['test/acceptance/w2.test.js']).includes('ux-research'), 'answer keys in acceptance tests are measurement');
+  assert.ok(!ids(['src/focus.js', 'views.css', 'test/acceptance/w2.test.js']).includes('architect'), 'a screen change with its test is not cross-cutting (F-52)');
+  assert.deepEqual(ids(['metrics/findings.jsonl']), ['security-privacy'], 'a spark or finding row: public text, nothing else (F-53)');
+  assert.ok(ids(['test/acceptance/w2.test.js']).includes('ux-research'), 'answer keys in acceptance tests are measurement (F-54)');
   const edit = route(['strength.html'], [], registry).find((r) => r.id === 'architect');
-  assert.equal(edit, undefined, 'editing a page is routine');
+  assert.equal(edit, undefined, 'editing a page is routine (F-51)');
   assert.ok(!ids(['strength.html']).includes('product'));
   const added = route(['fuel.html'], [], registry, ['fuel.html']);
   assert.deepEqual(added.find((r) => r.id === 'architect').independent, ['fuel.html'], 'a new page is structural');
@@ -196,4 +196,19 @@ test('UX research has a loop on the board, moved by the trace', () => {
   assert.equal(row.measure, 'research.closed');
   assert.equal(row.value, 0.1);
   assert.equal(row.status, 'running');
+});
+
+test("router: an untracked new file's content reaches the lenses, not only its path (F-50)", async () => {
+  const { diffOf } = await import('../tools/loop/reviewers.mjs');
+  const { writeFileSync, rmSync } = await import('node:fs');
+  const name = `untracked-f50-${process.pid}.txt`;
+  const path = new URL(`../${name}`, import.meta.url);
+  writeFileSync(path, 'const k = apiKey; // api_key\n');
+  try {
+    const d = diffOf();
+    assert.ok(d.files.includes(name) && d.created.includes(name), 'the new file is listed as created');
+    assert.ok(d.added.includes('const k = apiKey; // api_key'), 'its whole text counts as added lines');
+  } finally {
+    rmSync(path, { force: true });
+  }
 });

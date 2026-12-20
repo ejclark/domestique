@@ -28,6 +28,9 @@ noise and history, so the way to judge them is to sample those widely.
   rule scored only on work done after it appeared in CLAUDE.md.
 - Scores go to `metrics/evals.jsonl` (append-only); two loops on the board,
   `coach` (evals.coach) and `agents` (evals.agents).
+- Bug museum: a fixed finding without a test that names its id fails the
+  push (`tools/evals/museum.mjs`, `test/evals.test.js`); a finding no code
+  can check is marked `guard: "none: why"` instead.
 - A finding from a sweep becomes an acceptance test in
   `test/acceptance/evals.test.js`, so `npm test` holds it on every push.
 - The full run is ~4 minutes, so it runs per lap and after voice or

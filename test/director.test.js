@@ -15,7 +15,7 @@ const rig = () => {
   return { d, spoken, chimes, at: (ms) => (t = ms) };
 };
 
-test('director: events always speak, info waits for quiet, lower never cuts in', () => {
+test('director: events always speak, info waits for quiet, lower never cuts in (F-14)', () => {
   const { d, spoken, at } = rig();
   assert.equal(d.say('Go. 212 to 240 watts.', 'step'), true);
   at(1000);

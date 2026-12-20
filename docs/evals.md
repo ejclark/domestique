@@ -24,6 +24,16 @@ the full first threshold block. It was proven by planting E-1 twice; both
 plants fail it. Re-plant after changing the riders or the slice: a gate that
 can't catch its own bug is decoration.
 
+**Bug museum:** every problem marked fixed in `metrics/findings.jsonl` needs a
+test that names its id (`F-n` in the title or a comment). `node
+tools/evals/museum.mjs` lists coverage and any gap; `test/evals.test.js`
+fails the push when a fix has no named test. A problem no code can check
+(a process miss) says so with a row `{"id": "F-n", "guard": "none: why"}`
+and is listed apart. It checks that a test names the problem, not yet that
+the test fails without the fix: planting each bug (P-275) is the next step.
+At start (Dec 20): 42 of 51 named; 49 of 49 after tagging the tests that
+already guarded them, one new test (F-50) and two marked as process misses.
+
 Two kinds of case:
 - **Regression**: guards what works. Must stay at 100%; the run exits 1 when
   one slips. A capability case that holds steadily graduates to regression.
