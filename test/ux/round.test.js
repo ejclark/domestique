@@ -11,7 +11,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, statSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { plan, agentsFor, riderPrompt, perAgent, parseTokens, logRound, report, flags, checkOut, explicitBanks } from '../../tools/ux-eval/round.mjs';
+import { plan, agentsFor, riderPrompt, perAgent, parseTokens, logRound, report, flags, checkOut, explicitBanks, narrow, prep, selectionText } from '../../tools/ux-eval/round.mjs';
 import { parseAnswers, joinReplies, gradePart, taskTable, hardTasks, draftStatus, draftFindings, heldoutKey, costFlags, nextFindingId, expertSev3, quote, reportMd } from '../../tools/ux-eval/round-report.mjs';
 
 const FX = new URL('../fixtures/ux-round/', import.meta.url).pathname;
@@ -269,4 +269,50 @@ test('report --log tells the rounds fold each bank\'s size and whether it was a 
   const dir = mkdtempSync(join(tmpdir(), 'log-'));
   logRound({ date: 'd2', commit: 'c2', round: 1, blind: [{ part: 'heldout', rows: [{ task: 'hv9-set-01', persona: 'new', pass: true, ease: 6 }], slice: true, bank_size: 6 }], cost: [] }, { csv: join(dir, 's.csv'), costFile: join(dir, 'c.jsonl'), fold: (e) => { told = e; return 'folded'; } });
   assert.deepEqual(told, { 'heldout-v9': { size: 6, slice: true, date: 'd2', commit: 'c2' } });
+});
+
+/** A changed.mjs result for the fixture banks: no tuned task changed, one held-out task did. */
+const fixtureChanges = () => ({
+  from: 'abc1234', to: 'def5678', unseen: ['entry.css'],
+  banks: [
+    { bank: join(FX, 'tuned.json'), changed: [], unchanged: ['fx-set-01', 'fx-start-01'], total: 2 },
+    { bank: join(FX, 'heldout.json'), changed: ['hv9-start-01'], unchanged: ['hv9-set-01', 'hv9-set-02', 'hv9-set-03', 'hv9-start-02', 'hv9-start-03'], total: 6 },
+  ],
+});
+
+test('narrow: tuned and held-out ride changed tasks plus 3 fixed unchanged ones; the slice goes; experts stay', () => {
+  const parts = plan({ round: 11, tuned: join(FX, 'tuned.json'), heldout: join(FX, 'heldout.json') });
+  const n = narrow(parts, fixtureChanges(), 11);
+  const h = n.find((p) => p.part === 'heldout');
+  assert.equal(h.args.includes('--slice'), false, 'the slice is replaced');
+  assert.equal(h.args.includes('--round'), false);
+  const ids = h.args[h.args.indexOf('--ids') + 1].split(',');
+  assert.equal(ids[0], 'hv9-start-01', 'the changed task first');
+  assert.equal(ids.length, 4);
+  assert.deepEqual(h.selection, { since: 'abc1234', changed: 1, sample: ids.slice(1), skipped: 2 });
+  assert.equal(h.slice, true, 'a narrowed part is a drift check, never a full run');
+  assert.deepEqual(narrow(parts, fixtureChanges(), 11), n, 'deterministic by round');
+  const t = n.find((p) => p.part === 'tuned');
+  assert.equal(t.slice, false, 'a bank this small is ridden whole');
+  assert.deepEqual(n.find((p) => p.part === 'experts'), parts.find((p) => p.part === 'experts'));
+  assert.throws(() => narrow(parts, { ...fixtureChanges(), banks: [] }, 11), /no screen diff/);
+  assert.equal(selectionText(h.selection), 'changed 1, sample 3, skipped 2 since abc1234');
+});
+
+test('prep --changed-since: spawn.json records changed, sample and skipped; the cost note carries them', () => {
+  const out = mkdtempSync(join(tmpdir(), 'round-changed-'));
+  const ledger = join(out, 'rounds.jsonl');
+  writeFileSync(ledger, `${JSON.stringify({ round: 'd|c|blind|heldout-v9', bank: 'heldout-v9', bank_size: 6, slice: false })}\n`);
+  let asked = null;
+  const { spawn } = prep({ round: 11, out, bank: join(FX, 'tuned.json'), heldout: join(FX, 'heldout.json'), 'rounds-file': ledger, 'changed-since': 'abc1234' }, { changes: (o) => { asked = o; return fixtureChanges(); } });
+  assert.equal(asked.from, 'abc1234');
+  assert.deepEqual(asked.banks, [join(FX, 'tuned.json'), join(FX, 'heldout.json')]);
+  assert.deepEqual(spawn.changed_since, { from: 'abc1234', to: 'def5678', unseen: ['entry.css'] });
+  const h = spawn.parts.find((p) => p.part === 'heldout');
+  assert.equal(h.tasks.length, 4);
+  assert.ok(h.tasks.includes('hv9-start-01'));
+  assert.deepEqual([h.selection.changed, h.selection.sample.length, h.selection.skipped, h.slice], [1, 3, 2, true]);
+  assert.equal(spawn.parts.find((p) => p.part === 'experts').selection, undefined);
+  const note = costFlags({ date: 'd', commit: 'c', round: 11, tokens: 600, parts: [{ part: 'heldout', agents: 3, key: 'heldout-v9', slice: true, selection: h.selection }] })[0].note;
+  assert.match(note, /changed-since abc1234: changed 1, sample 3, skipped 2/);
 });

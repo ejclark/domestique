@@ -127,6 +127,12 @@ session spends two commands, not ~25 hand steps:
    first), and the lap card's held-out
    bar check skips slices, so a slice score is a drift check on its own
    tasks, never compared with a full round.
+   `--changed-since <sha>` (ADR 0028) narrows tuned and held-out to the
+   tasks whose screen text or voice lines changed since that commit
+   (`tools/ux-eval/changed.mjs`, the screen render as a virtual DOM) plus 3
+   fixed unchanged tasks per bank as a drift check; it warns about changed
+   files the render can't show. `changed.mjs --history 10` measures the
+   expected saving on recent site commits.
 2. **Spawn**: the session holding the Agent tool spawns one fresh
    blind-rider per `spawn.json` entry, passing `prompt` verbatim (no repo
    access, no memory of the keys; whoever wrote or read the keys can't be a

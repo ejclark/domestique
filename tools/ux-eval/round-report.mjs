@@ -222,13 +222,14 @@ export function heldoutKey(ids) {
 /**
  * round-cost.jsonl flags per part, for round-cost.mjs's costRow. tokens: a
  * round total (split by agents) or {tuned, heldout, experts}.
- * @param {{date: string, commit: string, parts: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens: number|Record<string, number>, round: any}} o
+ * A part narrowed by --changed-since notes its counts (changed, sample, skipped).
+ * @param {{date: string, commit: string, parts: Array<{part: string, agents: number, key?: string, slice?: boolean, selection?: {since: string, changed: number, sample: string[], skipped: number}}>, tokens: number|Record<string, number>, round: any}} o
  */
 export function costFlags({ date, commit, parts, tokens, round }) {
   const total = parts.reduce((s, p) => s + p.agents, 0);
   return parts.filter((p) => p.agents > 0).map((p) => {
     const t = typeof tokens === 'number' ? Math.round((tokens * p.agents) / total) : tokens[p.part];
     const key = p.part === 'tuned' ? `${date}|${commit}|blind` : p.part === 'experts' ? `${date}|${commit}|blind|experts` : `${date}|${commit}|blind|${p.key}`;
-    return { round: key, part: p.part, agents: String(p.agents), tokens: String(t), ...(p.slice ? { slice: true } : {}), note: `round ${round}, logged by round.mjs report${typeof tokens === 'number' ? '; round total split by agents' : ''}` };
+    return { round: key, part: p.part, agents: String(p.agents), tokens: String(t), ...(p.slice ? { slice: true } : {}), note: `round ${round}, logged by round.mjs report${typeof tokens === 'number' ? '; round total split by agents' : ''}${p.selection ? `; changed-since ${p.selection.since}: changed ${p.selection.changed}, sample ${p.selection.sample.length}, skipped ${p.selection.skipped}` : ''}` };
   });
 }

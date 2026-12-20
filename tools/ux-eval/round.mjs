@@ -5,7 +5,7 @@
  * same deterministic step twice, script it").
  *
  *   node tools/ux-eval/round.mjs prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
- *                                     [--bank <tuned bank>] [--riders 3] [--batch 15] [--force]
+ *                                     [--bank <tuned bank>] [--riders 3] [--batch 15] [--force] [--changed-since <sha>]
  *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial]
  *
  * prep renders three parts into <dir>/tuned, <dir>/experts, <dir>/heldout
@@ -17,6 +17,15 @@
  * held-out batch, 1 per expert batch) with the exact one-file rider prompt.
  * It prints the agent count and a cost estimate (agents x the per-agent
  * average in metrics/round-cost.jsonl).
+ *
+ * --changed-since <sha>: tuned and held-out riders get only the tasks whose
+ * screen text or voice lines changed since that commit (changed.mjs, the
+ * screen render as a virtual DOM), plus a fixed sample of 3 unchanged tasks
+ * per bank (changed.mjs sample(), deterministic by round) so drift elsewhere
+ * still shows; it replaces the held-out slice. Experts ride as before. A
+ * narrowed part counts as a slice (a drift check, never a full run). The
+ * counts (changed, sample, skipped) go in spawn.json and the round-cost
+ * note; files the screen render can't show are listed as a warning.
  *
  * The session holding the Agent tool spawns one blind-rider per spawn.json
  * entry, passing `prompt` verbatim; each writes its JSON to `answer`.
@@ -44,6 +53,7 @@ import { SLICE_SIZE, FULL_EVERY } from './slice.mjs';
 import { bankOf, ranFull } from './bank-size.mjs';
 import { DEFAULT_BATCH } from './render.mjs';
 import { costRow } from '../metrics/round-cost.mjs';
+import { changedTasks, sample, SAMPLE } from './changed.mjs';
 import { joinReplies, gradePart, hardTasks, expertSev3, ideasByTask, draftFindings, nextFindingId, reportMd, heldoutKey, costFlags } from './round-report.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -71,6 +81,27 @@ export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, ride
     parts.push({ part: 'heldout', bank: heldout, args: [...b, '--bank-personas', '--ask', ...(sliced ? ['--slice', String(SLICE_SIZE), '--round', String(round)] : [])], riders, slice: sliced });
   }
   return parts;
+}
+
+/**
+ * Narrow tuned and held-out parts to changed tasks plus a fixed sample of
+ * unchanged ones (--changed-since). Drops the held-out slice; experts stay.
+ * @param {ReturnType<typeof plan>} parts
+ * @param {{from: string, to: string, banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>}} changes changed.mjs changedTasks()
+ * @param {number} round
+ * @param {number} [n] unchanged tasks sampled per bank
+ */
+export function narrow(parts, changes, round, n = SAMPLE) {
+  return parts.map((p) => {
+    if (p.part === 'experts') return p;
+    const c = changes.banks.find((b) => b.bank === p.bank);
+    if (!c) throw new Error(`--changed-since has no screen diff for ${p.bank}`);
+    const picked = sample(c.unchanged, round, n, p.part);
+    const ids = c.changed.concat(picked);
+    const skipped = c.total - ids.length;
+    const args = p.args.filter((a, i, all) => !['--slice', '--round'].includes(a) && !['--slice', '--round'].includes(all[i - 1]));
+    return { ...p, args: [...args, '--ids', ids.join(',')], slice: skipped > 0, selection: { since: changes.from, changed: c.changed.length, sample: picked, skipped } };
+  });
 }
 
 /**
@@ -120,12 +151,15 @@ export function checkOut(out, root = ROOT, ignored = gitIgnored) {
 const gitIgnored = (p) => { try { execFileSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
 
 /** prep: render every part and write spawn.json. Returns the spawn object. */
-export function prep(o) {
+export function prep(o, io = {}) {
   const round = Number(o.round);
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
   const out = checkOut(resolve(o.out));
-  const parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, full: !!o.full, slice: !!o.slice });
+  let parts = plan({ round, tuned: resolve(o.bank ?? DEFAULT_BANK), heldout: o.heldout ? resolve(o.heldout) : null, batch: Number(o.batch) || DEFAULT_BATCH, riders: Number(o.riders) || RIDERS, full: !!o.full, slice: !!o.slice });
+  const since = typeof o['changed-since'] === 'string' ? o['changed-since'] : null;
+  const changes = since ? (io.changes ?? changedTasks)({ from: since, to: 'HEAD', banks: [...new Set(parts.map((p) => p.bank))] }) : null;
+  if (changes) parts = narrow(parts, changes, round);
   // a slice is a drift check against a full round of the same bank: a bank never run in full runs in full first (review 8104a0e)
   const recorded = jsonl(resolve(typeof o['rounds-file'] === 'string' ? o['rounds-file'] : join(ROOT, 'metrics/rounds.jsonl')));
   for (const p of parts.filter((x) => x.slice)) {
@@ -146,13 +180,16 @@ export function prep(o) {
     const { batches, ids } = rendered(dir);
     const a = agentsFor({ round, part: p.part, dir, batches, riders: p.riders });
     agents.push(...a);
-    meta.push({ part: p.part, bank: p.bank, bank_size: loadBank(p.bank).tasks.length, dir, ...(p.slice ? { slice: true } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
+    meta.push({ part: p.part, bank: p.bank, bank_size: loadBank(p.bank).tasks.length, dir, ...(p.slice ? { slice: true } : {}), ...(p.selection ? { selection: p.selection } : {}), tasks: ids, batches: batches.length, riders: p.riders, agents: a.length });
   }
   const avg = perAgent(jsonl(join(ROOT, 'metrics/round-cost.jsonl')));
-  const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
+  const spawn = { round, created: new Date().toISOString(), commit: gitHead(), out, ...(changes ? { changed_since: { from: changes.from, to: changes.to, unseen: changes.unseen ?? [] } } : {}), parts: meta, estimate: avg ? { agents: agents.length, tokens_per_agent: avg, tokens: agents.length * avg } : null, agents };
   writeFileSync(join(out, 'spawn.json'), `${JSON.stringify(spawn, null, 2)}\n`);
   return { spawn, log };
 }
+
+/** "changed 2, sample 3, skipped 25 since abc1234". */
+export const selectionText = (s) => `changed ${s.changed}, sample ${s.sample.length}, skipped ${s.skipped} since ${s.since}`;
 
 /** Read a reply file, or null when it isn't there. */
 const readOr = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
@@ -221,7 +258,7 @@ export function report(o, io = {}) {
     const joined = joinReplies(agents.map((a) => ({ rider: basename(a.answer, '.json'), text: readOr(a.answer) })));
     writeFileSync(join(meta.dir, 'all.json'), `${JSON.stringify(joined.answers, null, 2)}\n`);
     const key = meta.part === 'heldout' ? heldoutKey(meta.tasks) : null;
-    cost.push({ part: meta.part, agents: agents.length, ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}) });
+    cost.push({ part: meta.part, agents: agents.length, ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}), ...(meta.selection ? { selection: meta.selection } : {}) });
     if (meta.part === 'experts') { expertAnswers = joined.answers; expertMissing = joined.missing; expertBroken = joined.broken; continue; }
     // grade only tasks someone answered (as score.mjs does): a missing reply is a gap to rerun, not a rider's miss
     const answered = new Set(joined.answers.map((a) => a.id));
@@ -264,7 +301,8 @@ function main(argv) {
   if (cmd === 'prep') {
     const { spawn, log } = prep(f);
     for (const l of log) console.log(l);
-    const by = spawn.parts.map((p) => `${p.part} ${p.agents}${p.slice ? ' (slice)' : ''}`).join(', ');
+    const by = spawn.parts.map((p) => `${p.part} ${p.agents}${p.selection ? ` (${selectionText(p.selection)})` : p.slice ? ' (slice)' : ''}`).join(', ');
+    if (spawn.changed_since?.unseen.length) console.log(`Warning: ${spawn.changed_since.from}..${spawn.changed_since.to} changed site files the screen render can't show, so riders can't see them either: ${spawn.changed_since.unseen.join(', ')}`);
     console.log(`${spawn.agents.length} rider agents (${by}); spawn list: ${join(spawn.out, 'spawn.json')}`);
     console.log(spawn.estimate ? `Estimated cost: ${spawn.agents.length} agents x ~${fmt(spawn.estimate.tokens_per_agent)} tokens each (metrics/round-cost.jsonl average) = ~${fmt(spawn.estimate.tokens)} tokens` : 'Estimated cost: no measured rows in metrics/round-cost.jsonl yet');
     console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt, then node tools/ux-eval/round.mjs report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
