@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a3cda10",
+    "at": "2026-12-20T01:46:48.416Z",
+    "run": "50566661816",
+    "note": "Record round 11 blind-beginner score (0.67, 40 of 60). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "e479244",
     "at": "2026-12-20T01:41:01.403Z",
     "run": "50566142973",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:55:07.048Z",
     "run": "50561914145",
     "note": "Put sets and reps on each lift's Set up card; log round 10 (0.65). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "6ed7747",
-    "at": "2026-12-20T00:50:21.204Z",
-    "run": "50561462048",
-    "note": "Write the reference pattern: AI as the development engine. Nothing to rate: docs/test/tooling only."
   }
 ]

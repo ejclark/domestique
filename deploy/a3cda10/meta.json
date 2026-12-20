@@ -1,0 +1,21 @@
+{
+  "before": "e479244206d602ca6404b76d057171acc512d89e",
+  "after": "a3cda10acfccaf650bfdfc64b756876bcc1d2caf",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/strength-scores.csv"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
