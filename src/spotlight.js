@@ -167,7 +167,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   // rest; never "All clear"
   // held: the coach's near-max judgment this second (coach.hot), so the watch line lets go when the coach does (P-192)
   // effort: coach.effortNow, which reads a free ride's own surge as a hard effort (heart-guard.js freeEffort, P-209)
-  const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, was: held, free: !step }) : null;
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, step, was: held, free: !step }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not
