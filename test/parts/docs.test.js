@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, write, generate, closest, codeOf } from '../../tools/parts/docs.mjs';
 import { CATALOG } from '../../src/part-catalog.js';
+import { DATA } from '../../src/parts.js';
 
 const FIX = 'npm run parts:docs -- --write';
 
@@ -38,18 +39,21 @@ test('--check passes in step, and names a changed page, a missing page and a sta
 });
 
 test('the power gauge page leads with its question and says what it reads, its default and what it is built from', () => {
-  const page = generate().get('docs/parts/gauge.power.md');
-  const lines = page.split('\n');
-  assert.equal(lines[0], '# Power now (`gauge.power`)');
-  assert.equal(lines[2], "Answers the rider's question: Am I making the power the coach asks for?");
-  assert.ok(lines.includes('- level: molecule'));
+  // expected values come from the catalogue, so another builder's wording change can't turn this red
+  const p = CATALOG['gauge.power'];
+  const lines = generate().get('docs/parts/gauge.power.md').split('\n');
+  assert.equal(lines[0], `# ${p.title} (\`gauge.power\`)`);
+  assert.equal(lines[2], `Answers the rider's question: ${p.question}`);
+  assert.ok(lines.includes(`- level: ${p.level}`));
   assert.ok(lines.includes('- code: src/part-gauges.js (GAUGES)'));
-  assert.ok(lines.includes('- bar: Bar with band (default)'));
-  assert.ok(lines.includes('- arc: Half dial'), 'a non-default variant carries no default mark');
-  assert.ok(lines.includes('- live.power (W): power now, 3 s average. From sensors.js.'));
-  assert.ok(lines.includes('└── atom.trend  Trend') && lines.includes('├── atom.state  State word'), 'Built from tree');
-  assert.ok(lines.includes('- [cluster.effort-now](cluster.effort-now.md): Effort right now'), 'Used in');
-  assert.ok(lines.includes("draw('gauge.power', mockData('on'), { variant: 'bar' }) // returns HTML"));
+  assert.ok(lines.includes(`- ${p.default}: ${p.variants[p.default].label} (default)`));
+  const other = Object.keys(p.variants).find((v) => v !== p.default);
+  assert.ok(lines.includes(`- ${other}: ${p.variants[other].label}`), 'a non-default variant carries no default mark');
+  const d = DATA['live.power'];
+  assert.ok(lines.includes(`- live.power (${d.unit}): ${d.what}. From ${d.from}.`));
+  assert.ok(lines.some((l) => /[├└]── atom\.state {2}/.test(l)), 'Built from tree');
+  assert.ok(lines.some((l) => l.startsWith('- [cluster.effort-now](cluster.effort-now.md): ')), 'Used in');
+  assert.ok(lines.includes(`draw('gauge.power', mockData('on'), { variant: '${p.default}' }) // returns HTML`));
   assert.ok(lines.includes('- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`'), 'colours point to the token registry, not to CSS');
 });
 

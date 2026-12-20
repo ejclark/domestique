@@ -25,14 +25,15 @@ for?" is `gauge.power`). Reuse and pick a variant before you add.
 - A picture drawn whole: a bespoke organism with its full `reads`.
 - A whole screen: a page from clusters; the rider's own: a template fill.
 
-## 3. Rules (each has a check; run `npm test`)
+## 3. Rules (checked by `npm test` unless marked convention)
 - Read only keys you declare in `reads`; add a key to `DATA` first (contract test).
 - Draw every state with words; no mark stands alone (contract test).
 - Draw children only through `ctx.slot` / `ctx.atom`, matching `slots` (tree test).
 - No colour values in parts; classes in parts.css on tokens, picked by job
   in src/tokens.js; a new token declares its job and pairs (tokens test, col test).
-- Select parts in tests and CSS by `data-part`, `data-variant` and
-  `data-state`, never by position or class order.
+- Convention: select parts in tests and CSS by `data-part` (with
+  `data-variant`, `data-state`), never by position or attribute order; the
+  gallery's Pick buttons also carry `data-variant`, so pair it with `data-part`.
 - After a catalogue change: `npm run parts:docs -- --write` (docs test).
 
 ## 4. Show and hand off

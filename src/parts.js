@@ -246,8 +246,8 @@ export function nameVariant(html, name) {
  * Name an atom's outermost element with `data-part`, as every gauge, cluster
  * and screen already names itself, so a drawn screen shows its whole
  * composition to an agent reading the page (and to a selector), down to the
- * number and the state word. It goes first, so `class="…" data-state=…`
- * reads exactly as before for every test and selector written against it.
+ * number and the state word. It goes before the atom's own attributes (and
+ * after nameVariant's), so `class="…" data-state=…` still reads in order.
  * @param {string} html @param {string} id
  * @returns {string}
  */

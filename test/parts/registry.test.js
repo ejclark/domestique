@@ -112,12 +112,10 @@ test('installed into an empty folder, the parts item draws a gauge with nothing 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('file contents are the repo files, and the theme cssVars are theme.css (day as light, night as dark)', () => {
+test('file contents are the repo files, and the theme ships no cssVars (our names would overwrite a host project\'s)', () => {
   for (const it of items()) for (const f of it.files) assert.equal(f.content, readFileSync(f.path, 'utf8'), f.path);
-  const { light, dark } = byName['domestique-theme'].cssVars;
-  assert.equal(dark.bg, '#040a16');
-  assert.equal(light.bg, '#f3f6fb');
-  assert.deepEqual(Object.keys(light).sort(), Object.keys(dark).sort(), 'day inherits what it does not override');
+  assert.equal('cssVars' in byName['domestique-theme'], false);
+  assert.ok(byName['domestique-theme'].files.some((f) => f.path === 'theme.css'));
 });
 
 test('no item carries a key, a secret or athlete data', () => {

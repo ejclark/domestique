@@ -33,7 +33,8 @@ led to: `docs/ai-engine.md`.
   5. One project-context call agents run first (its `info --json`):
      `npm run info`, rules listed only with the check that enforces them.
   6. Adopt its registry format directly, with credit (open schema, MIT):
-     `npm run parts:registry`, generated at deploy, never committed.
+     `npm run parts:registry`, generated on demand, never committed;
+     serving `r/` on the site is a later step (P-257).
 - After the Dec 20 demo: accessibility as behavior (W3C APG keyboard and
   touch rules as Given/When/Then cases), one native `<dialog>` sheet, a
   states kit (empty, loading, stale, lost). Later on evidence: a shared

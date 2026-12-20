@@ -83,9 +83,10 @@ test('a drawn screen names every atom it holds, not just its gauges', () => {
 test('every drawn part names the variant that drew it', async () => {
   const { nameVariant } = await import('../../src/parts.js');
   const html = draw('cluster.effort-now', mockData('on'), { picks: { 'gauge.hr': 'arc' } });
-  assert.match(html, /<section data-variant="[a-z-]+" class="pt-cluster/);
-  assert.match(html, /<div data-variant="arc" class="pt-gauge pt-arc[^"]*" data-part="gauge\.hr"/);
-  assert.match(html, /data-variant="chip" data-part="atom\.state"|data-part="atom\.state"[^>]*data-variant="chip"|data-variant="chip"[^>]*data-part="atom\.state"/);
+  const tag = (part) => html.match(new RegExp(`<[a-z]+[^>]*data-part="${part.replace('.', '\\.')}"[^>]*>`))?.[0] ?? '';
+  assert.match(tag('cluster.effort-now'), /data-variant="[a-z-]+"/);
+  assert.match(tag('gauge.hr'), /data-variant="arc"/, 'a pick names its variant');
+  assert.match(tag('atom.state'), /data-variant="chip"/);
   assert.equal(nameVariant('<b data-variant="x">1</b>', 'y'), '<b data-variant="x">1</b>', 'an inner name is kept');
   assert.equal(nameVariant('', 'y'), '');
 });

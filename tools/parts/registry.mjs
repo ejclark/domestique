@@ -69,7 +69,6 @@ const docsFor = (what) => `Agents: read ${HOMEPAGE}/blob/main/llms.txt first, th
  * @param {(rel: string) => string} [read] repo file reader (tests pass their own)
  */
 export function items(read = (rel) => readFileSync(join(ROOT, rel), 'utf8')) {
-  const themes = parseTheme(read('theme.css'));
   const all = catalogJson();
   const byLevel = Object.fromEntries(LEVELS.map((l) => [l, all.filter((p) => p.level === l).map((p) => p.id)]).filter(([, ids]) => ids.length));
   const count = Object.entries(byLevel).map(([l, ids]) => `${ids.length} ${l}${ids.length === 1 ? '' : 's'}`).join(', ');
@@ -80,9 +79,8 @@ export function items(read = (rel) => readFileSync(join(ROOT, rel), 'utf8')) {
       name: 'domestique-theme',
       type: 'registry:theme',
       title: 'Domestique Wind Tunnel theme',
-      description: `The Wind Tunnel colour tokens: navy night, lime on target, amber caution, cyan the plan. ${Object.keys(TOKENS).length} custom properties, each with one declared job and the contrast it needs (src/tokens.js). theme.css is the source: night is the default :root, day is :root[data-theme="day"]. cssVars mirrors it in shadcn's light/dark keys (day as light, night as dark); shadcn projects keep light on :root and dark under .dark, the reverse of our default, so install theme.css to keep our selectors.`,
+      description: `The Wind Tunnel colour tokens: navy night, lime on target, amber caution, cyan the plan. ${Object.keys(TOKENS).length} custom properties, each with one declared job and the contrast it needs (src/tokens.js). theme.css is the source: night is the default :root, day is :root[data-theme="day"]. No cssVars: our token names carry our jobs and would overwrite a shadcn project's own --accent and --muted; install theme.css as a file.`,
       categories: ['theme', 'tokens'],
-      cssVars: { light: themes.day, dark: themes.night },
       files: ['theme.css', 'src/tokens.js'].map((rel) => fileEntry(rel, read)),
       docs: docsFor('colour jobs: src/tokens.js, or npm run parts:tokens'),
       meta: meta({ themes: { default: 'night', night: ':root', day: ':root[data-theme="day"]' }, kinds: [...new Set(Object.values(TOKENS).map((t) => t.kind))] }),
