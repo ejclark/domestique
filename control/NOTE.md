@@ -1,10 +1,7 @@
-# Deploy 4702191
+# Deploy 7c5d473
 
-no commits. Look at screens: settings, settings (night).
+no commits. Nothing to rate: no screen or spoken line differs.
 
-Range: 4702191..4702191 (0 commits)
-
-- settings (day): top to bottom, 12% of pixels
-- settings (night): top to bottom, 12% of pixels
+Range: 7c5d473..7c5d473 (0 commits)
 
 Audio clips are out of scope for now; the spoken words are in voice-diff.md.

@@ -1,6 +1,6 @@
 {
-  "before": "470219146df46ad42a1121e884e2ab0fb790536d",
-  "after": "470219146df46ad42a1121e884e2ab0fb790536d",
+  "before": "7c5d473607b60cbae926d06b58bdfcb7f707203a",
+  "after": "7c5d473607b60cbae926d06b58bdfcb7f707203a",
   "paths": 0,
   "kinds": {
     "visual": true,
@@ -13,9 +13,9 @@
     "night"
   ],
   "ms": {
-    "voice": 41230,
-    "screens": 51193,
-    "total": 51285
+    "voice": 41156,
+    "screens": 50603,
+    "total": 50693
   },
   "skipped": [],
   "voice": {
@@ -120,30 +120,20 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": true,
-      "changed": 1510435,
-      "strong": 604909,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 32,
-        "y0": 14,
-        "x1": 1045,
-        "y1": 4595
-      }
+      "box": null
     },
     {
       "screen": "settings",
       "theme": "night",
-      "kept": true,
-      "changed": 1690425,
-      "strong": 586028,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 32,
-        "y0": 14,
-        "x1": 1045,
-        "y1": 4595
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -167,89 +157,56 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 6163,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 81,
-        "y0": 95,
-        "x1": 997,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
       "theme": "night",
       "kept": false,
-      "changed": 6021,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 81,
-        "y0": 95,
-        "x1": 997,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 6667,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1014,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "night",
       "kept": false,
-      "changed": 6579,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1014,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 6807,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1014,
-        "y1": 2292
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "night",
       "kept": false,
-      "changed": 6716,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1014,
-        "y1": 2292
-      }
+      "box": null
     }
   ],
-  "kept": [
-    "settings-day:changed",
-    "settings-night:changed"
-  ]
+  "kept": []
 }
