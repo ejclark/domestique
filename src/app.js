@@ -424,9 +424,9 @@ function statusTick() {
  * Start the ride (or carry on one a reload cut off): coach, metrics,
  * cue timer, 1 Hz samples saved every 5 s, wake lock.
  * @param {object|null} [resumeData] saved log to continue
- * @param {{demo?: boolean, plan?: string}} [opts] demo rides aren't saved over the real log; plan picks the workout to demo
+ * @param {{demo?: boolean, plan?: string, played?: number}} [opts] demo rides aren't saved over the real log; plan picks the workout to demo; played: intervals a demo plays before it stops
  */
-function startRide(resumeData = null, { demo = false, plan } = {}) {
+function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
   records = new RecordWatch(demo ? SIM_BESTS : loadBests(localStorage));
@@ -462,7 +462,7 @@ function startRide(resumeData = null, { demo = false, plan } = {}) {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
     else if (preflight.missing().length) note('start-without', { text: preflight.missing().join(', ') });
-    if (!workout.start(coach, Date.now(), demo, plan)) voice.say(freeStartLine(coach.mode, coach.bandText()), 'step');
+    if (!workout.start(coach, Date.now(), demo, plan, played)) voice.say(freeStartLine(coach.mode, coach.bandText()), 'step');
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
@@ -554,7 +554,7 @@ function startDemo(source, plan) {
   $('demo-badge').hidden = false;
   feedDemo();
   demoTimer = setInterval(feedDemo, 1000);
-  startRide(null, { demo: true, plan });
+  startRide(null, { demo: true, plan, played: source.played }); // the show stops early: its opening line says how many it plays (P-236)
 }
 
 function stopDemo() {

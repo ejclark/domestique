@@ -148,9 +148,10 @@ export class Workout {
    * @param {number} now
    * @param {boolean} demo demo rides run the quick version of the plan
    * @param {string} [key] plan to run; the picked one by default
+   * @param {number} [played] a demo that stops early: how many intervals it plays
    * @returns {boolean} true when a plan is running
    */
-  start(coach, now, demo = false, key = this.key) {
+  start(coach, now, demo = false, key = this.key, played) {
     this.coach = coach;
     this.demo = demo;
     this.running = key;
@@ -186,7 +187,7 @@ export class Workout {
       return false;
     }
     const carried = this.level.level === 1 ? '' : `Starting at ${this.level.label().replace('%', ' percent')}, where your last one ended. `;
-    this.enterStep(now, workoutStartLead(demo ? `Quick demo, ${this.plan.reps()} short intervals. ` : `${PLANS[key].name}. ${carried}`));
+    this.enterStep(now, workoutStartLead(demo ? demoLead(this.plan.reps(), played) : `${PLANS[key].name}. ${carried}`));
     return true;
   }
 
@@ -669,4 +670,15 @@ export function choiceWords(key, kind) {
   if (key === 'end') return work ? 'after you ended an interval early' : 'after you cut a rest short';
   if (key === 'keep') return work ? 'after you pushed on' : 'after you kept resting';
   return null;
+}
+
+/**
+ * The quick demo's first words: the whole plan, or the part a show plays
+ * when it stops early, so it never promises an interval it won't reach (P-236).
+ * @param {number} reps intervals in the quick plan
+ * @param {number} [played] intervals the show plays
+ * @returns {string}
+ */
+export function demoLead(reps, played) {
+  return played && played < reps ? `Quick demo, the first ${played} of ${reps} short intervals. ` : `Quick demo, ${reps} short intervals. `;
 }

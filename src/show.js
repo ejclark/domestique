@@ -27,13 +27,29 @@
  */
 
 import { DemoRide } from './demo.js';
-import { PLANS, planSec } from './plan.js';
+import { PLANS, planSec, quickSteps } from './plan.js';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
 export const SHOW_SEC = 130;
 
 /** The workout the show previews: its quick version is what plays. */
 export const SHOW_PLAN = 'vo2';
+
+/**
+ * How many intervals of the quick plan start before the show ends, so the
+ * opening line promises only what the show plays (P-236).
+ * @param {number} [sec] how long the show lasts
+ * @returns {number}
+ */
+export function showReps(sec = SHOW_SEC) {
+  let t = 0;
+  let n = 0;
+  for (const st of quickSteps(PLANS[SHOW_PLAN].steps)) {
+    if (st.kind === 'work' && t < sec) n++;
+    t += st.sec;
+  }
+  return n;
+}
 
 /** Seconds into the first rest the show rider keeps riding too hard: past the 8 s it takes to be called out. */
 const HOT_SEC = 14;
@@ -63,6 +79,8 @@ export class ShowRide extends DemoRide {
   constructor() {
     super({ aim: showAim });
     this.ended = false;
+    /** Intervals the show plays before it stops (the opening line says so). */
+    this.played = showReps();
   }
 
   /**
