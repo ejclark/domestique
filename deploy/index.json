@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7db62a8",
+    "at": "2026-12-20T00:00:02.797Z",
+    "run": "50556718026",
+    "note": "Correct F-63..F-66 fixed sha to 39f8dbe after the push rebase. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c6a0cdd",
     "at": "2026-12-19T23:58:53.928Z",
     "run": "50556611529",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:17:15.631Z",
     "run": "50552675128",
     "note": "Draw skull crusher and overhead triceps way in at full size; Log two sparks from the presses r5 pass. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "ffb71b3",
-    "at": "2026-12-19T23:16:01.919Z",
-    "run": "50552553534",
-    "note": "Film the hinges from the side; split the EZ grip and clip labels. Look at screens: stopped, demo-end."
   }
 ]
