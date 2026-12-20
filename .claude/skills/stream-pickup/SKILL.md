@@ -44,7 +44,8 @@ Set the issue's label to `flow: building` if it isn't.
   features). Keep the change only if scores hold or rise.
 - Log one line per push to your stream log (format in `docs/agent-kit.md`),
   and one row per round to `metrics/rounds.jsonl` per its README.
-- Add a `LESSONS.md` entry for every miss. Comment a short round summary on the
+- Add a numbered `LESSONS.md` entry for every miss, then cite its id under
+  the matching Rules theme (merge into a line that says it). Comment a short round summary on the
   issue; move the label to `flow: testing` or `flow: live` when it is.
 
 ## Stop and hand back when

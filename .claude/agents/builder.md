@@ -22,4 +22,4 @@ don't own.
 - Tag commits `Phase: explore|exploit`, `Refs #<issue>`. After the push,
   `tools/kit/close.mjs` writes fixed rows, reviews, the stream line; log 1-3 sparks.
 - Report in under 200 words: commits, scores before/after, prompt file paths
-  for riders, what's blocked, LESSONS added (entry plus its Rules line), spark ids.
+  for riders, what's blocked, LESSONS added (entry id, cited in a Rules line), spark ids.

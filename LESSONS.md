@@ -1,15 +1,19 @@
 # Lessons
 
-Read the Rules below at the start of every session: one line per lesson,
-the rule only. Open an entry when its rule bears on your work. Each round:
-write the rider's question and its answer key as a failing test in
+Read the Rules below at the start of every session: short rules grouped by
+theme, each ending in the ids of the entries it comes from ([4, 10]). Open
+an entry when its rule bears on your work. Each round: write the rider's
+question and its answer key as a failing test in
 `test/acceptance/<stream>.test.js` first, build until it passes, then check
-it on the live page. Add every miss as one entry (what happened, then the
-rule that would have caught it) and its rule as one line at the end of
-Rules; a test (`node tools/kit/lessons.mjs --check`) keeps the two in step,
-and `--archive` moves entries older than a week to docs/lessons-archive.md,
-their rules staying here. Merge an entry into an older one when they teach
-the same thing.
+it on the live page. Add every miss as one numbered entry (what happened,
+then the rule that would have caught it; `node tools/kit/lessons.mjs --check`
+prints the next id), then put its rule under the matching theme: append the
+id to a line that already says the same thing, else add a short line ending
+in its id. The check fails if an entry goes uncited, a cite names no entry,
+or the index passes 5,000 bytes (merge lines, don't grow it). `--archive`
+moves entries older than a week to docs/lessons-archive.md, ids kept, so the
+rules still cite them. Merge an entry into an older one when they teach the
+same thing, and move its id in the rule lines.
 
 Adopted from Eric's mentor (github.com/zpratt/lousy-agents, lousy-list):
 spec first and outside-in, fast feedback the agent runs itself, a lessons
@@ -17,310 +21,270 @@ file read before edits and added to at the end. Their Vitest and Biome
 setup doesn't fit a no-build static page; `node --test`, `node --check`
 and the page audit (`npm run audit`) are our fast loop.
 
-## Rules (read these first; one per lesson, in entry order; the entries below and docs/lessons-archive.md say why)
-- Quote what a source says a number means; test the label against its words.
-- Check a source threshold against Eric's real rides; add his ride as a test.
-- When a number breaks its own definition, say what that means.
-- Test the shortest real case (a quick workout's first interval), not only long rides.
-- Commit state only after the side effect it depends on succeeds.
-- Keep simulated data inside real limits, and test its range.
-- Style zone parts with scoped selectors; any new data-m text gets its own day rule.
-- Calibrate every audit check against a known past bug before trusting it.
-- Check a new mark live against the text there; drop it if another view says it.
-- Check both coaching modes (power and heart rate) live.
-- Pin sourced numbers and timing edges on both sides (59.9 s, 60 s); mutate after logic edits.
-- Work expected values out from the source table or documented rule, never memory.
-- Pin an odd-but-unhit timing as-is and log the candidate fix to the backlog.
-- Check a file format field by field; decode a real export with the vendor's tool.
-- Fix a tool's false alarm in the tool, with a known case in its own test.
-- Trace a new counting state (pause, stop, demo) through every reader of the samples.
-- A sensor that never reported reads as missing (a dash), never zero.
-- When a mutation score looks wrong, read the survivors before writing tests.
-- A promise in copy matches the default ride, naming no Lab-only behaviour.
-- Keep the inline boot guard: reload once on a failed start, then say so.
-- Test the outcome, or every call that writes the field, not one call pattern.
-- A record needs an earlier best to beat; a first ride's bests are just saved.
-- Run the full method (key, blind riders, heuristics) every few features, not only per change.
-- After a cut, retest the same questions against the earlier score.
-- A colour check also asks what draws the eye first, and whether that is the instruction.
-- Without a sourced threshold, state the numbers and leave the verdict word out.
-- A coaching default says it's a guess until the rider sets it, and how to fix it.
-- Build screen lines in pure functions tested in both modes; pass values, not lookups.
-- Walk the first run as a rider with no sensors and an iPhone.
-- Every mark that answers a question carries its answer in words (what, how much, when).
-- A judgment shown and spoken is computed once, on the same readings.
-- Before trusting a harness score, read a full transcript per mode.
-- Speak about effort in the unit the screen is coaching.
-- An empty read says what was there, the likely reason and the next step.
-- Wait for a child process to exit before cleaning up after it; teardown never fails a pass.
-- A timer that needs a state held must survive one noisy reading; test with real noise.
-- Any pixel comparison gets a control run (same commit both sides) first.
-- A blind rider reads everything: opaque file names, keys hidden.
-- A claim about who set a value needs a record; with none, claim neither.
-- A new input to a surface reaches every caller (app.js, screens.mjs, replay) in one push.
-- Bank each performance change with measured before and after numbers.
-- Check a simulated heart against the profile's threshold heart rate at that power.
-- A new page word lands in screens.mjs in the same push; read both renders.
-- Prefix a part's own classes (pt-c-, pt-s-) so no layout class collides.
-- Every input a shared judgment reads changes in one place for every reader.
-- The prompt builder reads a gated value through the app's gate.
-- A verdict that keeps a setting needs evidence at or above it.
-- An addition to a spoken line fits its time or moves to the screen; rerun replays.
-- In a fan-out, keep scratch in /tmp/<variant>/ and check a picture's timestamp.
-- Test every hand and foot reaches its mark, and text at the largest type size.
-- Pick the ADR number after the last pull --rebase; renumber on a README conflict.
-- A control that promises a number shows it from the same function as the result.
-- Find a screen line by what it is, never by its index.
-- An act-now line the rider ignored returns within 30 s, shorter, then backs off.
-- Never wrap the mutation tool in timeout; read git diff after every run.
-- A rider-model fix is its own re-key push, keys written before riders see it.
-- For layered pictures, look at the render; counting marks proves drawn, not visible.
-- Gate a push on npm's own exit code, never through a pipe.
-- When a picture's size changes, grep the CSS for a fixed size or ratio on it.
-- Log sparks after the last pull --rebase; on a conflict rerun spark.mjs, never renumber.
-- Test a clean checkout; never push with untracked files under src/, test/, tools/.
-- After a stash pop, check git diff --check before committing; stop on a failed pop.
-- A task showing a state the rider acts on sets it explicitly and checks neighbours.
-- Count an oscillation in a replay with a rider who acts on every line, before and after.
-- A new string on a fixed-width SVG row gets a width test against its slot.
-- Anything a screenshot depends on runs on the virtual clock from a fixed instant.
-- Derived renders run after first paint or reuse the paint's pass.
-- Before changing how a picture draws, grep every way the code draws it.
-- When a respected source leads, run a "why does it lead" pass before judging.
-- A new card type gets the size checks the technique cards have.
-- Interpolate an angle the short way; a motion test checks every frame.
-- An edge fixture holds only the edge; mutate any new checker before it ships.
-- A regression check proves it can still fail: plant the bug it guards.
-- When one ledger reader learns a new shape, grep the others; mark partial rounds.
-- If an agent does the same deterministic step twice, script it, and log tokens.
-- A machine-written spark leads with its own subject; test pairwise overlap.
-- A test on real git history asserts only what holds for any commit, or builds a temp repo.
-- Ledger-writing tools pick paths with plain ??; check git status after mutating.
-- ls a path before creating a file; a new file must show as ?? in git status.
-- Pure functions take dated or repo-wide settings as arguments; only load()/main() read files.
-- Score whole transcripts too (--suite arc); blind listeners hear the arc.
-- Before trusting deploy cards for a screen, check the camera shoots it.
-- Test what CI tests (one commit deep), and make a failure fast.
-- Say what a role loads at start in one place (context.mjs); others point there.
-- Ride a batch as several personas in one agent, plus one separate rider per round.
-- Re-test changed screens plus a drift sample; full held-out rounds stay full.
+## Rules ([n] = entry ids)
+### Numbers and sources
+- Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; keeping a setting needs evidence at or above it [3, 26, 46]
+- A default says it's a guess and how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- When a respected source leads, ask why before judging [68]
+### Tests and checks
+- Test the shortest real case and both coaching modes live [4, 10]
+- Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
+- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
+- Test what CI tests (clean checkout, one commit deep, nothing untracked; history tests fit any commit); fail fast [60, 76, 82]
+- A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool [8, 15, 71, 72]
+- Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
+- Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
+- Teardown waits for child processes to exit; it never fails a pass [35]
+### Screens and copy
+- Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
+- A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34]
+- Copy promises only what the default ride does (no Lab-only) [19]
+- Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
+- Keep the boot guard: reload once on a failed start, then say so [20]
+### Voice
+- Speak effort in the unit the screen coaches; a held-state timer survives one noisy reading (test real noise) [33, 36]
+- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns within 30 s, shorter, then backs off [47, 53]
+### Data and readers
+- Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
+- A new input or page word reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45]
+- Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
+- Ledger tools pick paths with plain ??; a machine-written spark leads with its own subject [75, 77]
+### Git and push
+- Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
+- ls before creating a file; after mutating or a stash pop, check git status and diff --check [61, 77, 78]
+- Fan-out scratch goes in /tmp/<variant>/; check picture timestamps [48]
+### Riders and evals
+- Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
+- Score whole transcripts per mode (--suite arc), not only moments [32, 80]
+- Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
+- A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
+- Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
+- Ride batches as several personas per agent, plus one solo rider a round [85]
+### Pictures
+- Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant; deploy cards cover only screens the camera shoots [37, 56, 65, 81]
+- Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
+- Fit-test new strings, card types and the largest type size in their slot; limbs reach their marks; angles blend the short way, every frame checked [49, 64, 69, 70]
+### Performance
+- Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
+- Script a deterministic step an agent does twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
-- **Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
-- **5% decoupling mark (Dec 19):** TrainingPeaks' 5% mark is for steady rides at easy aerobic pace; Eric's 173–175 bpm rides are above it. Rule: before applying a source's threshold, check its scope against Eric's real ride pattern, and add his ride as a test case.
-- **More than an hour at threshold (Dec 19):** Friel: a workout over an hour can't average 100 TSS an hour. A load that says so is a sign the threshold is set low, not a big ride. Rule: when a number breaks its own definition, say what that means instead of showing it plainly.
+- **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
+- **2. 5% decoupling mark (Dec 19):** TrainingPeaks' 5% mark is for steady rides at easy aerobic pace; Eric's 173–175 bpm rides are above it. Rule: before applying a source's threshold, check its scope against Eric's real ride pattern, and add his ride as a test case.
+- **3. More than an hour at threshold (Dec 19):** Friel: a workout over an hour can't average 100 TSS an hour. A load that says so is a sign the threshold is set low, not a big ride. Rule: when a number breaks its own definition, say what that means instead of showing it plainly.
 
 ## Short and edge cases
-- **"No time in Z4" after a 35 s Z5 interval (Dec 19):** a 60 s floor hid the first hard interval. Rule: test the shortest real case (the first interval of a quick workout), not just long rides.
-- **Record lost while the voice was busy (Dec 19):** state was marked done before the line was spoken. Rule: commit state only after the side effect it depends on succeeds.
-- **Simulate heart rate 223 bpm (Dec 19):** a straight line on power ran past max. Rule: keep simulated data inside real limits, and test its range.
+- **4. "No time in Z4" after a 35 s Z5 interval (Dec 19):** a 60 s floor hid the first hard interval. Rule: test the shortest real case (the first interval of a quick workout), not just long rides.
+- **5. Record lost while the voice was busy (Dec 19):** state was marked done before the line was spoken. Rule: commit state only after the side effect it depends on succeeds.
+- **6. Simulate heart rate 223 bpm (Dec 19):** a straight line on power ran past max. Rule: keep simulated data inside real limits, and test its range.
 
 ## Screens
-- **Day theme painted every zone one colour (Dec 18):** a shared `[data-m]` fill rule beat the zone colours. Rule: style zone parts with scoped selectors; the audit checks each role's colour in day and night. Hit again by live8 (13f6b54): a new text with data-m (the status line, the countdown) took the metric's colour by day; any new data-m text gets its own day rule in the same push.
-- **Capital width 0.67 em missed a collision (Dec 19):** the measuring stick was off. Rule: calibrate every audit check against a known past bug before trusting it.
-- **Interval-average ring sat on the zone digit (Dec 19):** Rule: check every new mark on the live page against the text already there, and drop it if another view already says the same.
-- **"−2 bpm" spilled out of its button (Dec 19):** only power mode had been looked at. Rule: check both coaching modes (power and heart rate) live.
+- **7. Day theme painted every zone one colour (Dec 18):** a shared `[data-m]` fill rule beat the zone colours. Rule: style zone parts with scoped selectors; the audit checks each role's colour in day and night. Hit again by live8 (13f6b54): a new text with data-m (the status line, the countdown) took the metric's colour by day; any new data-m text gets its own day rule in the same push.
+- **8. Capital width 0.67 em missed a collision (Dec 19):** the measuring stick was off. Rule: calibrate every audit check against a known past bug before trusting it.
+- **9. Interval-average ring sat on the zone digit (Dec 19):** Rule: check every new mark on the live page against the text already there, and drop it if another view already says the same.
+- **10. "−2 bpm" spilled out of its button (Dec 19):** only power mode had been looked at. Rule: check both coaching modes (power and heart rate) live.
 
 ## Tests
-- **Tests ran the code but didn't pin it (Dec 19):** a planted bug survived 61% of the time in the coaching core; a zone edge could move by a tenth of FTP and every test still passed, and the voice timing survived 89% of planted bugs. Coverage said these lines ran; it couldn't say they were checked. Rule: every sourced number and every timing edge gets an answer-key test on both sides of the edge (59.9 s and 60 s), and `tools/mutate/run.mjs` on the module after any logic change. A survivor is either a missing test or a provably equal change (note which).
-- **Expected values written from the wrong zone table (Dec 19):** 230 W on a 200 W FTP is Z5, not Z4; a settling check reads six samples back, not five. Rule: work out each expected value from the source table or the code's documented rule, never from memory, and let a failing test correct the test before the code.
-- **Voice wrinkle found while pinning (Dec 19):** a warning may cut in on a status line still playing, yet right after that line ends it must wait 8 s. Pinned as-is; a candidate fix is to measure the quiet gap from the end of the last line. Backlog, not a bug the rider has hit.
-- **Round-trip tests let a wrong field number pass (Dec 19):** the FIT writer passed its tests through our own reader, yet 65% of planted bugs survived, because the reader only looks at a few fields. Rule: for a file format, check one small file field by field against values worked out from the format's own profile, and decode a real export with the vendor's tool (Garmin's FIT SDK) before shipping.
-- **The bug planter mutated numbers in trailing comments (Dec 19):** "1989-12-31" in a comment counted as five uncaught bugs. Fixed in the tool, with a known case in its own test.
-- **Paused seconds leaked into the summary (Dec 19):** pause held the live stats, but the summary rebuilds from the logged samples, so its zones still counted paused time. The live check caught it. Rule: a new state that changes what counts (pause, stop, demo) gets traced through every reader of the samples (live stats, summary, laps, FIT, history), with a test at each.
-- **Missing read as zero (Dec 19):** a strap-only ride showed normalized watts and kJ as 0, because the power window filled gaps with 0. A zero claims the rider made no power; a dash says we didn't measure. Rule: any number built from a sensor reads as missing when that sensor never reported, and a sample ride without that sensor is in More so the live check covers it.
-- **The bug checker had its own blind spot (Dec 19):** markup in a template string spanning several lines, and numbers in a quote with an escaped apostrophe, were treated as code, so the tool reported false survivors (why.js read 12%, sources.js 0%; both really 100% / nothing to plant). Rule: when a module's score looks wrong, read the survivors before writing tests; a survivor in wording is a tool bug, fixed in the tool with a self-test case.
-- **A promise must match the default ride (Dec 19):** the first draft of "speaks only when it counts" listed "a new best", which only Lab says. A test now checks that no promise names a Lab-only behavior.
-- **A deploy isn't atomic for the phone (Dec 19):** right after a deploy, one page load got the new page but a module failed (likely a brand-new file not yet served everywhere), so the whole app was dead: "Build dev", blank checklist. Cache-busting stamps can't help when the file itself isn't there yet. Rule: the page has an inline boot guard that reloads once if the app hasn't started in 8 s or a script fails, then shows a message instead of looping; the app announces when it has started.
+- **11. Tests ran the code but didn't pin it (Dec 19):** a planted bug survived 61% of the time in the coaching core; a zone edge could move by a tenth of FTP and every test still passed, and the voice timing survived 89% of planted bugs. Coverage said these lines ran; it couldn't say they were checked. Rule: every sourced number and every timing edge gets an answer-key test on both sides of the edge (59.9 s and 60 s), and `tools/mutate/run.mjs` on the module after any logic change. A survivor is either a missing test or a provably equal change (note which).
+- **12. Expected values written from the wrong zone table (Dec 19):** 230 W on a 200 W FTP is Z5, not Z4; a settling check reads six samples back, not five. Rule: work out each expected value from the source table or the code's documented rule, never from memory, and let a failing test correct the test before the code.
+- **13. Voice wrinkle found while pinning (Dec 19):** a warning may cut in on a status line still playing, yet right after that line ends it must wait 8 s. Pinned as-is; a candidate fix is to measure the quiet gap from the end of the last line. Backlog, not a bug the rider has hit.
+- **14. Round-trip tests let a wrong field number pass (Dec 19):** the FIT writer passed its tests through our own reader, yet 65% of planted bugs survived, because the reader only looks at a few fields. Rule: for a file format, check one small file field by field against values worked out from the format's own profile, and decode a real export with the vendor's tool (Garmin's FIT SDK) before shipping.
+- **15. The bug planter mutated numbers in trailing comments (Dec 19):** "1989-12-31" in a comment counted as five uncaught bugs. Fixed in the tool, with a known case in its own test.
+- **16. Paused seconds leaked into the summary (Dec 19):** pause held the live stats, but the summary rebuilds from the logged samples, so its zones still counted paused time. The live check caught it. Rule: a new state that changes what counts (pause, stop, demo) gets traced through every reader of the samples (live stats, summary, laps, FIT, history), with a test at each.
+- **17. Missing read as zero (Dec 19):** a strap-only ride showed normalized watts and kJ as 0, because the power window filled gaps with 0. A zero claims the rider made no power; a dash says we didn't measure. Rule: any number built from a sensor reads as missing when that sensor never reported, and a sample ride without that sensor is in More so the live check covers it.
+- **18. The bug checker had its own blind spot (Dec 19):** markup in a template string spanning several lines, and numbers in a quote with an escaped apostrophe, were treated as code, so the tool reported false survivors (why.js read 12%, sources.js 0%; both really 100% / nothing to plant). Rule: when a module's score looks wrong, read the survivors before writing tests; a survivor in wording is a tool bug, fixed in the tool with a self-test case.
+- **19. A promise must match the default ride (Dec 19):** the first draft of "speaks only when it counts" listed "a new best", which only Lab says. A test now checks that no promise names a Lab-only behavior.
+- **20. A deploy isn't atomic for the phone (Dec 19):** right after a deploy, one page load got the new page but a module failed (likely a brand-new file not yet served everywhere), so the whole app was dead: "Build dev", blank checklist. Cache-busting stamps can't help when the file itself isn't there yet. Rule: the page has an inline boot guard that reloads once if the app hasn't started in 8 s or a script fails, then shows a message instead of looping; the app announces when it has started.
 
-## A source-pattern test that watches one call misses the other
+## 21. A source-pattern test that watches one call misses the other
 The drift fix checked only renderRide calls, but renderFatigue is what sets drift. Test the outcome (the grid value), or every call that writes the field.
 
-## A first value isn't a record
+## 22. A first value isn't a record
 The summary called every length a "new record" on a first ride (5 at once), which cheapens the word. A record now needs an earlier best to beat; the first ride says its bests are saved.
 
-## Features checked one at a time hid a severity 4 all night
+## 23. Features checked one at a time hid a severity 4 all night
 Ten features each passed their own live check, but only a whole-app test with a new rider found the heart-rate guide sending them to push harder on short intervals. Run the full method (key, blind riders, heuristics, sensei) after every few features, not only per change.
 
-## Cutting can bury answers
+## 24. Cutting can bury answers
 Moving lines into a collapsed section dropped two answers testers had before (recovery, the VO2 dose) and garbled others when reworded. Retest the same questions after a cut, against the earlier score, before calling it better.
 
-## Separating hue isn't the same as separating attention (Dec 19, round 13)
+## 25. Separating hue isn't the same as separating attention (Dec 19, round 13)
 I moved zone 4 away from amber by hue and the test passed, but the new lemon yellow became the brightest block on the night screen and a new rider still half-read it as a caution. A colour check should also ask which element draws the eye first, and whether that element is the instruction.
 
-## A verdict word costs more than the number it sits on (Dec 19, round 14)
+## 26. A verdict word costs more than the number it sits on (Dec 19, round 14)
 "Easy ride as planned" was chosen by largest share, so 55% in and 46% over earned "as planned". A new rider stopped reading at the verdict. When a rule picks a verdict word without a sourced threshold, state the numbers and leave the verdict out.
 
-## A guess shown as a fact (Dec 19, W3 first run)
+## 27. A guess shown as a fact (Dec 19, W3 first run)
 The start screen showed FTP 200 W and max HR 190, our starting guesses, as if they were the rider's own, and a new rider who didn't know their FTP had no way to tell or to fix it. Rule: any default that shapes coaching says it's a guess until the rider sets it, and says how to get a real one.
 
-## `?.` hid a wrong id (Dec 19, W3 first run)
+## 28. `?.` hid a wrong id (Dec 19, W3 first run)
 Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even when coaching by heart rate; optional chaining turned the typo into a silent wrong answer. Rule: build screen lines in a pure function tested in both coaching modes, and pass it values, not lookups.
 
-## No route for the rider without the gear (Dec 19, W3 first run)
+## 29. No route for the rider without the gear (Dec 19, W3 first run)
 With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.
-## A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
+## 30. A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
 Heuristic walkthrough of Focus, not yet blind-checked: the next step showed as an unlabelled dashed box, a missing power meter as a huge "--" over an empty bar on the top row, and the uncoached heart-rate row as a bare "below guide". Each asks the rider to work out what it means. Rule: every mark that answers a rider question carries its answer in words (what, how much, when), the coached row sits on top, and a cue on a metric the rider shouldn't act on says which metric to follow.
 
-## Two readers of one judgment drift apart (Dec 19, W4)
+## 31. Two readers of one judgment drift apart (Dec 19, W4)
 The coach judged "settling" before adding the newest heart rate, the screen after, so "Ease 6 beats" played over a calm "coming down" screen. A replay check that compares every spoken line with the screen at that second found it. Rule: a judgment shown and spoken is computed once, on the same readings; keep the line-vs-screen check in the replay score (contradictions must stay 0).
 
-## A replay that can't ride the mode can't score it (Dec 19, W4)
+## 32. A replay that can't ride the mode can't score it (Dec 19, W4)
 The heart-rate replays had a rider chasing the power target, so heart rate sat near 210 (max 190) and nudges looked 4% effective; the zone clocks never ticked, so every interval "added little VO2 work". Rule: before trusting a harness score, read one full transcript per mode and check the simulated rider is doing what the screen asks, inside real limits.
 
-## Graded in a unit the rider wasn't shown (Dec 19, W4)
+## 33. Graded in a unit the rider wasn't shown (Dec 19, W4)
 Coached by heart rate, the rest line said "averaged 179 watts, under target" to a rider who held the heart-rate band, and eased the plan for it. Rule: a verdict or number spoken about the rider's effort uses the unit the screen is coaching; the replay check flags a verdict in the other unit.
 
-## An empty answer with no reason (Dec 19, intervals.icu)
+## 34. An empty answer with no reason (Dec 19, intervals.icu)
 The first intervals.icu read said "No power curve for the last 6 weeks yet" and silently dropped the FTP date it promised, so the rider couldn't tell a bug from missing data or know what to do. Rule: when a read comes back empty, count what was there (rides, their source, which carry the field) and say the likely reason and the next step; show "date unknown" rather than leaving a promised field out.
 
-## A cleanup raced the process it cleaned up after (Dec 19, e2e)
+## 35. A cleanup raced the process it cleaned up after (Dec 19, e2e)
 The first nightly `npm run e2e` passed every scenario, then crashed deleting Chrome's temp profile while the killed Chrome was still writing to it. It had never run on a machine with Chrome before it reached CI. Rule: wait for a child process to exit before removing what it writes to, and never let teardown fail a run whose checks passed.
 
-## One noisy second reset the coach's clock (Dec 19, eyes-off live-07)
+## 36. One noisy second reset the coach's clock (Dec 19, eyes-off live-07)
 A rest ridden 7 W over its ceiling never got a word: power noise dipped to 110 W every few seconds, and each in-band second restarted the 15 s out-of-band clock (and chimed "back in"), so the clock never ran out while the screen said "over your band" all along. Silence plus the "speaks when you drift" promise told 3 of 3 blind riders they were resting right. Rule: a timer that needs a state held for N seconds must not be reset by one noisy reading; test it with a rider who hovers at the edge with real noise, not only clean steps. (Fixed in rests; intervals have the same pattern, left to W4 because the fix re-keys three frozen tasks.)
 
-## Two renders of the same commit aren't pixel-identical (Dec 19, deploy shots)
+## 37. Two renders of the same commit aren't pixel-identical (Dec 19, deploy shots)
 The first deploy-shots runs kept "changed" screens the commit never touched: a spinner mid-turn, then, with animations frozen, still 2-7k faint pixels (text edges, a hairline divider) from sub-pixel layout. Rule: any pixel comparison gets a control run (same commit both sides, must keep nothing) before its results are trusted, and keeps a pair only on a visible change, not any change.
 
-## A file name told blind riders the answer (Dec 19, parts)
+## 38. A file name told blind riders the answer (Dec 19, parts)
 The first blind prompts pointed at images named `arc-over.png`; caught before any rider ran. Rule: anything a blind rider can read (paths, alt text, captions) is part of the test; give images opaque names and keep the key in a file they're never shown.
 
-## No record isn't proof of a default (Dec 19, W6, F-16)
+## 39. No record isn't proof of a default (Dec 19, W6, F-16)
 The summary called 200 W "the app's starting value, not yours" whenever Settings held no date for it, and a fold below said "set in Settings". The owner had set 200 W himself; a value typed before dates were kept, or typed equal to the default, leaves no stamp either. Rule: a claim about who set a value needs a record that proves it; with none, say what is known ("no date recorded; the app also starts at 200 W") and claim neither, and state each setting a number rests on once, in one place.
 
-## A fix the eval renderer never drew (Dec 19, F-1/F-2/F-3)
+## 40. A fix the eval renderer never drew (Dec 19, F-1/F-2/F-3)
 09f96e9 wired sensor-loss fallbacks and the near-max line into app.js, and its unit tests passed, but the blind-rider screen builder (tools/ux-eval/screens.mjs) called watchItems and renderInstructions without the new inputs, so riders at ae29dcb still saw "All clear" and "follow power". The replay harness didn't speak the spotlight either. Rule: a new input to a surface goes into every caller (app.js, screens.mjs, tools/replay) in the same push, and the acceptance test asserts on the rendered prompt (liveScreen), not only on the pure function.
 
-## A simulated heart that lives near max (Dec 19)
+## 41. A simulated heart that lives near max (Dec 19)
 The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a 153 W steady ride reads 179 and a threshold block 189 on a 190 max (threshold 173). Once near max started to overrule the band, two frozen keys moved (live-06, live-12). Rule: before trusting a simulated screen for a heart-rate rule, check the rider's heart rate against the profile's threshold heart rate at that power; a fix to the model belongs to the replay owner and re-keys tasks, so it is its own push.
 
-## The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
+## 42. The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
 The blind-rider start screen stacked all three setup steps at once, while the page showed one step at a time and hid Start until step 3; it also dropped the cards' load the page showed. So "Start without power" was asked about on a screen where the rider could see the pedal row, which the page never allowed, and "no load on the cards" was a renderer gap. Rule: the screen builder renders the page's state for the task (which parts show, in which order), and a new page word lands in screens.mjs in the same push; read both side by side before trusting a finding about layout.
-## A variant name became a layout class (Dec 19, parts)
+## 43. A variant name became a layout class (Dec 19, parts)
 Pieces tagged their outer element `pt-${variant}`, so a variant called "grid" or "bento" picked up the inner grid's layout rules and squeezed everything into half the width; it took a screenshot to see it. Rule: name a piece's own classes with a prefix no layout class uses (`pt-c-`, `pt-s-`, `pt-view-`), and test that no outer element carries a layout class.
-## Two judges of one step drifted after the workout ended (Dec 19, live8)
+## 44. Two judges of one step drifted after the workout ended (Dec 19, live8)
 After the last step the watch line judged a heart rate near max as a steady ride (no step) while the coach still held the cool-down's "easing" effort, so the replay heard "stay under 255 watts" over a screen that showed no near-max state. The replay's line-vs-screen check caught it once the screen carried the near-max state. Rule: every input a shared judgment reads (here the step's effort) changes in the same place for every reader, including the plan finishing, and the replay screen carries every state a spoken line can refer to.
 
-## The prompt builder drew drift the app hides (Dec 19, live8, not fixed)
+## 45. The prompt builder drew drift the app hides (Dec 19, live8, not fixed)
 screens.mjs passes raw drift to Focus and the spotlight, but the app shows drift only through driftCue (no plan, Lab drift tip on, 20 moving minutes). live-08 and live-09 (steady heart-rate ride, 15 min, no Lab) show a drift line and a "drink" voice line no default app ride shows. Fixing the builder would bury live-09's answer and re-key live-08, so it waits for a decision (ungate drift on heart-rate rides, or re-key both at 20 min with Lab on). Rule: when a surface reads a gated value in the app, the prompt builder reads it through the same gate, or the task names the gate in its state.
 
-## A floor below the value isn't support for it (Dec 19, W6, F-37)
+## 46. A floor below the value isn't support for it (Dec 19, W6, F-37)
 The FTP check said "Don't lower it: yours is at least 184 W" on a 200 W FTP. A lower bound under the set value argues for neither keeping nor lowering. Rule: a verdict that keeps a setting needs evidence at or above it; under it, say what the evidence proves, that it can't confirm the setting, and the test that would, with both sides of each edge tested.
 
-## A longer spoken line crowded out an urgent one (Dec 19, W6, F-42)
+## 47. A longer spoken line crowded out an urgent one (Dec 19, W6, F-42)
 The first "still counts" line for a missed interval made the rest's step line about 3 s longer, and the warning for a rest ridden hot never got a turn (w4's replay test caught it). Rule: an addition to a spoken step line fits the time of what it replaces (speechMs), or it moves to the screen; run the replay suite after any voice wording change.
 
-## Two builders, one /tmp (Dec 19, technique variants)
+## 48. Two builders, one /tmp (Dec 19, technique variants)
 Variant B's review contact sheet came out stale because the parallel builder wrote its own `/tmp/sheet.py` over mine. Rule: in a fan-out round, keep scratch files in a directory named for your variant (`/tmp/<variant>/`), and look at a regenerated picture's timestamp before judging it.
 
-## A clamped limb looks fine and lies (Dec 19, technique cards)
+## 49. A clamped limb looks fine and lies (Dec 19, technique cards)
 Inverse kinematics clamps an out-of-reach hand or foot instead of stretching the limb, so a pose with the bench far hand 3 units out of reach drew a plausible arm that wasn't where the move file said (and a bar that wasn't over mid-foot). Separately, a thumbnail's bigger arrow words ran off the card edge, seen only in the phone mock. Rule: test that every hand and foot reaches its mark on each card, and size-check text in the largest type each display mode uses, not just the default.
 
-## Two builders, one ADR number (Dec 19, ADR 0014)
+## 50. Two builders, one ADR number (Dec 19, ADR 0014)
 I wrote ADR 0013 from a fetch a few minutes old; another builder pushed their own 0013 first, and the rebase conflicted on the index (and my commit message, trailer and spark text all said 0013). Rule: pick the ADR number after the last `git pull --rebase`, and when a rebase conflicts on `docs/adr/README.md`, renumber yours and grep commit messages, trailers and sparks for the old number before pushing.
 
-## A label and a plan computed two ways (Dec 19, strength P-38)
+## 51. A label and a plan computed two ways (Dec 19, strength P-38)
 The short-day switch said "25-minute version" (the cut-off constant) while the plan it produced said "about 20 min" (the estimate), so blind lifters saw two answers to "how long". Rule: a control that promises a number shows the number the result will show, from the same function, and a test flips the control and compares the two.
 
-## A test that reads a screen by line number (Dec 19, W6, F-45)
+## 52. A test that reads a screen by line number (Dec 19, W6, F-45)
 The fitness line above past rides broke a screens test that compared `split('\n')[2]`, the first ride only by position. Rule: find a screen line by what it is (the first `[button:`), not by its index, so a new line on top doesn't fail an unrelated check.
 
-## Said at the start, silent by the minute (Dec 19, live9, F-49)
+## 53. Said at the start, silent by the minute (Dec 19, live9, F-49)
 The near-max "ease to about 150 W" line was spoken when it appeared, then again only every 3 minutes, so a rider who hadn't eased sat under an amber act-now screen with nothing heard for minutes; blind riders read the 45 s window as "nothing to do". Rule: an act-now line the rider hasn't acted on comes back inside the window a glancing rider remembers (30 s here), in a shorter form, and backs off to a reminder the moment the readings show they are acting (power at the number, heart rate falling).
 
-## A killed mutation run leaves its mutant behind (Dec 19, live9)
+## 54. A killed mutation run leaves its mutant behind (Dec 19, live9)
 `tools/mutate/run.mjs` edits the source file in place and restores it at the end; two runs I stopped with `timeout` left a flipped comparison in preflight.js and spotlight.js, and the full suite still passed with the preflight one (sensor row tone for "off" is untested). I found them only by reading the whole diff before committing. Rule: never wrap the mutation tool in `timeout`; give it the time it needs, and read `git diff` line by line before every commit after one ran.
 
-## A truer simulated heart re-keys five tasks (Dec 19, live9, P-33, not changed)
+## 55. A truer simulated heart re-keys five tasks (Dec 19, live9, P-33, not changed)
 The replay rider's heart rate is 95 + 0.42 W plus drift up to 18 bpm (25 for the fader) over 20 minutes, so the steady persona reads 181 forty seconds into a 200 W threshold block on a 190 max (threshold 173). A model anchored on the owner's numbers (63 + 0.55 W, 173 bpm at 200 W FTP, drift about 6 bpm an hour) failed 20 tests and dropped evidence to 26 of 30: live-06 and live-12 lose near max, live-08 and live-09 lose their drift, live-10's zone moves. Two more gaps feed it: replay.mjs gives the coach no threshold heart rate (near max is then 171, under the rider's own threshold), and `askedWatts` ignores "Ease to about N watts", so no persona ever eases. Since F-49 the unheeded near-max line repeats every 30 s, which shows as threshold talk 3.7% to 9.7% in the replay. Rule: a rider model fix is a re-key push of its own: new task states written with their keys before riders see them (held-out style), not a side change in a voice or screen fix.
 
-## A mark that exists isn't a mark you can see (Dec 19, technique engine v3)
+## 56. A mark that exists isn't a mark you can see (Dec 19, technique engine v3)
 The first front-view figure passed "both delts lime" (two lime primitives in the scene), but the arms were drawn after the muscles, so neither showed in the PNG. Rule: a test that counts marks proves they're drawn, not visible; for anything layered (muscles, faults, insets), look at the rendered picture, and draw highlights after whatever can cover them.
 
-## A piped test run pushed red (Dec 19, legs technique round 2)
+## 57. A piped test run pushed red (Dec 19, legs technique round 2)
 `npm test 2>&1 | grep -E "^# (pass|fail)"; git push` printed "fail 1" and pushed anyway: the pipe hid npm's exit code, and an acceptance test (test/acceptance/strength.test.js) pins the split squat's set-up words verbatim, so a caption rewrite turned main red for a few minutes. Rule: gate the push on npm's own exit code (`npm test > log && git push`, never through a pipe), and grep test/acceptance for a caption before rewording it.
 
-## A taller card meets a fixed CSS ratio (Dec 19, technique v4)
+## 58. A taller card meets a fixed CSS ratio (Dec 19, technique v4)
 The bail line made flagged moves' cards three caption lines taller, and the PNG renderer drew them right, but strength.css pins `.st-tech-card svg` to `aspect-ratio: 200 / 275`, so the page would have squashed them. Caught by grepping the CSS before pushing, not by a test or the PNGs. Rule: when a picture's size changes, grep the page CSS for a fixed width, height or aspect ratio on it, and carry the new ratio on the element itself (tested) rather than trusting the renderer.
 
-## Spark ids collided on a rebase (Dec 19, kit)
+## 59. Spark ids collided on a rebase (Dec 19, kit)
 I logged ten sparks, then pulled: another builder had appended P-150..P-152 meanwhile, so `metrics/findings.jsonl` conflicted and my ids clashed (the audit doc and commit message named them too). Rule: log sparks and findings after the last `git pull --rebase`, right before the push; on a findings conflict keep main's lines, rerun `spark.mjs` for yours (never renumber by hand), and grep docs and the message for the old ids.
-## A new file nobody staged (Dec 19, parts state words)
+## 60. A new file nobody staged (Dec 19, parts state words)
 `git commit -a` stages changes to tracked files only. The vocabulary commit imported a brand-new src/state-words.js that stayed untracked, so every local test passed (the file was on disk) while main could not load it; the deploy gate held the site. Run the tests on a clean checkout (`git worktree add /tmp/clean HEAD`) or refuse to push with untracked files under src/, test/ and tools/.
 
-## A stash pop can conflict silently inside a chained command (Dec 19, loop board)
+## 61. A stash pop can conflict silently inside a chained command (Dec 19, loop board)
 `git stash; git pull --rebase; git stash pop; git add; git commit` committed `metrics/loops.jsonl` with merge markers, and the full test run passed because nothing parses the metrics files. Check `git diff --check` (or grep for `^<<<<<<<`) before committing after a stash pop, and stop the chain on a non-zero pop.
 
-## A rider who never eases hid a coach that flips (Dec 19, P-33 + P-126 re-key)
+## 62. A rider who never eases hid a coach that flips (Dec 19, P-33 + P-126 re-key)
 With the truer heart (per-profile line, 2%/h drift) and riders that act on "ease to about 150 W", near max resolves within a minute or two, as it would on a real ride, but on a heart that runs hot the coach then says "push above 190" the second heart rate dips under 1.02 x threshold, and the rider is back near max a minute later (P-192). The old rider sat near max for whole blocks and never eased, so the flip could not show. Picking a task's hot-heart state also took several tries: most (start, size) pairs landed between flips at the task's second. Rule: a task that shows a state the rider would act on sets it explicitly (state.heart), and is checked across neighbouring values (here 25-32 bpm from 980 s all show near max with no push heard), so one small model change doesn't move its answer.
 
-## A margin on the judgment didn't stop the flip it was for (Dec 19, P-192/P-193)
+## 63. A margin on the judgment didn't stop the flip it was for (Dec 19, P-192/P-193)
 A 4 bpm release margin on near max looked like the fix for "ease to 150" / "push above 190" every minute, but a replay with a rider who does ease (3 x 8 min threshold, heart 5-30 bpm over its line) still heard 9-30 ease/push flips inside a minute (10-38 without it): heart rate falls 4 bpm within seconds of easing, the push follows 15 s later, and heart rate is back near max 20 s after that. What stopped it was not pushing back up to the band near max ran at until the band changes. Also: the "before" Show ride was clean on the owner's numbers (169 of 190); the hot heart showed in the free Simulate ride and the Simulate workout. Rule: before shipping a fix for a coaching oscillation, count it in a replay with a rider who acts on every line (before and after), and measure which demo path actually shows the bug before saying which one it was.
 
-## A new status line wider than its slot (Dec 19, P-210)
+## 64. A new status line wider than its slot (Dec 19, P-210)
 My first words for the coached row after near max lets go were "HR came down: build back by feel", 32 characters at 17 units from x 172 on a 388-wide panel: about 100 px past the edge. Every test passed and the audit was green, because no test and no audit state renders that row in that state; I caught it only by reading the slot's geometry before committing. Rule: a new string on a fixed-width SVG row gets a width test against its slot (characters x font size x 0.58 <= the room), in the same test that pins the words.
 
-## A virtual clock that still followed real time (Dec 19, P-225)
+## 65. A virtual clock that still followed real time (Dec 19, P-225)
 The pixel harness runs the page on virtual time, but until `ride()` stopped its pump the clock followed real time, and `ride()` stopped it only after awaiting its imports; the Show me job never called `ride()` at all. So a control run of one commit against itself kept five screens: the demo had run on for however long each real step, font wait and screenshot took (up to 7.5% of pixels), and the preflight's 500 ms repaint, set during boot, sat at a different phase against the rider's readings ("94 W" vs "104 W" on Stopped). Small demo diffs on real deploy cards were this noise. My first fix's two-captures-in-a-row check then shifted Settings 13 px, because a beyond-viewport capture reflows the page. Rule: anything a screenshot depends on must be on the virtual clock from a fixed instant (`__px.hold()` right after boot, before any await), and every change to the camera is proven by a control run that keeps nothing, not by unit tests alone.
 
-## A derived view drew the whole catalogue a second time (Dec 20, shadcn absorb)
+## 66. A derived view drew the whole catalogue a second time (Dec 20, shadcn absorb)
 The gallery's Built from rows came from drawing every piece in every variant and state, on page load, before the gallery's own pass drew them all again: about 80 ms more in Node, a few hundred on a phone, and ?only pictures paid it to show one piece. An independent architect review caught it, not a test. Rule: anything derived by rendering runs after first paint (idle callback) or reuses the paint's own pass, and picture modes skip what they don't show.
 
-## Two names for one picture pattern (Dec 20, setup steps)
+## 67. Two names for one picture pattern (Dec 20, setup steps)
 The brief said "the lifts with setup.frames" are the ones riders called unsafe, but half the named lifts (db-bench, incline-press, seated-ohp, rdl, sl-rdl) drew their first step a different way: a hand-made mini/miniSide panel inside a full-size card, which the engine change alone never touched. Caught only by rendering and looking at each named lift. Rule: before changing how a pattern draws, grep every way the code draws that picture (here frames, mini(, miniSide(, stepBadge() and check the named examples use the path you're changing.
 
-## A leader judged by its talking points (Dec 20, shadcn absorb)
+## 68. A leader judged by its talking points (Dec 20, shadcn absorb)
 The owner relayed a principal architect's pick, shadcn/ui. My first pass judged it on the usual talking points (published research, accessibility claims), found little, and took two ideas. The owner: if the usual talking points miss yet it leads, that gap is the signal; something is not on our radar. A second pass on why it leads (adoption loop, a CLI and docs built for coding agents, behavior contracts, whole-screen blocks) found a dozen ideas the first missed. Rule: when a respected source recommends something or it leads its field, run a "why does it lead" pass (absorb step 0) before judging; if its lead isn't explained by what you found, keep digging, don't conclude.
 
-## A new card type overflowed its caption band (Dec 20, gear cards)
+## 69. A new card type overflowed its caption band (Dec 20, gear cards)
 The first "Your gear" render ran two captions to six lines (the band holds five) and put two label boxes over each other; no test covered a card type that isn't a move file, and only the PNGs showed it. Rule: a new kind of card gets the size checks the technique cards have (caption lines <= CAP_LINES, label boxes inside the picture and apart, text widths) in its first test, before the first render.
 
-## An angle blended the long way (Dec 20, way-in loop)
+## 70. An angle blended the long way (Dec 20, way-in loop)
 The first way-in frames for the close-grip press pushed the dim far foot through the floor: figure.js blend lerps a foot angle, and sitting (180°) to lying (0°) went through 90°, toes straight down. Every key card was fine; only the in-between frames showed it, and only in the PNGs. Rule: an angle interpolated between two keys turns the short way (half a turn: the side that stays clear of the floor), and a motion test checks every in-between frame against the floor and the hands, not just the keys.
 
-## A fixture with extra text hid its own edge (Dec 20, part health)
+## 71. A fixture with extra text hid its own edge (Dec 20, part health)
 The "one character is something" case drew a dash plus the words "no reading", so a planted `text.length > 1` still passed; the bug planter caught it. Rule: an edge fixture holds only what the edge is about (the dash alone), and the mutation tool runs on any new checker before it ships.
 
-## A rewrite dropped an argument, and every test still passed (Dec 19, E-1 back)
+## 72. A rewrite dropped an argument, and every test still passed (Dec 19, E-1 back)
 6ec340f passed the workout step to every near-max reader; 20 minutes later 6746b9f rewrote the watch line's call and left the step out, so the voice said "near your max" inside the plan's band again. The unit test read heart-guard alone, and the acceptance replay rode the new default rider, who has a threshold HR, so the bug's condition never came up. Rule: a regression check proves it can still fail: plant the bug it guards after changing riders or defaults (the eval gate's header says how), and give the sweep the rider profile the bug needs as its own axis.
 
 
-## Two readers of one ledger drifted, and the bar read a re-test (Dec 20, process audit)
+## 73. Two readers of one ledger drifted, and the bar read a re-test (Dec 20, process audit)
 `rounds.mjs` learned the newer held-out banks (`hv<N>-*` task ids) and folds each into its own round; `next.mjs` still read only `ho-*` as held-out, so round 10's v3 riders were counted as tuned (tuned n 135) and the bar's held-out check read a 6-task v1 re-test (1.00, n 18) instead of the full v3 set (0.89, n 45). Rule: when one reader of a ledger learns a new id shape or round kind, grep for every other reader in the same push (`rg "ho-" tools/`), and a partial round is marked a slice so no reader takes it for the full set.
 
-## The same deterministic step, done by agents again and again (Dec 20, process audit)
+## 74. The same deterministic step, done by agents again and again (Dec 20, process audit)
 A blind rider costs about 155k tokens of fixed overhead whatever it does, and builders hand-walked lens triage, key checks and round reports that a script gives the same answer to. The owner, Dec 19: scripts cost tokens once to write and are free to run. Rule: if an agent does the same deterministic step twice, script it, and log tokens per round before and after (metrics/round-cost.jsonl).
 
-## Templated sparks fold into one (Dec 20, F-68)
+## 75. Templated sparks fold into one (Dec 20, F-68)
 The efficiency audit's first breach sparks shared one sentence frame, so sparks.mjs folded them as near-duplicates (word overlap 0.6+) and only one reached the top 10. Rule: a machine-written spark leads with its own subject and a hint in distinct words, keeps the shared frame short, and its test checks the pairwise overlap stays under FOLD.
 
 
-## A test pinned to what history happens to hold (Dec 20, P-290)
+## 76. A test pinned to what history happens to hold (Dec 20, P-290)
 My close-out CLI test picked "the last commit that touched push.mjs" as its sha and asserted which lenses it routes to; the lens set changes the moment the next commit touches that file (mine did), so the assertion was true only until push. Rule: a test that reads real git history asserts only what holds for any commit it could pick (the lens the picked file always triggers), or builds its own temp repo.
 
-## The bug planter wrote to the real ledgers (Dec 20, P-290)
+## 77. The bug planter wrote to the real ledgers (Dec 20, P-290)
 Running tools/mutate on close.mjs flipped `typeof f.ledger === 'string'`, so the test's temp paths fell back to the defaults and the mutants appended junk fixed rows to metrics/findings.jsonl, metrics/reviews.jsonl and the shared kit stream log; I saw it only in `git status` before pushing. Rule: a tool that writes ledgers picks its paths with plain `??` (no comparison a mutant can flip), and after any mutation run, `git status` and the project-folder logs are checked before the commit.
 
-## A new test file overwrote an existing one by name (Dec 20, focus10)
+## 78. A new test file overwrote an existing one by name (Dec 20, focus10)
 I wrote `test/focus.test.js` for the ranking focus without looking; the repo already had one for `src/focus.js`, and Write replaced it. Only `git status` showing `M` instead of `??` caught it before the commit. Rule: before creating a file, `ls` its path (or `git ls-files <path>`); a new file must show as `??` in `git status`, and a test file is named for its module's folder when the bare name is taken (`test/loop-focus.test.js`).
 
-## A dated repo setting leaked into undated unit tests (Dec 20, focus10)
+## 79. A dated repo setting leaked into undated unit tests (Dec 20, focus10)
 The first focus build made `rank()` read metrics/focus.json by default; the sparks tests use random words (bench, curl, squat) and fixed dates, so they started failing only because "today" fell inside the focus window, and would have passed again on Dec 22. Rule: pure functions take dated or repo-wide settings as an argument with a neutral default (null); only `load()`/`main()` read the file.
 
-## Moments passed, the workout didn't (Dec 20, arc evals)
+## 80. Moments passed, the workout didn't (Dec 20, arc evals)
 Every frozen task asks about one second, and they passed; a whole heart-rate VO2 workout heard end to end graded each interval in watts the rider wasn't shown, five times word for word, never named the last interval, promised a heart-rate drop in every rest and never followed up. Rule: score whole transcripts too (`--suite arc`), and have blind listeners hear the arc before trusting a builder's own checks. A related trap: a silence metric that counts any speech rose when halfway lines filled silences out of band without addressing them; gate the new line on being in band and let it yield to corrections, then compare the metric against main ride by ride.
 
-## A camera that skips a view hides its slips (Dec 20, UI audit)
+## 81. A camera that skips a view hides its slips (Dec 20, UI audit)
 Struck-through trace labels and a zone frame on a digit had shipped unseen: the deploy camera never shoots Workout, Lab, the group ride or heart-rate mode. Rule: before trusting deploy cards for a screen, check the camera shoots it (P-318).
 
-## A test that passed everywhere but CI, and a failure that took 6 minutes to say so (Dec 20, deploy queue)
+## 82. A test that passed everywhere but CI, and a failure that took 6 minutes to say so (Dec 20, deploy queue)
 fe2a56c added a CLI test that read git history. push.mjs tested a full worktree, so it passed; CI checks out one commit deep, so 8 runs in a row failed on it. Each held the deploy queue 6 minutes, because the test process lingered after printing its summary and the gate waited for an exit code, while other builders' pushes queued behind. Rule: test what CI tests (push.mjs now tests a one-commit-deep copy), and make a failure fast: the gate answers from the test summary. (Not `--test-force-exit`: it cut one file short and 12 tests silently stopped guarding deploys, P-319; a test-count floor in test/floor.json now fails the gate and push.mjs on any silent drop.) Time to first failure is a budget in the efficiency audit.
 
-## Three instructions on what to read disagreed (Dec 20, context budget)
+## 83. Three instructions on what to read disagreed (Dec 20, context budget)
 brief.mjs told builders to read the last entries of LESSONS.md; builder.md and CLAUDE.md said read LESSONS.md, so a builder loaded between 1.9 KB and 38 KB of it depending on which line it followed, and the cost of a spawn couldn't be measured. Rule: what a role loads at start is said in one place and measured (`tools/metrics/context.mjs`); every other file points there.
 
 ## Performance
-- **CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.
-- **One agent can ride as three riders (Dec 20, planning):** a blind rider costs ~155k tokens of fixed harness setup whatever it reads, so docs trims barely move rider cost; the number of agents does. One agent answered tuned batch 1 as riders A, B and C, against three separate riders on the same file. delta: 3 agents 500k tokens → 1 agent 172k (-66%); task success 93% vs 87% (separate riders failed live-09 three times on one wording), ease means within 0.5 per task; answers varied more, not less (word overlap 0.42 vs 0.75, ease spread 0.54 vs 0.28), so separate riders were the clones. Rule: ride a batch as several personas in one agent, and keep one separate rider per round as the independence check.
-- **Most deploys change no rider screen (Dec 20, vdom1):** re-rendering every task's screen text at both commits (tools/ux-eval/changed.mjs) showed 9 of the last 10 site commits changed 0 of 30 tuned tasks and 1 changed 4. delta: a typical re-test round 30 tuned tasks → 3 (the drift sample), tuned riders 6 → 3; 7 of 10 commits changed files the text render can't show (CSS, intents), listed as unseen. Rule: re-test only changed screens plus a fixed drift sample (`round.mjs prep --changed-since`); full held-out rounds stay full.
+- **84. CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.
+- **85. One agent can ride as three riders (Dec 20, planning):** a blind rider costs ~155k tokens of fixed harness setup whatever it reads, so docs trims barely move rider cost; the number of agents does. One agent answered tuned batch 1 as riders A, B and C, against three separate riders on the same file. delta: 3 agents 500k tokens → 1 agent 172k (-66%); task success 93% vs 87% (separate riders failed live-09 three times on one wording), ease means within 0.5 per task; answers varied more, not less (word overlap 0.42 vs 0.75, ease spread 0.54 vs 0.28), so separate riders were the clones. Rule: ride a batch as several personas in one agent, and keep one separate rider per round as the independence check.
+- **86. Most deploys change no rider screen (Dec 20, vdom1):** re-rendering every task's screen text at both commits (tools/ux-eval/changed.mjs) showed 9 of the last 10 site commits changed 0 of 30 tuned tasks and 1 changed 4. delta: a typical re-test round 30 tuned tasks → 3 (the drift sample), tuned riders 6 → 3; 7 of 10 commits changed files the text render can't show (CSS, intents), listed as unseen. Rule: re-test only changed screens plus a fixed drift sample (`round.mjs prep --changed-since`); full held-out rounds stay full.

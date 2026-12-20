@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /**
  * LESSONS.md upkeep (virtual-DOM epic, piece 1: context diet). Builders read
- * the Rules index at the top (one line per lesson, the rule only) instead of
- * the whole file; entries keep the story behind each rule, and entries older
- * than a week move to docs/lessons-archive.md while their rule lines stay.
+ * the Rules index at the top instead of the whole file. The index is grouped
+ * under "### " themes; each line is a rule (merged when lessons say the same
+ * thing) ending in the ids of the entries it comes from, e.g. "... [4, 10]".
+ * Entries are numbered ("- **12. Title (Dec 19):**" or "## 12. Title") and
+ * keep the story; entries older than a week move to docs/lessons-archive.md,
+ * ids and all, while the rule lines citing them stay.
  *
- *   node tools/kit/lessons.mjs --check                 every lesson has a rule line (exit 1 if not)
+ *   node tools/kit/lessons.mjs --check                 every entry cited by a rule line (exit 1 if not); prints the next id
  *   node tools/kit/lessons.mjs --archive [--days 7] [--now 2026-12-27]
  *
- * An entry is a "## " section with prose, or one "- **Title (Dec 19):** ..."
+ * An entry is a "## " section with prose, or one "- **N. Title (Dec 19):** ..."
  * bullet in a section of bullets. Its date is the first "Mon D" in its title,
- * else in its text; an undated entry is never archived. The check counts
- * entries in both files against the Rules lines, so adding a lesson without
- * its rule (or dropping a rule while archiving) fails the tests.
+ * else in its text; an undated entry is never archived. The check reads ids
+ * in both files: every entry has a unique id, every id is cited by at least
+ * one rule line, every cite names an entry, and the index stays under
+ * INDEX_MAX bytes (merge lines rather than grow it).
  * A "## Performance" section banks what cut cost or time: each entry carries
  * "delta: <before> → <after>" with numbers (the performance loop, docs/loop.md).
  * Pure parts (parse, entryDate, check, archive) take text; main() reads files.
@@ -23,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const LESSONS = `${ROOT}LESSONS.md`;
 export const ARCHIVE = `${ROOT}docs/lessons-archive.md`;
-export const ARCHIVE_HEAD = '# Lessons archive\n\nEntries from LESSONS.md older than a week (tools/kit/lessons.mjs --archive). Their rules stay in the Rules index at the top of LESSONS.md; this file keeps the story behind each one.\n';
+export const ARCHIVE_HEAD = '# Lessons archive\n\nEntries from LESSONS.md older than a week (tools/kit/lessons.mjs --archive). Rule lines in the Rules index at the top of LESSONS.md still cite them by id; this file keeps the story behind each one.\n';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
@@ -76,24 +80,54 @@ export const DELTA = /delta:[^→\n]*\d[^→\n]*→[^\d\n]*\d/;
  */
 export const missingDeltas = (parsed) => parsed.sections.filter((s) => /^Performance\b/.test(s.title)).flatMap((s) => s.entries).filter((e) => !DELTA.test(e.text)).map((e) => e.title);
 
+/** Bytes the Rules index may hold; past it, merge lines instead of adding them. */
+export const INDEX_MAX = 5000;
+
+/** An entry's id: the number its title starts with ("12. Title"), or null. */
+export const entryId = (e) => { const m = e.title.match(/^(\d+)\.\s/); return m ? Number(m[1]) : null; };
+
+/** The entry ids a rule line cites: its trailing "[4, 10]", or []. */
+export const citations = (rule) => { const m = rule.match(/\[(\d+(?:,\s*\d+)*)\]\s*$/); return m ? m[1].split(',').map(Number) : []; };
+
+/** One past the highest entry id in LESSONS.md and the archive. */
+export const nextId = (lessonsText, archiveText = '') => Math.max(0, ...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map(entryId).filter((n) => n !== null)) + 1;
+
 /**
- * One rule line per lesson, across LESSONS.md and the archive, and a
- * measured delta on every Performance lesson.
- * @returns {{ok: boolean, rules: number, entries: number, message: string}}
+ * Every lesson (LESSONS.md and the archive) has a unique id cited by at
+ * least one rule line, every rule line cites entries that exist, the index
+ * stays under INDEX_MAX bytes, and every Performance lesson has a delta.
+ * @returns {{ok: boolean, rules: number, entries: number, next: number, message: string}}
  */
 export function check(lessonsText, archiveText = '') {
   const p = parse(lessonsText);
-  const n = entriesOf(p).length + entriesOf(parse(archiveText)).length;
-  if (!p.rules) return { ok: false, rules: 0, entries: n, message: 'LESSONS.md has no "## Rules" index at the top' };
+  const all = [...entriesOf(p), ...entriesOf(parse(archiveText))];
+  const n = all.length, next = nextId(lessonsText, archiveText);
+  const res = (ok, message) => ({ ok, rules: p.rules?.length ?? 0, entries: n, next, message });
+  if (!p.rules) return res(false, 'LESSONS.md has no "## Rules" index at the top');
+  const fix = `add the entry with the next id (${next}), then its rule under the matching theme in the Rules index, merged into a line that already says it (append the id to its [..]) or as a new line ending [${next}]`;
+  const noid = all.filter((e) => entryId(e) === null).map((e) => e.title);
+  if (noid.length) return res(false, `Lessons with no id (title must start "N. "): ${noid.join('; ')}. Number them from the next id ${next}`);
+  const seen = new Set(), dup = [];
+  for (const e of all) { const id = entryId(e); if (seen.has(id)) dup.push(id); seen.add(id); }
+  if (dup.length) return res(false, `Lesson ids used twice: ${dup.join(', ')}; give the later one the next id (${next}) and fix the rule lines citing it`);
+  const bare = p.rules.filter((r) => !citations(r).length);
+  if (bare.length) return res(false, `Rule lines that cite no entries: ${bare.map((r) => `"${r}"`).join('; ')}; end each with the ids it comes from, e.g. [4, 10]`);
+  const cited = new Set(p.rules.flatMap(citations));
+  const dangling = [...cited].filter((id) => !seen.has(id)).sort((a, b) => a - b);
+  if (dangling.length) return res(false, `Rule lines cite no entry: ${dangling.join(', ')}; drop the id (or the line, if it was that entry's only rule) or restore the entry`);
+  const uncited = all.map(entryId).filter((id) => !cited.has(id));
+  if (uncited.length) return res(false, `Lessons not cited by any rule line: ${uncited.join(', ')}; ${fix}`);
+  const size = Buffer.byteLength(p.rulesText, 'utf8');
+  if (size > INDEX_MAX) return res(false, `Rules index is ${size.toLocaleString('en-US')} bytes, over ${INDEX_MAX.toLocaleString('en-US')}: merge lines that say the same thing (keep every id) rather than adding lines`);
   const nodelta = missingDeltas(p);
-  if (p.rules.length === n && nodelta.length) return { ok: false, rules: p.rules.length, entries: n, message: `Performance lessons need a measured "delta: <before> → <after>" line: ${nodelta.join('; ')}` };
-  const ok = p.rules.length === n;
-  return { ok, rules: p.rules.length, entries: n, message: ok ? `${n} lessons, ${n} rule lines` : `${p.rules.length} rule lines for ${n} lessons (LESSONS.md + docs/lessons-archive.md): add the new lesson's rule as one line in the Rules index at the top of LESSONS.md, in entry order${p.rules.length > n ? ', or drop the rule of a lesson that was removed' : ''}` };
+  if (nodelta.length) return res(false, `Performance lessons need a measured "delta: <before> → <after>" line: ${nodelta.join('; ')}`);
+  return res(true, `${n} lessons, all cited by ${p.rules.length} rule lines; next id ${next}`);
 }
 
 /**
- * Move entries older than `days` from LESSONS text to the archive text. The
- * Rules index is left as it is (every rule stays); a section left empty goes.
+ * Move entries older than `days` from LESSONS text to the archive text, ids
+ * kept. The Rules index is left as it is (its cites still resolve, now in the
+ * archive); a section left empty goes.
  * @param {string} lessonsText
  * @param {string} archiveText '' starts a new archive
  * @param {{days?: number, now?: Date}} [o]

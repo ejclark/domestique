@@ -51,7 +51,8 @@ Then read `metrics/rounds.jsonl`, `variants.jsonl`, `ci.jsonl` (schema in
   commit subject starting "Kit:".
 - Changes to another stream's files or to the owner-facing process: comment
   on that stream's issue, or file an idea in `docs/ideas.md` (O-n id).
-- Merge duplicate LESSONS entries into one rule.
+- Merge duplicate LESSONS entries, and Rules lines that say the same thing
+  (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`).
 
 ## 4. Record
 Append one row to `metrics/rounds.jsonl` with `kind: "retro"` (per its README),
