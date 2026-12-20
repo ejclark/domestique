@@ -29,12 +29,8 @@ cluster.power-curve  Your power curve
 ## Used in
 - [screen.morning](screen.morning.md): Morning check
 
-## Colour tokens its CSS uses
-- ink: --muted, --strong, --text
-- status: --ok
-- metric: --power
-- mood: --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

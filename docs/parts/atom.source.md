@@ -31,9 +31,8 @@ atom.source  Source
 ## Used in
 - [cluster.recovery-today](cluster.recovery-today.md): Recovery today
 
-## Colour tokens its CSS uses
-- ink: --muted
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

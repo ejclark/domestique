@@ -36,13 +36,8 @@ cluster.ship  How we ship
 ## Used in
 - [screen.team](screen.team.md): Team pulse
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --ok, --warn
-- line: --edge, --rule, --track
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

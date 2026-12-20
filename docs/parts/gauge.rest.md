@@ -34,14 +34,8 @@ gauge.rest  Rest
 ## Used in
 - [cluster.strength-set](cluster.strength-set.md): This set
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-accent, --on-bright
-- status: --accent, --ok
-- line: --edge, --rule, --track
-- mood: --mood-strength
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

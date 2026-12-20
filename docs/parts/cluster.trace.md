@@ -36,15 +36,8 @@ cluster.trace  Live trace
 ## Used in
 - nothing yet (a top-level piece)
 
-## Colour tokens its CSS uses
-- ink: --muted, --strong
-- on-fill: --on-bright, --on-warn
-- status: --ok, --warn
-- zone: --z1, --z2, --z3, --z4, --z5, --z6
-- zone-ink: --z1-ink, --z2-ink, --z3-ink, --z4-ink, --z5-ink, --z6-ink
-- metric: --cadence, --hr, --power
-- mood: --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

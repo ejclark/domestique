@@ -39,17 +39,8 @@ gauge.hr  Heart rate now
 - [cluster.effort-now](cluster.effort-now.md): Effort right now
 - [template.view](template.view.md): Your view
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong, --text
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --bad, --ok, --warn
-- line: --edge, --track
-- zone: --z1, --z2, --z3, --z4, --z5
-- zone-ink: --z1-ink, --z2-ink, --z3-ink, --z4-ink, --z5-ink
-- metric: --hr
-- mood: --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

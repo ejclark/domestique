@@ -52,15 +52,8 @@ screen.ride  Ride: live
 ## Used in
 - nothing yet (a top-level piece)
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --bad, --ok, --warn
-- line: --edge, --track
-- metric: --cadence, --hr, --power
-- mood: --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

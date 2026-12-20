@@ -51,15 +51,8 @@ cluster.effort-now  Effort right now
 ## Used in
 - [screen.ride](screen.ride.md): Ride: live
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --bad, --ok, --warn
-- line: --edge, --track
-- metric: --cadence, --hr, --power
-- mood: --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

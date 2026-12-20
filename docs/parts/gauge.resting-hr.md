@@ -35,14 +35,8 @@ gauge.resting-hr  Resting heart rate, 7-day average
 ## Used in
 - [cluster.recovery-today](cluster.recovery-today.md): Recovery today
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-bright
-- status: --accent
-- line: --edge, --rule, --track
-- mood: --mood-recovery
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

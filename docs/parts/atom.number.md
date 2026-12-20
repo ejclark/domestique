@@ -42,10 +42,8 @@ atom.number  Number
 - [gauge.resting-hr](gauge.resting-hr.md): Resting heart rate, 7-day average
 - [gauge.sleep](gauge.sleep.md): Sleep last night
 
-## Colour tokens its CSS uses
-- ink: --muted, --strong
-- metric: --hr, --power
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

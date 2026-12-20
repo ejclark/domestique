@@ -34,14 +34,8 @@ gauge.protein  Protein today
 ## Used in
 - [cluster.fuel-today](cluster.fuel-today.md): Fuel today
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --ok, --warn
-- line: --edge, --rule, --track
-- mood: --mood-fuel
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

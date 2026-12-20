@@ -52,15 +52,8 @@ screen.morning  Morning check
 ## Used in
 - nothing yet (a top-level piece)
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong, --text
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --ok, --warn
-- line: --edge, --rule, --track
-- metric: --power
-- mood: --mood-recovery, --mood-ride
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

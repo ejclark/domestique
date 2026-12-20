@@ -50,7 +50,7 @@ test('the power gauge page leads with its question and says what it reads, its d
   assert.ok(lines.includes('└── atom.trend  Trend') && lines.includes('├── atom.state  State word'), 'Built from tree');
   assert.ok(lines.includes('- [cluster.effort-now](cluster.effort-now.md): Effort right now'), 'Used in');
   assert.ok(lines.includes("draw('gauge.power', mockData('on'), { variant: 'bar' }) // returns HTML"));
-  assert.ok(lines.some((l) => l.startsWith('- metric: ') && l.includes('--power')), 'its metric colour token');
+  assert.ok(lines.includes('- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`'), 'colours point to the token registry, not to CSS');
 });
 
 test('an atom page shows its arguments and draws with one of them', () => {
@@ -74,7 +74,8 @@ test('llms.txt links every piece exactly once, with its question', () => {
     assert.equal(hits.length, 1, `${id} listed ${hits.length} times`);
     assert.ok(hits[0].endsWith(p.question), `${id} line ends with its question`);
   }
-  assert.match(txt, /- `npm run parts:docs`: /);
+  assert.match(txt, /- `npm run info`: /, 'commands come from npm run info, so a new script never stales llms.txt');
+  assert.doesNotMatch(txt, /npm run e2e/, 'no script list copied from package.json');
 });
 
 test('the command prints a known piece (exit 0) and refuses an unknown one with the closest ids (exit 1)', () => {

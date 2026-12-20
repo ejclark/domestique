@@ -21,7 +21,6 @@ import { CATALOG } from '../../src/part-catalog.js';
 import { LEVELS } from '../../src/parts.js';
 import { mockData, MOCK_STATES } from '../../src/part-mock.js';
 import { treeText } from '../../src/part-tree.js';
-import { TOKENS, KINDS } from '../../src/tokens.js';
 import * as atoms from '../../src/part-atoms.js';
 import * as gauges from '../../src/part-gauges.js';
 import * as clusters from '../../src/part-clusters.js';
@@ -42,55 +41,6 @@ export function codeOf(id) {
     }
   }
   return 'unknown';
-}
-
-/** The stylesheets the gallery loads for parts (parts.html), theme.css aside. */
-const SHEETS = ['parts.css', 'trace.css', 'story.css'];
-let rules;
-/** CSS rules as {sel: [{classes, attrs}], vars}, parsed once. */
-function cssRules() {
-  if (rules) return rules;
-  const css = SHEETS.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
-  rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
-    sel: sel.split(',').map((s) => {
-      const own = s.replace(/:root\[[^\]]*\]|html\[[^\]]*\]/g, '');
-      return {
-        classes: [...own.matchAll(/\.([\w-]+)/g)].map((m) => m[1]),
-        attrs: [...own.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].map((m) => (m[2] === undefined ? m[1] : `${m[1]}=${m[2]}`)),
-      };
-    }),
-    vars: [...body.matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]),
-  }));
-  return rules;
-}
-
-/**
- * Colour tokens a piece's drawing can use: every token in a rule whose
- * selector's classes and attributes all appear somewhere in the piece drawn
- * in every variant and mock state (an atom: with each of its samples). An over-estimate by design (a day-only
- * rule counts), never a guess: fonts are left out.
- * @param {string} id @returns {string[]} token names, sorted by kind then name
- */
-export function tokensOf(id) {
-  const p = CATALOG[id];
-  const inputs = p.level === 'atom' ? p.samples ?? [] : (p.states?.length ? p.states : MOCK_STATES).map((s) => mockData(s));
-  const html = Object.keys(p.variants).flatMap((variant) => inputs.map((d) => draw(id, d, { variant }))).join('');
-  const classes = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
-  const attrs = new Set([...html.matchAll(/(data-[\w-]+)="([^"]*)"/g)].flatMap((m) => [m[1], `${m[1]}=${m[2]}`]));
-  const used = new Set();
-  for (const r of cssRules()) {
-    const hit = r.sel.some((s) => (s.classes.length || s.attrs.length) && s.classes.every((c) => classes.has(c)) && s.attrs.every((a) => attrs.has(a)));
-    if (hit) for (const v of r.vars) if (TOKENS[v] && TOKENS[v].kind !== 'font') used.add(v);
-  }
-  const order = Object.keys(KINDS);
-  return [...used].sort((a, b) => order.indexOf(TOKENS[a].kind) - order.indexOf(TOKENS[b].kind) || a.localeCompare(b));
-}
-
-/** Token lines grouped by kind; an atom is drawn only inside a parent. */
-function tokenLines(p) {
-  const byKind = new Map();
-  for (const n of tokensOf(p.id)) byKind.set(TOKENS[n].kind, [...(byKind.get(TOKENS[n].kind) ?? []), `--${n}`]);
-  return byKind.size ? [...byKind].map(([k, ns]) => `- ${k}: ${ns.join(', ')}`) : ['- none found'];
 }
 
 /** @param {ReturnType<typeof catalogJson>[number]} p @returns {string} one piece's page */
@@ -131,9 +81,8 @@ export function pageFor(p) {
     '## Used in',
     ...(p.usedIn.length ? p.usedIn.map((i) => `- [${i}](${i}.md): ${title(i)}`) : ['- nothing yet (a top-level piece)']),
     '',
-    '## Colour tokens its CSS uses',
-    ...tokenLines(p),
-    '- Jobs and contrast pairs: `npm run parts:tokens -- --text`',
+    '## Colours',
+    '- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`',
     '',
     '## How to draw it',
     '```js',
@@ -148,20 +97,9 @@ export function pageFor(p) {
 }
 
 const LEVEL_HEAD = { atom: 'Atoms', molecule: 'Molecules (gauges)', organism: 'Organisms', template: 'Templates', page: 'Pages' };
-const SCRIPT_WORDS = {
-  test: 'every test (~5 s); must be green before a push',
-  serve: 'serve the site on http://localhost:8000',
-  audit: 'page audit; a severity 3+ finding fails',
-  e2e: 'headless Chrome end-to-end scenarios',
-  loop: 'rank what to work on next',
-  'parts:catalog': 'every part as JSON (`--level`, `--picks`, `--tree <id>`)',
-  'parts:tokens': 'colour jobs and contrast pairs as JSON (`--text`, `--kind`)',
-  'parts:docs': 'one part\'s doc page (`<id>`); `--write` regenerates docs/parts and llms.txt',
-};
 
 /** @param {ReturnType<typeof catalogJson>} all @returns {string} the llms.txt index */
 export function llmsTxt(all) {
-  const scripts = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts ?? {};
   return [
     '# Domestique',
     '',
@@ -187,7 +125,8 @@ export function llmsTxt(all) {
     '- `npm run parts:tokens`: the same as JSON (`--text` for one fact per line)',
     '',
     '## Commands',
-    ...Object.entries(scripts).map(([name, cmd]) => `- \`npm run ${name}\`: ${SCRIPT_WORDS[name] ?? cmd}`),
+    '- `npm run info`: the current picture, the enforced rules and every command (`--json` for agents)',
+    '- `npm run parts:docs -- <id>`: one part\'s page; `--write` regenerates docs/parts and llms.txt',
     '',
   ].join('\n');
 }

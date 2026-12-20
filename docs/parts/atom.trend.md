@@ -34,9 +34,8 @@ atom.trend  Trend
 - [gauge.hr](gauge.hr.md): Heart rate now
 - [gauge.power](gauge.power.md): Power now
 
-## Colour tokens its CSS uses
-- ink: --muted
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js

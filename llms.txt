@@ -56,11 +56,5 @@
 - `npm run parts:tokens`: the same as JSON (`--text` for one fact per line)
 
 ## Commands
-- `npm run test`: every test (~5 s); must be green before a push
-- `npm run serve`: serve the site on http://localhost:8000
-- `npm run audit`: page audit; a severity 3+ finding fails
-- `npm run e2e`: headless Chrome end-to-end scenarios
-- `npm run loop`: rank what to work on next
-- `npm run parts:catalog`: every part as JSON (`--level`, `--picks`, `--tree <id>`)
-- `npm run parts:tokens`: colour jobs and contrast pairs as JSON (`--text`, `--kind`)
-- `npm run parts:docs`: one part's doc page (`<id>`); `--write` regenerates docs/parts and llms.txt
+- `npm run info`: the current picture, the enforced rules and every command (`--json` for agents)
+- `npm run parts:docs -- <id>`: one part's page; `--write` regenerates docs/parts and llms.txt

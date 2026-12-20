@@ -41,14 +41,8 @@ cluster.strength-set  This set
 ## Used in
 - [screen.lift](screen.lift.md): Lift: between sets
 
-## Colour tokens its CSS uses
-- surface: --panel-solid
-- ink: --muted, --strong, --text
-- on-fill: --on-accent, --on-bright, --on-warn
-- status: --accent, --ok, --warn
-- line: --edge, --rule, --track
-- mood: --mood-strength
-- Jobs and contrast pairs: `npm run parts:tokens -- --text`
+## Colours
+- Colour comes only from theme tokens, by job: `npm run parts:tokens -- --text`
 
 ## How to draw it
 ```js
