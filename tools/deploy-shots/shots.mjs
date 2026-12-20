@@ -229,8 +229,13 @@ async function tab(cdp, theme, storage) {
     }
     return last;
   };
-  /** Screenshot the viewport, or the element matched by `sel` whole (from the top of the page). */
-  const shot = async (sel) => {
+  /**
+   * Screenshot the viewport, or the element matched by `sel` whole (from the top of the page).
+   * align: scroll the page to the element's top first, so anything fixed to the viewport (the
+   * ?mock= corner tag) lands at the same place in the clip every run (P-225: a control run kept
+   * Settings with the tag about 25 px apart, the scroll left wherever late layout put it)
+   */
+  const shot = async (sel, { align = false } = {}) => {
     await settle();
     if (!sel) return capture({ format: 'png' });
     // measure until the box holds still: late layout above it (an async read, a font) would shift the crop
@@ -243,6 +248,11 @@ async function tab(cdp, theme, storage) {
       box = again;
     }
     if (!box) return null;
+    if (align) {
+      await evaluate(`(() => { scrollTo({ top: ${box.y}, behavior: 'instant' }); return true; })()`);
+      await sleep(150);
+      box = (await measure()) ?? box;
+    }
     // one capture: a beyond-viewport capture resizes the page for a moment, so a second one can land on a
     // reflowed page (control run of 4702191: settings shifted 13 px); the box above is already held still
     const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
@@ -310,7 +320,7 @@ const JOBS = {
       top.scrollIntoView({ behavior: 'instant' });
       return '#' + top.id; })()`);
     await sleep(2500); // the mock intervals.icu read
-    return { settings: sel ? await t.shot(sel) : null };
+    return { settings: sel ? await t.shot(sel, { align: true }) : null };
   },
   async strength(t, base) {
     if ((await t.go(`${base}strength.html`)) === 'missing') return { strength: null };
