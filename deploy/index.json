@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5bfe81b",
+    "at": "2026-12-20T04:56:52.748Z",
+    "run": "50583244128",
+    "note": "Make Data a flat feed of numbers in groups. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4f94132",
     "at": "2026-12-20T04:50:42.212Z",
     "run": "50582777402",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:24:56.850Z",
     "run": "50570150036",
     "note": "Questions for the owner go first, with tappable answers; keep smoke. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "4642641",
-    "at": "2026-12-20T02:24:12.966Z",
-    "run": "50570067831",
-    "note": "Log two sparks from the r8 content fixes. Nothing to rate: docs/test/tooling only."
   }
 ]
