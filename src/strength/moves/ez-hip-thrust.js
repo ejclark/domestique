@@ -57,7 +57,7 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'After dumbbell hip thrusts feel easy. Bench flat (0°), wheels against a wall. Clips on. Bar\'s middle on a thick hip pad.',
+  setup: 'After dumbbell hip thrusts feel easy. Bench flat (0°), long side against a wall. Clips on. Bar\'s middle on a thick hip pad.',
   depth: 'knees, hips and shoulders in one line, no higher',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',

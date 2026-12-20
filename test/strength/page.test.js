@@ -133,7 +133,7 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   // the plan's first lift is the easier split squat (owner, Dec 19): its cards in order, rep cards play on tap
   const cards = $('tech-cards').children.map((c) => c.dataset.card);
   // the way in: one full-size card a step (split squat: pick up, then step forward), then the rep
-  assert.deepEqual([cards[0], cards[1], cards[2], cards.at(-1)], ['setup-1', 'setup', 'start', 'mistake']);
+  assert.deepEqual([cards[0], cards[cards.indexOf('start') - 1], cards.at(-1)], ['setup-1', 'setup', 'mistake']);
   assert.ok(['start', 'bottom', 'up'].every((c) => cards.includes(c)));
   assert.equal($('tech-cards').children.find((c) => c.dataset.card === 'bottom').tagName, 'BUTTON', 'rep cards play on tap');
   assert.match(text('tech-steps'), /Set up 1.*Set up 2.*How deep back knee just above the floor.*Up in 1 s.*Each side.*Don't:/s);

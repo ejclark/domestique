@@ -340,3 +340,33 @@ function arrowHead(a, b) {
   const base = sub(b, mul(d, 5));
   return [{ k: 'line', pts: [a, base], w: 2, c: 'cyan' }, { k: 'poly', pts: [tip, add(base, mul(n, 3.5)), add(base, mul(n, -3.5))], c: 'cyan' }];
 }
+
+/**
+ * Where the dumbbells start: their SelectTech cradle on the floor (x0 its
+ * left end, w wide), dim, with a dim dumbbell resting in it, a grey name
+ * under it ("cradles"), and a cyan arrow from the cradle to where the
+ * dumbbells go down beside the feet (to). Fix list r7: riders read a pick-up
+ * off the floor as rep 1 unless the card says where the weights come from.
+ */
+export function cradleTo(x0, to, { w = 40, label = 'cradles', bow = -14, labelAt = null } = {}) {
+  const top = FLOOR - 12;
+  const P = [{ k: 'rect', x: x0, y: top, w, h: 12, rx: 2, c: 'panel', stroke: 'far', sw: KIT_W }];
+  const mid = [x0 + w / 2, top - 4];
+  const half = Math.min(10, w / 2 - 6);
+  P.push({ k: 'line', pts: [[mid[0] - half, mid[1]], [mid[0] + half, mid[1]]], w: 3.5, c: 'ghost' });
+  for (const s of [-1, 1]) P.push({ k: 'rect', x: mid[0] + s * (half + 2.5) - 2.5, y: mid[1] - 8, w: 5, h: 16, rx: 1, c: 'panel', stroke: 'ghost', sw: KIT_W });
+  const t = labelAt ?? [x0 + w / 2, FLOOR + 13]; // under the floor line, clear of the arrow
+  P.push({ k: 'text', at: t, s: label, size: 10, c: 'sub', anchor: 'middle', weight: 800 });
+  if (to) {
+    const a = [mid[0] + (to[0] < mid[0] ? -half - 2 : half + 2), mid[1] - 12];
+    const pts = [];
+    const ctl = [(a[0] + to[0]) / 2, Math.min(a[1], to[1]) + bow];
+    for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push([(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ctl[0] + u * u * to[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ctl[1] + u * u * to[1]]); }
+    const tail = pts[pts.length - 2];
+    const d = unit(sub(to, tail));
+    const n = [-d[1], d[0]];
+    const base = sub(to, mul(d, 7));
+    P.push({ k: 'line', pts: [...pts.slice(0, -2), base], w: 3, c: 'cyan' }, { k: 'poly', pts: [to, add(base, mul(n, 5)), add(base, mul(n, -5))], c: 'cyan' });
+  }
+  return P;
+}

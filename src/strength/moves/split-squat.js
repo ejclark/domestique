@@ -10,7 +10,7 @@
  * results (no source in sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add, joints, SEG, THICK } from '../figure.js';
-import { ghostPose, kneeInset, tracksInset } from '../figure-legs.js';
+import { ghostPose, kneeInset, tracksInset, cradleTo } from '../figure-legs.js';
 
 const FRONT = [140, 177];
 const BACK = [62, 168]; // back foot on its ball
@@ -37,17 +37,19 @@ const pickUp = (x) => ({
 // feet together where the back foot stays: the dumbbells come up here, and go down here at the end
 // (the front foot steps back beside the other first)
 const setDown = pickUp(BACK[0] + 8);
+// stood up with them, feet together on the same spot: then the left foot steps forward
+const tall = (() => { const p = { hip: [BACK[0] + 4, 99], lean: 1, head: 0, legs: { near: leg([BACK[0] + 8, 177], 0, -1), far: leg([BACK[0] + 4, 177], 0, -1) } }; return { ...p, arms: hanging(p) }; })();
 
 export default {
   id: 'split-squat',
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Dumbbells off the floor, knees bent, back flat. A long step forward with your left foot, back heel up, a dumbbell at each side.',
+  setup: 'Right foot stays back, heel up, a dumbbell hanging at each side. Feet hip-width, like two tracks.',
   depth: 'back knee just above the floor',
   up: 'push the floor away through the front heel. Your feet stay where they are.',
   perSide: 'Right foot back for all reps, then switch: left foot back.',
-  finish: 'Stop while you could still do 2-3 more good reps. Step the front foot back; switch legs. Knees bent, back flat, set them down.',
+  finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together.',
   tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
   mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
   supports: [],
@@ -59,13 +61,15 @@ export default {
     setup: {
       pose: start,
       frames: [
-        { pose: setDown, say: 'Knees bent, back flat, lift' },
+        // where they come from: out of the cradles, down on the floor beside the feet (not rep 1)
+        { pose: setDown, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(146, [112, 158]) },
+        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown), arrows: [{ a: [112, 150], b: [112, 106] }] },
         { pose: start, say: 'Left foot a long step forward', arrows: [{ a: [84, 160], b: [138, 160], bow: 14 }] },
       ],
     },
     start: {
       pose: start,
-      say: 'Right foot back, heel up. Lower straight down over 2 s, feet stay put. Wobbly? A hand on a wall.',
+      say: 'Right foot back, heel up. Lower straight down over 2 s, feet stay put. Wobbly? Do your first set with no weights.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }, { word: 'Back\nheel up', part: 'heel', side: 'far', at: [6, 140] }],
       arrows: [{ a: [90, 38], b: [90, 70], label: 'down\n2 s', at: [87, 90], anchor: 'end' }],
       // from above: the back foot steps straight back on its own hip-width track
@@ -93,7 +97,7 @@ export default {
       // where the front foot was: flat, dim; it stepped back beside the other before the bend
       behind: () => [{ k: 'cap', a: [FRONT[0] - 4, FRONT[1]], b: [FRONT[0] + SEG.foot, FRONT[1]], w: THICK.foot, c: 'ghost' }],
       cues: [{ word: 'Back\nflat', part: 'back', at: [8, 56] }, { word: 'Knees\nbent', part: 'knee', at: [8, 118] }],
-      arrows: [{ a: [152, 166], b: [126, 166], label: 'front foot\nsteps back', at: [196, 130], anchor: 'end' }],
+      arrows: [{ a: [152, 166], b: [126, 166], label: 'step\ntogether', at: [196, 130], anchor: 'end' }],
     },
     mistake: {
       behind: () => ghostPose(bottom),

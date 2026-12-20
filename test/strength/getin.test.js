@@ -23,8 +23,8 @@ test('the lifts riders named get a way-in loop: steps then Start (presses, hip t
   assert.deepEqual(wayIn(MOVES['incline-press']), ['setup-1', 'setup-2', 'setup', 'start']);
   assert.deepEqual(wayIn(MOVES['seated-ohp']), ['setup-1', 'setup-2', 'setup', 'start']);
   // the last step's pose is Start's: no still second in the loop
-  assert.deepEqual(wayIn(MOVES['db-hip-thrust']), ['setup-1', 'start']);
-  assert.deepEqual(wayIn(MOVES['leg-curl']), ['setup-1', 'start']);
+  // round 7: the hip thrust is five steps now (wall, shake-test, sit, towel, edge)
+  assert.deepEqual(wayIn(MOVES['db-hip-thrust']).at(-1), 'start');
   // one Set up card with a ghost Start: Set up -> Start
   assert.deepEqual(wayIn(MOVES.triceps), ['setup', 'start']);
 });
@@ -33,6 +33,8 @@ test('no loop where it cannot be drawn cleanly: a front-view step, loop: false, 
   assert.equal(wayIn(MOVES['lateral-raise']), null, 'step 2 is drawn from the front');
   assert.equal(MOVES['leg-extension'].cards.setup.loop, false);
   assert.equal(wayIn(MOVES['leg-extension']), null);
+  // round 7: the leg curl's first steps stand beside a bench drawn further left (like the extension)
+  assert.equal(wayIn(MOVES['leg-curl']), null);
   assert.equal(wayIn(MOVES.row), null);
   assert.equal(wayCard(MOVES.row, 'setup'), null);
 });

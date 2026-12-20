@@ -6,7 +6,7 @@
  * sources.js covers form).
  */
 import { dumbbell, leg, arm, blend, add, arrow, THICK } from '../figure.js';
-import { kneeInset, tracksInset } from '../figure-legs.js';
+import { kneeInset, tracksInset, cradleTo, ghostPose } from '../figure-legs.js';
 
 const FRONT = [104, 177];
 const BACK = [32, 166]; // back foot on its ball, a long step behind
@@ -24,7 +24,7 @@ export default {
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   setup: 'Stand tall, feet hip-width, a dumbbell at each side, palms in. Step back along your own track. Wobbly? Start with no weights.',
-  depth: 'back knee hovers just above the floor (tap, never slam). Front shin about upright, knee in line with your toes',
+  depth: 'back knee stops just above the floor, never touching it. Front shin about upright, knee in line with your toes',
   up: 'push through the front heel, not the back toes. Bring your feet together, then do the next rep.',
   perSide: 'Right foot steps back for all reps, then switch: left foot back (or alternate once it feels steady).',
   finish: 'Stop while you could still do 2-3 more good reps. Feet together, knees bent, back flat: dumbbells down beside your feet.',
@@ -37,6 +37,12 @@ export default {
   cards: {
     setup: {
       pose: start,
+      frames: [
+        // where they come from: out of the cradles, down on the floor beside the feet (not rep 1)
+        { pose: setDown, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(146, [120, 156]) },
+        { pose: start, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown), arrows: [{ a: [150, 150], b: [150, 104] }] },
+        { pose: start, say: 'Stand tall, feet hip-width' },
+      ],
       cues: [{ word: 'Dumbbells\nat sides', part: 'hands', at: [128, 92] }, { word: 'Feet\nhip-width', part: 'foot', at: [134, 146] }],
       extra: () => [
         // where the back foot will go: a ghost foot a long step behind
@@ -60,7 +66,7 @@ export default {
       pose: bottom,
       depthAt: { x0: 50, x1: 96, y: 177 },
       cues: [
-        { word: 'Back knee\nnear floor', part: 'knee', side: 'far', at: [6, 104] },
+        { word: 'Back knee\njust above\nfloor', part: 'knee', side: 'far', at: [4, 88] },
         { word: 'Slight lean\nis fine', part: 'chest', at: [124, 131] },
         { word: 'Shin about\nupright', part: 'shin', at: [124, 162] },
       ],

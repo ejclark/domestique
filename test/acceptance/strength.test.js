@@ -119,8 +119,9 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
   // the way in is its own full-size pictures, one a step (blind rounds 5-8: insets too small to call it safe)
-  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up 1 · 0 Set up 2 · 1 Start · 2 Bottom · 3 Up · /);
-  has('tech', /1\. Set up 1: Knees bent, back flat, lift\./, /2\. Set up 2: Left foot a long step forward\. .*a dumbbell at each side\./);
+  // round 7: where the dumbbells come from (the cradles) and the pick-up are their own steps, so neither reads as rep 1
+  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up 1 · 0 Set up 2 · 0 Set up 3 · 1 Start · 2 Bottom · 3 Up · /);
+  has('tech', /1\. Set up 1: Out of the cradles, set them beside your feet\./, /2\. Set up 2: Squat down to pick them up, stand tall\./, /3\. Set up 3: Left foot a long step forward\. .*a dumbbell hanging at each side\./);
 });
 
 test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {

@@ -39,7 +39,7 @@ export const DAYS = {
   ] },
   f3b: { id: 'f3b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
     S('db-hip-thrust', 3, 8, 12, 25), S('cs-row', 3, 8, 12, 20),
-    S('incline-press', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
+    S('incline-press', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 5),
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('kickback', 2, 10, 15, 5), S('face-pull', 2, 15, 20, 1),
   ] },
@@ -57,7 +57,7 @@ export const DAYS = {
   ] },
   f2b: { id: 'f2b', name: 'Day B', focus: 'Hip thrust, incline press, shoulders', items: [
     S('db-hip-thrust', 4, 8, 12, 25), S('cs-row', 4, 8, 12, 20),
-    S('incline-press', 4, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
+    S('incline-press', 4, 8, 12, 15), S('leg-curl', 3, 10, 15, 5),
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
@@ -68,7 +68,7 @@ export const DAYS = {
     S('lateral-raise', 3, 12, 20, 5), S('band-pull-apart', 2, 15, 20, 1),
   ] },
   l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, Romanian deadlift', items: [
-    S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 10, { alt: 'sl-rdl' }),
+    S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5, { alt: 'sl-rdl' }),
     S('rdl', 3, 8, 12, 15), S('leg-extension', 3, 12, 15, 10),
     S('calf-raise', 3, 10, 15, 40),
   ] },
@@ -78,7 +78,7 @@ export const DAYS = {
     S('hammer-curl', 3, 10, 12, 12.5), S('triceps', 3, 10, 15, 8),
   ] },
   l4b: { id: 'l4b', name: 'Lower 2', focus: 'Lunge, hip thrust', items: [
-    S('reverse-lunge', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 10),
+    S('reverse-lunge', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 5),
     S('db-hip-thrust', 3, 8, 12, 25), S('leg-extension', 3, 12, 15, 10),
     S('sl-rdl', 2, 10, 12, 15), S('calf-raise', 3, 10, 15, 40),
   ] },

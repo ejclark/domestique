@@ -12,7 +12,7 @@
  * generically.
  */
 import { bench, leg, arm, blend, add, sub, mul, unit, lerp2, joints } from '../figure.js';
-import { lever, hangs, pivotMark, swingOffInset } from '../figure-legs.js';
+import { lever, hangs, pivotMark, swingOffInset, plateInHand, pegAt, kitNote, ghostPose } from '../figure-legs.js';
 
 const BENCH = { x0: 10, x1: 128, y: 140 }; // the knees sit just past its end
 const prone = (near, far, more = {}) => ({ face: -1, hip: [96, 129], lean: -90, upper: -90, head: -4, ...more, legs: { near, far }, arms: { near: arm([26, 152], -1), far: arm([30, 152], -1) } });
@@ -30,13 +30,74 @@ const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.kn
 const pivot = (j) => add(j.near.knee, [0, 3]);
 const PIVOT = pivot(joints(straight));
 const REST_PAD = pad(joints(straight).near); // the roller where it waits: just above the heels of the straight legs
+// the standing steps draw the bench SHIFT units left so the lifter beside the attachment fits the frame
+const SHIFT = -50;
+const sh = (p) => add(p, [SHIFT, 0]);
+const REST = { pivot: sh(PIVOT), pad: sh(REST_PAD) };
+/** Where the roller sits for leg extensions: the lever's nearer hole (fix list r7: drawn generically). */
+const EXT_HOLE = lerp2(REST.pivot, REST.pad, 0.45);
+
+// set-up steps 1 and 2: standing past the attachment's end, bent at the hips, knees soft, facing the bench
+const standing = (wrist, what) => ({ face: -1, hip: Object.assign([162, 116], { stand: what }), lean: -55, head: 22,
+  legs: { near: leg([152, 177], 180, 1), far: leg([158, 177], 180, 1) }, arms: { near: arm(wrist, 1), far: arm(add(wrist, [3, -1]), 1) } });
+const atRoller = standing(add(REST.pad, [4, -5]), 'roller');
+const PLATE_AT = (j) => add(j.near.wrist, [-9, 2]); // the plate held by its rim, sliding onto the near peg
+const atPeg = standing(add(pegAt(REST), [9, -2]), 'plates');
+// set-up step 3: kneeling on the bench, hands down on the pad, about to walk them forward
+const kneel = { face: -1, hip: [86, 94], lean: -75, head: 10, legs: { near: leg([126, 134], 180, 1), far: leg([122, 134], 180, 1) }, arms: { near: arm([36, 134], 1), far: arm([40, 134], 1) } };
+/**
+ * Close-up of the roller swap (top-left x, y; 84 x 84): the lever as a bar
+ * from its pivot, two holes, the roller dim at the near hole (extensions) and
+ * bright at the far hole (curls), a cyan arrow between, the pin above the far
+ * hole. How the real roller moves isn't on the maker's page: drawn generically.
+ */
+const rollerInset = (x, y) => {
+  const P = [{ k: 'rect', x, y, w: 84, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  P.push({ k: 'text', at: [x + 42, y + 12], s: 'close-up', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
+  const by = y + 44;
+  P.push({ k: 'circle', at: [x + 10, by], r: 4.5, c: 'kit' }, { k: 'cap', a: [x + 10, by], b: [x + 77, by], w: 7, c: 'kit' });
+  P.push({ k: 'text', at: [x + 12, by + 18], s: 'pivot', size: 8, c: 'sub', anchor: 'middle', weight: 800 });
+  for (const hx of [x + 36, x + 64]) P.push({ k: 'circle', at: [hx, by], r: 2, c: 'panel' });
+  P.push({ k: 'circle', at: [x + 36, by], r: 10, c: 'none', stroke: 'ghost', sw: 3 });
+  P.push({ k: 'circle', at: [x + 64, by], r: 10, c: 'none', stroke: 'kit', sw: 3 });
+  // the pin: a T-handle above the far hole
+  P.push({ k: 'line', pts: [[x + 64, by - 12], [x + 64, by - 22]], w: 2.4, c: 'cyan' }, { k: 'line', pts: [[x + 58, by - 22], [x + 70, by - 22]], w: 2.4, c: 'cyan' });
+  P.push({ k: 'text', at: [x + 53, by - 18], s: 'pin', size: 9, c: 'cyan', anchor: 'end', weight: 800 });
+  // slide: near hole -> far hole, under the bar
+  P.push({ k: 'line', pts: [[x + 36, by + 16], [x + 56, by + 16]], w: 2.6, c: 'cyan' }, { k: 'poly', pts: [[x + 63, by + 16], [x + 55, by + 11], [x + 55, by + 21]], c: 'cyan' });
+  P.push({ k: 'text', at: [x + 60, by + 32], s: 'far hole', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  return P;
+};
+/** The lever before anyone is on it, for the standing steps: roller pinned at the far hole. */
+const standKit = (what) => {
+  const P = [...bench({ ...BENCH, x0: BENCH.x0 + SHIFT, x1: BENCH.x1 + SHIFT }), ...lever({ ...REST, post: [BENCH.x1 + SHIFT - 2, 172], plate: false })];
+  if (what === 'roller') {
+    // the near hole (extensions), dim; the roller slid to the far hole and pinned
+    P.push({ k: 'circle', at: EXT_HOLE, r: 6, c: 'panel', stroke: 'ghost', sw: 2.6 });
+  } else {
+    // the far peg already loaded (dim), the near peg bare: the plate is going on
+    const pg = pegAt(REST);
+    const mid = lerp2(REST.pivot, REST.pad, 0.5);
+    P.push({ k: 'circle', at: add(pg, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: 3.2 }, { k: 'line', pts: [mid, add(pg, [4, -1])], w: 3, c: 'kit' });
+  }
+  return P;
+};
 
 const cards = {
+  // fix list r7: one numbered step a card, in order (1 roller to the curl spot, 2 plates, 3 lie down, 4 heels under)
   setup: {
     pose: straight,
+    // no way-in loop (getin.js), like the leg extension: steps 1-2 stand beside a bench drawn further
+    // left, so the bench would jump between steps; the four stills say it better
+    loop: false,
     frames: [
-      { pose: heelsOut, say: 'Lie face down, knees off the pad' },
-      { pose: straight, say: 'Slide heels under the roller', arrows: [{ a: [160, 172], b: [180, 142], bow: -8 }] },
+      { pose: atRoller, say: 'Pull pin, slide roller to the far hole, pin in',
+        extra: () => [...rollerInset(4, 36), ...kitNote([8, 134], ['pads flat (0°)'], null)] },
+      { pose: atPeg, say: 'Plate on each peg, clips on', hold: (j) => ({ near: plateInHand(PLATE_AT(j)), far: [] }),
+        extra: () => kitNote([8, 100], ['then a clip', 'on each peg'], add(pegAt(REST), [-8, -6])) },
+      { pose: kneel, say: 'Kneel, walk hands forward, lie face down', behind: () => ghostPose(heelsOut),
+        cues: [{ word: 'Knees on\nthe bench', part: 'knee', at: [116, 60] }, { word: 'Hands walk\nforward', part: 'hands', at: [34, 46] }], arrows: [{ a: [34, 124], b: [6, 124], bow: 0 }] },
+      { pose: straight, say: 'Slide your heels under the roller', behind: () => ghostPose(heelsOut), arrows: [{ a: [160, 172], b: [180, 142], bow: -8 }] },
     ],
   },
   start: {
@@ -78,17 +139,17 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Pads flat (0°). Roller to its curl spot, just above your heels. Plate on each peg, clips on. Lie face down first.',
+  setup: 'Pads flat (0°). The roller sits just above your heels, on the lower calf. Knees in line with the pivot.',
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',
   finish: 'Stop while you could still do 2-3 more good reps. Plates resting, slide your heels out, swing your legs off the side.',
-  tooHeavy: 'your hips lift off the pad: swap to 2.5 lb on each peg, then the attachment alone.',
+  tooHeavy: 'your hips lift off the pad: take the plates off and use the attachment alone.',
   mistake: { fault: 'Hips lift off the pad', fix: 'hips and belly pressed into the pad', parts: ['hips'] },
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],
   // heels out from under it, the roller waits where the straight legs meet it; heels under, it rides on the legs
-  kit: (j) => [...bench(BENCH), ...lever({ pivot: j.hip.out ? PIVOT : pivot(j), pad: j.hip.out ? REST_PAD : pad(j.near), post: [BENCH.x1 - 2, 172], both: true })],
+  kit: (j) => (j.hip.stand ? standKit(j.hip.stand) : [...bench(BENCH), ...lever({ pivot: j.hip.out || !j.near.knee || j.hip[1] < 110 ? PIVOT : pivot(j), pad: j.hip.out || j.hip[1] < 110 ? REST_PAD : pad(j.near), post: [BENCH.x1 - 2, 172], both: true })]),
   hold: () => ({ near: [], far: [] }),
   cards,
 };

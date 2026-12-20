@@ -53,7 +53,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Right foot back on the bench; lower over 2 s; slight forward lean is fine. Wobbly? A hand on a wall.',
+      say: 'Right foot back on the bench; lower over 2 s; slight forward lean is fine. Wobbly? Do your first set with no weights.',
       cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }],
       arrows: [{ a: [86, 38], b: [86, 70], label: 'down\n2 s', at: [76, 86] }],
       // from the front: the feet stay on two hip-width tracks, never a tightrope
