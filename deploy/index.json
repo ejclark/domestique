@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4642641",
+    "at": "2026-12-20T02:24:12.966Z",
+    "run": "50570067831",
+    "note": "Log two sparks from the r8 content fixes. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b4a9c0f",
     "at": "2026-12-20T02:22:44.950Z",
     "run": "50569947515",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T01:35:00.191Z",
     "run": "50565585268",
     "note": "Legs r7 audit: cradle step on goblet and RFE, EZ hip thrust in order; Log two sparks from the legs r7 round. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "5afdb71",
-    "at": "2026-12-20T01:33:09.461Z",
-    "run": "50565457914",
-    "note": "Log the security walk of the presses sparks push (pass). Nothing to rate: docs/test/tooling only."
   }
 ]
