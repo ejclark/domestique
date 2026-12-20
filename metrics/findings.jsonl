@@ -467,3 +467,4 @@
 {"id":"P-282","status":"taken","at":"2026-12-20","note":"tools/evals/plant.mjs: 6 plants, 6 caught after one fix"}
 {"id":"P-292","kind":"opportunity","type":"opportunity","at":"2026-12-20","where":"Blind-round strips should be built from an explicit card order (GEAR, cardsOf), not a folder listing, so a file-name sort can never reorder what riders judge","source":"byproduct","from":"b4a9c0f","stream":null,"status":"open"}
 {"id":"P-293","kind":"opportunity","type":"feature","at":"2026-12-20","where":"The leg extension's roller step has no picture: a shared roller close-up (near hole vs far hole) on both leg lifts and the gear card would make one picture own the roller move","source":"byproduct","from":"b4a9c0f","stream":null,"status":"open"}
+{"id":"P-285","at":"2026-12-20","status":"wontfix","reason":"smoke kept as cheap insurance (about 3 s a push); recorded under layers.smoke.keep in metrics/budgets.json"}

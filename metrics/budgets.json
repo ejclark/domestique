@@ -19,7 +19,8 @@
     "lens:dual-audience": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
     "lens:performance": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
     "lens:systems": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
-    "lens:product": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" }
+    "lens:product": { "corrected": "2026-12-20T01:48:05Z", "how": "fires only on its own files (a8bb780)" },
+    "smoke": { "keep": "cheap insurance for the live demo path (about 3 s a push); kept on Dec 20 despite zero real catches (process audit)" }
   },
   "ratchets": []
 }

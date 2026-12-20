@@ -71,13 +71,12 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
 - **Work queues up work**: end each piece of work with 1-3 sparks (`tools/loop/spark.mjs`);
   only the top 10 are read; untouched sparks expire after 7 days (`tools/loop/sparks.mjs`).
-- **Expert review**: `node tools/loop/reviewers.mjs` names the lenses to walk (skill `review`).
+- **Expert review**: `node tools/loop/reviewers.mjs` names lenses to walk (skill `review`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
-- After it deploys, run `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after
-  live) and put `/mnt/project-files/deploy-shots/<short-sha>/` in your deploy
-  report: before/after screens, voice diff, NOTE.md for the owner's rating.
+- After it deploys, `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after live); put
+  `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, NOTE.md) in your report.
 
 ## Who owns what
 Work is split into workstreams by **files**, so builders don't collide.
@@ -89,10 +88,8 @@ track state. Roadmap and conflict notes, if present:
 New CSS goes in your own sheet; ask a file's stream (on its issue) before editing.
 
 ## Explore vs exploit
-- **explore**: a new capability. Goal: prove it works for a rider. Token and
-  time cost are not a gate; width (several variants) is encouraged.
-- **exploit**: proven and repeated work. Goal: same outcome, less time and
-  fewer tokens. Efficiency measures (`metrics/`) judge only exploit work.
+- **explore**: a new capability; prove it works for a rider. Cost is not a gate; width is encouraged.
+- **exploit**: proven, repeated work; same outcome, less time and fewer tokens (`metrics/` judges only this).
 Tag every piece of work with a phase; promote explore to exploit once shipped and repeated twice.
 
 ## Skills (load on demand from `.claude/skills/`)
@@ -110,8 +107,8 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
 | `review` | before a push: walk the expert lenses the router names |
 
-Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`. Only the
-session holding the Agent tool spawns them; builders hand back prompt files.
+Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the
+session holding the Agent tool spawns them (builders hand back prompt files).
 How the kit fits and how it is measured: `docs/agent-kit.md`.
 
 ## Talking to the owner
@@ -119,3 +116,6 @@ Report at the epic level on one roadmap picture, not per story. Check in only
 when an idea would change his goal, costs money or needs an account, conflicts
 with his principles or another idea, or data says drop something he asked for.
 Use leftover usage before the weekly reset; break work into parallel slices.
+When his answer is needed, the question is the first line, short, with tappable
+answers (the task card's question and option buttons); never inside a text block
+or a fold he must open (Eric, Dec 19). Builders hand the question back that way.
