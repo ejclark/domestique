@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cc8be87",
+    "at": "2026-12-20T18:30:38.878Z",
+    "run": "50663368742",
+    "note": "Re-key start-05 to take any hardest workout its card supports; Cut the small print around Start for a heart-rate-only rider (P-347). Look at screens: start-strap."
+  },
+  {
     "sha": "ef9cdc7",
     "at": "2026-12-20T18:19:53.732Z",
     "run": "50662176145",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T07:35:18.321Z",
     "run": "50597118505",
     "note": "Log two more agent runs in the cost ledger. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "bcea438",
-    "at": "2026-12-20T07:34:04.418Z",
-    "run": "50597011451",
-    "note": "Bank two performance lessons with measured deltas. Nothing to rate: docs/test/tooling only."
   }
 ]
