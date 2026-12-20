@@ -447,14 +447,14 @@ function zoneRow({ parts, m, top, shown, u, z, words, mean }) {
   const wide = (fs) => textW(t, fs) * 1.12;
   const beside = [48, 46, 44, 42].find((fs) => wide(fs) + 14 + numW <= X1 - X0);
   const size = beside ?? 46;
-  parts.push(`<text class="tr-lead" data-m="${m}" data-dir="ok" data-zone-led="true" x="${X0}" y="${top + 34}" font-size="${size}">${t}</text>`);
+  parts.push(`<text class="tr-lead" data-m="${m}" data-dir="ok" data-zone-led="true" x="${X0}" y="${top + 31}" font-size="${size}">${t}</text>`);
   let x = X0;
-  let ly = top + 56;
+  let ly = top + 58;
   if (beside) {
     const nx = X0 + wide(size) + 14;
-    parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${top + 34}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
-    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 34}" font-size="15">${u}</text>`);
-    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 56}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+    parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${top + 31}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
+    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 31}" font-size="15">${u}</text>`);
+    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 58}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
     x = X0 + textW(NAME[m], 14.5) + 10;
   } else {
     parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 58}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
@@ -466,7 +466,7 @@ function zoneRow({ parts, m, top, shown, u, z, words, mean }) {
   }
   parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${f1(x)}" y="${ly}" font-size="16">${words.say}</text>`);
   const ms = [15, 14.5, 14].find((fs) => textW(mean, fs) <= X1 - X0) ?? 13.5;
-  parts.push(`<text class="tr-mean" data-m="${m}" x="${X0}" y="${top + 74}" font-size="${ms}">${mean}</text>`);
+  parts.push(`<text class="tr-mean" data-m="${m}" x="${X0}" y="${top + 76}" font-size="${ms}">${mean}</text>`);
 }
 
 function actRow({ parts, m, top, shown, u, words, mean, hot }) {
