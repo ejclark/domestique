@@ -46,11 +46,23 @@ function pairLine(t, p) {
 }
 
 /**
+ * The same query string with only `theme` swapped, so the other-theme link
+ * keeps ?colours and any other option.
+ * @param {string} search @param {'night'|'day'} theme @returns {string}
+ */
+export function withTheme(search, theme) {
+  const q = new URLSearchParams(search);
+  q.set('theme', theme);
+  return `?${q.toString().replace(/=(&|$)/g, '$1')}`;
+}
+
+/**
  * The section's HTML for one theme.
  * @param {ReturnType<typeof import('./tokens.js').tokenTable>} rows tokenTable(theme.css)
  * @param {'night'|'day'} theme the theme the page is drawn in
+ * @param {string} [search] the page's query string, kept by the other-theme link
  */
-export function colourJobsHtml(rows, theme) {
+export function colourJobsHtml(rows, theme, search = '') {
   const other = theme === 'day' ? 'night' : 'day';
   const kinds = Object.keys(KINDS).filter((k) => rows.some((t) => t.kind === k));
   const gaps = rows.flatMap((t) => t.pairs.filter((p) => p.theme === theme && !p.ok)).length;
@@ -62,6 +74,6 @@ export function colourJobsHtml(rows, theme) {
     return `<section class="cj-kind"><h3>${esc(KIND_TITLES[k] ?? k)}</h3><p class="cj-kjob">${esc(KINDS[k])}</p><ul class="cj-list">${items}</ul></section>`;
   }).join('');
   return `<h2 class="gal-level" id="colour-jobs">Colour jobs</h2>
-<p>Every colour in Domestique has one job. Pick a colour by what it is for, not by how it looks: each swatch says its job, and text colours show the surface they read on with their contrast (4.5:1 for text, 3:1 for a mark). Showing ${theme}; <a href="?theme=${other}#colour-jobs">see ${other}</a>. ${rows.length} tokens, ${gaps ? `${gaps} known gap${gaps === 1 ? '' : 's'} by ${theme}` : `every pair reads by ${theme}`}. Agents: <code>npm run parts:tokens</code>.</p>
+<p>Every colour in Domestique has one job. Pick a colour by what it is for, not by how it looks: each swatch says its job, and text colours show the surface they read on with their contrast (4.5:1 for text, 3:1 for a mark). Showing ${theme}; <a href="${esc(withTheme(search, other))}#colour-jobs">see ${other}</a>. ${rows.length} tokens, ${gaps ? `${gaps} known gap${gaps === 1 ? '' : 's'} by ${theme}` : `every pair reads by ${theme}`}. Agents: <code>npm run parts:tokens</code>.</p>
 ${groups}`;
 }

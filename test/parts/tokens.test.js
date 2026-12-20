@@ -162,3 +162,10 @@ test('"Which colour is for a lost sensor?" The gallery\'s Colour jobs section sh
   assert.match(colourJobsHtml(rows, 'day'), /needs 3:1, known gap\.<span class="cj-known">Day keeps the light zone fills/);
   assert.doesNotMatch(colourJobsHtml(rows, 'night'), /known gap/);
 });
+
+test('the other-theme link keeps the page\'s other options', async () => {
+  const { withTheme } = await import('../../src/part-colours.js');
+  assert.equal(withTheme('?colours&theme=day', 'night'), '?colours&theme=night');
+  assert.equal(withTheme('', 'day'), '?theme=day');
+  assert.equal(withTheme('?only=gauge.power', 'day'), '?only=gauge.power&theme=day');
+});

@@ -25,7 +25,11 @@ import { colourJobsHtml } from './part-colours.js';
 import { usesAll, usedIn } from './part-tree.js';
 
 let tree;
-/** What each piece draws and what draws it, worked out once (src/part-tree.js). */
+/**
+ * What each piece draws and what draws it, worked out once (src/part-tree.js).
+ * It draws every piece again, so the page works it out after first paint
+ * (fillTrees) and the gallery leaves the rows empty until then.
+ */
 function composition() {
   if (!tree) { const uses = usesAll(CATALOG, mockData); tree = { uses, usedIn: usedIn(uses) }; }
   return tree;
@@ -92,7 +96,7 @@ export function galleryHtml(opts, picks) {
     const chips = reads.length ? `<ul class="gal-reads" aria-label="Data it reads">${reads.map((k) => `<li title="${esc(DATA[k].what)} (${esc(DATA[k].unit)}), from ${esc(DATA[k].from)}">${esc(k)}</li>`).join('')}</ul>` : '';
     const cols = Object.keys(p.variants).filter((v) => !opts.variants || opts.variants.includes(v)).map((name) => column(p, name, picks, opts.states)).join('');
     const tag = ` <span class="gal-tag" data-fidelity="${p.fidelity}">${p.fidelity}${p.fidelity === 'bespoke' ? ', drawn whole' : ''}</span>`;
-    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}${tag}</h2><p class="gal-q">${esc(p.question)}</p>${compositionHtml(p.id)}${chips}<div class="gal-cols">${cols}</div></section>`;
+    return `${heading}<section class="gal-piece" id="${esc(p.id)}"><h2>${esc(p.title)}${tag}</h2><p class="gal-q">${esc(p.question)}</p><div class="gal-treebox" data-tree="${esc(p.id)}">${tree ? compositionHtml(p.id) : ''}</div>${chips}<div class="gal-cols">${cols}</div></section>`;
   }).join('');
 }
 
@@ -138,11 +142,17 @@ async function colours(opts) {
   const theme = document.documentElement.dataset.theme === 'day' ? 'day' : 'night';
   try {
     const href = document.querySelector('link[href^="theme.css"]')?.href ?? 'theme.css';
-    el.innerHTML = colourJobsHtml(tokenTable(await (await fetch(href)).text()), theme);
+    el.innerHTML = colourJobsHtml(tokenTable(await (await fetch(href)).text()), theme, location.search);
     if (location.hash === '#colour-jobs') el.scrollIntoView();
   } catch {
     el.innerHTML = '<h2 class="gal-level">Colour jobs</h2><p>Couldn\'t read theme.css; <code>npm run parts:tokens</code> shows the same list.</p>';
   }
+}
+
+/** Fill the Built from / Used in rows once the page has painted. */
+function fillTrees() {
+  composition();
+  for (const el of document.querySelectorAll('.gal-treebox[data-tree]')) el.innerHTML = compositionHtml(el.dataset.tree);
 }
 
 /** Wire the page. */
@@ -191,6 +201,7 @@ function main() {
     scrollTo(0, y);
     bar();
     build();
+    if (!tree && !opts.bare) (window.requestIdleCallback ?? setTimeout)(fillTrees); // pictures (?bare) skip the links
   };
   const update = (next) => {
     picks = next;
