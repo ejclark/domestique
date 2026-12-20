@@ -1,0 +1,3 @@
+# Append-only ledgers: keep both sides on a rebase instead of stopping (many builders append at once).
+metrics/*.jsonl merge=union
+docs/ux-scores.csv merge=union
