@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4856fb7",
+    "at": "2026-12-20T04:24:21.608Z",
+    "run": "50580528671",
+    "note": "Close P-305 with the owner slice on the lap card. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d994cf3",
     "at": "2026-12-20T04:23:35.693Z",
     "run": "50580455240",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:05:36.267Z",
     "run": "50568362294",
     "note": "Log a spark: hold the clock for the start-screen deploy shot. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7fcd766",
-    "at": "2026-12-20T02:05:20.281Z",
-    "run": "50568290482",
-    "note": "Print part pages on demand; stop committing them. Nothing to rate: docs/test/tooling only."
   }
 ]
