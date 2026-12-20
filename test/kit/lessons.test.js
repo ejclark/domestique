@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { parse, entriesOf, entryDate, check, archive, LESSONS, ARCHIVE } from '../../tools/kit/lessons.mjs';
+import { parse, entriesOf, entryDate, check, archive, missingDeltas, LESSONS, ARCHIVE } from '../../tools/kit/lessons.mjs';
 
 const FX = `# Lessons
 
@@ -70,4 +70,16 @@ test('archive: entries older than 7 days move with their text; every rule stays;
 test('the real LESSONS.md has a rule line for every lesson', () => {
   const c = check(readFileSync(LESSONS, 'utf8'), existsSync(ARCHIVE) ? readFileSync(ARCHIVE, 'utf8') : '');
   assert.ok(c.ok, c.message);
+});
+
+test('a Performance lesson banks its measured delta (before → after, numbers both sides) or the check fails', () => {
+  const head = '# Lessons\n\n## Rules\n- One.\n- Two.\n\n## Performance\n';
+  const good = `${head}- **Cut a load (Dec 20):** pointed at the index. delta: 45,564 B → 6,690 B per spawn (-85%).\n- **Batched riders (Dec 20):** fewer agents. delta: 21 agents → 9 agents.\n`;
+  assert.deepEqual(missingDeltas(parse(good)), []);
+  assert.equal(check(good).ok, true);
+  const bad = `${head}- **Cut a load (Dec 20):** pointed at the index. delta: 45,564 B → 6,690 B.\n- **Felt faster (Dec 20):** delta: much quicker now.\n`;
+  assert.deepEqual(missingDeltas(parse(bad)), ['Felt faster (Dec 20)']);
+  const c = check(bad);
+  assert.equal(c.ok, false);
+  assert.match(c.message, /delta:.*Felt faster/);
 });

@@ -12,8 +12,9 @@ bank, with no collisions and a log line someone else can learn from.
 1. The issue: `gh api repos/ejclark/domestique/issues/<n>` and its comments.
    It gives owned files, target and flow label. Your files are the only ones
    you edit. Phase: explore if the capability is new to the app, else exploit.
-2. `LESSONS.md` (all of it) and the last 5 lines of every stream log, so you
-   don't repeat a miss or collide with a push in flight.
+2. The Rules index at the top of `LESSONS.md` (open an entry when its rule
+   applies) and the last 5 lines of every stream log, so you don't repeat a
+   miss or collide with a push in flight.
 3. The latest per-task scores for your screens: `docs/ux-scores.csv`, and the
    split in `/mnt/project-files/domestique/task-split.md` if present. Aim at
    the misses, worst severity first.

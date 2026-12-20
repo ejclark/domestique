@@ -10,6 +10,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `ci.jsonl` | `node tools/metrics/pull.mjs` | one settled run of test-and-deploy on main |
 | `rounds.jsonl` | `node tools/metrics/rounds.mjs` | one UX round from `docs/ux-scores.csv` |
 | `round-cost.jsonl` | `node tools/metrics/round-cost.mjs` | agents and tokens one part of a UX round cost |
+| `agent-cost.jsonl` | `node tools/metrics/agent-cost.mjs`, by the session that spawned the agent | tokens (and time) one agent run or batch cost, any kind |
 | `variants.jsonl` | the agent that tried it, by hand | one variant of a change, tried or shipped |
 | `findings.jsonl` | whoever reads a round's misses, by hand | one usability finding, or a later status change to it |
 | `bar.json` | `tools/loop/next.mjs --promote`, retro | the ratcheting bar (not JSONL; `docs/loop.md`) |
@@ -66,6 +67,17 @@ overhead, so `agents` is the lever (batches of 15, held-out slices). A row
 with `"projected": true` (and `parts`) is a forecast to compare against,
 never a measurement. Seeded with round 10 (Dec 19, 9641149): 21 agents,
 3,536,383 tokens.
+
+## agent-cost.jsonl
+`{"at": ISO time the agent finished, or a date when the time is unknown, "kind": "builder" | "rider" | "judge" | "reviewer" | "expert", "agents": count in this row (default 1), "tokens": their total, "name": short label (optional), "sha": commit it shipped or judged (optional), "task": what it did (optional), "ms": wall time (optional)}`.
+Log each spawned agent when it returns:
+`node tools/metrics/agent-cost.mjs --kind builder --tokens N [--sha] [--task "..."] [--ms N]`
+(`--show` totals per kind). It is the cost side of the North Star pair in
+`tools/metrics/performance.mjs`: tokens per validated change (changes counted
+from this ledger's first row) and iterations per active minute (from
+`ci.jsonl`). An agent nobody logs makes tokens per change read low, so the
+first reads (Dec 20, 14 rows) are a floor. Union-merged like the others;
+`test/agent-cost.test.js` checks every row's schema.
 
 ## variants.jsonl
 Write one line when you try a variant, and another when one ships:

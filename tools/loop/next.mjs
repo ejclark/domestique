@@ -35,6 +35,7 @@ import { trace, reviewerStats, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
 import { weight, line as focusLine, loadFocus } from './focus.mjs';
 import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
+import { training, lines as perfLines, load as loadPerf } from '../metrics/performance.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const PRIVATE_DIR = process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop';
@@ -328,6 +329,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     variants: jsonl(r('metrics/variants.jsonl')),
     reviews: jsonl(r('metrics/reviews.jsonl')),
     efficiency: jsonl(r('metrics/efficiency.jsonl')).at(-1) || null,
+    perf: loadPerf(root),
     focus: loadFocus(new URL('metrics/focus.json', root)),
     ...(({ rounds, sizes }) => ({ rounds, bankSizes: sizes }))(loadSizes(root)),
     ideas: r('docs/ideas.md'),
@@ -345,7 +347,7 @@ export function lap(s, headroom = null) {
   const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
   const focus = s.focus ?? null;
   const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date(), undefined, focus) };
-  return { focus: focusLine(focus, s.now ?? new Date()), measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  return { focus: focusLine(focus, s.now ?? new Date()), measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, performance: s.perf ? training({ ...s.perf, now: s.now ?? new Date(), reset: s.reset ?? null }) : null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
@@ -377,6 +379,7 @@ export function text(l) {
   if (k.provocation) out.push(`Provocation to play with: ${k.provocation.id} ${k.provocation.where}`);
   const e = efficiencyLine(l.efficiency);
   if (e) out.push('', e);
+  if (l.performance) out.push('', 'Performance (the North Star, in training terms; tools/metrics/performance.mjs):', ...perfLines(l.performance).map((x) => `  ${x}`));
   if (l.sparks) out.push('', sparksText(l.sparks.top, l.sparks.open));
   if (l.research) out.push('', researchText(l.research.trace, l.research.reviewers));
   const c = l.calibration;
@@ -430,7 +433,7 @@ async function main(argv) {
       if (!has('--json') && (row.filed.length || row.ratcheted.length)) console.log(`Efficiency audit: filed ${row.filed.join(', ') || 'nothing'}; ratcheted ${row.ratcheted.map((c) => `${c.metric} ${c.from} → ${c.to}`).join(', ') || 'nothing'}\n`);
     } catch (e) { console.error(`efficiency audit skipped: ${e.message}`); }
   }
-  const s = load();
+  const s = { ...load(), reset: process.env.USAGE_RESET_UTC || null };
   const l = lap(s, has('--headroom') ? Number(hv) : null);
   if (has('--promote')) {
     if (!l.bar.earned) { console.log('Not earned yet:\n' + text(l)); return 1; }

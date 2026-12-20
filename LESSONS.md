@@ -58,6 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Anything a blind rider can read is part of the test: opaque file names, keys hidden.
 - A claim about who set a value needs a record; with none, claim neither.
 - A new input to a surface reaches every caller (app.js, screens.mjs, replay) in one push.
+- Bank each performance change with measured before and after numbers.
 - Check a simulated heart against the profile's threshold heart rate at that power.
 - A new page word lands in screens.mjs in the same push; read both renders.
 - Prefix a part's own classes (pt-c-, pt-s-) so no layout class collides.
@@ -316,3 +317,6 @@ fe2a56c added a CLI test that read git history. push.mjs tested a full worktree,
 
 ## Three instructions on what to read disagreed (Dec 20, context budget)
 brief.mjs told builders to read the last entries of LESSONS.md; builder.md and CLAUDE.md said read LESSONS.md, so a builder loaded between 1.9 KB and 38 KB of it depending on which line it followed, and the cost of a spawn couldn't be measured. Rule: what a role loads at start is said in one place and measured (`tools/metrics/context.mjs`); every other file points there.
+
+## Performance
+- **CLAUDE.md sent builders to the whole LESSONS.md (Dec 20, perf1):** the Rules index existed (3c45ff2), but CLAUDE.md said "Read `LESSONS.md`" and the stream-pickup skill said "all of it", so a builder that followed either loaded every entry; both now point at the index, and an entry is opened only when its rule applies. delta: 46,209 B → 6,761 B of LESSONS per builder start (-85%, about 9.9k tokens less per spawn; whole start load 57,619 B → 18,171 B, by tools/metrics/context.mjs). Rule: bank each performance change here with its measured before and after numbers.

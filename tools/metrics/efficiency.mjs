@@ -17,7 +17,7 @@
  *        metrics/budget-ratchets.jsonl (budgets.json is never rewritten)
  *
  * Sources: metrics/ci.jsonl, incidents.jsonl, reviews.jsonl, evals.jsonl,
- * findings.jsonl, round-cost.jsonl (schemas: metrics/README.md), and the
+ * findings.jsonl, round-cost.jsonl, agent-cost.jsonl (schemas: metrics/README.md), and the
  * bytes each agent role loads at start (context.mjs measure(), passed in as
  * `context`: always_loaded_bytes_<role>). Repeated
  * agent steps are omitted until a ledger records them (F-67).
@@ -30,6 +30,7 @@ import { totals } from './round-cost.mjs';
 import { spark } from '../loop/spark.mjs';
 import { ACTED } from '../loop/sparks.mjs';
 import { values as contextValues } from './context.mjs';
+import { headline } from './performance.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 export const WINDOW_DAYS = 7;
@@ -179,6 +180,8 @@ export function compute(s, { since, now = new Date(), budgets = {} } = {}) {
     tokens_per_round: last ? last.agent_tokens : null,
     tokens_per_agent: last ? Math.round(last.agent_tokens / last.agents) : null,
     ...contextValues(s.context),
+    // the North Star pair (performance.mjs): validated changes per active minute, agent tokens per validated change
+    ...(({ iterations_per_min, tokens_per_validated_change }) => ({ iterations_per_min, tokens_per_validated_change }))(headline({ ci: s.ci || [], cost: s.agentCost || [], since, now })),
   };
 
   // layers that catch: each lens, smoke, evals; zero catches over enough runs is flagged
@@ -270,6 +273,8 @@ export const HINT = {
   always_loaded_bytes_reviewer: 'node tools/metrics/context.mjs names the parts; trim lenses.md and the review skill',
   sparks_acted_ratio: 'act on the top ten sparks or let them expire; log fewer, better sparks',
   reopen_rate: 're-test each fix with the check that found it before calling it fixed',
+  iterations_per_min: 'cut failed pushes and wait time between pushes: read the red runs and the slowest gate steps in ci.jsonl',
+  tokens_per_validated_change: 'node tools/metrics/agent-cost.mjs --show names the kind that costs most; trim its brief or batch it',
 };
 
 /** What a breach or a zero-catch layer is called, so one stays filed once. */
@@ -329,6 +334,8 @@ const ANALOGY = {
   tokens_per_agent: (v) => `each test rider carries ${Math.round(v / 1000)}k tokens before the first pedal stroke`,
   sparks_acted_ratio: (v) => `of 100 attacks off the front, ${Math.round(v * 100)} stick`,
   reopen_rate: (v) => `${Math.round(v * 100)} of 100 fixed flats went soft again`,
+  iterations_per_min: (v) => `cadence: ${Math.round(v * 600) / 10} validated changes per active hour`,
+  tokens_per_validated_change: (v) => `each validated change burns ${Math.round(v / 1000)}k tokens of fuel`,
 };
 
 /** Did a metric move since the last run (or the audit baseline)? 5% or a whole count. */
@@ -380,7 +387,7 @@ export function load(root = ROOT) {
   const r = (p) => (existsSync(new URL(p, root)) ? readFileSync(new URL(p, root), 'utf8') : '');
   return {
     ci: jsonl(r('metrics/ci.jsonl')), incidents: jsonl(r('metrics/incidents.jsonl')), reviews: jsonl(r('metrics/reviews.jsonl')),
-    evals: jsonl(r('metrics/evals.jsonl')), findings: jsonl(r('metrics/findings.jsonl')), cost: jsonl(r('metrics/round-cost.jsonl')),
+    evals: jsonl(r('metrics/evals.jsonl')), findings: jsonl(r('metrics/findings.jsonl')), cost: jsonl(r('metrics/round-cost.jsonl')), agentCost: jsonl(r('metrics/agent-cost.jsonl')),
     history: jsonl(r('metrics/efficiency.jsonl')),
     budgets: withRatchets(JSON.parse(r('metrics/budgets.json') || '{"metrics":{}}'), jsonl(r('metrics/budget-ratchets.jsonl'))),
   };

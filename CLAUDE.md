@@ -1,14 +1,14 @@
 # Domestique: start here
 
-Domestique is one training app (ADR 0007: Ride coach and Recovery, then
-Strength, then Fuel), led by a live voice ride coach: a static web app (no
-build, no dependencies) that reads Bluetooth power, heart rate and cadence,
-coaches by voice and haptics, and tells the after-ride story. The owner
-(Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
+Domestique is one training app (ADR 0007: Ride coach and Recovery, then Strength, then Fuel),
+led by a live voice ride coach: a static web app (no build, no dependencies) that reads
+Bluetooth power, heart rate and cadence, coaches by voice and haptics, and tells the after-ride
+story. The owner (Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
 deploys to Pages on every green push that changes the site (ADR 0009).
 
-Run `npm run info` first (current picture, enforced rules; `--json`). Read `LESSONS.md`
-before your first edit, every session; add one entry per miss when you finish.
+Run `npm run info` first (current picture, enforced rules; `--json`). Read the Rules index atop
+`LESSONS.md` before your first edit, every session (open an entry when its rule applies); add
+one entry per miss when you finish.
 
 ## The bar (judge every change against it)
 - **90% task success** on the frozen task bank (`test/ux/tasks.json`).
@@ -34,6 +34,8 @@ before your first edit, every session; add one entry per miss when you finish.
 - **Judge at the system level.** A detail can look worse alone and be better
   in the whole. Examples from the owner are constructs to extract, not specs.
 - **Harsh evaluation.** Find what puts the work low, fix it, raise the bar.
+- **Performance is a North Star** for the product and how we build it (Eric, Dec 20): validation
+  speed, iterations per minute, tokens per validated change; measured (`performance.mjs`).
 - **Two audiences** (ADR 0018). Agents read most non-UI surfaces first: every
   view has a structured twin (`--json`, JSONL), stable ids, text that parses.
 
@@ -49,15 +51,13 @@ node tools/replay/run.mjs --all --plan vo2  # voice coach vs simulated riders
 node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
 ```
 Test-first: write the rider's question and answer key as a failing test in
-`test/acceptance/<stream>.test.js` (never `test/acceptance.test.js`, W0 owns
-it), build until it passes, then check the live page in both coaching modes
-(power and heart rate), day and night.
+`test/acceptance/<stream>.test.js` (never `test/acceptance.test.js`, W0 owns it), build until it
+passes, then check the live page in both coaching modes (power and heart rate), day and night.
 
 ## End-to-end and the browser
-`npm run e2e` (headless Chrome, 10-25 s): first run, demo ride, intervals.icu
-connect in mock mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never
-a real key), diagnostics. Settings → Copy diagnostics gives a no-secrets blob
-to ask for instead of screenshots. Details: `docs/e2e.md`.
+`npm run e2e` (headless Chrome, 10-25 s): first run, demo ride, intervals.icu connect in mock
+mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never a real key), diagnostics. Settings →
+Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`docs/e2e.md`).
 - Prefer headless runs. Close any shared browser window when done (never hold
   one idle), and always leave one free for the owner's sign-ins.
 
@@ -79,13 +79,12 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
   `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, NOTE.md) in your report.
 
 ## Who owns what
-Work is split into workstreams by **files**, so builders don't collide.
-Issues #1-#9 are the streams (`gh api repos/ejclark/domestique/issues`); each
-lists its owned files and target. Labels `flow: queued|building|testing|live`
-track state. Roadmap and conflict notes, if present:
+Work is split into workstreams by **files**, so builders don't collide. Issues #1-#9 are the
+streams (`gh api repos/ejclark/domestique/issues`); each lists its owned files and target.
+Labels `flow: queued|building|testing|live` track state. Roadmap and conflict notes, if present:
 `/mnt/project-files/domestique/parallel-roadmap.md`. Hotspots: `index.html`, `src/app.js`,
-`styles.css`, `story.css`; W5 and W7 touch shared files, so they run alone.
-New CSS goes in your own sheet; ask a file's stream (on its issue) before editing.
+`styles.css`, `story.css`; W5 and W7 touch shared files, so they run alone. New CSS goes in your
+own sheet; ask a file's stream (on its issue) before editing.
 
 ## Explore vs exploit
 - **explore**: a new capability; prove it works for a rider. Cost is not a gate; width is encouraged.
@@ -107,15 +106,14 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
 | `review` | before a push: walk the expert lenses the router names |
 
-Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the
-session holding the Agent tool spawns them (builders hand back prompt files).
-How the kit fits and how it is measured: `docs/agent-kit.md`.
+Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session
+holding the Agent tool spawns them (builders hand back prompt files). How the kit fits and how
+it is measured: `docs/agent-kit.md`.
 
 ## Talking to the owner
-Report at the epic level on one roadmap picture, not per story. Check in only
-when an idea would change his goal, costs money or needs an account, conflicts
-with his principles or another idea, or data says drop something he asked for.
-Use leftover usage before the weekly reset; break work into parallel slices.
-When his answer is needed, the question is the first line, short, with tappable
-answers (the task card's question and option buttons); never inside a text block
-or a fold he must open (Eric, Dec 19). Builders hand the question back that way.
+Report at the epic level on one roadmap picture, not per story. Check in only when an idea would
+change his goal, costs money or needs an account, conflicts with his principles or another idea,
+or data says drop something he asked for. Use leftover usage before the weekly reset; break work
+into parallel slices. When his answer is needed, the question is the first line, short, with
+tappable answers (the task card's question and option buttons); never inside a text block or a
+fold he must open (Eric, Dec 19). Builders hand the question back that way.

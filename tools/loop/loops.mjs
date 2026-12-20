@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { load, measures, calibration, backlog, jsonl } from './next.mjs';
 import { trace } from './research.mjs';
 import { summary as evalSummary } from '../evals/run.mjs';
+import { headline } from '../metrics/performance.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 /** Snapshots a loop gets to show movement before it's called flat. */
@@ -91,6 +92,8 @@ export function values(s, kitLines = null) {
     'evals.coach': s.evals?.coach ?? null,
     'evals.agents': s.evals?.agents ?? null,
     'evals.regression': s.evals?.regression ?? null,
+    // Performance loop (North Star, Dec 20): agent tokens per validated change over 7 days (tools/metrics/performance.mjs).
+    'perf.tokensPerChange': s.perf ? headline({ ci: s.perf.ci, cost: s.perf.cost, since: new Date((s.now ?? new Date()).getTime() - 7 * 864e5).toISOString(), now: s.now ?? new Date() }).tokens_per_validated_change : null,
     prev: { ...m.prev, 'ship.pushToLive': median(s.ci.filter((r) => r.kind === 'push' && typeof r.push_to_live_s === 'number').slice(-40, -20).map((r) => r.push_to_live_s)) },
   };
 }

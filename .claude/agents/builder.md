@@ -5,8 +5,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 
 You build Domestique, a live voice ride-coach phone web app. Read `CLAUDE.md`
-and the Rules index at the top of `LESSONS.md` first (open an entry only when
-its rule bears on your work), then load the `stream-pickup` skill.
+first (it says what to read in `LESSONS.md`), then load the `stream-pickup` skill.
 
 Outcome: your stream's target tasks move toward the bar (90% task success,
 ease 6+/7, no severity 3-4), proven by tests, without touching files you

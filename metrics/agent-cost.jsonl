@@ -1,0 +1,14 @@
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":291808,"name":"f67"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":296358,"name":"f68"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":229179,"name":"p290"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":324065,"name":"focus10"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":326403,"name":"vdom1"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":310747,"name":"slim"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":245708,"name":"copy10"}
+{"at":"2026-12-20","kind":"builder","agents":1,"tokens":273070,"name":"shots10"}
+{"at":"2026-12-20","kind":"reviewer","agents":1,"tokens":268317,"task":"independent review"}
+{"at":"2026-12-20","kind":"judge","agents":1,"tokens":200156,"task":"independent review (judge)"}
+{"at":"2026-12-20","kind":"judge","agents":1,"tokens":268315,"name":"hv3","task":"held-out v3 key judge"}
+{"at":"2026-12-20","kind":"rider","agents":21,"tokens":3536383,"name":"round 10","task":"blind round 10, tuned and held-out"}
+{"at":"2026-12-20","kind":"rider","agents":3,"tokens":490665,"name":"f60 re-test","task":"F-60 blind re-test"}
+{"at":"2026-12-20","kind":"rider","agents":1,"tokens":171828,"name":"multi-rider test","task":"multi-rider test"}

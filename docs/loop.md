@@ -122,6 +122,7 @@ the loop works. Registry: `metrics/loops.json`. Board: `node tools/loop/loops.mj
 | loops | share of running loops that are moving | retro |
 | strength | share of blind beginners who could do a lift safely from its pictures (`docs/strength-scores.csv`, method `pictures`; also `strength.pass`, the lifter task bank) | technique engine, move files |
 | recovery | owner followed and agreed with readiness calls | product lines |
+| performance | agent tokens per validated change, 7 days (`tools/metrics/performance.mjs`) | each optimization, banked in LESSONS `## Performance` with a measured `delta:` (`lessons.mjs --check` enforces it) |
 
 Each lap ends with `node tools/loop/loops.mjs --record` (a snapshot per loop
 in `metrics/loops.jsonl`). The retro reads the board: a loop **flat** over its

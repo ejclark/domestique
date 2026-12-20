@@ -13,6 +13,8 @@
  * else in its text; an undated entry is never archived. The check counts
  * entries in both files against the Rules lines, so adding a lesson without
  * its rule (or dropping a rule while archiving) fails the tests.
+ * A "## Performance" section banks what cut cost or time: each entry carries
+ * "delta: <before> → <after>" with numbers (the performance loop, docs/loop.md).
  * Pure parts (parse, entryDate, check, archive) take text; main() reads files.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -65,14 +67,26 @@ export function entryDate(e, now) {
   return d;
 }
 
+/** A measured delta: `delta:` then a number, an arrow, and a number (before → after). */
+export const DELTA = /delta:[^→\n]*\d[^→\n]*→[^\d\n]*\d/;
+
 /**
- * One rule line per lesson, across LESSONS.md and the archive.
+ * Titles of Performance lessons (entries under a "## Performance" section)
+ * that bank no measured delta: what cut cost or time, by how much.
+ */
+export const missingDeltas = (parsed) => parsed.sections.filter((s) => /^Performance\b/.test(s.title)).flatMap((s) => s.entries).filter((e) => !DELTA.test(e.text)).map((e) => e.title);
+
+/**
+ * One rule line per lesson, across LESSONS.md and the archive, and a
+ * measured delta on every Performance lesson.
  * @returns {{ok: boolean, rules: number, entries: number, message: string}}
  */
 export function check(lessonsText, archiveText = '') {
   const p = parse(lessonsText);
   const n = entriesOf(p).length + entriesOf(parse(archiveText)).length;
   if (!p.rules) return { ok: false, rules: 0, entries: n, message: 'LESSONS.md has no "## Rules" index at the top' };
+  const nodelta = missingDeltas(p);
+  if (p.rules.length === n && nodelta.length) return { ok: false, rules: p.rules.length, entries: n, message: `Performance lessons need a measured "delta: <before> → <after>" line: ${nodelta.join('; ')}` };
   const ok = p.rules.length === n;
   return { ok, rules: p.rules.length, entries: n, message: ok ? `${n} lessons, ${n} rule lines` : `${p.rules.length} rule lines for ${n} lessons (LESSONS.md + docs/lessons-archive.md): add the new lesson's rule as one line in the Rules index at the top of LESSONS.md, in entry order${p.rules.length > n ? ', or drop the rule of a lesson that was removed' : ''}` };
 }
