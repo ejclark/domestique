@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b28b602",
+    "at": "2026-12-20T07:16:43.458Z",
+    "run": "50595439528",
+    "note": "Give the lab two exits: graduate ghost and zone facts, retire four; Log ux-research review of workout types. Look at screens: lab."
+  },
+  {
     "sha": "cbc0ed8",
     "at": "2026-12-20T07:14:46.437Z",
     "run": "50595292831",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:29:45.048Z",
     "run": "50580949417",
     "note": "Verify F-60: riders without glasses read cool-down time left (3 of 3, ease 6.0). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "f76d32d",
-    "at": "2026-12-20T04:26:18.413Z",
-    "run": "50580697087",
-    "note": "Fail fast: tests exit when done, the gate reads the summary, push tests like CI. Nothing to rate: docs/test/tooling only."
   }
 ]
