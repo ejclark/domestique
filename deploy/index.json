@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3964eb0",
+    "at": "2026-12-20T01:32:38.965Z",
+    "run": "50565343069",
+    "note": "Triceps on one 75° pad with a 3-step way in; name fixed dumbbells; Log two sparks from the presses r7 fixes. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "24ab1a5",
     "at": "2026-12-20T01:28:49.119Z",
     "run": "50564960129",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T00:42:10.862Z",
     "run": "50560720959",
     "note": "Give agents the project's picture in one call: npm run info; Add per-part doc pages, llms.txt and parts:docs; Keep part docs to catalogue facts so CSS and script edits can't stale them; +2 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "060cc51",
-    "at": "2026-12-20T00:32:32.576Z",
-    "run": "50559807772",
-    "note": "Bank the lesson: a leader's unexplained lead is a learn signal. Nothing to rate: docs/test/tooling only."
   }
 ]
