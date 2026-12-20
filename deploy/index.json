@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d8ab999",
+    "at": "2026-12-20T04:49:43.712Z",
+    "run": "50582617497",
+    "note": "Give each ride view one question; add Data and the rest view. Look at screens: focus, rest, settings, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr."
+  },
+  {
     "sha": "80f1c88",
     "at": "2026-12-20T04:40:08.548Z",
     "run": "50581873752",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:22:44.950Z",
     "run": "50569947515",
     "note": "Strength r8 content: leg roller steps, lateral raise order, gear strip; Fit my lifts' set-up words to Get in 1 leading the way in. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "8dd0ec0",
-    "at": "2026-12-20T02:21:30.966Z",
-    "run": "50569863909",
-    "note": "Plant each fixed bug back and check its named test fails. Nothing to rate: docs/test/tooling only."
   }
 ]
