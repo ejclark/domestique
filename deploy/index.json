@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dede80c",
+    "at": "2026-12-20T00:45:05.045Z",
+    "run": "50560911505",
+    "note": "Add Your gear cards naming the kit parts the lift cards assume. Look at screens: strength."
+  },
+  {
     "sha": "50f7c68",
     "at": "2026-12-20T00:43:35.687Z",
     "run": "50560820480",
@@ -112,11 +118,5 @@
     "at": "2026-12-19T23:58:53.928Z",
     "run": "50556611529",
     "note": "Name the practice rides and say drift one way (F-63..F-66); Log F-63..F-66 fixed at 0b020bd, reviews and two sparks. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4702191",
-    "at": "2026-12-19T23:57:32.419Z",
-    "run": "50556472883",
-    "note": "Park the shot clock after boot so deploy shots repeat. Nothing to rate: docs/test/tooling only."
   }
 ]
