@@ -1,20 +1,20 @@
 {
-  "before": "e479244206d602ca6404b76d057171acc512d89e",
-  "after": "a3cda10acfccaf650bfdfc64b756876bcc1d2caf",
+  "before": "a7aec5af8d214fa4fdc545e92549659bd6967f79",
+  "after": "8104a0e8a311cf2dab7386d32d15feb804861851",
   "paths": 1,
   "kinds": {
     "visual": false,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength-scores.csv"
+      "metrics/reviews.jsonl"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "total": 10
+    "total": 11
   },
   "skipped": [],
   "kept": []
