@@ -45,7 +45,10 @@ import { REBUILD } from './state-words.js';
 export const STEP = { hr: 5, power: 10 };
 
 /** Starting bands per mode, until the rider sets their own. */
-export const DEFAULT_BAND = { hr: [145, 160], power: [140, 170] };
+// Steady's starting band. Heart rate: Garmin's zone 3, 70 to 80% of the starting max-HR guess (190), in whole bpm
+// inside the zone (133-151): the old 145-160 straddled the zone 4 floor (152), so a new rider holding the band
+// logged threshold-zone time on an as-long-as-you-like ride (F-24). Power: unchanged (P-349 asks the same of it).
+export const DEFAULT_BAND = { hr: [133, 151], power: [140, 170] };
 
 const DEFAULTS = {
   stopWatts: 15, // below this counts as not pedaling

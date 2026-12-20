@@ -53,7 +53,7 @@ test('interval verdict: "ok" only inside the band; the old 3% grace is named, no
 });
 
 test('Q: My heart rate is up 7%: compared with what, and what do I do? A: same power as the first half of the ride; drink (live-09)', () => {
-  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new', heart: { driftPct: 36 } });
+  const { screen } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', profile: 'new', heart: { driftPct: 38 } });
   // Focus words it action first since r5-b; the Data view's trace keeps meaningOf's line
   assert.match(screen, /Drink: heart rate \+7% at the same power/);
   assert.equal(meaningOf('hr', 3, 12.4), 'same power, +12% vs 1st half: drink');

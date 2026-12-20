@@ -96,9 +96,10 @@ test('F-40: under the band, the power row says one plain direction first and the
 // the screen name the same cause and the same fix, never "drop two gears" over a screen saying drink.
 test('F-38: over the band while drifting, the voice and the screen give the same cause and the same fix', () => {
   const { screen, heard } = liveScreen({ plan: 'steady', mode: 'hr', at: 900, persona: 'eager', heart: { driftPct: 36 } });
-  assert.match(main(screen), /▼ 2 bpm less 162 bpm\nHEART RATE above target: ease off/);
-  assert.match(main(screen), /Drink: heart rate \+7% at the same power/);
-  assert.ok(heard.some((h) => /"Heart rate over 160, up 7 percent at the same power\. Drink, and ease off a little\."/.test(h)), heard.join(' | '));
+  // the 133–151 bpm default (F-24): the eager rider sits 3 over, drifting 6%
+  assert.match(main(screen), /▼ 3 bpm less 154 bpm\nHEART RATE above target: ease off/);
+  assert.match(main(screen), /Drink: heart rate \+6% at the same power/);
+  assert.ok(heard.some((h) => /"Heart rate over 151, up 6 percent at the same power\. Drink, and ease off a little\."/.test(h)), heard.join(' | '));
   assert.doesNotMatch(heard.join(' '), /two gears/);
   // the rule itself, on both sides of the 5% mark (zone-style.js DRIFT_ACT)
   assert.equal(correctionText('hr', 'above', 2, 160, true, 7.2), 'Heart rate over 160, up 7 percent at the same power. Drink, and ease off a little.');

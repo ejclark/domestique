@@ -106,7 +106,7 @@ test('F-48: strap only, a line by the sensors says the ride coaches by heart rat
   for (const profile of ['new', 'owner']) {
     const s = startScreen({ hr: 'live', power: 'off', profile }).screen;
     const pre = s.indexOf('Preflight');
-    const note = s.indexOf('Your strap is enough: this ride coaches by heart rate, 145–160 bpm. Without the pedals, no watts show.');
+    const note = s.indexOf('Your strap is enough: this ride coaches by heart rate, 133–151 bpm. Without the pedals, no watts show.');
     assert.ok(pre >= 0 && note > pre && note < s.indexOf('[button: Heart rate strap'), `${profile}: under the Preflight head, above the rows`);
     // the button says what the ride uses (F-61), no longer the place the answer hides
     assert.match(s, /\[button: Start with heart rate only\]/);

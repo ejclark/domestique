@@ -74,7 +74,7 @@ test('storage seeds set mode, plan, theme, profile and the two known sensors', (
   const coach = JSON.parse(s['ride-coach:coach']);
   assert.equal(coach.mode, 'hr');
   assert.deepEqual(coach.anchors, { hr: 190, power: 200, lthr: 173 });
-  assert.deepEqual(coach.bands.hr, [145, 160]);
+  assert.deepEqual(coach.bands.hr, [133, 151]);
   assert.equal(s['ride-coach:plan'], 'steady');
   assert.equal(s['ride-coach:theme'], 'night');
   assert.equal(s['ride-coach:view'], 'focus');
@@ -236,12 +236,12 @@ test('harness: live-11 stopper has stood still for the last 20 s at 290 s', asyn
   assert.ok(px.readings[269].watts > 100, 'riding the 155 W band mid just before');
 });
 
-test('harness: live-08 eager rider coached by heart rate rides over 160 bpm, under max', async () => {
+test('harness: live-08 eager rider coached by heart rate rides over the 151 bpm band top, under max', async () => {
   const { win } = fakeWindow();
   const px = install(win, { epoch: EPOCH, pump: false });
   await px.ride(rideSpec(byId('live-08').state));
   const hr = px.readings.at(-1).hr;
-  assert.ok(hr > 160 && hr < 190, `heart rate ${hr}`);
+  assert.ok(hr > 151 && hr < 190, `heart rate ${hr}`);
 });
 
 test('harness: before a ride, a live strap reads and quiet pedals send nothing (start-02)', async () => {

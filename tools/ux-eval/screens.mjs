@@ -361,14 +361,14 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   });
   // what the ride will coach by, on its own line under the Preflight head, as preflight.js paint fills it
   // from Settings (F-48); hidden (empty) unless the coached sensor reads and another one needed doesn't
-  const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: 145, high: 160, planned: plan !== 'steady' }) : '';
+  const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1], planned: plan !== 'steady' }) : '';
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
   const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
   const feel = (pl) => (steps.cardMeasure ? ` · ${steps.cardMeasure(pl)}` : steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
   const cards = Object.entries(PLANS).map(([k, pl]) => `[card${k === plan ? ', picked ✓' : ''}: ${pl.name} · ${steps.cardLen(pl.steps)}${feel(pl)} · ${pl.blurb}]`);
   const ride = [
     'Your ride',
-    steps.goLine({ plan: PLANS[plan], mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: 145, high: 160 } }),
+    steps.goLine({ plan: PLANS[plan], mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1] } }),
     `[button: ${ready.start}]`,
     `${preflight.guessNote?.(numbers, { hrOnly: enough }) ?? ''} [button: Set my numbers]`,
   ];
