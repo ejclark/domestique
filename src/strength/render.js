@@ -150,7 +150,7 @@ export function programView(s) {
     weekLine: `Week ${wk.week} · block ${wk.block}, week ${wk.inBlock} of 5 · ${swapIn === 1 ? 'next week' : `in ${swapIn} weeks`} a few accessories change for variety; main lifts stay so they keep climbing.`,
     week,
     weekRow: `This week: ${week.map((d) => `${d.when} ${d.name}${d.done ? ' (done ✓)' : d.today ? ' (next up)' : ''}`).join(' · ')}`,
-    weekSub: `${DAYS[today].name} next · ${doneCount} of ${week.length} done`,
+    weekSub: `${DAYS[today].name} next · ${doneCount} of ${week.length} done · tap to pick a day`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `short day, about ${shortMin} min` : `full day, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · short day' : ''}${s.superset ? ' · supersets' : ''}`,
     suggest: `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,

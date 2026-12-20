@@ -161,6 +161,20 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
   return fitKit({ id: day.id, name: day.name, focus: day.focus, items }, kit);
 }
 
+/**
+ * A day named in the page's address (?day=a, ?day=B, ?day=f3a) as a day id of
+ * the current split, or null. Lets a link open straight to a day (Dec 20: the
+ * owner opened the page to try Day A and saw Day B).
+ */
+export function dayFromQuery(search, days) {
+  const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
+  if (!v) return null;
+  const order = SPLITS[days]?.days ?? [];
+  if (order.includes(v)) return v;
+  const k = v.length === 1 ? v.charCodeAt(0) - 97 : -1;
+  return k >= 0 && k < order.length ? order[k] : null;
+}
+
 /** Which day is next: the one after the last session done in this split, else the first. */
 export function nextDay(days, sessions = []) {
   const order = SPLITS[days].days;

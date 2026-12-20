@@ -202,3 +202,13 @@ test('block 2 swap guesses', () => {
 test('suggested weekdays per split', () => {
   assert.deepEqual([SPLITS[2].week, SPLITS[3].week, SPLITS[4].week], [['Mon', 'Thu'], ['Mon', 'Wed', 'Fri'], ['Mon', 'Tue', 'Thu', 'Fri']]);
 });
+
+test('a link can open straight to a day: ?day=a, ?day=B or ?day=f3a (owner saw Day B when he wanted Day A)', async () => {
+  const { dayFromQuery } = await import('../../src/strength/program.js');
+  assert.equal(dayFromQuery('?day=a', 3), 'f3a');
+  assert.equal(dayFromQuery('?day=B', 3), 'f3b');
+  assert.equal(dayFromQuery('?day=f3c', 3), 'f3c');
+  assert.equal(dayFromQuery('?day=d', 3), null, 'no Day D in a 3-day week');
+  assert.equal(dayFromQuery('', 3), null);
+  assert.equal(dayFromQuery('?day=a', 4), 'u4a', 'the first day of the 4-day split');
+});
