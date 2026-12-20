@@ -71,7 +71,7 @@ export default {
       title: 'Get in',
       pose: atChest,
       ghost: 'start',
-      cues: [{ word: '1 Hold it\nat chest', part: 'hands', at: [4, 150] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 112] }],
+      cues: [{ word: '1 Hold it\nat chest', part: 'hands', at: [4, 119] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 112] }],
       arrows: [{ a: [64, 96], b: [64, 44], label: '2 press\nup in\nfront', at: [6, 56] }],
     },
     start: {

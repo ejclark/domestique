@@ -17,7 +17,7 @@
  * deltoid is drawn in lime by figure-presses.js delts() on the cards.
  */
 import { dumbbell, leg, arm, blend, add, ghost } from '../figure.js';
-import { delts, lime, overShoulder, benchSeat, inFront, mini, feetUp } from '../figure-presses.js';
+import { delts, lime, overShoulder, benchSeat, inFront, feetUp } from '../figure-presses.js';
 
 const BENCH = { x0: 40, x1: 180, y: 150, incline: 85, hinge: 110, seat: 10 }; // seat at its 10° notch: hips don't slide
 const SEAT = { x0: 40, x1: 110, y: 150 };
@@ -62,12 +62,17 @@ export default {
       // full size: 2, one knee lifts and kicks that dumbbell up to the shoulder (ghost, on top so it shows);
       // panel 1, sitting with both on the thighs. The move's scale shrinks extra toward (100, floor), so the
       // panel's box is given in pose units that land at x 126-196, y 34-118 on the card.
+      // two full-size steps (Get in 1, Get in 2): sit with both on the thighs, then the kick; the sitting step
+      // was a small panel inside the kick picture, too small for blind riders to call safe (round 8)
       title: 'Get in',
       pose: kickOne,
-      cues: [{ word: '2 Knee\nkicks\nit up', part: 'knee', at: [4, 84] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 132] }],
-      arrows: [{ a: [54, 70], b: [76, 64], bow: -6, label: '', at: [0, 0] }],
-      extra: (j) => [...ghost(dumbbell([82, 78], { deg: -15, scale: 0.8 })), ...inFront(j, { scale: 0.9, nudge: [1, 0] }),
-        ...mini(thighs(), { box: { x: 130.2, y: 9.9, w: 81.4, h: 97.7 }, k: 0.5, from: [95, 137], to: [170, 84], kit: () => benchSeat(BENCH), hold: (q) => ({ near: dumbbell(q.near.wrist, { deg: 90 }), far: dumbbell(q.far.wrist, { deg: 90, faint: true }) }), n: '1', say: 'sit' })],
+      frames: [
+        // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
+        { pose: thighs(), say: 'Sit, back on the pad, dumbbells on thighs', hold: (q) => ({ near: [], far: dumbbell(q.far.wrist, { deg: 90, faint: true }) }), extra: (q) => dumbbell(q.near.wrist, { deg: 90 }) },
+        { pose: kickOne, say: 'One knee kicks it up to your shoulder',
+          cues: [{ word: 'Knee\nkicks\nit up', part: 'knee', at: [4, 84] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 132] }],
+          extra: (j) => [...ghost(dumbbell([82, 78], { deg: -15, scale: 0.8 })), ...inFront(j, { scale: 0.9, nudge: [1, 0] })] },
+      ],
     },
     start: {
       pose: low,

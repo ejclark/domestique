@@ -62,12 +62,16 @@ export default {
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
   cards: {
     setup: {
-      // full size: the way in is the scariest step with no spotter (fix list r4, r5)
+      // the way in is the scariest step with no spotter (fix list r4, r5): two full-size steps (Get in 1, Get in 2),
+      // once a small panel inside the big picture, which blind riders found too small to call safe (round 8)
       title: 'Get in',
       pose: lieBack,
-      cues: [{ word: '2 Lie back,\nknees up', part: 'knee', at: [112, 44] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }],
-      arrows: [{ a: [70, 52], b: [92, 66], label: '', at: [0, 0] }],
-      extra: (j) => [...inFront(j, { nudge: [3, 1] }), ...panel('1', 'sit')],
+      frames: [
+        // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
+        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit, dumbbells on thighs' },
+        { pose: lieBack, say: 'Lie back, knees up', extra: (j) => inFront(j, { nudge: [3, 1] }),
+          cues: [{ word: 'Lie back,\nknees up', part: 'knee', at: [112, 44] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }] },
+      ],
     },
     start: {
       pose: start,

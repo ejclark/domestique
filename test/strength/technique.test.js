@@ -282,7 +282,7 @@ test('every color is a theme role; thumbnails drop the cue labels and captions; 
 
 test('the sheet\'s words follow the cards: set up, down, how deep, up, finish, then the Don\'t', () => {
   const s = steps(MOVES['db-bench']).map((x) => x.label);
-  assert.deepEqual(s, ['Set up', 'Down in 2 s', 'How deep', 'Up in 1 s', 'When the set is done', 'Stuck? (no spotter)', 'Too heavy?', "Don't: dumbbells drift over face"]);
+  assert.deepEqual(s, ['Get in 1', 'Get in 2', 'Down in 2 s', 'How deep', 'Up in 1 s', 'When the set is done', 'Stuck? (no spotter)', 'Too heavy?', "Don't: dumbbells drift over face"]);
   assert.ok(steps(MOVES['rfe-split-squat']).some((x) => x.label === 'Each side'));
 });
 

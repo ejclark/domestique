@@ -41,6 +41,7 @@ const onChest = lying([108, 112]);
 const over = overShoulder(lying([0, 0]));
 const pressed = lying(over, add(over, [-3, 1]));
 const bar = (j) => ({ near: ezEndEmpty(j.near.wrist), far: [] });
+// the Finish card's small step 2 (sit up); the way in draws sitting full size (setup.frames)
 const panel = (n, say) => mini(seated, { box: { x: 4, y: 34, w: 74, h: 74 }, k: 0.42, from: [76, 130], to: [44, 82], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: bar, n, say });
 
 export default {
@@ -61,14 +62,17 @@ export default {
   hold: (j) => bar(j),
   cards: {
     setup: {
-      // full size (fix list r5): 2, lying back with the bar still on the chest, then pressed straight up (ghost);
-      // panel 1, sitting with the bar held to the chest
+      // two full-size steps (fix list r5; round 8: the sitting step as a small panel was too small to call safe):
+      // 1, sitting with the bar held to the chest; 2, lying back with it still on the chest, then pressed up (ghost)
       title: 'Get in',
       pose: onChest,
-      cues: [{ word: '2 Lie back\nholding it', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
-      ghost: 'start', // arms straight up: where the press ends
-      arrows: [{ a: [142, 106], b: [142, 72], label: 'press\nup', at: [152, 84] }],
-      extra: () => panel('1', 'sit'),
+      frames: [
+        // the bar end on top (extra): at full size the near arm would hide it
+        { pose: seated, say: 'Sit, bar held on your chest', hold: () => ({ near: [], far: [] }), extra: (j) => bar(j).near },
+        { pose: onChest, say: 'Lie back holding it, then press it up', ghost: 'start', // arms straight up: where the press ends
+          cues: [{ word: 'Lie back\nholding it', part: 'hands', at: [96, 160] }, { word: 'Feet\nflat', part: 'foot', at: [40, 160] }],
+          arrows: [{ a: [142, 106], b: [142, 72], label: 'press\nup', at: [152, 84] }] },
+      ],
     },
     start: {
       pose: start,

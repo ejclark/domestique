@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene, cardsOf, repCards, jointsOf, toCard } from '../../src/strength/card.js';
+import { scene, cardsOf, cardOf, repCards, jointsOf, toCard, setupCards, title, poseOf } from '../../src/strength/card.js';
 import { joints, FLOOR, THICK } from '../../src/strength/figure.js';
 
 const J = (id, card) => jointsOf(MOVES[id], card);
@@ -136,12 +136,16 @@ test('every press ends with straight arms over the shoulder joints, and has a Fi
 test('round 4: bench and incline get in and out on full-size cards, bench settings in words, their own too-heavy sign', () => {
   for (const id of ['db-bench', 'incline-press']) {
     const m = MOVES[id];
-    assert.ok(!m.cards.setup.frames, `${id}: the way in is one full-size picture, not two half-size frames`);
-    assert.equal(m.cards.setup.title, 'Get in');
+    // round 8: each step of the way in is its own full-size card (a small panel was too small to call safe)
+    assert.deepEqual(setupCards(m), ['setup-1', 'setup'], `${id}: two full-size steps`);
+    assert.deepEqual(['setup-1', 'setup'].map((c) => title(m, c)), ['Get in 1', 'Get in 2']);
     const j = joints(m.cards.setup.pose);
     assert.ok(j.near.knee[1] < j.hip[1] - 25 && j.far.knee[1] < j.hip[1] - 25, `${id}: lying back, both knees up under the dumbbells`);
-    const set = scene(m, 'setup');
-    assert.ok(set.some((p) => p.k === 'text' && p.s === '1') && set.some((p) => p.k === 'text' && p.s === 'sit'), `${id}: panel 1 shows sitting first`);
+    assert.equal(poseOf(m, 'setup'), m.cards.setup.pose, `${id}: Get in 2 is the knees-up picture`);
+    const sit = jointsOf(m, 'setup-1');
+    assert.ok(Math.abs(sit.shoulder[0] - sit.hip[0]) < 20 && sit.hip[1] < FLOOR - 30, `${id}: Get in 1 sits upright on the bench`);
+    const s1 = scene(m, 'setup-1');
+    assert.ok(s1.findLastIndex((p) => p.k === 'poly' && p.stroke === 'kit') > s1.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), `${id}: Get in 1 draws the dumbbell on the thigh over the body`);
     const f = joints(m.cards.finish.pose);
     assert.ok(f.near.knee[1] < f.hip[1] - 25 && Math.abs(f.near.wrist[1] - f.shoulder[1]) < 30, `${id}: way out, dumbbells at the chest, knees up`);
     assert.equal(m.cards.finish.pose, m.cards.setup.pose, `${id}: the way out is the way in run backwards (same picture)`);
@@ -179,13 +183,14 @@ test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head 
   assert.match(m.setup, /^Back pad all the way up \(85°\), seat one notch up \(10°\)\. Shake-test each dial: plates must not move\. Kick each one up\.$/);
   assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
   // r5: the kick is one full-size picture: the near knee up, its dumbbell standing on it, drawn over the body
-  assert.ok(!m.cards.setup.frames && m.cards.setup.title === 'Get in');
+  assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2'], 'round 8: sitting, then the kick, each full size');
   const k = joints(m.cards.setup.pose);
   assert.ok(k.near.knee[1] < k.hip[1] - 20 && k.far.knee[1] > k.hip[1] - 5, 'one knee up, the other foot down');
   assert.ok(k.near.wrist[1] < k.near.knee[1] && Math.abs(k.near.wrist[0] - k.near.knee[0]) < 10, 'the hand on the dumbbell standing on that knee');
   const set = scene(m, 'setup');
   assert.ok(set.findIndex((p) => p.k === 'poly' && p.stroke === 'bg') > set.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), 'the kicked dumbbell is drawn over the thigh');
-  assert.ok(set.some((p) => p.k === 'text' && p.s === 'sit'), 'panel 1: sitting first');
+  const s1 = scene(m, 'setup-1');
+  assert.ok(s1.findLastIndex((p) => p.k === 'poly' && p.stroke === 'kit') > s1.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), 'Get in 1: the near dumbbell on its thigh drawn over the body');
   assert.ok(m.cards.top.cues.some((q) => /forehead/.test(q.word)) && !m.cards.top.cues.some((q) => /neutral/.test(q.word)), 'the head moves once past the forehead, on the Top card only');
   assert.match(m.up, /pass your forehead, move your head forward a little/);
   assert.doesNotMatch(m.setup, /75°/);
@@ -218,10 +223,11 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   const end = m.hold(J('skull-crusher', 'start'), 'start').near;
   assert.ok(!end.some((p) => p.k === 'circle' && p.r > 6), 'an empty bar: no plate ring');
   for (const c of ['start', 'bottom', 'up']) assert.ok(m.cards[c].cues.some((q) => /elbows in/i.test(q.word.replace(/\n/g, ' '))), `${c}: pull the elbows in`);
-  assert.ok(!m.cards.setup.frames && m.cards.setup.title === 'Get in', 'the way in is one full-size picture');
+  assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2'], 'round 8: sitting, then lying back, each full size');
   const lie = J('skull-crusher', 'setup');
-  assert.ok(Math.abs(lie.near.wrist[1] - lie.shoulder[1]) < 20 && m.cards.setup.ghost === 'start', 'lying back with the bar on the chest; the press up drawn as a ghost');
-  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'sit'), 'panel 1: sitting first');
+  assert.ok(Math.abs(lie.near.wrist[1] - lie.shoulder[1]) < 20 && cardOf(m, 'setup').ghost === 'start', 'lying back with the bar on the chest; the press up drawn as a ghost');
+  const sit = jointsOf(m, 'setup-1');
+  assert.ok(Math.abs(sit.near.wrist[1] - sit.shoulder[1]) < 30 && sit.hip[1] < FLOOR - 30, 'Get in 1: sitting, the bar held to the chest');
   assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && p.s === 'sit up'), 'the way out: 2 sit up');
 });
 

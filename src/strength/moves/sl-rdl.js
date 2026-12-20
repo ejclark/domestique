@@ -12,7 +12,7 @@
  * trial results.
  */
 import { leg, arm, add } from '../figure.js';
-import { dbEnd, miniSide, floorPick, stepBadge, hipsFromAbove, phoneCheck, flatEdge } from '../figure-pulls.js';
+import { dbEnd, floorPick, hipsFromAbove, phoneCheck, flatEdge } from '../figure-pulls.js';
 
 // the kickstand (fix list r5): the back foot's toes rest lightly just behind the standing heel (heel up)
 // and stay there while the hips hinge, never a lunge-length stride. The figure faces right, so the
@@ -47,16 +47,14 @@ export default {
   hold: (j) => ({ near: bell(j), far: [] }),
   cards: {
     setup: {
+      // two full-size steps (round 8: the pick-up as a small panel was too small to call safe):
+      // 1, off the floor with both knees bent and the back flat; 2, standing tall on one leg
       pose: start,
-      cues: [
-        { word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] },
-        { word: 'Toes: balance\nonly', part: 'foot', side: 'far', at: [8, 128] },
-      ],
-      // 1, small: off the floor with both knees bent and the back flat; 2, the big figure: standing tall on one leg
-      extra: () => [
-        ...miniSide(pick, 4, 34, 70, 80, { label: 'knees bend', src: [60, 90, 150, 182], more: bell }),
-        ...stepBadge(14, 44, 1),
-        ...stepBadge(82, 66, 2),
+      frames: [
+        { pose: pick, say: 'Both knees bent, back flat, pick it up', hold: (j) => ({ near: bell(j), far: [] }),
+          cues: [{ word: 'Back\nflat', part: 'back', at: [30, 60] }, { word: 'Knees\nbend', part: 'knee', at: [148, 134] }] },
+        { pose: start, say: 'Stand on your right foot',
+          cues: [{ word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] }, { word: 'Toes: balance\nonly', part: 'foot', side: 'far', at: [8, 128] }] },
       ],
     },
     start: {

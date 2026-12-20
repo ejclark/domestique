@@ -168,7 +168,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     const j = joints(pose);
     assert.ok(kneeDeg(j, j.near) < 120 && j.far.wrist[1] > FLOOR - 14, 'Finish: knees bent, the dumbbell down by the floor');
   }
-  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'Set up: the pick-up panel');
+  assert.ok(cardOf(m, 'setup-1').cues.some((q) => q.word === 'Knees\nbend'), 'Set up 1: the pick-up, full size, knees bent (round 8)');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hips level'), 'Bottom: hips level from above');
   assert.match(m.tooHeavy, /^hips open or back rounds: 2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   assert.match(m.cards.start.say, /^Wobbly\? Fingertips on a wall/);
@@ -326,7 +326,7 @@ test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with
   const put = joints(m.cards.finish.pose);
   assert.ok(kneeDeg(put, put.near) < 120, `finish: the dumbbells go down with the knees bent (${kneeDeg(put, put.near).toFixed(0)}°)`);
   assert.ok(Math.abs(put.near.wrist[1] - 171) < 3, 'finish: hands down at the floor beside the feet');
-  assert.ok(scene(m, 'setup').some((p) => p.k === 'text' && p.s === 'knees bend'), 'set up: the pick-up panel');
+  assert.ok(cardOf(m, 'setup-1').cues.some((q) => q.word === 'Knees\nbend'), 'set up 1: the pick-up, full size, knees bent (round 8)');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'text' && p.s === 'hip height'), 'bottom: the phone side-check');
   assert.match(m.depth, /^most people stop around the knee/);
   assert.match(m.cards.start.say, /Stop while you could still do 2-3 more good reps\./);

@@ -63,14 +63,16 @@ export default {
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
   cards: {
     setup: {
-      // full size: the way in is the scariest step with no spotter (fix list r4).
-      // Big: 2, lying back, both knees up push the dumbbells to the chest. Panel: 1, sitting.
+      // the way in is the scariest step with no spotter (fix list r4): two full-size steps (Get in 1, Get in 2),
+      // once a small panel inside the big picture, which blind riders found too small to call safe (round 8)
       title: 'Get in',
       pose: lieBack,
-      // panel 1 (top right, clear of the raised knees): sit with them on end on the thighs; arrow to 2, the big figure
-      cues: [{ word: '2 Lie back,\nknees up', part: 'knee', at: [6, 50] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }],
-      arrows: [{ a: [120, 70], b: [106, 80], label: '', at: [0, 0] }],
-      extra: (j) => [...inFront(j, { scale: 1, nudge: [3, 1] }), ...mini(seated, { box: { x: 122, y: 34, w: 74, h: 78 }, k: 0.44, from: [76, 130], to: [164, 86], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, n: '1', say: 'sit' })],
+      frames: [
+        // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
+        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit on the end, dumbbells on thighs' },
+        { pose: lieBack, say: 'Lie back as knees push them up', extra: (j) => inFront(j, { scale: 1, nudge: [3, 1] }),
+          cues: [{ word: 'Lie back,\nknees up', part: 'knee', at: [6, 50] }, { word: 'Dumbbells stay\non your thighs', part: 'hands', at: [96, 164] }] },
+      ],
     },
     start: {
       pose: start,

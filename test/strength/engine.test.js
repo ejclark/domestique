@@ -103,9 +103,10 @@ test('the picture label on today\'s list names the two thumbnails', () => {
   assert.equal(thumbLabel(flip), '1 Start, 2 Top');
 });
 
-// db-bench draws its own Finish card now; the fixture is the bench press without it
+// db-bench draws its own Finish card and set-up steps now; the fixture is the bench press without them
 const { finish: _drawn, ...noFinish } = MOVES['db-bench'].cards;
-const bench = { ...MOVES['db-bench'], cards: noFinish };
+const { frames: _steps, ...oneSetup } = noFinish.setup;
+const bench = { ...MOVES['db-bench'], cards: { ...noFinish, setup: oneSetup } };
 // the bench press with a Finish card: dumbbells to the chest, then the thighs, then sit up
 const fin = { ...bench, cards: { ...bench.cards, finish: { pose: bench.cards.bottom.pose, cues: bench.cards.bottom.cues } } };
 
@@ -297,7 +298,7 @@ test('front view: standing legs are straight and hip-width, never knock-kneed (c
 
 test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N; the last keeps the id setup', async () => {
   const { cardsOf, setupCards, cardOf, stepIndex, title, caption, describe, steps, jointsOf, sheetCards, PIC } = await import('../../src/strength/card.js');
-  const b = MOVES['db-bench'];
+  const b = bench; // one Set up picture, no steps
   const lieBack = { ...b.cards.start.pose };
   const sit = b.cards.setup.pose;
   const m = { ...b, cards: { ...b.cards, setup: { frames: [
@@ -316,8 +317,8 @@ test('set-up steps: setup.frames makes one full-size card a step, Set up 1 .. N;
   assert.deepEqual(jointsOf(m, 'setup').head, joints(lieBack).head);
   const P1 = scene(m, 'setup-1', { start: 'Start: 25 lb each hand' });
   assert.ok(P1.some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.c === 'rule'), 'the card floor, one figure, full size');
-  const bench = b.kit(joints(sit), 'setup').find((p) => p.k === 'rect' || p.k === 'poly');
-  assert.ok(P1.some((p) => JSON.stringify(p) === JSON.stringify(bench)), 'the bench at full scale, not shrunk');
+  const pad = b.kit(joints(sit), 'setup').find((p) => p.k === 'rect' || p.k === 'poly');
+  assert.ok(P1.some((p) => JSON.stringify(p) === JSON.stringify(pad)), 'the bench at full scale, not shrunk');
   assert.ok(!P1.some((p) => p.k === 'text' && p.lead === 'Start:'), 'only the last step says the start weight');
   assert.ok(P1.some((p) => p.k === 'text' && p.s === 'Set up 1'), 'titled Set up 1');
   assert.ok(P1.some((p) => p.k === 'text' && p.s === '0'), 'badge 0: before the rep');
@@ -355,7 +356,7 @@ test('every move with set-up steps: one full-size card a step, numbered, each wi
     assert.deepEqual(cardsOf(m).slice(0, ids.length + 1), [...ids, 'start'], m.id);
     for (const [i, c] of ids.entries()) {
       const P = scene(m, c, { start: 'Start: 25 lb each hand' });
-      assert.ok(P.some((p) => p.k === 'text' && p.s === `Set up ${i + 1}`), `${m.id} ${c}: titled`);
+      assert.ok(P.some((p) => p.k === 'text' && p.s === `${m.cards.setup.title ?? 'Set up'} ${i + 1}`), `${m.id} ${c}: titled`);
       assert.equal(P.filter((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.w === 1.5).length, 1, `${m.id} ${c}: one full-size floor`);
       assert.ok(P.every((p) => p.k !== 'text' || p.at[1] <= fullH(m)), `${m.id} ${c}: words inside the card`);
       if (c !== 'setup') assert.ok(P.some((p) => p.k === 'text' && p.at[1] > 200 && caption(m, c).startsWith(p.s)), `${m.id} ${c}: its step's words`);

@@ -13,7 +13,7 @@
  * Cues are standard coaching cues, not trial results.
  */
 import { leg, arm, add, arrow, ghost } from '../figure.js';
-import { dbEnd, miniSide, floorPick, stepBadge, phoneCheck, flatEdge } from '../figure-pulls.js';
+import { dbEnd, floorPick, phoneCheck, flatEdge } from '../figure-pulls.js';
 
 const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
 const stand = (hip, lean, wrist, more = {}) => ({ hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(wrist, 1), far: arm(add(wrist, [-3, 0]), 1) } });
@@ -43,17 +43,14 @@ export default {
   hold: (j) => ({ near: dbEnd(add(j.near.wrist, [1, 1])), far: [] }),
   cards: {
     setup: {
-      pose: start, // 2: the big figure, standing tall with the dumbbells on the thighs (the true start)
-      cues: [
-        { word: 'Palms\nfacing you', part: 'hands', at: [128, 92] },
-        { word: 'Feet\nhip-width', part: 'foot', at: [134, 160] },
-      ],
-      // 1, small: off the floor with the knees bent and the back flat; never a stiff-legged reach
-      extra: () => [
-        ...miniSide(pick, 4, 34, 74, 84, { label: 'knees bend', src: [54, 82, 152, 182], more: bells }),
-        ...stepBadge(14, 44, 1),
-        ...arrow([80, 70], [94, 70], { w: 3 }),
-        ...stepBadge(84, 88, 2),
+      // two full-size steps (round 8: the pick-up as a small panel was too small to call safe):
+      // 1, off the floor with the knees bent and the back flat, never a stiff-legged reach; 2, standing tall
+      pose: start,
+      frames: [
+        { pose: pick, say: 'Bend your knees, back flat, pick them up', hold: (j) => ({ near: bells(j), far: [] }),
+          cues: [{ word: 'Back\nflat', part: 'back', at: [30, 60] }, { word: 'Knees\nbend', part: 'knee', at: [148, 134] }] },
+        { pose: start, say: 'Stand tall, palms facing you',
+          cues: [{ word: 'Palms\nfacing you', part: 'hands', at: [128, 92] }, { word: 'Feet\nhip-width', part: 'foot', at: [134, 160] }] },
       ],
     },
     start: {
