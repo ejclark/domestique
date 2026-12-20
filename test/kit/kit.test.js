@@ -66,7 +66,7 @@ test('close refuses bad input before writing anything', () => {
   assert.throws(() => close({ sha: 'abc1234', findings: 'F-1', walked: 'nolens', ledger: '/nonexistent/x', 'log-dir': '/nonexistent' }), /unknown lens/);
 });
 
-test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async () => {
+test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async (t) => {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -76,6 +76,9 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
     writeFileSync(ledger, '');
     // A commit that touches tools/ci/push.mjs routes to the systems lens (P-294's own change in history).
     const sha = execFileSync('git', ['log', '-1', '--format=%h', '--', 'tools/ci/push.mjs'], { cwd: root }).toString().trim();
+    // CI checks out one commit deep: there the newest commit holds every file and has no parent to diff against,
+    // so the lens list can't be read (first site deploy after fe2a56c failed on it, Dec 20). Skip, don't fail.
+    try { execFileSync('git', ['rev-parse', '--verify', '--quiet', `${sha}~1`], { cwd: root, stdio: 'ignore' }); } catch { t.skip('shallow checkout: no parent commit to route lenses from'); return; }
     const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--findings', 'F-9', '--ledger', ledger, '--reviews', join(dir, 'r.jsonl'), '--log-dir', dir, ...a], { cwd: root }).toString();
     const dry = run('--dry');
     assert.match(dry, /would append 1 fixed row\(s\): F-9/);
