@@ -22,7 +22,7 @@ test('Q: Which zone am I in, and is that the right one? A: power Z5, the zone th
   // the direction first, the zones under it (F-40)
   assert.match(m, /POWER on target: hold it\nnow Z5 · target Z5/);
   // one zone on screen: heart rate shows its number and a plain word, no zone tag and no 1-5 scale
-  assert.deepEqual(m.match(/\bZ[1-7]\b/g), ['Z5', 'Z5', 'Z4', 'Z5']); // power now and target; the story line's Z4 and Z5
+  assert.deepEqual(m.match(/\bZ[1-7]\b/g), ['Z5', 'Z5', 'Z5', 'Z4', 'Z5']); // "Z5 on target" (F-43), power now and target; the story line's Z4 and Z5
   assert.match(m, /\n1 2 3 4 5 6 7\n/);
   assert.doesNotMatch(m, /^1 2 3 4 5$/m);
   assert.match(m, /HEART RATE\s+very hard, near max/);

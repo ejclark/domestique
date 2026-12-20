@@ -23,3 +23,17 @@ body[data-riding="true"] .controls .start[data-riding="true"] { letter-spacing: 
 
 /* Workout view, trace: each lane's name keeps a panel-coloured halo where its line runs past */
 :root:root .trace-svg text.tr-lname[data-m] { paint-order: stroke; stroke: var(--panel-solid); stroke-width: 4px; stroke-linejoin: round; }
+
+/* F-43, older riders without glasses: the answer reads before the reading beside it.
+   Start: the next or broken sensor's fix ("Paired, but quiet. Spin the cranks") was 12.5 px muted under a
+   15 px bold "104 bpm"; the Start button's fix line was 12 px at 85% (start-02). Now body text, bigger. */
+.sensor.pf-row[data-next="true"] .pf-hint, .sensor.pf-row[data-tone="bad"] .pf-hint { font-size: 17px; font-weight: 650; line-height: 1.3; color: var(--text); opacity: 1; }
+.sensor.pf-row[data-tone="bad"] .state { font-size: 17px; }
+body:not([data-riding="true"]) .controls #start[data-ready="false"] small { font-size: 15px; font-weight: 650; opacity: 1; }
+/* Summary: the load under the effort word ("load 73 from heart rate") was 15 px muted, and whether to trust it
+   ("close on steady riding") 15 px under it (sum-06; the re-test's misses were the trust half) */
+.sm-head span { font-size: 17px; font-weight: 700; color: var(--text); }
+.sm-hr-caveat { font-size: 17px; font-weight: 600; }
+/* Ride, on target mid-step: the zone answer "Z5 on target" leads the coached row in the on-target lime (F-43) */
+.trace-svg .tr-lead { fill: var(--ok); font-weight: 800; letter-spacing: -0.01em; }
+:root[data-theme="day"] .trace-svg text.tr-lead { fill: var(--ok); stroke: none; }

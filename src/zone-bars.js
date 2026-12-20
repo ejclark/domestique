@@ -155,6 +155,10 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: gapOf(leadV, band[lead]), unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
   const holding = !counting && leadWords && !leadWords.act && Number.isFinite(leftMs) && leftMs >= 1000 && !next?.[lead]
     && (['cooldown', 'warmup', 'rest'].includes(stepKind) || leftMs >= STEADY_MS);
+  // on target with a band and nothing due (an interval's middle, a short hold): the zone you're in, named as on target,
+  // leads the coached row (F-43: older riders without glasses asked "which zone, is it the right one?" and saw watts)
+  const zoneLed = !counting && !holding && Boolean(leadWords) && !leadWords.act && !leadWords.pill && leadWords.sayDir === 'ok'
+    && direction(leadV, band[lead]) === 'ok' && !next?.[lead];
   /** The coached row's zone strip, its caption and markers; by is the strip's top (F-43 rows sit it lower). */
   const drawBar = ({ m, v, z, anchor, easing, by, bh = 22 }) => {
   const pk = bh < 22 ? 0.7 : 1; // keys stay 14.5 (the 7 arcmin label floor) // a slimmer strip under an action row: smaller keys and pointers
@@ -224,11 +228,16 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
         drawBar({ m, v, z, anchor, easing, by: top + 88, bh: 18 });
         continue;
       }
+      if (zoneLed) {
+        zoneRow({ parts, m, top, shown, u, z, words: w, mean: zoneMean({ m, z, band, anchor, leftMs, easing, hot, ftp, words: w }) });
+        drawBar({ m, v, z, anchor, easing, by: top + 88, bh: 18 });
+        continue;
+      }
     }
     parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 16}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
     // while the coached row counts down, the other row's number steps down too (still primary size), so the
     // countdown is the biggest thing on the panel (F-22)
-    const numSize = counting || holding ? 40 : 50;
+    const numSize = counting || holding || zoneLed ? 40 : 50;
     parts.push(`<text class="tr-num" data-m="${m}"${v == null ? ' data-empty="true"' : ''} x="${X0}" y="${top + 62}" font-size="${numSize}" fill="${COLOR[m]}">${shown}</text>`);
     const numW = shown.length * numSize * 0.6;
     parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(X0 + numW + 6)}" y="${top + 62}" font-size="15">${u}</text>`);
@@ -421,6 +430,41 @@ function timeRow({ parts, m, top, shown, u, words, leftMs, mean }) {
   parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 34}" font-size="15">${u}</text>`);
   parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 56}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
   parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${f1(X0 + textW(NAME[m], 14.5) + 10)}" y="${top + 56}" font-size="16">${words.say}</text>`);
+  const ms = [15, 14.5, 14].find((fs) => textW(mean, fs) <= X1 - X0) ?? 13.5;
+  parts.push(`<text class="tr-mean" data-m="${m}" x="${X0}" y="${top + 74}" font-size="${ms}">${mean}</text>`);
+}
+
+/**
+ * On target mid-step (F-43): the zone you're in, as "Z5 on target" in the on-target lime, is the biggest
+ * reading (the status words under it, as the action and time rows keep theirs), so "which zone am I in, and is it the right one?" reads off the screen at arm's length. The number
+ * keeps primary size (34) beside it, or under it beside the row's name when both don't fit; then the zone
+ * line (target zone, time left) and the slim strip, as the action and time rows lay out. Always over the other
+ * row's number (40 here).
+ */
+function zoneRow({ parts, m, top, shown, u, z, words, mean }) {
+  const t = `${z.key} on target`;
+  const numW = textW(shown, 34) + 6 + textW(u, 15);
+  const wide = (fs) => textW(t, fs) * 1.12;
+  const beside = [48, 46, 44, 42].find((fs) => wide(fs) + 14 + numW <= X1 - X0);
+  const size = beside ?? 46;
+  parts.push(`<text class="tr-lead" data-m="${m}" data-dir="ok" data-zone-led="true" x="${X0}" y="${top + 34}" font-size="${size}">${t}</text>`);
+  let x = X0;
+  let ly = top + 56;
+  if (beside) {
+    const nx = X0 + wide(size) + 14;
+    parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${top + 34}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
+    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 34}" font-size="15">${u}</text>`);
+    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 56}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+    x = X0 + textW(NAME[m], 14.5) + 10;
+  } else {
+    parts.push(`<text class="tr-name" data-m="${m}" x="${X0}" y="${top + 58}" font-size="14.5" fill="${COLOR[m]}">${NAME[m]}</text>`);
+    const nx = X0 + textW(NAME[m], 14.5) + 8;
+    parts.push(`<text class="tr-num" data-m="${m}" x="${f1(nx)}" y="${top + 62}" font-size="34" fill="${COLOR[m]}">${shown}</text>`);
+    parts.push(`<text class="tr-unit" data-m="${m}" x="${f1(nx + textW(shown, 34) + 4)}" y="${top + 62}" font-size="15">${u}</text>`);
+    x = nx + textW(shown, 34) + 4 + textW(u, 15) + 12;
+    ly = top + 62;
+  }
+  parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${f1(x)}" y="${ly}" font-size="16">${words.say}</text>`);
   const ms = [15, 14.5, 14].find((fs) => textW(mean, fs) <= X1 - X0) ?? 13.5;
   parts.push(`<text class="tr-mean" data-m="${m}" x="${X0}" y="${top + 74}" font-size="${ms}">${mean}</text>`);
 }
