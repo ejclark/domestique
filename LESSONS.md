@@ -19,24 +19,24 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules (read these first; one per lesson, in entry order; the entries below and docs/lessons-archive.md say why)
 - Quote what a source says a number means; test the label against its words.
-- Check a source threshold's scope against Eric's real rides; add his ride as a test.
+- Check a source threshold against Eric's real rides; add his ride as a test.
 - When a number breaks its own definition, say what that means.
 - Test the shortest real case (a quick workout's first interval), not only long rides.
 - Commit state only after the side effect it depends on succeeds.
 - Keep simulated data inside real limits, and test its range.
 - Style zone parts with scoped selectors; any new data-m text gets its own day rule.
 - Calibrate every audit check against a known past bug before trusting it.
-- Check each new mark live against the text already there; drop it if another view says it.
+- Check a new mark live against the text there; drop it if another view says it.
 - Check both coaching modes (power and heart rate) live.
-- Pin every sourced number and timing edge on both sides (59.9 s, 60 s); mutate after logic edits.
+- Pin sourced numbers and timing edges on both sides (59.9 s, 60 s); mutate after logic edits.
 - Work expected values out from the source table or documented rule, never memory.
 - Pin an odd-but-unhit timing as-is and log the candidate fix to the backlog.
-- Check a file format field by field against its profile; decode a real export with the vendor's tool.
+- Check a file format field by field; decode a real export with the vendor's tool.
 - Fix a tool's false alarm in the tool, with a known case in its own test.
 - Trace a new counting state (pause, stop, demo) through every reader of the samples.
 - A sensor that never reported reads as missing (a dash), never zero.
 - When a mutation score looks wrong, read the survivors before writing tests.
-- A promise in copy must match the default ride; test it names no Lab-only behaviour.
+- A promise in copy matches the default ride, naming no Lab-only behaviour.
 - Keep the inline boot guard: reload once on a failed start, then say so.
 - Test the outcome, or every call that writes the field, not one call pattern.
 - A record needs an earlier best to beat; a first ride's bests are just saved.
@@ -44,18 +44,18 @@ and the page audit (`npm run audit`) are our fast loop.
 - After a cut, retest the same questions against the earlier score.
 - A colour check also asks what draws the eye first, and whether that is the instruction.
 - Without a sourced threshold, state the numbers and leave the verdict word out.
-- A default that shapes coaching says it's a guess until the rider sets it, and how to fix it.
+- A coaching default says it's a guess until the rider sets it, and how to fix it.
 - Build screen lines in pure functions tested in both modes; pass values, not lookups.
 - Walk the first run as a rider with no sensors and an iPhone.
 - Every mark that answers a question carries its answer in words (what, how much, when).
 - A judgment shown and spoken is computed once, on the same readings.
-- Before trusting a harness score, read one full transcript per mode.
+- Before trusting a harness score, read a full transcript per mode.
 - Speak about effort in the unit the screen is coaching.
 - An empty read says what was there, the likely reason and the next step.
 - Wait for a child process to exit before cleaning up after it; teardown never fails a pass.
 - A timer that needs a state held must survive one noisy reading; test with real noise.
 - Any pixel comparison gets a control run (same commit both sides) first.
-- Anything a blind rider can read is part of the test: opaque file names, keys hidden.
+- A blind rider reads everything: opaque file names, keys hidden.
 - A claim about who set a value needs a record; with none, claim neither.
 - A new input to a surface reaches every caller (app.js, screens.mjs, replay) in one push.
 - Bank each performance change with measured before and after numbers.
@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Every input a shared judgment reads changes in one place for every reader.
 - The prompt builder reads a gated value through the app's gate.
 - A verdict that keeps a setting needs evidence at or above it.
-- An addition to a spoken line fits its time or moves to the screen; rerun the replays.
+- An addition to a spoken line fits its time or moves to the screen; rerun replays.
 - In a fan-out, keep scratch in /tmp/<variant>/ and check a picture's timestamp.
 - Test every hand and foot reaches its mark, and text at the largest type size.
 - Pick the ADR number after the last pull --rebase; renumber on a README conflict.
@@ -80,7 +80,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Log sparks after the last pull --rebase; on a conflict rerun spark.mjs, never renumber.
 - Test a clean checkout; never push with untracked files under src/, test/, tools/.
 - After a stash pop, check git diff --check before committing; stop on a failed pop.
-- A task showing a state the rider acts on sets it explicitly and checks its neighbours.
+- A task showing a state the rider acts on sets it explicitly and checks neighbours.
 - Count an oscillation in a replay with a rider who acts on every line, before and after.
 - A new string on a fixed-width SVG row gets a width test against its slot.
 - Anything a screenshot depends on runs on the virtual clock from a fixed instant.
@@ -91,19 +91,19 @@ and the page audit (`npm run audit`) are our fast loop.
 - Interpolate an angle the short way; a motion test checks every frame.
 - An edge fixture holds only the edge; mutate any new checker before it ships.
 - A regression check proves it can still fail: plant the bug it guards.
-- When one ledger reader learns a new shape, grep every other reader; mark partial rounds.
+- When one ledger reader learns a new shape, grep the others; mark partial rounds.
 - If an agent does the same deterministic step twice, script it, and log tokens.
 - A machine-written spark leads with its own subject; test pairwise overlap.
-- A test reading real git history asserts only what holds for any commit, or builds a temp repo.
-- A tool that writes ledgers picks paths with plain ??; check git status after mutating.
+- A test on real git history asserts only what holds for any commit, or builds a temp repo.
+- Ledger-writing tools pick paths with plain ??; check git status after mutating.
 - ls a path before creating a file; a new file must show as ?? in git status.
 - Pure functions take dated or repo-wide settings as arguments; only load()/main() read files.
 - Score whole transcripts too (--suite arc); blind listeners hear the arc.
 - Before trusting deploy cards for a screen, check the camera shoots it.
 - Test what CI tests (one commit deep), and make a failure fast.
-- Say what a role loads at start in one place, measured by context.mjs; others point there.
-- Ride a batch as several personas in one agent; keep one separate rider per round as the independence check.
-- Re-test only screens whose text changed, plus a fixed drift sample; full held-out rounds stay full.
+- Say what a role loads at start in one place (context.mjs); others point there.
+- Ride a batch as several personas in one agent, plus one separate rider per round.
+- Re-test changed screens plus a drift sample; full held-out rounds stay full.
 
 ## Numbers and sources
 - **Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
