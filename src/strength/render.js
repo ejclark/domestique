@@ -13,7 +13,8 @@
  */
 import { EXERCISES, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
-import { steps as moveSteps, sheetCards, thumbLabel, tempoLine, LOAD_RULE } from './card.js';
+import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
+import { sheetMeta } from './getin.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
 import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
 import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
@@ -176,7 +177,7 @@ export function techView(id, start = null) {
   return {
     screen: 'tech',
     title: move.name,
-    meta: `${tempoLine(move)}. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`,
+    meta: sheetMeta(move),
     cards: sheetCards(move),
     start,
     steps: moveSteps(move),

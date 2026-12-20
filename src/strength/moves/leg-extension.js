@@ -38,6 +38,9 @@ const PLATE_IN_HAND = (j) => add(j.near.wrist, [-9, 2]); // held by its rim, clo
 const cards = {
   setup: {
     pose: low,
+    // no way-in loop (getin.js): step 1 loads the pegs standing beside the bench, so the bench would jump
+    // and the plate leave the hands half way; the two stills say it better
+    loop: false,
     frames: [
       { pose: loading, say: 'Knees bent, plate on each peg', arrows: [{ a: [76, 110], b: [90, 130], bow: 0 }] },
       { pose: low, say: 'Sit, shins under the roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },

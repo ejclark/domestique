@@ -183,3 +183,6 @@ The owner relayed a principal architect's pick, shadcn/ui. My first pass judged 
 
 ## A new card type overflowed its caption band (Dec 20, gear cards)
 The first "Your gear" render ran two captions to six lines (the band holds five) and put two label boxes over each other; no test covered a card type that isn't a move file, and only the PNGs showed it. Rule: a new kind of card gets the size checks the technique cards have (caption lines <= CAP_LINES, label boxes inside the picture and apart, text widths) in its first test, before the first render.
+
+## An angle blended the long way (Dec 20, way-in loop)
+The first way-in frames for the close-grip press pushed the dim far foot through the floor: figure.js blend lerps a foot angle, and sitting (180°) to lying (0°) went through 90°, toes straight down. Every key card was fine; only the in-between frames showed it, and only in the PNGs. Rule: an angle interpolated between two keys turns the short way (half a turn: the side that stays clear of the floor), and a motion test checks every in-between frame against the floor and the hands, not just the keys.

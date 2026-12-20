@@ -217,7 +217,7 @@ export function toCard(move, pt) {
 }
 
 /** Primitives drawn in pose units, scaled for the card (text keeps its size). */
-function scaled(move, prims) {
+export function scaled(move, prims) {
   const k = move.scale ?? 1;
   return k === 1 ? prims : xform(prims, (pt) => toCard(move, pt), k);
 }
@@ -323,6 +323,14 @@ export function startLine(text) {
   return { k: 'text', at: [8, PIC - 5], s: text.slice(lead.length), ...(lead ? { lead, lc: 'cyan' } : {}), size, c: 'text', anchor: 'start', weight: 800 };
 }
 
+/** A card's frame and floor line, H tall (the Don't card: amber edge). */
+export function cardFrame(H, mist = false) {
+  return [
+    { k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 },
+    { k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' },
+  ];
+}
+
 /**
  * A card as primitives. id: a card name or a rep frame 0..1.
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
@@ -339,9 +347,7 @@ export function scene(move, id, { mode = 'full', start = null } = {}) {
   const f = front ? frontBody(j) : body(j);
   const hold = (card.hold ?? move.hold)(j, kk); // a Set up step may hold the load its own way
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
-  const frame = [];
-  frame.push({ k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: H - 3, rx: 10, c: 'bg', stroke: mist ? 'amber' : 'rule', sw: mist ? 3 : 1 });
-  frame.push({ k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' });
+  const frame = cardFrame(H, mist);
   const P = []; // drawn in pose units: scaled below
   if (card.ghost && t === null) {
     const gj = jointsOf(move, card.ghost);

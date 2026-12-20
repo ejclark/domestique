@@ -9,11 +9,16 @@
  *    2 Bottom or Top, 3 Up or Down, Don't),
  *    then the same steps in words. Tap a 1-3 card to loop the rep at its
  *    tempo; with reduced motion a tap flips between the still 1 and 2.
+ *    Tap a Set up step to loop the way in (getin.js: step 1 through each
+ *    step to Start, about 1.5 s a step), the Finish card to loop it
+ *    backwards (the way out); with reduced motion a tap shows the next
+ *    still of that order.
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Drawing is card.js; lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, cardSvg, repPhase, steps, title, tempoLine } from './card.js';
+import { wayIn, wayCard, wayPhase, wayLead, waySvg, sheetMeta } from './getin.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -54,38 +59,63 @@ export function liftCard(l, { lead = false } = {}) {
   return b;
 }
 
-let playing = null; // { node, move, card, raf, t0 }
+let playing = null; // { node, move, card, start, raf, t0 }
+const TAG = '<span class="st-play-tag">Tap to play</span>';
 
 function stopCard() {
   if (!playing) return;
   unraf(playing.raf);
-  playing.node.innerHTML = cardSvg(playing.move, playing.card) + '<span class="st-play-tag">Tap to play</span>';
+  playing.node.innerHTML = cardSvg(playing.move, playing.card, { start: playing.start }) + TAG;
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
 }
 
-function tapCard(node, move, card) {
+/** Loop draw(seconds) in a card from lead seconds in; a second tap on the playing card stops it. */
+function play(node, move, card, start, lead, draw) {
+  const was = playing?.node === node;
+  stopCard();
+  if (was) return;
+  playing = { node, move, card, start, raf: 0, t0: performance.now() - lead * 1000, last: 0 };
+  node.setAttribute('aria-pressed', 'true');
+  const frame = (now) => {
+    if (!playing || playing.node !== node) return;
+    if (now - playing.last >= FPS_MS) {
+      playing.last = now;
+      node.innerHTML = draw((now - playing.t0) / 1000) + '<span class="st-play-tag st-on">Playing · tap to stop</span>';
+    }
+    playing.raf = raf(frame);
+  };
+  playing.raf = raf(frame);
+}
+
+function tapCard(node, move, card, start) {
   if (still()) {
     const next = node.dataset.shown === farCard(move) ? 'start' : farCard(move);
     node.dataset.shown = next;
     node.innerHTML = cardSvg(move, next) + '<span class="st-play-tag">Tap to flip</span>';
     return;
   }
-  const was = playing?.node === node;
-  stopCard();
-  if (was) return;
   const lead = card === farCard(move) ? firstHalf(move) : card === 'start' ? 0 : firstHalf(move) + 0.5;
-  playing = { node, move, card, raf: 0, t0: performance.now() - lead * 1000, last: 0 };
-  node.setAttribute('aria-pressed', 'true');
-  const frame = (now) => {
-    if (!playing || playing.node !== node) return;
-    if (now - playing.last >= FPS_MS) {
-      playing.last = now;
-      node.innerHTML = cardSvg(move, repPhase(move.tempo, (now - playing.t0) / 1000, move.starts), { mode: 'demo' }) + '<span class="st-play-tag st-on">Playing · tap to stop</span>';
-    }
-    playing.raf = raf(frame);
-  };
-  playing.raf = raf(frame);
+  play(node, move, card, start, lead, (sec) => cardSvg(move, repPhase(move.tempo, sec, move.starts), { mode: 'demo' }));
+}
+
+/**
+ * A Set up step (dir 'in') or the Finish card ('out'): loop the way in, or
+ * out, from the tapped step. Reduced motion: each tap shows the next still
+ * in that order (step 1 ... Start; the way out: Start ... step 1).
+ */
+export function tapWay(node, move, card, dir, start = null) {
+  const keys = wayIn(move);
+  const back = dir === 'out';
+  if (still()) {
+    const order = back ? [...keys].reverse() : keys;
+    const next = order[(order.indexOf(node.dataset.shown ?? card) + 1) % order.length];
+    node.dataset.shown = next;
+    node.innerHTML = cardSvg(move, next, { start }) + '<span class="st-play-tag">Tap: next step</span>';
+    return;
+  }
+  const n = keys.length - 1;
+  play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
 /** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card). */
@@ -94,17 +124,19 @@ export function openSheet(id, { start = null } = {}) {
   if (!move) return;
   stopCard();
   $('tech-title').textContent = move.name;
-  $('tech-meta').textContent = `${tempoLine(move)}. Swipe the pictures left to right; tap 1, 2 or 3 to see it move.`;
-  const plays0 = repCards(move);
+  $('tech-meta').textContent = sheetMeta(move);
+  const reps = repCards(move);
+  const way = (move.cards.setup.title ?? 'set up').toLowerCase();
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
-    const plays = plays0.includes(card);
-    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card, { start }) + (plays ? '<span class="st-play-tag">Tap to play</span>' : '') });
+    const dir = wayCard(move, card); // 'in' (a Set up step), 'out' (Finish) or null
+    const plays = reps.includes(card) || Boolean(dir);
+    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: cardSvg(move, card, { start }) + (plays ? TAG : '') });
     node.dataset.card = card;
     if (plays) {
       node.type = 'button';
       node.setAttribute('aria-pressed', 'false');
-      node.setAttribute('aria-label', `${title(move, card)}: tap to play the rep`);
-      node.addEventListener('click', () => tapCard(node, move, card));
+      node.setAttribute('aria-label', `${title(move, card)}: tap to play ${dir === 'in' ? `the ${way}` : dir === 'out' ? 'the way out' : 'the rep'}`);
+      node.addEventListener('click', () => (dir ? tapWay(node, move, card, dir, start) : tapCard(node, move, card, start)));
     }
     return node;
   }));

@@ -168,6 +168,41 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal($('pick').hidden, false);
 });
 
+test('the way in plays on tap: Set up steps and Finish are buttons; reduced motion steps through the stills instead', async () => {
+  const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
+  openSheet('db-bench', { start: 'Start: 25 lb each hand' });
+  const card = (id) => $('tech-cards').children.find((c) => c.dataset.card === id);
+  assert.match(text('tech-meta'), /tap 0 to see the get in, 1, 2 or 3 to see the rep/);
+  for (const id of ['setup-1', 'setup', 'finish']) assert.equal(card(id).tagName, 'BUTTON', `${id} plays on tap`);
+  assert.equal(card('mistake').tagName, 'DIV', "the Don't card stays still");
+  assert.equal(card('setup-1').attrs['aria-label'], 'Get in 1: tap to play the get in');
+  assert.equal(card('finish').attrs['aria-label'], 'Finish safely: tap to play the way out');
+  card('setup-1').click();
+  assert.equal(card('setup-1').attrs['aria-pressed'], 'true', 'playing');
+  card('setup').click(); // another card takes over: the first stops and shows its still again
+  assert.equal(card('setup-1').attrs['aria-pressed'], 'false');
+  assert.match(card('setup-1').innerHTML, /Tap to play/);
+  card('setup').click();
+  assert.equal(card('setup').attrs['aria-pressed'], 'false', 'a second tap stops it');
+  assert.match(card('setup').innerHTML, /Start:.*25 lb each hand/s, 'the stopped Set up card keeps its weight line');
+  globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
+  try {
+    const n = card('setup-1');
+    n.click();
+    assert.equal(n.dataset.shown, 'setup', 'reduced motion: the next still, no loop');
+    assert.match(n.innerHTML, /Tap: next step/);
+    n.click();
+    assert.equal(n.dataset.shown, 'start');
+    n.click();
+    assert.equal(n.dataset.shown, 'setup-1', 'then back to step 1');
+    card('finish').click();
+    assert.equal(card('finish').dataset.shown, 'start', 'the way out starts at Start');
+  } finally {
+    delete globalThis.matchMedia;
+  }
+  closeSheet();
+});
+
 test('4 days a week: the week becomes Upper 1, Lower 1, Upper 2, Lower 2', () => {
   find($('days'), '4 days').click();
   assert.equal($('week').childElementCount, 4);
