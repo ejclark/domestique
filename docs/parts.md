@@ -24,6 +24,10 @@ status` for one kind); the gallery's Colour jobs section shows the same list
 `src/tokens.js`; the test (`test/parts/tokens.test.js`) refuses an undeclared
 one, and a pair under its need unless it is listed as `known` with a reason.
 
+## What a piece is built from
+
+`npm run parts:catalog -- --tree screen.ride` prints a piece and everything it draws, one piece a line; with no id, every page and template. Each catalogue record also has `uses` (in draw order) and `usedIn`. Found by drawing every variant in every mock state (`src/part-tree.js`), never declared, so it can't drift; the gallery shows the same as Built from / Used in links. A cluster that draws a gauge missing from its `slots` fails `test/parts/tree.test.js`. Atoms carry `data-part` too, so a drawn screen names every part down to the number.
+
 ## Build a view
 In the gallery: choose a layout, pick a part for each space (any molecule or
 organism, grouped by product line), Save view. Views travel in the copied
