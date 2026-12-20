@@ -221,9 +221,15 @@ const PLAIN_TRAINED = {
 export function rideVerdict(s) {
   const t = s.trained;
   const power = s.effortBy === 'power';
-  const what = power && t ? PLAIN_TRAINED[t.name] ?? null : null;
+  const plain = power && t ? PLAIN_TRAINED[t.name] ?? null : null;
   const zone = power && t ? `${t.sec < 60 ? `${Math.round(t.sec)} s` : `${Math.round(t.sec / 60)} min`} in Z${t.level}, ${t.name}` : null;
-  const make = (word, basis, by) => ({ word, basis, what, zone, label: what ? `${word}, ${what}` : word, by });
+  // the trained phrase is what the most-ridden zone works; when the whole ride reads harder than that zone feels,
+  // it says so ("most time at all-day pace"), or 82% of FTP read as all-day pace (P-315, sourced-facts rule)
+  const make = (word, basis, by) => {
+    const harder = plain && t && EFFORTS.indexOf(word) > EFFORTS.indexOf(LEVEL_EFFORT[t.level - 1]);
+    const what = plain && harder ? `most time at ${plain}` : plain;
+    return { word, basis, what, zone, label: what ? `${word}, ${what}` : word, by };
+  };
   const byLevel = power && t?.level >= 3 ? LEVEL_EFFORT[t.level - 1] : null;
   if (byLevel && EFFORTS.indexOf(byLevel) >= EFFORTS.indexOf(s.effort)) return make(byLevel, `feels ${POWER_RPE[t.level - 1]} of 10`, 'trained');
   if (!s.effort) return null;
