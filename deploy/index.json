@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7ec0a94",
+    "at": "2026-12-20T07:35:18.321Z",
+    "run": "50597118505",
+    "note": "Log two more agent runs in the cost ledger. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "bcea438",
     "at": "2026-12-20T07:34:04.418Z",
     "run": "50597011451",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T04:50:42.212Z",
     "run": "50582777402",
     "note": "Queue what the charters round's blind riders flagged. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d8ab999",
-    "at": "2026-12-20T04:49:43.712Z",
-    "run": "50582617497",
-    "note": "Give each ride view one question; add Data and the rest view. Look at screens: focus, rest, settings, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr."
   }
 ]
