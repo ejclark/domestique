@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4f94132",
+    "at": "2026-12-20T04:50:42.212Z",
+    "run": "50582777402",
+    "note": "Queue what the charters round's blind riders flagged. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d8ab999",
     "at": "2026-12-20T04:49:43.712Z",
     "run": "50582617497",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T02:24:12.966Z",
     "run": "50570067831",
     "note": "Log two sparks from the r8 content fixes. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b4a9c0f",
-    "at": "2026-12-20T02:22:44.950Z",
-    "run": "50569947515",
-    "note": "Strength r8 content: leg roller steps, lateral raise order, gear strip; Fit my lifts' set-up words to Get in 1 leading the way in. Nothing to rate: no screen or spoken line differs."
   }
 ]
