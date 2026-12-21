@@ -30,3 +30,7 @@ in the sketch's font (Inter, added to the one Google Fonts request) and edge to 
 test/fixtures/sketches/, and test/acceptance/sketch-bars.test.js checks every sketch shape and number is drawn at the
 same place and size. A blind judge picked out the sketch only by a comma (active, 3 of 5 sure) and guessed on rest
 (1 of 5). Words stay off by default; Settings now has the switch. Dial and Loop follow once Eric weighs in on the words.
+Fidelity gate (Dec 21, Eric: "end results must be high fidelity"): tools/fidelity/run.mjs draws each live view at its
+sketch's moment and scores it against the sketch (structural similarity and share of pixels off), both as a drawing and
+on a Pixel 6 screen mid-ride (placement and scale count). test/fidelity.test.js runs it in npm test wherever Chrome is
+(CI), so a drift fails the deploy. Bars: 0.999 drawing, 0.994 on the phone, top at 80 px, 412 x 625, like the sketch.

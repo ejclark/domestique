@@ -94,5 +94,5 @@ body[data-riding="true"][data-view="focus"]:is([data-lens="dial"], [data-lens="l
 /* The sketch was drawn edge to edge on a 412 px phone; draw it the same, at the sketch's own scale, and shrink it
    on a phone too short to hold it between the view bar and the controls. */
 @media (max-width: 520px) {
-  #glance .sk { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); max-height: 68.5dvh; }
+  #glance .sk { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-top: 4px; max-height: 68.5dvh; }
 }

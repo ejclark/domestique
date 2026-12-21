@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- The fidelity gate's page (tools/fidelity/run.mjs): the sketch, cropped to the band between the view bar and the
+     controls, beside the live drawing at the sketch's own moment, words on (the sketch has them). ?s=E2-active -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../glance.css">
+<style>body{margin:0;background:var(--bg)} .pane{position:absolute;top:0;width:412px;height:625px;overflow:hidden} #sketch{left:0} #live{left:440px} #live svg,#sketch svg{display:block;width:412px;height:625px}</style>
+</head><body><div id="sketch" class="pane"></div><div id="live" class="pane"></div>
+<script type="module">
+const s = new URLSearchParams(location.search).get('s');
+const { MOMENTS, VIEWS } = await import('../../test/fixtures/sketches/moments.js');
+const v = VIEWS[s];
+const mod = await import(`../../src/${v.module}`);
+document.getElementById('live').innerHTML = mod[v.draw]({ ...MOMENTS[s], words: true });
+const raw = await (await fetch(`../../test/fixtures/sketches/${s}.svg`)).text();
+document.getElementById('sketch').innerHTML = raw.replace(/viewBox="0 0 412 915" width="412" height="915"/, 'viewBox="0 80 412 625" width="412" height="625"');
+if (document.fonts) await document.fonts.ready;
+window.__ready = true;
+</script></body></html>

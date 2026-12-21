@@ -85,7 +85,7 @@ function localSha(root) {
 }
 
 /** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
-function launch(chrome) {
+export function launch(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -115,7 +115,7 @@ function launch(chrome) {
 }
 
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
-class Cdp {
+export class Cdp {
   static open(url) {
     const c = new Cdp();
     c.ws = new WebSocket(url);
@@ -180,6 +180,8 @@ class Cdp {
       evaluate,
       waitFor,
       go: (url) => this.send('Page.navigate', { url }, sessionId),
+      shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
+      send: (method, params) => this.send(method, params, sessionId),
       close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
     };
   }
