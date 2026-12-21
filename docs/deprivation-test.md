@@ -41,3 +41,10 @@ Round 1 (6 riders x 14 ladders, `/mnt/project-files/domestique/deprive-r1/AA.jso
 - **Endurance (Z2): heart rate is the anchor** (fit 5.5; 5 of 6 riders' one number), added back with its guide and the drift.
   Power looked fine at minute 48 while heart rate had drifted 9% past the guide: a power-first screen hid the problem.
 - **Cadence is never the big number** (fit 1.2-1.6). The coached metric should follow the workout type.
+
+## First-glance comprehension and the fidelity gate (Dec 21)
+- Comprehension: each rendered screen gets a 2-second look with no explanation; riders say in one sentence what it tells them
+  and rate clarity 1-7. A design passes only if riders say the right thing unprompted. Round 2 (`sketches-r2/`): plain bars (E2)
+  and a dial with the target arc (F3) scored 7; the live sky 4-5 and track 2-3 (riders couldn't name the oval or "lane").
+- Fidelity: sketches reserve the app's real chrome (view bar 0-80, controls 705-915 of 915), and a build is rendered at the sketch's
+  size and moments beside it; ship only when no gap above cosmetic remains (gap list: `sketches-r1/FIDELITY.md`).

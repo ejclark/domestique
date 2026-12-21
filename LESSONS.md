@@ -63,7 +63,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
-- Stuck designs: sketch freeform art first, judge blind plus held-out; rank what a screen shows by power-only deprivation ladders; judge glanceability blurred, first 3 fixations only [90, 91, 92]
+- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch [90, 91, 92, 93]
 ### Pictures
 - Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
@@ -309,4 +309,7 @@ Asked what a screen should show, riders praise whatever is there. Shown only pow
 
 ## 92. Riders with no clock rewarded big type the owner found slow (Dec 21, glance test)
 Blind riders read sketch images with no time limit, so a dense all-caps poster (D2) won ease 6.4, while Eric said it read like a magazine cover and was hard to pull information from quickly. Re-scored blurred (as if glanced at from the bars) and answering only from the first three fixations, riders preferred D3 (want 5-6 vs 4-5), matching Eric. Rule: judge glanceability from a blurred render with a first-three-fixations limit, and weigh the owner's taste as the primary user.
+
+## 93. The owner didn't get the sun, and the build undersold the sketch (Dec 21, comprehension + fidelity)
+The sky Focus (sun over the target band) won blind preference against the old Focus, yet Eric said the sun rising and setting felt weird and he didn't get it, and that the drawings oversold what shipped. Both misses came from the gate: riders compared it to the old screen, not asked what it meant, and the build was judged against the old view, not its sketch (which used the whole canvas and drew the controls tiny). A first-glance comprehension check (2 s, "what is this telling you?", no explanation) scored the live sky 4-5 and track 2-3 of 7, while plain bars and a dial with the target arc scored 7. Rule: a design passes only if riders say the right thing unprompted at first glance; sketches reserve the app's real chrome; a build is judged side by side against its sketch before it ships.
 
