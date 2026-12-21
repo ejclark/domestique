@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6b35aa8",
+    "at": "2026-12-21T04:38:38.072Z",
+    "run": "50729427141",
+    "note": "Queue sparks from the glance sketch-vs-live check. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "990fd62",
     "at": "2026-12-21T04:32:56.219Z",
     "run": "50728745968",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T15:39:11.804Z",
     "run": "50644944659",
     "note": "Put how far a heart-rate load holds on the big line (P-342); Point the P-342 row at its commit d797db9. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "a703773",
-    "at": "2026-12-20T15:26:21.492Z",
-    "run": "50643665688",
-    "note": "Record ADR 0031 and correct the re-test claims after review. Nothing to rate: docs/test/tooling only."
   }
 ]
