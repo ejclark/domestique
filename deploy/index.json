@@ -1,5 +1,11 @@
 [
   {
+    "sha": "990fd62",
+    "at": "2026-12-21T04:32:56.219Z",
+    "run": "50728745968",
+    "note": "Let a tapped lap be undone and lap every 5 miles by default. Look at screens: settings."
+  },
+  {
     "sha": "07f9e11",
     "at": "2026-12-21T04:28:48.395Z",
     "run": "50728169502",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T15:26:21.492Z",
     "run": "50643665688",
     "note": "Record ADR 0031 and correct the re-test claims after review. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "8d9fb1d",
-    "at": "2026-12-20T15:24:58.696Z",
-    "run": "50643444734",
-    "note": "Let pixel riders shoot the start screen and strap-only summary (P-338); Open the summary with one big bottom line (F-62, P-340); Close out F-62, P-340, P-338: re-test logged, two sparks. Look at screens: summary."
   }
 ]
