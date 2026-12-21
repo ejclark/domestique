@@ -42,7 +42,7 @@ import { zoneOf } from './zone-style.js';
 import { bandOf, TARGETS } from './plan.js';
 import { factFor } from './facts.js';
 import { RecordWatch, recordLine, SIM_BESTS } from './records.js';
-import { Laps, lapLine } from './laps.js';
+import { Laps, lapLine, AUTO_LAP_MI, UNDO_SEC } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupShare, showShare } from './share-ui.js';
 import { dailyAverage } from './relative-load.js';
@@ -197,7 +197,7 @@ function tick() {
   chart.push(live);
   coach.drift = lastState?.drift ?? null; // the drift the screen shows, so a nudge names the same cause (F-38)
   const { phase, cue, dir } = coach.update(now, live);
-  if (phase !== 'stopped') laps.add(live); // moving seconds only
+  if (phase !== 'stopped') { const auto = laps.add(live); if (auto) lapClosed(auto, false); } // moving seconds only; a lap may close by distance
   workout.tick({ now, live, phase });
   const v = coach.mode === 'hr' ? live.hr : live.watts;
   coach.settling = coach.isSettling(now, phase === 'stopped' ? null : coach.zoneOf(v), v); // against a step change's new band
@@ -302,17 +302,46 @@ async function openPast(id) {
   $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/** Laps: a tap closes the lap being ridden, says how it went and starts the next (laps.js). */
-let laps = new Laps();
+/**
+ * Laps: a tap closes the lap being ridden, says how it went and starts the next (laps.js). The tap laps at
+ * once; an Undo shows for a few seconds so an accidental or curious tap can be taken back (Eric, Dec 21).
+ * Laps also close by themselves every Auto lap miles (Settings; 5 by default, as Garmin).
+ */
+const AUTO_LAP_KEY = 'ride-coach:auto-lap';
+const autoLapMi = () => {
+  const v = Number(localStorage.getItem(AUTO_LAP_KEY) ?? AUTO_LAP_MI);
+  return Number.isFinite(v) && v >= 0 ? v : AUTO_LAP_MI;
+};
+let laps = new Laps({ autoMi: autoLapMi() });
+let undoTimer = null;
+const lapLabel = () => { $('lap').textContent = `Lap ${laps.done.length + 1}`; };
+function lapClosed(lap, tapped) {
+  const line = lapLine(lap);
+  note('lap', { text: line, lap: lap.n, ms: lap.ms, watts: lap.watts, hr: lap.hr, auto: lap.auto });
+  voice.say(line, 'step');
+  buzz('tick');
+  lapLabel();
+  const undo = $('lap-undo');
+  if (!undo) return;
+  clearTimeout(undoTimer);
+  undo.hidden = !tapped; // a lap the distance closed needs no undo
+  if (tapped) {
+    undo.textContent = `Undo lap ${lap.n}`;
+    undoTimer = setTimeout(() => { undo.hidden = true; }, UNDO_SEC * 1000);
+  }
+}
 function markLap() {
   if (!riding) return;
   const lap = laps.mark();
-  if (!lap) return;
-  const line = lapLine(lap);
-  note('lap', { text: line, lap: lap.n, ms: lap.ms, watts: lap.watts, hr: lap.hr });
-  voice.say(line, 'step');
-  buzz('tick');
-  $('lap').textContent = `Lap ${laps.done.length + 1}`;
+  if (lap) lapClosed(lap, true);
+}
+function undoLap() {
+  clearTimeout(undoTimer);
+  $('lap-undo').hidden = true;
+  if (!laps.unmark()) return;
+  note('lap-undone', { lap: laps.done.length + 1 });
+  voice.say('Lap undone.', 'step');
+  lapLabel();
 }
 
 /**
@@ -436,8 +465,9 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
   records = new RecordWatch(demo ? SIM_BESTS : loadBests(localStorage));
-  laps = new Laps();
+  laps = new Laps({ autoMi: autoLapMi() });
   $('lap').textContent = 'Lap';
+  if ($('lap-undo')) $('lap-undo').hidden = true;
   riding = true;
   document.body.dataset.riding = 'true';
   $('start').textContent = stopLabel(demo); // how long to hold, then what stopping keeps (F-6, ho-13)
@@ -681,6 +711,12 @@ async function main() {
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
   chart.draw();
   $('lap').addEventListener('click', markLap);
+  $('lap-undo')?.addEventListener('click', undoLap);
+  const autoSel = $('auto-lap');
+  if (autoSel) {
+    autoSel.value = String(autoLapMi());
+    autoSel.addEventListener('change', () => { localStorage.setItem(AUTO_LAP_KEY, autoSel.value); laps.autoMi = autoLapMi(); });
+  }
   $('pause').addEventListener('click', togglePause);
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
