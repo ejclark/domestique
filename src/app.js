@@ -35,7 +35,7 @@ import { renderDialTarget } from './dial-target.js';
 import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 import { feedGroups, renderFeed } from './data-feed.js';
-import { glanceModel, renderGlance } from './glance.js';
+import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs } from './zone-panel.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
@@ -716,6 +716,11 @@ async function main() {
   if (autoSel) {
     autoSel.value = String(autoLapMi());
     autoSel.addEventListener('change', () => { localStorage.setItem(AUTO_LAP_KEY, autoSel.value); laps.autoMi = autoLapMi(); });
+  }
+  const wordsBox = $('glance-words');
+  if (wordsBox) {
+    wordsBox.checked = wordsOn();
+    wordsBox.addEventListener('change', () => localStorage.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
   $('pause').addEventListener('click', togglePause);
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });

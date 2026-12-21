@@ -66,3 +66,33 @@ body[data-riding="true"][data-view="focus"]:is([data-lens="dial"], [data-lens="l
   .g-arrow, .g-needle, .g-dot { transition: transform 0.95s ease-out, opacity 0.3s; }
   .g-loop-done { transition: stroke-dasharray 0.95s ease-out; }
 }
+
+/* Bars drawn as sketch E2 itself (src/glance-sketch.js): the sketch's font and colours, through theme tokens
+   so day mode works. The sketch's track colour has no token, so it gets one here. */
+.sk { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; --sk-track: #16233d; }
+:root[data-theme="day"] .sk { --sk-track: #dfe6f1; }
+.sk-text { fill: var(--text); }
+.sk-muted { fill: var(--muted); }
+.sk-cyan { fill: var(--mark-cyan); }
+.sk-track { fill: var(--sk-track); }
+.sk-tfill { fill: var(--text); opacity: 0.9; }
+.sk-tick { stroke: var(--bg); stroke-width: 2; }
+.sk-rule { stroke: var(--sk-track); stroke-width: 2; }
+.sk-box { fill: color-mix(in srgb, var(--mark-cyan) 12%, transparent); stroke: var(--mark-cyan); stroke-width: 3; }
+.sk-next { fill: none; stroke: var(--mark-cyan); stroke-width: 2.5; }
+.sk-fill, .sk-arrow, .sk-say { fill: var(--muted); }
+:is(.sk-fill, .sk-arrow, .sk-say)[data-state="on"] { fill: var(--mark-lime); }
+:is(.sk-fill, .sk-arrow, .sk-say):is([data-state="under"], [data-state="over"]) { fill: var(--warn); }
+.sk-pv { fill: var(--bg); }
+.sk-pv[data-in="false"] { fill: var(--text); }
+:root[data-theme="day"] .sk-pv[data-in="true"] { fill: #ffffff; }
+@media (prefers-reduced-motion: no-preference) {
+  .sk-tfill, .sk-fill { transition: width 0.95s linear; }
+  rect.sk-arrow { transition: x 0.95s linear, width 0.95s linear, opacity 0.3s; }
+  path.sk-arrow { transition: transform 0.95s linear, opacity 0.3s; }
+}
+/* The sketch was drawn edge to edge on a 412 px phone; draw it the same, at the sketch's own scale, and shrink it
+   on a phone too short to hold it between the view bar and the controls. */
+@media (max-width: 520px) {
+  #glance .sk { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); max-height: 68.5dvh; }
+}

@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Plan, PLANS } from '../../src/plan.js';
 import { glanceModel, glanceScale, stepScale, GLANCE_DRAW } from '../../src/glance.js';
-import { barsSvg, dialSvg, loopSvg, loopPoint, dialPoint, shareOf } from '../../src/glance-draw.js';
+import { dialSvg, loopSvg, loopPoint, dialPoint, shareOf } from '../../src/glance-draw.js';
+import { barsSvg } from '../../src/glance-sketch.js';
 import { CHARTERS } from '../../src/view-charters.js';
 import { VIEWS } from '../../src/views.js';
 
@@ -46,7 +47,8 @@ test('every view shows what is next and when', () => {
   for (const draw of [barsSvg, dialSvg, loopSvg]) {
     assert.match(draw(active()), /Rest/, draw.name);
     assert.match(draw(rest()), /Interval 2 of 5/, draw.name);
-    assert.match(draw(active()), /(NEXT · IN 1:30|Next in 1:30)/, draw.name);
+    // Bars (sketch E2) names the next step under its own big time left: "Next: Rest, ..."
+    assert.match(draw(active()), /(NEXT · IN 1:30|Next in 1:30|>Next: rest)/, draw.name);
   }
 });
 
@@ -61,11 +63,11 @@ test('a second later the drawing has the same shape, so bars, needle and dot gli
 
 test('the power bar stops short of the target box at 204 and sits in it at 226', () => {
   const short = barsSvg(active());
-  const fill = (svg) => Number(/class="g-pfill"[^>]*width:([\d.]+)px/.exec(svg)[1]);
-  const box = (svg) => Number(/class="g-box" x="([\d.]+)"/.exec(svg)[1]);
-  assert.ok(16 + fill(short) < box(short), 'bar ends left of the box');
+  const fill = (svg) => Number(/class="sk-fill"[^>]*width:([\d.]+)px/.exec(svg)[1]);
+  const box = (svg) => Number(/class="sk-box" x="([\d.]+)"/.exec(svg)[1]);
+  assert.ok(24 + fill(short) < box(short), 'bar ends left of the box');
   const on = barsSvg(active({ live: { watts: 226 } }));
-  assert.ok(16 + fill(on) > box(on));
+  assert.ok(24 + fill(on) > box(on));
 });
 
 test('dial and loop geometry: ends, halfway, finish at the top', () => {

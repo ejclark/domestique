@@ -2,8 +2,7 @@
  * The glance views as SVG strings, from one glance model (glance.js). Each
  * was drawn first as a sketch with the app's real chrome reserved, chosen by
  * Eric (Dec 21) after a first-glance comprehension check scored them 7 of 7:
- * - Bars (sketch E2): a time bar filling to the step's end, and a power bar
- *   that stops short of, sits in or runs past the cyan target box.
+ * - Bars (sketch E2) is drawn as the sketch itself: glance-sketch.js.
  * - Dial (F3): a needle on an arc with the target as a cyan stretch.
  * - Loop (E1): an elongated track you go round once per step ("horse track
  *   ... makes me think 'lap'"), with time and a small target bar inside.
@@ -67,26 +66,6 @@ function powerBar(m, x0, x1, y, h, parts, labels = true) {
     parts.push(`<text class="g-edge" x="${f1(tight ? (bx0 + bx1) / 2 : bx0)}" y="${y - 10}" text-anchor="middle">${m.rest ? '' : tight ? `${m.band[0]}–${m.band[1]}` : m.band[0]}</text>`);
     parts.push(`<text class="g-edge" x="${f1(bx1)}" y="${y - 10}" text-anchor="middle">${tight ? '' : m.band[1]}</text>`);
   }
-}
-
-/** Bars (sketch E2). @param {object} m a glance model, with words */
-export function barsSvg(m) {
-  const p = [];
-  p.push(`<text class="g-title" x="16" y="24">${esc(m.title)}</text>`);
-  p.push(`<text class="g-time" x="16" y="108">${clock(m.leftMs)}<tspan class="g-time-k" dx="10">left</tspan></text>`);
-  p.push(`<rect class="g-ttrack" x="16" y="126" width="${W - 32}" height="30" rx="8"/>`);
-  p.push(`<rect class="g-tfill" x="16" y="126" height="30" rx="8" style="width:${f1(m.frac * (W - 32))}px"/>`);
-  for (const k of [1, 2, 3]) p.push(`<line class="g-tick" x1="${f1(16 + ((W - 32) * k) / 4)}" x2="${f1(16 + ((W - 32) * k) / 4)}" y1="148" y2="156"/>`);
-  p.push(`<line class="g-end" x1="${W - 16}" x2="${W - 16}" y1="120" y2="162"/>`);
-  p.push(`<text class="g-small" x="16" y="178">${clock(m.stepMs - m.leftMs)} done</text>`);
-  p.push(`<text class="g-end-t" x="${W - 16}" y="178" text-anchor="end">END ${clock(m.stepMs)}</text>`);
-  p.push(`<text class="g-say" data-state="${m.state}" x="16" y="224">${m.words ? esc(m.say) : ''}</text>`);
-  powerBar(m, 16, W - 16, 262, 64, p);
-  p.push(`<text class="g-pv" data-state="${m.state}" x="28" y="304">${m.value ?? '--'} ${m.unit}</text>`);
-  p.push(`<text class="g-small" x="16" y="352">${m.words ? esc(m.gap) : ''}</text>`);
-  nextCard(m, 372, p);
-  foot(m, p);
-  return svg('g-bars', m, p);
 }
 
 /** A point on the dial's arc at a share (0 = left end, 1 = right end). */

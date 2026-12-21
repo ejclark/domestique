@@ -22,3 +22,11 @@ for the next step on every view and for the picture, not text like "push 8 W har
 ## Consequences
 - Sky and Track code are removed. First-glance check on the live drawings: Bars 7/7/6, Dial 6/6/4-5, Loop 5/5/5.
 - Next: laps (Undo after a tap, auto-lap by distance, 5 mi default) and segments drawn on the loop.
+
+## Update, Dec 21: the sketch is the view (Bars first)
+Eric rated the rebuilt views "Mixed: the sketches are still better across the board". Bars is now drawn from sketch E2's
+own coordinates (src/glance-sketch.js, viewBox = the sketch canvas cropped to y 80 to 705), with live values bound in,
+in the sketch's font (Inter, added to the one Google Fonts request) and edge to edge on a phone. The sketches are kept in
+test/fixtures/sketches/, and test/acceptance/sketch-bars.test.js checks every sketch shape and number is drawn at the
+same place and size. A blind judge picked out the sketch only by a comma (active, 3 of 5 sure) and guessed on rest
+(1 of 5). Words stay off by default; Settings now has the switch. Dial and Loop follow once Eric weighs in on the words.

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="output.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="distill.css">
   <link rel="stylesheet" href="flair.css">
@@ -418,6 +418,8 @@
         </select>
       </label>
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). Lap still marks one any time, with a few seconds to undo it.</p>
+      <label><input id="glance-words" type="checkbox"> Show what to do in words on Bars, Dial and Loop</label>
+      <p class="hint">Off: the bar, needle or dot shows it and the voice says it. On: "Push above 212 W" shows too.</p>
       <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
       <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
       <div class="fit-import">

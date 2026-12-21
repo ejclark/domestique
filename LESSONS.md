@@ -63,7 +63,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
-- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch [90, 91, 92, 93]
+- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against the sketch file [90, 91, 92, 93, 94]
 ### Pictures
 - Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
@@ -312,4 +312,7 @@ Blind riders read sketch images with no time limit, so a dense all-caps poster (
 
 ## 93. The owner didn't get the sun, and the build undersold the sketch (Dec 21, comprehension + fidelity)
 The sky Focus (sun over the target band) won blind preference against the old Focus, yet Eric said the sun rising and setting felt weird and he didn't get it, and that the drawings oversold what shipped. Both misses came from the gate: riders compared it to the old screen, not asked what it meant, and the build was judged against the old view, not its sketch (which used the whole canvas and drew the controls tiny). A first-glance comprehension check (2 s, "what is this telling you?", no explanation) scored the live sky 4-5 and track 2-3 of 7, while plain bars and a dial with the target arc scored 7. Rule: a design passes only if riders say the right thing unprompted at first glance; sketches reserve the app's real chrome; a build is judged side by side against its sketch before it ships.
+
+## 94. Rebuilding the sketch in the kit lost the art, twice (Dec 21, sketch as the view)
+Bars, Dial and Loop passed the side-by-side gate and the 2 s check, yet Eric rated them "Mixed: the sketches are still better across the board". The gate compared by eye, and the rebuild had quietly changed sizes: the time went from 124 px to 88, the bars got thinner, the sketch's Inter became Space Grotesk, the track colour got darker, and a 400 x 560 drawing sat inside the page margins. Drawing the sketch's own coordinates (viewBox = the sketch canvas cropped to the band between the view bar and the controls), with live values bound in and a test that checks every sketch shape lands in place, gave a screen a blind judge mostly couldn't tell from the sketch. Rule: ship the sketch itself as the view, with values bound in, and test it against the sketch file; don't re-draw it in the kit.
 

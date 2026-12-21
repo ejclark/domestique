@@ -10,7 +10,8 @@
  */
 import { bandOf, stepName } from './plan.js';
 import { nextLine } from './instructions.js';
-import { barsSvg, dialSvg, loopSvg } from './glance-draw.js';
+import { dialSvg, loopSvg } from './glance-draw.js';
+import { barsSvg } from './glance-sketch.js';
 import { morph } from './svg-morph.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
@@ -100,7 +101,7 @@ export function instruction(state, kind, mode, band, unit) {
 /** The glance drawing for each lens of the one-screen layout (views.js). */
 export const GLANCE_DRAW = { '': barsSvg, dial: dialSvg, lap: loopSvg };
 
-const WORDS_KEY = 'ride-coach:glance-words';
+export const WORDS_KEY = 'ride-coach:glance-words';
 
 /** Whether the instruction shows as words on the glance views (default off). @param {Storage} [storage] */
 export function wordsOn(storage = globalThis.localStorage) {
