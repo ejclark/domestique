@@ -90,7 +90,25 @@ export function instruction(state, kind, mode, band, unit) {
   return kind === 'rest' ? 'Easy: resting right' : kind === 'work' ? 'Hold it' : 'Steady';
 }
 
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+
+/**
+ * The fixed top rows every glance view shares: what step, time left (every
+ * rider's first ask), what to do, and the gap or what's next.
+ * @param {ReturnType<typeof skyModel>} m @returns {string[]}
+ */
+export function headerParts(m) {
+  const parts = [];
+  parts.push(`<text class="sky-title" x="16" y="26">${esc(m.title)}</text>`);
+  // time left first (every rider's first ask), then what to do, each in a fixed place
+  parts.push(`<text class="sky-left" x="12" y="98">${clock(m.leftMs)}</text>`);
+  parts.push(`<text class="sky-left-k" x="${W - 12}" y="98" text-anchor="end">left of ${clock(m.stepMs)}</text>`);
+  parts.push(`<text class="sky-say" data-state="${m.state}" x="16" y="142">${esc(m.say)}</text>`);
+  const line2 = m.rest && m.next ? `Next: ${m.next.text}` : m.gap;
+  if (line2) parts.push(`<text class="sky-sub${m.rest ? ' sky-next-t' : ''}" x="16" y="170">${esc(line2)}</text>`);
+  return parts;
+}
 
 /** The sky as an SVG string (viewBox 400 x 520), colours from theme classes. */
 export function skySvg(m) {
@@ -100,14 +118,7 @@ export function skySvg(m) {
   const bandBot = y(m.band[0]);
   const sunY = m.value === null ? (bandTop + bandBot) / 2 : y(m.value);
   const sunX = 44 + m.frac * (W - 88);
-  const parts = [];
-  parts.push(`<text class="sky-title" x="16" y="26">${esc(m.title)}</text>`);
-  // time left first (every rider's first ask), then what to do, each in a fixed place
-  parts.push(`<text class="sky-left" x="12" y="98">${clock(m.leftMs)}</text>`);
-  parts.push(`<text class="sky-left-k" x="${W - 12}" y="98" text-anchor="end">left of ${clock(m.stepMs)}</text>`);
-  parts.push(`<text class="sky-say" data-state="${m.state}" x="16" y="142">${esc(m.say)}</text>`);
-  const line2 = m.rest && m.next ? `Next: ${m.next.text}` : m.gap;
-  if (line2) parts.push(`<text class="sky-sub${m.rest ? ' sky-next-t' : ''}" x="16" y="170">${esc(line2)}</text>`);
+  const parts = headerParts(m);
   // the target band, edges and words
   parts.push(`<rect class="sky-band" x="0" y="${bandTop.toFixed(1)}" width="${W}" height="${Math.max(2, bandBot - bandTop).toFixed(1)}"/>`);
   parts.push(`<line class="sky-edge" x1="0" x2="${W}" y1="${bandTop.toFixed(1)}" y2="${bandTop.toFixed(1)}"/>`);
@@ -140,9 +151,10 @@ export function skySvg(m) {
  * @param {object|null} m from skyModel
  */
 export function renderSky(m) {
+  document.body.dataset.sky = m ? 'on' : '';
   const el = document.getElementById('sky');
   if (!el) return;
-  document.body.dataset.sky = m ? 'on' : '';
   el.hidden = !m;
-  if (m) el.innerHTML = skySvg(m);
+  // draw only the view that shows (the track view draws the same model: track-view.js)
+  if (m && document.body.dataset.view === 'focus' && document.body.dataset.lens !== 'lap') el.innerHTML = skySvg(m);
 }

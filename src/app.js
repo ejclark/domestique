@@ -36,6 +36,7 @@ import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 import { feedGroups, renderFeed } from './data-feed.js';
 import { skyModel, renderSky } from './sky-view.js';
+import { renderTrack } from './track-view.js';
 import { zoneMs } from './zone-panel.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
@@ -157,7 +158,12 @@ const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
  */
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
-  .add('sky', (s) => renderSky(skyModel({ plan: s.plan, live: s.live, mode: s.mode, anchors: coach.anchors, lost: s.lost })))
+  // the glance views (sky, track) draw one model: what step, the number against its band, time left, what to do
+  .add('glance views', (s) => {
+    const m = skyModel({ plan: s.plan, live: s.live, mode: s.mode, anchors: coach.anchors, lost: s.lost });
+    renderSky(m);
+    renderTrack(m);
+  })
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
   .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes, lost: s.lost, fallback: lostFallback }))

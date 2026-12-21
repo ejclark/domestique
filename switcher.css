@@ -1,0 +1,8 @@
+/* View switcher that scales past four views (Eric, Dec 21: "the labeled text names was already breaking down
+   with 4 views"): the pills become a row of chips that scrolls sideways, so any number of views fits; the
+   chosen one is filled. Swiping the ride screen still steps through them (views.js). */
+.views { display: flex; grid-template-columns: none; gap: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.views::-webkit-scrollbar { display: none; }
+.views::before { display: none; }
+.views button { flex: 0 0 auto; padding: 0 12px; border-radius: 999px; scroll-snap-align: center; }
+.views button[aria-selected="true"] { background: color-mix(in srgb, var(--mark-cyan) 22%, transparent); color: var(--text); }

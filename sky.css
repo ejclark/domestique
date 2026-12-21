@@ -1,7 +1,7 @@
 /* Sky (src/sky-view.js): the Focus view as a sky in the coached unit, sketch D3 (Eric, Dec 21).
    Shown only in Focus while a plan step is live and its sensor reads; otherwise the old Focus panels stay. */
 #sky { display: none; }
-body[data-riding="true"][data-view="focus"][data-sky="on"] #sky { display: block; order: -2; margin: 0 0 8px; }
+body[data-riding="true"][data-view="focus"]:not([data-lens="lap"])[data-sky="on"] #sky { display: block; order: -2; margin: 0 0 8px; }
 body[data-riding="true"][data-view="focus"][data-sky="on"] :is(.tiles > :not(#duo), #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
 /* pivots stay (a fork must stay tappable); with the sky up, the plan card is just that */
 /* a group ride keeps its riders panel under the sky */
@@ -34,3 +34,26 @@ body[data-riding="true"][data-view="focus"][data-sky="on"] #plan:not(:has(#pivot
 .sky-other[data-m="power"] { fill: var(--power); }
 .sky-rpm { font-size: 18px; font-weight: 600; fill: var(--cadence); }
 @media (prefers-reduced-motion: no-preference) { .sky-sun circle { transition: cy 0.6s ease, cx 0.6s linear; } }
+
+/* Track (src/track-view.js, sketch B2, a pilot view): the same model as the sky, drawn as a velodrome */
+#track { display: none; }
+/* the track is Focus's layout (views.js lens "lap"), so the sky's hiding rules above apply to it too */
+body[data-riding="true"][data-view="focus"][data-lens="lap"] #track { display: block; order: -2; margin: 0 0 8px; }
+body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#sky, #trace, #story, #lab-view, .tiles, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
+.tk-svg { width: 100%; height: auto; display: block; font-family: var(--font-num, var(--font-text)); }
+.tk-edge { fill: none; stroke: var(--rule); stroke-width: 2; }
+.tk-infield { fill: var(--panel-solid); stroke: var(--rule); stroke-width: 1.5; }
+.tk-lane { fill: var(--mark-cyan); opacity: 0.28; }
+.tk-next { fill: none; stroke: var(--mark-cyan); stroke-width: 1.5; stroke-dasharray: 6 6; opacity: 0.8; }
+.tk-finish { stroke: var(--text); stroke-width: 2; opacity: 0.6; }
+.tk-done { fill: none; stroke: var(--text); stroke-width: 3; opacity: 0.55; stroke-linecap: round; }
+.tk-ahead { fill: none; stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 7; opacity: 0.7; }
+.tk-rider { fill: var(--muted); stroke: var(--bg); stroke-width: 3; }
+.tk-rider[data-state="on"] { fill: var(--mark-lime); }
+.tk-rider[data-state="under"], .tk-rider[data-state="over"] { fill: var(--warn); }
+.tk-v { font-size: 56px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; }
+.tk-v[data-state="on"] { fill: var(--mark-lime); }
+.tk-v[data-state="under"], .tk-v[data-state="over"] { fill: var(--warn); }
+.tk-k { font-size: 16px; font-weight: 700; fill: var(--mark-cyan); }
+.tk-other { font-size: 15px; fill: var(--muted); }
+.tk-none { padding: 24px 16px; color: var(--muted); }

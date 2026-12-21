@@ -6,6 +6,11 @@
  * - all (shown as "Workout"): how is this workout going, and what's left?
  * - data: every number, raw: the lanes, zone times, ride so far
  * - lab: the experiments, their switches and readouts
+ * - lap ("Track", a pilot): the velodrome, one lap per step (track-view.js)
+ *
+ * "Focus" is a setting a view has, not one view (Eric, Dec 21: "by making
+ * focus a feature, the view becomes generic"): a view whose charter says
+ * focus: true fits one screen with no scrolling; body[data-fit="one"] says so.
  *
  * Workout and Data share the scrolling layout (body[data-view="all"]); which
  * of them is showing is body[data-lens] ("workout" or "data"), and
@@ -15,7 +20,9 @@
  * ride screen (not on the dial, which drags). The choice is remembered.
  */
 
-export const VIEWS = ['focus', 'all', 'data', 'lab'];
+import { CHARTERS } from './view-charters.js';
+
+export const VIEWS = ['focus', 'lap', 'all', 'data', 'lab'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
@@ -41,13 +48,17 @@ export function setupViews(storage) {
   const main = document.querySelector('main.ride');
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
-    const layout = view === 'data' ? 'all' : view;
-    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : '';
+    // a view shares a layout and differs by lens: Data is the scrolling layout's data lens, the track is
+    // Focus's layout drawn as a velodrome (sky.css)
+    const layout = view === 'data' ? 'all' : view === 'lap' ? 'focus' : view;
+    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : view === 'lap' ? 'lap' : '';
     if (body.dataset.view === layout && (body.dataset.lens ?? '') === lens) return;
     body.dataset.view = layout;
     body.dataset.lens = lens;
+    body.dataset.fit = CHARTERS[view]?.focus ? 'one' : '';
     storage.setItem(KEY, view);
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
+    document.querySelector(`[data-view-pill="${view}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // the chosen chip stays in sight
     if (main) main.scrollTop = 0; // each view opens at its top
     main?.classList.remove('view-enter');
     void main?.offsetWidth; // restart the entrance animation
@@ -68,7 +79,7 @@ export function setupViews(storage) {
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
-    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(body.dataset.lens === 'data' ? 'data' : body.dataset.view, dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(({ data: 'data', lap: 'lap' })[body.dataset.lens] ?? body.dataset.view, dx < 0 ? 1 : -1));
   });
   set(storage.getItem(KEY) ?? 'focus');
   return set;

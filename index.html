@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="view-charters.css">
   <link rel="stylesheet" href="entry.css">
   <link rel="stylesheet" href="sky.css">
+  <link rel="stylesheet" href="switcher.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -93,7 +94,8 @@
   <div class="ridebar ride-only">
     <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Sim</span></span>
     <nav class="views" aria-label="Ride view">
-      <button data-view-pill="focus" role="tab">Focus</button>
+      <button data-view-pill="focus" role="tab">Sky</button>
+      <button data-view-pill="lap" role="tab">Track</button>
       <button data-view-pill="all" role="tab">Workout</button>
       <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
@@ -188,6 +190,8 @@
   <main class="ride">
     <!-- Focus as a sky (sky-view.js, sketch D3): your number is a sun over the target band; time left and what to do stay fixed -->
     <section id="sky" class="sky" aria-live="off" aria-label="Focus: your number against the target" hidden></section>
+    <!-- Track (track-view.js, sketch B2, a pilot view): one lap per step, your height on the banking is your number -->
+    <section id="track" class="tk-view" aria-live="off" aria-label="Track: one lap per step, the target lane on the banking"></section>
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
