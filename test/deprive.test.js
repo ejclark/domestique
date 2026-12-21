@@ -15,7 +15,7 @@ test('every signal has a value at every moment', () => {
 
 test('power alone shows no other signal', () => {
   const t = show('interval');
-  assert.match(t, /POWER: 204 W/);
+  assert.match(t, /POWER \(3 S AVERAGE\): 204 W/);
   assert.doesNotMatch(t, /212-240|1:30|bpm/);
 });
 
@@ -46,4 +46,21 @@ test('tally ranks by Borda score and counts the glance cut', () => {
   assert.equal(t.ladders, 2);
   assert.deepEqual(t.overall.map((e) => [e.id, e.score, e.glance]), [['time_left', 4, 2], ['next_step', 4, 1], ['hr', 1, 0]]);
   assert.equal(t.moments.rest[0].id, 'time_left');
+});
+
+test('any metric can be the anchor, in either workout', () => {
+  const t = show('late', [], { workout: 'endurance', anchor: 'hr' });
+  assert.match(t, /HEART RATE: 143 bpm/);
+  assert.doesNotMatch(t, /W\b/);
+  assert.doesNotMatch(catalog({ workout: 'endurance', anchor: 'hr' }), /^hr:/m);
+  assert.match(catalog({ workout: 'endurance', anchor: 'hr' }), /^power:/m);
+});
+
+test('tally compares anchors by add-backs to a glance and fit', () => {
+  const t = tally([{ rider: 'a', moments: {
+    'endurance/hr/early': { ladder: ['hr_target', 'time_left'], glance: 1, fit: 6 },
+    'endurance/power/early': { ladder: ['hr', 'hr_target', 'time_left'], glance: 3, fit: 3 },
+  } }]);
+  assert.deepEqual(t.anchors['endurance/hr'], { ladders: 1, toGlance: 1, fit: 6 });
+  assert.equal(t.anchors['endurance/power'].toGlance, 3);
 });

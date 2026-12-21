@@ -31,3 +31,13 @@ then a held-out round with new questions and new personas the designers never sa
   (number riders) or **instruction in words** (feel riders); rest glance = **time left + what's next**; last 30 s = **time left** alone.
   One tap away: intervals left, heart rate with its meaning, average power this step. Never wanted: speed, W/kg, the coach's line as text;
   the zone line repeats the target. Cadence barely asked. The pro rejects word signals that repeat a number; feel riders need them.
+
+## Anchor test (Eric, Dec 21: "start with a different metric ... zone 2 rides care mostly about heart rate")
+Same ladder, but the screen starts from one anchor (`--anchor power|hr|cadence|time`) and the workout varies
+(`--workout vo2|endurance`). Answer keys are `<workout>/<anchor>/<moment>` with `fit` 1-7; `tally` adds an Anchors table.
+Round 1 (6 riders x 14 ladders, `/mnt/project-files/domestique/deprive-r1/AA.json, AB.json`):
+- **VO2 intervals: power is the anchor** (5 of 6 riders' one number); time is the best non-power anchor (fit 5.3, 7 in rests).
+  Heart rate lags a 3-minute rep (fit 3.3).
+- **Endurance (Z2): heart rate is the anchor** (fit 5.5; 5 of 6 riders' one number), added back with its guide and the drift.
+  Power looked fine at minute 48 while heart rate had drifted 9% past the guide: a power-first screen hid the problem.
+- **Cadence is never the big number** (fit 1.2-1.6). The coached metric should follow the workout type.

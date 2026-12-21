@@ -7,10 +7,14 @@
  * screen (what earns the glance, what goes a tap away). Method:
  * docs/deprivation-test.md.
  *
- *   node tools/ux-eval/deprive.mjs catalog                       # signal menu, no values
- *   node tools/ux-eval/deprive.mjs show <moment> [id,id,...]     # the screen as text
+ *   node tools/ux-eval/deprive.mjs catalog [--workout vo2|endurance] [--anchor power|hr|cadence|time]
+ *   node tools/ux-eval/deprive.mjs show <moment> [id,id,...] [--workout ..] [--anchor ..]   # the screen as text
+ *
+ * Eric, Dec 21: start from other metrics too, and let the workout type vary
+ * ("zone 2 rides care mostly about heart rate, not as much about power").
  *   node tools/ux-eval/deprive.mjs tally <answers.json ...>      # ranked hierarchy (--json)
  *
+ * Moment keys may be "<workout>/<anchor>/<moment>" (with "fit": 1-7 for the anchor) to compare anchors.
  * Answers file: {"riders":[...]} of, or one, {"rider":"..","moments":{"<moment>":{"free":["..."],
  *   "ladder":["id"|"wish:text", ...], "glance":<count of ladder items that make the glance screen>}}}
  */
@@ -18,9 +22,9 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /** Rider's own knowledge before the ride: given, never a signal. */
-export const BASE = 'Your FTP is 200 W. Power zones (% of FTP): Z1 under 55%, Z2 55-75%, Z3 76-90%, Z4 91-105%, Z5 106-120%, Z6 121-150%, Z7 over 150%. Workout: 5 x 3 min hard (212-240 W) with 3 min easy rests (under 110 W).';
+export const BASE_VO2 = 'Your FTP is 200 W. Power zones (% of FTP): Z1 under 55%, Z2 55-75%, Z3 76-90%, Z4 91-105%, Z5 106-120%, Z6 121-150%, Z7 over 150%. Workout: 5 x 3 min hard (212-240 W) with 3 min easy rests (under 110 W).';
 
-/** Ride moments: the live power and what each moment is going through. */
+/** VO2 interval ride moments. */
 export const MOMENTS = {
   interval: { label: 'Mid-interval, a bit short', power: '204 W (3 s average)' },
   rest: { label: 'Mid-rest', power: '96 W (3 s average)' },
@@ -30,6 +34,7 @@ export const MOMENTS = {
 
 /** Signals Domestique can show; each value per moment. */
 export const SIGNALS = {
+  power: { label: 'Power (3 s average)', v: { interval: '204 W', rest: '96 W', last30: '226 W', fading: '207 W' } },
   target: { label: 'Power target for this step', v: { interval: '212-240 W', rest: 'under 110 W', last30: '212-240 W', fading: '212-240 W' } },
   time_left: { label: 'Time left in this step', v: { interval: '1:30 of 3:00', rest: '1:30 of 3:00', last30: '0:30 of 3:00', fading: '1:05 of 3:00' } },
   next_step: { label: 'What comes next', v: { interval: 'Rest, 3 min under 110 W', rest: 'Interval 2 of 5, 3 min at 212-240 W', last30: 'Rest, 3 min under 110 W', fading: 'Rest, 3 min under 110 W, then the last interval' } },
@@ -51,16 +56,66 @@ export const SIGNALS = {
   voice_line: { label: 'What the coach last said', v: { interval: '"A little more. Ten to fifteen watts."', rest: '"Easy now. Ninety seconds."', last30: '"Thirty seconds. Hold it."', fading: '"You\'re fading. Five watts, you\'ve got this."' } },
 };
 
+
+/** Base knowledge for the endurance ride. */
+export const BASE_END = 'Your FTP is 200 W and your max heart rate about 190. Workout: 60 min endurance, steady zone 2 (110-150 W, heart rate guide 120-140 bpm), after a 10 min warm-up.';
+
+/** Endurance (Z2) ride moments. */
+export const MOMENTS_END = {
+  early: { label: 'Minute 15 of 60, settled in' },
+  late: { label: 'Minute 48 of 60, heart rate drifting up' },
+  surge: { label: 'Minute 30, a song came on and you pushed' },
+};
+
+/** Endurance signals; power is one of them, not the anchor. */
+export const SIGNALS_END = {
+  power: { label: 'Power (3 s average)', v: { early: '134 W', late: '133 W', surge: '178 W' } },
+  hr: { label: 'Heart rate', v: { early: '127 bpm', late: '143 bpm', surge: '139 bpm, rising' } },
+  cadence: { label: 'Cadence', v: { early: '88 rpm', late: '83 rpm', surge: '95 rpm' } },
+  time_left: { label: 'Time left in this block', v: { early: '45:00 of 60:00', late: '12:00 of 60:00', surge: '30:00 of 60:00' } },
+  target: { label: 'Power target', v: { early: '110-150 W', late: '110-150 W', surge: '110-150 W' } },
+  hr_target: { label: 'Heart rate guide', v: { early: '120-140 bpm', late: '120-140 bpm (you are 3 over)', surge: '120-140 bpm' } },
+  instruction: { label: 'What to do, in words', v: { early: 'Hold this', late: 'Ease 10-15 W to bring heart rate back under 140', surge: 'Back off about 30 W' } },
+  effort_word: { label: 'How this should feel', v: { early: 'Easy, you could chat', late: 'Easy, you could chat', surge: 'Easy, you could chat' } },
+  drift: { label: 'Heart rate drift at the same power', v: { early: '+1% (normal)', late: '+9% since minute 15 (tiring or hot)', surge: '+3%' } },
+  zone: { label: 'Zone now (power and heart rate)', v: { early: 'Power Z2, HR Z2', late: 'Power Z2, HR Z3', surge: 'Power Z3, HR Z2' } },
+  time_in_zone: { label: 'Time in zone 2 so far', v: { early: '14:10 of 15:00', late: '44:30 of 48:00', surge: '27:40 of 30:00' } },
+  avg_power: { label: 'Average power this block', v: { early: '132 W', late: '134 W', surge: '136 W' } },
+  workout_left: { label: 'Whole workout: time done and left', v: { early: '25:00 done, 45:00 left', late: '58:00 done, 22:00 left', surge: '40:00 done, 40:00 left' } },
+  ride_clock: { label: 'Ride clock', v: { early: '25:00', late: '58:00', surge: '40:00' } },
+  speed: { label: 'Speed (estimated)', v: { early: '18.2 mph', late: '18.1 mph', surge: '20.6 mph' } },
+  fuel: { label: 'Since last drink or food', v: { early: '12 min', late: '31 min', surge: '20 min' } },
+  voice_line: { label: 'What the coach last said', v: { early: '"Nice and steady."', late: '"Heart rate is creeping. Ease a touch."', surge: '"That\'s a tempo push. Back to easy."' } },
+};
+
+/** Every scenario: base knowledge, moments, signals. */
+export const SCENARIOS = {
+  vo2: { base: BASE_VO2, moments: MOMENTS, signals: SIGNALS },
+  endurance: { base: BASE_END, moments: MOMENTS_END, signals: SIGNALS_END },
+};
+
+/** The one signal a rider starts with, by anchor name. */
+export const ANCHORS = { power: 'power', hr: 'hr', cadence: 'cadence', time: 'time_left' };
+
+/** Back-compat name: the VO2 base. */
+export const BASE = BASE_VO2;
+
 /** The signal menu, labels only (values would bias the pick). */
-export function catalog() {
-  return Object.entries(SIGNALS).map(([id, s]) => `${id}: ${s.label}`).join('\n');
+export function catalog({ workout = 'vo2', anchor = 'power' } = {}) {
+  const sc = SCENARIOS[workout];
+  return Object.entries(sc.signals).filter(([id]) => id !== ANCHORS[anchor]).map(([id, s]) => `${id}: ${s.label}`).join('\n');
 }
 
 /** The screen at a moment with the given signals added to power. */
-export function show(moment, ids = []) {
-  const m = MOMENTS[moment];
-  if (!m) throw new Error(`unknown moment ${moment}; one of ${Object.keys(MOMENTS).join(', ')}`);
-  const lines = [`MOMENT: ${m.label}`, `POWER: ${m.power}`];
+export function show(moment, ids = [], { workout = 'vo2', anchor = 'power' } = {}) {
+  const sc = SCENARIOS[workout];
+  if (!sc) throw new Error(`unknown workout ${workout}; one of ${Object.keys(SCENARIOS).join(', ')}`);
+  const m = sc.moments[moment];
+  if (!m) throw new Error(`unknown moment ${moment}; one of ${Object.keys(sc.moments).join(', ')}`);
+  const a = sc.signals[ANCHORS[anchor]];
+  if (!a) throw new Error(`unknown anchor ${anchor}; one of ${Object.keys(ANCHORS).join(', ')}`);
+  const SIGNALS = sc.signals;
+  const lines = [`MOMENT: ${m.label}`, `${a.label.toUpperCase()}: ${a.v[moment]}`];
   for (const id of ids) {
     if (id.startsWith('wish:')) lines.push(`${id.slice(5)}: (not available yet, logged as a wish)`);
     else if (SIGNALS[id]) lines.push(`${SIGNALS[id].label}: ${SIGNALS[id].v[moment]}`);
@@ -82,11 +137,18 @@ export function tally(answers) {
     e.score += score; e.asked += 1; if (inGlance) e.glance += 1;
   };
   let ladders = 0;
+  const anchors = {};
   const flat = answers.flatMap((a) => (Array.isArray(a.riders) ? a.riders : [a]));
   for (const a of flat) {
     for (const [moment, r] of Object.entries(a.moments ?? {})) {
       const lad = r.ladder ?? [];
       ladders += 1;
+      const pre = moment.includes('/') ? moment.split('/').slice(0, 2).join('/') : null;
+      if (pre) {
+        const e = (anchors[pre] ??= { n: 0, glance: 0, fit: 0, fitN: 0 });
+        e.n += 1; e.glance += r.glance ?? lad.length;
+        if (Number.isFinite(r.fit)) { e.fit += r.fit; e.fitN += 1; }
+      }
       lad.forEach((id, i) => {
         const inG = i < (r.glance ?? 0);
         add((per[moment] ??= {}), id, lad.length - i, inG);
@@ -99,13 +161,19 @@ export function tally(answers) {
     ladders,
     overall: rank(all),
     moments: Object.fromEntries(Object.entries(per).map(([m, bag]) => [m, rank(bag)])),
+    // per "workout/anchor": add-backs needed to reach a glance (fewer = the anchor carries more) and fit 1-7
+    anchors: Object.fromEntries(Object.entries(anchors).map(([k, e]) => [k, {
+      ladders: e.n, toGlance: +(e.glance / e.n).toFixed(2), fit: e.fitN ? +(e.fit / e.fitN).toFixed(2) : null,
+    }])),
   };
 }
 
 function main(argv) {
   const [cmd, ...rest] = argv;
-  if (cmd === 'catalog') return console.log(catalog());
-  if (cmd === 'show') return console.log(show(rest[0], (rest[1] ?? '').split(',').filter(Boolean)));
+  const flag = (n, d) => { const i = rest.indexOf(`--${n}`); return i >= 0 ? rest.splice(i, 2)[1] : d; };
+  const opts = { workout: flag('workout', 'vo2'), anchor: flag('anchor', 'power') };
+  if (cmd === 'catalog') return console.log(catalog(opts));
+  if (cmd === 'show') return console.log(show(rest[0], (rest[1] ?? '').split(',').filter(Boolean), opts));
   if (cmd === 'tally') {
     const json = rest.includes('--json');
     const files = rest.filter((f) => f !== '--json');
@@ -114,6 +182,8 @@ function main(argv) {
     const fmt = (e) => `${e.id} (score ${e.score}, glance ${e.glance}/${e.asked})`;
     console.log(`${t.ladders} ladders\nOverall:\n${t.overall.map((e, i) => `${i + 1}. ${fmt(e)}`).join('\n')}`);
     for (const [m, r] of Object.entries(t.moments)) console.log(`\n${m}: ${r.slice(0, 8).map(fmt).join(' > ')}`);
+    const an = Object.entries(t.anchors);
+    if (an.length) console.log(`\nAnchors (add-backs to a glance, fit 1-7):\n${an.map(([k, e]) => `${k}: ${e.toGlance} to glance, fit ${e.fit ?? '-'} (${e.ladders})`).join('\n')}`);
     return;
   }
   console.log('usage: deprive.mjs catalog | show <moment> [ids] | tally <files> [--json]');
