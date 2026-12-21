@@ -1,0 +1,383 @@
+{
+  "before": "83f8dba1029f73a818e0f5a4b5d8cbd19a91b3c3",
+  "after": "ceb4e13e06e85541c8d10a5fa9799b15dca0ef6d",
+  "paths": 8,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/adr/0033-sky-focus-view.md",
+      "metrics/findings.jsonl",
+      "test/acceptance/sky.test.js"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 53389,
+    "total": 53507
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 1891734,
+      "strong": 245636,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": true,
+      "changed": 2001726,
+      "strong": 252061,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 1916767,
+      "strong": 269975,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": true,
+      "changed": 2029882,
+      "strong": 300367,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": true,
+      "changed": 1801907,
+      "strong": 248734,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": true,
+      "changed": 1895117,
+      "strong": 249269,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 1803740,
+      "strong": 248063,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": true,
+      "changed": 1897132,
+      "strong": 248304,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": true,
+      "changed": 1802853,
+      "strong": 248255,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": true,
+      "changed": 1896670,
+      "strong": 248557,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 398,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": true,
+      "changed": 1850581,
+      "strong": 271136,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": true,
+      "changed": 1961986,
+      "strong": 274643,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": true,
+      "changed": 1892951,
+      "strong": 296412,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": true,
+      "changed": 2002927,
+      "strong": 323447,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 238,
+        "x1": 1049,
+        "y1": 2375
+      }
+    }
+  ],
+  "kept": [
+    "focus-day:changed",
+    "focus-night:changed",
+    "rest-day:changed",
+    "rest-night:changed",
+    "demo-warmup-day:changed",
+    "demo-warmup-night:changed",
+    "demo-effort-day:changed",
+    "demo-effort-night:changed",
+    "demo-end-day:changed",
+    "demo-end-night:changed",
+    "group-day:changed",
+    "group-night:changed",
+    "focus-hr-day:changed",
+    "focus-hr-night:changed"
+  ]
+}
