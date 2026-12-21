@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3253ca7",
+    "at": "2026-12-21T07:14:40.822Z",
+    "run": "50749393334",
+    "note": "Fail the deploy when a view drifts from its sketch; Queue hold-the-band and the ghost game behind Bars fidelity; Draw the sketch in the app's web fonts in the fidelity gate. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, group, focus-hr."
+  },
+  {
     "sha": "269f3ca",
     "at": "2026-12-21T04:54:31.385Z",
     "run": "50731120250",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T18:19:53.732Z",
     "run": "50662176145",
     "note": "Say Ready with heart rate only above a strap-only rider's sensors (F-71). Look at screens: start-strap."
-  },
-  {
-    "sha": "f504a15",
-    "at": "2026-12-20T18:06:44.494Z",
-    "run": "50660776271",
-    "note": "Draw the start screen's text as the page draws it after first visit; Put Start with heart rate only on top for a strap-only rider (F-61); Log the review lenses walked for F-61. Look at screens: start-strap."
   }
 ]
