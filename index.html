@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="view-charters.css">
   <link rel="stylesheet" href="entry.css">
+  <link rel="stylesheet" href="sky.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -185,6 +186,8 @@
   </section>
 
   <main class="ride">
+    <!-- Focus as a sky (sky-view.js, sketch D3): your number is a sun over the target band; time left and what to do stay fixed -->
+    <section id="sky" class="sky" aria-live="off" aria-label="Focus: your number against the target" hidden></section>
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>

@@ -1,0 +1,34 @@
+/* Sky (src/sky-view.js): the Focus view as a sky in the coached unit, sketch D3 (Eric, Dec 21).
+   Shown only in Focus while a plan step is live and its sensor reads; otherwise the old Focus panels stay. */
+#sky { display: none; }
+body[data-riding="true"][data-view="focus"][data-sky="on"] #sky { display: block; order: -2; margin: 0 0 8px; }
+body[data-riding="true"][data-view="focus"][data-sky="on"] :is(.tiles, #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
+/* pivots stay (a fork must stay tappable); with the sky up, the plan card is just that */
+body[data-riding="true"][data-view="focus"][data-sky="on"] #plan { order: -1; padding: 6px 12px; min-height: 0; }
+/* ...and only while a fork is up (old Focus never showed the watch line either) */
+body[data-riding="true"][data-view="focus"][data-sky="on"] #plan:not(:has(#pivot:not([hidden]))) { display: none !important; }
+.sky-svg { width: 100%; height: auto; display: block; font-family: var(--font-num, var(--font-text)); }
+.sky-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); font-weight: 600; }
+.sky-say { font-size: 27px; font-weight: 800; fill: var(--text); }
+.sky-say[data-state="on"] { fill: var(--mark-lime); }
+.sky-say[data-state="under"], .sky-say[data-state="over"] { fill: var(--warn); }
+.sky-sub { font-size: 17px; font-weight: 600; fill: var(--text); }
+.sky-left { font-size: 84px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.sky-left-k { font-size: 15px; fill: var(--muted); letter-spacing: 0.06em; }
+.sky-band { fill: var(--mark-cyan); opacity: 0.16; }
+.sky-edge { stroke: var(--mark-cyan); stroke-width: 1.5; }
+.sky-band-t { font-size: 20px; font-weight: 700; fill: var(--mark-cyan); }
+.sky-next { stroke: var(--mark-cyan); stroke-width: 1.5; stroke-dasharray: 6 6; opacity: 0.8; }
+.sky-next-t { font-size: 15px; font-weight: 600; fill: var(--mark-cyan); }
+.sky-track { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.sky-end { stroke: var(--muted); stroke-width: 2; }
+.sky-sun circle { fill: var(--muted); }
+.sky-sun[data-state="on"] circle { fill: var(--mark-lime); }
+.sky-sun[data-state="under"] circle, .sky-sun[data-state="over"] circle { fill: var(--warn); }
+.sky-v { font-size: 30px; font-weight: 800; fill: var(--on-bright); font-variant-numeric: tabular-nums; }
+.sky-u { font-size: 12px; font-weight: 700; fill: var(--on-bright); }
+:root[data-theme="day"] .sky-sun[data-state="on"] :is(.sky-v, .sky-u) { fill: #ffffff; }
+.sky-other { font-size: 22px; font-weight: 700; fill: var(--hr); }
+.sky-other[data-m="power"] { fill: var(--power); }
+.sky-rpm { font-size: 18px; font-weight: 600; fill: var(--cadence); }
+@media (prefers-reduced-motion: no-preference) { .sky-sun circle { transition: cy 0.6s ease, cx 0.6s linear; } }

@@ -63,7 +63,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
-- Stuck designs: sketch freeform art first, judge blind plus held-out; rank what a screen shows by power-only deprivation ladders [90, 91]
+- Stuck designs: sketch freeform art first, judge blind plus held-out; rank what a screen shows by power-only deprivation ladders; judge glanceability blurred, first 3 fixations only [90, 91, 92]
 ### Pictures
 - Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
@@ -306,4 +306,7 @@ Focus variants had thrashed for days inside the component kit. Twelve freeform S
 
 ## 91. Riders ranked what Focus needs only when given less (Dec 21, deprivation)
 Asked what a screen should show, riders praise whatever is there. Shown only power and asked to add signals one at a time (tools/ux-eval/deprive.mjs), 6 riders at 4 moments agreed: glance = time left + target (or the instruction in words for feel riders), rest = time left + what's next, last 30 s = time left alone; speed, W/kg and the coach's line as text were never wanted, cadence barely. Rule: rank a screen's signals by power-only deprivation ladders before laying it out.
+
+## 92. Riders with no clock rewarded big type the owner found slow (Dec 21, glance test)
+Blind riders read sketch images with no time limit, so a dense all-caps poster (D2) won ease 6.4, while Eric said it read like a magazine cover and was hard to pull information from quickly. Re-scored blurred (as if glanced at from the bars) and answering only from the first three fixations, riders preferred D3 (want 5-6 vs 4-5), matching Eric. Rule: judge glanceability from a blurred render with a first-three-fixations limit, and weigh the owner's taste as the primary user.
 
