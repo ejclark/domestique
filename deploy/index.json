@@ -1,5 +1,11 @@
 [
   {
+    "sha": "83f8dba",
+    "at": "2026-12-21T03:00:49.551Z",
+    "run": "50718043440",
+    "note": "Add the deprivation test and sketch-first method; Let the deprivation test start from any metric and workout. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "6114c29",
     "at": "2026-12-20T19:25:21.256Z",
     "run": "50669321606",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T08:04:40.939Z",
     "run": "50599659035",
     "note": "Count panel riders honestly and ratchet budgets on separate data. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "d02ad1f",
-    "at": "2026-12-20T08:01:54.597Z",
-    "run": "50599415143",
-    "note": "Close out P-333: themed Rules index reviewed, one spark. Nothing to rate: docs/test/tooling only."
   }
 ]

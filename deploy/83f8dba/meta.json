@@ -1,0 +1,26 @@
+{
+  "before": "6114c295c2ebab9215b20adf84edf3130d52e1f8",
+  "after": "83f8dba1029f73a818e0f5a4b5d8cbd19a91b3c3",
+  "paths": 6,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "LESSONS.md",
+      "docs/adr/0032-sketch-first-and-deprivation-tests.md",
+      "docs/deprivation-test.md",
+      "metrics/findings.jsonl",
+      "test/deprive.test.js",
+      "tools/ux-eval/deprive.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 8
+  },
+  "skipped": [],
+  "kept": []
+}
