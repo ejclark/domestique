@@ -29,6 +29,6 @@ test('a PNG written and read back is the same picture', () => {
 
 test('every live view matches its sketch at the sketch moment', { skip: findChrome() ? false : 'no Chrome on this machine' }, async () => {
   const r = await fidelity();
-  for (const x of r.results) assert.ok(x.pass, `${x.sketch}: ssim ${x.ssim} (gate ${GATE.ssim}), ${x.diff * 100}% off (gate ${GATE.diff * 100}%), most off at sketch y ${x.worstRows.map((w) => w.y).join(', ')}`);
+  for (const x of r.results) assert.ok(x.pass, `${x.sketch}: ssim ${x.ssim} (gate ${GATE.ssim}), ${x.diff * 100}% off (gate ${GATE.diff * 100}%), most off at sketch y ${x.worstRows.map((w) => w.y).join(', ')}${x.screen ? `; on the phone ssim ${x.screen.ssim} (gate ${GATE.screen}), top ${x.screen.place.top}, ${x.screen.place.width} x ${x.screen.place.height}, most off at y ${x.screen.worstRows.map((w) => w.y).join(', ')}` : ''}`);
   assert.ok(r.results.length >= 2);
 });

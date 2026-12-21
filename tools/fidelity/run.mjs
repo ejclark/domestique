@@ -107,6 +107,8 @@ async function screen(cdp, base, s, out) {
     const m = ${JSON.stringify(MOMENTS[s])};
     const el = document.getElementById('glance');
     el.innerHTML = mod['${v.draw}']({ ...m, words: true });
+    // the drawing's text in its own font before the picture (fonts load when first used, and swap in late)
+    if (document.fonts) { await Promise.all(['400', '600', '700', '800'].map((w) => document.fonts.load(w + ' 20px Inter').catch(() => null))); await document.fonts.ready; }
     const r = el.querySelector('svg').getBoundingClientRect();
     const c = document.querySelector('.controls').getBoundingClientRect();
     return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top };
