@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="view-charters.css">
   <link rel="stylesheet" href="entry.css">
-  <link rel="stylesheet" href="sky.css">
+  <link rel="stylesheet" href="glance.css">
   <link rel="stylesheet" href="switcher.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
@@ -97,8 +97,9 @@
          (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button data-view-pill="focus" role="tab">Sky</button>
-      <button data-view-pill="lap" role="tab">Track</button>
+      <button data-view-pill="focus" role="tab">Bars</button>
+      <button data-view-pill="dial" role="tab">Dial</button>
+      <button data-view-pill="lap" role="tab">Loop</button>
       <button data-view-pill="all" role="tab">Workout</button>
       <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
@@ -192,10 +193,8 @@
   </section>
 
   <main class="ride">
-    <!-- Focus as a sky (sky-view.js, sketch D3): your number is a sun over the target band; time left and what to do stay fixed -->
-    <section id="sky" class="sky" aria-live="off" aria-label="Focus: your number against the target" hidden></section>
-    <!-- Track (track-view.js, sketch B2, a pilot view): one lap per step, your height on the banking is your number -->
-    <section id="track" class="tk-view" aria-live="off" aria-label="Track: one lap per step, the target lane on the banking"></section>
+    <!-- Glance views (glance.js, glance-draw.js): Bars, Dial, Loop, one model, one screen; drawn from sketches E2, F3, E1 -->
+    <section id="glance" class="glance" aria-live="off" aria-label="Your number against the target, time left and what's next" hidden></section>
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>

@@ -303,8 +303,10 @@ const JOBS = {
     const pill = (v) => t.evaluate(`(() => { document.querySelector('[data-view-pill="${v}"]')?.click(); scrollTo({ top: 0, behavior: 'instant' }); return window.__px.advance(2500, 100); })()`);
     await pill('lap');
     const track = await t.shot();
+    await pill('dial');
+    const dial = await t.shot();
     await pill('all');
-    const out = { workout: await t.shot(), track };
+    const out = { workout: await t.shot(), track, dial };
     await pill('lab');
     out.lab = await t.shot();
     await t.evaluate(`(() => { document.querySelector('input[data-lab="partner"]')?.click(); return window.__px.advance(3000, 100); })()`);
@@ -355,7 +357,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views' };
+export const JOB_OF = { start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride

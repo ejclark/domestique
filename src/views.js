@@ -6,7 +6,7 @@
  * - all (shown as "Workout"): how is this workout going, and what's left?
  * - data: every number, raw: the lanes, zone times, ride so far
  * - lab: the experiments, their switches and readouts
- * - lap ("Track", a pilot): the velodrome, one lap per step (track-view.js)
+ * - focus ("Bars"), dial, lap ("Loop"): one-screen glance views drawn from one model (glance.js)
  *
  * "Focus" is a setting a view has, not one view (Eric, Dec 21: "by making
  * focus a feature, the view becomes generic"): a view whose charter says
@@ -22,7 +22,7 @@
 
 import { CHARTERS } from './view-charters.js';
 
-export const VIEWS = ['focus', 'lap', 'all', 'data', 'lab'];
+export const VIEWS = ['focus', 'dial', 'lap', 'all', 'data', 'lab'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
@@ -47,13 +47,13 @@ export function setupViews(storage) {
   const pills = document.querySelectorAll('[data-view-pill]');
   const main = document.querySelector('main.ride');
   /** The view showing now (Data and Track are lenses of a shared layout). */
-  const current = () => ({ data: 'data', lap: 'lap' })[body.dataset.lens] ?? body.dataset.view;
+  const current = () => ({ data: 'data', lap: 'lap', dial: 'dial' })[body.dataset.lens] ?? body.dataset.view;
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
-    // a view shares a layout and differs by lens: Data is the scrolling layout's data lens, the track is
-    // Focus's layout drawn as a velodrome (sky.css)
-    const layout = view === 'data' ? 'all' : view === 'lap' ? 'focus' : view;
-    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : view === 'lap' ? 'lap' : '';
+    // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; Dial and Loop are
+    // the one-screen layout's other glance drawings (glance.css)
+    const layout = view === 'data' ? 'all' : view === 'lap' || view === 'dial' ? 'focus' : view;
+    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : view === 'lap' || view === 'dial' ? view : '';
     if (body.dataset.view === layout && (body.dataset.lens ?? '') === lens) return;
     body.dataset.view = layout;
     body.dataset.lens = lens;

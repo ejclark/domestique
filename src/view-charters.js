@@ -11,22 +11,31 @@
  */
 export const CHARTERS = {
   focus: {
-    pill: 'Sky',
+    pill: 'Bars',
     focus: true, // fits one screen (Eric, Dec 21: focus is a setting of a view)
     question: 'What do I do with my legs this second?',
     moment: 'mid-effort, sweaty, glancing for a second or two',
     act: 'hold, push or ease to the number the step asks for',
-    shows: ['step card with time left', 'the coached number against its target', 'the other readings small', 'effort control', 'Lap, Pause, Stop'],
+    shows: ['time left as a bar filling to the step\u2019s end', 'the coached number as a bar against the cyan target box', 'what\u2019s next and when', 'the other readings small', 'effort control', 'Lap, Pause, Stop'],
     leaves: ['ride totals', 'charts of the past', 'experiment switches'],
   },
-  lap: {
-    pill: 'Track',
+  dial: {
+    pill: 'Dial',
     focus: true,
-    pilot: true, // a trial view (Eric, Dec 21: views let us "pilot/experiment on new views")
-    question: 'Where am I on this lap, and am I in my lane?',
+    question: 'Is my needle in the target, and how long is left?',
+    moment: 'mid-effort, glancing',
+    act: 'bring the needle into the cyan stretch',
+    shows: ['time left with a thin bar', 'a needle on an arc, the target as a cyan stretch', 'what\u2019s next and when'],
+    leaves: ['ride totals', 'zone names', 'speed and W/kg'],
+  },
+  lap: {
+    pill: 'Loop',
+    focus: true,
+    pilot: true, // a trial view: laps today, segments later (Eric, Dec 21: same tracing, different shape)
+    question: 'How far round this lap am I, and am I on target?',
     moment: 'mid-effort, glancing, on a step with a clear end',
-    act: 'ride up or down the banking into the target lane until the lap ends',
-    shows: ['one lap per step, the rider going round as time passes', 'height on the banking = the coached number, the target lane cyan', 'time left and what to do, as in the sky'],
+    act: 'keep the bar in the target box until the lap ends',
+    shows: ['an elongated loop you go round once per step, finish at the top', 'time left and a small target bar inside', 'what\u2019s next and when'],
     leaves: ['ride totals', 'zone names', 'speed and W/kg'],
   },
   rest: {
