@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bde0002",
+    "at": "2026-12-21T03:24:16.172Z",
+    "run": "50720788945",
+    "note": "Add a Track view and make views generic, with focus as a setting. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr, track."
+  },
+  {
     "sha": "d7d6b15",
     "at": "2026-12-21T03:16:06.838Z",
     "run": "50719814508",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T12:16:17.868Z",
     "run": "50623812345",
     "note": "Make Demo one button: pick a workout, Watch it ride. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "85232d1",
-    "at": "2026-12-20T08:08:22.304Z",
-    "run": "50600027615",
-    "note": "ADR 0030: group the LESSONS Rules index by theme. Nothing to rate: docs/test/tooling only."
   }
 ]
