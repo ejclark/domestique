@@ -46,6 +46,8 @@ export function setupViews(storage) {
   const body = document.body;
   const pills = document.querySelectorAll('[data-view-pill]');
   const main = document.querySelector('main.ride');
+  /** The view showing now (Data and Track are lenses of a shared layout). */
+  const current = () => ({ data: 'data', lap: 'lap' })[body.dataset.lens] ?? body.dataset.view;
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
     // a view shares a layout and differs by lens: Data is the scrolling layout's data lens, the track is
@@ -58,7 +60,11 @@ export function setupViews(storage) {
     body.dataset.fit = CHARTERS[view]?.focus ? 'one' : '';
     storage.setItem(KEY, view);
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
-    document.querySelector(`[data-view-pill="${view}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // the chosen chip stays in sight
+    steps.forEach((b) => {
+      const to = neighbor(view, Number(b.dataset.viewStep));
+      b.disabled = to === view; // the ends stop, as swipes do
+      b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
+    });
     if (main) main.scrollTop = 0; // each view opens at its top
     main?.classList.remove('view-enter');
     void main?.offsetWidth; // restart the entrance animation
@@ -66,6 +72,9 @@ export function setupViews(storage) {
     globalThis.dispatchEvent?.(new Event('ride-view')); // views that draw on demand draw now, not a second later
   };
   pills.forEach((p) => p.addEventListener('click', () => set(p.dataset.viewPill)));
+  // the arrows beside the name step one view, as a swipe does, and say where they go
+  const steps = document.querySelectorAll('[data-view-step]');
+  steps.forEach((b) => b.addEventListener('click', () => set(neighbor(current(), Number(b.dataset.viewStep)))));
   // Data's live row goes back to Focus, where the step's controls are
   document.getElementById('story')?.addEventListener('click', (e) => {
     if (e.target.closest?.('[data-state="now"]')) set('focus');
@@ -79,7 +88,7 @@ export function setupViews(storage) {
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
-    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(({ data: 'data', lap: 'lap' })[body.dataset.lens] ?? body.dataset.view, dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(current(), dx < 0 ? 1 : -1));
   });
   set(storage.getItem(KEY) ?? 'focus');
   return set;

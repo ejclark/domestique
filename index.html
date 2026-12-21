@@ -93,12 +93,16 @@
        Swipe sideways on the ride screen, or tap a pill, to change view. -->
   <div class="ridebar ride-only">
     <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Sim</span></span>
+    <!-- Only the current view's name shows, between left and right arrows that say "swipe to change views"
+         (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
+      <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button data-view-pill="focus" role="tab">Sky</button>
       <button data-view-pill="lap" role="tab">Track</button>
       <button data-view-pill="all" role="tab">Workout</button>
       <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
+      <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
     <span class="dots" aria-label="Sensors">
       <span id="dot-hr" class="dot" title="Heart rate">HR</span>

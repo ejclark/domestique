@@ -1,8 +1,12 @@
-/* View switcher that scales past four views (Eric, Dec 21: "the labeled text names was already breaking down
-   with 4 views"): the pills become a row of chips that scrolls sideways, so any number of views fits; the
-   chosen one is filled. Swiping the ride screen still steps through them (views.js). */
-.views { display: flex; grid-template-columns: none; gap: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-.views::-webkit-scrollbar { display: none; }
+/* View switcher (Eric, Dec 20: "listing all headings doesn't scale. Only the name of the active tab should
+   display ... Buttons to move left/right ... ideally this communicates 'I can swipe left/right'"). The current
+   view's name sits between two arrow buttons (48 px, sweaty-hand size); the other names stay in the markup
+   for screen readers and tests but don't show. At either end the arrow dims, as the swipe stops there. */
+.views { display: flex; align-items: center; justify-content: space-between; grid-template-columns: none; gap: 2px; padding: 3px; }
 .views::before { display: none; }
-.views button { flex: 0 0 auto; padding: 0 12px; border-radius: 999px; scroll-snap-align: center; }
-.views button[aria-selected="true"] { background: color-mix(in srgb, var(--mark-cyan) 22%, transparent); color: var(--text); }
+.views [data-view-pill] { display: none; }
+.views [data-view-pill][aria-selected="true"] { display: block; flex: 1 1 auto; color: var(--text); font-size: 14px; letter-spacing: 0.08em; }
+.views .vw-step { flex: 0 0 auto; width: 48px; min-height: 48px; display: grid; place-items: center; border-radius: 999px;
+  background: color-mix(in srgb, var(--mark-cyan) 16%, transparent); color: var(--text); }
+.views .vw-step svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.views .vw-step:disabled { opacity: 0.28; background: none; }
