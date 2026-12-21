@@ -89,3 +89,30 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Outcome: kept. next.mjs ranks fix and grow lanes; P-n opportunity rows in
   metrics/findings.jsonl; ADR 0011 amended.
 
+
+### O-6: Hold the band  (2026-12-21, queued, explore, sketch, -)
+> "Queue those two" (Domestique channel, Dec 21, on our game ideas)
+- Construct: reward doing what the workout is for, never just going harder.
+- Variants: a streak meter that fills while you stay in the target band and
+  drains, not resets, when you leave it; scored by the step's intent (on a
+  zone 2 ride, staying low is the win; over the band counts as a miss).
+- Waits on: Bars passing the fidelity gate and Eric's sign-off; drawn into
+  the Bars sketch first, then through the gate.
+- Score: moves live-01/06 ("am I where I should be?") and ride fun; confidence 0.5; cost M; rank 1.7.
+- Outcome: -
+
+### O-7: Beat your ghost, as the headline game  (2026-12-21, queued, explore, sketch, -)
+> "Queue those two" (Domestique channel, Dec 21)
+- Construct: race your own line from the last interval or last ride; the lab
+  ghost already graduated, so it becomes the game you see first.
+- Variants: ghost marker on the Bars power bar or the Loop; ahead/behind in
+  seconds or watts. Same rule as O-6: beat the ghost inside the band.
+- Waits on: same as O-6.
+- Score: moves ride fun and repeat use; confidence 0.5; cost M; rank 1.7.
+- Outcome: -
+
+### O-8: Backlog games (not queued)  (2026-12-21, new, explore, -, -)
+- Records live: "2 W from your best 3 minutes" from the power curve.
+- Segment PR hunts (Eric's idea, P-355): drawn on the Loop.
+- Weekly quests tied to training load that never punish a planned rest day.
+- Group races scored in each rider's own zones, so mixed fitness stays fair.
