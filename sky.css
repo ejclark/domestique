@@ -2,8 +2,10 @@
    Shown only in Focus while a plan step is live and its sensor reads; otherwise the old Focus panels stay. */
 #sky { display: none; }
 body[data-riding="true"][data-view="focus"][data-sky="on"] #sky { display: block; order: -2; margin: 0 0 8px; }
-body[data-riding="true"][data-view="focus"][data-sky="on"] :is(.tiles, #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
+body[data-riding="true"][data-view="focus"][data-sky="on"] :is(.tiles > :not(#duo), #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
 /* pivots stay (a fork must stay tappable); with the sky up, the plan card is just that */
+/* a group ride keeps its riders panel under the sky */
+body[data-riding="true"][data-view="focus"][data-sky="on"] .tiles { display: block; }
 body[data-riding="true"][data-view="focus"][data-sky="on"] #plan { order: -1; padding: 6px 12px; min-height: 0; }
 /* ...and only while a fork is up (old Focus never showed the watch line either) */
 body[data-riding="true"][data-view="focus"][data-sky="on"] #plan:not(:has(#pivot:not([hidden]))) { display: none !important; }

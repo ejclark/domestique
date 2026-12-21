@@ -78,3 +78,17 @@ test('the band words move below the band when the sun rides its top edge', () =>
   const labelY = Number(/class="sky-band-t" x="[\d.]+" y="([\d.]+)"/.exec(svg)[1]);
   assert.ok(labelY > sunY + 20, `label ${labelY} clear of sun ${sunY}`);
 });
+
+test('the band words sit on the side away from the sun', () => {
+  const late = skySvg(skyModel({ plan: at('work', 1, 175), live: { watts: 226 }, mode: 'power', anchors }));
+  assert.match(late, /class="sky-band-t" x="12" y="[\d.]+" text-anchor="start"/);
+  const early = skySvg(skyModel({ plan: at('work', 1, 5), live: { watts: 226 }, mode: 'power', anchors }));
+  assert.match(early, /class="sky-band-t" x="388" y="[\d.]+" text-anchor="end"/);
+});
+
+test('a group ride keeps its riders panel in the sky Focus', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../sky.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tiles > :not\(#duo\)/);
+  assert.doesNotMatch(css, /:is\(\.tiles,/);
+});

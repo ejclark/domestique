@@ -115,7 +115,8 @@ export function skySvg(m) {
   // the band's words sit just above its top edge, clear of the track and sun
   // (below the band instead when the sun's track would run through them)
   const labelY = Math.abs(sunY - (bandTop - 14)) < 22 ? bandBot + 22 : bandTop - 8;
-  parts.push(`<text class="sky-band-t" x="${W - 12}" y="${labelY.toFixed(1)}" text-anchor="end">${esc(m.bandText)}</text>`);
+  const left = sunX > W / 2; // and on the side away from the sun
+  parts.push(`<text class="sky-band-t" x="${left ? 12 : W - 12}" y="${labelY.toFixed(1)}" text-anchor="${left ? 'start' : 'end'}">${esc(m.bandText)}</text>`);
   // the next step at its real height, dashed
   if (m.next?.band) {
     const ny = y(m.next.ceiling ? m.next.band[1] : m.next.band[0]);
