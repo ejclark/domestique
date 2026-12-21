@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7c6374e",
+    "at": "2026-12-21T03:28:57.946Z",
+    "run": "50721338500",
+    "note": "Log sparks from the Track glance round. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "bde0002",
     "at": "2026-12-21T03:24:16.172Z",
     "run": "50720788945",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T12:19:07.226Z",
     "run": "50624152075",
     "note": "Log accessibility review of one-button Demo. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "00312ea",
-    "at": "2026-12-20T12:16:17.868Z",
-    "run": "50623812345",
-    "note": "Make Demo one button: pick a workout, Watch it ride. Nothing to rate: no screen or spoken line differs."
   }
 ]
