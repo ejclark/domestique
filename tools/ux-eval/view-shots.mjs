@@ -7,7 +7,8 @@
  *   node tools/ux-eval/view-shots.mjs --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
  *   --view shoots every moment on that one view instead (a reference, such as focus for Bars)
  *
- * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?, rpm?, mph?, best?}]}; key:
+ * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?, rpm?, mph?, best?, mic?}]}; mic: true has the
+ * microphone on and working; key:
  * false shows the strip of a rider with no Claude key (the default is the owner's: a key, mic off; the key is fake); view is a
  * view id (views.js), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
  * then just rides off; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
@@ -39,6 +40,8 @@ const PAGES = 6;
 /** Legs still, or going again, whatever the rider in the harness does: the packets are replaced, and the heart settles as it would at a light. */
 const LEGS = `(still) => { const c = window.__px.chars['px-power']; c.real ??= c.emit; const zero = window.__px.encode.powerPacket(0, 50, 9999, 0); c.emit = still ? () => c.real.call(c, zero) : c.real;
   const h = window.__px.chars['px-hr']; h.real ??= h.emit; h.bpm ??= 158; h.emit = () => h.real.call(h, window.__px.encode.hrPacket(h.bpm = still ? Math.max(118, h.bpm - 1) : h.bpm + 2)); }`;
+/** A microphone that opens and hears a quiet room: this browser has none, and says so on the screen. */
+const HEARS = `window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { this.onstart?.(); } stop() { this.onend?.(); } abort() { this.onend?.(); } }`;
 /** What the rider does once the moment is reached (a moment's `then`). */
 const THEN = {
   effort: `document.querySelector('#cluster-view [data-effort], #cluster-view, #glance').dispatchEvent(new MouseEvent('click', { bubbles: true })); window.__px.advance(1500, 100)`,
@@ -108,6 +111,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.mph ? { 'ride-coach:device:speed': 'px-wheel', 'ride-coach:best-mph': String(m.best ?? 30) } : {}), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
+      if (m.mic) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEARS });
       await p.go(site.url);
       await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
       // pick the view a few seconds before the moment, so the picture is the settled screen, not the switch

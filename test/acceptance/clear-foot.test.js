@@ -14,7 +14,7 @@ const html = read('index.html');
 test('Q: With no Claude key, does the ride screen talk about it? No: the strip and its room are gone, the mic icon says off', () => {
   assert.match(read('talk.css'), /\.talk-bar\[data-key='false'\] \{ display: none; \}/);
   assert.equal(gearStates({ mic: 'off' }).mic, 'off');
-  assert.match(read('src/voice-check.js'), /'Needs a key', 'Tap to add your Claude key/, 'the pre-flight still says what is missing');
+  assert.match(read('src/voice-check.js'), /'Optional, add a key', 'Tap to add your Claude key/, 'the pre-flight still says what is missing');
 });
 
 test('Q: Is my gear working? Each piece has its own icon and state, never by color alone', () => {

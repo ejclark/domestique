@@ -36,7 +36,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Flaky = a bug: set up its case [111]
 - A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 120]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
-- Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
+- Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]

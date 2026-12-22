@@ -1,6 +1,9 @@
 /* The hardware row (src/gear.js): one icon a piece, quiet when all is well. The state is a shape first: crossed out when
    off, an exclamation mark when it dropped out. Color only backs that up. */
 .gears { display: flex; gap: 5px; flex: 0 0 auto; align-items: center; }
+/* six at once (the voice's and a speed sensor's too): a little closer, so the view's name keeps its room */
+.gears:has(> :nth-child(6):not([hidden])) { gap: 3px; }
+.gears:has(> :nth-child(6):not([hidden])) > .gear { width: 16px; height: 16px; }
 .gear { position: relative; width: 18px; height: 18px; color: var(--muted); }
 .gear[hidden] { display: none; }
 .gear::before { content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
