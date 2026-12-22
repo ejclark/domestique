@@ -24,10 +24,17 @@ test('a finished lift a full phone couldn’t keep stays open, and Done keeps it
   $('finish').click(); $('finish').click();
   assert.equal(kept().length, 1, 'the phone has only the old one');
   assert.ok(storage.has(OPEN_KEY), 'so the new one isn’t let go');
+  assert.match($('sum-saved').textContent, /^Not saved: .*still open/); assert.doesNotMatch($('sum-saved').textContent, /Saved on this phone|these weights/);
   globalThis.localStorage.setItem = set;
   $('again').click();
   assert.equal($('open-lift').hidden, false);
   $('open-done').click();
   assert.equal(kept().length, 2);
+  assert.match($('sum-saved').textContent, /^Saved on this phone/);
   assert.equal(storage.has(OPEN_KEY), false);
+});
+
+test('a lift finished with no sets done doesn’t claim to be saved', () => {
+  $('again').click(); $('start').click(); $('finish').click(); $('finish').click();
+  assert.equal(kept().length, 2); assert.match($('sum-saved').textContent, /^Nothing to save/);
 });

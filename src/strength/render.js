@@ -225,15 +225,23 @@ export function liveView(v) {
   return { screen: v.phase, progress };
 }
 
-/** After the workout. */
-export function summaryView(sum, { demo = false } = {}) {
+/** Is it on the phone? Said only when it is. */
+function savedLine(sum, { demo, kept }) {
+  if (demo) return 'Made-up workout: not saved.';
+  if (!sum.setsDone) return 'Nothing to save: no sets were done.';
+  if (!kept) return 'Not saved: this phone has no room for it. The lift is still open: free some space, go back to the program and tap Done.';
+  return 'Saved on this phone. Next time starts at these weights.';
+}
+
+/** After the workout. @param {object} sum @param {{demo?: boolean, kept?: boolean}} [o] kept: it read back from the phone (store.js); if not, the lift is still open */
+export function summaryView(sum, { demo = false, kept = true } = {}) {
   return {
     screen: 'summary',
     title: `${sum.name} done`,
     facts: [`${sum.minutes} min`, `${sum.setsDone} of ${sum.setsPlanned} sets`, `${sum.reps} reps`],
     up: sum.upCount ? `${sum.upCount} of ${sum.lifts.length} lifts go up next time` : 'No lift goes up yet: same weights, a rep more',
     lifts: sum.lifts.map((l) => ({ name: l.name, sets: l.sets, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.nextText })),
-    saved: demo ? 'Made-up workout: not saved.' : 'Saved on this phone. Next time starts at these weights.',
+    saved: savedLine(sum, { demo, kept }),
     why: 'Up rule: when every set reaches the top of the rep range without going closer to failure than planned, use the next weight and start again at the bottom (double progression, standard practice).',
   };
 }

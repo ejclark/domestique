@@ -487,7 +487,7 @@ function end() {
   run = null;
   finishAt = 0;
   $('finish').textContent = 'Finish';
-  const vm = summaryView(sum, { demo });
+  const vm = summaryView(sum, { demo, kept });
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
   $('sum-up').textContent = vm.up;
