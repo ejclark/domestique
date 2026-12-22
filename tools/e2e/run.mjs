@@ -522,6 +522,7 @@ export const SCENARIOS = [
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike')?.click()`);
       check(await p.evaluate(visible('voice-check')), 'no voice check on the start screen with a key saved');
+      await p.waitFor(`document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)`, 'the start screen to stand still'); // measured as it grew in, the row was 1 px short
       const h = await p.evaluate(box('voice-check'));
       check(h.h >= 56, `Voice check is ${h.h} px tall, too small`);
       await p.evaluate(`document.getElementById('voice-check').click()`);
