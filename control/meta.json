@@ -1,27 +1,29 @@
 {
-  "before": "8072dab7762e011294bdafa5048363909cab0678",
-  "after": "d3554ee08724ebd5d106313e5a02244829b3a66a",
-  "paths": 45,
+  "before": "9325265af7735f2e8d6299b5ad123cc1f977d366",
+  "after": "c1e1526d719afa103a0ad976b0c4492c411879a6",
+  "paths": 36,
   "kinds": {
     "visual": true,
     "voice": true,
     "numbers": false,
     "other": [
-      ".github/workflows/build-site.sh",
-      "docs/adr/0062-dinner-an-app-with-its-own-theme.md",
+      "docs/adr/0064-the-lab-is-a-mode.md",
       "docs/adr/README.md",
       "docs/e2e.md",
-      "test/acceptance/apps.test.js",
-      "test/acceptance/dinner.test.js",
-      "test/acceptance/update.test.js",
+      "test/acceptance/checks.test.js",
+      "test/acceptance/cluster-views.test.js",
+      "test/acceptance/dial-riders.test.js",
+      "test/acceptance/lab-mode.test.js",
+      "test/acceptance/power-view.test.js",
       "test/deploy-shots.test.js",
       "test/ship/e2e.test.js",
+      "test/spotlight.test.js",
+      "test/wind.test.js",
       "tools/deploy-shots/plan.mjs",
       "tools/deploy-shots/shots.mjs",
-      "tools/e2e/apps.mjs",
-      "tools/e2e/dinner.mjs",
-      "tools/e2e/run.mjs",
-      "tools/smoke/pages.mjs"
+      "tools/e2e/lab.mjs",
+      "tools/e2e/ride-bar.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
@@ -29,11 +31,16 @@
     "night"
   ],
   "ms": {
-    "voice": 64723,
-    "screens": 105274,
-    "total": 105682
+    "voice": 94223,
+    "screens": 150479,
+    "total": 150865
   },
-  "skipped": [],
+  "skipped": [
+    "lab-list (day): JOBS[job] is not a function",
+    "lab-list (night): JOBS[job] is not a function",
+    "lab-choice (day): JOBS[job] is not a function",
+    "lab-choice (night): JOBS[job] is not a function"
+  ],
   "voice": {
     "harness": {
       "before": "current",
@@ -46,16 +53,11 @@
     {
       "screen": "start",
       "theme": "day",
-      "kept": true,
-      "changed": 571742,
-      "strong": 173180,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 34,
-        "y0": 247,
-        "x1": 1015,
-        "y1": 1751
-      }
+      "box": null
     },
     {
       "screen": "start",
@@ -79,284 +81,394 @@
       "screen": "start-strap",
       "theme": "night",
       "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "focus",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "focus",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "rest",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "rest",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "stopped",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "stopped",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "summary",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "summary",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "settings",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "settings",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "strength",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "strength",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-warmup",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-warmup",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-effort",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-effort",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-end",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "demo-end",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "workout",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "workout",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "lab",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "lab",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "group",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "group",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "focus-hr",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "focus-hr",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "track",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "track",
-      "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "dial",
-      "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "dial",
-      "theme": "night",
-      "kept": false,
-      "changed": 45,
+      "changed": 4618,
       "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 763,
-        "y0": 839,
-        "x1": 783,
-        "y1": 869
+        "x0": 78,
+        "y0": 103,
+        "x1": 1037,
+        "y1": 2242
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 3541,
+      "strong": 3163,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 3541,
+      "strong": 3163,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
+      "dh": 0,
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": true,
+      "changed": 5564,
+      "strong": 4939,
+      "dh": 0,
+      "box": {
+        "x0": 392,
+        "y0": 51,
+        "x1": 593,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": true,
+      "changed": 5538,
+      "strong": 4892,
+      "dh": 0,
+      "box": {
+        "x0": 392,
+        "y0": 51,
+        "x1": 593,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": true,
+      "changed": 2016173,
+      "strong": 309783,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 51,
+        "x1": 1048,
+        "y1": 2349
+      }
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": true,
+      "changed": 2104935,
+      "strong": 324463,
+      "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 51,
+        "x1": 1043,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": true,
+      "changed": 39403,
+      "strong": 34485,
+      "dh": 0,
+      "box": {
+        "x0": 52,
+        "y0": 45,
+        "x1": 1026,
+        "y1": 1380
+      }
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": true,
+      "changed": 39169,
+      "strong": 34257,
+      "dh": 0,
+      "box": {
+        "x0": 52,
+        "y0": 45,
+        "x1": 1026,
+        "y1": 1380
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": true,
+      "changed": 6850,
+      "strong": 3163,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
+      "dh": 0,
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": true,
+      "changed": 3150,
+      "strong": 2813,
+      "dh": 0,
+      "box": {
+        "x0": 442,
+        "y0": 51,
+        "x1": 544,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "track",
+      "theme": "night",
+      "kept": true,
+      "changed": 3142,
+      "strong": 2787,
+      "dh": 0,
+      "box": {
+        "x0": 442,
+        "y0": 51,
+        "x1": 544,
+        "y1": 147
+      }
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": true,
+      "changed": 2779,
+      "strong": 2475,
+      "dh": 0,
+      "box": {
+        "x0": 451,
+        "y0": 51,
+        "x1": 536,
+        "y1": 146
+      }
+    },
+    {
+      "screen": "dial",
+      "theme": "night",
+      "kept": true,
+      "changed": 2776,
+      "strong": 2407,
+      "dh": 0,
+      "box": {
+        "x0": 451,
+        "y0": 51,
+        "x1": 536,
+        "y1": 146
       }
     },
     {
@@ -596,115 +708,116 @@
     {
       "screen": "apps",
       "theme": "day",
-      "kept": true,
-      "changed": 512961,
-      "strong": 163545,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 42,
-        "y0": 1421,
-        "x1": 1038,
-        "y1": 2368
-      }
+      "box": null
     },
     {
       "screen": "apps",
       "theme": "night",
-      "kept": true,
-      "changed": 512803,
-      "strong": 161916,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 42,
-        "y0": 1420,
-        "x1": 1038,
-        "y1": 2368
-      }
+      "box": null
     },
     {
       "screen": "dinner-start",
       "theme": "day",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-start",
       "theme": "night",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "night",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "night",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "night",
-      "kept": true,
-      "changed": null,
-      "strong": null,
-      "dh": null,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
       "box": null
     }
   ],
   "kept": [
-    "start-day:changed",
-    "apps-day:changed",
-    "apps-night:changed",
-    "dinner-start-day:new",
-    "dinner-start-night:new",
-    "dinner-play-day:new",
-    "dinner-play-night:new",
-    "dinner-match-day:new",
-    "dinner-match-night:new",
-    "dinner-out-day:new",
-    "dinner-out-night:new"
+    "focus-day:changed",
+    "focus-night:changed",
+    "rest-day:changed",
+    "rest-night:changed",
+    "demo-warmup-day:changed",
+    "demo-warmup-night:changed",
+    "demo-effort-day:changed",
+    "demo-effort-night:changed",
+    "demo-end-day:changed",
+    "demo-end-night:changed",
+    "workout-day:changed",
+    "workout-night:changed",
+    "lab-day:changed",
+    "lab-night:changed",
+    "group-day:changed",
+    "group-night:changed",
+    "focus-hr-day:changed",
+    "focus-hr-night:changed",
+    "track-day:changed",
+    "track-night:changed",
+    "dial-day:changed",
+    "dial-night:changed"
   ]
 }
