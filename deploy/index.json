@@ -1,5 +1,11 @@
 [
   {
+    "sha": "013b936",
+    "at": "2026-12-22T00:13:21.817Z",
+    "run": "50932671426",
+    "note": "Log round 12: held-out ease 4.9 to 5.3 on the page's own render; Correct round 12 cost timestamps. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "dcff037",
     "at": "2026-12-22T00:12:11.978Z",
     "run": "50932288357",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T18:38:55.303Z",
     "run": "50664284832",
     "note": "Give every workout card its top zone and time at Z5+ (P-345). Look at screens: start, stopped, settings."
-  },
-  {
-    "sha": "cc8be87",
-    "at": "2026-12-20T18:30:38.878Z",
-    "run": "50663368742",
-    "note": "Re-key start-05 to take any hardest workout its card supports; Cut the small print around Start for a heart-rate-only rider (P-347). Look at screens: start-strap."
   }
 ]
