@@ -12,7 +12,8 @@
  *
  * Changes from the sketch, each Eric's: the instruction words ("Push above
  * 212 W", "8 W short", "Easy, under 110 W") show only when words are on; the
- * fill turns lime on target (brand: lime = on target).
+ * fill turns lime on target (brand: lime = on target); the zone sits beside the
+ * number ("Add the zone", Dec 21, F-75), added to the kept sketches too.
  * Moving parts are set through inline style so the in-place update
  * (svg-morph.js) lets CSS glide them.
  */
@@ -58,6 +59,24 @@ function timeRows(m, p) {
   p.push(`<text class="sk-muted" x="24" y="336" font-size="14">${clock(m.stepMs - m.leftMs)} done</text>`);
 }
 
+const CHIP = 33; // zone label: 33 x 28, a little under the number's height
+/** How wide the 30px number is in Inter 800, so the zone starts just after it: "96 W" 86, "204 W" 108, "153 bpm" 142. */
+const numberWidth = (m) => String(m.value ?? '--').length * 22 + (m.unit === 'bpm' ? 76 : 42);
+
+/**
+ * Where the zone label goes: on its own patch beside the number, readable on any fill, unless that would cover the
+ * target box's edge or the arrow head before it. Then, and when the number sits outside a short fill, plain
+ * under the number. Its place follows the step and where the number itself sits, so it never hops on its own within a step's band.
+ */
+function zoneRow(m, { x, inside, cy, h, bx0, bx1 }, p) {
+  const cx = x + numberWidth(m);
+  const clear = (e, gap) => cx + CHIP <= e - gap || cx >= e + 4;
+  const beside = Boolean(m.zone) && inside && clear(bx1, 4) && (m.rest || clear(bx0, 14));
+  p.push(`<rect class="sk-zc" x="${f1(cx)}" y="${cy - 14}" width="${CHIP}" height="28" rx="7" style="opacity:${beside ? 1 : 0}"/>`);
+  const at = beside ? `x="${f1(cx + CHIP / 2)}" y="${cy + 6}" text-anchor="middle"` : `x="${f1(x)}" y="${cy + (h > 70 ? 29 : 25)}" text-anchor="start"`;
+  p.push(`<text class="sk-z" data-on="${beside ? 'chip' : inside ? 'fill' : 'track'}" ${at} font-size="${beside || h > 70 ? 17 : 14}" font-weight="800">${m.zone?.key ?? '\u00a0'}</text>`); // a space, not nothing: an empty text has no node, and the morph would rebuild everything
+}
+
 /**
  * The coached number against its target box (sketch: track 24..388, box with
  * its edges labelled, value inside the fill, an arrow from the fill to the box).
@@ -87,6 +106,7 @@ function powerRow(m, y, h, p) {
   p.push(`<rect class="sk-arrow" data-state="${m.state}" y="${ay - 1.5}" height="3" style="x:${f1(a0)}px;width:${f1(Math.max(0, a1 - a0))}px;opacity:${show ? 1 : 0}"/>`);
   const tip = under ? bx0 - 4 : bx1 + 4;
   p.push(`<path class="sk-arrow" data-state="${m.state}" d="M 0 0 l -8 -6 v 12 z" style="transform:translate(${f1(tip)}px,${f1(ay)}px) scaleX(${over ? -1 : 1});opacity:${show ? 1 : 0}"/>`);
+  zoneRow(m, { x: inside ? 40 : end + 12, inside, cy: ay, h, bx0, bx1 }, p); // last, so it reads over the arrow's shaft
   return { end };
 }
 
@@ -111,6 +131,6 @@ export function barsSvg(m) {
     p.push(`<line class="sk-rule" x1="24" y1="600" x2="388" y2="600"/>`);
     p.push(`<text class="sk-cyan" x="24" y="646" font-size="21">${esc(nextText(name, detail))}</text>`);
   }
-  const label = `${m.title}. ${clock(m.leftMs)} left. ${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`;
+  const label = `${m.title}. ${clock(m.leftMs)} left. ${m.value ?? 'No'} ${m.value === null ? 'reading' : m.unit}. ${m.zone ? `Zone ${m.zone.key.slice(1)}, ${m.zone.name}. ` : ''}${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`;
   return `<svg class="g-svg sk g-bars" viewBox="0 80 412 625" role="img" aria-label="${esc(label)}">${p.join('')}</svg>`;
 }

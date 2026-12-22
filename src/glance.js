@@ -13,6 +13,7 @@ import { nextLine } from './instructions.js';
 import { dialSvg, loopSvg } from './glance-draw.js';
 import { barsSvg } from './glance-sketch.js';
 import { morph } from './svg-morph.js';
+import { zoneOf } from './zone-style.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -74,6 +75,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [] }) {
     : rest ? `Rest · ${reps - step.rep} intervals to go` : stepName(step, reps);
   return {
     mode, unit, value, state, rest, kind: step.kind, title, scale,
+    zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
     say: instruction(state, step.kind, mode, band, unit),

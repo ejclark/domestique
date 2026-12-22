@@ -86,6 +86,10 @@ body[data-riding="true"][data-view="focus"]:is([data-lens="dial"], [data-lens="l
 .sk-pv { fill: var(--bg); }
 .sk-pv[data-in="false"] { fill: var(--text); }
 :root[data-theme="day"] .sk-pv[data-in="true"] { fill: #ffffff; }
+.sk-zc { fill: var(--bg); }
+.sk-z { fill: var(--text); }
+.sk-z[data-on="fill"] { fill: var(--bg); }
+:root[data-theme="day"] .sk-z[data-on="fill"] { fill: #ffffff; }
 @media (prefers-reduced-motion: no-preference) {
   .sk-tfill, .sk-fill { transition: width 0.95s linear; }
   rect.sk-arrow { transition: x 0.95s linear, width 0.95s linear, opacity 0.3s; }

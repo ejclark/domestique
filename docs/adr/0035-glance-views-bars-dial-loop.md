@@ -34,3 +34,7 @@ Fidelity gate (Dec 21, Eric: "end results must be high fidelity"): tools/fidelit
 sketch's moment and scores it against the sketch (structural similarity and share of pixels off), both as a drawing and
 on a Pixel 6 screen mid-ride (placement and scale count). test/fidelity.test.js runs it in npm test wherever Chrome is
 (CI), so a drift fails the deploy. Bars: 0.999 drawing, 0.994 on the phone, top at 80 px, 412 x 625, like the sketch.
+
+Zone label (Dec 21, Eric: "Add the zone"): Bars names the zone of the number it shows (F-75: every held-out rider worked
+it out by hand). It sits on its own patch beside the number, or plain under it where a patch would cover the target box
+or the arrow head. It was drawn into sketches E2-active and E2-rest in the same change, so the gate still checks it.

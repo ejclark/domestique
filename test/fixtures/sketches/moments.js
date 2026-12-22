@@ -6,12 +6,12 @@
  */
 export const MOMENTS = {
   'E2-active': {
-    title: 'Interval 1 of 5 · VO2', leftMs: 90000, stepMs: 180000, frac: 0.5, value: 204, unit: 'W',
+    title: 'Interval 1 of 5 · VO2', leftMs: 90000, stepMs: 180000, frac: 0.5, value: 204, unit: 'W', zone: { key: 'Z4', name: 'Threshold' },
     state: 'under', rest: false, kind: 'work', band: [212, 240], scale: [150, 270], bandText: '212–240 W',
     say: 'Push above 212 W', gap: '8 W short', next: { text: 'Rest · 3 min under 110 W', name: 'Rest' },
   },
   'E2-rest': {
-    title: 'Rest after interval 1 of 5', leftMs: 90000, stepMs: 180000, frac: 0.5, value: 96, unit: 'W',
+    title: 'Rest after interval 1 of 5', leftMs: 90000, stepMs: 180000, frac: 0.5, value: 96, unit: 'W', zone: { key: 'Z1', name: 'Recovery' },
     state: 'on', rest: true, kind: 'rest', band: [0, 110], scale: [0, 160], bandText: 'under 110 W',
     say: 'Easy, under 110 W', gap: '', next: { text: 'Interval 2 of 5 · 3 min at 212-240 W', name: 'Interval 2 of 5' },
   },
