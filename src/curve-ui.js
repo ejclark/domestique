@@ -1,7 +1,7 @@
 /**
  * Wires "Your power curve" (power-curve.js): fills it from the kept rides,
- * offers a made-up sample while it's empty, and opens it from the summary's
- * "See your power curve" link.
+ * and offers a made-up sample while it's empty. Any link to #curve opens its page
+ * (start-pages.js).
  */
 import { curveFromRides, chaseRecord, recentRecords, recentRecordSecs, powerCurveHtml } from './power-curve.js';
 
@@ -36,13 +36,5 @@ export function renderCurve(rides, saved, { now = Date.now(), sample = false, do
 }
 
 export function setupCurve(doc = document) {
-  const box = doc.getElementById('curve');
   doc.getElementById('curve-sample')?.addEventListener('click', () => renderCurve(sampleCurveRides(Date.now()), {}, { sample: true, doc }));
-  doc.addEventListener('click', (e) => {
-    const a = e.target instanceof Element ? e.target.closest('a[href="#curve"]') : null;
-    if (!a || !box) return;
-    e.preventDefault();
-    box.open = true;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
 }

@@ -7,6 +7,7 @@
  *
  * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
  */
+import { goPage } from './start-pages.js';
 import { MicWatch } from './mic-watch.js';
 import { EchoGuard, normal } from './talk.js';
 import { SYSTEM, MODEL, WHY } from './talk-claude.js';
@@ -134,9 +135,9 @@ export class VoiceCheck {
 /** The Preflight line at rest: [word, what a tap does, tone]. @param {{key: boolean, on: boolean, canHear: boolean}} o */
 export function voiceRow({ key, on, canHear }) {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
-  if (!key) return ['Needs a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
+  if (!key) return ['Optional, add a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
   if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
-  return ['Not checked', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
+  return ['Tap to check', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
 }
 
 /** The same line once a check has ended. */
@@ -160,6 +161,9 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     word.textContent = state;
     out.textContent = hint;
     btn.dataset.tone = tone;
+    // the mic as the ride shows it (gear.js): crossed out only when this ride would start without it
+    const icon = btn.querySelector?.('.gear');
+    if (icon) icon.dataset.state = tone === 'bad' ? 'lost' : tone !== 'idle' || (getKey() && isOpen() && Recognition) ? 'on' : 'off';
   };
   const draw = () => {
     if (!ears) paint(...voiceRow({ key: Boolean(getKey()), on: isOpen(), canHear: Boolean(Recognition) }));
@@ -187,16 +191,9 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     close();
     draw();
   };
-  /** The key box, opened and in view. */
-  const toKey = () => {
-    const box = doc.getElementById('talk');
-    for (let d = box?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
-    box?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    doc.getElementById('talk-key')?.focus({ preventScroll: true });
-  };
   btn.addEventListener('click', () => {
     if (ears) return stop();
-    if (!getKey()) return toKey();
+    if (!getKey()) return goPage('prefs', 'talk-key');
     onTap();
     onStart();
     log.begin('voice check', about());

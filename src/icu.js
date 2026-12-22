@@ -128,6 +128,18 @@ function failure(status) {
   return `intervals.icu answered with an error (${status}). Try again later.`;
 }
 
+/** How far back rideSpans lists rides. */
+export const SPAN_DAYS = 30;
+/** Start and end of each ride listed lately, so a ride kept here can be found there (ride-home.js); null when one can't be read, so nothing is called missing.
+ * @returns {[number, number][]|null} */
+export function rideSpans(acts, now) {
+  // a ride that came through Strava can lack its type, its length and the world's time: then the phone's own clock, and up to 3 h
+  const spans = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)))
+    .map((a) => [Date.parse(a.start_date ?? String(a.start_date_local ?? '').slice(0, 19)), a.elapsed_time ?? a.icu_recording_time ?? a.moving_time ?? 3 * 3600]);
+  if (spans.some(([from]) => Number.isNaN(from))) return null;
+  return spans.filter(([from]) => now - from < SPAN_DAYS * DAY).map(([from, sec]) => [from, from + sec * 1000]);
+}
+
 /**
  * Read FTP, threshold heart rate, when FTP took effect, and the 6-week power curve.
  * @param {{athlete: string, key: string}} creds
@@ -160,7 +172,7 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
     const history = await get(historyPath(qs)).then((j) => parseHistory(j, qs), () => null);
     // Garmin sleep, HRV and resting heart rate for readiness (readiness.js); a refused read leaves it empty
     const wellness = await get(`/wellness?oldest=${new Date(now - 90 * DAY).toISOString().slice(0, 10)}&newest=${newest}`).then(parseWellness, () => []);
-    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts), wellness, ridesWithPower90: rideCounts(acts, now, 90).power };
+    return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts), wellness, rideSpans: rideSpans(acts, now), ridesWithPower90: rideCounts(acts, now, 90).power };
   } catch (err) {
     return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
   }

@@ -192,7 +192,7 @@ design, so read the failing answers, not just the percentage.
 Render changes (the text riders read follows the page; a change here starts a
 new baseline for the screens it touches):
 - Dec 20 (F-61): the start screen after the first visit shows the intent
-  tabs on Ride and no practice row (the Ride path hides it, entry.css, since
+  tabs on Ride and no practice row (the Ride path hides it, ADR 0026, until 0054, since
   5c71178), and a sensor row's hint only where the page shows it (the next
   thing to fix, or a sensor that's paired but silent). Start-task text rounds
   from 5c71178 to this change read a render that lagged the page; compare

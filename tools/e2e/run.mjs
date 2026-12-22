@@ -226,7 +226,7 @@ async function fits(p, ids, mobile) {
 
 /** Open Settings' intervals.icu block, type a fake key and read. */
 const connect = `(() => {
-  const d = document.getElementById('icu').closest('details'); if (d) d.open = true;
+  location.hash = 'prefs'; for (let d = document.getElementById('icu').closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   document.getElementById('icu-athlete').value = 'mock';
   document.getElementById('icu-key').value = 'mock-key-not-real';
   document.getElementById('icu-connect').click();
@@ -336,8 +336,8 @@ export const SCENARIOS = [
     async run(p, base, device) {
       await p.go(base);
       await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
-      // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike, with Simulate under them
-      for (const id of ['show-ride', 'setup-bike', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
+      // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike; the menu holds the rest
+      for (const id of ['show-ride', 'setup-bike']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
       const view = await fits(p, ['show-ride', 'setup-bike'], device?.metrics.mobile);
       check(!(await p.evaluate(visible('preflight'))), 'the sensor rows show before the rider chose Set up my bike');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
@@ -352,6 +352,20 @@ export const SCENARIOS = [
       const verdict = await p.waitFor(`document.documentElement.dataset.smoke`, 'the smoke verdict', 50000);
       check(verdict === 'pass', `smoke said ${verdict}`);
       return { smoke: verdict };
+    },
+  },
+  {
+    name: 'group ride sheet opens where it can be tapped',
+    async run(p, base) {
+      for (const page of ['demo', 'build']) { // with a pretend friend, and for two phones: a sheet hidden by its page would freeze the screen
+        await p.go(`${base}?${page}#${page}`);
+        await p.waitFor(`document.body.dataset.page === '${page}' && document.readyState === 'complete'`, `the ${page} page`);
+        await p.evaluate(`document.getElementById('link-host').closest('details').open = true`);
+        await p.tap('#link-host');
+        await p.waitFor(visible('ls-close'), `the sheet on the ${page} page`);
+        await p.tap('#ls-close');
+      }
+      return { note: 'demo, build' };
     },
   },
   {
@@ -471,7 +485,7 @@ export const SCENARIOS = [
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
-      await p.waitFor(`${text('voice-check-word')} === 'Needs a key'`, 'Preflight to say the voice needs a key, with none saved');
+      await p.waitFor(`${text('voice-check-word')} === 'Optional, add a key'`, 'Preflight to say the voice needs a key, with none saved');
       await p.evaluate(`document.getElementById('voice-check').click()`);
       check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
@@ -589,7 +603,8 @@ export const SCENARIOS = [
       await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
       await p.tap('#invite-note button');
       // a typed line: shown with where it goes, sent as it stands, and taken back
-      await p.evaluate(`document.getElementById('send-box').open = true`);
+      await p.evaluate(`location.hash = 'feedback'`); // its own page in the menu
+      await p.waitFor(visible('send-text'), 'the feedback page');
       check(/^FYI, this is public/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
       await p.evaluate(`document.getElementById('send-text').value = 'The beeps are  too loud, tell me at someone@example.com'`);
       await p.tap('#send-go');
@@ -615,6 +630,8 @@ export const SCENARIOS = [
       await p.waitFor('relayed.length === 3', 'one tap on Send to send a line just changed');
       check(/at night/.test(await p.evaluate('relayed[2].line')), 'the old words went');
       // the way to the coach leads to the key box, with the steps to get one
+      await p.tap('#page-back');
+      await p.waitFor(visible('talk-first'), 'the start screen again');
       await p.tap('#talk-first');
       await p.waitFor(`document.activeElement.id === 'talk-key'`, 'Talk with the coach to lead to the key box');
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');

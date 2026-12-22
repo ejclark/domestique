@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="feedback.css">
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="view-charters.css">
-  <link rel="stylesheet" href="entry.css">
+  <link rel="stylesheet" href="start-pages.css">
   <link rel="stylesheet" href="glance.css">
   <link rel="stylesheet" href="power.css">
   <link rel="stylesheet" href="cluster.css">
@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="talk.css">
   <link rel="stylesheet" href="reps.css">
   <link rel="stylesheet" href="finish.css">
+  <link rel="stylesheet" href="gear.css">
   <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="polish.css">
@@ -83,7 +84,7 @@
   <script type="module" src="src/diag.js"></script><!-- before app.js: notes intervals.icu calls for Copy diagnostics -->
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
-  <script type="module" src="src/entry-intent.js"></script>
+  <script type="module" src="src/start-pages.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/show.js"></script>
   <script type="module" src="src/feedback.js"></script>
@@ -139,78 +140,68 @@
 
   <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
        the lead lit. They rotate like a paceline, faster once every sensor is live. -->
-  <header class="brandbar setup-only" aria-label="Domestique">
+  <header class="brandbar setup-only path-only" aria-label="Domestique">
     <h1 class="wordmark lockup"><svg class="mark echelon" viewBox="6 14 86 70" aria-hidden="true"><polygon class="rot r0" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r1" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r2" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/><polygon class="rot r3" points="59,17 89,17 78,29 48,29" fill="#22d3ee"/></svg><span>Domestique</span></h1>
-    <p class="tagline"><a id="why-link" href="#why">Rides beside you. Speaks when it counts.</a></p>
+    <a class="menu-go" href="#menu"><i aria-hidden="true"></i>Menu</a>
+    <p class="tagline"><a href="#why">Rides beside you. Speaks when it counts.</a></p>
   </header>
 
-  <!-- What are you here to do? Ride a workout, watch a demo, or build and test the app (entry-intent.js; Eric, Dec 20) -->
-  <nav id="intent" class="intent setup-only" aria-label="What are you here to do?">
-    <button data-intent-pick="ride" aria-pressed="true">Ride</button>
-    <button data-intent-pick="demo" aria-pressed="false">Demo</button>
-    <button data-intent-pick="test" aria-pressed="false">Build &amp; test</button>
-  </nav>
+  <!-- A page behind the menu (start-pages.js, ADR 0055): its title, and the way back to the start screen -->
+  <header class="page-head setup-only"><button id="page-back" class="page-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="page-title" tabindex="-1"></h2></header>
 
-  <!-- Today's readiness (readiness.js via icu-ui.js): the daily answer, shown only when intervals.icu has
-       Garmin HRV with a normal range, so a first-time visitor never sees it and the demo path stays clear.
-       Closed: the verdict, HRV and last night's sleep; open: the three lines. Placement chosen in a blind round. -->
-  <details id="ready-today" class="ready-today setup-only" hidden>
-    <summary><span class="rt-from">Today, from Garmin</span> <b id="ready-today-sum"></b></summary>
-    <div id="ready-today-parts"></div>
-    <ul id="ready-today-lines"></ul>
-  </details>
-
-  <!-- The first question (start-steps.js sets body[data-entry]; ADR 0012). A first visit
-       ("choose") sees only this: try it now, or set up my bike. After either, or for a
-       returning rider, the two answers shrink to the practice row and the setup shows.
-       Show me (show.js) plays about 2 minutes of the quick workout (SHOW_SEC); Simulate plays any workout. -->
+  <!-- The first question (start-steps.js sets body[data-entry]; ADR 0012). A first visit ("choose") sees only this:
+       try it now, or set up my bike. After that it lives on the Demo page: a guided ride of about 2 minutes
+       (show.js SHOW_SEC), or any workout played fast. -->
   <section id="fork" class="show setup-only" aria-label="Start here">
     <h2 class="fork-q">What would you like to do?</h2>
     <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed</small></button>
     <button id="setup-bike" class="fork-go"><b>Set up my bike</b><small>Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.</small></button>
     <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
-    <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout and watch it play, sped up.</small></div>
-    <p class="show-why">Show me a ride and Simulate any workout are practice rides on made-up sensor data. Practice rides are not saved to your history.</p>
+    <p class="show-why">A demo ride runs on made-up sensor data. It is not saved to your history.</p>
   </section>
   <p id="show-note" class="show-note" aria-live="polite"></p>
-  <p class="sim-note setup-only">Simulating: the sensors are played for you, so you can watch any workout and setting ride. Nothing is saved.</p>
 
   <!-- Preflight: one line per sensor, green only once real numbers arrive,
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
-  <section id="preflight" class="preflight setup-only" aria-label="Preflight" data-ready="false">
+  <section id="preflight" class="preflight setup-only path-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <!-- What the ride coaches by when only the coached sensor reads (preflight.js coachNote, F-48) -->
     <p id="pf-coach" class="pf-coach" aria-live="polite" hidden></p>
     <!-- Will the coach hear me and talk back? First, since the coach can help with the rest once it talks (voice-check.js; Eric, Dec 21) -->
-    <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name"><i class="mic-icon" aria-hidden="true"></i>Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
-    <button id="connect-hr" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
-    <button id="connect-power" class="sensor pf-row"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
+    <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle"><i class="gear" data-gear="mic" data-state="off" aria-hidden="true"></i><span class="pf-name">Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
+    <button id="connect-hr" class="sensor pf-row"><i class="gear" data-gear="hr" data-state="off" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
+    <button id="connect-power" class="sensor pf-row"><i class="gear" data-gear="power" data-state="off" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>
+      <p id="zero-result" class="hint" aria-live="polite">Unclip, hold the cranks still, tap</p>
       <button id="zero-pedals" class="fit-use" type="button">Zero the pedals</button>
-      <p id="zero-result" class="hint" aria-live="polite">Unclip, let the cranks hang still, then tap. Takes about 5 seconds; best before every ride.</p>
     </div>
-    <button id="connect-speed" class="sensor pf-row pf-optional"><i class="pf-mark" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
+    <!-- A number of the rider's shows here only while it is still our guess; it is a setting (preflight.js guessNote) -->
+    <p id="pf-guess-row" class="pf-guess-row" hidden><span id="pf-guess"></span><button id="pf-numbers" class="wk-numbers" type="button">Set it</button></p>
   </section>
 
-  <!-- Step 2: ready-made workouts, each card drawn as its shape -->
+  <!-- The workout: how ready you are, what you picked, and what it will ask of you, together (Eric, Dec 22) -->
   <section id="workouts" class="workouts setup-only" aria-label="Workout">
-    <header class="pf-head"><span class="pf-title">Workout</span></header>
-    <!-- Comeback zones (comeback.js via icu-ui.js): offered, never switched on its own, with Undo and a retest date.
-           In the Workout step, where the FTP changes the targets (Eric, Dec 19: it dominated the start screen). -->
-    <section id="comeback" class="comeback" hidden aria-live="polite">
-      <p id="comeback-text"></p>
-      <div class="comeback-do"><button id="comeback-use"></button><button id="comeback-skip"></button><button id="comeback-undo" hidden></button></div>
-    </section>
+    <header class="pf-head"><span class="pf-title">Workout</span><button id="wk-more" class="wk-more" type="button" aria-expanded="false" aria-label="Change workout">Change</button></header>
+    <!-- Today's readiness (readiness.js via icu-ui.js), shown only when intervals.icu has Garmin HRV with a normal range.
+         Closed: the verdict, HRV and last night's sleep; open: the three lines. -->
+    <details id="ready-today" class="ready-today" hidden>
+      <summary><b id="ready-today-sum"></b><small id="ready-today-more"></small></summary>
+      <div id="ready-today-parts"></div>
+      <ul id="ready-today-lines"></ul>
+    </details>
     <div id="wk-cards" class="wk-cards"></div>
-    <button id="wk-more" class="wk-more" type="button" aria-expanded="false">Change workout</button>
+    <!-- What the picked workout asks for, and what that rests on; a tap opens it (start-steps.js targetLine) -->
+    <a id="wk-target" class="wk-target path-only" href="#curve"><b id="wk-target-main"></b><small id="wk-target-from"></small></a>
     <div id="wk-key"></div>
   </section>
 
-  <!-- What you're about to ride; Start sits under it (or Watch, when simulating) -->
-  <section class="go setup-only" aria-label="Ride">
-    <span class="pf-title">Your ride</span>
+  <!-- A kept ride that never reached Garmin or Strava: one line, leading to it (ride-home.js); nothing when all are home -->
+  <button id="home-note" class="home-note setup-only path-only" type="button" hidden></button>
+
+  <!-- Demo: what the picked workout looks like played fast (start-steps.js demoLine) -->
+  <section class="go setup-only" aria-label="Demo">
     <p id="go-summary" class="go-summary"></p>
-    <button id="sim-go" class="start sim-go">Watch it ride</button>
+    <button id="demo" class="start sim-go">Watch it ride</button>
   </section>
 
   <main class="ride">
@@ -319,7 +310,7 @@
     <section class="controls">
       <button id="pause" class="lap pause ride-only" aria-pressed="false">Pause</button>
       <button id="start" class="start">Start ride</button>
-      <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
+      <button id="demo-workout" hidden>Try a 4-minute demo workout</button>
     </section>
   </main>
   <!-- The coach's strip (talk-ui.js, ADR 0037): the one place anything the coach shows may be, at the foot of every ride view and
@@ -333,8 +324,6 @@
     <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
     <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
   </section>
-  <!-- Beside Start: which numbers are still guesses, and the way to set them (F-25) -->
-  <p class="go-numbers setup-only"><span id="pf-guess"></span> <button id="pf-numbers" class="wk-numbers" type="button">Set my numbers</button></p>
 
   <!-- Adjust panel: the full effort dial and the other workout controls -->
   <div id="adjust" class="sheet" hidden>
@@ -363,8 +352,10 @@
   </div>
 
   <div class="setup-only start-tail">
+    <nav id="menu" class="menu" data-in="menu" aria-label="Menu"></nav>
+
     <!-- Last ride: frozen when the ride stops -->
-    <section id="summary" class="panel summary" hidden>
+    <section id="summary" class="panel summary" data-in="ride" hidden>
       <h2 id="sum-title">Last ride</h2>
       <div id="sum-story" class="sm"></div>
       <!-- the rest of the summary, one tap away (round 11: the top answers the question in about seven numbers) -->
@@ -387,6 +378,8 @@
       <div id="sum-fit-box" hidden>
         <button id="sum-fit" class="fit-use" type="button">Save for Garmin or Strava</button>
         <p class="hint">Only if your watch didn't record this ride: Garmin may show it twice. Saves a .fit file to import on Garmin Connect or upload to Strava.</p>
+        <button id="sum-home" class="linkish" type="button" hidden>My watch has this ride already</button>
+        <p id="sum-home-said" class="hint" role="status" hidden>Noted: this ride is taken care of.</p>
       </div>
       <div id="sum-share-box" hidden>
         <button id="sum-share" class="fit-use" type="button">Share a picture of this ride</button>
@@ -396,7 +389,7 @@
     </section>
 
     <!-- Feedback on its way out (src/send-ui.js, ADR 0053): typed here or said on a ride, always as the line that would go -->
-    <details id="send-box" class="settings send-box">
+    <details id="send-box" class="settings send-box" data-in="feedback">
       <summary>Send feedback <b id="send-count" class="send-count" hidden></b></summary>
       <p class="hint">What was wrong, missing or annoying? One thing at a time. With the mic on you can say it mid-ride too: start with “feedback”.</p>
       <textarea id="send-text" rows="3" maxlength="240" aria-label="Your feedback" placeholder="The beeps are too loud over the class"></textarea>
@@ -409,16 +402,27 @@
     </details>
 
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
-    <details class="settings history-box" data-for="ride">
+    <details class="settings history-box" data-in="past">
       <summary>Past rides</summary>
-      <p id="history-empty" class="hint">Each ride lands here when you tap Done. Practice rides (Show me a ride, Simulate) aren't kept.</p>
+      <p id="history-empty" class="hint">Each ride lands here when you tap Done. Demo rides aren't kept.</p>
       <p id="history-gap" class="history-trend history-gap" hidden></p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
     </details>
 
     <!-- Your power curve: best power for each length across kept rides (power-curve.js) -->
-    <details id="curve" class="settings curve-box" data-for="ride">
+    <!-- What the targets rest on, first: the FTP in use, and the easing after a break (comeback.js via icu-ui.js):
+         it eases by itself, says so, and one tap takes it back -->
+    <section id="rests" class="rests" data-in="curve" aria-live="polite">
+      <p id="rests-ftp" class="rests-ftp"></p>
+      <div id="comeback" class="comeback" hidden>
+        <p id="comeback-text"></p>
+        <div class="comeback-do"><button id="comeback-use"></button><button id="comeback-undo" hidden></button></div>
+      </div>
+      <a class="linkish" href="#prefs" data-at="ftp">Change my numbers</a>
+    </section>
+
+    <details id="curve" class="settings curve-box" data-in="curve">
       <summary>Your power curve</summary>
       <div id="curve-body"></div>
       <p id="curve-empty" class="hint">Your best power for each length, from 10 seconds to an hour, builds here from your rides. <button id="curve-sample" class="linkish" type="button">See a sample</button></p>
@@ -427,23 +431,37 @@
     </details>
 
     <!-- Why Domestique: its own row (round 11: no tester found it inside More) -->
-    <details id="why" class="settings why"><summary>Why Domestique</summary><div id="why-body"></div></details>
+    <details id="why" class="settings why" data-in="why"><summary>Why Domestique</summary><div id="why-body"></div></details>
 
-    <details class="settings" data-for="test">
-      <summary>More</summary>
+    <details class="settings" data-in="build">
+      <summary>Samples and checks</summary>
       <section class="tools">
-        <button id="demo">Demo ride</button>
         <button id="test-cue">Speak a cue now</button>
         <button id="download">Download ride log</button>
+        <button id="replay">Replay last saved ride</button>
         <button id="sample-free">Sample summary: 90-minute free ride</button>
         <button id="sample-strap">Sample summary: an hour, strap only</button>
         <button id="sample-workout">Sample summary: a workout, second time</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
+      <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
+      <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
     </details>
 
-    <details class="settings" data-for="ride test">
+    <details class="settings" data-in="prefs">
       <summary>Settings</summary>
+      <details class="set-group" open>
+      <summary>Your numbers</summary>
+      <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
+      <label>Threshold heart rate <input id="lthr" type="number" min="80" max="220" placeholder="optional"> bpm</label>
+      <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
+      <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
+      <p class="hint">Saved on this phone as soon as you leave the box, like every number here. No save button.</p>
+      <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+      <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
+      </details>
+      <details class="set-group">
+      <summary>Coaching</summary>
       <label>Coach by
         <select id="coach-mode">
           <option value="hr">heart rate</option>
@@ -451,11 +469,6 @@
         </select>
       </label>
       <label>Band <input id="band-low" type="number" min="40"> to <input id="band-high" type="number" min="40"> <span id="band-unit">bpm</span></label>
-      <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
-      <label>Threshold heart rate <input id="lthr" type="number" min="80" max="220" placeholder="optional"> bpm</label>
-      <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
-      <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
-      <p class="hint">Saved on this phone as soon as you leave the box, like every number above. No save button.</p>
       <label>Auto lap every <input id="auto-lap" type="number" min="0.25" max="180" step="any" inputmode="decimal" aria-label="Auto lap length">
         <select id="auto-lap-unit" aria-label="Auto lap unit">
           <option value="mi">miles</option>
@@ -467,8 +480,11 @@
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
       <label><input id="glance-words" type="checkbox"> Show what to do in words on Bars, Dial and Loop</label>
       <p class="hint">Off: the bar, needle or dot shows it and the voice says it. On: "Push above 212 W" shows too.</p>
-      <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
-      <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
+      <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
+      <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
+      </details>
+      <details class="set-group">
+      <summary>Garmin and intervals.icu</summary>
       <div class="fit-import">
         <label class="fit-pick">Set from Garmin rides <input id="fit-files" type="file" accept=".fit,.zip,application/zip,application/octet-stream" multiple></label>
         <p class="hint">In Garmin Connect, open a hard ride, then the gear menu, Export Original. Pick one or more of those files. They're read on this phone only.</p>
@@ -497,6 +513,9 @@
           </div>
         </div>
       </div>
+      </details>
+      <details class="set-group">
+      <summary>Talk to the coach</summary>
       <div class="icu" id="talk">
         <p class="icu-h">Talk to the coach</p>
         <p class="hint">Talk mid-ride and hear the answer. It needs a Claude key. That costs money per question, apart from any Claude plan, and after each ride this page says what it came to. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off.</p>
@@ -522,22 +541,27 @@
         <div id="talk-report" class="talk-report" hidden></div>
         <p class="hint">The key is kept only on this phone and sent only to Anthropic, with what you say, what the mic heard just before it (other people too) and your ride numbers. It isn't locked away: anyone who can open Chrome on this phone could copy it. While it listens, Chrome may send the sound to Google to turn it into words.</p>
       </div>
-      <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
-      <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
+      </details>
+      <details class="set-group" id="speed-home">
+      <summary>Bike and speed</summary>
+      <button id="connect-speed" class="sensor pf-row pf-optional pf-home"><i class="gear" data-gear="speed" data-state="off" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
-      <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
-      <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
       <p class="hint">No wheel sensor? Speed is estimated from power. To match the Peloton, ride steady and enter one reading from its screen:</p>
       <label>Peloton shows <input id="cal-mph" type="number" step="0.1" min="0" placeholder="mph"> mph at <input id="cal-watts" type="number" min="0" placeholder="watts"> watts</label>
       <label>Wheel circumference <input id="wheel-mm" type="number" value="2155" min="1500" max="2400"> mm</label>
-      <button id="replay">Replay last saved ride</button>
+      </details>
     </details>
 
-    <details class="settings lab" data-for="test">
+    <details class="settings lab" data-in="build" data-fold="true">
       <summary>Lab</summary>
       <p class="hint">Experiments, off by default and kept out of the main design. Try one on a ride, then decide if it earns a place.</p>
       <div id="lab-list"></div>
       <p class="hint"><a href="parts.html">Compare display parts</a>: every gauge and group in its variants, side by side. Pick the ones you like, or build your own view.</p>
+    </details>
+
+    <!-- Group ride (src/link-ui.js): two phones, or in Demo a pretend friend -->
+    <details class="settings lab" data-in="build demo" data-fold="true">
+      <summary>Ride with a friend</summary>
       <div id="link" class="link">
         <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>
         <div class="link-btns"><button id="link-host">Host a ride</button><button id="link-join">Join a ride</button><button id="link-off">Unlink</button></div>
@@ -558,12 +582,12 @@
       <div class="link-btns"><button id="ls-scan" hidden>Scan their reply</button><button id="ls-close">Close</button></div>
     </dialog>
 
-    <details class="settings" data-for="test">
+    <details class="settings" data-in="build" data-fold="true">
       <summary>Event log</summary>
       <ol id="events" class="events" reversed></ol>
     </details>
 
-    <footer><span data-build>Build dev</span><span id="version" hidden>dev</span></footer>
+    <footer data-in="menu build"><span data-build>Build dev</span><span id="version" hidden>dev</span></footer>
   </div>
 </body>
 </html>

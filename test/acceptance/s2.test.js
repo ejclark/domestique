@@ -30,12 +30,12 @@ test('Q1 "I have no sensors. Is there one obvious tap to see what this does?" A 
   assert.match(html, /<script type="module" src="src\/show\.js/);
 });
 
-test('Q2 "What does Simulate do? Will it mess up my ride history?" (task start-04) The start screen answers both', () => {
+test('Q2 "What does Show me a ride do? Will it mess up my ride history?" (task start-04) The start screen answers both', () => {
   const screen = startScreen({ profile: 'new' }).screen;
   const task = bank.tasks.find((t) => t.id === 'start-04');
   for (const group of task.evidence) assert.ok(group.some((re) => new RegExp(re, 'i').test(screen)), `screen shows ${group.join(' / ')}`);
   assert.match(screen, /made-up/);
-  assert.match(screen, /practice rides are not saved to (your )?history/i);
+  assert.match(screen, /not saved to (your )?history/i);
 });
 
 test('Q3 "What will I see and hear in the show ride?" A step change, an on-target moment, an off-target nudge and a rest, in about 2 minutes', () => {
