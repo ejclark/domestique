@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dcff037",
+    "at": "2026-12-22T00:12:11.978Z",
+    "run": "50932288357",
+    "note": "Answer the questions held-out riders had to hunt for. Look at screens: start, stopped (night), summary, summary (night); voice: 16 spoken lines differ in 1 rides (voice-diff.md)."
+  },
+  {
     "sha": "3253ca7",
     "at": "2026-12-21T07:14:40.822Z",
     "run": "50749393334",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T18:30:38.878Z",
     "run": "50663368742",
     "note": "Re-key start-05 to take any hardest workout its card supports; Cut the small print around Start for a heart-rate-only rider (P-347). Look at screens: start-strap."
-  },
-  {
-    "sha": "ef9cdc7",
-    "at": "2026-12-20T18:19:53.732Z",
-    "run": "50662176145",
-    "note": "Say Ready with heart rate only above a strap-only rider's sensors (F-71). Look at screens: start-strap."
   }
 ]
