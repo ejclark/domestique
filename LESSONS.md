@@ -46,7 +46,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 115]
+- The rider's words win: keep them, stop for them; test long talk, speakers; heard = to its end [101, 103, 115, 124]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
@@ -480,3 +480,7 @@ the middle of a busy session, after other lines, not as the first thing that hap
 ## 123. A ship was stopped because a card was measured while it slid in (Dec 22, voice check)
 The row is 56 px, but the card it sits in arrives scaled to 98.5%, so a look in the first moments read 55 and failed the gate. Two sessions had
 seen it before and put it down to the machine. Rule: measure laid-out size (offsetHeight), not the drawn box, and when a check fails "only here", find why.
+
+## 124. The mic "cut off" on a computer while every listening test passed (Dec 22, mic cut-off)
+The test microphone heard only the rider, as a headset does. Beside speakers the coach and the rider come back as one line; it was judged whole,
+as the coach's echo, so the coach talked on and the words were lost. Rule: a stand-in for a device must carry what the room adds (desk.mjs), and "still" in a report means the tests can't see it.

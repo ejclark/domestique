@@ -248,9 +248,16 @@ const TALK_MOCK = `(() => {
     return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
   };
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() { this.onstart?.(); setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
-    stop() { this.onend?.(); }
-    abort() { this.onend?.(); }
+    // a rider who says one thing and is then quiet; window.hear says more into the same microphone, even one the page has closed
+    start() {
+      window.hear = (t) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 0.9 }], { isFinal: true })] });
+      setTimeout(() => this.onstart?.(), 0);
+      const line = () => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] });
+      setTimeout(line, 2000);
+      if (window.saysItAgain) this.again = setInterval(line, 3000);
+    }
+    stop() { clearInterval(this.again); this.onend?.(); }
+    abort() { this.stop(); }
   };
 })()`;
 
@@ -428,6 +435,7 @@ export const SCENARIOS = [
   },
   {
     name: 'talk (mock)',
+    long: true,
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
       await p.go(ridePage(base));
@@ -451,10 +459,15 @@ export const SCENARIOS = [
       await new Promise((r) => setTimeout(r, 400)); // again: on a fast machine the key is tested before the hush tap has settled
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
-      await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
+      await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said', 12000);
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
+      // the mic it opened stays open through a pause, for what the rider says next, and goes off when they are done (F-92)
+      check((await p.evaluate(text('talk-go'))) === 'Listening…', 'the microphone closed after one line, so the rest of what the rider says is lost');
+      await p.evaluate(`window.hear('and should I drop it a little for the next one')`);
+      await p.waitFor(`/drop it a little for the next one/.test(claudeCalls.at(-1).body.messages.at(-1).content)`, 'the rest of it to be heard with no second tap');
+      await p.waitFor(`${text('talk-go')} === 'Mic off: tap to talk'`, 'the microphone to go off again once nobody has said anything for a while', 25000);
       const logged = await p.evaluate(`document.getElementById('events').textContent`);
       check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
       // the listening check: hears, judges, never calls
@@ -484,7 +497,7 @@ export const SCENARIOS = [
   {
     name: 'voice check (mock)',
     async run(p, base, device) {
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; window.saysItAgain = true; (() => {
         window.saidAloud = []; let cur = null; const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {},
           speak(u) { cur = u; synth.speaking = true; saidAloud.push(u.text); setTimeout(() => u.onstart?.(), 50); setTimeout(() => { if (cur === u) synth.speaking = false; u.onend?.(); }, 1200); } };
         Object.defineProperty(window, 'speechSynthesis', { value: synth }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
@@ -545,6 +558,7 @@ export const SCENARIOS = [
       check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
       check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === null, 'one tap off mid-ride would silence every later ride');
       const calls = await p.evaluate('claudeCalls.length');
+      await p.evaluate(`window.hear('coach should I ease off a little here')`);
       await new Promise((r) => setTimeout(r, 1500));
       check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
       await p.evaluate(`document.getElementById('talk-mic').click()`);

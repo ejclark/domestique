@@ -19,7 +19,7 @@ export const facts = (hot = null) => talkFacts({ live: { watts: 96, hr: 124, rpm
  * The page's own wiring over a clock: a microphone that hears words as they are said, the phone's voice with real line
  * lengths, the coach's cues, the ride's log, and Claude played by the test.
  */
-export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox = null } = {}) {
+export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) {
   let t = 0; let id = 0; let q = []; let rec = null;
   const now = () => t;
   const setTimer = (fn, d) => { q.push({ id: ++id, at: t + d, fn }); return id; };
@@ -29,7 +29,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
   const speaking = () => Boolean(line) && t < line.to;
   const director = new Director({
     now, chime: (k) => tones.push(k), hush: () => { if (speaking()) { line.to = t; spoken.at(-1).to = t; spoken.at(-1).cut = true; } },
-    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to }); talk.echo.said(text, { cue: true }); },
+    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); },
   });
   const log = new TalkLog({ storage: store(), now });
   const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
@@ -60,5 +60,5 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
     if (finish) hears(text, true);
   };
   log.begin('ride', { build: 'x', openMic: true }); talk.start(); mic.start();
-  return { hush, setHush, shown, talk, box, mic, director, log, spoken, asked, tones, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
+  return { hears, hush, setHush, shown, talk, box, mic, director, log, spoken, asked, tones, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
 }

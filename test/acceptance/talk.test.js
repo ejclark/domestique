@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { understand, answer, powerLine, talkFacts } from '../../src/talk.js';
-import { listenOnce, deafLine } from '../../src/talk-ui.js';
+import { turnOver, TURN_MS, TURN_MOST_MS } from '../../src/talk-ui.js';
 import { Talk, ANSWER_WAIT_MS, MAX_CALLS } from '../../src/talk-session.js';
 import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, tryClaude, costUsd, costSaid, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
 import { Director } from '../../src/director.js';
@@ -217,25 +217,14 @@ test('after the ride stops nothing is answered, not even a reply still on its wa
   assert.equal(r.spoken.length, 0);
 });
 
-// ---- hearing one line ----
+// ---- tapped to talk ----
 
-/** A stand-in for the browser's recogniser: plays a script on start. */
-const ears = (script) => class { start() { queueMicrotask(() => script(this)); } stop() { this.onend?.(); } };
-const line = (...texts) => ({ results: texts.map((t) => Object.assign([{ transcript: t }], { isFinal: true })) });
-
-test('one tap, one line heard, even when Android repeats it as it grows or never marks it final', async () => {
-  const grow = ears((r) => { r.onresult(line('what')); r.onresult(line('what', "what's my", "what's my power")); r.onend(); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: grow }).done, { text: "what's my power" });
-  const split = ears((r) => { r.onresult(line('how long', 'can I hold this')); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: split }).done, { text: 'how long can I hold this' });
-});
-
-test('when the phone hears nothing it says why and points to the tap questions', async () => {
-  assert.equal((await listenOnce({ Recognition: ears((r) => { r.onerror({ error: 'not-allowed' }); r.onend(); }) }).done).error, 'not-allowed');
-  assert.equal((await listenOnce({ Recognition: ears((r) => r.onend()) }).done).error, 'no-speech');
-  assert.equal((await listenOnce({ Recognition: null }).done).error, 'unsupported');
-  for (const e of ['not-allowed', 'no-speech', 'unsupported', 'network', 'audio-capture']) assert.match(deafLine(e), /Tap a question instead/, e);
-  assert.match(deafLine('no-speech'), /on a call/);
+test('a tap with the mic off listens until it has all been said: pauses, the reply and a note do not end it; a class does not keep it open', () => {
+  const over = (o) => turnOver({ now: 60000, began: 30000, wordsAt: -Infinity, busy: false, ...o });
+  assert.equal(over({ wordsAt: 58000 }), false, 'two seconds to think'); assert.equal(over({ wordsAt: 60000 - TURN_MS - 1 }), true);
+  assert.equal(over({ began: 60000 - TURN_MS }), false, 'time to find the first word'); assert.equal(over({ began: 60000 - TURN_MS - 1 }), true, 'nothing said');
+  assert.equal(over({ busy: true }), false, 'a note is open, or the answer is on its way'); assert.equal(over({ began: 60000 - TURN_MOST_MS - 1, wordsAt: 57900 }), true);
+  assert.equal(over({ began: 60000 - TURN_MOST_MS - 1, wordsAt: 59000 }), false, 'never in the middle of a sentence'); assert.equal(over({ began: 60000 - TURN_MOST_MS, wordsAt: 57900 }), false);
 });
 
 // ---- the Claude request ----

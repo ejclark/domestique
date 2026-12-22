@@ -3,7 +3,8 @@
  * until the rider saves their own Claude API key, except where the mic stands: that always shows, on the ride and in
  * Preflight, with what is missing. The key box works like the
  * intervals.icu one: typed here, kept only on this phone, never shown again. When the phone can't hear (a call
- * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap.
+ * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap. With the mic off,
+ * as on a practice ride, a tap turns it on until the rider has finished, the reply and what they say back to it included.
  *
  * Open mic: with a key saved, the microphone comes on by itself when a real ride starts (Eric, Dec 21: "just have the
  * mic hot out of the gate"), and the ride screen says so beside a one-tap off switch for that ride. Only the tick in
@@ -28,8 +29,12 @@ import { buzz } from './haptics.js';
 import { KEPT } from './note-filing.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
 
-/** Stop waiting for words after this. */
-export const LISTEN_MS = 10000;
+/** Tapped to talk with the mic off: it listens until nobody has said anything for this long, so a pause for breath doesn't end it. */
+export const TURN_MS = 10000;
+/** A class or a TV can't keep a tapped mic open longer than this; then it goes off at the first short gap, never in the middle of a sentence. */
+export const TURN_MOST_MS = 300000;
+const GAP_MS = 2000;
+const HEARD_NONE = "I didn't hear you. If you're on a call, it may hold the microphone. Tap a question instead.";
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
 const ASKED_MS = 22000;
@@ -110,53 +115,11 @@ const MIC = {
   unsupported: "This browser can't turn speech into words.",
 };
 
-/** What to say when listening didn't work. @param {string} [error] the recogniser's error code */
-export function deafLine(error) {
-  if (error === 'not-allowed' || error === 'service-not-allowed') return 'The microphone is blocked for this page. Tap a question instead.';
-  if (error === 'unsupported') return "This browser can't turn speech into words. Tap a question instead.";
-  if (error === 'network') return "No signal to turn speech into words. Tap a question instead.";
-  return "I didn't hear you. If you're on a call, it may hold the microphone. Tap a question instead.";
-}
-
 /**
- * Listen for one spoken line. Resolves once, with the words or why there are none. Interim words are kept, because
- * Android can end a session without marking the last line final.
- * @param {{Recognition: Function|null, onWords?: (t: string) => void, ms?: number}} o
- * @returns {{done: Promise<{text?: string, error?: string}>, stop: () => void}}
+ * A tapped exchange with the mic otherwise off: has it all been said? busy: a note is open, an answer is on its way or being spoken.
+ * @param {{now: number, began: number, wordsAt: number, busy: boolean}} o @returns {boolean}
  */
-export function listenOnce({ Recognition, onWords = () => {}, ms = LISTEN_MS }) {
-  if (!Recognition) return { done: Promise.resolve({ error: 'unsupported' }), stop() {} };
-  const rec = new Recognition();
-  let words = '';
-  let error = null;
-  let timer = null;
-  const done = new Promise((resolve) => {
-    const finish = () => {
-      clearTimeout(timer);
-      resolve(words ? { text: words } : { error: error ?? 'no-speech' });
-    };
-    rec.lang = 'en-US';
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      // the last result is the whole line on Android; desktop splits it, so join what isn't a repeat
-      const parts = Array.from(e.results, (r) => r[0]?.transcript?.trim() ?? '').filter(Boolean);
-      words = parts.reduce((all, p) => (p.toLowerCase().startsWith(all.toLowerCase()) ? p : `${all} ${p}`), '').trim();
-      onWords(words);
-    };
-    rec.onerror = (e) => { error = e?.error ?? 'error'; };
-    rec.onend = finish;
-    timer = setTimeout(() => { rec.stop(); setTimeout(finish, 1500); }, ms); // some phones never send the end event
-    try {
-      rec.start();
-    } catch {
-      error = 'error';
-      finish();
-    }
-  });
-  return { done, stop: () => rec.stop() };
-}
+export const turnOver = ({ now, began, wordsAt, busy }) => !busy && now - Math.max(began, wordsAt) > (now - began > TURN_MOST_MS ? GAP_MS : TURN_MS);
 
 const $ = (id) => document.getElementById(id);
 
@@ -172,7 +135,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
   if (!bar || !btn || !out || Object.values(el).some((e) => !e)) return { start() {}, stop() {} };
   let hide = null;
-  let ear = null;
+  let turn = null; // the mic is on for one exchange only, by a tap: when it began
 
   const canned = $('talk-canned');
   // Hush (hush.js, ADR 0056): a tap or "quiet" and the coach says nothing; the whole strip, or "talk to me", brings it back
@@ -316,18 +279,19 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let deaf = false; // "stop listening" closes the open mic until Talk is tapped
   const mic = new Listener({
     Recognition, coachTalking,
-    onWords: (text) => {
-      if (Date.now() - rippled > RIPPLE_MS && !talk.echo.isOwn(text)) { // words are really coming in, and not the coach's own
+    onWords: (text, over) => {
+      if (Date.now() - rippled > RIPPLE_MS && (over ? talk.echo.joined(text) || !talk.echo.isOwn(text) : !talk.echo.isEcho(text))) { // words are really coming in, and not the coach's own
         rippled = Date.now();
         pulse(btn, backMic);
       }
-      talk.words(text);
+      talk.words(text, over);
     },
     onHeard: async (text, confidence, over) => {
       const q = asking;
       const r = await talk.heard(text, confidence, over);
       if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
       if (r?.intent !== 'deaf') return;
+      turn = null;
       deaf = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
       mic.stop();
       label();
@@ -336,6 +300,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       micState(s);
       rideMic.state(s, Date.now());
       state = s;
+      if (s === 'blocked' || s === 'unsupported') turn = null; // it won't come on
       label();
       if (s === 'listening') return;
       if (s === 'off') return;
@@ -344,7 +309,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     },
   });
   const openMic = () => {
-    if (!talk.live || !wanted || deaf) return;
+    if (!talk.live || !(wanted || turn) || deaf) return;
     trace('mic', { state: 'opening' });
     state = 'opening';
     if (!mic.on) rideMic.opened(Date.now());
@@ -354,7 +319,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
 
   /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
   const tellMic = () => {
-    if (deaf || hush.on || ear || !loadClaude(storage)) return false;
+    if (deaf || hush.on || turn || !loadClaude(storage)) return false;
     const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.starter.opened });
     if (!line || !director.say(line, 'warn')) return false;
     rideMic.spoke(line);
@@ -367,19 +332,19 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const label = () => {
     const key = Boolean(loadClaude(storage));
     bar.dataset.key = String(key); // with none, only the button that says so shows (talk.css)
-    btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
-    btn.setAttribute('aria-pressed', String(Boolean(ear)));
-    btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
+    btn.textContent = turn ? 'Listening…' : micLine(mic.on, state, key);
+    btn.setAttribute('aria-pressed', String(Boolean(turn)));
+    btn.dataset.mic = turn || (mic.on && state === 'listening') ? 'on' : 'off';
     if (backMic) {
       backMic.dataset.mic = btn.dataset.mic; // hushed, the coach still listens, and the strip shows both
       backMic.setAttribute('aria-label', `Microphone ${btn.dataset.mic}`);
     }
-    if (sw) sw.textContent = mic.on ? 'Turn mic off' : 'Turn mic on';
+    if (sw) sw.textContent = mic.on && !turn ? 'Turn mic off' : 'Turn mic on';
   };
   sw?.addEventListener('click', () => {
     onTap();
-    if (ear) ear.stop();
-    wanted = !mic.on;
+    wanted = !mic.on || Boolean(turn);
+    turn = null;
     if (!wanted && talk.notes) mic.flush();
     deaf = false;
     if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
@@ -389,27 +354,26 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     rideMic.offLine = null; // they just turned it off, so no need to say it
     show('The mic is off for this ride. To keep it off every ride, untick Open mic in Settings.', 'answer');
   });
-  btn.addEventListener('click', async () => {
+  /** The exchange a tap began is over: whatever is still settling counts, and the mic goes off again. */
+  const endTurn = () => {
+    turn = null;
+    mic.flush();
+    mic.stop();
+    label();
+  };
+  btn.addEventListener('click', () => {
     onTap();
     if (!loadClaude(storage)) {
       show(NO_KEY, 'error');
       return void director.say(NO_KEY, 'warn');
     }
-    if (ear) return ear.stop();
+    if (turn) return endTurn();
     show('', 'answer');
-    mic.stop(); // one listener at a time
+    talk.attend();
+    if (mic.on) return; // already listening: the coach has stopped, and the next line is meant for it
     deaf = false;
-    ear = listenOnce({ Recognition, onWords: (t) => show(t, 'thinking') });
-    label();
-    const r = await ear.done;
-    ear = null;
-    label();
-    if (!talk.live) return;
-    if (r.error) trace('button', { error: r.error });
-    note('talk-heard', { ok: Boolean(r.text), error: r.error ?? null }); // never the words
+    turn = Date.now();
     openMic();
-    if (r.error) return show(deafLine(r.error), 'error');
-    talk.said(r.text);
   });
   for (const b of bar.querySelectorAll('[data-ask]')) {
     b.addEventListener('click', () => {
@@ -518,6 +482,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       talk.start({ quiz: !demo });
       used('ride-on', {});
       deaf = false;
+      turn = null;
       practice = demo;
       wanted = isOpen() && !demo;
       openMic();
@@ -532,6 +497,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       beat = setInterval(() => {
         if (mic.on) coachTalking();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
+        if (turn && turnOver({ now: Date.now(), began: turn, wordsAt: mic.wordsAt, busy: Boolean(talk.notes || talk.asking || talk.pending || talk.filing?.open || coachTalking()) })) {
+          if (mic.wordsAt < turn && state === 'listening') show(HEARD_NONE, 'error');
+          endTurn();
+        }
         if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
         if ((n += 1) % 4 === 0) {
           talk.watch();
@@ -540,13 +509,13 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         if (n % 8) return;
         if (hush.on && !facts()?.hot) hush.calm();
         if ((!talk.quiz.open && tellMic()) || !mic.on) return; // a question gets its answer time first; then the mic's trouble is news
-        if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
+        if (mic.on && state === 'listening' && !turn) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
       }, BEAT_MS);
     },
     /** The ride is over: stop listening, and say what the talking cost. */
     stop() {
-      ear?.stop();
       if (talk.notes) mic.flush();
+      turn = null;
       director.held = null;
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);

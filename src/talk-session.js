@@ -30,8 +30,15 @@ export const TALK_GAP_MS = 1500;
 /** Talk with no longer gap than this is one stretch; a stretch longer than CLASS_MS is a class, so cues stop waiting. */
 const STRETCH_GAP_MS = 4000;
 export const CLASS_MS = 20000;
-/** An answer waits this long for the rider to stop; the coach's own voice, up to ANSWER_WAIT_MS. */
+/** An answer waits for the rider to stop as long as for the coach's own voice (ANSWER_WAIT_MS); in a class that talks on and on, this long. */
 export const POLITE_MS = 4000;
+/** Words that came in are still on their way to being a line for this long. */
+const UNREAD_MS = 3000;
+/** Tapped to talk: the coach keeps quiet this long for the first word, and a line that ends within the longer time is the one they tapped for. */
+const TAPPED_MS = 5000;
+const TAPPED_LINE_MS = 30000;
+/** The rider goes on while Claude thinks: ask again with all of it, this many times at most. */
+const MOST_AGAIN = 3;
 /** This many times in a row stopped by words that weren't for the coach: it's a class, so it finishes its lines again. */
 const WRONG_CUTS = 2;
 /** A question that is only shown is read in this long, then its answers come up. */
@@ -109,6 +116,8 @@ export class Talk {
     this.openAt = -Infinity;
     this.asides = []; // { text, at }: heard, but not taken as meant for the coach
     this.riderAt = this.talkFrom = -Infinity; // words that aren't the coach's: the last, and where this stretch began
+    this.unread = false; // words are in, and their line isn't yet
+    this.tappedAt = -Infinity; // the rider tapped to talk, and hasn't been heard since
     this.cut = null; // the line the rider's words stopped: { text, at }
     this.wrongCuts = 0;
     this.notes = null;
@@ -149,24 +158,43 @@ export class Talk {
    * Words are coming in, finished or not. If they aren't the coach's own, the rider is talking: whatever the coach is
    * saying stops, unless heart rate is near max. A class can do that too, so after two cuts in a row by words that
    * turned out not to be for the coach, it finishes its lines until the rider talks to it again.
-   * @param {string} text
+   * On a computer the line has the coach's own words in it too, so only the rider's part counts (two-voices.js).
+   * @param {string} line @param {boolean} [overCoach] the coach was speaking during this line
    */
-  words(text) {
+  words(line, overCoach = true) {
     this.offerOver();
-    if (!this.live || !normal(text) || (this.quiz.open ? this.quizEcho(text, { part: true }) : this.echo.isOwn(text))) return;
+    if (!this.live || !normal(line)) return;
+    if (this.quiz.open ? this.quizEcho(line, { part: true }) : overCoach ? !this.joinedIn(line) : this.echo.isEcho(line)) return;
+    const text = overCoach && !this.quiz.open ? this.echo.rider(line) || line : line;
     const now = this.now();
     if (now - this.riderAt > STRETCH_GAP_MS) this.talkFrom = now;
     this.riderAt = now;
+    this.unread = true;
     if (this.quiz.open) {
       this.quiz.words(now);
       if (!STOP_WORDS.test(normal(text))) return; // three seconds to say, and useless cut in half
     }
     const words = normal(text).split(' ').length;
     if (this.director.hushed || this.wrongCuts >= WRONG_CUTS || (words < 3 && !STOP_WORDS.test(normal(text))) || this.facts()?.hot) return;
-    const line = this.director.hush?.(this.playing());
-    if (!line) return;
-    this.cut = { text: line, at: now };
-    this.trace('stopped', { text: line, why: 'you started talking' });
+    const cut = this.director.hush?.(this.playing());
+    if (!cut) return;
+    this.cut = { text: cut, at: now };
+    this.trace('stopped', { text: cut, why: 'you started talking' });
+  }
+
+  /** The rider's own words in a line that may be the coach's: all of it, or enough of its end. @param {string} line */
+  joinedIn(line) {
+    const mine = this.echo.rider(line);
+    return this.echo.joined(line) || mine === line || STOP_WORDS.test(normal(mine));
+  }
+
+  /** The rider tapped to talk: the coach stops, holds its cues for the first word, and takes the next line as meant for it. */
+  attend() {
+    if (!this.live) return;
+    this.tappedAt = this.now();
+    if (this.facts()?.hot) return;
+    this.unsaid('you tapped to talk');
+    this.director.hush?.(this.playing());
   }
 
   /** Should the coach hold its cues? Never near max heart rate. */
@@ -174,7 +202,16 @@ export class Talk {
     if (!this.live || this.facts()?.hot) return false;
     if (this.notes) return true;
     const now = this.now();
+    if (now - this.tappedAt < TAPPED_MS) return true;
     return now - this.riderAt < TALK_GAP_MS && now - this.talkFrom < CLASS_MS;
+  }
+
+  /** Wait until the rider has finished, the line still being written down included, so what is said next answers all of it. */
+  heardOut() {
+    return new Promise((done) => {
+      const look = () => (this.riderTalking() || (this.unread && !this.facts()?.hot && this.now() - this.riderAt < UNREAD_MS) ? this.setTimer(look, 200) : done());
+      look();
+    });
   }
 
   /** The line that stopped the coach wasn't for it after all: say it again, once. */
@@ -345,19 +382,24 @@ export class Talk {
   /**
    * The open mic heard this. Most of it isn't for the coach: judge() decides on the phone, and what it lets
    * through to Claude has its own ceiling and gap, and says nothing when Claude finds it wasn't for the coach.
-   * @param {string} text @param {number} [confidence] @param {boolean} [overCoach] the coach was speaking too, so a line
-   *   that is mostly its words is its own voice coming back; anything else is the rider's, all of it
+   * @param {string} line @param {number} [confidence] @param {boolean} [overCoach] the coach was speaking too, so its own
+   *   words may be in the line; the rest is the rider's (two-voices.js)
    * @returns {Promise<{act: string, intent?: string}|undefined>} what was done, so the page can close the mic on "stop listening"
    */
-  async heard(text, confidence, overCoach = false) {
+  async heard(line, confidence, overCoach = false) {
     const facts = this.live ? this.facts() : null;
     if (!facts) return undefined;
     this.offerOver();
+    this.unread = false;
     const asked = this.starter.waiting(this.now()); // an answer often uses the question's own words, so then only a long copy is an echo
-    const echo = this.quiz.open ? this.quizEcho(text) : overCoach ? this.echo.isOwn(text) : asked ? this.echo.isCopy(text) : this.echo.isEcho(text);
+    const mine = overCoach && !this.quiz.open ? this.mine(line, asked) : line;
+    const echo = this.quiz.open ? this.quizEcho(line) : overCoach ? !mine : asked ? this.echo.isCopy(line) : this.echo.isEcho(line);
+    const text = mine || line;
     let j = judge(text, confidence, { echo, sinceCoachMs: this.echo.since(), skips: this.skips, engaged: this.skips === 0 && this.history.some((h) => h.said) });
-    const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why });
+    const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why, ...(text !== line && { whole: line }) });
     const words = normal(text).split(' ').filter(Boolean).length;
+    const tapped = !echo && words > 0 && this.now() - this.tappedAt < TAPPED_LINE_MS; // they tapped to say this, so it is meant for the coach
+    if (tapped) this.tappedAt = -Infinity;
     if (j.intent === 'unwell') this.quiz.close('other', this.now());
     if (echo && this.filing?.open && isScrap(text)) { // our own hint has these words in it
       const ours = normal(HOW).includes(normal(text));
@@ -423,6 +465,13 @@ export class Talk {
       kept('ignore', 'a short yes, nothing to add');
       return { act: 'ignore' };
     }
+    if (tapped && j.act !== 'answer' && !this.asking && isDialogue(text)) {
+      kept('claude', 'tapped to talk');
+      await this.said(text, 'mic');
+      return { act: 'claude' };
+    }
+    const goesOn = this.asking && this.alone && clear; // the rest of what they just asked, with nobody else talking
+    if (goesOn && j.act === 'ignore') j = { act: 'claude' };
     const reply = Boolean(asked) && clear && this.starter.asked.tries < ANSWER_TRIES;
     if (reply && j.act === 'ignore') j = { act: 'claude' };
     if (reply && j.act === 'claude') this.starter.asked.tries += 1;
@@ -430,7 +479,7 @@ export class Talk {
       if (!echo && words < 3) this.starter.scrap(this.now());
       if (clear) this.aside(text);
       kept('ignore', j.why);
-      if (!echo) this.notMine();
+      this.notMine(); // an echo that stopped it is a wrong stop too
       return j;
     }
     if (j.act === 'answer' && (canAnswer(j.intent, facts) || !this.getKey())) {
@@ -442,7 +491,7 @@ export class Talk {
     }
     const key = this.getKey();
     if (this.asking) {
-      this.more = text; // still talking: this belongs with what was just said
+      this.more = [this.more, text].filter(Boolean).join(' '); // still talking: this belongs with what was just said
       kept('merge', 'came while Claude was thinking');
       return j;
     }
@@ -458,6 +507,16 @@ export class Talk {
     return j;
   }
 
+  /**
+   * The rider's part of a line heard over the coach. A word or two left over is more likely the coach's, garbled, unless it
+   * is something they would say then. @param {string} line @param {*} asked a question of the coach's is waiting @returns {string}
+   */
+  mine(line, asked) {
+    const text = this.echo.rider(line);
+    if (text === line || normal(text).split(' ').length >= 3) return text;
+    return asked || this.filing?.open || understand(text) || STOP_WORDS.test(normal(text)) ? text : '';
+  }
+
   /** Passed over, but kept: it goes along with the next question, so the coach knows what was said. @param {string} text */
   aside(text) {
     this.asides = [...this.asides, { text, at: this.now() }].slice(-ASIDES);
@@ -469,10 +528,11 @@ export class Talk {
     this.wrongCuts = 0;
   }
 
-  /** Ask Claude and speak the reply, unless the moment has changed. */
-  async claude(key, said, facts, open = false, again = false, starting = false) {
+  /** Ask Claude and speak the reply, unless the moment has changed. again: how often this has been asked, growing */
+  async claude(key, said, facts, open = false, again = 0, starting = false) {
     const ride = this.ride;
     this.more = null;
+    if (!again) this.alone = !this.asides.some((a) => this.now() - a.at < ASIDE_NOTE_MS);
     this.asking = true;
     this.spend.calls += 1;
     if (!open) this.show('Thinking…', 'thinking');
@@ -481,21 +541,23 @@ export class Talk {
     const from = this.now();
     const r = await this.ask(key, askRequest({ said, facts, history: this.history, open, starting, aside })).catch(() => ({ error: 'offline' }));
     if (ride && this.ride === ride) this.trace('reply', { ms: this.now() - from, text: r.text, error: r.error, status: r.status, tokensIn: r.usage?.input_tokens, tokensOut: r.usage?.output_tokens });
+    if (ride && this.ride === ride && !starting) await this.heardOut(); // never over them, and never an answer to half of it
     if (!ride || this.ride !== ride) return;
     this.asking = false;
     this.spend.usd += costUsd(r.usage);
     this.note('talk-claude', { ok: Boolean(r.text), error: r.error ?? null, tokensIn: r.usage?.input_tokens ?? null, tokensOut: r.usage?.output_tokens ?? null });
-    if (this.notes) return void (said && this.notes.before.push(said)); // a note began meanwhile, and this led up to it: no answer over it
+    if (this.notes) return void (said && this.notes.before.push([said, this.more].filter(Boolean).join(' '))); // a note began meanwhile, and this led up to it: no answer over it
     if (open && !starting && /^\W*feedback\W*$/i.test(r.text ?? '')) {
       this.heeded();
       this.openNote([said, this.more].filter(Boolean).join(' '));
       return;
     }
-    if (open && this.more && !again && this.spend.calls < MAX_CALLS) {
+    if (starting && this.more) return this.claude(key, this.more, this.facts() ?? facts, true, 1); // the rider spoke first after all
+    if (this.more && again < MOST_AGAIN && this.spend.calls < MAX_CALLS) {
       // the rider went on after a pause: answer the whole thought once, not half of it over them
-      return this.claude(key, `${said} ${this.more}`, this.facts() ?? facts, true, true);
+      return this.claude(key, `${said} ${this.more}`, this.facts() ?? facts, open, again + 1);
     }
-    if (starting && this.more) return this.claude(key, this.more, this.facts() ?? facts, true, true); // the rider spoke first after all
+    if (this.more) this.aside(this.more); // not lost: it goes along with the next question
     if (open && (r.error || /^\W*skip\b/i.test(r.text))) {
       this.openAt = this.now();
       if (starting) return this.starter.nothing(this.now());
@@ -535,7 +597,7 @@ export class Talk {
     const key = this.getKey();
     if (!key || this.spend.open >= MAX_OPEN || this.spend.calls >= MAX_CALLS) return this.starter.nothing(this.now());
     this.spend.open += 1;
-    return this.claude(key, '', facts, true, true, true);
+    return this.claude(key, '', facts, true, 0, true);
   }
 
   /** Every second of the ride, microphone or not (quiz.js): where it is, and whether a question has waited long enough. */
@@ -692,7 +754,7 @@ export class Talk {
       const text = line();
       if (text !== this.pending) this.show(text, state); // once: shown again, a question folded away the answers just opened
       this.pending = text;
-      const polite = !urgent && this.now() - since < POLITE_MS && this.riderTalking();
+      const polite = !urgent && this.now() - since < (this.wrongCuts >= WRONG_CUTS ? POLITE_MS : ANSWER_WAIT_MS) && this.riderTalking();
       if (urgent ? this.director.say(text, 'step', { urgent }) : !polite && !this.busy() && this.director.answer(text)) {
         this.pending = null;
         this.toTheEnd(text);
