@@ -50,7 +50,7 @@ body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"]:ha
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="ride"]:has(#preflight[data-enough="true"]) .workouts { order: 3; }
 
 /* Build & test: its own tools first, then Simulate (testing a setting on any workout), then the hardware check */
-body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] :is(.brandbar, #intent, #warn, #resume) { order: -2; }
+body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] :is(.brandbar, #intent, #warn, #ride-note) { order: -2; }
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] .start-tail { order: -1; }
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] #fork { display: block !important; order: 0; }
 body:not([data-riding="true"]):not([data-entry="choose"])[data-intent="test"] #fork .show-go { display: none; }

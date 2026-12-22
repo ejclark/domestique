@@ -1,8 +1,8 @@
-# 0045 Finish on one screen, keep every ride, and keep tests apart
+# 0046 One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing
 
 - Status: proposed (built on a branch; goes live on Eric's yes)
 - Date: 2026-12-22
-- Structural: how a ride moves from the live log to Past rides, and a new field (`kind`) on a stored ride
+- Structural: when a ride moves from the live log to Past rides, and the log's own standing (`open`, `dropped`, `filed`)
 
 ## Context
 Eric, Dec 22: "The experience for completing and storing completed rides should be considered and smothed out ahead of
@@ -19,28 +19,31 @@ simulated Pixel 6 at main 1746d7c:
 | Stop by accident | no way back; the workout is gone |
 | Two short rides a minute apart | both full rides: averages, "last time" and trends |
 
+The first build marked rides under 10 minutes as tests. Eric, Dec 22: Peloton warm-ups and cool-downs run 5 to 15 minutes
+and count, and "I'm going to only ever have one ride at a time that I care about": a test he would "abandon... and delete
+it. And then like write it over with a new ride".
+
 ## Decision
-- **No ride is lost** (`src/ride-keep.js`). The live log stays in localStorage until the ride reads back whole from Past
-  rides. Unfiled logs are filed when the app opens; Start sets an unfiled one aside instead of writing over it.
-- **Every ride with a reading is kept.** Under 10 moving minutes the app calls it a test, and one tap changes that, on the
-  finish screen or later (`src/ride-kind.js`). Only the rider's own choice is stored; the guess is worked out on reading,
-  so old rides follow the rule untouched. Tests sit in their own fold and count toward nothing: records, averages, trends,
-  "last time". Readiness reads only Garmin's numbers, so tests never reached it.
-- **Stop opens one finish screen** (`src/finish.js`): the time over the ride's shape, three numbers, Ride or Test, one main
-  button. The summary is a tap away. A test with coach talk leads with Copy report.
-- **Keep riding for 10 minutes**: same ride, workout step, laps and totals. Its records are taken back and counted again
-  whole at the next Stop.
-- Nothing here deletes a stored ride. The page asks the browser for persistent storage; it decides without asking anyone.
-- The Garmin file is offered only as "if your watch didn't record this ride", and not for tests, so his record isn't doubled.
+- **A ride is open until the rider says what becomes of it.** Stop, or opening the app on a ride a closed page left, shows
+  one screen (`src/finish.js`): the time over the ride's shape, three numbers, and Done, Resume, New ride. Start can't be
+  tapped over an open ride, and it waits however long he's away.
+- **Done keeps it, whatever its length.** Only then does it reach Past rides, records, averages and "last time"
+  (`src/ride-keep.js`), so hopping in and out touches nothing.
+- **New ride deletes it.** The log is only written over when the next ride starts, so Undo works until then.
+- **Resume** in the same page carries on the workout step, laps and totals.
+- If saving a kept ride fails, the app says so, the log stays, and it is filed the next time the app opens. Start sets
+  such a log aside instead of writing over it.
+- Rides already in Past rides are never touched. The page asks the browser for persistent storage; it decides by itself.
+- The Garmin file is offered only as "if your watch didn't record this ride", so his record isn't doubled.
 
 ## Options weighed
-- Ask "test or ride?" at every Stop: a question each time, on the rides he does most.
-- A test mode switched on before the ride: forgotten, and then the wrong way round.
-- 5 minutes as the line: his tests run longer. 20: hides short classes. 10 is our guess; watch how often he changes it.
-- Delete tests after a while: not ours to do.
+- Length decides test or ride (built first): wrong for warm-ups and cool-downs, and one more thing to check at each Stop.
+- Save everything and tidy later: a pile of tests in the way, and records to take back.
+- Delete without Undo: one stray tap ends a 90-minute ride.
 
 ## Consequences
-- A ride filed from its log alone reads as a free ride: the log doesn't hold the workout. Same for Keep riding after a
-  reload. Next slice.
+- A ride is on this phone only, in one place, until Done. That is where it was before; what changed is that nothing writes
+  over it.
+- After the page closed, Resume and Done know the ride but not the workout it followed: it goes on as a free ride. Next.
 - Records his earliest pilots set stay: a saved record doesn't say which ride set it. A real ride beats them soon.
-- Next: match Past rides against his Garmin rides by time and show the pair as one; a way to find an old ride by picture.
+- Later, when he wants comparisons: match Past rides to his Garmin rides by time and show the pair as one.

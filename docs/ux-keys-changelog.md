@@ -207,6 +207,7 @@ Screen states three hardness measures on each card and they disagree: the hardes
 
 Kept outside the repo, so only what changed, not the keys. The state of the seven ride tasks now draws the page's own view (Bars while a workout step is live). Rewritten because the right answer changed: hv3-sum-03 (the summary now compares the finished intervals with last time), hv3-hist-01 (the list now says a break costs some fitness and that it can't say how much). Rewritten because Bars shows it in a picture, not in words: hv3-live-02 (no zone on screen, so an inferred zone passes and "it doesn't say" alone fails), hv3-live-04, hv3-live-05. Patterns only, same answer: hv3-sum-02, hv3-group-01. Not changed though it failed a right answer twice: hv3-set-01 ("no saving needed").
 
-## 2026-12-22, a short ride is kept as a test (ADR 0045)
+## 2026-12-22, a ride of any length is kept when the rider taps Done (ADR 0046)
 
-- Unit keys, not rider tasks: "a ride is kept from exactly one minute" (`test/answer-key.test.js`) and "30 seconds is not kept" (`test/acceptance.test.js`) now say kept from the first moving second, a test under 10 minutes. Reason: the button promised "Your ride so far is saved" to every ride, and the short ones are the ones being reviewed. No task in the bank asks about it.
+- Unit keys, not rider tasks: "a ride is kept from exactly one minute" (`test/answer-key.test.js`) and "30 seconds is not kept" (`test/acceptance.test.js`) now say kept from the first moving second. `test/ride-log.test.js`: a stopped ride, and one left more than half an hour, now wait for the rider instead of being dropped. Reason: the button promised "Your ride so far is saved", and a closed page could lose the ride. No task in the bank asks about it.
+

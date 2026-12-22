@@ -15,7 +15,7 @@ test('an unstopped, recent ride can be resumed', () => {
   log.start(1000, 'test');
   log.sample(2000, { hr: 120 });
   log.save();
-  const saved = RideLog.unfinished(storage, log.data.savedAt + 60_000);
+  const saved = RideLog.waiting(storage);
   assert.ok(saved);
   const next = new RideLog(storage);
   next.resume(saved, 5000);
@@ -23,19 +23,27 @@ test('an unstopped, recent ride can be resumed', () => {
   assert.equal(next.data.events.at(-1).type, 'ride-resumed');
 });
 
-test('a stopped ride is not offered for resume', () => {
+test('a stopped ride waits until it is kept, thrown away or filed', () => {
   const storage = memStorage();
   const log = new RideLog(storage);
   log.start(1000, 'test');
-  log.event(2000, 'ride-stop');
+  log.sample(2000, { hr: 120 });
+  log.event(3000, 'ride-stop');
   log.save();
-  assert.equal(RideLog.unfinished(storage, log.data.savedAt), null);
+  assert.ok(RideLog.waiting(storage));
+  RideLog.mark(storage, { dropped: true });
+  assert.equal(RideLog.waiting(storage), null);
+  RideLog.mark(storage, { dropped: false });
+  assert.ok(RideLog.waiting(storage), 'Undo');
+  RideLog.mark(storage, { open: false });
+  assert.equal(RideLog.waiting(storage), null);
 });
 
-test('a ride left too long is not offered for resume', () => {
+test('a log from before rides were open or not waits only if it was never stopped', () => {
   const storage = memStorage();
-  const log = new RideLog(storage);
-  log.start(1000, 'test');
-  log.save();
-  assert.equal(RideLog.unfinished(storage, log.data.savedAt + 31 * 60_000), null);
+  const old = { startedAt: new Date(1000).toISOString(), samples: [{ t: 2000, hr: 120 }], events: [{ t: 1000, type: 'ride-start' }] };
+  storage.setItem(RideLog.KEY, JSON.stringify(old));
+  assert.ok(RideLog.waiting(storage), 'however long ago');
+  storage.setItem(RideLog.KEY, JSON.stringify({ ...old, events: [...old.events, { t: 3000, type: 'ride-stop' }] }));
+  assert.equal(RideLog.waiting(storage), null);
 });

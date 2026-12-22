@@ -567,42 +567,57 @@ export const SCENARIOS = [
     },
   },
   {
-    name: 'a cut-off ride is kept',
+    name: 'an open ride waits',
     async run(p, base) {
-      await seedCutOff(p, 45); // closed mid-ride, opened again long after Resume was ever offered
+      await seedCutOff(p, 45); // closed mid-ride, opened again long after
       await p.go(base);
-      await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
-      const said = await p.waitFor(visible('resume') + ' && ' + text('resume-text'), 'the note that says so');
-      check(/cut off. It's saved/.test(said), `the note says "${said}"`);
-      return { said };
+      const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
+      const opened = () => p.waitFor(`${visible('finish')} && document.querySelector('.fin-main')?.textContent === 'Resume'`, 'the open ride, with Resume first');
+      const past = () => p.evaluate(`document.querySelectorAll('#history li').length`);
+      await opened();
+      check(!(await p.evaluate(visible('start'))), 'Start can be tapped over an open ride');
+      await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores a lifting finger
+      await p.evaluate(`${act('fresh')}.click()`);
+      check(/20:00 ride deleted/.test(await p.evaluate(text('ride-note'))) && (await p.evaluate(visible('start'))), 'New ride does not lead to the start screen');
+      await p.evaluate(`document.querySelector('[data-note-act="undo"]').click()`);
+      await opened();
+      await new Promise((r) => setTimeout(r, 900));
+      check((await past()) === 0, 'a ride is in Past rides before Done');
+      await p.evaluate(`${act('done')}.click()`);
+      await p.waitFor(`/20:00 ride saved/.test(${text('ride-note')}) && document.querySelectorAll('#history li').length === 1`, 'Done to keep it');
+      await p.go(`${base}?again`);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 1 && ${visible('start')}`, 'the kept ride after a reload, with nothing open');
+      check(!(await p.evaluate(visible('finish'))), 'a kept ride is still open after a reload');
+      return { note: 'resume, new ride, undo, done' };
     },
   },
   {
-    name: 'finish, keep riding, done',
+    name: 'stop, resume, done',
     async run(p, base) {
       await seedCutOff(p, 1);
       await p.go(base);
-      await p.waitFor(`${visible('resume')} && ${text('resume-go')} === 'Keep riding'`, 'Keep riding on a ride cut off a minute ago');
-      await p.evaluate(`document.getElementById('resume-go').click()`);
-      const riding = (on) => p.waitFor(`document.body.dataset.riding === '${on}'`, on ? 'the ride to go on' : 'the ride to stop');
       const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
+      const riding = (on) => p.waitFor(`document.body.dataset.riding === '${on}'`, on ? 'the ride to go on' : 'the ride to stop');
+      const tap = async (a) => {
+        await p.waitFor(act(a), a);
+        await new Promise((r) => setTimeout(r, 900));
+        await p.evaluate(`${act(a)}.click()`);
+      };
       const stop = async () => {
         await riding(true);
         await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
         await riding(false);
         await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))`);
-        await p.waitFor(`${text('finish')}.startsWith('Saved')`, 'the finish screen to say Saved');
-        await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores the lifting finger
       };
+      await tap('resume');
       await stop();
-      const view = await p.evaluate(`({ h: innerHeight, page: document.documentElement.scrollHeight, done: ${act('done')}.getBoundingClientRect().bottom, start: ${visible('start')} })`);
-      check(view.done <= view.h && view.page <= view.h, `the finish screen runs past the phone (${JSON.stringify(view)})`);
-      check(!view.start, 'the start screen shows under the finish screen');
-      await p.evaluate(`${act('resume')}.click()`);
+      const view = await p.evaluate(`({ h: innerHeight, page: document.documentElement.scrollHeight, last: Math.max(...[...document.querySelectorAll('#finish button')].map((b) => b.getBoundingClientRect().bottom)) })`);
+      check(view.last <= view.h && view.page <= view.h, `the finish screen runs past the phone (${JSON.stringify(view)})`);
+      await tap('resume');
       await stop();
-      await p.evaluate(`${act('done')}.click()`);
-      check(await p.evaluate(`${visible('start')} && !${visible('finish')} && !${visible('summary')}`), 'Done does not lead back to the start screen');
-      const n = await p.evaluate(`document.querySelectorAll('#history li').length`);
+      await tap('done');
+      await p.waitFor(`${visible('start')} && /ride saved/.test(${text('ride-note')})`, 'the start screen, saying it is saved');
+      const n = await p.waitFor(`document.querySelectorAll('#history li').length`, 'Past rides');
       check(n === 1, `one ride, stopped twice, is ${n} in Past rides`);
       return view;
     },

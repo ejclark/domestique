@@ -1,49 +1,45 @@
 /**
- * The finish screen (ADR 0045): what Stop opens, in place of the start screen with the summary far below it. It answers
- * "am I done, is it saved, did it count?" at a glance: one lead number (the ride's time) over the ride's own shape,
- * three numbers under it, Test or Ride already picked, and one main button. The whole summary is a tap away.
+ * One open ride (ADR 0046): what Stop opens, and what the app opens on while a ride waits, in place of the start screen
+ * with the summary far below it. One lead number (the ride's time) over the ride's own shape, three numbers under it,
+ * and what becomes of it: Done keeps it, Resume carries it on, New ride throws it away. Length never decides: a
+ * five-minute cool-down counts as much as an hour. The whole summary is a tap away.
  *
- * finishModel and finishHtml are pure; setupFinish puts them on the page.
+ * finishModel, finishHtml and noteHtml are pure; setupFinish puts them on the page.
  */
 import { shareModel } from './share-card.js';
+import { dayLabel, clockLabel } from './format.js';
 
-/** Stop can be taken back this long: long enough for an accident noticed late, short enough to be the same ride. Our pick. */
-export const KEEP_RIDING_MS = 10 * 60000;
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice. */
 const GRACE_MS = 700;
 
-const STATUS = { saving: 'Saving…', saved: 'Saved', failed: 'Not saved yet', none: 'Nothing to save' };
-const COUNTS = { ride: 'Counts toward your records', test: 'Kept apart from your records' };
-
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, kind: 'test'|'ride', state: 'saving'|'saved'|'failed'|'none',
- *   canResume?: boolean, talked?: boolean, copied?: boolean}} o
- *   state none: no sensor sent a reading; talked: the coach's report has something in it
+ * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, timeZone?: string}} o
+ *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it
  */
-export function finishModel({ sum, samples, ftp, maxHr, kind, state, canResume = false, talked = false, copied = false }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, timeZone }) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
+  const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
-  const facts = [
-    Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'],
-    hrs.length && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'],
-    load !== null && [String(load), 'load'],
-  ].filter(Boolean);
-  const shape = samples.length ? shareModel({ sum, samples, ftp, maxHr, date: new Date(samples[0].t) }) : { bars: [], by: '' };
-  const none = state === 'none';
+  const at = samples[0]?.t;
+  const shape = read ? shareModel({ sum, samples, ftp, maxHr, date: new Date(at) }) : { bars: [], by: '' };
   return {
-    state, kind, canResume, talked, copied, facts,
-    status: STATUS[state],
-    title: sum.title ?? (kind === 'test' ? 'Test' : 'Ride'),
+    read, waited, talked, copied,
+    status: copied ? 'Copied. Paste it into the chat.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
+    title: waited ? `${dayLabel(at, timeZone, { weekday: true })}, ${clockLabel(at, timeZone)}` : sum.title ?? 'Your ride',
     time: sum.moving,
     // a ride shorter than the picture has slices has gaps in it that nobody rode
-    bars: none ? [] : shape.bars.map((b) => b.h).filter((h) => h || samples.length >= shape.bars.length),
+    bars: shape.bars.map((b) => b.h).filter((h) => h || samples.length >= shape.bars.length),
     by: shape.by === 'power' ? 'power' : 'hr',
-    note: none ? 'No sensor sent a reading.' : state === 'failed' ? 'It is still on this phone and will be tried again.' : COUNTS[kind],
-    main: state === 'failed' ? 'file' : kind === 'test' && talked && !copied ? 'copy' : 'done',
+    facts: [
+      Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'],
+      hrs.length && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'],
+      read && load !== null && [String(load), 'load'],
+    ].filter(Boolean),
+    main: waited ? 'resume' : !read && talked && !copied ? 'copy' : 'done',
   };
 }
 
-const WORDS = { done: 'Done', copy: 'Copy report', file: 'Save the file', resume: 'Keep riding', story: 'How it went' };
+const WORDS = { done: 'Done', copy: 'Copy report', resume: 'Resume', fresh: 'New ride', story: 'How it went' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The ride's shape: one bar a slice, power (or heart rate) over its own top. */
@@ -54,42 +50,47 @@ function shapeSvg({ bars, by }) {
   return `<svg class="fin-shape" data-by="${by}" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Your ${by === 'power' ? 'power' : 'heart rate'}, start to end">${rects}</svg>`;
 }
 
-/** The Ride or Test switch, on the finish screen and on a reopened ride. @param {'test'|'ride'} kind */
-export function kindHtml(kind, note = COUNTS[kind]) {
-  const b = (k, word) => `<button type="button" data-finish-kind="${k}" aria-pressed="${k === kind}">${word}</button>`;
-  return `<div class="fin-kind" role="group" aria-label="What was this?">${b('ride', 'Ride')}${b('test', 'Test')}</div><p class="fin-note">${note}</p>`;
-}
-
 /** @param {ReturnType<typeof finishModel>} m */
 export function finishHtml(m) {
   const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${WORDS[a]}</button>`;
-  const more = [m.main !== 'done' && 'done', m.canResume && 'resume', m.state !== 'none' && 'story', m.talked && m.main !== 'copy' && 'copy'].filter(Boolean);
-  return `<p class="fin-status" data-state="${m.state}" role="status">${m.status}</p>
+  const more = ['done', 'resume', 'fresh', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
+  return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
-    ${m.state === 'saving' || m.state === 'saved' ? kindHtml(m.kind, m.note) : `<p class="fin-note">${m.note}</p>`}
-    ${act(m.main, 'fin-main')}
-    <div class="fin-more">${more.map((a) => act(a)).join('')}</div>`;
+    <div class="fin-acts">${act(m.main, 'fin-main')}
+    ${m.read ? '<p class="fin-note">Done keeps this ride. New ride deletes it.</p>' : ''}
+    <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }
 
 /**
- * The screen on the page. body[data-finish] is "card" (this alone) or "story" (this, then the whole summary).
- * @param {{onKind: (kind: 'test'|'ride') => void, onResume: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
+ * The line on the start screen after the choice, with the one tap that may be wanted next.
+ * @param {'saved'|'failed'|'deleted'} what @param {string} time the ride's time
+ */
+export function noteHtml(what, time) {
+  const [text, act, word] = {
+    saved: [`${time} ride saved.`, 'see', 'See it'],
+    failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
+    deleted: [`${time} ride deleted.`, 'undo', 'Undo'],
+  }[what];
+  return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;
+}
+
+/**
+ * The screen and the line on the page. body[data-finish] is "card" (the screen alone) or "story" (the whole summary under it).
+ * @param {{onDone: () => void, onResume: () => void, onFresh: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onKind, onResume, onFile, onCopy }) {
-  const box = document.getElementById('finish');
+export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, onCopy }) {
+  const $ = (id) => document.getElementById(id);
+  const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
   let openedAt = 0;
-  let expiry = null;
   const draw = () => {
-    const { finishAct, finishKind } = box.contains(document.activeElement) ? document.activeElement.dataset : {};
+    const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
-    // a redraw keeps a keyboard or screen-reader user where they were
-    const at = finishKind ? `[data-finish-kind="${finishKind}"]` : finishAct ? `[data-finish-act="${finishAct}"]` : null;
-    if (at) box.querySelector(at)?.focus();
+    if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {
     if (v) document.body.dataset.finish = v;
@@ -98,57 +99,58 @@ export function setupFinish({ onKind, onResume, onFile, onCopy }) {
   };
   const story = () => {
     view('story');
-    document.getElementById('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('summary').hidden = false;
+    $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const close = () => {
-    clearTimeout(expiry);
     shown = null;
     view(null);
+    note.hidden = true;
+  };
+  const leave = (then) => () => {
+    close();
+    $('summary').hidden = true;
+    scrollTo({ top: 0, behavior: 'instant' });
+    then();
   };
   const acts = {
-    done: () => {
-      close();
-      document.getElementById('summary').hidden = true; // it is in Past rides now
-      scrollTo({ top: 0, behavior: 'instant' });
-    },
+    done: leave(onDone),
+    fresh: leave(onFresh),
     resume: onResume,
-    file: onFile,
     story,
     copy: async () => {
       const ok = await onCopy();
       if (!shown) return;
       if (!ok) return void story();
-      set({ copied: true });
-      box.querySelector('.fin-status').textContent = 'Copied. Paste it into the chat.';
+      shown = { ...shown, copied: true };
+      draw();
     },
   };
-  const set = (change) => {
-    if (!shown) return;
-    shown = { ...shown, ...change };
-    draw();
-  };
   box.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || !shown || Date.now() - openedAt < GRACE_MS) return;
-    const { finishAct, finishKind } = b.dataset;
-    if (finishAct) acts[finishAct]();
-    else if (finishKind && finishKind !== shown.kind) {
-      set({ kind: finishKind });
-      onKind(finishKind);
-    }
+    const act = e.target.closest('button')?.dataset.finishAct;
+    if (act && shown && Date.now() - openedAt >= GRACE_MS) acts[act]();
+  });
+  note.addEventListener('click', (e) => {
+    const act = e.target.closest('button')?.dataset.noteAct;
+    if (!act) return;
+    if (act !== 'file') note.hidden = true;
+    ({ undo: onUndo, see: onSee, file: onFile })[act]();
   });
   return {
     /** @param {Parameters<typeof finishModel>[0]} o */
     open(o) {
       shown = o;
       openedAt = Date.now();
+      note.hidden = true;
       draw();
       view('card');
       scrollTo({ top: 0, behavior: 'instant' });
-      clearTimeout(expiry);
-      if (o.canResume) expiry = setTimeout(() => set({ canResume: false }), KEEP_RIDING_MS);
     },
-    set,
+    /** @param {Parameters<typeof noteHtml>[0]} what @param {string} time */
+    say(what, time) {
+      note.innerHTML = noteHtml(what, time);
+      note.hidden = false;
+    },
     close,
   };
 }

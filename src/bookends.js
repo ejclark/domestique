@@ -11,9 +11,6 @@ export const OPENING = 'Rolling. I’ll call the changes.';
 /** Said last when a ride ends. */
 export const CLOSING = 'Your summary is ready.';
 
-/** Said when a test ends (ride-kind.js): it has no headline worth hearing. */
-export const TEST_CLOSING = 'Test done.';
-
 /**
  * Opening for a ride with no workout: the fixed words, then the band to hold.
  * @param {'hr'|'power'} mode
