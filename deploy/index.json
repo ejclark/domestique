@@ -1,5 +1,11 @@
 [
   {
+    "sha": "dc1f151",
+    "at": "2026-12-22T04:17:35.282Z",
+    "run": "50970549332",
+    "note": "Turn down a key pasted in the wrong box; Say aloud on a ride when the coach can't hear. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "e5659ff",
     "at": "2026-12-22T04:01:14.273Z",
     "run": "50968006669",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T03:28:57.946Z",
     "run": "50721338500",
     "note": "Log sparks from the Track glance round. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "bde0002",
-    "at": "2026-12-21T03:24:16.172Z",
-    "run": "50720788945",
-    "note": "Add a Track view and make views generic, with focus as a setting. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr, track."
   }
 ]
