@@ -737,7 +737,7 @@ export class Workout {
     if (!force && document.body.dataset.view !== 'all') return;
     const { power, hr } = this.coach.anchors;
     if (this.plan && this.log) el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
-    else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr);
+    else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr, this.coach.mode);
   }
 }
 

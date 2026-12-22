@@ -47,7 +47,7 @@ export const labScenario = {
     const held = async (when) => { await still(); const now = await box('#pause'); need(Math.abs(now.top - pause.top) < 0.5 && now.h === pause.h, `${when}: Pause moved from ${pause.top} to ${now.top}`); };
     const line = [await view()];
     while (line.length < 5) line.push(await next());
-    need(line.join() === 'overview,pwr,heart,data,lab', `the swipe line is ${line.join(', ')}`);
+    need(line.join() === 'overview,heart,pwr,data,lab', `the swipe line is ${line.join(', ')}`);
     await held('on the Lab stop');
     const fit = await p.evaluate(`(() => { const e = document.getElementById('lab-view'); return { over: e.scrollHeight - e.clientHeight, bottom: document.getElementById('lab-views').getBoundingClientRect().bottom }; })()`);
     if (mobile) need(fit.over <= 1 && fit.bottom <= pause.top, `the Lab stop is ${fit.over} px too tall`);
@@ -88,7 +88,7 @@ export const labScenario = {
       await still();
       if ((await view()) === at) break;
     }
-    need(seen.join() === 'lab,data,dial,heart,power,pwr,overview', `going back passed ${seen.join(', ')}`);
+    need(seen.join() === 'lab,data,dial,power,pwr,heart,overview', `going back passed ${seen.join(', ')}`);
 
     // the switch over them all: off, and the ride is the clean app again
     await tap('#lab-open');
@@ -96,7 +96,8 @@ export const labScenario = {
     await p.waitFor(`document.body.dataset.lab === 'off' && document.body.dataset.labPivots === 'off' && document.body.dataset.labTrial === 'off'`, 'the Lab to go off');
     await tap('#lab-done');
     await next();
-    need((await next()) === 'heart', 'the Power trial is still in the line with the Lab off');
+    await next();
+    need((await next()) === 'dial', 'the Power trial is still in the line with the Lab off');
 
     return { line, seen };
   },

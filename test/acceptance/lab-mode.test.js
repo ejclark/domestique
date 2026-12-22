@@ -19,7 +19,7 @@ const PICKS = 'ride-coach:lab';
 const VIEW = 'ride-coach:view';
 
 test('Q: How many swipes to the Lab? Four from Overview, and it is the last stop', () => {
-  assert.deepEqual(lineOf('overview'), ['overview', 'pwr', 'heart', 'data', 'lab']);
+  assert.deepEqual(lineOf('overview'), ['overview', 'heart', 'pwr', 'data', 'lab']);
   assert.equal(neighbor('data', 1), 'lab');
   assert.equal(neighbor('lab', 1), 'lab');
 });
@@ -67,10 +67,10 @@ test('Q: My rides open on Dial (or Bars, Loop, Workout): is it still there witho
   assert.deepEqual(addedViews(phone({ 'domestique:views-added': 'junk' })), [], 'unreadable: a short line, not a crash');
 });
 
-test('Q: Where does what I add go? Between Heart rate and Data, in one order whatever I tapped first; the trial sits after Power', () => {
-  assert.deepEqual(lineOf('lab', { added: ['all', 'focus', 'lap', 'dial'], trial: true, group: true }), ['overview', 'pwr', 'power', 'heart', 'focus', 'dial', 'riders', 'lap', 'all', 'data', 'lab']);
+test('Q: Where does what I add go? Between Power and Data, in one order whatever I tapped first; the trial sits after Power', () => {
+  assert.deepEqual(lineOf('lab', { added: ['all', 'focus', 'lap', 'dial'], trial: true, group: true }), ['overview', 'heart', 'pwr', 'power', 'focus', 'dial', 'riders', 'lap', 'all', 'data', 'lab']);
   assert.equal(neighbor('pwr', 1, { trial: true }), 'power');
-  assert.equal(neighbor('pwr', 1), 'heart', 'no trial with the Lab off');
+  assert.equal(neighbor('pwr', 1), 'data', 'no trial with the Lab off');
   assert.ok(lineOf('dial').includes('dial'), 'the view on screen is never one you cannot leave and come back to');
 });
 

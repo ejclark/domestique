@@ -13,16 +13,18 @@ import { dayLabel, clockLabel } from './format.js';
 export const GRACE_MS = 700;
 
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], timeZone?: string}} o
+ * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
  *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it; notes: feedback from the ride the rider hasn't decided on;
  *   asked: what the coach's questions showed (quiz-lines.js)
  */
-export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, asked = [], timeZone }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, asked = [], lead = 'hr', timeZone }) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
   const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
   const at = samples[0]?.t;
   const shape = read ? shareModel({ sum, samples, ftp, maxHr, date: new Date(at) }) : { bars: [], by: '' };
+  const power = Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'];
+  const heart = hrs.length > 0 && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'];
   return {
     read, waited, talked, copied, notes, asked: asked ?? [],
     status: copied ? 'Copied. Now paste it where you want to send it.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
@@ -32,8 +34,7 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
     bars: shape.bars.map((b) => b.h).filter((h) => h || samples.length >= shape.bars.length),
     by: shape.by === 'power' ? 'power' : 'hr',
     facts: [
-      Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'],
-      hrs.length && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'],
+      ...(lead === 'power' ? [power, heart] : [heart, power]), // heart rate first, unless the ride was coached by power
       read && load !== null && [String(load), 'load'],
     ].filter(Boolean),
     main: waited ? 'resume' : !read && talked && !copied ? 'copy' : 'done',

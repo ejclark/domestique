@@ -361,20 +361,23 @@ export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast
 
 /**
  * Overview with no step to show (a free ride): power and cadence side by side, because the two together tell the gear
- * (Eric, Dec 22), heart rate under them. On a workout the steps join in (overview-steps.js).
+ * (Eric, Dec 22), and heart rate on its own: over them, or under them when the ride is coached by power. On a workout the steps join in (overview-steps.js).
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
- * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null}} o a cell left out drops out, and the rest closes up
+ * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null, lead?: 'hr'|'power'}} o a cell left out drops out, and the rest closes up
  */
-export function overviewSvg({ power, hr, cells, h = 520, fast = null }) {
-  const upper = Math.round(h * 0.54);
+export function overviewSvg({ power, hr, cells, h = 520, fast = null, lead = 'hr' }) {
+  const heartFirst = lead === 'hr';
+  const upper = Math.round(h * (heartFirst ? 0.46 : 0.54));
+  const pair = heartFirst ? { y: upper, h: h - upper } : { y: 0, h: upper };
+  const heart = heartFirst ? { y: 0, h: upper, size: 104 } : { y: upper, h: h - upper };
   const pick = (k) => cells.find((c) => c.key === k);
   const rpm = pick('rpm');
   const split = rpm ? 246 : W;
   const p = [
-    numberCell(pick('power'), { x: 0, y: 0, w: split, h: upper }, power, POWER_ZONES.length),
-    rpm ? numberCell(rpm, { x: split, y: 0, w: W - split, h: upper }) : '',
-    wideCell(pick('hr'), hr, HR_ZONES.length, { y: upper, h: h - upper }, { fast }),
+    numberCell(pick('power'), { x: 0, w: split, ...pair }, power, POWER_ZONES.length),
+    rpm ? numberCell(rpm, { x: split, w: W - split, ...pair }) : '',
+    wideCell(pick('hr'), hr, HR_ZONES.length, heart, { fast }),
     `<line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
   ];
   return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;

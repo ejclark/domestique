@@ -122,7 +122,7 @@ test('Q: Where do I find the others? Riders sits after Dial on a group ride, and
   assert.equal(VIEWS[VIEWS.indexOf('dial') + 1], 'riders');
   assert.equal(neighbor('dial', 1, { group: true }), 'riders');
   assert.equal(neighbor('riders', 1, { group: true }), 'data');
-  assert.equal(neighbor('heart', 1, { group: true }), 'riders', 'with no view added, after Heart rate');
+  assert.equal(neighbor('pwr', 1, { group: true }), 'riders', 'with no view added, after Power');
   assert.equal(neighbor('dial', 1), 'data');
   assert.equal(neighbor('riders', -1, { added: ['dial'] }), 'dial', 'a friend who left does not strand you there');
   assert.ok(CHARTERS.riders.focus);

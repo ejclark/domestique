@@ -28,11 +28,15 @@ import { CHARTERS } from './view-charters.js';
 import { loadLab } from './lab-state.js';
 import { viewTilesHtml } from './lab-stop.js';
 
-/** Every view in swipe order; the first is what a new phone opens on. Which of them are in a rider's line: lineOf. */
-export const VIEWS = ['overview', 'pwr', 'power', 'heart', 'focus', 'dial', 'riders', 'lap', 'all', 'data', 'lab'];
 /**
- * Finished views a rider adds to the line from the Lab stop (ADR 0064). The line itself is short, Overview, Power,
- * Heart rate, Data, Lab, so someone going through it comes to the Lab (Eric, Dec 22: "custom views that people can add over time").
+ * Every view in swipe order; the first is what a new phone opens on. Which of them are in a rider's line: lineOf. Heart rate
+ * is listed before power, all things equal; on a ride coached by power, lineOf puts power first (Eric, Dec 22).
+ */
+export const VIEWS = ['overview', 'heart', 'pwr', 'power', 'focus', 'dial', 'riders', 'lap', 'all', 'data', 'lab'];
+const POWER_FIRST = ['overview', 'pwr', 'power', 'heart', ...VIEWS.slice(4)];
+/**
+ * Finished views a rider adds to the line from the Lab stop (ADR 0064). The line itself is short, Overview, Heart
+ * rate, Power, Data, Lab, so someone going through it comes to the Lab (Eric, Dec 22: "custom views that people can add over time").
  */
 export const ADDABLE = ['focus', 'dial', 'lap', 'all'];
 const ADDED_KEY = 'domestique:views-added';
@@ -47,11 +51,11 @@ const SWIPE_PX = 60;
  * The views in the line now. Riders only on a group ride, the Power trial only while the Lab runs it, the ADDABLE ones
  * once added. The view on screen always is, so nobody is stranded on one that left.
  * @param {string} view the one on screen
- * @param {{group?: boolean, trial?: boolean, added?: string[]}} [has]
+ * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'}} [has] lead: the number the ride is coached by
  */
-export function lineOf(view, { group = false, trial = false, added = [] } = {}) {
+export function lineOf(view, { group = false, trial = false, added = [], lead = 'hr' } = {}) {
   const inLine = (v) => (v === 'riders' ? group : v === 'power' ? trial : !ADDABLE.includes(v) || added.includes(v));
-  return VIEWS.filter((v) => v === view || inLine(v));
+  return (lead === 'power' ? POWER_FIRST : VIEWS).filter((v) => v === view || inLine(v));
 }
 
 /**
@@ -73,7 +77,7 @@ export function addedViews(storage) {
  * The view one swipe away.
  * @param {string} view
  * @param {1|-1} dir 1 = next (swipe left), -1 = previous
- * @param {{group?: boolean, trial?: boolean, added?: string[]}} [has] what else is in the line (lineOf)
+ * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'}} [has] what else is in the line (lineOf)
  * @returns {string}
  */
 export function neighbor(view, dir, has) {
@@ -106,7 +110,7 @@ export function setupViews(storage) {
   /** The view showing now (Data and Track are lenses of a shared layout). */
   const current = () => (body.dataset.lens === 'data' || FOCUS_LENSES.includes(body.dataset.lens) ? body.dataset.lens : body.dataset.view);
   let added = addedViews(storage); // before firstView, which moves a phone on Bars to Overview
-  const beside = (view, dir) => neighbor(view, dir, { group: body.dataset.group === 'on', trial: loadLab(storage).trial, added });
+  const beside = (view, dir) => neighbor(view, dir, { group: body.dataset.group === 'on', trial: loadLab(storage).trial, added, lead: body.dataset.lead });
   /** Say on each arrow where it goes; again when a group ride starts or ends, because Riders comes and goes. */
   const nameSteps = (view) => steps.forEach((b) => {
     const to = beside(view, Number(b.dataset.viewStep));
@@ -114,6 +118,7 @@ export function setupViews(storage) {
     b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
   });
   globalThis.addEventListener?.('ride-group', () => nameSteps(current()));
+  globalThis.addEventListener?.('ride-lead', () => nameSteps(current())); // a ride begins, coached by heart rate or by power (app.js)
   // the Lab switched on or off: the Power trial joins or leaves, and a rider who is on it goes to the view it is a trial of
   globalThis.addEventListener?.('ride-lab', () => (current() === 'power' && !loadLab(storage).trial ? set('pwr') : nameSteps(current())));
   // the Lab stop's finished views, each a button that adds it to the line or takes it out
