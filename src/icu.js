@@ -22,6 +22,8 @@ import { parseWellness } from './readiness.js';
 import { isoDayLabel } from './format.js';
 
 export const ICU_KEY = 'ride-coach:icu';
+/** The last read, never the key (icu-ui.js writes it; the Today page reads it). */
+export const ICU_LAST = 'ride-coach:icu-last';
 const BASE = 'https://intervals.icu/api/v1/athlete/';
 const DAY = 86400000;
 /** The app's curve lengths (summary.js BEST_WINDOWS), kept here to avoid an import cycle. */

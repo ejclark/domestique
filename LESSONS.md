@@ -36,7 +36,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool; press phone bugs by phone [8, 15, 71, 72, 106]
 - Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
-- Teardown waits for child processes to exit; it never fails a pass [35]
+- Teardown waits for children, never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -54,8 +54,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
-- ls before creating a file; after mutating or a stash pop, check git status and diff --check [61, 77, 78]
-- Fan-out scratch: /tmp/<variant>/; check picture timestamps [48]
+- ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
+- Public repo: invent sample data [110]
 ### Riders and evals
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -403,3 +403,9 @@ hour later: no Resume was offered and the next Start wrote over the only copy. W
 simulated phone found it in one run, with the summary 280 px below the screen and a 40-second test setting records.
 Rule: for anything the rider can't get back, walk every way it can end (stop, crash, close, full store, twice) and check
 what is stored after each, not what the screen says.
+
+## 110. Only a full ride had been tested (Dec 22, Today page)
+A kept 20-second test ride ended the day on the Today page, and one tap along the foot broke its way back: each path had
+been checked once, on its own. An independent reviewer who combined them found eight faults in three minutes.
+Rule: test a day with its short, extra and repeated entries, and give a new page one independent read before asking the
+owner. In a public repo, sample people, hours and places come from round, invented numbers.

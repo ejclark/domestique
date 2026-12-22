@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040a16">
+  <title>Domestique · Today</title>
+  <!-- Your day in order (explore, unlinked, ADR 0047): sleep, lift, ride and work from one list, the next thing open.
+       Tap anything and it fills the screen. Systems join in src/today/systems.js; the page never names one. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="body.css">
+  <link rel="stylesheet" href="today.css">
+  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <script type="module" src="src/today/main.js"></script>
+</head>
+<body class="td">
+  <main id="today"></main>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
