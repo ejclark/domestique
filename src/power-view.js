@@ -70,17 +70,17 @@ const sx = (frac) => 24 + Math.min(1, Math.max(0, frac / 1.6)) * (W - 48);
 export function powerSvg(m) {
   const p = [];
   const cx = 206;
-  const cy = 270;
-  const r = 118;
+  const cy = 268;
+  const r = 142;
   const col = m.zone >= 0 ? ZONE_COLORS[m.zone] : '#6f81a3';
   // centrepiece: the reserve ring, full when fresh, draining above FTP; the hold time inside it
   p.push(`<circle class="pw-ring-bg" cx="${cx}" cy="${cy}" r="${r}"/>`);
   p.push(`<circle class="pw-ring" cx="${cx}" cy="${cy}" r="${r}" pathLength="100" transform="rotate(-90 ${cx} ${cy})" style="stroke:${col};stroke-dasharray:${f1(m.tank * 100)} 100"/>`);
-  p.push(`<circle class="pw-pulse" data-state="${m.hold.state}" cx="${cx}" cy="${cy}" r="${r - 22}" style="stroke:${col}"/>`);
-  p.push(`<text class="pw-k" x="${cx}" y="${cy - 52}" text-anchor="middle">${m.hold.state === 'rest' ? 'resting' : 'you could hold this'}</text>`);
-  p.push(`<text class="pw-big" x="${cx}" y="${cy + 30}" text-anchor="middle">${esc(m.hold.text)}<tspan class="pw-unit" dx="6">${esc(m.hold.unit)}</tspan></text>`);
-  p.push(`<text class="pw-w" x="${cx}" y="${cy + 70}" text-anchor="middle">${m.watts ?? '--'} W · ${m.pct ?? '--'}% FTP</text>`);
-  p.push(`<text class="pw-est" x="${cx}" y="${cy + r + 30}" text-anchor="middle">estimate from FTP ${m.ftp} W and a 20 kJ reserve</text>`);
+  p.push(`<circle class="pw-pulse" data-state="${m.hold.state}" cx="${cx}" cy="${cy}" r="${r - 28}" style="stroke:${col}"/>`);
+  p.push(`<text class="pw-k" x="${cx}" y="${cy - 58}" text-anchor="middle">${m.hold.state === 'rest' ? 'resting' : 'you could hold this'}</text>`);
+  p.push(`<text class="pw-big" x="${cx}" y="${cy + 28}" text-anchor="middle" font-size="${m.hold.text.length > 2 ? 78 : 96}">${esc(m.hold.text)}<tspan class="pw-unit" dx="6">${esc(m.hold.unit)}</tspan></text>`);
+  p.push(`<text class="pw-w" x="${cx}" y="${cy + 68}" text-anchor="middle">${m.watts ?? '--'} W · ${m.pct ?? '--'}% FTP</text>`);
+  p.push(`<text class="pw-est" x="${cx}" y="${cy + r + 28}" text-anchor="middle">estimate from FTP ${m.ftp} W and a 20 kJ reserve</text>`);
   // zone staircase: each zone a step, taller as it gets harder, coloured; your power a marker on it
   const base = 520;
   POWER_ZONES.forEach((zn, i) => {
