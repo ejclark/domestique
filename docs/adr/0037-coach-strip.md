@@ -24,7 +24,12 @@ solution to quickly get in and out of that style of communication". The bar also
 - One tap opens the answers; they fold away when one is tapped, when the rider answers aloud, or after 22 s. A second tap within
   350 ms doesn't count, so a bouncy finger can't answer by accident. Only the question is shown; the voice says the rest.
 - In a one-screen view the drawing gives up the room, never Pause or Stop. A view too tall even then scrolls.
-- New one-screen views draw for the viewport less 72 px. The e2e run checks all seven views on a group ride.
+- Bars stays the sketch at its own size on the full 915 px screen (ADR 0035): it gives up only the empty foot under its last
+  mark. So the fidelity gate now compares down to that mark, at the same 0.99, and also fails if a control stands on the
+  drawing or Stop is off the screen, which it let through before.
+- The size that counts is 412 x 813, what Chrome leaves with its address bar showing (Eric's screenshots, Dec 21: Stop was
+  cut off there while the 915 px check passed). There the drawing is smaller. The e2e run checks both heights, all seven
+  views, alone and on a group ride. New one-screen views draw for the page's height less 72 px.
 
 ## Consequences
 - Buttons are 64 px high, not 72: still above the 48 px the page audit asks of ride controls.

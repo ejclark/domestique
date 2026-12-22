@@ -34,7 +34,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
-import { emulate, pickDevices } from './devices.mjs';
+import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -476,36 +476,46 @@ export const SCENARIOS = [
     },
   },
   {
-    // ADR 0037: a group ride is the fullest screen there is, so if this one fits they all do
+    // ADR 0037: every view, alone and on a group ride (the fullest screen there is), at the whole screen and at the height
+    // Chrome's address bar leaves: Stop was cut off at that one while the 915 px check passed (Eric's screenshots, Dec 21)
     name: 'coach strip keeps every view clear',
-    async run(p, base) {
+    async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
-      await p.go(base);
-      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'vo2'); localStorage.setItem('ride-coach:lab', '{"partner":true}')`);
-      await p.go(base);
-      await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
-      await p.evaluate(`document.getElementById('demo').click()`);
-      await p.waitFor(`document.body.dataset.riding === 'true' && document.body.dataset.group === 'on'`, 'the practice group ride');
-      const seen = [];
-      for (let i = 0; i < 7; i++) {
-        if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
-        await new Promise((r) => setTimeout(r, 1100)); // the picture is redrawn once a second
-        const bad = await p.evaluate(`(() => {
-          const box = (e) => e.getBoundingClientRect();
-          const strip = box(document.getElementById('talk-bar'));
-          const main = document.querySelector('main.ride');
-          if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
-          if (box(main).bottom > strip.top || getComputedStyle(main).overflowY !== 'auto') return 'the view runs under the strip';
-          if (document.body.dataset.view !== 'focus') return '';
-          const parts = [...main.children].filter((e) => e.checkVisibility() && box(e).height).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => c.checkVisibility()).map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
-          if (parts.at(-1).end > strip.top) return parts.at(-1).n + ' is under the strip';
-          return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b) => 'something runs into ' + b.n).join();
-        })()`);
-        const view = await p.evaluate(`document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')`);
-        check(!bad, `${view}: ${bad}`);
-        seen.push(view.trim());
+      const { metrics } = device ?? PRIMARY;
+      let checked = 0;
+      for (const [plan, group] of [['vo2', true], ['steady', true], ['vo2', false]]) {
+        await p.go(base);
+        await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group}}'); localStorage.removeItem('ride-coach:view')`);
+        await p.go(base);
+        await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+        await p.evaluate(`document.getElementById('demo').click()`);
+        await p.waitFor(`document.body.dataset.riding === 'true' && (document.body.dataset.group === 'on') === ${group}`, 'the practice ride');
+        await new Promise((r) => setTimeout(r, 1500)); // the first live numbers
+        for (let i = 0; i < 7; i++) {
+          if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+          await new Promise((r) => setTimeout(r, 1100)); // the picture is redrawn once a second
+          for (const height of metrics.mobile ? [metrics.height, PAGE_HEIGHT] : [metrics.height]) {
+            await p.send('Emulation.setDeviceMetricsOverride', { ...metrics, height });
+            const bad = await p.evaluate(`new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))).then(() => {
+              const box = (e) => e.getBoundingClientRect();
+              const strip = box(document.getElementById('talk-bar'));
+              const main = document.querySelector('main.ride');
+              if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
+              if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
+              if (box(main).bottom > strip.top || (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto')) return 'the view runs under the strip';
+              const stands = (e) => e.checkVisibility() && box(e).height && getComputedStyle(e).position !== 'absolute';
+              const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
+              const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
+              if (into.length) return into.join();
+              return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('start')).bottom > strip.top) ? 'Pause and Stop are not all on the screen' : '';
+            })`);
+            const view = await p.evaluate(`document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')`);
+            check(!bad, `${view.trim()} (${plan}${group ? ', group' : ''}, ${height} px high): ${bad}`);
+            checked += 1;
+          }
+        }
       }
-      return { seen };
+      return { checked };
     },
   },
 ];
