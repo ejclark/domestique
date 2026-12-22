@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7fd17d6",
+    "at": "2026-12-22T17:10:56.056Z",
+    "run": "51118943123",
+    "note": "Keep an open lift when the page closes; take a first weight by voice; Resume a ride in its interval with its sensors; say ease off less; Rehearse one whole lift and one whole ride in the gate; +2 more. Look at screens: start, settings; voice: 11 spoken lines differ in 1 rides (voice-diff.md)."
+  },
+  {
     "sha": "b763aa4",
     "at": "2026-12-22T16:26:09.533Z",
     "run": "51108810115",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T04:17:35.282Z",
     "run": "50970549332",
     "note": "Turn down a key pasted in the wrong box; Say aloud on a ride when the coach can't hear. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "e5659ff",
-    "at": "2026-12-22T04:01:14.273Z",
-    "run": "50968006669",
-    "note": "Always show where the coach's mic stands. Look at screens: start, start-strap, focus, rest, stopped, settings, demo-warmup, demo-effort, demo-end, group, focus-hr, track, dial."
   }
 ]
