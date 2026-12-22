@@ -1,6 +1,6 @@
 # 0052 A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval
 
-- Status: proposed (goes live on Eric's yes)
+- Status: accepted (Eric, Dec 22: "Yeah, ship it all")
 - Date: 2026-12-22
 - Structural: what the phone keeps of a workout under way (`domestique:strength:open`, `place` and `step` in the ride log),
   and whole sessions rehearsed in the deploy gate
