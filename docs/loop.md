@@ -185,6 +185,37 @@ never lowered and rungs never deleted except by an ADR. Past the top rung the
 retro adds a harder one (candidates: minutes from open to riding, the
 owner's enjoyment tap, confusing moments per real ride, time on task).
 
+## Screen reactions become checks
+Eric judges screens on his phone, by eye and in motion, so each reaction of his to a screen or prototype becomes
+a check that every later screen must pass, in the ledgers we already keep (no new layer):
+1. Log it: `node tools/loop/signal.mjs --kind reaction --note "<his words>"`, and add a finding in
+   `metrics/findings.jsonl` naming the screen and the rule it implies.
+2. Make it a check, the cheapest kind that would have caught it: a rule in an acceptance test on the cluster or
+   view model or drawing (most), a moment in the fidelity gate (`tools/fidelity/run.mjs`, for "the build lost the
+   sketch"), or a line in the 2-second comprehension check (for "I don't get it").
+3. A rule is written for every cluster and view, not the one screen, so the next screen starts already passing it.
+
+Rules so far, each from Eric (Dec 20-21), with where it is checked:
+| Rule | Checked in |
+|---|---|
+| A picture must read with no explanation in a 2-second look | comprehension check (docs/deprivation-test.md) |
+| The live screen is the sketch: same size, place, font | test/fidelity.test.js |
+| The picture carries the instruction; words are an option, off by default | glance.test.js, sketch-bars.test.js |
+| What's next is always on screen | glance.test.js |
+| Motion must run: a drawing keeps one shape from second to second | glance.test.js, clusters.test.js |
+| A missing sensor says so in words, never a made-up 0 | clusters.test.js |
+| One kind of information per cluster: lead number folded, detail open | clusters.test.js |
+| Judge motion and taps live (a replayed ride), not only still pictures | tools/proto/clusters.html, a short recording |
+| Readable while bouncing: every live figure is large; small text holds labels only | clusters.test.js |
+| Numbers of one kind sit together; an average sits by its live number | clusters.test.js |
+| During the ride, show where you are now; charts over time belong to the after-ride read | clusters.test.js |
+| Every zoned metric reads the same way: the live number plus where you are in its zone (no trend arrow) | clusters.test.js |
+| Where you are and where you should be never look alike; colour is never the only signal (aim: cyan outline + word) | clusters.test.js |
+| Every mark on the ride screen says what to do with no explanation (no dotted line you can't act on) | clusters.test.js |
+| Each colour has one job, and as few as possible: zones quiet; light = where you are, cyan = where to aim | clusters.test.js |
+| The coach has its own strip at the foot of every ride view; its messages never cover the numbers | tools/proto |
+| Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
+
 ## Cadence
 - **Event-driven** (no polling): an idea, a rating tap, a real ride, a demo,
   a deploy. Each runs the matching intake right away.
