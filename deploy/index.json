@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2ccef6c",
+    "at": "2026-12-22T22:51:20.046Z",
+    "run": "51190322251",
+    "note": "Save through one door, from one list of names; Give every lift a row of its own, and lose none on the way; Prove each release carries a ride begun on the live version. Look at screens: start."
+  },
+  {
     "sha": "4d7ea1c",
     "at": "2026-12-22T22:37:14.863Z",
     "run": "51187833822",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T17:10:56.056Z",
     "run": "51118943123",
     "note": "Keep an open lift when the page closes; take a first weight by voice; Resume a ride in its interval with its sensors; say ease off less; Rehearse one whole lift and one whole ride in the gate; +2 more. Look at screens: start, settings; voice: 11 spoken lines differ in 1 rides (voice-diff.md)."
-  },
-  {
-    "sha": "b763aa4",
-    "at": "2026-12-22T16:26:09.533Z",
-    "run": "51108810115",
-    "note": "Share one gauge across ride views; give riders their own. Look at screens: focus, focus (night), rest, rest (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
   }
 ]
