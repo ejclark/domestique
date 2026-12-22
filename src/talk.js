@@ -125,7 +125,7 @@ export class EchoGuard {
   said(text) {
     const t = this.now();
     this.lines = this.lines.filter((l) => t - l.at < this.keepMs);
-    this.lines.push({ at: t, words: new Set(normal(text).split(' ')) });
+    this.lines.push({ at: t, text: normal(text), words: new Set(normal(text).split(' ')) });
   }
 
   /** Mostly the coach's own words? Short lines are let through: "power" is a question. @param {string} text */
@@ -134,6 +134,13 @@ export class EchoGuard {
     const words = normal(text).split(' ').filter(Boolean);
     if (words.length < 3) return false;
     return this.lines.some((l) => t - l.at < this.keepMs && words.filter((w) => l.words.has(w)).length / words.length >= 0.75);
+  }
+
+  /** Five or more words in a row out of a line the coach just said. @param {string} text */
+  isCopy(text) {
+    const t = this.now();
+    const n = normal(text);
+    return n.split(' ').length >= 5 && this.lines.some((l) => t - l.at < this.keepMs && ` ${l.text} `.includes(` ${n} `));
   }
 
   /** Milliseconds since the coach last spoke. */

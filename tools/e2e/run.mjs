@@ -383,6 +383,31 @@ export const SCENARIOS = [
       return { heard: said.split('Heard: ')[1], report: report.split('\n').length };
     },
   },
+  {
+    name: 'coach asks first (mock)',
+    async run(p, base) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      // a quiet rider: the microphone hears only what the test says through window.hear
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.SpeechRecognition = window.webkitSpeechRecognition = class {
+        start() { window.hear = (t) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 0.9 }], { isFinal: true })] }); this.onstart?.(); }
+        stop() { this.onend?.(); }
+        abort() { this.onend?.(); }
+      }` });
+      await p.go(base);
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
+      await p.evaluate(`document.getElementById('start').click()`);
+      const asked = await p.waitFor(`(t => /fresh or heavy/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
+      check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
+      await new Promise((r) => setTimeout(r, 9000)); // the question is being said
+      await p.evaluate(`window.hear('heavy')`);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'one word to be answered');
+      const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
+      check(/fresh or heavy/.test(sent.at(-2)) && /Heard: heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
+      return { asked };
+    },
+  },
 ];
 
 /**

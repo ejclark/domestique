@@ -80,7 +80,7 @@ export function tally(s) {
     heard: heard.length,
     ignored: heard.filter(([, , d]) => d.act === 'ignore').length,
     asked: s.lines.filter(([, type]) => type === 'ask').length,
-    spoken: s.lines.filter(([, type]) => type === 'spoke').length,
+    spoken: s.lines.filter(([, type]) => type === 'spoke' || type === 'opened').length,
     errors: s.lines.filter(([, type, d]) => (type === 'reply' || type === 'button') && d.error).length,
   };
 }

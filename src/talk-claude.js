@@ -43,7 +43,12 @@ The words come from speech recognition, so some may be misheard, and a class ins
 Never tell the rider to go harder than their target. If they mention chest pain, faintness or trouble breathing beyond hard effort, tell them to stop and get help. You can ask a short question back when it helps.`;
 
 /** Added when the words came from the open mic, where most of what is heard isn't for the coach. */
-export const OPEN_MIC = `The microphone is open, so it also hears the class instructor, music and other people. If these words are not the rider talking to you, reply with exactly SKIP. The rider wants few interruptions, so when unsure, SKIP. If the rider is telling you a number or thinking out loud and an answer wouldn't add anything new, reply with exactly NOTED and you will still remember it. Never say what they can already see. Now and then, when it would teach you both something, ask one short question.`;
+export const OPEN_MIC = `The microphone is open, so it also hears the class instructor, music and other people. If these words are not the rider talking to you, reply with exactly SKIP. The rider wants few interruptions, so when unsure, SKIP. If the rider is telling you a number or thinking out loud and an answer wouldn't add anything new, reply with exactly NOTED and you will still remember it. Never say what they can already see. Now and then, when it would teach you both something, ask one short question.
+
+You may have spoken first with a question. Their next words may answer it, even one word: react in a few words, and ask one natural follow-up only if they seem to want to talk. If they answer shortly, let it rest.`;
+
+/** In place of what was heard, when the coach is to speak first. */
+export const START_TALK = `The rider has been quiet for a while on an easy stretch. Speak first: one short, easy question, under 20 words, that picks up something they said earlier or helps the ride. Ask nothing they already answered. If nothing fits, reply with exactly SKIP.`;
 
 /** The live numbers as one compact line. @param {ReturnType<import('./talk.js').talkFacts>} f */
 export function factsLine(f) {
@@ -65,16 +70,16 @@ export function factsLine(f) {
 /**
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
- * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean}} o open: from the open mic
+ * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean}} o open: from the open mic; starting: the coach speaks first
  */
-export function askRequest({ said, facts, history, open = false }) {
-  const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: `Heard: ${h.said}` }, { role: 'assistant', content: h.reply }]);
+export function askRequest({ said, facts, history, open = false, starting = false }) {
+  const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
   return {
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
     system: open ? `${SYSTEM}\n\n${OPEN_MIC}` : SYSTEM,
-    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\nHeard: ${said}` }],
+    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${starting ? START_TALK : `Heard: ${said}`}` }],
   };
 }
 

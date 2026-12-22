@@ -34,6 +34,11 @@ to Claude connection first. The site is static with no build and no server (ADR 
   returns only words, which does that job. An Android app could run both.
 - **No sensors is a real ride**: with no reading, the question goes to Claude with what the rider read out loud.
 - The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
+- **The coach speaks first** (Eric, Dec 21: "I have a hard time with conversation starters"): `src/talk-starter.js` asks one
+  easy question 15 s into a ride and another after 3 quiet minutes on an easy stretch, 4 when effort isn't known, slower
+  each time nobody answers. Hard efforts (zone 4 up, by sensor or by the numbers read out) get a short line that "yep"
+  ends; "not yet" buys 10 minutes. Never near max heart rate, in a pause, before a step change or while over the band.
+  Ready-made questions are free and their answers land in the report; after a real answer, Claude words the next one.
 - **A report the rider sends** (Eric, Dec 21: "we need an event to kind of pick that up", so it can "drive that learning
   loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
   timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the

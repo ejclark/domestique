@@ -36,6 +36,7 @@ export class Listener {
     this.held = null; // { text, confidence }: the line still settling
     this.over = false; // the coach was speaking during this line
     this.last = { text: '', at: -Infinity };
+    this.wordsAt = -Infinity; // the last time any words came in, finished or not
   }
 
   start() {
@@ -74,6 +75,7 @@ export class Listener {
     rec.onstart = () => mine() && this.onState('listening');
     rec.onresult = (e) => {
       if (!mine()) return;
+      this.wordsAt = this.now();
       if (this.coachTalking()) this.over = true;
       for (let i = e.resultIndex ?? 0; i < e.results.length; i++) {
         const r = e.results[i];

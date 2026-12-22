@@ -26,6 +26,7 @@ export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
 export const TAIL_MS = 900;
 export const CHECK_MS = 60000;
+const BEAT_MS = 250;
 /** What to do in that minute, so one check answers all four: a free question, one for Claude, breathing, the class. */
 export const CHECK_SCRIPT = 'Listening for a minute, and staying silent: the coach never talks back here. Say “how\'s my power”, then “should I ease off”. Breathe hard for ten seconds, then let the class talk.';
 
@@ -51,14 +52,21 @@ const changes = (on) => {
 };
 
 /**
- * Was the coach speaking just now? The phone's own "speaking" flag, or the director's estimate, plus a tail.
+ * Was the coach speaking just now? The phone's own "speaking" flag, plus a tail. Until that flag has been seen to
+ * work, the director's estimate counts too; after that it doesn't, because it runs long and would swallow a quick
+ * answer to the coach's question. Asked often while the microphone is on, so the end of a line is caught.
  * @param {{director: {until: number}, speaking: () => boolean, now?: () => number}} o @returns {() => boolean}
  */
 export function coachVoice({ director, speaking, now = () => Date.now() }) {
   let last = -Infinity;
+  let works = false;
   return () => {
     const t = now();
-    if (speaking() || t < director.until) last = t;
+    if (speaking()) {
+      last = t;
+      works = true;
+    } else if (works) return t - last < TAIL_MS;
+    else if (t < director.until) last = t;
     else if (Number.isFinite(director.until)) last = Math.max(last, director.until);
     return t - last < TAIL_MS;
   };
@@ -159,6 +167,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   };
   let wanted = false; // this ride's microphone, on or off
   let practice = false;
+  let beat = null; // hears the coach's lines end, and every 8th time asks whether the coach should speak first
   let state = 'off'; // what the recogniser last said
   const micState = changes((s) => trace('mic', { state: s }));
   let hushed = false; // "quiet" closes the open mic until Talk is tapped
@@ -288,11 +297,20 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
       openMic();
       if (mic.on) show(MIC_ON, 'answer');
       label();
+      clearInterval(beat);
+      let n = 0;
+      beat = setInterval(() => {
+        if (!mic.on) return;
+        coachTalking();
+        if ((n += 1) % 8) return;
+        if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 2500 });
+      }, BEAT_MS);
     },
     /** The ride is over: stop listening, and say what the talking cost. */
     stop() {
       ear?.stop();
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
+      clearInterval(beat);
       const { starts } = mic;
       mic.stop();
       mic.starts = 0;
