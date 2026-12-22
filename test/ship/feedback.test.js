@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { A_DAY, STARTED, WAITING, decide, mark, oddities, ours, startedSince, wordsOf } from '../../tools/feedback/gate.mjs';
 import { stop } from '../../tools/feedback/read.mjs';
 import { may, problems, fromList, LINES, FILES } from '../../tools/feedback/scope.mjs';
+import { issueUrl } from '../../src/send-note.js';
 
 const body = (t) => `### Your feedback\n\n\`\`\`text\n${t}\n\`\`\`\n\n### App version\n\nabc1234\n\nSent by a rider through the app. Not written by the account it is posted from.`;
 const ask = (words, o = {}) => decide({ action: 'labeled', label: 'feedback', sender: 'boss', owner: 'boss', started: 0, waiting: 0, on: true, ...o, issue: { author: 'boss', state: 'open', labels: ['feedback'], title: `Feedback: ${words.slice(0, 60)}`, body: body(words), ...o.issue } });
@@ -134,5 +135,30 @@ test('the build\'s own check, before it pushes: committed, uncommitted and new f
     git('add', '.'); git('commit', '-qm', 'fix'); assert.ok(run().ok, 'committed'); put('src/coach.js', '2;\n'); assert.match(run().out, /src\/coach\.js: not a file/); git('checkout', '-q', 'src/coach.js');
     put('src/dial-draw.js', 'fetch(1); // \0\n'); assert.match(run().out, /can't be looked through/); git('checkout', '-q', 'src/dial-draw.js');
     symlinkSync('../src/coach.js', join(dir, 'x.css')); assert.match(run().out, /x\.css: can't be looked through/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+const note = readFileSync(new URL('../../.github/workflows/ride-note.yml', import.meta.url), 'utf8');
+test('a ride\'s feedback wakes the chat: only the owner\'s, only its number, with one permission and no key', () => {
+  const live = note.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n'); const [, when, run] = /\bif: >-\n([\s\S]*?)\n {4}runs-on:[\s\S]*?run: \|\n([\s\S]*)$/.exec(live);
+  assert.match(when.trim(), /^github\.event\.issue\.user\.login == github\.repository_owner && \(/, 'a stranger can wake it');
+  assert.deepEqual(when.match(/startsWith\([^)]*'\)/g), ["startsWith(github.event.issue.title, 'Ride feedback: ')", "startsWith(github.event.issue.title, 'Feedback: ')"]);
+  for (const n of [1, 2]) assert.ok(new URL(issueUrl({ lines: Array(n).fill('Louder'), build: 'x' })).searchParams.get('title').startsWith(n > 1 ? 'Ride feedback: ' : 'Feedback: '), 'the app\'s title moved');
+  assert.match(when, /!contains\(join\(github\.event\.issue\.labels\.\*\.name, ','\), 'feedback: '\)/, 'sorting a ride wakes it again');
+  assert.match(note, /^permissions: \{\}$/m); assert.deepEqual(live.match(/^\s+[\w-]+: (write|read)$/gm).map((l) => l.trim()), ['pull-requests: write']);
+  assert.doesNotMatch(live, /secrets\.|issue\.body|schedule:|checkout/); assert.doesNotMatch(run, /\$\{\{/, 'something from the event is pasted into a command');
+  assert.deepEqual(live.match(/\$\{\{.*?\}\}/g), ['${{ github.token }}', '${{ github.event.issue.number }}']); assert.match(live, /INBOX: '[1-9]\d*'/, 'no pull request to write on');
+});
+
+test('the note opens the lock, says one fixed line and locks again, also when the line can\'t be posted', () => {
+  const run = /run: \|\n([\s\S]*)$/.exec(note)[1].replace(/^ {10}/gm, ''); const dir = mkdtempSync(join(tmpdir(), 'note-'));
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\necho "$@" >> "$LOG"\ncase "$*" in *comments*) exit "$FAIL";; esac\n', { mode: 0o755 });
+    for (const FAIL of ['0', '1']) {
+      const LOG = join(dir, `log${FAIL}`);
+      const r = spawnSync('bash', ['-e', '-c', run], { env: { PATH: `${dir}:${process.env.PATH}`, LOG, FAIL, INBOX: '7', N: '45', GITHUB_REPOSITORY: 'boss/app', GITHUB_SERVER_URL: 'https://github.com' } });
+      assert.equal(String(r.status), FAIL, 'a note that failed must show as failed');
+      assert.deepEqual(readFileSync(LOG, 'utf8').trim().split('\n'), ['api -X DELETE repos/boss/app/issues/7/lock --silent', 'api -X POST repos/boss/app/issues/7/comments --silent -f body=New ride feedback from the owner: https://github.com/boss/app/issues/45', 'api -X PUT repos/boss/app/issues/7/lock --silent']);
+    }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
