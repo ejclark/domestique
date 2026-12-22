@@ -7,9 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { understand, answer, powerLine, talkFacts } from '../../src/talk.js';
-import { listenOnce, deafLine, costSaid } from '../../src/talk-ui.js';
+import { listenOnce, deafLine } from '../../src/talk-ui.js';
 import { Talk, ANSWER_WAIT_MS, MAX_CALLS } from '../../src/talk-session.js';
-import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, costUsd, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
+import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, tryClaude, costUsd, costSaid, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
 import { Director } from '../../src/director.js';
 import { Reserve } from '../../src/zones.js';
 import { Plan } from '../../src/plan.js';
@@ -289,6 +289,24 @@ test('Test the connection says plainly that it worked, or what to do', async () 
   const bad = await testClaude(FAKE_KEY, { fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }) });
   assert.equal(bad.ok, false); assert.match(bad.text, /turned this key down/);
   assert.equal(costSaid(0.0002), 'under 1 cent'); assert.equal(costSaid(0.034), 'about 3 cents');
+});
+
+test('a pasted key is tested before it is kept: a refused one is not, one with no credit or no signal is', async () => {
+  const answer = (status, body = {}) => ({ fetchImpl: async () => ({ ok: status === 200, status, json: async () => body }) });
+  const good = answer(200, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ready' }], usage: { input_tokens: 15, output_tokens: 20 } });
+  const s = store();
+  let r = await tryClaude(s, ` ${FAKE_KEY} `, good);
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [true, true, FAKE_KEY]); assert.match(r.text, /^Connected.*under 1 cent/);
+  r = await tryClaude(s, 'sk-ant-wrong', answer(401));
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, false, FAKE_KEY], 'the key before it stays'); assert.match(r.text, /turned this key down.*wasn't kept/);
+  r = await tryClaude(s, 'sk-ant-empty', answer(400, { error: { message: 'Your credit balance is too low' } }));
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, 'sk-ant-empty']); assert.match(r.text, /no credit left/);
+  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } });
+  assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, FAKE_KEY]); assert.match(r.text, /Couldn't reach Claude/);
+  let asked = 0;
+  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; } });
+  assert.deepEqual([asked, loadClaude(s)], [0, FAKE_KEY], 'nothing that is no Claude key is sent or kept');
+  assert.ok(!r.text.includes('madeup0'));
 });
 
 test('the coach is told to stay short, use only the numbers given, and send a rider in trouble for help', () => {

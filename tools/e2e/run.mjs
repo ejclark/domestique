@@ -240,6 +240,7 @@ const TALK_MOCK = `(() => {
     if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, init);
     const body = JSON.parse(init.body);
     window.claudeCalls.push({ body, headers: Object.keys(init.headers) });
+    if (init.headers['x-api-key'] === 'sk-ant-refused') return Promise.resolve(new Response('{}', { status: 401 }));
     return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
   };
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
@@ -487,7 +488,19 @@ export const SCENARIOS = [
       await p.evaluate(`document.getElementById('setup-bike').click()`);
       await p.waitFor(`${text('voice-check-word')} === 'Optional, add a key'`, 'Preflight to say the voice needs a key, with none saved');
       await p.evaluate(`document.getElementById('voice-check').click()`);
-      check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
+      check((await p.evaluate('document.activeElement.id')) === 'key-paste' && await p.evaluate(visible('key-paste')), 'the voice line does not open the key box');
+      // a refused key is not kept, a good one is, tested by the paste alone; both said on the line
+      const paste = (key) => p.evaluate(`(() => { const box = document.getElementById('key-paste'); box.value = '${key}'; box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true })); })()`);
+      await paste('sk-ant-refused');
+      await p.waitFor(`${text('voice-check-word')} === 'Key not kept'`, 'a refused key to be named');
+      check(/turned this key down/.test(await p.evaluate(text('voice-check-state'))) && (await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null, 'a refused key was kept, or not explained');
+      await paste('sk-ant-fake-not-real');
+      await p.waitFor(`${text('voice-check-word')} === 'Connected'`, 'the pasted key to connect');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === 'sk-ant-fake-not-real' && (await p.evaluate(`document.getElementById('key-paste').value`)) === '', 'the key is not kept, or still stands in the box');
+      check(!(await p.evaluate(`document.body.innerText`)).includes('fake-not'), 'the key shows on the page');
+      await fits(p, ['key-swap', 'key-drop'], device?.metrics.mobile);
+      await p.tap('#key-drop');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null && (await p.evaluate(text('voice-check-word'))) === 'Optional, add a key', 'Remove key left the key, or the line did not say so');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
@@ -595,7 +608,7 @@ export const SCENARIOS = [
       await p.go(base);
       await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('talk-first'))`, 'the page');
       await p.tap('#talk-first');
-      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'the first tap on Talk with the coach to be answered', 3000);
+      await p.waitFor(`document.activeElement.id === 'key-paste'`, 'the first tap on Talk with the coach to be answered', 3000);
       await p.evaluate('localStorage.clear()');
       await p.go(`${base}?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
       await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
@@ -633,7 +646,8 @@ export const SCENARIOS = [
       await p.tap('#page-back');
       await p.waitFor(visible('talk-first'), 'the start screen again');
       await p.tap('#talk-first');
-      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'Talk with the coach to lead to the key box');
+      await p.waitFor(`document.activeElement.id === 'key-paste'`, 'Talk with the coach to lead to the key box');
+      await p.tap('#key-how');
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
       check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
       return { sent: m.line };

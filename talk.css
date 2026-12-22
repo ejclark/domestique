@@ -40,6 +40,15 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
 /* The voice line in Preflight (voice-check.js): its hint always shows, since it says what to do or what was said */
 .sensor.pf-row.voice-row:not([data-tone='idle']) .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
+/* The key box the line opens: lined up under its words, like the pedals' own button */
+.key-box { display: grid; gap: 8px; margin: 0; padding: 2px 16px 12px 52px; }
+.key-box[hidden], .key-box [hidden] { display: none; }
+.key-box label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text); }
+.key-box input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 16px var(--font-text); }
+.key-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.key-do button { width: auto; min-height: 50px; margin: 0; padding: 0 16px; }
+.key-do #key-go { background: var(--ok); color: var(--on-accent); border: none; font-weight: 700; }
+.key-box .hint { margin: 0; font-size: 14px; }
 /* The mic, always in sight: crossed out unless it is really listening */
 .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
   -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }

@@ -215,3 +215,4 @@ Kept outside the repo, so only what changed, not the keys. The state of the seve
 ## 2026-12-22, the start screen is one path with a menu (ADR 0055)
 
 - start-04: the question asked about "the Simulate button", which is gone (every pretend ride is now a demo). It asks the same of Show me a ride; the evidence is "made-up" in place of "Simulat"; key and `must` unchanged.
+- Later that day: the Coach's voice row opens its own key box; a key is no longer looked for in Settings first.
