@@ -39,6 +39,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
+import { rideBarScenario } from './ride-bar.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
@@ -279,20 +280,44 @@ const seedCutOff = (p, min) => p.send('Page.addScriptToEvaluateOnNewDocument', {
   localStorage.setItem('ride-coach:device:hr', 'none');
 })()` });
 
-/** In-page: what is wrong with the ride screen at `height`, or '' when Pause, Stop, the view and the coach's strip all have their place. */
-const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))).then(() => {
+/**
+ * In-page: what is wrong with the ride screen at `height`, or '' when the ride bar, the view and the coach's strip all have
+ * their place. The strip is looked at both ways, away and up with three answers: it may take room from the drawing, and
+ * never move Pause (Eric, Dec 22: with the coach on "it shifts the pause section up").
+ */
+const stripProblem = (height) => `(async () => {
+  const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  const still = async () => { // what is still rising into place is drawn a little small
+    await frames();
+    for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish();
+    await frames();
+  };
   const box = (e) => e.getBoundingClientRect();
-  const strip = box(document.getElementById('talk-bar'));
-  const main = document.querySelector('main.ride');
-  if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
-  if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
-  if (box(main).bottom > strip.top || (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto')) return 'the view runs under the strip';
-  const stands = (e) => e.checkVisibility() && box(e).height && getComputedStyle(e).position !== 'absolute';
-  const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
-  const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
-  if (into.length) return into.join();
-  return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('start')).bottom > strip.top) ? 'Pause and Stop are not all on the screen' : '';
-})`;
+  const bar = document.getElementById('talk-bar'), pause = document.getElementById('pause'), main = document.querySelector('main.ride');
+  const stands = (e) => e.checkVisibility() && box(e).height && !['absolute', 'fixed', 'sticky'].includes(getComputedStyle(e).position); // the effort's pop lies over the view on purpose
+  const look = (up) => {
+    if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
+    const strip = box(bar);
+    if (up ? strip.height !== 64 : strip.height) return 'the strip is ' + strip.height + ' px';
+    if (up && (strip.bottom > box(pause).top - 6 || strip.top < 0)) return 'the strip is on the Pause button, or off the screen';
+    if (box(pause).bottom > innerHeight) return 'Pause is not all on the screen';
+    if (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto') return 'the view does not scroll';
+    const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
+    return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
+  };
+  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
+  bar.dataset.strip = 'quiet';
+  await still();
+  const at = box(pause).top;
+  const away = look(false);
+  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+  bar.dataset.strip = 'answers';
+  await still();
+  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
+  await still();
+  return away || (up && 'with answers up: ' + up);
+})()`;
 
 /**
  * ADR 0037: every view, alone and on a group ride (the fullest screen there is), at the whole screen and at the height
@@ -445,31 +470,40 @@ export const SCENARIOS = [
       const ride = `document.getElementById('demo').click()`;
       await p.evaluate(ride);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
-      check(await p.evaluate(visible('talk-back')) && !(await p.evaluate(visible('talk-go'))), 'a practice ride did not start hushed');
+      const [mic, voice] = ["document.getElementById('gear-mic')", "document.getElementById('gear-voice')"];
+      check((await p.evaluate(`${voice}.dataset.state`)) === 'off' && /megaphone/.test(await p.evaluate(text('talk-said'))) && (await p.evaluate(visible('talk-said'))), 'a practice ride did not start hushed, or does not say how to hear the coach');
+      for (const [b, name] of [[mic, 'mic'], [voice, 'megaphone']]) check(await p.evaluate(`(() => { const r = ${b}.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [[0, 0], [27, 0], [-27, 0], [0, -29], [0, 29]].every(([a, b]) => document.elementFromPoint(x + a, y + b) === ${b}); })()`), `the ${name} is not a full thumb wide`);
       await new Promise((r) => setTimeout(r, 400)); // past the moment a bouncy tap is ignored
-      await p.evaluate(`document.getElementById('talk-back').click()`);
-      await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'quiet'`, 'the strip to go back to its buttons', 30000);
-      check(await p.evaluate(visible('talk-go')) && /needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'with no key, the ride does not say the mic needs one');
+      await p.evaluate(`${voice}.click()`);
+      check((await p.evaluate(`${voice}.dataset.state`)) === 'on', 'a tap on the megaphone does not bring the voice back, or its icon waits to say so');
+      await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'quiet'`, 'the strip to go once the coach can talk', 30000);
+      check(!(await p.evaluate(visible('talk-bar'))) && !(await p.evaluate(visible('coach-me'))) && (await p.evaluate(`${mic}.dataset.state`)) === 'off', 'with no key the coach takes room, or the mic icon does not say off');
+      await new Promise((r) => setTimeout(r, 400));
+      await p.evaluate(`${voice}.click()`);
+      check((await p.evaluate(`${voice}.dataset.state`)) === 'off', 'a second tap does not hush the coach');
+      await p.evaluate(`${mic}.click()`);
+      check(/add your Claude key/.test(await p.evaluate(text('talk-said'))) && (await p.evaluate(visible('talk-said'))), 'with no key, a tap on the mic does not say what it needs');
+      await new Promise((r) => setTimeout(r, 400));
+      await p.evaluate(`${voice}.click()`);
+      await p.waitFor(`!speechSynthesis.speaking && document.getElementById('talk-bar').dataset.strip === 'quiet'`, 'his line about being back to end', 30000);
       await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
-      check(await p.evaluate(visible('talk-go')), 'no Talk button on the ride after a key is saved');
-      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk', 'the mic came on by itself on a practice ride');
+      check(await p.evaluate(visible('coach-me')), 'no Coach me on the ride after a key is saved');
+      check((await p.evaluate(`${mic}.dataset.state`)) === 'off', 'the mic came on by itself on a practice ride');
       await fits(p, [], device?.metrics.mobile);
-      const h = await p.evaluate(box('talk-go'));
-      check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
       await new Promise((r) => setTimeout(r, 400)); // again: on a fast machine the key is tested before the hush tap has settled
-      await p.evaluate(`document.getElementById('talk-go').click()`);
+      await p.evaluate(`${mic}.click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said', 12000);
+      check(!(await p.evaluate(visible('talk-bar'))), 'an answer that is said is written too');
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
-      // the mic it opened stays open through a pause, for what the rider says next, and goes off when they are done (F-92)
-      check((await p.evaluate(text('talk-go'))) === 'Listening…', 'the microphone closed after one line, so the rest of what the rider says is lost');
+      // the mic it opened stays open through a pause, for what the rider says next (F-92)
+      check((await p.evaluate(`${mic}.dataset.state`)) === 'on', 'the microphone closed after one line, so the rest of what the rider says is lost');
       await p.evaluate(`window.hear('and should I drop it a little for the next one')`);
       await p.waitFor(`/drop it a little for the next one/.test(claudeCalls.at(-1).body.messages.at(-1).content)`, 'the rest of it to be heard with no second tap');
-      await p.waitFor(`${text('talk-go')} === 'Mic off: tap to talk'`, 'the microphone to go off again once nobody has said anything for a while', 25000);
       const logged = await p.evaluate(`document.getElementById('events').textContent`);
       check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
       // the listening check: hears, judges, never calls
@@ -491,7 +525,7 @@ export const SCENARIOS = [
       await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
       check((await p.evaluate(`document.getElementById('talk-report').hidden`)) && !(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the report is still there after Delete it');
       await p.evaluate(`document.getElementById('talk-forget').click()`);
-      check(/needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'Talk still works after the key is removed');
+      check((await p.evaluate(`${mic}.dataset.state`)) === 'off' && !(await p.evaluate(visible('coach-me'))), 'Talk still works after the key is removed');
       check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
       return { model: call.body.model, judged };
     },
@@ -527,6 +561,7 @@ export const SCENARIOS = [
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike')?.click()`);
       check(await p.evaluate(visible('voice-check')), 'no voice check on the start screen with a key saved');
+      await p.waitFor(`document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)`, 'the start screen to stand still'); // measured as it grew in, the row was 1 px short
       const h = await p.evaluate(box('voice-check'));
       check(h.h >= 56, `Voice check is ${h.h} px tall, too small`);
       await p.evaluate(`document.getElementById('voice-check').click()`);
@@ -549,22 +584,21 @@ export const SCENARIOS = [
       await p.go(ridePage(base));
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
-      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on by itself on a ride with no sensors');
-      await p.evaluate(`document.getElementById('talk-said').click()`); // a tap puts the welcome line away
-      await fits(p, ['talk-go', 'talk-mic'], device?.metrics.mobile);
+      await p.waitFor(`document.body.dataset.riding === 'true' && document.getElementById('gear-mic').dataset.state === 'on'`, 'the mic to come on by itself on a ride with no sensors');
+      await fits(p, ['gear-mic', 'gear-voice', 'coach-me'], device?.metrics.mobile);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
       const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
       check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
       // one tap off, and the next ride remembers
-      await p.evaluate(`document.getElementById('talk-mic').click()`);
-      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
+      await p.evaluate(`document.getElementById('gear-mic').click()`);
+      check((await p.evaluate(`document.getElementById('gear-mic').dataset.state`)) === 'off', 'one tap did not turn the mic off');
       check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === null, 'one tap off mid-ride would silence every later ride');
       const calls = await p.evaluate('claudeCalls.length');
       await p.evaluate(`window.hear('coach should I ease off a little here')`);
       await new Promise((r) => setTimeout(r, 1500));
       check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
-      await p.evaluate(`document.getElementById('talk-mic').click()`);
-      await p.waitFor(`${text('talk-go')} === 'Mic on: just talk' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
+      await p.evaluate(`document.getElementById('gear-mic').click()`);
+      await p.waitFor(`document.getElementById('gear-mic').dataset.state === 'on' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
       // the ride over: with no reading there is nothing to save, so the finish screen leads with the report, with no reading made up in it either
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
       await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');
@@ -685,7 +719,7 @@ export const SCENARIOS = [
       await p.go(ridePage(base));
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`);
-      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on');
+      await p.waitFor(`document.body.dataset.riding === 'true' && document.getElementById('gear-mic').dataset.state === 'on'`, 'the mic to come on');
       check(!(await p.evaluate(visible('lap'))), 'a lap button is on the ride screen');
       const kept = `localStorage.getItem('ride-coach:auto-lap')`;
       await new Promise((r) => setTimeout(r, 2500)); // the first second has no ride to talk about yet
@@ -767,6 +801,7 @@ export const SCENARIOS = [
       return view;
     },
   },
+  rideBarScenario,
   todayScenario,
   appsScenario,
   dinnerScenario,

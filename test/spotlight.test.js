@@ -33,8 +33,8 @@ test('drift, uneven balance and low cadence each point at their number', () => {
 });
 
 test('swipes walk the views and stop at the ends', () => {
-  assert.equal(neighbor('focus', 1), 'overview');
-  assert.equal(neighbor('overview', 1), 'pwr');
+  assert.equal(neighbor('overview', 1), 'focus');
+  assert.equal(neighbor('focus', 1), 'pwr');
   assert.equal(neighbor('pwr', 1), 'heart');
   assert.equal(neighbor('heart', 1), 'dial');
   assert.equal(neighbor('dial', 1), 'lap');
@@ -43,7 +43,7 @@ test('swipes walk the views and stop at the ends', () => {
   assert.equal(neighbor('all', 1), 'data');
   assert.equal(neighbor('data', 1), 'lab');
   assert.equal(neighbor('lab', 1), 'lab');
-  assert.equal(neighbor('focus', -1), 'focus');
+  assert.equal(neighbor('overview', -1), 'overview');
 });
 
 test('rolling numbers ease toward the target and snap on big jumps', () => {

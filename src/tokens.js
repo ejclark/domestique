@@ -104,6 +104,8 @@ export const TOKENS = {
   cadence: { kind: 'metric', job: 'Cadence: the rpm number and line, in the text grey so it stays quiet.', on: PAGE },
   'mark-lime': { kind: 'mark', job: 'The lead rider in the echelon logo on the start screen; brand only, never an on-target signal.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
   'mark-cyan': { kind: 'mark', job: 'Bright brand cyan: the echelon logo riders and the Strength page guide accents (how-to tags, reps in reserve); never a ride target band.', on: PAGE },
+  'icon-heart': { kind: 'mark', job: 'The heart over the number on a heart rate gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
+  'icon-bolt': { kind: 'mark', job: 'The bolt over the number on a power gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
   shadow: { kind: 'effect', job: 'The box shadow under panels and buttons.' },
   'mood-ride': { kind: 'mood', job: 'The Ride line title and side rule (the power sand); identity only, never numbers or state.', on: PAGE },
   'mood-recovery': { kind: 'mood', job: 'The Recovery line title and side rule (sage-teal); identity only, never numbers or state.', on: PAGE },

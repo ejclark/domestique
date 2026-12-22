@@ -125,6 +125,7 @@ export function seedStorage(state, theme) {
     'ride-coach:plan': s.plan,
     'ride-coach:theme': theme,
     'ride-coach:view': s.view === 'workout' ? 'all' : 'focus',
+    'ride-coach:view-first': 'overview', // already moved, so Bars asked for is Bars shown
     'ride-coach:device:hr': 'px-hr',
     'ride-coach:device:power': 'px-power',
   };

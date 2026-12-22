@@ -126,12 +126,6 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero[data-z] {
 
 
 
-/* ---------- Stop: present, never shouting ---------- */
-.start[data-riding="true"] {
-  min-height: 50px; font-size: 14px; letter-spacing: 0.22em;
-  color: var(--bad); background: transparent; border: 1.5px solid color-mix(in srgb, var(--bad) 55%, transparent); box-shadow: none;
-}
-.start[data-riding="true"]::after { background: color-mix(in srgb, var(--bad) 35%, transparent); }
 
 /* ---------- The Echelon: four riders trading the front. It turns slowly
    while sensors are missing and twice as fast once every one reads live,

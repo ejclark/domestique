@@ -24,10 +24,13 @@
 
 import { CHARTERS } from './view-charters.js';
 
-export const VIEWS = ['focus', 'overview', 'pwr', 'heart', 'dial', 'riders', 'lap', 'power', 'all', 'data', 'lab'];
+/** In swipe order; the first is what a new phone opens on (Eric, Dec 22: Overview in place of Bars, which is one swipe on). */
+export const VIEWS = ['overview', 'focus', 'pwr', 'heart', 'dial', 'riders', 'lap', 'power', 'all', 'data', 'lab'];
 /** Views drawn in the one-screen layout as its lenses: the glance drawings, the Power trial and the cluster views. */
 const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'heart'];
 const KEY = 'ride-coach:view';
+/** Set once the phone has been moved to the new first view, so a rider who then picks Bars keeps it. */
+const MOVED_KEY = 'ride-coach:view-first';
 const SWIPE_PX = 60;
 
 /**
@@ -41,6 +44,18 @@ export function neighbor(view, dir, group = false) {
   const list = VIEWS.filter((v) => group || v !== 'riders' || v === view);
   const i = Math.max(0, list.indexOf(view));
   return list[Math.min(list.length - 1, Math.max(0, i + dir))];
+}
+
+/**
+ * The view a phone opens on: the one last used, except that a phone still on Bars from when Bars was first is moved to the
+ * new first view, once.
+ * @param {Storage} storage
+ */
+export function firstView(storage) {
+  const kept = storage.getItem(KEY);
+  const moved = storage.getItem(MOVED_KEY) === VIEWS[0];
+  storage.setItem(MOVED_KEY, VIEWS[0]);
+  return !kept || (kept === 'focus' && !moved) ? VIEWS[0] : kept;
 }
 
 /**
@@ -85,9 +100,9 @@ export function setupViews(storage) {
   // the arrows beside the name step one view, as a swipe does, and say where they go
   const steps = document.querySelectorAll('[data-view-step]');
   steps.forEach((b) => b.addEventListener('click', () => set(beside(current(), Number(b.dataset.viewStep)))));
-  // Data's live row goes back to Focus, where the step's controls are
+  // Data's live row goes back to the first view, where the step and its target are
   document.getElementById('story')?.addEventListener('click', (e) => {
-    if (e.target.closest?.('[data-state="now"]')) set('focus');
+    if (e.target.closest?.('[data-state="now"]')) set(VIEWS[0]);
   });
   let start = null;
   main?.addEventListener('pointerdown', (e) => {
@@ -100,6 +115,6 @@ export function setupViews(storage) {
     start = null;
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(beside(current(), dx < 0 ? 1 : -1));
   });
-  set(storage.getItem(KEY) ?? 'focus');
+  set(firstView(storage));
   return set;
 }

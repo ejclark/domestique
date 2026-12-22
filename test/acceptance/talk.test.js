@@ -7,7 +7,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { understand, answer, powerLine, talkFacts } from '../../src/talk.js';
-import { turnOver, TURN_MS, TURN_MOST_MS } from '../../src/talk-ui.js';
 import { Talk, ANSWER_WAIT_MS, MAX_CALLS } from '../../src/talk-session.js';
 import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, tryClaude, costUsd, costSaid, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
 import { Director } from '../../src/director.js';
@@ -217,16 +216,6 @@ test('after the ride stops nothing is answered, not even a reply still on its wa
   assert.equal(r.spoken.length, 0);
 });
 
-// ---- tapped to talk ----
-
-test('a tap with the mic off listens until it has all been said: pauses, the reply and a note do not end it; a class does not keep it open', () => {
-  const over = (o) => turnOver({ now: 60000, began: 30000, wordsAt: -Infinity, busy: false, ...o });
-  assert.equal(over({ wordsAt: 58000 }), false, 'two seconds to think'); assert.equal(over({ wordsAt: 60000 - TURN_MS - 1 }), true);
-  assert.equal(over({ began: 60000 - TURN_MS }), false, 'time to find the first word'); assert.equal(over({ began: 60000 - TURN_MS - 1 }), true, 'nothing said');
-  assert.equal(over({ busy: true }), false, 'a note is open, or the answer is on its way'); assert.equal(over({ began: 60000 - TURN_MOST_MS - 1, wordsAt: 57900 }), true);
-  assert.equal(over({ began: 60000 - TURN_MOST_MS - 1, wordsAt: 59000 }), false, 'never in the middle of a sentence'); assert.equal(over({ began: 60000 - TURN_MOST_MS, wordsAt: 57900 }), false);
-});
-
 // ---- the Claude request ----
 
 test('the request is what the API docs show for this model: no thinking off, no sampling settings', () => {
@@ -329,13 +318,12 @@ test('the key is kept in one place, can be forgotten, and never reaches diagnost
 
 test('Settings and the ride page: hidden without a key, plain about where the key and the sound go', () => {
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-bar"[^>]*data-key="false"/); // says the mic needs a key, never hides it (Eric, Dec 21)
   assert.match(html, /id="talk-key" type="password"/);
   const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="speed-home"'));
   for (const re of [/only on this phone/, /sent only to Anthropic/, /could copy it/, /Google/, /spending limit/, /Remove key/, /Test the connection/, /https:\/\/platform\.claude\.com\/keys\/api-keys/]) assert.match(box, re);
 });
 
-test('the one tap question goes to Claude: his power is already the biggest thing on screen, and Hush needed the room', () => {
+test('the one tap question goes to Claude: his power is already the biggest thing on screen', () => {
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const asks = [...html.matchAll(/data-ask="([^"]+)"/g)].map((m) => understand(m[1]));
   assert.deepEqual(asks, [null]);

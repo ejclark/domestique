@@ -4,8 +4,10 @@
  * Never on a live ride or workout. Eric, Dec 22: "there's no way back to the front page ... I'm stuck."
  * On the ride page `?play=ride` starts the guided demo (show.js), and says what comes next when it ends.
  */
+import { VIEWS } from '../views.js';
+
 const TOUR_KEY = 'domestique:tour';
-const VIEW_KEY = 'ride-coach:view'; // views.js, which keeps 'focus' until someone picks another
+const VIEW_KEY = 'ride-coach:view'; // views.js, which opens on the first one until someone picks another
 
 /** @param {string} search @returns {{from: 'apps'|'tour', play: boolean}} */
 export function readFrom(search) {
@@ -65,14 +67,14 @@ function setupPlay(from) {
   document.body.append(over);
   const say = (html) => { over.innerHTML = html; over.hidden = false; over.querySelector('h2').focus(); };
   const view = localStorage.getItem(VIEW_KEY);
-  const lend = !view || view === 'focus'; // the gauge on the tile is the one they get, for this demo; a view someone picked stays
+  const lend = !view || view === VIEWS[0]; // the gauge on the tile is the one they get, for this demo; a view someone picked stays
   const start = () => {
     over.hidden = true;
     // Started once: Back or a reload finds the ride page, not the same ride starting over
     history.replaceState(history.state, '', `${location.pathname}${from === 'tour' ? '?from=tour' : ''}`);
     if (lend) {
       document.querySelector('[data-view-pill="dial"]')?.click();
-      localStorage.setItem(VIEW_KEY, 'focus'); // the click saves its pick; put theirs back now, since they may leave mid-ride
+      localStorage.setItem(VIEW_KEY, VIEWS[0]); // the click saves its pick; put theirs back now, since they may leave mid-ride
     }
     $('show-ride').click();
     if (lend || view === 'dial') $('show-note').textContent = KEY_LINE;

@@ -5,18 +5,24 @@
 
 /**
  * The presses. `drift` is how far the thumb rolls while it is down, in CSS px (a sweaty thumb never lands and lifts
- * on one point); `hold` is how long it stays down. `want` is what must have happened by the end.
+ * on one point); `paused`: the ride is paused first, since that is when Finish shows; the mic's icon stands for
+ * the small buttons on top (gear.js); `hold` is how long it stays down. `want` is what must have happened by the end: the ride stopped, it paused, or nothing changed.
  */
 export const CASES = [
-  { id: 'stop-still', name: 'hold Stop, thumb still', button: 'start', hold: 1500, drift: 0, want: 'stopped' },
-  { id: 'stop-roll', name: 'hold Stop, thumb rolls 14 px', button: 'start', hold: 1500, drift: 14, want: 'stopped' },
-  { id: 'pause-roll', name: 'hold Pause, thumb rolls 14 px', button: 'pause', hold: 1500, drift: 14, want: 'nothing selected' },
+  { id: 'stop-still', name: 'hold Finish, thumb still', button: 'start', paused: true, hold: 1500, drift: 0, want: 'stopped' },
+  { id: 'stop-roll', name: 'hold Finish, thumb rolls 14 px', button: 'start', paused: true, hold: 1500, drift: 14, want: 'stopped' },
+  { id: 'stop-brush', name: 'brush Finish', button: 'start', paused: true, hold: 80, drift: 0, want: 'nothing' },
+  { id: 'stop-slip', name: 'hold Finish, thumb slides onto Resume', button: 'start', paused: true, hold: 1500, drift: -190, want: 'nothing' },
+  { id: 'pause-roll', name: 'hold Pause, thumb rolls 14 px', button: 'pause', hold: 1500, drift: 14, want: 'paused' },
   { id: 'pause-tap', name: 'tap Pause', button: 'pause', hold: 80, drift: 0, want: 'paused' },
+  { id: 'mic-roll', name: 'hold the mic, thumb rolls 14 px', button: 'gear-mic', hold: 1500, drift: 14, want: 'nothing' },
 ];
 
 /** The thumb lands, settles past Android's long-press time (about 500 ms), then rolls in this many small moves. */
 const SETTLE_MS = 600;
 const STEPS = 4;
+/** Farther than this is a slide off the button, in one move: on a slow device four took over the second that ends a ride. */
+const SLIDE = 100;
 
 /**
  * The device shell line for one press: finger down, small moves sideways once it has settled, finger up.
@@ -28,7 +34,8 @@ export function pressScript(at, { hold, drift }, dpr) {
   if (!drift) line.push(`sleep ${hold / 1000}`);
   else {
     line.push(`sleep ${SETTLE_MS / 1000}`);
-    for (let i = 1; i <= STEPS; i++) line.push(`input motionevent MOVE ${Math.round(at.x + (drift * dpr * i) / STEPS)} ${at.y}`);
+    const steps = Math.abs(drift) > SLIDE ? 1 : STEPS;
+    for (let i = 1; i <= steps; i++) line.push(`input motionevent MOVE ${Math.round(at.x + (drift * dpr * i) / steps)} ${at.y}`);
     line.push(`sleep ${(hold - SETTLE_MS) / 1000}`);
   }
   const end = Math.round(at.x + drift * dpr);
@@ -47,6 +54,8 @@ export function verdict(c, seen) {
   const words = seen.events.find((e) => e.ev === 'selected')?.text ?? seen.selection;
   if (words) why.push(`it selected "${words}"`);
   if (c.want === 'stopped' && seen.riding) why.push(`the ride didn't stop${seen.events.some((e) => e.ev === 'pointercancel') ? ' (Android cancelled the press)' : ''}`);
+  if (c.want !== 'stopped' && !seen.riding) why.push('the ride stopped');
   if (c.want === 'paused' && !seen.pausedChanged) why.push("the ride didn't pause");
+  if (c.want === 'nothing' && seen.pausedChanged) why.push('the ride paused');
   return { pass: !why.length, why: why.join('; ') };
 }

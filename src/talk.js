@@ -282,7 +282,7 @@ const ANSWERS = {
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [powerLine(f), f.hr ? `Heart rate ${f.hr}.` : '', holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].filter(Boolean).join(' '),
   hello: () => "I hear you. Ask me anything.",
-  deaf: () => 'Okay, my mic is off. Tap Turn mic on when you want it back.',
+  deaf: () => 'Okay, my mic is off. Tap the microphone at the top when you want it back.',
   unwell: () => 'Stop pedaling and get off the bike. If you have chest pain, call 911 now.',
 };
 

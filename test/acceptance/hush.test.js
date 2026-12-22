@@ -5,8 +5,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gearRow } from '../../src/gear.js';
 import { readFileSync } from 'node:fs';
-import { Hush, wantsBack } from '../../src/hush.js';
+import { Hush, HUSHED_START, wantsBack } from '../../src/hush.js';
 import { Director } from '../../src/director.js';
 import { understand } from '../../src/talk.js';
 import { wired, facts } from '../fixtures/wired.mjs';
@@ -88,13 +89,11 @@ test('not hushed, nothing changes: lines are said', () => {
   d.muted = () => true; t = 40000; d.say('Three.', 'step'); d.drop(); assert.equal(d.held, null); t += 1; d.release(); assert.equal(said.length, 2);
 });
 
-test('the strip: Hush is at the same end in every ride, key or no key, and the whole strip brings the voice back', () => {
-  const html = src('ride.html'); const css = src('talk.css');
-  assert.match(html, /<button id="talk-hush"[^>]*>Hush<\/button>/); assert.match(html, /<button id="talk-back"[^>]*><b>Hushed<\/b>/);
-  assert.match(css, /\[data-key='false'\]\[data-strip='quiet'\] > button:not\(\.talk-go, \.talk-hush\)/);
-  assert.match(css, /\[data-strip='hushed'\] > :not\(\.talk-back\)/);
-  assert.match(html, /id="talk-back-mic" role="img"/); assert.match(css, /\.talk-back i\[data-mic='on'\]/, 'hushed, the mic is still hot, and the strip has to say so');
-  assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*\.ping|prefers-reduced-motion: no-preference\)[^@]*\.ping/, 'the pulse is for phones that allow motion');
+test('Hush is a tap away on every ride, key or no key: the megaphone beside the mic, and the same tap brings the voice back', () => {
+  assert.match(gearRow(), /<button type="button" class="gear-sw" id="gear-\w+" data-gear="voice"/);
+  assert.match(src('src/talk-ui.js'), /flipVoice: \(\) => \{\s*onTap\(\);\s*setHush\(!hush\.on, 'tap'\);/);
+  assert.match(HUSHED_START, /megaphone at the top/, 'a practice ride starts silent, and says once where the voice is');
+  assert.match(src('gear.css'), /prefers-reduced-motion: no-preference\)[^@]*\.ping/, 'the pulse is for phones that allow motion');
 });
 
 test('practice rides start hushed; Show me a ride, which promises the voice, and real rides start talking', () => {

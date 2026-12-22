@@ -21,7 +21,7 @@ const begin = (o = {}) => { const m = new RideMic(); m.start(0, o); m.opened(0);
 test('a ride that starts with the mic off says so once, and what to tap', () => {
   assert.deepEqual(ride(begin({ off: true }), 120, { on: () => false }), [[6, OFF_SAID]]);
   assert.deepEqual(ride(begin({ practice: true }), 120, { on: () => false }), [[6, PRACTICE_SAID]]);
-  assert.match(OFF_SAID, /Turn mic on/);
+  assert.match(OFF_SAID, /microphone at the top/);
 });
 
 test('turned on in time, it says nothing about being off; turned off mid-ride, it does not nag', () => {

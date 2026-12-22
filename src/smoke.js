@@ -61,6 +61,7 @@ async function ride() {
     });
     await step('live', () => until(() => clockSec($('clock').textContent) >= RIDE_SEC, 20000));
     await step('stop', async () => {
+      $('pause').click(); // Finish shows once paused
       const btn = $('start');
       btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       await new Promise((r) => setTimeout(r, HOLD_MS));

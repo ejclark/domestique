@@ -26,6 +26,13 @@ test('T4 a press that never reached the page is a failure, not a clean pass', ()
   assert.match(verdict(CASES.find((c) => c.id === 'pause-roll'), { events: [], selection: '', riding: true }).why, /never reached/);
 });
 
+test('T6 a brush or a slide that pauses or stops the ride fails', () => {
+  const slip = CASES.find((c) => c.id === 'stop-slip');
+  assert.equal(verdict(slip, { events: [down], selection: '', riding: true, pausedChanged: false }).pass, true);
+  assert.match(verdict(slip, { events: [down], selection: '', riding: true, pausedChanged: true }).why, /paused/);
+  assert.match(verdict(slip, { events: [down], selection: '', riding: false, pausedChanged: false }).why, /stopped/);
+});
+
 test('T5 a rolling press starts on the button, ends the drift away in screen px, and lasts the hold', () => {
   const line = pressScript({ x: 500, y: 900 }, stop, 2);
   assert.match(line, /^input motionevent DOWN 500 900;/);

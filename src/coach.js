@@ -52,10 +52,13 @@ export const STEP = { hr: 5, power: 10 };
 // zone 2/3 edge (152), so one band showed two zones and a rider on both sensors read different zones (P-349).
 export const DEFAULT_BAND = { hr: [133, 151], power: [155, 180] };
 
+/** Watts from here up after a stop are pedaling again. */
+export const ROLL_WATTS = 40;
+
 const DEFAULTS = {
   stopWatts: 15, // below this counts as not pedaling
   stopAfterMs: 5000, // this long below stopWatts = stopped
-  rollWatts: 40, // above this after a stop = rolling again
+  rollWatts: ROLL_WATTS, // above this after a stop = rolling again
   coastMph: 4, // wheel speed above this = coasting, not stopped
   rampMs: 30000, // ease-back-in time after a stop
   outAfterMs: { hr: 30000, power: 15000 }, // HR lags, so wait longer
@@ -261,8 +264,8 @@ export class Coach {
 
   /**
    * The rider's own pause: everything holds until resume(), even if a foot
-   * knocks the pedals round (only a stop that the power shows can roll again
-   * by itself).
+   * knocks the pedals round. The page calls resume() for a tap, or for ten
+   * seconds of clear pedaling (auto-resume.js).
    * @param {number} now ms
    * @returns {string|null} what to say, or null if already paused
    */
@@ -280,17 +283,27 @@ export class Coach {
   /**
    * Back from a pause: ease in, as after a stop.
    * @param {number} now ms
+   * @param {number|null} [since] the pause ended by itself: when the pedaling began (auto-resume.js)
    * @returns {string|null} what to say, or null if not paused
    */
-  resume(now) {
+  resume(now, since = null) {
     if (!this.paused) return null;
     this.paused = false;
     this.phase = 'ramping';
-    this.rampUntil = now + this.opts.rampMs;
+    this.rampUntil = (since ?? now) + this.opts.rampMs;
     this.lowSince = null;
     this.outSince = null;
     this.lastCueAt = now;
-    return 'Resuming. Ease back in over the next half minute.';
+    return since === null ? 'Resuming. Ease back in over the next half minute.' : 'You\u2019re pedaling, so the ride is back on. Nothing was lost.';
+  }
+
+  /** A held second that turns out to have been ridden (auto-resume.js). @param {{hr?: number|null, watts?: number|null}} s @param {number} dt */
+  giveBack(s, dt) {
+    const t = this.totals;
+    t.stoppedMs = Math.max(0, t.stoppedMs - dt);
+    t.activeMs += dt;
+    const key = { in: 'inBandMs', below: 'belowMs', above: 'aboveMs' }[this.zoneOf(this.mode === 'hr' ? s.hr : s.watts)];
+    if (key) t[key] += dt;
   }
 
   /** Stop/roll state machine. @returns {string|undefined} a cue on a change */
