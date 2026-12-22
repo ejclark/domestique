@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1746d7c",
+    "at": "2026-12-22T07:00:30.749Z",
+    "run": "50995637293",
+    "note": "Press Stop and Pause with a real Android thumb in CI. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "42860b5",
     "at": "2026-12-22T06:56:44.820Z",
     "run": "50994864759",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T02:21:40.083Z",
     "run": "50952856941",
     "note": "Talk to the coach: the page calls Claude with your key. Look at screens: settings."
-  },
-  {
-    "sha": "ce81f91",
-    "at": "2026-12-22T01:27:52.644Z",
-    "run": "50944540042",
-    "note": "Fit the Power view's hold time inside its ring. Nothing to rate: no screen or spoken line differs."
   }
 ]
