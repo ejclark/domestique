@@ -5,59 +5,9 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { KEY } from '../../src/strength/store.js';
+import { html, byId, extra, storage } from './page-dom.js';
 
-const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
-
-class El {
-  constructor(tag, attrs = {}) {
-    this.tagName = tag.toUpperCase();
-    this.children = [];
-    this._text = '';
-    this.listeners = {};
-    this.dataset = {};
-    this.attrs = {};
-    this.hidden = 'hidden' in attrs;
-    this.type = attrs.type ?? '';
-    this.checked = false;
-    this.value = '';
-    this.id = attrs.id ?? '';
-    for (const [k, v] of Object.entries(attrs)) if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = v;
-    const cls = new Set();
-    this.classList = { toggle: (c, on) => (on ?? !cls.has(c) ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c), add: (c) => cls.add(c) };
-  }
-  set textContent(t) { this._text = String(t); this.children = []; }
-  get textContent() { return this._text + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join(''); }
-  append(...k) { this.children.push(...k); }
-  replaceChildren(...k) { this.children = k; this._text = ''; }
-  get childElementCount() { return this.children.filter((c) => typeof c !== 'string').length; }
-  setAttribute(k, v) { this.attrs[k] = v; }
-  addEventListener(t, fn) { (this.listeners[t] ??= []).push(fn); }
-  click() { for (const fn of this.listeners.click ?? []) fn({ target: this }); }
-  change() { for (const fn of this.listeners.change ?? []) fn({ target: this }); }
-  all() { return [this, ...this.children.filter((c) => typeof c !== 'string').flatMap((c) => c.all())]; }
-}
-
-const byId = {};
-const extra = [];
-for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
-  const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
-  if (!attrs.id && !attrs['data-kit'] && !attrs['data-adj']) continue;
-  const e = new El(m[1], attrs);
-  if (attrs.id) byId[attrs.id] = e;
-  else extra.push(e);
-}
-const storage = new Map();
-globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
-globalThis.document = {
-  getElementById: (id) => byId[id] ?? null,
-  createElement: (t) => new El(t),
-  querySelectorAll: (sel) => extra.filter((e) => (sel === '[data-kit]' ? e.dataset.kit : e.dataset.adj)),
-  addEventListener: () => {},
-  documentElement: { dataset: {} },
-  visibilityState: 'visible',
-};
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
@@ -231,7 +181,7 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
   advance(8000);
   assert.equal(text('exercise'), 'Goblet squat');
   assert.equal($('done').hidden, false);
-  advance(2000);
+  advance(2750);
   assert.equal($('rest').hidden, false);
   assert.match(text('next'), /Next: One-arm dumbbell row, set 1 of 2: 12 reps each side × 30 lb dumbbell/);
   advance(50000);
@@ -246,21 +196,31 @@ test('Show me runs to a summary with no input, and saves nothing', () => {
 
 test('a real workout: Done starts the rest, one tap logs reps in reserve, weight − moves to the real setting below', () => {
   $('start').click();
-  advance(2000);
+  advance(2750);
   assert.equal(text('exercise'), 'Split squat');
   assert.equal(text('label'), 'Warm-up 1 of 2');
   assert.equal($('demo-fig').hidden, false, 'the set screen shows the lift moving above Done');
   assert.match($('demo-fig').innerHTML, /<svg /);
   $('done').click(); // warm-up 1
+  $('skip').click(); // a double tap lands on the next screen: ignored
+  assert.equal(text('exercise'), '', 'still resting');
+  advance(750);
   assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
   $('skip').click();
+  advance(750);
   $('done').click(); // warm-up 2
+  $('undo').click();
+  assert.equal(text('label'), 'Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
+  advance(750);
+  $('done').click();
+  advance(750);
   $('skip').click();
   assert.equal(text('label'), 'Set 1 of 3 · superset A');
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
+  advance(750);
   $('done').click();
   assert.equal($('rest').hidden, false);
   assert.equal(text('clock'), '0:15');
@@ -277,6 +237,9 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
 });
 
 test('Finish saves the session by day, moves the logged lift on, and Day B is next', () => {
+  $('finish').click();
+  assert.equal($('summary').hidden, true, 'one tap only asks');
+  assert.equal(text('finish'), 'Tap again to finish');
   $('finish').click();
   assert.equal($('summary').hidden, false);
   const saved = JSON.parse(storage.get(KEY));

@@ -7,6 +7,7 @@
  * ride coach's speaker (voice.js), buzzes reuse haptics.js, the screen
  * stays awake with wake.js. Lifts show as picture cards and the set screen
  * loops the lift's rep (technique-ui.js); "Your gear" names the kit's parts (gear-ui.js).
+ * With the gym buddy on (buddy-ui.js, ADR 0038) it does all the talking and listening; the taps always work.
  */
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
@@ -15,13 +16,14 @@ import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, startText } from './words.js';
+import { speechFor, finishLine, startText, targetText } from './words.js';
 import { summarize } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
-import { parseHeard } from './heard.js';
+import { createBuddyVoice } from './buddy-voice.js';
+import { setupBuddy, pickLine, waitLine } from './buddy-ui.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
@@ -40,8 +42,9 @@ const store = new StrengthStore(localStorage);
 const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 
 let run = null; // { session, workout, kit, demo, driver, timer, dayId }
-let recog = null;
 let vm = null;
+const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
+const buddy = setupBuddy({ storage: localStorage, voice, wanted: () => store.data.buddy });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
@@ -105,8 +108,19 @@ function drawPick() {
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
   $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+/** The gym buddy under Start: on or off, and what is missing. */
+function drawBuddyRow() {
+  const l = pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears });
+  $('buddy-title').textContent = l.title;
+  $('buddy-sub').textContent = l.sub;
+  $('buddy-row').dataset.tone = l.tone;
+  $('buddy-row').disabled = !buddy.ears;
+  $('listen').checked = store.data.buddy;
 }
 
 /** "How heavy: ..." with its label bold, so the line scans. */
@@ -177,8 +191,8 @@ function wirePick() {
       drawPick();
     });
   }
-  $('listen').checked = store.data.listen === true;
-  $('listen').addEventListener('change', (e) => store.setPrefs({ listen: e.target.checked }));
+  $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
+  $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
   $('start').addEventListener('click', () => begin(false));
   $('mark').addEventListener('click', markDone);
   $('show').addEventListener('click', () => begin(true));
@@ -190,15 +204,21 @@ function wirePick() {
 
 /* ---------- live ---------- */
 
+/** A tap this soon after the screen changed was meant for the last screen (a sweaty double tap). */
+const SETTLE_MS = 600;
+let shown = { key: '', at: 0 };
+const settled = () => Date.now() - shown.at >= SETTLE_MS;
+
 function play(events) {
   for (const ev of events) {
     const out = speechFor(ev);
     if (!out) continue;
     if (out.chime) chime(out.chime);
     if (out.buzz) buzz(out.buzz);
-    if (out.say) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
-    if (ev.type === 'finished') end();
+    if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
   }
+  if (run?.buddy) buddy.events(events);
+  if (events.some((ev) => ev.type === 'finished')) end();
 }
 
 function begin(demo) {
@@ -213,15 +233,20 @@ function begin(demo) {
     const kit = store.kit;
     const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
     run = { demo: false, session, workout, kit, dayId: vm.today.id };
-    speaker.retry(`${workout.name}. Here we go.`);
-    setTimeout(() => run?.session === session && (play(session.start(Date.now())), draw()), 1800);
+    const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());
+    run.go = go;
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go });
+    if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
+    else {
+      speaker.retry(`${workout.name}. Here we go.`);
+      setTimeout(go, 1800);
+    }
   }
   $('pick').hidden = true;
   $('summary').hidden = true;
   $('live').hidden = false;
   $('demo-tag').hidden = !demo;
   holdWakeLock(() => Boolean(run), () => {});
-  if (!demo && store.data.listen) listen();
   run.timer = setInterval(loop, 250);
   draw();
 }
@@ -236,6 +261,21 @@ function loop() {
 function draw() {
   if (!run) return;
   const v = run.session.view(Date.now());
+  const key = `${v.phase}${run.session.i}`;
+  if (key !== shown.key) shown = { key, at: Date.now() };
+  $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Done';
+  if (v.phase === 'ready' && run.buddy) {
+    // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
+    $('progress').textContent = `${v.setsTotal} sets`;
+    $('label').textContent = 'First lift: set up, then say “ready”';
+    $('exercise').textContent = v.step.name;
+    $('target').textContent = targetText(v.step);
+    for (const id of ['rir', 'note', 'answered']) $(id).textContent = '';
+    for (const id of ['rest', 'ask', 'rest-ctl']) $(id).hidden = true;
+    $('done').hidden = false;
+    showDemo(v.step.ex, startText(v.step, store.kit));
+    return;
+  }
   if (v.phase === 'ready') {
     for (const id of ['label', 'target', 'rir', 'note', 'answered']) $(id).textContent = '';
     $('exercise').textContent = run.demo ? 'Starting the made-up workout…' : 'Get ready…';
@@ -245,6 +285,10 @@ function draw() {
   }
   if (v.phase === 'done') return;
   const vm = liveView(v);
+  if (finishAt && Date.now() - finishAt >= FINISH_MS) {
+    finishAt = 0;
+    $('finish').textContent = 'Finish';
+  }
   $('progress').textContent = vm.progress;
   $('label').textContent = vm.label ?? '';
   const isSet = vm.screen === 'set';
@@ -260,6 +304,10 @@ function draw() {
     $('clock').textContent = vm.clock;
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
     $('next').textContent = vm.next;
+    const b = run.buddy ? buddy.view() : null;
+    $('wait').textContent = b ? waitLine(b) : '';
+    $('wait').hidden = !$('wait').textContent;
+    $('skip').textContent = b?.gate ? "I'm ready" : 'Skip rest';
   }
   $('ask').hidden = !vm.ask;
   if (vm.ask) {
@@ -285,15 +333,31 @@ function answer(n) {
   draw();
 }
 
+/** The second tap on Finish has to come within this. */
+const FINISH_MS = 4000;
+const SURE = 'Tap again to finish';
+let finishAt = 0;
+
 function wireLive() {
   $('done').addEventListener('click', () => {
-    if (!run || run.demo) return;
+    if (!run || run.demo || !settled()) return;
+    if (run.session.phase === 'ready') return run.go();
     play(run.session.done(Date.now()));
     draw();
   });
   $('more').addEventListener('click', () => { if (run && !run.demo) { play(run.session.addRest(30, Date.now())); draw(); } });
-  $('skip').addEventListener('click', () => { if (run && !run.demo) { play(run.session.skipRest()); draw(); } });
-  $('finish').addEventListener('click', () => { if (run) play(run.session.finish(Date.now())); });
+  $('undo').addEventListener('click', () => { if (run && !run.demo) { play(run.session.undo()); draw(); } });
+  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest()); draw(); } });
+  $('finish').addEventListener('click', () => {
+    if (!run) return;
+    if (!run.demo && !(Date.now() - finishAt < FINISH_MS)) { // it ends the workout for good, so it takes two taps
+      finishAt = Date.now();
+      return void ($('finish').textContent = SURE);
+    }
+    finishAt = 0;
+    $('finish').textContent = 'Finish';
+    play(run.session.finish(Date.now()));
+  });
   for (const b of document.querySelectorAll('[data-adj]')) {
     b.addEventListener('click', () => {
       if (!run || run.demo) return;
@@ -306,14 +370,13 @@ function wireLive() {
       draw();
     });
   }
-  $('again').addEventListener('click', () => { $('summary').hidden = true; $('pick').hidden = false; drawPick(); });
+  $('again').addEventListener('click', () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); });
 }
 
 function end() {
   if (!run) return;
   const { session, workout, kit, demo, dayId } = run;
   clearInterval(run.timer);
-  stopListening();
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal });
   if (!demo && sum.setsDone > 0) {
@@ -321,8 +384,12 @@ function end() {
     store.setLifts(liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
     store.setPrefs({ pick: null });
   }
-  speaker.say(finishLine(sum), PRIORITY.step);
+  if (run.buddy) buddy.finished(finishLine(sum)); // it stays on a little, for what should change next time
+  else speaker.say(finishLine(sum), PRIORITY.step);
+  buddy.drawReport();
   run = null;
+  finishAt = 0;
+  $('finish').textContent = 'Finish';
   const vm = summaryView(sum, { demo });
   $('sum-title').textContent = vm.title;
   $('sum-facts').textContent = vm.facts.join(' · ');
@@ -336,39 +403,12 @@ function end() {
   $('summary').hidden = false;
 }
 
-/* ---------- voice health and hands-free ---------- */
+/* ---------- voice health ---------- */
 
 function voiceNote(h) {
   const n = $('voice-note');
   n.hidden = h === 'ok';
   n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : 'The voice stopped. Tap any button to wake it.';
-}
-
-function listen() {
-  const Rec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
-  if (!Rec) return;
-  recog = new Rec();
-  recog.continuous = true;
-  recog.interimResults = false;
-  recog.onresult = (e) => {
-    const said = e.results[e.results.length - 1][0].transcript;
-    const act = parseHeard(said);
-    if (!act || !run || run.demo) return;
-    const now = Date.now();
-    if (act.type === 'done') play(run.session.done(now));
-    else if (act.type === 'rir') play(run.session.rir(act.n, now));
-    else if (act.type === 'skip') play(run.session.skipRest());
-    else if (act.type === 'more') play(run.session.addRest(30, now));
-    draw();
-  };
-  recog.onend = () => { if (recog && run) try { recog.start(); } catch { /* already running */ } };
-  try { recog.start(); } catch { recog = null; }
-}
-
-function stopListening() {
-  const r = recog;
-  recog = null;
-  try { r?.stop(); } catch { /* not running */ }
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules

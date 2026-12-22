@@ -13,6 +13,9 @@
  * several (a sleeping phone), only the latest is fired.
  */
 
+/** Rest after a set whose superset partner was dropped (planner.js ROUND_REST). */
+const FULL_REST = 75;
+
 export const REST_CALLS = { callSec: 30, headsUpSec: 10, ticks: 3 };
 
 export class Session {
@@ -66,6 +69,15 @@ export class Session {
     this.restEnd = now + s.restSec * 1000;
     this.fired = new Set();
     return [{ type: 'rest-start', step: s, next: this.next, sec: s.restSec, ask, move: this.next.ex !== s.ex }];
+  }
+
+  /** Done by mistake: back to the set, as if it was never tapped. */
+  undo() {
+    if (this.phase !== 'rest' && this.phase !== 'checkin') return [];
+    this.log.pop();
+    this.pending = null;
+    this.phase = 'set';
+    return [{ type: 'undone', step: this.step }];
   }
 
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
@@ -127,6 +139,54 @@ export class Session {
     const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
     for (const k of [...this.fired]) if (left > (at[k] ?? Number(k.slice(5))) * 1000) this.fired.delete(k);
     return [{ type: 'rest-added', sec }];
+  }
+
+  /**
+   * Keep at least this much rest on the clock while the lifter is talking or still setting up: the next set never
+   * starts over them. Calls the clock had passed fire again on the way back down.
+   */
+  hold(now, sec) {
+    if (this.phase !== 'rest' || this.restEnd - now >= sec * 1000) return;
+    this.restEnd = now + sec * 1000;
+    const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
+    for (const k of [...this.fired]) if (sec > (at[k] ?? Number(k.slice(5)))) this.fired.delete(k);
+  }
+
+  /** What the lifter said about a logged set (its index in log), in any order and as often as they like. */
+  fix(i, { reps = null, rir = null }) {
+    const row = this.log[i];
+    if (!row || row.kind !== 'work') return false;
+    if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
+    row.told = true;
+    if (rir != null && this.pending === i) this.pending = null;
+    return true;
+  }
+
+  /** A new weight for the working sets of a lift still to come. */
+  setWeight(ex, weight) {
+    this.steps = this.steps.map((s, k) => (k > this.i && s.ex === ex && s.kind === 'work' ? { ...s, weight, guess: false } : s));
+  }
+
+  /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */
+  skipLift(ex, now) {
+    const later = this.steps.slice(this.i + 1);
+    const keep = later.filter((s) => s.ex !== ex);
+    if (keep.length === later.length) return [];
+    const alone = keep.map((s, k) => (s.pair === 'A' && keep[k + 1]?.pair !== 'B' && s.restSec < FULL_REST ? { ...s, restSec: FULL_REST } : s));
+    if (alone.length) alone[alone.length - 1] = { ...alone.at(-1), restSec: 0 };
+    this.steps = [...this.steps.slice(0, this.i + 1), ...alone];
+    if (this.phase !== 'rest') return [];
+    if (!alone.length) {
+      if (this.pending == null) return this.finish(now);
+      this.phase = 'checkin';
+      return [{ type: 'ask-last', step: this.step }];
+    }
+    if (this.restSec < FULL_REST) {
+      this.restSec = FULL_REST;
+      this.hold(now, FULL_REST);
+    }
+    return [];
   }
 
   /** Cut the rest short. */

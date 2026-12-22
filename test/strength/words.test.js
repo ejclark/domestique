@@ -75,7 +75,7 @@ test('home kit loads in words: EZ bar, leg attachment plates, bands, per-side re
 
 test('wrap-up line', () => {
   assert.equal(finishLine({ setsDone: 18, minutes: 28, upCount: 1 }), 'Workout done. 18 sets in 28 minutes. 1 lift goes up next time.');
-  assert.match(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), /0 lifts go up/);
+  assert.equal(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), 'Workout done. 4 sets in 1 minute. Same weights next time, a rep more.');
 });
 
 test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {

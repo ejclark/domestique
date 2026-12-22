@@ -41,12 +41,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
-- Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
+- Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
 - Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
 ### Voice
 - Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- The rider's words win: keep them, stop for them [101]
-- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s, shorter, then backs off [47, 53]
+- The rider's words win: keep them, stop for them; test a long talk [101, 103]
+- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
@@ -66,7 +66,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against the sketch file [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders (counted marks may not show); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders; pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
 - Fit-test new strings, card types and the largest type size in their slot; limbs reach their marks; angles blend the short way, every frame checked [49, 64, 69, 70]
 ### Performance
@@ -357,3 +357,11 @@ Then Eric's screenshots showed Stop cut off: every check drew the whole 915 px
 screen, and Chrome's address bar leaves 813.
 Rule: give what appears mid-ride its own reserved place, then walk every view,
 the group ride and a laptop with it open, at the height the page really gets.
+
+## 103. A made-up mic that behaves hid the turns that don't (Dec 22, gym buddy)
+Every rule passed alone, yet a whole made-up workout broke three times: the buddy's own "say ready" made the lifter's
+"ready" look like its echo, its heads-up reset the very clock that triggered it, and a sentence the phone finished late
+was cut in two. A look at the page found one more no test saw: rest buttons showing during a set, because a class that
+sets `display` beats the `hidden` attribute.
+Rule: test a conversation as one long run with the app's own voice, late words and pauses in it; and any class that sets
+display gets a `[hidden]` rule.

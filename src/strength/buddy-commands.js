@@ -1,0 +1,170 @@
+/**
+ * The gym buddy's commands (buddy.js mixes these in): what a plain short line does at once, with no call to Claude,
+ * and the three ways talk can change the workout: numbers for a set, a step up or down, a lift dropped.
+ */
+import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
+import { EXERCISES, atOrBelow } from './library.js';
+import * as W from './buddy-words.js';
+
+/** Methods of Buddy; `this` is the buddy. */
+export const commands = {
+  /** @returns {boolean} false: it isn't a command at this moment, so it is talk */
+  command(cmd, text) {
+    const t = this.now();
+    const s = this.session;
+    const numbers = cmd.type === 'number' ? (s.phase === 'set' ? null : this.wantReps ? { reps: cmd.n } : s.pending !== null && cmd.n <= 4 ? { rir: cmd.n } : null) : { reps: cmd.reps, rir: cmd.rir };
+    if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
+      const yes = this.confirm;
+      this.confirm = null;
+      if (cmd.type === 'yes') yes();
+      else this.reply('Okay, carrying on.');
+      return true;
+    }
+    switch (cmd.type) {
+      case 'done':
+        if (s.phase === 'ready') return false;
+        if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
+        this.play(s.done(t));
+        if (cmd.reps != null || cmd.rir != null) s.fix(s.log.length - 1, numbers);
+        this.log.sets(s.log);
+        return true;
+      case 'number':
+      case 'log':
+        if (s.phase === 'set') return cmd.type === 'number'; // counting reps out loud
+        return numbers ? this.numbers(numbers, text) : false;
+      case 'ready':
+        if (s.phase === 'ready') this.onStart();
+        else if (this.paused) return false;
+        else if (s.phase === 'rest') this.play(s.skipRest());
+        return true;
+      case 'skip':
+        if (s.phase === 'ready') return false;
+        this.play(s.skipRest());
+        return true;
+      case 'more':
+        if (s.phase === 'rest') this.play(s.addRest(30, t));
+        else this.reply('Take your time.');
+        return true;
+      case 'skiplift':
+        this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
+        return true;
+      case 'again':
+        if (s.phase === 'checkin' || this.mode === 'wrap') return false;
+        this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit));
+        return true;
+      case 'lighter':
+      case 'heavier': {
+        if (s.phase === 'ready') return false;
+        const line = this.changeWeight(cmd.type);
+        if (line) this.reply(line);
+        return Boolean(line);
+      }
+      case 'weight': {
+        if (s.phase === 'ready') return false;
+        this.reply(this.weightTo(cmd.weight));
+        return true;
+      }
+      case 'undo':
+        if (s.phase === 'set' || !s.log.length) return false;
+        this.play(s.undo());
+        return true;
+      case 'finish':
+        this.confirm = () => this.play(s.finish(this.now()));
+        this.reply('End the workout here?');
+        return true;
+      case 'quiet':
+        this.hush = true;
+        if (this.rest) this.rest.askAt = null;
+        this.reply('Quiet it is. Say talk to me when you want me back.');
+        return true;
+      case 'chat':
+        this.hush = false;
+        this.reply("I'm here.");
+        return true;
+      default:
+        return false; // yes, no, resume with nothing to answer
+    }
+  },
+
+  /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */
+  numbers({ reps = null, rir = null }, text) {
+    const i = this.session.log.findLastIndex((r) => r.kind === 'work');
+    if (i < 0) return false;
+    this.session.fix(i, { reps, rir });
+    this.wantReps = false;
+    this.log.sets(this.session.log);
+    const row = this.session.log[i];
+    const notes = [`logged ${[reps != null && `${reps} reps`, rir != null && `${rir}${rir === 4 ? ' or more' : ''} left`].filter(Boolean).join(', ')} for ${row.name}`];
+    if (missedLow(this.session, row)) {
+      const line = this.changeWeight('lighter');
+      if (line) return this.reply(`That missed the range. ${line}`), true;
+    }
+    if (this.hush) return true;
+    if (this.getKey() && this.rest?.long) {
+      this.turn = { kind: 'talk', texts: [text], notes };
+      return true;
+    }
+    this.reply(W.ackLine({ reps, rir }));
+    return true;
+  },
+
+  lastWork() {
+    return this.session.log.findLast((r) => r.kind === 'work') ?? null;
+  },
+
+  /**
+   * A step up or down for the last lift, if the program allows it (buddy-plan.js).
+   * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
+   * @returns {string|null} what to say; null: nothing to change
+   */
+  changeWeight(dir, said = '') {
+    const row = this.lastWork();
+    if (!row) return null;
+    const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
+    const { to, why } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised);
+    this.log.add('weight', { lift: row.name, dir, from: row.weight, to, why: to == null ? why : null });
+    if (to == null) return dir === 'lighter' ? said || null : `Staying at ${load(row.weight)}: ${why}.`;
+    if (dir === 'heavier') this.raised.add(row.ex);
+    this.session.setWeight(row.ex, to);
+    this.loads[row.ex] = to;
+    return said || `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} next time round.`;
+  },
+
+  /**
+   * "Make it 20": the lift just done, or the next one while it is being set up. Down is always theirs to take; up
+   * goes by the program's rule. Says the change back.
+   * @param {number} want pounds @returns {string}
+   */
+  weightTo(want) {
+    const s = this.session;
+    const ex = (this.rest?.gate ? s.next?.ex : this.lastWork()?.ex) ?? s.next?.ex ?? s.step.ex;
+    const step = s.steps.slice(s.i + 1).find((x) => x.ex === ex && x.kind === 'work');
+    if (!step || EXERCISES[ex].load === 'body') return "There's nothing left to change on that one.";
+    const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
+    const to = atOrBelow(EXERCISES[ex], this.kit, want);
+    if (to > step.weight) {
+      const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
+      if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
+      this.raised.add(ex);
+    }
+    s.setWeight(ex, to);
+    this.loads[ex] = to;
+    this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to });
+    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.`;
+  },
+
+  skipLift(ex, tell = false) {
+    const step = ex && this.session.steps.find((s) => s.ex === ex);
+    if (!step) return;
+    const evs = this.session.skipLift(ex, this.now());
+    this.log.add('skiplift', { lift: step.name });
+    const next = this.session.phase === 'rest' ? this.session.next : null;
+    if (next && this.rest) {
+      const gate = this.canHear && !this.seen.has(next.ex);
+      Object.assign(this.rest, { gate, ex: next.ex, headed: null });
+      this.queue = this.queue.filter((q) => q.kind !== 'cue');
+      if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true }).replace(/^Rest 60\. /, '')}`);
+    } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);
+    this.play(evs);
+  },
+};

@@ -23,6 +23,8 @@ import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
 export const SHORT_MIN = 25;
+/** The gym buddy's switch in Plan settings (buddy.js). */
+export const BUDDY_LINE = 'Gym buddy: runs your sets by voice and talks with you between them';
 export const KIT_LINE = 'Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.';
 
 export const EFFORT_LINE = 'How hard: stop each set while you could still do 2 to 3 more good reps, on every lift. Most people guess about one rep low.';
@@ -260,7 +262,7 @@ export function toText(vm, { open = [] } = {}) {
       push(`  ${vm.phaseLine}`);
       push(`  [Switch ${vm.short ? 'on' : 'off'}] ${vm.shortLine}`);
       push(`  [Switch ${vm.superset ? 'on' : 'off'}] ${vm.supersetLine}`);
-      push(`  [Switch] Hands-free: say "done", then a number for reps left`);
+      push(`  [Switch] ${BUDDY_LINE}`);
       push(`  ${vm.kitLine} [Equipment]`);
     }
     if (vm.gear.first) push(`[Row ›] ${vm.gear.row}: ${vm.gear.sub}`);

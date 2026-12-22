@@ -108,6 +108,8 @@ export function speechFor(ev) {
       return { say: ev.step ? `Go. ${rirText(ev.step)}.` : 'Go.', p: 'step', chime: 'go', buzz: 'work' };
     case 'ask-last':
       return { say: 'Last set done. How many reps were left in the tank?', p: 'choice', buzz: 'choice' };
+    case 'undone':
+      return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'rest-added':
       return { say: `Added ${ev.sec} seconds.`, p: 'info', buzz: 'tap' };
     case 'finished':
@@ -142,6 +144,7 @@ export function nextText(n, ex) {
 
 /** The spoken wrap-up. */
 export function finishLine(sum) {
-  const up = sum.upCount === 1 ? '1 lift goes up next time' : `${sum.upCount} lifts go up next time`;
-  return `Workout done. ${sum.setsDone} sets in ${sum.minutes} minutes. ${up}.`;
+  const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
+  const up = sum.upCount === 0 ? 'Same weights next time, a rep more' : `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time`;
+  return `Workout done. ${n(sum.setsDone, 'set')} in ${n(sum.minutes, 'minute')}. ${up}.`;
 }

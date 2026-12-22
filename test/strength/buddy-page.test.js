@@ -1,0 +1,142 @@
+/**
+ * The gym buddy on the page: a real workout driven by a stand-in recogniser and voice, against the page's own wiring
+ * (page-dom.js). The clock is Node's, so a whole session takes milliseconds. The key and the replies are made up.
+ */
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { byId, storage, html } from './page-dom.js';
+import { CLAUDE_KEY } from '../../src/talk-claude.js';
+import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
+import { KEY } from '../../src/strength/store.js';
+
+const said = [];
+let current = null;
+globalThis.speechSynthesis = {
+  speaking: false, pending: false, getVoices: () => [], resume() {},
+  speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+  cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
+};
+globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+const recs = [];
+globalThis.SpeechRecognition = class extends EventTarget {
+  constructor() { super(); recs.push(this); }
+  start() { this.onstart?.(); }
+  abort() { this.aborted = true; this.onend?.(); }
+};
+const asked = [];
+globalThis.fetch = async (url, o) => {
+  if (!String(url).includes('anthropic')) return { ok: false };
+  asked.push({ url, headers: o.headers, body: JSON.parse(o.body) });
+  return { ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 40 }, content: [{ type: 'text', text: JSON.stringify({ say: 'Two left is the plan.', sets: [{ n: 3, reps: null, left: 2 }], weight: 'same', act: 'none', feedback: false }) }] }) };
+};
+storage.set(CLAUDE_KEY, 'sk-ant-made-up');
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
+await import('../../src/strength/main.js');
+
+const $ = (id) => byId[id];
+const text = (id) => $(id).textContent;
+const micro = () => new Promise((ok) => setImmediate(ok));
+const advance = async (ms) => { for (let t = 0; t < ms; t += 250) { mock.timers.tick(250); await micro(); } };
+const emit = (words, isFinal) => {
+  const r = recs.at(-1);
+  const e = Object.assign(new Event('result'), { resultIndex: 0, results: [Object.assign([{ transcript: words, confidence: 0.9 }], { isFinal })] });
+  r.onresult?.(e);
+  r.dispatchEvent(e);
+};
+const say = async (words) => { emit(words, false); await advance(500); emit(words, true); await advance(1000); };
+
+test('the start screen says the buddy is on and what a tap does; the switch is remembered in both places', () => {
+  assert.equal(text('buddy-title'), 'Gym buddy on');
+  assert.equal($('listen').checked, true);
+  $('buddy-row').click();
+  assert.equal(text('buddy-title'), 'Gym buddy off');
+  assert.equal(JSON.parse(storage.get(KEY)).buddy, false);
+  $('listen').checked = true;
+  $('listen').change();
+  assert.equal(text('buddy-title'), 'Gym buddy on');
+});
+
+test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
+  $('start').click();
+  await advance(16000);
+  assert.equal(recs.length, 1);
+  assert.equal(said[0], 'Day A.');
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Say ready/);
+  assert.equal($('buddy-bar').hidden, false);
+  assert.equal(text('buddy-state'), 'Mic on: just talk');
+  assert.equal(text('exercise'), 'Split squat');
+  assert.equal(text('done'), "I'm ready");
+  await say('ready');
+  assert.equal(text('label'), 'Warm-up 1 of 2');
+  assert.equal(text('done'), 'Done');
+});
+
+test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
+  await advance(9000);
+  $('done').click(); await advance(750); $('skip').click(); // warm-up 1
+  await advance(9000);
+  $('done').click(); await advance(750); $('skip').click(); // warm-up 2
+  await advance(12000);
+  await say('done');
+  await advance(40000);
+  assert.equal(text('wait'), 'Waiting for you. Say “ready” when you are set up.');
+  assert.equal(text('skip'), "I'm ready");
+  await say('two left');
+  assert.equal($('ask').hidden, true, 'the reps-left card is answered by voice');
+  await say('okay ready');
+  assert.equal(text('exercise'), 'One-arm dumbbell row');
+});
+
+test('between sets it asks Claude with the saved key, only at Anthropic, and never puts the key in the words', async () => {
+  await advance(12000);
+  await say('done');
+  await advance(9000);
+  await say('that felt heavier than it should have');
+  await advance(3000);
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(asked[0].headers['x-api-key'], 'sk-ant-made-up');
+  assert.doesNotMatch(JSON.stringify(asked[0].body), /sk-ant/);
+  assert.equal(asked[0].body.output_config.format.type, 'json_schema');
+  assert.equal(said.at(-1), 'Two left is the plan.');
+});
+
+test('feedback is written down whole on screen, then in the report under the summary', async () => {
+  await advance(6000);
+  await say('feedback the picture has the elbow bent the wrong way');
+  assert.match(text('buddy-state'), /^Writing it all down · 10 words$/);
+  await advance(6000);
+  $('finish').click(); $('finish').click();
+  assert.equal($('summary').hidden, false);
+  assert.equal($('buddy-bar').hidden, false, 'the mic is still on, and says so');
+  assert.equal(text('buddy-mic'), 'Stop');
+  await advance(15000);
+  await say('and I want music under it');
+  $('buddy-mic').click(); // stops in the middle of it
+  assert.equal($('buddy-bar').hidden, true);
+  assert.equal(recs.at(-1).aborted, true, 'the microphone is off');
+  const [w] = JSON.parse(storage.get(BUDDY_LOG));
+  assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
+  assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
+  assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
+  assert.ok(html.indexOf('id="buddy-report"') < html.indexOf('id="sum-lifts"'), 'above the long list of lifts');
+});
+
+test('switched off, Start behaves as before: no microphone, no waiting', async () => {
+  $('again').click();
+  $('buddy-row').click();
+  $('start').click();
+  await advance(2000);
+  assert.equal(recs.length, 1);
+  assert.equal($('buddy-bar').hidden, true);
+  assert.equal(text('label'), 'Warm-up 1 of 2');
+  $('finish').click(); $('finish').click();
+});
+
+test('Show me never opens the microphone', async () => {
+  $('again').click();
+  $('buddy-row').click();
+  $('show').click();
+  await advance(3000);
+  assert.equal(recs.length, 1);
+});

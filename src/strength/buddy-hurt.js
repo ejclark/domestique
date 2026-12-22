@@ -1,0 +1,84 @@
+/**
+ * What the gym buddy does when something hurts, they feel faint or a rep is stuck (buddy.js mixes these in; the words
+ * and how they are recognised are in buddy-safety.js). It stops the set, says the way out, and holds the clock.
+ */
+import { normal } from '../talk.js';
+import { parseHeard } from './heard.js';
+import { isJustTired, stuckLine, painLine, UNWELL_LINE } from './buddy-safety.js';
+import * as W from './buddy-words.js';
+
+/** Methods of Buddy; `this` is the buddy. */
+export const hurt = {
+  danger(kind, text) {
+    const s = this.session;
+    if (this.turn?.kind === 'feedback') this.endTurn(); // what they had said so far is kept
+    else if (this.turn) this.aside = [...this.aside, this.turn.texts.join(' ')];
+    this.turn = null;
+    this.token = null; // a reply on its way is about a moment that has passed
+    this.asking = null;
+    if (this.mode === 'wrap') {
+      if (kind === 'unwell') return this.urgent(UNWELL_LINE);
+      return this.startFeedback(text);
+    }
+    const lifting = s.phase === 'set';
+    const row0 = this.lastWork();
+    if (lifting) {
+      this.play(s.done(this.now()));
+      const row = s.log.at(-1);
+      Object.assign(row, { cut: kind, reps: Math.max(0, row.reps - 1) }); // it didn't make the target; how many is asked, or fixed on screen
+      if (kind === 'stuck') s.fix(s.log.length - 1, { rir: 0 });
+    }
+    const row = lifting ? s.log.at(-1) : row0;
+    const step = s.step;
+    this.queue = [];
+    if (this.rest) this.rest.askAt = null;
+    this.log.add('safety', { kind, text, lift: step?.name });
+    if (kind === 'unwell') {
+      this.paused = { why: 'unwell', ex: step?.ex };
+      this.urgent(UNWELL_LINE);
+    } else if (kind === 'pain') {
+      if (this.paused?.why === 'pain') this.dropForPain();
+      else if (this.paused) this.urgent("Leave it there, then. Say carry on when you're ready, or finish up.");
+      else {
+        this.paused = { why: 'pain', ex: step?.ex };
+        this.urgent(painLine(W.liftName(step).toLowerCase()));
+      }
+    } else {
+      if (row && !lifting) s.fix(s.log.lastIndexOf(row), { rir: 0 });
+      const lighter = row ? this.changeWeight('lighter') : null;
+      this.wantReps = Boolean(row);
+      this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
+    }
+    this.log.sets(s.log);
+  },
+
+  /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
+  pausedAnswer(text) {
+    const cmd = parseHeard(text)?.type;
+    const { why, ex } = this.paused;
+    if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
+      this.dropForPain();
+      return true;
+    }
+    if (cmd === 'resume' || cmd === 'ready' || (why === 'pain' && isJustTired(text))) {
+      this.paused = null;
+      this.reply(why === 'pain' ? `Your call. If ${W.liftName({ ex, name: 'it' }).toLowerCase()} does it again, we drop it.` : "Okay. Easy does it. Say ready when you're set.");
+      if (this.rest) this.rest.gate = this.canHear;
+      return true;
+    }
+    return false;
+  },
+
+  dropForPain() {
+    const { ex } = this.paused;
+    const step = this.session.steps.find((s) => s.ex === ex);
+    this.skipLift(ex);
+    this.paused = this.session.phase === 'rest' ? { why: 'dropped', ex } : null;
+    this.urgent(`Then we're done with the ${W.liftName(step).toLowerCase()} today. If it's still there tomorrow, get it looked at.${this.paused ? ' Say carry on when you want the next lift.' : ''}`);
+  },
+
+  stateLine() {
+    if (!this.paused) return '';
+    return { unwell: 'the workout is paused because they felt unwell; do not talk them back into it', pain: 'the workout is paused because something hurt; find out if it is sharp or in a joint', dropped: 'they dropped a lift that hurt and are resting' }[this.paused.why];
+  },
+};
