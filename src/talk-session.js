@@ -8,6 +8,7 @@
 import { understand, answer, hotLine, judge, canAnswer, isDialogue, normal, EchoGuard, MIN_CONFIDENCE } from './talk.js';
 import { Starter, isLater, isYes } from './talk-starter.js';
 import { Note, opensNote, asksNoted, endsNote, addsMore, GOT_IT, NO_NOTE, TAKING, NOTE_MORE_MS } from './talk-notes.js';
+import { Filing, isKeep, isScrap, HOW, SCRAPPED } from './note-filing.js';
 import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
 /** An answer that can't be spoken within this is about a moment that has passed; it stays on screen only. */
@@ -44,12 +45,12 @@ export class Talk {
    * @param {{director: object, facts: () => object|null, getKey: () => string|null, ask: (key: string, req: object) => Promise<object>,
    *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean, playing?: () => boolean,
    *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
-   *   settings: the few settings open to voice (voice-settings.js), or none
+   *   settings: the few settings open to voice (voice-settings.js), or none; outbox: feedback on its way out (send-note.js); without one a note stays in the report
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
    *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, settings = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+  constructor({ director, facts, getKey, ask, settings = null, outbox = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
     Object.assign(this, { director, facts, getKey, ask, settings, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
@@ -57,7 +58,21 @@ export class Talk {
     this.starter = new Starter();
     this.notes = null; // the note being taken
     this.spend = { calls: 0, open: 0, usd: 0 };
+    this.filing = outbox && new Filing({ outbox, trace, now, setTimer, clearTimer, unsay: () => this.unsaid('fixing the note'), free: () => !this.pending && !this.asking && !this.notes, shorten: (req) => this.shorten(req), say: (text, after) => (this.live ? this.say(() => text, { after }) : after(false)) });
   }
+
+  /** The small call that turns a note into one line, on the same meter as the rest. @param {object} req */
+  async shorten(req) {
+    const key = this.getKey();
+    if (!key || this.spend.calls >= MAX_CALLS) return {};
+    this.spend.calls += 1;
+    const r = await this.ask(key, req);
+    this.spend.usd += costUsd(r.usage);
+    return r;
+  }
+
+  /** Too hard an effort for a question back? */
+  busyLegs() { return Boolean(this.facts()?.hot) || this.starter.effort === 'hard'; }
 
   /** A new ride: nothing carried over from the last one. */
   start() {
@@ -77,6 +92,7 @@ export class Talk {
     this.noted = { n: 0, at: -Infinity, text: '' };
     this.starter.start(this.now());
     this.settings?.start();
+    this.filing?.start();
   }
 
   /**
@@ -98,6 +114,7 @@ export class Talk {
   stop() {
     this.unsaid('the ride ended');
     this.closeNote({ quietly: true });
+    this.filing?.stop();
     this.live = false;
     this.ride = null;
   }
@@ -135,6 +152,7 @@ export class Talk {
     this.cut = null;
     if (!cut) return;
     this.wrongCuts += 1;
+    if (this.telling === cut.text) return; // whoever gave that line hears it was cut, and says it again
     if (this.now() - cut.at < ANSWER_WAIT_MS && !this.pending && !this.director.held) this.say(() => cut.text);
   }
 
@@ -161,7 +179,16 @@ export class Talk {
     this.noteTimer = this.setTimer(look, 500);
   }
 
+  /** "Scrap that" while still talking: none of it is kept. */
+  scrapNote() {
+    this.clearTimer(this.noteTimer);
+    this.notes = null;
+    this.starter.heard('', this.now());
+    if (!this.filing?.open || !this.aboutNote('scrap that')) this.say(() => SCRAPPED);
+  }
+
   addNote(text) {
+    if (isScrap(text)) return this.scrapNote();
     if (text) this.notes.add(text, this.now());
     if (text && endsNote(text)) this.closeNote();
   }
@@ -181,8 +208,37 @@ export class Talk {
       this.history = [...this.history, { said: `(Feedback for the people building the app, already written down in the report:) ${e.text}`, reply: GOT_IT }].slice(-KEEP);
     }
     this.starter.heard('', now);
+    if (this.filing && !empty) return this.file(note, quietly);
     if (note.more && !empty) this.director.tone?.('tick');
     else if (!quietly) this.say(() => (empty ? NO_NOTE : GOT_IT));
+  }
+
+  /** One point out of a note, said back and sent (note-filing.js); its full words are in the report by now. */
+  file(note, quietly) {
+    const e = note.entry();
+    const pointing = normal(e.text).split(' ').length <= 6; // "log that as feedback": the point was made just before
+    const words = pointing && e.before ? `${e.before}. ${e.text}` : e.text;
+    if (quietly) return void this.filing.outbox.add(words, { state: 'review' });
+    this.director.tone?.('tick');
+    this.filing.take(words, { quiet: this.busyLegs(), more: note.more });
+  }
+
+  /**
+   * About the feedback just said back? @param {string} text @param {{confidence?: number}} [o] @returns {string|null} what was done
+   */
+  aboutNote(text, { confidence } = {}) {
+    if (!this.filing?.listening()) return null;
+    if (confidence > 0 && confidence < MIN_CONFIDENCE) { // barely heard: enough to stop a line going public, not to throw it away
+      if (!this.filing.open || !isScrap(text)) return null;
+      this.filing.holdBack('scrap that, barely heard');
+      return 'held back: scrap that, barely heard';
+    }
+    if (isScrap(text)) this.director.hush?.(this.playing()); // no need to hear the rest of it
+    const did = this.filing.heard(text, { quiet: this.busyLegs(), plain: !understand(text) && !opensNote(text) });
+    if (!did) return null;
+    this.heeded();
+    this.starter.heard(text, this.now());
+    return did;
   }
 
   /**
@@ -194,6 +250,7 @@ export class Talk {
     const now = this.now();
     const asked = this.starter.asked?.kind;
     this.director.tone?.('tick');
+    if (this.filing?.open && isKeep(text)) return void this.filing.settle({ sure: true });
     if (isLater(text) || (asked === 'cheer' && isYes(text))) {
       this.trace('heard', { by: 'tap', text });
       this.starter.heard(text, now);
@@ -221,6 +278,7 @@ export class Talk {
     if (by !== 'mic') {
       this.trace('heard', { by, text, intent });
       this.starter.heard(text, this.now());
+      if (intent !== 'unwell' && !this.notes && this.aboutNote(text)) return;
       if (intent !== 'unwell' && (this.notes || opensNote(text))) return this.notes ? this.addNote(text) : this.openNote(text);
       const did = intent === 'unwell' ? null : this.setting(text, { onPurpose: true });
       if (did) return void this.note('talk-asked', { intent: 'setting' });
@@ -252,10 +310,22 @@ export class Talk {
     let j = judge(text, confidence, { echo, sinceCoachMs: this.echo.since(), skips: this.skips, engaged: this.skips === 0 && this.history.some((h) => h.said) });
     const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why });
     const words = normal(text).split(' ').filter(Boolean).length;
+    if (echo && this.filing?.open && isScrap(text)) { // our own hint has these words in it
+      const ours = normal(HOW).includes(normal(text));
+      kept('note', ours ? 'held back: the rider or our own echo' : 'scrapped the note');
+      if (ours) this.filing.holdBack('scrap that, over our own line');
+      else this.aboutNote(text);
+      return { act: 'note' };
+    }
     if (!echo && words && j.intent !== 'unwell') {
       if (this.notes) {
         kept('note', 'written down');
         this.addNote(text);
+        return { act: 'note' };
+      }
+      const filed = this.aboutNote(text, { confidence });
+      if (filed) {
+        kept('note', filed);
         return { act: 'note' };
       }
       if (asksNoted(text)) {
@@ -417,11 +487,12 @@ export class Talk {
    * Speak when the coach is not speaking; give up on the voice when that takes too long. The line is worked out as
    * it plays, so the numbers are current, and it shows on screen too, in case the voice can't be heard.
    * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error', setting?: boolean}} [o] urgent: cut in now;
-   *   setting: about a setting, so the next words may be too
+   *   setting: about a setting, so the next words may be too; after: called once, true when it has played to its end, false if it was cut short or never played
    */
-  say(line, { urgent = false, state = 'answer', setting = false } = {}) {
+  say(line, { urgent = false, state = 'answer', setting = false, after = null } = {}) {
     if (!setting) this.settings?.leave();
     this.unsaid('a newer answer'); // the newest question wins
+    this.after = after;
     const since = this.now();
     const attempt = () => {
       if (!this.live) return;
@@ -431,6 +502,7 @@ export class Talk {
       const polite = !urgent && this.now() - since < POLITE_MS && this.riderTalking();
       if (urgent ? this.director.say(text, 'step', { urgent }) : !polite && !this.busy() && this.director.answer(text)) {
         this.pending = null;
+        this.toTheEnd(text);
         this.trace('spoke', { text, waitedMs: this.now() - since });
         if (/\?\s*$/.test(text)) this.starter.said({ kind: 'reply' }, this.now(), this.director.until); // the coach asked back
         return this.echo.said(text);
@@ -446,5 +518,29 @@ export class Talk {
     this.clearTimer(this.waiting);
     if (this.pending) this.trace('unspoken', { text: this.pending, why });
     this.pending = null;
+    this.told(false);
+  }
+
+  /** Tell whoever gave this line whether it was heard to its end: the voice may run over the estimate, or be cut short. @param {string} text */
+  toTheEnd(text) {
+    const { after, director } = this;
+    if (!after) return;
+    this.after = null;
+    this.telling = text;
+    const { line, until } = director;
+    const look = () => {
+      const cut = line?.cut || director.line !== line; // another line took over while the voice ran late
+      if (!cut && this.playing()) return void this.setTimer(look, 300);
+      if (this.telling === text) this.telling = null;
+      after(!cut);
+    };
+    this.setTimer(look, Math.max(0, until - this.now()));
+  }
+
+  /** Let whoever gave the line know, once. @param {boolean} said */
+  told(said) {
+    const { after } = this;
+    this.after = null;
+    after?.(said);
   }
 }

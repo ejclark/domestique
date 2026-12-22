@@ -118,8 +118,9 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
     });
     if (!res.ok) {
       const why = await res.json().catch(() => null);
-      // out of credit arrives as a 400, so its message is read for that one word
-      return { error: /credit balance/i.test(why?.error?.message ?? '') ? 'limit' : STATUS[res.status] ?? 'busy', status: res.status };
+      const said = why?.error?.message ?? '';
+      // no credit left and the rider's own spending limit both arrive as a 400 (platform.claude.com, Rate limits), so the message is read for them
+      return { error: /credit balance/i.test(said) ? 'limit' : /API usage limits/i.test(said) ? 'cap' : STATUS[res.status] ?? 'busy', status: res.status };
     }
     return readReply(await res.json());
   } catch (err) {
@@ -140,6 +141,7 @@ export async function testClaude(key, o) {
 export const WHY = {
   key: 'Claude turned this key down. Check that you copied all of it, or make a new one.',
   limit: 'The key works, but it has no credit left or has hit its limit. Check Billing and Limits in the Claude Console.',
+  cap: 'This key has reached its spending limit for now. If someone gave it to you, ask them. If it is yours, raise it under Spend limits in the Claude Console.',
   offline: "Couldn't reach Claude. Check your signal and try again.",
   slow: 'Claude took too long to answer. Try again.',
   busy: 'Claude is busy right now. Try again in a minute.',

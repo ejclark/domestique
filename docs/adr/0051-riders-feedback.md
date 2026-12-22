@@ -1,0 +1,46 @@
+# 0051 Riders' feedback: one line, read back, to a public list, checked by plain code before it can start a build
+
+- Status: proposed (the owner turns on the relay and the builds; until then the app offers GitHub or the share sheet)
+- Date: 2026-12-22
+- Structural: a new outside service (a Google Apps Script relay), a workflow, and strangers' words reaching an agent
+
+## Context
+The owner wants feedback given on the fly, in a clean dialogue, by him or others, to come back as work: issues that
+start workflows on his own Claude account, as another project of his does. The site has no server (ADR 0008), the repo is public
+(ADR 0003), a rider may have no GitHub account, and a public issue can hold anything.
+
+## Options
+**How a phone files it**
+- **A small relay in the owner's Google account** (chosen): free, no new account, holds a token that can only write issues
+  here. An invite link carries its address and code, so the page and the repo hold neither.
+- A token in the page: public the day it ships. A token on each phone: only the owner could make one.
+- GitHub's own form, filled in: needs an account and a hand on the screen. Kept as the way with no invite, beside sharing.
+
+**What starts a build**
+- **Plain code decides, then calls the owner's own scheduled task by its API trigger, with the issue number only** (chosen). The stored
+  secret can start that one task and nothing else, and it runs on his plan.
+- The scheduled task's own GitHub trigger: its filters cover pull requests only, so any stranger's issue would start a session.
+- Claude inside the workflow (the other project's way): needs his Claude token beside hostile words, on a public repo.
+
+## Decision
+- `src/note-filing.js`: when the rider stops, Claude (their key) makes it one to three short lines, the coach says them back, and what is
+  said is what goes. "Scrap that" drops it, "no, I meant" fixes it, one question at most, none on a hard effort. 20 s of silence means
+  yes, only with an invite **and** "Send as I ride" ticked; else it waits for a look after the ride. The 20 s start when the line has been heard to its end; one cut short is
+  said again, and one never heard whole waits for a look. In doubt ("scrap that" barely heard, or over the coach) it is held back.
+- `src/send-note.js`: the line, the build and a made-up id leave the phone, nothing else. No signal: it waits and goes once.
+  A sent note can be taken back, by "scrap that" for two minutes after or on the page. That closes the issue; it can still be read, and the app says so.
+- `tools/feedback/relay.gs`: checks the code, 20 notes a day, one issue per id, mark-up stripped.
+- `tools/feedback/gate.mjs`: leaves a fingerprint of the words it passed, and `read.mjs` hands the build only words that still match. Only the relay's or the owner's issues, or ones he labels `feedback: ready`; odd ones are held for him;
+  3 builds started in 24 hours, none while 3 finished ones wait for him. Off until `FEEDBACK_BUILDS` is `on`.
+- Skill `feedback` sorts into fix, idea or the owner's call, and builds a fix as a draft. `tools/feedback/scope.mjs` says which files a
+  fix may touch (the drawing and wording ones, named one by one), run from main's copy. Nothing merges by itself.
+- **Builds stay off until main refuses a push that isn't a pull request** (the rule in ADR 0048, with nobody on its bypass list). Until then what keeps a build
+  off main is a line in a skill, which is not enough beside strangers' words. Notes, sorting by hand and ideas work without it.
+
+## Consequences
+- A key phrase filter can't recognise every hostile text. It saves spend; the safety is what a build can reach, the file list, and the owner's merge.
+- `scope.mjs` catches a build that wandered, not code written to hide: the owner looks at every change from feedback before it merges, so these pull requests never get auto-merge.
+- A note held over the cap doesn't restart by itself: the owner labels it `feedback: ready`, so nothing runs while he isn't looking. A lap shows him how many wait.
+- Anyone holding the invite can send up to the day's cap; `newInvite` in the relay ends every old link.
+- An invite link from someone else would send notes to their script, so the app asks before keeping one and says what goes.
+- Not yet run on Google, on a real phone, or with a real build.

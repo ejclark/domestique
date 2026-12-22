@@ -46,7 +46,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
 ### Voice
 - Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk [101, 103]
+- The rider's words win: keep them, stop for them; test a long talk; a line is heard at its end [101, 103, 113]
 - A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
@@ -423,3 +423,8 @@ up. And a check that isn't in the gate doesn't guard anything.
 "183" was cut to "18" at the right edge. The check asks whether a text leaves its drawing or the window; it did neither. The
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
+
+## 113. "They heard it" was counted when the line began (Dec 22, riders' feedback)
+A read-back that a warning cut off after one second counted as heard, so a line the rider never got to refuse would have gone
+to a public list. Our own tests let every line play out. Two independent readers each found it, by cutting it short.
+Rule: consent runs from the end of a line heard whole. Test every wait for a yes with the line cut, the words barely heard and the yes too late.

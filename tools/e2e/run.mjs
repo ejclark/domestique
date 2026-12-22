@@ -467,7 +467,7 @@ export const SCENARIOS = [
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
-      check((await p.evaluate(text('voice-check-word'))) === 'Needs a key', 'with no key, Preflight does not say the voice needs one');
+      await p.waitFor(`${text('voice-check-word')} === 'Needs a key'`, 'Preflight to say the voice needs a key, with none saved');
       await p.evaluate(`document.getElementById('voice-check').click()`);
       check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
@@ -549,14 +549,65 @@ export const SCENARIOS = [
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'a tapped answer to be answered');
       const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
       check(/fresh or heavy/.test(sent.at(-2)) && /Heard: Heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
-      // "feedback" is written down whole, with no call to Claude, and is in the report
+      // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0051). This stand-in never answers in
+      // the form asked for, so the rider's own words wait on the phone for a look, and nothing goes anywhere
       const calls = await p.evaluate('claudeCalls.length');
       await p.evaluate(`window.hear('feedback the map is hard to read at night')`);
       await p.waitFor(`/^Taking notes/.test(${text('talk-said')})`, 'the note to start');
       await p.waitFor(`/^Got it/.test(${text('talk-said')})`, 'the note to be kept', 15000);
-      check((await p.evaluate('claudeCalls.length')) === calls, 'a note cost a call');
+      check((await p.evaluate('claudeCalls.length')) === calls + 1, 'a note cost more than its one small call');
+      const waits = JSON.parse(await p.evaluate(`localStorage.getItem('ride-coach:send-notes')`));
+      check(waits.length === 1 && waits[0].state === 'review' && /map is hard to read/.test(waits[0].line), `the note does not wait for a look: ${JSON.stringify(waits)}`);
+      check(!p.requests.some((u) => /script\.google|github\.com/.test(u)), 'a note left the phone by itself');
       check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
       return { asked };
+    },
+  },
+  {
+    name: 'newcomer sends feedback (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
+        const claude = window.fetch; window.relayed = [];
+        window.fetch = (url, init) => {
+          if (!String(url).startsWith('https://script.google.com/')) return claude(url, init);
+          const m = JSON.parse(init.body); window.relayed.push({ url, ...m });
+          return Promise.resolve(new Response(JSON.stringify({ ok: true, n: 41 })));
+        };
+      })()` });
+      await p.go(`${base}#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`);
+      await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
+      check(!(await p.evaluate('location.hash')) && (await p.evaluate(`localStorage.getItem('ride-coach:invite')`)) === null, 'the code stayed in the address bar, or was kept before a yes');
+      await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
+      await p.tap('#invite-note button');
+      // a typed line: shown with where it goes, sent as it stands, and taken back
+      await p.evaluate(`document.getElementById('send-box').open = true`);
+      check(/public list on GitHub/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
+      await p.evaluate(`document.getElementById('send-text').value = 'The beeps are  too loud, tell me at someone@example.com'`);
+      await p.tap('#send-go');
+      await p.waitFor(`/Sent, number 41/.test(${text('send-list')})`, 'the note to be sent');
+      const [m] = await p.evaluate('relayed');
+      check(m.line === 'The beeps are too loud, tell me at [redacted]' && Object.keys(m).sort().join() === 'build,code,id,line,op,url,v', `more or less than the line went: ${JSON.stringify(m)}`);
+      await fits(p, [], device?.metrics.mobile);
+      await p.tap('#send-list button');
+      await p.waitFor(`/Taken back/.test(${text('send-list')})`, 'the note to be taken back');
+      // a line changed in the list goes on the first tap: real touches, since a scripted click doesn't leave the box first
+      await p.evaluate(`localStorage.setItem('ride-coach:send-notes', JSON.stringify([{ id: 'note-id-9', line: 'The map is dark', state: 'review', build: 'x' }]))`);
+      await p.evaluate(`dispatchEvent(new StorageEvent('storage', { key: 'ride-coach:send-notes' })); document.querySelector('#send-list').scrollIntoView({ block: 'center' })`);
+      const press = async (sel) => {
+        const at = await p.evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+        for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+      };
+      await press('#send-list textarea');
+      await p.send('Input.insertText', { text: ' at night' });
+      await press('#send-list .send-go');
+      await p.waitFor('relayed.length === 3', 'one tap on Send to send a line just changed');
+      check(/at night/.test(await p.evaluate('relayed[2].line')), 'the old words went');
+      // the way to the coach leads to the key box, with the steps to get one
+      await p.tap('#talk-first');
+      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'Talk with the coach to lead to the key box');
+      check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
+      check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
+      return { sent: m.line };
     },
   },
   {

@@ -1,0 +1,27 @@
+/* Send feedback and the invite's welcome (src/send-ui.js, ADR 0051), and the steps to a key. Plain rows, big enough for a sweaty tap. */
+.send-count { color: var(--warn); font-weight: 700; }
+.send-box textarea { display: block; box-sizing: border-box; width: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 16px/1.4 var(--font-text); resize: vertical; }
+.send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.send-row button { min-height: 52px; padding: 0 20px; border-radius: 14px; font: 700 16px/1 var(--font-text); }
+.send-row .send-go { background: var(--ok); color: var(--on-accent); border: none; }
+.send-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.send-list:empty { display: none; }
+.send-list li { padding: 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); }
+.send-list p { margin: 0; font-size: 16px; color: var(--text); }
+.send-list small { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.send-list li[data-state="refused"] small { color: var(--warn); }
+.settings #send-auto { width: auto; }
+#send-auto-row[hidden] { display: none; }
+
+.invite-note[hidden] { display: none; }
+.invite-note { margin-bottom: 12px; padding: 16px; border-radius: var(--radius); background: var(--panel-solid); border: 1px solid var(--accent); }
+.invite-note p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text); }
+
+/* The finish screen's way to the notes from that ride */
+body[data-finish="notes"] .start-tail > #send-box { display: block !important; }
+body[data-finish="notes"] .start-tail > #summary { display: none !important; }
+
+.key-steps { margin: 10px 0; }
+.key-steps[hidden] { display: none; }
+.key-steps ol { margin: 4px 0 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.key-steps a, #talk .hint a { color: var(--accent); }

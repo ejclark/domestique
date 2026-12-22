@@ -1,0 +1,233 @@
+/**
+ * Feedback on its way out of the phone (ADR 0051): one short line a rider has read or heard first, and where it goes.
+ * The conversation, the ride's numbers and the key never come through here: a note is its line, the app's version and an
+ * id made for it. Notes wait in this phone's storage until they are sent, so a dropped signal loses nothing.
+ *
+ * Two doors. With an invite link from whoever runs the app, a note goes to a small relay (tools/feedback/relay.gs),
+ * which files it as a public GitHub issue, so the sender needs no account and the page holds no secret. With none,
+ * the page opens GitHub with the note filled in, or the phone's share sheet, and the rider presses send there.
+ */
+import { redact } from './shape.js';
+
+export const REPO = 'ejclark/domestique';
+export const NOTES_KEY = 'ride-coach:send-notes';
+export const INVITE_KEY = 'ride-coach:invite';
+/** "Send as I ride", chosen by the rider; until then every note waits for a look after the ride. */
+export const AUTO_KEY = 'ride-coach:send-as-i-ride';
+/** The longest line that leaves the phone. */
+export const LINE_MAX = 240;
+/** Finished ones kept on the phone, so the rider can see what became of them. One that hasn't gone is never trimmed. */
+const KEEP = 30;
+const TIMEOUT_MS = 20000;
+/** With no signal, how long until the next try. Coming back online or to the page tries at once. */
+export const RETRY_MS = 60000;
+
+/** Where a note goes, in words, wherever one can be sent. */
+export const WHERE = 'It goes on a public list on GitHub that anyone can read: only this line and the app version. Not your name, the conversation, your ride or your key. Once there it stays readable, even if you take it back.';
+
+/**
+ * A line fit to go out: one line, no key, address, link or phone number in it, and not endless.
+ * @param {string} text @returns {string}
+ */
+export function cleanLine(text) {
+  const plain = String(text ?? '').replace(/\p{Cf}+/gu, '').replace(/\p{Cc}+/gu, ' ').replace(/[`<>]/g, ''); // hidden ones go without a gap, or half a key could slip past
+  const safe = redact(plain).replace(/\b(https?:\/\/|www\.)\S+|\b[\w-]+(\.[\w-]+)*\.[a-z]{2,}\/\S*|\b[\w-]+\.(com|net|org|io|dev|app|ai|co)\b/gi, '[link]').replace(/\+?\d[\d ().-]{7,}\d/g, '[number]');
+  const one = safe.replace(/\s+/g, ' ').trim();
+  return one.length <= LINE_MAX ? one : `${one.slice(0, LINE_MAX - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+/** The invite in a link's "#invite=<relay id>.<code>", or null. After the #, so no server's log ever sees it. @param {string} hash */
+export function readInvite(hash) {
+  const m = /^#invite=([\w-]{20,120})\.([\w-]{6,40})(?:[.,;:!)]*|&.*)$/.exec(String(hash ?? '')); // a chat app may leave a full stop on it
+  return m ? { relay: m[1], code: m[2] } : null;
+}
+
+/** @param {Storage} storage @returns {{relay: string, code: string}|null} */
+export function loadInvite(storage) {
+  return readInvite(`#invite=${storage.getItem(INVITE_KEY) ?? ''}`);
+}
+/** @param {Storage} storage @param {{relay: string, code: string}|null} i null forgets it */
+export function saveInvite(storage, i) {
+  if (i) storage.setItem(INVITE_KEY, `${i.relay}.${i.code}`);
+  else storage.removeItem(INVITE_KEY);
+}
+
+/** Google's address for the relay: the only host an invite can point at. @param {string} id */
+export const relayUrl = (id) => `https://script.google.com/macros/s/${id}/exec`;
+
+/** GitHub's own new-issue page with the note filled in: the rider sees it there and presses the button. @param {{line: string, build: string}} n */
+export function issueUrl({ line, build }) {
+  const q = new URLSearchParams({ template: 'feedback.yml', title: `Feedback: ${line.slice(0, 60)}`, feedback: line, version: build });
+  return `https://github.com/${REPO}/issues/new?${q}`;
+}
+
+/** The note as words, for the share sheet. @param {{line: string, build: string}} n */
+export const shareText = ({ line, build }) => `Domestique feedback: ${line} (version ${build})`;
+
+const REFUSED = { code: 'That invite link no longer works. Ask for a new one.', full: "Today's feedback list is full. It will be tried again tomorrow.", bad: "It couldn't be taken as it is. Shorten it and send it again." };
+
+/**
+ * What a note is waiting for, or what became of it, in words.
+ * @param {{state: string, n?: number, why?: string}} n
+ */
+export function stateLine(n) {
+  if (n.state === 'sent') return `Sent, number ${n.n} on the list.`;
+  if (n.state === 'back') return 'Taken back: closed on the list. The line can still be read there.';
+  if (n.state === 'opened') return "Opened in GitHub. It's only sent if you posted it there.";
+  if (n.state === 'ready') return n.why === 'full' ? REFUSED.full : n.why === 'later' ? "The list can't be reached just now. It goes by itself later." : 'Waiting for signal. It goes by itself.';
+  if (n.state === 'refused') return REFUSED[n.why] ?? REFUSED.bad;
+  return 'Not sent. Yours to send or drop.';
+}
+
+/**
+ * The notes on this phone. States: held (just read back, may be dropped), review (the rider sends it after the ride),
+ * ready (going out, or waiting for signal), sent, refused, back (sent, then taken back), opened (handed to GitHub's own page).
+ * The phone's storage is the one record: two tabs of the app share it, so each change starts from what is there now.
+ */
+export class Outbox {
+  /** @param {{storage: Storage, build?: () => string, fetchImpl?: typeof fetch, now?: () => number, makeId?: () => string, onChange?: () => void, setTimer?: Function}} o */
+  constructor({ storage, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), makeId = () => crypto.randomUUID(), onChange = () => {}, setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
+    Object.assign(this, { storage, build, fetchImpl, now, makeId, onChange, setTimer });
+    this.busy = false;
+    this.notes = [];
+    this.sync();
+    // one still held when the page closed was never confirmed by silence, so the rider looks at it
+    if (this.notes.some((n) => n.state === 'held')) {
+      this.notes = this.notes.map((n) => (n.state === 'held' ? { ...n, state: 'review' } : n));
+      this.save();
+    }
+  }
+
+  /** What the phone holds now, another tab's notes too. */
+  sync() {
+    if (this.unsaved) return; // the phone wouldn't store them: what is on this page is all there is
+    try {
+      const kept = JSON.parse(this.storage.getItem(NOTES_KEY)) ?? [];
+      this.notes = (Array.isArray(kept) ? kept : []).filter((n) => n?.id && n.line);
+    } catch {
+      this.notes = []; // unreadable: start again
+    }
+  }
+
+  /** May notes go by themselves? Only with an invite and the rider's own yes. */
+  auto() { return Boolean(loadInvite(this.storage)) && this.storage.getItem(AUTO_KEY) === 'on'; }
+
+  save() {
+    const over = this.notes.filter((n) => ['sent', 'back'].includes(n.state)).slice(0, -KEEP);
+    this.notes = this.notes.filter((n) => !over.includes(n));
+    try {
+      this.storage.setItem(NOTES_KEY, JSON.stringify(this.notes));
+      this.unsaved = false;
+    } catch {
+      this.unsaved = true; // full storage: still on screen until the page closes
+    }
+    this.onChange();
+  }
+
+  /** @param {string} line @param {{state?: 'held'|'review'|'ready'}} [o] @returns {object|null} null when nothing is left to send */
+  add(line, { state = 'review' } = {}) {
+    const text = cleanLine(line);
+    if (!/\p{L}{2}/u.test(text)) return null;
+    this.sync();
+    const note = { id: this.makeId(), line: text, state, at: this.now(), build: String(this.build()).split(' ')[0] };
+    this.notes.push(note);
+    this.save();
+    return note;
+  }
+
+  find(id) {
+    this.sync();
+    return this.notes.find((n) => n.id === id);
+  }
+
+  /** @param {string} id @param {object} change */
+  set(id, change) {
+    const n = this.find(id);
+    if (!n) return;
+    Object.assign(n, change);
+    this.save();
+  }
+
+  /** Better words for a note not sent yet. @param {string} id @param {string} line @returns {boolean} false when nothing is left to send */
+  reword(id, line) {
+    const text = cleanLine(line);
+    if (!this.find(id) || !/\p{L}{2}/u.test(text)) return false;
+    this.set(id, { line: text });
+    return true;
+  }
+
+  /** Off the phone for good; a sent one is taken back first (takeBack). @param {string} id */
+  drop(id) {
+    this.sync();
+    this.notes = this.notes.filter((n) => n.id !== id);
+    this.save();
+  }
+
+  /** Still the rider's to look at. */
+  toReview() {
+    this.sync();
+    return this.notes.filter((n) => n.state === 'review' || n.state === 'refused');
+  }
+
+  /** The invite is gone: nothing goes by itself any more, so what was going waits for the rider. */
+  hold() {
+    this.sync();
+    this.notes = this.notes.map((n) => (n.state === 'ready' ? { ...n, state: 'review', why: undefined } : n));
+    this.save();
+  }
+
+  /** Send everything that is ready, one at a time, one made ready meanwhile too. Safe to call at any time. */
+  async flush() {
+    const invite = loadInvite(this.storage);
+    if (this.busy || !invite) return;
+    this.busy = true;
+    const tried = new Set();
+    try {
+      for (let n; (n = this.next(tried));) {
+        tried.add(n.id);
+        const r = await this.post(invite, { op: 'add', id: n.id, line: n.line, build: n.build });
+        const still = this.find(n.id);
+        if (r.ok && !still) await this.post(invite, { op: 'back', id: n.id }); // dropped while it was on its way
+        else if (r.ok) this.set(n.id, { state: 'sent', n: r.n, why: undefined });
+        else if (REFUSED[r.why] && r.why !== 'full') this.set(n.id, { state: 'refused', why: r.why });
+        else {
+          this.set(n.id, { why: r.why }); // no signal, a full day, or GitHub is down: the rest would fare the same
+          if (r.why !== 'full') this.setTimer(() => this.flush(), RETRY_MS);
+          break;
+        }
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** @param {Set<string>} tried @returns {object|undefined} the next one to go, as it stands now */
+  next(tried) {
+    this.sync();
+    return this.notes.find((n) => n.state === 'ready' && !tried.has(n.id));
+  }
+
+  /** Close a sent note on the list; one that hasn't gone is dropped. @param {string} id @returns {Promise<boolean>} */
+  async takeBack(id) {
+    const [n, invite] = [this.find(id), loadInvite(this.storage)];
+    if (n?.state === 'ready') {
+      this.drop(id);
+      return true;
+    }
+    if (n?.state !== 'sent' || !invite) return false;
+    const r = await this.post(invite, { op: 'back', id });
+    if (r.ok) this.set(id, { state: 'back' });
+    return Boolean(r.ok);
+  }
+
+  /** text/plain keeps it a simple request, which Google's web apps need. The id lets the relay drop a repeat. */
+  async post({ relay, code }, body) {
+    try {
+      const res = await this.fetchImpl(relayUrl(relay), { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ v: 1, code, ...body }), signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const r = await res.json();
+      return r?.ok === true || typeof r?.why === 'string' ? r : {};
+    } catch {
+      return {};
+    }
+  }
+}

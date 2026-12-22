@@ -43,6 +43,8 @@ import { renderPower } from './power-view.js';
 import { renderClusters, setupClusterTaps } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
+import { Outbox } from './send-note.js';
+import { setupSend } from './send-ui.js';
 import { keepVoiceError } from './voice-errors.js';
 import { setupUpdateNote } from './update-note.js';
 import { talkFacts } from './talk.js';
@@ -483,6 +485,7 @@ function ticking(demo) {
 /** The finish screen (finish.js), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.js). */
 let finish;
 let open = null;
+let sending = null; // feedback on its way out (send-ui.js)
 
 /** Resume: the same ride goes on. One stopped in this page keeps its workout, laps and totals; one the page closed on is rebuilt from its log. */
 async function resumeRide() {
@@ -543,7 +546,7 @@ function undoDrop() {
 /** Put an open ride on the finish screen. */
 function showOpen(o) {
   open = o;
-  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()) });
+  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0 });
 }
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
@@ -767,7 +770,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onFresh: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport() });
+  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onFresh: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport(), onNotes: () => sending.open() });
   renderHistory();
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),
@@ -784,7 +787,9 @@ async function main() {
   setupWeight(localStorage);
   setupWhy();
   laps = setupLaps({ storage: localStorage, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
-  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
+  const outbox = new Outbox({ storage: localStorage, build: () => version });
+  sending = setupSend({ outbox, storage: localStorage, version: () => version });
+  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play

@@ -66,7 +66,7 @@ to Claude connection first. The site is static with no build and no server (ADR 
     rate nothing waits and nothing stops the coach. Talk with no pause for 20 s is a class, and cues go ahead.
   - **Feedback mode** (`src/talk-notes.js`): "feedback", or Claude hearing some, and the coach writes down every word with the
     ride's numbers, no judging and no call, until 6 s of quiet; then "Got it". Notes sit in the report as `feedback` lines
-    and outlast later rides. They reach us only when the rider sends the report.
+    and outlast later rides. Since ADR 0051 one small call makes the point a short line, said back, which the rider can send.
   - Lines nobody answered go along with the next question, so the coach knows what was said. That sends Claude more of
     what the microphone hears, a class included: at most six lines from the last two minutes.
 - **Answers to tap** (Eric, Dec 21: on a hard effort his voice may not be picked up): while a question of the coach's is on
