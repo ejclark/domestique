@@ -1,0 +1,77 @@
+# Feedback in, a build out (docs/adr/0051, docs/feedback.md). Two jobs that never read each other's job:
+#   gate    a rider's issue gets the `feedback` label: plain code decides whether it may start a build (who, what, how
+#           many today) and, if so, asks the owner's own Claude to look at it, by number. The words are never passed on,
+#           no AI runs here, and no Claude token is stored: the one secret can only start that one scheduled task.
+#   scope   a pull request built from feedback: plain code from main says whether it stayed inside the files feedback
+#           may change. It reads the list of files only and never runs the change.
+# Off until the owner turns it on: repo variable FEEDBACK_BUILDS=on, secrets FEEDBACK_FIRE_URL and FEEDBACK_FIRE_TOKEN.
+name: feedback
+on:
+  issues:
+    types: [labeled]
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+
+jobs:
+  gate:
+    # a stranger's issue takes no place in the queue: it waits on the list until the owner labels it ready
+    if: >-
+      github.event_name == 'issues' && (
+        (github.event.label.name == 'feedback' && github.event.issue.user.login == github.repository_owner) ||
+        (github.event.label.name == 'feedback: ready' && github.event.sender.login == github.repository_owner))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    # One at a time, so two at once can't both be the last one allowed today
+    concurrency:
+      group: feedback-gate
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILDS: ${{ vars.FEEDBACK_BUILDS }}
+        run: node tools/feedback/gate.mjs
+      - name: Ask Claude to look at it
+        if: steps.gate.outputs.go
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.gate.outputs.go }}
+          FIRE_URL: ${{ secrets.FEEDBACK_FIRE_URL }}
+          FIRE_TOKEN: ${{ secrets.FEEDBACK_FIRE_TOKEN }}
+        # Asked once, never again: every request that gets through starts a session, and there is no way to ask twice safely
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $FIRE_TOKEN" -H 'anthropic-version: 2026-10-21' -H 'content-type: application/json' \
+            -d "{\"text\":\"issue $N\"}") || true
+          echo "Claude answered ${code:-nothing}"
+          case "$code" in 2*) exit 0 ;; esac
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$N/labels" -f 'labels[]=feedback: waiting' > /dev/null
+          exit 1
+
+  scope:
+    if: github.event_name == 'pull_request_target' && startsWith(github.event.pull_request.head.ref, 'claude/feedback-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # main's copy of the rule, never the pull request's: a change can't loosen what it is judged by
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$N/files?per_page=100" --jq '.[] | {status, additions, deletions, filename, previous_filename, patch} | tojson' > "$RUNNER_TEMP/files.jsonl"
+          node tools/feedback/scope.mjs --list "$RUNNER_TEMP/files.jsonl"

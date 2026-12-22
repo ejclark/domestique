@@ -45,11 +45,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
 - Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
 ### Voice
-- Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk; a line is heard at its end [101, 103, 113]
-- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
+- Speak effort in the unit the screen coaches; a held-state timer survives noise (test) [33, 36, 96]
+- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 113]
+- A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
+- Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
 - Trace a new state or ledger shape through every reader; commit it after its side effect succeeds; check every ending [5, 16, 73, 109]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
