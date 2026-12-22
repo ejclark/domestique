@@ -6,7 +6,8 @@
  * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).
  * Riders: everyone on the group ride, one row each (riders-draw.js).
  *
- * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next.
+ * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next. Dial and Overview, with
+ * room for it, show the same facts bigger: the clock on top, the next step and its target on a card at the foot.
  *
  * Fed by the app's live readings once a second of ride time, so a pause stops the record; a new ride starts a
  * new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
@@ -14,7 +15,7 @@
  * view switcher and the controls below, so nothing scrolls.
  */
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
-import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
+import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg, OVERVIEW_FULL } from './cluster-draw.js';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
 import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
@@ -103,8 +104,9 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
-  // Dial has its own big clock and next step when the screen has room for them; short on room, it takes the step row
-  const roomy = view === 'dial' && unitsHigh(el.clientWidth, el.clientHeight) >= DIAL_FULL;
+  // Dial and Overview have a big clock and a card for the next step when the screen has room; short on room, the step row
+  const fullAt = { dial: DIAL_FULL, overview: OVERVIEW_FULL }[view];
+  const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
   put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
@@ -122,7 +124,7 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   } else if (view === 'overview') {
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
-    put(a, overviewSvg({ power: pw, hr: hc, cells, h }));
+    put(a, overviewSvg({ power: pw, hr: hc, cells, h, facts: roomy ? facts : null }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));
