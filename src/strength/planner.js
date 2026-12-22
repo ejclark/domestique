@@ -29,14 +29,19 @@ function workStep(it, set, kit) {
   };
 }
 
+/** A warm-up set's share of the working weight, by set. */
+const WARM_SHARE = [0.5, 0.75];
+/** What a warm-up set weighs for a working weight. @param {string} id @param {object} kit @param {number} weight @param {number} set 1 or 2 */
+export const warmWeight = (id, kit, weight, set) => atOrBelow(EXERCISES[id], kit, weight * WARM_SHARE[set - 1]);
+
 /** Two light warm-up sets of the first lift, if it takes a weight (warm-up: a short specific warm-up). */
 function warmups(it, kit) {
   const ex = EXERCISES[it?.ex];
   if (!ex || ex.load === 'body' || ex.load === 'band' || !it.weight) return [];
   const side = Boolean(ex.side);
   return [
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 1, of: 2, reps: 8, weight: atOrBelow(ex, kit, it.weight * 0.5), restSec: TIMING.WARM_REST },
-    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 2, of: 2, reps: 5, weight: atOrBelow(ex, kit, it.weight * 0.75), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 1, of: 2, reps: 8, weight: warmWeight(ex.id, kit, it.weight, 1), restSec: TIMING.WARM_REST },
+    { kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side, set: 2, of: 2, reps: 5, weight: warmWeight(ex.id, kit, it.weight, 2), restSec: TIMING.WARM_REST },
   ];
 }
 

@@ -35,6 +35,24 @@ export class Session {
     this.fired = new Set();
     this.startedAt = null;
     this.endedAt = null;
+    this.awayMs = 0; // the page was closed this long in the middle of it (open-lift.js)
+  }
+
+  /** Everything it takes to carry on after the page has closed, as plain data. */
+  snapshot() {
+    const { steps, phase, i, log, pending, startedAt, awayMs } = this;
+    return { steps, phase, i, log, pending, startedAt, awayMs };
+  }
+
+  /**
+   * A workout the page closed on, back where it was. A rest starts over at `restSec`: whoever comes back has to find
+   * the weights first. @param {ReturnType<Session['snapshot']>} data @param {{now: number, savedAt: number, restSec?: number}} at
+   */
+  static restore(data, { now, savedAt, restSec = 30 }) {
+    const s = new Session(data.steps);
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: (data.awayMs ?? 0) + Math.max(0, now - savedAt) });
+    if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
+    return s;
   }
 
   get step() {
@@ -163,9 +181,17 @@ export class Session {
     return true;
   }
 
-  /** A new weight for the working sets of a lift still to come. */
-  setWeight(ex, weight) {
-    this.steps = this.steps.map((s, k) => (k > this.i && s.ex === ex && s.kind === 'work' ? { ...s, weight, guess: false } : s));
+  /**
+   * A new weight for the working sets of a lift still to come; warm: what a warm-up set then weighs, by its number.
+   * @param {string} ex @param {number} weight @param {((set: number) => number)|null} [warm]
+   */
+  setWeight(ex, weight, warm = null) {
+    const from = this.phase === 'ready' ? this.i : this.i + 1;
+    this.steps = this.steps.map((s, k) => {
+      if (k < from || s.ex !== ex) return s;
+      if (s.kind === 'work') return { ...s, weight, guess: false };
+      return warm ? { ...s, weight: warm(s.set) } : s;
+    });
   }
 
   /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */
@@ -214,7 +240,7 @@ export class Session {
       restLeftSec: this.phase === 'rest' ? Math.max(0, Math.ceil((this.restEnd - now) / 1000)) : 0,
       restSec: this.restSec,
       asking: this.pending != null ? this.log[this.pending] : null,
-      elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt) / 1000),
+      elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt - this.awayMs) / 1000),
       setsDone: this.log.filter((l) => l.kind === 'work').length,
       setsTotal: work,
     };

@@ -1,0 +1,50 @@
+/**
+ * One open workout at a time, and none lost (ADR 0052, the lifting page's version of ADR 0046). The workout under way is
+ * written to this phone as it changes and stays there until it is finished, so a page that closes in the middle (the
+ * phone's back button, a call, Android clearing memory) changes nothing: the page opens on it next time.
+ */
+import { Session } from './session.js';
+
+export const OPEN_KEY = 'domestique:strength:open';
+
+/**
+ * Write the workout down. Nothing is kept before the first set starts.
+ * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean}} run @param {number} now
+ */
+export function keepOpen(storage, { session, workout, dayId, watch }, now) {
+  if (session.phase === 'ready' || session.phase === 'done') return;
+  try {
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, session: session.snapshot() }));
+  } catch {
+    /* storage full: the workout goes on, and saves as usual if it reaches its end */
+  }
+}
+
+/** The workout waiting, or null. @param {Storage} storage */
+export function loadOpen(storage) {
+  try {
+    const o = JSON.parse(storage.getItem(OPEN_KEY));
+    return o?.session?.steps?.[o.session.i] && Array.isArray(o.session.log) && o.workout?.items ? o : null;
+  } catch {
+    return null;
+  }
+}
+
+export const dropOpen = (storage) => storage.removeItem(OPEN_KEY);
+
+/** Its session, ready to go on. @param {ReturnType<typeof loadOpen>} open @param {number} now */
+export const reopen = (open, now) => Session.restore(open.session, { now, savedAt: open.savedAt });
+
+const ago = (ms) => (ms < 90000 ? 'a minute ago' : ms < 5400000 ? `${Math.round(ms / 60000)} minutes ago` : ms < 129600000 ? `${Math.round(ms / 3600000)} hours ago` : `${Math.round(ms / 86400000)} days ago`);
+
+/** What the page says about it. @param {ReturnType<typeof loadOpen>} open @param {number} now @returns {{title: string, sub: string, sets: number}} */
+export function openLines(open, now) {
+  const { steps, log, i, phase } = open.session;
+  const sets = log.filter((l) => l.kind === 'work').length;
+  const on = steps[phase === 'rest' ? i + 1 : i] ?? steps[i];
+  return {
+    sets,
+    title: `${open.workout.name} is still open`,
+    sub: `${sets} of ${steps.filter((s) => s.kind === 'work').length} sets done, left ${ago(now - open.savedAt)}. ${phase === 'checkin' ? 'Every set is in.' : `Next is ${on.name}.`}`,
+  };
+}
