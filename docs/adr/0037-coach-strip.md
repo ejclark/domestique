@@ -1,6 +1,6 @@
 # 0037 The coach's strip: one reserved place at the foot of every ride view
 
-- Status: accepted; its strip states are extended by 0056 (Eric saw pictures of the three states, then said to put it live); amended by 0058: with no Claude key the strip shows only while hushed
+- Status: accepted; its strip states are extended by 0056 (Eric saw pictures of the three states, then said to put it live); amended by 0060: with no Claude key the strip shows only while hushed
 - Date: 2026-12-22
 - Structural: a fixed part of the ride screen's template that every view must leave room for
 

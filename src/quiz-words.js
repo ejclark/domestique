@@ -117,3 +117,16 @@ export function timeChoices(trueMs, turn) {
   const under = Math.min(turn, shorter.length);
   return [...shorter.slice(0, under), t, ...longer.slice(0, 2 - under)].sort((a, b) => a - b).map((ms) => ({ text: button(ms), ms }));
 }
+
+/** How something went (checks.js). Trouble first: "it worked but I had to tap twice" is trouble. */
+const TROUBLE = /\b(but|except|didnt|doesnt|wasnt|isnt|not|no|never|couldnt|cant|hard|harder|fiddly|annoying|slow|late|wrong|missed|misses|confus\w*|weird|awkward|bad|badly|broken|trouble|problem\w*|difficult|struggl\w*|twice|so so|meh|too many|too much|okay ish|failed|nothing happened|crash\w*|ignor\w*|lag\w*|froze|frozen|stuck|small|tiny|bigger|louder|quieter|lost|unclear|wish|should|jump\w*|sometimes)\b/;
+const WELL = /\b(good|fine|great|well|worked|works|working|easy|easily|nice|nicely|perfect\w*|love|loved|liked|smooth\w*|useful|helpful|helps|helped|clear|quick|awesome|okay|ok|alright)\b/;
+/** "Not bad", "no problems", "no, it was fine": the opposite of how they begin. */
+const NOT_BAD = /\b(not (too |so )?(bad|hard|difficult)|no (problems?|trouble|issues?|complaints)|not an? (problem|issue)|(cant|no) complain\w*|no (?=(it|that) (was|is|went)))\b/g;
+
+/** Did that go well? Null when the words don't say; then they are kept to be read. @param {string} text @returns {'worked'|'friction'|null} */
+export function verdictSaid(text) {
+  const n = normal(text).replace(NOT_BAD, (m) => (m === 'no ' ? '' : 'fine'));
+  if (!n || n.split(' ').length > 20) return null;
+  return TROUBLE.test(n) ? 'friction' : WELL.test(n) ? 'worked' : null;
+}

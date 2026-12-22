@@ -78,7 +78,8 @@ export const rideScenario = {
     }
     await p.tap('#start');
     // the ride's few questions (ADR 0054): the first by voice, the hard one by tap, and what is on the strip is big enough
-    const answers = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
+    // and those about new features (ADR 0058), on what is left of the easy stretches
+    const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
     const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
     check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
@@ -110,9 +111,12 @@ export const rideScenario = {
     const minutes = await p.evaluate(`Number(/(\\d+):\\d\\d/.exec(document.getElementById('finish').innerText)?.[1])`);
     check(minutes >= 49, `the ride kept ${minutes} of its 50 minutes`);
     const lines = await p.evaluate(`document.querySelector('.fin-asked')?.innerText ?? ''`);
-    check(/^You answered 5 of 5 questions, 2 by tap\./.test(lines), `the finish screen says of the questions: "${lines}"`);
+    check(/^You answered 5 of 5 questions, 2 by tap\..* New features: .*1 to fix/.test(lines), `the finish screen says of the questions: "${lines}"`);
     const kept = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:talk-log')).flatMap((s) => s.lines.filter(([, type]) => type === 'question' || type === 'rest').map(([, type, d]) => type === 'rest' ? 'rest' : d.result))`);
     check(kept.filter((k) => k === 'answered').length === 6 && kept.includes('rest'), `the report holds: ${kept.join(', ')}`);
+    await p.tap('[data-finish-act="copy"]');
+    const end = await p.evaluate(`rehearsal.copied.split('## New features')[1] ?? ''`);
+    check(/Caused friction:\n- The new start screen: "the text was too small"/.test(end) && /Still untried:/.test(end), `the report ends with: ${end}`);
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');

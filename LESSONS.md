@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 122]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 123]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, fails no pass [35]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
-- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, all voices [5, 16, 73, 109, 113, 117]
+- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: all voices, muted [5, 16, 73, 109, 113, 117, 122]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -471,7 +471,12 @@ Today's "Ride page" link and lifting's "Ride coach", which looped a visitor back
 driving it on a slow line, plus the old screen flashing first. Rule: before an address changes meaning, grep every link and
 check that uses it, follow each one as a new visitor, and load it once on a slow connection.
 
-## 122. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 122. A question the hushed coach only showed was over before it could be read (Dec 22, feature checks)
+"Another line has cut in" compared the last line spoken with the question. Hushed, the question isn't spoken, so the last line was always
+another one, and each question closed within a second. The test for a hushed coach had no earlier line. Rule: test a silent or muted path in
+the middle of a busy session, after other lines, not as the first thing that happens.
+
+## 123. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

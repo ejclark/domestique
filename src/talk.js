@@ -168,6 +168,9 @@ export class EchoGuard {
     return n.split(' ').length >= 5 && this.lines.some((l) => t - l.at < this.keepMs && ` ${l.text} `.includes(` ${n} `));
   }
 
+  /** These words are welcome from the rider now: the coach has just told him to say them. @param {string} text its line */
+  forget(text) { this.lines = this.lines.filter((l) => l.text !== normal(text)); }
+
   /** Milliseconds since the coach last spoke in conversation; its cues don't invite an answer. */
   since() {
     const l = this.lines.filter((x) => !x.cue).at(-1);

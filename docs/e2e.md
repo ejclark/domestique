@@ -123,6 +123,6 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
 kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
 minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
 pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
-at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0058; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
 `getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
 microphone restarts and a sensor's range are still the phone's to show.

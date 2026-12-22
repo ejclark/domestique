@@ -92,7 +92,7 @@ test('not hushed, nothing changes: lines are said', () => {
 test('Hush is a tap away on every ride: at the end of the strip, on the megaphone with no key, and the whole strip brings the voice back', () => {
   const html = src('index.html'); const css = src('talk.css');
   assert.match(html, /<button id="talk-hush"[^>]*>Hush<\/button>/); assert.match(html, /<button id="talk-back"[^>]*><b>Hushed<\/b>/);
-  assert.match(css, /\[data-key='false'\]:not\(\[data-strip='hushed'\]\) \{ display: none; \}/, 'no key, no strip, but never silent with nothing to tap (ADR 0058)');
+  assert.match(css, /\[data-key='false'\]:not\(\[data-strip='hushed'\]\) \{ display: none; \}/, 'no key, no strip, but never silent with nothing to tap (ADR 0060)');
   assert.match(gearRow({ voice: 'on' }), /<button type="button" class="gear" data-gear="voice"/); assert.match(src('gear.css'), /data-gear="voice"\]::after \{[^}]*inset: -19px -15px/, 'a full thumb, as small as the icon looks');
   assert.match(css, /\[data-strip='hushed'\] > :not\(\.talk-back\)/);
   assert.match(html, /id="talk-back-mic" role="img"/); assert.match(css, /\.talk-back i\[data-mic='on'\]/, 'hushed, the mic is still hot, and the strip has to say so');
