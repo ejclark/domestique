@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a5d4805",
+    "at": "2026-12-22T07:12:01.807Z",
+    "run": "50997330040",
+    "note": "Catch Stop under the coach strip in the layout check; Show time left, what's next and an honest target on the new views; Judge a drawn ride view from its picture, keyed from the ride's facts; +2 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "1746d7c",
     "at": "2026-12-22T07:00:30.749Z",
     "run": "50995637293",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T02:25:11.530Z",
     "run": "50953513427",
     "note": "Open mic: talk to the coach with no button. Look at screens: settings."
-  },
-  {
-    "sha": "fd6ebbe",
-    "at": "2026-12-22T02:21:40.083Z",
-    "run": "50952856941",
-    "note": "Talk to the coach: the page calls Claude with your key. Look at screens: settings."
   }
 ]
