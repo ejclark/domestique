@@ -16,8 +16,8 @@ import { clockLabel } from './format.js';
 export const ASK = 'Voice check. How are your legs today?';
 export const AGAIN = "I didn't hear you. Say anything, like, I can hear you.";
 export const READY = "We're good. Start when you're ready.";
-export const SILENT = "I still can't hear you. Check your headset, and end any call, a Claude voice call too. Then tap Voice check again.";
-export const NO_VOICE = "The phone's voice didn't play. Turn the media volume up, check the headset, then tap Voice check again.";
+export const SILENT = "I still can't hear you. Check your headset, and end any call, a Claude voice call too. Then tap Coach's voice again.";
+export const NO_VOICE = "The phone's voice didn't play. Turn the media volume up, check the headset, then tap Coach's voice again.";
 /** A line that hasn't started by now isn't going to: retries of a failed one take about 1.5 s (voice.js). */
 export const VOICE_MS = 5000;
 /** Waiting for an answer, from the end of the question or the last words that came in. */
@@ -97,7 +97,7 @@ export class VoiceCheck {
     if (this.phase === 'speak') return this.speaking(t);
     if (this.phase !== 'listen') return;
     const deaf = this.watch.deaf(t);
-    if (deaf) return this.fail('mic', `${deaf} Then tap Voice check again.`);
+    if (deaf) return this.fail('mic', `${deaf} Then tap Coach's voice again.`);
     if (t - this.since < REPLY_MS) return;
     this.tries += 1;
     if (this.tries > 1) return this.fail('silent', SILENT);
@@ -131,48 +131,73 @@ export class VoiceCheck {
   }
 }
 
+/** The Preflight line at rest: [word, what a tap does, tone]. @param {{key: boolean, on: boolean, canHear: boolean}} o */
+export function voiceRow({ key, on, canHear }) {
+  if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
+  if (!key) return ['Needs a key', 'Tap to add your Claude key, so the coach can hear you and talk back.', 'idle'];
+  if (!on) return ['Mic off', 'You turned it off, so a ride starts without it. Tick Open mic in Settings, or tap Turn mic on as you ride.', 'idle'];
+  return ['Not checked', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
+}
+
+/** The same line once a check has ended. */
+const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["Can't hear you", 'bad'], mic: ['No mic', 'bad'], voice: ['No sound', 'bad'] };
+
 /**
- * The button on the start screen. Hidden until a key is saved, like the rest of Talk.
- * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, ask: Function, log: object, about: () => object,
+ * The voice line in Preflight, beside the strap and pedals. It always shows, because hiding it without a key hid the
+ * reason too: Eric rode four times with no key saved and nothing said so (Dec 21). With no key a tap opens the key
+ * box; with one, a tap runs the check.
+ * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, isOpen: () => boolean, ask: Function, log: object, about: () => object,
  *   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}} o
  *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
- * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}}
+ * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}} draw: the key or the switch changed
  */
-export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
-  const [box, btn, out] = ['voice-check-box', 'voice-check', 'voice-check-state'].map((id) => doc.getElementById(id));
-  if (!box || !btn || !out) return { stop() {}, voice() {}, draw() {} };
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
+  const [btn, word, out] = ['voice-check', 'voice-check-word', 'voice-check-state'].map((id) => doc.getElementById(id));
+  if (!btn || !word || !out) return { stop() {}, voice() {}, draw() {} };
   let ears = null;
   let beat = null;
-  const show = (text, state = 'on') => {
-    out.textContent = text;
-    out.dataset.state = state;
+  const paint = (state, hint, tone) => {
+    word.textContent = state;
+    out.textContent = hint;
+    btn.dataset.tone = tone;
+  };
+  const draw = () => {
+    if (!ears) paint(...voiceRow({ key: Boolean(getKey()), on: isOpen(), canHear: Boolean(Recognition) }));
   };
   const close = () => {
     clearInterval(beat);
     ears?.stop();
     ears = null;
-    btn.textContent = 'Voice check';
     log.end();
     onDone();
   };
   const check = new VoiceCheck({
-    say: (t) => director.answer(t), talking: coachTalking, show, trace: (type, d) => log.add(type, d),
+    say: (t) => director.answer(t), talking: coachTalking, trace: (type, d) => log.add(type, d),
+    show: (text) => paint('Tap to stop', text, 'warn'),
     ask: (said) => ask(getKey(), checkRequest(said)),
     done({ result, text }) {
-      show(result === 'pass' ? `${text} ${clockLabel(Date.now())}` : text, result === 'pass' ? 'pass' : 'fail');
       if (result === 'voice') warn();
       close();
+      paint(ENDED[result][0], result === 'pass' ? `${text} ${clockLabel(Date.now())}` : text, ENDED[result][1]);
     },
   });
   const stop = () => {
     if (!ears) return;
     check.stop();
-    show('Voice check stopped.');
     close();
+    draw();
+  };
+  /** The key box, opened and in view. */
+  const toKey = () => {
+    const box = doc.getElementById('talk');
+    for (let d = box?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    box?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    doc.getElementById('talk-key')?.focus({ preventScroll: true });
   };
   btn.addEventListener('click', () => {
-    onTap();
     if (ears) return stop();
+    if (!getKey()) return toKey();
+    onTap();
     onStart();
     log.begin('voice check', about());
     log.add('mic', { state: 'opening' });
@@ -184,7 +209,6 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, a
         check.mic(s);
       },
     });
-    btn.textContent = 'Stop the voice check';
     check.start();
     ears.start();
     let last = -Infinity;
@@ -198,7 +222,6 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, a
     }, 250);
     check.tick();
   });
-  const draw = () => { box.hidden = !getKey(); };
   draw();
   return { stop, voice: (what) => check.voice(what), draw };
 }

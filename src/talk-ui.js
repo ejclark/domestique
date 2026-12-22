@@ -1,6 +1,7 @@
 /**
  * The Talk button and its Settings (ADR 0036). Tap Talk, speak, hear the answer. Everything here stays hidden
- * until the rider saves their own Claude API key, so without one the app is as it was. The key box works like the
+ * until the rider saves their own Claude API key, except where the mic stands: that always shows, on the ride and in
+ * Preflight, with what is missing. The key box works like the
  * intervals.icu one: typed here, kept only on this phone, never shown again. When the phone can't hear (a call
  * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap.
  *
@@ -37,11 +38,15 @@ export const hearLine = ({ key, open }) => `To hear the coach, ${key ? '' : 'sav
 /** Is the microphone to come on with a ride? Never without a key. @param {{key: string|null, kept: string|null}} o */
 export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
 
+/** The button, tapped with no key saved. */
+export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
+
 /** On screen as the ride starts. */
 export const MIC_ON = 'The mic is on for this ride. Just talk. Say “quiet” or tap Turn mic off to stop it.';
 
-/** The big button's words: never says the mic is on before Chrome says it is listening. @param {boolean} on @param {string} state */
-export const micLine = (on, state) => (!on ? 'Talk' : state === 'listening' ? 'Mic on: just talk' : state === 'opening' ? 'Mic starting…' : 'Mic trouble');
+/** The big button's words, which always say where the mic stands: hidden, a missing key looked like a broken app (Eric,
+ * Dec 21). Never says it is on before Chrome says it is listening. @param {boolean} on @param {string} state @param {boolean} [key] */
+export const micLine = (on, state, key = true) => (!key ? 'Mic off: needs a Claude key' : !on ? 'Mic off: tap to talk' : state === 'listening' ? 'Mic on: just talk' : state === 'opening' ? 'Mic starting…' : 'Mic trouble');
 
 /** Pass a state on only when it changes: each restart says "listening" again. @param {(s: string) => void} on */
 const changes = (on) => {
@@ -202,9 +207,11 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
 
   const sw = $('talk-mic');
   const label = () => {
-    btn.textContent = ear ? 'Listening…' : micLine(mic.on, state);
+    const key = Boolean(loadClaude(storage));
+    bar.dataset.key = String(key); // with none, only the button that says so shows (talk.css)
+    btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
     btn.setAttribute('aria-pressed', String(Boolean(ear)));
-    btn.dataset.mic = mic.on && state === 'listening' ? 'on' : 'off';
+    btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
     if (sw) sw.textContent = mic.on ? 'Turn mic off' : 'Turn mic on';
   };
   sw?.addEventListener('click', () => {
@@ -220,6 +227,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   });
   btn.addEventListener('click', async () => {
     onTap();
+    if (!loadClaude(storage)) return show(NO_KEY, 'error');
     if (ear) return ear.stop();
     show('', 'answer');
     mic.stop(); // one listener at a time
@@ -246,7 +254,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   let voiceCheck = null;
   const render = (said) => {
     const kept = loadClaude(storage);
-    bar.hidden = !kept;
+    label();
     voiceCheck?.draw();
     el.key.value = '';
     el.key.placeholder = kept ? 'paste a new key to replace it' : 'paste your key';
@@ -274,7 +282,10 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     forgetClaude(storage);
     render('Key removed from this phone. Talk is off.');
   });
-  $('talk-open')?.addEventListener('change', (e) => keepOpen(e.target.checked));
+  $('talk-open')?.addEventListener('change', (e) => {
+    keepOpen(e.target.checked);
+    voiceCheck?.draw();
+  });
   const about = () => ({ build: version(), openMic: isOpen() });
   const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage) });
   const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
@@ -285,7 +296,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
   };
   const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
-  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), ask: askClaude, log, about, onTap, onStart: () => check.stop(), onDone: redraw, warn });
+  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), isOpen, ask: askClaude, log, about, onTap, onStart: () => check.stop(), onDone: redraw, warn });
   render();
   redraw();
 

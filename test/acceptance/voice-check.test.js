@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VoiceCheck, checkRequest, heardBack, ASK, AGAIN, READY, SILENT, NO_VOICE, VOICE_MS } from '../../src/voice-check.js';
+import { VoiceCheck, voiceRow, checkRequest, heardBack, ASK, AGAIN, READY, SILENT, NO_VOICE, VOICE_MS } from '../../src/voice-check.js';
 import { DEAF_SAID, MicWatch } from '../../src/mic-watch.js';
 import { Listener } from '../../src/talk-listen.js';
 import { WHY } from '../../src/talk-claude.js';
@@ -78,4 +78,11 @@ test('a microphone that stops for a moment is fine; one that never answers, or k
   l.start(); for (let i = 0; i < 4; i++) { t += 60; rec.onerror({ error: 'aborted' }); rec.onend(); q.pop()(); }
   assert.ok(states.includes('no-mic'));
   states.length = 0; t += 9000; rec.onerror({ error: 'no-speech' }); rec.onend(); q.pop()(); assert.deepEqual(states, ['listening'], 'a silence is no trouble');
+});
+
+test('Preflight says whether the voice is ready, and what is missing, never nothing', () => {
+  const o = { key: true, on: true, canHear: true };
+  assert.equal(voiceRow(o)[0], 'Not checked');
+  assert.deepEqual(voiceRow({ ...o, key: false }).slice(0, 1), ['Needs a key']); assert.match(voiceRow({ ...o, key: false })[1], /Tap to add your Claude key/);
+  assert.equal(voiceRow({ ...o, on: false })[0], 'Mic off'); assert.equal(voiceRow({ ...o, canHear: false, key: false })[0], "Can't listen");
 });

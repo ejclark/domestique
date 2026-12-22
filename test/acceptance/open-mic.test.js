@@ -280,6 +280,7 @@ test('the mic comes on with a ride once a key is saved, stays off once turned of
 test('the ride screen says the mic is on only while Chrome is listening, and how to stop it', () => {
   assert.equal(micLine(true, 'listening'), 'Mic on: just talk');
   for (const s of ['opening', 'no-mic', 'offline']) assert.doesNotMatch(micLine(true, s), /Mic on/, s);
-  assert.equal(micLine(false, 'listening'), 'Talk');
+  assert.equal(micLine(false, 'listening'), 'Mic off: tap to talk');
+  assert.equal(micLine(false, 'off', false), 'Mic off: needs a Claude key');
   assert.match(MIC_ON, /mic is on.*quiet.*Turn mic off/);
 });

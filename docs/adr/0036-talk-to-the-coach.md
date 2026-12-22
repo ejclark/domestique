@@ -43,13 +43,15 @@ to Claude connection first. The site is static with no build and no server (ADR 
   loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
   timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the
   screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
-- With no key saved nothing shows and nothing changes. No test calls the real API.
+- With no key saved nothing listens or calls out, but the mic still shows, crossed out, with what is missing: on the
+  ride and first in Preflight (Eric, Dec 21: "the option should still be there, even if it's not physically working").
+  No test calls the real API.
 
 - **A voice that fails is tried again**: twice, the last time with another English voice on the phone, then a warning chime
   and buzz, so a silent coach is never taken for a quiet one. Diagnostics and the report keep the kind of error. A page
   left open says when a newer version is live; it never reloads by itself.
-- **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the start screen,
-  then hands off. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
+- **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the voice line
+  in Preflight, then hands off. That line always shows and says when the key is missing: hidden, it hid the reason too. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
   (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
 - **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.

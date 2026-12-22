@@ -306,12 +306,12 @@ export const SCENARIOS = [
       const ride = `document.getElementById('demo').click()`;
       await p.evaluate(ride);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
-      check(!(await p.evaluate(visible('talk-bar'))), 'Talk shows with no key saved');
+      check(await p.evaluate(visible('talk-go')) && /needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'with no key, the ride does not say the mic needs one');
       await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
       check(await p.evaluate(visible('talk-go')), 'no Talk button on the ride after a key is saved');
-      check((await p.evaluate(text('talk-go'))) === 'Talk', 'the mic came on by itself on a practice ride');
+      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk', 'the mic came on by itself on a practice ride');
       await fits(p, [], device?.metrics.mobile);
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
@@ -344,7 +344,7 @@ export const SCENARIOS = [
       await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
       check((await p.evaluate(`document.getElementById('talk-report').hidden`)) && !(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the report is still there after Delete it');
       await p.evaluate(`document.getElementById('talk-forget').click()`);
-      check(!(await p.evaluate(visible('talk-bar'))), 'Talk still shows after the key is removed');
+      check(/needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'Talk still works after the key is removed');
       check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
       return { own, model: call.body.model, judged };
     },
@@ -360,7 +360,9 @@ export const SCENARIOS = [
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
-      check(!(await p.evaluate(visible('voice-check'))), 'the voice check shows with no key saved');
+      check((await p.evaluate(text('voice-check-word'))) === 'Needs a key', 'with no key, Preflight does not say the voice needs one');
+      await p.evaluate(`document.getElementById('voice-check').click()`);
+      check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
@@ -369,11 +371,11 @@ export const SCENARIOS = [
       const h = await p.evaluate(box('voice-check'));
       check(h.h >= 56, `Voice check is ${h.h} px tall, too small`);
       await p.evaluate(`document.getElementById('voice-check').click()`);
-      await p.waitFor(`document.getElementById('voice-check-state').dataset.state === 'pass'`, 'the check to pass', 20000);
+      await p.waitFor(`document.getElementById('voice-check').dataset.tone === 'ok'`, 'the check to pass', 20000);
       const said = await p.evaluate('saidAloud');
       check(/legs/.test(said[0]) && /^I heard: did I go out too hard\. Nice and steady\. Hold it there\. We're good/.test(said[1]), `it said ${JSON.stringify(said)}`);
       check((await p.evaluate('claudeCalls.length')) === 1, 'the check made more than one call');
-      check((await p.evaluate(text('voice-check'))) === 'Voice check', 'the button did not go back');
+      check((await p.evaluate(text('voice-check-word'))) === 'Ready', 'the voice line does not read Ready');
       await fits(p, ['voice-check'], device?.metrics.mobile);
       return { said };
     },
@@ -395,7 +397,7 @@ export const SCENARIOS = [
       check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
       // one tap off, and the next ride remembers
       await p.evaluate(`document.getElementById('talk-mic').click()`);
-      check((await p.evaluate(text('talk-go'))) === 'Talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
+      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
       check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === 'off', 'the phone did not keep the mic off');
       const calls = await p.evaluate('claudeCalls.length');
       await new Promise((r) => setTimeout(r, 1500));

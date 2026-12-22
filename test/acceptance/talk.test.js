@@ -322,7 +322,7 @@ test('the key is kept in one place, can be forgotten, and never reaches diagnost
 
 test('Settings and the ride page: hidden without a key, plain about where the key and the sound go', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-bar"[^>]*hidden/);
+  assert.match(html, /id="talk-bar"[^>]*data-key="false"/); // says the mic needs a key, never hides it (Eric, Dec 21)
   assert.match(html, /id="talk-key" type="password"/);
   const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="diag-copy"'));
   for (const re of [/only on this phone/, /sent only to Anthropic/, /could copy it/, /Google/, /spending limit/, /Remove key/, /Test the connection/, /https:\/\/platform\.claude\.com\/keys\/api-keys/]) assert.match(box, re);

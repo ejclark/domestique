@@ -1,8 +1,8 @@
 /* Talk (talk-ui.js, ADR 0036): a big button to tap mid-ride with two ready-made questions beside it, in one row
    above the target bar so it needs no scroll. The answer floats over the view for a few seconds, moving nothing.
-   Shown only on a ride, and only with a Claude key saved. */
+   Shown only on a ride. With no Claude key saved, one slim button says so, never nothing (Eric, Dec 21). */
 .talk-bar { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; margin: 0 0 8px; }
-.talk-bar[hidden], body:not([data-riding='true']) .talk-bar { display: none; }
+body:not([data-riding='true']) .talk-bar { display: none; }
 body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 4; }
 /* the mic is live: a filled button, so it reads from across the bike */
 .talk-bar .talk-go[data-mic='on'] { background: var(--mark-cyan); color: var(--panel-solid); }
@@ -30,10 +30,14 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-report[hidden] { display: none; }
 .talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
-/* Voice check, above Start: hear the coach and be heard before the ride (voice-check.js) */
-.voice-check { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin: 12px 0 0; }
-.voice-check[hidden], body[data-sim='true'] .voice-check { display: none; }
-.voice-check button { min-height: 64px; padding: 8px 16px; font-size: 17px; font-weight: 800; color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
-.voice-check p { margin: 0; font-size: 16px; line-height: 1.35; color: var(--text); }
-.voice-check p[data-state='pass']::before { content: '\2713  '; font-weight: 800; }
-.voice-check p[data-state='fail']::before { content: '!  '; font-weight: 800; }
+/* The voice line in Preflight (voice-check.js): its hint always shows, since it says what to do or what was said */
+.sensor.pf-row.voice-row .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
+/* The mic, always in sight: crossed out unless it is really listening */
+.mic-icon, .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
+.talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+:root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
+  --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
+.talk-bar[data-key='false'] { grid-template-columns: 1fr; }
+.talk-bar[data-key='false'] > button:not(.talk-go) { display: none; }
+.talk-bar[data-key='false'] .talk-go { min-height: 48px; font-size: 17px; border-width: 1px; }
