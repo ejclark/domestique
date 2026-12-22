@@ -24,3 +24,8 @@
   .gear[data-state="lost"] { animation: gear-lost 0.7s ease-in-out 4; }
 }
 @keyframes gear-lost { 50% { transform: scale(1.35); } }
+/* the coach's voice is a switch: the icon is as small as the rest, the tap area a full thumb, over neighbours that take no tap */
+.gear[data-gear="voice"] { --g: var(--sound); z-index: 1; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
+.gear[data-gear="voice"]::after { content: ''; position: absolute; inset: -19px -15px; background: none; box-shadow: none; transform: none; height: auto; }
+.gear[data-gear="voice"][data-state="off"] { --g: var(--sound-off); color: var(--text); }
+.gear[data-gear="voice"][data-state="off"]::before { opacity: 1; }

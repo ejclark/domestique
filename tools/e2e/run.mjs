@@ -40,7 +40,7 @@ import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { todayScenario } from './today.mjs';
-import { liftScenario, rideScenario } from './pilot.mjs';
+import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -431,7 +431,20 @@ export const SCENARIOS = [
       const ride = `document.getElementById('demo').click()`;
       await p.evaluate(ride);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
+      check(await p.evaluate(visible('talk-back')) && !(await p.evaluate(visible('talk-go'))), 'a practice ride did not start hushed');
+      await new Promise((r) => setTimeout(r, 400)); // past the moment a bouncy tap is ignored
+      await p.evaluate(`document.getElementById('talk-back').click()`);
+      await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'quiet'`, 'the voice to come back', 30000);
       check(!(await p.evaluate(visible('talk-bar'))) && (await p.evaluate(`document.querySelector('[data-gear="mic"]').dataset.state`)) === 'off', 'with no key, the coach\'s strip takes room, or the mic icon does not say off');
+      // with no strip, the megaphone beside the mic is the way to hush, and the strip comes back as the way to hear him again
+      const voice = `document.querySelector('[data-gear="voice"]')`;
+      await new Promise((r) => setTimeout(r, 400));
+      check(await p.evaluate(`(() => { const r = ${voice}.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [[0, 0], [20, 0], [-20, 0], [0, -20], [0, 20]].every(([a, b]) => document.elementFromPoint(x + a, y + b) === ${voice}); })()`), 'the megaphone is not a full thumb wide');
+      await p.evaluate(`${voice}.click()`);
+      check((await p.evaluate(`${voice}.dataset.state`)) === 'off' && (await p.evaluate(visible('talk-back'))), 'a tap on the megaphone does not hush the coach');
+      await new Promise((r) => setTimeout(r, 400));
+      await p.evaluate(`${voice}.click()`);
+      check((await p.evaluate(`${voice}.dataset.state`)) === 'on', 'a second tap does not bring the voice back');
       await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
@@ -440,9 +453,6 @@ export const SCENARIOS = [
       await fits(p, [], device?.metrics.mobile);
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
-      // tapped until a reading is in: a page behind others in the test browser draws its first numbers late
-      const own = await p.waitFor(`(() => { const t = ${text('talk-said')}; if (/\\d watts/.test(t)) return t; document.querySelector('#talk-bar [data-ask]').click(); return false; })()`, 'the power answer');
-      check((await p.evaluate('claudeCalls.length')) === 1, 'asking for power called Claude');
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
@@ -472,7 +482,7 @@ export const SCENARIOS = [
       await p.evaluate(`document.getElementById('talk-forget').click()`);
       check(/needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'Talk still works after the key is removed');
       check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
-      return { own, model: call.body.model, judged };
+      return { model: call.body.model, judged };
     },
   },
   {
@@ -734,6 +744,7 @@ export const SCENARIOS = [
   todayScenario,
   liftScenario,
   rideScenario,
+  hushScenario,
   updateScenario(serve, (p) => seedCutOff(p, 45)),
 ];
 

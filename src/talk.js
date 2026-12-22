@@ -27,7 +27,7 @@ export function isDialogue(text, confidence) {
 }
 
 /** Politeness and the coach's name around a question. */
-const strip = (t) => t.replace(/^((hey|ok|okay|so|and|well|yeah|coach|domestique|please|can you|could you|tell me|give me|show me|let me know) )+/, '').replace(/( (please|coach|right now|now|again|currently|at the moment))+$/, '');
+export const strip = (t) => t.replace(/^((hey|ok|okay|so|and|well|yeah|coach|domestique|please|can you|could you|tell me|give me|show me|let me know) )+/, '').replace(/( (please|coach|right now|now|again|currently|at the moment))+$/, '');
 /** Starts like a question about me or the ride. */
 const ASK = /^(whats|what is|what are|hows|how is|how much|how many|how fast|check|say|read)\b/;
 const METRIC = [
@@ -43,14 +43,15 @@ const BARE = { power: /^(my )?(power|watts?|wattage|power update|power check)$/,
  * The question a line asks, or null when it isn't one the ride answers. Asks only: an instructor saying "add some
  * power" or "take it to zone four" is not a question, so it sets nothing off.
  * @param {string} text
- * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, hello, quiet, unwell
+ * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, hello, quiet (hush the voice), deaf (the mic off), unwell
  */
 export function understand(text) {
   const n = normal(text);
   const t = strip(n);
   if (!t) return null;
   if (/\b(my chest (hurts|is tight|feels tight)|i (have|got|am having|feel) (some )?chest pain|(i|im) (feel |feeling |getting |am |really |very |so |pretty |kind of |a bit |a little |quite |just )*(dizzy|faint|lightheaded|light headed)|i (think i )?(might|may|am going to|m going to) (faint|pass out)|im going to (faint|pass out)|i cant breathe)\b/.test(n)) return 'unwell';
-  if (/^(be )?(quiet|silent)$|^(hush|mute|shush|shut up)$|^stop (talking|listening)$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
+  if (/^(be |stay |go )?(quiet|silent)$|^(hush|mute|shush|shut up|silence|voice off|no more talking|less talking)$|^stop (the )?(talking|speaking|voice|coaching)( to me)?$|^turn (the|your) voice off$|^turn off (the|your) voice$|^dont (talk|speak)( to me)?$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
+  if (/^(stop listening|(turn the )?(mic|microphone) off)$/.test(t)) return 'deaf';
   if (/^((hello|hi|hey|ok|okay|coach|domestique) )*((can|do) you (still )?hear me|are you (still )?(there|listening|hearing me)|(you )?still there|i (still )?cant hear (you|anything))$/.test(n)) return 'hello';
   if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return /\d/.test(t) ? null : 'hold'; // "hold 180 watts" isn't about the power right now
   if (/^how (much|long|many)\b.*\b(left|remaining|to go)\b|^how much longer\b|^(when|whens)\b.*\b(over|done|end|finish)\b|^whats the time left\b/.test(t)) return 'left';
@@ -110,6 +111,7 @@ export function judge(text, confidence, { echo = false, sinceCoachMs, skips, eng
   const intent = understand(text);
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
   if (echo) return { act: 'ignore', why: "ignored: the coach's own voice" };
+  if (intent === 'quiet') return { act: 'answer', intent, why: 'would hush the coach' };
   if (intent) return { act: 'answer', intent, why: 'would answer from your ride, free' };
   if (forCoach(text, { sinceCoachMs, skips, engaged })) return { act: 'claude', why: 'would go to Claude, which answers only if it sounds meant for the coach' };
   return { act: 'ignore', why: "ignored: didn't sound meant for the coach" };
@@ -255,7 +257,7 @@ const ANSWERS = {
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [powerLine(f), f.hr ? `Heart rate ${f.hr}.` : '', holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].filter(Boolean).join(' '),
   hello: () => "I hear you. Ask me anything.",
-  quiet: () => 'Okay, quiet. Tap Talk when you want me.',
+  deaf: () => 'Okay, my mic is off. Tap Turn mic on when you want it back.',
   unwell: () => 'Stop pedaling and get off the bike. If you have chest pain, call 911 now.',
 };
 
@@ -271,5 +273,5 @@ export const canAnswer = (intent, f) => (intent === 'target' ? f[f.mode === 'hr'
  */
 export function answer(intent, f) {
   const say = ANSWERS[intent]?.(f) ?? '';
-  return f.hot && intent !== 'unwell' && intent !== 'quiet' ? `${hotLine(f)} ${say}`.trim() : say;
+  return f.hot && intent !== 'unwell' && intent !== 'deaf' ? `${hotLine(f)} ${say}`.trim() : say;
 }

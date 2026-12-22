@@ -13,12 +13,14 @@ said a forgotten Resume should cost nothing.
 
 ## Decision
 - **Foot:** one Pause (`ride-bar.css`). A tap splits it into Resume and hold to finish. The coach's strip (0037) is there
-  only when the phone holds a Claude key; without one its 72 px go to the numbers and the mic's icon on top is crossed out.
+  only when the phone holds a Claude key, or while the coach is hushed (0056), when it is the way to hear him again. Otherwise
+  its 72 px go to the numbers and the mic's icon on top is crossed out.
 - **Effort:** the step's target with -2 and +2 opens over the drawing, right above Pause, from a tap on the number, and
   tucks away after 5 s (`effort-pop.js`). A small ± stands in sight on every view and the bar shows itself once as a
   ride starts, because a control nobody can see is found less often.
 - **Top row:** `gear.js`, one icon per piece of hardware. Off is crossed out, dropped is amber with a mark. One list and
-  one drawing, for a hardware page to reuse. That page is not built.
+  one drawing, which the start screen uses too. The coach's voice stands beside the mic as a megaphone, a switch as well as a
+  sign, so hush is a tap away on every view, key or no key.
 - **Steps, stacked** (`step-stack.js`), on Overview: the step you are in as a card with its time left as the biggest
   figure on it and a fill that reaches the end as it runs out; the next steps under it, a row each with length and target;
   what is left of the ride in one line. Four rows fit on a Pixel 6, three with the coach's strip.

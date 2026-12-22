@@ -12,19 +12,21 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const html = read('index.html');
 
 test('Q: With no Claude key, does the ride screen talk about it? No: the strip and its room are gone, the mic icon says off', () => {
-  assert.match(read('talk.css'), /\.talk-bar\[data-key='false'\] \{ display: none; \}/);
+  assert.match(read('talk.css'), /\.talk-bar\[data-key='false'\]:not\(\[data-strip='hushed'\]\) \{ display: none; \}/);
   assert.equal(gearStates({ mic: 'off' }).mic, 'off');
   assert.match(read('src/voice-check.js'), /'Optional, add a key', 'Tap to add your Claude key/, 'the pre-flight still says what is missing');
 });
 
 test('Q: Is my gear working? Each piece has its own icon and state, never by color alone', () => {
-  assert.deepEqual(GEAR.map((g) => g.kind), ['mic', 'hr', 'power', 'cadence', 'speed']);
+  assert.deepEqual(GEAR.map((g) => g.kind), ['mic', 'voice', 'hr', 'power', 'cadence', 'speed']);
   const riding = { status: { hr: 'connected', power: 'connected' }, live: { hr: 150, watts: 200, rpm: 90 }, turned: true };
-  assert.deepEqual(gearStates({ ...riding, mic: 'on' }), { mic: 'on', hr: 'on', power: 'on', cadence: 'on', speed: 'off' });
+  assert.deepEqual(gearStates({ ...riding, mic: 'on' }), { mic: 'on', voice: 'on', hr: 'on', power: 'on', cadence: 'on', speed: 'off' });
   const quiet = gearStates({ ...riding, lost: ['power'], live: { hr: 150, watts: 200, rpm: null } });
   assert.deepEqual([quiet.power, quiet.cadence, quiet.hr], ['lost', 'lost', 'on'], 'linked but silent is lost, and the pedals take the cadence with them');
   assert.equal(gearStates({ ...riding, live: { hr: 150, watts: 0, rpm: null } }).cadence, 'on', 'still legs are not a lost sensor');
   assert.deepEqual(['connected', 'retrying', 'dropped', 'off', undefined].map(gearState), ['on', 'lost', 'lost', 'off', 'off']);
+  assert.deepEqual([gearStates({ ...riding, mic: 'on', voice: 'off' })].map((g) => [g.mic, g.voice]), [['on', 'off']], 'hushed, he still listens: two states, two icons');
+  assert.match(gearRow({ mic: 'on', voice: 'off' }), /<button[^>]*data-gear="voice" data-state="off" aria-pressed="true" aria-label="Hushed\. Hear the coach again"/);
   const row = gearRow({ hr: 'lost', power: 'on' });
   assert.match(row, /data-gear="hr" data-state="lost" role="img" aria-label="Heart rate strap: lost, no signal"/);
   assert.match(row, /data-gear="speed"[^>]* hidden/, 'a sensor never paired takes no room');

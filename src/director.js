@@ -43,6 +43,8 @@ export class Director {
   constructor({ speak, chime, hush = () => {}, now = () => Date.now() }) {
     this.out = { speak, chime, hush };
     this.yielding = () => false; // is the rider talking? Set by talk-ui.js; never true near max heart rate
+    this.muted = () => false; // is this line kept off the speaker? (text|null, { urgent }) Set by talk-ui.js (hush.js)
+    this.hushed = false; // the rider wants no voice (talk-ui.js setHush, hush.js)
     this.held = null; // a step or choice that came while they were: { text, kind, at }
     this.now = now;
     this.until = 0; // estimated end of the line playing
@@ -80,8 +82,13 @@ export class Director {
     if (rule.p === 3) this.held = null; // a newer step replaces one still waiting
     // a report (halfway, heart rate coming down) yields: it never starts a quiet gap that holds back a correction
     if (kind !== 'report') this.lastAt = now;
-    this.out.speak(text);
+    this.give(text, { urgent });
     return true;
+  }
+
+  /** Aloud, unless the rider has hushed the coach. Its turn and its gaps are the same either way, so nothing piles up. */
+  give(text, o) {
+    if (!this.muted(text, o)) this.out.speak(text);
   }
 
   /**
@@ -96,7 +103,7 @@ export class Director {
     this.until = now + speechMs(text);
     this.playing = KINDS.info.p;
     this.line = { text, kind: 'info' };
-    this.out.speak(text);
+    this.give(text);
     return true;
   }
 
@@ -113,6 +120,13 @@ export class Director {
     if (this.line) this.line.cut = true; // never heard to its end
     this.out.hush();
     return this.line?.text ?? null;
+  }
+
+  /** Hushed, or back again: whatever is playing or waiting ends here. */
+  drop() {
+    this.hush();
+    this.out.hush(); // the voice can run past the estimate
+    this.held = null;
   }
 
   /**
@@ -132,7 +146,7 @@ export class Director {
 
   /** A chime: good, tick, go, warn, heads. @param {string} kind */
   tone(kind) {
-    this.out.chime(kind);
+    if (!this.muted(null)) this.out.chime(kind);
     return true;
   }
 

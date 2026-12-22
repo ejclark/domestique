@@ -29,15 +29,15 @@ and the page audit (`npm run audit`) are our fast loop.
 - Respected source leads: why? [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
-- Test the shortest real case, both coaching modes live [4, 10]
+- Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 120]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 121]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
-- Teardown waits for children, never fails a pass [35]
+- Teardown waits for children, fails no pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -461,7 +461,11 @@ Everything at the foot was hidden unless marked, the group-ride sheet too. 2,186
 reader found it, with a reconnect that a tap doubled and an easing that trusted a five-week-old read. Rule: after a rule that hides by
 default, open every dialog once in a browser; before shipping a change to state or sensors, one fresh reader looks for ways to break it.
 
-## 120. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 120. A browser check failed because the bug planter was editing the same files (Dec 22, hush)
+Run side by side, the mutation tool's planted bug in `src/hush.js` was served to the rehearsal, which then heard eight lines where one was right.
+It looked like a real fault for a while. Rule: while files are being mutated, nothing else reads that checkout.
+
+## 121. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

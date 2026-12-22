@@ -514,7 +514,7 @@ let turned = false; // has a cadence been read this ride?
 function showGear() {
   if (live.rpm > 0) turned = true;
   const status = Object.fromEntries(['hr', 'power', 'speed'].map((k) => [k, $(`connect-${k}`).dataset.status]));
-  paintGear(gearStates({ status, lost: sensors.watch.lostKinds(), live, turned, mic: talk?.gear?.() ?? 'off' }));
+  paintGear(gearStates({ status, lost: sensors.watch.lostKinds(), live, turned, mic: talk?.gear?.() ?? 'off', voice: talk?.speaks?.() ?? 'on' }));
 }
 /** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
 let effortPop = null;
@@ -662,6 +662,8 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   laps.start();
   open = null;
   rideOn(demo);
+  // a practice ride is for looking, so it starts hushed; Show me promises the voice, and says how many intervals it plays
+  talk?.ready({ quiet: demo && !played, practice: demo });
   log.storage = demo ? null : localStorage;
   coach.reset();
   strap.start();
@@ -873,6 +875,11 @@ async function main() {
   });
   setupClusterTaps(setupViews(localStorage));
   paintGear = setupGear($('gears'));
+  $('gears')?.addEventListener('click', (e) => { // the megaphone beside the mic (ADR 0056)
+    if (!e.target.closest?.('[data-gear="voice"]')) return;
+    talk?.flipVoice();
+    showGear();
+  });
   effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), controls: document.querySelector('.controls'), isRiding: () => riding });
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');

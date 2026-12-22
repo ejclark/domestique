@@ -11,7 +11,7 @@
  * microphone on and working; key:
  * false shows the strip of a rider with no Claude key (the default is the owner's: a key, mic off; the key is fake); view is a
  * view id (views.js), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
- * then just rides off; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
+ * then just rides off; hush: taps the megaphone; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
  * px (what Chrome leaves on the owner's Pixel 6 with its address bar showing, ADR 0037) at DPR 2.
  *
  * Writes <out>/<id>.png and <out>/truth.json: what the sensors and the plan said at that second (watts as the 3 s
@@ -44,6 +44,7 @@ const LEGS = `(still) => { const c = window.__px.chars['px-power']; c.real ??= c
 const HEARS = `window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { this.onstart?.(); } stop() { this.onend?.(); } abort() { this.onend?.(); } }`;
 /** What the rider does once the moment is reached (a moment's `then`). */
 const THEN = {
+  hush: `document.querySelector('[data-gear="voice"]').click(); window.__px.advance(2500, 100)`,
   effort: `document.querySelector('#cluster-view [data-effort], #cluster-view, #glance').dispatchEvent(new MouseEvent('click', { bubbles: true })); window.__px.advance(1500, 100)`,
   pause: `(${LEGS})(true); document.getElementById('pause').click(); window.__px.advance(45000, 500)`,
   back: `(async () => { const legs = ${LEGS}; legs(true); document.getElementById('pause').click(); await window.__px.advance(45000, 500); legs(false); await window.__px.advance(14000, 100); })()`,
