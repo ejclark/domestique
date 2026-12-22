@@ -65,11 +65,15 @@ export class TalkLog {
     this.open = this.next = null;
   }
 
-  /** Take a ride's own sessions out (it is being discarded): begun between its first second and its last. @returns {object[]} for give() */
+  /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.js), however many come after. @returns {object[]} */
+  of(from, to) {
+    return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to);
+  }
+
+  /** Take them out: the ride is being discarded. @returns {object[]} for give() */
   take(from, to) {
-    const its = (s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to;
-    const out = this.sessions.filter(its);
-    if (out.length) this.#keep(this.sessions.filter((s) => !its(s)));
+    const out = this.of(from, to);
+    if (out.length) this.#keep(this.sessions.filter((s) => !out.includes(s)));
     return out;
   }
 

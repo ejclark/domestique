@@ -75,7 +75,7 @@ import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
-import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf } from './ride-keep.js';
+import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf, withTalk } from './ride-keep.js';
 import { setupFinish } from './finish.js';
 import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
@@ -356,11 +356,12 @@ const moveRide = (does) => async (id) => {
 };
 let pastList;
 
-/** The ride the summary shows, when it is one of the rider's own: the file to export, and Discard at the foot of it. */
+/** The ride the summary shows, when it is one of the rider's own: the file to export, a past one's part of the coach's report, and Discard at the foot of it. */
 let summaryOf = null;
 function exportOf(ride) {
   showExport(ride);
   summaryOf = ride?.id ?? null;
+  talk?.report.show(ride?.talk ?? null);
   $('sum-discard').hidden = !summaryOf;
 }
 function discardShown() {
@@ -382,7 +383,8 @@ async function openPast(id) {
     tidySummaryTiles();
   }
   $('sum-note').textContent = '';
-  exportOf({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
+  const its = r.talk?.length ? r.talk : talk?.report.of(...spanOf(r, id)) ?? []; // a ride kept before rides had their own: it may still be in the last few
+  exportOf({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null, talk: its });
   showShare({ sum: r.sum, samples: r.samples ?? [], ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(id) });
   $('summary').hidden = false;
   goPage('ride');
@@ -680,7 +682,7 @@ async function keepRide() {
   countRide(localStorage, ride.sum, todayIso());
   try {
     if (!pastRides) throw new Error('this browser keeps no rides');
-    await pastRides.save(ride);
+    await pastRides.save(withTalk(ride, talk?.report));
     RideLog.filed(localStorage, RideLog.KEY, new Date(ride.startedAt).toISOString());
     if (!riding) finish.say('saved', ride.sum.moving);
     navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear rides to make room; it decides by itself
@@ -751,7 +753,7 @@ async function pickUp() {
   }
   if (!pastRides) return;
   pastRides.purge(Date.now()).catch((err) => note('history-error', { error: String(err) }));
-  const filed = await fileLeftovers({ storage: localStorage, history: pastRides, rider: riderNow(), note });
+  const filed = await fileLeftovers({ storage: localStorage, history: pastRides, rider: riderNow(), note, report: talk?.report });
   if (filed.length) await renderHistory();
 }
 

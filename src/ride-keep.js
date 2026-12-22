@@ -57,6 +57,13 @@ export function uncountRide(storage, sum, kept, gone = []) {
 export const spanOf = (ride, from) => [from, ride?.samples?.at(-1)?.t ?? from];
 
 /**
+ * The ride with its part of the coach's report, as Past rides keeps it: the report itself holds only the last few rides,
+ * and a rider who says "that didn't work" may be asked for an older one. Up to 75 KB beside some 700 KB of readings.
+ * @param {{startedAt: number, samples: object[], extra: object}} ride @param {{of: (from: number, to: number) => object[]}} [report]
+ */
+export const withTalk = (ride, report) => ({ ...ride, extra: { ...ride.extra, talk: report?.of(...spanOf(ride, ride.startedAt)) ?? [] } });
+
+/**
  * Discard a ride in Past rides, with what it set and its part of the coach's report (Eric, Dec 22: one delete, not two).
  * @param {{history: import('./history.js').History, storage: Storage, id: number, now: number, report?: {take: (from: number, to: number) => object[]}}} o
  */
@@ -72,18 +79,18 @@ export async function discardPast({ history, storage, id, now, report }) {
 export async function putBack({ history, storage, id, report }) {
   const ride = (await history.both()).gone.find((r) => r.id === id);
   if (!ride) return;
-  const { talk = [] } = await history.get(id);
   await history.discard(id, null);
+  const { talk = [] } = await history.get(id);
   report?.give(talk);
   countRide(storage, ride.sum, new Date(id).toISOString().slice(0, 10));
 }
 
 /**
  * File every kept log that isn't in Past rides yet. One whose save fails stays where it is, for the next time.
- * @param {{storage: Storage, history: import('./history.js').History, rider: object, note?: Function}} o
+ * @param {{storage: Storage, history: import('./history.js').History, rider: object, note?: Function, report?: object}} o report: talk-log.js, for withTalk
  * @returns {Promise<{id: number, sum: object}[]>} the ones filed now
  */
-export async function fileLeftovers({ storage, history, rider, note = () => {} }) {
+export async function fileLeftovers({ storage, history, rider, note = () => {}, report }) {
   const out = [];
   for (const { key, data } of RideLog.leftovers(storage)) {
     try {
@@ -93,7 +100,7 @@ export async function fileLeftovers({ storage, history, rider, note = () => {} }
       if (shouldKeep({ demo: false, movingMs }) && !oldTest) {
         const had = await history.get(ride.startedAt);
         if ((had?.samples?.length ?? 0) < data.samples.length) {
-          await history.save(ride);
+          await history.save(withTalk(ride, report));
           const back = await history.get(ride.startedAt);
           if (back?.samples?.length !== data.samples.length) throw new Error('it did not read back whole');
           out.push({ id: ride.startedAt, sum: ride.sum });
