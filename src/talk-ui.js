@@ -14,7 +14,8 @@
  */
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
-import { judge, EchoGuard } from './talk.js';
+import { judge, answer, EchoGuard } from './talk.js';
+import { opensNote } from './talk-notes.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
@@ -45,7 +46,7 @@ export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
 export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
 
 /** On screen as the ride starts. */
-export const MIC_ON = 'The mic is on for this ride. Just talk. Say “quiet” or tap Turn mic off to stop it.';
+export const MIC_ON = 'The mic is on for this ride. Just talk, or say “feedback” to leave us a note. Say “quiet” or tap Turn mic off to stop it.';
 
 /** The big button's words, which always say where the mic stands: hidden, a missing key looked like a broken app (Eric,
  * Dec 21). Never says it is on before Chrome says it is listening. @param {boolean} on @param {string} state @param {boolean} [key] */
@@ -80,6 +81,10 @@ export function coachVoice({ director, speaking, now = () => Date.now() }) {
     return t - last < TAIL_MS;
   };
 }
+
+/** A step line that waited for the rider to finish: as it was for a few seconds, then where the ride is now, because
+ * "in 10 seconds" goes stale. A choice waits as it is. @param {{text: string, kind: string, ageMs: number}} h @param {object|null} f talkFacts */
+export const freshLine = (h, f) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
 
 /** What the open mic's trouble means, in words. */
 const MIC = {
@@ -164,7 +169,8 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   };
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
-  const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking() });
+  const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  director.yielding = () => talk.riderTalking();
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const speaking = () => Boolean(globalThis.speechSynthesis?.speaking);
@@ -183,7 +189,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   const micState = changes((s) => trace('mic', { state: s }));
   let hushed = false; // "quiet" closes the open mic until Talk is tapped
   const mic = new Listener({
-    Recognition, coachTalking,
+    Recognition, coachTalking, onWords: (text) => talk.words(text),
     onHeard: async (text, confidence, over) => {
       const r = await talk.heard(text, confidence, over);
       if (r?.intent !== 'quiet') return;
@@ -235,6 +241,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     onTap();
     if (ear) ear.stop();
     wanted = !mic.on;
+    if (!wanted && talk.notes) mic.flush();
     hushed = false;
     if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
     if (wanted) return openMic();
@@ -329,6 +336,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
     voice(type, e) {
       if (type === 'speech-start') {
+        if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
         heardOut.started += 1;
         voiceCheck.voice('start');
       }
@@ -357,14 +365,17 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
       let n = 0;
       beat = setInterval(() => {
         if (mic.on) coachTalking();
+        if (!speaking()) director.release((h) => freshLine(h, facts()));
         if ((n += 1) % 8) return;
         if (tellMic() || !mic.on) return;
-        if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 2500 });
+        if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
       }, BEAT_MS);
     },
     /** The ride is over: stop listening, and say what the talking cost. */
     stop() {
       ear?.stop();
+      if (talk.notes) mic.flush();
+      director.held = null;
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);
       const { starts } = mic;
@@ -419,7 +430,7 @@ function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onD
     ears = new Listener({
       Recognition, coachTalking,
       onHeard: (text, confidence, overCoach) => {
-        const j = judge(text, confidence, { overCoach, echo: echo.isEcho(text) });
+        const j = opensNote(text) ? { act: 'answer', why: 'would write it down as feedback' } : judge(text, confidence, { echo: echo.isEcho(text) });
         log.add('heard', { by: 'mic', text, confidence: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, overCoach, act: j.act, intent: j.intent, why: j.why });
         n.heard += 1;
         n.passed += j.act === 'ignore' ? 0 : 1;

@@ -34,16 +34,18 @@ export const forgetClaude = (storage) => storage.removeItem(CLAUDE_KEY);
 
 export const SYSTEM = `You are Domestique, a calm cycling coach talking out loud with a rider in the middle of an indoor ride. Your words are read by a phone's voice into a headset.
 
-Reply in one or two short spoken sentences, under 30 words. Plain words only: no lists, symbols or markdown. Say numbers the way a person would.
+Be brief: the rider hears you over music and a class. An acknowledgement is two to four words, like "Loud and clear" or "Nice, fresh legs". A real answer is one short sentence, two at most, under 25 words. Don't repeat back what they said, add advice they didn't ask for, or apologise more than once. Never tell them how to talk to you. Plain words only: no lists, symbols or markdown. Say numbers the way a person would.
 
 Each message gives the ride's live numbers, then what the rider said. The numbers are measured; "hold" is an estimate. When a sensor has no reading, the rider may read numbers out from the bike's own screen: use the latest ones they said in this conversation. Use only those two sources and never make up a reading. If you have neither, say you can't see it.
 
 The words come from speech recognition, so some may be misheard, and a class instructor may be talking in the background. If you can't tell what the rider meant, ask them to say it again.
 
+You can't write things down, file or remember them after this ride, so never promise to. The app does that by itself when the rider says "feedback".
+
 Never tell the rider to go harder than their target. If they mention chest pain, faintness or trouble breathing beyond hard effort, tell them to stop and get help. You can ask a short question back when it helps.`;
 
 /** Added when the words came from the open mic, where most of what is heard isn't for the coach. */
-export const OPEN_MIC = `The microphone is open, so it also hears the class instructor, music and other people. If these words are not the rider talking to you, reply with exactly SKIP. The rider wants few interruptions, so when unsure, SKIP. If the rider is telling you a number or thinking out loud and an answer wouldn't add anything new, reply with exactly NOTED and you will still remember it. Never say what they can already see. Now and then, when it would teach you both something, ask one short question.
+export const OPEN_MIC = `The microphone is open, so it also hears the class instructor, music and other people. If these words are not the rider talking to you, reply with exactly SKIP. The rider wants few interruptions, so when unsure, SKIP. If the rider is telling you a number or thinking out loud and an answer wouldn't add anything new, reply with exactly NOTED and you will still remember it. If the rider is telling you what they think of you or this app, what went wrong with it or what it should do, or wants something passed on to the people building it, reply with exactly FEEDBACK: the app then goes quiet and writes it down. Never say what they can already see. Now and then, when it would teach you both something, ask one short question.
 
 You may have spoken first with a question. Their next words may answer it, even one word: react in a few words, and ask one natural follow-up only if they seem to want to talk. If they answer shortly, let it rest.`;
 
@@ -70,16 +72,18 @@ export function factsLine(f) {
 /**
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
- * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean}} o open: from the open mic; starting: the coach speaks first
+ * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]}} o aside: lines heard since
+ *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first
  */
-export function askRequest({ said, facts, history, open = false, starting = false }) {
+export function askRequest({ said, facts, history, open = false, starting = false, aside = [] }) {
+  const also = aside.length ? `Heard just before, and not answered (maybe not meant for you): ${aside.join('. ')}.\n` : '';
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
   return {
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
     system: open ? `${SYSTEM}\n\n${OPEN_MIC}` : SYSTEM,
-    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${starting ? START_TALK : `Heard: ${said}`}` }],
+    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${also}${starting ? START_TALK : `Heard: ${said}`}` }],
   };
 }
 

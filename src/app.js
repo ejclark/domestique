@@ -76,7 +76,7 @@ const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
   report: (type, detail) => {
     note(type, detail);
-    talk?.voice?.(type);
+    talk?.voice?.(type, detail);
   },
   onHealth: (h) => health.set('voice', h),
   onError: (e) => {
@@ -85,7 +85,7 @@ const speaker = createSpeaker({
     if (e.last && riding) { chime('warn'); buzz('alert'); } // the words won't come: say so another way
   },
 });
-const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
+const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime, hush: () => speaker.hush() });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 const strap = new StrapCheck(); // a strap reading too low to believe counts as lost
 let strapBpm = null; // what the strap last sent, believed or not

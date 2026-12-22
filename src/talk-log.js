@@ -11,9 +11,14 @@
 import { redact } from './shape.js';
 
 export const LOG_KEY = 'ride-coach:talk-log';
-/** Sessions kept on the phone, and lines in each: a class that keeps getting through can't fill the storage. */
+/** Sessions kept on the phone (one with feedback in it outlasts newer ones without, up to MOST_SESSIONS), and lines in each: a class that keeps getting through can't fill the storage. */
 export const KEEP_SESSIONS = 3;
+const MOST_SESSIONS = 8;
 export const KEEP_LINES = 400;
+
+const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback');
+/** The newest few, and older ones that still hold feedback. @param {object[]} all */
+const keepers = (all) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
 export class TalkLog {
   /** @param {{storage: Storage, now?: () => number}} o */
@@ -40,13 +45,13 @@ export class TalkLog {
     if (this.next) {
       this.open = { ...this.next, dropped: 0, lines: [] };
       this.next = null;
-      this.sessions = [...this.sessions, this.open].slice(-KEEP_SESSIONS);
+      this.sessions = keepers([...this.sessions, this.open]);
     }
     if (!this.open) return;
     const some = Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''));
     this.open.lines.push([this.now() - this.open.at, type, some]);
     if (this.open.lines.length > KEEP_LINES) {
-      this.open.lines.shift();
+      this.open.lines.splice(Math.max(0, this.open.lines.findIndex(([, t]) => t !== 'feedback')), 1); // feedback is never the one to go
       this.open.dropped += 1;
     }
     this.save();
@@ -81,6 +86,7 @@ export function tally(s) {
     ignored: heard.filter(([, , d]) => d.act === 'ignore').length,
     asked: s.lines.filter(([, type]) => type === 'ask').length,
     spoken: s.lines.filter(([, type]) => type === 'spoke' || type === 'opened').length,
+    notes: s.lines.filter(([, type]) => type === 'feedback').length,
     errors: s.lines.filter(([, type, d]) => (type === 'reply' || type === 'button') && d.error).length,
   };
 }
@@ -91,6 +97,7 @@ export function tally(s) {
  *   key: the saved key, only so that it can be taken out if it ever got in
  */
 export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null }) {
+  const notes = sessions.reduce((n, s) => n + tally(s).notes, 0);
   const head = [
     'domestique-talk-report v1',
     `build: ${build}`,
@@ -99,6 +106,7 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
     `speech recognition: ${speechIn ? 'yes' : 'no'}`,
     `open mic: ${openMic ? 'on' : 'off'}`,
     `key saved: ${key ? 'yes' : 'no'}`,
+    ...(notes ? [`feedback: ${notes} (the lines of type feedback)`] : []),
     'lines: seconds since the session began, type, details',
   ];
   const body = sessions.flatMap((s, i) => {

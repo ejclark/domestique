@@ -8,6 +8,7 @@
  *     info          (1)  status and band lines, need 40 s of quiet
  *   A lower line never cuts off a higher one still playing; it's dropped.
  * - The same line twice within 30 s is dropped.
+ * - While the rider is talking nothing plays: a step waits for them to finish, the rest is dropped.
  * - Small good news ("back in your band") is a chime, not words.
  *
  * Speech length is estimated from word count, so the director can tell
@@ -36,10 +37,13 @@ export function speechMs(text) {
 
 export class Director {
   /**
-   * @param {{speak: (text: string) => void, chime: (kind: string) => void, now?: () => number}} out
+   * @param {{speak: (text: string) => void, chime: (kind: string) => void, hush?: () => void, now?: () => number}} out
+   *   hush: stop the line playing
    */
-  constructor({ speak, chime, now = () => Date.now() }) {
-    this.out = { speak, chime };
+  constructor({ speak, chime, hush = () => {}, now = () => Date.now() }) {
+    this.out = { speak, chime, hush };
+    this.yielding = () => false; // is the rider talking? Set by talk-ui.js; never true near max heart rate
+    this.held = null; // a step or choice that came while they were: { text, kind, at }
     this.now = now;
     this.until = 0; // estimated end of the line playing
     this.playing = 0; // its priority
@@ -50,14 +54,19 @@ export class Director {
   /**
    * Speak a line if it earns the airtime.
    * @param {string} text
-   * @param {keyof KINDS} [kind]
-   * @returns {boolean} whether it was spoken (or chimed)
+   * @param {keyof KINDS} [kind] @param {{urgent?: boolean}} [o] urgent: now, even over the rider
+   * @returns {boolean} whether it was spoken (or chimed), or a step is kept until the rider has finished
    */
-  say(text, kind = 'info') {
+  say(text, kind = 'info', { urgent = false } = {}) {
     if (!text) return false;
     const now = this.now();
     for (const [re, tone] of AS_CHIME) if (re.test(text.trim())) return this.tone(tone);
     const rule = KINDS[kind] ?? KINDS.info;
+    if (!urgent && this.yielding()) {
+      if (rule.p < 3) return false; // a correction is worked out again a moment later
+      this.held = { text, kind, at: now };
+      return true;
+    }
     const busy = now < this.until;
     if (busy && rule.p <= this.playing && rule.p < 3) return false;
     if (!busy && now - this.lastAt < rule.quiet) return false;
@@ -66,6 +75,8 @@ export class Director {
     if (this.recent.size > 40) this.recent.delete(this.recent.keys().next().value);
     this.until = now + speechMs(text);
     this.playing = rule.p;
+    this.line = { text, kind };
+    if (rule.p === 3) this.held = null; // a newer step replaces one still waiting
     // a report (halfway, heart rate coming down) yields: it never starts a quiet gap that holds back a correction
     if (kind !== 'report') this.lastAt = now;
     this.out.speak(text);
@@ -83,8 +94,38 @@ export class Director {
     if (!text || now < this.until) return false;
     this.until = now + speechMs(text);
     this.playing = KINDS.info.p;
+    this.line = { text, kind: 'info' };
     this.out.speak(text);
     return true;
+  }
+
+  /**
+   * The rider started talking: stop at once. A step or choice cut short is kept for when they finish.
+   * @param {boolean} [playing] is a line really playing? By estimate when not told
+   * @returns {string|null} the line that was cut, if one was playing
+   */
+  hush(playing = this.now() < this.until) {
+    if (!playing) return null;
+    const now = this.now();
+    if (this.playing === 3) this.held ??= { ...this.line, at: now };
+    this.until = now;
+    this.out.hush();
+    return this.line?.text ?? null;
+  }
+
+  /**
+   * Say the line that waited, once the rider has finished. Called every moment or so.
+   * @param {(held: {text: string, kind: string, ageMs: number}) => string|null} [fresh] the line as it should be said by now
+   */
+  release(fresh = (h) => h.text) {
+    const now = this.now();
+    if (!this.held || this.yielding() || now < this.until) return;
+    const h = this.held;
+    this.held = null;
+    const text = fresh({ ...h, ageMs: now - h.at });
+    if (!text) return;
+    this.recent.delete(text);
+    this.say(text, h.kind);
   }
 
   /** A chime: good, tick, go, warn, heads. @param {string} kind */

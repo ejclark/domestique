@@ -129,6 +129,7 @@ export function createSpeaker({
   let waiting = []; // { text, p, at }
   let stall = null;
   let health = null;
+  let cutAt = -Infinity;
   const setHealth = (h, detail) => {
     if (h === health) return;
     health = h;
@@ -225,6 +226,14 @@ export function createSpeaker({
         current = null;
         synth.cancel();
       }
+      if (!current && now() - cutAt < AFTER_CANCEL_MS) {
+        current = { text, p, u: null, started: false, at: now() };
+        const slot = current;
+        setTimer(() => {
+          if (current === slot) start(text, p, slot.at);
+        }, AFTER_CANCEL_MS);
+        return;
+      }
       if (!current) return start(text, p);
       if (p > current.p) {
         // a higher line cuts in: the lower one gives way, and so do lines waiting behind it (never above it)
@@ -246,6 +255,19 @@ export function createSpeaker({
         report('speech-skipped', { text });
         gone({ p, at: now() }, 'skipped');
       }
+    },
+
+    /** The rider is talking: stop now, and drop what was waiting. */
+    hush() {
+      if (!current) return;
+      for (const w of [current, ...waiting]) gone(w, 'cleared');
+      report('speech-cut', { text: current.text });
+      waiting = [];
+      current = null;
+      if (stall) clearTimer(stall);
+      stall = null;
+      cutAt = now();
+      synth.cancel();
     },
 
     /**

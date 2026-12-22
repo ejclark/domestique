@@ -292,7 +292,7 @@ test('Test the connection says plainly that it worked, or what to do', async () 
 });
 
 test('the coach is told to stay short, use only the numbers given, and send a rider in trouble for help', () => {
-  assert.match(SYSTEM, /under 30 words/); assert.match(SYSTEM, /never make up a reading/); assert.match(SYSTEM, /chest pain/);
+  assert.match(SYSTEM, /under 25 words/); assert.match(SYSTEM, /never make up a reading/); assert.match(SYSTEM, /chest pain/);
 });
 
 test('markdown and dashes are cleaned so the voice reads plain words', () => {

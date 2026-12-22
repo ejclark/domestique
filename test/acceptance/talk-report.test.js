@@ -150,5 +150,5 @@ test('the counts are right, and empty details are left out of a line', () => {
   log.add('heard', { text: 'b', act: 'claude' }); log.add('ask', {}); log.add('reply', { error: 'slow' }); log.add('button', { error: 'no-speech' });
   log.add('reply', { text: 'fine' }); log.add('spoke', { text: 'fine' }); log.add('mic', { state: 'x', error: 'not counted' });
   assert.deepEqual(log.sessions[0].lines[0][2], { text: 'a', act: 'ignore', n: 0 });
-  assert.deepEqual(tally(log.sessions[0]), { heard: 2, ignored: 1, asked: 1, spoken: 1, errors: 2 });
+  assert.deepEqual(tally(log.sessions[0]), { heard: 2, ignored: 1, asked: 1, spoken: 1, notes: 0, errors: 2 });
 });

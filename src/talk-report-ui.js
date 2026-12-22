@@ -70,6 +70,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
     wipe.textContent = 'Delete it';
     read.open = false;
     const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
-    about.textContent = `${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
+    const notes = log.sessions.reduce((n, s) => n + tally(s).notes, 0);
+    about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
   };
 }

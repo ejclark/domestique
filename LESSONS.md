@@ -26,7 +26,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; keeping a setting needs evidence at or above it [3, 26, 46]
 - A default says it's a guess and how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- When a respected source leads, ask why before judging [68]
+- A respected source leads: ask why first [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both coaching modes live [4, 10]
@@ -45,7 +45,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
 - Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns within 30 s, shorter, then backs off [47, 53]
+- The rider's words win: keep them, stop for them [101]
+- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s, shorter, then backs off [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
@@ -57,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Fan-out scratch: /tmp/<variant>/; check picture timestamps [48]
 ### Riders and evals
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
-- Score whole transcripts per mode (--suite arc), not only moments [32, 80]
+- Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
 - A rider prompt draws only what the page draws: check its text render against the deploy shot of that state [88]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
@@ -65,12 +66,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against the sketch file [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders (counted marks prove drawn, not visible); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders (counted marks may not show); pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
 - Fit-test new strings, card types and the largest type size in their slot; limbs reach their marks; angles blend the short way, every frame checked [49, 64, 69, 70]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
-- Script a deterministic step an agent does twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
+- Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
 - **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -340,3 +341,10 @@ Eric's strap said about 60 with his watch at 85. The app took anything above
 zero as real, so the coach would push a rider whose heart rate it could not
 see, and the near-max warning could never fire.
 Rule: check a sensor against the others before coaching by it.
+
+## 101. The filter was tested on what to drop, never on what it lost (Dec 21, first real ride)
+Any overlap with the coach's voice dropped the whole line, and remarks that
+didn't sound like ride talk went too: 18 of 34 lines. The coach then asked Eric
+to repeat himself and promised to keep notes nothing kept. He quit at 6 minutes.
+Rule: test a filter on the words it must keep, with a replay of a whole
+conversation; a dropped line stays visible to whoever answers next.

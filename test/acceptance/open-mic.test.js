@@ -108,16 +108,16 @@ test('noise, the coach and the class are dropped on the phone, each with the rea
   const act = (t, c, o) => judge(t, c, o).act;
   for (const [t, c] of [['', 0.9], ['uh', 0.9], ['ha ha ha', 0.9], ['the the the', 0.9], ['what is my power', 0.2]]) assert.equal(act(t, c), 'ignore', t);
   assert.equal(isDialogue('what is my power', 0), true, 'no confidence given is not held against a line');
-  assert.equal(act("what's my power", 0.9, { overCoach: true }), 'ignore');
+  assert.equal(act("what's my power", 0.9, { echo: true }), 'ignore');
   for (const t of ['come on riders all the way to the top', 'add some power to that flywheel', 'take it to zone four', 'you have thirty seconds left', 'cadence eighty to ninety', 'in three two one']) assert.equal(act(t, 0.9), 'ignore', t);
-  assert.match(judge('uh', 0.9).why, /noise/); assert.match(judge("what's my power", 0.9, { overCoach: true }).why, /coach was talking/);
+  assert.match(judge('uh', 0.9).why, /noise/); assert.match(judge("what's my power", 0.9, { echo: true }).why, /own voice/);
 });
 
 test('the rider gets through with no trigger word: numbers free, the rest to Claude', () => {
   assert.deepEqual([judge("what's my power", 0.9).act, judge('how long can I hold this', 0.9).act], ['answer', 'answer']);
   assert.equal(judge('my legs feel heavy today', 0.9).act, 'claude');
   assert.equal(judge('yeah pretty good thanks', 0.9, { sinceCoachMs: 5000 }).act, 'claude', 'a reply just after the coach spoke');
-  assert.equal(judge('I feel dizzy', 0.9, { overCoach: true }).act, 'answer', 'feeling unwell is heard whoever is talking');
+  assert.equal(judge('I feel dizzy', 0.9, { echo: true }).act, 'answer', 'feeling unwell is heard whoever is talking');
 });
 
 test('after a run of lines that were not for the coach, only questions and its name get through', () => {

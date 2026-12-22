@@ -58,6 +58,17 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **A ride whose mic is off or deaf says so aloud** (Eric, three rides on Dec 21 with nobody listening): off or a practice ride
   at 6 s, trouble after 10 s, and not one word a minute after the mic opened, because Android gives a page silence while a
   call has the microphone (`src/mic-watch.js`). Turn mic off lasts for that ride; only Settings keeps it off.
+- **The rider comes first** (Eric's first real ride, Dec 21: 18 of 34 lines dropped, and he stopped at six minutes):
+  - Talking over the coach never costs the rider a line. Only words that match what the coach is saying, in order, are its
+    own voice; every line it speaks, cues too, is known to `EchoGuard`. At the rider's first three words, or "wait", it stops
+    (`Talk.words`). A class can stop it too, so after two wrong stops it finishes its lines until spoken to again.
+  - Cues wait while the rider talks (`Director.yielding`), a step for its turn, said as things stand by then. Near max heart
+    rate nothing waits and nothing stops the coach. Talk with no pause for 20 s is a class, and cues go ahead.
+  - **Feedback mode** (`src/talk-notes.js`): "feedback", or Claude hearing some, and the coach writes down every word with the
+    ride's numbers, no judging and no call, until 6 s of quiet; then "Got it". Notes sit in the report as `feedback` lines
+    and outlast later rides. They reach us only when the rider sends the report.
+  - Lines nobody answered go along with the next question, so the coach knows what was said. That sends Claude more of
+    what the microphone hears, a class included: at most six lines from the last two minutes.
 - **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 

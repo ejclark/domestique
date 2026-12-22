@@ -51,7 +51,7 @@ export function understand(text) {
   if (!t) return null;
   if (/\b(my chest (hurts|is tight|feels tight)|i (have|got|am having|feel) (some )?chest pain|(i|im) (feel |feeling |getting |am )*(dizzy|faint|lightheaded|light headed)|i (think i )?(might|may|am going to|m going to) (faint|pass out)|im going to (faint|pass out)|i cant breathe)\b/.test(n)) return 'unwell';
   if (/^(be )?(quiet|silent)$|^(hush|mute|shush|shut up)$|^stop (talking|listening)$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
-  if (/^((hello|hi|hey|ok|okay|coach|domestique) )*((can|do) you (still )?hear me|are you (still )?(there|listening|hearing me)|i (still )?cant hear (you|anything))$/.test(n)) return 'hello';
+  if (/^((hello|hi|hey|ok|okay|coach|domestique) )*((can|do) you (still )?hear me|are you (still )?(there|listening|hearing me)|(you )?still there|i (still )?cant hear (you|anything))$/.test(n)) return 'hello';
   if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return /\d/.test(t) ? null : 'hold'; // "hold 180 watts" isn't about the power right now
   if (/^how (much|long|many)\b.*\b(left|remaining|to go)\b|^how much longer\b|^(when|whens)\b.*\b(over|done|end|finish)\b|^whats the time left\b/.test(t)) return 'left';
   if (/^(whats|what is|what comes|whats coming|what do i do) (up )?next$|^whats the next (interval|step|one|part)$/.test(t)) return 'next';
@@ -71,10 +71,10 @@ export function understand(text) {
  * doesn't run up calls. Questions, first person about the ride or the body, or an answer just after the coach spoke;
  * after a run of lines that weren't for the coach (skips), only opening questions and the word "coach". A first-person
  * remark about something else is dropped: Eric's own first check (Dec 21) let through "but I can see that you're
- * capturing my text".
- * @param {string} text @param {{sinceCoachMs?: number, skips?: number}} [o]
+ * capturing my text". Talking with the coach already (engaged): any few words, for a while.
+ * @param {string} text @param {{sinceCoachMs?: number, skips?: number, engaged?: boolean}} [o]
  */
-export function forCoach(text, { sinceCoachMs = Infinity, skips = 0 } = {}) {
+export function forCoach(text, { sinceCoachMs = Infinity, skips = 0, engaged = false } = {}) {
   const n = normal(text);
   const words = n.split(' ').length;
   if (words > 40) return false;
@@ -84,7 +84,8 @@ export function forCoach(text, { sinceCoachMs = Infinity, skips = 0 } = {}) {
   if (words >= 3 && /\b(i|im|ive|ill|id|my|me)\b/.test(n) && (ASKS_INSIDE.test(n) || ABOUT_RIDE.test(n))) return true;
   // one number read off a bike's screen ("180 watts", "heart rate is 152"); a range is an instructor's callout
   if (words <= 7 && (n.match(/\d+/g) ?? []).length === 1 && /\b(watts?|power|output|heart ?rate|bpm|beats|cadence|rpm|resistance|ftp|minutes?|miles?)\b/.test(n)) return true;
-  return words >= 2 && sinceCoachMs < 15000;
+  if (engaged && words >= 4 && /\b(i|im|ive|ill|id|my|me)\b/.test(n)) return true; // mid-conversation, "I" is the rider until Claude says otherwise
+  return (words >= 2 && sinceCoachMs < 15000) || (engaged && words >= 3 && sinceCoachMs < 45000);
 }
 
 /** A question later in the line: "I slept badly so should I ease off". */
@@ -99,18 +100,33 @@ export const TIRED = 3;
  * Open mic: what to do with a line the microphone picked up. One judgment, used on the ride and by the listening
  * check in Settings, so the check shows exactly what the ride would do. No trigger word.
  * @param {string} text @param {number} [confidence]
- * @param {{overCoach?: boolean, echo?: boolean, sinceCoachMs?: number, skips?: number}} [o]
+ * @param {{echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean}} [o] echo: these are the coach's own
+ *   words coming back. Talking at the same time as the coach is no reason to drop a line: that lost 11 of the 34 lines on
+ *   Eric's first ride (Dec 21)
  * @returns {{act: 'answer'|'claude'|'ignore', intent?: string, why: string}} why: plain words for the check
  */
-export function judge(text, confidence, { overCoach = false, echo = false, sinceCoachMs, skips } = {}) {
+export function judge(text, confidence, { echo = false, sinceCoachMs, skips, engaged } = {}) {
   if (!isDialogue(text, confidence)) return { act: 'ignore', why: 'ignored: noise or unclear' };
   const intent = understand(text);
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
-  if (overCoach || echo) return { act: 'ignore', why: "ignored: the coach was talking" };
+  if (echo) return { act: 'ignore', why: "ignored: the coach's own voice" };
   if (intent) return { act: 'answer', intent, why: 'would answer from your ride, free' };
-  if (forCoach(text, { sinceCoachMs, skips })) return { act: 'claude', why: 'would go to Claude, which answers only if it sounds meant for the coach' };
+  if (forCoach(text, { sinceCoachMs, skips, engaged })) return { act: 'claude', why: 'would go to Claude, which answers only if it sounds meant for the coach' };
   return { act: 'ignore', why: "ignored: didn't sound meant for the coach" };
 }
+
+/** Words of `a` found in `b` in the same order (longest common subsequence). @param {string[]} a @param {string[]} b */
+function inOrder(a, b) {
+  let row = new Array(b.length + 1).fill(0);
+  for (const w of a) {
+    const next = [0];
+    for (let j = 0; j < b.length; j++) next.push(w === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j]));
+    row = next;
+  }
+  return row[b.length];
+}
+/** This much of a line heard over the coach being the coach's words makes it the coach's voice. */
+const OWN_SHARE = 0.6;
 
 /** Remembers what the coach just said, so its own voice in the microphone isn't taken for the rider. */
 export class EchoGuard {
@@ -121,20 +137,27 @@ export class EchoGuard {
     this.lines = [];
   }
 
-  /** @param {string} text a line the coach is saying */
-  said(text) {
+  /** @param {string} text a line the coach is saying @param {{cue?: boolean}} [o] cue: coaching, not conversation */
+  said(text, { cue = false } = {}) {
     const t = this.now();
     this.lines = this.lines.filter((l) => t - l.at < this.keepMs);
-    this.lines.push({ at: t, text: normal(text), words: new Set(normal(text).split(' ')) });
+    this.lines.push({ at: t, cue, text: normal(text), list: normal(text).split(' ') });
+  }
+
+  /** How much of this is the coach's own words, in the coach's order: 0 to 1. @param {string} text */
+  share(text) {
+    const t = this.now();
+    const words = normal(text).split(' ').filter(Boolean);
+    if (!words.length) return 0;
+    return Math.max(0, ...this.lines.filter((l) => t - l.at < this.keepMs).map((l) => inOrder(words, l.list) / words.length));
   }
 
   /** Mostly the coach's own words? Short lines are let through: "power" is a question. @param {string} text */
-  isEcho(text) {
-    const t = this.now();
-    const words = normal(text).split(' ').filter(Boolean);
-    if (words.length < 3) return false;
-    return this.lines.some((l) => t - l.at < this.keepMs && words.filter((w) => l.words.has(w)).length / words.length >= 0.75);
-  }
+  isEcho(text) { return normal(text).split(' ').length >= 3 && this.share(text) >= 0.75; }
+
+  /** The same while the coach is speaking: the microphone garbles its voice, so less has to match, and a word or two
+   * counts. @param {string} text */
+  isOwn(text) { return this.share(text) >= OWN_SHARE; }
 
   /** Five or more words in a row out of a line the coach just said. @param {string} text */
   isCopy(text) {
@@ -143,9 +166,9 @@ export class EchoGuard {
     return n.split(' ').length >= 5 && this.lines.some((l) => t - l.at < this.keepMs && ` ${l.text} `.includes(` ${n} `));
   }
 
-  /** Milliseconds since the coach last spoke. */
+  /** Milliseconds since the coach last spoke in conversation; its cues don't invite an answer. */
   since() {
-    const l = this.lines.at(-1);
+    const l = this.lines.filter((x) => !x.cue).at(-1);
     return l ? this.now() - l.at : Infinity;
   }
 }

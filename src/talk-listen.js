@@ -26,16 +26,18 @@ const TROUBLE = { 'audio-capture': 'no-mic', network: 'offline' };
 export class Listener {
   /**
    * @param {{Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean) => void,
-   *   coachTalking?: () => boolean,
+   *   coachTalking?: () => boolean, onWords?: (text: string) => void,
    *   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,
-   *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string}} o
+   *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string}} o onWords: every scrap as it
+   *   comes in, finished or not, so the coach can stop talking at the rider's first words
    */
-  constructor({ Recognition, onHeard, onState, coachTalking = () => false, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
-    Object.assign(this, { Recognition, onHeard, onState, coachTalking, now, setTimer, clearTimer, lang });
+  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
+    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, now, setTimer, clearTimer, lang });
     this.on = false;
     this.starts = 0;
     this.wait = AGAIN_MS;
     this.held = null; // { text, confidence }: the line still settling
+    this.partial = null; // words not finished yet: a session can end without finishing them
     this.over = false; // the coach was speaking during this line
     this.last = { text: '', at: -Infinity };
     this.wordsAt = -Infinity; // the last time any words came in, finished or not
@@ -54,7 +56,7 @@ export class Listener {
     this.on = false;
     this.clearTimer(this.retry);
     this.clearTimer(this.settle);
-    this.held = null;
+    this.held = this.partial = null;
     this.over = false;
     this.rec?.abort();
     this.onState('off');
@@ -79,12 +81,22 @@ export class Listener {
       if (!mine()) return;
       this.wordsAt = this.now();
       if (this.coachTalking()) this.over = true;
+      const open = []; // still growing
+      const all = [];
       for (let i = e.resultIndex ?? 0; i < e.results.length; i++) {
         const r = e.results[i];
-        if (!r.isFinal || !r[0]?.transcript?.trim()) continue;
+        const words = r[0]?.transcript?.trim();
+        if (!words) continue;
+        all.push(words);
+        if (!r.isFinal) {
+          open.push(words);
+          continue;
+        }
         heard = true;
-        this.hold(r[0].transcript.trim(), r[0].confidence);
+        this.hold(words, r[0].confidence);
       }
+      this.partial = open.join(' ') || null;
+      if (all.length) this.onWords(all.join(' '));
     };
     rec.onerror = (e) => {
       if (!mine()) return;
@@ -96,6 +108,7 @@ export class Listener {
     rec.onend = () => {
       if (!mine()) return;
       ended = true; // some phones send the end twice
+      this.unfinished();
       const failing = trouble || (!heard && this.now() - at < SHORT_MS);
       this.wait = failing ? Math.min(MAX_WAIT_MS, this.wait * 2) : AGAIN_MS;
       if (failing && !trouble && this.wait >= DYING_MS) this.onState('no-mic'); // cut off each time with no reason given
@@ -107,6 +120,19 @@ export class Listener {
     } catch {
       rec.onend(); // already started or refused outright: treat as a failed session
     }
+  }
+
+  /** Words the phone never marked as finished are still the rider's words. */
+  unfinished() {
+    const { partial } = this;
+    this.partial = null;
+    if (partial) this.hold(partial, 0);
+  }
+
+  /** Pass on whatever is still settling, now: before the microphone closes on a note. */
+  flush() {
+    this.unfinished();
+    this.pass();
   }
 
   /** Hold a line until it stops growing, then pass it on once. */

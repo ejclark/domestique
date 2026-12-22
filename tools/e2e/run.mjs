@@ -341,6 +341,7 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === 1, 'asking for power called Claude');
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
+      await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
@@ -457,6 +458,13 @@ export const SCENARIOS = [
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'one word to be answered');
       const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
       check(/fresh or heavy/.test(sent.at(-2)) && /Heard: heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
+      // "feedback" is written down whole, with no call to Claude, and is in the report
+      const calls = await p.evaluate('claudeCalls.length');
+      await p.evaluate(`window.hear('feedback the map is hard to read at night')`);
+      await p.waitFor(`/^Taking notes/.test(${text('talk-said')})`, 'the note to start');
+      await p.waitFor(`/^Got it/.test(${text('talk-said')})`, 'the note to be kept', 15000);
+      check((await p.evaluate('claudeCalls.length')) === calls, 'a note cost a call');
+      check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
       return { asked };
     },
   },
