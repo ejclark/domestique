@@ -241,6 +241,6 @@ if ($('app')) {
   // Early, so no plate comes up empty; one that fails gives its dish the drawing back.
   for (const id in PHOTO) { const im = new Image(); im.onerror = () => { delete PHOTO[id]; }; im.src = PHOTO[id].src; }
   S = load(KEY) || S;
-  resume();
+  try { resume(); } catch { S = fresh(); resume(); } // a save it can't draw must not lock anyone out
   setupUpdateNote({ isActive: playing, isHeld: () => TEST });
 }
