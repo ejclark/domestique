@@ -36,7 +36,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool; press phone bugs by phone [8, 15, 71, 72, 106]
 - Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
-- Teardown waits for children; never fails a pass [35]
+- Teardown waits for children, never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -55,7 +55,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
-- Public repo: invent sample data, never from his [110]
+- Public repo: invent sample data [110]
 ### Riders and evals
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
