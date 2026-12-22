@@ -315,7 +315,9 @@ const JOBS = {
     await pill('lab');
     out.lab = await t.shot();
     await t.evaluate(`(() => { document.querySelector('input[data-lab="partner"]')?.click(); return window.__px.advance(3000, 100); })()`);
+    // the riders' own view since Dec 22; on an older commit without it the panel sat under Bars
     await pill('focus');
+    await pill('riders');
     out.group = await t.shot();
     return out;
   },

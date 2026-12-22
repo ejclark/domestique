@@ -3,14 +3,15 @@
  * setting meaning one screen). Every second it turns the ride state into
  * what a glance needs, in the order the power-only deprivation test ranked:
  * time left, the number against its target, what's next; the other pillar
- * and cadence small. Bars (sketch E2), Dial (F3) and Loop (E1) draw this one
- * model (glance-draw.js), so they always agree. Words on screen are an
+ * and cadence small. Bars (sketch E2) and Loop (E1) draw this one model
+ * (glance-draw.js), so they always agree. Dial was the third until Dec 22; it now
+ * shares the Power view's gauge (dial-draw.js). Words on screen are an
  * option, off by default: the bar, needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
 import { bandOf, stepName } from './plan.js';
 import { nextLine } from './instructions.js';
-import { dialSvg, loopSvg } from './glance-draw.js';
+import { loopSvg } from './glance-draw.js';
 import { barsSvg } from './glance-sketch.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
@@ -101,7 +102,7 @@ export function instruction(state, kind, mode, band, unit) {
 
 
 /** The glance drawing for each lens of the one-screen layout (views.js). */
-export const GLANCE_DRAW = { '': barsSvg, dial: dialSvg, lap: loopSvg };
+export const GLANCE_DRAW = { '': barsSvg, lap: loopSvg };
 
 export const WORDS_KEY = 'ride-coach:glance-words';
 

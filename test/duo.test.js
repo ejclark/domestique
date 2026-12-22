@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makePacket, readPacket, createRoom, rows, together, STALE_MS, GONE_MS, MAX_RIDERS } from '../src/duo.js';
-import { rowHtml } from '../src/duo-ui.js';
+import { rowHtml } from '../tools/ux-eval/group-panel.mjs';
 
 const anchors = { power: 200, hr: 180 };
 
@@ -72,7 +72,7 @@ test('Row markup escapes names', () => {
 });
 
 test("The panel leaves out what the dial shows, and colours a friend's zone against yours", async () => {
-  const { rowHtml } = await import('../src/duo-ui.js');
+  const { rowHtml } = await import('../tools/ux-eval/group-panel.mjs');
   const base = { name: 'X', stale: false, pct: '100%', watts: '200 W', hr: '70%', bpm: '133 bpm', rpm: '90' };
   const you = rowHtml({ ...base, you: true, zone: 3 }, 3);
   assert.doesNotMatch(you, /200 W|133 bpm|>90</);

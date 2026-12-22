@@ -109,6 +109,7 @@
       <button data-view-pill="pwr" role="tab">Power</button>
       <button data-view-pill="heart" role="tab">Heart rate</button>
       <button data-view-pill="dial" role="tab">Dial</button>
+      <button data-view-pill="riders" role="tab">Riders</button>
       <button data-view-pill="lap" role="tab">Loop</button>
       <button data-view-pill="power" role="tab">Power trial</button>
       <button data-view-pill="all" role="tab">Workout</button>
@@ -207,10 +208,10 @@
   </section>
 
   <main class="ride">
-    <!-- Glance views (glance.js, glance-draw.js): Bars, Dial, Loop, one model, one screen; drawn from sketches E2, F3, E1 -->
+    <!-- Glance views (glance.js, glance-draw.js): Bars, Loop, one model, one screen; drawn from sketches E2, E1 -->
     <section id="glance" class="glance" aria-live="off" aria-label="Your number against the target, time left and what's next" hidden></section>
     <section id="power-view" class="power-view" aria-label="Power"></section>
-    <!-- Overview, Power and Heart rate (cluster-views.js): one screen each, built from the clusters -->
+    <!-- Overview, Power, Heart rate, Dial and Riders (cluster-views.js): one screen each, built from the clusters -->
     <section id="cluster-view" class="cluster-view" aria-label="Your numbers and zones"></section>
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
@@ -240,8 +241,6 @@
       <div id="tile-mph" class="tile"><span id="mph" class="num">--</span><span id="mph-unit" class="unit">mph</span>
         <div class="meta"><div class="mchips"><span><b id="m-dist">--</b><small id="m-dist-k">miles</small></span><span><b id="m-avgmph">--</b><small id="m-avgmph-k">avg mph</small></span></div></div>
       </div>
-      <!-- Group ride: every rider's pillars, under the dial (duo-ui.js) -->
-      <div id="duo" class="duo" hidden aria-label="Group ride riders: power as % of each rider's own FTP, heart rate as % of their own max"></div>
       <!-- Output: power is cadence times resistance, as an equation and a map -->
       <div id="tile-out" class="tile tile-out" title="Power comes from cadence and how hard you push on the pedals (turning force at the crank)">
         <div class="om-eq" aria-label="Cadence at a turning force makes your power"><span><b id="om-rpm">--</b><small>rpm</small></span><i>at</i><span><b id="om-nm">--</b><small>force <span class="u">N·m</span></small></span><i>makes</i><span class="om-pw"><b id="om-w">--</b><small>watts</small></span></div>

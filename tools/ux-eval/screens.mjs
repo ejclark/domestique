@@ -45,7 +45,7 @@ import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
 import { clock } from '../../src/zones.js';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
-import { rowHtml, DUO_LABEL, DUO_HEAD } from '../../src/duo-ui.js';
+import { rowHtml, DUO_LABEL, DUO_HEAD } from './group-panel.mjs';
 import { createPartner, stepPartner } from '../../src/partner.js';
 import { FRIEND } from '../../src/link-sim.js';
 import { seeded } from '../replay/riders.mjs';
@@ -73,7 +73,7 @@ export const PROFILES = {
 const SENSOR_DOTS = { hr: 'HR', power: 'PWR' };
 
 /**
- * The group ride panel's text: each rider's row as duo-ui.js draws it, with
+ * The group ride panel's text: each rider's row as group-panel.mjs writes it, with
  * a friend's zone tag colour named (lime same zone as you, amber not).
  * @param {ReturnType<typeof createRoom>} room
  * @param {number} now ms

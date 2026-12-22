@@ -117,7 +117,7 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * workout's steps still change on time, and the rider gets something to ride
  * to (fallbackTarget); losing the other sensor leaves the coaching as it
  * was, and one plain line says so (held-out ho-10). "Signal" is the word
- * the rider already meets for a partner's lost link (duo-ui.js).
+ * the rider already meets for a partner's lost link (riders-draw.js).
  * Speed falls back to the estimate from power (app.js).
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change

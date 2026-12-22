@@ -12,6 +12,8 @@ test('the check catches clipped, overlapping and crossed text', { skip }, async 
   const r = await layout({ pages: ['test/fixtures/layout/bad.html'] });
   const kinds = new Set(r.results[0].problems.map((q) => q.kind));
   for (const k of ['clipped', 'overlap', 'crossed']) assert.ok(kinds.has(k), `${k} missed: ${JSON.stringify(r.results[0].problems)}`);
+  // text cut by a scroller round the drawing, inside both the drawing and the window (lesson 112)
+  assert.ok(r.results[0].problems.some((q) => q.kind === 'clipped' && q.text === 'cut 183'), 'cut by its scroller');
 });
 
 test('every cluster view, open and folded, at four moments: no clipped or overlapping text, no scroll', { skip }, async () => {

@@ -60,10 +60,10 @@ body[data-riding='true'][data-view='focus'] .ride > #trace,
 body[data-riding='true'][data-view='focus'][data-glance='on'] .ride > #glance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 130px; }
 body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg { flex: 0 1 auto; min-height: 0; }
 /* On a phone Bars is the sketch at its own size (ADR 0035), never scaled down: the room comes from the empty foot under
-   its last mark (sketch y 675 to 705) and from the gaps between the controls. With the group panel up there is no such
-   room, so there it does shrink, as it does on a shorter page, like Chrome's with the address bar showing */
+   its last mark (sketch y 675 to 705) and from the gaps between the controls. It does shrink on a
+   shorter page, like Chrome's with the address bar showing */
 @media (max-width: 520px) and (min-height: 900px) {
-  body[data-riding='true'][data-view='focus'][data-glance='on']:not([data-lens='dial'], [data-lens='lap'], [data-lens='power'], [data-group='on']) {
+  body[data-riding='true'][data-view='focus'][data-glance='on']:not([data-lens='lap'], [data-lens='power']) {
     & .ride { overflow-y: visible; } /* it fits to the pixel, and a scroller is drawn on a layer of its own, half a pixel off */
     & #glance { margin-bottom: 0; }
     & #glance > .sk { margin-bottom: calc(-30vw / 4.12); }
@@ -71,5 +71,3 @@ body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg {
     & .controls { margin-top: 5px; }
   }
 }
-/* the group panel keeps its own height beside a drawing, so it never runs into the controls */
-body[data-riding='true'][data-view='focus'][data-group='on'] .ride > .tiles:has(> #duo:not([hidden])) { flex: 1 0 auto; }

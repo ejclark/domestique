@@ -10,7 +10,7 @@
  * or a code reader, a code can be copied and pasted instead (any chat).
  *
  * The link itself is link.js; once it opens, the riders' numbers travel
- * through the Lab's group ride (lab.js) and show under the dial.
+ * through the Lab's group ride (lab.js) and show in the Riders view.
  *
  * In Simulate the same sheet runs with a pretend friend, Sam (link-sim.js):
  * Sam's phone shows in a frame where the camera would be, and is scanned
@@ -186,12 +186,12 @@ function showState(state) {
   document.body.dataset.linked = state === 'open' ? 'true' : 'false';
   const s = $('link-status');
   if (s) s.textContent = state === 'open'
-    ? 'Linked. Start your ride; you both show under the dial.'
+    ? 'Linked. Start your ride; you both show in the Riders view.'
     : state === 'failed' ? 'The phones could not reach each other. Check you are on the same Wi-Fi, not a guest network, then try again.'
     : simulating() ? `Simulating: ${FRIEND.name}, a pretend friend, links when you host or join.`
     : 'Both phones need to be on the same Wi-Fi.';
   if (state === 'open') {
-    step({ title: 'Linked', say: 'Start your ride. You both show under the dial.' });
+    step({ title: 'Linked', say: 'Start your ride. You both show in the Riders view.' });
     setTimeout(() => close('completed'), 1500);
   }
 }
