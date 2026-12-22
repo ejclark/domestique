@@ -7,44 +7,30 @@
  *
  * Eric, Dec 21: a tap that laps at once with no way back "feels wrong", and
  * laps feel like a setting, "the distance per lap (default is 5 miles on
- * Garmin)". So a lap marked by hand can be undone (unmark), and laps close by
- * themselves every so many miles or minutes (lap-rule.js; 5 miles by default),
- * as Garmin's Auto Lap does. A mark still laps at once: nothing is delayed.
+ * Garmin)". So a tapped lap can be undone (unmark) for a few seconds, and
+ * laps close by themselves every autoMi miles (5 by default; 0 turns it off),
+ * as Garmin's Auto Lap does. The tap still laps at once: nothing is delayed.
  */
 import { clock } from './zones.js';
-import { DEFAULT_RULE } from './lap-rule.js';
 
 const blank = () => ({ ms: 0, w: 0, wn: 0, h: 0, hn: 0, maxW: 0, mi: 0 });
 
-/** Seconds a lap marked by hand shows its Undo. */
+/** Garmin's Auto Lap default distance, in miles. */
+export const AUTO_LAP_MI = 5;
+/** Seconds a tapped lap can be undone. */
 export const UNDO_SEC = 8;
 
 export class Laps {
-  /** @param {{every: number, unit: string}} [rule] when a lap closes by itself (lap-rule.js) */
-  constructor(rule = DEFAULT_RULE) {
+  /** @param {{autoMi?: number}} [o] autoMi: close a lap every this many miles (0 = off) */
+  constructor({ autoMi = AUTO_LAP_MI } = {}) {
     this.done = [];
     this.cur = blank();
+    this.autoMi = autoMi;
     this.raw = []; // each closed lap's sums, so an undo can join it back
-    this.follow(rule);
   }
 
   /**
-   * Close laps by this rule from here on. A lap already longer than that isn't cut short on the spot: it
-   * ends one full length from now, so asking for ten minutes at minute twelve is never answered with a lap at once.
-   * @param {{every: number, unit: string}} rule
-   */
-  follow(rule) {
-    this.rule = rule;
-    this.from = this.size() >= rule.every ? this.size() : 0;
-  }
-
-  /** How much of the lap being ridden counts, in the rule's own unit: moving minutes, or miles. */
-  size() {
-    return this.rule.unit === 'min' ? this.cur.ms / 60000 : this.cur.mi;
-  }
-
-  /**
-   * One moving second (or dt ms) of riding; returns the lap it closed by itself, if any.
+   * One moving second (or dt ms) of riding; returns the lap it closed by distance, if any.
    * @param {{watts?: number|null, hr?: number|null, mph?: number|null}} live @param {number} [dt]
    * @returns {ReturnType<typeof summarize>|null}
    */
@@ -61,7 +47,7 @@ export class Laps {
       c.h += live.hr;
       c.hn += 1;
     }
-    if (this.rule.every > 0 && this.size() - this.from >= this.rule.every - 1e-9) return this.mark(true);
+    if (this.autoMi > 0 && c.mi >= this.autoMi) return this.mark(true);
     return null;
   }
 
@@ -70,15 +56,14 @@ export class Laps {
     return summarize(this.cur, this.done.length + 1);
   }
 
-  /** Close the lap being ridden; returns it, or null when nothing was ridden yet. @param {boolean} [auto] closed by the rule */
+  /** Close the lap being ridden; returns it, or null when nothing was ridden yet. @param {boolean} [auto] closed by distance */
   mark(auto = false) {
     if (this.cur.ms < 1000) return null;
     const lap = summarize(this.cur, this.done.length + 1);
-    if (auto) lap.auto = true; // closed by itself (absent on one marked by hand)
+    if (auto) lap.auto = true; // closed by distance (absent on a tapped lap)
     this.done.push(lap);
     this.raw.push(this.cur);
     this.cur = blank();
-    this.from = 0;
     return lap;
   }
 
@@ -92,7 +77,6 @@ export class Laps {
     const a = this.raw.pop();
     const b = this.cur;
     this.cur = { ms: a.ms + b.ms, w: a.w + b.w, wn: a.wn + b.wn, h: a.h + b.h, hn: a.hn + b.hn, maxW: Math.max(a.maxW, b.maxW), mi: a.mi + b.mi };
-    this.follow(this.rule);
     return this.current();
   }
 
