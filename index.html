@@ -279,18 +279,6 @@
       <p id="level-chip" class="level-chip" data-dir="flat"></p>
     </section>
 
-    <!-- Talk (talk-ui.js): says where the mic stands, key or no key; the rest shows once a Claude key is saved; above the target bar so it needs no scroll -->
-    <section id="talk-bar" class="talk-bar" aria-label="Talk to the coach" data-key="false">
-      <div class="talk-pop">
-        <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
-        <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer" hidden></div>
-      </div>
-      <button id="talk-go" class="talk-go" type="button" aria-pressed="false" data-mic="off">Mic off</button>
-      <button type="button" data-ask="What's my power?">My power</button>
-      <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
-      <button id="talk-mic" class="talk-mic" type="button">Turn mic on</button>
-    </section>
-
     <!-- Session control: the effort target and the ride level the session has
          adapted to. 1% taps; the middle opens the Adjust panel. -->
     <section class="effort-bar">
@@ -324,6 +312,17 @@
       <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
     </section>
   </main>
+  <!-- The coach's strip (talk-ui.js, ADR 0037): the one place anything the coach shows may be, at the foot of every ride view and
+       outside its scroll, 64 px high with 8 above. Quiet, it says where the mic stands, key or no key. -->
+  <section id="talk-bar" class="talk-bar" aria-label="The coach" data-key="false" data-strip="quiet">
+    <button id="talk-go" class="talk-go" type="button" aria-pressed="false" data-mic="off">Mic off</button>
+    <button type="button" data-ask="What's my power?">My power</button>
+    <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
+    <button id="talk-mic" class="talk-mic" type="button">Turn mic on</button>
+    <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
+    <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
+    <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
+  </section>
   <!-- Beside Start: which numbers are still guesses, and the way to set them (F-25) -->
   <p class="go-numbers setup-only"><span id="pf-guess"></span> <button id="pf-numbers" class="wk-numbers" type="button">Set my numbers</button></p>
 

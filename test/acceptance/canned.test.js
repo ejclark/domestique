@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cannedFor } from '../../src/talk-canned.js';
+import { cannedFor, askShown } from '../../src/talk-canned.js';
 import { FIRST, UNCLEAR, QUESTIONS, CHEERS, Starter, isLater, isYes, LATER_MS } from '../../src/talk-starter.js';
 import { Talk } from '../../src/talk-session.js';
 import { talkFacts, understand } from '../../src/talk.js';
@@ -52,8 +52,15 @@ test('near max heart rate a tap gets ease off, not a chat; after the ride it doe
   r.talk.stop(); assert.equal(await r.talk.tapped('Yes'), undefined); assert.equal(r.calls.length, 0);
 });
 
-test('on the page: hidden until asked, over the view so nothing moves, and big enough to hit', () => {
+test('the strip: outside the scrolling view, one height whatever it shows, so it can never cover a number or grow', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-canned"[^>]*role="group"[^>]*aria-label="Tap an answer"[^>]*hidden/);
-  assert.match(css, /\.talk-pop \{ position: absolute/); assert.match(css, /\.talk-canned button \{ min-height: 72px/);
+  assert.ok(html.indexOf('id="talk-bar"') > html.indexOf('</main>'), 'inside the view it scrolls away or lies over it');
+  assert.match(css, /--strip: 64px; --strip-gap: 8px/); assert.match(css, /\.talk-bar \{ flex: 0 0 var\(--strip\); height: var\(--strip\);[^}]*overflow: hidden/);
+  const strip = css.slice(0, css.indexOf('/* The listening check')); assert.doesNotMatch(strip, /position: (absolute|fixed|sticky)|z-index/);
+  for (const id of ['talk-said', 'talk-answer', 'talk-canned']) assert.ok(html.indexOf(`id="${id}"`) > html.indexOf('id="talk-bar"'), `${id} is outside the strip`);
+});
+
+test('on the strip a question is only its question: the voice says the rest', () => {
+  assert.equal(askShown(FIRST), 'How do your legs feel today, fresh or heavy?'); assert.equal(askShown('Nice. Did you ride yesterday?'), 'Did you ride yesterday?'); assert.equal(askShown('Loud and clear.'), 'Loud and clear.');
+  for (const q of everything) assert.ok(askShown(q).length <= 95, askShown(q));
 });

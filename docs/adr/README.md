@@ -69,3 +69,4 @@ What gets easier, what gets harder, what to watch.
 | [0030](0030-themed-lessons-index.md) | Group the LESSONS Rules index by theme, each line citing its entries; keep it under 5 KB | accepted |
 | [0031](0031-pixel-start-summary-and-summary-bottom-line.md) | Pixel riders shoot start and the strap-only summary; the summary render opens with its bottom line; ad-hoc pixel rounds are direction only | accepted |
 | [0036](0036-talk-to-the-coach.md) | Talk to the coach: the page calls Claude with the rider's own key | accepted |
+| [0037](0037-coach-strip.md) | The coach's strip: one reserved place, 72 px, at the foot of every ride view | accepted |

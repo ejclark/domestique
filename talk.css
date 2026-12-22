@@ -1,24 +1,31 @@
-/* Talk (talk-ui.js, ADR 0036): a big button to tap mid-ride with two ready-made questions beside it, in one row
-   above the target bar so it needs no scroll. The answer floats over the view for a few seconds, moving nothing.
-   Shown only on a ride. With no Claude key saved, one slim button says so, never nothing (Eric, Dec 21). */
-.talk-bar { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+/* The coach's strip (talk-ui.js, ADR 0037): the foot of every ride view, outside its scroll, --strip high with --strip-gap
+   above it. The screen gives it that room, so nothing the coach shows covers a number, and it never grows: a question
+   stands in it, one tap turns it into the answers, and it folds back by itself (Eric, Dec 21). */
+:root { --strip: 64px; --strip-gap: 8px; }
+.talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; overflow: hidden; }
 body:not([data-riding='true']) .talk-bar { display: none; }
-body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 4; }
+.talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;
+  background: var(--panel-solid); color: var(--text); border: 1px solid var(--muted); }
+.talk-bar .talk-go { font-size: 18px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 /* the mic is live: a filled button, so it reads from across the bike */
 .talk-bar .talk-go[data-mic='on'] { background: var(--mark-cyan); color: var(--panel-solid); }
-.talk-bar button { min-height: 64px; border-radius: 16px; font-size: 16px; font-weight: 700; background: var(--panel-solid);
-  color: var(--text); border: 1px solid var(--muted); }
-.talk-bar button { padding: 4px 6px; line-height: 1.15; }
-.talk-bar .talk-go { font-size: 20px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 .talk-bar .talk-go[aria-pressed='true'] { border-width: 5px; }
-.talk-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: grid; gap: 8px; }
-.talk-said { margin: 0; padding: 12px 14px;
-  font-size: 20px; line-height: 1.35; font-weight: 600; color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
-.talk-said[hidden] { display: none; }
-/* Answers to tap when there's no breath to talk: under the question, only while it waits (talk-canned.js) */
+.talk-said { box-sizing: border-box; height: var(--strip); margin: 0; padding: 0 12px; align-content: center; overflow: hidden; font-size: 16px; line-height: 1.2; font-weight: 700;
+  color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
+.talk-said[data-long='true'] { font-size: 14px; line-height: 1.15; }
 .talk-canned { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.talk-canned[hidden] { display: none; }
-.talk-bar .talk-canned button { min-height: 72px; font-size: 19px; border: 2px solid var(--mark-cyan); }
+.talk-bar .talk-canned button { font-size: 19px; font-weight: 800; border: 2px solid var(--mark-cyan); }
+.talk-bar .talk-answer { background: var(--mark-cyan); color: var(--panel-solid); border: 0; font-weight: 800; }
+/* one thing at a time: the buttons, a line with the mic beside it, a question with its answer button, or the answers */
+.talk-bar[data-strip='quiet'] > :is(.talk-said, .talk-answer, .talk-canned),
+.talk-bar[data-strip='says'] > :not(.talk-go, .talk-said),
+.talk-bar[data-strip='asks'] > :not(.talk-said, .talk-answer),
+.talk-bar[data-strip='answers'] > :not(.talk-canned) { display: none; }
+.talk-bar[data-strip='says'] { grid-template-columns: var(--strip) minmax(0, 1fr); }
+.talk-bar[data-strip='asks'] { grid-template-columns: minmax(0, 1fr) 92px; }
+.talk-bar[data-strip='answers'] { grid-template-columns: minmax(0, 1fr); }
+.talk-bar[data-strip='says'] .talk-go { font-size: 0; }
+.talk-bar[data-strip='says'] .talk-go::before { width: 28px; height: 28px; margin: 0; }
 /* The listening check: newest line first, what was heard over what the coach would do */
 .talk-check { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .talk-check[hidden] { display: none; }
@@ -43,6 +50,14 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
-.talk-bar[data-key='false'] { grid-template-columns: 1fr; }
-.talk-bar[data-key='false'] > button:not(.talk-go) { display: none; }
-.talk-bar[data-key='false'] .talk-go { min-height: 48px; font-size: 17px; border-width: 1px; }
+.talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: 1fr; }
+.talk-bar[data-key='false'][data-strip='quiet'] > button:not(.talk-go) { display: none; }
+.talk-bar[data-key='false'] .talk-go { font-size: 17px; border-width: 1px; }
+/* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the
+   drawing shrinks to what is left, and if a screen is too short even then it scrolls, so nothing slides under the strip */
+body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+body[data-riding='true'][data-view='focus'] .ride > #trace,
+body[data-riding='true'][data-view='focus'][data-glance='on'] .ride > #glance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 220px; }
+body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg { flex: 0 1 auto; min-height: 0; }
+/* the group panel keeps its own height beside a drawing, so it never runs into the controls */
+body[data-riding='true'][data-view='focus'][data-group='on'] .ride > .tiles:has(> #duo:not([hidden])) { flex: 1 0 auto; }
