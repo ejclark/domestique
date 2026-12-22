@@ -23,8 +23,8 @@
 .gears > .gear-sw:last-child::after { inset: -7px -13px -7px -4px; }
 .gear-sw[data-gear="mic"] { --g: var(--mic); }
 .gear-sw[data-gear="voice"] { --g: var(--sound); }
-/* off: the icon crossed out in an empty ring */
-.gears > .gear-sw[data-state="off"] { background: none; border-color: var(--muted); color: var(--muted); }
+/* off: the icon crossed out in an empty ring, as bright as when it is on: dimmed, two simulated riders took it for something greyed out */
+.gears > .gear-sw[data-state="off"] { background: none; border: 2.5px solid var(--text); }
 .gear-sw[data-gear="mic"][data-state="off"] { --g: var(--mic-off); }
 .gear-sw[data-gear="voice"][data-state="off"] { --g: var(--sound-off); }
 /* on, and it can't hear */

@@ -24,7 +24,7 @@ in the workout; and the icons on top were too small to tap.
   9.2 mm is what a thumb needs for single targets (Parhi, Karlson and Bederson 2006, 20 people standing still, so a floor
   and not a promise on a bike) and 48 px is 7.8 mm on a Pixel 6. The mic's icon answers him: a ring while his words come in, a
   question mark when he named the coach and it couldn't make out the rest.
-- **"Coach me"** is a speech bubble in the step it asks about on Overview, beside the ± on the other views. With no Claude key
+- **"Coach me"** is a speech bubble over the word Coach (the bubble alone read as help to two simulated riders) in the step it asks about on Overview, beside the ± on the other views. With no Claude key
   it is not there; the mic stays, crossed out, and a tap on it says what it needs.
 - **Effort:** the step's target with -2 and +2 opens over the drawing, right above Pause, from a tap on the number, and
   tucks away after 5 s (`effort-pop.js`). A small ± stands in sight on every view and the bar shows itself once as a

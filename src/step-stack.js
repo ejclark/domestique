@@ -78,8 +78,8 @@ export function repTicks(m, x, y, room = 100) {
   }).join('');
 }
 
-/** The coach's button (coach-me in index.html) stands in the step you are in, at its right: this far in from the corner, this wide. */
-const COACH = { d: 48, right: 14, up: 22 };
+/** The coach's button (coach-me in index.html) stands in the step you are in, at its right: this wide, this high, this far up. */
+const COACH = { w: 56, h: 52, up: 21 };
 /** About how wide words are set, so nothing is drawn into the next thing: 18 px and 21 px bold figures and letters. */
 const wide = (t, size) => t.length * size * 0.56;
 
@@ -107,7 +107,7 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
   const t = clockText(m.leftMs);
   const base = y + nowH - 27;
   const word = held ? 'paused' : 'left';
-  const free = w - 28 - COACH.d - 14 - 8 - wide('paused', 20); // beside the coach's button, with the longer word, so a pause moves nothing
+  const free = w - 28 - COACH.w - 8 - 8 - wide('paused', 20); // beside the coach's button, with the longer word, so a pause moves nothing
   const size = Math.min(t.length > 5 ? 50 : 100, Math.floor((nowH - 27 - 36) / 0.73), Math.floor(free / ((t.length - 1) * 0.62 + 0.3))); // figures stand 0.73 of their size
   const name = nameOf(m.now, m.reps);
   const aim = targetText(m.now, m.unit);
@@ -119,7 +119,7 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
     `<text class="ss-name" x="${l}" y="${f1(y + 26)}">${esc(name)}</text><text class="ss-aim" x="${r}" y="${f1(y + 27)}" text-anchor="end">${esc(aim)}</text>`,
     `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" data-held="${held}" dx="8">${word}</tspan></text>`,
     repTicks(m, ticksAt, y + 14, r - wide(aim, 21) - 12 - ticksAt), // beside the name they count
-    `<circle class="ss-coach" cx="${r + 14 - COACH.right - COACH.d / 2}" cy="${f1(y + nowH - COACH.up - COACH.d / 2)}" r="${COACH.d / 2}"/>`, // the place of the coach's button
+    `<rect class="ss-coach" x="${r - COACH.w}" y="${f1(y + nowH - COACH.up - COACH.h)}" width="${COACH.w}" height="${COACH.h}"/>`, // the place of the coach's button
   ];
   for (let i = 0; i < rows; i++) {
     const b = m.later[i];
