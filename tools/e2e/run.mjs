@@ -76,6 +76,7 @@ export function serve(root = ROOT) {
     let file = normalize(join(root, rel));
     if (!file.startsWith(normalize(root + sep)) && file !== normalize(root)) return res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
@@ -199,8 +200,8 @@ export class Cdp {
   }
 }
 
-/** The ride page by name: the bare address sends a phone it doesn't know to the front door (ADR 0057). */
-export const ridePage = (base) => `${base}index.html`;
+/** The ride page by name: the bare address is the list of apps (ADR 0057). */
+export const ridePage = (base) => `${base}ride.html`;
 const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
@@ -352,7 +353,7 @@ export const SCENARIOS = [
   {
     name: 'demo ride',
     async run(p, base) {
-      await p.go(`${base}?smoke=1`);
+      await p.go(`${base}ride.html?smoke=1`);
       const verdict = await p.waitFor(`document.documentElement.dataset.smoke`, 'the smoke verdict', 50000);
       check(verdict === 'pass', `smoke said ${verdict}`);
       return { smoke: verdict };
@@ -362,7 +363,7 @@ export const SCENARIOS = [
     name: 'group ride sheet opens where it can be tapped',
     async run(p, base) {
       for (const page of ['demo', 'build']) { // with a pretend friend, and for two phones: a sheet hidden by its page would freeze the screen
-        await p.go(`${base}?${page}#${page}`);
+        await p.go(`${base}ride.html?${page}#${page}`);
         await p.waitFor(`document.body.dataset.page === '${page}' && document.readyState === 'complete'`, `the ${page} page`);
         await p.evaluate(`document.getElementById('link-host').closest('details').open = true`);
         await p.tap('#link-host');
@@ -375,7 +376,7 @@ export const SCENARIOS = [
   {
     name: 'icu connect (mock)',
     async run(p, base) {
-      await p.go(`${base}?mock=icu`);
+      await p.go(`${base}ride.html?mock=icu`);
       await p.waitFor(`document.documentElement.dataset.mock === 'icu' && ${text('icu-head')}.length > 0`, 'Settings to render');
       await p.evaluate(connect);
       const state = await p.waitFor(`(s => s !== 'busy' && s !== 'none' && s)(document.getElementById('icu-head').dataset.state)`, 'the read to finish');
@@ -395,7 +396,7 @@ export const SCENARIOS = [
   {
     name: 'icu refused (mock)',
     async run(p, base) {
-      await p.go(`${base}?mock=icu-401`);
+      await p.go(`${base}ride.html?mock=icu-401`);
       await p.waitFor(`${text('icu-head')}.length > 0`, 'Settings to render');
       await p.evaluate(connect);
       await p.waitFor(`document.getElementById('icu-head').dataset.state === 'error'`, 'the refusal');
@@ -409,7 +410,7 @@ export const SCENARIOS = [
     async run(p, base) {
       const made = 'sk-ant-fake-not-real';
       const kept = `Object.values(localStorage).join().includes('sk-ant')`;
-      await p.go(`${base}?mock=icu`);
+      await p.go(`${base}ride.html?mock=icu`);
       await p.waitFor(`document.documentElement.dataset.mock === 'icu' && ${text('icu-head')}.length > 0 && ${text('talk-state')}.length > 0`, 'Settings to render');
       await p.evaluate(`(() => { document.getElementById('icu-key').value = '${made}'; document.getElementById('icu-connect').click(); })()`);
       check(/That's a Claude key/.test(await p.evaluate(text('icu-head'))) && !(await p.evaluate(kept)), 'the intervals.icu box took a Claude key');
@@ -417,7 +418,7 @@ export const SCENARIOS = [
       check(/doesn't look like a Claude key/.test(await p.evaluate(text('talk-state'))) && (await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null, 'the Claude box took another key');
       // one already kept from before is dropped on the next open, and never sent
       await p.evaluate(`localStorage.setItem('ride-coach:icu', JSON.stringify({ athlete: '0', key: '${made}' }))`);
-      await p.go(`${base}?mock=icu`);
+      await p.go(`${base}ride.html?mock=icu`);
       await p.waitFor(`/saved here by mistake/.test(${text('icu-head')})`, 'the misplaced key to be dropped');
       check(!(await p.evaluate(kept)), 'the misplaced key is still on the phone');
       // any read, answered or not, leaves a record here, so none means nothing went out
@@ -615,7 +616,7 @@ export const SCENARIOS = [
       await p.tap('#talk-first');
       await p.waitFor(`document.activeElement.id === 'key-paste'`, 'the first tap on Talk with the coach to be answered', 3000);
       await p.evaluate('localStorage.clear()');
-      await p.go(`${base}?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
+      await p.go(`${base}ride.html?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
       await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
       check(!(await p.evaluate('location.hash')) && (await p.evaluate(`localStorage.getItem('ride-coach:invite')`)) === null, 'the code stayed in the address bar, or was kept before a yes');
       await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
@@ -695,8 +696,10 @@ export const SCENARIOS = [
   {
     name: 'an open ride waits',
     async run(p, base) {
-      await seedCutOff(p, 45); // closed mid-ride, opened again long after
-      await p.go(ridePage(base));
+      await seedCutOff(p, 45); // closed mid-ride, opened again long after, from the list of apps
+      await p.go(base);
+      await p.waitFor(`/Back to your ride/.test(document.querySelector('.ap-back')?.textContent ?? '')`, 'the way back to the ride, on the list');
+      await p.tap('.ap-back');
       const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
       const opened = () => p.waitFor(`${visible('finish')} && document.querySelector('.fin-main')?.textContent === 'Resume'`, 'the open ride, with Resume first');
       const past = () => p.evaluate(`document.querySelectorAll('#history li').length`);
@@ -711,7 +714,7 @@ export const SCENARIOS = [
       check((await past()) === 0, 'a ride is in Past rides before Done');
       await p.evaluate(`${act('done')}.click()`);
       await p.waitFor(`/20:00 ride saved/.test(${text('ride-note')}) && document.querySelectorAll('#history li').length === 1`, 'Done to keep it');
-      await p.go(`${base}?again`);
+      await p.go(`${base}ride.html?again`);
       await p.waitFor(`document.querySelectorAll('#history li').length === 1 && ${visible('start')}`, 'the kept ride after a reload, with nothing open');
       check(!(await p.evaluate(visible('finish'))), 'a kept ride is still open after a reload');
       return { note: 'resume, new ride, undo, done' };

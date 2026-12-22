@@ -127,9 +127,9 @@ export function audit() {
   }
   for (const r of moodChecks(th)) rows.push(r);
   // sweaty-hand S1: every mid-ride control at least 48 px tall while riding (tools/audit/targets.mjs)
-  const html = css('index.html');
+  const html = css('ride.html');
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"?]+)/g)].map((m) => css(m[1]));
-  for (const r of targetChecks(html, sheets)) rows.push({ ...r, where: 'index.html' });
+  for (const r of targetChecks(html, sheets)) rows.push({ ...r, where: 'ride.html' });
   // one row per check and reading: a situation only adds a row when it differs
   const merged = new Map();
   for (const r of rows) {

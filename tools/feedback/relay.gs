@@ -103,7 +103,7 @@ function invite() {
   if (!props.getProperty('CODE')) props.setProperty('CODE', Utilities.getUuid().replace(/-/g, '').slice(0, 16));
   var at = /\/s\/([\w-]+)\/exec/.exec(props.getProperty('URL') || ScriptApp.getService().getUrl() || '');
   if (!at) throw new Error('Deploy as a web app first. If you have, copy its address from Deploy, Manage deployments, into a script property named URL.');
-  Logger.log('https://ejclark.github.io/domestique/#invite=' + at[1] + '.' + props.getProperty('CODE'));
+  Logger.log('https://ejclark.github.io/domestique/ride.html#invite=' + at[1] + '.' + props.getProperty('CODE'));
 }
 
 function newInvite() {

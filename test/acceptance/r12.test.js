@@ -244,7 +244,7 @@ test('Q6 a live step reads as Bars, as the page draws it; a free ride and a lost
 });
 
 test('Q6 the page carries what the text claims: the gap line, the sheet, both filled by app.js', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const app = readFileSync(new URL('../../src/app.js', import.meta.url), 'utf8');
   assert.match(html, /id="history-gap"[^>]*hidden/);
   assert.match(html, /href="reps\.css"/);

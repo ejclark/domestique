@@ -219,7 +219,7 @@ test('Claude is told the mic is open, and only then', () => {
 });
 
 test('Settings: open mic is hidden without a key and says it comes on by itself; the free check says it never asks Claude', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">[^<]*by itself when you start a ride/);
   assert.match(html, /Once a key is saved, the microphone comes on when you start a ride/);
   assert.match(html, /id="talk-check"/); assert.match(html, /never asks Claude, so it's free/);
@@ -260,7 +260,7 @@ test('"how long can I hold 180 watts" is not answered with the power right now',
 });
 
 test('the check says it is silent before and during, and how to hear the coach after', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /The check is silent\..*the coach doesn't talk back/);
   assert.match(CHECK_SCRIPT, /staying silent/);
   assert.equal(hearLine({ key: true, open: false }), 'To hear the coach, tick Open mic, start a ride (no sensors needed) and ask “can you hear me”.');

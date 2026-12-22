@@ -96,7 +96,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       await p.send('Emulation.setTimezoneOverride', { timezoneId: TZ });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
-      await p.go(site.url);
+      await p.go(`${site.url}ride.html`);
       await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
       // pick the view a few seconds before the moment, so the picture is the settled screen, not the switch
       const spec = { ...rideSpec({ mode: 'power', ...state }), at: m.at - 5, quiet: m.quiet ?? [] };

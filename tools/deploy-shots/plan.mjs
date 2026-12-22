@@ -11,7 +11,7 @@
  */
 
 /** Paths that can change what a rider sees. */
-export const VISUAL = [/^index\.html$/, /^strength\.html$/, /^[^/]+\.css$/, /^src\//, /^icons\//, /^manifest\.webmanifest$/];
+export const VISUAL = [/^index\.html$/, /^ride\.html$/, /^strength\.html$/, /^[^/]+\.css$/, /^src\//, /^icons\//, /^manifest\.webmanifest$/];
 /** Paths that can change what the coach says (the replay rides them). */
 export const VOICE = [/^src\/(coach|director|cue|voice|workout|plan|difficulty|bookends)\.js$/];
 /** Paths that can change the after-ride numbers. */

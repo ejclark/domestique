@@ -48,7 +48,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
-| front door | `apps.html`: the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
+| front door | The base address is the list of apps, for a new phone and a known one; every app leads back to it ("All apps"); the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
 | coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 

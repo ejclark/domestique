@@ -614,7 +614,7 @@ export function summaryHtml(s) {
   return `${bottom}${top}${more}`;
 }
 
-/** More: averages, zones, each effort (index.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */
+/** More: averages, zones, each effort (ride.html names it so), and the record line for the top. @param {string} trust the accuracy list, when no question took it */
 function moreHtml(s, trust = '') {
   const est = s.speedEst ? ', est.' : '';
   // distance is on the top's totals line (F-44); a ride saved before that line keeps it here

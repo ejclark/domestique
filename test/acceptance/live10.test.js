@@ -65,7 +65,7 @@ test('H26: the status line names every issue in words, under "Check", never a ba
   assert.equal(line(screen, 'Check:'), 'Check: Heart rate 188, near your max 190: normal in a hard interval · also heart rate over your band');
   assert.doesNotMatch(screen, /^Watch:/m);
   assert.doesNotMatch(screen, /\+\d\b(?! ?%)/);
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<span class="watch-k">Check<\/span>/);
 });
 
@@ -127,6 +127,6 @@ test('F-48: coachNote speaks only when the coached sensor reads and another one 
   assert.equal(coachNote({ hr: 'off', power: 'off' }, band), '');
   assert.equal(coachNote({ hr: 'live', power: 'off' }, {}), '');
   assert.equal(readiness({ hr: 'live', power: 'off' }).start, 'Start with heart rate only'); // F-61
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<header class="pf-head">[\s\S]*?<\/header>\s*(<!--[\s\S]*?-->\s*)?<p id="pf-coach"/);
 });

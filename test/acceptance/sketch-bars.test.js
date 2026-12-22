@@ -90,7 +90,7 @@ test('a short bar puts its number beside the fill, not on the dark track', () =>
 });
 
 test('Settings has the words switch, off by default, saved on this phone', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<input id="glance-words" type="checkbox">/, 'unchecked by default');
   const app = readFileSync(new URL('../../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /localStorage\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);

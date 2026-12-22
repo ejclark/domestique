@@ -89,7 +89,7 @@ test('not hushed, nothing changes: lines are said', () => {
 });
 
 test('the strip: Hush is at the same end in every ride, key or no key, and the whole strip brings the voice back', () => {
-  const html = src('index.html'); const css = src('talk.css');
+  const html = src('ride.html'); const css = src('talk.css');
   assert.match(html, /<button id="talk-hush"[^>]*>Hush<\/button>/); assert.match(html, /<button id="talk-back"[^>]*><b>Hushed<\/b>/);
   assert.match(css, /\[data-key='false'\]\[data-strip='quiet'\] > button:not\(\.talk-go, \.talk-hush\)/);
   assert.match(css, /\[data-strip='hushed'\] > :not\(\.talk-back\)/);

@@ -129,7 +129,7 @@ test('Q: Where do I find the others? Riders sits after Dial on a group ride, and
 });
 
 test('the riders table is on no other view: one place for it, and the room goes back to the numbers', () => {
-  assert.doesNotMatch(read('index.html'), /id="duo"/);
+  assert.doesNotMatch(read('ride.html'), /id="duo"/);
   for (const f of ['lab.css', 'views.css', 'talk.css', 'trace.css', 'icons.css', 'glance.css']) assert.doesNotMatch(read(f), /duo/, f);
 });
 

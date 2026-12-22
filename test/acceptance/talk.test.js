@@ -339,7 +339,7 @@ test('the key is kept in one place, can be forgotten, and never reaches diagnost
 // ---- the page ----
 
 test('Settings and the ride page: hidden without a key, plain about where the key and the sound go', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /id="talk-bar"[^>]*data-key="false"/); // says the mic needs a key, never hides it (Eric, Dec 21)
   assert.match(html, /id="talk-key" type="password"/);
   const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="speed-home"'));
@@ -347,7 +347,7 @@ test('Settings and the ride page: hidden without a key, plain about where the ke
 });
 
 test('the one tap question goes to Claude: his power is already the biggest thing on screen, and Hush needed the room', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const asks = [...html.matchAll(/data-ask="([^"]+)"/g)].map((m) => understand(m[1]));
   assert.deepEqual(asks, [null]);
 });

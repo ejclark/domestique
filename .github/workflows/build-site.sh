@@ -13,9 +13,13 @@ V=${SHA::7}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
-for f in layouts.html parts.html pulse.html pulse.js strength.html today.html apps.html metrics; do
+for f in layouts.html parts.html pulse.html pulse.js strength.html today.html ride.html apps.html metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
+# The ride page moved from the base address to ride.html, and the list from apps.html to the base (ADR 0057): both
+# addresses are bookmarked, so they answer in every build, a rollback to an older commit too.
+[ -e "$OUT/ride.html" ] || cp "$OUT/index.html" "$OUT/ride.html"
+[ -e "$OUT/apps.html" ] || cp "$OUT/index.html" "$OUT/apps.html"
 # Mock mode (?mock=icu, src/mock.js) reads the sanitized intervals.icu fixtures.
 if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi
 # Stamp the commit onto every style sheet, script and module import, so

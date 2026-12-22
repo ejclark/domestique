@@ -17,7 +17,7 @@ import { moodChecks, audit } from '../tools/audit/run.mjs';
 import { traceSvg } from '../src/trace.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = read('ride.html');
 const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"?]+)/g)].map((m) => read(m[1]));
 const theme = read('theme.css');
 /** theme.css with one mood token set, in the night (:root) or day block. */

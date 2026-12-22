@@ -100,7 +100,7 @@ async function appView(p, base, { view, mode, at = AT.focus }) {
   const storage = { ...storageFor(mode === 'hr' ? 'hr' : 'ride', 'night'), ...(view === 'riders' ? { 'ride-coach:lab': '{"partner":true}' } : {}) };
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage }) });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await p.go(base);
+  await p.go(`${base}ride.html`);
   await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
   await p.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode, at }))})`);
   await p.evaluate(`document.querySelector('[data-view-pill="${view}"]').click(); Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready)`);

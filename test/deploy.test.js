@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-test('the deploy copies every local stylesheet index.html links', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+test('the deploy copies every local stylesheet the ride page and the list link', () => {
+  const html = ['ride.html', 'index.html'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('');
   const yml = readFileSync(new URL('../.github/workflows/build-site.sh', import.meta.url), 'utf8');
   const copied = yml.split('\n').find((l) => l.includes('cp -r index.html')) ?? '';
   const linked = [...html.matchAll(/href="([a-z0-9-]+\.css)"/g)].map((m) => m[1]);

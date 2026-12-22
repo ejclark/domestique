@@ -32,7 +32,7 @@ export const updateScenario = (serve, leaveRideOpen) => ({
     };
     try {
       // a practice ride: left alone, then offered where the rider is looking, then taken on coming back
-      await p.go(`${site.url}index.html`);
+      await p.go(`${site.url}ride.html`);
       await runs('aaaaaaa', 'the start screen');
       await p.evaluate(`document.getElementById('demo').click()`);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride');
@@ -47,7 +47,7 @@ export const updateScenario = (serve, leaveRideOpen) => ({
       await runs('bbbbbbb', 'the app, on coming back');
       // a ride left open is still there, with Resume, on the new version
       await leaveRideOpen(p);
-      await p.go(`${site.url}?open`);
+      await p.go(`${site.url}ride.html?open`);
       const waiting = `document.querySelector('#finish .fin-main')?.textContent === 'Resume'`;
       await p.waitFor(waiting, 'the open ride');
       release('ccccccc');

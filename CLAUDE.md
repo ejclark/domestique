@@ -82,7 +82,7 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
 Work is split into workstreams by **files**, so builders don't collide. Issues #1-#9 are the
 streams (`gh api repos/ejclark/domestique/issues`); each lists its owned files and target.
 Labels `flow: queued|building|testing|live` track state. Roadmap and conflict notes, if present:
-`/mnt/project-files/domestique/parallel-roadmap.md`. Hotspots: `index.html`, `src/app.js`,
+`/mnt/project-files/domestique/parallel-roadmap.md`. Hotspots: `ride.html` (the ride page; `index.html` is the list of apps), `src/app.js`,
 `styles.css`, `story.css`; W5 and W7 touch shared files, so they run alone. New CSS goes in your
 own sheet; ask a file's stream (on its issue) before editing.
 

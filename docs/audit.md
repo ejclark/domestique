@@ -47,7 +47,7 @@ fix the pill needed 206 px with 137 px of room; it now takes 108 px.
 The audit now carries the measurable sweaty-hand criteria
 (`docs/ux-eval.md`, S1, S2, S4): every mid-ride control's guaranteed
 height while riding against 48 px (`tools/audit/targets.mjs`, a small CSS
-cascade over `index.html` and its sheets; under 44 px is severity 3), the
+cascade over `ride.html` and its sheets; under 44 px is severity 3), the
 smallest other button against WCAG 2.5.8's 24 px, one instruction at a
 glance (the lines that say act must agree, severity 3), and the product-line
 moods kept off the colour jobs (20 dE, severity 3; 10 dE for colour-blind

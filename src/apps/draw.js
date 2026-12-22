@@ -1,4 +1,4 @@
-/** The front door as HTML (apps.html). Drawn from the list alone: no word here about any one app, so a new one needs no edit. */
+/** The front door as HTML (index.html). Drawn from the list alone: no word here about any one app, so a new one needs no edit. */
 import { esc, icon } from '../today/draw.js';
 
 /** A page of this site, and nowhere else. */
@@ -28,6 +28,9 @@ export function drawApps(apps, tour) {
   return `<div class="ap-list">${apps.filter(isApp).map(tile).join('')}</div>`
     + `<a class="ap-tour" href="${esc(tour.href)}"><span class="ap-rail" aria-hidden="true">${rail}</span><span class="ap-words"><b>${esc(tour.label)}</b><span class="ap-line">${esc(tour.line)}</span></span>${icon('next', 20)}</a>`;
 }
+
+/** What was left open, above the list. @param {{label: string, href: string}[]} open */
+export const drawOpen = (open) => open.map((o) => `<a class="ap-back" href="${esc(o.href)}">${esc(o.label)}${icon('next', 20)}</a>`).join('');
 
 /** The same list as text, for readers who can't see it (ADR 0018). */
 export const appsText = (apps, tour) => [...apps.filter(isApp).map((a) => `${a.name} · ${a.open ? `${a.line} · ${a.go.href}` : 'not open yet'}`), `${tour.label} · ${tour.href}`].join('\n');

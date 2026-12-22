@@ -63,7 +63,7 @@ test('undoing a lap that closed by itself does not close it again at once', () =
 });
 
 test('no lap button on the ride screen: marking one is in Adjust, with its undo; Settings takes miles, minutes or off', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
   assert.doesNotMatch(part('<section class="controls">', '</section>'), /lap-undo|id="lap"/);
   const adjust = part('<div id="adjust"', '</section>');

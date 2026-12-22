@@ -53,7 +53,7 @@ test('near max heart rate a tap gets ease off, not a chat; after the ride it doe
 });
 
 test('the strip: outside the scrolling view, one height whatever it shows, so it can never cover a number or grow', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
   assert.ok(html.indexOf('id="talk-bar"') > html.indexOf('</main>'), 'inside the view it scrolls away or lies over it');
   assert.match(css, /--strip: 64px; --strip-gap: 8px/); assert.match(css, /\.talk-bar \{ flex: 0 0 var\(--strip\); height: var\(--strip\);[^}]*overflow: hidden/);
   const strip = css.slice(0, css.indexOf('/* The listening check')); assert.doesNotMatch(strip, /position: (absolute|fixed|sticky)|z-index/);

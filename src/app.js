@@ -882,7 +882,7 @@ async function main() {
   // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, an open mic and feedback half typed
   updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   requestAnimationFrame(render);
-  window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
+  window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down
 }
 
 // After every script on the page has run (show.js, smoke.js and others listen for "booted"), and before the page counts as loaded

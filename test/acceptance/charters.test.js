@@ -10,7 +10,7 @@ import { CHARTERS } from '../../src/view-charters.js';
 import { VIEWS } from '../../src/views.js';
 import { restCard } from '../../src/rest-view.js';
 
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
 
 test('Q1 every view, and every pill on the page, has one question, a moment, an act and what it leaves out', () => {
   for (const v of [...VIEWS, 'rest']) {

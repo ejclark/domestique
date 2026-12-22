@@ -112,7 +112,7 @@ async function screen(cdp, base, s, out) {
   const p = await cdp.page({ ...PIXEL_6 });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor('ride', 'night') }) });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
-  await p.go(base);
+  await p.go(`${base}ride.html`);
   await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
   await p.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: MOMENTS[s].rest ? AT.rest : AT.focus }))})`);
   const v = VIEWS[s];

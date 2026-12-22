@@ -91,7 +91,7 @@ const WATCH = `(() => {
 
 /** One case: fresh page, demo ride, one press, what happened. */
 async function runCase(cdp, url, c, map, out) {
-  await within(cdp.send('Page.navigate', { url: `${url}?touch=${Date.now()}` }), 'the page');
+  await within(cdp.send('Page.navigate', { url: `${url}ride.html?touch=${Date.now()}` }), 'the page');
   await waitFor(cdp, `document.readyState === 'complete' && location.search.includes('touch') && !!document.getElementById('demo')`, 'the page');
   await sleep(1500);
   await evaluate(cdp, `document.getElementById('demo').click()`);

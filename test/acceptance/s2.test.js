@@ -16,7 +16,7 @@ import { CSV_HEADER } from '../../tools/ux-eval/score.mjs';
 import { ShowRide, SHOW_SEC, showNote, primeSpeech } from '../../src/show.js';
 import { FEEDBACK_TASKS, OPEN_QUESTION, feedbackRecord, saveFeedback, FEEDBACK_KEY } from '../../src/feedback.js';
 
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
 const bank = JSON.parse(readFileSync(new URL('../ux/tasks.json', import.meta.url), 'utf8'));
 const show = () => replay({ source: new ShowRide(), plan: 'vo2', mode: 'power', quick: true, seconds: SHOW_SEC + 30 });
 

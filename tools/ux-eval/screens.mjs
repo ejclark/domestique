@@ -14,7 +14,7 @@
  *   The workout ride takes `fade` and `reps` to vary how it went.
  * - history: the past-rides list lines; `rides` and `gapDays` vary how many
  *   and how long ago.
- * - start / settings: index.html's own markup for those parts, with the
+ * - start / settings: ride.html's own markup for those parts, with the
  *   preflight rows and workout cards filled in as their modules word them.
  */
 import { readFileSync } from 'node:fs';
@@ -211,7 +211,7 @@ export function liveScreen(o) {
       `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: ${dots}`,
       // the plan's own target, small under the do line while heart rate near max puts it on hold (F-46)
       `[Workout panel] ${txt('plan-step')}   ${txt('plan-do')}   ${txt('plan-left')}${txt('plan-was') ? `\n  (small, under it) ${txt('plan-was')}` : ''}`,
-      // the status line under its label (index.html .watch-k, H26: "Watch" read as a smartwatch)
+      // the status line under its label (ride.html .watch-k, H26: "Watch" read as a smartwatch)
       `Check: ${watch}`,
       txt('plan-next') && `Next: ${txt('plan-next')}`,
       txt('level-chip') && `Plan note: ${txt('level-chip')}`,
@@ -342,7 +342,7 @@ const PAST = ['steady', 'workout', 'pushing', 'easy'];
  * The past-rides list on the start screen, newest first, two days apart, under
  * its fitness line (trend.js, F-45) as the page draws it (app.js renderHistory).
  * @param {{profile?: string, rides?: number, gapDays?: number, spacing?: number}} [o] rides: how many (the four kinds repeat);
- *   gapDays: days since the newest ride; spacing: days between rides (2). With none, the list's empty hint (index.html) shows.
+ *   gapDays: days since the newest ride; spacing: days between rides (2). With none, the list's empty hint (ride.html) shows.
  */
 export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, spacing = 2 } = {}) {
   const rides = Array.from({ length: n }, (_, i) => ({ id: T0 - (gapDays + i * spacing) * 86400000, sum: summaryFor(PAST[i % PAST.length], profile) }));
@@ -353,9 +353,9 @@ export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, sp
   return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${[gapText(rides, T0, TZ), trend].filter(Boolean).map((l) => `${l}\n`).join('')}${list}` };
 }
 
-const page = () => readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const page = () => readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
 
-/** One element's markup from index.html, by its opening tag's start, up to its matching close. */
+/** One element's markup from ride.html, by its opening tag's start, up to its matching close. */
 const block = (html, open, tag) => {
   const i = html.indexOf(open);
   return i < 0 ? '' : html.slice(i, html.indexOf(`</${tag}>`, i) + tag.length + 3);

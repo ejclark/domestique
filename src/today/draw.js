@@ -68,7 +68,7 @@ export function drawDay({ items, lead }, { now, date, set, tomorrow, links = fal
   const next = tomorrow.length ? tomorrow.map((x) => [x.name, x.when == null ? '' : timeText(x.when)].filter(Boolean).join(', ')).join(' · ') : 'Rest day';
   return `<header><h1 tabindex="-1">Today</h1><span>${esc(date)}</span></header>${ask}${none}<div class="td-list">${rows}</div>`
     + (set ? `<div class="td-after"><span>Tomorrow</span><b>${esc(next)}</b></div><button type="button" class="td-quiet" data-open="week">Change your usual week</button>` : '')
-    + '<nav class="td-links" aria-label="Pages"><a href="./">Ride page</a><a href="strength.html">Lifting page</a></nav>';
+    + '<nav class="td-links" aria-label="Pages"><a href="ride.html">Ride page</a><a href="strength.html">Lifting page</a></nav>';
 }
 
 /** One thing, filling the screen, with the rest of the day along the foot. */
