@@ -517,6 +517,7 @@ async function resumeRide() {
     voice.say(coach.resume(now), 'step');
   }
   showPause();
+  awaitSensors(missingSensors(log.data.samples, sensors.watch.lastAt)); // still not connected since the page closed
   ticking(false);
 }
 

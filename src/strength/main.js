@@ -274,7 +274,7 @@ function play(events) {
 }
 
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
-const keep = () => run && !run.demo && keepOpen(localStorage, run, Date.now());
+const keep = () => run && !run.demo && keepOpen(localStorage, { ...run, paused: run.buddy ? buddy.paused() : null }, Date.now());
 
 /**
  * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
@@ -290,7 +290,7 @@ function begin(demo, picked = null, open = null) {
   } else if (open) {
     const session = reopen(open, now);
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
-    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: true });
+    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null } });
     if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
     else speaker.retry(`${open.workout.name}, where you left it.`);
   } else {

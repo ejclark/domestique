@@ -9,12 +9,12 @@ export const OPEN_KEY = 'domestique:strength:open';
 
 /**
  * Write the workout down. Nothing is kept before the first set starts.
- * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean}} run @param {number} now
+ * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null}} run paused: something hurt (buddy-hurt.js) @param {number} now
  */
-export function keepOpen(storage, { session, workout, dayId, watch }, now) {
+export function keepOpen(storage, { session, workout, dayId, watch, paused = null }, now) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
-    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, session: session.snapshot() }));
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, session: session.snapshot() }));
   } catch {
     /* storage full: the workout goes on, and saves as usual if it reaches its end */
   }

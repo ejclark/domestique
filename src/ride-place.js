@@ -11,13 +11,13 @@ import { vo2Ms } from './zone-panel.js';
 /**
  * The workout's place, small enough to save every few seconds.
  * @param {import('./workout.js').Workout} w
- * @returns {{plan: string, idx: number, inStep: number, ms: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null} null on a free ride
+ * @returns {{plan: string, idx: number, inStep: number, ms: number[], lift: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null} null on a free ride
  */
 export function placeOf(w) {
   if (!w.plan || !w.coach || w.demo) return null;
   const { idx, inStep, steps, done } = w.plan;
   const { level, start, strong } = w.level;
-  return { plan: w.running, idx, inStep, ms: steps.map((s) => s.ms), done, level, start, strong, vo2: vo2Ms() - w.vo2At };
+  return { plan: w.running, idx, inStep, ms: steps.map((s) => s.ms), lift: steps.map((s) => s.lift ?? 0), done, level, start, strong, vo2: vo2Ms() - w.vo2At };
 }
 
 /** Is this place one this app can still go back to? A plan may have been renamed or rewritten since. */
@@ -41,7 +41,10 @@ function stepLog(steps, samples, ftp) {
  */
 export function putBack(w, now, place, samples) {
   const { plan, coach } = w;
-  plan.steps.forEach((s, i) => { s.ms = place.ms[i]; });
+  plan.steps.forEach((s, i) => {
+    s.ms = place.ms[i];
+    if (place.lift?.[i]) s.lift = place.lift[i]; // each interval keeps the target it was ridden at
+  });
   w.level = Object.assign(new Difficulty(place.level), { start: place.start, strong: place.strong });
   w.log = stepLog(plan.steps, samples, coach.anchors.power);
   plan.idx = place.idx;

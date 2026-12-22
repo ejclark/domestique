@@ -77,6 +77,25 @@ test('Q: The first weight is a guess and too light. Can I just say so before I l
   assert.ok(g.spoken.some((s) => /40 pounds\. Warm up with one dumbbell, 20 pounds/.test(s.text)), g.spoken.map((s) => s.text).join(' / '));
 });
 
+test('Q: Something hurt, I paused, and Chrome closed. Does it start the next set on me when I come back?', async () => {
+  const g = gym();
+  await g.say('ready', { settle: 6 });
+  await g.wait(20);
+  await g.say('my shoulder hurts', { settle: 8 });
+  const { paused } = g.b;
+  assert.equal(paused?.why, 'pain');
+  const store = memoryStorage();
+  keepOpen(store, { ...run(g.session), paused }, g.now());
+  const open = loadOpen(store);
+  const back = gym();
+  Object.assign(back.session, reopen(open, back.now()));
+  back.b.queue = [];
+  back.b.again(open.paused);
+  await back.wait(600);
+  assert.equal(back.session.phase, 'rest', back.all());
+  assert.match(back.all(), /Still paused\. Say carry on/);
+});
+
 /* ---------- the ride ---------- */
 
 /** A stand-in for Workout: what ride-place.js reads and writes, without the page. */
@@ -115,6 +134,19 @@ test('A free ride, a demo or a plan this app no longer has goes back to a free r
   assert.equal(knownPlace(null), false);
   assert.equal(knownPlace({ plan: 'gone', idx: 0, ms: [1] }), false);
   assert.equal(knownPlace({ plan: 'threshold', idx: 0, ms: [1, 2] }), false, 'rewritten since');
+});
+
+test('An interval ridden at an eased target is still judged by that target after Resume', () => {
+  const was = workoutAt(work2, MIN);
+  was.plan.steps[work1].lift = 0.98;
+  was.level = new Difficulty(1.02);
+  const w = workoutAt(0, 0);
+  putBack(w, 0, JSON.parse(JSON.stringify(placeOf(was))), []);
+  assert.equal(w.plan.steps[work1].lift, 0.98);
+  assert.equal(w.plan.steps[work2].lift, 1.02);
+  const { lift, ...older } = placeOf(was);
+  assert.ok(lift && knownPlace(older));
+  putBack(workoutAt(0, 0), 0, older, []);
 });
 
 test('A workout already finished stays finished', () => {

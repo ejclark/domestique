@@ -85,6 +85,11 @@ export const rideScenario = {
     await run(3000);
     const back = await p.evaluate(`({ said: rehearsal.says.map((s) => s.text).join(' '), type: document.body.dataset.wtype ?? null, taps: [...document.querySelectorAll('#platform-note [data-note]')].map((b) => b.dataset.note) })`);
     check(/Interval 2 of 3/.test(back.said) && back.type === 'threshold', `Resume lost the workout: "${back.said}"`);
+    const stop = `(async () => { const b = document.getElementById('start'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); await rehearsal.run(1500); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); await rehearsal.run(2000); })()`;
+    await p.evaluate(stop); // stopped again before connecting, and back: the buttons must still be there
+    await p.tap('[data-finish-act="resume"]');
+    await run(3000);
+    check(await p.evaluate(`Boolean(document.querySelector('#platform-note [data-note="power"]')?.getClientRects().length)`), 'after Stop and Resume there is no way to connect a sensor');
     for (const kind of ['power', 'hr']) {
       check(back.taps.includes(kind), `no way on the ride screen to connect ${kind} again`);
       await p.tap(`#platform-note [data-note="${kind}"]`);
@@ -93,7 +98,7 @@ export const rideScenario = {
     check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'a connected sensor still asks for a tap');
     const two = await ride({ min: 12 });
     check(two.log.some(([, , said]) => /averaged \d+ watts/.test(said)), 'interval 2 ended with no word on it');
-    await p.evaluate(`(async () => { const b = document.getElementById('start'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); await rehearsal.run(1500); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); await rehearsal.run(2000); })()`);
+    await p.evaluate(stop);
     const minutes = await p.evaluate(`Number(/(\\d+):\\d\\d/.exec(document.getElementById('finish').innerText)?.[1])`);
     check(minutes >= 37, `the ride kept ${minutes} of its 38 minutes`);
     await p.tap('[data-finish-act="done"]');

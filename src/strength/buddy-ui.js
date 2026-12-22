@@ -127,14 +127,14 @@ export function setupBuddy({ storage, voice, wanted }) {
     key: () => Boolean(loadClaude(storage)),
     active: () => Boolean(buddy),
     drawReport,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: boolean}} o again: carry on a workout the page closed on @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = false }) {
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
+    start({ session, name, kit, play, onStart, preflight = '', again = null }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
-      if (again) buddy.again();
+      if (again) buddy.again(again.paused);
       else buddy.intro();
       openEar();
       clearInterval(timer);
@@ -150,6 +150,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The workout is over and its summary is showing. @param {string} line */
     finished: (line) => { buddy?.finished(line); drawBar(); },
     view: () => buddy?.view() ?? null,
+    /** Paused because something hurt, and which lift; kept with an open workout. */
+    paused: () => buddy?.paused ?? null,
     /** Leaving the summary: stop listening, keep what was said. */
     stop: () => buddy?.stop(),
   };
