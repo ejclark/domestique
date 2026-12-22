@@ -9,6 +9,6 @@ export const work = {
     const start = minutesOf(from);
     if (!week.set || !days.includes(dow) || start == null || (back && iso < back)) return [];
     const end = minutesOf(to);
-    return [{ id: 'work', icon: 'case', name: 'Work', when: start, busy: true, sub: end > start ? `until ${timeText(end)}` : '' }];
+    return [{ id: 'work', icon: 'case', name: 'Work', when: start, busy: true, until: end > start ? end : null, sub: end > start ? `until ${timeText(end)}` : '' }];
   },
 };

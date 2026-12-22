@@ -1,6 +1,7 @@
 /** Last night, from Garmin through intervals.icu: how long, and the day's call (readiness.js). No reading, no item. */
 import { hrvState, sleepLastNight, dayCall } from '../readiness.js';
 import { hoursMinutes } from '../format.js';
+import { barsSvg } from './bars.js';
 
 const NIGHTS = 14;
 
@@ -10,11 +11,7 @@ export function nightsSvg(days, localNow) {
     const day = new Date(localNow - (NIGHTS - 1 - i) * 86400000).toISOString().slice(0, 10);
     return days.find((d) => d.day === day)?.sleepSecs ?? 0;
   });
-  if (nights.filter(Boolean).length < 3) return '';
-  const top = Math.max(...nights);
-  const w = 400 / NIGHTS;
-  const bars = nights.map((s, i) => (s ? `<rect data-kind="${i === NIGHTS - 1 ? 'work' : 'rest'}" x="${(i * w + 2).toFixed(1)}" y="${(200 - (s / top) * 196).toFixed(1)}" width="${(w - 4).toFixed(1)}" height="${((s / top) * 196).toFixed(1)}" rx="4"/>` : ''));
-  return `<svg class="td-shape" viewBox="0 0 400 200" preserveAspectRatio="none" role="img" aria-label="Hours slept, last ${NIGHTS} nights, last night at the right">${bars.join('')}</svg>`;
+  return barsSvg(nights, `Hours slept, last ${NIGHTS} nights, last night at the right`);
 }
 
 export const sleep = {

@@ -12,6 +12,7 @@
  *   go        { label, href }: the one thing to press. Only an item with go can lead
  *   short     its name in a tight spot (the foot of one thing); name when left out
  *   done      finished today; past: over before the day began, in words ("last night"), or false; busy: takes the time, nothing to press
+ *   until     for busy: when it ends, in minutes after midnight, or null
  *   lend      { icon, text }: one line it lends whatever leads
  * A system: { id, items(ctx) }. It earns its place only if it changes what he does today; with nothing to say it returns [].
  */
@@ -62,10 +63,12 @@ export function dayOf(ctx, systems) {
 /** When an item starts, or would if it began now. */
 const startsAt = (x, now) => (x.when == null ? now : Math.max(x.when, now));
 
-/** Does it fit before the next thing with a time? "Done by 8:02 AM, before work at 8:40 AM", or null when nothing follows. */
+/** Does it fit? "Done by 7:40 AM, before work at 9:00 AM", or that it falls inside something busy; null when nothing follows. */
 export function fitLine(item, items, now) {
   if (!item.go || item.done || !item.min) return null;
   const from = startsAt(item, now);
+  const inside = items.find((x) => x !== item && x.busy && x.when <= from && x.until > from);
+  if (inside) return { icon: inside.icon, text: `During ${inside.name.toLowerCase()}, until ${timeText(inside.until)}` };
   const next = items.find((x) => x !== item && !x.done && !x.past && x.when != null && x.when > from);
   if (!next) return null;
   const end = from + item.min;

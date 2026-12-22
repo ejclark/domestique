@@ -19,7 +19,7 @@ import { KEY, memoryStorage } from '../../src/strength/store.js';
 
 /** Tuesday Dec 22 2026, 7:00 in the morning, by this machine's clock. */
 const at = (h, m = 0, d = 22) => new Date(2026, 11, d, h, m).getTime();
-const WEEK = { set: true, lift: { days: [1, 3], at: '07:30', weekend: '' }, ride: { days: [1, 5], at: '17:30', weekend: '09:00' }, work: { days: [0, 1, 2, 3, 4], from: '08:40', to: '16:30', back: '' } };
+const WEEK = { set: true, lift: { days: [1, 3], at: '06:30', weekend: '' }, ride: { days: [1, 5], at: '18:00', weekend: '10:00' }, work: { days: [0, 1, 2, 3, 4], from: '09:00', to: '17:00', back: '' } };
 const phone = (o = {}) => { const s = memoryStorage(); for (const [k, v] of Object.entries(o)) s.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return s; };
 const NIGHTS = Array.from({ length: 60 }, (_, i) => ({ day: new Date(Date.UTC(2026, 11, 22 - i)).toISOString().slice(0, 10), hrv: 60 + (i % 5), rhr: 50, sleepSecs: i ? 7 * 3600 : 6 * 3600 + 1200, sleepScore: 80 }));
 /** What the page reads on a phone holding `kept`, at a moment. */
@@ -35,12 +35,12 @@ test('what is next: on a day with both, the morning lift leads, and the day read
   assert.match(html, /Lift now/);
   assert.match(html, /href="strength\.html\?day=/);
   assert.equal(html.match(/<a class="td-go"/g).length, 1, 'one filled button a screen');
-  assert.match(dayText(day, ctx.now), /^Slept.*\n> Lift · now · \d+ min · .+\nWork · 8:40 AM · until 4:30 PM\nRide · 5:30 PM · /);
+  assert.match(dayText(day, ctx.now), /^Slept.*\n> Lift · now · \d+ min · .+\nWork · 9:00 AM · until 5:00 PM\nRide · 6:00 PM · /);
 });
 
 test('after the lift is done, the ride leads and the lift stays, ticked, with what was done', () => {
   const kept = { [WEEK_KEY]: WEEK, [KEY]: { sessions: [{ dayId: 'a', name: 'Whole body A', at: at(8, 5), minutes: 36, setsDone: 17, coached: true, lifts: [] }] } };
-  const { day, html } = today({ kept, now: at(17) });
+  const { day, html } = today({ kept, now: at(17, 40) });
   const lift = day.items.find((x) => x.id === 'lift');
   assert.equal(lift.done, true);
   assert.equal(lift.sub, 'Whole body A, 17 sets');
@@ -51,7 +51,7 @@ test('after the lift is done, the ride leads and the lift stays, ticked, with wh
 
 test('a session you haven’t done is never called missed: it still leads until a later one is due', () => {
   assert.equal(today({ now: at(15) }).day.lead.id, 'lift');
-  assert.equal(today({ now: at(17, 5) }).day.lead.id, 'ride');
+  assert.equal(today({ now: at(17, 35) }).day.lead.id, 'ride');
 });
 
 test('all done: no button, and it says so; a ride today shows its minutes', () => {
@@ -63,6 +63,24 @@ test('all done: no button, and it says so; a ride today shows its minutes', () =
   assert.doesNotMatch(html, /td-go/);
 });
 
+test('a short test ride or an extra lift doesn’t end the day: the planned one is still open', () => {
+  const ride = (h, m, mins) => ({ id: at(h, m), sum: { moveHours: mins / 60, title: 'Steady' } });
+  const day = today({ now: at(12), rides: [ride(8, 0, 6), ride(7, 50, 0.3)] }).day;
+  assert.deepEqual(day.items.filter((x) => x.icon === 'bike').map((x) => [x.id, x.name, x.done, x.min]), [['ride-done', 'Short ride', true, 6], ['ride', 'Ride', false, null]]);
+  const stack = today({ now: at(20), rides: [ride(19, 0, 5), ride(18, 20, 30), ride(18, 5, 10)] }).day.items.filter((x) => x.icon === 'bike');
+  assert.deepEqual(stack.map((x) => [x.name, x.done, x.min, x.sub]), [['Ride', true, 45, '3 rides']], 'warm-up, class and cool-down are one ride');
+  assert.ok(!today({ now: at(12), rides: [ride(8, 0, 0.3)] }).html.includes('Short ride'), 'twenty seconds is not a ride');
+  const kept = { [WEEK_KEY]: WEEK, [KEY]: { sessions: [{ dayId: null, name: 'Arms', at: at(6), minutes: 6, setsDone: 3, coached: true, lifts: [] }] } };
+  assert.deepEqual(today({ kept }).day.items.filter((x) => x.name === 'Lift').map((x) => [x.id, x.done]), [['lift-1', true], ['lift', false]]);
+});
+
+test('an open-ended ride shows how long the last ones were; with nothing to show, a quiet picture', () => {
+  const rides = [30, 45, 60, 2].map((m, i) => ({ id: at(18, 0, 20 - i), sum: { moveHours: m / 60 } }));
+  const { ctx, day } = today({ rides });
+  assert.equal(day.items.find((x) => x.id === 'ride').pic.cap, 'Minutes ridden, your last 3 rides. The latest: 30');
+  assert.match(drawOne(day, 'work', { now: ctx.now }), /td-bare/);
+});
+
 test('a rest day says rest day, and tomorrow lists what is planned', () => {
   const now = at(7, 0, 23); // Wednesday
   const kept = { [WEEK_KEY]: { ...WEEK, work: { days: [], from: '', to: '', back: '' } } };
@@ -71,7 +89,7 @@ test('a rest day says rest day, and tomorrow lists what is planned', () => {
   const tomorrow = dayOf(read({ kept, now, ahead: 1 }), SYSTEMS).items.filter((x) => x.go);
   const html = drawDay(day, { now: ctx.now, date: 'Wed Dec 23', set: true, tomorrow });
   assert.match(html, /Rest day/);
-  assert.match(html, /Tomorrow<\/span><b>Lift, 7:30 AM</);
+  assert.match(html, /Tomorrow<\/span><b>Lift, 6:30 AM</);
 });
 
 test('first open, nothing known: it asks for the usual week once, and still offers a lift and a ride', () => {
@@ -86,9 +104,9 @@ test('first open, nothing known: it asks for the usual week once, and still offe
 });
 
 test('off work until a date: work is out of the day until then', () => {
-  const kept = { [WEEK_KEY]: { ...WEEK, work: { ...WEEK.work, back: '2026-12-28' } } };
+  const kept = { [WEEK_KEY]: { ...WEEK, work: { ...WEEK.work, back: '2026-12-29' } } };
   assert.ok(!names(today({ kept }).day).includes('Work'));
-  assert.ok(names(today({ kept, now: at(7, 0, 28) }).day).includes('Work'));
+  assert.ok(names(today({ kept, now: at(7, 0, 29) }).day).includes('Work'));
 });
 
 test('why this, now: sleep, whether it fits before work, and at most three reasons', () => {
@@ -96,17 +114,18 @@ test('why this, now: sleep, whether it fits before work, and at most three reaso
   const why = reasons(day.lead, day.items, ctx.now).map((w) => w.text);
   assert.ok(why.length <= 3);
   assert.match(why[0], /^Slept 6 h 20 min/);
-  assert.match(why[1], /^Done by 8:\d\d AM, before work at 8:40 AM$/);
+  assert.match(why[1], /^Done by 7:\d\d AM, before work at 9:00 AM$/);
   const one = drawOne(day, 'lift', { now: ctx.now });
   for (const w of why) assert.ok(one.includes(w.replace(/&/g, '&amp;')), w);
   assert.match(one, /aria-current="true"/);
 });
 
 test('fit: says when it would run into the next thing, counting from now if it starts late', () => {
-  const lift = { name: 'Lift', when: 450, min: 40, go: { label: 'x', href: 'y' } };
-  const work = { name: 'Work', when: 520, icon: 'case' };
-  assert.equal(fitLine(lift, [lift, work], 420).text, 'Done by 8:10 AM, before work at 8:40 AM');
-  assert.equal(fitLine(lift, [lift, work], 500).text, 'Runs into work at 8:40 AM');
+  const lift = { name: 'Lift', when: 390, min: 40, go: { label: 'x', href: 'y' } };
+  const work = { name: 'Work', when: 540, until: 1020, busy: true, icon: 'case' };
+  assert.equal(fitLine(lift, [lift, work], 420).text, 'Done by 7:40 AM, before work at 9:00 AM');
+  assert.equal(fitLine(lift, [lift, work], 520).text, 'Runs into work at 9:00 AM');
+  for (const now of [540, 600]) assert.equal(fitLine(lift, [lift, work, { name: 'Ride', when: 1080 }], now).text, 'During work, until 5:00 PM');
   assert.equal(fitLine(lift, [lift], 420), null);
 });
 
@@ -150,8 +169,8 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(plannedOn(loadWeek(s), 'ride', 1), null, 'not set: the page doesn’t know');
   assert.equal(saveWeek(s, WEEK), true);
   assert.equal(plannedOn(loadWeek(s), 'ride', 1), true);
-  assert.equal(timeOn(loadWeek(s), 'ride', 1), 1050);
-  assert.equal(timeOn(loadWeek(s), 'ride', 5), 540, 'weekends have their own time');
+  assert.equal(timeOn(loadWeek(s), 'ride', 1), 1080);
+  assert.equal(timeOn(loadWeek(s), 'ride', 5), 600, 'weekends have their own time');
   assert.equal(saveWeek({ setItem() { throw new Error('full'); } }, WEEK), false);
   assert.match(drawWeek(WEEK, { failed: true }), /role="alert"/);
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);

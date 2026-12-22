@@ -26,7 +26,10 @@ week, the day in order, one thing at a time. This is the day and one thing, for 
   that is the only filled button. The page writes nothing else; a new phone's lifting program doesn't start by looking.
 - The views live in the address (`#one-lift`, `#week`), so the phone's back gesture steps out.
 - The body on a lift shows what that lift trains (most lit, the rest half lit). The lifting page's map shows the week.
-- Sleep is Garmin's, read from intervals.icu with the key saved on the ride page. No reading, no row.
+- A short test ride doesn't end the day: today's kept rides together must reach half the planned length, or 20 minutes when
+  there is none (our own numbers). A lift picked on the body map is extra; the program's day stays open.
+- Sleep is Garmin's, read from intervals.icu with the key saved on the ride page. No reading, no row. An hour
+  between reads, as on the ride page.
 
 ## Consequences
 - Usual hours are not his real calendar: a day off needs the "Back at work on" date, and a moved meeting is not seen.

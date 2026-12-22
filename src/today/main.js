@@ -79,25 +79,40 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
   let edit = null; // the usual week while it is being changed
   let failed = false;
   let was = null;
-  let deep = 0; // steps taken in from the day
+  let inside = false; // one step in from the day, made here: Today goes back over it
+  let shown = ''; // the last HTML drawn
+  let readAt = 0; // when sleep was last asked for, and
+  let readOk = false; // whether it had last night
+
+  /** Put it on the page: nothing when nothing changed; else focus stays on the same thing, or goes to the new view's title. */
+  function put(html, hash) {
+    if (html === shown && was === hash) return;
+    const at = document.activeElement?.dataset?.open;
+    root.innerHTML = html;
+    shown = html;
+    if (was === null) return;
+    const to = was !== hash ? 'h1, h2' : at ? `[data-open="${CSS.escape(at)}"]` : null;
+    if (to) root.querySelector(to)?.focus({ preventScroll: true });
+  }
 
   function draw() {
     const nowMs = clock();
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash === 'week') {
       edit ??= loadWeek(storage);
-      root.innerHTML = drawWeek(edit, { failed });
+      put(drawWeek(edit, { failed }), hash);
     } else {
       edit = null;
+      failed = false;
       const ctx = readDay({ storage, rides, wellness, nowMs });
       const day = dayOf(ctx, SYSTEMS);
       if (day.failed.length) console.warn('Today left out:', day.failed.join(', '));
       const tomorrow = dayOf(readDay({ storage, rides, wellness, nowMs, ahead: 1 }), SYSTEMS).items.filter((x) => x.go);
-      root.innerHTML = hash.startsWith('one-') ? drawOne(day, hash.slice(4), { now: ctx.now })
-        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow });
+      put(hash.startsWith('one-') ? drawOne(day, hash.slice(4), { now: ctx.now })
+        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow }), hash);
     }
     const level = hash === 'week' || hash.startsWith('one-') ? 1 : 0;
-    if (!level) deep = 0;
+    if (!level) inside = false;
     root.dataset.level = String(level);
     if (was !== null && was !== hash) { root.dataset.move = level ? 'in' : 'out'; globalThis.scrollTo?.(0, 0); } else delete root.dataset.move;
     was = hash;
@@ -123,15 +138,15 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
     if (!b) return;
     const id = b.dataset.open;
     if (!id) return out();
-    deep += 1;
-    location.hash = id === 'week' ? 'week' : `one-${encodeURIComponent(id)}`;
+    const to = id === 'week' ? 'week' : `one-${encodeURIComponent(id)}`;
+    if (location.hash) return location.replace(`#${to}`); // along the foot: no new step, so one back is always the day
+    inside = true;
+    location.hash = to;
   });
-  /** Out to the day: back through the steps taken in, so the phone's own back gesture isn't left with them. */
+  /** Out to the day: back over the step in, so the phone's own back gesture isn't left with it. */
   function out() {
-    if (!deep) { location.hash = ''; return; }
-    const n = deep;
-    deep = 0;
-    globalThis.history.go(-n);
+    if (inside) globalThis.history.back();
+    else location.hash = '';
   }
   root.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -151,7 +166,10 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
   async function load() {
     const list = await history.list().catch(() => null);
     if (list) { rides = list; if (location.hash !== '#week') draw(); }
+    if (clock() - readAt < (readOk ? 60 : 10) * 60000) return; // an hour between reads, as the ride page waits; ten minutes while last night isn't in
+    readAt = clock();
     const fresh = await freshWellness(storage, { nowMs: clock() });
+    readOk = Boolean(fresh?.some((d) => d.day === isoOf(clock()) && d.sleepSecs));
     if (fresh) { wellness = fresh; if (location.hash !== '#week') draw(); }
   }
   draw();
