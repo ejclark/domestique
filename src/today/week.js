@@ -2,7 +2,9 @@
  * Your usual week, typed once and kept on this phone: which days you ride, lift and work, and at what time. The first step
  * toward a calendar, with no sign-in. A day is 0 (Monday) to 6. Times are "HH:MM" or empty: an empty time means any time.
  */
-export const WEEK_KEY = 'domestique:week';
+import { K } from '../saved.js';
+
+export const WEEK_KEY = K.week;
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const KINDS = ['lift', 'ride', 'work'];
 

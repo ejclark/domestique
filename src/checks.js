@@ -7,10 +7,11 @@
  * questions", never in a hard part or in a rest being compared. quiz.js knows the ride; this knows the features. Pure.
  */
 import { CHECKS, WENT } from './ride-checks.js';
+import { K } from './saved.js';
 
 /** After friction said with one tap: what it was, in the rider's words. */
 export const WHY = 'What got in the way?';
-export const KEEP_KEY = 'ride-coach:checks';
+export const KEEP_KEY = K.checks;
 /** So that what was just used has had time to work. */
 const SETTLE_MS = 20000;
 /** One feature a quarter of an hour, saved up while hard parts and compared rests leave no room, and never two within the gap. */

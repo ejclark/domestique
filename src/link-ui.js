@@ -22,12 +22,13 @@ import { peer } from './link.js';
 import { simPeer, simulating, fakeCode, FRIEND } from './link-sim.js';
 import { PREFIX } from './link-code.js';
 import { watchDialog } from './close-reasons.js';
+import { K, phone } from './saved.js';
 
-const NAME_KEY = 'ride-coach:rider-name';
+const NAME_KEY = K.riderName;
 const $ = (id) => globalThis.document?.getElementById(id);
 
 /** The name other riders see, as saved on this phone. */
-export function riderName(storage = globalThis.localStorage) {
+export function riderName(storage = phone) {
   try {
     return (storage?.getItem(NAME_KEY) ?? '').trim() || 'Rider';
   } catch {
@@ -203,7 +204,7 @@ export function setupLinkUi() {
   const name = $('link-name');
   if (name) {
     name.value = riderName() === 'Rider' ? '' : riderName();
-    name.addEventListener('change', () => localStorage.setItem(NAME_KEY, name.value.trim().slice(0, 12)));
+    name.addEventListener('change', () => phone.setItem(NAME_KEY, name.value.trim().slice(0, 12)));
   }
   host.addEventListener('click', () => open('host'));
   $('link-join')?.addEventListener('click', () => open('join'));

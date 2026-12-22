@@ -4,9 +4,10 @@
  * Settings boxes and what this phone saved into one checked rule, and a rule back into words. Pure.
  */
 import { normal } from './talk.js';
+import { K } from './saved.js';
 
 /** Where the rule is kept on this phone: "5" is miles (as first saved, Dec 21), "10min" is minutes, "0" is off. */
-export const AUTO_LAP_KEY = 'ride-coach:auto-lap';
+export const AUTO_LAP_KEY = K.autoLap;
 /** Garmin's Auto Lap default, 5 miles. */
 export const DEFAULT_RULE = Object.freeze({ every: 5, unit: 'mi' });
 export const OFF = Object.freeze({ every: 0, unit: 'mi' });

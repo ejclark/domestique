@@ -123,7 +123,7 @@ test('each photo is here, and names who took it, its licence and what was done t
 
 test('picks stay on the phone: the page keeps two notes of its own and sends nothing', () => {
   const main = read('src/dinner/main.js');
-  assert.deepEqual([...main.matchAll(/'(domestique:[^']+)'/g)].map((m) => m[1]), ['domestique:dinner', 'domestique:dinner-test']);
+  assert.deepEqual([...main.matchAll(/\bK\.(\w+)/g)].map((m) => m[1]), ['dinner', 'dinnerTest']);
   for (const f of SOURCES) assert.doesNotMatch(read(f), /fetch\(|XMLHttpRequest|sendBeacon|window\.claude/, f);
 });
 

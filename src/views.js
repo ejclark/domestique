@@ -27,6 +27,7 @@
 import { CHARTERS } from './view-charters.js';
 import { loadLab } from './lab-state.js';
 import { viewTilesHtml } from './lab-stop.js';
+import { K } from './saved.js';
 
 /**
  * Every view in swipe order; the first is what a new phone opens on. Which of them are in a rider's line: lineOf. Heart rate
@@ -39,12 +40,12 @@ const POWER_FIRST = ['overview', 'pwr', 'power', 'heart', ...VIEWS.slice(4)];
  * rate, Power, Data, Lab, so someone going through it comes to the Lab (Eric, Dec 22: "custom views that people can add over time").
  */
 export const ADDABLE = ['focus', 'dial', 'lap', 'all'];
-const ADDED_KEY = 'domestique:views-added';
+const ADDED_KEY = K.viewsAdded;
 /** Views drawn in the one-screen layout as its lenses: the glance drawings, the Power trial and the cluster views. */
 const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'heart'];
-const KEY = 'ride-coach:view';
+const KEY = K.view;
 /** Set once the phone has been moved to the new first view, so a rider who then picks Bars keeps it. */
-const MOVED_KEY = 'ride-coach:view-first';
+const MOVED_KEY = K.viewFirst;
 const SWIPE_PX = 60;
 
 /**

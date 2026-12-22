@@ -9,7 +9,7 @@ import { drawDay, drawOne, drawWeek } from './draw.js';
 import { loadWeek, saveWeek, cleanWeek } from './week.js';
 import { rodeMinutes } from './ride.js';
 import { applyTheme } from '../theme.js';
-import { History, idbBackend } from '../history.js';
+import { History } from '../history.js';
 import { PLAN_KEY } from '../start-steps.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
@@ -20,6 +20,7 @@ import { dayLabel } from '../format.js';
 import { setupUpdateNote } from '../update-note.js';
 import { readFrom, seen } from '../apps/from.js';
 import { exampleHtml, openExample, tourSystems } from '../apps/example.js';
+import { phone, records } from '../saved.js';
 
 const DAY = 86400000;
 
@@ -188,6 +189,6 @@ if (globalThis.document?.getElementById?.('today')) {
     root.insertAdjacentHTML('afterend', '<a class="fr-own" href="today.html?from=apps">Set up my own day</a>');
     document.body.dataset.example = 'true';
     setupToday({ root, ...openExample(), systems: tourSystems(SYSTEMS), links: true });
-  } else setupToday({ root, storage: localStorage, history: new History(idbBackend()) });
+  } else setupToday({ root, storage: phone, history: new History(records('ride')) });
   setupUpdateNote({ isHeld: () => location.hash === '#week' }); // the usual week may be half filled in
 }

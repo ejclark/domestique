@@ -29,6 +29,7 @@
 import { DemoRide } from './demo.js';
 import { goPage } from './start-pages.js';
 import { PLANS, planSec, quickSteps } from './plan.js';
+import { K, phone } from './saved.js';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
 export const SHOW_SEC = 130;
@@ -55,7 +56,7 @@ export function showReps(sec = SHOW_SEC) {
 /** Seconds into the first rest the show rider keeps riding too hard: past the 8 s it takes to be called out. */
 const HOT_SEC = 14;
 
-const RESTORE_KEY = 'ride-coach:show-restore';
+const RESTORE_KEY = K.showRestore;
 
 /**
  * What the show rider aims for: on target, except the first rest, ridden
@@ -171,11 +172,11 @@ function setupShow() {
   if (note) note.textContent = showNote();
   // a show cut off by a closed page left the coach in power: put the rider's mode back once the page is wired
   // (not when the show itself has just come back from picking up a newer version, swap.js: it is still riding)
-  window.addEventListener('domestique:booted', () => body.dataset.riding !== 'true' && returnMode($('coach-mode'), localStorage), { once: true });
+  window.addEventListener('domestique:booted', () => body.dataset.riding !== 'true' && returnMode($('coach-mode'), phone), { once: true });
   $('show-ride')?.addEventListener('click', () => {
     if (body.dataset.riding === 'true') return;
     primeSpeech();
-    borrowPower($('coach-mode'), localStorage);
+    borrowPower($('coach-mode'), phone);
     body.dataset.show = 'true';
     window.dispatchEvent(new CustomEvent('domestique:show', { detail: { source: new ShowRide(), plan: SHOW_PLAN } }));
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
@@ -184,7 +185,7 @@ function setupShow() {
     if (body.dataset.show === 'done' && body.dataset.riding === 'true') delete body.dataset.show; // a later ride is its own
     if (body.dataset.show !== 'true' || body.dataset.riding === 'true') return;
     body.dataset.show = 'done'; // the summary of a show ride: feedback.js offers the sheet
-    returnMode($('coach-mode'), localStorage);
+    returnMode($('coach-mode'), phone);
     goPage('ride');
   }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });
 }

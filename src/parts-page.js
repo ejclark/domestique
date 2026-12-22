@@ -25,6 +25,7 @@ import { tokenTable } from './tokens.js';
 import { colourJobsHtml } from './part-colours.js';
 import { usesAll, usedIn } from './part-tree.js';
 import { healthAll, healthHtml } from './part-health.js';
+import { phone } from './saved.js';
 
 let tree;
 /**
@@ -178,8 +179,8 @@ function main() {
   const opts = readOptions(location.search);
   const fromUrl = opts.picks !== null;
   const fromLink = fromUrl ? decodeAll(opts.picks, CATALOG) : null;
-  let picks = fromLink ? fromLink.picks : load(localStorage, CATALOG);
-  let views = fromLink?.views.length ? fromLink.views : loadViews(localStorage, CATALOG);
+  let picks = fromLink ? fromLink.picks : load(phone, CATALOG);
+  let views = fromLink?.views.length ? fromLink.views : loadViews(phone, CATALOG);
   let draft = views[0] ?? cleanView({ name: 'My view', fill: CATALOG['template.view'].demo }, CATALOG);
   let previewState = 'on';
   const showBuilder = !opts.only && !opts.level && !opts.colours && !opts.health;
@@ -224,7 +225,7 @@ function main() {
   };
   const update = (next) => {
     picks = next;
-    save(localStorage, picks);
+    save(phone, picks);
     paint();
   };
   $('builder').addEventListener('change', (e) => {
@@ -243,12 +244,12 @@ function main() {
     if (b.dataset.open) draft = views[Number(b.dataset.open)];
     if (b.dataset.delete) {
       views = views.filter((_, i) => i !== Number(b.dataset.delete));
-      saveViews(localStorage, views);
+      saveViews(phone, views);
     }
     if (b.id === 'view-save') {
       draft = cleanView({ ...draft, name: $('view-name').value.trim() || 'My view' }, CATALOG);
       views = [...views.filter((v) => v.name !== draft.name), draft].slice(-8);
-      saveViews(localStorage, views);
+      saveViews(phone, views);
     }
     paint();
   });

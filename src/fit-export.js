@@ -6,6 +6,7 @@
  */
 import { rideToFit, fitName } from './fit-write.js';
 import { markHome, loadHome } from './ride-home.js';
+import { phone } from './saved.js';
 
 let shown = null;
 
@@ -21,7 +22,7 @@ export function showExport(ride) {
 function drawHome() {
   const [btn, said] = ['sum-home', 'sum-home-said'].map((id) => document.getElementById(id));
   if (!btn || !said) return;
-  const home = Boolean(shown?.id) && loadHome(localStorage).includes(shown.id);
+  const home = Boolean(shown?.id) && loadHome(phone).includes(shown.id);
   btn.hidden = !shown?.id || home;
   said.hidden = !home;
 }
@@ -34,7 +35,7 @@ function drawHome() {
 export function setupFitExport(note, onHome = () => {}) {
   const home = () => {
     if (!shown?.id) return;
-    markHome(localStorage, shown.id);
+    markHome(phone, shown.id);
     drawHome();
     onHome();
   };

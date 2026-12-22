@@ -11,8 +11,9 @@
 import { POWER_ZONES } from './zones.js';
 import { saidTime } from './talk.js';
 import { notForClaude } from './key-kind.js';
+import { K } from './saved.js';
 
-export const CLAUDE_KEY = 'ride-coach:claude';
+export const CLAUDE_KEY = K.claude;
 /** The medium model, Eric's pick (Dec 21). Prices per million tokens from the Claude models page, Dec 2026. */
 export const MODEL = 'claude-sonnet-5-6';
 export const PRICE = { in: 2, out: 10 };

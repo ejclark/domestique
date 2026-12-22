@@ -13,14 +13,15 @@
  */
 
 import { buzz } from './haptics.js';
+import { K, phone } from './saved.js';
 
 /** Dial scale, in percent of the anchor. */
 export const SCALE = { hr: [50, 100], power: [40, 140] };
 const NOTCH_PX = 10; // drag distance per 1% step
 const TAP_SLOP_PX = 8;
 const GRIP_GAP = 0.15; // radians past the band's round cap
-const DRAGGED = 'ride-coach:dragged'; // once set, the grips stop teaching
-const store = () => globalThis.localStorage ?? null;
+const DRAGGED = K.dragged; // once set, the grips stop teaching
+const store = () => phone;
 
 /**
  * Effort percent for a band: its center as a share of the anchor.

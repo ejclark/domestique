@@ -9,8 +9,9 @@
  * "## " line for each session and one line for each event, as seconds, type and JSON.
  */
 import { redact } from './shape.js';
+import { K } from './saved.js';
 
-export const LOG_KEY = 'ride-coach:talk-log';
+export const LOG_KEY = K.talkLog;
 /** Sessions kept on the phone (one with feedback in it outlasts newer ones without, up to MOST_SESSIONS), and lines in each: a class that keeps getting through can't fill the storage. */
 export const KEEP_SESSIONS = 3;
 const MOST_SESSIONS = 8;

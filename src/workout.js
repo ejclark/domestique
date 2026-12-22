@@ -36,11 +36,12 @@ import { effortWords, hrPlanNote } from './instructions.js';
 import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
 import { knownPlace, putBack } from './ride-place.js';
+import { K } from './saved.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'ride-coach:plan';
+const KEY = K.plan;
 const OFFER_MS = 20000; // a choice stays up this long, then the plan carries on
 const HOT_CUE_AFTER = 8000; // a rest ridden hard this long gets called out
 const HOT_CUE_GAP = 45000;

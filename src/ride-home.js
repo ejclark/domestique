@@ -9,9 +9,10 @@
  */
 import { dayLabel } from './format.js';
 import { SPAN_DAYS } from './icu.js';
+import { K } from './saved.js';
 
 /** Start times of rides whose file was made here, or that the rider said are there already. */
-export const HOME_KEY = 'ride-coach:ride-home';
+export const HOME_KEY = K.rideHome;
 const HOUR = 3600000;
 /** Our own choices: how far back the line looks, and how long a watch may take to sync before "not there" is said. */
 export const LOOK_BACK = 14 * 24 * HOUR;

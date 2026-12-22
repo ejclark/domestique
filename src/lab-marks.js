@@ -4,12 +4,13 @@
  * workout whose last ride ended off its written level.
  */
 import { Difficulty } from './difficulty.js';
+import { phone } from './saved.js';
 
 /** @param {number} level 1 = as written @returns {string} '' when there is nothing to carry */
 export const carryLine = (level) => (level === 1 ? '' : `Starts at ${Math.round(level * 100)}%, where your last one ended`);
 
 /** Put the line on each workout's card, or take it off. @param {Storage} [storage] */
-export function markCarry(storage = globalThis.localStorage) {
+export function markCarry(storage = phone) {
   const on = document.body.dataset.labCarry === 'on';
   document.querySelectorAll('.wk-card').forEach((card) => {
     const text = on && card.dataset.plan ? carryLine(Difficulty.load(storage, card.dataset.plan)) : '';

@@ -8,12 +8,13 @@
  * the page opens GitHub with the note filled in, or the phone's share sheet, and the rider presses send there.
  */
 import { redact } from './shape.js';
+import { K } from './saved.js';
 
 export const REPO = 'ejclark/domestique';
-export const NOTES_KEY = 'ride-coach:send-notes';
-export const INVITE_KEY = 'ride-coach:invite';
+export const NOTES_KEY = K.sendNotes;
+export const INVITE_KEY = K.invite;
 /** "Send as I ride", chosen by the rider; until then every note waits for a look after the ride. */
-export const AUTO_KEY = 'ride-coach:send-as-i-ride';
+export const AUTO_KEY = K.sendAuto;
 /** The longest line that leaves the phone. */
 export const LINE_MAX = 240;
 /** The most comments in one issue (the relay and the gate hold to it too); a longer ride makes a second one. */

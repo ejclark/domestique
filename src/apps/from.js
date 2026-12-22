@@ -5,9 +5,10 @@
  * On the ride page `?play=ride` starts the guided demo (show.js), and says what comes next when it ends.
  */
 import { VIEWS } from '../views.js';
+import { K, phone, tab } from '../saved.js';
 
-const TOUR_KEY = 'domestique:tour';
-const VIEW_KEY = 'ride-coach:view'; // views.js, which opens on the first one until someone picks another
+const TOUR_KEY = K.tour;
+const VIEW_KEY = K.view; // views.js, which opens on the first one until someone picks another
 
 /** @param {string} search @returns {{from: 'apps'|'tour', play: boolean}} */
 export function readFrom(search) {
@@ -16,7 +17,7 @@ export function readFrom(search) {
 }
 
 /** The stops of the tour opened on this visit. @param {Storage} [session] */
-export function seen(session = globalThis.sessionStorage) {
+export function seen(session = tab) {
   try {
     const v = JSON.parse(session.getItem(TOUR_KEY));
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
@@ -24,7 +25,7 @@ export function seen(session = globalThis.sessionStorage) {
     return [];
   }
 }
-export function see(stop, session = globalThis.sessionStorage) {
+export function see(stop, session = tab) {
   try { session.setItem(TOUR_KEY, JSON.stringify([...new Set([...seen(session), stop])])); } catch { /* private mode: nothing is ticked */ }
 }
 
@@ -69,7 +70,7 @@ function setupPlay(from) {
   over.hidden = true;
   document.body.append(over);
   const say = (html) => { over.innerHTML = html; over.hidden = false; over.querySelector('h2').focus(); };
-  const view = localStorage.getItem(VIEW_KEY);
+  const view = phone.getItem(VIEW_KEY);
   const lend = !view || view === VIEWS[0]; // the gauge on the tile is the one they get, for this demo; a view someone picked stays
   const start = () => {
     over.hidden = true;
@@ -77,7 +78,7 @@ function setupPlay(from) {
     history.replaceState(history.state, '', `${location.pathname}${from === 'tour' ? '?from=tour' : ''}`);
     if (lend) {
       document.querySelector('[data-view-pill="dial"]')?.click();
-      localStorage.setItem(VIEW_KEY, VIEWS[0]); // the click saves its pick; put theirs back now, since they may leave mid-ride
+      phone.setItem(VIEW_KEY, VIEWS[0]); // the click saves its pick; put theirs back now, since they may leave mid-ride
     }
     $('show-ride').click();
     if (lend || view === 'dial') $('show-note').textContent = KEY_LINE;

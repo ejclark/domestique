@@ -6,9 +6,10 @@
 
 import { SensorLink, SensorWatch, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
+import { K, phone } from './saved.js';
 
 const $ = (id) => document.getElementById(id);
-const deviceKey = (kind) => `ride-coach:device:${kind}`;
+const deviceKey = (kind) => K.device + kind;
 
 /**
  * @param {{note: (type: string, detail?: object) => void, onWheel: (on: boolean) => void,
@@ -24,7 +25,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
 
   /** The speed sensor is optional (speed is estimated without one), so its row sits in Settings until one is paired; then it is hardware to check. */
   const placeSpeed = () => {
-    if (localStorage.getItem(deviceKey('speed'))) $('pf-guess-row')?.before($('connect-speed'));
+    if (phone.getItem(deviceKey('speed'))) $('pf-guess-row')?.before($('connect-speed'));
   };
 
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
@@ -38,7 +39,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       onStatus: (status, detail) => {
         if (kind === 'speed') onWheel(status === 'connected');
         if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
-        if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
+        if (status === 'connected' && detail.id) phone.setItem(deviceKey(kind), detail.id);
         if (kind === 'speed') placeSpeed();
         const news = btn.dataset.status !== status; // a sensor looked for every 15 s is one line in the log, not hundreds
         btn.dataset.status = status;
@@ -81,7 +82,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       Object.entries(links).map(async ([kind, link]) => {
         if (link.wanted) return;
         try {
-          await link.reconnectKnown(localStorage.getItem(deviceKey(kind)));
+          await link.reconnectKnown(phone.getItem(deviceKey(kind)));
         } catch (err) {
           note(`${kind}-reconnect-failed`, { text: err.message });
         }

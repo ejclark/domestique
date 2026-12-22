@@ -15,6 +15,7 @@
  * This decides what to ask and when, and keeps what came back; talk-session.js speaks and listens. Pure: no DOM, no voice.
  */
 import { gradeTime, timeSaid, effortSaid, placeSaid, timeChoices, verdictSaid } from './quiz-words.js';
+import { K } from './saved.js';
 
 /** Asked first, in place of the opening question. Said twice at most. */
 export const PLACE = 'Quick question to get us going. Are you on the trainer, or out on the road?';
@@ -71,7 +72,7 @@ const BEAT_MS = 5000;
 const REST_KEEP_MS = 300000;
 /** With no workout, an effort has changed once it has stayed changed this long. */
 const SETTLED_MS = 15000;
-const KEEP_KEY = 'ride-coach:quiz';
+const KEEP_KEY = K.quiz;
 /** A ride picked up again this long after still has its questions. */
 const KEEP_FOR_MS = 6 * 3600000;
 

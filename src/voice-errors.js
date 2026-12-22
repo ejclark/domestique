@@ -3,7 +3,9 @@
  * told us the voice was failing, never why. The kind, when, whether the page was in the background and which try;
  * never the words.
  */
-export const VOICE_KEY = 'ride-coach:voice-errors';
+import { K } from './saved.js';
+
+export const VOICE_KEY = K.voiceErrors;
 const KEEP = 20;
 
 /** @param {Storage} storage @returns {{error: string, at: number, hidden: boolean, tries: number}[]} */

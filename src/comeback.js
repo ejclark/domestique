@@ -15,6 +15,8 @@
  * Pure: numbers in, words and dates out.
  */
 
+import { K } from './saved.js';
+
 const DAY = 86400000;
 export const GAP_DAYS = 28; // the review's 4-week boundary
 export const RETEST_DAYS = 17; // our own: middle of 2 to 3 weeks
@@ -51,7 +53,7 @@ export function comebackOffer({ ftp, eftp, now }) {
 }
 
 /** Where the easing is kept on this phone: {from, to, at, prevAt} in use, or {skip: 'day:watts'} set aside. */
-export const COMEBACK = 'ride-coach:comeback';
+export const COMEBACK = K.comeback;
 
 /** What is kept, or {}. @param {{getItem: (k: string) => string|null}} storage */
 export function loadComeback(storage) {

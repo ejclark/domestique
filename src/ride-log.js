@@ -4,9 +4,12 @@
  * keeps the ride, and downloadable as JSON for review after the ride.
  */
 
-const KEY = 'ride-coach:current-log';
+import { bringUp, formOf, UNDER_WAY } from './form.js';
+import { K, phone } from './saved.js';
+
+const KEY = K.rideLog;
 /** A kept ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */
-const ASIDE = 'ride-coach:unfiled:';
+const ASIDE = K.unfiled;
 const parse = (raw) => {
   try {
     return raw ? JSON.parse(raw) : null;
@@ -24,7 +27,7 @@ export class RideLog {
   static KEY = KEY;
 
   /** @param {Storage|null} [storage] localStorage, or null in tests */
-  constructor(storage = globalThis.localStorage ?? null) {
+  constructor(storage = phone) {
     this.storage = storage;
     this.data = { startedAt: null, version: null, samples: [], events: [] };
   }
@@ -37,7 +40,7 @@ export class RideLog {
    */
   start(nowMs, version) {
     const kept = !this.storage || RideLog.setAside(this.storage);
-    this.data = { startedAt: new Date(nowMs).toISOString(), version, open: true, samples: [], events: [] };
+    this.data = { startedAt: new Date(nowMs).toISOString(), version, form: formOf(UNDER_WAY), open: true, samples: [], events: [] };
     this.event(nowMs, 'ride-start');
     if (!kept) this.event(nowMs, 'set-aside-failed');
   }
@@ -86,8 +89,8 @@ export class RideLog {
   }
 
   /** @returns {object|null} the last saved ride, if any */
-  static loadSaved(storage = globalThis.localStorage ?? null) {
-    return parse(storage?.getItem(KEY));
+  static loadSaved(storage = phone) {
+    return bringUp(parse(storage?.getItem(KEY)), UNDER_WAY);
   }
 
   /**
@@ -120,7 +123,7 @@ export class RideLog {
   static leftovers(storage) {
     const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
     const waits = RideLog.waiting(storage) !== null;
-    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
+    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: bringUp(parse(storage.getItem(key)), UNDER_WAY) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
   }
 
   /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */

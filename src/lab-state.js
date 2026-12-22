@@ -8,11 +8,13 @@
  * app; the picks are kept for the next time it is on.
  */
 
+import { K, phone } from './saved.js';
+
 /** Each experiment's own pick, {id: true}. */
-const KEY = 'ride-coach:lab';
+const KEY = K.lab;
 /** The switch over all of them: 'on' or 'off'. */
-export const MODE_KEY = 'ride-coach:lab-mode';
-const VIEW_KEY = 'ride-coach:view';
+export const MODE_KEY = K.labMode;
+const VIEW_KEY = K.view;
 
 /**
  * `short` and `where` name a waiting experiment on its tile and in the list:
@@ -58,7 +60,7 @@ const waits = (id) => WAITING.some((e) => e.id === id);
  * @param {Storage} [storage]
  * @returns {{on: boolean, picks: Record<string, boolean>}}
  */
-export function labState(storage = globalThis.localStorage) {
+export function labState(storage = phone) {
   let saved = {};
   try { saved = JSON.parse(storage?.getItem(KEY) ?? '{}') ?? {}; } catch { saved = {}; }
   const picks = Object.fromEntries(WAITING.map((e) => [e.id, saved[e.id] === true]));
@@ -68,7 +70,7 @@ export function labState(storage = globalThis.localStorage) {
 }
 
 /** Keep the picks and the switch on this phone. @param {{on: boolean, picks: Record<string, boolean>}} state @param {Storage} [storage] */
-export function saveLab(state, storage = globalThis.localStorage) {
+export function saveLab(state, storage = phone) {
   storage?.setItem(KEY, JSON.stringify(state.picks));
   storage?.setItem(MODE_KEY, state.on ? 'on' : 'off');
 }
@@ -89,7 +91,7 @@ export function tapped(state, id) {
  * the rest only when picked and the Lab is on.
  * @param {Storage} [storage] @returns {Record<string, boolean>}
  */
-export function loadLab(storage = globalThis.localStorage) {
+export function loadLab(storage = phone) {
   return running(labState(storage));
 }
 

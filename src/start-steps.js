@@ -30,12 +30,13 @@ import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 import { isEased, loadComeback } from './comeback.js';
+import { K, phone } from './saved.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-export const PLAN_KEY = 'ride-coach:plan';
+export const PLAN_KEY = K.plan;
 /** The answer a rider gave to the first question, kept so it's asked once. */
-export const ENTRY_KEY = 'domestique:entry';
-const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => `ride-coach:device:${k}`); // sensor-ui.js deviceKey
+export const ENTRY_KEY = K.entry;
+const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => K.device + k); // sensor-ui.js deviceKey
 const $ = (id) => document.getElementById(id);
 
 /**
@@ -237,14 +238,14 @@ export function wordsKey() {
 function picked() {
   const num = (id) => Number($(id)?.value);
   const ftp = num('ftp');
-  const cb = loadComeback(localStorage);
+  const cb = loadComeback(phone);
   return {
-    plan: PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady,
+    plan: PLANS[phone.getItem(PLAN_KEY)] ?? PLANS.steady,
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
     ftp,
     maxHr: num('max-hr'),
     lthr: num('lthr') || null,
-    own: ownNumbers(localStorage),
+    own: ownNumbers(phone),
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
     eased: isEased(cb, ftp) ? cb.from : 0,
   };
@@ -265,7 +266,7 @@ function setupStart() {
   if (key) key.innerHTML = wordsKey();
   $('pf-numbers')?.addEventListener('click', () => goPage('prefs', guessedBox()));
   const body = document.body;
-  const store = globalThis.localStorage;
+  const store = phone;
   const own = ownNumbers(store);
   body.dataset.entry = entryOf({ choice: store.getItem(ENTRY_KEY), known: knownDevice(store), own: own.power || own.hr });
   const line = () => {
