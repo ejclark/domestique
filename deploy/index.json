@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b60d63d",
+    "at": "2026-12-22T18:28:55.312Z",
+    "run": "51136068887",
+    "note": "Hush the coach with one tap or a word. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr, track, dial."
+  },
+  {
     "sha": "a7eac17",
     "at": "2026-12-22T18:22:38.927Z",
     "run": "51134606908",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T05:58:31.153Z",
     "run": "50985617762",
     "note": "Put Overview, Power and Heart rate in the app beside Bars; Keep Loop's interval line inside the ring. Look at screens: track, track (night)."
-  },
-  {
-    "sha": "6fc5ee5",
-    "at": "2026-12-22T05:53:00.319Z",
-    "run": "50984725446",
-    "note": "Offer answers to tap when there's no breath to talk; Give the coach one strip at the foot of every ride view; Record the coach strip as Eric's pick, and the lesson; +1 more. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
   }
 ]
