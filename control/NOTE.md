@@ -1,8 +1,8 @@
-# Deploy c1e1526
+# Deploy fd5f866
 
-Make the Lab a mode over every ride screen. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night).
+Make the Lab a mode over every ride screen; Keep Pause at the foot on the Lab stop, and look at every view. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), lab-list (new), lab-list (night) (new), lab-choice (new), lab-choice (night) (new), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night).
 
-Range: 9325265..c1e1526 (1 commit)
+Range: 9325265..fd5f866 (2 commits)
 
 - focus (day): top, 0.1% of pixels
 - focus (night): top, 0.1% of pixels
@@ -28,8 +28,3 @@ Range: 9325265..c1e1526 (1 commit)
 - dial (night): top, <0.1% of pixels
 
 Audio clips are out of scope for now; the spoken words are in voice-diff.md.
-
-Not shot: lab-list (day): JOBS[job] is not a function
-Not shot: lab-list (night): JOBS[job] is not a function
-Not shot: lab-choice (day): JOBS[job] is not a function
-Not shot: lab-choice (night): JOBS[job] is not a function

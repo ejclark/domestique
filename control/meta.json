@@ -1,6 +1,6 @@
 {
   "before": "9325265af7735f2e8d6299b5ad123cc1f977d366",
-  "after": "c1e1526d719afa103a0ad976b0c4492c411879a6",
+  "after": "fd5f866d54dcd9221ce1c1368f4b4669623ccae2",
   "paths": 36,
   "kinds": {
     "visual": true,
@@ -31,16 +31,11 @@
     "night"
   ],
   "ms": {
-    "voice": 94223,
-    "screens": 150479,
-    "total": 150865
+    "voice": 57832,
+    "screens": 115060,
+    "total": 115514
   },
-  "skipped": [
-    "lab-list (day): JOBS[job] is not a function",
-    "lab-list (night): JOBS[job] is not a function",
-    "lab-choice (day): JOBS[job] is not a function",
-    "lab-choice (night): JOBS[job] is not a function"
-  ],
+  "skipped": [],
   "voice": {
     "harness": {
       "before": "current",
@@ -72,16 +67,7 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
-    },
-    {
-      "screen": "start-strap",
-      "theme": "night",
-      "kept": false,
-      "changed": 4618,
+      "changed": 4713,
       "strong": 0,
       "dh": 0,
       "box": {
@@ -90,6 +76,15 @@
         "x1": 1037,
         "y1": 2242
       }
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     },
     {
       "screen": "focus",
@@ -169,10 +164,15 @@
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 405626,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 1081,
+        "y1": 4674
+      }
     },
     {
       "screen": "summary",
@@ -187,10 +187,15 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6319,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 69,
+        "x1": 972,
+        "y1": 4019
+      }
     },
     {
       "screen": "settings",
@@ -336,7 +341,7 @@
       "theme": "day",
       "kept": true,
       "changed": 2016173,
-      "strong": 309783,
+      "strong": 309791,
       "dh": 0,
       "box": {
         "x0": 32,
@@ -350,7 +355,7 @@
       "theme": "night",
       "kept": true,
       "changed": 2104935,
-      "strong": 324463,
+      "strong": 324447,
       "dh": 0,
       "box": {
         "x0": 32,
@@ -358,6 +363,42 @@
         "x1": 1043,
         "y1": 2375
       }
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
     },
     {
       "screen": "group",
@@ -391,7 +432,7 @@
       "screen": "focus-hr",
       "theme": "day",
       "kept": true,
-      "changed": 6850,
+      "changed": 3541,
       "strong": 3163,
       "dh": 0,
       "box": {
@@ -673,10 +714,15 @@
       "screen": "lift-taps",
       "theme": "day",
       "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "changed": 3598,
+      "strong": 5,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 295,
+        "y0": 83,
+        "x1": 297,
+        "y1": 84
+      }
     },
     {
       "screen": "lift-taps",
@@ -691,10 +737,15 @@
       "screen": "lift-taps-rest",
       "theme": "day",
       "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "changed": 5836,
+      "strong": 5,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 293,
+        "y0": 83,
+        "x1": 295,
+        "y1": 84
+      }
     },
     {
       "screen": "lift-taps-rest",
@@ -811,6 +862,10 @@
     "workout-night:changed",
     "lab-day:changed",
     "lab-night:changed",
+    "lab-list-day:new",
+    "lab-list-night:new",
+    "lab-choice-day:new",
+    "lab-choice-night:new",
     "group-day:changed",
     "group-night:changed",
     "focus-hr-day:changed",
