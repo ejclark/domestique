@@ -9,6 +9,7 @@ import { PLAN_KEY } from '../start-steps.js';
 import { ICU_LAST } from '../icu.js';
 import { KEY as LIFT_KEY, memoryStorage } from '../strength/store.js';
 import { seen } from './from.js';
+import { K, tab } from '../saved.js';
 
 const DAY = 86400000;
 const MIN = 60000;
@@ -33,7 +34,7 @@ export function exampleDay({ nowMs, stops = [] }) {
   const put = (k, v) => storage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   put(WEEK_KEY, { set: true, ride: { days: [dow, (dow + 2) % 7], at: '17:30', weekend: '17:30' }, lift: { days: [dow, (dow + 1) % 7], at: '19:00', weekend: '19:00' }, work: { days: [], from: '', to: '', back: '' } });
   put(PLAN_KEY, 'vo2');
-  put('ride-coach:coach', { mode: 'power', anchors: { power: 200, hr: 190 }, anchorsAt: { power: iso(now) } });
+  put(K.coach, { mode: 'power', anchors: { power: 200, hr: 190 }, anchorsAt: { power: iso(now) } });
   put(ICU_LAST, { read: { wellness: Array.from({ length: 60 }, (_, i) => ({ day: iso(now - i * DAY), hrv: 58 + (i * 3) % 7, rhr: 52, sleepSecs: (7 + ((i * 5) % 9) / 10) * 3600 + (i ? 0 : 40 * MIN / 1000), sleepScore: 82 })) } });
   const back = now - 4 * MIN;
   put(LIFT_KEY, { gearSeen: true, startAt: now - 21 * DAY, sessions: stops.includes('lift') ? [{ dayId: 'a', name: 'Day A', at: back + 2 * MIN, minutes: 36, setsDone: 22, coached: true, lifts: [] }] : [] });
@@ -53,4 +54,4 @@ export function exampleHtml(stops = []) {
 }
 
 /** What setupToday needs for the tour. */
-export const openExample = (session = globalThis.sessionStorage, nowMs = Date.now()) => exampleDay({ nowMs, stops: seen(session) });
+export const openExample = (session = tab, nowMs = Date.now()) => exampleDay({ nowMs, stops: seen(session) });

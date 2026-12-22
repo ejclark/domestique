@@ -10,7 +10,9 @@
  * the browser's theme color. pickTheme is pure and tested.
  */
 
-const KEY = 'ride-coach:theme';
+import { K, phone } from './saved.js';
+
+const KEY = K.theme;
 export const PICKS = ['auto', 'day', 'night'];
 const BAR = { day: '#f3f6fb', night: '#040a16' };
 
@@ -40,7 +42,7 @@ function system() {
 
 function read() {
   try {
-    const v = localStorage.getItem(KEY);
+    const v = phone.getItem(KEY);
     return PICKS.includes(v) ? v : 'auto';
   } catch {
     return 'auto';
@@ -66,7 +68,7 @@ if (globalThis.document) {
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('.ride-clock')) return;
     const pick = nextPick(read());
-    try { localStorage.setItem(KEY, pick); } catch { /* private mode: this ride only */ }
+    try { phone.setItem(KEY, pick); } catch { /* private mode: this ride only */ }
     applyTheme(pick);
   });
 }

@@ -14,6 +14,7 @@ import { loopSvg } from './glance-draw.js';
 import { barsSvg } from './glance-sketch.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
+import { K, phone } from './saved.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -102,10 +103,10 @@ export function instruction(state, kind, mode, band, unit) {
 /** The glance drawing for each lens of the one-screen layout (views.js). */
 export const GLANCE_DRAW = { '': barsSvg, lap: loopSvg };
 
-export const WORDS_KEY = 'ride-coach:glance-words';
+export const WORDS_KEY = K.glanceWords;
 
 /** Whether the instruction shows as words on the glance views (default off). @param {Storage} [storage] */
-export function wordsOn(storage = globalThis.localStorage) {
+export function wordsOn(storage = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 

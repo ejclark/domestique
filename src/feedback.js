@@ -16,9 +16,10 @@
  */
 
 import { watchDialog } from './close-reasons.js';
+import { K, phone } from './saved.js';
 
 /** Where the sessions are kept on the phone. */
-export const FEEDBACK_KEY = 'ride-coach:feedback';
+export const FEEDBACK_KEY = K.feedback;
 
 /** docs/ux-scores.csv's columns (tools/ux-eval/score.mjs CSV_HEADER; a test keeps them equal). */
 const CSV_HEADER = 'date,commit,task,persona,pass,ease,method';
@@ -158,7 +159,7 @@ function setupFeedback() {
     }
     e.preventDefault();
     const rec = feedbackRecord({ ...readForm(form), date: today(), commit: $('version')?.textContent?.trim() || 'unknown' });
-    saveFeedback(localStorage, rec);
+    saveFeedback(phone, rec);
     json.value = JSON.stringify(rec, null, 2);
     form.hidden = true;
     out.hidden = false;

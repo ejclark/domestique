@@ -27,6 +27,7 @@ import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { KEPT } from './note-filing.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
+import { K } from './saved.js';
 
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
@@ -46,7 +47,7 @@ const RIPPLE_MS = 800;
 /** Called by name, and not made out: only then does the mic's icon say so, or a class would keep it asking. */
 const NAMED = /\b(coach|domestique)\b/i;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
-export const OPEN_KEY = 'ride-coach:open-mic';
+export const OPEN_KEY = K.openMic;
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
 export const TAIL_MS = 900;
 export const CHECK_MS = 60000;

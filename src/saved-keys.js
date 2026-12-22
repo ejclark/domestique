@@ -1,0 +1,85 @@
+/**
+ * Everything the apps save on this phone, by name: the one list (ADR 0065). A name isn't spelled anywhere else, and
+ * test/saved.test.js fails when one is. The names themselves never change: the phone already holds data under them, and
+ * an older page, after a rollback, looks for it there.
+ *
+ * What may happen to each, by kind:
+ *   record   never lost; may go online one day
+ *   open     never lost; a ride or lift not finished or not yet filed, so it stays here
+ *   setting  the rider's choice; may go online one day
+ *   device   about this phone, or private to it: stays here
+ *   key      a key or an invite: goes to its own service and nowhere else
+ *   scratch  can be thrown away
+ * Rides and lifts are rows, not values: records() in saved.js.
+ */
+const LIST = {
+  // the ride
+  rideLog: ['ride-coach:current-log', 'open', 'the ride under way, or the last one, every reading'],
+  unfiled: ['ride-coach:unfiled:', 'open', 'a kept ride not yet in Past rides, one name each', 'starts'],
+  bests: ['domestique:bests', 'record', 'best power for each length of time'],
+  steady: ['domestique:steady', 'record', 'steady efforts, for "last time"'],
+  bestMph: ['ride-coach:best-mph', 'record', 'top speed'],
+  rideHome: ['ride-coach:ride-home', 'record', 'rides already sent to Garmin'],
+  feedback: ['ride-coach:feedback', 'record', 'what the rider said about each ride'],
+  checks: ['ride-coach:checks', 'device', 'which features have been asked about'],
+  quiz: ['ride-coach:quiz', 'open', 'the effort questions of the ride under way'],
+  swap: ['domestique:swap', 'open', 'where a ride stood when the page took an update (this tab)'],
+  // the rider's settings
+  coach: ['ride-coach:coach', 'setting', 'power or heart rate, the bands, FTP and max heart rate'],
+  plan: ['ride-coach:plan', 'setting', 'the workout picked'],
+  level: ['ride-coach:level:', 'setting', 'how hard each workout is set', 'starts'],
+  comeback: ['ride-coach:comeback', 'setting', 'eased numbers after a break'],
+  autoLap: ['ride-coach:auto-lap', 'setting', 'when a lap ends by itself'],
+  cueSec: ['ride-coach:cue-sec', 'setting', 'how often the coach speaks'],
+  calMph: ['ride-coach:cal-mph', 'setting', 'speed used to guess speed from power'],
+  calWatts: ['ride-coach:cal-watts', 'setting', 'power used to guess speed from power'],
+  riderName: ['ride-coach:rider-name', 'setting', 'name on a group ride'],
+  weight: ['domestique:weight', 'setting', 'body weight'],
+  week: ['domestique:week', 'setting', 'the days and hours of a week'],
+  theme: ['ride-coach:theme', 'setting', 'day, night or by the phone'],
+  partPicks: ['domestique:parts-picks', 'setting', 'the look picked for each part'],
+  partViews: ['domestique:parts-views', 'setting', 'views the rider put together'],
+  // this phone's own
+  device: ['ride-coach:device:', 'device', 'the paired strap, pedals and speed sensor', 'starts'],
+  view: ['ride-coach:view', 'device', 'the ride screen last used'],
+  viewFirst: ['ride-coach:view-first', 'device', 'the ride screen has moved to the newest first view'],
+  lab: ['ride-coach:lab', 'device', 'experiments switched on'],
+  buzz: ['ride-coach:buzz', 'device', 'vibration on or off'],
+  glanceWords: ['ride-coach:glance-words', 'device', 'words under the big numbers'],
+  openMic: ['ride-coach:open-mic', 'device', 'listening switched off'],
+  showRestore: ['ride-coach:show-restore', 'device', 'the setting to put back after "Show me"'],
+  sendAuto: ['ride-coach:send-as-i-ride', 'device', 'notes go out as they are said'],
+  sendNotes: ['ride-coach:send-notes', 'device', 'notes waiting to go out'],
+  talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
+  // keys
+  claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
+  icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],
+  invite: ['ride-coach:invite', 'key', 'the invite that lets notes be sent'],
+  // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
+  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
+  liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
+  buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
+  dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
+  dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],
+  // can be thrown away
+  icuLast: ['ride-coach:icu-last', 'scratch', 'the last read from intervals.icu'],
+  entry: ['domestique:entry', 'scratch', 'how the start screen opens'],
+  dragged: ['ride-coach:dragged', 'scratch', 'the target’s grips have been used'],
+  closes: ['ride-coach:closes', 'scratch', 'why boxes were closed'],
+  voiceErrors: ['ride-coach:voice-errors', 'scratch', 'the last voice errors'],
+  tour: ['domestique:tour', 'scratch', 'stops of the tour opened (this tab)'],
+  updatedTo: ['domestique:updated-to', 'scratch', 'the version this page last tried (this tab)'],
+  bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html)'],
+};
+
+/** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */
+export const K = Object.freeze(Object.fromEntries(Object.entries(LIST).map(([id, [name]]) => [id, name])));
+
+/** The list, for reading. @type {{id: string, name: string, kind: string, what: string, starts: boolean}[]} */
+export const SAVED = Object.entries(LIST).map(([id, [name, kind, what, starts]]) => ({ id, name, kind, what, starts: Boolean(starts) }));
+
+/** What a saved name is, or null when it isn't on the list. @param {string} name @returns {string|null} */
+export const kindOf = (name) => SAVED.find((s) => (s.starts ? name.startsWith(s.name) && name !== s.name : name === s.name))?.kind ?? null;
+
+/** Whether a value may ever be sent to a server of ours: a yes-list, so a key or a name nobody listed is a no. @param {string} name */
+export const mayTravel = (name) => ['record', 'setting'].includes(kindOf(name));

@@ -11,6 +11,8 @@
  * a look that failed (a phone waking has no signal for a second) waited three minutes for the next; and the version
  * said to be running was read from the site, not from the page, so an old page could take itself for the new one.
  */
+import { K, tab } from './saved.js';
+
 export const LOOK_MS = 180000;
 /** A look that failed is tried again this soon. */
 export const RETRY_MS = [3000, 12000, 30000];
@@ -20,7 +22,7 @@ export const BACK_MS = 5000;
 export const PAUSED_LOOK_MS = 10000;
 /** News in the button's place stands this long before a newer version may take it. */
 export const NEWS_MS = 8000;
-const TRIED = 'domestique:updated-to';
+const TRIED = K.updatedTo;
 
 /** The commit this very page was built from: the build stamps it on its style sheets (build-site.sh); 'dev' from source. @param {Document} doc */
 export function pageBuild(doc) {
@@ -63,7 +65,7 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
  * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = globalThis.sessionStorage, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read

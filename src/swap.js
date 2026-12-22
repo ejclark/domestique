@@ -9,8 +9,9 @@
  * any closed page (ADR 0052). Pure: storage and the network come in; app.js wires it, update-note.js looks and offers.
  */
 import { normal, strip } from './talk.js';
+import { K } from './saved.js';
 
-export const SWAP_KEY = 'domestique:swap';
+export const SWAP_KEY = K.swap;
 /** The ride's own page (ADR 0057: the base address is the list of apps). It is loaded again where it stands, never by the base address. */
 export const RIDE_PAGE = 'ride.html';
 /** A note older than this is from a swap that never finished: the ride waits to be resumed instead. */

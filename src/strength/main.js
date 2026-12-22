@@ -37,6 +37,7 @@ import { setCheckHtml } from '../part-adapt.js'; // the logged set against its r
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
+import { phone } from '../saved.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -44,15 +45,15 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter((k) => k != null));
   return n;
 };
-const store = new StrengthStore(localStorage);
+const store = new StrengthStore(phone);
 const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 
 let run = null; // { session, workout, kit, demo, driver, timer, dayId }
 let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
-const buddy = setupBuddy({ storage: localStorage, voice, wanted: () => store.data.buddy });
+const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
 
-const watch = setupWatch({ storage: localStorage, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: () => drawPick() });
+const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: () => drawPick() });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
@@ -130,7 +131,7 @@ const SURE_DROP = 'Tap again to delete';
 
 /** A workout the page closed on, alone on the start screen: Resume, Done or New workout (ADR 0052). */
 function drawOpen() {
-  const open = loadOpen(localStorage);
+  const open = loadOpen(phone);
   $('open-lift').hidden = !open;
   $('pick').dataset.open = String(Boolean(open));
   $('open-drop').textContent = 'New workout';
@@ -143,11 +144,11 @@ function drawOpen() {
 
 function wireOpen() {
   $('open-go').addEventListener('click', () => {
-    const open = loadOpen(localStorage);
+    const open = loadOpen(phone);
     if (open) begin(false, null, open);
   });
   $('open-done').addEventListener('click', () => {
-    const open = loadOpen(localStorage);
+    const open = loadOpen(phone);
     if (!open) return;
     unlockAudio();
     const session = reopen(open, open.savedAt);
@@ -158,7 +159,7 @@ function wireOpen() {
   });
   $('open-drop').addEventListener('click', () => {
     if ($('open-drop').textContent !== SURE_DROP) return void ($('open-drop').textContent = SURE_DROP); // there is no undo
-    dropOpen(localStorage);
+    dropOpen(phone);
     drawPick();
   });
 }
@@ -275,7 +276,7 @@ function play(events) {
 }
 
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
-const keep = () => run && !run.demo && keepOpen(localStorage, { ...run, paused: run.buddy ? buddy.paused() : null }, Date.now());
+const keep = () => run && !run.demo && keepOpen(phone, { ...run, paused: run.buddy ? buddy.paused() : null }, Date.now());
 
 /**
  * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
@@ -399,7 +400,7 @@ function draw() {
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
-    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(globalThis.localStorage, CATALOG));
+    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
     if (!$('rir-row').childElementCount) {
       $('rir-row').replaceChildren(...vm.ask.options.map((o, n) => {
         const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });
@@ -471,7 +472,7 @@ function end() {
     if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     store.setPrefs({ pick: null });
   }
-  if (!demo) dropOpen(localStorage); // only now: it is saved, or there was nothing in it
+  if (!demo) dropOpen(phone); // only now: it is saved, or there was nothing in it
   const bye = counted && sum.setsDone > 0 ? `${STOP_LINE} ${finishLine(sum)}` : finishLine(sum);
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
   else speaker.say(bye, PRIORITY.step);

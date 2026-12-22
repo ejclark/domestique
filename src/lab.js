@@ -24,8 +24,9 @@ import { createRoom, makePacket, readPacket, rows } from './duo.js';
 import { peer } from './link.js';
 import { simPeer } from './link-sim.js';
 import { riderName, currentLink } from './link-ui.js';
+import { K, phone } from './saved.js';
 
-const KEY = 'ride-coach:lab';
+const KEY = K.lab;
 /** The pretend headwind Simulate rides into, in mph. */
 export const SIM_WIND_MPH = 8;
 
@@ -47,7 +48,7 @@ export const EXPERIMENTS = [
  * The switches as saved, every experiment off unless turned on. A graduated
  * experiment reads on and a retired one off, whatever the phone saved.
  */
-export function loadLab(storage = globalThis.localStorage) {
+export function loadLab(storage = phone) {
   let saved = {};
   try { saved = JSON.parse(storage?.getItem(KEY) ?? '{}') ?? {}; } catch { saved = {}; }
   return Object.fromEntries(EXPERIMENTS.map((e) => [e.id, GRADUATED.has(e.id) || (!RETIRED.has(e.id) && saved[e.id] === true)]));
@@ -85,7 +86,7 @@ export function setupLab() {
     if (!id) return;
     on[id] = ev.target.checked;
     document.querySelectorAll(`input[data-lab="${id}"]`).forEach((box) => { box.checked = on[id]; });
-    localStorage.setItem(KEY, JSON.stringify(on));
+    phone.setItem(KEY, JSON.stringify(on));
     mirror();
   };
   for (const list of new Set(lists)) list.addEventListener('change', change);

@@ -4,8 +4,9 @@
  * phone's back button, a call, Android clearing memory) changes nothing: the page opens on it next time.
  */
 import { Session } from './session.js';
+import { K } from '../saved.js';
 
-export const OPEN_KEY = 'domestique:strength:open';
+export const OPEN_KEY = K.liftOpen;
 
 /**
  * Write the workout down. Nothing is kept before the first set starts.

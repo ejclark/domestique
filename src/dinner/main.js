@@ -12,8 +12,9 @@ import { esc, list, mins, spoon } from './words.js';
 import { dayLabel } from '../format.js';
 import '../theme.js'; // day or night, the same pick as the other apps
 import { setupUpdateNote } from '../update-note.js';
+import { K, phone } from '../saved.js';
 
-const $ = id => document.getElementById(id), KEY = 'domestique:dinner', TESTKEY = 'domestique:dinner-test';
+const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
 const fresh = () => ({ v: 1, step: 'start', who: 0, i: 0, solo: false, players: [player(), player()], picks: null, got: [], sides: {}, touched: false, mood: 'any', time: 'plan', bags: {}, places: [], deals: false, way: 'delivery', spot: 0, crave: null, kind: {}, hot: {}, dip: {} });
 const PLATES = ['Peach plate', 'Blue plate'], SAY = ['nope', 'maybe', 'yum'];
@@ -23,10 +24,10 @@ let S = fresh(), last = 0, lock = 0, TEST = false, REAL = null, PRACTICE = null,
 const nm = i => esc(S.players[i].name || PLATES[i]);
 const players = () => S.solo ? [0] : [0, 1];
 const active = () => S.solo ? [S.players[0]] : S.players;
-const save = () => { try { localStorage.setItem(TEST ? TESTKEY : KEY, JSON.stringify(S)); } catch {} };
+const save = () => { try { phone.setItem(TEST ? TESTKEY : KEY, JSON.stringify(S)); } catch {} };
 /** A save from an older version gets whatever it lacks. */
 const tidy = d => ({ ...fresh(), ...d });
-const load = k => { try { const d = JSON.parse(localStorage.getItem(k)); return good(d) ? tidy(d) : null; } catch { return null; } };
+const load = k => { try { const d = JSON.parse(phone.getItem(k)); return good(d) ? tidy(d) : null; } catch { return null; } };
 // The planned list lives on S itself, as it always has. Every other mood or time keeps its own small list for tonight.
 const planned = () => S.mood === 'any' && S.time === 'plan';
 const bag = () => planned() ? S : S.bags[S.mood + S.time] ??= { picks: null, got: [], sides: {}, touched: false };

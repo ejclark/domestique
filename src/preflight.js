@@ -12,6 +12,7 @@
 
 import { buzz } from './haptics.js';
 import { setupIcons } from './icons.js';
+import { K, phone } from './saved.js';
 
 /** A reading older than this no longer counts as live. */
 export const STALE_MS = 5000;
@@ -185,10 +186,10 @@ export function enoughToRide(states, mode) {
 }
 
 /** Where start-steps.js keeps the picked workout (its PLAN_KEY); 'steady' or none is a ride with no plan. */
-export const PICKED_PLAN_KEY = 'ride-coach:plan';
+export const PICKED_PLAN_KEY = K.plan;
 
 /** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
-const COACH_KEY = 'ride-coach:coach';
+const COACH_KEY = K.coach;
 const GUESS = { power: 200, hr: 190 }; // coach-ui.js DEFAULT_ANCHORS
 
 /**
@@ -284,8 +285,8 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     }
     last = st;
     const mode = $('coach-mode')?.value === 'power' ? 'power' : 'hr';
-    const pick = localStorage.getItem(PICKED_PLAN_KEY);
-    const r = readiness(st, { known: Object.keys(CHECKS).some((k) => localStorage.getItem(`ride-coach:device:${k}`)) });
+    const pick = phone.getItem(PICKED_PLAN_KEY);
+    const r = readiness(st, { known: Object.keys(CHECKS).some((k) => phone.getItem(K.device + k)) });
     // what the ride coaches by, on its own line by the sensors (F-48)
     const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: Boolean(pick) && pick !== 'steady' });
     const pfCoach = $('pf-coach');
@@ -298,7 +299,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     const enough = document.body.dataset.sim !== 'true' && enoughToRide(st, mode);
     // Guide, don't list: only the next thing to fix shows its hint
     for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(!enough && kind === r.missing[0]);
-    const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(localStorage) };
+    const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(phone) };
     if ($('pf-base')) $('pf-base').textContent = numbersLine(numbers);
     if ($('pf-guess')) {
       $('pf-guess').textContent = guessNote(numbers, { hrOnly: enough && mode === 'hr' });

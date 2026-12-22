@@ -9,8 +9,9 @@
  */
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
+import { K } from '../saved.js';
 
-export const KEY = 'domestique:strength:v2';
+export const KEY = K.strength;
 export const KEEP = 60;
 
 /** A Storage-shaped object backed by a Map, for tests. */

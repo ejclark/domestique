@@ -4,9 +4,11 @@
  * keeps the ride, and downloadable as JSON for review after the ride.
  */
 
-const KEY = 'ride-coach:current-log';
+import { K, phone } from './saved.js';
+
+const KEY = K.rideLog;
 /** A kept ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */
-const ASIDE = 'ride-coach:unfiled:';
+const ASIDE = K.unfiled;
 const parse = (raw) => {
   try {
     return raw ? JSON.parse(raw) : null;
@@ -24,7 +26,7 @@ export class RideLog {
   static KEY = KEY;
 
   /** @param {Storage|null} [storage] localStorage, or null in tests */
-  constructor(storage = globalThis.localStorage ?? null) {
+  constructor(storage = phone) {
     this.storage = storage;
     this.data = { startedAt: null, version: null, samples: [], events: [] };
   }
@@ -86,7 +88,7 @@ export class RideLog {
   }
 
   /** @returns {object|null} the last saved ride, if any */
-  static loadSaved(storage = globalThis.localStorage ?? null) {
+  static loadSaved(storage = phone) {
     return parse(storage?.getItem(KEY));
   }
 

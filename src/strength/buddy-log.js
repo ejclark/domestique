@@ -7,8 +7,9 @@
  * The Claude key never goes in, and redact() goes over every string on the way out as a last guard.
  */
 import { redact } from '../shape.js';
+import { K } from '../saved.js';
 
-export const BUDDY_LOG = 'domestique:strength:buddy';
+export const BUDDY_LOG = K.buddyLog;
 /** Workouts kept, and lines in each. Feedback and what the lifter said are never the lines that go. */
 export const KEEP_WORKOUTS = 3;
 export const KEEP_LINES = 1200;

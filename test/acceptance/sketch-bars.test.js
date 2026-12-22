@@ -93,7 +93,7 @@ test('Settings has the words switch, off by default, saved on this phone', () =>
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<input id="glance-words" type="checkbox">/, 'unchecked by default');
   const app = readFileSync(new URL('../../src/app.js', import.meta.url), 'utf8');
-  assert.match(app, /localStorage\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);
+  assert.match(app, /phone\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);
 });
 
 // F-75, Eric Dec 21 ("Add the zone"): "which zone am I in?", answered beside the number it names.

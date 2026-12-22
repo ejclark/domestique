@@ -23,14 +23,15 @@
  */
 
 import { CHARTERS } from './view-charters.js';
+import { K } from './saved.js';
 
 /** In swipe order; the first is what a new phone opens on (Eric, Dec 22: Overview in place of Bars, which is one swipe on). */
 export const VIEWS = ['overview', 'focus', 'pwr', 'heart', 'dial', 'riders', 'lap', 'power', 'all', 'data', 'lab'];
 /** Views drawn in the one-screen layout as its lenses: the glance drawings, the Power trial and the cluster views. */
 const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'heart'];
-const KEY = 'ride-coach:view';
+const KEY = K.view;
 /** Set once the phone has been moved to the new first view, so a rider who then picks Bars keeps it. */
-const MOVED_KEY = 'ride-coach:view-first';
+const MOVED_KEY = K.viewFirst;
 const SWIPE_PX = 60;
 
 /**

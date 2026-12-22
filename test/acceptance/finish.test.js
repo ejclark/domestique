@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RideLog } from '../../src/ride-log.js';
-import { History, GONE_MS, idbBackend, memoryBackend, shouldKeep } from '../../src/history.js';
+import { History, GONE_MS, memoryBackend, shouldKeep } from '../../src/history.js';
+import { idbRows } from '../../src/saved.js';
 import { fileLeftovers, countRide, discardPast, putBack } from '../../src/ride-keep.js';
 import { rowHtml } from '../../src/past-ui.js';
 import { TalkLog } from '../../src/talk-log.js';
@@ -111,7 +112,7 @@ test('1. A save the phone gives up on as it commits is an error, not a silence',
   const db = { transaction: () => { setTimeout(() => tx.onabort?.()); return tx; } };
   const idb = { open: () => { const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
   const late = new Promise((ok) => setTimeout(ok, 200, 'silence'));
-  assert.match(String(await Promise.race([idbBackend(idb).put({ id: 1 }).catch((e) => e), late])), /Quota/);
+  assert.match(String(await Promise.race([idbRows({ db: 'x', store: 'x' }, idb).put({ id: 1 }).catch((e) => e), late])), /Quota/);
 });
 
 test('2. A best counts when the ride is kept, not when it is stopped', () => {

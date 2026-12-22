@@ -869,9 +869,9 @@ export const SCENARIOS = [
       await p.go(ridePage(base));
       await p.waitFor(`window.indexedDB && ${text('history-empty')}`, 'the page');
       await p.evaluate(`(async () => {
-        const [{ rideFromLog }, { History, idbBackend }] = [await import('./src/ride-keep.js'), await import('./src/history.js')];
+        const [{ rideFromLog }, { History }, { records }] = [await import('./src/ride-keep.js'), await import('./src/history.js'), await import('./src/saved.js')];
         const ride = (days, sec, watts) => { const at = Date.now() - days * 86400000; return rideFromLog({ startedAt: new Date(at).toISOString(), events: [], samples: Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr: 140, rpm: 85, mph: 18 })) }, { ftp: 200, maxHr: 190 }); };
-        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) await new History(idbBackend()).save(ride(...o));
+        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) await new History(records('ride')).save(ride(...o));
         return true; })()`);
       await p.evaluate(`localStorage.setItem('domestique:bests', '{"60":320}'); localStorage.setItem('ride-coach:device:hr', 'none')`);
       await p.go(`${base}ride.html?again#past`);

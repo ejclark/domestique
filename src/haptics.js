@@ -18,7 +18,9 @@
  * the page is on screen. A checkbox in Settings turns buzzing off.
  */
 
-const KEY = 'ride-coach:buzz';
+import { K } from './saved.js';
+
+const KEY = K.buzz;
 
 /** Vibration patterns in ms: on, off, on, ... */
 export const BUZZ = {

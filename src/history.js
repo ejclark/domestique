@@ -1,15 +1,14 @@
 /**
  * Ride history (research backlog T3): every real ride kept on the phone, so
  * any past summary can be reopened, and the raw seconds are there for a FIT
- * export later. IndexedDB, since an hour of 1 Hz samples is too big for
- * localStorage; a memory backend stands in for tests.
+ * export later. Rows of their own (records('ride') in saved.js, ADR 0065), since
+ * an hour of 1 Hz samples is too big for a value; memory rows stand in for tests.
  */
 
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
 
-const DB = 'domestique-history';
-const STORE = 'rides';
+export { memoryRows as memoryBackend } from './saved.js';
 
 /** How long a discarded ride can be put back: our own pick, long enough to miss it. */
 export const GONE_MS = 7 * 24 * 3600000;
@@ -17,44 +16,8 @@ export const GONE_MS = 7 * 24 * 3600000;
 /** Every ride the rider keeps, however short, if a sensor read anything. A demo never is. @param {{demo: boolean, movingMs: number}} r */
 export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs > 0;
 
-/** In-memory backend with the same shape as the IndexedDB one. */
-export function memoryBackend() {
-  const rows = new Map();
-  return {
-    put: async (row) => void rows.set(row.id, structuredClone(row)),
-    get: async (id) => (rows.has(id) ? structuredClone(rows.get(id)) : null),
-    all: async () => [...rows.values()].map((r) => structuredClone(r)),
-    remove: async (id) => void rows.delete(id),
-  };
-}
-
-/** IndexedDB backend. @param {IDBFactory} idb */
-export function idbBackend(idb = globalThis.indexedDB) {
-  const open = () =>
-    new Promise((ok, fail) => {
-      const req = idb.open(DB, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
-      req.onsuccess = () => ok(req.result);
-      req.onerror = () => fail(req.error);
-    });
-  const run = async (mode, fn) => {
-    const db = await open();
-    return new Promise((ok, fail) => {
-      const tx = db.transaction(STORE, mode);
-      const req = fn(tx.objectStore(STORE));
-      tx.oncomplete = () => ok(req?.result ?? null);
-      tx.onerror = tx.onabort = () => fail(tx.error); // a full store can abort at the commit, with no error event
-    });
-  };
-  return {
-    put: (row) => run('readwrite', (s) => s.put(row)).then(() => undefined),
-    get: (id) => run('readonly', (s) => s.get(id)).then((r) => r ?? null),
-    all: () => run('readonly', (s) => s.getAll()),
-    remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
-  };
-}
-
 export class History {
+  /** @param {ReturnType<typeof import('./saved.js').records>} backend records('ride') */
   constructor(backend) {
     this.db = backend;
   }
