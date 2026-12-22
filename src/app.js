@@ -734,7 +734,7 @@ async function main() {
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();
-  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, version: () => version, onTap: unlockAudio });
+  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play

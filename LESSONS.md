@@ -40,7 +40,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34, 98]
-- Promise only what a default ride does; tryouts say what they skip [19, 97]
+- Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
@@ -327,3 +327,10 @@ The listening check said "what the coach would hear" and "never asks Claude", ye
 
 ## 98. The voice failed 60 times and we only had the count (Dec 21, diagnostics)
 Diagnostics from Eric's Pixel showed 60 of 159 voice lines ending in "error", each in about 0.1 s, but the kind of error was dropped on the way, so the cause couldn't be named, and nothing had tried a line twice. The same blob showed the page three versions old, with nothing on screen saying so. Rule: a recorded failure keeps its kind and the state around it; a hands-free path retries, then says it failed in a way that needs no eyes.
+
+## 99. The check was silent, so it proved half the loop (Dec 21, two tries)
+The listening check showed what the coach would hear and never spoke, and
+trouble with the microphone was only on screen. Eric talked to himself, twice,
+and could not tell which link was broken: his mic, the voice, the key or us.
+Rule: a check runs the whole loop the rider will use, in the channel they will
+use, and names the link that failed.

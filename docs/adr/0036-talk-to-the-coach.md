@@ -48,6 +48,9 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **A voice that fails is tried again**: twice, the last time with another English voice on the phone, then a warning chime
   and buzz, so a silent coach is never taken for a quiet one. Diagnostics and the report keep the kind of error. A page
   left open says when a newer version is live; it never reloads by itself.
+- **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the start screen,
+  then hands off. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
+  (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
 
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome

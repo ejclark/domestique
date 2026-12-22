@@ -1,0 +1,204 @@
+/**
+ * Voice check: a short spoken back and forth before a real ride (Eric, Dec 21: "I was talking to what felt like
+ * myself, and I want voice confirmation before we start on a real ride"). The coach asks a question aloud, hears the
+ * answer, says back what it heard, and Claude replies. Each link of the chain is the one the ride uses (the phone's
+ * voice, the microphone, speech to words, the key and the signal), so a pass means the ride will talk, and a failure
+ * names the link that broke, aloud when the voice works. One tap, then hands off. It costs one small call to Claude.
+ *
+ * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
+ */
+import { MicWatch } from './mic-watch.js';
+import { EchoGuard, normal } from './talk.js';
+import { SYSTEM, MODEL, WHY } from './talk-claude.js';
+import { Listener } from './talk-listen.js';
+import { clockLabel } from './format.js';
+
+export const ASK = 'Voice check. How are your legs today?';
+export const AGAIN = "I didn't hear you. Say anything, like, I can hear you.";
+export const READY = "We're good. Start when you're ready.";
+export const SILENT = "I still can't hear you. Check your headset, and end any call, a Claude voice call too. Then tap Voice check again.";
+export const NO_VOICE = "The phone's voice didn't play. Turn the media volume up, check the headset, then tap Voice check again.";
+/** A line that hasn't started by now isn't going to: retries of a failed one take about 1.5 s (voice.js). */
+export const VOICE_MS = 5000;
+/** Waiting for an answer, from the end of the question or the last words that came in. */
+export const REPLY_MS = 10000;
+/** Trouble this long, counted from the tap, is named once the question is over. */
+const DEAF_MS = 6000;
+/** The most words said back: a class talking over the rider can run long. */
+const BACK_WORDS = 12;
+
+const CHECK = `There is no ride yet and no live numbers. This is a voice check before the ride: you asked how the rider's legs are today. React to what they said in one short spoken sentence, under 15 words. Ask nothing. If the words make no sense as an answer, say something short and friendly anyway.`;
+
+/** The one call a check makes. @param {string} said */
+export const checkRequest = (said) => ({ model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, system: `${SYSTEM}\n\n${CHECK}`, messages: [{ role: 'user', content: `Heard: ${said}` }] });
+
+/** What was heard, said back. @param {string} text */
+export const heardBack = (text) => `I heard: ${text.trim().split(/\s+/).slice(0, BACK_WORDS).join(' ')}.`;
+
+export class VoiceCheck {
+  /**
+   * @param {{say: (text: string) => boolean, talking: () => boolean, ask: (said: string) => Promise<{text?: string, error?: string}>,
+   *   show: (text: string) => void, done: (r: {result: 'pass'|'claude'|'silent'|'mic'|'voice', text: string}) => void,
+   *   trace?: (type: string, detail?: object) => void, now?: () => number}} o
+   *   say: false while another line plays; talking: the coach's voice is still playing, or just was
+   */
+  constructor({ say, talking, ask, show, done, trace = () => {}, now = () => Date.now() }) {
+    Object.assign(this, { say, talking, ask, show, done, trace, now });
+    this.phase = null; // null | 'speak' | 'listen' | 'think'
+  }
+
+  start() {
+    this.watch = new MicWatch({ deafMs: DEAF_MS });
+    this.watch.start(this.now());
+    this.echo = new EchoGuard({ now: this.now });
+    this.tries = 0;
+    this.run = {}; // a reply that comes after a stop belongs to no check
+    this.speak(ASK, 'listen');
+  }
+
+  stop() { Object.assign(this, { phase: null, line: null, run: null }); }
+
+  /** Say this, then go on to `next`, or finish with `end`. */
+  speak(text, next, end = null) { Object.assign(this, { phase: 'speak', line: { text, next, end, at: null, started: false } }); }
+
+  /** The phone's voice, from voice.js: a line really started, or failed for good. @param {'start'|'gave-up'} what */
+  voice(what) {
+    if (this.phase !== 'speak' || this.line.at === null) return;
+    if (what === 'start') this.line.started = true;
+    else this.finish('voice', NO_VOICE);
+  }
+
+  /** What the recogniser says. @param {string} s */
+  mic(s) { if (this.phase) this.watch.state(s, this.now()); }
+
+  /** Words are coming in, finished or not. */
+  words() { if (this.phase === 'listen') this.since = this.now(); }
+
+  /** A finished line. Any words count: this is a check, so nothing is judged. @param {string} text @param {boolean} over the coach was speaking */
+  async heard(text, over) {
+    const asked = this.phase === 'listen' || (this.phase === 'speak' && this.line.next === 'listen' && this.line.started);
+    const echo = over || this.echo.isCopy(text) || !normal(text);
+    this.trace('heard', { by: 'mic', text, overCoach: over, act: asked && !echo ? 'claude' : 'ignore', why: echo ? "the coach's own voice" : undefined });
+    if (!asked || echo) return;
+    const { run } = this;
+    this.phase = 'think';
+    this.show('Got it. Asking Claude…');
+    const from = this.now();
+    const r = await this.ask(text).catch(() => ({ error: 'offline' }));
+    if (this.run !== run || !run) return;
+    this.trace('reply', { ms: this.now() - from, text: r.text, error: r.error, status: r.status });
+    if (r.text) this.speak(`${heardBack(text)} ${r.text} ${READY}`, null, { result: 'pass', text: 'Passed: you heard me, I heard you, and Claude answered.' });
+    else this.speak(`${heardBack(text)} So I can hear you, but Claude didn't answer. ${WHY[r.error] ?? WHY.busy}`, null, { result: 'claude', text: `I can hear you, but Claude didn't answer. ${WHY[r.error] ?? WHY.busy}` });
+  }
+
+  /** Called four times a second. */
+  tick() {
+    const t = this.now();
+    if (this.phase === 'speak') return this.speaking(t);
+    if (this.phase !== 'listen') return;
+    const deaf = this.watch.deaf(t);
+    if (deaf) return this.fail('mic', `${deaf} Then tap Voice check again.`);
+    if (t - this.since < REPLY_MS) return;
+    this.tries += 1;
+    if (this.tries > 1) return this.fail('silent', SILENT);
+    this.speak(AGAIN, 'listen');
+  }
+
+  speaking(t) {
+    const l = this.line;
+    if (l.at === null) {
+      if (!this.say(l.text)) return;
+      l.at = t;
+      this.show(l.text);
+      this.echo.said(l.text);
+      this.trace('spoke', { text: l.text });
+      return;
+    }
+    if (!l.started) return void (t - l.at >= VOICE_MS && this.finish('voice', NO_VOICE));
+    if (this.talking()) return;
+    if (l.end) return this.finish(l.end.result, l.end.text);
+    Object.assign(this, { phase: l.next, since: t });
+    this.show('Listening. Just answer out loud.');
+  }
+
+  /** Name what broke, aloud. */
+  fail(result, text) { this.speak(text, null, { result, text }); }
+
+  finish(result, text) {
+    this.stop();
+    this.trace('result', { result });
+    this.done({ result, text });
+  }
+}
+
+/**
+ * The button on the start screen. Hidden until a key is saved, like the rest of Talk.
+ * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, ask: Function, log: object, about: () => object,
+ *   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}} o
+ *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
+ * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}}
+ */
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
+  const [box, btn, out] = ['voice-check-box', 'voice-check', 'voice-check-state'].map((id) => doc.getElementById(id));
+  if (!box || !btn || !out) return { stop() {}, voice() {}, draw() {} };
+  let ears = null;
+  let beat = null;
+  const show = (text, state = 'on') => {
+    out.textContent = text;
+    out.dataset.state = state;
+  };
+  const close = () => {
+    clearInterval(beat);
+    ears?.stop();
+    ears = null;
+    btn.textContent = 'Voice check';
+    log.end();
+    onDone();
+  };
+  const check = new VoiceCheck({
+    say: (t) => director.answer(t), talking: coachTalking, show, trace: (type, d) => log.add(type, d),
+    ask: (said) => ask(getKey(), checkRequest(said)),
+    done({ result, text }) {
+      show(result === 'pass' ? `${text} ${clockLabel(Date.now())}` : text, result === 'pass' ? 'pass' : 'fail');
+      if (result === 'voice') warn();
+      close();
+    },
+  });
+  const stop = () => {
+    if (!ears) return;
+    check.stop();
+    show('Voice check stopped.');
+    close();
+  };
+  btn.addEventListener('click', () => {
+    onTap();
+    if (ears) return stop();
+    onStart();
+    log.begin('voice check', about());
+    log.add('mic', { state: 'opening' });
+    ears = new Listener({
+      Recognition, coachTalking,
+      onHeard: (text, confidence, over) => check.heard(text, over),
+      onState: (s) => {
+        if (s !== 'listening') log.add('mic', { state: s });
+        check.mic(s);
+      },
+    });
+    btn.textContent = 'Stop the voice check';
+    check.start();
+    ears.start();
+    let last = -Infinity;
+    beat = setInterval(() => {
+      coachTalking();
+      if (ears && ears.wordsAt > last && !coachTalking()) {
+        last = ears.wordsAt;
+        check.words();
+      }
+      check.tick();
+    }, 250);
+    check.tick();
+  });
+  const draw = () => { box.hidden = !getKey(); };
+  draw();
+  return { stop, voice: (what) => check.voice(what), draw };
+}

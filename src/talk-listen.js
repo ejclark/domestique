@@ -14,6 +14,8 @@ const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
 /** A session shorter than this, with nothing heard, counts as failing. */
 const SHORT_MS = 2000;
+/** Backed off this far (three failures in a row), sessions that end with no reason count as no microphone. */
+const DYING_MS = 2400;
 /** The same words again within this long are Android's duplicate, not a second question. */
 const REPEAT_MS = 2500;
 
@@ -96,6 +98,7 @@ export class Listener {
       ended = true; // some phones send the end twice
       const failing = trouble || (!heard && this.now() - at < SHORT_MS);
       this.wait = failing ? Math.min(MAX_WAIT_MS, this.wait * 2) : AGAIN_MS;
+      if (failing && !trouble && this.wait >= DYING_MS) this.onState('no-mic'); // cut off each time with no reason given
       this.retry = this.setTimer(() => this.begin(), this.wait);
     };
     this.starts += 1;

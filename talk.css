@@ -30,3 +30,10 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-report[hidden] { display: none; }
 .talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
+/* Voice check, above Start: hear the coach and be heard before the ride (voice-check.js) */
+.voice-check { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin: 12px 0 0; }
+.voice-check[hidden], body[data-sim='true'] .voice-check { display: none; }
+.voice-check button { min-height: 64px; padding: 8px 16px; font-size: 17px; font-weight: 800; color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
+.voice-check p { margin: 0; font-size: 16px; line-height: 1.35; color: var(--text); }
+.voice-check p[data-state='pass']::before { content: '\2713  '; font-weight: 800; }
+.voice-check p[data-state='fail']::before { content: '!  '; font-weight: 800; }

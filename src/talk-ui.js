@@ -15,6 +15,7 @@ import { Listener } from './talk-listen.js';
 import { judge, EchoGuard } from './talk.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
+import { mountVoiceCheck } from './voice-check.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -134,10 +135,10 @@ const $ = (id) => document.getElementById(id);
 export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, version?: () => string, onTap?: () => void}} o
- *   version: the build, for the report; onTap: unlock sound, from inside the tap
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, version?: () => string, onTap?: () => void, warn?: () => void}} o
+ *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz
  */
-export function setupTalk({ storage, director, facts, note, version = () => 'dev', onTap = () => {} }) {
+export function setupTalk({ storage, director, facts, note, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
   const bar = $('talk-bar');
   const btn = $('talk-go');
   const out = $('talk-said');
@@ -242,9 +243,11 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     });
   }
 
+  let voiceCheck = null;
   const render = (said) => {
     const kept = loadClaude(storage);
     bar.hidden = !kept;
+    voiceCheck?.draw();
     el.key.value = '';
     el.key.placeholder = kept ? 'paste a new key to replace it' : 'paste your key';
     el.test.hidden = el.forget.hidden = !kept;
@@ -281,7 +284,8 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     drawSummary();
     if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
   };
-  const check = setupCheck({ Recognition, coachTalking, onTap, log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
+  const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
+  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), ask: askClaude, log, about, onTap, onStart: () => check.stop(), onDone: redraw, warn });
   render();
   redraw();
 
@@ -290,13 +294,18 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
     voice(type, e) {
-      if (type === 'speech-start') heardOut.started += 1;
+      if (type === 'speech-start') {
+        heardOut.started += 1;
+        voiceCheck.voice('start');
+      }
       if (type !== 'error') return;
       heardOut.errors += 1;
+      if (e.last) voiceCheck.voice('gave-up');
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
     start({ demo = false } = {}) {
       check.stop();
+      voiceCheck.stop();
       log.begin(demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
       talk.start();
@@ -338,7 +347,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
  * key and no call to Claude needed. What was heard goes in the report (talk-log.js), kept on this phone.
  * @param {{Recognition: Function|null, coachTalking: () => boolean, onTap: () => void, log: TalkLog, about: () => object, onDone: () => void, toHear: () => string}} o
  */
-function setupCheck({ Recognition, coachTalking, onTap, log, about, onDone, toHear }) {
+function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onDone, toHear }) {
   const el = { btn: $('talk-check'), state: $('talk-check-state'), list: $('talk-check-list') };
   if (Object.values(el).some((e) => !e)) return { stop() {} };
   const echo = new EchoGuard();
@@ -363,6 +372,7 @@ function setupCheck({ Recognition, coachTalking, onTap, log, about, onDone, toHe
   el.btn.addEventListener('click', () => {
     if (ears) return stop();
     onTap();
+    onStart();
     n = { heard: 0, passed: 0 };
     el.list.replaceChildren();
     log.begin('check', about());

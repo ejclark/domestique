@@ -195,6 +195,11 @@
   <section class="go setup-only" aria-label="Ride">
     <span class="pf-title">Your ride</span>
     <p id="go-summary" class="go-summary"></p>
+    <!-- Hear the coach and be heard before riding (voice-check.js; Eric, Dec 21); shown once a Claude key is saved -->
+    <div id="voice-check-box" class="voice-check" hidden>
+      <button id="voice-check" type="button">Voice check</button>
+      <p id="voice-check-state" aria-live="polite">Headset on? The coach asks, you answer, it talks back. One small question to Claude.</p>
+    </div>
     <button id="sim-go" class="start sim-go">Watch it ride</button>
   </section>
 

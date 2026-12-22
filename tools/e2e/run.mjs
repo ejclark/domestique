@@ -350,6 +350,35 @@ export const SCENARIOS = [
     },
   },
   {
+    name: 'voice check (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
+        window.saidAloud = []; let cur = null; const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {},
+          speak(u) { cur = u; synth.speaking = true; saidAloud.push(u.text); setTimeout(() => u.onstart?.(), 50); setTimeout(() => { if (cur === u) synth.speaking = false; u.onend?.(); }, 1200); } };
+        Object.defineProperty(window, 'speechSynthesis', { value: synth }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      })()` });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`document.getElementById('setup-bike').click()`);
+      check(!(await p.evaluate(visible('voice-check'))), 'the voice check shows with no key saved');
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`document.getElementById('setup-bike')?.click()`);
+      check(await p.evaluate(visible('voice-check')), 'no voice check on the start screen with a key saved');
+      const h = await p.evaluate(box('voice-check'));
+      check(h.h >= 56, `Voice check is ${h.h} px tall, too small`);
+      await p.evaluate(`document.getElementById('voice-check').click()`);
+      await p.waitFor(`document.getElementById('voice-check-state').dataset.state === 'pass'`, 'the check to pass', 20000);
+      const said = await p.evaluate('saidAloud');
+      check(/legs/.test(said[0]) && /^I heard: did I go out too hard\. Nice and steady\. Hold it there\. We're good/.test(said[1]), `it said ${JSON.stringify(said)}`);
+      check((await p.evaluate('claudeCalls.length')) === 1, 'the check made more than one call');
+      check((await p.evaluate(text('voice-check'))) === 'Voice check', 'the button did not go back');
+      await fits(p, ['voice-check'], device?.metrics.mobile);
+      return { said };
+    },
+  },
+  {
     name: 'open mic (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
