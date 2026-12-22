@@ -21,7 +21,7 @@
  * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
  * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers;
  * Workout, Lab and the group ride (pretend partner) at the focus moment, and
- * focus coached by heart rate (P-318).
+ * focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs).
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { seedStorage, rideSpec, VIEWPORT, EPOCH, TZ } from '../pixel-eval/shoot.mjs';
 import { PIXEL_6 } from '../e2e/devices.mjs';
+import { liftJob, liftTapsJob, liftStorage, LIFT_SCREENS } from './lift.mjs';
 
 const TOOLS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -252,7 +253,10 @@ async function tab(cdp, theme, storage) {
     return Buffer.from(data, 'base64');
   };
   const close = () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
-  return { evaluate, go, booted, shot, close };
+  const size = (metrics) => s('Emulation.setDeviceMetricsOverride', metrics);
+  /** Run a script in the page before its own code. */
+  const inject = (source) => s('Page.addScriptToEvaluateOnNewDocument', { source });
+  return { evaluate, go, booted, shot, close, size, inject };
 }
 
 /** The summary's numbers as label -> value, read from the page. */
@@ -349,6 +353,8 @@ const JOBS = {
     await sleep(2500); // the mock intervals.icu read
     return { settings: sel ? await t.shot(sel) : null };
   },
+  lift: liftJob,
+  liftTaps: liftTapsJob,
   async strength(t, base) {
     if ((await t.go(`${base}strength.html`)) === 'missing') return { strength: null };
     await sleep(1500);
@@ -357,7 +363,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
+export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride
@@ -374,6 +380,7 @@ export function strapStorage(theme) {
 /** localStorage for a job: the owner on 5 × 3 VO2 with two known sensors; Settings also has a mock intervals.icu key. */
 export function storageFor(job, theme) {
   if (job === 'strap') return strapStorage(theme);
+  if (job === 'lift' || job === 'liftTaps') return liftStorage(job === 'lift');
   const seed = seedStorage(job === 'hr' ? { ...RIDE, mode: 'hr' } : RIDE, theme);
   if (job === 'settings') seed['ride-coach:icu'] = JSON.stringify({ athlete: 'mock', key: 'mock-key-not-real' });
   return seed;

@@ -70,7 +70,8 @@
       <button id="start" class="st-primary st-huge" type="button">Start</button>
       <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words -->
       <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-      <div class="st-guide"><p id="guess"></p><p id="effort"></p><p id="load"></p></div>
+      <!-- Open until the first workout is saved, then folded: the rules don't change -->
+      <details id="guide" class="st-guide"><summary>How heavy, how hard</summary><p id="guess"></p><p id="effort"></p><p id="load"></p></details>
       <ol id="plan" class="st-plan"></ol>
       <button id="gear-later" class="st-ghost st-wide" type="button" aria-controls="gear">Your gear: what the cards call each part</button>
       <button id="mark" class="st-ghost st-wide" type="button">Mark done</button>
@@ -88,30 +89,38 @@
     </section>
 
     <section id="live" hidden>
+      <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
+           Rest swaps the middle for the clock, what's next and the check-in; its buttons sit where Done was. Drawing: live-ui.js -->
       <div class="st-bar"><span id="progress"></span><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">Finish</button></div>
+      <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
+      <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
       <p id="target" class="st-target"></p>
+      <p id="plates" class="st-plates"></p>
+      <div id="tank" class="st-tank" aria-hidden="true" hidden></div>
       <p id="rir" class="st-rir"></p>
       <p id="note" class="st-note"></p>
-      <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
       <div id="rest" hidden>
         <div id="clock" class="st-clock" aria-live="off"></div>
+        <div id="rest-line" class="st-rest-line" aria-hidden="true"></div>
         <p id="next" class="st-next"></p>
         <p id="wait" class="st-wait" hidden></p>
       </div>
-      <div id="rest-ctl" class="st-row" hidden><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button><button id="undo" type="button">Undo Done</button></div>
+      <div id="next-pics" class="st-thumbs st-next-pics" hidden></div>
       <div id="ask" class="st-ask" hidden>
         <p id="question" class="st-q"></p>
         <div id="rir-row" class="st-rir-row"></div>
         <p id="hint" class="st-sub"></p>
+        <p id="logged" class="st-logged"></p>
+        <div class="st-fix">
+          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
+          <span class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
+        </div>
         <div id="set-check" class="st-set-check"></div>
-        <p class="st-fix"><span id="logged"></span>
-          <span class="st-adj">Reps <button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
-          <span class="st-adj">Weight <button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
-        </p>
       </div>
-      <p id="answered" class="st-sub"></p>
+      <p id="answered" class="st-sub st-answered"></p>
+      <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo Done</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="st-primary st-done" type="button">Done</button>
       <p id="voice-note" class="st-sub" hidden></p>
     </section>

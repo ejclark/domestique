@@ -68,7 +68,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Look at renders; pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
-- Fit-test new strings, card types and the largest type size in their slot; limbs reach their marks; angles blend the short way, every frame checked [49, 64, 69, 70]
+- Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -371,3 +371,10 @@ Overview, Power and Heart rate went live drawing down to the page's foot, 72 px 
 coach's strip on every ride. The e2e scenario "coach strip keeps every view clear" fails on that in 5 s, but e2e is not on
 the push path. The views and the strip were built side by side, each green alone.
 Rule: a change to a ride view, the strip or the controls runs `npm run e2e -- --only strip` (with Chrome) before its push.
+
+## 105. A restyle whose tests all passed broke in the first pictures (Dec 22, lifting page)
+2,005 tests were green while the times sign between reps and weight had become a grid cell of its own and pushed the two
+numbers onto two rows, the lift shrank to a thumbnail, and "medium band" ran over the buttons beside it. The stand-in document
+knows words, not places. The camera had shot only the start screen of this page, so a set had never been looked at there.
+Rule: before judging a restyle, photograph every state at the phone's real height, with the longest name and the load that
+has no number; and let the camera walk the whole thing and fail when a screen scrolls.

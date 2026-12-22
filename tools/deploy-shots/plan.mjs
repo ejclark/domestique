@@ -18,7 +18,8 @@ export const VOICE = [/^src\/(coach|director|cue|voice|workout|plan|difficulty|b
 export const NUMBERS = [/^src\/(summary|summary-grid|story|metrics|zones|efforts|records|laps|rates|relative-load|ride-log|trained|purpose)\.js$/];
 
 /** The fixed set of screens, in the order the owner meets them. */
-export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'group', 'focus-hr', 'track', 'dial'];
+export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'group', 'focus-hr', 'track', 'dial',
+  'lift-today', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 
 /**
  * What kind of change a list of changed paths is.

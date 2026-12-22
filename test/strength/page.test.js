@@ -207,9 +207,14 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('demo-fig').hidden, true, 'no demo during the rest');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
+  assert.equal(text('next'), 'Next: Split squat, warm-up 2 of 2: 5 reps each side × 7.5 lb each hand');
+  assert.equal($('next-pics').hidden, false, 'so there is room for what comes next in pictures');
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2
+  $('undo').click(); // it sits where Done was, so the second tap of a double tap doesn't count
+  assert.equal(text('exercise'), '', 'still resting');
+  advance(750);
   $('undo').click();
   assert.equal(text('label'), 'Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
   advance(750);
@@ -220,6 +225,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   assert.equal(text('target'), '10 reps each side × 10 lb each hand');
   assert.match(text('note'), /Starting guess: hit the top of the rep range with reps to spare\? One step heavier next set/);
   assert.equal(text('rir'), 'Stop while you could still do 2 to 3 more good reps');
+  assert.deepEqual($('tank').children.filter((c) => c.dataset.aim === 'true').map((c) => c.textContent), ['2', '3'], 'the same words as marks');
   advance(750);
   $('done').click();
   assert.equal($('rest').hidden, false);
@@ -229,6 +235,9 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === '1').click();
   extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
   assert.match(text('logged'), /11 reps × 8 lb each hand/);
+  assert.deepEqual([text('log-reps'), text('log-weight'), text('log-unit')], ['11', '8', 'lb'], 'the numbers between the buttons follow');
+  assert.equal($('next-pics').hidden, true, 'the check-in has the room');
+  assert.equal($('rir-row').children.some((b) => b.dataset.aim), false, 'the aim is not marked where it asks: it would lead the answer');
   find($('rir-row'), '2').click();
   assert.equal($('ask').hidden, true);
   assert.match(text('answered'), /logged/);
@@ -250,6 +259,7 @@ test('Finish saves the session by day, moves the logged lift on, and Day B is ne
   $('again').click();
   assert.match(text('today-title'), /^Today · Day B/);
   assert.match(text('week'), /done ✓/);
+  assert.equal($('guide').open, false, 'the rules fold away after the first workout');
 });
 
 test('mark done without the coach moves on to the next day and saves no lift numbers', () => {
