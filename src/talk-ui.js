@@ -462,7 +462,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   });
   const about = () => ({ build: version(), openMic: isOpen() });
   const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage), tail: checks.report(log.sessions) });
-  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
+  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw(), wipes: id === 'talk-report' }));
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
     drawSettings();
@@ -480,6 +480,18 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** One or two lines on what the ride's questions showed. */
     asked: () => talk.quizSaid(),
     copyReport: () => drawSummary.copy(),
+    /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
+    report: {
+      take(from, to) {
+        const out = log.take(from, to);
+        redraw();
+        return out;
+      },
+      give(sessions) {
+        log.give(sessions);
+        redraw();
+      },
+    },
     /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
     seen: used,
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */

@@ -34,7 +34,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   said.setAttribute('role', 'status');
   const copy = make('button', { type: 'button', className: 'st-primary st-wide', textContent: 'Copy report' });
   const share = make('button', { type: 'button', className: 'st-ghost', textContent: 'Share', hidden: !globalThis.navigator?.share });
-  const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: 'Delete it' });
+  const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: 'Delete report' });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
@@ -70,7 +70,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   function draw() {
     host.hidden = !log.workouts.length;
     said.textContent = log.saved ? '' : "This phone's storage is full, so copy it before you leave the page.";
-    wipe.textContent = 'Delete it';
+    wipe.textContent = 'Delete report';
     read.open = false;
     about.textContent = reportLine(log.workouts);
   }

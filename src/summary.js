@@ -119,8 +119,10 @@ export function loadBests(storage) {
 export function saveBests(storage, efforts) {
   const saved = loadBests(storage);
   for (const e of efforts) if (!saved[e.sec] || e.w > saved[e.sec]) saved[e.sec] = e.w;
-  storage.setItem(BESTS_KEY, JSON.stringify(saved));
+  setBests(storage, saved);
 }
+/** @param {Storage} storage @param {Record<number, number>} bests watts by length in seconds */
+export const setBests = (storage, bests) => storage.setItem(BESTS_KEY, JSON.stringify(bests));
 
 /**
  * Load from heart rate when there's no power (research backlog T2): Friel's
@@ -175,8 +177,14 @@ export function loadSteady(storage) {
 
 /** Keep this steady ride, the last 20. @param {Storage} storage @param {{zone: number, drift: number, minutes: number}} ride @param {string} date */
 export function saveSteady(storage, ride, date) {
-  const list = [...loadSteady(storage), { ...ride, date }].slice(-20);
+  const list = [...loadSteady(storage), { ...ride, date }].sort((a, b) => a.date.localeCompare(b.date)).slice(-20); // by day: a ride put back goes to its place
   storage.setItem(STEADY_KEY, JSON.stringify(list));
+}
+/** A discarded ride's own row goes: the last with its numbers, since a row holds no ride. */
+export function dropSteady(storage, { zone, drift, minutes }) {
+  const list = loadSteady(storage);
+  const i = list.findLastIndex((r) => r.zone === zone && r.drift === drift && r.minutes === minutes);
+  if (i >= 0) storage.setItem(STEADY_KEY, JSON.stringify(list.toSpliced(i, 1)));
 }
 
 /** How many intervals a workout plans, by its name (plan.js), or null. @param {string|null} name */

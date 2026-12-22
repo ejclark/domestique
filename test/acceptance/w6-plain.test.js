@@ -71,7 +71,7 @@ test('F-37: an FTP the rides can\'t confirm isn\'t marked as fine on the summary
 // ---- F-39: a plain effort word on a stated basis leads, then what it trained, zone detail last
 
 test('F-39: which past rides were easy? A: each row leads with easy, moderate, hard or very hard and its basis; zone detail last', () => {
-  const rows = historyScreen({ profile: 'new' }).screen.split('\n').filter((l) => l.startsWith('[button:')).map((l) => l.slice(9, -1));
+  const rows = historyScreen({ profile: 'new' }).screen.split('\n').filter((l) => l.startsWith('[button:')).map((l) => l.slice(9).replace(/\] \[Discard\]$/, ''));
   assert.deepEqual(rows.map((r) => r.split(' · ')[1]), ['Moderate ride (feels 3–4 of 10)', 'Very hard ride (feels 6–7 of 10)', 'Very hard ride (feels 6–7 of 10)', 'Easy ride (whole ride 55% of FTP)']);
   assert.deepEqual(rows.map((r) => r.split(' · ').at(-1)), ['33 min in Z3, tempo', '14 min in Z5, VO2 max', '21 min in Z5, VO2 max', '31 min in Z2, endurance']);
   assert.ok(rows[0].includes('brisk group-ride pace') && rows[0].indexOf('brisk') < rows[0].indexOf('33 min'), 'what it trained, before the zone');

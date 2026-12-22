@@ -17,19 +17,19 @@ export const holdWords = `${holdSec} second${holdSec === 1 ? '' : 's'}`;
 /**
  * The button's words while riding: how long to hold, said up front (F-6: a
  * rider didn't know a press does nothing until held), with a second line
- * (stopNote) saying what stopping keeps.
+ * (stopNote) saying what comes next.
  * @param {boolean} practice a demo or practice ride
  */
 export const stopLabel = (practice) => `Hold ${holdWords} to stop`;
 
 /**
- * The line under the stop button: stopping keeps the ride so far (Past
- * rides), in plain words beside the button itself (F-6, held-out ho-13: only
- * the Past rides hint said so). A practice ride isn't saved, so it says that
- * instead of promising it.
+ * The line under the stop button: what comes next, in plain words beside the
+ * button itself (F-6, held-out ho-13). Stopping loses nothing: the finish
+ * screen asks whether to save or discard (ADR 0046). A practice ride isn't
+ * saved, so it says that instead of promising it.
  * @param {boolean} practice a demo or practice ride
  */
-export const stopNote = (practice) => (practice ? 'Practice ride: not saved' : 'Your ride so far is saved');
+export const stopNote = (practice) => (practice ? 'Practice ride: not saved' : 'Then save it or discard it');
 
 /**
  * @param {HTMLButtonElement} btn

@@ -706,18 +706,20 @@ export const SCENARIOS = [
       await opened();
       check(!(await p.evaluate(visible('start'))), 'Start can be tapped over an open ride');
       await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores a lifting finger
-      await p.evaluate(`${act('fresh')}.click()`);
-      check(/20:00 ride deleted/.test(await p.evaluate(text('ride-note'))) && (await p.evaluate(visible('start'))), 'New ride does not lead to the start screen');
+      await p.evaluate(`${act('discard')}.click()`);
+      await p.evaluate(`document.getElementById('start').click()`); // the second half of a double tap: Start ride comes up under Discard, and it started a ride (Dec 22)
+      check(/20:00 ride discarded/.test(await p.evaluate(text('ride-note'))) && (await p.evaluate(visible('start'))), 'Discard does not lead to the start screen, or a double tap started a ride');
+      await new Promise((r) => setTimeout(r, 800));
       await p.evaluate(`document.querySelector('[data-note-act="undo"]').click()`);
       await opened();
       await new Promise((r) => setTimeout(r, 900));
       check((await past()) === 0, 'a ride is in Past rides before Done');
       await p.evaluate(`${act('done')}.click()`);
-      await p.waitFor(`/20:00 ride saved/.test(${text('ride-note')}) && document.querySelectorAll('#history li').length === 1`, 'Done to keep it');
+      await p.waitFor(`/20:00 ride saved/.test(${text('ride-note')}) && document.querySelectorAll('#history li').length === 1`, 'Save ride to keep it');
       await p.go(`${base}ride.html?again`);
       await p.waitFor(`document.querySelectorAll('#history li').length === 1 && ${visible('start')}`, 'the kept ride after a reload, with nothing open');
       check(!(await p.evaluate(visible('finish'))), 'a kept ride is still open after a reload');
-      return { note: 'resume, new ride, undo, done' };
+      return { note: 'resume, discard, undo, save' };
     },
   },
   {
@@ -749,6 +751,46 @@ export const SCENARIOS = [
       const n = await p.waitFor(`document.querySelectorAll('#history li').length`, 'Past rides');
       check(n === 1, `one ride, stopped twice, is ${n} in Past rides`);
       return view;
+    },
+  },
+  {
+    name: 'discard a saved ride',
+    async run(p, base, device) {
+      // three made-up rides already kept, the middle one a test that set the best minute
+      await p.go(ridePage(base));
+      await p.waitFor(`window.indexedDB && ${text('history-empty')}`, 'the page');
+      await p.evaluate(`(async () => {
+        const [{ rideFromLog }, { History, idbBackend }] = [await import('./src/ride-keep.js'), await import('./src/history.js')];
+        const ride = (days, sec, watts) => { const at = Date.now() - days * 86400000; return rideFromLog({ startedAt: new Date(at).toISOString(), events: [], samples: Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr: 140, rpm: 85, mph: 18 })) }, { ftp: 200, maxHr: 190 }); };
+        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) await new History(idbBackend()).save(ride(...o));
+        return true; })()`);
+      await p.evaluate(`localStorage.setItem('domestique:bests', '{"60":320}'); localStorage.setItem('ride-coach:device:hr', 'none')`);
+      await p.go(`${base}ride.html?again#past`);
+      const row = (n) => `document.querySelectorAll('#history li')[${n}]`;
+      const does = (n) => p.evaluate(`${row(n)}.querySelector('.history-do').textContent`);
+      const best = () => p.evaluate(`JSON.parse(localStorage.getItem('domestique:bests'))['60']`);
+      const tap = (n) => p.evaluate(`${row(n)}.querySelector('.history-do').click()`);
+      await p.waitFor(`${row(2)} && ${visible('history')}`, 'the three rides');
+      await fits(p, [], device?.metrics.mobile);
+      check((await p.evaluate(`Math.min(...[...document.querySelectorAll('.history-do')].map((b) => b.getBoundingClientRect().height))`)) >= 56, 'Discard is too small for a sweaty tap');
+      await tap(1);
+      await tap(1); // a double tap: Undo is under the finger now
+      check((await does(1)) === 'Undo' && /1:0\d discarded/.test(await p.evaluate(`${row(1)}.textContent`)), 'the row does not say it is discarded, or a double tap took it back');
+      await p.waitFor(`JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 210`, 'its best to go with it');
+      await new Promise((r) => setTimeout(r, 800));
+      await tap(1);
+      await p.waitFor(`JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 320`, 'Undo to bring the best back');
+      // from the ride's own summary, where he looked for it (Dec 22)
+      await p.evaluate(`${row(1)}.querySelector('.history-ride').click()`);
+      await p.waitFor(visible('sum-discard'), 'Discard at the foot of the ride');
+      await new Promise((r) => setTimeout(r, 800));
+      await p.tap('#sum-discard');
+      await p.waitFor(`${visible('history')} && ${row(1)}.dataset.gone === 'true' && JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 210`, 'the list, with Undo');
+      await p.go(`${base}ride.html?later#past`);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 2 && ${visible('history-gone')}`, 'two rides, and one under Discarded, on the next visit');
+      await p.evaluate(`document.getElementById('history-gone').open = true; document.querySelector('#history-gone .history-do').click()`);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 3 && !${visible('history-gone')}`, 'Put back to bring it back');
+      return { best: await best() };
     },
   },
   todayScenario,

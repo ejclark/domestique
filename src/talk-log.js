@@ -65,6 +65,25 @@ export class TalkLog {
     this.open = this.next = null;
   }
 
+  /** Take a ride's own sessions out (it is being discarded): begun between its first second and its last. @returns {object[]} for give() */
+  take(from, to) {
+    const its = (s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to;
+    const out = this.sessions.filter(its);
+    if (out.length) this.#keep(this.sessions.filter((s) => !its(s)));
+    return out;
+  }
+
+  /** Put them back, in their place. @param {object[]} sessions */
+  give(sessions) {
+    if (sessions.length) this.#keep([...this.sessions, ...sessions].sort((a, b) => a.at - b.at));
+  }
+
+  #keep(sessions) {
+    if (!sessions.length) return this.clear();
+    this.sessions = sessions;
+    return this.save();
+  }
+
   clear() {
     this.sessions = [];
     this.open = this.next = null;
