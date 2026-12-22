@@ -48,7 +48,7 @@ import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-vi
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
 import { keepVoiceError } from './voice-errors.js';
-import { setupUpdateNote } from './update-note.js';
+import { setupUpdateNote, pageBuild } from './update-note.js';
 import { talkFacts } from './talk.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
@@ -70,6 +70,7 @@ import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { countRide, fileLeftovers, rideFromLog } from './ride-keep.js';
 import { setupFinish } from './finish.js';
+import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
@@ -81,7 +82,7 @@ const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
-const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : holdWakeLock(() => riding, note, wakeOpts)) });
+const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
   report: (type, detail) => {
@@ -198,7 +199,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now, held: coach.paused }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
   .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused, fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
   .add('hardware', () => showGear())
@@ -228,9 +229,10 @@ function tick() {
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
   lostFallback = sensors.watch.lostKinds().includes(coach.mode) ? fallbackOf(coach.mode) : null;
-  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : {}) });
+  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : planned && lastState?.phase !== 'stopped' ? { step: workout.plan.idx } : {}) });
   rrSinceSample = [];
-  if (log.data.samples.length % 5 === 0) log.save();
+  if (awaited.length) awaitSensors(awaited);
+  if (log.data.samples.length % 5 === 0) saveLog();
   stats.add({ t: now, ...live, held: coach.paused });
   chart.push(live);
   coach.drift = lastState?.drift ?? null; // the drift the screen shows, so a nudge names the same cause (F-38)
@@ -505,6 +507,18 @@ function showGear() {
 }
 /** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
 let effortPop = null;
+/** The ride so far, written to the phone with its place in the workout, so Resume can go back to it (ride-place.js). */
+function saveLog() {
+  log.data.place = placeOf(workout);
+  log.save();
+}
+/** Sensors a resumed ride had and this page has not heard from: a button each on the ride screen, until they connect. */
+let awaited = [];
+function awaitSensors(kinds) {
+  const still = kinds.filter((k) => !sensors.watch.lastAt[k] && $(`connect-${k}`).dataset.status !== 'connected');
+  if (still.join() !== awaited.join()) health.set('sensors', still);
+  awaited = still;
+}
 
 /** The page while a ride runs: the Stop button and its words. */
 function rideOn(demo) {
@@ -528,12 +542,13 @@ function ticking(demo) {
   effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
-  log.save();
+  saveLog();
   holdWakeLock(() => riding, note, wakeOpts);
 }
 
 /** The finish screen (finish.js), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.js). */
 let finish;
+let updates = null; // looks for a newer version (update-note.js)
 let open = null;
 
 /** Resume: the same ride goes on. One stopped in this page keeps its workout, laps and totals; one the page closed on is rebuilt from its log. */
@@ -552,6 +567,7 @@ async function resumeRide() {
   coach.pause(now); // ease back in, as after a pause; finished from one, Resume means ride
   voice.say(coach.resume(now), 'step');
   showPause();
+  awaitSensors(missingSensors(log.data.samples, sensors.watch.lastAt)); // still not connected since the page closed
   ticking(false);
 }
 
@@ -574,6 +590,7 @@ async function keepRide() {
   }
   kept = ride.startedAt;
   await renderHistory();
+  updates?.look();
 }
 let kept = null; // the last ride kept, for See it
 let thrown = null; // the last ride thrown away: it goes for good when the next one starts
@@ -584,6 +601,7 @@ function dropRide() {
   open = null;
   RideLog.mark(localStorage, { dropped: true });
   finish.say('deleted', thrown.ride.sum.moving);
+  updates?.look();
 }
 function undoDrop() {
   RideLog.mark(localStorage, { dropped: false });
@@ -648,7 +666,11 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
       stats.add(s);
       chart.push(s);
     }
-    voice.say('Ride resumed. ' + statusCue(live), 'step');
+    const place = resumeData.place ?? null;
+    workout.pickUp(coach, Date.now(), place, resumeData.samples);
+    const missing = missingSensors(resumeData.samples, sensors.watch.lastAt);
+    awaitSensors(missing);
+    voice.say(['Ride resumed.', placeSaid(workout) || (missing.length ? '' : statusCue(live)), sensorsSaid(missing)].filter(Boolean).join(' '), 'step');
   } else {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
@@ -679,7 +701,8 @@ function stopRide() {
   $('demo').disabled = false;
   $('replay').disabled = false;
   note('ride-stop');
-  log.save();
+  awaitSensors([]);
+  saveLog();
   const demoRide = !log.storage; // a demo ride sets no records
   log.storage = localStorage; // a demo ride ran without saving
   releaseWakeLock();
@@ -708,6 +731,7 @@ function stopRide() {
   showEffort();
   showSpotlight([]);
   voice.say(closingLine(sum.effort, closingTomorrow(sum)), 'step'); // the numbers are on screen; the voice says the headline and tomorrow
+  updates?.look(); // nothing looked during the ride
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */
@@ -781,9 +805,12 @@ async function main() {
     $('warn').hidden = false;
     $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
   }
+  const built = pageBuild(document); // the page's own stamp: version.json names what is live, which may be newer than this page
+  if (built !== 'dev') version = built;
   try {
     const res = await fetch('version.json', { cache: 'no-store' });
-    if (res.ok) version = (await res.json()).version;
+    const live = res.ok ? (await res.json()).version : null;
+    if (live && (built === 'dev' || live.startsWith(built))) version = live;
   } catch {
     /* local dev has no version file */
   }
@@ -862,7 +889,7 @@ async function main() {
   });
   window.addEventListener('beforeunload', (e) => {
     if (!riding) return;
-    log.save();
+    saveLog();
     e.preventDefault(); // Chrome asks before leaving mid-ride
   });
   pickUp();
@@ -877,10 +904,11 @@ async function main() {
   }
   document.addEventListener('visibilitychange', () => {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
-    if (document.hidden && riding && !demoSource) log.save(); // the phone may never come back to this page
+    if (document.hidden && riding && !demoSource) saveLog(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
-  setupUpdateNote({ running: () => version, isRiding: () => riding })();
+  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors and an open mic
+  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }

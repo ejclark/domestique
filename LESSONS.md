@@ -33,8 +33,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
-- Flaky = a bug: set it up [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at both edges; clip checks count scrollers [8, 15, 71, 72, 106, 112, 113]
+- Flaky = bug: set it up [111]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 115]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through every reader; commit it after its side effect succeeds; check every ending [5, 16, 73, 109]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -67,8 +67,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; screenshots use a fixed virtual clock and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
-- Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
@@ -424,7 +424,19 @@ up. And a check that isn't in the gate doesn't guard anything.
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
 
-## 113. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 113. Every part had passed and nobody had done a whole workout (Dec 22, pilot rehearsal)
+Lesson 109 walked every way a ride can end, and the next page over still lost a whole lift when Chrome closed it; Resume, just
+shipped, brought back the readings but not the interval or the sensors. "Ease off", right once, was said every 30 seconds for
+half an hour inside the rider's own band. Each showed in the first whole session run start to saved, in 15 seconds of made-up time.
+Rule: rehearse the whole session, long and interrupted, before calling it ready, and carry a fix to every page with the same risk.
+
+## 114. The update button existed and never showed (Dec 22, Eric's phone ran the old Dial)
+Its test called the look by hand and passed. On the phone nothing called it: looks were skipped during a practice ride and
+none came at its end, and one failed look waited three minutes. The page also asked the site which version it was running.
+Rule: test a watcher through the events that wake it (open, return, end of ride, failed look), and ask a thing about itself
+at the thing, not at the place that describes the newest one.
+
+## 115. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

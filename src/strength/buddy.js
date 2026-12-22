@@ -102,6 +102,26 @@ export class Buddy {
     if (!this.getKey()) this.cue(() => W.NO_KEY_LINE);
   }
 
+  /**
+   * Back in a workout the page closed on: where it stands, and nothing starts before they say ready.
+   * @param {{why: string, ex: string}|null} [paused] it was paused because something hurt: it still is
+   */
+  again(paused = null) {
+    const s = this.session;
+    if (s.phase === 'checkin') return this.events([{ type: 'ask-last', step: s.step }]);
+    if (s.phase === 'set') {
+      this.events([{ type: 'go', step: s.step }]);
+      this.queue = [];
+      return this.cue(() => `${W.againLine(s.step, this.kit)} Say done when you finish.`);
+    }
+    this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
+    this.rest.gate = true; // the microphone isn't open yet; if it never opens, mic() lets the clock run
+    this.queue = [];
+    this.paused = paused;
+    if (paused) return this.cue(() => "Still paused. Say carry on when you're ready, or finish up.");
+    this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true })} Say ready when you're set.`);
+  }
+
   /** Session events (session.js), after the page has chimed and buzzed them. @param {object[]} evs */
   events(evs) {
     for (const ev of evs) this.event(ev);

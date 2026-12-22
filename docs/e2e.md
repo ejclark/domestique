@@ -46,6 +46,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | ride bar, every view | on every view of a group ride, by finger: one wide Pause and no Finish, a tap splits it into Resume and Finish in the same place, nothing lies over them, a brush, a slide off or a second finger on Finish does nothing, a hold ends the ride; then by key; the ± opens the step's target clear above Pause, +2 moves it, and it tucks away |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
+| a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
 | coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
 Where it runs: in the gate, on every pull request and before every deploy
@@ -112,3 +113,12 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
    dates, curve values and Strava-copy counts end to end.
 4. Writes (future: pushing a planned workout) could be tested safely there.
 5. Until then: mock mode for e2e, the drift check on his account for honesty.
+
+## The pilot rehearsal
+`npm run e2e -- --only "a whole"`: one lift and one ride from start to saved, by voice, the page killed midway, resumed and
+kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
+minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
+pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
+at a moment, and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+`getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
+microphone restarts and a sensor's range are still the phone's to show.

@@ -13,7 +13,7 @@ import { W, CX, CY, CLOCK_H, CARD_H, f1, cap, clockText, clockBlock, nextCard, f
 const ABOVE = 198;
 /** Heights: the gauge, with its words under the centre line, where a needle lying flat can't cross them; the foot. The
  * clock and the card for what is next are the ones Overview uses too (cluster-draw.js). */
-const GAUGE_H = ABOVE + 24;
+const GAUGE_H = ABOVE + 34;
 const FOOT_H = 30;
 /** Dial with everything on it; with less room its clock and next step move to the step row the other views use. */
 export const DIAL_FULL = CLOCK_H + GAUGE_H + CARD_H + FOOT_H + 8;
@@ -44,7 +44,7 @@ export function dialClusterSvg(m, { facts = null, other, h = 0 }) {
   const p = [facts ? clockBlock(facts) : ''];
   p.push(`<g transform="translate(0 ${f1(top + ABOVE - CY)})">${gaugeFan(m)}${edges(m)}`
     + `<text class="cl-big dl-big" x="${CX}" y="${CY - 22}" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`
-    + `${m.zone < 0 ? `<text class="cl-st dl-act" data-ask="free" data-far="true" data-near="false" x="${CX}" y="${CY + 14}" text-anchor="middle">${m.kind === 'hr' ? 'no heart signal' : ''}</text>` : statusText(m, CX, CY + 14, 'dl-act', 'middle')}</g>`);
+    + `${m.zone < 0 ? `<text class="cl-st dl-act" data-ask="free" data-far="true" data-near="false" x="${CX}" y="${CY + 25}" text-anchor="middle">${m.kind === 'hr' ? 'no heart signal' : ''}</text>` : statusText(m, CX, CY + 25, 'dl-act', 'middle')}</g>`);
   if (facts) p.push(nextCard(facts, top + GAUGE_H + gap));
   p.push(`<text class="dl-other" x="20" y="${f1(H - 8)}">${esc(other.text)}</text><text class="dl-other" x="${W - 20}" y="${f1(H - 8)}" text-anchor="end">${esc(other.rpm)}</text>`);
   const words = m.ask ? `. ${cap(m.ask.words)}` : '';

@@ -51,8 +51,9 @@ export const PROBE = `(() => {
       if (b.l < s.l - 1 || b.r > s.r + 1 || b.t < s.t - 1 || b.b > s.b + 1 || b.l < -1 || b.r > W + 1 || b.b > H + 1) out.push({ kind: 'clipped', text: name(t), box: b });
       for (let j = i + 1; j < texts.length; j++) if (cross(b, boxes[j])) out.push({ kind: 'overlap', text: name(t), with: name(texts[j]) });
     });
-    const marks = [...svg.querySelectorAll('.ov-rule, .cl-link, .cl-rider, .ov-zm, .cl-chev, .rd-mark path')].filter((m) => { const st = getComputedStyle(m); return st.opacity !== '0' && st.display !== 'none' && getComputedStyle(m.parentElement).opacity !== '0'; });
-    for (const mk of marks) { const r0 = box(mk); const mb = { l: r0.l - 2, r: r0.r + 2, t: r0.t - 2, b: r0.b + 2 }; /* a hairline has no width of its own */ texts.forEach((t, i) => { if (cross(mb, boxes[i], 1, 1)) out.push({ kind: 'crossed', text: name(t), by: mk.getAttribute('class') }); }); }
+    const marks = [...svg.querySelectorAll('.ov-rule, .cl-link, .cl-rider, .ov-zm, .cl-chev, .rd-mark path')].filter((m) => { const st = getComputedStyle(m); return st.opacity !== '0' && st.display !== 'none' && getComputedStyle(m.parentElement).opacity !== '0'; })
+      .concat([...svg.querySelectorAll('.cl-needle path')].filter((m) => box(m).b - box(m).t < 20)); // a needle lying flat; upright, its box is mostly empty
+    for (const mk of marks) { const r0 = box(mk); const mb = { l: r0.l - 2, r: r0.r + 2, t: r0.t - 2, b: r0.b + 2 }; /* a hairline has no width of its own */ texts.forEach((t, i) => { if (cross(mb, boxes[i], 1, 1)) out.push({ kind: 'crossed', text: name(t), by: mk.getAttribute('class') ?? 'the needle' }); }); }
   }
   if (document.documentElement.scrollHeight > H + 1) out.push({ kind: 'scroll', height: document.documentElement.scrollHeight, room: H });
   return out;
@@ -74,7 +75,7 @@ export async function layout({ chrome = findChrome(), pages } = {}) {
         const i = next++;
         const path = paths[i];
         const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'layout-check', platform: 'Linux' });
-        if (typeof path === 'object') { results[i] = { page: `app ${path.view} (${path.mode}${path.at === AT.rest ? ', rest' : ''})`, problems: await appView(p, local.url, path) }; await p.close(); continue; }
+        if (typeof path === 'object') { results[i] = { page: `app ${path.view} (${path.mode}${path.at === AT.rest ? ', rest' : path.at ? ', start' : ''})`, problems: await appView(p, local.url, path) }; await p.close(); continue; }
         await p.go(`${local.url}${path}`);
         await p.waitFor(`document.querySelector('svg.cl') !== null && document.fonts.status === 'loaded'`, `${path} drawn`);
         await p.evaluate(`Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready).then(() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important;animation:none!important}'; document.head.append(s); window.__proto?.draw?.(); return true; })`);
@@ -116,9 +117,10 @@ async function appView(p, base, { view, mode, at = AT.focus }) {
   return problems;
 }
 
-/** The app's cluster views, coached by power and by heart rate; Dial also in a rest, its target at the gauge's other end. */
+/** The app's cluster views, coached by power and by heart rate; Dial also in a rest, its target at the gauge's other end, and just after
+ * the start, when a resting heart lays the needle flat beside the words (Dec 22: it ran into them on a practice ride). */
 export function appPages() {
-  return [...['overview', 'pwr', 'heart', 'dial', 'riders'].flatMap((view) => ['power', 'hr'].map((mode) => ({ view, mode }))), ...['power', 'hr'].map((mode) => ({ view: 'dial', mode, at: AT.rest }))];
+  return [...['overview', 'pwr', 'heart', 'dial', 'riders'].flatMap((view) => ['power', 'hr'].map((mode) => ({ view, mode }))), ...['power', 'hr'].map((mode) => ({ view: 'dial', mode, at: AT.rest })), { view: 'dial', mode: 'hr', at: 3 }];
 }
 
 /** Every view of the clusters prototype, folded and open, at a free-ride, an on-aim and an off-aim moment. */

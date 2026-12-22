@@ -201,6 +201,11 @@ export class Coach {
     return 'in';
   }
 
+  /** The top of the heart-rate band the rider set for a ride with no plan step, for heart-guard.js; else null. */
+  get asked() {
+    return this.mode === 'hr' && !this.step ? this.high : null;
+  }
+
   /**
    * Advance one tick.
    * @param {number} now ms
@@ -223,7 +228,7 @@ export class Coach {
       this.effortNow = freeEffort(this.powerLog, { now, ftp: this.anchors?.power, was: this.effortNow, surgeAt: this.surgeAt });
       if (this.effortNow === 'hard') this.surgeAt = now;
     }
-    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effortNow, watts: this.watts, step: this.step, was: this.hot, free: !this.step }); // held until clearly down (P-192)
+    this.hot = hotHeart({ hr: this.hr, anchors: this.anchors, effort: this.effortNow, watts: this.watts, step: this.step, was: this.hot, free: !this.step, asked: this.asked }); // held until clearly down (P-192)
     // near max on a steady effort has let go: no "push" back up to this band until the band changes (the
     // next step, or the rider moves it). Heart rate that reached near max at this band will again, and a
     // push 30 s later put it back near max within the minute, so the coach alternated "ease to 150" and

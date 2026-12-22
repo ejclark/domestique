@@ -4,6 +4,7 @@
  */
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow } from './library.js';
+import { warmWeight } from './planner.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
@@ -60,7 +61,6 @@ export const commands = {
         return Boolean(line);
       }
       case 'weight': {
-        if (s.phase === 'ready') return false;
         this.reply(this.weightTo(cmd.weight));
         return true;
       }
@@ -131,26 +131,30 @@ export const commands = {
   },
 
   /**
-   * "Make it 20": the lift just done, or the next one while it is being set up. Down is always theirs to take; up
-   * goes by the program's rule. Says the change back.
+   * "Make it 20": the lift just done, or the next one while it is being set up. A starting guess they haven't lifted
+   * yet is theirs to correct, to any weight the gear sets. After that down is always theirs to take and up goes by the
+   * program's rule. Says the change back.
    * @param {number} want pounds @returns {string}
    */
   weightTo(want) {
     const s = this.session;
     const ex = (this.rest?.gate ? s.next?.ex : this.lastWork()?.ex) ?? s.next?.ex ?? s.step.ex;
-    const step = s.steps.slice(s.i + 1).find((x) => x.ex === ex && x.kind === 'work');
+    const step = s.steps.slice(s.phase === 'ready' ? s.i : s.i + 1).find((x) => x.ex === ex && x.kind === 'work');
     if (!step || EXERCISES[ex].load === 'body') return "There's nothing left to change on that one.";
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
-    if (to > step.weight) {
+    const guess = step.guess && !s.log.some((r) => r.ex === ex && r.kind === 'work');
+    if (to > step.weight && !guess) {
       const up = mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
       if (up.to !== to) return up.to == null && this.lastWork()?.ex === ex ? `Staying at ${load(step.weight)}: ${up.why}.` : `Staying at ${load(step.weight)}. One step at a time.`;
       this.raised.add(ex);
     }
-    s.setWeight(ex, to);
-    this.loads[ex] = to;
+    s.setWeight(ex, to, (set) => warmWeight(ex, this.kit, to, set));
+    const next = s.phase === 'ready' ? s.step : s.next;
+    this.loads[ex] = next.ex === ex ? next.weight : to;
     this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to });
-    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.`;
+    const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
+    return `${W.liftName(step)}, ${load(to)}${to === want ? '' : `. That's the nearest your gear sets`}.${warm}`;
   },
 
   skipLift(ex, tell = false) {

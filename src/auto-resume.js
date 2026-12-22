@@ -84,6 +84,7 @@ export function giveBack(since, { samples, stats, coach, laps, workout }) {
     const dt = Math.min(Math.max(s.t - last, 0), 5000);
     last = s.t;
     delete s.held;
+    if (workout.plan && !workout.plan.done) s.step = workout.plan.idx; // as app.js tick marks a ridden second (ride-place.js)
     stats.giveBack(s, dt);
     coach.giveBack(s, dt);
     laps.add(s, dt);

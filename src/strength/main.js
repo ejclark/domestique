@@ -31,10 +31,12 @@ import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
+import { keepOpen, loadOpen, dropOpen, reopen, openLines } from './open-lift.js';
 import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
+import { setupUpdateNote } from '../update-note.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -71,6 +73,7 @@ function seg(host, items, onPick) {
 
 function drawPick() {
   vm = view();
+  drawOpen();
   dotted($('today-title'), vm.today.header);
   $('today-meta').textContent = vm.today.meta;
   $('dropped').textContent = vm.today.dropped;
@@ -121,6 +124,43 @@ function drawPick() {
   drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+const SURE_DROP = 'Tap again to delete';
+
+/** A workout the page closed on, alone on the start screen: Resume, Done or New workout (ADR 0052). */
+function drawOpen() {
+  const open = loadOpen(localStorage);
+  $('open-lift').hidden = !open;
+  $('pick').dataset.open = String(Boolean(open));
+  $('open-drop').textContent = 'New workout';
+  if (!open) return;
+  const l = openLines(open, Date.now());
+  $('open-title').textContent = l.title;
+  $('open-sub').textContent = l.sub;
+  $('open-done').hidden = !l.sets;
+}
+
+function wireOpen() {
+  $('open-go').addEventListener('click', () => {
+    const open = loadOpen(localStorage);
+    if (open) begin(false, null, open);
+  });
+  $('open-done').addEventListener('click', () => {
+    const open = loadOpen(localStorage);
+    if (!open) return;
+    unlockAudio();
+    const session = reopen(open, open.savedAt);
+    session.finish(open.savedAt); // it ended when they left it, not now
+    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
+    $('pick').hidden = true;
+    end();
+  });
+  $('open-drop').addEventListener('click', () => {
+    if ($('open-drop').textContent !== SURE_DROP) return void ($('open-drop').textContent = SURE_DROP); // there is no undo
+    dropOpen(localStorage);
+    drawPick();
+  });
 }
 
 /** The gym buddy under Start: on or off, and what is missing. */
@@ -230,17 +270,30 @@ function play(events) {
     if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
   }
   if (run?.buddy) buddy.events(events);
+  keep();
   if (events.some((ev) => ev.type === 'finished')) end();
 }
 
-/** picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put. */
-function begin(demo, picked = null) {
+/** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
+const keep = () => run && !run.demo && keepOpen(localStorage, { ...run, paused: run.buddy ? buddy.paused() : null }, Date.now());
+
+/**
+ * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
+ * open: a workout the page closed on, to carry on with (open-lift.js).
+ */
+function begin(demo, picked = null, open = null) {
   unlockAudio();
   const now = Date.now();
   if (demo) {
     const driver = new DemoDriver(now);
     run = { demo: true, driver, session: driver.session, workout: DEMO_WORKOUT, kit: DEMO_KIT };
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
+  } else if (open) {
+    const session = reopen(open, now);
+    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
+    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null } });
+    if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
+    else speaker.retry(`${open.workout.name}, where you left it.`);
   } else {
     const workout = picked ?? vm.workout;
     const kit = store.kit;
@@ -268,6 +321,10 @@ function loop() {
   if (!run) return;
   const now = Date.now();
   play(run.demo ? run.driver.tick(now) : run.session.tick(now));
+  if (run && now - (run.keptAt ?? 0) > 2000) { // what isn't an event: a rep count or a weight changed
+    run.keptAt = now;
+    keep();
+  }
   draw();
 }
 
@@ -406,7 +463,7 @@ function end() {
   const { session, workout, kit, demo, dayId, watch: counted } = run;
   clearInterval(run.timer);
   releaseWakeLock();
-  const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal });
+  const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
   if (!demo && sum.setsDone > 0) {
     store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) });
     const before = { ...store.lifts };
@@ -414,6 +471,7 @@ function end() {
     if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     store.setPrefs({ pick: null });
   }
+  if (!demo) dropOpen(localStorage); // only now: it is saved, or there was nothing in it
   const bye = counted && sum.setsDone > 0 ? `${STOP_LINE} ${finishLine(sum)}` : finishLine(sum);
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
   else speaker.say(bye, PRIORITY.step);
@@ -432,6 +490,7 @@ function end() {
   showDemo(null);
   $('live').hidden = true;
   $('summary').hidden = false;
+  updates.look(); // nothing looked during the lift
 }
 
 /* ---------- voice health ---------- */
@@ -442,9 +501,19 @@ function voiceNote(h) {
   n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : 'The voice stopped. Tap any button to wake it.';
 }
 
+const updates = setupUpdateNote({
+  isActive: () => Boolean(run), // a lift is on, or the made-up one
+  isHeld: () => ['summary', 'body', 'tech', 'gear'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
+globalThis.addEventListener?.('beforeunload', (e) => {
+  if (!run || run.demo || run.session.phase === 'ready') return;
+  keep();
+  e.preventDefault(); // Chrome asks before the back button leaves a workout, as it does on a ride
+});
 wirePick();
+wireOpen();
 wireLive();
 wireTechnique();
 wireGear({ onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });

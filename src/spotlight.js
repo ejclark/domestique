@@ -159,11 +159,12 @@ export function lossLine(kind, change, { mode, planned, fallback = null, reads =
  *   held: coach.hot, the coach's near-max judgment (heart-guard.js hotHeart's `was`), so near max lets go
  *   on the same second here as in the coach; effort: coach.effortNow, the effort near max is judged by (the
  *   step's kind, or a free ride's surge), so the watch line and the coach call it the same
+ *   asked: coach.asked, the top of the band the rider set themselves
  *   hrReads: what a doubted strap says (strap-check.js), or null
  * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[]}
  *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
-export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null }) {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null, asked = null }) {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
   // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
@@ -171,7 +172,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   // rest; never "All clear"
   // held: the coach's near-max judgment this second (coach.hot), so the watch line lets go when the coach does (P-192)
   // effort: coach.effortNow, which reads a free ride's own surge as a hard effort (heart-guard.js freeEffort, P-209)
-  const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, step, was: held, free: !step }) : null;
+  const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, step, was: held, free: !step, asked }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not
@@ -182,7 +183,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   }
   if (hot) {
     const h = hotLine(hot);
-    items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true, urgent: h.urgent, again: h.again } : {}) });
+    items.push({ key: 'near-max', target: 'tile-hr', tone: h.tone, text: h.text, say: h.say, ...(h.act ? { act: true, urgent: h.urgent, again: h.again, high: hot.hr >= VERY_HIGH * hot.max } : {}) });
   }
   if (active && zone === 'settling') {
     // heart rate following a new target: the rider has done their part
@@ -259,6 +260,17 @@ const SAY_AGAIN_MS = 180000;
  */
 export const URGENT_AGAIN_MS = 30000;
 const URGENT_FALL_BPM = 3;
+/**
+ * Said this often and still not acted on, a rider under 95% of max has heard it and chosen to be there (an hour at
+ * 173 to 175 of 190 is the owner's usual ride): it comes back after 2 minutes, then every 5, while the screen keeps
+ * saying it. At every 30 s a 30-minute ride held 45 of them (rehearsal, Dec 22). From 95% up it stays at 30 s (F-49).
+ * Design choices, not sourced numbers. A new spell starts from the top.
+ */
+const VERY_HIGH = 0.95;
+const HEARD = 3;
+const HEARD_GAPS_MS = [120000, 300000];
+/** Off the screen this long, near max is a new spell and not the same one wobbling at the line. */
+const NEW_SPELL_MS = 360000;
 /** A line the voice held back is tried again after this: a warning needs 8 s since the last line (director.js). */
 const RETRY_MS = 10000;
 
@@ -281,11 +293,14 @@ const RETRY_MS = 10000;
 export function spotlightSpeech(items, mem, t, live, snap, say) {
   const out = [];
   mem.hrAt ??= {};
+  mem.times ??= {};
   for (const i of items) {
     const standing = mem.shown.has(i.key);
     // urgent and not easing: heart rate no lower than when it was last said
     const easing = Number.isFinite(live?.hr) && live.hr <= (mem.hrAt[i.key] ?? Infinity) - URGENT_FALL_BPM;
-    const gap = i.urgent && standing && !easing ? URGENT_AGAIN_MS : SAY_AGAIN_MS;
+    const n = t - (mem.saidAt[i.key] ?? -Infinity) > NEW_SPELL_MS ? 0 : mem.times[i.key] ?? 0;
+    const heard = i.urgent && !i.high && n >= HEARD ? HEARD_GAPS_MS[Math.min(n - HEARD, HEARD_GAPS_MS.length - 1)] : 0;
+    const gap = heard || (i.urgent && standing && !easing ? URGENT_AGAIN_MS : SAY_AGAIN_MS);
     const again = t - (mem.saidAt[i.key] ?? -Infinity) >= gap;
     const repeat = i.key === 'near-max' && i.act;
     if (!again || (standing && !repeat) || t - (mem.triedAt[i.key] ?? -Infinity) < RETRY_MS) continue;
@@ -295,6 +310,7 @@ export function spotlightSpeech(items, mem, t, live, snap, say) {
     if (words && say(words, i.act ? 'warn' : 'info')) {
       out.push(words);
       mem.saidAt[i.key] = t;
+      mem.times[i.key] = n + 1;
       if (Number.isFinite(live?.hr)) mem.hrAt[i.key] = live.hr;
     }
   }
@@ -303,7 +319,7 @@ export function spotlightSpeech(items, mem, t, live, snap, say) {
 }
 
 /** A fresh memory for spotlightSpeech. */
-export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {} });
+export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {}, times: {} });
 
 /**
  * The status line's words: the top item whole, then any others by name

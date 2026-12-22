@@ -17,9 +17,9 @@ function setsText(rows, ex) {
  * @param {{name?: string, items: object[]}} workout
  * @param {object[]} log Session.log
  * @param {object} kit
- * @param {{startedAt: number, endedAt: number, setsPlanned: number}} t
+ * @param {{startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}} t awayMs: time the page was closed, not lifted
  */
-export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned }) {
+export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, awayMs = 0 }) {
   const work = log.filter((l) => l.kind === 'work');
   const next = nextForWorkout(workout, log, kit);
   const lifts = workout.items.map((it, k) => {
@@ -36,7 +36,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned }
   return {
     name: workout.name ?? 'Workout',
     at: startedAt,
-    minutes: Math.max(1, Math.round((endedAt - startedAt) / 60000)),
+    minutes: Math.max(1, Math.round((endedAt - startedAt - awayMs) / 60000)),
     setsDone: work.length,
     setsPlanned,
     reps: work.reduce((t, l) => t + l.reps, 0),
