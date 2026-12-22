@@ -94,6 +94,7 @@ async function runCase(cdp, url, c, map, out) {
   await within(cdp.send('Page.navigate', { url: `${url}?touch=${Date.now()}` }), 'the page');
   await waitFor(cdp, `document.readyState === 'complete' && location.search.includes('touch') && !!document.getElementById('demo')`, 'the page');
   await sleep(1500);
+  if (c.key) await evaluate(cdp, `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
   await evaluate(cdp, `document.getElementById('demo').click()`);
   await waitFor(cdp, `document.body.dataset.riding === 'true'`, 'the demo ride');
   await sleep(2500);

@@ -5,7 +5,8 @@
 
 /**
  * The presses. `drift` is how far the thumb rolls while it is down, in CSS px (a sweaty thumb never lands and lifts
- * on one point); `paused`: the ride is paused first, since that is when Finish shows; `hold` is how
+ * on one point); `paused`: the ride is paused first, since that is when Finish shows; `key`: the phone holds a (made-up)
+ * Claude key, since that is when the coach's strip shows; `hold` is how
  * long it stays down. `want` is what must have happened by the end: the ride stopped, it paused, or nothing changed.
  */
 export const CASES = [
@@ -15,7 +16,7 @@ export const CASES = [
   { id: 'stop-slip', name: 'hold Finish, thumb slides onto Resume', button: 'start', paused: true, hold: 1500, drift: -190, want: 'nothing' },
   { id: 'pause-roll', name: 'hold Pause, thumb rolls 14 px', button: 'pause', hold: 1500, drift: 14, want: 'paused' },
   { id: 'pause-tap', name: 'tap Pause', button: 'pause', hold: 80, drift: 0, want: 'paused' },
-  { id: 'strip-roll', name: "hold the coach's strip, thumb rolls 14 px", button: 'talk-go', hold: 1500, drift: 14, want: 'nothing' },
+  { id: 'strip-roll', name: "hold the coach's strip, thumb rolls 14 px", button: 'talk-go', key: true, hold: 1500, drift: 14, want: 'nothing' },
 ];
 
 /** The thumb lands, settles past Android's long-press time (about 500 ms), then rolls in this many small moves. */
