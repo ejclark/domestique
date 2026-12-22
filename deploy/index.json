@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5188d62",
+    "at": "2026-12-22T23:47:34.647Z",
+    "run": "51200991796",
+    "note": "Say a lift is saved only when it is; Answer the rider sooner, and log where the wait goes. Look at screens: lift-feedback, lift-bar."
+  },
+  {
     "sha": "2ccef6c",
     "at": "2026-12-22T22:51:20.046Z",
     "run": "51190322251",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T17:23:39.715Z",
     "run": "51121685530",
     "note": "Pick up a new version on return, never mid-ride; Start the ride rehearsal once the page has started. Look at screens: start-strap, start-strap (night), dial, dial (night), lift-body, lift-body (night), lift-watch, lift-watch (night)."
-  },
-  {
-    "sha": "7fd17d6",
-    "at": "2026-12-22T17:10:56.056Z",
-    "run": "51118943123",
-    "note": "Keep an open lift when the page closes; take a first weight by voice; Resume a ride in its interval with its sensors; say ease off less; Rehearse one whole lift and one whole ride in the gate; +2 more. Look at screens: start, settings; voice: 11 spoken lines differ in 1 rides (voice-diff.md)."
   }
 ]

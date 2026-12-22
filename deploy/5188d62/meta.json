@@ -1,62 +1,41 @@
 {
-  "before": "b763aa4580462eb46949bd74cd6c9dd161543d51",
-  "after": "7fd17d6c289c56ccb2c6839d094ef4105971850f",
-  "paths": 34,
+  "before": "2ccef6c6ff7cbb221ba54e0e34ee616a6a6aa8cf",
+  "after": "5188d62147bcc1f38cb6c97e6b562c8a7381490f",
+  "paths": 17,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
       "LESSONS.md",
-      "docs/adr/0052-an-open-workout-survives-a-closed-page.md",
-      "docs/adr/README.md",
-      "docs/e2e.md",
-      "docs/strength.md",
+      "docs/adr/0036-talk-to-the-coach.md",
       "metrics/findings.jsonl",
-      "test/acceptance/near-max-heard.test.js",
-      "test/acceptance/pilot.test.js",
-      "test/ship/e2e.test.js",
+      "test/acceptance/open-mic.test.js",
+      "test/acceptance/quick-answer.test.js",
+      "test/fixtures/wired.mjs",
+      "test/strength/full-phone.test.js",
       "tools/e2e/pilot.mjs",
-      "tools/e2e/run.mjs",
-      "tools/evals/plants.json",
-      "tools/rehearse/lifter.js",
-      "tools/rehearse/rider.js",
-      "tools/rehearse/world.js",
-      "tools/replay/replay.mjs",
-      "tools/ux-eval/screens.mjs"
+      "tools/rehearse/lag.mjs",
+      "tools/rehearse/ninety.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 59095,
-    "screens": 64693,
-    "total": 65059
+    "screens": 48773,
+    "total": 49207
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 11
-  },
   "screens": [
     {
       "screen": "start",
       "theme": "day",
-      "kept": true,
-      "changed": 641472,
-      "strong": 152349,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 31,
-        "y0": 998,
-        "x1": 1049,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "start-strap",
@@ -106,16 +85,11 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": true,
-      "changed": 77530,
-      "strong": 16479,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 806,
-        "y0": 924,
-        "x1": 1065,
-        "y1": 1007
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -172,6 +146,24 @@
       "box": null
     },
     {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
       "screen": "group",
       "theme": "day",
       "kept": false,
@@ -182,6 +174,24 @@
     },
     {
       "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -255,11 +265,16 @@
     {
       "screen": "lift-feedback",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 262,
+      "strong": 63,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 379,
+        "y0": 71,
+        "x1": 400,
+        "y1": 90
+      }
     },
     {
       "screen": "lift-next",
@@ -273,11 +288,16 @@
     {
       "screen": "lift-bar",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 477,
+      "strong": 356,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 385,
+        "y0": 71,
+        "x1": 409,
+        "y1": 99
+      }
     },
     {
       "screen": "lift-last",
@@ -323,10 +343,55 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
   "kept": [
-    "start-day:changed",
-    "settings-day:changed"
+    "lift-feedback-day:changed",
+    "lift-bar-day:changed"
   ]
 }
