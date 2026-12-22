@@ -345,6 +345,7 @@ const JOBS = {
     await t.go(`${base}?mock=icu`);
     await t.booted();
     const sel = await t.evaluate(`(() => {
+      if (document.querySelector('[data-in="prefs"]')) location.hash = 'prefs'; // its own page since ADR 0055; older builds have a fold
       let d = document.getElementById('icu')?.closest('details');
       if (!d) d = [...document.querySelectorAll('details.settings')].find((x) => /^\\s*Settings\\s*$/.test(x.querySelector('summary')?.textContent ?? ''));
       let top = null;

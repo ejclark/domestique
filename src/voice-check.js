@@ -8,6 +8,7 @@
  * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
  */
 import { goPage } from './start-pages.js';
+import { isClaudeKey } from './key-kind.js';
 import { MicWatch } from './mic-watch.js';
 import { EchoGuard, normal } from './talk.js';
 import { SYSTEM, MODEL, WHY } from './talk-claude.js';
@@ -146,14 +147,17 @@ const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["C
 /**
  * The voice line in Preflight, beside the strap and pedals. It always shows, because hiding it without a key hid the
  * reason too: Eric rode four times with no key saved and nothing said so (Dec 21). With no key a tap opens the key
- * box; with one, a tap runs the check.
- * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, isOpen: () => boolean, ask: Function, log: object, about: () => object,
+ * box right under it, and a pasted key is tested at once (Eric, Dec 22: "so you don't have to dig through the settings");
+ * with one, a tap runs the check. tryKey and dropKey are Settings' own (talk-ui.js), so both places keep one key.
+ * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, tryKey: (raw: string) => Promise<{ok: boolean, kept: boolean, text: string}>, dropKey: () => void,
+ *   isOpen: () => boolean, ask: Function, log: object, about: () => object,
  *   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}} o
  *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
  * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}} draw: the key or the switch changed
  */
-export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
   const [btn, word, out] = ['voice-check', 'voice-check-word', 'voice-check-state'].map((id) => doc.getElementById(id));
+  const $ = (id) => doc.getElementById(id);
   if (!btn || !word || !out) return { stop() {}, voice() {}, draw() {} };
   let ears = null;
   let beat = null;
@@ -182,6 +186,7 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     done({ result, text }) {
       if (result === 'voice') warn();
       close();
+      if (result === 'claude') keyBox(true); // the key may be why: swap it or take it off here
       paint(ENDED[result][0], result === 'pass' ? `${text} ${clockLabel(Date.now())}` : text, ENDED[result][1]);
     },
   });
@@ -193,7 +198,8 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
   };
   btn.addEventListener('click', () => {
     if (ears) return stop();
-    if (!getKey()) return goPage('prefs', 'talk-key');
+    if (!getKey()) return keyBox(box.hidden || busy);
+    keyBox(false);
     onTap();
     onStart();
     log.begin('voice check', about());
@@ -219,6 +225,40 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, i
     }, 250);
     check.tick();
   });
+  /** The key box under the line: a box to paste into, or, with a key kept, a way to swap or remove it. */
+  const box = $('key-box');
+  let busy = false; // a key is being tested
+  const keyBox = (open, paste = !getKey()) => {
+    box.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    $('key-new').hidden = $('key-go').hidden = $('key-how').hidden = !paste;
+    $('key-swap').hidden = $('key-drop').hidden = paste;
+    if (open && paste && !busy) $('key-paste').select(); // a refused key is replaced by the next paste
+  };
+  const go = async () => {
+    if (busy) return;
+    busy = true;
+    $('key-go').disabled = true;
+    paint('Testing\u2026', 'Asking Claude one word to see that the key works.', 'warn');
+    const r = await tryKey($('key-paste').value);
+    busy = false;
+    $('key-go').disabled = false;
+    if (r.kept) $('key-paste').value = '';
+    keyBox(true, !r.kept);
+    if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
+    else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
+  };
+  $('key-go').addEventListener('click', go);
+  $('key-paste').addEventListener('keydown', (e) => e.key === 'Enter' && go());
+  // a pasted key is whole: test it at once, one tap fewer
+  $('key-paste').addEventListener('paste', () => setTimeout(() => isClaudeKey($('key-paste').value) && go(), 0));
+  $('key-swap').addEventListener('click', () => keyBox(true, true));
+  $('key-drop').addEventListener('click', () => {
+    dropKey();
+    keyBox(false);
+    draw();
+  });
+  $('key-how').addEventListener('click', () => goPage('prefs', 'key-steps'));
   draw();
   return { stop, voice: (what) => check.voice(what), draw };
 }

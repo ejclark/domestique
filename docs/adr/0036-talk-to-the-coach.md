@@ -85,3 +85,6 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - Later, a report that sends itself needs somewhere to go: a private repo through a second, narrow token on the phone; a
   small relay we run; or an Android app. Each holds words off the phone, so each needs Eric's yes and a new record.
 - More than one rider means the back end option; write a new record then.
+
+Dec 22: the key can also be pasted on the preflight row (Eric: "so you don't have to dig through the settings"). Both places use one function
+(`tryClaude`): the key is tested first, a refused one is never kept, and the box is no form, so Chrome doesn't offer to keep it with the passwords.

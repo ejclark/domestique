@@ -50,8 +50,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through its readers; commit after its side effect; rehearse whole, all voices, muted [5, 16, 73, 109, 113, 117, 121]
+- New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
+- Trace a new state or ledger shape through its readers; commit after its side effect; rehearse whole, all voices, muted [5, 16, 73, 109, 113, 117, 122]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -464,7 +464,13 @@ default, open every dialog once in a browser; before shipping a change to state 
 Run side by side, the mutation tool's planted bug in `src/hush.js` was served to the rehearsal, which then heard eight lines where one was right.
 It looked like a real fault for a while. Rule: while files are being mutated, nothing else reads that checkout.
 
-## 121. A question the hushed coach only showed was over before it could be read (Dec 22, feature checks)
+## 121. The address that opened the ride page now opened something else, and our own links still used it (Dec 22, front door)
+The bare address began sending unknown phones to the new front door. Browser checks caught the runs that open it; nothing caught
+Today's "Ride page" link and lifting's "Ride coach", which looped a visitor back to the front door. A fresh reader found both by
+driving it on a slow line, plus the old screen flashing first. Rule: before an address changes meaning, grep every link and
+check that uses it, follow each one as a new visitor, and load it once on a slow connection.
+
+## 122. A question the hushed coach only showed was over before it could be read (Dec 22, feature checks)
 "Another line has cut in" compared the last line spoken with the question. Hushed, the question isn't spoken, so the last line was always
 another one, and each question closed within a second. The test for a hushed coach had no earlier line. Rule: test a silent or muted path in
 the middle of a busy session, after other lines, not as the first thing that happens.

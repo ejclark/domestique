@@ -48,6 +48,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
+| front door | `apps.html`: the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
 | coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
@@ -121,6 +122,6 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
 kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
 minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
 pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
-at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0057; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0058; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
 `getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
 microphone restarts and a sensor's range are still the phone's to show.

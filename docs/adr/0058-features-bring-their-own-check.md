@@ -1,4 +1,4 @@
-# 0057 Every ride feature brings its own check, and the ride asks
+# 0058 Every ride feature brings its own check, and the ride asks
 
 - Status: proposed (built on a branch; live on the owner's yes)
 - Date: 2026-12-22

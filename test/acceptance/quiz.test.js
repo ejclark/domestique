@@ -288,7 +288,7 @@ test('a question cut off takes its answers off the screen; a hushed coach shows 
   assert.deepEqual(h.asked(), []); assert.ok(h.shows.some(([t, , o]) => t === PLACE && o.opens)); assert.equal(h.of('question')[0].mute, true); assert.equal(h.talk.quiz.state, 'on');
 });
 
-test('hushed after the coach has been talking, a question still stays up long enough to tap (lesson 121)', async () => {
+test('hushed after the coach has been talking, a question still stays up long enough to tap (lesson 122)', async () => {
   const r = ride({ reply: onTrainer() }); await r.go(0.6); assert.ok(r.spoken.length > 1); r.director.hushed = true; r.director.muted = () => true;
   await r.go(0.8); const o = r.talk.quiz.open; assert.equal(o?.id, 'left', JSON.stringify(r.of('question').at(-1)));
   await r.talk.tapped(o.answers[0].text); assert.deepEqual([r.of('question').at(-1).result, r.of('question').at(-1).by], ['answered', 'tap']);

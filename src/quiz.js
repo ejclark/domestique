@@ -9,7 +9,7 @@
  * question is written down and not asked again, and silence or "skip" ends the questions for that stretch. Nothing is
  * asked until he has said he is on the trainer. No call to Claude: asking, reading and grading all happen on the phone.
  *
- * On the easy stretches these leave free, a question about a new feature may come (checks.js, ADR 0057). It is no part of the
+ * On the easy stretches these leave free, a question about a new feature may come (checks.js, ADR 0058). It is no part of the
  * measurement: it never takes the place of one of these, and none comes in a hard part or a rest being compared.
  *
  * This decides what to ask and when, and keeps what came back; talk-session.js speaks and listens. Pure: no DOM, no voice.

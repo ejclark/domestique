@@ -52,7 +52,7 @@ node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
 Test-first: write the rider's question and answer key as a failing test in
 `test/acceptance/<stream>.test.js` (never `test/acceptance.test.js`, W0 owns it), build until it
 passes, then check the live page in power and heart rate, day and night. A ride feature ships with its
-own check: one entry in `src/ride-checks.js` (ADR 0057), and the ride asks him about it.
+own check: one entry in `src/ride-checks.js` (ADR 0058), and the ride asks him about it.
 
 ## End-to-end and the browser
 `npm run e2e` (headless Chrome, ~30 s; in the gate, ADR 0049): first run, demo ride, intervals.icu connect in mock

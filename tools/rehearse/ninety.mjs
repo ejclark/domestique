@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Ninety minutes on the trainer with no workout, as with a class, in a made-up world (world.js): a rider who tries what the
- * coach offers and answers what it asks (ADR 0054, 0057). Not in the gate, which rides 50 minutes of a workout (tools/e2e/pilot.mjs);
+ * coach offers and answers what it asks (ADR 0054, 0058). Not in the gate, which rides 50 minutes of a workout (tools/e2e/pilot.mjs);
  * run it after a change to when questions come. Prints what was said and when, then the end of the report.
  *
  *   CHROME=/path/to/chrome node tools/rehearse/ninety.mjs
@@ -26,10 +26,10 @@ const scenario = {
   async run(p, base) {
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ killed: true })}; window.addEventListener('domestique:booted', () => { window.started = true; })` });
-    await p.go(base);
+    await p.go(`${base}index.html`);
     await p.waitFor('window.started && window.rehearsal', 'the page');
     await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'steady'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } }))`);
-    await p.go(`${base}?go`);
+    await p.go(`${base}index.html?go`);
     await p.waitFor(`location.search === '?go' && window.started && window.rehearsal`, 'the page again');
     await run(1500);
     await p.evaluate(`rehearsal.ble.hr = 88; rehearsal.ble.watts = 0`);

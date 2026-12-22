@@ -30,18 +30,22 @@ const cap = (x) => (x.pic?.wide && x.pic.cap ? `<span class="td-cap">${esc(x.pic
 const big = (x) => (x.min ? `<span class="td-big">${x.min}<small>min</small></span>` : '');
 const subLine = (x, t) => [t, x.min ? `${x.min} min` : '', x.sub].filter(Boolean).join(' · ');
 
+/** What the others told it, one line each: for a day shown to someone who asks how it fits together (src/apps/example.js). */
+const linksOf = (x, items, now) => reasons(x, items, now).filter((w) => w.icon !== x.icon);
+const linkList = (ws) => (ws.length ? `<ul class="td-from">${ws.map((w) => `<li>${icon(w.icon, 18)}<span>${esc(w.text)}</span></li>`).join('')}</ul>` : '');
+
 /** One stop: its icon, name, and time. The whole row opens it. */
-function stop(x, now, cls = '') {
+function stop(x, now, cls = '', links = '') {
   const when = x.past ? '' : whenText(x, { now });
-  return `<button type="button" class="td-stop${x.done || x.past ? ' td-ok' : ''}${cls}" data-open="${esc(x.id)}"><span class="td-ic">${icon(x.done ? 'tick' : x.icon)}</span><span class="td-words"><b>${esc(x.name)}</b><span>${esc(subLine(x, when))}</span></span>${icon('next', 20)}</button>`;
+  return `<button type="button" class="td-stop${x.done || x.past ? ' td-ok' : ''}${cls}" data-open="${esc(x.id)}"><span class="td-ic">${icon(x.done ? 'tick' : x.icon)}</span><span class="td-words"><b>${esc(x.name)}</b><span>${esc(subLine(x, when))}</span></span>${icon('next', 20)}</button>${links}`;
 }
 
 /** "Lift now", "Ride, 6:00 PM", or the name alone for what is over. */
 const title = (x, lead, now) => { const w = x.past ? '' : whenText(x, { lead, now }); return w === 'now' ? `${x.name} now` : [x.name, w].filter(Boolean).join(', '); };
 
 /** The item that leads: open, with its picture, and the one button. */
-function card(x, now) {
-  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button><a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a></div></div>`;
+function card(x, now, links = '') {
+  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button>${links}<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a></div></div>`;
 }
 
 /** Nothing leads: either all of it is done, or nothing was planned. */
@@ -52,12 +56,14 @@ const calm = (items) => (items.some((x) => x.done)
 /**
  * The day in order.
  * @param {{items: object[], lead: object|null}} day @param {{now: number, date: string, set: boolean, tomorrow: object[]}} o
+ *   links: say under each open item what the others told it
  */
-export function drawDay({ items, lead }, { now, date, set, tomorrow }) {
+export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false }) {
   // Until the week is set nothing leads: asking for it is the one button
   const c = calm(items);
   const ask = set ? '' : '<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride, lift and work. Then this page knows what today is.</span><button type="button" class="td-go" data-open="week">Set your usual week</button></div>';
-  const rows = items.map((x) => (x === lead && set ? card(x, now) : stop(x, now))).join('');
+  const from = (x) => (links && x.go && !x.done ? linkList(linksOf(x, items, now)) : '');
+  const rows = items.map((x) => (x === lead && set ? card(x, now, from(x)) : from(x) ? `<div>${stop(x, now, '', from(x))}</div>` : stop(x, now))).join('');
   const none = lead ? '' : `<div class="td-calm">${RIDGES}<h2>${c.head}</h2><p>${c.line}</p></div>`;
   const next = tomorrow.length ? tomorrow.map((x) => [x.name, x.when == null ? '' : timeText(x.when)].filter(Boolean).join(', ')).join(' · ') : 'Rest day';
   return `<header><h1 tabindex="-1">Today</h1><span>${esc(date)}</span></header>${ask}${none}<div class="td-list">${rows}</div>`

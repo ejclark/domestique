@@ -1,5 +1,5 @@
 /**
- * What is new on the ride, and the one small question that tells whether it works (ADR 0057). Eric, Dec 22: "it's hard
+ * What is new on the ride, and the one small question that tells whether it works (ADR 0058). Eric, Dec 22: "it's hard
  * for me to remember all the different things to test", so each feature brings its own check and the ride remembers.
  *
  * SHIPPING A RIDE FEATURE? Add an entry here, in the same push. That is all: checks.js finds the moment, the coach asks,

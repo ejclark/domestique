@@ -1,4 +1,4 @@
-# 0058 A fix that reaches the bike during the ride
+# 0059 A fix that reaches the bike during the ride
 
 - Status: proposed (nothing here is built or switched on; three decisions are the owner's)
 - Date: 2026-12-22
@@ -28,7 +28,7 @@ check runs, and dropping checks on the version he is riding is the wrong place t
 2. **A trial copy of the site**, at its own address, that only his phone picks up. All tests still run. The version others open doesn't change
    until he has seen the fix and merges it, so today's rule holds: nothing built from a note goes live unseen.
 3. **Offered, never forced**: on an easy stretch, paused or in a rest with over a minute left, no question open: "Your fix is ready. Put it in?" By voice or tap.
-   Then the question of ADR 0057 for it: "How did the bigger clock go?"
+   Then the question of ADR 0058 for it: "How did the bigger clock go?"
 4. **Two ways in, by what changed:**
    - looks only (size, place, colour): the page swaps its style sheet. No reload, so sensors, mic and ride carry on. "Put it back" undoes it.
    - anything else: a reload. The ride comes back in its interval (ADR 0052), but Chrome makes him tap to connect each sensor again, unless

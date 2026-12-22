@@ -67,9 +67,9 @@ export const rideScenario = {
     const ride = (o) => p.evaluate(`(${rider})(${JSON.stringify(o)})`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
-    await open(p, base, ready);
+    await open(p, `${base}index.html`, ready); // by name: the bare address is the front door on a new phone (ADR 0057)
     await p.evaluate(`${SETUP}; localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } }))`);
-    await open(p, `${base}?go`, ready);
+    await open(p, `${base}index.html?go`, ready);
     await run(1500);
     await p.evaluate(`document.getElementById('setup-bike')?.click(); rehearsal.ble.hr = 88; rehearsal.ble.watts = 0`);
     for (const kind of ['hr', 'power']) {
@@ -78,7 +78,7 @@ export const rideScenario = {
     }
     await p.tap('#start');
     // the ride's few questions (ADR 0054): the first by voice, the hard one by tap, and what is on the strip is big enough
-    // and those about new features (ADR 0057), on what is left of the easy stretches
+    // and those about new features (ADR 0058), on what is left of the easy stretches
     const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
     const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
@@ -86,7 +86,7 @@ export const rideScenario = {
     check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 
-    await open(p, `${base}?back`, ready); // the phone closed the page in interval 2 of 3, with no warning
+    await open(p, `${base}index.html?back`, ready); // the phone closed the page in interval 2 of 3, with no warning
     await run(60000);
     await p.waitFor(`document.querySelector('[data-finish-act="resume"]')?.getClientRects().length`, 'the open ride');
     await p.tap('[data-finish-act="resume"]');
@@ -139,9 +139,9 @@ export const hushScenario = {
     const hushed = `document.getElementById('talk-bar').dataset.strip === 'hushed'`;
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
-    await open(p, base, ready);
+    await open(p, `${base}index.html`, ready);
     await p.evaluate(`${SETUP}; localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 185, power: 210, lthr: 168 } }))`);
-    await open(p, `${base}?go`, ready);
+    await open(p, `${base}index.html?go`, ready);
     await run(1500);
     await p.evaluate(`document.getElementById('setup-bike')?.click(); Object.assign(rehearsal.ble, { hr: 120, watts: 110, rpm: 85 })`);
     for (const kind of ['hr', 'power']) {

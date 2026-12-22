@@ -1,5 +1,5 @@
 /**
- * The ride asks about new features (ADR 0057). Eric, Dec 22: "it's hard for me to remember all the different things to test
+ * The ride asks about new features (ADR 0058). Eric, Dec 22: "it's hard for me to remember all the different things to test
  * ... if you can sprinkle in those questions that basically give us feedback that everything is working or identify
  * additional friction points". The rider's questions: "will it remember for me, will it leave the hard parts alone, and does
  * what I say reach whoever fixes it?"

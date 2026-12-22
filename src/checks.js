@@ -1,5 +1,5 @@
 /**
- * Which new feature to ask about, and when (ADR 0057): the list is ride-checks.js, this picks from it. One the rider has just used
+ * Which new feature to ask about, and when (ADR 0058): the list is ride-checks.js, this picks from it. One the rider has just used
  * is asked about on the next easy stretch; one never used is offered once, to try. What came back is remembered on this
  * phone from ride to ride, so nothing is asked twice, and the coach's report ends with it.
  *

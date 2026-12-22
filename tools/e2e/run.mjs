@@ -39,6 +39,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { todayScenario } from './today.mjs';
+import { appsScenario } from './apps.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 
@@ -198,6 +199,8 @@ export class Cdp {
   }
 }
 
+/** The ride page by name: the bare address sends a phone it doesn't know to the front door (ADR 0057). */
+export const ridePage = (base) => `${base}index.html`;
 const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
@@ -240,6 +243,7 @@ const TALK_MOCK = `(() => {
     if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, init);
     const body = JSON.parse(init.body);
     window.claudeCalls.push({ body, headers: Object.keys(init.headers) });
+    if (init.headers['x-api-key'] === 'sk-ant-refused') return Promise.resolve(new Response('{}', { status: 401 }));
     return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
   };
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
@@ -292,9 +296,9 @@ const stripScenario = (plan, group) => ({
   async run(p, base, device) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
     const { metrics } = device ?? PRIMARY;
-    await p.go(base);
+    await p.go(ridePage(base));
     await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group}}'); localStorage.removeItem('ride-coach:view')`);
-    await p.go(base);
+    await p.go(ridePage(base));
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     await p.evaluate(`document.getElementById('demo').click()`);
     await p.waitFor(`document.body.dataset.riding === 'true' && (document.body.dataset.group === 'on') === ${group}`, 'the practice ride');
@@ -334,7 +338,7 @@ export const SCENARIOS = [
   {
     name: 'first run',
     async run(p, base, device) {
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
       // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike; the menu holds the rest
       for (const id of ['show-ride', 'setup-bike']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
@@ -425,7 +429,7 @@ export const SCENARIOS = [
     name: 'talk (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       const ride = `document.getElementById('demo').click()`;
       await p.evaluate(ride);
@@ -443,6 +447,7 @@ export const SCENARIOS = [
       await fits(p, [], device?.metrics.mobile);
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
+      await new Promise((r) => setTimeout(r, 400)); // again: on a fast machine the key is tested before the hush tap has settled
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
@@ -483,14 +488,26 @@ export const SCENARIOS = [
           speak(u) { cur = u; synth.speaking = true; saidAloud.push(u.text); setTimeout(() => u.onstart?.(), 50); setTimeout(() => { if (cur === u) synth.speaking = false; u.onend?.(); }, 1200); } };
         Object.defineProperty(window, 'speechSynthesis', { value: synth }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
       })()` });
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike').click()`);
       await p.waitFor(`${text('voice-check-word')} === 'Optional, add a key'`, 'Preflight to say the voice needs a key, with none saved');
       await p.evaluate(`document.getElementById('voice-check').click()`);
-      check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
+      check((await p.evaluate('document.activeElement.id')) === 'key-paste' && await p.evaluate(visible('key-paste')), 'the voice line does not open the key box');
+      // a refused key is not kept, a good one is, tested by the paste alone; both said on the line
+      const paste = (key) => p.evaluate(`(() => { const box = document.getElementById('key-paste'); box.value = '${key}'; box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true })); })()`);
+      await paste('sk-ant-refused');
+      await p.waitFor(`${text('voice-check-word')} === 'Key not kept'`, 'a refused key to be named');
+      check(/turned this key down/.test(await p.evaluate(text('voice-check-state'))) && (await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null, 'a refused key was kept, or not explained');
+      await paste('sk-ant-fake-not-real');
+      await p.waitFor(`${text('voice-check-word')} === 'Connected'`, 'the pasted key to connect');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === 'sk-ant-fake-not-real' && (await p.evaluate(`document.getElementById('key-paste').value`)) === '', 'the key is not kept, or still stands in the box');
+      check(!(await p.evaluate(`document.body.innerText`)).includes('fake-not'), 'the key shows on the page');
+      await fits(p, ['key-swap', 'key-drop'], device?.metrics.mobile);
+      await p.tap('#key-drop');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null && (await p.evaluate(text('voice-check-word'))) === 'Optional, add a key', 'Remove key left the key, or the line did not say so');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`document.getElementById('setup-bike')?.click()`);
       check(await p.evaluate(visible('voice-check')), 'no voice check on the start screen with a key saved');
@@ -510,10 +527,10 @@ export const SCENARIOS = [
     name: 'open mic (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
       await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on by itself on a ride with no sensors');
@@ -550,9 +567,9 @@ export const SCENARIOS = [
     async run(p, base) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEAR_ONLY });
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`);
       const asked = await p.waitFor(`(t => /trainer, or out on the road/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
@@ -593,10 +610,10 @@ export const SCENARIOS = [
         };
       })()` });
       // the first tap answers as soon as the page has loaded, however late the build's name comes
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('talk-first'))`, 'the page');
       await p.tap('#talk-first');
-      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'the first tap on Talk with the coach to be answered', 3000);
+      await p.waitFor(`document.activeElement.id === 'key-paste'`, 'the first tap on Talk with the coach to be answered', 3000);
       await p.evaluate('localStorage.clear()');
       await p.go(`${base}?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
       await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
@@ -634,7 +651,8 @@ export const SCENARIOS = [
       await p.tap('#page-back');
       await p.waitFor(visible('talk-first'), 'the start screen again');
       await p.tap('#talk-first');
-      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'Talk with the coach to lead to the key box');
+      await p.waitFor(`document.activeElement.id === 'key-paste'`, 'Talk with the coach to lead to the key box');
+      await p.tap('#key-how');
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
       check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
       return { sent: m.line };
@@ -645,9 +663,9 @@ export const SCENARIOS = [
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEAR_ONLY });
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
-      await p.go(base);
+      await p.go(ridePage(base));
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`);
       await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on');
@@ -678,7 +696,7 @@ export const SCENARIOS = [
     name: 'an open ride waits',
     async run(p, base) {
       await seedCutOff(p, 45); // closed mid-ride, opened again long after
-      await p.go(base);
+      await p.go(ridePage(base));
       const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
       const opened = () => p.waitFor(`${visible('finish')} && document.querySelector('.fin-main')?.textContent === 'Resume'`, 'the open ride, with Resume first');
       const past = () => p.evaluate(`document.querySelectorAll('#history li').length`);
@@ -703,7 +721,7 @@ export const SCENARIOS = [
     name: 'stop, resume, done',
     async run(p, base) {
       await seedCutOff(p, 1);
-      await p.go(base);
+      await p.go(ridePage(base));
       const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
       const riding = (on) => p.waitFor(`document.body.dataset.riding === '${on}'`, on ? 'the ride to go on' : 'the ride to stop');
       const tap = async (a) => {
@@ -731,6 +749,7 @@ export const SCENARIOS = [
     },
   },
   todayScenario,
+  appsScenario,
   liftScenario,
   rideScenario,
   hushScenario,
