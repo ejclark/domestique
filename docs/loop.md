@@ -213,6 +213,9 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Where you are and where you should be never look alike; colour is never the only signal (aim: cyan outline + word) | clusters.test.js |
 | Every mark on the ride screen says what to do with no explanation (no dotted line you can't act on) | clusters.test.js |
 | Each colour has one job, and as few as possible: zones quiet; light = where you are, cyan = where to aim | clusters.test.js |
+| Time left and the next step are on every ride view, in one place; the next target shows in the last 20 s | clusters.test.js |
+| "On target" means inside the asked watts or beats, never "in the right zone"; off it, the screen says push or ease and by how much | clusters.test.js |
+| Only the number the coach is coaching carries a target; its act stands by the biggest number on any view | cluster-views.test.js |
 | The coach has its own strip at the foot of every ride view; its messages never cover the numbers | tools/proto |
 | Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
 | The lifting page keeps these rules too: one screen, one number a cell, light = where you are, cyan = what to aim for | live-ui.test.js, tools/deploy-shots/lift.mjs |

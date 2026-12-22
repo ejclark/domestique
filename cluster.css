@@ -12,7 +12,7 @@
 .cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
 .cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
 .cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
-.cl-needle { transform-box: view-box; transform-origin: 206px 250px; }
+.cl-needle { transform-box: view-box; transform-origin: 206px 176px; /* the fan's centre, CX CY in cluster-draw.js */ }
 .cl-needle path { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
 .cl-big { font-size: 64px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 .cl-big-hr { font-size: 72px; }
@@ -110,3 +110,30 @@
 .cl-big-hr { font-size: 104px; }
 .cl-segl { font-size: 18px; }
 .ov-z { font-size: 18px; }
+
+/* Dec 22, simulated-rider rounds: the step row (time left, what's next), the act in words, and labels that clear the
+   needle. On target is cyan, well off it amber (act), nearly there white: the words carry it, colour only confirms it. */
+.st-t { font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.st-n { font-size: 15px; font-weight: 600; fill: var(--muted); }
+.st-next { font-size: 18px; font-weight: 700; fill: var(--text); }
+.st-bg { fill: var(--cl-quiet); }
+.st-fill { fill: var(--text); opacity: 0.9; transition: width 0.95s linear; }
+.cl-st[data-ask="on"] { fill: var(--mark-cyan); }
+.cl-st[data-far="true"] { fill: var(--warn); }
+.st-n[data-soon="true"] { font-size: 17px; font-weight: 700; fill: var(--mark-cyan); }
+.cl-avg { fill: var(--text); opacity: 0.8; }
+.ov-tab { stroke-width: 6; }
+.cl-corner { font-size: 18px; font-weight: 800; fill: var(--text); }
+.cl-fz { font-size: 16px; }
+.cl-sub { font-size: 19px; }
+.cl-k { font-size: 13px; }
+.cl-zl { font-size: 13px; }
+.cl-zl[data-aim="true"] { font-size: 13px; }
+.cl-zl[data-under="true"] { opacity: 0; }
+.ov-z { font-size: 20px; }
+.ov-z2 { font-size: 16px; fill: var(--muted); }
+/* by day the time-in-zones greys run light, so their dark labels read (the night greys hid them) */
+:root[data-theme="day"] .cl-tz { fill: color-mix(in srgb, var(--cl-quiet-2) calc(45% + 9% * var(--tz, 0)), var(--bg)); }
+:root[data-theme="day"] .cl-tz[data-z="1"] { --tz: 1; } :root[data-theme="day"] .cl-tz[data-z="2"] { --tz: 2; }
+:root[data-theme="day"] .cl-tz[data-z="3"] { --tz: 3; } :root[data-theme="day"] .cl-tz[data-z="4"] { --tz: 4; }
+:root[data-theme="day"] .cl-tz[data-z="5"] { --tz: 5; } :root[data-theme="day"] .cl-tz[data-z="6"] { --tz: 6; }

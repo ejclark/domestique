@@ -5,8 +5,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
-import { powerClusterSvg, hrClusterSvg, coreSvg } from '../../src/cluster-draw.js';
+import { POWER_ZONES } from '../../src/zones.js';
+import { Ride, powerCluster, hrCluster, coreStrip, askOf, placeOf } from '../../src/clusters.js';
+import { powerClusterSvg, hrClusterSvg, coreSvg, stepSvg, overviewSvg } from '../../src/cluster-draw.js';
 
 const ride = (secs, reading) => { const r = new Ride({ ftp: 200, maxHr: 190 }); for (let i = 0; i < secs; i++) r.add(reading(i)); return r; };
 
@@ -55,7 +56,7 @@ test('readable while moving: every number in an open cluster is drawn large (a v
       const text = body.replace(/<[^>]+>/g, '');
       // labels may name a fixed mark (Z3, best 5 s, of FTP 200, the 90%-of-max line); live figures may not be small
       const figures = text.replace(/90% of max|2 min ago/g, '').replace(/\bZ\d\b/g, '').replace(/\b(best \d+ (s|min)|of FTP \d+)/g, '');
-      if (/\d/.test(figures)) assert.ok(['cl-big', 'cl-v', 'cl-avg', 'cl-hold', 'cl-sub', 'cl-lead'].includes(cls), `"${text}" is a figure in small text (${cls})`);
+      if (/\d/.test(figures)) assert.ok(['cl-big', 'cl-v', 'cl-avg', 'cl-hold', 'cl-sub', 'cl-corner', 'cl-lead'].includes(cls), `"${text}" is a figure in small text (${cls})`);
     }
   }
 });
@@ -63,8 +64,8 @@ test('readable while moving: every number in an open cluster is drawn large (a v
 test('numbers of one kind sit together: % of FTP in the row with the best efforts, the average by the live watts', () => {
   const svg = powerClusterSvg(powerCluster(ride(400, () => ({ watts: 220, hr: 160 }))));
   const y = (re) => Number(new RegExp(`<text class="[\\w-]+" x="[\\d.]+" y="([\\d.]+)"[^>]*>${re}`).exec(svg)?.[1]);
-  assert.equal(y('of FTP 200'), y('best 5 s'), 'same row');
-  assert.ok(Math.abs(y('avg ') - y('\\d+<tspan class="cl-unit"')) <= 40, 'average within a line of the live watts');
+  assert.equal(y('of FTP'), y('best 5 s'), 'same row');
+  assert.ok(Math.abs(y('ride avg ') - y('\\d+<tspan class="cl-unit"')) <= 40, 'average within a line of the live watts');
 });
 
 // Eric's heart rate reaction (Dec 21): the bands in the two-minute graph were too small; show the zones flat, with an
@@ -82,7 +83,7 @@ test('the heart rate strip lights your zone and fills its accent as far through 
   assert.match(svg, /class="cl-seg" data-on="true"/);
   const w = [...svg.matchAll(/class="cl-acc"[^>]*width:([\d.]+)px/g)].map((x) => Number(x[1]));
   assert.equal(w.filter((v) => v > 0).length, 1, 'one accent, in your zone');
-  assert.ok(Math.abs(w[3] - 69.8 * mid.zoneFrac) < 1, String(w[3]));
+  assert.ok(Math.abs(w[3] - 71.4 * mid.zoneFrac) < 1, String(w[3]));
 });
 
 // Eric (Dec 21, on the strip at Z3 Tempo): Z3 and Z4 looked alike, and "where should I be versus where I'm at" was
@@ -107,6 +108,77 @@ test('zones are quiet: no per-zone colours, no dotted near-max line; Z5 warms on
   assert.doesNotMatch(free, /style="fill:#/, 'no zone hue');
   assert.doesNotMatch(free, /cl-near"/, 'no dotted line');
   assert.match(free, /data-hot="true"/);
-  assert.doesNotMatch(hrClusterSvg(hrCluster(near, 4)), /data-hot="true"|near max/, 'Z5 asked for is no alarm');
+  assert.doesNotMatch(hrClusterSvg(hrCluster(near, 4)), /data-hot="true"|>near max/, 'Z5 asked for is no alarm');
   assert.doesNotMatch(powerClusterSvg(powerCluster(near, 4)), /stroke:#/, 'the fan has no zone hues either');
+});
+
+// Simulated riders on the live views, Dec 22 (ease 3.6 of 7, 7 of 12 tasks): at 185 W with 190 to 210 asked the
+// screen said "Z4 · on aim", so they held. A number is judged by the band the coach asks for, never by its zone.
+test('Q: Should I push, hold or ease, and by how much? Judged by the asked watts, in words, on every form', () => {
+  assert.deepEqual(askOf(185, { lo: 190, hi: 210 }, 'W'), { state: 'under', words: 'push +5 W', far: false });
+  assert.deepEqual(askOf(190, { lo: 190, hi: 210 }, 'W'), { state: 'on', words: 'on target', far: false });
+  assert.deepEqual(askOf(211, { lo: 190, hi: 210 }, 'W'), { state: 'over', words: 'ease -1 W', far: false });
+  assert.equal(askOf(178, { lo: 190, hi: 210 }, 'W').far, true, '12 W off is worth a colour');
+  assert.equal(askOf(null, { lo: 190, hi: 210 }, 'W'), null, 'no reading, no verdict');
+  const r = ride(60, () => ({ watts: 185, hr: 120, rpm: 90, mph: 20 }));
+  const pw = powerCluster(r, -1, { lo: 190, hi: 210 });
+  assert.equal(pw.zone, 3);
+  for (const svg of [powerClusterSvg(pw), powerClusterSvg(pw, false), overviewSvg({ power: pw, hr: hrCluster(r), cells: coreStrip(r), h: 400 })]) {
+    assert.match(svg, /Push \+5 W/);
+    assert.doesNotMatch(svg, /on target|on aim|in your zone/i);
+  }
+  // 120 bpm inside 95 to 123 is on target although the band's middle is in the zone below
+  const h = hrCluster(r, -1, { band: { lo: 95, hi: 123 } });
+  assert.equal(h.ask.state, 'on');
+  assert.match(hrClusterSvg(h), /On target/);
+  // on the heart view with power coached, the act is beside the big number, not only in the folded row
+  assert.match(hrClusterSvg(hrCluster(r), true, { act: pw.ask }), /Power: push \+5 W/);
+  assert.match(powerClusterSvg(powerCluster(r), true, { act: askOf(150, { lo: 160, hi: 170 }, 'bpm') }), /Push \+10 bpm/);
+});
+
+test('the lit stretch is the asked band itself, on the same ruler as the marker', () => {
+  assert.equal(placeOf(POWER_ZONES[4].lo * 200, 200, POWER_ZONES, [0, 1.6]), 4, 'where Z5 starts');
+  const r = ride(60, () => ({ watts: 185, hr: 120 }));
+  const m = powerCluster(r, -1, { lo: 190, hi: 210 });
+  const here = m.zone + m.zoneFrac;
+  assert.ok(here < m.tab[0], `the marker (${here}) sits left of the stretch (${m.tab})`);
+  const inside = powerCluster(ride(60, () => ({ watts: 200, hr: 120 })), -1, { lo: 190, hi: 210 });
+  assert.ok(inside.zone + inside.zoneFrac > inside.tab[0] && inside.zone + inside.zoneFrac < inside.tab[1]);
+});
+
+test('Q: How much longer, and what comes next? The step row says both, with the next step\'s length', () => {
+  const svg = stepSvg({ leftMs: 90000, ms: 180000, name: 'Interval 1 of 5', next: { name: 'rest', ms: 180000 } });
+  assert.match(svg, />1:30</);
+  assert.match(svg, /Next: rest 3 min/);
+  assert.match(svg, /Interval 1 of 5/);
+  assert.match(svg, /class="st-fill"[^>]*width:186px/, 'half done, half filled');
+  const next = { name: 'rest', ms: 180000, target: 'under 110 W' };
+  assert.doesNotMatch(stepSvg({ leftMs: 21000, ms: 180000, name: 'Interval 1 of 5', next }), /under 110/);
+  assert.match(stepSvg({ leftMs: 20000, ms: 180000, name: 'Interval 1 of 5', next }), /then under 110 W/, 'the change finds you ready');
+  assert.match(stepSvg({ leftMs: 4000, ms: 600000, name: 'Cool-down', next: null }), /Next: finish/);
+  assert.match(stepSvg({ leftMs: 3600000, ms: 3600000, name: 'Endurance', next: null }), />1:00:00</);
+});
+
+test('a heart in Z5 warms the screen only when the step did not ask for it; a target in Z4 is never amber', () => {
+  const r = ride(60, () => ({ watts: 230, hr: 180 }));
+  assert.equal(hrCluster(r, -1, { hard: true }).warn, false, 'a hard interval puts it there on purpose');
+  assert.equal(hrCluster(r).warn, true);
+  assert.match(hrClusterSvg(hrCluster(r)), /Z5 · 10 to max/, 'how much room is left, in beats');
+  assert.match(hrClusterSvg(hrCluster(ride(60, () => ({ watts: 200, hr: 165 })))), /to max<\/text><text class="cl-v"[^>]*>25/);
+  assert.equal(hrCluster(ride(60, () => ({ watts: 200, hr: 165 }))).warn, false);
+});
+
+test('Q: My heart rate is gone, what now? The last reading, how long ago, and what to check', () => {
+  const r = ride(60, (i) => ({ watts: 100, hr: i < 20 ? 171 : null }));
+  assert.match(hrClusterSvg(hrCluster(r)), /last 171 bpm, 0:40 ago: check the strap/);
+  assert.match(hrClusterSvg(hrCluster(ride(5, () => ({ watts: 100, hr: null })))), /no heart signal: check the strap/);
+});
+
+test('Q: How far has my heart come down in this rest? From the hard part\'s own peak', () => {
+  const r = new Ride({ ftp: 200, maxHr: 190 });
+  for (let i = 0; i < 30; i++) { r.add({ watts: 230, hr: 176 }); r.step('work'); }
+  assert.equal(hrCluster(r).dropped, null, 'not while working');
+  for (let i = 0; i < 30; i++) { r.add({ watts: 90, hr: 176 - i }); r.step('rest'); }
+  assert.equal(hrCluster(r).dropped, 29);
+  assert.match(hrClusterSvg(hrCluster(r)), /down<\/text><text class="cl-v"[^>]*>29/);
 });

@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VIEWS } from '../../src/views.js';
 import { CHARTERS } from '../../src/view-charters.js';
-import { aimsFor, feed, CLUSTER_VIEWS } from '../../src/cluster-views.js';
+import { asksFor, stepFacts, feed, CLUSTER_VIEWS } from '../../src/cluster-views.js';
 import { powerCluster } from '../../src/clusters.js';
+import { PLANS, Plan } from '../../src/plan.js';
 
 const anchors = { power: 200, hr: 190 };
 
@@ -20,14 +21,28 @@ test('Q: Can I swipe to Overview, Power and Heart rate right after Bars, and is 
   for (const v of ['dial', 'lap', 'power', 'all', 'data', 'lab']) assert.ok(VIEWS.includes(v), v);
 });
 
-test('Q: Which zone should I be in? The workout step says; a free ride shows none', () => {
-  assert.deepEqual(aimsFor(null, 'power', anchors), [-1, -1]);
-  // 106-120% of FTP is Z5 VO2 max; coached by power, heart rate gets no aim of its own
-  assert.deepEqual(aimsFor({ kind: 'work', target: [1.06, 1.2] }, 'power', anchors), [4, -1]);
-  // coached by heart rate, the heart cluster gets the step's heart zone and power none
-  const [p, h] = aimsFor({ kind: 'rest' }, 'hr', anchors);
-  assert.equal(p, -1);
-  assert.ok(h >= 0 && h <= 1, `rest asks for an easy heart zone, got Z${h + 1}`);
+test('Q: What should I chase? The band the coach asks for, on the number it coaches and only there', () => {
+  const work = { kind: 'work', target: [1.06, 1.2] };
+  assert.deepEqual(asksFor({ band: [212, 240], mode: 'power', step: work }), { power: { lo: 212, hi: 240 }, hr: null, hard: true });
+  // a nudge moves the coach's band, and with it the screen
+  assert.equal(asksFor({ band: [214, 242], mode: 'power', step: work }).power.lo, 214);
+  // coached by heart rate, power has no target of its own, even when the step also names watts
+  assert.deepEqual(asksFor({ band: [123, 149], mode: 'hr', step: { kind: 'work', target: [0.6, 0.72] } }), { power: null, hr: { lo: 123, hi: 149 }, hard: false });
+  // a rest is a ceiling: easier is fine
+  assert.deepEqual(asksFor({ band: [80, 110], mode: 'power', step: { kind: 'rest' } }).power, { lo: 0, hi: 110 });
+  // no band (the coach is easing you down from a hot heart): no verdict to argue with it
+  assert.equal(asksFor({ band: null, mode: 'power', step: work }).power, null);
+});
+
+test('Q: How long is left and what comes next, at any step? A free ride shows neither', () => {
+  const plan = new Plan(PLANS.vo2.steps);
+  plan.tick(600000, true);
+  plan.tick(90000, true);
+  assert.deepEqual(stepFacts(plan), { leftMs: 90000, ms: 180000, name: 'Interval 1 of 5', next: { name: 'rest', ms: 180000 } });
+  plan.tick(90000, true);
+  assert.deepEqual(stepFacts(plan).next, { name: 'interval 2', ms: 180000 });
+  assert.equal(stepFacts(plan, 'power', 200).next.target, '212\u2013240 W');
+  assert.equal(stepFacts(null), null);
 });
 
 test('Q: Do the number, the lit zone and the marker agree? One source for all three', () => {

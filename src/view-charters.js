@@ -35,8 +35,8 @@ export const CHARTERS = {
     question: 'What are my four numbers, and am I in the zone I should be?',
     moment: 'mid-ride, glancing, plan or free ride',
     act: 'check all four at once, then chase the cyan zone',
-    shows: ['power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the zone to chase under a cyan tab'],
-    leaves: ['time in zones', 'best efforts', 'the plan beyond this step'],
+    shows: ['time left in the step and what comes next', 'power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the watts or beats asked for under a cyan tab', 'the act in words: push, ease or on target, and by how much'],
+    leaves: ['time in zones', 'best efforts', 'the plan beyond the next step'],
   },
   pwr: {
     pill: 'Power',
@@ -45,8 +45,8 @@ export const CHARTERS = {
     question: 'Where is my power in its zones, how long could I hold it, and how does it compare with my best?',
     moment: 'mid-ride, glancing, plan or free ride',
     act: 'pace by the zone to chase and how long the power could last',
-    shows: ['the seven zones as a fan, your zone lit, a needle and marker at your power, the zone to chase under a cyan tab', 'average power under the live watts', 'how long you could hold it', '% of FTP and best 5 s, 1 min, 5 min', 'time in zones', 'heart rate folded to its raw numbers', 'cadence and speed'],
-    leaves: ['the plan beyond this step', 'charts over time (after the ride)'],
+    shows: ['time left in the step and what comes next', 'the seven zones as a fan, your zone lit, a needle and marker at your power, the watts asked for under a cyan tab', 'the act in words', 'average power under the live watts', 'how long you could hold it', '% of FTP and best 5 s, 1 min, 5 min', 'time in zones when there is room', 'heart rate folded to its raw numbers, with cadence and speed'],
+    leaves: ['the plan beyond the next step', 'charts over time (after the ride)'],
   },
   heart: {
     pill: 'Heart rate',
@@ -55,8 +55,8 @@ export const CHARTERS = {
     question: 'Where is my heart rate in its zones, and how far through my zone am I?',
     moment: 'mid-ride, glancing, plan or free ride; zone 2 rides',
     act: 'ease or press to stay in the zone to chase',
-    shows: ['the five zones as a flat strip, your zone lit with how far through it you are, the zone to chase under a cyan tab', '% of max, average and peak', 'time in zones', 'power folded to its raw numbers', 'cadence and speed'],
-    leaves: ['the line over time (after the ride)', 'the plan beyond this step'],
+    shows: ['time left in the step and what comes next', 'the five zones as a flat strip, your zone lit with how far through it you are, the beats asked for under a cyan tab', 'the act in words, for power too when power is what is coached', '% of max, beats left to max, average, and peak or (in a rest) how far it has come down', 'time in zones when there is room', 'power folded to its raw numbers, with cadence and speed'],
+    leaves: ['the line over time (after the ride)', 'the plan beyond the next step'],
   },
   power: {
     pill: 'Power trial',

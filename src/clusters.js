@@ -17,6 +17,45 @@ import { sustain, Smooth } from './power-view.js';
 /** Best-effort windows, in seconds: a sprint, a minute, five minutes (the usual power-curve marks). */
 export const BEST_WINDOWS = [5, 60, 300];
 const TRACE_SEC = 120;
+/** Where the open-ended zones are drawn to: power to 160% of FTP, heart rate from 50% to 100% of max. */
+const POWER_SPAN = [0, 1.6];
+const HR_SPAN = [0.5, 1];
+/** Heart rate counts as close to Z5 from this far under its floor, as a share of max (about 6 bpm). */
+const NEAR_Z5 = 0.03;
+
+/**
+ * Where a value sits on a strip of equal zones: the zone's index plus how far through it (2.5 is the middle of Z3),
+ * so a number, its marker and a target's edges all use one ruler.
+ * @param {number} v @param {number} anchor @param {Array<{lo: number, hi: number}>} zones @param {[number, number]} span
+ */
+export function placeOf(v, anchor, zones, [from, to]) {
+  const x = Math.min(to, Math.max(from, v / anchor));
+  const i = Math.max(0, zoneIndex(x * anchor, anchor, zones));
+  const lo = Math.max(from, zones[i].lo);
+  const hi = Math.min(to, zones[i].hi);
+  return i + Math.min(1, Math.max(0, (x - lo) / Math.max(1e-6, hi - lo)));
+}
+
+/** Out by more than this and the screen turns amber; closer, it still says so, but quietly (pedalling wobbles). */
+const CLOSE = { W: 5, bpm: 3 };
+
+/**
+ * The number against what is asked, as the act it calls for, in the coach's own watts or beats, never by zone: 185 W
+ * is in Z4, but with 190 to 210 asked it needs 5 more (riders, Dec 22: a screen that said "on aim" there told them to
+ * hold; "5 W short" was understood but left the act to work out).
+ * @param {number|null} v @param {{lo: number, hi: number}|null} band @param {'W'|'bpm'} unit
+ * @returns {{state: 'on'|'under'|'over', words: string, far: boolean}|null} far: worth a colour
+ */
+export function askOf(v, band, unit) {
+  if (!band || !v) return null;
+  const by = v < band.lo ? Math.round(band.lo - v) : v > band.hi ? Math.round(v - band.hi) : 0;
+  if (!by) return { state: 'on', words: 'on target', far: false };
+  return v < band.lo ? { state: 'under', words: `push +${by} ${unit}`, far: by > CLOSE[unit] } : { state: 'over', words: `ease -${by} ${unit}`, far: by > CLOSE[unit] };
+}
+
+/** The stretch to light on the zone ruler: the asked band's own edges, or the whole zone when only a zone is asked. */
+const tabOf = (band, aim, anchor, zones, span) => (band ? [placeOf(band.lo, anchor, zones, span), placeOf(band.hi, anchor, zones, span)] : aim >= 0 ? [aim, aim + 1] : null);
+const midZone = (band, anchor, zones) => zoneIndex((Math.max(band.lo, 1) + band.hi) / 2, anchor, zones);
 
 /** One ride's running record, fed once a second. */
 export class Ride {
@@ -38,6 +77,15 @@ export class Ride {
     this.best = Object.fromEntries(BEST_WINDOWS.map((w) => [w, null]));
     this.hrTrace = [];
     this.last = { watts: null, hr: null, rpm: null, mph: null };
+    this.seen = { hr: null, at: 0 }; // the last heart rate that arrived and when, for a strap that goes quiet
+    this.effortPeak = 0; // the highest heart rate of the last hard step, so a rest can say how far it has come down
+  }
+
+  /** Tell the record which kind of step this is (plan.js kinds). @param {string|null} kind */
+  step(kind) {
+    if (kind === 'work' && this.kind !== 'work') this.effortPeak = 0;
+    this.kind = kind;
+    if (kind === 'work' && this.last.hr) this.effortPeak = Math.max(this.effortPeak, this.last.hr);
   }
 
   /** @param {{watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}} r one second's reading */
@@ -62,6 +110,7 @@ export class Ride {
       if (this.best[win] === null || avg > this.best[win]) this.best[win] = Math.round(avg);
     }
     if (Number.isFinite(r.hr) && r.hr > 0) {
+      this.seen = { hr: Math.round(r.hr), at: this.sec };
       this.hrSum += r.hr;  // averages use the raw reading; the peak is rounded when shown
       this.hrSec += 1;
       this.hrPeak = Math.max(this.hrPeak, r.hr);
@@ -74,8 +123,12 @@ export class Ride {
 }
 
 /** The power cluster: lead number, zone, how long it holds; detail: zones, time in zones, averages, best efforts. */
-/** @param {Ride} ride @param {number} [aim] the zone index the step asks for, or -1 (a free ride) */
-export function powerCluster(ride, aim = -1) {
+/**
+ * @param {Ride} ride @param {number} [aim] the zone index asked for, or -1
+ * @param {{lo: number, hi: number}|null} [band] the watts asked for this second (it sets the aim zone too)
+ */
+export function powerCluster(ride, aim = -1, band = null) {
+  if (band) aim = midZone(band, ride.ftp, POWER_ZONES);
   // one source for the number, its zone and every marker (coordinator review, Dec 22: a marker on smoothed watts
   // beside a zone lit by live watts sent mixed signals), so the big number is the smoothed watts too
   const raw = ride.last.watts;
@@ -91,6 +144,9 @@ export function powerCluster(ride, aim = -1) {
     zone,
     zoneName: zone >= 0 ? POWER_ZONES[zone].name : '',
     aim,
+    band,
+    ask: askOf(w, band, 'W'),
+    tab: tabOf(band, aim, ride.ftp, POWER_ZONES, POWER_SPAN),
     pct: w ? Math.round((w / ride.ftp) * 100) : null,
     hold: sustain(w, ride.ftp, ride.reserve),
     tank: ride.reserve.left / ride.reserve.max,
@@ -102,8 +158,15 @@ export function powerCluster(ride, aim = -1) {
 }
 
 /** The heart rate cluster: lead number, zone, share of max; detail: the last two minutes, average, peak, time in zones, the near-max line. */
-/** @param {Ride} ride @param {number} [aim] the zone index the step asks for, or -1 */
-export function hrCluster(ride, aim = -1) {
+/**
+ * @param {Ride} ride @param {number} [aim] the zone index asked for, or -1
+ * @param {{band?: {lo: number, hi: number}|null, hard?: boolean}} [o] band: the beats asked for this second;
+ *   hard: the step asks for Z5 power or more, so a heart in Z5 is the plan and no warning (Eric, Dec 21)
+ */
+export function hrCluster(ride, aim = -1, { band = null, hard = false } = {}) {
+  if (band) aim = midZone(band, ride.maxHr, HR_ZONES);
+  const lastZone = HR_ZONES.length - 1;
+  const calm = hard || aim === lastZone;
   const hr = ride.last.hr === null ? null : Math.round(ride.last.hr);
   const zone = hr ? zoneIndex(hr, ride.maxHr, HR_ZONES) : -1;
   const pctMax = hr ? Math.round((hr / ride.maxHr) * 100) : null;
@@ -113,9 +176,18 @@ export function hrCluster(ride, aim = -1) {
     zone,
     zoneName: zone >= 0 ? HR_ZONES[zone].name : '',
     aim,
+    band,
+    ask: askOf(hr, band, 'bpm'),
+    tab: tabOf(band, aim, ride.maxHr, HR_ZONES, HR_SPAN),
     pctMax,
-    // near max: the last zone (90% of max and up, Garmin's default), where the old Focus warned and Bars doesn't (F-76)
-    nearMax: pctMax !== null && pctMax >= 90,
+    // near max: in the last zone, wherever the rider's zones put it (90% of max by default, Garmin's; higher when they
+    // follow threshold heart rate), so a heart that is on target in Z4 is never amber (F-76, riders Dec 22)
+    nearMax: zone === lastZone,
+    warn: zone === lastZone && !calm,
+    hot: hr !== null && !calm && hr / ride.maxHr >= HR_ZONES[lastZone].lo - NEAR_Z5,
+    toMax: hr === null ? null : Math.max(0, ride.maxHr - hr), // beats left before flat out
+    lost: hr === null ? { last: ride.seen.hr, sec: ride.seen.hr === null ? null : ride.sec - ride.seen.at } : null,
+    dropped: hr !== null && ride.kind === 'rest' && ride.effortPeak ? Math.max(0, Math.round(ride.effortPeak - hr)) : null,
     // how far through its zone the heart is, 0 at the zone's floor to 1 at its ceiling (the strip's accent);
     // the open-ended zones are drawn from 50% of max and up to 100%
     zoneFrac: zone >= 0 ? Math.min(1, Math.max(0, (hr / ride.maxHr - Math.max(0.5, HR_ZONES[zone].lo)) / (Math.min(1, HR_ZONES[zone].hi) - Math.max(0.5, HR_ZONES[zone].lo)))) : 0,
