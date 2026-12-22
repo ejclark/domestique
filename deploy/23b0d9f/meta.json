@@ -1,33 +1,26 @@
 {
-  "before": "ca1fe78cff723f1fc3af0d55d18363953719eee1",
-  "after": "344ee783472f4bb2edcfbd39b6829570479df9fd",
-  "paths": 13,
+  "before": "fd6ebbecd4106390bd596455ed242402e9d54c72",
+  "after": "23b0d9f00ae32846fff0f341df012ba4925fd7e8",
+  "paths": 14,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "docs/ux-keys-changelog.md",
-      "metrics/findings.jsonl",
-      "test/acceptance/live10.test.js",
-      "test/acceptance/live8.test.js",
-      "test/acceptance/r2-1a.test.js",
-      "test/acceptance/r5-b.test.js",
-      "test/acceptance/x4.test.js",
-      "test/coach-key.test.js",
-      "test/pixel-eval.test.js",
-      "test/ux/keys.test.js",
-      "test/ux/tasks.json",
-      "tools/ux-eval/screens.mjs"
+      "docs/adr/0036-talk-to-the-coach.md",
+      "docs/e2e.md",
+      "test/acceptance/open-mic.test.js",
+      "test/acceptance/talk.test.js",
+      "test/ship/e2e.test.js",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 66815,
-    "voice": 83197,
-    "total": 83456
+    "screens": 27451,
+    "total": 27595
   },
   "skipped": [],
   "screens": [
@@ -88,11 +81,16 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
+      "kept": true,
+      "changed": 757258,
+      "strong": 211988,
+      "dh": 357,
+      "box": {
+        "x0": 32,
+        "y0": 1079,
+        "x1": 1065,
+        "y1": 6078
+      }
     },
     {
       "screen": "strength",
@@ -165,15 +163,27 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
-  "kept": []
+  "kept": [
+    "settings-day:changed"
+  ]
 }

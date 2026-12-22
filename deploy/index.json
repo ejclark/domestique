@@ -1,5 +1,11 @@
 [
   {
+    "sha": "23b0d9f",
+    "at": "2026-12-22T02:25:11.530Z",
+    "run": "50953513427",
+    "note": "Open mic: talk to the coach with no button. Look at screens: settings."
+  },
+  {
     "sha": "fd6ebbe",
     "at": "2026-12-22T02:21:40.083Z",
     "run": "50952856941",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T19:21:42.654Z",
     "run": "50668849842",
     "note": "Keep Steady's default power band inside zone 3 (P-349, P-350). Look at voice: 286 spoken lines differ in 7 rides (voice-diff.md)."
-  },
-  {
-    "sha": "344ee78",
-    "at": "2026-12-20T19:05:51.554Z",
-    "run": "50667043041",
-    "note": "Keep Steady's default heart-rate band inside zone 3 (F-24). Nothing to rate: no screen or spoken line differs."
   }
 ]
