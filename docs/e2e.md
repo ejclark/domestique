@@ -51,8 +51,8 @@ Where it runs: in the gate, on every pull request and before every deploy
 (`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
 (`.github/workflows/nightly-ux.yml`, job `e2e`, both devices and the live
 site); and from any session with Chrome. A scenario waits for something on the
-page (the ride clock moving), never a fixed time, and sets up the moment it
-checks. One that fails now and then is a bug report: don't loosen or retry it.
+page (the ride clock moving), never a fixed time, taps with `p.tap` (Chrome
+treats it as a finger's), and sets up the moment it checks. One that fails now and then is a bug report: don't loosen or retry it.
 
 ## A real thumb press: `tools/touch/run.mjs`
 Headless Chrome's touches skip Android's own long-press handling, so holding Stop selected its words on the owner's Pixel

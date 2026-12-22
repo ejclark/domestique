@@ -160,8 +160,8 @@ export class Cdp {
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
-    const evaluate = async (expression) => {
-      const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+    const evaluate = async (expression, { userGesture = false } = {}) => {
+      const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
       return r.result.value;
     };
@@ -183,6 +183,9 @@ export class Cdp {
       requests,
       evaluate,
       waitFor,
+      // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
+      // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
+      tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
