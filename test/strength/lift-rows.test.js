@@ -63,7 +63,7 @@ test('after a rollback the older page finds every lift, and what it adds or edit
   await takeIn(st, rows);
   const at = T0 + 4 * DAY;
   st.addSession({ dayId: 'f3b', name: 'Day B', at, coached: true, minutes: 30, reps: 100, lifts: [] }, { 'db-bench': { weight: 50 } });
-  await keepLift(st, rows, at, { log: [{ ex: 'db-bench', reps: 10, weight: 45 }], weights: { 'db-bench': { weight: 50 } } });
+  await keepLift(st, rows, { ...st.sessions[0], log: [{ ex: 'db-bench', reps: 10, weight: 45 }], weights: { 'db-bench': { weight: 50 } } });
   for (const reps of [90, 80]) {
     const old = oldPage(mem);
     assert.equal(old.data.sessions[0].at, at, 'the newest lift is there');
@@ -101,23 +101,70 @@ test('the 61st lift takes the first off the screen’s list only once that one h
   assert.equal(st.sessions.length, KEEP);
   assert.equal((await raw.all()).length, KEEP + 1, 'and all are kept');
   assert.equal(await takeIn(st, null), 0);
-  assert.equal(await keepLift(st, null, T0), false);
-  assert.equal(await keepLift(st, rows, 12), false, 'no such lift');
+  assert.equal(await keepLift(st, null, st.sessions[0]), false);
 });
 
-test('a full phone says the lift isn’t kept, loses nothing it had, and keeps it once there is room', () => {
+/** A phone whose store can be filled and emptied. */
+function filling(mem) {
+  const phone = { ...mem, full: false, setItem: (k, v) => { if (phone.full) throw new Error('QuotaExceededError'); mem.setItem(k, v); } };
+  return phone;
+}
+
+test('a full phone says the lift isn’t kept and loses nothing; the lift may go on, and is kept whole once there is room', () => {
   const { mem } = setup();
-  let full = false;
-  const phone = { ...mem, setItem: (k, v) => { if (full) throw new Error('QuotaExceededError'); mem.setItem(k, v); } };
+  const phone = filling(mem);
   const st = new StrengthStore(phone);
   const was = mem.getItem(KEY);
-  full = true;
-  assert.equal(st.addSession({ name: 'Day B', at: T0 + 9 * DAY }, { 'db-bench': { weight: 50 } }), false);
+  const at = T0 + 9 * DAY;
+  phone.full = true;
+  assert.equal(st.addSession({ name: 'Day B', at, reps: 80 }, { 'db-bench': { weight: 50 } }), false);
   assert.equal(mem.getItem(KEY), was);
-  full = false;
+  assert.equal(st.sessions.length, 4, 'nor does the page pretend it is');
   st.setKit({ legcurl: true });
-  assert.equal(value(mem).sessions[0].at, T0 + 9 * DAY, 'the page still had it');
-  assert.equal(value(mem).lifts['db-bench'].weight, 50);
+  assert.equal(st.kit.legcurl, true, 'a tick shows, and waits');
+  phone.full = false;
+  assert.equal(st.addSession({ name: 'Day B', at, reps: 200 }, { 'db-bench': { weight: 55 } }), true);
+  assert.deepEqual([value(mem).sessions[0].reps, value(mem).lifts['db-bench'].weight, value(mem).kit.legcurl], [200, 55, true]);
+});
+
+test('what a full phone turned down is made again on what another page has saved since', () => {
+  const { mem } = setup();
+  const phone = filling(mem);
+  const [a, b] = [new StrengthStore(phone), new StrengthStore(mem)];
+  phone.full = true;
+  a.setKit({ legcurl: true });
+  b.addSession({ name: 'Day B', at: T0 + 9 * DAY }, { 'db-bench': { weight: 50 } });
+  phone.full = false;
+  a.setPrefs({ short: true });
+  assert.deepEqual([value(mem).sessions.length, value(mem).lifts['db-bench'].weight, value(mem).kit.legcurl, value(mem).short], [5, 50, true, true]);
+});
+
+test('the page closed right on Finish: the next open still finds every set for the row, and then lets the copy go', async () => {
+  const { mem, raw, rows } = setup();
+  const at = T0 + 9 * DAY;
+  const detail = { log: [{ reps: 10 }, { reps: 9 }], items: [], weights: {} };
+  new StrengthStore(mem).addSession({ name: 'Day B', at, reps: 19 }, {}, detail);
+  const st = new StrengthStore(mem);
+  await takeIn(st, rows);
+  assert.deepEqual((await raw.get(at)).log, detail.log);
+  assert.deepEqual(value(mem).forRows, []);
+  assert.equal(value(mem).sessions[0].log, undefined, 'the list itself stays small');
+  for (let i = 1; i < 6; i++) st.addSession({ name: 'x', at: at + i }, {}, detail);
+  assert.equal(value(mem).forRows.length, 3, 'where no rows can be kept it doesn’t pile up');
+});
+
+test('a lift finished again from a shorter copy doesn’t take sets out of its row', async () => {
+  const { mem, raw, rows } = setup();
+  const at = T0 + 9 * DAY;
+  const sets = (n) => Array.from({ length: n }, () => ({ reps: 10 }));
+  const st = new StrengthStore(mem);
+  await keepLift(st, rows, { name: 'Day B', at, reps: 200, log: sets(20) }); // the value had no room
+  st.addSession({ name: 'Day B', at, reps: 80 }, {}, { log: sets(8) });
+  await keepLift(st, rows, { name: 'Day B', at, reps: 80, log: sets(8) });
+  for (let i = 0; i < 2; i++) {
+    await takeIn(new StrengthStore(mem), rows);
+    assert.deepEqual([(await raw.get(at)).log.length, (await raw.get(at)).reps], [20, 200]);
+  }
 });
 
 test('two pages open: a lift finished on one survives a tick on the other', () => {
@@ -143,15 +190,17 @@ test('reps put right by the watch reach the row: the sets, the reps and the weig
   const { mem, raw, rows } = setup();
   const st = new StrengthStore(mem);
   const at = T0 + 9 * DAY;
-  const items = [{ ex: 'db-bench', sets: 1, reps: [8, 12], target: 12, weight: 45 }];
+  const items = [{ ex: 'db-bench', sets: 1, low: 8, high: 12, weight: 45 }];
   const log = [{ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'db', set: 1, of: 1, reps: 12, weight: 45, rir: 2, t: at }];
   st.addSession({ name: 'Day B', at, reps: 12, lifts: [] }, { 'db-bench': { weight: 50 } });
-  await keepLift(st, rows, at, { ...liftDetail({ items }, st.lifts, { log, endedAt: at + 1000, awayMs: 0 }) });
+  await keepLift(st, rows, { ...st.sessions[0], ...liftDetail({ items }, st.lifts, { log, endedAt: at + 1000, awayMs: 0 }) });
   assert.deepEqual([(await raw.get(at)).weights['db-bench'].weight, (await raw.get(at)).end], [50, at + 1000]);
   st.setPrefs({ watched: { at, end: at + 1000, name: 'Day B', items, log, before: { 'db-bench': { weight: 45, reps: 10 } }, after: { 'db-bench': { ...st.lifts['db-bench'] } } } });
-  const r = saveReps(st, [{ i: 0, reps: 8 }]);
+  assert.equal(saveReps(st, [{ i: 0, reps: 3 }], at - DAY), null, 'reps matched to another lift change nothing');
+  assert.equal(st.data.watched.at, at);
+  const r = saveReps(st, [{ i: 0, reps: 8 }], at);
   assert.equal(st.data.watched, null);
-  await keepLift(st, rows, r.at, { ...liftDetail(r, st.lifts), log: r.log });
+  await keepLift(st, rows, r.lift);
   const row = await raw.get(at);
   assert.deepEqual([row.log[0].reps, row.reps, row.counted, row.end], [8, 8, 'watch', at + 1000]);
   assert.deepEqual(row.weights['db-bench'], st.lifts['db-bench']);

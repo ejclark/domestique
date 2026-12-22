@@ -55,7 +55,7 @@ let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
 
-const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r) keepLift(store, liftRows, r.at, { ...liftDetail(r, store.lifts), log: r.log }); } });
+const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
@@ -227,9 +227,10 @@ function drawKit() {
 
 function markDone() {
   const w = vm.workout;
-  const at = Date.now();
-  store.addSession({ dayId: vm.today.id, name: w.name, at, coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) });
-  keepLift(store, liftRows, at, liftDetail(w, store.lifts));
+  const lift = { dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
+  const detail = liftDetail(w, store.lifts);
+  store.addSession(lift, {}, detail);
+  keepLift(store, liftRows, { ...lift, ...detail });
   drawPick();
 }
 
@@ -471,9 +472,12 @@ function end() {
   let kept = true;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
-    kept = store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) }, liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
-    if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
-    keepLift(store, liftRows, sum.at, { ...liftDetail(workout, store.lifts, session), setsPlanned: sum.setsPlanned });
+    const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) };
+    const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
+    const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
+    kept = store.addSession(lift, next, detail);
+    if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
+    keepLift(store, liftRows, { ...lift, ...detail }); // also when the value had no room: the rows have room of their own
   }
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = counted && sum.setsDone > 0 ? `${STOP_LINE} ${finishLine(sum)}` : finishLine(sum);

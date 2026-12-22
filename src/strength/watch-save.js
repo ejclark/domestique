@@ -5,7 +5,8 @@
  */
 import { summarize, sessionLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
-import { mergeLifts } from './store.js';
+import { forRow, mergeLifts } from './store.js';
+import { liftDetail } from './lift-rows.js';
 import { changeTime } from '../saved.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -20,16 +21,18 @@ export function pendingFrom({ session, workout, sum, before, after }) {
 
 /**
  * @param {import('./store.js').StrengthStore} store @param {{i: number, reps: number}[]} rows matchSets rows, as checked
- * @returns {{sum: object, kept: string[], at: number, items: object[], log: object[]}|null} kept: lifts whose next weight was left alone because it changed since; the rest for the lift's row (lift-rows.js)
+ * @param {number} [at] the workout the reps were matched to
+ * @returns {{sum: object, kept: string[], lift: object|null}|null} kept: lifts whose next weight was left alone because it changed since; lift: the whole of it, for its row (lift-rows.js); null: that workout isn't waiting any more
  */
-export function saveReps(store, rows) {
-  const p = store.data.watched;
-  if (!p) return null;
-  const log = p.log.map((r, i) => ({ ...r, reps: rows.find((x) => x.i === i)?.reps ?? r.reps }));
-  const workout = { name: p.name, items: p.items };
+export function saveReps(store, rows, at = store.data.watched?.at) {
   let kept = [];
   let sum = null;
+  let lift = null;
   store.edit((d) => {
+    const p = d.watched;
+    if (!p || p.at !== at) return; // another page has finished a newer one, or saved this already
+    const log = p.log.map((r, i) => ({ ...r, reps: rows.find((x) => x.i === i)?.reps ?? r.reps }));
+    const workout = { name: p.name, items: p.items };
     const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit));
     kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
     for (const [ex, was] of Object.entries(p.before)) {
@@ -38,10 +41,14 @@ export function saveReps(store, rows) {
       else delete d.lifts[ex];
     }
     mergeLifts(d, Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
-    const old = d.sessions.find((s) => s.at === p.at);
-    sum = summarize(workout, log, d.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
-    if (old) Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), counted: 'watch', changed: changeTime(old.changed ?? old.at) });
+    const old = d.sessions.find((s) => s.at === at);
+    sum = summarize(workout, log, d.kit, { startedAt: at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
     d.watched = null;
+    if (!old) return;
+    Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), counted: 'watch', changed: changeTime(old.changed ?? old.at) });
+    const detail = { ...liftDetail(workout, d.lifts), log };
+    forRow(d, at, detail);
+    lift = { ...old, ...detail };
   });
-  return { sum, kept, at: p.at, items: p.items, log };
+  return sum && { sum, kept, lift };
 }

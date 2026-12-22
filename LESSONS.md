@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
-- Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
 - Judge a drawn view by its picture, keyed blind on facts; a text prompt draws what the page does [88, 107]

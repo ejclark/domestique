@@ -27,7 +27,7 @@ export const may = (path) => MAY.some((re) => re.test(path));
 const REACHES = new RegExp([
   String.raw`\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts|eval|Function|Image|Worker|localStorage|sessionStorage|indexedDB|child_process|serviceWorker)\b`,
   String.raw`\b(import|open|postMessage)\s*\(`, String.raw`\b(location|process|navigator)\s*(\.|\[|=)`, String.raw`\b(window|globalThis|self|top|parent|document)\s*\[`, String.raw`document\.(cookie|write)`, String.raw`\.constructor\b`,
-  String.raw`https?:`, String.raw`["'\x60(=]\s*//`, String.raw`@import`, String.raw`\bsk-ant`, String.raw`ride-coach:`, String.raw`\b(phone|tab)\s*(\?\.|\.|\[)`, String.raw`\bK\s*(\.|\[)`, String.raw`\bsaved(-keys)?\.js`, String.raw`javascript:`,
+  String.raw`https?:`, String.raw`["'\x60(=]\s*//`, String.raw`@import`, String.raw`\bsk-ant`, String.raw`ride-coach:`, String.raw`\b(phone|tab)(\?\.|\.[a-zA-Z]|\s*\[)`, String.raw`[=(,:]\s*(phone|tab)\s*[,;)]`, String.raw`\bK\b`, String.raw`\bsaved(-keys)?\.js`, String.raw`javascript:`,
   String.raw`\b(from|import)\s*["'](?!\.{1,2}/|node:(test|assert|fs)\b)`,
 ].join('|'));
 const MARKUP = new RegExp([

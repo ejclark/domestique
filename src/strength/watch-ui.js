@@ -57,7 +57,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
 
   const take = (sets) => {
     const p = store.data.watched;
-    found = p && matchSets(p.log, sets, p.at);
+    found = p && { ...matchSets(p.log, sets, p.at), at: p.at };
     if (found && !found.rows.some((r) => r.watch !== null)) { found = null; state = 'no-sets'; }
   };
 
@@ -82,11 +82,16 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
     if (asked || found || state !== was || !drawn) draw(); // looking by itself never shuts what they have open
   }
 
-  const forget = () => { found = null; store.setPrefs({ watched: null }); draw(); };
-  const save = () => {
-    const r = saveReps(store, found.rows);
+  const forget = () => {
+    const at = found?.at ?? store.data.watched?.at;
     found = null;
-    saved = r?.kept.length ? 'Reps saved. A weight you changed since stays as you set it.' : 'Reps saved. Next time’s weights go by them.';
+    store.edit((d) => { if (d.watched?.at === at) d.watched = null; }); // not a newer lift another page just finished
+    draw();
+  };
+  const save = () => {
+    const r = saveReps(store, found.rows, found.at);
+    found = null;
+    saved = !r ? '' : r.kept.length ? 'Reps saved. A weight you changed since stays as you set it.' : 'Reps saved. Next time’s weights go by them.';
     onSaved(r);
     draw();
   };

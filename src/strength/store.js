@@ -42,28 +42,38 @@ export class StrengthStore {
   constructor(storage, now = Date.now()) {
     this.storage = storage;
     this.kept = new Set(); // sessions that have a row of their own, by `at`: only these may drop off the end of the list
+    this.unsaved = []; // changes a full phone turned down, made again with the next one
     const { data, started } = readFrom(storage, now);
     this.data = data;
-    this.saved = true;
     if (!started) this.edit(() => {});
   }
 
   /**
    * Every change goes through here: made to what the phone holds now, not to what this page read when it opened, so two
-   * open pages don't undo each other. After a save that failed, this page's own copy is the newer one.
-   * @param {(data: object) => void} change @returns {boolean} whether it is on the phone
+   * open pages don't undo each other.
+   * @param {(data: object) => void} change @param {{again?: boolean}} [o] again: made once more with the next change if the phone has no room now
+   * @returns {boolean} whether it is on the phone
    */
-  edit(change) {
-    if (this.saved) this.data = readFrom(this.storage, this.data.startAt).data;
-    change(this.data);
+  edit(change, { again = true } = {}) {
+    const now = () => {
+      const { data } = readFrom(this.storage, this.data.startAt);
+      for (const c of this.unsaved) c(data);
+      return data;
+    };
+    const data = now();
+    change(data);
     try {
-      const text = JSON.stringify(this.data);
+      const text = JSON.stringify(data);
       this.storage.setItem(KEY, text);
-      this.saved = this.storage.getItem(KEY) === text;
-    } catch {
-      this.saved = false; // storage full or blocked: the session still ran, and stays open until it is kept (main.js)
+      if (this.storage.getItem(KEY) !== text) throw new Error('it did not read back');
+      this.unsaved = [];
+      this.data = data;
+      return true;
+    } catch { // storage full or blocked: the session still ran, and stays open until it is kept (main.js)
+      if (again) this.unsaved.push(change);
+      this.data = again ? data : now();
+      return false;
     }
-    return this.saved;
   }
 
   get kit() {
@@ -97,17 +107,20 @@ export class StrengthStore {
   }
 
   /**
-   * Keep a finished session's summary (newest first), and the weights it leaves, in one go. A session finished twice (the
-   * page closed between the two) is there once, and moves the weights once.
-   * @param {object} sum @param {object} [lifts] per-lift numbers for next time @returns {boolean} whether it is on the phone
+   * Keep a finished session's summary (newest first), the weights it leaves, and what its row needs, in one go. A session
+   * finished twice (the page closed between the two) is there once, and moves the weights once. One the phone has no room
+   * for isn't kept here at all: the lift is still open, and may go on.
+   * @param {object} sum @param {object} [lifts] per-lift numbers for next time @param {object} [detail] liftDetail() in lift-rows.js
+   * @returns {boolean} whether it is on the phone
    */
-  addSession(sum, lifts = {}) {
+  addSession(sum, lifts = {}, detail = null) {
     return this.edit((d) => {
       d.pick = null;
       if (sum.at !== undefined && d.sessions.some((s) => s.at === sum.at)) return;
       mergeLifts(d, lifts);
+      if (detail) forRow(d, sum.at, detail);
       d.sessions = [sum, ...d.sessions].filter((s, i) => i < KEEP || !this.kept.has(s.at));
-    });
+    }, { again: false });
   }
 
   get sessions() {
@@ -118,4 +131,9 @@ export class StrengthStore {
 /** @param {object} data @param {object} updates per-lift numbers, laid over what each lift has */
 export function mergeLifts(data, updates) {
   for (const [ex, v] of Object.entries(updates)) data.lifts[ex] = { ...(data.lifts[ex] ?? {}), ...v };
+}
+
+/** What a lift's row needs beyond its summary waits here until the row has it: a page can close in between. Three at most, for a browser that keeps no rows. */
+export function forRow(data, at, detail) {
+  data.forRows = [{ at, ...detail }, ...(data.forRows ?? []).filter((x) => x.at !== at)].slice(0, 3);
 }

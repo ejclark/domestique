@@ -41,7 +41,8 @@ What is saved, by what may happen to it (each name, its kind and its owner is in
 - **The old value still gets everything.** Each time a page opens, what it has and the rows don't is taken in, so a rollback or a
   page closed halfway is finished by the next open. Where both have a lift, the newer wins; same time but different content means
   an older page edited it, so the old value wins, keeps the row's extra fields, and both get the new time.
-- **Nothing is let go before it is safe.** A lift under way is dropped only once the finished one reads back. A lift leaves the old
+- **Nothing is let go before it is safe.** A lift under way is dropped only once the finished one reads back. What only the row will
+  hold (every set) waits in the old value, written in the same go, until the row has it. A lift leaves the old
   value (60 at most) only once its row does. A save changes only its own fields of what is there now, so two open pages don't undo
   each other. The same lift finished twice is one lift, and moves the weights once.
 - **Nothing on screen waits for the rows.** Where they can't be reached (blocked, hanging), the old value carries on alone.
