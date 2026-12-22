@@ -132,8 +132,8 @@ test("the coach's own words coming back are not taken for the rider", () => {
 });
 
 test("quiet, or can't hear my instructor, is understood", () => {
-  for (const q of ['quiet', 'stop talking', 'stop listening', "I can't hear my instructor"]) assert.equal(understand(q), 'quiet', q);
-  assert.equal(understand('quiet your mind and ride'), null);
+  for (const q of ['quiet', 'stop talking', "I can't hear my instructor"]) assert.equal(understand(q), 'quiet', q);
+  assert.equal(understand('quiet your mind and ride'), null); assert.equal(understand('stop listening'), 'deaf', 'the voice and the mic are two things');
 });
 
 // ---- the ride ----
@@ -282,5 +282,5 @@ test('the ride screen says the mic is on only while Chrome is listening, and how
   for (const s of ['opening', 'no-mic', 'offline']) assert.doesNotMatch(micLine(true, s), /Mic on/, s);
   assert.equal(micLine(false, 'listening'), 'Mic off: tap to talk');
   assert.equal(micLine(false, 'off', false), 'Mic off: needs a Claude key');
-  assert.match(MIC_ON, /Mic on.*feedback.*“Quiet” stops it/);
+  assert.match(MIC_ON, /Mic on.*feedback.*“Quiet” hushes me/);
 });

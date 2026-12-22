@@ -120,3 +120,75 @@ export const rideScenario = {
     return { minutes, said: back.said, asked: lines };
   },
 };
+
+/** Hush (src/hush.js): a real ride quieted by tap and by voice, with the one line that still gets through; and a practice ride, quiet from its first line. */
+export const hushScenario = {
+  name: 'hush the coach (mock)',
+  long: true,
+  async run(p, base) {
+    const ready = `window.started === true`;
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
+    const said = () => p.evaluate(`rehearsal.says.map((s) => s.text)`);
+    const strip = () => p.evaluate(`document.getElementById('talk-bar').dataset.strip`);
+    // said again when the microphone was between two sessions and lost it, as a rider would; then `at` that very moment, all by the page's clock
+    const say = (text, until, at = '') => p.evaluate(`(async () => { for (let i = 0; i < 4; i++) { rehearsal.ear.say(${JSON.stringify(text)}); for (let n = 0; n < 60; n++) { await rehearsal.run(100); if (${until}) { ${at}; return true; } } } return false; })()`);
+    const hushed = `document.getElementById('talk-bar').dataset.strip === 'hushed'`;
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
+    await open(p, base, ready);
+    await p.evaluate(`${SETUP}; localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 185, power: 210, lthr: 168 } }))`);
+    await open(p, `${base}?go`, ready);
+    await run(1500);
+    await p.evaluate(`document.getElementById('setup-bike')?.click(); Object.assign(rehearsal.ble, { hr: 120, watts: 110, rpm: 85 })`);
+    for (const kind of ['hr', 'power']) {
+      await p.tap(`#connect-${kind}`);
+      await run(2500);
+    }
+    await p.tap('#start');
+    await run(1000);
+    check((await said()).length > 0 && (await strip()) !== 'hushed', 'a real ride did not start with the coach talking');
+    await p.tap('#talk-hush');
+    await run(500);
+    const n = (await said()).length;
+    check((await strip()) === 'hushed' && !(await p.evaluate('speechSynthesis.speaking')), 'one tap did not stop it');
+    await p.evaluate('rehearsal.ble.watts = 70');
+    await run(14 * 60000); // well under target, through the warm-up and into the first interval, so there is plenty to say
+    check((await said()).length === n, `hushed, it said: ${(await said()).slice(n).join(' / ')}`);
+    check(/Interval 1 of/.test(await p.evaluate(`document.getElementById('glance').textContent`)), 'no interval began, so there was nothing to hush');
+    await p.evaluate(`Object.assign(rehearsal.ble, { hr: 180, watts: 200 })`);
+    await run(4 * 60000);
+    const hot = (await said()).slice(n);
+    check(hot.length === 1 && /your max/.test(hot[0]), `near max heart rate, hushed, it said ${hot.length} lines: ${hot.join(' / ')}`);
+    await p.evaluate(`Object.assign(rehearsal.ble, { hr: 140, watts: 150 })`);
+    await run(20000);
+    await say('coach talk to me', `!(${hushed})`);
+    await run(4000);
+    check((await said()).slice(n + 1).some((x) => /^I'm back\./.test(x)) && (await strip()) !== 'hushed', `"talk to me" brought back: ${(await said()).slice(n + 1).join(' / ')}`);
+    await run(8000);
+    check(await say('quiet', hushed), '"quiet" did not hush it');
+    await run(4000);
+    check(await p.evaluate(`document.getElementById('talk-back-mic').dataset.mic === 'on' && document.getElementById('talk-back-mic').classList.contains('ping')`), 'hushed, the mic does not show that it is on, or that it heard him');
+    await p.evaluate(`(document.getElementById('talk-back').click(), document.getElementById('talk-hush').click())`); // a bouncy finger: two taps in one place
+    await run(3000);
+    check((await strip()) !== 'hushed', 'a tap on the hushed strip did not bring it back, or its bouncy second half hushed it again');
+    const back = (await said()).length;
+    check(await say('stop talking', hushed, `document.getElementById('talk-back').click()`), '"stop talking" did not hush it');
+    await run(500);
+    check((await strip()) === 'hushed', 'a tap aimed at Hush, landing just after the word was heard, undid it');
+    await run(4000);
+    const wrote = `/^Heart rate \\d+/.test(document.getElementById('talk-back-said').textContent)`;
+    check((await say("what's my heart rate", wrote)) && !(await said()).slice(back).some((x) => /^Heart rate/.test(x)), 'a question to a hushed coach is not answered in writing');
+    const log = await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`);
+    check(['"hushed","by":"tap"', '"back","by":"voice"', '"hushed","by":"voice"'].every((w) => log.includes(w)), 'the report does not say how it was hushed');
+
+    await p.evaluate(`localStorage.clear()`); // a phone with no key and no open ride
+    await open(p, `${base}?practice`, ready);
+    await run(1500);
+    await p.evaluate(`document.getElementById('demo-workout').click()`);
+    await run(60000);
+    check((await said()).length === 0 && (await strip()) === 'hushed', `a practice ride said: ${(await said()).join(' / ')}`);
+    check(await p.evaluate(`document.getElementById('talk-back').getClientRects().length > 0`), 'a practice ride with no key is silent, with nothing to tap to hear the coach');
+    await clean(p);
+    return { hot: hot[0] };
+  },
+};

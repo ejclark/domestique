@@ -23,6 +23,9 @@ import { mountVoiceCheck } from './voice-check.js';
 import { notForClaude } from './key-kind.js';
 import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
+import { Hush, TAP_BACK, BACK } from './hush.js';
+import { buzz } from './haptics.js';
+import { KEPT } from './note-filing.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -34,6 +37,12 @@ const BRIEF_MS = 4000;
 /** Longer than this, a line is set smaller, so three lines still fit the strip. */
 const LONG = 95;
 const DOUBLE_MS = 350;
+/** Said and tapped at once: the later of the two lands on a strip the first has already changed, so for this long it changes nothing. */
+const CROSS_MS = 1500;
+/** "Stop pedaling, call 911" plays to its end whatever is tapped meanwhile. */
+const HELP_MS = 12000;
+/** While the rider talks the mic's icon moves this often: "could you hear me?" answered without a word. */
+const RIPPLE_MS = 800;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
 export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
@@ -53,7 +62,7 @@ export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
 export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
 
 /** On screen as the ride starts. */
-export const MIC_ON = 'Mic on. Just talk, or say “feedback” to leave us a note. “Quiet” stops it.';
+export const MIC_ON = 'Mic on. Just talk, or say “feedback” to leave us a note. “Quiet” hushes me.';
 
 /** The big button's words, which always say where the mic stands: hidden, a missing key looked like a broken app (Eric,
  * Dec 21). Never says it is on before Chrome says it is listening. @param {boolean} on @param {string} state @param {boolean} [key] */
@@ -169,8 +178,21 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let ear = null;
 
   const canned = $('talk-canned');
+  // Hush (hush.js, ADR 0056): a tap or "quiet" and the coach says nothing; the whole strip, or "talk to me", brings it back
+  const hush = new Hush();
+  const [hushBtn, backBtn, backSaid, backMic] = ['talk-hush', 'talk-back', 'talk-back-said', 'talk-back-mic'].map($);
+  let changed = { at: -Infinity, by: '' }; // the last hush or return
+  let saying = ''; // the line the voice started last
+  /** One short pulse of an icon, so the eye knows something landed (talk.css; none when the phone asks for less motion). */
+  const pulse = (...els) => {
+    for (const e of els.filter(Boolean)) {
+      e.classList.remove('ping');
+      void e.offsetWidth; // starts it again when the last one is still on
+      e.classList.add('ping');
+    }
+  };
   let asking = null; // the question in the strip, waiting for a tap
-  /** The strip shows one thing at a time (talk.css): quiet, says, asks or answers. */
+  /** The strip shows one thing at a time (talk.css): quiet, says, tells, asks, answers or hushed. */
   const strip = (state) => { bar.dataset.strip = state; };
   const later = (ms) => {
     clearTimeout(hide);
@@ -184,12 +206,54 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     out.dataset.state = state;
     out.dataset.long = String(out.textContent.length > LONG);
     out.hidden = !text;
-    strip(!text ? 'quiet' : asking ? 'asks' : 'says');
+    // hushed, only what the rider asked for or must know is written (an answer, trouble with the mic); the cues are not
+    const plain = asking ? '' : text;
+    backSaid.textContent = plain || TAP_BACK;
+    backSaid.dataset.long = String(plain.length > LONG);
+    if (hush.on && plain && state !== 'thinking') pulse(backBtn);
+    strip(asking ? 'asks' : hush.on ? 'hushed' : !text ? 'quiet' : state === 'answer' ? 'tells' : 'says');
     if (text && state !== 'thinking') later(asking ? ASKED_MS : brief ? BRIEF_MS : SHOW_MS);
   };
+  /**
+   * The one switch behind both ways in, the tap and the word. Each asks for hushed or for the voice, never for "the other
+   * one", so the second to arrive finds it done, and one that comes too late to be about what is there now is dropped.
+   * @param {boolean} on @param {'tap'|'voice'} by
+   */
+  const setHush = (on, by) => {
+    const now = Date.now();
+    if (on === hush.on || now - changed.at < (by === changed.by ? DOUBLE_MS : CROSS_MS)) return;
+    changed = { at: now, by };
+    const help = now - talk.unwellAt < HELP_MS;
+    director.hushed = hush.on = on;
+    const parked = talk.parkNote();
+    talk.unsaid(on ? 'hushed' : 'the voice is back');
+    if (!help) director.drop();
+    trace('hush', { act: on ? 'hushed' : 'back', by }); // the report tells which way the rider used
+    note('hush', { act: on ? 'hushed' : 'back', by });
+    buzz('tick'); // felt, since nothing is said
+    show(parked ? KEPT : help ? director.line?.text ?? '' : '', 'answer');
+    pulse(hushBtn, backBtn);
+    if (on || help || !talk.live) return;
+    if (practice) rideMic.offLine = null; // they want the coach, not word that the mic is off
+    const f = facts();
+    const line = f && !f.paused && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
+    if (director.answer(line)) talk.echo.said(line); // where the ride is now, said and not written
+  };
+  bar.addEventListener('click', (e) => { // the strip has just changed under the finger: a bouncy tap's second half hits nothing
+    if (Date.now() - changed.at < DOUBLE_MS) e.stopPropagation();
+  }, { capture: true });
+  hushBtn?.addEventListener('click', () => {
+    onTap();
+    setHush(true, 'tap');
+  });
+  backBtn?.addEventListener('click', () => {
+    onTap();
+    setHush(false, 'tap');
+  });
   /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
   const openAnswers = () => {
-    if (!asking) return show('', 'thinking'); // a plain line: a tap puts it away
+    if (!asking && saying === out.textContent && coachTalking()) return setHush(true, 'tap'); // the words are the button while it says them
+    if (!asking) return show('', 'thinking'); // a plain line, said: a tap puts it away
     const at = Date.now();
     canned.replaceChildren(...asking.answers.map((a) => {
       const b = document.createElement('button');
@@ -217,8 +281,9 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, outbox, storage, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, storage, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
+  director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(facts()?.hot) });
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const speaking = () => Boolean(globalThis.speechSynthesis?.speaking);
@@ -235,15 +300,23 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let beat = null; // hears the coach's lines end, and every 8th time asks whether the coach should speak first
   let state = 'off'; // what the recogniser last said
   const micState = changes((s) => trace('mic', { state: s }));
-  let hushed = false; // "quiet" closes the open mic until Talk is tapped
+  let rippled = -Infinity; // the mic's icon last moved
+  let deaf = false; // "stop listening" closes the open mic until Talk is tapped
   const mic = new Listener({
-    Recognition, coachTalking, onWords: (text) => talk.words(text),
+    Recognition, coachTalking,
+    onWords: (text) => {
+      if (Date.now() - rippled > RIPPLE_MS && !talk.echo.isOwn(text)) { // words are really coming in, and not the coach's own
+        rippled = Date.now();
+        pulse(btn, backMic);
+      }
+      talk.words(text);
+    },
     onHeard: async (text, confidence, over) => {
       const q = asking;
       const r = await talk.heard(text, confidence, over);
       if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
-      if (r?.intent !== 'quiet') return;
-      hushed = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
+      if (r?.intent !== 'deaf') return;
+      deaf = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
       mic.stop();
       label();
     },
@@ -259,7 +332,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     },
   });
   const openMic = () => {
-    if (!talk.live || !wanted || hushed) return;
+    if (!talk.live || !wanted || deaf) return;
     trace('mic', { state: 'opening' });
     state = 'opening';
     if (!mic.on) rideMic.opened(Date.now());
@@ -269,7 +342,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
 
   /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
   const tellMic = () => {
-    if (hushed || ear || !loadClaude(storage)) return false;
+    if (deaf || hush.on || ear || !loadClaude(storage)) return false;
     const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.starter.opened });
     if (!line || !director.say(line, 'warn')) return false;
     rideMic.spoke(line);
@@ -285,6 +358,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
     btn.setAttribute('aria-pressed', String(Boolean(ear)));
     btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
+    if (backMic) {
+      backMic.dataset.mic = btn.dataset.mic; // hushed, the coach still listens, and the strip shows both
+      backMic.setAttribute('aria-label', `Microphone ${btn.dataset.mic}`);
+    }
     if (sw) sw.textContent = mic.on ? 'Turn mic off' : 'Turn mic on';
   };
   sw?.addEventListener('click', () => {
@@ -292,7 +369,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (ear) ear.stop();
     wanted = !mic.on;
     if (!wanted && talk.notes) mic.flush();
-    hushed = false;
+    deaf = false;
     if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
     if (wanted) return openMic();
     mic.stop();
@@ -309,7 +386,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (ear) return ear.stop();
     show('', 'answer');
     mic.stop(); // one listener at a time
-    hushed = false;
+    deaf = false;
     ear = listenOnce({ Recognition, onWords: (t) => show(t, 'thinking') });
     label();
     const r = await ear.done;
@@ -377,7 +454,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
   };
   const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
-  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), isOpen, ask: askClaude, log, about, onTap, onStart: () => check.stop(), onDone: redraw, warn });
+  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
   render();
   redraw();
 
@@ -392,6 +469,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
     voice(type, e) {
       if (type === 'speech-start') {
+        saying = e?.text ?? '';
         if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
         if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
@@ -407,13 +485,20 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       if (e.last && director.line) director.line.cut = true; // not heard
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
+    /** Before the first line of a ride. @param {{quiet?: boolean, practice?: boolean}} o quiet: it starts hushed. Hush lasts until
+     * the next ride or voice check, so a hushed ride's closing line isn't said either */
+    ready(o) {
+      hush.begin(o);
+      director.hushed = hush.on;
+      show('', 'thinking');
+    },
     start({ demo = false } = {}) {
       check.stop();
       voiceCheck.stop();
       log.begin(demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo });
-      hushed = false;
+      deaf = false;
       practice = demo;
       wanted = isOpen() && !demo;
       openMic();
@@ -421,7 +506,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       rideMic.start(Date.now(), { off, practice: demo && !off });
       if (mic.on) rideMic.opened(Date.now());
       if (mic.on) show(MIC_ON, 'answer');
-      else if (loadClaude(storage)) show(off ? OFF_SAID : PRACTICE_SAID, 'answer');
+      else if (loadClaude(storage) && !hush.on) show(off ? OFF_SAID : PRACTICE_SAID, 'answer');
       label();
       clearInterval(beat);
       let n = 0;
@@ -431,6 +516,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
         if ((n += 1) % 4 === 0) talk.watch();
         if (n % 8) return;
+        if (hush.on && !facts()?.hot) hush.calm();
         if ((!talk.quiz.open && tellMic()) || !mic.on) return; // a question gets its answer time first; then the mic's trouble is news
         if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
       }, BEAT_MS);
