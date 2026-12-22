@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { K, SAVED, kindOf, mayTravel } from '../src/saved-keys.js';
-import { changedAt, changeTime, memoryRows, phone, records, tab } from '../src/saved.js';
+import { changedAt, changeTime, idbRows, memoryRows, phone, records, tab } from '../src/saved.js';
 import { memoryStorage } from '../src/strength/store.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -73,6 +73,16 @@ test('phone and tab are the browser’s own storage, looked up when used, and qu
   } finally {
     [globalThis.localStorage, globalThis.sessionStorage] = was;
   }
+});
+
+test('a database is always opened at version 1, the one an older page asks for, and let go after each use', async () => {
+  const asked = [];
+  let closed = 0;
+  const tx = { objectStore: () => ({ getAll: () => ({ result: [{ id: 1 }] }) }) };
+  const db = { transaction: () => { setTimeout(() => tx.oncomplete()); return tx; }, close: () => { closed += 1; } };
+  const idb = { open: (...a) => { asked.push(a); const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
+  assert.deepEqual(await idbRows({ db: 'domestique-history', store: 'rides' }, idb).all(), [{ id: 1 }]);
+  assert.deepEqual([asked, closed], [[['domestique-history', 1]], 1]);
 });
 
 test('a row says when it last changed, always later than before; one from an older page says so by its id or its discard', async () => {

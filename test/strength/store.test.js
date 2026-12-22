@@ -41,6 +41,7 @@ test('lift numbers, kit, settings and sessions survive a reload; reset drops a l
 test('changing days per week clears the day being viewed', () => {
   const st = new StrengthStore(memoryStorage(), 0);
   st.setPrefs({ pick: 'f3b' });
+  assert.equal(st.data.pick, 'f3b');
   st.setPrefs({ days: 2 });
   assert.equal(st.data.pick, null);
 });

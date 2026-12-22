@@ -102,6 +102,7 @@ test('the 61st lift takes the first off the screen’s list only once that one h
   assert.equal((await raw.all()).length, KEEP + 1, 'and all are kept');
   assert.equal(await takeIn(st, null), 0);
   assert.equal(await keepLift(st, null, T0), false);
+  assert.equal(await keepLift(st, rows, 12), false, 'no such lift');
 });
 
 test('a full phone says the lift isn’t kept, loses nothing it had, and keeps it once there is room', () => {
