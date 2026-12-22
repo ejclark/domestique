@@ -1,23 +1,32 @@
 {
-  "before": "81773a2e165df9c11619097eb3f5945a697a80a3",
-  "after": "56d6d56f4a3fe95ba8c749f5b3280dd1c4b12330",
-  "paths": 28,
+  "before": "cd7ac2441f64bb3597cd084939d13db490a9a50b",
+  "after": "2e76a4e0e46d44b5a70edcde9b3abbc04c93f199",
+  "paths": 40,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      ".github/workflows/build-site.sh",
       "LESSONS.md",
-      "docs/adr/0047-today-page-one-list.md",
+      "docs/adr/0064-the-lab-is-a-mode.md",
       "docs/adr/README.md",
       "docs/e2e.md",
       "metrics/findings.jsonl",
-      "test/acceptance/today.test.js",
+      "test/acceptance/checks.test.js",
+      "test/acceptance/cluster-views.test.js",
+      "test/acceptance/dial-riders.test.js",
+      "test/acceptance/lab-mode.test.js",
+      "test/acceptance/power-view.test.js",
+      "test/deploy-shots.test.js",
       "test/ship/e2e.test.js",
-      "today.html",
+      "test/spotlight.test.js",
+      "test/wind.test.js",
+      "tools/deploy-shots/plan.mjs",
+      "tools/deploy-shots/shots.mjs",
+      "tools/e2e/lab.mjs",
+      "tools/e2e/ride-bar.mjs",
       "tools/e2e/run.mjs",
-      "tools/e2e/today.mjs"
+      "tools/e2e/swap.mjs"
     ]
   },
   "themes": [
@@ -25,8 +34,8 @@
     "night"
   ],
   "ms": {
-    "screens": 68455,
-    "total": 68893
+    "screens": 89151,
+    "total": 89613
   },
   "skipped": [],
   "screens": [
@@ -34,15 +43,10 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 5906,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 314,
-        "x1": 1014,
-        "y1": 2286
-      }
+      "box": null
     },
     {
       "screen": "start",
@@ -57,15 +61,10 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 8023,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 314,
-        "x1": 1013,
-        "y1": 2709
-      }
+      "box": null
     },
     {
       "screen": "start-strap",
@@ -79,62 +78,67 @@
     {
       "screen": "focus",
       "theme": "day",
-      "kept": false,
-      "changed": 4563,
-      "strong": 0,
+      "kept": true,
+      "changed": 3541,
+      "strong": 3163,
       "dh": 0,
       "box": {
-        "x0": 67,
-        "y0": 93,
-        "x1": 1012,
-        "y1": 2308
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
       }
     },
     {
       "screen": "focus",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
     },
     {
       "screen": "rest",
       "theme": "day",
-      "kept": false,
-      "changed": 5779,
-      "strong": 0,
+      "kept": true,
+      "changed": 3541,
+      "strong": 3163,
       "dh": 0,
       "box": {
-        "x0": 67,
-        "y0": 93,
-        "x1": 1012,
-        "y1": 2308
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
       }
     },
     {
       "screen": "rest",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
     },
     {
       "screen": "stopped",
       "theme": "day",
       "kept": false,
-      "changed": 1957,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 45,
-        "y0": 83,
-        "x1": 996,
-        "y1": 2239
-      }
+      "box": null
     },
     {
       "screen": "stopped",
@@ -149,15 +153,10 @@
       "screen": "summary",
       "theme": "day",
       "kept": false,
-      "changed": 21029,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 67,
-        "y0": 46,
-        "x1": 1004,
-        "y1": 3481
-      }
+      "box": null
     },
     {
       "screen": "summary",
@@ -207,169 +206,290 @@
     {
       "screen": "demo-warmup",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "demo-warmup",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "demo-effort",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "demo-effort",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "demo-end",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3560,
+      "strong": 3168,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "demo-end",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3547,
+      "strong": 3134,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 427,
+        "y0": 51,
+        "x1": 527,
+        "y1": 147
+      }
     },
     {
       "screen": "workout",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 5564,
+      "strong": 4939,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 392,
+        "y0": 51,
+        "x1": 593,
+        "y1": 147
+      }
     },
     {
       "screen": "workout",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 5538,
+      "strong": 4892,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 392,
+        "y0": 51,
+        "x1": 593,
+        "y1": 147
+      }
     },
     {
       "screen": "lab",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 2016173,
+      "strong": 309791,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 51,
+        "x1": 1048,
+        "y1": 2349
+      }
     },
     {
       "screen": "lab",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 2104935,
+      "strong": 324447,
       "dh": 0,
+      "box": {
+        "x0": 32,
+        "y0": 51,
+        "x1": 1043,
+        "y1": 2375
+      }
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": true,
+      "changed": null,
+      "strong": null,
+      "dh": null,
       "box": null
     },
     {
       "screen": "group",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 39403,
+      "strong": 34485,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 52,
+        "y0": 45,
+        "x1": 1026,
+        "y1": 1380
+      }
     },
     {
       "screen": "group",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 39169,
+      "strong": 34257,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 52,
+        "y0": 45,
+        "x1": 1026,
+        "y1": 1380
+      }
     },
     {
       "screen": "focus-hr",
       "theme": "day",
-      "kept": false,
-      "changed": 4971,
-      "strong": 0,
+      "kept": true,
+      "changed": 3541,
+      "strong": 3163,
       "dh": 0,
       "box": {
-        "x0": 67,
-        "y0": 93,
-        "x1": 1012,
-        "y1": 2308
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
       }
     },
     {
       "screen": "focus-hr",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3527,
+      "strong": 3132,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 443,
+        "y0": 51,
+        "x1": 543,
+        "y1": 147
+      }
     },
     {
       "screen": "track",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3150,
+      "strong": 2813,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 442,
+        "y0": 51,
+        "x1": 544,
+        "y1": 147
+      }
     },
     {
       "screen": "track",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 3142,
+      "strong": 2787,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 442,
+        "y0": 51,
+        "x1": 544,
+        "y1": 147
+      }
     },
     {
       "screen": "dial",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 2779,
+      "strong": 2475,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 451,
+        "y0": 51,
+        "x1": 536,
+        "y1": 146
+      }
     },
     {
       "screen": "dial",
       "theme": "night",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 2776,
+      "strong": 2407,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 451,
+        "y0": 51,
+        "x1": 536,
+        "y1": 146
+      }
     },
     {
       "screen": "lift-today",
@@ -598,6 +718,96 @@
     },
     {
       "screen": "lift-taps-rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
       "theme": "night",
       "kept": false,
       "changed": 0,
@@ -606,5 +816,32 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "focus-day:changed",
+    "focus-night:changed",
+    "rest-day:changed",
+    "rest-night:changed",
+    "demo-warmup-day:changed",
+    "demo-warmup-night:changed",
+    "demo-effort-day:changed",
+    "demo-effort-night:changed",
+    "demo-end-day:changed",
+    "demo-end-night:changed",
+    "workout-day:changed",
+    "workout-night:changed",
+    "lab-day:changed",
+    "lab-night:changed",
+    "lab-list-day:new",
+    "lab-list-night:new",
+    "lab-choice-day:new",
+    "lab-choice-night:new",
+    "group-day:changed",
+    "group-night:changed",
+    "focus-hr-day:changed",
+    "focus-hr-night:changed",
+    "track-day:changed",
+    "track-night:changed",
+    "dial-day:changed",
+    "dial-night:changed"
+  ]
 }
