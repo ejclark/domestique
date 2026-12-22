@@ -16,7 +16,7 @@ import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbFlat }
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }));
-const top = standSide(curlHand(-64, { upperDeg: 0 })); // upper arm upright, forearm nearly upright: plainly not the Don't card's drift
+const top = standSide(curlHand(-62, { upperDeg: 0 }), { farOff: [1, -1] }); // r9: inside the elbow's 155°; // upper arm upright, forearm nearly upright: plainly not the Don't card's drift
 const pick = dbFloorPick(); // r7: off the floor, squatting, as its own step
 const onFloor = (card) => card === 'setup' || card === 'finish';
 const lime = (j) => biceps(j);

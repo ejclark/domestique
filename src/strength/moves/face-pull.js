@@ -18,6 +18,8 @@ const FEET = { near: leg([78, 177], 0, -1), far: leg([72, 177], 0, -1) };
 const stand = (wrist, bend = -1, more = {}) => ({ hip: [77, 98], lean: 0, head: 0, legs: FEET, arms: { near: arm(wrist, bend), far: arm(add(wrist, [-3, -1]), bend) }, ...more });
 
 const pulled = stand([74, 31]); // hands beside the ears, well above the elbows; elbows high and back
+// the upper arms point out to the sides at the top (out of the side view's plane), so their bend is drawn as set: free
+for (const s of ['near', 'far']) pulled.arms[s].free = true;
 const straight = stand([130, 41], 1); // arms straight at the band, about face height
 /** The way out: a step toward the post, the band slack. */
 const slack = { ...stand([150, 52], 1), hip: [100, 98], legs: { near: leg([101, 177], 0, -1), far: leg([95, 177], 0, -1) } };

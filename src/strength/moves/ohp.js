@@ -20,7 +20,7 @@ const held = (at, faint = false) => dumbbell(at, { deg: 15, scale: 0.7, faint })
 const up = overShoulder(stand([0, 0]));
 const top = stand(up, add(up, [-4, 0]));
 // dumbbells at the shoulders: upper arm down and forward, forearm upright, hands at chin height
-const low = stand([113, 47]);
+const low = stand([113, 47], [112, 48]); // r9: the far hand a touch lower keeps its elbow inside 155°
 const sides = stand([100, 104.5], [97, 104.5], { arms: { near: arm([100, 104.5], -1), far: arm([97, 104.5], -1) } });
 
 export default {

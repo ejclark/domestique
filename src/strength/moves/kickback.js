@@ -8,7 +8,7 @@
  *
  * Same base as the one-arm row (row.js): the figure faces right, so the
  * near side is the lifter's right; the dumbbell waits on the floor beside
- * the bench under the shoulder, and the standing knee bends (back flat) to
+ * the bench a little ahead of the shoulder (arm long), and the standing knee bends (back flat) to
  * pick it up and to set it down. Palm in: the handle points at you, so the
  * dumbbell shows end-on. Move file format: docs/strength-moves.md. Cues are
  * standard coaching cues, not trial results (no source in sources.js
@@ -22,7 +22,7 @@ const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // right foot on the floor a little behind the hip, knee soft, so the hanging dumbbell has room in front
 // of the thigh; left knee on the bench
 const LEGS = { near: leg([60, 177], 0, -1), far: leg([24, 134], 180, -1) };
-const LEFT_HAND = arm([128, 134], -1); // left hand flat on the bench, right under the shoulder
+const LEFT_HAND = arm([160, 134], 1); // left hand flat on the bench a little ahead of the shoulder, arm long (r9: under it, the elbow had to fold)
 const HIP = [80, 101.5];
 const LEAN = 81; // torso about 9° above level, head on the same line (eyes on the floor)
 const pose = (wrist, bend = 1, more = {}) => ({ hip: HIP, lean: LEAN, head: 0, legs: LEGS, arms: { near: arm(wrist, bend), far: LEFT_HAND }, ...more });
@@ -34,13 +34,13 @@ const hang = pose(fore(90));
 const straight = pose([72.5, 94]); // the whole arm straight back, level with the floor
 const half = pose(fore(135)); // on the way down: the elbow stays, the forearm turns
 // the upper arm drops to hang down and swings to fling the weight (momentum, not triceps): elbow at about (121, 121), below the body
-const swung = pose([97.6, 135], -1);
+const swung = pose([114, 146]); // r9: arm long and swung down-back (a forearm flung past straight bends the elbow backward)
 
 /** Where the dumbbell waits: on the floor beside the bench, under the working shoulder. */
 const ON_FLOOR = [146, 170];
 // picking it up and putting it back: knee and hand stay on the bench, the STANDING knee bends, back flat
 const reach = { hip: [98, 113], lean: 93, head: 0, legs: { near: leg([111, 177], 0, -1), far: leg([24, 134], 180, -1) },
-  arms: { near: arm(ON_FLOOR, 1), far: arm([152, 134], -1) } };
+  arms: { near: arm(ON_FLOOR, 1), far: arm([170, 134], 1) } };
 
 export default {
   id: 'kickback',

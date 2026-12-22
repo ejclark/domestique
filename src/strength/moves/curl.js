@@ -15,7 +15,7 @@ import { biceps, dbInHand, standSide, gripInset, curlHand, dbFlat } from '../fig
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }));
-const top = standSide(curlHand(-64, { upperDeg: 0 }));
+const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [3, -1] }); // r9: the far hand a touch out so its elbow stays inside 150°
 const pick = dbFloorPick(); // r7: off the floor, squatting, as its own step
 const onFloor = (card) => card === 'setup' || card === 'finish';
 const lime = (j) => biceps(j);

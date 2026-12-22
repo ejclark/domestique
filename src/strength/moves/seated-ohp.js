@@ -29,8 +29,8 @@ const seated = (near, far = add(near, DEPTH), more = {}) => ({ face: -1, hip: [9
 const held = (at, faint = false) => dumbbell(at, { deg: -15, scale: 0.7, faint });
 const up = overShoulder(seated([0, 0]));
 // at the top the head moves forward a little once the dumbbells pass it, in front of the arms (head turned a touch forward)
-// and the soft lockout's elbow sits a touch back (bend +1) so the head shows in front of the arm
-const top = seated(up, add(up, [4, 0]), { head: 22, arms: { near: arm(up, 1), far: arm(add(up, [4, 0]), 1) } });
+// (r9: a soft lockout can't bend the elbow backward, so the head comes a little further forward instead)
+const top = seated(up, add(up, [4, 0]), { head: 32, arms: { near: arm(up, 1), far: arm(add(up, [4, 0]), 1) } });
 const low = seated([80, 82]);
 // the kick, drawn full size (fix list r5): the near knee lifts, the dumbbell standing on it rides up and the hand
 // carries it on to the shoulder (a ghost there); the other dumbbell waits on its thigh. The kicked one is drawn in

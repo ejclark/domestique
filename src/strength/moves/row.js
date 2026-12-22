@@ -17,7 +17,7 @@ import { paint, dbEnd } from '../figure-pulls.js';
 const BENCH = { x0: 6, x1: 172, y: 140 }; // flat: back pad 0°
 // near foot on the floor under the hip, knee soft (a slight bend, not locked); far knee on the bench
 const LEGS = { near: leg([93, 177], 0, -1), far: leg([24, 134], 180, -1) };
-const FAR_HAND = arm([128, 134], -1); // far (left) hand flat on the bench, planted right under the shoulder (fix list r5)
+const FAR_HAND = arm([160, 134], 1); // far (left) hand flat on the bench a little ahead of the shoulder, arm long (r9: right under it, the elbow had to fold)
 // torso about 9 degrees above level, head on the same line (neck long, eyes on the floor): hip to head straight
 const HIP = [80, 101.5];
 const LEAN = 81;
@@ -39,7 +39,7 @@ const ON_FLOOR = [146, 170];
 // getting it and putting it back: knee and hand stay on the bench; the STANDING knee bends and the back stays
 // flat, so the shoulder drops low enough for a long arm to reach the floor (never a rounded reach down)
 const reach = { hip: [98, 113], lean: 93, head: 0, legs: { near: leg([111, 177], 0, -1), far: leg([24, 134], 180, -1) },
-  arms: { near: arm(ON_FLOOR, 1), far: arm([152, 134], -1) } };
+  arms: { near: arm(ON_FLOOR, 1), far: arm([170, 134], 1) } };
 const bell = (at) => dbEnd(at);
 
 export default {
@@ -77,7 +77,7 @@ export default {
       cues: [
         { word: 'Arm long', part: 'hands', at: [140, 172] },
         { word: 'Back flat,\nhip to head', part: 'back', at: [96, 44] },
-        { word: 'Hand under\nshoulder', part: 'hands', side: 'far', at: [8, 60] },
+        { word: 'Hand flat,\narm long', part: 'hands', side: 'far', at: [8, 60] },
       ],
       extra: flatEdge,
     },

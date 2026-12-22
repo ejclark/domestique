@@ -46,8 +46,8 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const bench = m.supports.find((s) => !s.hang);
     for (const c of cardsOf(m).filter((k) => stepIndex(m, k) === null)) {
       const j = joints(m.cards[c].pose);
+      if (j.hip.out) continue; // the way off: lying short of the roller, knees on the pad (round 6, r9 joint limits)
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
-      if (j.hip.out) continue; // the way off: heels slid out from under the roller (round 6)
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);
     }
@@ -299,10 +299,11 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     const f = m.cards.setup.frames;
     const [lie, under] = [f.at(-2), f.at(-1)];
     assert.match(lie.say, /lie face down/);
-    assert.match(under.say, /Slide your heels under the roller/);
+    assert.match(under.say, /Slide back until the roller is just above your heels/);
     const k = joints(m.cards.finish.pose);
-    assert.ok(Math.abs(k.near.knee[1] - 132) < 4 && Math.abs(k.near.knee[0] - 136) < 6, 'lying: the knee just off the pad\'s end');
-    assert.ok(k.near.ankle[1] > joints(under.pose).near.ankle[1] + 25, 'heels below the roller before they slide under it');
+    // r9 joint limits: face down the knee can't bend backward, so the lower legs never hang below the pad
+    assert.ok(k.near.knee[0] < 128 && Math.abs(k.near.knee[1] - 132) < 6, 'lying: the knees on the pad, short of its end');
+    assert.ok(k.near.ankle[0] < joints(under.pose).near.ankle[0] - 15, 'heels short of the roller before sliding back under it');
     assert.match(m.cards.start.say, /front of the pad \(or the bench legs\)/);
   }
   if (has('ez-hip-thrust')) {
@@ -395,7 +396,7 @@ test('round 6 legs: the easier first lifts get the full treatment; the harder on
   }
   if (has('leg-curl')) {
     const m = MOVES['leg-curl'];
-    assert.match(m.finish, /slide your heels out, swing your legs off the side/);
+    assert.match(m.finish, /slide forward, then swing your legs off the side/);
     assert.ok(scene(m, 'finish').some((p) => p.k === 'text' && /not past the roller/.test(p.s)), 'never climb down past the roller (from above)');
   }
   if (has('rfe-split-squat')) assert.match(MOVES['rfe-split-squat'].setup, /^After split squats feel easy/);

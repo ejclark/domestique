@@ -12,7 +12,7 @@ import { add, ghost, bench } from '../figure.js';
 import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, clipsPanel, PICK_BENCH } from '../figure-arms.js';
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
-const top = standSide(curlHand(-64, { upperDeg: 0 }), { farOff: [-2, 0] }); // forearms near vertical, the elbow under the shoulder
+const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [1, 0] }); // r9: inside the elbow's 150° // forearms near vertical, the elbow under the shoulder
 const pick = pickupPose();
 const lime = (j) => biceps(j);
 const DROP = [2, 12]; // where the fist sags to when the wrist bends

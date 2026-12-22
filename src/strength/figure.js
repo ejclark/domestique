@@ -21,6 +21,13 @@ export const SEG = { torso: 24, neck: 15, thigh: 40, shin: 40, foot: 15, upper: 
 /** Thickness of each body part: the silhouette. */
 export const THICK = { torso: 25, neck: 10, head: 10.5, thigh: 16, shin: 12, foot: 7, upper: 11, fore: 9, fist: 5.5 };
 export const FLOOR = 182;
+/**
+ * How far each hinge may bend, in degrees of flexion seen from the side (+ = the
+ * way the joint folds; a small minus is a straightened, locked joint). Elbows and
+ * knees are solved inside these (joints); test/strength/joints.test.js and the
+ * figure tests check every card, rep frame and way-in frame against them.
+ */
+export const JOINT_LIMITS = { knee: [-5, 160], elbow: [-8, 155] };
 
 /** Role -> theme token and its night hex (the PNG frames use the hex). */
 export const PALETTE = {
@@ -63,9 +70,11 @@ export const arm = (wrist, bend) => ({ wrist, bend });
  * is clamped along the line, so limbs never stretch (tests flag a clamp:
  * a foot or hand that misses its mark).
  */
-export function ik(a, target, l1, l2, bend) {
+export function ik(a, target, l1, l2, bend, maxFlex = 180) {
   const v = sub(target, a);
-  const d = Math.min(Math.max(len(v), Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.01);
+  // the tightest fold a joint can make (maxFlex degrees of flexion) sets the nearest reach
+  const near = Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(rad(maxFlex)));
+  const d = Math.min(Math.max(len(v), Math.abs(l1 - l2) + 0.01, near), l1 + l2 - 0.01);
   const u = unit(v);
   const x = (d * d + l1 * l1 - l2 * l2) / (2 * d);
   const h = Math.sqrt(Math.max(l1 * l1 - x * x, 0));
@@ -90,9 +99,12 @@ export function joints(pose) {
   const limb = (side) => {
     const L = pose.legs[side];
     const A = pose.arms[side];
-    const [knee, ankle] = ik(hip, L.ankle, SEG.thigh, SEG.shin, L.bend);
+    // A knee and an elbow only hinge one way (JOINT_LIMITS): the side comes from the facing, not the move
+    // file, so a pose can't bend a joint backward. A limb out of the side-view plane (free: true, like an
+    // arm raised out to the side) keeps its own bend.
+    const [knee, ankle] = ik(hip, L.ankle, SEG.thigh, SEG.shin, L.free ? L.bend : -face, JOINT_LIMITS.knee[1]);
     const fd = [Math.cos(rad(L.foot)), Math.sin(rad(L.foot))];
-    const [elbow, wrist] = ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.bend);
+    const [elbow, wrist] = ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
     return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), elbow, wrist };
   };
   return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
@@ -128,8 +140,8 @@ export function partPoint(j, part, side = 'near') {
 
 /** Blend two poses (t 0..1); limbs are re-solved, so lengths hold. */
 export function blend(a, b, t) {
-  const lg = (x, y) => ({ ankle: lerp2(x.ankle, y.ankle, t), foot: lerp(x.foot, y.foot, t), bend: x.bend });
-  const am = (x, y) => ({ wrist: lerp2(x.wrist, y.wrist, t), bend: x.bend });
+  const lg = (x, y) => ({ ankle: lerp2(x.ankle, y.ankle, t), foot: lerp(x.foot, y.foot, t), bend: x.bend, free: x.free && y.free });
+  const am = (x, y) => ({ wrist: lerp2(x.wrist, y.wrist, t), bend: x.bend, free: x.free && y.free });
   return {
     face: a.face, hip: lerp2(a.hip, b.hip, t), lean: lerp(a.lean, b.lean, t),
     upper: lerp(a.upper ?? a.lean, b.upper ?? b.lean, t), head: lerp(a.head ?? 0, b.head ?? 0, t),

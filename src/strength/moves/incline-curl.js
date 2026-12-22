@@ -20,7 +20,7 @@ const sit = (wrist, more = {}) => ({
   arms: { near: arm(wrist, -1), far: arm(add(wrist, [3, -2]), -1) },
   ...more,
 });
-const top = sit(hand(-105));
+const top = sit(hand(-125)); // r9: inside the elbow's 155°
 // two-step set-up, first frame: sitting up on the seat, a dumbbell standing on each thigh
 const seated = sit([60, 116], { lean: 0, head: 0 });
 const bottom = sit(hand(92));

@@ -21,9 +21,10 @@ const prone = (near, far, more = {}) => ({ face: -1, hip: [96, 129], lean: -90, 
 const curled = prone(leg([138, 92], -40, 1), leg([142, 92], -40, 1));
 // legs long with a tiny bend (not locked), toes pulled toward the shins
 const straight = prone(leg([175, 132], 80, 1), leg([171, 132], 80, 1));
-// getting on (and off): face down first, knees just off the pad's end, the lower legs hanging below
-// the roller (which stays where the straight legs will meet it); then the heels slide up under it
-const heelsOut = { ...prone(leg([150, 170], 75, -1), leg([146, 170], 75, -1)), hip: Object.assign([96, 129], { out: true }) };
+// getting on (and off): face down first with straight legs, lying a little toward the head end so the
+// heels sit short of the roller; then slide back until the roller rests just above the heels. (Lower legs
+// hanging off the pad's end below the roller can't be done face down: the knee would bend backward.)
+const heelsOut = { ...prone(leg([150, 132], 80, 1), leg([146, 132], 80, 1)), hip: Object.assign([71, 129], { out: true }) };
 // the pad sits on the back of the lower calf, just above the heel (not on the
 // Achilles tendon); the lever pivots at the knee
 const pad = (n) => { const d = unit(sub(n.ankle, n.knee)); return add(lerp2(n.knee, n.ankle, 0.76), mul([d[1], -d[0]], 9)); };
@@ -101,7 +102,7 @@ const cards = {
         extra: () => kitNote([8, 100], ['then a clip', 'on each peg'], add(pegAt(REST), [-8, -6])) },
       { pose: kneel, say: 'Kneel, walk hands forward, lie face down', behind: () => ghostPose(heelsOut),
         cues: [{ word: 'Knees on\nthe bench', part: 'knee', at: [116, 60] }, { word: 'Hands walk\nforward', part: 'hands', at: [34, 46] }], arrows: [{ a: [34, 124], b: [6, 124], bow: 0 }] },
-      { pose: straight, say: 'Slide your heels under the roller', behind: () => ghostPose(heelsOut), arrows: [{ a: [160, 172], b: [180, 142], bow: -8 }] },
+      { pose: straight, say: 'Slide back until the roller is just above your heels', behind: () => ghostPose(heelsOut), arrows: [{ a: [66, 108], b: [94, 108], bow: 0 }] },
     ],
   },
   start: {
@@ -130,7 +131,7 @@ const cards = {
     pose: heelsOut,
     title: 'Get off',
     cues: [{ word: 'Heels out\nfrom under', part: 'foot', at: [8, 44] }, { word: 'Still\nface down', part: 'hips', at: [8, 82] }],
-    arrows: [{ a: [180, 142], b: [162, 168], bow: 8, label: '', at: [0, 0] }],
+    arrows: [{ a: [94, 108], b: [66, 108], bow: 0, label: '', at: [0, 0] }],
     extra: () => swingOffInset(100, 34, { w: 96 }),
   },
   mistake: {
@@ -150,7 +151,7 @@ export default {
   depth: 'heels up until your shins are about upright, hips still down',
   up: 'curl your heels up until your shins are about upright, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',
-  finish: 'Stop while you could still do 2-3 more good reps. Plates resting, slide your heels out, swing your legs off the side.',
+  finish: 'Stop while you could still do 2-3 more good reps. Plates resting: slide forward, then swing your legs off the side.',
   tooHeavy: 'your hips lift off the pad: take the plates off and use the attachment alone.',
   mistake: { fault: 'Hips lift off the pad', fix: 'hips and belly pressed into the pad', parts: ['hips'] },
   supports: [BENCH, ...hangs(cards, 'near'), ...hangs(cards, 'far')],

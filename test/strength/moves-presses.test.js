@@ -102,7 +102,9 @@ test('kickback (r6, the first triceps step): left knee and hand on the flat benc
   assert.ok(Math.abs(s.near.elbow[1] - s.shoulder[1]) <= 3 && s.shoulder[0] - s.near.elbow[0] > 25, 'upper arm against the side, level with the floor, pointing back');
   assert.ok(Math.abs(s.near.wrist[0] - s.near.elbow[0]) <= 2 && s.near.wrist[1] > s.near.elbow[1] + 24, 'forearm hangs straight down at the start');
   assert.ok(dist(t.shoulder, t.near.wrist) > 54 && Math.abs(t.near.wrist[1] - t.shoulder[1]) <= 3, 'arm straight back, level, at the top');
-  assert.ok(Math.abs(s.far.wrist[0] - s.shoulder[0]) < 3 && s.far.wrist[1] > s.shoulder[1] + 30, 'left hand on the bench under the shoulder');
+  // r9 joint limits: the support arm stays long (the hand a little ahead of the shoulder), never folded
+  assert.ok(s.far.wrist[0] >= s.shoulder[0] - 3 && s.far.wrist[0] - s.shoulder[0] < 40 && s.far.wrist[1] > s.shoulder[1] + 30, 'left hand on the bench at or a little ahead of the shoulder');
+  assert.ok(Math.hypot(s.far.wrist[0] - s.shoulder[0], s.far.wrist[1] - s.shoulder[1]) > 48, 'the support arm stays long');
   assert.ok(s.far.knee[1] < FLOOR - 40, 'left knee up on the bench');
   const k = s.near.knee;
   assert.ok(k[0] < s.near.wrist[0] - 12, 'the hanging dumbbell has room in front of the standing thigh');

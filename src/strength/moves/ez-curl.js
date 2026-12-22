@@ -15,7 +15,7 @@ import { biceps, standSide, curlHand, ezLight, ezGripPanel } from '../figure-arm
 
 const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
 // forearms near vertical, the elbow straight under the shoulder at the ribs (r4: it drifted ahead)
-const top = standSide(curlHand(-64, { upperDeg: 0 }), { farOff: [-2, 0] });
+const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [1, 0] }); // r9: inside the elbow's 150°
 // r7: the bar is loaded and picked up on the floor (not on the pad): squat down, hips back and low,
 // back flat, arms straight down to the bar by the shins
 const ON_FLOOR = [127, 169.5]; // the hands on the bar, its 5 lb plate resting on the floor

@@ -84,7 +84,9 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
   const h = joints(m.cards.start.pose);
   const deg = (Math.atan2(h.hip[1] - h.shoulder[1], h.shoulder[0] - h.hip[0]) * 180) / Math.PI;
   assert.ok(deg > 5 && deg < 20, `torso about level (${deg.toFixed(1)}° up), not a shrug`);
-  assert.ok(Math.abs(h.far.wrist[0] - h.shoulder[0]) < 10, 'support hand under the shoulder');
+  // r9 joint limits: a little ahead of the shoulder so the support arm stays long, never folded backward
+  assert.ok(h.far.wrist[0] >= h.shoulder[0] - 10 && h.far.wrist[0] - h.shoulder[0] < 40, 'support hand at or a little ahead of the shoulder');
+  assert.ok(Math.hypot(h.far.wrist[0] - h.shoulder[0], h.far.wrist[1] - h.shoulder[1]) > 48, 'the support arm stays long');
   assert.ok(top.near.wrist[0] < top.shoulder[0] - 15 && top.near.wrist[0] > top.hip[0], 'top: hand by the lower ribs, not up at the chest');
 });
 
