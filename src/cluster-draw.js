@@ -7,6 +7,7 @@
  * (the board's Ink, Telemetry ...) is a stylesheet, not a redraw.
  */
 import { POWER_ZONES, HR_ZONES } from './zones.js';
+import { ICONS, ICON_OF } from './icons.js';
 
 export const W = 412;
 export const f1 = (n) => (Math.round(n * 10) / 10).toString();
@@ -192,7 +193,7 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
   const hold = m.hold.state === 'rest' ? ['easy', ''] : [m.hold.text, m.hold.unit];
   const lead = `${m.value ?? '--'} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
   if (!open) return folded('power', 'POWER', m, 'W', extra ?? [['avg W', m.avg, ''], ['of FTP', m.pct, '%'], ['can hold', hold[0], hold[1]]], POWER_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, 'W', `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
   // one row of one kind of number (Eric, Dec 21: % of FTP belongs here); "holds 10 min" under the watts was read as time left
   p.push(factRow([['can hold', ...hold], ['of FTP', m.pct, '%'], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w, 'W'])], 20, 75, 210, 86));
   // the reserve above FTP, a thin bar under how long you could hold: full when fresh, empty when spent
@@ -201,10 +202,23 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
   return `<svg class="cl cl-power" data-open="true" viewBox="0 0 ${W} ${zones ? 304 : 254}" role="img" aria-label="Power: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
+/**
+ * The number at a gauge's heart, one template for every gauge (Power, Heart rate, Dial). The digits stand dead centre,
+ * alone in their text: a unit after them pushed the number aside, more for "bpm" than for "W" (Eric, Dec 22: the big 183
+ * "is off centered because it gets pushed by the label"). What it is, is a small heart or bolt in one fixed spot above;
+ * the unit stays in the drawing's spoken label, in the line under the number and in the folded row.
+ * @param {object} m its cluster @param {{cls?: string, y?: number}} [o] a size of its own, and the baseline that goes with it
+ */
+export function gaugeNumber(m, { cls = '', y = CY - 21 } = {}) {
+  const ico = ICONS[ICON_OF[m.kind]].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
+  return `<g class="cl-ico" transform="translate(${CX - 9} ${CY - 92}) scale(0.75)">${ico}</g>`
+    // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
+    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
+}
+
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
-function heart(m, unit, under) {
-  return `<text class="cl-big" x="${CX}" y="150" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`
-    + `<text class="cl-avg" x="${CX}" y="178" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
+function heart(m, under) {
+  return `${gaugeNumber(m)}<text class="cl-avg" x="${CX}" y="178" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
 }
 
 /** An open gauge's two free corners: your zone on the left, the act on the right. */
@@ -228,7 +242,7 @@ function cornerStatus(m, act) {
 export function hrClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
   const lead = `${m.value ?? '--'} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
   if (!open) return folded('hr', 'HEART RATE', m, 'bpm', extra ?? [['avg bpm', m.avg, ''], ['of max', m.pctMax, '%'], ['peak bpm', m.peak, '']], HR_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, 'bpm', `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
   if (m.zone >= 0) p.push(factRow([['of max', m.pctMax, '%'], ['beats to max', m.toMax, ''], m.dropped === null || m.dropped === undefined ? ['peak', m.peak, 'bpm'] : ['down', m.dropped, 'bpm']], 20, 140, 210));
   else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${clockText(m.lost.sec * 1000)} ago: check the strap` : 'no heart signal: check the strap'}</text>`);
   if (zones) p.push(zoneBar(m.zonesMs, 20, 272, W - 40, 'time in zones'));
