@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6badcb0",
+    "at": "2026-12-22T06:39:49.092Z",
+    "run": "50992200426",
+    "note": "Keep Pause and Stop on the screen in the three new views; Set laps by telling the coach, in minutes or miles; Log the lens walks for laps by voice; +1 more. Look at screens: focus, rest, settings, demo-warmup, demo-effort, demo-end, group, focus-hr, track, dial."
+  },
+  {
     "sha": "b984d9b",
     "at": "2026-12-22T06:07:00.601Z",
     "run": "50986886869",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T00:13:21.817Z",
     "run": "50932671426",
     "note": "Log round 12: held-out ease 4.9 to 5.3 on the page's own render; Correct round 12 cost timestamps. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "dcff037",
-    "at": "2026-12-22T00:12:11.978Z",
-    "run": "50932288357",
-    "note": "Answer the questions held-out riders had to hunt for. Look at screens: start, stopped (night), summary, summary (night); voice: 16 spoken lines differ in 1 rides (voice-diff.md)."
   }
 ]

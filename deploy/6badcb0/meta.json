@@ -1,0 +1,250 @@
+{
+  "before": "b984d9b5c02f866d23118b520b0ae063bb8ec601",
+  "after": "6badcb0cfbb8b4fd7498f7f5ac1725803a578b40",
+  "paths": 28,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": true,
+    "other": [
+      "LESSONS.md",
+      "docs/adr/0039-settings-by-voice.md",
+      "docs/adr/README.md",
+      "docs/e2e.md",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl",
+      "test/acceptance/lap-voice.test.js",
+      "test/acceptance/laps-undo.test.js",
+      "test/ship/e2e.test.js",
+      "test/sweaty.test.js",
+      "tools/e2e/run.mjs",
+      "tools/layout/check.mjs",
+      "tools/ux-eval/screens.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 37565,
+    "total": 37876
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": true,
+      "changed": 99666,
+      "strong": 20930,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 99666,
+      "strong": 20930,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 2828009,
+      "strong": 814874,
+      "dh": 162,
+      "box": {
+        "x0": 32,
+        "y0": 924,
+        "x1": 1065,
+        "y1": 6556
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": true,
+      "changed": 99771,
+      "strong": 21050,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": true,
+      "changed": 99771,
+      "strong": 21050,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": true,
+      "changed": 99771,
+      "strong": 21050,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": true,
+      "changed": 77471,
+      "strong": 20756,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1988,
+        "x1": 992,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": true,
+      "changed": 99666,
+      "strong": 20930,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1987,
+        "x1": 991,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": true,
+      "changed": 77471,
+      "strong": 20756,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1988,
+        "x1": 992,
+        "y1": 2186
+      }
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": true,
+      "changed": 77471,
+      "strong": 20756,
+      "dh": 0,
+      "box": {
+        "x0": 114,
+        "y0": 1988,
+        "x1": 992,
+        "y1": 2186
+      }
+    }
+  ],
+  "kept": [
+    "focus-day:changed",
+    "rest-day:changed",
+    "settings-day:changed",
+    "demo-warmup-day:changed",
+    "demo-effort-day:changed",
+    "demo-end-day:changed",
+    "group-day:changed",
+    "focus-hr-day:changed",
+    "track-day:changed",
+    "dial-day:changed"
+  ]
+}
