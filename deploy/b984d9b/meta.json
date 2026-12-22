@@ -1,29 +1,24 @@
 {
-  "before": "269f3ca6064802bbba4924a7d35ec920bc82c691",
-  "after": "3253ca734e3fe2a31857ab434559137afbe650b2",
-  "paths": 10,
+  "before": "3317d487228abe590f96b23266a7ec8c423ce766",
+  "after": "b984d9b5c02f866d23118b520b0ae063bb8ec601",
+  "paths": 16,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0035-glance-views-bars-dial-loop.md",
-      "docs/ideas.md",
-      "metrics/findings.jsonl",
-      "test/fidelity.test.js",
-      "test/fixtures/sketches/moments.js",
-      "tools/e2e/run.mjs",
-      "tools/fidelity/frame.html",
-      "tools/fidelity/png.mjs",
-      "tools/fidelity/run.mjs"
+      "test/strength/joints.test.js",
+      "test/strength/moves-legs.test.js",
+      "test/strength/moves-presses.test.js",
+      "test/strength/moves-pulls.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 26395,
-    "total": 26536
+    "screens": 37371,
+    "total": 37493
   },
   "skipped": [],
   "screens": [
@@ -48,30 +43,20 @@
     {
       "screen": "focus",
       "theme": "day",
-      "kept": true,
-      "changed": 125224,
-      "strong": 82357,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 259,
-        "x1": 1018,
-        "y1": 1705
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
-      "kept": true,
-      "changed": 167873,
-      "strong": 129904,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 39,
-        "y0": 260,
-        "x1": 1042,
-        "y1": 1767
-      }
+      "box": null
     },
     {
       "screen": "stopped",
@@ -103,6 +88,20 @@
     {
       "screen": "strength",
       "theme": "day",
+      "kept": true,
+      "changed": 4754,
+      "strong": 3907,
+      "dh": 0,
+      "box": {
+        "x0": 291,
+        "y0": 838,
+        "x1": 821,
+        "y1": 1019
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
       "kept": false,
       "changed": 0,
       "strong": 0,
@@ -110,46 +109,22 @@
       "box": null
     },
     {
-      "screen": "demo-warmup",
-      "theme": "day",
-      "kept": true,
-      "changed": 280308,
-      "strong": 116500,
-      "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 421,
-        "x1": 1074,
-        "y1": 2400
-      }
-    },
-    {
       "screen": "demo-effort",
       "theme": "day",
-      "kept": true,
-      "changed": 276385,
-      "strong": 117257,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 419,
-        "x1": 1049,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
-      "kept": true,
-      "changed": 283004,
-      "strong": 122312,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 419,
-        "x1": 1049,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "workout",
@@ -172,30 +147,20 @@
     {
       "screen": "group",
       "theme": "day",
-      "kept": true,
-      "changed": 194993,
-      "strong": 112585,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 259,
-        "x1": 1018,
-        "y1": 2172
-      }
+      "box": null
     },
     {
       "screen": "focus-hr",
       "theme": "day",
-      "kept": true,
-      "changed": 125830,
-      "strong": 86025,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 63,
-        "y0": 259,
-        "x1": 1018,
-        "y1": 1706
-      }
+      "box": null
     },
     {
       "screen": "track",
@@ -217,12 +182,6 @@
     }
   ],
   "kept": [
-    "focus-day:changed",
-    "rest-day:changed",
-    "demo-warmup-day:changed",
-    "demo-effort-day:changed",
-    "demo-end-day:changed",
-    "group-day:changed",
-    "focus-hr-day:changed"
+    "strength-day:changed"
   ]
 }

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b984d9b",
+    "at": "2026-12-22T06:07:00.601Z",
+    "run": "50986886869",
+    "note": "Knees and elbows only bend the way a body can, on every lift. Look at screens: strength."
+  },
+  {
     "sha": "3317d48",
     "at": "2026-12-22T06:04:41.850Z",
     "run": "50986403852",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T00:12:11.978Z",
     "run": "50932288357",
     "note": "Answer the questions held-out riders had to hunt for. Look at screens: start, stopped (night), summary, summary (night); voice: 16 spoken lines differ in 1 rides (voice-diff.md)."
-  },
-  {
-    "sha": "3253ca7",
-    "at": "2026-12-21T07:14:40.822Z",
-    "run": "50749393334",
-    "note": "Fail the deploy when a view drifts from its sketch; Queue hold-the-band and the ghost game behind Bars fidelity; Draw the sketch in the app's web fonts in the fidelity gate. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, group, focus-hr."
   }
 ]
