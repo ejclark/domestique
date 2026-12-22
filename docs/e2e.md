@@ -50,6 +50,13 @@ against a local server and the live site) and from any session with Chrome.
 Not on deploy: push-to-live stays under ~40 s, and the post-deploy smoke
 (`tools/smoke/check.mjs`) already rides the demo on every ship.
 
+## A real thumb press: `tools/touch/run.mjs`
+Headless Chrome's touches skip Android's own long-press handling, so holding Stop selected its words on the owner's Pixel
+while every check here passed. The thumb-press workflow presses Stop and Pause in Chrome on an Android emulator with
+`adb shell input`, after proving it still catches that bug on the old build (ADR 0043). It needs a booted emulator or phone on
+adb; cloud sessions have neither, so push a branch, open a PR and read the job's log. New ride button: add a line to
+`tools/touch/press.mjs`.
+
 ## Mock mode: `?mock=icu`
 `src/mock.js` answers every intervals.icu call from `test/fixtures/icu/`
 before the network, so any key typed is never sent (even a real saved one).

@@ -1,0 +1,94 @@
+# A real thumb press on Stop and Pause in Chrome on an Android emulator
+# (tools/touch/run.mjs, docs/adr/0043). Headless Chrome skips Android's own
+# long-press handling, which is how a Stop that selected its words passed every
+# check. Each run first presses the build that had that bug, which must fail.
+# Apart from the deploy, so it never slows one: it runs when the buttons
+# change, and nightly for everything else. About 4 minutes.
+name: thumb-press
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 9 * * *' # 3:30 AM Central, after nightly-ux
+  push:
+    branches: [main]
+    paths: &buttons
+      - 'index.html'
+      - 'polish.css'
+      - 'styles.css'
+      - 'src/start-stop.js'
+      - 'tools/touch/**'
+      - '.github/workflows/thumb-press.yml'
+  pull_request:
+    paths: *buttons
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thumb-press-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  API: 36 # Android 16
+  ANDROID_AVD_HOME: /home/runner/avd # avdmanager and the emulator disagree on the default place
+  BUGGY: 8556ccff31d03c28e2a37abc7f93e627390a6572 # the parent of 3317d48: holding Stop selected its words
+
+jobs:
+  press:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Let the emulator use the machine's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # No `yes |`: the runner image ships with the SDK licences settled, and a new one should stop the job, not be accepted here
+      - name: Install the emulator and a phone image
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$SDK/sdkmanager" --install emulator platform-tools "system-images;android-${{ env.API }};google_apis;x86_64" < /dev/null | grep -v '%' || true
+          ls "$ANDROID_HOME/system-images/android-${{ env.API }}/google_apis/x86_64/system.img"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n thumb -k "system-images;android-${{ env.API }};google_apis;x86_64" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the phone
+        id: boot
+        run: |
+          nohup emulator -avd thumb -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          for i in $(seq 1 120); do # up to 4 min, and stop at once if the emulator died
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            kill -0 $! 2>/dev/null && [ "$i" -lt 120 ] || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+            sleep 2
+          done
+          # Just after boot the phone's debug service can restart and refuse a call ("closed"): ask until it is root
+          for i in $(seq 1 20); do
+            adb root > /dev/null 2>&1 || true
+            timeout 20 adb wait-for-device || true
+            [ "$(adb shell whoami 2>/dev/null | tr -d '\r')" = root ] && break
+            [ "$i" -lt 20 ] || { echo "The phone never gave root"; exit 1; }
+            sleep 2
+          done
+          adb shell settings put global window_animation_scale 0
+          adb shell input keyevent 82
+      - name: The build with the bug must fail
+        timeout-minutes: 4
+        run: |
+          git fetch -q --depth=1 origin "$BUGGY" && git worktree add -q "$RUNNER_TEMP/buggy" "$BUGGY"
+          node tools/touch/run.mjs --root "$RUNNER_TEMP/buggy" --expect-fail --out touch-out/buggy | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - name: This build must pass
+        timeout-minutes: 4
+        if: always() && steps.boot.outcome == 'success'
+        run: node tools/touch/run.mjs --out touch-out/this | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -o pipefail {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thumb-press
+          path: touch-out/
+          retention-days: 7

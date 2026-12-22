@@ -32,8 +32,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both coaching modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep, nothing untracked; history tests fit any commit); fail fast [60, 76, 82]
-- A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool [8, 15, 71, 72]
+- Test what CI tests (clean checkout, one commit deep, nothing untracked; any commit's history); fail fast [60, 76, 82]
+- A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool; press phone bugs by phone [8, 15, 71, 72, 106]
 - Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for child processes to exit; it never fails a pass [35]
@@ -64,9 +64,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
-- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against the sketch file [90, 91, 92, 93, 94]
+- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders; pixel comparisons get a control run; screenshots use a fixed virtual clock and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
 - Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
@@ -378,3 +378,9 @@ numbers onto two rows, the lift shrank to a thumbnail, and "medium band" ran ove
 knows words, not places. The camera had shot only the start screen of this page, so a set had never been looked at there.
 Rule: before judging a restyle, photograph every state at the phone's real height, with the longest name and the load that
 has no number; and let the camera walk the whole thing and fail when a screen scrolls.
+
+## 106. Every touch check passed and Stop still didn't stop (Dec 22, Eric)
+Holding Stop selected its words on the Pixel and Android cancelled the press. Headless touches go straight to the page and
+skip Android's long press, so no check could see it, and the first test of the fix read the CSS instead of pressing.
+On an emulator the first real press showed it: a still thumb selected "STOP", a rolling one lost the hold.
+Rule: a bug that lives in the phone, not the page, is tested through the phone's own input, with the old bug as a control.
