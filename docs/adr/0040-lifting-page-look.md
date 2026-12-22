@@ -1,6 +1,6 @@
 # 0040 The lifting page looks like the ride views, and a workout is one screen
 
-- Status: proposed (on a branch; the owner decides from before and after pictures)
+- Status: accepted (the owner saw before and after pictures, then said to put it live)
 - Date: 2026-12-22
 - Structural: the live lifting screen's template, and the deploy camera's list of screens
 
