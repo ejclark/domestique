@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { judge, canAnswer, isDialogue, forCoach, understand, EchoGuard, talkFacts } from '../../src/talk.js';
 import { Listener, SETTLE_MS } from '../../src/talk-listen.js';
-import { coachVoice, TAIL_MS } from '../../src/talk-ui.js';
+import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine } from '../../src/talk-ui.js';
 import { Talk, MAX_OPEN, OPEN_GAP_MS } from '../../src/talk-session.js';
 import { askRequest, KEEP } from '../../src/talk-claude.js';
 import { Director, speechMs } from '../../src/director.js';
@@ -121,8 +121,8 @@ test('the rider gets through with no trigger word: numbers free, the rest to Cla
 });
 
 test('after a run of lines that were not for the coach, only questions and its name get through', () => {
-  assert.equal(forCoach('I want everybody up out of the saddle', { skips: 0 }), true);
-  assert.equal(forCoach('I want everybody up out of the saddle', { skips: 3 }), false);
+  assert.equal(forCoach('I want everybody up on this climb', { skips: 0 }), true);
+  assert.equal(forCoach('I want everybody up on this climb', { skips: 3 }), false);
   assert.equal(forCoach('coach my knee hurts', { skips: 3 }), true);
 });
 
@@ -151,7 +151,7 @@ test('a line for the coach is answered; one that was not is met with silence, on
   const r = rig(); await r.talk.heard('my legs feel heavy today', 0.9);
   assert.equal(r.spoken.at(-1), 'Nice.');
   r.s.reply = { text: 'SKIP', usage: {} }; r.c.wind(60000); const [n, m] = [r.spoken.length, r.shown.length];
-  await r.talk.heard('I want everybody out of the saddle', 0.9);
+  await r.talk.heard('I want everybody up on this climb', 0.9);
   assert.equal(r.spoken.length, n); assert.equal(r.shown.length, m); assert.equal(r.talk.skips, 1);
 });
 
@@ -222,4 +222,47 @@ test('Settings: open mic is off and hidden without a key; the free check says it
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">/);
   assert.match(html, /id="talk-check"/); assert.match(html, /never asks Claude, so it's free/);
+});
+
+// ---- Eric's first listening check: his Pixel, quiet room, no class, no fans (Dec 21) ----
+
+test("the owner's own first check: remarks and scraps stay on the phone, questions get through", () => {
+  const want = {
+    'hello can you hear me': 'answer',
+    "I can't hear anything": 'answer',
+    "if you're talking": 'ignore',
+    "but I can see that you're capturing my text so that that's a good news": 'ignore',
+    "oh is this just so you're able to capture my voice": 'claude',
+    'but then': 'ignore',
+    "this is probably the demo where you'll get this back but I guess I was under the impression that I was going to hear the card code for you know a voice coach back was I mistaken": 'claude',
+  };
+  assert.deepEqual(Object.fromEntries(Object.keys(want).map((t) => [t, judge(t, 0.9).act])), want);
+});
+
+test('being less eager does not lose what a rider tells a coach, or an answer to its question', () => {
+  for (const q of ['my knee is a bit sore', "I'm pretty tired tonight", 'I want to go easy today', 'I had nothing to eat', "I think I'm pushing too much", "I'm not sure about this but could you explain zone two"]) assert.equal(judge(q, 0.9).act, 'claude', q);
+  assert.equal(judge('I had a sandwich', 0.9).act, 'ignore');
+  assert.equal(judge('I had a sandwich', 0.9, { sinceCoachMs: 6000 }).act, 'claude', 'the coach asked a moment ago');
+});
+
+test('"can you hear me" is answered on the phone, free, with or without sensors', async () => {
+  for (const f of [blind, facts]) {
+    const r = rig({ f }); await r.talk.heard('hello can you hear me', 0.9);
+    assert.equal(r.spoken.at(-1), 'I hear you. Ask me anything.'); assert.equal(r.calls.length, 0);
+  }
+  for (const no of ['can you hear me over there everybody', 'hello riders are you ready', "I can't hear my instructor"]) assert.notEqual(understand(no), 'hello', no);
+});
+
+test('"how long can I hold 180 watts" is not answered with the power right now', async () => {
+  assert.equal(understand('how long can I hold 180 watts'), null);
+  for (const f of [blind, facts]) { const r = rig({ f }); await r.talk.heard('how long can I hold 180 watts', 0.9); assert.equal(r.calls.length, 1); }
+});
+
+test('the check says it is silent before and during, and how to hear the coach after', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  assert.match(html, /The check is silent\..*the coach doesn't talk back/);
+  assert.match(CHECK_SCRIPT, /staying silent/);
+  assert.equal(hearLine({ key: true, open: false }), 'To hear the coach, tick Open mic, start a ride (no sensors needed) and ask “can you hear me”.');
+  assert.match(hearLine({ key: false, open: false }), /save your Claude key, tick Open mic, start/);
+  assert.match(hearLine({ key: true, open: true }), /^To hear the coach, start a ride/);
 });

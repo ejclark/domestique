@@ -40,7 +40,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34]
-- Copy promises only what the default ride does (no Lab-only) [19]
+- Copy promises only what the default ride does (no Lab-only); a rehearsal says what it leaves out [19, 97]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
@@ -321,3 +321,6 @@ Bars became the default ride view on Dec 21, but the text render still drew the 
 
 ## 96. A fix said on one hard stroke sent an uneven rider out of the band (Dec 21, P-351)
 Leading the minute's voice line with "Ease under 180 watts" whenever the reading was over cost the replay's noisy rider 6 points of time in band (52% to 46%), which no unit test showed. Judged on the last 6 seconds together it cost nothing, and a brief spike hears only "Power over your band" first. Rule: an instruction in a voice line waits for a held state; replay every persona before and after, not only the tidy one.
+
+## 97. The owner waited to hear a coach that a silent check would never play (Dec 21, open mic)
+The listening check said "what the coach would hear" and "never asks Claude", yet Eric sat through it saying "I can't hear anything": nothing said that it doesn't talk back, or how to hear it for real. His seven lines also showed that a first-person rule let small talk through, which made-up test lines had missed. Rule: a rehearsal of a feature says before, during and after what it leaves out and how to get the real thing; the first real lines a phone hears become test cases.

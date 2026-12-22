@@ -32,10 +32,19 @@ to Claude connection first. The site is static with no build and no server (ADR 
   returns only words, which does that job. An Android app could run both.
 - **No sensors is a real ride**: with no reading, the question goes to Claude with what the rider read out loud.
 - The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
+- **A report the rider sends** (Eric, Dec 21: "we need an event to kind of pick that up", so it can "drive that learning
+  loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
+  timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the
+  screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
 - With no key saved nothing shows and nothing changes. No test calls the real API.
 
 ## Consequences
-- Unproven until a phone test: whether Chrome uses the headset's microphone, beeps on each restart, or hears the class.
+- First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome
+  never dropped out, but 5 of 7 lines would have gone to Claude and he expected to hear a reply. So remarks that aren't about
+  the ride or the body stay on the phone, and the check says it is silent. He rides with fans aimed at him: untested.
+- Still unproven: whether Chrome used the headset's microphone, beeps on a restart, or hears the class or the fans.
   One app at a time gets the microphone, so a phone call or voice call likely blocks it.
 - Another product line that calls Claude should reuse `talk-claude.js`, not add a second key.
+- Later, a report that sends itself needs somewhere to go: a private repo through a second, narrow token on the phone; a
+  small relay we run; or an Android app. Each holds words off the phone, so each needs Eric's yes and a new record.
 - More than one rider means the back end option; write a new record then.

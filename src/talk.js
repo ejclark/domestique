@@ -43,7 +43,7 @@ const BARE = { power: /^(my )?(power|watts?|wattage|power update|power check)$/,
  * The question a line asks, or null when it isn't one the ride answers. Asks only: an instructor saying "add some
  * power" or "take it to zone four" is not a question, so it sets nothing off.
  * @param {string} text
- * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, quiet, unwell
+ * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, hello, quiet, unwell
  */
 export function understand(text) {
   const n = normal(text);
@@ -51,7 +51,8 @@ export function understand(text) {
   if (!t) return null;
   if (/\b(my chest (hurts|is tight|feels tight)|i (have|got|am having|feel) (some )?chest pain|(i|im) (feel |feeling |getting |am )*(dizzy|faint|lightheaded|light headed)|i (think i )?(might|may|am going to|m going to) (faint|pass out)|im going to (faint|pass out)|i cant breathe)\b/.test(n)) return 'unwell';
   if (/^(be )?(quiet|silent)$|^(hush|mute|shush|shut up)$|^stop (talking|listening)$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
-  if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return 'hold';
+  if (/^((hello|hi|hey|ok|okay|coach|domestique) )*((can|do) you (still )?hear me|are you (still )?(there|listening|hearing me)|i (still )?cant hear (you|anything))$/.test(n)) return 'hello';
+  if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return /\d/.test(t) ? null : 'hold'; // "hold 180 watts" isn't about the power right now
   if (/^how (much|long|many)\b.*\b(left|remaining|to go)\b|^how much longer\b|^(when|whens)\b.*\b(over|done|end|finish)\b|^whats the time left\b/.test(t)) return 'left';
   if (/^(whats|what is|what comes|whats coming|what do i do) (up )?next$|^whats the next (interval|step|one|part)$/.test(t)) return 'next';
   if (/^what (should|do) i (do|be doing)$|^(whats|what is) (my|the) (target|goal|band|range)$|^am i (on target|in (the|my) (band|range|zone)|doing it right|too (high|low))$|^what (power|watts|cadence|heart ?rate|zone) should i\b/.test(t)) return 'target';
@@ -67,8 +68,10 @@ export function understand(text) {
 
 /**
  * Could these words be meant for the coach? Decides what may go on to Claude, so a class instructor or a TV
- * doesn't run up calls. Questions, first person, or an answer just after the coach spoke; after a run of lines
- * that weren't for the coach (skips), only questions and the word "coach".
+ * doesn't run up calls. Questions, first person about the ride or the body, or an answer just after the coach spoke;
+ * after a run of lines that weren't for the coach (skips), only opening questions and the word "coach". A first-person
+ * remark about something else is dropped: Eric's own first check (Dec 21) let through "but I can see that you're
+ * capturing my text".
  * @param {string} text @param {{sinceCoachMs?: number, skips?: number}} [o]
  */
 export function forCoach(text, { sinceCoachMs = Infinity, skips = 0 } = {}) {
@@ -78,11 +81,16 @@ export function forCoach(text, { sinceCoachMs = Infinity, skips = 0 } = {}) {
   if (/\b(coach|domestique)\b/.test(n)) return true;
   if (words >= 3 && /^(what|whats|why|how|hows|when|where|should|can|could|do|does|did|is|am|are|will|would|have) /.test(n)) return true;
   if (skips >= TIRED) return false;
-  if (words >= 3 && /\b(i|im|ive|ill|id|my|me)\b/.test(n)) return true;
+  if (words >= 3 && /\b(i|im|ive|ill|id|my|me)\b/.test(n) && (ASKS_INSIDE.test(n) || ABOUT_RIDE.test(n))) return true;
   // one number read off a bike's screen ("180 watts", "heart rate is 152"); a range is an instructor's callout
   if (words <= 7 && (n.match(/\d+/g) ?? []).length === 1 && /\b(watts?|power|output|heart ?rate|bpm|beats|cadence|rpm|resistance|ftp|minutes?|miles?)\b/.test(n)) return true;
   return words >= 2 && sinceCoachMs < 15000;
 }
+
+/** A question later in the line: "I slept badly so should I ease off". */
+const ASKS_INSIDE = /\b(should|can|could|do|does|did|am|was|will|would) (i|we|you|it|this|that)\b/;
+/** The ride, the body and the numbers: what a rider tells a coach about. */
+const ABOUT_RIDE = /\b(legs?|quads?|calves|hamstrings?|glutes?|knees?|hips?|foot|feet|shoulders?|neck|chest|stomach|breath\w*|heart|lungs|tired|exhausted|fresh|strong|weak|heavy|sore|hurts?|hurting|pain|ach(e|es|ing)|cramp\w*|burn(s|ing)?|sweat\w*|thirsty|hungry|slept|sleep|feel\w*|easy|easier|hard|harder|tough|pac(e|ing)|push(ing)?|hold(ing)?|slow\w*|fast\w*|speed|eas(e|ing)|stop(ping)?|rest(ing)?|recover\w*|warm\w*|cool\w*|water|drink\w*|snack|eat\w*|ate|watts?|power|output|cadence|rpm|resistance|zones?|ftp|target|intervals?|effort|climb\w*|hills?|sprint\w*|spin\w*|rid(e|es|ing)|rode|bike|class|workout|training|miles?|minutes?|seconds?|goal|record)\b/;
 
 /** Lines ignored in a row, not meant for the coach, before only questions get through. */
 export const TIRED = 3;
@@ -100,7 +108,7 @@ export function judge(text, confidence, { overCoach = false, echo = false, since
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
   if (overCoach || echo) return { act: 'ignore', why: "ignored: the coach was talking" };
   if (intent) return { act: 'answer', intent, why: 'would answer from your ride, free' };
-  if (forCoach(text, { sinceCoachMs, skips })) return { act: 'claude', why: 'would ask Claude' };
+  if (forCoach(text, { sinceCoachMs, skips })) return { act: 'claude', why: 'would go to Claude, which answers only if it sounds meant for the coach' };
   return { act: 'ignore', why: "ignored: didn't sound meant for the coach" };
 }
 
@@ -216,6 +224,7 @@ const ANSWERS = {
   left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : `${saidTime(f.stepLeftMs)} left in this step, ${saidTime(f.planLeftMs)} in the workout.`),
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [powerLine(f), f.hr ? `Heart rate ${f.hr}.` : '', holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].filter(Boolean).join(' '),
+  hello: () => "I hear you. Ask me anything.",
   quiet: () => 'Okay, quiet. Tap Talk when you want me.',
   unwell: () => 'Stop pedaling and get off the bike. If you have chest pain, call 911 now.',
 };

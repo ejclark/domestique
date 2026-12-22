@@ -515,7 +515,7 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
-  talk?.start();
+  talk?.start({ demo });
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   log.save();
@@ -721,7 +721,7 @@ async function main() {
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();
-  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, onTap: unlockAudio });
+  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, version: () => version, onTap: unlockAudio });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play

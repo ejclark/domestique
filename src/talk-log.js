@@ -1,0 +1,114 @@
+/**
+ * What the coach heard and did, kept so the rider can send it to whoever is fixing the app (ADR 0036). The event
+ * log and diagnostics never hold words; this one does, so it is separate: it lives only in this phone's storage,
+ * nothing here sends it anywhere, and it leaves only by the rider's own tap (talk-report-ui.js). The last few
+ * listening checks and rides are kept, older ones fall off. The Claude key never goes in, and every string is
+ * passed through redact() on the way out as a last guard.
+ *
+ * The report is text that people can read and a script can parse: a head of "name: value" lines, then one
+ * "## " line for each session and one line for each event, as seconds, type and JSON.
+ */
+import { redact } from './shape.js';
+
+export const LOG_KEY = 'ride-coach:talk-log';
+/** Sessions kept on the phone, and lines in each: a class that keeps getting through can't fill the storage. */
+export const KEEP_SESSIONS = 3;
+export const KEEP_LINES = 400;
+
+export class TalkLog {
+  /** @param {{storage: Storage, now?: () => number}} o */
+  constructor({ storage, now = () => Date.now() }) {
+    Object.assign(this, { storage, now });
+    this.next = null; // a session starts with its first line, so rides with no talk leave nothing
+    this.open = null;
+    try {
+      const kept = JSON.parse(storage.getItem(LOG_KEY));
+      this.sessions = Array.isArray(kept) ? kept.filter((s) => Array.isArray(s?.lines)) : [];
+    } catch {
+      this.sessions = [];
+    }
+  }
+
+  /** @param {'check'|'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about */
+  begin(kind, about) {
+    this.open = null;
+    this.next = { kind, at: this.now(), ...about };
+  }
+
+  /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */
+  add(type, detail = {}) {
+    if (this.next) {
+      this.open = { ...this.next, dropped: 0, lines: [] };
+      this.next = null;
+      this.sessions = [...this.sessions, this.open].slice(-KEEP_SESSIONS);
+    }
+    if (!this.open) return;
+    const some = Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''));
+    this.open.lines.push([this.now() - this.open.at, type, some]);
+    if (this.open.lines.length > KEEP_LINES) {
+      this.open.lines.shift();
+      this.open.dropped += 1;
+    }
+    this.save();
+  }
+
+  /** The session is over; lines after this belong to none. A session with no lines leaves nothing. */
+  end(detail) {
+    if (this.open) this.add('end', detail);
+    this.open = this.next = null;
+  }
+
+  clear() {
+    this.sessions = [];
+    this.open = this.next = null;
+    this.storage.removeItem(LOG_KEY);
+  }
+
+  save() {
+    try {
+      this.storage.setItem(LOG_KEY, JSON.stringify(this.sessions));
+    } catch {
+      // storage full: the ride's own log matters more, so this one stays in memory until the page closes
+    }
+  }
+}
+
+/** How many lines of each kind, for the "## " line and the screen. @param {{lines: any[]}} s */
+export function tally(s) {
+  const heard = s.lines.filter(([, type]) => type === 'heard');
+  return {
+    heard: heard.length,
+    ignored: heard.filter(([, , d]) => d.act === 'ignore').length,
+    asked: s.lines.filter(([, type]) => type === 'ask').length,
+    spoken: s.lines.filter(([, type]) => type === 'spoke').length,
+    errors: s.lines.filter(([, type, d]) => (type === 'reply' || type === 'button') && d.error).length,
+  };
+}
+
+/**
+ * The report as text. Pure.
+ * @param {object[]} sessions @param {{build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null}} env
+ *   key: the saved key, only so that it can be taken out if it ever got in
+ */
+export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null }) {
+  const head = [
+    'domestique-talk-report v1',
+    `build: ${build}`,
+    `made: ${new Date(now).toISOString()}`,
+    `phone: ${userAgent}`,
+    `speech recognition: ${speechIn ? 'yes' : 'no'}`,
+    `open mic: ${openMic ? 'on' : 'off'}`,
+    `key saved: ${key ? 'yes' : 'no'}`,
+    'lines: seconds since the session began, type, details',
+  ];
+  const body = sessions.flatMap((s, i) => {
+    const n = tally(s);
+    return [
+      '',
+      `## ${i + 1} ${s.kind} at ${new Date(s.at).toISOString()} build ${s.build} open-mic ${s.openMic ? 'on' : 'off'}: heard ${n.heard}, ignored ${n.ignored}, asked Claude ${n.asked}, spoke ${n.spoken}, errors ${n.errors}${s.dropped ? `, first ${s.dropped} lines dropped` : ''}`,
+      ...s.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
+    ];
+  });
+  const text = redact(head.concat(body).join('\n'));
+  return key ? text.split(key).join('[redacted]') : text;
+}

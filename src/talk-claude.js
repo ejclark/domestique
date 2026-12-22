@@ -95,7 +95,7 @@ const STATUS = { 401: 'key', 403: 'key', 402: 'limit', 429: 'limit', 400: 'reque
 /**
  * One call, never retried: a late answer is no use mid-ride.
  * @param {string} key @param {object} body @param {{fetchImpl?: typeof fetch, timeoutMs?: number}} [o]
- * @returns {Promise<{text?: string, error?: string, usage?: object}>}
+ * @returns {Promise<{text?: string, error?: string, status?: number, usage?: object}>}
  */
 export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
   try {
@@ -108,7 +108,7 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
     if (!res.ok) {
       const why = await res.json().catch(() => null);
       // out of credit arrives as a 400, so its message is read for that one word
-      return { error: /credit balance/i.test(why?.error?.message ?? '') ? 'limit' : STATUS[res.status] ?? 'busy' };
+      return { error: /credit balance/i.test(why?.error?.message ?? '') ? 'limit' : STATUS[res.status] ?? 'busy', status: res.status };
     }
     return readReply(await res.json());
   } catch (err) {

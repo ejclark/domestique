@@ -17,3 +17,9 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-check li { padding: 8px 12px; border: 1px solid var(--muted); border-radius: 12px; color: var(--text); }
 .talk-check li[data-act='ignore'] { color: var(--muted); }
 .talk-check b { display: block; font-size: 17px; }
+#talk-open { width: auto; margin: 0 8px 0 0; }
+/* The report for the chat: what it holds is said above the buttons */
+.talk-report { margin: 12px 0; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; }
+.talk-report[hidden] { display: none; }
+.talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
+.talk-report-text { width: 100%; font: 12px/1.4 monospace; }

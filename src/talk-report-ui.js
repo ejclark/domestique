@@ -1,0 +1,75 @@
+/**
+ * The report's buttons (ADR 0036): copy it, share it with Android's own share sheet, read it first, or delete it.
+ * Shown in Settings under the listening check, and on the ride's summary when there was talk in it. Nothing is
+ * sent by the app: a tap puts it on the clipboard or opens the share sheet, and the rider picks where it goes.
+ */
+import { reportText, tally } from './talk-log.js';
+
+/** What the report holds, said before the buttons. */
+export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. It's kept only on this phone and leaves only when you tap. Your key is never in it.";
+
+const make = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const SURE = 'Tap again to delete';
+const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/**
+ * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog, env: () => object, onChange?: () => void}} o
+ * @returns {() => void} redraw after the log changes
+ */
+export function mountReport(host, { log, env, onChange = () => {} }) {
+  if (!host) return () => {};
+  const text = () => reportText(log.sessions, { ...env(), now: Date.now() });
+  const about = make('p', { className: 'hint' });
+  const said = make('p', { className: 'hint' });
+  said.setAttribute('role', 'status');
+  const copy = make('button', { type: 'button', className: 'talk-copy', textContent: 'Copy report' });
+  const share = make('button', { type: 'button', textContent: 'Share report', hidden: !navigator.share });
+  const wipe = make('button', { type: 'button', textContent: 'Delete it' });
+  const box = make('textarea', { readOnly: true, rows: 8, className: 'talk-report-text' });
+  box.setAttribute('aria-label', 'The report');
+  const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
+  host.replaceChildren(make('p', { className: 'icu-h', textContent: 'Report for the chat' }), about, make('p', { className: 'hint', textContent: HOLDS }), make('div', { className: 'icu-row' }, copy, share, wipe), said, read);
+
+  const byHand = () => {
+    box.value = text();
+    read.open = true;
+    box.focus();
+    box.select();
+  };
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text());
+      said.textContent = 'Copied. Paste it into the chat.';
+    } catch {
+      byHand();
+      said.textContent = "Couldn't copy here. It's selected below, so copy it by hand.";
+    }
+  });
+  share.addEventListener('click', async () => {
+    try {
+      await navigator.share({ title: 'Domestique coach talk', text: text() });
+      said.textContent = 'Handed to the app you picked.';
+    } catch (err) {
+      if (err?.name !== 'AbortError') said.textContent = "Couldn't open the share sheet. Use Copy report instead.";
+    }
+  });
+  wipe.addEventListener('click', () => {
+    if (wipe.textContent !== SURE) return void (wipe.textContent = SURE); // it sits beside Copy, and there is no undo
+    log.clear();
+    onChange();
+  });
+  read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
+
+  return () => {
+    host.hidden = !log.sessions.length;
+    said.textContent = '';
+    wipe.textContent = 'Delete it';
+    read.open = false;
+    const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
+    about.textContent = `${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
+  };
+}

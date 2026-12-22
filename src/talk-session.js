@@ -4,7 +4,7 @@
  * for the coach, and near max heart rate there is no chat, only easing off.
  */
 import { understand, answer, hotLine, judge, canAnswer, EchoGuard } from './talk.js';
-import { askRequest, costUsd, WHY, KEEP } from './talk-claude.js';
+import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
 /** An answer that can't be spoken within this is about a moment that has passed; it stays on screen only. */
 export const ANSWER_WAIT_MS = 8000;
@@ -16,15 +16,18 @@ export const MAX_OPEN = 120;
 export const OPEN_GAP_MS = 8000;
 export const AT_CEILING = `That was ${MAX_CALLS} questions to Claude this ride, so I'll stick to your numbers now.`;
 
+const round = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
+
 export class Talk {
   /**
    * @param {{director: object, facts: () => object|null, getKey: () => string|null, ask: (key: string, req: object) => Promise<object>,
    *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean,
-   *   note?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
-   *   busy: is the phone's voice really still playing?
+   *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
+   *   busy: is the phone's voice really still playing? note: the ride's event log, never the words. trace: the
+   *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, show = () => {}, busy = () => false, note = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
-    Object.assign(this, { director, facts, getKey, ask, show, busy, note, now, setTimer, clearTimer });
+  constructor({ director, facts, getKey, ask, show = () => {}, busy = () => false, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+    Object.assign(this, { director, facts, getKey, ask, show, busy, note, trace, now, setTimer, clearTimer });
     this.live = false;
     this.echo = new EchoGuard({ now });
     this.spend = { calls: 0, open: 0, usd: 0 };
@@ -43,16 +46,17 @@ export class Talk {
   }
 
   stop() {
+    this.unsaid('the ride ended');
     this.live = false;
     this.ride = null;
-    this.clearTimer(this.waiting);
   }
 
-  /** The rider said this, on purpose. @param {string} text */
-  async said(text) {
+  /** The rider said this, on purpose. @param {string} text @param {'button'|'tap'|'mic'} [by] mic: heard() has it in the report */
+  async said(text, by = 'button') {
     const facts = this.live && text?.trim() ? this.facts() : null;
     if (!facts) return;
     const intent = understand(text);
+    if (by !== 'mic') this.trace('heard', { by, text, intent });
     if (intent && (canAnswer(intent, facts) || !this.getKey())) {
       this.note('talk-asked', { intent }); // the kind of question, never the words
       return this.say(() => answer(intent, this.facts()), { urgent: intent === 'unwell' });
@@ -74,18 +78,26 @@ export class Talk {
     const facts = this.live ? this.facts() : null;
     if (!facts) return undefined;
     const j = judge(text, confidence, { overCoach, echo: this.echo.isEcho(text), sinceCoachMs: this.echo.since(), skips: this.skips });
-    if (j.act === 'ignore') return j;
+    const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why });
+    if (j.act === 'ignore') {
+      kept('ignore', j.why);
+      return j;
+    }
     if (j.act === 'answer' && (canAnswer(j.intent, facts) || !this.getKey())) {
-      this.said(text);
+      kept('answer', 'answered from the ride');
+      this.said(text, 'mic');
       return j;
     }
     const key = this.getKey();
     if (this.asking) {
       this.more = text; // still talking: this belongs with what was just said
+      kept('merge', 'came while Claude was thinking');
       return j;
     }
-    const ready = key && !facts.hot && this.spend.open < MAX_OPEN && this.spend.calls < MAX_CALLS && this.now() - this.openAt >= OPEN_GAP_MS; // openAt: the last line that wasn't for the coach
-    if (!ready) return { act: 'ignore' };
+    const held = !key ? 'no key' : facts.hot ? 'near max heart rate' : this.spend.open >= MAX_OPEN || this.spend.calls >= MAX_CALLS ? 'the ceiling on calls' // openAt: the last line that wasn't for the coach
+      : this.now() - this.openAt < OPEN_GAP_MS ? "too soon after a line that wasn't for the coach" : null;
+    kept(held ? 'ignore' : 'claude', held ? `ignored: ${held}` : 'asked Claude');
+    if (held) return { act: 'ignore' };
     this.spend.open += 1;
     await this.claude(key, text, facts, true);
     return j;
@@ -98,7 +110,10 @@ export class Talk {
     this.asking = true;
     this.spend.calls += 1;
     if (!open) this.show('Thinking…', 'thinking');
+    this.trace('ask', { text: said, open, ride: factsLine(facts) });
+    const from = this.now();
     const r = await this.ask(key, askRequest({ said, facts, history: this.history, open })).catch(() => ({ error: 'offline' }));
+    if (ride && this.ride === ride) this.trace('reply', { ms: this.now() - from, text: r.text, error: r.error, status: r.status, tokensIn: r.usage?.input_tokens, tokensOut: r.usage?.output_tokens });
     if (!ride || this.ride !== ride) return;
     this.asking = false;
     this.spend.usd += costUsd(r.usage);
@@ -125,15 +140,28 @@ export class Talk {
    * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error'}} [o] urgent: cut in now
    */
   say(line, { urgent = false, state = 'answer' } = {}) {
-    this.clearTimer(this.waiting); // the newest question wins
+    this.unsaid('a newer answer'); // the newest question wins
     const since = this.now();
     const attempt = () => {
       if (!this.live) return;
       const text = line();
       this.show(text, state);
-      if (urgent ? this.director.say(text, 'step') : !this.busy() && this.director.answer(text)) return this.echo.said(text);
+      this.pending = text;
+      if (urgent ? this.director.say(text, 'step') : !this.busy() && this.director.answer(text)) {
+        this.pending = null;
+        this.trace('spoke', { text, waitedMs: this.now() - since });
+        return this.echo.said(text);
+      }
       if (this.now() - since < ANSWER_WAIT_MS) this.waiting = this.setTimer(attempt, 400);
+      else this.unsaid('the coach was speaking for too long');
     };
     attempt();
+  }
+
+  /** Drop the answer still waiting for its turn, if any. @param {string} why for the report */
+  unsaid(why) {
+    this.clearTimer(this.waiting);
+    if (this.pending) this.trace('unspoken', { text: this.pending, why });
+    this.pending = null;
   }
 }

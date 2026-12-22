@@ -327,10 +327,21 @@ export const SCENARIOS = [
       // the listening check: hears, judges, never calls
       const before = await p.evaluate('claudeCalls.length');
       await p.evaluate(`document.getElementById('talk-check').click()`);
-      const judged = await p.waitFor(`/would ask Claude/.test(${text('talk-check-list')}) && ${text('talk-check-list')}`, 'the listening check to judge a line');
+      const judged = await p.waitFor(`/would go to Claude/.test(${text('talk-check-list')}) && ${text('talk-check-list')}`, 'the listening check to judge a line');
       check((await p.evaluate('claudeCalls.length')) === before, 'the listening check called Claude');
       await p.evaluate(`document.getElementById('talk-check').click()`);
       check(/^Done\. Heard/.test(await p.evaluate(text('talk-check-state'))), 'the check did not end with a count');
+      // the report: what was heard, on this phone, out by tap only and never with the key
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#talk-report .talk-copy').click(); })()`);
+      const report = await p.waitFor('window.copied', 'the report to be copied');
+      check(/^domestique-talk-report v1/.test(report) && /## 1 demo /.test(report) && /## 2 check /.test(report), `the report lacks the ride or the check: ${report.slice(0, 300)}`);
+      check(/did I go out too hard/.test(report) && /spoke \{"text":"Nice and steady/.test(report), 'the report lacks the question or the answer');
+      check(!/sk-ant|not-real/.test(report), 'the report holds the key');
+      check(/holds your words/.test(await p.evaluate(text('talk-report'))), 'the page does not say the report holds words');
+      await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
+      check(!(await p.evaluate(`document.getElementById('talk-report').hidden`)), 'one stray tap deleted the report');
+      await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
+      check((await p.evaluate(`document.getElementById('talk-report').hidden`)) && !(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the report is still there after Delete it');
       await p.evaluate(`document.getElementById('talk-forget').click()`);
       check(!(await p.evaluate(visible('talk-bar'))), 'Talk still shows after the key is removed');
       check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
@@ -351,7 +362,14 @@ export const SCENARIOS = [
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
       const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
       check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
-      return { heard: said.split('Heard: ')[1] };
+      // the ride over: its summary offers the report, with no reading made up in it either
+      await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
+      await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');
+      await p.waitFor(visible('sum-talk'), 'the report on the ride summary');
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#sum-talk .talk-copy').click(); })()`);
+      const report = await p.waitFor('window.copied', 'the report to be copied');
+      check(/## 1 ride .*open-mic on/.test(report) && /power: no reading/.test(report) && /"micStarts":\d/.test(report), `the report lacks the ride: ${report.slice(0, 400)}`);
+      return { heard: said.split('Heard: ')[1], report: report.split('\n').length };
     },
   },
 ];

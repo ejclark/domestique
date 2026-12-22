@@ -11,6 +11,8 @@
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
 import { judge, EchoGuard } from './talk.js';
+import { TalkLog } from './talk-log.js';
+import { mountReport } from './talk-report-ui.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -22,6 +24,20 @@ export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
 export const TAIL_MS = 900;
 export const CHECK_MS = 60000;
+/** What to do in that minute, so one check answers all four: a free question, one for Claude, breathing, the class. */
+export const CHECK_SCRIPT = 'Listening for a minute, and staying silent: the coach never talks back here. Say “how\'s my power”, then “should I ease off”. Breathe hard for ten seconds, then let the class talk.';
+
+/** After a silent check: how to hear the coach for real. @param {{key: boolean, open: boolean}} o */
+export const hearLine = ({ key, open }) => `To hear the coach, ${key ? '' : 'save your Claude key, '}${open ? '' : 'tick Open mic, '}start a ride (no sensors needed) and ask “can you hear me”.`;
+
+/** Pass a state on only when it changes: each restart says "listening" again. @param {(s: string) => void} on */
+const changes = (on) => {
+  let last = null;
+  return (s) => {
+    if (s !== last) on(s);
+    last = s;
+  };
+};
 
 /**
  * Was the coach speaking just now? The phone's own "speaking" flag, or the director's estimate, plus a tail.
@@ -99,10 +115,10 @@ const $ = (id) => document.getElementById(id);
 export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, onTap?: () => void}} o
- *   onTap: unlock sound, from inside the tap
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, version?: () => string, onTap?: () => void}} o
+ *   version: the build, for the report; onTap: unlock sound, from inside the tap
  */
-export function setupTalk({ storage, director, facts, note, onTap = () => {} }) {
+export function setupTalk({ storage, director, facts, note, version = () => 'dev', onTap = () => {} }) {
   const bar = $('talk-bar');
   const btn = $('talk-go');
   const out = $('talk-said');
@@ -118,12 +134,15 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
     out.hidden = !text;
     if (state !== 'thinking') hide = setTimeout(() => { out.hidden = true; }, SHOW_MS);
   };
-  const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, busy: () => speaking() });
+  const log = new TalkLog({ storage });
+  const trace = (type, detail) => log.add(type, detail);
+  const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking() });
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const speaking = () => Boolean(globalThis.speechSynthesis?.speaking);
   const coachTalking = coachVoice({ director, speaking });
   const isOpen = () => storage.getItem(OPEN_KEY) === 'on' && Boolean(loadClaude(storage));
+  const micState = changes((state) => trace('mic', { state }));
   let hushed = false; // "quiet" closes the open mic until Talk is tapped
   const mic = new Listener({
     Recognition, coachTalking,
@@ -135,13 +154,18 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
       label(false);
     },
     onState: (s) => {
+      micState(s);
       if (s === 'listening') return label(false);
       if (s === 'off') return;
       note('talk-mic', { state: s });
       if (s !== 'offline') show(MIC[s], 'error');
     },
   });
-  const openMic = () => { if (talk.live && isOpen() && !hushed) mic.start(); };
+  const openMic = () => {
+    if (!talk.live || !isOpen() || hushed) return;
+    trace('mic', { state: 'opening' });
+    mic.start();
+  };
 
   const label = (listening) => {
     btn.textContent = listening ? 'Listening…' : mic.on ? 'Just talk' : 'Talk';
@@ -159,6 +183,7 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
     ear = null;
     label(false);
     if (!talk.live) return;
+    if (r.error) trace('button', { error: r.error });
     note('talk-heard', { ok: Boolean(r.text), error: r.error ?? null }); // never the words
     openMic();
     if (r.error) return show(deafLine(r.error), 'error');
@@ -167,7 +192,7 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
   for (const b of bar.querySelectorAll('[data-ask]')) {
     b.addEventListener('click', () => {
       onTap();
-      talk.said(b.dataset.ask);
+      talk.said(b.dataset.ask, 'tap');
     });
   }
 
@@ -201,14 +226,25 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
     render('Key removed from this phone. Talk is off.');
   });
   $('talk-open')?.addEventListener('change', (e) => (e.target.checked ? storage.setItem(OPEN_KEY, 'on') : storage.removeItem(OPEN_KEY)));
-  const check = setupCheck({ Recognition, coachTalking, onTap });
+  const about = () => ({ build: version(), openMic: isOpen() });
+  const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage) });
+  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
+  let talked = false; // the summary offers the report only after a ride with talk in it
+  const redraw = () => {
+    drawSettings();
+    drawSummary();
+    if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
+  };
+  const check = setupCheck({ Recognition, coachTalking, onTap, log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
   render();
+  redraw();
 
   return {
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
-    start() {
+    start({ demo = false } = {}) {
       check.stop();
+      log.begin(demo ? 'demo' : 'ride', about());
       talk.start();
       hushed = false;
       openMic();
@@ -218,9 +254,13 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
     stop() {
       ear?.stop();
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
+      const { starts } = mic;
       mic.stop();
       mic.starts = 0;
       talk.stop();
+      talked = Boolean(log.open);
+      log.end({ micStarts: starts, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
+      redraw();
       show('', 'answer');
       if (talk.spend.calls) render(`Last ride: ${talk.spend.calls} question${talk.spend.calls === 1 ? '' : 's'} to Claude, ${costSaid(talk.spend.usd)}.`);
     },
@@ -229,10 +269,10 @@ export function setupTalk({ storage, director, facts, note, onTap = () => {} }) 
 
 /**
  * The listening check: a minute of open mic with every line shown and what the coach would do with it. No ride, no
- * key and no call to Claude needed; nothing heard is kept.
- * @param {{Recognition: Function|null, coachTalking: () => boolean, onTap: () => void}} o
+ * key and no call to Claude needed. What was heard goes in the report (talk-log.js), kept on this phone.
+ * @param {{Recognition: Function|null, coachTalking: () => boolean, onTap: () => void, log: TalkLog, about: () => object, onDone: () => void, toHear: () => string}} o
  */
-function setupCheck({ Recognition, coachTalking, onTap }) {
+function setupCheck({ Recognition, coachTalking, onTap, log, about, onDone, toHear }) {
   const el = { btn: $('talk-check'), state: $('talk-check-state'), list: $('talk-check-list') };
   if (Object.values(el).some((e) => !e)) return { stop() {} };
   const echo = new EchoGuard();
@@ -249,18 +289,24 @@ function setupCheck({ Recognition, coachTalking, onTap }) {
     const starts = ears.starts;
     ears.stop();
     ears = null;
+    log.end({ micStarts: starts });
+    onDone();
     el.btn.textContent = 'Listening check';
-    say(`Done. Heard ${n.heard} line${n.heard === 1 ? '' : 's'}, would have replied to ${n.passed}. Chrome started listening ${starts} time${starts === 1 ? '' : 's'}.`);
+    say(`Done. Heard ${n.heard} line${n.heard === 1 ? '' : 's'}, would have passed ${n.passed} to the coach. Chrome started listening ${starts} time${starts === 1 ? '' : 's'}. ${toHear()}`);
   };
   el.btn.addEventListener('click', () => {
     if (ears) return stop();
     onTap();
     n = { heard: 0, passed: 0 };
     el.list.replaceChildren();
+    log.begin('check', about());
+    log.add('mic', { state: 'opening' });
+    const micState = changes((state) => log.add('mic', { state }));
     ears = new Listener({
       Recognition, coachTalking,
       onHeard: (text, confidence, overCoach) => {
         const j = judge(text, confidence, { overCoach, echo: echo.isEcho(text) });
+        log.add('heard', { by: 'mic', text, confidence: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, overCoach, act: j.act, intent: j.intent, why: j.why });
         n.heard += 1;
         n.passed += j.act === 'ignore' ? 0 : 1;
         const li = document.createElement('li');
@@ -273,7 +319,8 @@ function setupCheck({ Recognition, coachTalking, onTap }) {
         while (el.list.children.length > 12) el.list.lastChild.remove();
       },
       onState: (s) => {
-        if (s === 'listening') say('Listening for a minute. Ask something, breathe hard, let the class talk.');
+        micState(s);
+        if (s === 'listening') say(CHECK_SCRIPT);
         else if (s !== 'off') say(MIC[s]);
       },
     });
