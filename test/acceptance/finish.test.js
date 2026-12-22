@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RideLog } from '../../src/ride-log.js';
-import { History, memoryBackend, shouldKeep } from '../../src/history.js';
+import { History, idbBackend, memoryBackend, shouldKeep } from '../../src/history.js';
 import { fileLeftovers, countRide } from '../../src/ride-keep.js';
 import { finishModel, finishHtml, noteHtml } from '../../src/finish.js';
 import { loadBests, loadSteady } from '../../src/summary.js';
@@ -90,6 +90,26 @@ test('2. A ride thrown away is gone once the next one starts, and never reaches 
   next.save();
   assert.equal(s.length, 1, 'nothing of it is left');
   assert.deepEqual(await fileLeftovers({ storage: s, history: h, rider }), []);
+});
+
+test('2. A ride discarded in the app from before ADR 0046 stays discarded: the first open after the update files nothing', async () => {
+  const s = store();
+  const old = logOf(600);
+  delete old.open;
+  old.events.push({ t: T0 + 700000, type: 'ride-resumed' }, { t: T0 + 700000, type: 'ride-stop', text: 'discarded after reload' });
+  put(s, old);
+  const h = new History(memoryBackend());
+  assert.deepEqual(await fileLeftovers({ storage: s, history: h, rider }), []);
+  assert.deepEqual(await h.list(), []);
+  assert.equal(RideLog.waiting(s), null);
+});
+
+test('1. A save the phone gives up on as it commits is an error, not a silence', async () => {
+  const tx = { objectStore: () => ({ put: () => ({}) }), error: new Error('QuotaExceededError') };
+  const db = { transaction: () => { setTimeout(() => tx.onabort?.()); return tx; } };
+  const idb = { open: () => { const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
+  const late = new Promise((ok) => setTimeout(ok, 200, 'silence'));
+  assert.match(String(await Promise.race([idbBackend(idb).put({ id: 1 }).catch((e) => e), late])), /Quota/);
 });
 
 test('2. A best counts when the ride is kept, not when it is stopped', () => {

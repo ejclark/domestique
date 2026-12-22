@@ -17,6 +17,9 @@ const parse = (raw) => {
 /** Any second with a reading: without one there is no ride to keep. */
 const hasRide = (data) => Boolean(data?.startedAt && data.samples?.some((s) => s.watts > 0 || s.hr > 0));
 
+/** Thrown away with Discard in the app from before ADR 0046, which marked it only by this stop. */
+const oldDiscard = (data) => data.open === undefined && data.events?.some((e) => e.type === 'ride-stop' && e.text === 'discarded after reload');
+
 export class RideLog {
   static KEY = KEY;
 
@@ -104,7 +107,7 @@ export class RideLog {
   static leftovers(storage) {
     const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
     const waits = RideLog.waiting(storage) !== null;
-    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped);
+    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
   }
 
   /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */
@@ -117,7 +120,7 @@ export class RideLog {
   /** Move a last ride that is neither filed nor thrown away out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
   static setAside(storage) {
     const data = RideLog.loadSaved(storage);
-    if (!hasRide(data) || data.filed || data.dropped) return true;
+    if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
     try {
       storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
       return true;

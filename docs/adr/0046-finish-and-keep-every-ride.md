@@ -1,6 +1,6 @@
 # 0046 One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing
 
-- Status: proposed (built on a branch; goes live on Eric's yes)
+- Status: accepted (Eric, Dec 22: "Put it live")
 - Date: 2026-12-22
 - Structural: when a ride moves from the live log to Past rides, and the log's own standing (`open`, `dropped`, `filed`)
 
@@ -45,5 +45,6 @@ it. And then like write it over with a new ride".
 - A ride is on this phone only, in one place, until Done. That is where it was before; what changed is that nothing writes
   over it.
 - After the page closed, Resume and Done know the ride but not the workout it followed: it goes on as a free ride. Next.
+- Undo lasts until the next start or until the page closes; after a reload the deleted ride is out of reach.
 - Records his earliest pilots set stay: a saved record doesn't say which ride set it. A real ride beats them soon.
 - Later, when he wants comparisons: match Past rides to his Garmin rides by time and show the pair as one.

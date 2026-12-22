@@ -39,7 +39,7 @@ export function idbBackend(idb = globalThis.indexedDB) {
       const tx = db.transaction(STORE, mode);
       const req = fn(tx.objectStore(STORE));
       tx.oncomplete = () => ok(req?.result ?? null);
-      tx.onerror = () => fail(tx.error);
+      tx.onerror = tx.onabort = () => fail(tx.error); // a full store can abort at the commit, with no error event
     });
   };
   return {
