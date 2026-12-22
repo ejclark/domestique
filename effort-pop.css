@@ -18,5 +18,5 @@ body[data-riding="true"] .ride { position: relative; }
 body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"], [data-view="lab"]) .effort-tap { top: 58px; }
 body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it changes */
 body[data-lens="data"] .effort-tap { top: -6px; }
-/* Overview's road draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
+/* Overview draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
 body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }

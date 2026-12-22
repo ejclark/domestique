@@ -209,16 +209,17 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
  * the unit stays in the drawing's spoken label, in the line under the number and in the folded row.
  * @param {object} m its cluster @param {{cls?: string, y?: number}} [o] a size of its own, and the baseline that goes with it
  */
-export function gaugeNumber(m, { cls = '', y = CY - 21 } = {}) {
-  const ico = ICONS[ICON_OF[m.kind]].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
-  return `<g class="cl-ico" transform="translate(${CX - 9} ${CY - 92}) scale(0.75)">${ico}</g>`
+export function gaugeNumber(m, { cls = '', y = CY - 16 } = {}) {
+  const name = ICON_OF[m.kind];
+  const ico = ICONS[name].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
+  return `<g class="cl-ico" data-icon="${name}" transform="translate(${CX - 15.6} ${CY - 98}) scale(1.3)">${ico}</g>`
     // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
     + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
 }
 
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
 function heart(m, under) {
-  return `${gaugeNumber(m)}<text class="cl-avg" x="${CX}" y="178" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
+  return `${gaugeNumber(m)}<text class="cl-avg" x="${CX}" y="183" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
 }
 
 /** An open gauge's two free corners: your zone on the left, the act on the right. */
@@ -261,11 +262,15 @@ export function coreSvg(cells) {
   return `<svg class="cl cl-core" viewBox="0 0 ${W} 76" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}${c.missing ? `, ${c.missing}` : ''}`).join('; '))}">${p.join('')}</svg>`;
 }
 
-/** A thin straight strip of n zones with your place in it lit and marked, and a cyan tab over the stretch asked for. */
-export function zoneStrip(x, y, w, n, m, sh = 8) {
+/**
+ * A thin straight strip of n zones with your place in it lit and marked, and a cyan tab over the stretch asked for.
+ * named: each zone's name inside it, so all seven can be counted; the lit one leaves its place to the marker (the caller
+ * says that zone in words).
+ */
+export function zoneStrip(x, y, w, n, m, sh = 8, named = false) {
   const sw = w / n;
   const parts = [];
-  for (let i = 0; i < n; i++) parts.push(`<rect class="ov-zs" data-on="${i === m.zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="${sh}" rx="2"/>`);
+  for (let i = 0; i < n; i++) parts.push(`<rect class="ov-zs" data-on="${i === m.zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="${sh}" rx="2"${named ? ' data-named="true"' : ''}/>${named ? `<text class="ov-zl" x="${f1(x + (i + 0.5) * sw)}" y="${f1(y + sh / 2 + 4.5)}" text-anchor="middle">${i === m.zone ? '' : `Z${i + 1}`}</text>` : ''}`);
   if (m.tab) parts.push(`<line class="cl-tab ov-tab" x1="${f1(x + m.tab[0] * sw + 2)}" y1="${y - 7}" x2="${f1(x + Math.max(m.tab[0] + 0.15, m.tab[1]) * sw - 2)}" y2="${y - 7}"/>`);
   parts.push(`<rect class="ov-zm" x="${f1(m.zone >= 0 ? x + m.zone * sw + 1 + (sw - 6) * (m.zoneFrac ?? 0) : x)}" y="${y - 5}" width="4" height="${sh + 10}" rx="2" style="opacity:${m.zone >= 0 ? 1 : 0}"/>`);
   return parts.join('');
@@ -297,28 +302,35 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
 }
 
 /**
- * Heart rate across the whole foot: the number, its zone in words beside it, and the strip under both, as wide as the
- * screen. A speed worth a look (speed-moment.js) stands in the free corner over the words, and only then.
- * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones @param {{y: number, h: number}} box
- * @param {ReturnType<import('./speed-moment.js').SpeedMoment['add']>} [fast]
+ * One number across the whole width, the same shape for power and heart rate: the number, its act or zone in words beside
+ * it, and under both one strip of all its zones, as wide as the screen. The cadence stands beside the watts, smaller. A
+ * speed worth a look (speed-moment.js) stands in the free corner over the words, and only then.
+ * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones
+ * @param {{y: number, h: number, size?: number}} box size: the most the number may grow to
+ * @param {{pair?: object|null, fast?: ReturnType<import('./speed-moment.js').SpeedMoment['add']>, nudge?: boolean, held?: boolean}} [o]
+ *   pair: the cadence's cell; nudge: the \u00b1 that says a tap here changes the target; held: paused, so nothing is asked
  */
-export function wideCell(c, m, n, { y, h }, fast = null) {
-  const size = Math.min(68, Math.floor((h - 74) / 0.74)); // under the watts in size: it is read after them
-  const top = y + (h - (26 + size * 0.73 + 38)) / 2;
+export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast = null, nudge = false, held = false } = {}) {
+  const size = Math.min(most, Math.floor((h - 74) / 0.74));
+  const top = y + (h - (26 + size * 0.73 + 42)) / 2;
   const base = top + 26 + size * 0.73;
-  const act = m.ask ? cap(m.ask.words) : m.zone < 0 ? c.missing ?? '' : m.nearMax ? `${m.toMax} to max` : esc(m.zoneName);
+  const act = held ? '' : m.ask ? cap(m.ask.words) : m.zone < 0 ? c.missing ?? '' : m.nearMax ? `${m.toMax} to max` : esc(m.zoneName);
+  const nx = c.key === 'hr' ? 120 : 106;
+  const px = 18 + size * 1.98; // three digits wide, and a breath
   const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
+    nudge ? `<rect class="ov-pm" x="${nx}" y="${f1(top - 2)}" width="30" height="21" rx="7"/><text class="ov-pmt" x="${nx + 15}" y="${f1(top + 14)}" text-anchor="middle">\u00b1</text>` : '',
     `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
+    pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
     `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act}</text>`,
     `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${m.zone < 0 ? '' : `Z${m.zone + 1}`}</text>`,
-    zoneStrip(20, base + 20, W - 40, n, m, 16)];
-  if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 4)}" width="172" height="32" rx="16"/><text x="${W - 106}" y="${f1(top + 18)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
+    zoneStrip(20, f1(base + 20) * 1, W - 40, n, m, 18, true)];
+  if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 9)}" width="172" height="30" rx="15"/><text x="${W - 106}" y="${f1(top + 11.5)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
   return p.join('');
 }
 
 /**
  * Overview with no step to show (a free ride): power and cadence side by side, because the two together tell the gear
- * (Eric, Dec 22), heart rate under them. On a workout the road joins in (overview-road.js).
+ * (Eric, Dec 22), heart rate under them. On a workout the steps join in (overview-steps.js).
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
  * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null}} o a cell left out drops out, and the rest closes up
@@ -331,7 +343,7 @@ export function overviewSvg({ power, hr, cells, h = 520, fast = null }) {
   const p = [
     numberCell(pick('power'), { x: 0, y: 0, w: split, h: upper }, power, POWER_ZONES.length),
     rpm ? numberCell(rpm, { x: split, y: 0, w: W - split, h: upper }) : '',
-    wideCell(pick('hr'), hr, HR_ZONES.length, { y: upper, h: h - upper }, fast),
+    wideCell(pick('hr'), hr, HR_ZONES.length, { y: upper, h: h - upper }, { fast }),
     `<line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
   ];
   return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;

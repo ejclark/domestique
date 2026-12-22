@@ -1,14 +1,14 @@
 /**
  * Overview, Power, Heart rate, Dial and Riders: one-screen ride views built from the clusters (clusters.js,
  * cluster-draw.js), live in the app beside Bars (Eric, Dec 22: "a good foundation to build from ... I would like
- * to see these views kind of integrated"). Overview: power with its cadence, the step as a road, heart rate, and speed when it is worth a look. Power: the
+ * to see these views kind of integrated"). Overview: power with its cadence over its zones, the steps stacked, heart rate, and speed when it is worth a look. Power: the
  * power cluster open, heart rate folded to its raw numbers with cadence and speed. Heart rate: the reverse.
  * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).
  * Riders: everyone on the group ride, one row each (riders-draw.js).
  *
  * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next. Dial and Overview, with
- * room for it, have their own: Dial a clock on top and a card for the next step at the foot, Overview the road (road.js),
- * where this step and the next stand on the scale of the coached number.
+ * room for it, have their own: Dial a clock on top and a card for the next step at the foot, Overview the
+ * stack (step-stack.js): this step with its time left, and the next ones under it.
  *
  * Fed by the app's live readings once a second of ride time; a pause holds the averages, zones and bests (clusters.js
  * add), and a new ride starts a new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
@@ -17,8 +17,8 @@
  */
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
 import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
-import { overviewRoadSvg, ROAD_MIN } from './overview-road.js';
-import { roadModel } from './road.js';
+import { overviewStepsSvg, STEPS_MIN } from './overview-steps.js';
+import { stackModel } from './step-stack.js';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
 import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
@@ -111,7 +111,7 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
-  const fullAt = { dial: DIAL_FULL, overview: ROAD_MIN }[view];
+  const fullAt = { dial: DIAL_FULL, overview: STEPS_MIN }[view];
   const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
   put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
@@ -131,10 +131,10 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
     const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
-    const road = roomy ? roadModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, value: lead.value, band }) : null;
+    const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band }) : null;
     // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
     const mine = cells.filter((c) => c.key !== 'mph' && (c.key !== 'rpm' || r.turned) && (c.key !== 'power' || mode === 'power' || r.powered));
-    put(a, road ? overviewRoadSvg({ road, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast }));
+    put(a, steps ? overviewStepsSvg({ steps, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));

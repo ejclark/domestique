@@ -51,9 +51,9 @@ export const CHARTERS = {
     pilot: true, // Eric, Dec 22: Overview, Power and Heart rate "a good foundation to build from"
     question: 'What do I do now, for how long, and what comes next?',
     moment: 'mid-ride, glancing, plan or free ride',
-    act: 'keep the marker inside the block, and see where it has to go next',
-    shows: ['watts and cadence side by side, big, with the act in words: push, ease or on target, and by how much', 'time left in the step and which interval it is', 'the road: this step and the next as blocks at their own targets, your live number a marker on the same scale, your zone lit beside it (on a short screen one small row instead)', 'heart rate with its zone strip; a speed only when it nears your best'],
-    leaves: ['time in zones', 'best efforts', 'the plan beyond the next step', 'an everyday speed'],
+    act: 'keep the marker under the lit stretch, and see what the next steps ask',
+    shows: ['watts and cadence side by side, big, with the act in words: push, ease or on target, and by how much', 'one strip of all your zones, your spot marked and the stretch asked for lit', 'the steps, stacked: this one with its time left, big, and which interval it is; under it the next ones with their length and target, then what is left of the ride (on a short screen one small row instead)', 'heart rate in the same shape; a speed only when it nears your best'],
+    leaves: ['time in zones', 'best efforts', 'an everyday speed'],
   },
   pwr: {
     pill: 'Power',

@@ -41,7 +41,7 @@ export const rideBarScenario = {
     const over = (ids) => p.evaluate(`${JSON.stringify(ids)}.flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
     /** The \u00b1 in sight opens the step's target and its two buttons right above Pause; they work, and tuck away. */
     const effort = async () => {
-      const mark = await p.evaluate(`(() => { const r = (document.querySelector('#cluster-view .rw-pm') ?? document.getElementById('effort-tap')).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      const mark = await p.evaluate(`(() => { const r = (document.querySelector('#cluster-view .ov-pm') ?? document.getElementById('effort-tap')).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
       const tap = async ({ x, y }) => { if (mobile) { await touch('touchStart', [{ x, y }]); await touch('touchEnd', []); } else await p.evaluate(`document.elementFromPoint(${x}, ${y}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`); await wait(260); };
       const open = () => p.evaluate(`document.body.dataset.effort`);
       if ((await open()) === 'open') await tap(mark); // it shows itself as a ride starts

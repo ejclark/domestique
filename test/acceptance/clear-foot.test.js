@@ -73,7 +73,7 @@ test('Q: How would I know it is there? A ± stands in sight on every view, with 
   const css = read('effort-pop.css');
   assert.match(css, /\.effort-tap \{[^}]*width: 48px; height: 48px;/);
   assert.match(css, /\.effort-tap::before \{ content: '\\00b1'/);
-  assert.match(read('src/overview-road.js'), /class="rw-pm"/, 'Overview draws it beside the number it changes');
+  assert.match(read('src/cluster-draw.js'), /class="ov-pm"/, 'Overview draws it beside the number it changes');
   assert.match(read('src/app.js'), /effortPop\.open\(\); \/\/ seen once as the ride starts/);
 });
 

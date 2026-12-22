@@ -1,4 +1,4 @@
-# 0055 The ride screen: one button, a road, a row of hardware
+# 0055 The ride screen: one button, a stack of steps, a row of hardware
 
 - Status: proposed (built and pictured; the owner has not said yes to it live)
 - Date: 2026-12-22
@@ -19,9 +19,14 @@ said a forgotten Resume should cost nothing.
   ride starts, because a control nobody can see is found less often.
 - **Top row:** `gear.js`, one icon per piece of hardware. Off is crossed out, dropped is amber with a mark. One list and
   one drawing, for a hardware page to reuse. That page is not built.
-- **Road** (`road.js`), on Overview only for now: time along, the coached number's scale up. The step is a block at its own
-  target range, the next step a block behind it at its own, and the live number a marker between them. It replaces the
-  clock with its bar and the "next" card there. No past values: a graph over time is for after the ride.
+- **Steps, stacked** (`step-stack.js`), on Overview: the step you are in as a card with its time left as the biggest
+  figure on it and a fill that reaches the end as it runs out; the next steps under it, a row each with length and target;
+  what is left of the ride in one line. Four rows fit on a Pixel 6, three with the coach's strip.
+- **Zones flat:** one thin strip of every zone, his spot marked, the stretch asked for lit. Power and heart rate are the same
+  drawing (`wideCell`).
+- **Gauge icons** are red (heart) and yellow (bolt), theme tokens of their own, used nowhere else: what a number is, never how
+  it is going. The hardware icons stay grey until one needs him.
+- **Overview opens first**, Bars one swipe on. A phone still on Bars from before is moved once (`firstView`, views.js).
 - **Overview's numbers:** watts and cadence side by side, heart rate at the foot. Speed is left out until it nears the
   best the rider has held on a wheel sensor (`speed-moment.js`). A number no sensor gives takes no room.
 - **Pause ends by itself** (`auto-resume.js`): ten seconds of pedaling at 40 W or more, or by cadence with no power, never by
@@ -29,12 +34,13 @@ said a forgotten Resume should cost nothing.
   pedaling began are then counted everywhere. A paused interval keeps its time left.
 
 ## Options not taken
-- A plain strip for the steps with the live number only on a gauge: two places to look at for one question. The marker read
-  well at phone size, so no second version was drawn.
+- A road: this step and the next as blocks on the coached number's own scale, the live number a marker between them. Built
+  and shown first. Eric: the space above and below the blocks can't be used, the zones on it were six of seven, and only
+  one step ahead fits. Simulated riders found "how long is left" harder on it than on Bars (6.5 of 7 against 7.0).
 - The effort's buttons always in sight: 84 px on every view for something used a few times a ride.
 - Ending a pause at the first turn of the pedals: a foot knocked on them does that at every light.
 
 ## Consequences
-- Bars, Loop, Dial and the rest keep their own step drawings; any of them can take the road later.
+- Bars, Loop, Dial and the rest keep their own step drawings; any of them can take the stack later.
 - The thresholds (10 s, 30 s, 40 W, 5 s, 93% of best) are design choices, untested on a real ride.
 - Speed can't be asked for by voice yet; it is on the Power, Heart rate and Data views.

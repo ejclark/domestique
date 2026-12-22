@@ -194,8 +194,24 @@ test('Q: What is the big number, and does it stand in the middle? Digits alone o
     const [, x, inside] = /<text class="cl-big[^"]*" x="([\d.]+)"[^>]*text-anchor="middle">(.*?)<\/text>/.exec(svg);
     assert.match(inside, /^\d+$/, 'nothing beside the digits to push them');
     assert.equal(Math.abs(Number(x) - 206) <= 1, true);
-    spots.add(/<g class="cl-ico" transform="([^"]+)"/.exec(svg)[1]);
+    spots.add(/<g class="cl-ico" data-icon="\w+" transform="([^"]+)"/.exec(svg)[1]);
+    assert.match(svg, unit === 'W' ? /data-icon="bolt"/ : /data-icon="heart"/);
     assert.match(svg, new RegExp(`aria-label="[^"]*\\d ${unit}`), 'the unit is still said');
   }
   assert.equal(spots.size, 1, 'the icon keeps one spot on every gauge, whatever the number');
+});
+
+// Eric, Dec 22: the icon "feels a little small" and "some color on the icon ... would help"; red for the heart, yellow for power.
+test('Q: Does a colored icon ever look like a state? It keeps clear of the lime, the amber and the plan, for color-blind riders too', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { deltaE, simulate } = await import('../../tools/audit/vision.mjs');
+  const theme = readFileSync('theme.css', 'utf8');
+  const night = theme.slice(0, theme.indexOf(':root[data-theme="day"]'));
+  const v = (k) => new RegExp(`--${k}: (#[0-9a-f]{6})`).exec(night)[1];
+  for (const icon of ['icon-heart', 'icon-bolt']) for (const state of ['mark-lime', 'warn', 'mark-cyan']) {
+    assert.ok(deltaE(v(icon), v(state)) >= 25, `${icon} beside ${state}`);
+    for (const eye of ['protan', 'deutan', 'tritan']) assert.ok(deltaE(simulate(v(icon), eye), simulate(v(state), eye)) >= 15, `${icon} beside ${state}, ${eye}`);
+  }
+  const css = readFileSync('cluster.css', 'utf8');
+  assert.equal(css.split('--icon-heart').length - 1 + css.split('--icon-bolt').length - 1, 2, 'on the gauges\' icons and nowhere else');
 });

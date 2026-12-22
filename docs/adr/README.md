@@ -85,4 +85,4 @@ What gets easier, what gets harder, what to watch.
 | [0052](0052-an-open-workout-survives-a-closed-page.md) | A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval | accepted |
 | [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
 | [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
-| [0055](0055-ride-screen-one-button-and-a-road.md) | The ride screen: one button that splits, the step as a road, hardware icons, a pause that ends by itself | proposed |
+| [0055](0055-ride-screen-one-button-and-a-stack.md) | The ride screen: Overview first, one button that splits, the steps stacked, hardware icons, a pause that ends by itself | proposed |
