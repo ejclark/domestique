@@ -182,6 +182,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const hush = new Hush();
   const [hushBtn, backBtn, backSaid, backMic] = ['talk-hush', 'talk-back', 'talk-back-said', 'talk-back-mic'].map($);
   let changed = { at: -Infinity, by: '' }; // the last hush or return
+  let saying = ''; // the line the voice started last
   /** One short pulse of an icon, so the eye knows something landed (talk.css; none when the phone asks for less motion). */
   const pulse = (...els) => {
     for (const e of els.filter(Boolean)) {
@@ -251,7 +252,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   });
   /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
   const openAnswers = () => {
-    if (!asking && coachTalking()) return setHush(true, 'tap'); // the words are the button while it says them
+    if (!asking && saying === out.textContent && coachTalking()) return setHush(true, 'tap'); // the words are the button while it says them
     if (!asking) return show('', 'thinking'); // a plain line, said: a tap puts it away
     const at = Date.now();
     canned.replaceChildren(...asking.answers.map((a) => {
@@ -468,6 +469,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
     voice(type, e) {
       if (type === 'speech-start') {
+        saying = e?.text ?? '';
         if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
         if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
