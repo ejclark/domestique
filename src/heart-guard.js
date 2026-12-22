@@ -162,12 +162,16 @@ export function easeTarget({ ftp = null, watts = null } = {}) {
  * every surface passes the coach's, so they all let go on the same second.
  * `free`: a ride with no plan step, so a 'spike' is the rider's own surge (freeEffort), said as a hard
  * effort, not an interval.
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null, free?: boolean}} s
+ * `asked`: the top of the heart-rate band the rider set for a ride with no plan step. They asked to be there, so with
+ * no threshold set it stands in for one, as a step's own band does: the coach said "ease to 150" at 167 while its band
+ * read 165 to 176, every 30 s for as long as the rider held it (rehearsal, Dec 22).
+ * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null, free?: boolean, asked?: number|null}} s
  * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>, free?: boolean}|null}
  */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false }) {
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false, asked = null }) {
   // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
-  const top = effort === 'steady' && step?.kind === 'work' && anchors?.hr > 0 && !(anchors.lthr > 0) ? bandOf(step, 'hr', anchors.hr)[1] : null;
+  const open = effort === 'steady' && anchors?.hr > 0 && !(anchors.lthr > 0);
+  const top = !open ? null : step?.kind === 'work' ? bandOf(step, 'hr', anchors.hr)[1] : step ? null : Math.min(asked ?? 0, anchors.hr / 1.02); // never past max itself
   const entry = nearMaxBpm(anchors, top);
   // once on, it holds until heart rate is clearly down (NEAR_MAX_RELEASE_BPM), not one beat under the line
   const limit = entry && was ? entry - NEAR_MAX_RELEASE_BPM : entry;

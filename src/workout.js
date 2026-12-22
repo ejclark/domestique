@@ -35,6 +35,7 @@ import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
 import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
+import { knownPlace, putBack } from './ride-place.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
@@ -287,6 +288,26 @@ export class Workout {
     document.body.dataset.wtype = was.wtype;
     document.body.dataset.plan = this.plan ? 'on' : 'off';
     return true;
+  }
+
+  /**
+   * Resume after the page closed: the workout goes on in the step, and with the intervals, it stood in. Nothing is
+   * said here; the caller says where the ride stands. A free ride, or a place this app no longer knows, starts free.
+   * @param {import('./coach.js').Coach} coach @param {number} now
+   * @param {ReturnType<typeof import('./ride-place.js').placeOf>} place @param {object[]} samples the ride so far
+   * @returns {boolean} true with a workout running again
+   */
+  pickUp(coach, now, place, samples) {
+    const { say } = this;
+    const known = knownPlace(place);
+    this.say = () => false;
+    try {
+      this.start(coach, now, false, known ? place.plan : 'steady');
+      if (known) putBack(this, now, place, samples);
+    } finally {
+      this.say = say;
+    }
+    return known;
   }
 
   restoreBand(now) {
