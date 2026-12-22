@@ -60,6 +60,6 @@ test('Q4 enough to ride: the coached sensor reads and another needed one does no
   assert.equal(enoughToRide({ hr: 'off', power: 'off' }, 'hr'), false);
   const pf = readFileSync(new URL('../../src/preflight.js', import.meta.url), 'utf8');
   assert.match(pf, /dataset\.enough\s*=/, 'the page marks it on the preflight');
-  // since ADR 0054 there is nothing to reorder: Start holds the foot of the screen in every state (start-pages.css)
+  // since ADR 0055 there is nothing to reorder: Start holds the foot of the screen in every state (start-pages.css)
   assert.match(readFileSync(new URL('../../start-pages.css', import.meta.url), 'utf8'), /main\.ride \{ position: sticky; bottom: 0;/);
 });

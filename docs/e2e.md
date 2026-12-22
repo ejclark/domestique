@@ -40,7 +40,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | icu refused (mock) | a turned-down key says so in words |
 | talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
-| coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| coach asks first (mock) | a quiet rider with no sensors is asked one free question (trainer or road, ADR 0054), its answers come up in the same strip by themselves, and a tapped one is heeded with no call; "feedback" is written down, costs one small call, waits on the phone for a look and lands in the report |
+| newcomer sends feedback (mock) | an invite link says what joining means and leaves the address bar; a typed line goes to a stand-in for the relay exactly as shown, and comes back; Talk with the coach leads to the key box and its steps |
 | laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
@@ -118,6 +119,6 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
 kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
 minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
 pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
-at a moment, and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
 `getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
 microphone restarts and a sensor's range are still the phone's to show.

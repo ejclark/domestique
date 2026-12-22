@@ -83,6 +83,6 @@ test('a microphone that stops for a moment is fine; one that never answers, or k
 test('Preflight says whether the voice is ready, and what is missing, never nothing', () => {
   const o = { key: true, on: true, canHear: true };
   assert.equal(voiceRow(o)[0], 'Tap to check');
-  assert.deepEqual(voiceRow({ ...o, key: false }).slice(0, 1), ['Needs a key']); assert.match(voiceRow({ ...o, key: false })[1], /Tap to add your Claude key/);
+  assert.deepEqual(voiceRow({ ...o, key: false }).slice(0, 1), ['Optional, add a key']); assert.match(voiceRow({ ...o, key: false })[1], /Tap to add your Claude key/);
   assert.equal(voiceRow({ ...o, on: false })[0], 'Mic off'); assert.equal(voiceRow({ ...o, canHear: false, key: false })[0], "Can't listen");
 });

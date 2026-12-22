@@ -12,7 +12,7 @@
  * stepper, preflight, five cards, a glossary and a guess paragraph; riders
  * asked for one clear first question. ADR 0012 records the choice.
  *
- * Since ADR 0054 both kinds of return read the same, top to bottom:
+ * Since ADR 0055 both kinds of return read the same, top to bottom:
  * preflight, workout, go. Practice rides live on the Demo page
  * (start-pages.js), where body[data-sim] says the sensors are played for you.
  *
@@ -99,7 +99,7 @@ const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all
  * @returns {string}
  */
 export function cardFeel(plan) {
-  if (!plan.steps.length) return 'any effort';
+  if (!plan.steps.length) return 'one steady effort';
   const top = Math.max(...plan.steps.map((s) => {
     const [lo, hi] = s.target ?? TARGETS[s.kind].power;
     return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES); // whole percent, as the zones are stated
@@ -119,7 +119,7 @@ const Z5 = 4;
  * (P-345: two cards said only "very hard" while load ranked a third higher):
  * the top zone with its feel word, and from Z5 up the minutes spent there.
  * Length and load are on the card's other line (cardLen). "top Z5, very hard
- * · 15 min at Z5+"; Steady keeps "any effort".
+ * · 15 min at Z5+"; Steady keeps "one steady effort".
  * @param {{steps: {kind: string, sec: number, target?: number[]}[]}} plan
  * @returns {string}
  */
@@ -192,18 +192,18 @@ export function demoLine({ plan }) {
  * targets are "relevant to my workout", a paragraph above the cards read as "another notification"). A tap opens
  * what the second half names: the power curve and FTP, the rider's numbers, or the band a steady ride holds.
  * @param {{plan: {steps: object[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},
- *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: boolean}} o
- *   eased: FTP is the lower one used while coming back from a break (comeback.js)
+ *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number}} o
+ *   eased: the FTP before it was eased for a comeback (comeback.js), or 0
  * @returns {{main: string, from: string, page: 'curve'|'prefs', at: string}}
  */
-export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = false }) {
+export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0 }) {
   const unit = unitOf(mode);
   const power = mode === 'power';
-  if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'The effort you set. Tap to change it', page: 'prefs', at: 'band-low' };
+  if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' };
   const work = plan.steps.filter((s) => s.kind === 'work');
   const [lo, hi] = bandOf(work[0], mode, power ? ftp : maxHr);
   const main = !power && hrPlanNote(plan) ? `Go by feel, up to ${hi} ${unit}` : `${work.length > 1 ? 'Efforts at' : 'Hold'} ${lo}\u2013${hi} ${unit}`;
-  if (power) return { main, from: eased ? `Eased to FTP ${ftp} W, welcome back` : own.power ? `From your FTP, ${ftp} W` : `From a guess: FTP ${ftp} W`, page: 'curve', at: 'rests' };
+  if (power) return { main, from: eased ? `Eased after your break: FTP ${ftp} W, was ${eased}` : own.power ? `From your FTP, ${ftp} W` : `From a guess: FTP ${ftp} W`, page: 'curve', at: 'rests' };
   const from = lthr ? `From your threshold heart rate, ${lthr}` : own.hr ? `From your max heart rate, ${maxHr}` : `From a guess: max heart rate ${maxHr}`;
   return { main, from, page: 'prefs', at: lthr ? 'lthr' : 'max-hr' };
 }
@@ -237,6 +237,7 @@ export function wordsKey() {
 function picked() {
   const num = (id) => Number($(id)?.value);
   const ftp = num('ftp');
+  const cb = loadComeback(localStorage);
   return {
     plan: PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady,
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
@@ -245,7 +246,7 @@ function picked() {
     lthr: num('lthr') || null,
     own: ownNumbers(localStorage),
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
-    eased: isEased(loadComeback(localStorage), ftp),
+    eased: isEased(cb, ftp) ? cb.from : 0,
   };
 }
 
@@ -285,6 +286,11 @@ function setupStart() {
   $('setup-bike')?.addEventListener('click', () => {
     setUp();
     $('preflight')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  });
+  // Someone here for the coach needs a key before a sensor: the setup, open at the voice line (voice-check.js), which leads to the key box
+  $('talk-first')?.addEventListener('click', () => {
+    setUp();
+    $('voice-check')?.click();
   });
   // The picked card says so (F-33): workout.js marks data-on, this mirrors it for screen readers
   const cards = $('wk-cards');

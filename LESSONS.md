@@ -39,19 +39,19 @@ and the page audit (`npm run audit`) are our fast loop.
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
 ### Screens and copy
-- Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
+- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
+- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
 ### Voice
-- Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk [101, 103]
-- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
+- Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
+- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 115]
+- A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
+- Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, all voices [5, 16, 73, 109, 113, 117]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -61,13 +61,13 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
-- Judge a drawn view from its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
+- Judge a drawn view by its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
-- Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
+- Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only screens shot; one browser context per state [37, 56, 65, 81, 87, 115]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only screens shot; one browser context per state [37, 56, 65, 81, 87, 118]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
@@ -436,7 +436,21 @@ none came at its end, and one failed look waited three minutes. The page also as
 Rule: test a watcher through the events that wake it (open, return, end of ride, failed look), and ask a thing about itself
 at the thing, not at the place that describes the newest one.
 
-## 115. One rider's data showed on another rider's screen shot (Dec 22, start screen)
+## 115. "They heard it" was counted when the line began (Dec 22, riders' feedback)
+A read-back that a warning cut off after one second counted as heard, so a line the rider never got to refuse would have gone
+to a public list. Our own tests let every line play out. Two independent readers each found it, by cutting it short.
+Rule: consent runs from the end of a line heard whole. Test every wait for a yes with the line cut, the words barely heard and the yes too late.
+
+## 116. The first tap was lost while the page waited for its own version number (Dec 22, first screen)
+The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
+on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
+Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+## 117. Every made-up ride passed, and in the page another voice cut the question off (Dec 22, mid-ride questions)
+Nineteen simulated rides said the coach's questions gave way to every cue. The first run in the real page had "I haven't heard
+anything yet" cut in two seconds after a question, and in another check the answers to tap never came up, because Chrome's "the
+line has ended" can be lost. The simulated ride held only the voice it was built around, and an event that always came.
+Rule: before trusting a simulated session, list everything on the page that can speak, and drop each event it waits for once.
+
+## 118. One rider's data showed on another rider's screen shot (Dec 22, start screen)
 The camera opened five rider states in one browser. Storage carried over, so the strap-only rider showed the owner's workout
 and an easing offer, and the "before" pictures were wrong. Rule: one fresh browser context for each state in a picture run.
-

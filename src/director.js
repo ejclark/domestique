@@ -72,6 +72,7 @@ export class Director {
     if (!busy && now - this.lastAt < rule.quiet) return false;
     if (now - (this.recent.get(text) ?? -Infinity) < 30000) return false;
     this.recent.set(text, now);
+    if (busy) this.line.cut = true;
     if (this.recent.size > 40) this.recent.delete(this.recent.keys().next().value);
     this.until = now + speechMs(text);
     this.playing = rule.p;
@@ -109,6 +110,7 @@ export class Director {
     const now = this.now();
     if (this.playing === 3) this.held ??= { ...this.line, at: now };
     this.until = now;
+    if (this.line) this.line.cut = true; // never heard to its end
     this.out.hush();
     return this.line?.text ?? null;
   }

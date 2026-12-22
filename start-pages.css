@@ -1,5 +1,5 @@
 /*
- * The start screen's shape (ADR 0054): one path, preflight then workout then go, and the pages behind the menu
+ * The start screen's shape (ADR 0055): one path, preflight then workout then go, and the pages behind the menu
  * (src/start-pages.js). Both blocks of the path are the same panel: a head with its name and its one action or answer,
  * then rows. Colours are theme tokens only.
  */
@@ -59,7 +59,7 @@ body:not([data-riding="true"]) main.ride .controls #start { background-color: va
 body:not([data-riding="true"]) main.ride .controls #start:not([data-ready="false"]) { background: var(--ok); }
 
 /* ---------- The menu and its pages ---------- */
-.menu-go { display: grid; place-items: center; width: 48px; height: 48px; margin: -4px -8px -4px 0; border-radius: 14px; }
+.menu-go { display: grid; justify-items: center; align-content: end; box-sizing: border-box; width: 52px; height: 52px; margin: -6px -8px -6px 0; padding-bottom: 5px; gap: 12px; border-radius: 14px; font: 600 13px/1 var(--font-text); color: var(--text); text-decoration: none; }
 .menu-go i, .menu-go i::before, .menu-go i::after { display: block; width: 24px; height: 3px; border-radius: 2px; background: var(--text); content: ''; }
 .menu-go i { position: relative; }
 .menu-go i::before { position: absolute; top: -8px; }

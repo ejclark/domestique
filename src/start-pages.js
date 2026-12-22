@@ -1,10 +1,10 @@
 /**
- * The start screen's pages (ADR 0054). The start screen itself is one short path: preflight, workout, go. Everything
+ * The start screen's pages (ADR 0055). The start screen itself is one short path: preflight, workout, go. Everything
  * else is a page behind the menu, one at a time, each with its own address (#past), so the phone's Back closes it.
  *
  * Eric, Dec 22: the folds at the foot were "tacked on at the end", "adding to a very long scroll"; Demo and Build & test
  * had "a lot of overlap". So a pretend ride lives in Demo only, and Build & test holds only the tools for building the app.
- * Hidden menus are used less than links that show (Nielsen Norman Group, 2016; ADR 0054), so nothing a ride needs may live here:
+ * Hidden menus are used less than links that show (Nielsen Norman Group, 2016; ADR 0055), so nothing a ride needs may live here:
  * a guessed number shows in the preflight, and the power curve opens from the target line it explains.
  *
  * A section says which pages it is on with data-in="past"; start-pages.css hides whatever isn't data-shown.
@@ -18,6 +18,7 @@ export const PAGES = {
   curve: { title: 'Your power', question: 'What do my targets rest on, and am I getting stronger?', line: 'Your best power for each length, and what targets rest on' },
   prefs: { title: 'Settings', question: 'Where do I change my numbers, the coach or a connection?', line: 'Your numbers, the coach, intervals.icu' },
   demo: { title: 'Demo', question: 'What is a ride like, with no bike or sensors?', line: 'Watch a ride, no bike or sensors needed' },
+  feedback: { title: 'Send feedback', question: 'How do I say what is wrong or missing?', line: 'What was wrong, missing or annoying' },
   why: { title: 'Why Domestique', question: 'What is this, and can I trust it?', line: 'What it is and what it rests on' },
   build: { title: 'Build & test', question: 'What can I try or check while building the app?', line: 'For building the app: samples, Lab, logs' },
   ride: { title: 'Your ride', question: 'How did that ride go?' },

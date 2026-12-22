@@ -59,7 +59,7 @@ test('Q4 "What will it ask of me, resting on which number?" One line under the w
   const own = { power: true, hr: true };
   const pw = targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 250, maxHr: 185, own });
   assert.deepEqual(pw, { main: 'Efforts at 265\u2013300 W', from: 'From your FTP, 250 W', page: 'curve', at: 'rests' });
-  assert.equal(targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 186, maxHr: 185, own, eased: true }).from, 'Eased to FTP 186 W, welcome back');
+  assert.equal(targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 186, maxHr: 185, own, eased: 200 }).from, 'Eased after your break: FTP 186 W, was 200');
   assert.equal(targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: false, hr: false } }).from, 'From a guess: FTP 200 W');
   const one = targetLine({ plan: PLANS.endurance, mode: 'power', ftp: 200, maxHr: 190, own });
   assert.equal(one.main, 'Hold 120\u2013144 W', 'one block is held, not repeated');
@@ -141,7 +141,7 @@ test('Q11 "Are 200 W and 190 mine?" (F-25) The preflight says so while they are 
 });
 
 test('Q12 "Which workout did I pick, and how hard is each?" (F-33) The picked card is marked; every card has a load and a difficulty word', () => {
-  assert.equal(cardFeel(PLANS.steady), 'any effort');
+  assert.equal(cardFeel(PLANS.steady), 'one steady effort');
   assert.equal(cardFeel(PLANS.tempo), 'moderate'); // Z3 work: Coggan's effort 3-4 of 10
   assert.equal(cardFeel(PLANS.threshold), 'hard'); // Z4: 4-5 of 10
   assert.equal(cardFeel(PLANS.vo2), 'very hard'); // Z5: 6-7 of 10

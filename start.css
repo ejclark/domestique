@@ -1,10 +1,10 @@
 /*
  * The start screen (src/start-steps.js sets body[data-entry]; ADR 0012):
  *   choose  first visit: the brand, then one question with two answers
- *           (Show me a ride, Set up my bike) and the Simulate row
+ *           (Show me a ride, Set up my bike), Talk with the coach (its key first)
  *   setup   after "Set up my bike": preflight, workout, go
  *   ride    a returning rider (a sensor was paired here): the same path
- * Everything else is a page behind the menu (start-pages.css, ADR 0054).
+ * Everything else is a page behind the menu (start-pages.css, ADR 0055).
  * No data-entry yet (the module hasn't run): neither shows, so a returning
  * rider never sees the first-visit question flash past.
  *
@@ -14,7 +14,7 @@
 /* ---------- Which parts show ---------- */
 body:not([data-riding="true"]):not([data-entry]) :is(#fork, .preflight, .workouts, .controls) { display: none; }
 body:not([data-riding="true"])[data-entry="choose"]:not([data-page]) :is(.preflight, .workouts, .controls) { display: none; }
-body:not([data-entry="choose"]) :is(.fork-q, #setup-bike), body[data-page] :is(.fork-q, #setup-bike) { display: none; }
+body:not([data-entry="choose"]) :is(.fork-q, #setup-bike, #talk-first), body[data-page] :is(.fork-q, #setup-bike, #talk-first) { display: none; }
 
 /* The start screen's body is a column as tall as the phone, so Start sits by the thumb (riding has its own layout) */
 body:not([data-riding="true"]) { display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box; }

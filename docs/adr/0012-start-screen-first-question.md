@@ -1,6 +1,6 @@
 # 0012 The start screen asks one question first, then shows the setup on one screen
 
-- Status: accepted (the first question stands; the setup screen's order is 0054's)
+- Status: accepted (the first question stands; the setup screen's order is 0055's)
 - Date: 2026-12-19
 
 ## Context

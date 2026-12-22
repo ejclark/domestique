@@ -1,5 +1,5 @@
 /**
- * The start screen is one path, preflight, workout, go, and everything else is a page behind the menu (ADR 0054;
+ * The start screen is one path, preflight, workout, go, and everything else is a page behind the menu (ADR 0055;
  * Eric, Dec 22: "refining focus down to the things at hand that need action or selection").
  */
 import test from 'node:test';

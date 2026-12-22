@@ -5,7 +5,7 @@
  * zones run off 200 W while intervals.icu estimated 154 W after his last ride
  * with power on Sep 11, so next week's targets would likely be too hard).
  *
- * Since Dec 22 (ADR 0054) it eases by itself, once per break, and says so on
+ * Since Dec 22 (ADR 0055) it eases by itself, once per break, and says so on
  * the workout's target line; one tap on the power page takes it back, and a
  * number the rider set after the break is never touched (easeNow).
  * Source 'detraining' (sources.js): within 4 weeks without training, trained

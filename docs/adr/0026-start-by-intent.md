@@ -1,6 +1,6 @@
 # 0026 The start screen opens by intent: Ride, Demo, Build & test
 
-- Status: superseded by 0054
+- Status: superseded by 0055
 - Date: 2026-12-20
 - Amends: 0012 (the first visit's question is unchanged)
 

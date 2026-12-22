@@ -101,7 +101,7 @@ test('zone strip: the coached bar says whose zones it counts and which one is li
 });
 
 // F-48 (reopened) "Only my strap is on. What will this ride coach me by?" Key: heart rate (the band sits on the
-// workout's target line, ADR 0054), on a
+// workout's target line, ADR 0055), on a
 // line of its own by the sensors, not inside the Start button.
 test('F-48: strap only, a line by the sensors says the ride coaches by heart rate and what the strap gives', () => {
   for (const profile of ['new', 'owner']) {

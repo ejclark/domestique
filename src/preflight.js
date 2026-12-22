@@ -50,7 +50,7 @@ const WORDS = {
     quiet: ['No heartbeat', 'Paired, but not reading. Wet the pads and snug the strap'],
   },
   power: {
-    off: ['Not connected', 'Spin the cranks to wake the pedals, then tap'],
+    off: ['Not connected', 'Pedals, crank or trainer: spin it awake, then tap'],
     looking: ['Looking…', 'Spin the cranks and they connect by themselves'],
     waiting: ['Listening…', 'Spin the cranks to wake the pedals'],
     quiet: ['Asleep', 'Paired, but quiet. Spin the cranks'],

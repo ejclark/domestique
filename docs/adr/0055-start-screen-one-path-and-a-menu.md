@@ -1,4 +1,4 @@
-# 0054 The start screen is one path; everything else is a page behind a menu
+# 0055 The start screen is one path; everything else is a page behind a menu
 
 - Status: proposed
 - Date: 2026-12-22

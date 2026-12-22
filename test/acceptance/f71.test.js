@@ -31,7 +31,7 @@ test('P-347 Q2 Steady says the band it holds, short, and a tap changes it', asyn
   const { targetLine } = await import('../../src/start-steps.js');
   const { PLANS } = await import('../../src/plan.js');
   const o = { plan: PLANS.steady, ftp: 200, maxHr: 190, own: { power: false, hr: false } };
-  assert.deepEqual(targetLine({ ...o, mode: 'hr', band: { low: 145, high: 160 } }), { main: 'Hold 145\u2013160 bpm', from: 'The effort you set. Tap to change it', page: 'prefs', at: 'band-low' });
+  assert.deepEqual(targetLine({ ...o, mode: 'hr', band: { low: 145, high: 160 } }), { main: 'Hold 145\u2013160 bpm', from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' });
   assert.equal(targetLine({ ...o, mode: 'power', band: { low: 140, high: 170 } }).main, 'Hold 140\u2013170 W');
 });
 

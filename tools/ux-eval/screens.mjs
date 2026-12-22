@@ -361,7 +361,7 @@ const block = (html, open, tag) => {
   return i < 0 ? '' : html.slice(i, html.indexOf(`</${tag}>`, i) + tag.length + 3);
 };
 /**
- * The start screen before a ride (ADR 0054), as start.css and start-pages.css show it: a first visit sees one question
+ * The start screen before a ride (ADR 0055), as start.css and start-pages.css show it: a first visit sees one question
  * with two answers; after "Set up my bike", and for a returning rider alike, one path: preflight, workout, Start, with
  * the menu button in the head. A tap opens the menu, the workout list, or what a target rests on.
  * @param {{hr?: string, power?: string, speed?: string, profile?: string, plan?: string, entry?: string}} o
@@ -398,7 +398,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const parts = [
     `Preflight   ${ready.idle ? `[button: ${ready.summary}]` : ready.summary}`,
     preflight.coachNote(states, { mode: 'hr', low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1], planned: plan !== 'steady' }),
-    '[button: Coach\u2019s voice — Needs a key]', ...rows, guess && `${guess} [button: ${/ are /.test(guess) ? 'Set them' : 'Set it'}]`,
+    '[button: Coach\u2019s voice — Optional, add a key]', ...rows, guess && `${guess} [button: ${/ are /.test(guess) ? 'Set them' : 'Set it'}]`,
     'Workout   [button: Change]', `${pl.name} · ${steps.cardLen(pl.steps)} · ${steps.cardMeasure(pl)}`,
     `[button: ${target.main} — ${target.from}]`, `[button: ${ready.start}]`,
   ].filter(Boolean);
