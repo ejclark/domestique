@@ -167,6 +167,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   };
   let wanted = false; // this ride's microphone, on or off
   let practice = false;
+  let heardOut = { started: 0, errors: 0 }; // lines the phone's voice really started this ride, and its errors
   let beat = null; // hears the coach's lines end, and every 8th time asks whether the coach should speak first
   let state = 'off'; // what the recogniser last said
   const micState = changes((s) => trace('mic', { state: s }));
@@ -287,9 +288,17 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   return {
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
+    /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
+    voice(type, e) {
+      if (type === 'speech-start') heardOut.started += 1;
+      if (type !== 'error') return;
+      heardOut.errors += 1;
+      trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
+    },
     start({ demo = false } = {}) {
       check.stop();
       log.begin(demo ? 'demo' : 'ride', about());
+      heardOut = { started: 0, errors: 0 };
       talk.start();
       hushed = false;
       practice = demo;
@@ -316,7 +325,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
       mic.starts = 0;
       talk.stop();
       talked = Boolean(log.open);
-      log.end({ micStarts: starts, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
+      log.end({ micStarts: starts, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
       redraw();
       show('', 'answer');
       if (talk.spend.calls) render(`Last ride: ${talk.spend.calls} question${talk.spend.calls === 1 ? '' : 's'} to Claude, ${costSaid(talk.spend.usd)}.`);

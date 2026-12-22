@@ -45,6 +45,10 @@ to Claude connection first. The site is static with no build and no server (ADR 
   screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
 - With no key saved nothing shows and nothing changes. No test calls the real API.
 
+- **A voice that fails is tried again**: twice, the last time with another English voice on the phone, then a warning chime
+  and buzz, so a silent coach is never taken for a quiet one. Diagnostics and the report keep the kind of error. A page
+  left open says when a newer version is live; it never reloads by itself.
+
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome
   never dropped out, but 5 of 7 lines would have gone to Claude and he expected to hear a reply. So remarks that aren't about

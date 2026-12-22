@@ -39,6 +39,8 @@ import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow } from './zone-panel.js';
 import { renderPower } from './power-view.js';
 import { setupTalk } from './talk-ui.js';
+import { keepVoiceError } from './voice-errors.js';
+import { setupUpdateNote } from './update-note.js';
 import { talkFacts } from './talk.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
@@ -69,7 +71,18 @@ const KPH_TO_MPH = 0.621371;
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
 const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : holdWakeLock(() => riding, note, wakeOpts)) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
-const speaker = createSpeaker({ report: (type, detail) => note(type, detail), onHealth: (h) => health.set('voice', h) });
+const speaker = createSpeaker({
+  report: (type, detail) => {
+    note(type, detail);
+    talk?.voice?.(type);
+  },
+  onHealth: (h) => health.set('voice', h),
+  onError: (e) => {
+    keepVoiceError(localStorage, e, { hidden: document.hidden, mic: Boolean(talk?.listening?.()), now: Date.now() });
+    talk?.voice?.('error', e);
+    if (e.last && riding) { chime('warn'); buzz('alert'); } // the words won't come: say so another way
+  },
+});
 const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
 let lostW = null; // power of the minute before the coached sensor went quiet
@@ -770,6 +783,7 @@ async function main() {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
+  setupUpdateNote({ running: () => version, isRiding: () => riding })();
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }

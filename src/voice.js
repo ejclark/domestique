@@ -63,6 +63,22 @@ export const STALL_MS = 5000;
 /** Gap between cancel() and the next speak(): Chrome on Android can drop a speak() issued straight after cancel(). */
 export const AFTER_CANCEL_MS = 120;
 
+/**
+ * A line the speech engine fails is tried again: once as it was, then with another English voice that lives on the
+ * phone, in case the usual one is the trouble. Eric's Pixel (Dec 21) failed 60 of 159 lines, each in about 0.1 s,
+ * and nothing tried twice. 'not-allowed' needs a tap, so trying again can't help.
+ */
+export const RETRY_MS = [400, 800];
+
+/** A line that broke after this much was partly heard, so saying it again would only repeat it. */
+const HALF_SAID_MS = 1500;
+
+/** Another English voice on the phone than the one it would pick itself; none, null. @param {object} synth */
+export function otherVoice(synth) {
+  const all = synth.getVoices?.() ?? [];
+  return all.find((v) => /^en\b/i.test(v.lang) && v.localService && !v.default) ?? null;
+}
+
 /** A line still "playing" well past its length lost its end event (a known Chrome quirk); free the voice. */
 const overdue = (line, t) => line.started && t - line.startedAt > 2 * speechMs(line.text) + 3000;
 
@@ -81,7 +97,8 @@ const OWN_CUT = new Set(['interrupted', 'canceled']);
  * @param {{synth?: object|null, Utterance?: Function, report?: (type: string, detail?: object) => void,
  *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
  *   setTimer?: Function, clearTimer?: Function,
- *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void}} [o]
+ *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void,
+ *   onError?: (e: {error: string, tries: number, last: boolean}) => void}} [o] onError: each engine error; last: no more tries
  * Every line said leaves exactly once through onGone, with why (close-reasons.js
  * REASONS: finished, replaced, stale, skipped, timeout, error, cleared) and the
  * time it was asked for; `what` is 'voice.p' + its priority, never its text.
@@ -96,6 +113,7 @@ export function createSpeaker({
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (h) => clearTimeout(h),
   onGone = record,
+  onError = () => {},
 } = {}) {
   /** A line left the voice: note why, once, and never let the note break the voice. */
   const gone = (line, reason) => {
@@ -127,9 +145,11 @@ export function createSpeaker({
     if (w) start(w.text, w.p, w.at);
   }
 
-  function start(text, p, at = now()) {
+  function start(text, p, at = now(), tries = 0) {
     const u = new Utterance(text);
     u.rate = 1.05;
+    const other = tries === RETRY_MS.length ? otherVoice(synth) : null;
+    if (other) Object.assign(u, { voice: other, lang: other.lang });
     const line = { text, p, u, started: false, at };
     current = line;
     const mine = () => current === line;
@@ -156,6 +176,18 @@ export function createSpeaker({
       if (stall) clearTimer(stall);
       stall = null;
       setHealth('failed', { error });
+      const again = tries < RETRY_MS.length && error !== 'not-allowed' && !(line.started && now() - line.startedAt > HALF_SAID_MS);
+      onError({ error: error ?? 'unknown', tries, last: !again });
+      if (again) {
+        const slot = { text, p, u: null, started: false, at }; // holds the turn, so a higher line can still cut in
+        line.gone = true; // the same line, still on its way
+        current = slot;
+        synth.cancel?.();
+        setTimer(() => {
+          if (current === slot) start(text, p, at, tries + 1);
+        }, RETRY_MS[tries]);
+        return;
+      }
       gone(line, 'error');
       next();
     };

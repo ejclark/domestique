@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Teardown waits for child processes to exit; it never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
-- A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34]
+- A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34, 98]
 - Promise only what the default ride does; tryouts say what they skip [19, 97]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
@@ -324,3 +324,6 @@ Leading the minute's voice line with "Ease under 180 watts" whenever the reading
 
 ## 97. The owner waited to hear a coach that a silent check would never play (Dec 21, open mic)
 The listening check said "what the coach would hear" and "never asks Claude", yet Eric sat through it saying "I can't hear anything": nothing said that it doesn't talk back, or how to hear it for real. His seven lines also showed that a first-person rule let small talk through, which made-up test lines had missed. Rule: a rehearsal of a feature says before, during and after what it leaves out and how to get the real thing; the first real lines a phone hears become test cases.
+
+## 98. The voice failed 60 times and we only had the count (Dec 21, diagnostics)
+Diagnostics from Eric's Pixel showed 60 of 159 voice lines ending in "error", each in about 0.1 s, but the kind of error was dropped on the way, so the cause couldn't be named, and nothing had tried a line twice. The same blob showed the page three versions old, with nothing on screen saying so. Rule: a recorded failure keeps its kind and the state around it; a hands-free path retries, then says it failed in a way that needs no eyes.

@@ -16,7 +16,7 @@
  */
 import { makeLog, tracker, isReason, closes } from '../../src/close-reasons.js';
 import { wireAdjustSheet } from '../../src/coach-ui.js';
-import { createSpeaker, PRIORITY, WAIT_MS, AFTER_CANCEL_MS, STALL_MS } from '../../src/voice.js';
+import { createSpeaker, PRIORITY, WAIT_MS, RETRY_MS, AFTER_CANCEL_MS, STALL_MS } from '../../src/voice.js';
 import { fakeDoc } from './fake-dom.mjs';
 import { rng } from './core.mjs';
 
@@ -227,7 +227,8 @@ export function voicePaths() {
     run('a status line arrives while a step plays', ['voice.p1:skipped'], ({ speaker, synth }) => { speaker.say('a', step); synth.start(); speaker.say('b', info); }),
     run('a line never starts', ['voice.p3:timeout'], ({ speaker, advance }) => { speaker.say('a', step); advance(STALL_MS + 1); }),
     run('a line loses its end event', ['voice.p2:timeout'], ({ speaker, synth, advance }) => { speaker.say('a', nudge); synth.start(); advance(60000); speaker.say('b', nudge); }),
-    run('the engine fails a line', ['voice.p2:error'], ({ speaker, synth }) => { speaker.say('a', nudge); synth.start(); synth.fail('synthesis-failed'); }),
+    run('the engine fails a line, and each new try', ['voice.p2:error'], ({ speaker, synth, advance }) => { speaker.say('a', nudge); synth.start(); synth.fail('synthesis-failed'); for (const ms of RETRY_MS) { advance(ms); synth.fail('synthesis-failed'); } }),
+    run('the engine fails a line once, then says it', ['voice.p2:finished'], ({ speaker, synth, advance }) => { speaker.say('a', nudge); synth.fail('synthesis-failed'); advance(RETRY_MS[0]); synth.start(); synth.finish(); }),
     run('the Voice check tap clears the queue', ['voice.p2:cleared', 'voice.p3:cleared'], ({ speaker, synth }) => { speaker.say('a', step); synth.start(); speaker.say('b', nudge); speaker.retry('Voice check.'); }),
   ];
 }
