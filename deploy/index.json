@@ -1,5 +1,11 @@
 [
   {
+    "sha": "696e9f9",
+    "at": "2026-12-22T03:46:38.175Z",
+    "run": "50965837558",
+    "note": "Doubt a strap reading too low for the work being done. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d570422",
     "at": "2026-12-22T03:33:21.354Z",
     "run": "50963912379",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T03:16:06.838Z",
     "run": "50719814508",
     "note": "Keep the group riders panel and band words clear on the sky. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, group, focus-hr."
-  },
-  {
-    "sha": "ceb4e13",
-    "at": "2026-12-21T03:11:41.652Z",
-    "run": "50719205350",
-    "note": "Draw Focus as a sky: your number as a sun over the target band. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), group, group (night), focus-hr, focus-hr (night)."
   }
 ]
