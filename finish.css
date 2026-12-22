@@ -19,6 +19,7 @@ body[data-finish="card"] .start-tail { display: none; }
 .fin-facts li { display: grid; }
 .fin-facts b { font-size: 24px; color: var(--strong); font-variant-numeric: tabular-nums; }
 
+.fin-asked { margin: 0; font-size: 15px; line-height: 1.35; color: var(--text); }
 .fin-acts { display: grid; gap: 12px; margin-top: auto; }
 .fin-note { margin: 0; font-size: 15px; color: var(--text); text-align: center; }
 .fin-main { width: 100%; min-height: 76px; border: none; border-radius: 18px; background: var(--ok); color: var(--on-accent); font-size: 22px; font-weight: 800; }

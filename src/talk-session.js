@@ -8,6 +8,9 @@
 import { understand, answer, hotLine, judge, canAnswer, isDialogue, normal, EchoGuard, MIN_CONFIDENCE } from './talk.js';
 import { Starter, isLater, isYes } from './talk-starter.js';
 import { Note, opensNote, asksNoted, endsNote, addsMore, GOT_IT, NO_NOTE, TAKING, NOTE_MORE_MS } from './talk-notes.js';
+import { Quiz, ON_TRAINER, ON_ROAD, NO_MORE } from './quiz.js';
+import { isSkip, endsQuiz } from './quiz-words.js';
+import { quizLines } from './quiz-lines.js';
 import { Filing, isKeep, isScrap, HOW, SCRAPPED } from './note-filing.js';
 import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
@@ -45,17 +48,18 @@ export class Talk {
    * @param {{director: object, facts: () => object|null, getKey: () => string|null, ask: (key: string, req: object) => Promise<object>,
    *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean, playing?: () => boolean,
    *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
-   *   settings: the few settings open to voice (voice-settings.js), or none; outbox: feedback on its way out (send-note.js); without one a note stays in the report
+   *   settings: the few settings open to voice (voice-settings.js), or none; outbox: feedback on its way out (send-note.js); without one a note stays in the report; storage: where the ride's questions are kept through a closed page (quiz.js)
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
    *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, settings = null, outbox = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+  constructor({ director, facts, getKey, ask, settings = null, outbox = null, storage = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
     Object.assign(this, { director, facts, getKey, ask, settings, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
     this.echo = new EchoGuard({ now });
     this.starter = new Starter();
+    this.quiz = new Quiz({ storage, trace });
     this.notes = null; // the note being taken
     this.spend = { calls: 0, open: 0, usd: 0 };
     this.filing = outbox && new Filing({ outbox, trace, now, setTimer, clearTimer, unsay: () => this.unsaid('fixing the note'), free: () => !this.pending && !this.asking && !this.notes, shorten: (req) => this.shorten(req), say: (text, after) => (this.live ? this.say(() => text, { after }) : after(false)) });
@@ -72,10 +76,10 @@ export class Talk {
   }
 
   /** Too hard an effort for a question back? */
-  busyLegs() { return Boolean(this.facts()?.hot) || this.starter.effort === 'hard'; }
+  busyLegs() { return Boolean(this.facts()?.hot) || this.starter.effortOf(this.facts() ?? {}, this.now()) === 'hard'; }
 
-  /** A new ride: nothing carried over from the last one. */
-  start() {
+  /** A new ride: nothing carried over from the last one. @param {{quiz?: boolean}} [o] quiz: ask the ride's few questions (quiz.js) */
+  start({ quiz = false } = {}) {
     this.live = true;
     this.history = [];
     this.asking = false;
@@ -91,6 +95,7 @@ export class Talk {
     this.notes = null;
     this.noted = { n: 0, at: -Infinity, text: '' };
     this.starter.start(this.now());
+    this.quiz.start(this.now(), { off: !quiz });
     this.settings?.start();
     this.filing?.start();
   }
@@ -112,6 +117,7 @@ export class Talk {
   }
 
   stop() {
+    if (this.live) this.quiz.stop(this.now());
     this.unsaid('the ride ended');
     this.closeNote({ quietly: true });
     this.filing?.stop();
@@ -130,6 +136,10 @@ export class Talk {
     const now = this.now();
     if (now - this.riderAt > STRETCH_GAP_MS) this.talkFrom = now;
     this.riderAt = now;
+    if (this.quiz.open) {
+      this.quiz.words(now);
+      if (!STOP_WORDS.test(normal(text))) return; // three seconds to say, and useless cut in half
+    }
     const words = normal(text).split(' ').length;
     if (this.wrongCuts >= WRONG_CUTS || (words < 3 && !STOP_WORDS.test(normal(text))) || this.facts()?.hot) return;
     const line = this.director.hush?.(this.playing());
@@ -160,6 +170,7 @@ export class Talk {
    * so a tick says it is kept and not another "Got it" */
   openNote(text, { more = false } = {}) {
     const now = this.now();
+    this.quiz.close('other', now);
     this.unsaid('taking notes');
     this.director.hush?.(this.playing());
     this.cut = null;
@@ -250,6 +261,7 @@ export class Talk {
     const now = this.now();
     const asked = this.starter.asked?.kind;
     this.director.tone?.('tick');
+    if (this.quiz.open && this.quizHeard(text, { tap: true })) return undefined;
     if (this.filing?.open && isKeep(text)) return void this.filing.settle({ sure: true });
     if (isLater(text) || (asked === 'cheer' && isYes(text))) {
       this.trace('heard', { by: 'tap', text });
@@ -282,6 +294,7 @@ export class Talk {
       if (intent !== 'unwell' && (this.notes || opensNote(text))) return this.notes ? this.addNote(text) : this.openNote(text);
       const did = intent === 'unwell' ? null : this.setting(text, { onPurpose: true });
       if (did) return void this.note('talk-asked', { intent: 'setting' });
+      if (intent !== 'unwell' && this.quizHeard(text)) return;
     }
     if (intent === 'unwell') this.closeNote({ quietly: true });
     if (intent && (canAnswer(intent, facts) || !this.getKey())) {
@@ -306,10 +319,11 @@ export class Talk {
     const facts = this.live ? this.facts() : null;
     if (!facts) return undefined;
     const asked = this.starter.waiting(this.now()); // an answer often uses the question's own words, so then only a long copy is an echo
-    const echo = overCoach ? this.echo.isOwn(text) : asked ? this.echo.isCopy(text) : this.echo.isEcho(text);
+    const echo = overCoach ? this.echo.isOwn(text) : asked || this.quiz.open ? this.echo.isCopy(text) : this.echo.isEcho(text);
     let j = judge(text, confidence, { echo, sinceCoachMs: this.echo.since(), skips: this.skips, engaged: this.skips === 0 && this.history.some((h) => h.said) });
     const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why });
     const words = normal(text).split(' ').filter(Boolean).length;
+    if (j.intent === 'unwell') this.quiz.close('other', this.now());
     if (echo && this.filing?.open && isScrap(text)) { // our own hint has these words in it
       const ours = normal(HOW).includes(normal(text));
       kept('note', ours ? 'held back: the rider or our own echo' : 'scrapped the note');
@@ -342,8 +356,14 @@ export class Talk {
       }
       const did = this.setting(text, { confidence });
       if (did) {
+        this.quiz.close('other', this.now());
         kept('setting', did);
         return { act: 'setting' };
+      }
+      const quizzed = this.quizHeard(text, { confidence });
+      if (quizzed) {
+        kept(quizzed, 'about the questions of this ride');
+        return { act: quizzed };
       }
     }
     const number = asked && /^\d+$/.test(normal(text)) && !(confidence > 0 && confidence < MIN_CONFIDENCE); // "7", to "from one to ten"
@@ -458,7 +478,11 @@ export class Talk {
    */
   tick({ talking = false } = {}) {
     const facts = this.live ? this.facts() : null;
-    if (!facts || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
+    if (!facts || this.quiz.open || this.filing?.open || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
+    const q = this.quiz.next(facts, this.now());
+    if (q) return void ((!talking || this.now() - (this.quizDue ??= this.now()) > 10000) && this.askQuiz(q, facts));
+    this.quizDue = null;
+    if (this.quiz.holds) return;
     const what = this.starter.next(facts, this.now());
     if (!what) return void (this.dueAt = null);
     this.dueAt ??= this.now();
@@ -469,6 +493,84 @@ export class Talk {
     this.spend.open += 1;
     return this.claude(key, '', facts, true, true, true);
   }
+
+  /** Every second of the ride, microphone or not (quiz.js): where it is, and whether a question has waited long enough. */
+  watch() {
+    const facts = this.live ? this.facts() : null;
+    if (!facts) return;
+    const now = this.now();
+    this.quiz.watch(facts, this.starter.effortOf(facts, now), now, now - this.riderAt < 1000);
+    const { open } = this.quiz;
+    if (!open) return;
+    if (this.director.line && this.director.line.text !== open.text) this.quiz.cueCame(open.ended === null && now - 1000 < open.until, now);
+    const over = this.quiz.tick(now, facts);
+    if (over === 'answered') this.gotIt(open);
+    else if (over) this.show('', 'thinking');
+  }
+
+  /** One of the ride's questions: said once, with its answers to tap as soon as it has been said. */
+  askQuiz(q, facts) {
+    if (!this.director.answer(q.text)) return;
+    const now = this.now();
+    this.quizDue = null;
+    this.settings?.leave();
+    this.quiz.asked(q, facts, now, this.director.until);
+    this.starter.opened = true; // this was the opening question
+    this.starter.used.add('feel');
+    this.starter.talkedAt = this.director.until;
+    this.echo.said(q.text);
+    this.trace('opened', { kind: 'quiz', text: q.text });
+    this.show(q.text, 'answer', { answers: q.answers.map((a) => a.text), opens: q.id !== 'open' });
+  }
+
+  /**
+   * Something said or tapped while a question waits, or "no more questions" at any time.
+   * @param {string} text @param {{confidence?: number, tap?: boolean}} [o] @returns {string|null} what it was, or null: not about the questions
+   */
+  quizHeard(text, { confidence, tap = false } = {}) {
+    const now = this.now();
+    const { open } = this.quiz;
+    if (endsQuiz(text)) {
+      this.quiz.skip(now, { all: true });
+      this.starter.later(Infinity);
+      this.say(() => NO_MORE);
+      this.heeded();
+      return 'quiz-off';
+    }
+    if (!open) return null;
+    if (isSkip(text) || isLater(text)) {
+      this.quiz.skip(now);
+      this.starter.later(now);
+      this.show('', 'thinking');
+      if (!tap) this.director.tone?.('tick');
+      return 'quiz-skip';
+    }
+    if (!tap && understand(text)) { // he asked something instead: that comes first
+      this.quiz.close('other', now);
+      return null;
+    }
+    if (this.quiz.heard(text, { confidence, f: this.facts(), now, tap }) !== 'taken') return 'quiz-heard';
+    this.gotIt(open, { tap });
+    return 'quiz-answer';
+  }
+
+  /** An answer is in: a tick, and what was understood, never whether it was right. @param {object} q @param {{tap?: boolean}} [o] */
+  gotIt(q, { tap = false } = {}) {
+    const { said } = this.quiz.results.at(-1);
+    this.heeded();
+    this.starter.talkedAt = this.now();
+    if (!tap) this.director.tone?.('tick');
+    if (q.id === 'place') {
+      if (said === 'road') this.starter.later(Infinity);
+      return this.say(() => (said === 'road' ? ON_ROAD : ON_TRAINER));
+    }
+    // so Claude knows, if the talk comes back to it; not as the rider starting a conversation
+    this.history = [...this.history, { said: '', reply: `${q.text} (The rider answered: ${q.id === 'effort' || q.id === 'open' ? said : `${said} seconds`}.)` }].slice(-KEEP);
+    return this.show(q.id === 'effort' ? `Got it: ${said} out of 10.` : 'Got it.', 'answer', { brief: true });
+  }
+
+  /** What the questions showed, for the finish screen. @returns {string[]} */
+  quizSaid() { return quizLines(this.quiz); }
 
   /** Say something nobody asked for: once, now or not at all. @param {{kind: string, text: string, id?: string}} what */
   open(what) {

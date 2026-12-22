@@ -16,7 +16,9 @@ export const KEEP_SESSIONS = 3;
 const MOST_SESSIONS = 8;
 export const KEEP_LINES = 400;
 
-const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback');
+/** Never dropped to make room: the rider's feedback, and what the ride's questions showed (quiz.js). */
+const KEPT = new Set(['feedback', 'question', 'rest']);
+const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback' || type === 'question');
 /** The newest few, and older ones that still hold feedback. @param {object[]} all */
 const keepers = (all) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
@@ -51,7 +53,7 @@ export class TalkLog {
     const some = Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''));
     this.open.lines.push([this.now() - this.open.at, type, some]);
     if (this.open.lines.length > KEEP_LINES) {
-      this.open.lines.splice(Math.max(0, this.open.lines.findIndex(([, t]) => t !== 'feedback')), 1); // feedback is never the one to go
+      this.open.lines.splice(Math.max(0, this.open.lines.findIndex(([, t]) => !KEPT.has(t))), 1);
       this.open.dropped += 1;
     }
     this.save();
@@ -86,6 +88,7 @@ export function tally(s) {
     ignored: heard.filter(([, , d]) => d.act === 'ignore').length,
     asked: s.lines.filter(([, type]) => type === 'ask').length,
     spoken: s.lines.filter(([, type]) => type === 'spoke' || type === 'opened').length,
+    questions: s.lines.filter(([, type]) => type === 'question').length,
     notes: s.lines.filter(([, type]) => type === 'feedback').length,
     errors: s.lines.filter(([, type, d]) => (type === 'reply' || type === 'button') && d.error).length,
   };
@@ -113,7 +116,7 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
     const n = tally(s);
     return [
       '',
-      `## ${i + 1} ${s.kind} at ${new Date(s.at).toISOString()} build ${s.build} open-mic ${s.openMic ? 'on' : 'off'}: heard ${n.heard}, ignored ${n.ignored}, asked Claude ${n.asked}, spoke ${n.spoken}, errors ${n.errors}${s.dropped ? `, first ${s.dropped} lines dropped` : ''}`,
+      `## ${i + 1} ${s.kind} at ${new Date(s.at).toISOString()} build ${s.build} open-mic ${s.openMic ? 'on' : 'off'}: heard ${n.heard}, ignored ${n.ignored}, asked Claude ${n.asked}, spoke ${n.spoken}, ${n.questions ? `questions ${n.questions}, ` : ''}errors ${n.errors}${s.dropped ? `, first ${s.dropped} lines dropped` : ''}`,
       ...s.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
     ];
   });

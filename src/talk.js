@@ -175,9 +175,9 @@ export class EchoGuard {
 
 /**
  * The numbers an answer may use, once, so every answer and the note to Claude read the same ones.
- * @param {{live: object, watts5?: number|null, ftp: number, maxHr: number, reserve: object, snap: object, coach: object, plan: object|null, lost?: string[], paused?: boolean}} s
+ * @param {{live: object, watts5?: number|null, ftp: number, maxHr: number, reserve: object, snap: object, coach: object, plan: object|null, lost?: string[], paused?: boolean, choice?: boolean}} s choice: the workout is offering one to tap
  */
-export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false }) {
+export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }) {
   const has = (v) => Number.isFinite(v);
   const watts = lost.includes('power') || !has(live.watts) ? null : Math.round(has(watts5) ? watts5 : live.watts);
   const hr = lost.includes('hr') || !(live.hr > 0) ? null : Math.round(live.hr);
@@ -185,9 +185,9 @@ export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coac
   const step = on?.current() ?? null;
   const next = on?.next() ?? null;
   const anchor = coach.mode === 'hr' ? maxHr : ftp;
-  const named = (s) => s && { name: stepName(s, on.reps()), ms: s.ms, band: bandOf(s, coach.mode, anchor) };
+  const named = (s) => s && { name: stepName(s, on.reps()), kind: s.kind, rep: s.rep, reps: on.reps(), ms: s.ms, band: bandOf(s, coach.mode, anchor) };
   return {
-    watts, hr, rpm: live.rpm > 0 ? Math.round(live.rpm) : null, ftp, maxHr, paused,
+    watts, hr, rpm: live.rpm > 0 ? Math.round(live.rpm) : null, ftp, maxHr, paused, choice,
     pct: watts === null ? null : Math.round((watts / ftp) * 100),
     zone: watts ? zoneIndex(watts, ftp, POWER_ZONES) : -1,
     hrZone: hr ? zoneIndex(hr, maxHr, HR_ZONES) : -1,

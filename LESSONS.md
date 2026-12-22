@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, every voice in [5, 16, 73, 109, 113, 117]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -445,3 +445,8 @@ Rule: consent runs from the end of a line heard whole. Test every wait for a yes
 The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+## 117. Every made-up ride passed, and in the page another voice cut the question off (Dec 22, mid-ride questions)
+Nineteen simulated rides said the coach's questions gave way to every cue. The first run in the real page had "I haven't heard
+anything yet" cut in two seconds after a question, and in another check the answers to tap never came up, because Chrome's "the
+line has ended" can be lost. The simulated ride held only the voice it was built around, and an event that always came.
+Rule: before trusting a simulated session, list everything on the page that can speak, and drop each event it waits for once.

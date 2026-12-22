@@ -77,7 +77,12 @@ export const rideScenario = {
       await run(2500);
     }
     await p.tap('#start');
-    const one = await ride({ min: 26, script: [{ at: 700, say: 'lap' }] });
+    // the ride's few questions (ADR 0054): the first by voice, the hard one by tap, and what is on the strip is big enough
+    const answers = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
+    const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }], answers });
+    const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
+    check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
+    check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 
     await open(p, `${base}?back`, ready); // the phone closed the page in interval 2 of 3, with no warning
@@ -98,15 +103,20 @@ export const rideScenario = {
       await run(2500);
     }
     check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'a connected sensor still asks for a tap');
-    const two = await ride({ min: 12 });
+    const two = await ride({ min: 24, answers });
+    check(asked(two.log).join(', ') === 'How hard is', `after Resume the questions came as: ${asked(two.log).join(', ')}`);
     check(two.log.some(([, , said]) => /averaged \d+ watts/.test(said)), 'interval 2 ended with no word on it');
     await p.evaluate(stop);
     const minutes = await p.evaluate(`Number(/(\\d+):\\d\\d/.exec(document.getElementById('finish').innerText)?.[1])`);
-    check(minutes >= 37, `the ride kept ${minutes} of its 38 minutes`);
+    check(minutes >= 49, `the ride kept ${minutes} of its 50 minutes`);
+    const lines = await p.evaluate(`document.querySelector('.fin-asked')?.innerText ?? ''`);
+    check(/^You answered 5 of 5 questions, 2 by tap\./.test(lines), `the finish screen says of the questions: "${lines}"`);
+    const kept = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:talk-log')).flatMap((s) => s.lines.filter(([, type]) => type === 'question' || type === 'rest').map(([, type, d]) => type === 'rest' ? 'rest' : d.result))`);
+    check(kept.filter((k) => k === 'answered').length === 6 && kept.includes('rest'), `the report holds: ${kept.join(', ')}`);
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
     await clean(p);
-    return { minutes, said: back.said };
+    return { minutes, said: back.said, asked: lines };
   },
 };

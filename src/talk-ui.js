@@ -30,6 +30,7 @@ export const LISTEN_MS = 10000;
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
 const ASKED_MS = 22000;
+const BRIEF_MS = 4000;
 /** Longer than this, a line is set smaller, so three lines still fit the strip. */
 const LONG = 95;
 const DOUBLE_MS = 350;
@@ -175,16 +176,16 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     clearTimeout(hide);
     hide = setTimeout(() => show('', 'thinking'), ms);
   };
-  const show = (text, state) => {
+  const show = (text, state, { answers: own = null, opens = false, brief = false } = {}) => {
     clearTimeout(hide);
-    const answers = canned && state === 'answer' && talk.live ? cannedFor(text) : [];
-    asking = answers.length ? { text, answers } : null;
+    const answers = canned && state === 'answer' && talk.live ? own ?? cannedFor(text) : [];
+    asking = answers.length ? { text, answers, opens } : null; // opens: the answers come up by themselves once it has been said (quiz.js)
     out.textContent = asking ? askShown(text) : text;
     out.dataset.state = state;
     out.dataset.long = String(out.textContent.length > LONG);
     out.hidden = !text;
     strip(!text ? 'quiet' : asking ? 'asks' : 'says');
-    if (text && state !== 'thinking') later(asking ? ASKED_MS : SHOW_MS);
+    if (text && state !== 'thinking') later(asking ? ASKED_MS : brief ? BRIEF_MS : SHOW_MS);
   };
   /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
   const openAnswers = () => {
@@ -205,12 +206,18 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     strip('answers');
     later(ASKED_MS);
   };
+  /** The question has been said: its answers come up by themselves, one tap and not two, with no breath to spare. */
+  const openQuiz = () => {
+    if (!asking?.opens) return;
+    openAnswers();
+    asking.opens = false;
+  };
   out.addEventListener('click', openAnswers);
   $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, outbox, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, storage, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
@@ -234,7 +241,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     onHeard: async (text, confidence, over) => {
       const q = asking;
       const r = await talk.heard(text, confidence, over);
-      if (q && asking === q && !talk.starter.asked) show('', 'thinking'); // answered out loud: fold away
+      if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
       if (r?.intent !== 'quiet') return;
       hushed = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
       mic.stop();
@@ -377,6 +384,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   return {
     /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
     talked: () => talked,
+    /** One or two lines on what the ride's questions showed. */
+    asked: () => talk.quizSaid(),
     copyReport: () => drawSummary.copy(),
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
@@ -387,6 +396,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
         voiceCheck.voice('start');
+      }
+      if (type === 'speech-end' && talk.quiz.open && !talk.quiz.open.ended) {
+        talk.quiz.voiceEnded(Date.now());
+        openQuiz();
       }
       if (type !== 'error') return;
       heardOut.errors += 1;
@@ -399,7 +412,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       voiceCheck.stop();
       log.begin(demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
-      talk.start();
+      talk.start({ quiz: !demo });
       hushed = false;
       practice = demo;
       wanted = isOpen() && !demo;
@@ -415,8 +428,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       beat = setInterval(() => {
         if (mic.on) coachTalking();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
-        if ((n += 1) % 8) return;
-        if (tellMic() || !mic.on) return;
+        if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
+        if ((n += 1) % 4 === 0) talk.watch();
+        if (n % 8) return;
+        if ((!talk.quiz.open && tellMic()) || !mic.on) return; // a question gets its answer time first; then the mic's trouble is news
         if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 5000 });
       }, BEAT_MS);
     },
