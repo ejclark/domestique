@@ -96,6 +96,8 @@ async function appView(p, base, { view, mode }) {
   await p.evaluate('window.__px.advance(3000, 100)');
   const problems = await p.evaluate(PROBE);
   const place = await p.evaluate(`(() => { const v = document.getElementById('cluster-view').getBoundingClientRect(); const c = document.querySelector('.controls').getBoundingClientRect(); return { view: v.bottom, top: v.top, controls: c.top, controlsBottom: c.bottom, room: innerHeight, shown: v.height > 0 }; })()`);
+  const strip = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const v = document.getElementById('cluster-view').getBoundingClientRect(); return t && t.height > 0 && t.top < v.bottom - 1 && t.bottom > v.top + 1; })()`);
+  if (strip) problems.push({ kind: 'covered', text: 'the coach strip covers the view' });
   if (!place.shown) problems.push({ kind: 'missing', text: view });
   if (place.view > place.controls + 1) problems.push({ kind: 'covered', text: `view ends at ${Math.round(place.view)}, controls start at ${Math.round(place.controls)}` });
   if (place.controlsBottom > place.room + 1) problems.push({ kind: 'clipped', text: `controls end at ${Math.round(place.controlsBottom)} of ${place.room}` });

@@ -135,8 +135,12 @@ export function loopSvg(m) {
   p.push(`<path class="g-dir" d="M ${cx + 26} ${top - 9} L ${cx + 40} ${top} L ${cx + 26} ${top + 9}"/>`);
   const [dx, dy] = loopPoint(m.frac);
   p.push(`<circle class="g-dot" data-state="${m.state}" r="14" cx="0" cy="0" style="transform:translate(${f1(dx)}px,${f1(dy)}px)"/>`);
-  p.push(`<text class="g-title" x="${cx}" y="98" text-anchor="middle">${esc(m.title)}</text>`);
-  p.push(`<text class="g-small" x="${cx}" y="120" text-anchor="middle">one lap = this ${m.rest ? 'rest' : m.kind === 'work' ? 'interval' : 'step'}</text>`);
+  // the title's two parts on their own lines, so neither runs into the ring (Eric's Pixel 6, Dec 22: "Interval 1 of
+  // 1 · 0 left after this" crossed it; the ring's inside is about 210 px wide this high)
+  const [stepWords, ...after] = String(m.title ?? '').split(' · ');
+  p.push(`<text class="g-title" x="${cx}" y="90" text-anchor="middle">${esc(stepWords)}</text>`);
+  if (after.length) p.push(`<text class="g-small" x="${cx}" y="108" text-anchor="middle">${esc(after.join(' · '))}</text>`);
+  p.push(`<text class="g-small" x="${cx}" y="${after.length ? 125 : 120}" text-anchor="middle">one lap = this ${m.rest ? 'rest' : m.kind === 'work' ? 'interval' : 'step'}</text>`);
   p.push(`<text class="g-time" x="${cx}" y="200" text-anchor="middle">${clock(m.leftMs)}</text>`);
   p.push(`<text class="g-time-k" x="${cx}" y="226" text-anchor="middle">left</text>`);
   powerBar(m, 70, 330, 272, 48, p);
