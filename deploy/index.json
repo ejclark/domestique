@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f8d2bed",
+    "at": "2026-12-22T21:40:20.194Z",
+    "run": "51176536420",
+    "note": "Send a whole ride's feedback as one issue; Discard a ride in one tap, as it finishes or later; Put the shared zone strips inside Loop's track. Look at screens: stopped, stopped (night), summary, summary (night), track, track (night), lift-done, lift-done (night)."
+  },
+  {
     "sha": "af79743",
     "at": "2026-12-22T21:27:16.411Z",
     "run": "51173981855",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T12:24:25.813Z",
     "run": "51056349242",
     "note": "Pick what to lift on a body map, nudged toward the plan's gaps; Log the lens walks for the body map; Renumber sparks that clashed on rebase: P-396 → P-403, P-397 → P-404, P-398 → P-405. Look at screens: strength, strength (night), lift-today, lift-today (night), lift-body (new), lift-body (night) (new)."
-  },
-  {
-    "sha": "a5d4805",
-    "at": "2026-12-22T07:12:01.807Z",
-    "run": "50997330040",
-    "note": "Catch Stop under the coach strip in the layout check; Show time left, what's next and an honest target on the new views; Judge a drawn ride view from its picture, keyed from the ride's facts; +2 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
