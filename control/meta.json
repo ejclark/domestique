@@ -1,14 +1,18 @@
 {
   "before": "b984d9b5c02f866d23118b520b0ae063bb8ec601",
-  "after": "61e95d1b4ef70e147ca94f4a1be733261a3b66ca",
-  "paths": 13,
+  "after": "ac03b041d14c50bbc480d9a064aaed5dc27a1eaa",
+  "paths": 17,
   "kinds": {
     "visual": true,
     "voice": true,
     "numbers": false,
     "other": [
+      "LESSONS.md",
       "docs/adr/0039-lifting-page-look.md",
       "docs/adr/README.md",
+      "docs/deploy-shots.md",
+      "docs/loop.md",
+      "docs/strength.md",
       "test/deploy-shots.test.js",
       "test/strength/live-ui.test.js",
       "test/strength/page.test.js",
@@ -22,15 +26,15 @@
     "night"
   ],
   "ms": {
-    "voice": 85304,
-    "screens": 117104,
-    "total": 117488
+    "voice": 46027,
+    "screens": 84912,
+    "total": 85035
   },
   "skipped": [
-    "lift-taps (day): Day A does not fit one screen: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (2 px over, picture 130 px); Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (2 px over, picture 130 px); Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (2 px over, picture 130 px); Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (42 px over, picture 130 px); Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (21 px over, picture 130 px); Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (2 px over, picture 130 px); Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (2 px over, picture 130 px)",
-    "lift-taps (night): Day A does not fit one screen: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (2 px over, picture 130 px); Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (2 px over, picture 130 px); Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (2 px over, picture 130 px); Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (42 px over, picture 130 px); Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (21 px over, picture 130 px); Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (2 px over, picture 130 px); Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (2 px over, picture 130 px)",
-    "lift-taps-rest (day): Day A does not fit one screen: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (2 px over, picture 130 px); Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (2 px over, picture 130 px); Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (2 px over, picture 130 px); Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (42 px over, picture 130 px); Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (21 px over, picture 130 px); Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (2 px over, picture 130 px); Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (2 px over, picture 130 px)",
-    "lift-taps-rest (night): Day A does not fit one screen: Next: One-arm dumbbell row, set 1 of 3: 10 reps each side × 20 lb dumbbell Rest (2 px over, picture 130 px); Next: Dumbbell bench press, set 1 of 3: 10 reps × 20 lb each hand Rest (2 px over, picture 130 px); Next: Dumbbell Romanian deadlift, set 1 of 3: 10 reps × 15 lb each hand Rest (2 px over, picture 130 px); Next: Leg extension (bench attachment), set 1 of 3: 14 reps × 10 lb of plates Rest (42 px over, picture 130 px); Next: EZ-bar curl, set 1 of 3: 11 reps × 30 lb total on the EZ bar Rest (21 px over, picture 130 px); Next: Lateral raise, set 1 of 2: 16 reps × 5 lb each hand Rest (2 px over, picture 130 px); Next: Band pull-apart, set 1 of 2: 18 reps × medium band Rest (2 px over, picture 130 px)"
+    "lift-taps (day): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
+    "lift-taps (night): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
+    "lift-taps-rest (day): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
+    "lift-taps-rest (night): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)"
   ],
   "voice": {
     "harness": {
@@ -190,8 +194,8 @@
       "screen": "strength",
       "theme": "night",
       "kept": true,
-      "changed": 1655168,
-      "strong": 788649,
+      "changed": 1655196,
+      "strong": 788624,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -204,85 +208,55 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 4682,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
       "theme": "night",
       "kept": false,
-      "changed": 4628,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 4300,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "night",
       "kept": false,
-      "changed": 4249,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 4662,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "night",
       "kept": false,
-      "changed": 4613,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 103,
-        "y0": 93,
-        "x1": 990,
-        "y1": 2308
-      }
+      "box": null
     },
     {
       "screen": "workout",
@@ -424,12 +398,12 @@
       "screen": "lift-ready",
       "theme": "day",
       "kept": true,
-      "changed": 809833,
-      "strong": 535904,
+      "changed": 804701,
+      "strong": 530899,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2043
       }
@@ -438,12 +412,12 @@
       "screen": "lift-ready",
       "theme": "night",
       "kept": true,
-      "changed": 833107,
-      "strong": 536903,
+      "changed": 827704,
+      "strong": 531659,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1038,
         "y1": 2043
       }
@@ -452,12 +426,12 @@
       "screen": "lift-set",
       "theme": "day",
       "kept": true,
-      "changed": 676621,
-      "strong": 351753,
+      "changed": 669107,
+      "strong": 343869,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2070
       }
@@ -466,12 +440,12 @@
       "screen": "lift-set",
       "theme": "night",
       "kept": true,
-      "changed": 723545,
-      "strong": 361018,
+      "changed": 715743,
+      "strong": 352818,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1038,
         "y1": 2070
       }
@@ -480,12 +454,12 @@
       "screen": "lift-rest",
       "theme": "day",
       "kept": true,
-      "changed": 1454925,
-      "strong": 273917,
+      "changed": 1489912,
+      "strong": 291176,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2070
       }
@@ -494,12 +468,12 @@
       "screen": "lift-rest",
       "theme": "night",
       "kept": true,
-      "changed": 1508183,
-      "strong": 271525,
+      "changed": 1538536,
+      "strong": 288888,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2070
       }
@@ -508,12 +482,12 @@
       "screen": "lift-feedback",
       "theme": "day",
       "kept": true,
-      "changed": 1448905,
-      "strong": 303219,
+      "changed": 1483905,
+      "strong": 320209,
       "dh": 0,
       "box": {
         "x0": 0,
-        "y0": 66,
+        "y0": 71,
         "x1": 1081,
         "y1": 2107
       }
@@ -522,12 +496,12 @@
       "screen": "lift-feedback",
       "theme": "night",
       "kept": true,
-      "changed": 1502822,
-      "strong": 301573,
+      "changed": 1533203,
+      "strong": 318668,
       "dh": 0,
       "box": {
         "x0": 0,
-        "y0": 66,
+        "y0": 71,
         "x1": 1081,
         "y1": 2107
       }
@@ -536,12 +510,12 @@
       "screen": "lift-next",
       "theme": "day",
       "kept": true,
-      "changed": 738061,
-      "strong": 252696,
+      "changed": 728053,
+      "strong": 271539,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1030,
         "y1": 2087
       }
@@ -550,12 +524,12 @@
       "screen": "lift-next",
       "theme": "night",
       "kept": true,
-      "changed": 812964,
-      "strong": 251909,
+      "changed": 796346,
+      "strong": 270582,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1030,
         "y1": 2087
       }
@@ -564,12 +538,12 @@
       "screen": "lift-bar",
       "theme": "day",
       "kept": true,
-      "changed": 657974,
-      "strong": 383413,
+      "changed": 653388,
+      "strong": 378625,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2087
       }
@@ -578,12 +552,12 @@
       "screen": "lift-bar",
       "theme": "night",
       "kept": true,
-      "changed": 684450,
-      "strong": 382002,
+      "changed": 679592,
+      "strong": 377201,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1038,
         "y1": 2087
       }
@@ -592,12 +566,12 @@
       "screen": "lift-last",
       "theme": "day",
       "kept": true,
-      "changed": 1478489,
-      "strong": 184538,
+      "changed": 1470153,
+      "strong": 190677,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2087
       }
@@ -606,12 +580,12 @@
       "screen": "lift-last",
       "theme": "night",
       "kept": true,
-      "changed": 1507722,
-      "strong": 184129,
+      "changed": 1499336,
+      "strong": 189987,
       "dh": 0,
       "box": {
         "x0": 42,
-        "y0": 66,
+        "y0": 71,
         "x1": 1039,
         "y1": 2087
       }
