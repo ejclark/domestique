@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3d72a87",
+    "at": "2026-12-22T17:23:39.715Z",
+    "run": "51121685530",
+    "note": "Pick up a new version on return, never mid-ride; Start the ride rehearsal once the page has started. Look at screens: start-strap, start-strap (night), dial, dial (night), lift-body, lift-body (night), lift-watch, lift-watch (night)."
+  },
+  {
     "sha": "7fd17d6",
     "at": "2026-12-22T17:10:56.056Z",
     "run": "51118943123",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T05:15:31.019Z",
     "run": "50979088911",
     "note": "Let the rider's voice win over the coach. Look at screens: settings."
-  },
-  {
-    "sha": "dc1f151",
-    "at": "2026-12-22T04:17:35.282Z",
-    "run": "50970549332",
-    "note": "Turn down a key pasted in the wrong box; Say aloud on a ride when the coach can't hear. Nothing to rate: no screen or spoken line differs."
   }
 ]
