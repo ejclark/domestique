@@ -246,7 +246,7 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
     if (r.kept) $('key-paste').value = '';
     keyBox(true, !r.kept);
     if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
-    else paint(r.untested ? 'Key kept, not tested' : r.kept ? 'Key not working' : 'Key not kept', r.text, 'bad');
+    else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
   };
   $('key-go').addEventListener('click', go);
   $('key-paste').addEventListener('keydown', (e) => e.key === 'Enter' && go());
