@@ -25,7 +25,8 @@ node tools/feedback/split.mjs <n> plan.json           # check the plan: every co
 node tools/feedback/split.mjs <n> plan.json --file    # one issue a problem, the ride's own closed with a map
 ```
 Comments about the same problem become one issue that says how often it came up on the ride: more often, look at it sooner.
-Nothing runs this by itself: the owner asks, or a lap does it.
+Nothing runs this by itself: the owner asks, or a lap does it. When he files a ride's feedback, `ride-note.yml` leaves its number on a standing
+draft pull request so the project's chat wakes; that pull request is never merged or closed (ADR 0053).
 
 | Label | Means | Who moves it on |
 |---|---|---|
