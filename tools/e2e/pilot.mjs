@@ -169,8 +169,11 @@ export const hushScenario = {
     await run(4000);
     check((await said()).slice(n + 1).some((x) => /^I'm back\./.test(x)) && (await voice()) === 'on', `"talk to me" brought back: ${(await said()).slice(n + 1).join(' / ')}`);
     await run(8000);
-    check(await say('quiet', hushed), '"quiet" did not hush it');
-    check(await p.evaluate(`document.getElementById('gear-mic').dataset.state === 'on' && document.getElementById('gear-mic').dataset.sign === 'you'`), 'hushed, the mic does not show that it is on, or that it heard him');
+    // the mic's sign lasts a second or so: every one it gives is kept, so a slow machine looks at what was shown, not at what is left
+    await p.evaluate(`(() => { window.micSigns = []; const m = document.getElementById('gear-mic'); new MutationObserver(() => m.dataset.sign && micSigns.push(m.dataset.sign)).observe(m, { attributeFilter: ['data-sign'] }); })()`);
+    check(await say('quiet', hushed, `window.micWas = document.getElementById('gear-mic').dataset.state`), '"quiet" did not hush it');
+    const shown = JSON.parse(await p.evaluate(`JSON.stringify([micWas, ...micSigns])`));
+    check(shown[0] === 'on' && shown.includes('you'), `hushed, the mic does not show that it is on, or that it heard him: ${shown.join(' ')}`);
     await run(4000);
     await p.evaluate(`(document.getElementById('gear-voice').click(), document.getElementById('gear-voice').click())`); // a bouncy finger: two taps in one place
     await run(3000);
