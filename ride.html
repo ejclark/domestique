@@ -368,6 +368,7 @@
     <section id="summary" class="panel summary" data-in="ride" hidden>
       <h2 id="sum-title">Last ride</h2>
       <div id="sum-story" class="sm"></div>
+      <a id="sum-notes" class="sum-notes" href="#feedback" hidden></a>
       <!-- the rest of the summary, one tap away (round 11: the top answers the question in about seven numbers) -->
       <details id="sum-more" class="sm-more">
         <summary>More about this ride: zones, averages, each effort</summary>
@@ -401,13 +402,19 @@
     <!-- Feedback on its way out (src/send-ui.js, ADR 0053): typed here or said on a ride, always as the line that would go -->
     <details id="send-box" class="settings send-box" data-in="feedback">
       <summary>Send feedback <b id="send-count" class="send-count" hidden></b></summary>
-      <p class="hint">What was wrong, missing or annoying? One thing at a time. With the mic on you can say it mid-ride too: start with “feedback”.</p>
-      <textarea id="send-text" rows="3" maxlength="240" aria-label="Your feedback" placeholder="The beeps are too loud over the class"></textarea>
-      <div class="send-row"><button id="send-go" class="send-go" type="button">Send</button><button id="send-share" type="button" hidden>Share it instead</button></div>
+      <p class="hint">What was wrong, missing or annoying? Drop what you don't want, then send the rest together. Mid-ride, start with “feedback”.</p>
+      <ol id="send-list" class="send-list" aria-label="Your feedback, not sent yet"></ol>
+      <div class="send-add">
+        <textarea id="send-text" rows="1" aria-label="Add a comment" placeholder="Add: the beeps are too loud"></textarea>
+        <button id="send-mic" class="send-side" type="button" aria-label="Say it" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0M12 17.5V21m-3 0h6"/></svg></button>
+      </div>
+      <div class="send-acts">
+        <p id="send-said" class="hint" role="status"></p>
+        <div class="send-row"><button id="send-go" class="send-go" type="button">Send</button><button id="send-share" type="button" hidden>Share it instead</button></div>
+      </div>
       <p id="send-where" class="hint"></p>
-      <p id="send-said" class="hint" role="status"></p>
       <label id="send-auto-row" hidden><input id="send-auto" type="checkbox"> Send as I ride. The coach says the line back, and you have 20 seconds to say “scrap that”.</label>
-      <ol id="send-list" class="send-list" aria-label="Your feedback so far"></ol>
+      <ul id="send-gone" class="send-gone" aria-label="Feedback that left this phone"></ul>
       <button id="send-leave" class="linkish" type="button" hidden>Forget the invite link</button>
     </details>
 

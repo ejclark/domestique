@@ -19,6 +19,7 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
+ *   a whole ride of feedback   five comments, trimmed by tap and by voice, leave as one issue in two taps
  *   laps by voice  "lap every ten minutes" and "undo that" change the setting with no call; Mark lap in Adjust
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
@@ -684,13 +685,13 @@ export const SCENARIOS = [
       await p.tap('#send-go');
       check(/took out what looked personal/.test(await p.evaluate(text('send-said'))) && !(await p.evaluate('relayed.length')), 'a line that was changed went out unseen');
       check((await p.evaluate(`document.querySelector('#send-list textarea').value`)) === 'The beeps are too loud, tell me at [redacted]', 'the line shown is not the line that would go');
-      await p.tap('#send-list .send-go');
-      await p.waitFor(`/Sent, number 41/.test(${text('send-list')})`, 'the note to be sent');
+      await p.tap('#send-go');
+      await p.waitFor(`/Sent, number 41/.test(${text('send-gone')})`, 'the note to be sent');
       const [m] = await p.evaluate('relayed');
       check(m.line === 'The beeps are too loud, tell me at [redacted]' && Object.keys(m).sort().join() === 'build,code,id,line,op,url,v', `more or less than the line went: ${JSON.stringify(m)}`);
       await fits(p, [], device?.metrics.mobile);
-      await p.tap('#send-list button');
-      await p.waitFor(`/Taken back/.test(${text('send-list')})`, 'the note to be taken back');
+      await p.tap('#send-gone button');
+      await p.waitFor(`/Taken back/.test(${text('send-gone')})`, 'the note to be taken back');
       // a line changed in the list goes on the first tap: real touches, since a scripted click doesn't leave the box first
       await p.evaluate(`localStorage.setItem('ride-coach:send-notes', JSON.stringify([{ id: 'note-id-9', line: 'The map is dark', state: 'review', build: 'x' }]))`);
       await p.evaluate(`dispatchEvent(new StorageEvent('storage', { key: 'ride-coach:send-notes' })); document.querySelector('#send-list').scrollIntoView({ block: 'center' })`);
@@ -700,7 +701,7 @@ export const SCENARIOS = [
       };
       await press('#send-list textarea');
       await p.send('Input.insertText', { text: ' at night' });
-      await press('#send-list .send-go');
+      await press('#send-go');
       await p.waitFor('relayed.length === 3', 'one tap on Send to send a line just changed');
       check(/at night/.test(await p.evaluate('relayed[2].line')), 'the old words went');
       // the way to the coach leads to the key box, with the steps to get one
@@ -712,6 +713,58 @@ export const SCENARIOS = [
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
       check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
       return { sent: m.line };
+    },
+  },
+  {
+    name: 'a whole ride of feedback, one send (mock)',
+    async run(p, base, device) {
+      // a ride that closed on its last page, with five made-up comments; GitHub's page is only noted, never opened
+      await seedCutOff(p, 1);
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${HEAR_ONLY}; (() => {
+        window.opened = []; window.open = (url) => { window.opened.push(url); return null; };
+        if (!location.protocol.startsWith('http') || localStorage.getItem('ride-coach:send-notes')) return;
+        localStorage.setItem('ride-coach:send-notes', JSON.stringify(['The beeps are loud', 'The coach cut me off', 'The dial text is small', 'It stopped listening', 'Loved the push'].map((line, i) => ({ id: 'note-id-' + i, line, state: 'review', at: i, build: 'e2e' }))));
+      })()` });
+      await p.go(ridePage(base));
+      let taps = 0;
+      const tap = (sel) => { taps += 1; return p.tap(sel); };
+      const words = `[...document.querySelectorAll('#send-list textarea')].map((t) => t.value)`;
+      await p.waitFor(`document.readyState === 'complete' && /Your feedback \\(5\\)/.test(${text('finish')})`, 'the finish screen to offer the feedback');
+      await new Promise((r) => setTimeout(r, 750)); // sooner is the finger that held Stop (finish.js)
+      await tap('[data-finish-act="notes"]');
+      await p.waitFor(`${visible('send-go')} && ${text('send-go')} === 'Send all 5'`, 'one button for all of it');
+      await fits(p, [], device?.metrics.mobile);
+      const small = await p.evaluate(`Math.min(...[...document.querySelectorAll('#send-list button, #send-mic, #send-go')].map((b) => Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width)))`);
+      check(small >= 48, `a button here is ${small}px, under the 48 px tap target`);
+      // by tap, dropped and put back; by voice, dropped, added, and sent only on a tap
+      await p.tap('#send-list li:nth-child(5) button');
+      check((await p.evaluate(words)).length === 4 && (await p.evaluate(text('send-go'))) === 'Send all 4', 'the cross did not drop it');
+      await p.tap('#send-said button');
+      check((await p.evaluate(words))[4] === 'Loved the push', 'Undo did not put it back');
+      const hear = async (line, done, what) => {
+        await p.evaluate(`window.hear = null`);
+        if ((await p.evaluate(`document.getElementById('send-mic').getAttribute('aria-pressed')`)) !== 'true') await p.tap('#send-mic');
+        await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
+        await p.evaluate(`window.hear(${JSON.stringify(line)})`);
+        await p.tap('#send-mic'); // done talking
+        await p.waitFor(done, what);
+      };
+      await hear('drop number five', `${words}.length === 4`, 'a spoken drop');
+      await hear('the map is dark at night', `${words}[4] === 'the map is dark at night'`, 'a spoken comment to join the list');
+      check(!(await p.evaluate('opened.length')), 'it went out before Send');
+      await p.evaluate('window.hear = null');
+      await p.tap('#send-mic');
+      await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
+      await p.evaluate(`window.hear('send it all')`); // said, and tapped too before the phone caught up: sent once, and no comment of its own
+      await tap('#send-go');
+      const [url, ...more] = await p.evaluate('opened');
+      check(url && !more.length, `${more.length + 1} pages opened, not one`);
+      const got = new URL(url).searchParams;
+      check(got.get('template') === 'ride.yml' && got.get('feedback') === '1. The beeps are loud\n2. The coach cut me off\n3. The dial text is small\n4. It stopped listening\n5. the map is dark at night', `not the whole ride: ${got.get('feedback')}`);
+      check(taps === 2, `${taps} taps in the app to send a ride's feedback`);
+      check(/5 comments.*Opened in GitHub/s.test(await p.evaluate(text('send-gone'))) && !(await p.evaluate(words)).length && !/Your feedback/.test(await p.evaluate(text('finish'))), 'it still looks unsent');
+      check(!p.requests.some((u) => /github\.com|script\.google/.test(u)), 'a real request went out');
+      return { taps };
     },
   },
   {

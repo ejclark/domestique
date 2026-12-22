@@ -4,12 +4,29 @@
 .send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .send-row button { min-height: 52px; padding: 0 20px; border-radius: 14px; font: 700 16px/1 var(--font-text); }
 .send-row .send-go { background: var(--ok); color: var(--on-accent); border: none; }
-.send-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.send-list:empty { display: none; }
-.send-list li { padding: 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); }
-.send-list p { margin: 0; font-size: 16px; color: var(--text); }
-.send-list small { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
-.send-list li[data-state="refused"] small { color: var(--warn); }
+.send-row .send-go { flex: 1 1 auto; font-size: 18px; min-height: 60px; }
+/* one comment a line: its number (what "drop 2" means), its words, and a side button the same size as the mic's */
+.send-list, .send-gone { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.send-list:empty, .send-gone:empty { display: none; }
+.send-list li, .send-add { display: grid; grid-template-columns: 1.4em 1fr 52px; align-items: center; gap: 0 8px; }
+.send-list li b { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.send-list small { grid-column: 2 / -1; font-size: 14px; color: var(--warn); }
+.send-add { margin-top: 8px; }
+.send-add textarea { grid-column: 2; }
+.send-box :is(.send-list, .send-add) textarea { margin: 0; min-height: 52px; padding: 13px 12px; resize: none; field-sizing: content; }
+.send-side { width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 14px; font-size: 18px; color: var(--text); }
+.send-side svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; display: block; margin: auto; }
+.send-side[hidden] { display: none; }
+#send-mic[aria-pressed="true"] { background: var(--ok); color: var(--on-accent); border-color: transparent; }
+/* always in reach, however long the list */
+.send-acts { position: sticky; bottom: 0; z-index: 1; margin-top: 8px; padding: 8px 0; background: linear-gradient(transparent, var(--bg) 10px); }
+.send-acts .hint { margin: 0; }
+.send-acts .linkish { min-height: 48px; padding: 0 8px; }
+.send-gone > li { padding: 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); }
+.send-gone p, .send-gone summary { margin: 0; font-size: 16px; color: var(--text); }
+.send-gone small { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.sum-notes { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 12px 0; border-radius: 14px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font-weight: 700; text-decoration: none; }
+.sum-notes[hidden] { display: none; }
 .settings #send-auto { width: auto; }
 #send-auto-row[hidden] { display: none; }
 

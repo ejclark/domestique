@@ -39,6 +39,17 @@ start workflows on his own Claude account, as another project of his does. The s
 - **Builds stay off until main refuses a push that isn't a pull request** (the rule in ADR 0048, with nobody on its bypass list). Until then what keeps a build
   off main is a line in a skill, which is not enough beside strangers' words. Notes, sorting by hand and ideas work without it.
 
+## A ride in one issue (added Dec 22, 2026)
+- After his first rides with it the owner, Dec 22: sending each comment as its own issue is "very time consuming"; "consolidate that into a comprehensive issue"
+  that a process can pick apart, else "just ship it all together". It took 1 + 3 taps a comment, 16 for five; now 4 for any number (GitHub's own button
+  and the way back included), 2 with an invite.
+- **One list, one Send, one issue a ride** (chosen). Send all with one issue each: a browser opens one page a tap, so no fewer taps. Sending by
+  itself after the ride: the owner didn't pick it, and this list is public, so he looks first.
+- **A session picks it apart, a script keeps it honest**: `split.mjs` refuses a plan that leaves a comment without a place. Repeats become one issue that keeps
+  the count, his clue to impact. Kept to that: "I don't necessarily want to ... overbuild the process".
+- A comment too long for a line goes on in the next, a ride too long for one address waits as a second, and the relay takes all of a ride or none: nothing is cut or lost quietly.
+- "Send as I ride" still sends one line at a time, as each is confirmed on the bike. Only invited phones have it.
+
 ## Consequences
 - A key phrase filter can't recognise every hostile text. It saves spend; the safety is what a build can reach, the file list, and the owner's merge.
 - `scope.mjs` catches a build that wandered, not code written to hide: the owner looks at every change from feedback before it merges, so these pull requests never get auto-merge.

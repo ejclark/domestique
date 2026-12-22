@@ -7,6 +7,7 @@
  */
 import { normal } from './talk.js';
 import { MODEL } from './talk-claude.js';
+import { linesOf } from './send-note.js';
 
 /** How long after the coach's line the rider can still drop or fix it. */
 export const HOLD_MS = 20000;
@@ -149,7 +150,7 @@ export class Filing {
   /** No short line came: nothing goes by itself, and the rider's own words wait for a look. */
   keep(open) {
     this.trace('filing', { act: 'kept', why: 'no short line' });
-    this.swap(open.ids, [open.words], 'review');
+    this.swap(open.ids, linesOf(open.words), 'review');
     this.open = null;
     this.say(KEPT, () => {});
   }
@@ -222,7 +223,7 @@ export class Filing {
     this.clearTimer(this.timer);
     const { open } = this;
     this.open = null;
-    if (open?.making) return void this.swap(open.ids, [open.words], 'review'); // the old line was wrong, or there is none yet
+    if (open?.making) return void this.swap(open.ids, linesOf(open.words), 'review'); // the old line was wrong, or there is none yet
     open?.ids.filter((id) => this.outbox.find(id)?.state === 'held').forEach((id) => this.outbox.set(id, { state: 'review' }));
   }
 }

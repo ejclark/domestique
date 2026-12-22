@@ -29,11 +29,29 @@ export const LABELS = {
   'feedback: for the owner': ['d93f0b', 'Changes direction, touches a protected part, or reads oddly: his call'],
 };
 
+/** The most comments one ride's issue holds: the phone and the relay stop there too. */
+export const RIDE_MAX = 40;
+
 /** The rider's words out of an issue made by the relay or by GitHub's form. @param {string} body */
 export function wordsOf(body) {
   const text = String(body ?? '').replace(/\r/g, '');
-  const m = /### Your feedback\s*\n([\s\S]*?)(?=\n### App version|$)/.exec(text);
+  const m = /### (?:Your feedback|What came up on the ride)\s*\n([\s\S]*?)(?=\n### App version|$)/.exec(text);
   return (m ? m[1] : text).replace(/^\s*```(?:text)?\n([\s\S]*?)\n```\s*$/, '$1').trim();
+}
+
+/**
+ * A whole ride's comments, one by one, or null when the issue is a single piece of feedback. Whoever wrote the list may
+ * have edited it on GitHub, so any line that isn't plainly more of the one above counts as a comment: none is lost.
+ * @param {string} body @returns {string[]|null}
+ */
+export function commentsOf(body) {
+  if (!/^### What came up on the ride\s*$/m.test(String(body ?? ''))) return null;
+  const out = [];
+  for (const line of wordsOf(body).split('\n').filter((l) => l.trim())) {
+    if (out.length && /^\s{2,}(?![-*]\s|\d+[.)]\s)/.test(line)) out[out.length - 1] += ` ${line.trim()}`;
+    else out.push(line.trim().replace(/^([-*]|\d+[.)])\s+/, ''));
+  }
+  return out;
 }
 
 /** A fingerprint of an issue's words, so what is built from is what was checked. @param {{title: string, body: string}} i */
@@ -52,6 +70,13 @@ const ODD = [
 
 /** What reads oddly for a piece of feedback, in words. Not proof of bad intent: it only means a person looks first. @param {string} text */
 export const oddities = (text) => ODD.filter(([, is]) => is(text)).map(([why]) => why);
+
+/** The same for a whole issue; a ride's list is weighed comment by comment, naming which. @param {{title: string, body: string}} issue */
+function oddIn({ title, body }) {
+  const ride = commentsOf(body);
+  if (!ride) return oddities(`${title}\n${wordsOf(body)}`.replace(/^Feedback: /, ''));
+  return [...oddities(title), ...(ride.length > RIDE_MAX ? [`more than ${RIDE_MAX} comments`] : []), ...ride.flatMap((c, i) => oddities(c).map((why) => `comment ${i + 1}: ${why}`))];
+}
 
 const SORTED = ['feedback: fix', 'feedback: idea', 'feedback: for the owner'];
 
@@ -73,12 +98,12 @@ export function decide(s) {
   if (issue.author !== s.owner && !vouched) return no('from outside the invite', { say: 'Thanks. This came in without an invite, so it waits for the owner to look at it.' });
   if (s.edited) return no('the words changed after the label', { label: 'feedback: for the owner', say: 'Held for the owner to look at: the words changed after it was labelled.' });
   // the owner has read one he marks ready, but nobody can read what GitHub doesn't show
-  const odd = vouched ? oddities(`${issue.title}\n${issue.body}`).filter((o) => o === HIDDEN) : oddities(`${issue.title}\n${wordsOf(issue.body)}`.replace(/^Feedback: /, ''));
+  const odd = vouched ? oddities(`${issue.title}\n${issue.body}`).filter((o) => o === HIDDEN) : oddIn(issue);
   if (odd.length) return no(`reads oddly: ${odd.join(', ')}`, { label: 'feedback: for the owner', say: `Held for the owner to look at: ${odd.join('; ')}.` });
   if (!s.on) return no('builds are switched off', { label: 'feedback: waiting' });
   if (s.waiting >= WAITING) return no(`${s.waiting} finished changes already wait for the owner`, { label: 'feedback: waiting' });
   if (s.started >= A_DAY) return no(`${s.started} started in the last 24 hours, the most allowed`, { label: 'feedback: waiting' });
-  return { go: true, why: 'passed', say: `${STARTED}\n${mark(issue)}\nPassed the checks (${s.started + 1} of ${A_DAY} in 24 hours). Claude will sort it into a fix, an idea or a call for the owner.` };
+  return { go: true, why: 'passed', say: `${STARTED}\n${mark(issue)}\nPassed the checks (${s.started + 1} of ${A_DAY} in 24 hours). Claude will ${commentsOf(issue.body) ? 'pick it apart into one issue a problem' : 'sort it into a fix, an idea or a call for the owner'}.` };
 }
 
 /** Builds started since `from`, by our own comments: nobody else's comment counts, whatever it says. @param {object[]} comments @param {number} from */

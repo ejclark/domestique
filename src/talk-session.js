@@ -301,7 +301,7 @@ export class Talk {
     const e = note.entry();
     const pointing = normal(e.text).split(' ').length <= 6; // "log that as feedback": the point was made just before
     const words = pointing && e.before ? `${e.before}. ${e.text}` : e.text;
-    if (quietly) return void this.filing.outbox.add(words, { state: 'review' });
+    if (quietly) return void this.filing.outbox.addAll(words);
     this.director.tone?.('tick');
     this.filing.take(words, { quiet: this.busyLegs(), more: note.more });
   }

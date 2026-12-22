@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
-- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127]
+- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -64,7 +64,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Judge a drawn view by its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Ride batches as several personas per agent, plus one solo rider a round [85]
+- Several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
 - Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
@@ -507,3 +507,8 @@ as the coach's echo, so the coach talked on and the words were lost. Rule: a sta
 The update rehearsal said "update" whenever the page was ready, and now and then that fell in the half second between two microphone sessions, where
 words are lost. Forcing that moment failed it every time, on the old code too, so the change under test was innocent. Rule: for a check that fails
 only sometimes, find the moment it depends on, force it on the old code, and wait for that moment in the check; never just run it again.
+
+## 130. The first real feedback issue reached nobody (Dec 22, a ride's feedback)
+GitHub's form names the label `feedback`, but the repository had no such label, and GitHub drops an unknown one without a word. So the owner's first note
+(#41) sat outside everything that looks for the label. The sending was also tested one note at a time, never a ride's worth: 16 taps for five.
+Rule: a hand-off to an outside service is checked from its far end, on real settings, and a flow is rehearsed with a real ride's amount.
