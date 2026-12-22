@@ -74,7 +74,8 @@ export class Ride {
 }
 
 /** The power cluster: lead number, zone, how long it holds; detail: zones, time in zones, averages, best efforts. */
-export function powerCluster(ride) {
+/** @param {Ride} ride @param {number} [aim] the zone index the step asks for, or -1 (a free ride) */
+export function powerCluster(ride, aim = -1) {
   const raw = ride.last.watts;
   const w = raw === null ? null : Math.round(ride.smooth.v ?? raw);
   const zone = w ? zoneIndex(w, ride.ftp, POWER_ZONES) : -1;
@@ -84,6 +85,7 @@ export function powerCluster(ride) {
     smooth: w,
     zone,
     zoneName: zone >= 0 ? POWER_ZONES[zone].name : '',
+    aim,
     pct: w ? Math.round((w / ride.ftp) * 100) : null,
     hold: sustain(w, ride.ftp, ride.reserve),
     tank: ride.reserve.left / ride.reserve.max,
@@ -95,7 +97,8 @@ export function powerCluster(ride) {
 }
 
 /** The heart rate cluster: lead number, zone, share of max; detail: the last two minutes, average, peak, time in zones, the near-max line. */
-export function hrCluster(ride) {
+/** @param {Ride} ride @param {number} [aim] the zone index the step asks for, or -1 */
+export function hrCluster(ride, aim = -1) {
   const hr = ride.last.hr === null ? null : Math.round(ride.last.hr);
   const zone = hr ? zoneIndex(hr, ride.maxHr, HR_ZONES) : -1;
   const pctMax = hr ? Math.round((hr / ride.maxHr) * 100) : null;
@@ -104,6 +107,7 @@ export function hrCluster(ride) {
     value: hr,
     zone,
     zoneName: zone >= 0 ? HR_ZONES[zone].name : '',
+    aim,
     pctMax,
     // near max: the last zone (90% of max and up, Garmin's default), where the old Focus warned and Bars doesn't (F-76)
     nearMax: pctMax !== null && pctMax >= 90,

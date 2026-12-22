@@ -209,6 +209,9 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Readable while bouncing: every live figure is large; small text holds labels only | clusters.test.js |
 | Numbers of one kind sit together; an average sits by its live number | clusters.test.js |
 | During the ride, show where you are now; charts over time belong to the after-ride read | clusters.test.js |
+| Every zoned metric reads the same way: the live number plus where you are in its zone (no trend arrow) | clusters.test.js |
+| Where you are and where you should be never look alike; colour is never the only signal (aim: cyan outline + word) | clusters.test.js |
+| Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
 
 ## Cadence
 - **Event-driven** (no polling): an idea, a rating tap, a real ride, a demo,

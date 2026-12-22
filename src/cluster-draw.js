@@ -24,6 +24,13 @@ function head(kind, label, lead, open, h = 56) {
   </g>`;
 }
 
+/** The header's right side: where you should be against where you are, in words, so colour is never the only signal. */
+function aimWords(m) {
+  if (m.aim < 0 || m.zone < 0) return '';
+  const inIt = m.aim === m.zone;
+  return `<text class="cl-aimw" data-in="${inIt}" x="${W - 52}" y="30" text-anchor="end">${inIt ? `in your zone, Z${m.aim + 1}` : `aim Z${m.aim + 1}, you're in Z${m.zone + 1}`}</text>`;
+}
+
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
 export function fanPoint(t, r, cx = 206, cy = 250) {
   const a = Math.PI * (1 - t);
@@ -49,16 +56,18 @@ export function powerClusterSvg(m, open = true) {
   if (!open) return `<svg class="cl cl-power" data-open="false" viewBox="0 0 ${W} 56" role="img" aria-label="Power: ${lead}">${head('power', 'POWER', lead, false)}</svg>`;
   const p = [];
   p.push(head('power', 'POWER', '', true));
+  p.push(aimWords(m));
   const total = m.zonesMs.reduce((a, b) => a + b, 0);
   POWER_ZONES.forEach((z, i) => {
     const t0 = share(z.lo);
     const t1 = share(Math.min(z.hi, FAN_MAX));
     const gap = 0.006;
+    if (i === m.aim) p.push(`<path class="cl-aim" d="${arc(t0 + gap / 2, t1 - gap / 2, 150)}"/>`);
     p.push(`<path class="cl-zone" data-on="${i === m.zone}" d="${arc(t0 + gap, t1 - gap, 150)}" style="stroke:${ZONE_COLORS[i]}"/>`);
     const tz = total ? m.zonesMs[i] / total : 0;
     p.push(`<path class="cl-zt" d="${arc(t0 + gap, t1 - gap, 172)}" style="stroke:${ZONE_COLORS[i]};stroke-width:${f1(2 + tz * 16)}px"/>`);
     const [lx, ly] = fanPoint((t0 + t1) / 2, 126);
-    p.push(`<text class="cl-zl" x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="middle">Z${i + 1}</text>`);
+    p.push(`<text class="cl-zl" data-aim="${i === m.aim}" x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="middle">${i === m.aim ? 'aim ' : ''}Z${i + 1}</text>`);
   });
   const [fx0, fy0] = fanPoint(share(1), 140);
   const [fx1, fy1] = fanPoint(share(1), 186);
@@ -97,6 +106,7 @@ export function hrClusterSvg(m, open = true) {
   if (!open) return `<svg class="cl cl-hr" data-open="false" data-near="${m.nearMax}" viewBox="0 0 ${W} 56" role="img" aria-label="Heart rate: ${lead}">${head('hr', 'HEART RATE', lead, false)}</svg>`;
   const p = [];
   p.push(head('hr', 'HEART RATE', '', true));
+  p.push(aimWords(m));
   p.push(`<text class="cl-big cl-big-hr" x="20" y="124">${m.value ?? '--'}<tspan class="cl-unit" dx="4">bpm</tspan></text>`);
   p.push(`<text class="cl-sub" x="${W - 20}" y="96" text-anchor="end">${m.zone >= 0 ? `Z${m.zone + 1} ${esc(m.zoneName)}` : 'no reading'}</text>`);
   p.push(`<text class="cl-sub" data-near="${m.nearMax}" x="${W - 20}" y="122" text-anchor="end">${m.pctMax ? `${m.pctMax}% of max${m.nearMax ? ', near max' : ''}` : ''}</text>`);
@@ -109,6 +119,7 @@ export function hrClusterSvg(m, open = true) {
     const x = x0 + i * sw;
     const on = i === m.zone;
     p.push(`<rect class="cl-seg" data-on="${on}" x="${f1(x + 1.5)}" y="${y}" width="${f1(sw - 3)}" height="${h}" rx="6" style="fill:${HR_COLORS[i]}"/>`);
+    if (i === m.aim) p.push(`<rect class="cl-aimbox" x="${f1(x - 1)}" y="${y - 2.5}" width="${f1(sw + 2)}" height="${h + 5}" rx="8"/><text class="cl-aim-t" x="${f1(x + sw / 2)}" y="${y - 8}" text-anchor="middle">aim</text>`);
     p.push(`<rect class="cl-acc" x="${f1(x + 1.5)}" y="${y}" height="${h}" rx="6" style="fill:${HR_COLORS[i]};width:${f1(on ? Math.max(6, (sw - 3) * m.zoneFrac) : 0)}px"/>`);
     p.push(`<text class="cl-segl" data-on="${on}" x="${f1(x + sw / 2)}" y="${y + h / 2 + 6}" text-anchor="middle">Z${i + 1}</text>`);
   });
@@ -142,4 +153,38 @@ export function coreSvg(cells) {
     p.push(`<text class="cl-miss" x="${x}" y="68">${c.missing ?? ''}</text>`);
   });
   return `<svg class="cl cl-core" viewBox="0 0 ${W} 76" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}${c.missing ? `, ${c.missing}` : ''}`).join('; '))}">${p.join('')}</svg>`;
+}
+
+/** A thin straight strip of zones with your place in it lit (a straight bar reads faster than a round one). */
+function zoneStrip(x, y, w, colors, zone, frac, aim = -1) {
+  const sw = w / colors.length;
+  return colors.map((c, i) => `<rect class="ov-zs" data-on="${i === zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="8" rx="2" style="fill:${c}"/>${i === aim ? `<rect class="cl-aimbox" x="${f1(x + i * sw - 1)}" y="${y - 3}" width="${f1(sw + 2)}" height="14" rx="4"/>` : ''}`).join('')
+    + `<rect class="ov-zm" x="${f1(zone >= 0 ? x + zone * sw + (sw - 2) * frac - 2 : x)}" y="${y - 5}" width="4" height="18" rx="2" style="opacity:${zone >= 0 ? 1 : 0}"/>`;
+}
+
+/**
+ * Overview, a one-screen view (focus on): the four core numbers in a 2 x 2, each as big as the screen allows, with
+ * a straight zone strip under power and heart rate. A glance is about 2 s (NHTSA's guideline for a look away), and
+ * a simple straight-bar comparison reads in under 300 ms (Blascheck et al., Microsoft Research), so each number gets
+ * one strip and nothing else.
+ * @param {{power: object, hr: object, cells: object[], h: number}} o
+ */
+export function overviewSvg({ power, hr, cells, h = 520 }) {
+  const p = [];
+  const half = h / 2;
+  const cell = (c, x, y, extra) => {
+    p.push(`<text class="cl-k ov-k" x="${x + 20}" y="${y + 34}">${c.label}</text>`);
+    p.push(`<text class="ov-v" data-missing="${Boolean(c.missing)}" x="${x + 20}" y="${y + half * 0.62}">${c.text}<tspan class="ov-u" dx="4">${c.unit}</tspan></text>`);
+    if (c.missing) p.push(`<text class="cl-miss ov-miss" x="${x + 20}" y="${y + half * 0.62 + 30}">${c.missing}</text>`);
+    if (extra) p.push(extra);
+  };
+  const pPOWER = cells.find((c) => c.key === 'power');
+  const pHR = cells.find((c) => c.key === 'hr');
+  const powerFrac = power.zone >= 0 && power.smooth ? Math.min(1, Math.max(0, (power.smooth / power.ftp - POWER_ZONES[power.zone].lo) / (Math.min(POWER_ZONES[power.zone].hi, 1.6) - POWER_ZONES[power.zone].lo))) : 0;
+  cell(pPOWER, 0, 0, zoneStrip(20, half * 0.62 + 22, 166, ZONE_COLORS, power.zone, powerFrac, power.aim) + `<text class="ov-z" x="20" y="${f1(half * 0.62 + 56)}">${power.zone >= 0 ? `Z${power.zone + 1}${power.aim >= 0 ? (power.aim === power.zone ? ' · on aim' : ` · aim Z${power.aim + 1}`) : ` ${esc(power.zoneName)}`}` : ''}</text>`);
+  cell(pHR, W / 2, 0, zoneStrip(W / 2 + 20, half * 0.62 + 22, 166, HR_COLORS, hr.zone, hr.zoneFrac, hr.aim) + `<text class="ov-z" data-near="${hr.nearMax}" x="${W / 2 + 20}" y="${f1(half * 0.62 + 56)}">${hr.zone >= 0 ? `Z${hr.zone + 1}${hr.aim >= 0 ? (hr.aim === hr.zone ? ' · on aim' : ` · aim Z${hr.aim + 1}`) : ` ${esc(hr.zoneName)}`}` : ''}</text>`);
+  cell(cells.find((c) => c.key === 'rpm'), 0, half);
+  cell(cells.find((c) => c.key === 'mph'), W / 2, half);
+  p.push(`<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${half}" x2="${W - 16}" y2="${half}"/>`);
+  return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
 }

@@ -84,3 +84,18 @@ test('the heart rate strip lights your zone and fills its accent as far through 
   assert.equal(w.filter((v) => v > 0).length, 1, 'one accent, in your zone');
   assert.ok(Math.abs(w[3] - 69.8 * mid.zoneFrac) < 1, String(w[3]));
 });
+
+// Eric (Dec 21, on the strip at Z3 Tempo): Z3 and Z4 looked alike, and "where should I be versus where I'm at" was
+// unclear. Rule: where you are and where you should be never look alike, and colour is never the only signal.
+test('the aim zone is an outline with the word "aim"; your zone is the filled one; the header says which in words', () => {
+  const r = ride(60, () => ({ watts: 170, hr: 150 })); // Z3 power, Z3 heart
+  const hrOff = hrClusterSvg(hrCluster(r, 3));
+  assert.match(hrOff, /class="cl-aimbox"/);
+  assert.match(hrOff, />aim</);
+  assert.match(hrOff, /aim Z4, you're in Z3/);
+  assert.match(hrClusterSvg(hrCluster(r, 2)), /in your zone, Z3/);
+  const pwOn = powerClusterSvg(powerCluster(r, 2));
+  assert.match(pwOn, /class="cl-aim"/);
+  assert.match(pwOn, /in your zone, Z3/);
+  assert.doesNotMatch(hrClusterSvg(hrCluster(r)), /cl-aimbox|aim Z/, 'a free ride shows no aim');
+});

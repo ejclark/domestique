@@ -9,26 +9,33 @@
 <link rel="stylesheet" href="../../theme.css">
 <link rel="stylesheet" href="../../cluster.css">
 <style>
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; -webkit-tap-highlight-color: transparent; }
-  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
-  .bar b { color: var(--text); font-size: 15px; margin-right: auto; }
-  .bar button { min-height: 40px; min-width: 48px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); font: inherit; font-weight: 700; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; -webkit-tap-highlight-color: transparent; }
+  /* focus on: one screen, no scrolling (Eric, Dec 21: on a ride he won't want to scroll) */
+  body[data-focus="on"] { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px; color: var(--muted); flex: none; }
+  .bar b { color: var(--text); font-size: 15px; min-width: 44px; }
+  .bar .view { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .bar .name { min-width: 92px; text-align: center; font-weight: 700; color: var(--text); font-size: 15px; }
+  .bar button { min-height: 40px; min-width: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); font: inherit; font-weight: 700; }
   .bar button[aria-pressed="true"] { border-color: var(--mark-cyan); color: var(--mark-cyan); }
-  .stack > div { border-top: 1px solid var(--rule); }
-  .note { padding: 10px 16px 24px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .stack { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stack > div { border-top: 1px solid var(--rule); flex: none; }
+  .stack > div:empty { display: none; }
+  /* the core numbers sit at the foot of the screen, like a bike computer's bottom row */
+  #v-c { margin-top: auto; border-bottom: 0; }
 </style></head>
 <body>
-<div class="bar"><b id="clock">0:00</b><span>speed</span>
-  <button data-speed="1" aria-pressed="true">1x</button><button data-speed="4" aria-pressed="false">4x</button><button data-speed="16" aria-pressed="false">16x</button></div>
-<div class="stack">
-  <div id="c-power"></div>
-  <div id="c-hr"></div>
-  <div id="c-core"></div>
+<div class="bar"><b id="clock">0:00</b>
+  <span class="view"><button data-step="-1" aria-label="Previous view">&lt;</button><span class="name" id="vname">Overview</span><button data-step="1" aria-label="Next view">&gt;</button></span>
+  <button data-speed="1" aria-pressed="true">1x</button><button data-speed="4" aria-pressed="false">4x</button></div>
+<div class="stack" id="stack">
+  <div id="v-a"></div>
+  <div id="v-b"></div>
+  <div id="v-c"></div>
 </div>
-<p class="note">Prototype. A replayed indoor ride (warm-up, a push above FTP, a stop, a long climb), FTP 200 W, max heart rate 190, no speed sensor. Tap POWER or HEART RATE to fold or open it.</p>
 <script type="module">
 import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
-import { powerClusterSvg, hrClusterSvg, coreSvg } from '../../src/cluster-draw.js';
+import { powerClusterSvg, hrClusterSvg, coreSvg, overviewSvg } from '../../src/cluster-draw.js';
 import { demoScript } from '../../src/demo.js';
 import { heartStep, bodyOf } from '../../src/heart-model.js';
 import { morph } from '../../src/svg-morph.js';
@@ -51,11 +58,36 @@ const stepOnce = () => {
   t += 1;
 };
 while (t < start) stepOnce();
+// three one-screen views, composed from the clusters: the overview uses folded forms, the zoomed views open ones
+const VIEWS = ['overview', 'power', 'hr'];
+const NAMES = { overview: 'Overview', power: 'Power', hr: 'Heart rate' };
+let view = VIEWS.includes(new URLSearchParams(location.search).get('view')) ? new URLSearchParams(location.search).get('view') : 'overview';
+document.body.dataset.focus = 'on';
+const slot = (id, html) => { const el = document.getElementById(id); if (html) morph(el, html); else el.replaceChildren(); };
+// the replayed ride's plan: the zone each part asks for (power, heart rate), so "aim" shows; -1 = none
+const aimAt = (sec) => { const t = sec % 360; return t < 120 ? [1, 1] : t < 180 ? [4, 3] : t < 260 ? [-1, -1] : [2, 2]; };
 const draw = () => {
   document.getElementById('clock').textContent = clock(ride.sec * 1000);
-  morph(document.getElementById('c-power'), powerClusterSvg(powerCluster(ride), open.power));
-  morph(document.getElementById('c-hr'), hrClusterSvg(hrCluster(ride), open.hr));
-  morph(document.getElementById('c-core'), coreSvg(coreStrip(ride)));
+  document.getElementById('vname').textContent = NAMES[view];
+  const [pa, ha] = aimAt(ride.sec);
+  const pw = powerCluster(ride, pa);
+  const hc = hrCluster(ride, ha);
+  const cells = coreStrip(ride);
+  if (view === 'overview') {
+    const stack = document.getElementById('stack');
+    const h = Math.max(360, Math.floor(stack.clientHeight * (412 / stack.clientWidth)) - 2);
+    slot('v-a', overviewSvg({ power: pw, hr: hc, cells, h }));
+    slot('v-b', '');
+    slot('v-c', '');
+  } else if (view === 'power') {
+    slot('v-a', powerClusterSvg(pw, open.power));
+    slot('v-b', hrClusterSvg(hc, false));
+    slot('v-c', coreSvg(cells.filter((c) => c.key !== 'power' && c.key !== 'hr')));
+  } else {
+    slot('v-a', hrClusterSvg(hc, open.hr));
+    slot('v-b', powerClusterSvg(pw, false));
+    slot('v-c', coreSvg(cells.filter((c) => c.key !== 'power' && c.key !== 'hr')));
+  }
 };
 draw();
 let timer = null;
@@ -63,10 +95,12 @@ const run = () => { clearInterval(timer); timer = setInterval(() => { for (let i
 run();
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-fold]');
-  if (f) { open[f.dataset.fold] = !open[f.dataset.fold]; draw(); }
+  if (f) { const k = f.dataset.fold; if (view === k || view === 'overview') open[k] = !open[k]; else view = k; draw(); }
+  const st = e.target.closest('[data-step]');
+  if (st) { view = VIEWS[(VIEWS.indexOf(view) + Number(st.dataset.step) + VIEWS.length) % VIEWS.length]; draw(); }
   const b = e.target.closest('[data-speed]');
   if (b) { speed = Number(b.dataset.speed); document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }
 });
-window.__proto = { ride, open, draw, stepOnce };
+window.__proto = { ride, open, draw, stepOnce, setView: (v) => { view = v; draw(); } };
 </script>
 </body></html>

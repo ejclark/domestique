@@ -7,7 +7,7 @@
 .cl-lead { font-size: 19px; font-weight: 700; fill: var(--text); }
 .cl[data-open="true"] .cl-lead { font-size: 14px; font-weight: 500; fill: var(--muted); }
 .cl-chev { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.cl-zone { fill: none; stroke-width: 26; opacity: 0.28; transition: opacity 0.4s; }
+.cl-zone { fill: none; stroke-width: 26; opacity: 0.45; transition: opacity 0.4s; }
 .cl-zone[data-on="true"] { opacity: 1; }
 .cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
 .cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
@@ -31,8 +31,8 @@
 .cl-vu { font-size: 12px; font-weight: 600; fill: var(--muted); }
 .cl-miss { font-size: 11px; fill: var(--warn); }
 /* heart rate strip: zones dim, yours lit faintly, the accent filled as far through it as your heart is */
-.cl-seg { opacity: 0.18; }
-.cl-seg[data-on="true"] { opacity: 0.35; }
+.cl-seg { opacity: 0.45; }
+.cl-seg[data-on="true"] { opacity: 0.5; }
 .cl-acc { transition: width 0.95s linear; }
 .cl-segl { font-size: 14px; font-weight: 800; fill: var(--text); opacity: 0.7; }
 .cl-segl[data-on="true"] { fill: var(--bg); opacity: 1; }
@@ -50,3 +50,22 @@
   .cl-beat[data-state="rest"] { animation-duration: 3s; }
 }
 @keyframes cl-beat { 0% { transform: scale(1.5); opacity: 1; } 60% { transform: scale(0.8); opacity: 0.6; } 100% { transform: scale(1); opacity: 0.9; } }
+/* overview: four numbers, one strip each */
+.ov-v { font-size: 84px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.ov-v[data-missing="true"] { fill: var(--muted); }
+.ov-u { font-size: 18px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
+.ov-k { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ov-miss { font-size: 14px; }
+.ov-zs[data-on="true"] { opacity: 1; }
+.ov-zm { fill: var(--text); transition: x 0.95s linear; }
+.ov-z { font-size: 16px; font-weight: 700; fill: var(--text); }
+.ov-z[data-near="true"] { fill: var(--warn); }
+.ov-rule { stroke: var(--rule); stroke-width: 1; }
+/* where you should be: a cyan outline (cyan = the plan) and the word "aim"; where you are: the filled zone and its
+   marker. Zone hues are for telling zones apart only; lime and amber stay status words, so the two never look alike. */
+.cl-aim { fill: none; stroke: var(--mark-cyan); stroke-width: 34; }
+.cl-aimbox { fill: none; stroke: var(--mark-cyan); stroke-width: 3; }
+.cl-aim-t, .cl-zl[data-aim="true"] { font-size: 12px; font-weight: 800; fill: var(--mark-cyan); }
+.cl-aimw { font-size: 15px; font-weight: 700; fill: var(--mark-cyan); }
+.cl-aimw[data-in="false"] { fill: var(--text); }
+.ov-zs { opacity: 0.45; }
