@@ -35,8 +35,16 @@ and zones differing; "deviations, I feel like, should be something that we can j
 
 ## Consequences
 - Dial now follows the rider's target nudge, works on a ride with no plan (it was empty there) and keeps Pause and Stop
-  clear when Chrome's address bar shows (its part of F-86). Loop and Bars still draw the step's own band.
+  clear when Chrome's address bar shows (its part of F-86). Loop and Bars drew the step's own band until later that day (below).
 - Change the gauge once and Power, Heart rate and Dial change. The layout check walks Dial and Riders too.
-- Still drawn on their own, with the reason in their charters: Bars (his signed-off sketch), Loop and Power trial (trials). The
+- Still drawn on their own, with the reason in their charters: Bars (his signed-off sketch) and Power trial (a trial). The
   Adjust sheet's half-circle is a control you turn, not a reading, and the parts gallery's arc is not on a ride view.
 - On a group ride the others are one swipe away, not on screen beside your own number: to weigh after a real group ride.
+
+## Later the same day: Loop joins, Bars stays
+Eric, on Loop: a watts bar "without the heart or the power zones" beside views that have them; "we could just leverage the
+same component there". It was debt this record had allowed: Loop kept its own bar as a trial, and nothing asked about it again.
+- Loop's track now holds the shared strip twice (`stripCell`, on `zoneStrip`): the coached number first, the other under it.
+  What each view is asked for comes from one place (`numbersOf`), so a target the rider moved shows on Loop and Bars too.
+- Bars keeps its zoomed bar. Measured across the plans on a 364 px strip, the target would shrink from about 75 px to 49 on
+  VO2, 21 on sweet spot and 14 on recovery. A big target at a glance is what Bars is for, and Overview already has the strip.

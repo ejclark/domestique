@@ -80,6 +80,32 @@ export function feed(live, elapsedMs, anchors, held = false) {
   return ride;
 }
 
+/**
+ * The two numbers' clusters this second, with what each is asked for: every view with a gauge or a strip draws these, so
+ * they can't disagree. ease: brought down from near the limit, the coach names an effort, not a band; the coached number says the same words.
+ * @param {Ride} r @param {{band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: object|null}} o
+ */
+export function numbersOf(r, { band = null, ease = null, mode, step = null }) {
+  const ask = asksFor({ band, mode, step });
+  const power = powerCluster(r, -1, ask.power);
+  const hr = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
+  if (ease) (mode === 'hr' ? hr : power).ask = { state: 'over', words: ease, far: true };
+  return { power, hr };
+}
+
+/**
+ * The strips a view with its own picture (Loop) sets inside it: the coached number first, then the other one once its
+ * sensor has read this ride. A sensor that went quiet keeps its place and says so, so nothing jumps mid-effort.
+ * @param {object} o as renderClusters
+ */
+export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = false, lost = [] }) {
+  const r = feed(live, snap?.elapsedMs, anchors, held);
+  const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null });
+  const had = { power: r.powered, hr: r.seen.hr !== null };
+  const other = mode === 'hr' ? 'power' : 'hr';
+  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
+}
+
 /** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param {object[]} samples one a second */
 export function catchUpClusters(samples, anchors) {
   ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
@@ -140,11 +166,7 @@ export function renderClusters(o) {
   // on a view that isn't one of these, leave no drawing behind: Overview's own ± stands in for the button that the others need
   if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
-  const ask = asksFor({ band, mode, step });
-  const pw = powerCluster(r, -1, ask.power);
-  const hc = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
-  // brought down from near the limit, the coach names an effort, not a band: say the same words, on the coached number
-  if (ease) (mode === 'hr' ? hc : pw).ask = { state: 'over', words: ease, far: true };
+  const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step });
   const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;

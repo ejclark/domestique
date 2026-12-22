@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
+- New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132]
 - Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
@@ -64,7 +64,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Judge a drawn view by its picture, keyed blind on facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Several personas per agent, plus one solo rider a round [85]
+- Several personas an agent, one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
 - Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
@@ -516,3 +516,7 @@ Rule: a hand-off to an outside service is checked from its far end, on real sett
 ## 131. A double tap on one screen worked the button under it on the next (Dec 22, discard)
 Start ride came up right under New ride, so the second half of a double tap started a ride nobody asked for, and left it open. The finish screen
 ignored early taps as it opened, never as it closed. Rule: when a tap swaps the screen, the next screen's button in that place ignores it too; press it twice in the check.
+
+## 132. Loop kept its own rough zone bar for days after the shared strip was good (Dec 22, zone strips)
+Loop and Bars were written exceptions to the shared gauge (ADR 0050), so no check asked again, and the owner saw the gap first. Rule: an exemption
+from a shared part is debt: list the exempt ones, and look at each again whenever the part changes.
