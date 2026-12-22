@@ -69,7 +69,7 @@ export async function liftJob(t, base) {
   const hear = (words, ms, final = true) => t.evaluate(`(__hear(${JSON.stringify(words)}, ${final}), window.__px.advance(${ms}))`);
   out['lift-today'] = await t.shot('main');
   if (await t.evaluate("(document.getElementById('body-row')?.click(), document.getElementById('body-back')?.click(), !!document.getElementById('body-row'))")) {
-    await wait(300);
+    await wait(1000); // a whole second, so the made-up watch file below rounds as it did
     out['lift-body'] = await t.shot();
     await t.evaluate("document.getElementById('body-close').click()");
   }
