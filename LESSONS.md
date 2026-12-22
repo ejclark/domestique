@@ -33,8 +33,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
-- Flaky = bug: set it up [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 118]
+- Flaky = a bug: set up its case [111]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 120]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -67,9 +67,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
+- Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -452,7 +452,16 @@ anything yet" cut in two seconds after a question, and in another check the answ
 line has ended" can be lost. The simulated ride held only the voice it was built around, and an event that always came.
 Rule: before trusting a simulated session, list everything on the page that can speak, and drop each event it waits for once.
 
-## 118. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 118. One rider's data showed on another rider's screen shot (Dec 22, start screen)
+The camera opened five rider states in one browser. Storage carried over, so the strap-only rider showed the owner's workout
+and an easing offer, and the "before" pictures were wrong. Rule: one fresh browser context for each state in a picture run.
+
+## 119. A new "show only this page" rule hid a dialog, and the open dialog froze the page (Dec 22, start screen)
+Everything at the foot was hidden unless marked, the group-ride sheet too. 2,186 tests and every browser check passed; an independent
+reader found it, with a reconnect that a tap doubled and an easing that trusted a five-week-old read. Rule: after a rule that hides by
+default, open every dialog once in a browser; before shipping a change to state or sensors, one fresh reader looks for ways to break it.
+
+## 120. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

@@ -137,7 +137,7 @@ export function setupSend({ outbox, storage, version = () => 'dev' }) {
   return {
     waiting: () => outbox.toReview().length,
     open() {
-      el.box.open = true;
+      el.box.open = true; // on the finish screen; from the menu it is a page (start-pages.js)
       el.box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   };

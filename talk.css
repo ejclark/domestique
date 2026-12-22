@@ -39,11 +39,11 @@ body:not([data-riding='true']) .talk-bar, .talk-bar[data-key='false'] { display:
 .talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
 /* The voice line in Preflight (voice-check.js): its hint always shows, since it says what to do or what was said */
-.sensor.pf-row.voice-row .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
+.sensor.pf-row.voice-row:not([data-tone='idle']) .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
 /* The mic, always in sight: crossed out unless it is really listening */
-.mic-icon, .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
+.talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
   -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
-.talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+.talk-go[data-mic='on']::before { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 /* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the

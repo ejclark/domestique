@@ -13,9 +13,9 @@ import { PLANS, planSec, quickSteps } from '../../src/plan.js';
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const text = (re) => (re.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, ' ');
 
-test('F-63 "Is Set up my bike a practice ride too?" No: the practice line names the two practice rides, not "both"', () => {
+test('F-63 "Is Set up my bike a practice ride too?" No: the line under the two answers speaks of a demo ride only', () => {
   const why = text(/<p class="show-why">([\s\S]*?)<\/p>/);
-  assert.match(why, /^Show me a ride and Simulate any workout are practice rides/);
+  assert.match(why, /^A demo ride runs on made-up sensor data\. It is not saved/);
   assert.doesNotMatch(why, /\bBoth\b/i, '"both" under three buttons can cover Set up my bike');
   assert.doesNotMatch(why, /set up/i);
 });
@@ -32,11 +32,11 @@ test('F-64 "Is my heart rate up or my power down?" One drift, said one way on ev
   assert.doesNotMatch(src, /Power (fading|down)/, 'no second framing of the same drift');
 });
 
-test('F-66 "Where did my Show me a ride go?" Past rides uses the first visit\'s name and names Show me a ride', () => {
+test('F-66 "Where did my Show me a ride go?" Past rides says demo rides aren\'t kept, by the first visit\'s name', () => {
   const empty = text(/<p id="history-empty"[^>]*>([\s\S]*?)<\/p>/);
-  assert.match(empty, /Practice rides \(Show me a ride, Simulate\)/);
+  assert.match(empty, /Demo rides aren't kept/);
   assert.doesNotMatch(empty, /Simulated rides/);
-  assert.match(text(/<p class="show-why">([\s\S]*?)<\/p>/), /practice rides/, 'the same name on the first visit');
+  assert.match(text(/<p class="show-why">([\s\S]*?)<\/p>/), /demo ride/, 'the same name on the first visit');
 });
 
 test('"How long is the guided ride?" The button\'s promise matches what plays: about 2 minutes (SHOW_SEC), not the quick plan\'s length', () => {

@@ -27,6 +27,7 @@
  */
 
 import { DemoRide } from './demo.js';
+import { goPage } from './start-pages.js';
 import { PLANS, planSec, quickSteps } from './plan.js';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
@@ -182,7 +183,7 @@ function setupShow() {
     if (body.dataset.show !== 'true' || body.dataset.riding === 'true') return;
     body.dataset.show = 'done'; // the summary of a show ride: feedback.js offers the sheet
     returnMode($('coach-mode'), localStorage);
-    $('summary')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    goPage('ride');
   }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });
 }
 

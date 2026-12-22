@@ -34,8 +34,9 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 
 | Scenario | What it proves |
 |---|---|
-| first run | a new rider's start screen: steps, preflight line, Simulate |
+| first run | a new rider's start screen: steps, preflight line |
 | demo ride | `?smoke=1` rides the demo to the summary (`src/smoke.js`) |
+| group ride sheet opens where it can be tapped | Host a ride opens its sheet in sight, and closes, on the Demo page and on Build & test |
 | icu connect (mock) | Settings → intervals.icu reads the fixture account, the table shows it, no request reaches intervals.icu, Copy diagnostics gives a clean blob |
 | icu refused (mock) | a turned-down key says so in words |
 | talk (mock) | no strip without a key, and the mic icon says off; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |

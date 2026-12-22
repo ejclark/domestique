@@ -2,7 +2,7 @@
 // lower? What was I on before? When do I test again? Can I go back?
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comebackOffer, comebackState, GAP_DAYS, RETEST_DAYS } from '../src/comeback.js';
+import { comebackOffer, comebackState, easeNow, isEased, READ_FRESH, GAP_DAYS, RETEST_DAYS } from '../src/comeback.js';
 import { SOURCES } from '../src/sources.js';
 
 const NOW = Date.UTC(2026, 11, 19, 15);
@@ -36,7 +36,7 @@ test('no offer when riding recently, when the estimate is close, or with nothing
 
 test('once used, it says what you were on and when to retest; on the retest day it asks for the test', () => {
   const cb = { from: 200, to: 154, at: NOW };
-  assert.deepEqual(comebackState(cb, NOW), { due: false, text: 'Power targets set from 154 W while you come back (was 200 W). Retest around Jan 5: an FTP test (Peloton has one), or a few hard rides so intervals.icu updates its estimate.' });
+  assert.deepEqual(comebackState(cb, NOW), { due: false, text: 'Eased from 200 W after your break: intervals.icu estimated 154 W from your last ride with power. Retest around Jan 5: an FTP test (Peloton has one), or a few hard rides so intervals.icu updates its estimate.' });
   assert.equal(comebackState(cb, NOW + RETEST_DAYS * DAY - 1).due, false);
   assert.deepEqual(comebackState(cb, NOW + RETEST_DAYS * DAY), { due: true, text: "You've ridden by 154 W since Dec 19. Retest now: an FTP test (Peloton has one), or a few hard rides so intervals.icu updates its estimate." });
 });
@@ -54,4 +54,19 @@ test('the gap is exactly 28 days and the wording rounds to the nearest week or m
   assert.equal(comebackOffer({ ftp: NaN, eftp: pts, now: NOW }), null);
   assert.equal(comebackOffer({ ftp: -5, eftp: pts, now: NOW }), null);
   assert.ok(comebackOffer({ ftp: 1000, eftp: pts, now: NOW }));
+});
+
+test('it eases by itself once per break, and never over the rider: taken back, set aside, or an FTP set since', () => {
+  const o = comebackOffer({ ftp: 200, eftp: pts, now: NOW });
+  const last = Date.parse(`${o.lastDay}T12:00:00Z`);
+  assert.equal(easeNow(o, {}, last - DAY), true);
+  assert.equal(easeNow(o, {}, null), true, 'an FTP with no date: the estimate is what we know');
+  assert.equal(easeNow(o, {}, last + 1), false, 'set after the last ride: it knows better');
+  assert.equal(easeNow(o, { skip: `${o.lastDay}:154` }), false, 'taken back or kept: not again for this break');
+  assert.equal(easeNow(o, { skip: '2025-01-01:140' }), true, 'an older break says nothing about this one');
+  assert.equal(easeNow(o, { from: 200, to: 154, at: last }), false, 'eased already, and FTP typed since');
+  assert.equal(easeNow(o, { from: 220, to: 180, at: last - DAY }), true);
+  assert.equal(easeNow(o, {}, null, READ_FRESH + 1), false, 'a read from weeks ago has not seen the rides since');
+  assert.equal(easeNow(null, {}), false);
+  assert.deepEqual([isEased({ to: 154 }, 154), isEased({ to: 154 }, 200), isEased({}, 200)], [true, false, false]);
 });

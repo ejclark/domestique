@@ -21,8 +21,9 @@ test('live only while readings are fresh', () => {
   assert.equal(checkState({ status: 'connected', connectedAt: now - 60_000, lastAt: now - STALE_MS - 1, now }), 'quiet');
 });
 
-test('drops and retries read as connecting', () => {
-  for (const status of ['connecting', 'dropped', 'retrying']) assert.equal(checkState({ status, now }), 'connecting');
+test('drops read as connecting; one that is looked for says so', () => {
+  assert.equal(checkState({ status: 'retrying', now }), 'looking');
+  for (const status of ['connecting', 'dropped']) assert.equal(checkState({ status, now }), 'connecting');
 });
 
 test('row text: live shows the reading; a quiet strap says what to do', () => {
