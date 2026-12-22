@@ -16,7 +16,7 @@ export const CHARTERS = {
     question: 'What do I do with my legs this second?',
     moment: 'mid-effort, sweaty, glancing for a second or two',
     act: 'hold, push or ease to the number the step asks for',
-    shows: ['time left as a bar filling to the step\u2019s end', 'the coached number as a bar against the cyan target box', 'what\u2019s next and when', 'the other readings small', 'effort control', 'Lap, Pause, Stop'],
+    shows: ['time left as a bar filling to the step\u2019s end', 'the coached number as a bar against the cyan target box', 'what\u2019s next and when', 'the other readings small', 'effort control', 'Pause, Stop'],
     leaves: ['ride totals', 'charts of the past', 'experiment switches'],
   },
   dial: {

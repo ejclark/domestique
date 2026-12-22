@@ -1,4 +1,4 @@
-# 0039 The lifting page looks like the ride views, and a workout is one screen
+# 0040 The lifting page looks like the ride views, and a workout is one screen
 
 - Status: proposed (on a branch; the owner decides from before and after pictures)
 - Date: 2026-12-22

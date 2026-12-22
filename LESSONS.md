@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
-- A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
+- New input, page word or default view reaches every caller (app, screens.mjs, replay, gates) in one push [40, 42, 45, 95, 104]
 - Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
 - Ledger tools pick paths with ??; a machine-written spark leads with its own subject [75, 77]
 ### Git and push
@@ -68,7 +68,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Look at renders; pixel comparisons get a control run; screenshots use a virtual clock from a fixed instant and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
-- Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 104]
+- Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -366,7 +366,13 @@ sets `display` beats the `hidden` attribute.
 Rule: test a conversation as one long run with the app's own voice, late words and pauses in it; and any class that sets
 display gets a `[hidden]` rule.
 
-## 104. A restyle whose tests all passed broke in the first pictures (Dec 22, lifting page)
+## 104. The check that would have caught it existed, and nobody ran it (Dec 22, laps by voice)
+Overview, Power and Heart rate went live drawing down to the page's foot, 72 px too far, so Pause and Stop sat under the
+coach's strip on every ride. The e2e scenario "coach strip keeps every view clear" fails on that in 5 s, but e2e is not on
+the push path. The views and the strip were built side by side, each green alone.
+Rule: a change to a ride view, the strip or the controls runs `npm run e2e -- --only strip` (with Chrome) before its push.
+
+## 105. A restyle whose tests all passed broke in the first pictures (Dec 22, lifting page)
 2,005 tests were green while the times sign between reps and weight had become a grid cell of its own and pushed the two
 numbers onto two rows, the lift shrank to a thumbnail, and "medium band" ran over the buttons beside it. The stand-in document
 knows words, not places. The camera had shot only the start screen of this page, so a set had never been looked at there.

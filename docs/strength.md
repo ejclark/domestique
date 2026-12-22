@@ -71,7 +71,7 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 (`store.lifts`), so they carry to every day the lift appears.
 
 ## The coach
-One screen that never scrolls (ADR 0039; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
+One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
 one big number each, five marks for the reps to leave, one Done button), rest
 (huge countdown over a chalk line that wears away, next set, one-tap reps-in-reserve row, reps/weight fix where
 weight − and + move to the real setting; once answered, the next lift's pictures), summary (per lift: up, hold with the

@@ -45,7 +45,7 @@ const LABEL = "$('label').textContent";
 
 /** The lift is drawn at least this tall, CSS px. */
 const MIN_FIG = 130;
-/** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0039) promises to. */
+/** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0040) promises to. */
 const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   if ($('track') && !live.hidden && (live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
     (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + (live.scrollHeight - live.clientHeight) + ' px over, picture ' + fig + ' px)'); }`;

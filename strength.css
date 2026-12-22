@@ -1,4 +1,4 @@
-/* Strength program and coach between sets (strength.html), in the ride views' language (docs/adr/0039): no boxes, hairlines
+/* Strength program and coach between sets (strength.html), in the ride views' language (docs/adr/0040): no boxes, hairlines
    between things of a different kind, a small grey label over one big number, quiet marks. Tokens from theme.css, one job each:
    lime = go / on target, cyan = what to aim for and what's next, amber = act now, light = where you are.
    The chalk stroke is this page's own mark: raspberry (the strength line) under a title, and on the rest clock the line that wears away. */
