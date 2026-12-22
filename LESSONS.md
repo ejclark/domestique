@@ -49,8 +49,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
-- New input, page word or default view reaches every caller (app, screens.mjs, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through every reader; commit it only after its side effect succeeds; check it at every ending [5, 16, 73, 108]
+- New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
+- Trace a new state or ledger shape through every reader; commit it only after its side effect succeeds; check every ending [5, 16, 73, 108]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
