@@ -1,6 +1,6 @@
 # 0044 Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts
 
-- Status: proposed (the method ran; the screens it shaped wait for the owner's yes)
+- Status: accepted (Eric, Dec 22: "Put them live")
 - Date: 2026-12-22
 - Structural: a new test method beside the text rounds (0005, 0029) and pixel riders (0031)
 
