@@ -87,3 +87,4 @@ What gets easier, what gets harder, what to watch.
 | [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
 | [0055](0055-start-screen-one-path-and-a-menu.md) | The start screen is one path (preflight, workout, go); everything else is a page behind a menu | accepted |
 | [0056](0056-hush-the-coach.md) | Hush: one tap or "quiet" and the coach says nothing; two lines still get through; practice rides start hushed | accepted |
+| [0057](0057-one-front-door-from-one-list.md) | One front door: a list of apps, an example day that joins them, and one link for strangers and riders | accepted |

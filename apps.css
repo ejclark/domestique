@@ -1,0 +1,41 @@
+/* The front door (apps.html, src/apps/draw.js; ADR 0057). One job each: green = the one thing to press first; cyan = where
+   to aim on the gauge, and the way into the example day. Colours from theme.css. */
+body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
+.ap main { max-width: 480px; margin: 0 auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+.ap p { margin: 0; }
+.ap-mark { display: flex; align-items: center; gap: 8px; font: 700 20px/1 var(--font-num); color: var(--strong); }
+.ap-mark svg { width: 32px; }
+.ap-mark polygon { fill: var(--mark-cyan); }
+.ap-mark polygon:first-child { fill: var(--mark-lime); }
+.ap-mark polygon:nth-child(3) { opacity: 0.65; }
+.ap-mark polygon:nth-child(4) { opacity: 0.4; }
+.ap h1 { margin: 16px 0 6px; font: 700 28px/1.08 var(--font-num); letter-spacing: -0.02em; color: var(--strong); text-wrap: balance; }
+.ap a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ap a:focus-visible { outline: 3px solid var(--strong); outline-offset: 2px; }
+.ap a:active { opacity: 0.75; }
+.ap b { display: block; font: 700 20px/1.15 var(--font-num); color: var(--strong); }
+.ap-line { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; }
+.ap-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.ap-tile { display: flex; flex-direction: column; justify-content: flex-end; min-height: 112px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: var(--panel-solid); border: 1px solid var(--rule); overflow: hidden; }
+.ap-big { grid-column: 1 / -1; }
+.ap-pic { display: grid; place-items: center; flex: 1; min-height: 0; margin-bottom: 4px; }
+.ap-pic { overflow: hidden; }
+.ap-pic svg { display: block; width: 148px; height: auto; margin: -34px 0 -16px; } /* a square drawing with its figure in the middle */
+.ap-pic svg.ap-gauge { width: min(100%, 250px); margin: 0; }
+.ap-pic svg:not(.ap-gauge) > rect:first-child { fill: none; stroke: none; }
+.ap-pic svg:not(.ap-gauge) text { display: none; }
+.ap-gauge .cl-zl { display: none; }
+.ap-word { font: 700 30px var(--font-num); fill: var(--warn); }
+.ap-gauge[data-on="true"] .ap-word { fill: var(--mark-cyan); }
+.ap-go { display: block; margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: var(--ok); color: var(--on-accent); font: 700 19px/1.2 var(--font-num); text-align: center; }
+.ap-go small { display: block; margin-top: 2px; font: 600 13px/1.3 var(--font-text); }
+.ap-shut { background: none; border-style: dashed; }
+.ap-tour { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--mark-cyan) 14%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--mark-cyan) 50%, var(--bg)); }
+.ap-words { flex: 1; min-width: 0; }
+.ap-rail { position: relative; display: grid; gap: 5px; flex: none; }
+.ap-rail::before { content: ''; position: absolute; left: 50%; top: 12px; bottom: 12px; width: 3px; margin-left: -1.5px; background: var(--mark-cyan); }
+.ap-rail i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: var(--mark-cyan); color: var(--on-accent); }
+.td-i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap [data-build] { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.ap-what { font: 700 17px var(--font-text); fill: var(--text); }
+.ap-own { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: -8px; font-weight: 700; text-decoration: underline !important; text-underline-offset: 4px; }

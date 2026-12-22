@@ -257,7 +257,7 @@ const guessedBox = () => {
 };
 
 /** Is a strap or pedal remembered on this phone (sensor-ui.js stores the device)? */
-const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
+export const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
 
 function setupStart() {
   renderCards();
