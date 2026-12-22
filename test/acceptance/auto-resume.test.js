@@ -12,6 +12,8 @@ import { RideStats, summarize } from '../../src/metrics.js';
 import { Laps } from '../../src/laps.js';
 import { RideLog } from '../../src/ride-log.js';
 import { Workout } from '../../src/workout.js';
+import { RollingAvg } from '../../src/rates.js';
+import { giveBackZone, resetZones, zoneMs } from '../../src/zone-panel.js';
 import { Ride } from '../../src/clusters.js';
 import { rideToFit } from '../../src/fit-write.js';
 import { installFakeDom, memoryStorage } from '../../tools/replay/fake-dom.mjs';
@@ -109,6 +111,30 @@ test('Q3 my foot knocks the pedal round, or I shuffle at the light: does it star
   for (const [name, f] of [['one knock every 20 s', knock(20, 1, 60)], ['a hard shove, three seconds of the 3 s average', knock(30, 3, 90)], ['a shuffle every 5 s', knock(5, 2, 120)], ['soft pedaling under 40 W', { ...STILL, watts: 25, rpm: 50 }]]) {
     assert.equal(new Rig().ride(60, RIDING).pause().ride(180, f).coach.paused, true, name);
   }
+});
+
+test('Q3b the app smooths watts over three seconds: is a nudge every few seconds still only a nudge?', () => {
+  for (const every of [4, 5, 7]) {
+    const avg = new RollingAvg(3000);
+    const a = new Rig().ride(60, RIDING).pause();
+    a.ride(180, (i) => { avg.push(a.now, i % every === 0 ? 120 : 0); return { ...STILL, watts: avg.value(a.now) }; });
+    assert.equal(a.coach.paused, true, `every ${every} s`);
+    a.ride(30, RIDING);
+    assert.equal(a.coach.paused, false, 'and riding off still ends the pause');
+    assert.ok(a.log.data.samples.filter((s) => s.held).length >= 170, 'without counting the wait');
+  }
+});
+
+test('Q3c the seconds I get back: do they land in the zones I rode them in?', () => {
+  resetZones();
+  const anchors = { power: 200, hr: 190 };
+  const a = new Rig().ride(60, RIDING).pause().ride(60, STILL);
+  let moved = 0;
+  const back = [...Array(10)].map((_, i) => ({ t: a.now + (i + 1) * 1000, watts: i < 9 ? 100 : 240, hr: 120, held: true }));
+  giveBack(back[0].t, { samples: back, stats: a.stats, coach: a.coach, laps: a.laps, workout: a.workout, ridden: (s, ms) => { moved += ms; giveBackZone(s, ms, anchors); } });
+  assert.equal(moved, 10000);
+  assert.deepEqual([zoneMs().power[0], Math.max(...zoneMs().power.slice(3))], [9000, 1000], 'nine easy seconds, one hard one');
+  resetZones();
 });
 
 test('Q4 I push the bike along, or it rolls, with nobody pedaling: does it start?', () => {

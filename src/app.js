@@ -42,7 +42,7 @@ import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
-import { zoneMs, reserveNow } from './zone-panel.js';
+import { zoneMs, reserveNow, giveBackZone } from './zone-panel.js';
 import { renderPower } from './power-view.js';
 import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
@@ -226,7 +226,7 @@ function tick() {
     sensors.watch.doubt('hr', strap.push({ now, watts: live.watts, hr, ftp: coach.anchors.power, maxHr: coach.anchors.hr }));
   }
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
-  if (coach.paused) watchPause(now);
+  if (coach.paused && !demoSource) watchPause(now); // the made-up rider never stops pedaling, so a practice ride waits for the tap
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
   const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
@@ -451,7 +451,7 @@ function watchPause(now) {
   if (since === null) return;
   const line = coach.resume(now, since);
   log.event(since, 'resume', { by: 'pedals', text: line });
-  const back = giveBack(since, { samples: log.data.samples, stats, coach, laps, workout });
+  const back = giveBack(since, { samples: log.data.samples, stats, coach, laps, workout, ridden: (s, ms) => giveBackZone(s, ms, coach.anchors) });
   giveBackClusters(back);
   giveBackMiles(back);
   voice.say(line, 'step');

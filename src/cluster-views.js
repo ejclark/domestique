@@ -130,7 +130,9 @@ export function renderClusters(o) {
   if (typeof document === 'undefined') return;
   const view = document.body.dataset.lens;
   const el = document.getElementById('cluster-view');
-  if (!el || !(view in CLUSTER_VIEWS) || document.body.dataset.riding !== 'true') return;
+  if (!el || document.body.dataset.riding !== 'true') return;
+  // on a view that isn't one of these, leave no drawing behind: Overview's own ± stands in for the button that the others need
+  if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
   const ask = asksFor({ band, mode, step });
   const pw = powerCluster(r, -1, ask.power);

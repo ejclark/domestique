@@ -164,6 +164,8 @@ test('a best is real: held five seconds, measured by a wheel, kept only from a r
   go(m, 6, 31.5);
   m.keep();
   assert.equal(s.kept['ride-coach:best-mph'], '31.5');
+  const swiped = new SpeedMoment(phone(30));
+  for (let i = 0; i < 9; i++) assert.equal(swiped.add({ mph: 40, wheel: true, at: 1000 }), null, 'nine swipes in one second are still one second');
   const first = new SpeedMoment(phone());
   assert.equal(go(first, 60, 30), null, 'the first ride sets the mark');
   const demo = new SpeedMoment(null);

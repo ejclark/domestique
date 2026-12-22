@@ -30,7 +30,7 @@ body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-pat
 .coach-me::after { content: ''; position: absolute; inset: -4px -2px; }
 .coach-me[data-busy="true"] { box-shadow: 0 0 0 4px var(--mark-cyan); }
 @media (prefers-reduced-motion: no-preference) { .coach-me.ping::before { animation: ping 0.4s ease-in-out 2; } }
-.coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -28px; }
+body[data-lens="overview"]:not([data-view="lab"]) .coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -28px; }
 body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"], [data-view="lab"]) .coach-me { top: 58px; }
 body[data-lens="workout"] .coach-me { right: 158px; }
 body[data-lens="data"] .coach-me { top: -6px; }

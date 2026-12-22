@@ -22,6 +22,7 @@ export class SpeedMoment {
     this.top = 0; // held on this ride
     this.last = [];
     this.now = null;
+    this.at = null; // the last second counted
   }
 
   /**
@@ -29,6 +30,9 @@ export class SpeedMoment {
    * @returns {{mph: number, best: number, state: 'near'|'best'}|null} what to show, if anything
    */
   add({ mph, wheel, at }) {
+    // a swipe between views draws the same second again: it is shown again, never counted again
+    if (at === this.at) return this.now && { mph: this.now.mph, best: this.now.best, state: this.now.state };
+    this.at = at;
     this.last = wheel && mph > 0 ? [...this.last, mph].slice(-HELD_SEC) : [];
     const held = this.last.length === HELD_SEC ? Math.min(...this.last) : 0;
     this.top = Math.max(this.top, held);

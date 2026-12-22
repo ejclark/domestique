@@ -43,7 +43,7 @@ export class AutoResume {
   begin() {
     this.stopped = false; // have the legs been still since the pause?
     this.since = null; // when the pedaling now under way began
-    this.n = 0; // seconds read as pedaling since then
+    this.pedaled = []; // the seconds read as pedaling, over the stretch that has to be sure
     this.quietAt = null;
   }
 
@@ -62,21 +62,23 @@ export class AutoResume {
       return null;
     }
     this.quietAt = null;
-    if (this.since === null) [this.since, this.n] = [s.t, 0];
-    this.n += 1;
+    if (this.since === null) [this.since, this.pedaled] = [s.t, []];
     const need = this.stopped ? SURE_MS : NEVER_STOPPED_MS;
-    return s.t - this.since >= need && this.n * 1000 >= need * MOSTLY ? this.since : null;
+    // judged over the last stretch only: a nudge every few seconds at a light adds up over a minute, but never fills ten seconds
+    this.pedaled = [...this.pedaled.filter((t) => t >= s.t - need), s.t];
+    return s.t - this.since >= need && this.pedaled.length * 1000 >= need * MOSTLY ? this.pedaled[0] : null;
   }
 }
 
 /**
  * Count the held seconds from `since` on as ridden, in every record the ride keeps.
  * @param {number} since
- * @param {{samples: object[], stats: import('./metrics.js').RideStats, coach: import('./coach.js').Coach, laps: {add: (live: object, dt?: number) => void}, workout: import('./workout.js').Workout}} ride
+ * @param {{samples: object[], stats: import('./metrics.js').RideStats, coach: import('./coach.js').Coach, laps: {add: (live: object, dt?: number) => void}, workout: import('./workout.js').Workout, ridden?: (s: object, movedMs: number) => void}} ride
  *   samples: the ride log's own, unmarked in place, so the summary and the saved file agree with the screen
+ *   ridden: each second given back, with the moving time it added (the zone clocks)
  * @returns {object[]} the seconds given back
  */
-export function giveBack(since, { samples, stats, coach, laps, workout }) {
+export function giveBack(since, { samples, stats, coach, laps, workout, ridden = () => {} }) {
   const back = samples.filter((s) => s.held && s.t >= since);
   let last = since - 1000;
   workout.lastAt = last; // the interval's clock waited since the pause; it picks up where the legs did
@@ -85,7 +87,9 @@ export function giveBack(since, { samples, stats, coach, laps, workout }) {
     last = s.t;
     delete s.held;
     if (workout.plan && !workout.plan.done) s.step = workout.plan.idx; // as app.js tick marks a ridden second (ride-place.js)
+    const moved = stats.movingMs;
     stats.giveBack(s, dt);
+    ridden(s, stats.movingMs - moved);
     coach.giveBack(s, dt);
     laps.add(s, dt);
     workout.tick({ now: s.t, live: s, phase: 'ramping' });

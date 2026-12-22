@@ -18,7 +18,7 @@ export const rideBarScenario = {
     await p.go(`${base}ride.html`)
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     const ride = async () => {
-      await p.evaluate(`document.getElementById('demo').click()`);
+      await p.evaluate(`document.getElementById('demo-workout').click()`);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride');
     };
     await ride();
@@ -66,6 +66,10 @@ export const rideBarScenario = {
         if ((await view()) === was) break; // the last view
       }
       await settled(); // a view rises into place
+      // Overview's drawing says where Coach stands; every other view has its own place for it, never the one Overview left behind
+      const stands = `(() => { const b = document.getElementById('coach-me'), was = b.hidden; b.hidden = false; const m = getComputedStyle(b).marginLeft; b.hidden = was; return m; })()`;
+      if (await p.evaluate(`document.body.dataset.lens === 'overview'`)) await p.waitFor(`${stands} === '-28px'`, 'Coach to stand in its step on Overview');
+      else need((await p.evaluate(stands)) === '0px', `${await view()}: Coach stands where Overview put it`);
       const whole = await at('pause');
       need((await at('start')).h === 0, `${await view()}: Finish shows before a pause`);
       need(whole.h >= 72 && whole.w >= 360 && !(await over(['pause'])), `${await view()}: Pause is ${whole.w} by ${whole.h} px; over it: ${await over(['pause'])}`);

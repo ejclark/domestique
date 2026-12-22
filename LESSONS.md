@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111, 123]
-- A new check proves it can fail; edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124]
+- A new check proves it can fail; edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
 - Teardown waits; fails no pass [35]
@@ -491,3 +491,7 @@ down, never on the click that follows.
 ## 125. Pause stood higher with the coach on, and only the owner saw it (Dec 22, ride bar)
 The coach's row under Pause came with a Claude key, so the same button had two places. Every check asked whether each layout was whole,
 none whether the two agreed. Rule: a control used by feel is measured in every state of the screen, and its place must be the same.
+
+## 126. The effort button was dead on Bars, one swipe after Overview (Dec 22, ride bar)
+Overview hides the shared ± while its own drawing is on the page; after a swipe the drawing stayed behind, hidden, and so did the button. The
+walk through every view rode with no workout, where Overview draws no ±. Rule: walk the views in the ride that draws the most, in swipe order.

@@ -1,6 +1,6 @@
 # 0060 The ride screen: one button, a stack of steps, a row of hardware
 
-- Status: proposed (built and pictured; the owner has not said yes to it live)
+- Status: accepted (Eric, Dec 22, after three rounds of pictures; no real ride on it yet)
 - Date: 2026-12-22
 - Structural: the ride page's template (foot and top row) and how a pause ends; replaces 0037's reserved strip and moves 0056's button
 
