@@ -871,7 +871,8 @@ export const SCENARIOS = [
       await p.evaluate(`(async () => {
         const [{ rideFromLog }, { History, idbBackend }] = [await import('./src/ride-keep.js'), await import('./src/history.js')];
         const ride = (days, sec, watts) => { const at = Date.now() - days * 86400000; return rideFromLog({ startedAt: new Date(at).toISOString(), events: [], samples: Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr: 140, rpm: 85, mph: 18 })) }, { ftp: 200, maxHr: 190 }); };
-        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) await new History(idbBackend()).save(ride(...o));
+        const said = (r, text) => ({ ...r, extra: { ...r.extra, talk: [{ kind: 'ride', at: r.startedAt, build: 'x', openMic: true, dropped: 0, lines: [[1000, 'heard', { text }]] }] } });
+        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) { const r = ride(...o); await new History(idbBackend()).save(o[0] === 3 ? said(r, 'lap please') : r); }
         return true; })()`);
       await p.evaluate(`localStorage.setItem('domestique:bests', '{"60":320}'); localStorage.setItem('ride-coach:device:hr', 'none')`);
       await p.go(`${base}ride.html?again#past`);
@@ -889,9 +890,17 @@ export const SCENARIOS = [
       await new Promise((r) => setTimeout(r, 800));
       await tap(1);
       await p.waitFor(`JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 320`, 'Undo to bring the best back');
+      // a past ride's own report is at the foot of it; a ride with none offers none
+      await p.evaluate(`navigator.clipboard.writeText = async (t) => { window.copied = t; }; ${row(2)}.querySelector('.history-ride').click()`);
+      await p.waitFor(`${visible('sum-talk')} && /1 line heard on this ride/.test(${text('sum-talk')})`, "the past ride's own report");
+      await p.evaluate(`document.querySelector('#sum-talk .talk-copy').click()`);
+      check(/## 1 ride .*\n.*lap please/.test(await p.waitFor('window.copied', 'the report to be copied')), 'the past ride copies another report');
+      await p.go(`${base}ride.html?ride#past`);
+      await p.waitFor(`${row(2)} && ${visible('history')}`, 'the list again');
       // from the ride's own summary, where he looked for it (Dec 22)
       await p.evaluate(`${row(1)}.querySelector('.history-ride').click()`);
       await p.waitFor(visible('sum-discard'), 'Discard at the foot of the ride');
+      check(!(await p.evaluate(visible('sum-talk'))), 'a ride with no report offers one');
       await new Promise((r) => setTimeout(r, 800));
       await p.tap('#sum-discard');
       await p.waitFor(`${visible('history')} && ${row(1)}.dataset.gone === 'true' && JSON.parse(localStorage.getItem('domestique:bests'))['60'] === 210`, 'the list, with Undo');

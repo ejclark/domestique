@@ -129,6 +129,13 @@ export const rideScenario = {
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
+    // and its report stays with it: both halves, whole
+    await p.evaluate(`document.querySelector('#history .history-ride').click()`);
+    await run(1500);
+    await p.evaluate(`document.querySelector('#sum-talk .talk-copy').click()`);
+    await run(500);
+    const its = await p.evaluate(`({ shown: !document.getElementById('sum-talk').hidden, says: document.getElementById('sum-talk').innerText, copied: rehearsal.copied })`);
+    check(its.shown && /heard on this ride/.test(its.says) && its.copied.match(/^## \d+ ride /gm)?.length === had && /"the text was too small"/.test(its.copied), `the saved ride's own report: ${its.says.slice(0, 200)}`);
     await clean(p);
     return { minutes, said: back.said, asked: lines };
   },
