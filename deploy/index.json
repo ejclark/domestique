@@ -1,5 +1,11 @@
 [
   {
+    "sha": "42860b5",
+    "at": "2026-12-22T06:56:44.820Z",
+    "run": "50994864759",
+    "note": "Give the lifting page the ride views' look, one screen a set. Look at screens: strength, strength (night), lift-today, lift-today (night), lift-ready, lift-ready (night), lift-set, lift-set (night), lift-rest, lift-rest (night), lift-feedback, lift-feedback (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night), lift-done, lift-done (night), lift-watch, lift-watch (night), lift-taps, lift-taps (night), lift-taps-rest, lift-taps-rest (night)."
+  },
+  {
     "sha": "6bf581a",
     "at": "2026-12-22T06:51:49.403Z",
     "run": "50994026145",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T01:27:52.644Z",
     "run": "50944540042",
     "note": "Fit the Power view's hold time inside its ring. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "361e4d4",
-    "at": "2026-12-22T01:25:33.574Z",
-    "run": "50944212273",
-    "note": "Add Power, a trial view: how long you could hold this power. Nothing to rate: no screen or spoken line differs."
   }
 ]
