@@ -75,3 +75,4 @@ What gets easier, what gets harder, what to watch.
 | [0040](0040-lifting-page-look.md) | The lifting page looks like the ride views, and a workout is one screen | accepted |
 | [0042](0042-reps-from-the-watch.md) | Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save | accepted |
 | [0043](0043-thumb-press-on-android.md) | Press the ride buttons through a real Android, on an emulator in CI, with the old bug as a control | accepted |
+| [0044](0044-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | proposed |

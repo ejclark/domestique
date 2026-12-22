@@ -40,11 +40,18 @@ function warmups(it, kit) {
   ];
 }
 
-/** Items grouped for the order: pairs when supersets are on, else one each. */
+const sameMuscle = (a, b) => Boolean(EXERCISES[a.ex]?.muscles.some((m) => EXERCISES[b.ex]?.muscles.includes(m)));
+
+/**
+ * Items grouped for the order: pairs when supersets are on, else one each. Two lifts for the same muscle are never
+ * alternated (one is no rest for the other); the program has no such pair, a body area picked on the map can.
+ */
 export function groups(items, superset) {
-  if (!superset) return items.map((it) => [it]);
   const out = [];
-  for (let i = 0; i < items.length; i += 2) out.push(items.slice(i, i + 2));
+  for (let i = 0; i < items.length; i += 2) {
+    const pair = items.slice(i, i + 2);
+    out.push(...(superset && !(pair[1] && sameMuscle(...pair)) ? [pair] : pair.map((it) => [it])));
+  }
   return out;
 }
 

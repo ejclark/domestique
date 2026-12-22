@@ -3,7 +3,7 @@
  * reps; if a count changes, that step is taken back and worked out again, so a set the plan called 12 and the watch
  * called 8 doesn't raise the weight. A lift changed by hand, or lifted again since, is left as it is.
  */
-import { summarize } from './summary.js';
+import { summarize, sessionLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -35,7 +35,7 @@ export function saveReps(store, rows) {
   store.setLifts(Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
   const old = store.sessions.find((s) => s.at === p.at);
   const sum = summarize(workout, log, store.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
-  if (old) Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })), counted: 'watch' });
+  if (old) Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), counted: 'watch' });
   store.setPrefs({ watched: null });
   return { sum, kept };
 }

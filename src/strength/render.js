@@ -16,13 +16,12 @@ import { moveFor } from './technique.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
-import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes } from './program.js';
+import { DAYS, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { targetText, rirText, nextSetText, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
-export const SHORT_MIN = 25;
 /** The gym buddy's switch in Plan settings (buddy.js). */
 export const BUDDY_LINE = 'Gym buddy: runs your sets by voice and talks with you between them';
 export const KIT_LINE = 'Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.';

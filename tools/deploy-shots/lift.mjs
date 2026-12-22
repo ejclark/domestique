@@ -4,7 +4,7 @@
  * is, on the harness's held clock: the taps are real clicks, and the microphone and Claude are stand-ins, so the gym
  * buddy can be photographed in each of its states. Made-up numbers only.
  *
- * lift-today (the whole start screen), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
+ * lift-today (the whole start screen), lift-body (the body map, back picked), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
  * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
  * lift-last (the last check-in), lift-done (the summary), lift-watch (the watch's reps came in, one set to check), lift-taps and lift-taps-rest (the buddy off).
  * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
@@ -14,7 +14,7 @@ import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
 
-export const LIFT_SCREENS = ['lift-today', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
+export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
 export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
@@ -68,6 +68,11 @@ export async function liftJob(t, base) {
   const wait = (ms) => t.evaluate(`window.__px.advance(${ms})`);
   const hear = (words, ms, final = true) => t.evaluate(`(__hear(${JSON.stringify(words)}, ${final}), window.__px.advance(${ms}))`);
   out['lift-today'] = await t.shot('main');
+  if (await t.evaluate("(document.getElementById('body-row')?.click(), document.getElementById('body-back')?.click(), !!document.getElementById('body-row'))")) {
+    await wait(300);
+    out['lift-body'] = await t.shot();
+    await t.evaluate("document.getElementById('body-close').click()");
+  }
   await t.evaluate("document.getElementById('start').click()");
   await wait(20000);
   out['lift-ready'] = await t.shot();

@@ -88,6 +88,12 @@ rest once there's breath. Talk over it any time.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
 
+### The body map (ADR 0044)
+A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
+from the program (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
+the week's plan. The area at 60% or less of the best-served area's share is lit first; an even week lights nothing. A
+picked area is not a program day, so "next up" stays. One area at a time, five areas, no core lift yet, rides not counted.
+
 ### Reps from the watch (ADR 0042)
 Garmin counts, the buddy names the lift. "Start Strength on your watch." comes first; after the last set, "Stop and save
 on your watch." Then a card on the summary and the start screen fills itself from the watch's own file

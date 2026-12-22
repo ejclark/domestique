@@ -24,9 +24,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; keeping a setting needs evidence at or above it [3, 26, 46]
-- A default says it's a guess and how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- A respected source leads: ask why first [68]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 107]
+- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- A respected source leads: ask why [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both coaching modes live [4, 10]
@@ -384,3 +384,8 @@ Holding Stop selected its words on the Pixel and Android cancelled the press. He
 skip Android's long press, so no check could see it, and the first test of the fix read the CSS instead of pressing.
 On an emulator the first real press showed it: a still thumb selected "STOP", a rolling one lost the hold.
 Rule: a bug that lives in the phone, not the page, is tested through the phone's own input, with the old bug as a control.
+
+## 107. The first nudge would have named the back nearly every week (Dec 22, body map)
+The sketch lit the area with the fewest sets. Worked through on the real 3-day plan, the back gets 9 sets and the legs about
+43, so a week done exactly as planned would still have been told it skipped the back. The sketch's made-up week hid it.
+Rule: before a screen says something is behind, run it on a week done as planned; it must stay quiet.
