@@ -20,6 +20,7 @@ import { speechFor, finishLine, targetParts } from './words.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
+import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
@@ -37,7 +38,7 @@ import { setCheckHtml } from '../part-adapt.js'; // the logged set against its r
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
-import { phone } from '../saved.js';
+import { phone, records } from '../saved.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -46,6 +47,7 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 const store = new StrengthStore(phone);
+const liftRows = records('lift');
 const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 
 let run = null; // { session, workout, kit, demo, driver, timer, dayId }
@@ -53,7 +55,7 @@ let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
 
-const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: () => drawPick() });
+const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r) keepLift(store, liftRows, r.at, { ...liftDetail(r, store.lifts), log: r.log }); } });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
@@ -225,8 +227,9 @@ function drawKit() {
 
 function markDone() {
   const w = vm.workout;
-  store.addSession({ dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) });
-  store.setPrefs({ pick: null });
+  const at = Date.now();
+  store.addSession({ dayId: vm.today.id, name: w.name, at, coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) });
+  keepLift(store, liftRows, at, liftDetail(w, store.lifts));
   drawPick();
 }
 
@@ -465,14 +468,14 @@ function end() {
   clearInterval(run.timer);
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
+  let kept = true;
   if (!demo && sum.setsDone > 0) {
-    store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) });
     const before = { ...store.lifts };
-    store.setLifts(liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
+    kept = store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) }, liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
     if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
-    store.setPrefs({ pick: null });
+    keepLift(store, liftRows, sum.at, { ...liftDetail(workout, store.lifts, session), setsPlanned: sum.setsPlanned });
   }
-  if (!demo) dropOpen(phone); // only now: it is saved, or there was nothing in it
+  if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const bye = counted && sum.setsDone > 0 ? `${STOP_LINE} ${finishLine(sum)}` : finishLine(sum);
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
   else speaker.say(bye, PRIORITY.step);
@@ -522,4 +525,5 @@ const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) store.setPrefs({ pick: linked });
 drawPick();
 watch.check();
+takeIn(store, liftRows); // nothing on the page waits for it
 document.documentElement.dataset.ready = 'strength';

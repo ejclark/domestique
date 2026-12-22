@@ -98,9 +98,9 @@ export function records(kind, { rows, now = Date.now } = {}) {
   if (!kept) return null;
   return {
     ...kept,
-    /** @param {{id: number}} row @returns {Promise<object>} the row as kept */
-    async put(row) {
-      const marked = { ...row, changed: changeTime(row.changed, now()) };
+    /** @param {{id: number}} row @param {{changed?: number}} [o] changed: when it did, for a row that comes from elsewhere @returns {Promise<object>} the row as kept */
+    async put(row, { changed } = {}) {
+      const marked = { ...row, changed: changed ?? changeTime(row.changed, now()) };
       await kept.put(marked);
       return marked;
     },

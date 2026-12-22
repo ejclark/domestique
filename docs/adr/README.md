@@ -94,3 +94,4 @@ What gets easier, what gets harder, what to watch.
 | [0061](0061-a-paused-ride-takes-an-update.md) | A paused ride can take a newer version and come back to the same second | accepted |
 | [0062](0062-dinner-an-app-with-its-own-theme.md) | Dinner joins the site with a theme of its own; ordering in is a map search around the visitor, and no place is kept | accepted |
 | [0063](0063-one-family-a-colour-and-a-texture-each.md) | One family: one ground, one go button, one line at the top; a colour and a texture for each app | accepted |
+| [0065](0065-one-way-to-save.md) | One way to save: one door, one list of what is saved, one row per ride or lift | accepted |

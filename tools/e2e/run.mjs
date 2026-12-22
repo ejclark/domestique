@@ -24,6 +24,7 @@
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *   a whole lift, a whole ride   start to saved, by voice, the page closed midway (pilot.mjs, "The pilot rehearsal" in docs/e2e.md)
+ *   what the phone already holds   a ride and lifts from the version before, opened by this one, and on a full phone (saved.mjs)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
@@ -42,6 +43,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
+import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
@@ -902,6 +904,7 @@ export const SCENARIOS = [
       return { best: await best() };
     },
   },
+  savedScenario,
   todayScenario,
   appsScenario,
   dinnerScenario,

@@ -51,9 +51,12 @@ test('an unknown days value falls back to 3', () => {
   assert.equal(new StrengthStore(mem, 0).data.days, 3);
 });
 
-test('keeps the newest sessions only', () => {
+test('keeps the newest sessions only, once the older ones have rows of their own', () => {
   const st = new StrengthStore(memoryStorage(), 0);
-  for (let k = 0; k < KEEP + 5; k++) st.addSession({ k });
+  for (let k = 0; k < KEEP + 5; k++) {
+    st.addSession({ k, at: k + 1 });
+    st.kept.add(k + 1);
+  }
   assert.equal(st.sessions.length, KEEP);
   assert.equal(st.sessions[0].k, KEEP + 4);
 });
