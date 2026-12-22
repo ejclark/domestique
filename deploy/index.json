@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f66e4b4",
+    "at": "2026-12-22T12:24:25.813Z",
+    "run": "51056349242",
+    "note": "Pick what to lift on a body map, nudged toward the plan's gaps; Log the lens walks for the body map; Renumber sparks that clashed on rebase: P-396 → P-403, P-397 → P-404, P-398 → P-405. Look at screens: strength, strength (night), lift-today, lift-today (night), lift-body (new), lift-body (night) (new)."
+  },
+  {
     "sha": "a5d4805",
     "at": "2026-12-22T07:12:01.807Z",
     "run": "50997330040",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T02:48:09.100Z",
     "run": "50957119030",
     "note": "Coach talk: a report the rider can send, and a less eager mic; Turn the mic on by itself when a ride starts; Fit the lessons index under its size limit. Look at screens: settings."
-  },
-  {
-    "sha": "23b0d9f",
-    "at": "2026-12-22T02:25:11.530Z",
-    "run": "50953513427",
-    "note": "Open mic: talk to the coach with no button. Look at screens: settings."
   }
 ]
