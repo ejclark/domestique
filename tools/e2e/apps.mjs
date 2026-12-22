@@ -42,7 +42,7 @@ export const appsScenario = {
     await p.tap('.td-links a');
     await p.waitFor(`${at('ride.html')} && document.body.dataset.entry`, 'the ride page they asked for');
     await p.evaluate(`localStorage.setItem('ride-coach:device:hr', 'px-hr')`); // a rider it knows gets the same list: nothing guesses who is asking
-    for (const page of ['ride.html', 'strength.html', 'today.html']) {
+    for (const page of ['ride.html', 'strength.html', 'today.html', 'dinner.html']) {
       await p.go(`${base}${page}`);
       await p.waitFor(`document.querySelector('.fr-bar a')?.getClientRects().length`, `the way to all the apps on ${page}`);
       const box = await p.evaluate(`(() => { const r = document.querySelector('.fr-bar a').getBoundingClientRect(); const menu = document.querySelector('.menu-go')?.getBoundingClientRect(); return { top: r.top - (menu ? menu.top - 16 : 0), right: r.right, wide: document.documentElement.scrollWidth - innerWidth, w: innerWidth }; })()`);

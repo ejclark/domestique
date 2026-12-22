@@ -21,7 +21,8 @@
  * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
  * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers;
  * Workout, Lab and the group ride (pretend partner) at the focus moment, and
- * focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs).
+ * focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs); the front door, and
+ * the dinner game at four moments.
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -265,6 +266,19 @@ const NUMBERS = `(() => { const o = {}; const t = document.getElementById('sum-t
   for (const st of document.querySelectorAll('#summary .stat')) { const k = st.querySelector('.k')?.textContent.trim(); const v = st.querySelector('.v')?.textContent.trim(); if (k) o[k] = v ?? ''; }
   return o; })()`;
 
+/** Wait up to 5 s for something on a page that has no boot signal of its own. @returns {Promise<boolean>} */
+async function waitIn(t, expression) {
+  for (let i = 0; i < 25; i++) {
+    if (await t.evaluate(`Boolean(${expression})`).catch(() => false)) return true;
+    await sleep(200);
+  }
+  return false;
+}
+
+/** Two made-up players who both want fajitas most (src/dinner/main.js fills in the rest). */
+const vote = (yum) => Object.fromEntries(['santafe', 'honeychicken', 'pizza', 'fajitas', 'wraps', 'meatballs', 'salmon', 'mac', 'minestrone', 'potatoes'].map((id) => [id, yum.includes(id) ? 2 : id === 'potatoes' ? 0 : 1]));
+export const DINNER_PLAYED = { v: 1, step: 'result', players: [{ name: '', votes: vote(['fajitas', 'pizza']), never: ['olives'], meat: 'any', sec: 48 }, { name: '', votes: vote(['fajitas', 'salmon']), never: [], meat: 'any', sec: 52 }] };
+
 /** The jobs for one checkout and theme; each returns {screen: png|null} (+ numbers). */
 const JOBS = {
   async ride(t, base) {
@@ -358,6 +372,28 @@ const JOBS = {
     await sleep(2500); // the mock intervals.icu read
     return { settings: sel ? await t.shot(sel) : null };
   },
+  /** The front door, whole. */
+  async apps(t, base) {
+    if ((await t.go(`${base}index.html`)) === 'missing' || !(await waitIn(t, `document.querySelector('#apps a')`))) return { apps: null };
+    return { apps: await t.shot() };
+  },
+  /** The dinner game: its first screen, a picture to vote on, the match for two made-up players, and ordering it instead. */
+  async dinner(t, base) {
+    const none = { 'dinner-start': null, 'dinner-play': null, 'dinner-match': null, 'dinner-out': null };
+    if ((await t.go(`${base}dinner.html`)) === 'missing' || !(await waitIn(t, `document.querySelector('[data-act="begin"]')`))) return none;
+    await sleep(1500); // the photos
+    const out = { ...none, 'dinner-start': await t.shot() };
+    await t.evaluate(`document.querySelector('[data-act="begin"]').click()`);
+    out['dinner-play'] = await t.shot();
+    await t.evaluate(`localStorage.setItem('domestique:dinner', ${JSON.stringify(JSON.stringify(DINNER_PLAYED))})`);
+    await t.go(`${base}dinner.html`);
+    if (!(await waitIn(t, `document.getElementById('w-delivery')`))) return out;
+    await sleep(1500);
+    out['dinner-match'] = await t.shot();
+    await t.evaluate(`document.getElementById('w-delivery').click()`);
+    out['dinner-out'] = await t.shot();
+    return out;
+  },
   lift: liftJob,
   liftTaps: liftTapsJob,
   async strength(t, base) {
@@ -368,7 +404,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
+export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride

@@ -44,10 +44,11 @@ test('what can I try: cycling first and biggest, each open app one tap away, and
 });
 
 test('an app that isn’t ready is listed without a link', () => {
-  const html = drawApps(APPS, TOUR);
-  assert.match(html, /<div class="ap-tile ap-shut"><b>Dinner<\/b><span class="ap-line">Not open yet/);
+  const soon = [...APPS, { id: 'soon', name: 'Soon', line: '', open: false }];
+  const html = drawApps(soon, TOUR);
+  assert.match(html, /<div class="ap-tile ap-shut"><b>Soon<\/b><span class="ap-line">Not open yet/);
   assert.doesNotMatch(html, /claude\.ai|http/);
-  assert.match(appsText(APPS, TOUR), /^Bike coach · .+\nLifting · .+\nDinner · not open yet\n/);
+  assert.match(appsText(soon, TOUR), /^Bike coach · .+\nLifting · .+\nDinner · .+ · dinner\.html\nSoon · not open yet\n/);
 });
 
 test('an app nobody planned joins with one entry; a broken one is left out and the rest still show', () => {
@@ -123,7 +124,7 @@ test('how do I get back: every app says "All apps", which is the base address; t
   assert.match(barHtml('apps'), /href="\.\/".*All apps/);
   assert.match(endHtml('tour'), /href="today\.html\?from=tour"/);
   assert.equal(endHtml('apps').match(/fr-go/g).length, 1, 'one filled button');
-  for (const page of ['ride.html', 'strength.html', 'today.html']) assert.match(read(page), /src="src\/apps\/from\.js"/, page);
+  for (const page of ['ride.html', 'strength.html', 'today.html', 'dinner.html']) assert.match(read(page), /src="src\/apps\/from\.js"/, page);
 });
 
 test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for one more', async () => {

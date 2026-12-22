@@ -15,6 +15,7 @@ import { PRIMARY } from '../e2e/devices.mjs';
 export const READY = {
   'strength.html': `document.documentElement.dataset.ready === 'strength'`,
   'today.html': `document.getElementById('today').children.length > 0`,
+  'dinner.html': `Boolean(document.querySelector('#app [data-act]'))`,
   'index.html': `document.querySelectorAll('#apps a').length > 1`,
   'parts.html': `document.getElementById('gallery').children.length > 0`,
   'pulse.html': `/\\d/.test(document.getElementById('cadence-real').textContent)`,
