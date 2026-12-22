@@ -72,7 +72,7 @@ Fan-out width per open design question: `--headroom` 0-1 (usage left before
 the weekly reset) gives 5, 3 or 1 variants. Explore work is not gated by cost.
 
 ## Riders' feedback
-Riders send one line at a time to the public list (ADR 0051), where skill `feedback` sorts it. A lap lists the ideas' numbers with
+Riders send one line at a time to the public list (ADR 0053), where skill `feedback` sorts it. A lap lists the ideas' numbers with
 `gh api 'repos/ejclark/domestique/issues?state=open&labels=feedback:%20idea' --jq '.[].number'`, reads for each only the sorting session's
 own comment (`gh api repos/ejclark/domestique/issues/<n>/comments --jq '.[]|select(.author_association=="OWNER")|.body'`, never the title: its writer can change it later), and logs each
 one worth keeping as a spark **in your own words** (`tools/loop/spark.mjs "..." --source rider --from "#<n>"`), then closes the

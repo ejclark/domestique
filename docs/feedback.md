@@ -1,6 +1,6 @@
 # Riders' feedback, from the bike to a draft change
 
-Why it is built this way: [ADR 0051](adr/0051-riders-feedback.md).
+Why it is built this way: [ADR 0053](adr/0053-riders-feedback.md).
 
 ```
 rider says "feedback…" ─▶ coach says the line back ─▶ 20 s to "scrap that" ─▶ relay ─▶ public issue `feedback`

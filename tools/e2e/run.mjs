@@ -23,6 +23,7 @@
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *   a whole lift, a whole ride   start to saved, by voice, the page closed midway (pilot.mjs, "The pilot rehearsal" in docs/e2e.md)
+ *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
@@ -39,6 +40,7 @@ import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { todayScenario } from './today.mjs';
 import { liftScenario, rideScenario } from './pilot.mjs';
+import { updateScenario } from './update.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -551,7 +553,7 @@ export const SCENARIOS = [
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'a tapped answer to be answered');
       const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
       check(/fresh or heavy/.test(sent.at(-2)) && /Heard: Heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
-      // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0051). This stand-in never answers in
+      // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0053). This stand-in never answers in
       // the form asked for, so the rider's own words wait on the phone for a look, and nothing goes anywhere
       const calls = await p.evaluate('claudeCalls.length');
       await p.evaluate(`window.hear('feedback the map is hard to read at night')`);
@@ -715,6 +717,7 @@ export const SCENARIOS = [
   todayScenario,
   liftScenario,
   rideScenario,
+  updateScenario(serve, (p) => seedCutOff(p, 45)),
 ];
 
 /**

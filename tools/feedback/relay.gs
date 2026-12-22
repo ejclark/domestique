@@ -1,5 +1,5 @@
 /**
- * The feedback relay (ADR 0051): a Google Apps Script web app in the owner's own Google account. A rider's phone posts
+ * The feedback relay (ADR 0053): a Google Apps Script web app in the owner's own Google account. A rider's phone posts
  * one short line here; this files it as an issue on the public list. It exists so a rider needs no GitHub account and
  * the public page holds no secret. The GitHub token and the invite code live in this script's properties, never here.
  *

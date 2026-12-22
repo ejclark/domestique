@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One feedback issue's words, for the session that sorts it (ADR 0051, skill `feedback`). It prints them only when they
+ * One feedback issue's words, for the session that sorts it (ADR 0053, skill `feedback`). It prints them only when they
  * are still the words the gate let through: anyone can change their own issue later, and a comment can say anything.
  *
  *   node tools/feedback/read.mjs <number>           what the gate passed; exit 1 and the reason when it didn't, or they changed

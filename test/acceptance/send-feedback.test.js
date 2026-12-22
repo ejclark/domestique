@@ -1,5 +1,5 @@
 /**
- * Feedback given on the fly (ADR 0051). The owner, Dec 22: he wants "a clean dialogue where on the fly feedback can be given
+ * Feedback given on the fly (ADR 0053). The owner, Dec 22: he wants "a clean dialogue where on the fly feedback can be given
  * and then taken back". The rider's questions: "did it get my point?", "can I take that back?", "what exactly goes out,
  * and where?" and "what if the signal drops, or the coach is talking?" The words are made up.
  */

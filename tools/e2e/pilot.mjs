@@ -61,10 +61,12 @@ export const rideScenario = {
   name: 'a whole ride, closed midway',
   long: true,
   async run(p, base) {
-    const ready = `document.readyState === 'complete' && document.getElementById('version').textContent.length > 1`;
+    // started, not only loaded: on a busy machine the start ran past the minute away, and Resume was tapped while it still ignores a lifting finger
+    const ready = `window.started === true`;
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const ride = (o) => p.evaluate(`(${rider})(${JSON.stringify(o)})`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
     await open(p, base, ready);
     await p.evaluate(`${SETUP}; localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } }))`);
     await open(p, `${base}?go`, ready);

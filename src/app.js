@@ -46,7 +46,7 @@ import { setupTalk } from './talk-ui.js';
 import { Outbox } from './send-note.js';
 import { setupSend } from './send-ui.js';
 import { keepVoiceError } from './voice-errors.js';
-import { setupUpdateNote } from './update-note.js';
+import { setupUpdateNote, pageBuild } from './update-note.js';
 import { talkFacts } from './talk.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
@@ -499,6 +499,7 @@ function ticking(demo) {
 
 /** The finish screen (finish.js), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.js). */
 let finish;
+let updates = null; // looks for a newer version (update-note.js)
 let open = null;
 let sending = null; // feedback on its way out (send-ui.js)
 
@@ -543,6 +544,7 @@ async function keepRide() {
   }
   kept = ride.startedAt;
   await renderHistory();
+  updates?.look();
 }
 let kept = null; // the last ride kept, for See it
 let thrown = null; // the last ride thrown away: it goes for good when the next one starts
@@ -553,6 +555,7 @@ function dropRide() {
   open = null;
   RideLog.mark(localStorage, { dropped: true });
   finish.say('deleted', thrown.ride.sum.moving);
+  updates?.look();
 }
 function undoDrop() {
   RideLog.mark(localStorage, { dropped: false });
@@ -681,6 +684,7 @@ function stopRide() {
   showEffort();
   showSpotlight([]);
   voice.say(closingLine(sum.effort, closingTomorrow(sum)), 'step'); // the numbers are on screen; the voice says the headline and tomorrow
+  updates?.look(); // nothing looked during the ride
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */
@@ -750,9 +754,12 @@ function setupCoach() {
 
 /** Which build this is, for the foot of the page, the ride's log and the reports. */
 async function readVersion() {
+  const built = pageBuild(document); // the page's own stamp: version.json names what is live, which may be newer than this page
+  if (built !== 'dev') version = built;
   try {
     const res = await fetch('version.json', { cache: 'no-store' });
-    if (res.ok) version = (await res.json()).version;
+    const live = res.ok ? (await res.json()).version : null;
+    if (live && (built === 'dev' || live.startsWith(built))) version = live;
   } catch {
     /* local dev has no version file */
   }
@@ -766,7 +773,7 @@ async function main() {
     $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
   }
   // Not waited for: on a slow signal nothing on the page would answer a tap until it came
-  const known = readVersion();
+  readVersion();
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
@@ -859,7 +866,8 @@ async function main() {
     if (document.hidden && riding && !demoSource) saveLog(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
-  known.then(setupUpdateNote({ running: () => version, isRiding: () => riding })); // it compares builds, so it needs ours first
+  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, an open mic and feedback half typed
+  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }

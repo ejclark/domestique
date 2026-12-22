@@ -1,5 +1,5 @@
 /**
- * A clean back and forth about feedback, mid-ride (ADR 0051; the owner, Dec 22: "on the fly feedback can be given and
+ * A clean back and forth about feedback, mid-ride (ADR 0053; the owner, Dec 22: "on the fly feedback can be given and
  * then taken back"). The rider talks; when they stop, the coach says the point back in one short line, which is exactly what
  * would be sent. "Scrap that" drops it, "no, I meant…" fixes it, and one short question may ask for what's missing.
  * Silence for a while means it's right. The long version stays in the rider's own report. Pure but for what is handed

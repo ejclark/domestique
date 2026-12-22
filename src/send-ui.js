@@ -1,5 +1,5 @@
 /**
- * Send feedback, on the page (ADR 0051): the box where a rider types some, the list of what they said on a ride, and
+ * Send feedback, on the page (ADR 0053): the box where a rider types some, the list of what they said on a ride, and
  * the invite link's welcome. Every note shows as the exact line that would go, beside where it goes, before it can go.
  */
 import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, cleanLine, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';

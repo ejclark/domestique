@@ -1,5 +1,5 @@
 /**
- * Feedback on its way out of the phone (ADR 0051): one short line a rider has read or heard first, and where it goes.
+ * Feedback on its way out of the phone (ADR 0053): one short line a rider has read or heard first, and where it goes.
  * The conversation, the ride's numbers and the key never come through here: a note is its line, the app's version and an
  * id made for it. Notes wait in this phone's storage until they are sent, so a dropped signal loses nothing.
  *

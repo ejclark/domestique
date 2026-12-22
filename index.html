@@ -48,6 +48,7 @@
   <link rel="stylesheet" href="reps.css">
   <link rel="stylesheet" href="finish.css">
   <link rel="stylesheet" href="send.css">
+  <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -125,7 +126,7 @@
     </span>
   </div>
 
-  <button id="update-note" class="update-note" type="button" hidden>A newer Domestique is ready. Tap to update.</button>
+  <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
   <p id="warn" class="warn" hidden></p>
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
   <section id="ride-note" class="ride-note" role="status" hidden></section>
@@ -394,7 +395,7 @@
       <div id="sum-talk" class="talk-report" hidden></div>
     </section>
 
-    <!-- Feedback on its way out (src/send-ui.js, ADR 0051): typed here or said on a ride, always as the line that would go -->
+    <!-- Feedback on its way out (src/send-ui.js, ADR 0053): typed here or said on a ride, always as the line that would go -->
     <details id="send-box" class="settings send-box">
       <summary>Send feedback <b id="send-count" class="send-count" hidden></b></summary>
       <p class="hint">What was wrong, missing or annoying? One thing at a time. With the mic on you can say it mid-ride too: start with “feedback”.</p>
@@ -562,7 +563,7 @@
       <ol id="events" class="events" reversed></ol>
     </details>
 
-    <footer>Build <span id="version">dev</span></footer>
+    <footer><span data-build>Build dev</span><span id="version" hidden>dev</span></footer>
   </div>
 </body>
 </html>

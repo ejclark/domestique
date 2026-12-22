@@ -1,0 +1,171 @@
+/**
+ * "Am I on the newest version?" (ADR 0051). Dec 22: Eric's phone showed the old Dial nine minutes after the new one went
+ * live, and the button that should have said so never came up. The page watches for a newer version without ever
+ * interrupting a ride or a lift; tools/e2e/update.mjs walks the same thing in a browser.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { setupUpdateNote, updateStep, buildLine, pageBuild, RETRY_MS, BACK_MS } from '../../src/update-note.js';
+
+const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+
+/** A page built from `aaaaaaa` and the site it asks, both in the test's hands. */
+async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false } = {}) {
+  const s = { live, active, held, down, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
+  const on = {};
+  const el = (extra) => ({ hidden: true, addEventListener: (k, f) => { on[`btn-${k}`] = f; }, ...extra });
+  const btn = el({});
+  const line = {};
+  const link = { getAttribute: () => `theme.css?v=${stamp}` };
+  const doc = {
+    hidden: false,
+    getElementById: () => btn,
+    querySelector: (q) => (q.startsWith('link') ? (stamp ? link : null) : null),
+    querySelectorAll: () => [line],
+    addEventListener: (k, f) => { on[k] = f; },
+  };
+  const real = globalThis.setInterval;
+  globalThis.setInterval = (f) => { on.tick = f; return 0; };
+  const u = setupUpdateNote({
+    isActive: () => s.active,
+    isHeld: () => s.held,
+    fetchImpl: async () => {
+      s.asked += 1;
+      if (s.down) throw new Error('no signal');
+      return { ok: true, json: async () => ({ version: `${s.live} 2026-12-22T16:22Z` }) };
+    },
+    doc,
+    win: { addEventListener: (k, f) => { on[k] = f; } },
+    storage: { getItem: (k) => s.kept[k] ?? null, setItem: (k, v) => { s.kept[k] = v; } },
+    reload: () => { s.reloads += 1; },
+    later: (f, ms) => s.timers.push({ f, ms }),
+    clock: () => s.now,
+  });
+  globalThis.setInterval = real;
+  await u.opened;
+  return { s, doc, btn, line, look: u.look, on, back: () => on.visibilitychange(), touch: () => on.pointerdown(), tick: () => on.tick() };
+}
+
+test('coming back to the app picks up a newer version by itself', async () => {
+  const p = await phone();
+  p.s.live = 'bbbbbbb';
+  p.s.now = 3600000;
+  await p.back();
+  assert.equal(p.s.reloads, 1);
+});
+
+test('opening the app on an old page picks up the newer version, once: a site still handing out the old page is not reloaded for ever', async () => {
+  const p = await phone({ live: 'bbbbbbb' });
+  assert.equal(p.s.reloads, 1);
+  await p.back();
+  assert.equal(p.s.reloads, 1);
+  assert.equal(p.btn.hidden, false); // it says so instead
+});
+
+test('a ride or a lift is never interrupted, and the newer version is offered the moment it ends', async () => {
+  const p = await phone();
+  p.s.live = 'bbbbbbb';
+  p.s.active = true;
+  await p.back();
+  await p.tick();
+  assert.equal(p.btn.hidden, true);
+  p.s.now = 600000;
+  p.s.active = false;
+  await p.look(); // stopRide and the lift's end call this
+  assert.equal(p.btn.hidden, false);
+  assert.equal(p.s.reloads, 0);
+});
+
+test('a ride started while the page was asking is not interrupted either', async () => {
+  const p = await phone();
+  p.s.live = 'bbbbbbb';
+  const asking = p.back();
+  p.s.active = true;
+  await asking;
+  assert.equal(p.s.reloads, 0);
+  assert.equal(p.btn.hidden, true);
+});
+
+test('nothing that would be lost is reloaded: it is offered, and taken on a tap', async () => {
+  const p = await phone({ held: true });
+  p.s.live = 'bbbbbbb';
+  await p.back();
+  assert.equal(p.s.reloads, 0);
+  assert.equal(p.btn.hidden, false);
+  p.on['btn-click']();
+  assert.equal(p.s.reloads, 1);
+});
+
+test('the page never changes under a finger, nor once the rider has been reading for a while', async () => {
+  for (const meanwhile of [(p) => p.touch(), (p) => { p.s.now += BACK_MS; }]) {
+    const p = await phone();
+    p.s.live = 'bbbbbbb';
+    const asking = p.back();
+    meanwhile(p);
+    await asking;
+    assert.equal(p.s.reloads, 0);
+    assert.equal(p.btn.hidden, false);
+  }
+});
+
+test('a phone waking with no signal asks again within seconds, not minutes', async () => {
+  const p = await phone();
+  p.s.live = 'bbbbbbb';
+  p.s.down = true;
+  await p.back();
+  assert.equal(p.s.reloads, 0);
+  assert.equal(p.s.timers[0].ms, 3000);
+  p.s.down = false;
+  p.s.now += 3000;
+  await p.s.timers[0].f();
+  assert.equal(p.s.reloads, 1);
+});
+
+test('no signal at all: it stops asking after a few tries and leaves it to the regular look', async () => {
+  const p = await phone();
+  p.s.down = true;
+  await p.back();
+  for (let i = 0; i < p.s.timers.length; i++) await p.s.timers[i].f();
+  assert.deepEqual(p.s.timers.map((t) => t.ms), RETRY_MS);
+});
+
+test('a page out of sight asks nothing', async () => {
+  const p = await phone();
+  const { asked } = p.s;
+  p.doc.hidden = true;
+  await p.back();
+  await p.tick();
+  assert.equal(p.s.asked, asked);
+});
+
+test('what a page is running is read from the page, not from the site', () => {
+  const page = (href) => ({ querySelector: () => (href ? { getAttribute: () => href } : null) });
+  assert.equal(pageBuild(page('theme.css?v=b763aa4')), 'b763aa4');
+  assert.equal(pageBuild(page(null)), 'dev');
+});
+
+test('what to do about the version now live', () => {
+  const s = { running: 'aaaaaaa', live: 'bbbbbbb', active: false, back: true, held: false, tried: null };
+  assert.equal(updateStep(s), 'reload');
+  for (const no of [{ active: true }, { live: 'aaaaaaa' }, { live: null }, { running: 'dev' }]) assert.equal(updateStep({ ...s, ...no }), 'nothing');
+  for (const wait of [{ back: false }, { held: true }, { tried: 'bbbbbbb' }]) assert.equal(updateStep({ ...s, ...wait }), 'offer');
+  assert.equal(updateStep({ ...s, tried: 'aaaaaaa' }), 'reload');
+});
+
+test('a screenshot tells which build a phone runs, and never dates an old page as the new one', async () => {
+  const at = { locale: 'en-US', timeZone: 'America/Chicago' };
+  assert.equal(buildLine('b763aa4', 'b763aa4 2026-12-22T16:22Z', at).replace(/\u202f/g, ' '), 'Build b763aa4 \u00b7 Dec 22, 10:22 AM');
+  assert.equal(buildLine('b763aa4', 'c000000 2026-12-23T16:22Z', at), 'Build b763aa4');
+  assert.equal(buildLine('dev', null, at), 'Build dev');
+  const p = await phone({ held: true, live: 'bbbbbbb' });
+  assert.equal(p.line.textContent, 'Build aaaaaaa');
+});
+
+test('the ride, lifting and Today pages all watch for a newer version and say which one they run', () => {
+  for (const [page, main] of [['index.html', 'src/app.js'], ['strength.html', 'src/strength/main.js'], ['today.html', 'src/today/main.js']]) {
+    assert.match(read(page), /data-build/, page);
+    assert.match(read(page), /href="update\.css"/, page);
+    assert.match(read(main), /setupUpdateNote\(/, main);
+  }
+});

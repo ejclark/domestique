@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * May this feedback issue start a build? (ADR 0051, .github/workflows/feedback.yml). Plain code, no AI, so a hostile
+ * May this feedback issue start a build? (ADR 0053, .github/workflows/feedback.yml). Plain code, no AI, so a hostile
  * issue has nothing to talk to, and nothing is spent on saying no. It checks who filed it, whether the words look like
  * feedback, and how much has been started already. What passes is only an issue number: the words are never handed on.
  *

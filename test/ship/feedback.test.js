@@ -1,5 +1,5 @@
 /**
- * Feedback into the build queue (ADR 0051). The owner's questions: "can a stranger spend my usage?", "what stops
+ * Feedback into the build queue (ADR 0053). The owner's questions: "can a stranger spend my usage?", "what stops
  * something completely off the walls?" and "does ordinary feedback still get through?" Made-up issues only.
  */
 import { test } from 'node:test';
@@ -84,7 +84,7 @@ const f = (path, added = 5, removed = 1, more = {}) => ({ path, status: 'modifie
 const T = f('test/acceptance/feedback-9.test.js', 20, 0, { status: 'added', patch: "+test('bigger', () => {});" });
 test('a small fix with its own check is inside; how the app is built, judged, paid for or kept safe is not', () => {
   assert.deepEqual(problems([f('src/dial-draw.js'), f('talk.css'), f('src/strength/words.js'), T]), []);
-  for (const p of ['.github/workflows/feedback.yml', 'tools/feedback/gate.mjs', '.claude/skills/feedback/SKILL.md', 'CLAUDE.md', 'LESSONS.md', 'metrics/findings.jsonl', 'package.json', 'sw.js', 'docs/adr/0051-feedback.md', 'src/heart-guard.js', 'src/coach.js', 'src/icu.js', 'src/talk-ui.js', 'src/talk-session.js', 'src/app.js', 'src/new-file.js', 'src/strength/buddy-safety.js', 'src/strength/progression.js', 'src/talk-claude.js', 'src/send-note.js', 'src/../tools/x.js', 'test/floor.json', 'test/fixtures/x.json']) assert.ok(problems([f(p), T]).length, p);
+  for (const p of ['.github/workflows/feedback.yml', 'tools/feedback/gate.mjs', '.claude/skills/feedback/SKILL.md', 'CLAUDE.md', 'LESSONS.md', 'metrics/findings.jsonl', 'package.json', 'sw.js', 'docs/adr/0053-feedback.md', 'src/heart-guard.js', 'src/coach.js', 'src/icu.js', 'src/talk-ui.js', 'src/talk-session.js', 'src/app.js', 'src/new-file.js', 'src/strength/buddy-safety.js', 'src/strength/progression.js', 'src/talk-claude.js', 'src/send-note.js', 'src/../tools/x.js', 'test/floor.json', 'test/fixtures/x.json']) assert.ok(problems([f(p), T]).length, p);
   assert.match(problems([f('src/dial-draw.js', 5, 1, { from: 'src/heart-guard.js' }), T])[0], /heart-guard/, 'moving a protected file is touching it');
 });
 

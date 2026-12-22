@@ -1,4 +1,4 @@
-# 0051 Riders' feedback: one line, read back, to a public list, checked by plain code before it can start a build
+# 0053 Riders' feedback: one line, read back, to a public list, checked by plain code before it can start a build
 
 - Status: accepted for the app and the public list (the owner, Dec 22); proposed for builds, off until he turns them on. Until his relay is set up the app offers GitHub or the share sheet
 - Date: 2026-12-22

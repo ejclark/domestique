@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Did a change built from feedback stay inside what feedback may change? (ADR 0051). A rider's words can shape the app;
+ * Did a change built from feedback stay inside what feedback may change? (ADR 0053). A rider's words can shape the app;
  * they can't touch how it is checked, shipped or paid for, the rules for judging feedback, or what keeps a rider safe.
  * The build runs this on itself before it pushes; the workflow runs main's copy on the pull request.
  *
