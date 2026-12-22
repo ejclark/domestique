@@ -37,3 +37,13 @@ body:not([data-riding="true"]) .controls #start[data-ready="false"] small { font
 /* Ride, on target mid-step: the zone answer "Z5 on target" leads the coached row in the on-target lime (F-43) */
 .trace-svg .tr-lead { fill: var(--ok); font-weight: 800; letter-spacing: -0.01em; }
 :root[data-theme="day"] .trace-svg text.tr-lead { fill: var(--ok); stroke: none; }
+
+/* Ride controls under a sweaty thumb: a long press on Stop selected its words, the browser cancelled the
+   pointer and the hold reset (Eric, Dec 21). No selection, no callout, and no browser gesture (pan, zoom)
+   taking the press away. Pause gets the same, so a press there never turns into a text selection. */
+.controls :is(#start, #pause), body[data-riding="true"] .controls button {
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
