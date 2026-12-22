@@ -42,6 +42,16 @@ export class TalkLog {
     this.next = { kind, at: this.now(), ...about };
   }
 
+  /** The ride goes on after the page loaded again (swap.js): the same session, so it is one report. @param {'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about
+   * @param {number} [since] when this ride began: an older session is another ride's */
+  goOn(kind, about, since = 0) {
+    const last = this.sessions.at(-1);
+    if (last?.kind !== kind || last.at < since) return this.begin(kind, about);
+    if (last.lines.at(-1)?.[1] === 'end') last.lines.pop();
+    [this.open, this.next] = [last, null];
+    return this.add('update', { build: about.build });
+  }
+
   /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */
   add(type, detail = {}) {
     if (this.next) {

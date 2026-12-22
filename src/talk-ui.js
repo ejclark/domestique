@@ -463,10 +463,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       show('', 'thinking');
     },
     /** @param {{demo?: boolean, was?: {mic: boolean, talk?: object}|null}} [o] was: this ride a moment ago, before the page was loaded again (leave) */
-    start({ demo = false, was = null } = {}) {
+    start({ demo = false, was = null, since = 0 } = {}) {
       check.stop();
       voiceCheck.stop();
-      log.begin(demo ? 'demo' : 'ride', about());
+      log[was ? 'goOn' : 'begin'](demo ? 'demo' : 'ride', about(), since);
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
       used('ride-on', {});

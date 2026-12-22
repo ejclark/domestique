@@ -575,14 +575,16 @@ function rideOn(demo) {
   $('demo').disabled = true;
   $('replay').disabled = true;
 }
+/** When the ride under way began, for its part of the coach's report. */
+const rideSince = () => Date.parse(log.data.startedAt ?? '') || 0;
 /** The once-a-second tick, the cues, the coach's ear and the screen kept on. */
 function ticking(demo, was = null) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
-  talk?.start({ demo, was });
+  talk?.start({ demo, was, since: rideSince() });
   speedMoment = new SpeedMoment(demo ? null : localStorage);
   showGear();
-  effortPop.open(); // seen once as the ride starts, then a tap on the number away
+  if (!was) effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   saveLog();
@@ -641,7 +643,7 @@ function stay() {
   leaving = null;
   stayHere(sessionStorage, window);
   updates.stay();
-  if (riding) talk?.start({ demo: Boolean(demoSource), was });
+  if (riding) talk?.start({ demo: Boolean(demoSource), was, since: rideSince() });
 }
 
 /** This page was loaded for a newer version in the middle of a ride: the same ride, in the same second, still paused. @returns {boolean} false: nothing to come back to */
