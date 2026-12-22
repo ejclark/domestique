@@ -1,0 +1,11 @@
+/* A newer version is live (src/update-note.js): on every page, kept in sight while the page scrolls (after a practice ride
+   the page stands at its summary, far below the top), never during a ride or a lift. */
+button#update-note { display: block; position: sticky; top: 8px; z-index: 20; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 12px; padding: 12px; font: 700 17px var(--font-text); text-align: left;
+  color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 14px; }
+button#update-note[hidden], body[data-riding='true'] #update-note { display: none; }
+/* These two pages have no padding of their own; one thing open on Today fits the phone exactly, so there it waits */
+body:is(.td, .st-lift) > :is(#update-note, p[data-build]) { width: calc(100% - 32px); max-width: 528px; margin-inline: auto; }
+body.td > :is(#update-note, p[data-build]) { max-width: 448px; }
+body.td:has(#today[data-level='1']) > :is(#update-note, p[data-build]) { display: none; }
+/* Which build this page runs, so a screenshot can tell */
+p[data-build] { margin: 20px 0 max(16px, env(safe-area-inset-bottom)); font-size: 12px; color: var(--muted); }

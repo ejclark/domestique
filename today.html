@@ -12,11 +12,14 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="today.css">
+  <link rel="stylesheet" href="update.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/today/main.js"></script>
 </head>
 <body class="td">
+  <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
   <main id="today"></main>
+  <p data-build>Build dev</p>
   <noscript>This page needs JavaScript.</noscript>
 </body>
 </html>

@@ -36,6 +36,7 @@ import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, 
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
+import { setupUpdateNote } from '../update-note.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -489,6 +490,7 @@ function end() {
   showDemo(null);
   $('live').hidden = true;
   $('summary').hidden = false;
+  updates.look(); // nothing looked during the lift
 }
 
 /* ---------- voice health ---------- */
@@ -499,6 +501,10 @@ function voiceNote(h) {
   n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : 'The voice stopped. Tap any button to wake it.';
 }
 
+const updates = setupUpdateNote({
+  isActive: () => Boolean(run), // a lift is on, or the made-up one
+  isHeld: () => ['summary', 'body', 'tech', 'gear'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
 globalThis.addEventListener?.('beforeunload', (e) => {

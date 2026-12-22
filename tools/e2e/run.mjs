@@ -23,6 +23,7 @@
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *   a whole lift, a whole ride   start to saved, by voice, the page closed midway (pilot.mjs, "The pilot rehearsal" in docs/e2e.md)
+ *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
@@ -39,6 +40,7 @@ import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { todayScenario } from './today.mjs';
 import { liftScenario, rideScenario } from './pilot.mjs';
+import { updateScenario } from './update.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -654,6 +656,7 @@ export const SCENARIOS = [
   todayScenario,
   liftScenario,
   rideScenario,
+  updateScenario(serve, (p) => seedCutOff(p, 45)),
 ];
 
 /**
