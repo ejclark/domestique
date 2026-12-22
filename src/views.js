@@ -6,7 +6,9 @@
  * - all (shown as "Workout"): how is this workout going, and what's left?
  * - data: every number, raw: the lanes, zone times, ride so far
  * - lab: the experiments, their switches and readouts
- * - focus ("Bars"), dial, lap ("Loop"): one-screen glance views drawn from one model (glance.js)
+ * - focus ("Bars"), lap ("Loop"): one-screen glance views drawn from one model (glance.js)
+ * - overview, pwr, heart, dial: one-screen views built from the clusters (cluster-views.js)
+ * - riders: who is working how hard on a group ride; riding alone, swipes pass it by
  *
  * "Focus" is a setting a view has, not one view (Eric, Dec 21: "by making
  * focus a feature, the view becomes generic"): a view whose charter says
@@ -22,9 +24,9 @@
 
 import { CHARTERS } from './view-charters.js';
 
-export const VIEWS = ['focus', 'overview', 'pwr', 'heart', 'dial', 'lap', 'power', 'all', 'data', 'lab'];
+export const VIEWS = ['focus', 'overview', 'pwr', 'heart', 'dial', 'riders', 'lap', 'power', 'all', 'data', 'lab'];
 /** Views drawn in the one-screen layout as its lenses: the glance drawings, the Power trial and the cluster views. */
-const FOCUS_LENSES = ['dial', 'lap', 'power', 'overview', 'pwr', 'heart'];
+const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'heart'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
@@ -32,11 +34,13 @@ const SWIPE_PX = 60;
  * The view one swipe away.
  * @param {string} view
  * @param {1|-1} dir 1 = next (swipe left), -1 = previous
+ * @param {boolean} [group] a group ride is on, so Riders is one of the views
  * @returns {string}
  */
-export function neighbor(view, dir) {
-  const i = Math.max(0, VIEWS.indexOf(view));
-  return VIEWS[Math.min(VIEWS.length - 1, Math.max(0, i + dir))];
+export function neighbor(view, dir, group = false) {
+  const list = VIEWS.filter((v) => group || v !== 'riders' || v === view);
+  const i = Math.max(0, list.indexOf(view));
+  return list[Math.min(list.length - 1, Math.max(0, i + dir))];
 }
 
 /**
@@ -50,23 +54,27 @@ export function setupViews(storage) {
   const main = document.querySelector('main.ride');
   /** The view showing now (Data and Track are lenses of a shared layout). */
   const current = () => (body.dataset.lens === 'data' || FOCUS_LENSES.includes(body.dataset.lens) ? body.dataset.lens : body.dataset.view);
+  const beside = (view, dir) => neighbor(view, dir, body.dataset.group === 'on');
+  /** Say on each arrow where it goes; again when a group ride starts or ends, because Riders comes and goes. */
+  const nameSteps = (view) => steps.forEach((b) => {
+    const to = beside(view, Number(b.dataset.viewStep));
+    b.disabled = to === view; // the ends stop, as swipes do
+    b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
+  });
+  globalThis.addEventListener?.('ride-group', () => nameSteps(current()));
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
-    // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; Dial and Loop are
-    // the one-screen layout's other glance drawings (glance.css)
+    // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; the
+    // one-screen views are lenses of the one-screen layout (glance.css, cluster-view.css)
     const layout = view === 'data' ? 'all' : FOCUS_LENSES.includes(view) ? 'focus' : view;
     const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : FOCUS_LENSES.includes(view) ? view : '';
     if (body.dataset.view === layout && (body.dataset.lens ?? '') === lens) return;
     body.dataset.view = layout;
     body.dataset.lens = lens;
     body.dataset.fit = CHARTERS[view]?.focus ? 'one' : '';
-    storage.setItem(KEY, view);
+    if (view !== 'riders') storage.setItem(KEY, view); // the next ride may be alone, so it never opens on Riders
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
-    steps.forEach((b) => {
-      const to = neighbor(view, Number(b.dataset.viewStep));
-      b.disabled = to === view; // the ends stop, as swipes do
-      b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
-    });
+    nameSteps(view);
     if (main) main.scrollTop = 0; // each view opens at its top
     main?.classList.remove('view-enter');
     void main?.offsetWidth; // restart the entrance animation
@@ -76,7 +84,7 @@ export function setupViews(storage) {
   pills.forEach((p) => p.addEventListener('click', () => set(p.dataset.viewPill)));
   // the arrows beside the name step one view, as a swipe does, and say where they go
   const steps = document.querySelectorAll('[data-view-step]');
-  steps.forEach((b) => b.addEventListener('click', () => set(neighbor(current(), Number(b.dataset.viewStep)))));
+  steps.forEach((b) => b.addEventListener('click', () => set(beside(current(), Number(b.dataset.viewStep)))));
   // Data's live row goes back to Focus, where the step's controls are
   document.getElementById('story')?.addEventListener('click', (e) => {
     if (e.target.closest?.('[data-state="now"]')) set('focus');
@@ -90,7 +98,7 @@ export function setupViews(storage) {
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
-    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(neighbor(current(), dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(beside(current(), dx < 0 ? 1 : -1));
   });
   set(storage.getItem(KEY) ?? 'focus');
   return set;

@@ -17,11 +17,9 @@ body[data-riding="true"][data-view="all"] .ride > .tiles { order: 2; }
 body[data-riding="true"][data-view="all"] .ride > #session { order: 3; }
 body[data-riding="true"][data-view="all"] .ride > .mini { order: 4; }
 body[data-riding="true"][data-view="all"] .ride > .controls { order: 5; }
-body[data-riding="true"][data-view="all"] .lab-chips,
-body[data-riding="true"][data-view="all"] #duo { display: none !important; }
+body[data-riding="true"][data-view="all"] .lab-chips { display: none !important; }
 
-/* Focus: experiments' readouts moved to Lab. The group ride panel stays,
-   because riding together is the point of it. */
+/* Focus: experiments' readouts moved to Lab; a group ride has a view of its own (Riders). */
 body[data-riding="true"][data-view="focus"] .lab-wind { display: none !important; }
 
 /* Lab: under the trace (your own numbers stay in view), what each
@@ -37,7 +35,7 @@ body[data-riding="true"][data-view="lab"] .lab-view {
 
 body[data-riding="true"][data-view="lab"] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 body[data-riding="true"][data-view="lab"] .ride > .tiles { flex: 0 0 auto; order: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
-body[data-riding="true"][data-view="lab"] .tiles > :not(.lab-chips):not(#duo),
+body[data-riding="true"][data-view="lab"] .tiles > :not(.lab-chips),
 body[data-riding="true"][data-view="lab"] .ride > #plan,
 body[data-riding="true"][data-view="lab"] .ride > #session,
 body[data-riding="true"][data-view="lab"] .ride > .mini,
@@ -49,9 +47,6 @@ body[data-riding="true"][data-view="lab"] .ride > .tiles { margin-bottom: 8px; }
 body[data-riding="true"][data-view="lab"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
 body[data-riding="true"][data-view="lab"][data-lab-wind="on"] .lab-wind:not([hidden]) {
   display: grid; margin: 0; font: 700 15px var(--font-num); color: var(--text);
-}
-body[data-riding="true"][data-view="lab"][data-group="on"] .duo:not([hidden]) {
-  display: grid; gap: 0; padding: 6px 12px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
 }
 
 /* Data: an all-clear Watch line only repeats the trace's check mark, so it

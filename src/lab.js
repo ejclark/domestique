@@ -7,8 +7,8 @@
  *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
  *   partner group ride, with a pretend partner standing in for a rider who
- *           joined (partner.js): both riders' pillars in a panel under the
- *           dial (duo.js, duo-ui.js), and the partner's mark on the ring
+ *           joined (partner.js): both of you show in the Riders view
+ *           (duo.js, riders-draw.js)
  *   stroke  pedal stroke: where in the stroke you push hardest (stroke.js),
  *           moved here from Data after a new rider couldn't read it (Dec 18)
  *   link    group ride with a friend's phone, linked by scanning codes
@@ -20,8 +20,7 @@
 
 import { speedFor, windCost } from './wind.js';
 import { partnerPacket, PARTNER } from './partner.js';
-import { createRoom, makePacket, readPacket } from './duo.js';
-import { renderDuo } from './duo-ui.js';
+import { createRoom, makePacket, readPacket, rows } from './duo.js';
 import { peer } from './link.js';
 import { simPeer } from './link-sim.js';
 import { riderName, currentLink } from './link-ui.js';
@@ -32,7 +31,7 @@ export const SIM_WIND_MPH = 8;
 
 export const EXPERIMENTS = [
   { id: 'wind', name: 'Headwind cost', purpose: `How much speed and power the wind takes. Outdoors it needs a wheel sensor; in Simulate it pretends an ${SIM_WIND_MPH} mph headwind.`, exit: 'a wheel sensor rides outdoors.' },
-  { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in a panel in Focus and Lab. Stands in when no friend's phone is linked.`, exit: 'a peer watching a demo reads both riders at a glance.' },
+  { id: 'partner', name: 'Group ride (pretend partner)', purpose: `${PARTNER.name}, FTP ${PARTNER.ftp} W, joins your ride: both of you show in Riders, the view after Dial. Stands in when no friend's phone is linked.`, exit: 'a peer watching a demo reads both riders at a glance.' },
   { id: 'stroke', name: 'Pedal stroke', purpose: 'Where in each pedal stroke you push hardest, in degrees past the top. The green arc is where most riders peak, about 80 to 120 degrees. Shows only with pedals that send stroke angles, or in Simulate.', exit: 'pedals that send stroke angles ride.' },
   { id: 'ghost', name: 'Ghost of your last interval', purpose: 'From interval 2 on, the last interval\'s power runs as a faint dashed line behind yours in the trace, so you can pace against yourself. A ghost rider that needs no ride history.', exit: 'riders pace against it, not mistake it for a second rider.' },
   { id: 'drift', name: 'Heart-rate creep tip', purpose: 'On a ride with no plan, after 20 minutes: when heart rate climbs 5% or more for the same power, say so with a tip. Coaching research (TrainingPeaks decoupling) compares the two halves of a long steady ride after it ends, so this live tip stays here.', exit: 'a live tip beats the after-ride compare.' },
@@ -41,7 +40,7 @@ export const EXPERIMENTS = [
   { id: 'records', name: 'Call out new bests', purpose: 'When the last 1, 3, 10, 20 or 60 minutes beat your best for that length, the coach says so: "New 3-minute best: 265 watts, up from 251." The same records as the power curve after the ride. Efforts of a minute or more only, so it never cheers a short all-out burst. Each length once a ride. In Simulate it races pretend bests.', exit: 'a real ride shows callouts land on real efforts, not noise.' },
   { id: 'pivots', name: 'Mid-interval choices', purpose: 'Offers a choice at key moments: add a minute when strong, rest now when the reserve runs low, rest longer when heart rate stays high. Answer with your legs or a tap. Our own rules, not yet backed by a source.', exit: 'each choice has a published source and riders take it.' },
   { id: 'carry', name: 'Carry difficulty to next ride', purpose: 'Starts a workout at the level your last ride of it ended on (85 to 115%). Training apps that adapt ask you to accept the change after the ride; this one does not ask yet.', exit: 'riders accept the change before it applies, and a source backs the range.' },
-  { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in a panel in Focus and Lab.", exit: 'two real phones finish a ride linked.' },
+  { id: 'link', name: 'Group ride with a friend', purpose: "Link two phones on the same Wi-Fi by scanning each other's codes: no accounts, no servers. You both show in Riders, the view after Dial.", exit: 'two real phones finish a ride linked.' },
 ];
 
 /**
@@ -143,7 +142,7 @@ simPeer.onMessage = heard;
 
 /**
  * Once a second: your packet into the room and out over the link, the
- * pretend partner's when no friend is linked, then the panel.
+ * pretend partner's when no friend is linked. The Riders view draws them.
  */
 function renderGroup(live, coach, now = Date.now()) {
   room.hear(makePacket('me', 'You', live, coach.anchors, now), now);
@@ -155,8 +154,10 @@ function renderGroup(live, coach, now = Date.now()) {
     room.hear(readPacket(partnerPacket(live, coach, now)), now);
   }
   room.sweep(now);
-  renderDuo(room, now);
 }
+
+/** Everyone on the group ride as rows, you first; none when no group ride is on. @param {number} [now] ms */
+export const groupRows = (now = Date.now()) => (globalThis.document?.body?.dataset?.group === 'on' ? rows(room, now) : []);
 
 /**
  * Once a second: fill the Lab pieces that are switched on.
@@ -166,7 +167,10 @@ function renderGroup(live, coach, now = Date.now()) {
 export function renderLab(live, coach) {
   const body = globalThis.document?.body;
   const group = body?.dataset?.labPartner === 'on' || currentLink().open;
-  if (body?.dataset) body.dataset.group = group ? 'on' : 'off';
+  if (body?.dataset && body.dataset.group !== (group ? 'on' : 'off')) {
+    body.dataset.group = group ? 'on' : 'off';
+    globalThis.dispatchEvent?.(new Event('ride-group')); // Riders joins or leaves the views (views.js)
+  }
   if (group && coach) renderGroup(live, coach);
   if (body?.dataset?.labWind !== 'on') return;
   const el = document.getElementById('lab-wind');

@@ -307,7 +307,8 @@ const stripScenario = (plan, group) => ({
       check(!bad, `${view.trim()} (${height} px high, ${when}): ${bad}`);
       checked += 1;
     };
-    for (let i = 0; i < 7; i++) {
+    // the one-screen views, Bars to Power trial; a group ride adds Riders
+    for (let i = 0; i < (group ? 8 : 7); i++) {
       if (i) {
         await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
         await redrawn(); // this turn can come at once, while the new view is still rising into place

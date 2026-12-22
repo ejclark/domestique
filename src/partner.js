@@ -12,8 +12,8 @@
  *          of max heart rate (heart rate), on the same scale as yours
  *   panel  Alex stands in for a rider who joined your group ride: each
  *          second Alex becomes a packet, sent through the same check a
- *          real phone's packet gets (duo.js), and shows in the riders
- *          panel under the dial (duo-ui.js)
+ *          real phone's packet gets (duo.js), and shows in the
+ *          Riders view (riders-draw.js)
  *
  * stepPartner is pure, for tests; partnerPacket runs once a
  * second from renderLab (lab.js).

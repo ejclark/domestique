@@ -7,15 +7,11 @@
 .cl-lead { font-size: 19px; font-weight: 700; fill: var(--text); }
 .cl[data-open="true"] .cl-lead { font-size: 14px; font-weight: 500; fill: var(--muted); }
 .cl-chev { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.cl-zone { fill: none; stroke-width: 26; opacity: 0.45; transition: opacity 0.4s; }
-.cl-zone[data-on="true"] { opacity: 1; }
 .cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
 .cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
 .cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
 .cl-needle { transform-box: view-box; transform-origin: 206px 176px; /* the fan's centre, CX CY in cluster-draw.js */ }
-.cl-needle path { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
 .cl-big { font-size: 64px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
-.cl-big-hr { font-size: 72px; }
 .cl-unit { font-size: 20px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
 .cl-avg { font-size: 20px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .cl-hold { font-size: 17px; font-weight: 700; fill: var(--text); }
@@ -30,17 +26,6 @@
 .cl-v[data-missing="true"] { fill: var(--muted); }
 .cl-vu { font-size: 12px; font-weight: 600; fill: var(--muted); }
 .cl-miss { font-size: 11px; fill: var(--warn); }
-/* heart rate strip: zones dim, yours lit faintly, the accent filled as far through it as your heart is */
-.cl-seg { opacity: 0.45; }
-.cl-seg[data-on="true"] { opacity: 0.5; }
-.cl-acc { transition: width 0.95s linear; }
-.cl-segl { font-size: 14px; font-weight: 800; fill: var(--text); opacity: 0.7; }
-.cl-segl[data-on="true"] { fill: var(--bg); opacity: 1; }
-.cl-hmark path { fill: var(--text); }
-.cl-hmark line { stroke: var(--text); stroke-width: 3; }
-@media (prefers-reduced-motion: no-preference) { .cl-hmark { transition: transform 0.95s linear; } }
-.cl-near { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.cl-near-t { font-size: 11px; font-weight: 700; fill: var(--warn); }
 .cl-sub[data-near="true"] { fill: var(--warn); }
 .cl-sub { font-size: 16px; font-weight: 700; fill: var(--text); }
 .cl-tz { transition: width 0.95s linear, x 0.95s linear; }
@@ -73,23 +58,30 @@
    apart by place and label; colour has two jobs only: where you are (light) and where to aim (cyan, the plan). */
 .cl { --cl-quiet: #1f2a42; --cl-quiet-2: #344262; }
 :root[data-theme="day"] .cl { --cl-quiet: #dde3ee; --cl-quiet-2: #c3ccdc; }
-.cl-zone { fill: none; stroke: var(--cl-quiet); opacity: 1; }
-.cl-zone[data-on="true"] { stroke: var(--text); opacity: 0.9; }
+/* The shared gauge's look, apart from its shape and mechanics (src/cluster-draw.js gaugeFan; ADR 0050). Every colour and
+   line weight of the gauge is one of these, so a style is a block that sets them again and no drawing code changes
+   (Eric, Dec 22: themes as "a clean boundary and a clean way to deviate"). A style may set the needle's outline too, with
+   the CSS property d. What a colour means is not style: light = where you are, cyan = where to aim, amber = act. */
+.cl {
+  --gauge-zone: var(--cl-quiet); --gauge-zone-on: var(--text); --gauge-zone-on-opacity: 0.9; --gauge-zone-w: 26px;
+  --gauge-rail: var(--cl-quiet-2); --gauge-rail-w: 3px;
+  --gauge-aim: var(--mark-cyan); --gauge-aim-w: 8px;
+  --gauge-needle: var(--text); --gauge-needle-edge: var(--bg); --gauge-link-w: 2px;
+  --gauge-hot: color-mix(in srgb, var(--warn) 45%, var(--cl-quiet)); /* the last zone, when a heart nears it unasked */
+}
+.cl-zone { fill: none; stroke: var(--gauge-zone); stroke-width: var(--gauge-zone-w); transition: opacity 0.4s; }
+.cl-zone[data-hot="true"] { stroke: var(--gauge-hot); }
+.cl-zone[data-on="true"] { stroke: var(--gauge-zone-on); opacity: var(--gauge-zone-on-opacity); }
+.cl-track { fill: none; stroke: var(--gauge-rail); stroke-width: var(--gauge-rail-w); stroke-linecap: round; }
+.cl-tab { fill: none; stroke: var(--gauge-aim); stroke-width: var(--gauge-aim-w); stroke-linecap: round; }
+.cl-needle path { fill: var(--gauge-needle); stroke: var(--gauge-needle-edge); stroke-width: 2; }
+.cl-link { stroke: var(--gauge-needle); stroke-width: var(--gauge-link-w); }
+.cl-rider { fill: var(--gauge-needle); stroke: var(--gauge-needle-edge); stroke-width: 3; }
+.cl-rider[data-on-aim="true"] { fill: var(--gauge-aim); }
 .cl-zl { fill: var(--muted); }
 .cl-zl[data-on="true"] { fill: var(--bg); }
-.cl-zl[data-aim="true"]:not([data-on="true"]), .cl-segl[data-aim="true"]:not([data-on="true"]) { fill: var(--mark-cyan); }
-.cl-track { fill: none; stroke: var(--cl-quiet-2); stroke-width: 3; stroke-linecap: round; }
-.cl-tab { fill: none; stroke: var(--mark-cyan); stroke-width: 8; stroke-linecap: round; }
+.cl-zl[data-aim="true"]:not([data-on="true"]) { fill: var(--mark-cyan); }
 .ov-tab { stroke-width: 4; }
-.cl-link { stroke: var(--text); stroke-width: 2; }
-.cl-rider { fill: var(--text); stroke: var(--bg); stroke-width: 3; }
-.cl-rider[data-on-aim="true"] { fill: var(--mark-cyan); }
-.cl-seg { fill: var(--cl-quiet); opacity: 1; }
-.cl-seg[data-on="true"] { fill: var(--cl-quiet-2); opacity: 1; }
-.cl-seg[data-hot="true"] { fill: color-mix(in srgb, var(--warn) 45%, var(--cl-quiet)); }
-.cl-acc { fill: var(--text); opacity: 0.9; }
-.cl-segl { fill: var(--muted); opacity: 1; }
-.cl-segl[data-on="true"] { fill: var(--bg); }
 .cl-tz { fill: var(--cl-quiet-2); stroke: var(--bg); stroke-width: 1; }
 .cl-tz[data-z="0"] { fill: #1e2840; } .cl-tz[data-z="1"] { fill: #2a3552; } .cl-tz[data-z="2"] { fill: #3a4767; }
 .cl-tz[data-z="3"] { fill: #4d5a7c; } .cl-tz[data-z="4"] { fill: #616f92; } .cl-tz[data-z="5"] { fill: #7684a7; } .cl-tz[data-z="6"] { fill: #8b99bb; }
@@ -101,14 +93,7 @@
 .cl-fv { font-size: 46px; font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
 .cl-fz { font-size: 14px; font-weight: 700; fill: var(--text); }
 .cl-fz[data-near="true"] { fill: var(--warn); }
-.cl-seg[data-on="true"] { fill: var(--text); }
-.cl-seg[data-hot="true"] { fill: var(--cl-quiet); stroke: var(--warn); stroke-width: 2.5; }
-.cl-seg[data-hot="true"][data-on="true"] { fill: var(--text); }
-.cl-acc-bg { fill: var(--cl-quiet); }
-.cl-acc { fill: var(--text); opacity: 1; }
 .ov-k .ov-u { font-size: 14px; text-transform: none; letter-spacing: 0; }
-.cl-big-hr { font-size: 104px; }
-.cl-segl { font-size: 18px; }
 .ov-z { font-size: 18px; }
 
 /* Dec 22, simulated-rider rounds: the step row (time left, what's next), the act in words, and labels that clear the
@@ -137,3 +122,25 @@
 :root[data-theme="day"] .cl-tz[data-z="1"] { --tz: 1; } :root[data-theme="day"] .cl-tz[data-z="2"] { --tz: 2; }
 :root[data-theme="day"] .cl-tz[data-z="3"] { --tz: 3; } :root[data-theme="day"] .cl-tz[data-z="4"] { --tz: 4; }
 :root[data-theme="day"] .cl-tz[data-z="5"] { --tz: 5; } :root[data-theme="day"] .cl-tz[data-z="6"] { --tz: 6; }
+
+/* a heart near its last zone, unasked: that zone warms at its edge, never the whole number (Eric, Dec 21) */
+.cl-corner[data-near="true"] { fill: var(--warn); }
+/* Dial (src/dial-draw.js): the Power view's gauge for the coached number. The cyan is the plan's, as everywhere: the
+   edges asked for and what is next. */
+.dl-big { font-size: 71px; }
+.dl-big .cl-unit { font-size: 16px; }
+.dl-act { font-size: 21px; font-weight: 700; fill: var(--text); }
+.dl-act[data-near="true"] { fill: var(--warn); }
+.dl-edge { font-size: 15px; font-weight: 700; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }
+.dl-next { fill: none; stroke: var(--mark-cyan); stroke-width: 2; }
+.dl-next-k { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; fill: var(--mark-cyan); }
+.dl-next-n { font-size: 24px; font-weight: 700; fill: var(--mark-cyan); }
+.dl-next-d { font-size: 16px; font-weight: 600; fill: var(--mark-cyan); }
+.dl-other { font-size: 20px; font-weight: 700; fill: var(--text); opacity: 0.85; font-variant-numeric: tabular-nums; }
+/* Riders (src/riders-draw.js): one row a rider, told apart by row and name */
+.rd-n { font-size: 20px; font-weight: 800; fill: var(--text); }
+.rd-say { font-size: 18px; font-weight: 700; fill: var(--text); }
+.rd-pct { font-size: 56px; }
+.rd-r[data-stale="true"] > :not(.rd-n, .rd-say) { opacity: 0.4; }
+.rd-none { font-size: 22px; font-weight: 700; fill: var(--text); }
+.rd-none2 { font-size: 18px; font-weight: 600; fill: var(--muted); }

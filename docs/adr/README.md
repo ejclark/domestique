@@ -80,3 +80,4 @@ What gets easier, what gets harder, what to watch.
 | [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing | accepted |
 | [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own unlinked page until the owner has used it | accepted |
 | [0049](0049-end-to-end-in-the-gate.md) | The end-to-end check runs in the gate, and the check after a deploy opens every page | accepted |
+| [0050](0050-dial-shares-the-gauge-riders-own-view.md) | One shared gauge in every ride view, and riders have a view of their own on a group ride | accepted |

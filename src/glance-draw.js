@@ -3,7 +3,6 @@
  * was drawn first as a sketch with the app's real chrome reserved, chosen by
  * Eric (Dec 21) after a first-glance comprehension check scored them 7 of 7:
  * - Bars (sketch E2) is drawn as the sketch itself: glance-sketch.js.
- * - Dial (F3): a needle on an arc with the target as a cyan stretch.
  * - Loop (E1): an elongated track you go round once per step ("horse track
  *   ... makes me think 'lap'"), with time and a small target bar inside.
  * Every view shows what's next and when. The picture carries the instruction;
@@ -38,15 +37,6 @@ function foot(m, parts) {
   parts.push(`<text class="g-rpm" x="${W - 16}" y="${H - 12}" text-anchor="end">${esc(m.rpm)}</text>`);
 }
 
-/** A next-step card at y, as wide as the view. */
-function nextCard(m, y, parts, h = 96) {
-  const [name, detail] = nextParts(m);
-  parts.push(`<rect class="g-next" x="16" y="${y}" width="${W - 32}" height="${h}" rx="12"/>`);
-  parts.push(`<text class="g-next-k" x="32" y="${y + 24}">NEXT · IN ${clock(m.leftMs)}</text>`);
-  parts.push(`<text class="g-next-n" x="32" y="${y + 56}">${esc(name)}</text>`);
-  parts.push(`<text class="g-next-d" x="32" y="${y + 80}">${esc(detail)}</text>`);
-}
-
 /** A bar of the coached number against its target box, x0..x1 at y, h high. */
 function powerBar(m, x0, x1, y, h, parts, labels = true) {
   const w = x1 - x0;
@@ -66,38 +56,6 @@ function powerBar(m, x0, x1, y, h, parts, labels = true) {
     parts.push(`<text class="g-edge" x="${f1(tight ? (bx0 + bx1) / 2 : bx0)}" y="${y - 10}" text-anchor="middle">${m.rest ? '' : tight ? `${m.band[0]}–${m.band[1]}` : m.band[0]}</text>`);
     parts.push(`<text class="g-edge" x="${f1(bx1)}" y="${y - 10}" text-anchor="middle">${tight ? '' : m.band[1]}</text>`);
   }
-}
-
-/** A point on the dial's arc at a share (0 = left end, 1 = right end). */
-export function dialPoint(t, r = 140, cx = 200, cy = 360) {
-  const a = Math.PI * (1 - t);
-  return [cx + Math.cos(a) * r, cy - Math.sin(a) * r];
-}
-
-/** Dial (sketch F3). @param {object} m a glance model, with words */
-export function dialSvg(m) {
-  const p = [];
-  const arc = 'M 60 360 A 140 140 0 0 1 340 360';
-  const t0 = shareOf(m.band[0], m.scale) * 100;
-  const t1 = shareOf(m.band[1], m.scale) * 100;
-  const tv = m.value === null ? 0 : shareOf(m.value, m.scale);
-  p.push(`<text class="g-title" x="200" y="24" text-anchor="middle">${esc(m.title)}</text>`);
-  p.push(`<text class="g-time" x="200" y="104" text-anchor="middle">${clock(m.leftMs)}<tspan class="g-time-k" dx="10">left</tspan></text>`);
-  p.push(`<rect class="g-ttrack" x="16" y="122" width="${W - 32}" height="10" rx="5"/>`);
-  p.push(`<rect class="g-tfill" x="16" y="122" height="10" rx="5" style="width:${f1(m.frac * (W - 32))}px"/>`);
-  p.push(`<path class="g-arc" d="${arc}" pathLength="100"/>`);
-  p.push(`<path class="g-arc-box" d="${arc}" pathLength="100" style="stroke-dasharray:${f1(t1 - t0)} 100;stroke-dashoffset:${f1(-t0)}"/>`);
-  // the needle is yours: it swings from the centre to your number (riders read a rim marker as the target)
-  p.push(`<g class="g-needle" data-state="${m.state}" style="transform:rotate(${f1(-90 + tv * 180)}deg)"><line x1="200" y1="360" x2="200" y2="236"/><circle cx="200" cy="360" r="9"/></g>`);
-  for (const [v, show] of [[m.band[0], !m.rest], [m.band[1], true]]) {
-    const [x, y] = dialPoint(shareOf(v, m.scale), 186);
-    p.push(`<text class="g-edge" x="${f1(x)}" y="${f1(y + 4)}" text-anchor="middle">${show ? v : ''}</text>`);
-  }
-  p.push(`<text class="g-dv" data-state="${m.state}" x="200" y="420" text-anchor="middle">${m.value ?? '--'}<tspan class="g-du" dx="8">${m.unit}</tspan></text>`);
-  p.push(`<text class="g-say" data-state="${m.state}" x="200" y="200" text-anchor="middle">${m.words ? esc(m.say) : ''}</text>`);
-  nextCard(m, 430, p, 90);
-  foot(m, p);
-  return svg('g-dial', m, p);
 }
 
 const LOOP = { cx: 200, top: 26, a: 150, straight: 150 };

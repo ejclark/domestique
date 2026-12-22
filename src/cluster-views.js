@@ -1,8 +1,10 @@
 /**
- * Overview, Power and Heart rate: three one-screen ride views built from the clusters (clusters.js,
+ * Overview, Power, Heart rate, Dial and Riders: one-screen ride views built from the clusters (clusters.js,
  * cluster-draw.js), live in the app beside Bars (Eric, Dec 22: "a good foundation to build from ... I would like
  * to see these views kind of integrated"). Overview: the four core numbers, two with a zone strip. Power: the
  * power cluster open, heart rate folded to its raw numbers with cadence and speed. Heart rate: the reverse.
+ * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).
+ * Riders: everyone on the group ride, one row each (riders-draw.js).
  *
  * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next.
  *
@@ -13,12 +15,14 @@
  */
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
 import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
+import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
+import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
 import { bandOf, targetOf, stepName } from './plan.js';
 import { morph } from './svg-morph.js';
 
 /** The view ids (views.js) these draw, and their names. */
-export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate' };
+export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate', dial: 'Dial', riders: 'Riders' };
 
 /** From 106% of FTP (Z5) up, a step means a heart near its limit, so Z5 heart there is the plan, not a warning. */
 const HARD_FROM = POWER_ZONES[4].lo;
@@ -72,9 +76,15 @@ export function feed(live, elapsedMs, anchors) {
 /** An open cluster with room to spare also gets its time in zones (after the ride it is on the summary anyway). */
 const ZONES_FROM = 300;
 
-/** Draw the view showing, if it is one of the three. band: what the coach asks for now, [low, high]
+/**
+ * What fills the view's main slot, in the drawings' own units: 412 wide, as tall as the slot is at that width; a slot wider
+ * than a phone (a laptop) counts by its height, and the drawing centres itself in it.
+ */
+const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))) - 2;
+
+/** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
-export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null }) {
+export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [] }) {
   const r = feed(live, snap?.elapsedMs, anchors);
   const step = plan && !plan.done ? plan.current() : null;
   r.step(step?.kind ?? null);
@@ -93,11 +103,23 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
-  put(s, facts ? stepSvg(facts) : '');
+  // Dial has its own big clock and next step when the screen has room for them; short on room, it takes the step row
+  const roomy = view === 'dial' && unitsHigh(el.clientWidth, el.clientHeight) >= DIAL_FULL;
+  put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
   const core = [['cadence', raw('rpm'), ''], ['mph', raw('mph'), '']];
-  if (view === 'overview') {
+  if (view === 'dial') {
+    put(b, '');
+    const other = mode === 'hr' ? `${pw.value ?? '--'} W` : `${hc.value ?? '--'} bpm`;
+    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight) }));
+  } else if (view === 'riders') {
+    put(b, '');
+    // your row uses the same smoothed watts as every other view, so its number and zone never differ from theirs
+    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? '--' : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
+    const ask = (mode === 'hr' ? hc : pw).ask;
+    put(a, ridersSvg(list, { h: unitsHigh(a.clientWidth, a.clientHeight), act: ask && { ...ask, tab: mode === 'hr' ? null : pw.tab } }));
+  } else if (view === 'overview') {
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
     put(a, overviewSvg({ power: pw, hr: hc, cells, h }));

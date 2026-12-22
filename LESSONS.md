@@ -26,7 +26,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- A respected source leads: ask why [68]
+- A respected source leads: why? [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both coaching modes live [4, 10]
@@ -34,8 +34,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool; press phone bugs by phone [8, 15, 71, 72, 106]
-- Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers [8, 15, 71, 72, 106, 112]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
 ### Screens and copy
@@ -56,7 +56,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
-- Public repo: invent sample data [110]
+- Public repo: invented data [110]
 ### Riders and evals
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel comparisons get a control run; screenshots use a fixed virtual clock and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders; pixel diffs need a control; screenshots use a fixed virtual clock and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
 - Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
 - Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
@@ -418,3 +418,8 @@ under the strip until the next turn; the check caught that only when the turn fe
 failed in the nightly, which nobody read, and lesson 104 had left running it to memory.
 Rule: a check that fails now and then is a bug report: find what differs between runs, then make the check set that moment
 up. And a check that isn't in the gate doesn't guard anything.
+
+## 112. A gauge label lost its last digit and the layout check said "ok" (Dec 22, Dial)
+"183" was cut to "18" at the right edge. The check asks whether a text leaves its drawing or the window; it did neither. The
+scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
+Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.

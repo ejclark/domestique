@@ -202,6 +202,8 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | The live screen is the sketch: same size, place, font | test/fidelity.test.js |
 | The picture carries the instruction; words are an option, off by default | glance.test.js, sketch-bars.test.js |
 | What's next is always on screen | glance.test.js |
+| Gauges of one type share one drawing; a view that differs says why, the Lab is free to vary (ADR 0050) | dial-riders.test.js |
+| A gauge's look (colours, line weights) sits apart from its shape, so a theme can change it; never what a colour means | dial-riders.test.js |
 | Motion must run: a drawing keeps one shape from second to second | glance.test.js, clusters.test.js |
 | A missing sensor says so in words, never a made-up 0 | clusters.test.js |
 | One kind of information per cluster: lead number folded, detail open | clusters.test.js |
