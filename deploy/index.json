@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9272dfb",
+    "at": "2026-12-22T20:46:05.036Z",
+    "run": "51165076549",
+    "note": "New ride screen: Overview first, one Pause that splits, steps stacked. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night), lift-today (night)."
+  },
+  {
     "sha": "cfda935",
     "at": "2026-12-22T20:32:42.205Z",
     "run": "51162326182",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T06:56:44.820Z",
     "run": "50994864759",
     "note": "Give the lifting page the ride views' look, one screen a set. Look at screens: strength, strength (night), lift-today, lift-today (night), lift-ready, lift-ready (night), lift-set, lift-set (night), lift-rest, lift-rest (night), lift-feedback, lift-feedback (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night), lift-done, lift-done (night), lift-watch, lift-watch (night), lift-taps, lift-taps (night), lift-taps-rest, lift-taps-rest (night)."
-  },
-  {
-    "sha": "6bf581a",
-    "at": "2026-12-22T06:51:49.403Z",
-    "run": "50994026145",
-    "note": "Bring the watch's rep counts into the gym buddy's workout; Log the lens walks for reps from the watch; Wait for the watch card, not a count of turns, in its page test. Nothing to rate: no screen or spoken line differs."
   }
 ]
