@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only screens shot; one browser context per state [37, 56, 65, 81, 87, 118]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
