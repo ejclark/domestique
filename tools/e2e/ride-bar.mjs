@@ -13,6 +13,8 @@ export const rideBarScenario = {
   async run(p, base, device) {
     const mobile = device?.metrics.mobile ?? true;
     await p.go(base);
+    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true}')`); // a group ride, so the Riders view is there too
+    await p.go(base);
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     const ride = async () => {
       await p.evaluate(`document.getElementById('demo').click()`);
@@ -35,8 +37,12 @@ export const rideBarScenario = {
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
     const looked = [];
-    for (let i = 0; i < 7; i++) {
-      if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+    for (;;) {
+      if (looked.length) {
+        const was = await view();
+        await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+        if ((await view()) === was) break; // the last view
+      }
       await settled(); // a view rises into place
       const [a, b] = [await at('pause'), await at('start')];
       need(Math.abs(a.w - b.w) < 1 && a.h === b.h && a.top === b.top && Math.abs(a.right - b.left) < 1, `${await view()}: the halves don't join (${JSON.stringify([a, b])})`);
@@ -74,6 +80,7 @@ export const rideBarScenario = {
     await key('pause', 0); await is('riding paused', 'Enter on Pause');
     await key('pause', 0); await is('riding', 'Enter on Resume');
     await key('start', 1400); await is('stopped', 'Enter held on Stop');
+    need(looked.length >= 11, `only ${looked.join(', ')} were looked at`);
     return { views: looked };
   },
 };

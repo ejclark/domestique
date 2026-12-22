@@ -15,3 +15,5 @@ body[data-riding="true"] .controls > button:focus-visible { outline: 3px solid v
 /* Stop's fill shows how long is left to hold: HOLD_MS in start-stop.js */
 body[data-riding="true"] .controls > .start::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bad) 35%, transparent); transform: scaleX(0); transform-origin: left; }
 body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }
+/* Workout, Data and Lab scroll: the bar stays at the foot instead of below the last number, so a tap never needs a scroll first */
+body[data-riding="true"]:is([data-view="all"], [data-view="lab"]) .controls { position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto; background: var(--panel-solid); }
