@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8072dab",
+    "at": "2026-12-22T19:52:43.529Z",
+    "run": "51153911099",
+    "note": "Open the list of apps at the base address, for everyone. Look at screens: start, start (night), start-strap, start-strap (night), strength, strength (night), lift-today, lift-today (night)."
+  },
+  {
     "sha": "52689a7",
     "at": "2026-12-22T19:05:33.564Z",
     "run": "51143916131",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T06:39:49.092Z",
     "run": "50992200426",
     "note": "Keep Pause and Stop on the screen in the three new views; Set laps by telling the coach, in minutes or miles; Log the lens walks for laps by voice; +1 more. Look at screens: focus, rest, settings, demo-warmup, demo-effort, demo-end, group, focus-hr, track, dial."
-  },
-  {
-    "sha": "b984d9b",
-    "at": "2026-12-22T06:07:00.601Z",
-    "run": "50986886869",
-    "note": "Knees and elbows only bend the way a body can, on every lift. Look at screens: strength."
   }
 ]
