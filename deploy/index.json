@@ -1,5 +1,11 @@
 [
   {
+    "sha": "361e4d4",
+    "at": "2026-12-22T01:25:33.574Z",
+    "run": "50944212273",
+    "note": "Add Power, a trial view: how long you could hold this power. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "013b936",
     "at": "2026-12-22T00:13:21.817Z",
     "run": "50932671426",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T18:45:35.076Z",
     "run": "50664986954",
     "note": "Keep the zone strip's target bracket off its digits (P-310). Look at screens: focus, rest, lab, group, focus-hr."
-  },
-  {
-    "sha": "8bc1808",
-    "at": "2026-12-20T18:38:55.303Z",
-    "run": "50664284832",
-    "note": "Give every workout card its top zone and time at Z5+ (P-345). Look at screens: start, stopped, settings."
   }
 ]
