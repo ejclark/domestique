@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4d7ea1c",
+    "at": "2026-12-22T22:37:14.863Z",
+    "run": "51187833822",
+    "note": "Keep the coach's report through a reload before Save; List heart rate before power, all things equal; Shoot a free ride and a ride left open after each deploy; +1 more. Look at screens: free, reopened."
+  },
+  {
     "sha": "2e76a4e",
     "at": "2026-12-22T22:28:53.500Z",
     "run": "51186251172",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T16:26:09.533Z",
     "run": "51108810115",
     "note": "Share one gauge across ride views; give riders their own. Look at screens: focus, focus (night), rest, rest (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
-  },
-  {
-    "sha": "e6bf766",
-    "at": "2026-12-22T16:06:09.787Z",
-    "run": "51104200300",
-    "note": "Keep Pause and Stop clear as the address bar appears; Run the end-to-end check in the gate, open every page after; Stop a hung page or a failed check from holding the queue; +2 more. Look at screens: lift-today."
   }
 ]
