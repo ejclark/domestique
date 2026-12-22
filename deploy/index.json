@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f1b0204",
+    "at": "2026-12-22T18:40:55.342Z",
+    "run": "51138711549",
+    "note": "Add a Claude key right on the Coach's voice row. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b60d63d",
     "at": "2026-12-22T18:28:55.312Z",
     "run": "51136068887",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T06:01:20.586Z",
     "run": "50986033437",
     "note": "Talk through lifting with a gym buddy between sets. Look at screens: strength."
-  },
-  {
-    "sha": "4caad2e",
-    "at": "2026-12-22T05:58:31.153Z",
-    "run": "50985617762",
-    "note": "Put Overview, Power and Heart rate in the app beside Bars; Keep Loop's interval line inside the ring. Look at screens: track, track (night)."
   }
 ]
