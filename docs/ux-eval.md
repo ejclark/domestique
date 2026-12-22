@@ -41,6 +41,9 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
   answers. Refresh the baseline with `node tools/ux-eval/nightly.mjs --write`
   when a change is meant to move it, and say why in the commit.
 
+- **Picture rounds** (ADR 0044), for a drawn ride view: `view-shots.mjs` (pictures and the ride's facts, any checkout),
+  a key writer who sees only the facts, `view-round.mjs prompt|grade`. Not comparable with text scores.
+
 ## When
 - **Quick check**, after a change: `evidence.mjs`, then 3 personas (new,
   owner, fader) blind on the tasks for the screen you touched

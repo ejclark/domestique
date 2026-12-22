@@ -60,7 +60,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
-- A rider prompt draws only what the page draws: check its text render against the deploy shot of that state [88]
+- Judge a drawn view from its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
@@ -384,3 +384,10 @@ Holding Stop selected its words on the Pixel and Android cancelled the press. He
 skip Android's long press, so no check could see it, and the first test of the fix read the CSS instead of pressing.
 On an emulator the first real press showed it: a still thumb selected "STOP", a rolling one lost the hold.
 Rule: a bug that lives in the phone, not the page, is tested through the phone's own input, with the old bug as a control.
+
+## 107. Text riders scored the old ride screens 5.3; riders shown the picture gave the new ones 3.6 (Dec 22, picture rounds)
+The three views passed every rule we had written: quiet zones, one screen, a cyan zone to chase. Nobody had asked what a
+rider needs that isn't there. Shown the real picture, no rider could say from it how long was left or what came next, and 185 W read "on
+aim" with 190 to 210 asked, because the aim was a zone and the ask is a band. Keys written from the ride's facts, before
+anyone saw a screen, caught both in the first round.
+Rule: judge a drawn view from its picture, with questions and keys written from the ride's facts by someone who never saw it.
