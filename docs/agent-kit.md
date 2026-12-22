@@ -41,7 +41,7 @@ lenses, close-out, sparks, report shape) is printed by
 `node tools/kit/brief.mjs --task "..." --name <slug> [--findings F-1] [--files "<globs>"] [--no-src] [--private-ok]`.
 After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
 appends the fixed rows, review rows and stream line, and prints the lenses
-that sha needs; commit that and push once more, on the same pull request.
+that sha needs; commit that and push once more, before the pull request is marked ready.
 
 ## Stream log line (one per push)
 `/mnt/project-files/domestique/streams/<stream>.log`:

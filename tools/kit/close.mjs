@@ -10,7 +10,10 @@
  *        [--walked architect,data] [--verdict pass|changes] [--phase explore|exploit]
  *        [--skills review] [--base <rev>] [--dry]
  *
- * --base defaults to <sha>~1 (the lens list covers the pushed commit).
+ * Run it on the branch before the pull request is marked ready: a close-out
+ * pushed after the merge never reaches main (ADR 0048).
+ * --base defaults to where the branch left main, so main's own commits, merged
+ * in by push.mjs, don't route lenses; on main itself, <sha>~1.
  * Paths for tests: --ledger, --reviews, --log-dir.
  */
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -60,6 +63,15 @@ function lensesFor(sha, base) {
   } catch { return null; }
 }
 
+/** Where the branch at sha left origin/main; <sha>~1 when sha is on main already, or main can't be read. */
+export function branchBase(sha, cwd = ROOT) {
+  try {
+    const git = (...a) => execFileSync('git', a, { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    const base = git('merge-base', 'origin/main', sha);
+    return base && base !== git('rev-parse', `${sha}^{commit}`) ? base : `${sha}~1`;
+  } catch { return `${sha}~1`; }
+}
+
 /**
  * Run the close-out. Returns the lines it printed (for tests).
  * @param {Record<string, string|boolean>} f flags
@@ -90,14 +102,14 @@ export function close(f, now = new Date()) {
   out.push(`${f.dry ? 'would append' : 'appended'} ${rows.length} fixed row(s)${rows.length ? `: ${rows.map((r) => r.id).join(', ')} @ ${sha}` : ''}${ids.length > rows.length ? ` (${ids.length - rows.length} already fixed at this sha)` : ''}`);
   out.push(`${logged ? `stream ${stream}` : already ? `stream ${stream} already has ${sha}` : `stream log not written (no ${logDir} here, or --dry); the line`}: ${line}`);
   if (walked.length) out.push(`reviews: ${walked.map((r) => `${r.lens} ${r.verdict}`).join(', ')}`);
-  const routed = lensesFor(sha, typeof f.base === 'string' ? f.base : `${sha}~1`);
+  const routed = lensesFor(sha, typeof f.base === 'string' ? f.base : branchBase(sha));
   if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${sha}~1`);
   else {
     out.push(text(routed));
     const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
     if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
   }
-  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs (same branch, same pull request)`);
+  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs; only then mark the pull request ready`);
   return out;
 }
 

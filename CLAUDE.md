@@ -77,7 +77,7 @@ node tools/ci/push.mjs   # refuses untracked code; merges main in; tests a clean
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
-- After it deploys, `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after live); put
+- After it deploys, `tools/deploy-shots/fetch.sh <merge sha>` (~2 min after live); put
   `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, NOTE.md) in your report.
 
 ## Who owns what

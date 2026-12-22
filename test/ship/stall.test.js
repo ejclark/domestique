@@ -31,3 +31,17 @@ test('an unreadable live site or failed compare never raises a false alarm', () 
   assert.equal(stalled({ ...base, live: null, cmp: null }).stalled, false);
   assert.equal(stalled({ ...base, cmp: null }).stalled, false);
 });
+
+test('a merged branch counts from its merge, not from its old commits; waiting merges count from the oldest', () => {
+  const c = (sha, at, ...parents) => ({ ...commit(sha, at), parents: parents.map((p) => ({ sha: p })) });
+  const files = [{ filename: 'src/app.js' }];
+  const old = [c('branch1', '2026-12-18T09:00:00Z', 'abc1234'), c('branch2', '2026-12-18T10:00:00Z', 'branch1')];
+  const merge = c('merge01', '2026-12-19T20:59:00Z', 'abc1234', 'branch2');
+  const fresh = stalled({ ...base, cmp: { status: 'ahead', files, commits: [...old, merge] } });
+  assert.equal(fresh.stalled, false);
+  assert.equal(fresh.minutes, 1);
+  const waiting = c('merge00', '2026-12-19T20:20:00Z', 'abc1234', 'branch2');
+  const late = stalled({ ...base, cmp: { status: 'ahead', files, commits: [...old, waiting, c('merge02', '2026-12-19T20:59:00Z', 'merge00', 'other')] } });
+  assert.equal(late.stalled, true);
+  assert.equal(late.minutes, 40);
+});

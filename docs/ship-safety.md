@@ -18,12 +18,20 @@ breaks. Confidence in the process, not a frozen demo build.
    gh api repos/ejclark/domestique/commits/<head sha>/check-runs -q '.check_runs[]|[.name,.status]|@tsv'  # gate queued or in_progress
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
+   Finish everything first, the close-out rows included: a push after the
+   merge never reaches main.
 4. GitHub merges once `gate` is green, and the merge starts the ship below.
+   Whoever marked it ready follows it until it is live. If GitHub calls it
+   conflicted it waits without a word: run `node tools/ci/push.mjs` again.
 
-A pull request GitHub calls conflicted: run `node tools/ci/push.mjs` again.
 Refused by GitHub or by a safety check: stop, tell the owner, take no other
 route. **Off switch** (the owner's): untick "Allow auto-merge" in the
 repository's settings, and nothing merges by itself.
+
+**The rule on main** (a branch ruleset, the owner's): a pull request is
+required, with 0 approvals; the status check `gate`, from GitHub Actions, must
+pass; not "up to date"; nobody on the bypass list, because sessions act as the
+owner; deletions and force pushes blocked.
 
 ## The path of a merge (`.github/workflows/deploy.yml`, one job)
 1. **Gate**: `npm test` runs in the background while the site builds

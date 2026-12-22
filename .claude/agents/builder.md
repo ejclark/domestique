@@ -13,7 +13,8 @@ don't own.
 
 - Edit only the files your issue or brief lists. Need another file: say so.
 - Failing test first; answer keys from the source or the documented rule.
-- Push only with `node tools/ci/push.mjs` (your branch, one draft pull request);
+- Push only with `node tools/ci/push.mjs` (your branch; the
+  orchestrator opens the pull request);
   never red or forced. A fan-out
   variant never pushes: commit on its local branch and report.
 - Before each push: `node tools/loop/reviewers.mjs --show`, walk the lenses

@@ -22,6 +22,18 @@ import { decide } from './deploy-filter.mjs';
 const REPO = process.env.GITHUB_REPOSITORY || 'ejclark/domestique';
 
 /**
+ * The oldest of the listed commits that is main's own: walk first parents back
+ * from the newest. A pull request lands as a merge (ADR 0048) and brings its
+ * branch's commits along with their old dates; those never waited to deploy.
+ */
+export function oldestOnMain(commits) {
+  const bySha = new Map(commits.map((c) => [c.sha, c]));
+  let at = commits.at(-1);
+  while (at && bySha.has(at.parents?.[0]?.sha)) at = bySha.get(at.parents[0].sha);
+  return at;
+}
+
+/**
  * @param {{live: string|null, cmp: object|null, lastRun: object|null, now: Date, limitMin: number}} o
  *   cmp: GitHub compare live...main; lastRun: newest test-and-deploy run
  * @returns {{stalled: boolean, reason: string, minutes?: number}}
@@ -33,7 +45,7 @@ export function stalled({ live, cmp, lastRun, now, limitMin }) {
   if (/^rollback to /.test(lastRun?.display_title || '')) return { stalled: false, reason: `deliberate rollback in place (${lastRun.display_title})` };
   const d = decide(live, cmp);
   if (!d.deploy) return { stalled: false, reason: d.reason };
-  const first = (cmp.commits || [])[0];
+  const first = oldestOnMain(cmp.commits || []);
   const at = first?.commit?.committer?.date || first?.commit?.author?.date;
   if (!at) return { stalled: false, reason: 'no undeployed commit dates' };
   const minutes = Math.round((now - new Date(at)) / 60000);
