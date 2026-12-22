@@ -121,13 +121,15 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * Speed falls back to the estimate from power (app.js).
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change
- * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>}} s
+ * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null}} s
+ *   reads: the strap still sends this, too low to believe (strap-check.js), so the line names it, not a lost signal
  * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind, change, { mode, planned, fallback = null }) {
+export function lossLine(kind, change, { mode, planned, fallback = null, reads = null }) {
   const n = NAME[kind];
   const coached = kind === mode;
+  const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
   if (change === 'back') {
     if (kind === 'speed') return { screen: '', say: null, kind: 'warn', tone: 'warn' };
     return { screen: '', say: coached ? `${n.short} back. Coaching resumes.` : `${n.short} back.`, kind: 'warn', tone: 'warn' };
@@ -136,14 +138,15 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
   if (coached) {
     const f = fallback ?? fallbackTarget({ mode, kind, ftp: 0 });
     return {
-      screen: `No ${n.signal} signal: ${f.screen}`,
-      say: `Keep riding, ${n.signal} signal lost. ${f.say}.${planned ? ' Steps still change on time.' : ''}`,
+      screen: `${wrong?.screen ?? `No ${n.signal} signal`}: ${f.screen}`,
+      say: `${wrong?.say ?? `Keep riding, ${n.signal} signal lost.`} ${f.say}.${wrong ? ' Check the strap.' : planned ? ' Steps still change on time.' : ''}`,
       kind: 'step',
       tone: 'warn', // amber: act now (brand), not the red of "over your band"
       act: true,
     };
   }
   const other = mode === 'hr' ? 'Heart rate' : 'Power';
+  if (wrong) return { screen: `${wrong.screen}: ${other.toLowerCase()} still leads, ride on`, say: `${wrong.say} ${other} still leads; check the strap.`, kind: 'warn', tone: 'warn' };
   return { screen: `No ${n.signal} signal: ${other.toLowerCase()} still leads, ride on`, say: `${n.short} signal lost. ${other} still leads; ride on.`, kind: 'warn', tone: 'warn' };
 }
 
@@ -156,10 +159,11 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
  *   held: coach.hot, the coach's near-max judgment (heart-guard.js hotHeart's `was`), so near max lets go
  *   on the same second here as in the coach; effort: coach.effortNow, the effort near max is judged by (the
  *   step's kind, or a free ride's surge), so the watch line and the coach call it the same
+ *   hrReads: what a doubted strap says (strap-check.js), or null
  * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[]}
  *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
-export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step) }) {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null }) {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
   // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
@@ -173,7 +177,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not
     // a by-feel effort beside it (F-36); the row and the blinking dot still say the signal is gone
     if (kind === mode && hot?.kind === 'ease') continue;
-    const l = lossLine(kind, 'lost', { mode, planned, fallback: kind === mode ? fallback : null });
+    const l = lossLine(kind, 'lost', { mode, planned, fallback: kind === mode ? fallback : null, reads: kind === 'hr' ? hrReads : null });
     items.push({ key: `lost-${kind}`, target: TILE[kind], tone: l.tone, text: l.screen, ...(l.act ? { act: true } : {}) });
   }
   if (hot) {

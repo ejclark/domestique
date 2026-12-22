@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Teardown waits for child processes to exit; it never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
-- A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34, 98]
+- A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
@@ -334,3 +334,9 @@ trouble with the microphone was only on screen. Eric talked to himself, twice,
 and could not tell which link was broken: his mic, the voice, the key or us.
 Rule: a check runs the whole loop the rider will use, in the channel they will
 use, and names the link that failed.
+
+## 100. We checked that a reading came, never that it could be true (Dec 21, a ride)
+Eric's strap said about 60 with his watch at 85. The app took anything above
+zero as real, so the coach would push a rider whose heart rate it could not
+see, and the near-max warning could never fire.
+Rule: check a sensor against the others before coaching by it.

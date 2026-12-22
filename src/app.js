@@ -21,6 +21,8 @@ import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, stopLabel, stopNote } from './start-stop.js';
 import { roll } from './fx.js';
+import { StrapCheck } from './strap-check.js';
+import { SILENT_MS } from './sensors.js';
 import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
@@ -85,6 +87,8 @@ const speaker = createSpeaker({
 });
 const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
+const strap = new StrapCheck(); // a strap reading too low to believe counts as lost
+let strapBpm = null; // what the strap last sent, believed or not
 let lostW = null; // power of the minute before the coached sensor went quiet
 let lostHr = null; // and heart rate, for a power ride's fallback
 let lostFallback = null; // what to ride to while it's gone
@@ -184,7 +188,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw())
@@ -196,18 +200,22 @@ const surfaces = new Surfaces()
  */
 function tick() {
   const now = Date.now();
+  if (!coach.paused && !demoSource && sensors.watch.lastAt.hr) {
+    const hr = now - sensors.watch.lastAt.hr < SILENT_MS ? strapBpm : null;
+    sensors.watch.doubt('hr', strap.push({ now, watts: live.watts, hr, ftp: coach.anchors.power, maxHr: coach.anchors.hr }));
+  }
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
   const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
   for (const { kind, change } of sensors.watch.check(now)) {
     if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
-    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind) });
-    note(`${kind}-signal-${change}`);
+    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null });
+    note(`${kind}-signal-${change}`, kind === 'hr' && strap.doubted ? { reads: strap.reads } : {});
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
   lostFallback = sensors.watch.lostKinds().includes(coach.mode) ? fallbackOf(coach.mode) : null;
-  log.sample(now, { ...live, rr: rrSinceSample, ...(coach.paused ? { held: true } : {}) });
+  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : {}) });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live, held: coach.paused });
@@ -507,6 +515,8 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   $('replay').disabled = true;
   log.storage = demo ? null : localStorage;
   coach.reset();
+  strap.start();
+  sensors.watch.doubt('hr', false);
   showPause();
   stats = new RideStats();
   resetHero();
@@ -693,7 +703,8 @@ async function main() {
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
-    live.hr = bpm;
+    strapBpm = bpm;
+    live.hr = strap.doubted ? null : bpm; // too low to believe: no surface or cue reads it (strap-check.js)
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });

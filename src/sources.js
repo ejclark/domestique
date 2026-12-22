@@ -127,6 +127,8 @@ export const CUES = {
   'zone-meaning-power': 'power-levels',
   'zone-meaning-hr': 'hr-engine',
   'hr-zone-edges': 'hr-zones',
+  'strap-too-low': 'hr-zones',
+  'strap-work': 'power-levels',
   'power-zone-edges': 'power-levels',
   'workout-load': 'training-load',
   'drift-bands': 'decoupling',

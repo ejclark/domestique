@@ -51,6 +51,8 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the start screen,
   then hands off. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
   (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
+- **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
+  it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome

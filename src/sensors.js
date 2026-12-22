@@ -144,6 +144,7 @@ export class SensorWatch {
   constructor() {
     this.lastAt = {};
     this.gone = new Set();
+    this.doubted = new Set();
   }
 
   /** A reading arrived. @param {string} kind @param {number} now */
@@ -151,10 +152,16 @@ export class SensorWatch {
     this.lastAt[kind] = now;
   }
 
-  /** Has this sensor been silent SILENT_MS or more? @param {string} kind @param {number} now */
+  /** Its readings can't be right (strap-check.js), so treat it as lost. @param {string} kind @param {boolean} on */
+  doubt(kind, on) {
+    if (on) this.doubted.add(kind);
+    else this.doubted.delete(kind);
+  }
+
+  /** Has this sensor been silent SILENT_MS or more, or is it doubted? @param {string} kind @param {number} now */
   lost(kind, now) {
     const at = this.lastAt[kind];
-    return at !== undefined && now - at >= SILENT_MS;
+    return at !== undefined && (now - at >= SILENT_MS || this.doubted.has(kind));
   }
 
   /**
