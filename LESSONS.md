@@ -34,22 +34,22 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = bug: set it up [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 115]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 117]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
 ### Screens and copy
-- Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
+- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
+- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
 ### Voice
-- Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk [101, 103]
-- A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
+- Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
+- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 115]
+- A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
+- Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
 - Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
@@ -61,9 +61,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
-- Judge a drawn view from its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
+- Judge a drawn view by its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
-- Simulated riders stay in real limits (heart vs threshold HR at that power) and, to count a flip, act on every line [6, 41, 63]
+- Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
@@ -436,7 +436,17 @@ none came at its end, and one failed look waited three minutes. The page also as
 Rule: test a watcher through the events that wake it (open, return, end of ride, failed look), and ask a thing about itself
 at the thing, not at the place that describes the newest one.
 
-## 115. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 115. "They heard it" was counted when the line began (Dec 22, riders' feedback)
+A read-back that a warning cut off after one second counted as heard, so a line the rider never got to refuse would have gone
+to a public list. Our own tests let every line play out. Two independent readers each found it, by cutting it short.
+Rule: consent runs from the end of a line heard whole. Test every wait for a yes with the line cut, the words barely heard and the yes too late.
+
+## 116. The first tap was lost while the page waited for its own version number (Dec 22, first screen)
+The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
+on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
+Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+
+## 117. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

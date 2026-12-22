@@ -47,6 +47,8 @@ import { renderPower } from './power-view.js';
 import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
+import { Outbox } from './send-note.js';
+import { setupSend } from './send-ui.js';
 import { keepVoiceError } from './voice-errors.js';
 import { setupUpdateNote, pageBuild } from './update-note.js';
 import { talkFacts } from './talk.js';
@@ -550,6 +552,7 @@ function ticking(demo) {
 let finish;
 let updates = null; // looks for a newer version (update-note.js)
 let open = null;
+let sending = null; // feedback on its way out (send-ui.js)
 
 /** Resume: the same ride goes on. One stopped in this page keeps its workout, laps and totals; one the page closed on is rebuilt from its log. */
 async function resumeRide() {
@@ -611,7 +614,7 @@ function undoDrop() {
 /** Put an open ride on the finish screen. */
 function showOpen(o) {
   open = o;
-  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()) });
+  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0 });
 }
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
@@ -799,12 +802,8 @@ function setupCoach() {
   changed();
 }
 
-/** Entry point. */
-async function main() {
-  if (!navigator.bluetooth) {
-    $('warn').hidden = false;
-    $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
-  }
+/** Which build this is, for the foot of the page, the ride's log and the reports. */
+async function readVersion() {
   const built = pageBuild(document); // the page's own stamp: version.json names what is live, which may be newer than this page
   if (built !== 'dev') version = built;
   try {
@@ -815,6 +814,16 @@ async function main() {
     /* local dev has no version file */
   }
   $('version').textContent = version;
+}
+
+/** Entry point. */
+async function main() {
+  if (!navigator.bluetooth) {
+    $('warn').hidden = false;
+    $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
+  }
+  // Not waited for: on a slow signal nothing on the page would answer a tap until it came
+  readVersion();
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
@@ -845,7 +854,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onFresh: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport() });
+  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onFresh: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport(), onNotes: () => sending.open() });
   renderHistory();
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),
@@ -864,7 +873,9 @@ async function main() {
   setupWeight(localStorage);
   setupWhy();
   laps = setupLaps({ storage: localStorage, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
-  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
+  const outbox = new Outbox({ storage: localStorage, build: () => version });
+  sending = setupSend({ outbox, storage: localStorage, version: () => version });
+  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
@@ -907,10 +918,12 @@ async function main() {
     if (document.hidden && riding && !demoSource) saveLog(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
-  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors and an open mic
-  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, an open mic and feedback half typed
+  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }
 
-main();
+// After every script on the page has run (show.js, smoke.js and others listen for "booted"), and before the page counts as loaded
+if (document.readyState === 'complete') main();
+else document.addEventListener('DOMContentLoaded', main, { once: true });

@@ -155,11 +155,11 @@ const $ = (id) => document.getElementById(id);
 export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, version?: () => string, onTap?: () => void, warn?: () => void}} o
- *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, outbox?: object, version?: () => string, onTap?: () => void, warn?: () => void}} o
+ *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them; outbox: where feedback said on a ride waits and goes (send-note.js)
  *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz
  */
-export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
   const bar = $('talk-bar');
   const btn = $('talk-go');
   const out = $('talk-said');
@@ -211,7 +211,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
@@ -331,6 +331,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     el.key.value = '';
     el.key.placeholder = kept ? 'paste a new key to replace it' : 'paste your key';
     el.test.hidden = el.forget.hidden = !kept;
+    if ($('key-steps')) $('key-steps').hidden = Boolean(kept);
     if ($('talk-open-row')) $('talk-open-row').hidden = !kept;
     if ($('talk-open')) $('talk-open').checked = isOpen();
     el.state.textContent = said ?? (kept ? `Key saved on this phone, ending ${kept.slice(-4)}.` : 'No key saved, so Talk is off.');
@@ -393,6 +394,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
       if (type !== 'error') return;
       heardOut.errors += 1;
       if (e.last) voiceCheck.voice('gave-up');
+      if (e.last && director.line) director.line.cut = true; // not heard
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
     start({ demo = false } = {}) {

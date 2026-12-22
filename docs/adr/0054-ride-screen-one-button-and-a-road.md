@@ -1,4 +1,4 @@
-# 0053 The ride screen: one button, a road, a row of hardware
+# 0054 The ride screen: one button, a road, a row of hardware
 
 - Status: proposed (built and pictured; the owner has not said yes to it live)
 - Date: 2026-12-22

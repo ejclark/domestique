@@ -279,6 +279,11 @@ function setupStart() {
     setUp();
     $('preflight')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   });
+  // Someone here for the coach needs a key before a sensor: the setup, open at the voice line (voice-check.js), which leads to the key box
+  $('talk-first')?.addEventListener('click', () => {
+    setUp();
+    $('voice-check')?.click();
+  });
   // The picked card says so (F-33): workout.js marks data-on, this mirrors it for screen readers
   const cards = $('wk-cards');
   const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));

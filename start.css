@@ -1,7 +1,8 @@
 /*
  * The start screen (src/start-steps.js sets body[data-entry]; ADR 0012):
  *   choose  first visit: the brand, then one question with two answers
- *           (Show me a ride, Set up my bike) and the Simulate row
+ *           (Show me a ride, Set up my bike), Talk with the coach (its key first)
+ *           and the Simulate row
  *   setup   practice row, sensors, workouts, Start: top to bottom
  *   ride    a returning rider: the ride and Start first, then sensors,
  *           workouts and the practice row, so the next ride is one tap
@@ -18,7 +19,7 @@
 /* ---------- Which parts show ---------- */
 body:not([data-riding="true"]):not([data-entry]) :is(#fork, .preflight, .workouts, .go, .go-numbers, .controls) { display: none; }
 body:not([data-riding="true"])[data-entry="choose"] :is(.preflight, .workouts, .go, .go-numbers, .sim-note, .controls) { display: none; }
-body:not([data-entry="choose"]) :is(.fork-q, #setup-bike, .show-why, .show-go small) { display: none; }
+body:not([data-entry="choose"]) :is(.fork-q, #setup-bike, #talk-first, .show-why, .show-go small) { display: none; }
 body:not([data-riding="true"])[data-sim="true"] .controls #start { display: none; }
 body:not([data-sim="true"]) .sim-go, body:not([data-sim="true"]) .sim-note { display: none; }
 body:not([data-riding="true"]) #demo-workout { display: none; }
