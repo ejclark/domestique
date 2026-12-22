@@ -178,3 +178,26 @@ test('A ride that took an update is one report, however often it did, with what 
   later.goOn('ride', { build: 'bbbbbbb' }, 8000); later.add('heard', { text: 'this one' });
   assert.deepEqual(later.sessions.map((s) => s.lines.length), [2, 1], 'nor an update in the first silent seconds in the ride before it');
 });
+
+test('A ride picked up after the page closed, or after a stop, is one report, with a mic check in between or not', () => {
+  const storage = memoryStorage();
+  let now = 1000;
+  const page = () => new TalkLog({ storage, now: () => now }); // each is the page loaded again
+  const check = (text) => { const log = page(); log.begin('check', { build: 'aaaaaaa' }); log.add('heard', { text }); log.end(); };
+  const first = page();
+  first.goOn('ride', { build: 'aaaaaaa' }, 1000, 'resumed'); first.add('feedback', { text: 'the clock is too small' }); // no end: the phone closed the page
+  now = 60000; check('one two');
+  now = 90000;
+  const back = page();
+  back.goOn('ride', { build: 'bbbbbbb' }, 1000, 'resumed'); back.add('heard', { text: 'lap' }); back.end({ calls: 1 });
+  back.goOn('ride', { build: 'bbbbbbb' }, 1000, 'resumed'); back.end({ calls: 2 }); // stopped and resumed, same page
+  const rides = page().of(1000, 90000);
+  assert.equal(rides.length, 1);
+  assert.deepEqual(rides[0].lines.map(([ms, type]) => [ms, type]), [[0, 'feedback'], [89000, 'resumed'], [89000, 'heard'], [89000, 'resumed'], [89000, 'end']]);
+  assert.equal(page().sessions.at(-1).kind, 'ride', 'and it is the newest, so later checks push the older check out first');
+  now = 100000;
+  const next = page();
+  next.goOn('ride', { build: 'bbbbbbb' }, 100000, 'resumed'); next.add('heard', { text: 'another day' });
+  assert.deepEqual(next.sessions.filter((s) => s.kind === 'ride').map((s) => s.lines.length), [5, 1], 'a new ride never goes on in the last one');
+  assert.equal(next.sessions.at(-1).lines[0][1], 'heard', 'and does not say it was resumed');
+});

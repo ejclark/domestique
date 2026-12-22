@@ -52,6 +52,8 @@ test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and va
   const { feedGroups, feedHtml } = await import('../../src/data-feed.js');
   const g = feedGroups({ live: { watts: 226, hr: 187, rpm: 96, mph: 21.9, speedSource: 'power', leftPct: 49 }, snap: { avgWatts: 163.4, np: 181, kj: 131, avgHr: 150, maxHr: 188, avgRpm: 90, elapsedMs: 900000, movingMs: 880000, driftPct: -5.5, avgLeftPct: 49 }, ftp: 200, maxHr: 190, mode: 'power', totals: { activeMs: 600000, inBandMs: 588000, stoppedMs: 20000 }, zones: { power: [60000, 600000, 0, 0, 180000, 0, 0], hr: [0, 0, 0, 0, 0] }, lost: [] });
   assert.deepEqual(g.map((x) => x.title), ['Power', 'Heart rate', 'Cadence and speed', 'Ride so far', 'Time in power zones', 'Time in heart-rate zones', 'Settings in use', 'Sensors']);
+  const zones = (mode) => feedGroups({ mode, zones: { power: [], hr: [] } }).map((x) => x.title);
+  assert.deepEqual(zones('hr'), ['Heart rate', 'Power', 'Cadence and speed', 'Ride so far', 'Time in heart-rate zones', 'Time in power zones', 'Settings in use', 'Sensors'], 'coached by heart rate, it is first');
   const row = (t, k) => g.find((x) => x.title === t).rows.find(([l]) => l === k)[1];
   assert.equal(row('Power', 'Now (3 s average)'), '226 W');
   assert.equal(row('Power', 'Now, share of FTP'), '113%');
@@ -61,7 +63,7 @@ test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and va
   assert.equal(row('Time in power zones', 'Z5 VO2 max'), '3:00');
   const none = feedGroups({ live: {}, snap: {}, ftp: 200, maxHr: 190, mode: 'hr', lost: ['power'] });
   assert.equal(none.find((x) => x.title === 'Power').rows[0][1], '--', 'never read: a dash, not 0');
-  assert.equal(none.find((x) => x.title === 'Sensors').rows[0][1], 'signal lost');
+  assert.equal(none.find((x) => x.title === 'Sensors').rows.find(([l]) => l === 'Power')[1], 'signal lost');
   assert.ok(!g.flatMap((x) => x.rows).some(([, v]) => /on target|easy|hard|higher than usual/.test(v)), 'no verdicts in the raw feed');
   assert.match(feedHtml(g), /<dt>Average<\/dt><dd>163 W<\/dd>/);
 });

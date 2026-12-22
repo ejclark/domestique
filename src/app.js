@@ -712,6 +712,7 @@ async function dropRide() {
   const { ride } = open;
   thrown = { ...open, talk: talk?.report?.take(...spanOf(ride, ride.startedAt)) ?? [] };
   open = null;
+  talk?.report?.show(null); // gone from the summary too
   RideLog.mark(phone, { dropped: true });
   finish.say('discarded', ride.sum.moving);
   updates?.look();
@@ -735,7 +736,9 @@ async function undoDrop() {
 /** Put an open ride on the finish screen. */
 function showOpen(o) {
   open = o;
-  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0, asked: o.here ? talk?.asked?.() : [] });
+  const its = o.here ? null : talk?.report.of(...spanOf(o.ride, o.ride.startedAt)) ?? []; // the page was loaded again since: its report is on the phone
+  if (its) talk?.report.show(its);
+  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, lead: coach.mode, waited: !o.here, talked: its ? its.length > 0 : Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0, asked: o.here ? talk?.asked?.() : [] });
 }
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
@@ -786,6 +789,8 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   stats = new RideStats();
   resetHero();
   heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
+  document.body.dataset.lead = coach.mode; // and its view comes first, for the whole ride (views.js)
+  window.dispatchEvent(new Event('ride-lead'));
   chart.clear();
   trace.clear();
   if (resumeData) {

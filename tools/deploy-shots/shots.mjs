@@ -354,6 +354,22 @@ const JOBS = {
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode: 'hr', at: AT.focus }))})`);
     return { 'focus-hr': await t.shot() };
   },
+  // A ride with no workout, coached by heart rate, on Overview; then stopped, and the page loaded again before Save, with
+  // something in the coach's report (a made-up line, since nobody talks here).
+  async free(t, base) {
+    await t.go(`${base}ride.html`);
+    await t.booted();
+    await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, plan: 'steady', mode: 'hr', at: AT.focus }))})`);
+    await t.evaluate(`(() => { document.querySelector('[data-view-pill="overview"]')?.click(); return window.__px.advance(2500, 100); })()`);
+    const out = { free: await t.shot() };
+    await t.evaluate(`(() => { const log = JSON.parse(localStorage.getItem('ride-coach:current-log'));
+      localStorage.setItem('ride-coach:talk-log', JSON.stringify([{ kind: 'ride', at: Date.parse(log.startedAt), build: 'x', openMic: true, dropped: 0, lines: [[1000, 'heard', { text: 'lap' }]] }])); })()`);
+    await t.go(`${base}ride.html?again`);
+    await t.booted();
+    await t.evaluate('window.__px.advance(1500, 50)');
+    out.reopened = await t.shot();
+    return out;
+  },
   // A rider with only a strap (F-61): the strap reads, the pedals were never paired; the whole start screen,
   // so the shot shows where Start sits against the sensors and the workout list.
   async strap(t, base) {
@@ -416,7 +432,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', 'lab-list': 'views', 'lab-choice': 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
+export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', 'lab-list': 'views', 'lab-choice': 'views', group: 'views', 'focus-hr': 'hr', free: 'free', reopened: 'free', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride
@@ -435,6 +451,7 @@ export function storageFor(job, theme) {
   if (job === 'strap') return strapStorage(theme);
   if (job === 'lift' || job === 'liftTaps') return liftStorage(job === 'lift');
   const seed = seedStorage(job === 'hr' ? { ...RIDE, mode: 'hr' } : RIDE, theme);
+  if (job === 'free') return seedStorage({ ...RIDE, plan: 'steady', mode: 'hr' }, theme);
   if (job === 'settings') seed['ride-coach:icu'] = JSON.stringify({ athlete: 'mock', key: 'mock-key-not-real' });
   return seed;
 }

@@ -414,7 +414,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
     report: {
       of: (from, to) => log.of(from, to),
-      /** The summary shows a past ride: its own report is there to copy, or none. @param {object[]|null} sessions null: this ride again */
+      /** The summary shows a past ride, or one the page was loaded again on: its own report is there to copy, or none. @param {object[]|null} sessions null: this ride again, just stopped */
       show(sessions) {
         past = sessions;
         redraw();
@@ -468,7 +468,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     start({ demo = false, was = null, since = 0 } = {}) {
       check.stop();
       voiceCheck.stop();
-      log[was ? 'goOn' : 'begin'](demo ? 'demo' : 'ride', about(), since);
+      log.goOn(demo ? 'demo' : 'ride', about(), since, was ? 'update' : 'resumed');
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
       used('ride-on', {});

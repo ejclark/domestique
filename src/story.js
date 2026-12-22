@@ -321,8 +321,9 @@ export function rideSvg(rows, ftp, maxHr) {
  * @param {ReturnType<typeof storyRows>} rows
  * @param {number} ftp
  * @param {number} [maxHr]
+ * @param {'hr'|'power'} [lead] the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
  */
-export function storyHtml(rows, ftp, maxHr = 0) {
+export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr') {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
@@ -331,10 +332,10 @@ export function storyHtml(rows, ftp, maxHr = 0) {
     const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
     const when = r.state === 'now' ? `now \u00b7 ${clock(r.ms - r.left)} into it` : '';
-    const sub = r.state === 'now' ? `avg so far ${round(r.watts)} W, ${round(r.hr)} bpm` : 'average';
+    const inOrder = (hr, power, by) => (lead === 'power' ? [power, hr] : [hr, power]).join(by);
+    const sub = r.state === 'now' ? `avg so far ${inOrder(`${round(r.hr)} bpm`, `${round(r.watts)} W`, ', ')}` : 'average';
     return `<li class="sy-row" data-state="${r.state}" data-kind="free"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
-      + `<span class="sy-nums"><span class="sy-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`
-      + `<span class="sy-n" data-m="hr"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span><small class="sy-sub">${sub}</small></span>`
+      + `<span class="sy-nums">${inOrder(`<span class="sy-n" data-m="hr"><b>${round(h)}</b> bpm ${zchip('hr', h, maxHr)}</span>`, `<span class="sy-n" data-m="power"><b>${round(w)}</b> W ${zchip('power', w, ftp)}</span>`, '')}<small class="sy-sub">${sub}</small></span>`
       + `<span class="sy-target">${engineLine(r.pts.map((p) => p[2]), maxHr)}</span></li>`;
   };
   const row = (r) => {

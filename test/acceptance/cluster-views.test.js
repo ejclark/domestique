@@ -10,14 +10,49 @@ import { PLANS, Plan } from '../../src/plan.js';
 
 const anchors = { power: 200, hr: 190 };
 
-test('Q: Does a ride open on Overview, with Power and Heart rate a swipe on?', () => {
-  assert.deepEqual(lineOf('overview').slice(0, 3), ['overview', 'pwr', 'heart']);
+test('Q: Does a ride open on Overview, with Heart rate and Power a swipe on?', () => {
+  assert.deepEqual(lineOf('overview').slice(0, 3), ['overview', 'heart', 'pwr']);
   for (const [id, name] of Object.entries(CLUSTER_VIEWS)) {
     assert.equal(CHARTERS[id].pill, name);
     assert.ok(CHARTERS[id].focus, `${id} is one screen`);
   }
   // nothing was taken away: the older views are all still there, to add from the Lab stop
   for (const v of ['focus', 'dial', 'lap', 'power', 'all', 'data', 'lab']) assert.ok(VIEWS.includes(v), v);
+});
+
+test('Q: Which comes first, heart rate or power? Heart rate, all things equal; the number I am coached by leads the whole ride', async () => {
+  const { overviewSvg } = await import('../../src/cluster-draw.js');
+  const { feedGroups } = await import('../../src/data-feed.js');
+  const { freeRows, storyHtml, StepLog } = await import('../../src/story.js');
+  const { finishModel } = await import('../../src/finish.js');
+  const { answer, talkFacts } = await import('../../src/talk.js');
+  const { Coach } = await import('../../src/coach.js');
+  const first = { hr: ['hr', 'power'], power: ['power', 'hr'] };
+  const seen = (html, h, p) => (html.search(h) < html.search(p) ? 'hr' : 'power');
+  const log = new StepLog();
+  for (let t = 0; t < 60000; t += 1000) log.add(0, { t, watts: 160, hr: 140 }, [0, Infinity], 'free', t);
+  for (const mode of ['hr', 'power']) {
+    // the swipe line, with the trial right after the view it is a trial of
+    const line = lineOf('overview', { lead: mode, trial: true, added: ['dial'] });
+    assert.deepEqual(line, mode === 'hr' ? ['overview', 'heart', 'pwr', 'power', 'dial', 'data', 'lab'] : ['overview', 'pwr', 'power', 'heart', 'dial', 'data', 'lab']);
+    // Overview with no step to show: the one that leads is on top, cadence always beside power
+    const r = { watts: 160, hr: 140, rpm: 88 };
+    const cells = [['hr', '140', 'heart'], ['power', '160', 'power'], ['rpm', '88', 'cadence']].map(([key, text, label]) => ({ key, text, label, unit: '' }));
+    const m = { zone: 2, zoneFrac: 0.5, zoneName: 'Tempo', ask: null };
+    const svg = overviewSvg({ power: m, hr: m, cells, h: 500, lead: mode });
+    const y = (label) => Number(svg.match(new RegExp(`y="([\\d.]+)"[^>]*>${label}<`))[1]);
+    assert.equal(y('heart') < y('power') ? 'hr' : 'power', mode);
+    assert.equal(y('heart') < y('cadence') ? 'hr' : 'power', mode);
+    // Data, the free ride's rows, the finish screen and the spoken answers
+    const titles = feedGroups({ live: r, ftp: 200, maxHr: 190, mode, zones: { power: [], hr: [] } }).map((g) => g.title);
+    assert.equal(titles.indexOf('Heart rate') < titles.indexOf('Power') ? 'hr' : 'power', mode);
+    assert.equal(titles.indexOf('Time in heart-rate zones') < titles.indexOf('Time in power zones') ? 'hr' : 'power', mode);
+    assert.equal(seen(storyHtml(freeRows(log, 60000, r), 200, 190, mode), /sy-n" data-m="hr"/, /sy-n" data-m="power"/), mode);
+    const fin = finishModel({ sum: { moving: '1:00', avgW: 160 }, samples: [{ t: 0, watts: 160, hr: 140 }], ftp: 200, maxHr: 190, lead: mode });
+    assert.deepEqual(fin.facts.slice(0, 2).map(([, what]) => (/heart/.test(what) ? 'hr' : 'power')), first[mode]);
+    const facts = { ...talkFacts({ coach: new Coach({ mode, low: 100, high: 170 }), live: r, snap: { avgWatts: 150, avgHr: 135 } }), hold: null };
+    for (const ask of ['average', 'status']) assert.equal(seen(answer(ask, facts), /heart rate/i, /watts/), mode, answer(ask, facts));
+  }
 });
 
 test('Q: My phone was on Bars from before: does it move to Overview once, and keep Bars if I go back to it?', () => {

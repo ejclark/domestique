@@ -140,7 +140,7 @@ test('4. After Stop: one lead number, Done first, and the ways on beside it', ()
   const m = finishModel(base);
   assert.equal(m.time, '45:01');
   assert.equal(m.status, 'Stopped');
-  assert.deepEqual(m.facts, [['148 W', 'avg power'], ['140 bpm', 'avg heart rate'], ['57', 'load']]);
+  assert.deepEqual(m.facts, [['140 bpm', 'avg heart rate'], ['148 W', 'avg power'], ['57', 'load']]);
   assert.equal(m.bars.length, 60);
   assert.deepEqual(acts({}), ['DONE', 'resume', 'discard', 'story']);
   assert.deepEqual(acts({ talked: true }), ['DONE', 'resume', 'discard', 'story', 'copy']);

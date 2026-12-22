@@ -105,6 +105,11 @@ export const fromLiveScenario = (serve) => ({
       await p.tap('#pause');
       await ride(p, { min: 3, answers: ANSWERS });
       await s.stop();
+      await p.go(`${s.url}ride.html?again`); // closed before Save: the ride and its report wait, whole
+      await p.waitFor(`window.started && document.querySelector('[data-finish-act="copy"]')?.getClientRects().length`, 'the open ride after the page was loaded again');
+      await s.run(1500); // past the moment it ignores a lifting finger
+      const again = await p.evaluate(KEPT);
+      check(again.reports === had.reports && had.lines.every((x) => again.lines.includes(x)), `loaded again before Save, the report is in ${again.reports} parts, or lost a line`);
       await p.tap('[data-finish-act="done"]');
       await s.run(3000);
       await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');

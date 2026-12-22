@@ -31,7 +31,8 @@ and the Show me ride (docs/demo.md) at 0:15, 0:54 and 1:58 (`demo-warmup`,
 `demo-effort`, `demo-end`), plus Workout, Lab and the group ride with the
 pretend partner at the focus moment (`workout`, `lab`, `group`) and focus
 coached by heart rate (`focus-hr`), added after the Dec 20 audit found slips
-in views the camera skipped (P-318). A workout on the lifting page, state by
+in views the camera skipped (P-318). A ride with no workout on Overview, coached
+by heart rate (`free`), and that ride with the page loaded again before Save (`reopened`). A workout on the lifting page, state by
 state at the height Chrome leaves (`lift-*`, `lift.mjs`).
 Day theme; night too when the change touches night styling. Nothing visible
 or audible changed: `NOTE.md` alone says "Nothing to rate".

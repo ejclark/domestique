@@ -22,17 +22,18 @@ const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
 export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [] }) {
   const lr = Number.isFinite(live.leftPct) ? `${Math.round(live.leftPct)} / ${Math.round(100 - live.leftPct)}` : DASH;
   const avgLr = Number.isFinite(snap.avgLeftPct) ? `${Math.round(snap.avgLeftPct)} / ${Math.round(100 - snap.avgLeftPct)}` : DASH;
+  // heart rate is listed first, unless power is the number the ride is coached by (Eric, Dec 22)
+  const inOrder = (hr, power) => (mode === 'power' ? [power, hr] : [hr, power]);
   const groups = [
-    { title: 'Power', rows: [
-      ['Now (3 s average)', num(live.watts, 'W')], ['Now, share of FTP', pct(live.watts, ftp)],
-      ['Average', num(snap.avgWatts, 'W')], ['Weighted average (normalized)', num(snap.np, 'W')],
-      ['Energy', num(snap.kj, 'kJ')], ['Left / right now, %', lr], ['Left / right average, %', avgLr],
-    ] },
-    { title: 'Heart rate', rows: [
+    ...inOrder({ title: 'Heart rate', rows: [
       ['Now', num(live.hr > 0 ? live.hr : null, 'bpm')], ['Now, share of max', pct(live.hr > 0 ? live.hr : null, maxHr)],
       ['Average', num(snap.avgHr, 'bpm')], ['Highest', num(snap.maxHr, 'bpm')],
       ['Creep at the same power (decoupling)', Number.isFinite(snap.driftPct) ? `${snap.driftPct > 0 ? '+' : ''}${snap.driftPct.toFixed(1)}%` : DASH],
-    ] },
+    ] }, { title: 'Power', rows: [
+      ['Now (3 s average)', num(live.watts, 'W')], ['Now, share of FTP', pct(live.watts, ftp)],
+      ['Average', num(snap.avgWatts, 'W')], ['Weighted average (normalized)', num(snap.np, 'W')],
+      ['Energy', num(snap.kj, 'kJ')], ['Left / right now, %', lr], ['Left / right average, %', avgLr],
+    ] }),
     { title: 'Cadence and speed', rows: [
       ['Cadence now', num(live.rpm, 'rpm')], ['Cadence average', num(snap.avgRpm, 'rpm')],
       [live.speedSource === 'power' ? 'Speed now (estimated from power)' : 'Speed now', num(live.mph, 'mph', 1)],
@@ -45,16 +46,15 @@ export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = nu
   ];
   const zoneRows = (list, ms) => list.map((z, i) => [`Z${i + 1} ${z.name}`, time(ms?.[i] ?? 0)]);
   if (zones) {
-    groups.push({ title: 'Time in power zones', rows: zoneRows(POWER_ZONES, zones.power) });
-    groups.push({ title: 'Time in heart-rate zones', rows: zoneRows(HR_ZONES, zones.hr) });
+    groups.push(...inOrder({ title: 'Time in heart-rate zones', rows: zoneRows(HR_ZONES, zones.hr) }, { title: 'Time in power zones', rows: zoneRows(POWER_ZONES, zones.power) }));
   }
   groups.push({ title: 'Settings in use', rows: [
-    ['Coached by', mode === 'hr' ? 'heart rate' : 'power'], ['FTP', num(ftp, 'W')], ['Max heart rate', num(maxHr, 'bpm')],
+    ['Coached by', mode === 'hr' ? 'heart rate' : 'power'], ...inOrder(['Max heart rate', num(maxHr, 'bpm')], ['FTP', num(ftp, 'W')]),
   ] });
-  groups.push({ title: 'Sensors', rows: [
-    ['Power', lost.includes('power') ? 'signal lost' : Number.isFinite(live.watts) ? 'reading' : 'no reading'],
+  groups.push({ title: 'Sensors', rows: inOrder(
     ['Heart rate', lost.includes('hr') ? 'signal lost' : live.hr > 0 ? 'reading' : 'no reading'],
-  ] });
+    ['Power', lost.includes('power') ? 'signal lost' : Number.isFinite(live.watts) ? 'reading' : 'no reading'],
+  ) });
   return groups;
 }
 

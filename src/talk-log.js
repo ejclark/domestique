@@ -43,14 +43,19 @@ export class TalkLog {
     this.next = { kind, at: this.now(), ...about };
   }
 
-  /** The ride goes on after the page loaded again (swap.js): the same session, so it is one report. @param {'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about
-   * @param {number} [since] when this ride began: an older session is another ride's */
-  goOn(kind, about, since = 0) {
-    const last = this.sessions.at(-1);
-    if (last?.kind !== kind || last.at < since) return this.begin(kind, about);
-    if (last.lines.at(-1)?.[1] === 'end') last.lines.pop();
-    [this.open, this.next] = [last, null];
-    return this.add('update', { build: about.build });
+  /**
+   * A ride starts, or goes on after an update, a closed page or a stop: then in its own session, so a ride is one report. It
+   * becomes the newest session, so a mic check in between can't push it out.
+   * @param {'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about
+   * @param {number} [since] when this ride began: an older session is another ride's @param {'update'|'resumed'} [why] the line that says so
+   */
+  goOn(kind, about, since = 0, why = 'update') {
+    const own = this.sessions.findLast((s) => s.kind === kind && s.at >= since);
+    if (!own) return this.begin(kind, about);
+    if (own.lines.at(-1)?.[1] === 'end') own.lines.pop();
+    this.sessions = [...this.sessions.filter((s) => s !== own), own];
+    [this.open, this.next] = [own, null];
+    return this.add(why, { build: about.build });
   }
 
   /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */

@@ -21,8 +21,8 @@ screens "one for power, one for heart rate zones", then data, the Lab behind it,
   (`src/lab-stop.js`). Nothing runs there. The pictures hold no numbers, so none can be read as the rider's own.
 - **A tap on a tile while the Lab is off** turns it on with that one alone. Every switch reads off then, so older picks don't come back unasked;
   the switch over all of them brings those back.
-- **The swipe line is short:** Overview, Power, Heart rate, Data, Lab. Bars, Dial, Loop and Workout are finished views a rider adds (`ADDABLE`,
-  `domestique:views-added`); they go between Heart rate and Data. Riders keeps its rule (a group ride), and the Power trial is an
+- **The swipe line is short:** Overview, Heart rate, Power, Data, Lab (Power before Heart rate on a ride coached by power). Bars, Dial, Loop and Workout are finished views a rider adds (`ADDABLE`,
+  `domestique:views-added`); they go just before Data. Riders keeps its rule (a group ride), and the Power trial is an
   experiment, right after Power while it runs.
 - **Nobody loses the view they were on.** A phone from before keeps its last view in the line, experiments that were on keep the Lab on, and a
   phone left on the Power trial keeps the trial.

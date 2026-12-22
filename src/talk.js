@@ -233,6 +233,8 @@ export function saidTime(ms) {
   return `${m} minute${m === 1 ? '' : 's'}`;
 }
 
+/** Heart rate and power said together: the one the ride is coached by first, so heart rate unless that is power (docs/loop.md). */
+const heartFirst = (f, hr, power) => (f.mode === 'power' ? [power, hr] : [hr, power]).filter(Boolean);
 const unit = (f) => (f.mode === 'hr' ? 'beats' : 'watts');
 const zoneSaid = (f) => `Zone ${f.zone + 1}, ${POWER_ZONES[f.zone].name === 'VO2 max' ? 'VO2 max' : POWER_ZONES[f.zone].name.toLowerCase()}.`;
 const NO_POWER = 'No power reading right now.';
@@ -276,11 +278,11 @@ const ANSWERS = {
   zone: (f) => (f.zone < 0 ? NO_POWER : `Power ${zoneSaid(f).toLowerCase().replace('vo2', 'VO2')}${f.hr ? ` Heart rate zone ${f.hrZone + 1}.` : ''}`),
   hr: (f) => (f.hr === null ? 'No heart rate reading right now.' : `Heart rate ${f.hr}, zone ${f.hrZone + 1}, ${Math.round((f.hr / f.maxHr) * 100)} percent of your max.`),
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
-  average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${f.avgWatts} watts${f.avgHr ? `, heart rate ${f.avgHr}` : ''}.`),
+  average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
   left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : `${saidTime(f.stepLeftMs)} left in this step, ${saidTime(f.planLeftMs)} in the workout.`),
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
-  status: (f) => [powerLine(f), f.hr ? `Heart rate ${f.hr}.` : '', holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].filter(Boolean).join(' '),
+  status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",
   deaf: () => 'Okay, my mic is off. Tap the microphone at the top when you want it back.',
   unwell: () => 'Stop pedaling and get off the bike. If you have chest pain, call 911 now.',

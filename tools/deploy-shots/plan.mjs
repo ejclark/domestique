@@ -18,7 +18,7 @@ export const VOICE = [/^src\/(coach|director|cue|voice|workout|plan|difficulty|b
 export const NUMBERS = [/^src\/(summary|summary-grid|story|metrics|zones|efforts|records|laps|rates|relative-load|ride-log|trained|purpose)\.js$/];
 
 /** The fixed set of screens, in the order the owner meets them. */
-export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'lab-list', 'lab-choice', 'group', 'focus-hr', 'track', 'dial',
+export const SCREENS = ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'lab-list', 'lab-choice', 'group', 'focus-hr', 'free', 'reopened', 'track', 'dial',
   'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest', 'apps', 'dinner-start', 'dinner-play', 'dinner-match', 'dinner-out'];
 
 /**

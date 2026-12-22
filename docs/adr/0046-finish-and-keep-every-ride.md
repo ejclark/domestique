@@ -65,6 +65,8 @@ tap started another; and a ride left unanswered opens with a big Resume each tim
   each ride). The report itself keeps the last few sessions; a saved ride now carries its own part in Past rides, copied from
   the foot of its summary. In IndexedDB, not localStorage, whose 5 MB the ride under way needs: at most 75 KB beside some 700 KB of
   readings for 90 minutes. Settings' delete leaves those copies, and the page says so; Discard takes them.
+- **One ride, one report** (Dec 22): a ride picked up after an update, a closed page or a stop goes on in its own session of the
+  report (`goOn` in `src/talk-log.js`), and Copy report is on the finish screen after a reload too, before Save or Resume.
 - **One tap, Undo in its place.** The row stays where it was. A week long the ride is under "Discarded (n)", then it leaves the
   phone. A week is our pick. A ride discarded at the finish goes there too, so a closed page no longer ends its Undo.
 - **What it set goes with it.** Averages, trends, "last time" and the list read only kept rides. A best goes back to the best of
