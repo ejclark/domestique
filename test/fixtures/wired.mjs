@@ -33,7 +33,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
   });
   const log = new TalkLog({ storage: store(), now });
   const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
-  const setHush = (on, by = 'voice') => { talk.unsaid('hush'); director.drop(); hush.on = on; log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
+  const setHush = (on, by = 'voice') => { hush.on = on; talk.parkNote(); talk.unsaid('hush'); director.drop(); log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
   director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(s.hot) }); director.shown = (text) => shown.push(text);
   const box = outbox?.({ now, storage: store() }) ?? null;
   const talk = new Talk({

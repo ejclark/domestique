@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
-- Flaky = a bug: set up its case [111]
+- Flaky = a bug: set it up [111]
 - A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 117]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]

@@ -50,7 +50,7 @@ export function understand(text) {
   const t = strip(n);
   if (!t) return null;
   if (/\b(my chest (hurts|is tight|feels tight)|i (have|got|am having|feel) (some )?chest pain|(i|im) (feel |feeling |getting |am )*(dizzy|faint|lightheaded|light headed)|i (think i )?(might|may|am going to|m going to) (faint|pass out)|im going to (faint|pass out)|i cant breathe)\b/.test(n)) return 'unwell';
-  if (/^(be )?(quiet|silent)$|^(hush|mute|shush|shut up)$|^stop talking$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
+  if (/^(be |stay |go )?(quiet|silent)$|^(hush|mute|shush|shut up|silence|voice off|no more talking|less talking)$|^stop (the )?(talking|speaking|voice|coaching)( to me)?$|^turn (the|your) voice off$|^turn off (the|your) voice$|^dont (talk|speak)( to me)?$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
   if (/^(stop listening|(turn the )?(mic|microphone) off)$/.test(t)) return 'deaf';
   if (/^((hello|hi|hey|ok|okay|coach|domestique) )*((can|do) you (still )?hear me|are you (still )?(there|listening|hearing me)|(you )?still there|i (still )?cant hear (you|anything))$/.test(n)) return 'hello';
   if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return /\d/.test(t) ? null : 'hold'; // "hold 180 watts" isn't about the power right now

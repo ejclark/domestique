@@ -1,12 +1,12 @@
 # 0055 Hush: one tap and the coach only writes
 
-- Status: proposed (built on a branch; Eric left the starting point to us, and his real ride decides tap or voice)
+- Status: proposed (built on a branch; the owner left the starting point to us, and a real ride decides what stays)
 - Date: 2026-12-22
 - Structural: no (extends the coach's strip, ADR 0037, and what "quiet" means, ADR 0036)
 
 ## Context
-Eric, Dec 22, looking at a ride view to give feedback while the coach read out metrics: like a presentation where "someone
-has a hot mic that's saying something completely unrelated. It's just hard to retain focus". There was no way to stop the
+The owner, Dec 22: looking at a ride view to give feedback while the coach read out numbers was like a talk with somebody
+else's microphone live; it was hard to stay on the point. He wants the word and a button both, either one enough. There was no way to stop the
 voice: "quiet" only closed the microphone, and the cues went on.
 
 Evidence for a starting point, none of it about voice in wind:
@@ -20,16 +20,19 @@ Evidence for a starting point, none of it about voice in wind:
 - **A mute in Settings, or the phone's volume keys**: too far mid-ride, or it takes the music too.
 
 ## Decision
-- **Hush** is always at the strip's right end, 92 x 64 px, key or no key. While the coach says a line its words take the strip
+- **Hush** is at the strip's right end, 92 x 64 px, key or no key. Only a question waiting for an answer has "Tap to answer" there
+  (its "Not now" stops the questions; "quiet" still hushes). While the coach says a line its words take the strip
   and a tap on them hushes too. It took the room of the "My power" question: power is the biggest number on screen.
 - Hushed, the whole strip is one button that says "Hushed" on a filled block, shows each line as it would have been said, and
   brings the voice back. Chimes stop too; buzzes stay. It lasts for that ride only, its closing line included.
-- By voice: "quiet" hushes; "talk to me" or "unmute" brings it back. **The microphone keeps listening**; "stop listening" closes it.
+- **One switch, two ways in.** The tap and the word call the same function and each asks for a state, never a flip, so the second
+  to arrive changes nothing. A tap or word within 1.5 s of the other's change is dropped: it was aimed at what is no longer there.
+- By voice: "quiet" or "stop talking" hushes; "talk to me" or "unmute" brings it back. **The microphone keeps listening**; "stop listening" closes it.
   Hushed, only a line that names the coach goes to Claude, so a class can't run up calls nobody hears.
-- **Two lines are still said aloud**: help for a rider who says they feel faint or have chest pain, and on a real ride the first
+- **Two lines are still said aloud**: help for a rider who says they feel faint or have chest pain (a tap doesn't cut it off), and on a real ride the first
   "ease off" each time heart rate gets near max. Its repeats only show.
 - **Practice rides start hushed**, since they are for looking. Show me a ride promises the voice, so it talks. Real rides talk.
-- Feedback given while hushed is written down but waits for a look after the ride: a note goes public only once it was heard read back.
+- Feedback given while hushed, or not yet read back when the hush comes, is kept but waits for a look after the ride: a note goes public only once it was heard read back.
 - The report logs each hush and return as `hush {"act","by":"tap|voice"}`.
 
 ## Consequences

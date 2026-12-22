@@ -1,6 +1,6 @@
 /**
- * Hush: the rider quiets the coach's voice, now, and brings it back (ADR 0055). Eric, Dec 22: looking at a ride view
- * to give feedback while the coach read out metrics was like a presentation where "someone has a hot mic". Hushed,
+ * Hush: the rider quiets the coach's voice, now, and brings it back (ADR 0055). The owner, Dec 22: a coach
+ * reading out numbers over someone looking at a ride view is a live microphone in the middle of a talk. Hushed,
  * nothing is said and nothing chimes; every line shows in the coach's strip instead, and buzzes stay. It lasts for
  * this ride only. Two lines are still said aloud: what to do when the rider says they feel faint or have chest pain,
  * and, on a real ride, the first "ease off" each time heart rate gets near max. Pure: no DOM; talk-ui.js wires it.

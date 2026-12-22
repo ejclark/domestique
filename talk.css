@@ -26,13 +26,19 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-bar[data-strip='says'] { grid-template-columns: var(--strip) minmax(0, 1fr); }
 .talk-bar:is([data-strip='asks'], [data-strip='tells']) { grid-template-columns: minmax(0, 1fr) 92px; }
 .talk-bar[data-strip='hushed'] { grid-template-columns: minmax(0, 1fr); }
-/* Hush (hush.js): a speaker, crossed out and on a filled block once the coach is hushed, so it can't be missed */
+/* Hush (hush.js): two icons for two states. The megaphone is the coach's voice, crossed out on a filled block once hushed;
+   the mic beside it is still lit while the coach listens (the owner, Dec 22) */
 .talk-hush::before, .talk-back b::before { content: ''; display: block; width: 26px; height: 26px; margin: 0 auto 2px; background: currentColor; -webkit-mask: var(--sound) center / contain no-repeat; mask: var(--sound) center / contain no-repeat; }
 .talk-back b::before { -webkit-mask-image: var(--sound-off); mask-image: var(--sound-off); }
-.talk-bar .talk-back { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; padding: 0; overflow: hidden; text-align: left; border: 2px solid var(--text); }
+.talk-bar .talk-back { display: grid; grid-template-columns: 84px minmax(0, 1fr) 48px; align-items: center; padding: 0; overflow: hidden; text-align: left; border: 2px solid var(--text); }
 .talk-back b { align-self: stretch; align-content: center; text-align: center; font-size: 15px; background: var(--text); color: var(--panel-solid); }
-.talk-back span { padding: 0 12px; font-size: 18px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.talk-back span[data-long='true'] { font-weight: 700; font-size: 14px; line-height: 1.15; }
+.talk-back i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.talk-back i::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
+.talk-back i[data-mic='on'] { background: var(--mark-cyan); color: var(--panel-solid); }
+.talk-back i[data-mic='on']::before { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+.talk-back span { padding: 0 8px 0 12px; font-size: 18px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.talk-back span:not([data-long='false']) { font-size: 16px; }
+.talk-back span[data-long='true'] { font-size: 14px; line-height: 1.15; }
 .talk-bar[data-strip='answers'] { grid-template-columns: minmax(0, 1fr); }
 .talk-bar[data-strip='says'] .talk-go { font-size: 0; }
 .talk-bar[data-strip='says'] .talk-go::before { width: 28px; height: 28px; margin: 0; }
@@ -54,8 +60,8 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .mic-icon, .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
   -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
 .talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
-:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12.5 19V5L7.5 9.5z'/%3E%3Cpath d='M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E");
-  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12.5 19V5L7.5 9.5z'/%3E%3Cpath d='M16.5 9.5l5 5M21.5 9.5l-5 5'/%3E%3C/svg%3E"); }
+:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M20 9.3a4.2 4.2 0 0 1 0 5.9'/%3E%3C/svg%3E");
+  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 .talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: minmax(0, 1fr) 92px; }

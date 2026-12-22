@@ -25,6 +25,8 @@ import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
 import { Hush, TAP_BACK, BACK } from './hush.js';
 import { buzz } from './haptics.js';
+import { KEPT } from './note-filing.js';
+import { speechMs } from './director.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -37,6 +39,10 @@ const LONG = 95;
 const DOUBLE_MS = 350;
 /** A cue's words leave the strip this long after it has been said. */
 const CUE_STAYS_MS = 800;
+/** Said and tapped at once: the later of the two lands on a strip the first has already changed, so for this long it changes nothing. */
+const CROSS_MS = 1500;
+/** "Stop pedaling, call 911" plays to its end whatever is tapped meanwhile. */
+const HELP_MS = 12000;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
 export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
@@ -174,9 +180,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const canned = $('talk-canned');
   // Hush (hush.js, ADR 0055): one tap or "quiet" and the coach only writes; the whole strip, or "talk to me", brings it back
   const hush = new Hush();
-  const [hushBtn, backBtn, backSaid] = ['talk-hush', 'talk-back', 'talk-back-said'].map($);
+  const [hushBtn, backBtn, backSaid, backMic] = ['talk-hush', 'talk-back', 'talk-back-said', 'talk-back-mic'].map($);
   let toldAt = -Infinity; // the line in the strip was put there, or stopped being said, at this time
   let aloud = false; // that line is being said right now
+  let heard = false; // that line has been said, or is being said
+  let waiting = null; // a line nobody has heard, moved aside for a cue
+  let changed = { at: -Infinity, by: '' }; // the last hush or return
   let asking = null; // the question in the strip, waiting for a tap
   /** The strip shows one thing at a time (talk.css): quiet, says, asks or answers. */
   const strip = (state) => { bar.dataset.strip = hush.on ? 'hushed' : state; };
@@ -186,7 +195,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   };
   const show = (text, state) => {
     clearTimeout(hide);
+    if (!text) aloud = false;
     if (hush.on) {
+      asking = null;
+      cue = false;
       backSaid.textContent = text || TAP_BACK;
       backSaid.dataset.long = String(text.length > LONG);
       strip('hushed');
@@ -200,7 +212,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     out.dataset.long = String(out.textContent.length > LONG);
     out.hidden = !text;
     strip(!text ? 'quiet' : asking ? 'asks' : state === 'answer' ? 'tells' : 'says');
-    cue = false;
+    cue = heard = false;
     out.setAttribute('aria-live', 'polite');
     if (text && state !== 'thinking') later(asking ? ASKED_MS : SHOW_MS);
   };
@@ -209,11 +221,13 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const telling = (text) => {
     aloud = true;
     if (hush.on) return show(text, 'answer'); // said all the same: near max, or unwell
-    if (text === out.textContent || !['quiet', 'tells'].includes(bar.dataset.strip)) return; // an answer already there, or one being tapped
+    if (text === out.textContent) return void (heard = true); // an answer, already there
+    if (!['quiet', 'tells'].includes(bar.dataset.strip)) return; // a question waiting for its tap
+    if (bar.dataset.strip === 'tells' && !cue && !heard) waiting = out.textContent; // it comes back after the cue
     show(text, 'thinking');
-    clearTimeout(hide);
+    later(2 * speechMs(text) + 3000); // Chrome can lose the end of a line
+    aloud = cue = heard = true;
     toldAt = Date.now();
-    cue = true;
     strip('tells');
     out.setAttribute('aria-live', 'off'); // a screen reader would say it over the coach
   };
@@ -221,30 +235,43 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (!aloud) return;
     aloud = false;
     toldAt = Date.now();
-    if (cue) later(CUE_STAYS_MS);
+    if (!cue) return;
+    if (!waiting) return later(CUE_STAYS_MS);
+    show(waiting, 'answer');
+    waiting = null;
   };
-  /** @param {boolean} on @param {'tap'|'voice'} by */
+  /**
+   * The one switch behind both ways in, the tap and the word. Each asks for hushed or for the voice, never for "the other
+   * one", so the second to arrive finds it done, and one that comes too late to be about what is there now is dropped.
+   * @param {boolean} on @param {'tap'|'voice'} by
+   */
   const setHush = (on, by) => {
-    if (on === hush.on) return;
-    talk.unsaid(on ? 'hushed' : 'the voice is back');
-    const line = director.drop();
+    const now = Date.now();
+    if (on === hush.on || now - changed.at < (by === changed.by ? DOUBLE_MS : CROSS_MS)) return;
+    changed = { at: toldAt = now, by };
+    const help = now - talk.unwellAt < HELP_MS;
     hush.on = on;
-    aloud = false;
-    toldAt = Date.now();
+    const parked = talk.parkNote();
+    talk.unsaid(on ? 'hushed' : 'the voice is back');
+    const line = help ? director.line?.text : director.drop();
+    aloud = help;
+    waiting = null;
     trace('hush', { act: on ? 'hushed' : 'back', by }); // the report tells which way the rider used
     note('hush', { act: on ? 'hushed' : 'back', by });
     buzz('tick'); // felt, since nothing is said
-    show(on ? line ?? '' : '', 'answer');
-    if (on || !talk.live) return;
+    show(parked ? KEPT : on || help ? line ?? '' : '', 'answer');
+    if (on || help || !talk.live) return;
     const f = facts();
-    talk.say(() => (f && !f.paused ? `${BACK} ${answer('target', facts() ?? f)}` : BACK));
+    talk.say(() => (f && !f.paused && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', facts() ?? f)}` : BACK));
   };
+  bar.addEventListener('click', (e) => { // the strip has just changed under the finger: a bouncy tap's second half hits nothing
+    if (Date.now() - changed.at < DOUBLE_MS) e.stopPropagation();
+  }, { capture: true });
   hushBtn?.addEventListener('click', () => {
     onTap();
     setHush(true, 'tap');
   });
   backBtn?.addEventListener('click', () => {
-    if (Date.now() - toldAt < DOUBLE_MS) return; // the second half of a bouncy tap doesn't bring it straight back
     onTap();
     setHush(false, 'tap');
   });
@@ -344,6 +371,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
     btn.setAttribute('aria-pressed', String(Boolean(ear)));
     btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
+    if (backMic) {
+      backMic.dataset.mic = btn.dataset.mic; // hushed, the coach still listens, and the strip shows both
+      backMic.setAttribute('aria-label', `Microphone ${btn.dataset.mic}`);
+    }
     if (sw) sw.textContent = mic.on ? 'Turn mic off' : 'Turn mic on';
   };
   sw?.addEventListener('click', () => {

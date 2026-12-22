@@ -62,7 +62,18 @@ export class Talk {
     this.starter = new Starter();
     this.notes = null; // the note being taken
     this.spend = { calls: 0, open: 0, usd: 0 };
-    this.filing = outbox && new Filing({ outbox, trace, now, setTimer, clearTimer, unsay: () => this.unsaid('fixing the note'), free: () => !this.pending && !this.asking && !this.notes, shorten: (req) => this.shorten(req), say: (text, after) => (this.live ? this.say(() => text, { after }) : after(false)) });
+    this.filing = outbox && new Filing({ outbox, trace, now, setTimer, clearTimer, unsay: () => this.unsaid('fixing the note'), free: () => !this.pending && !this.asking && !this.notes, shorten: (req) => this.shorten(req), say: (text, after) => (!this.live ? after(false) : this.parkNote() ? this.say(() => KEPT) : this.say(() => text, { after })) });
+  }
+
+  /**
+   * Hushed, a note can't be heard read back, and only what was heard may go public: one still on its way waits for a
+   * look after the ride, whether the hush came before the note, while it was summed up, or over the read-back.
+   * @returns {boolean} was there one?
+   */
+  parkNote() {
+    if (!this.hushed() || !this.filing?.open || this.filing.open.heard) return false;
+    this.filing.stop();
+    return true;
   }
 
   /** The small call that turns a note into one line, on the same meter as the rest. @param {object} req */
@@ -94,6 +105,7 @@ export class Talk {
     this.wrongCuts = 0;
     this.notes = null;
     this.noted = { n: 0, at: -Infinity, text: '' };
+    this.unwellAt = -Infinity; // they said they feel faint, or have chest pain
     this.starter.start(this.now());
     this.settings?.start();
     this.filing?.start();
@@ -297,7 +309,10 @@ export class Talk {
       const did = intent === 'unwell' ? null : this.setting(text, { onPurpose: true });
       if (did) return void this.note('talk-asked', { intent: 'setting' });
     }
-    if (intent === 'unwell') this.closeNote({ quietly: true });
+    if (intent === 'unwell') {
+      this.unwellAt = this.now();
+      this.closeNote({ quietly: true });
+    }
     if (intent && (canAnswer(intent, facts) || !this.getKey())) {
       this.note('talk-asked', { intent }); // the kind of question, never the words
       return this.say(() => answer(intent, this.facts()), { urgent: intent === 'unwell' });
