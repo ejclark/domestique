@@ -34,7 +34,7 @@ test('F-1: strap silent on a heart-rate workout: ride by power, the step\'s watt
   assert.match(screen, /\[Effort control\] −1% {3}no signal/);
   assert.doesNotMatch(screen, /\d+–\d+ bpm|under \d+ bpm/, 'no heart-rate target while the strap is gone');
   assert.doesNotMatch(screen, /All clear|follow HR|follow power|Drink: heart rate/);
-  assert.match(said(heard), /Heart rate signal lost\. Ride by power now: 212 to 240 watts\. Steps still change on time\./);
+  assert.match(said(heard), /Keep riding, heart rate signal lost\. Ride by power now: 212 to 240 watts\. Steps still change on time\./);
 });
 
 // F-1 "Steady heart-rate ride, the strap went quiet. What now?" Key: the power that held heart rate there, about N W.
@@ -60,7 +60,7 @@ test('F-2: power silent mid-interval: keep the effort by feel, and nothing says 
   assert.match(screen, /Interval 1 of 5 {3}By feel: 6–7 of 10/);
   assert.match(main(screen), /POWER no power signal\n6–7 of 10 \(10 = all out\)\n-- W keep it by feel/);
   assert.doesNotMatch(screen, /follow power|All clear|212–240 W|▲|✓ on target/);
-  assert.match(said(heard), /Power signal lost\. Keep the effort by feel now: 6 to 7 out of 10, where 10 is all out\. Steps still change on time\./);
+  assert.match(said(heard), /Keep riding, power signal lost\. Keep the effort by feel now: 6 to 7 out of 10, where 10 is all out\. Steps still change on time\./);
 });
 
 // F-2 "...and on a long steady block?" Key: by heart rate, the heart rate of the minute before (it settles in

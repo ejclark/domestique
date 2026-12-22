@@ -68,6 +68,29 @@ export function fitnessTrend(rides, now) {
   return wk ?? { kind: 'none' };
 }
 
+/** From here on a break is worth a line of its own, and from two weeks a word on what it does. */
+const GAP_DAYS = 7;
+const LONG_GAP_DAYS = 14;
+
+/**
+ * How long since the last ride, said first, so a rider coming back doesn't
+ * have to count (round 12: 4 of 4 asked for it). From two weeks it adds what
+ * a break does, in the review's own scope (sources.js detraining: highly
+ * trained athletes, within 4 weeks of too little training), and that this
+ * list can't measure it; the easy first ride is our suggestion. "Here",
+ * since rides kept elsewhere aren't in this list.
+ * @param {{id: number}[]} rides any order @param {number} now @param {string} [timeZone]
+ * @returns {string} '' with no rides or a break under a week
+ */
+export function gapText(rides, now, timeZone) {
+  const last = Math.max(...(rides ?? []).map((r) => r.id).filter((id) => id <= now));
+  const days = Math.floor((now - last) / DAY);
+  if (!Number.isFinite(last) || days < GAP_DAYS) return '';
+  const weeks = Math.floor(days / 7);
+  const since = `${weeks} week${weeks === 1 ? '' : 's'} since your last ride here (${dayLabel(last, timeZone, { weekday: true })}).`;
+  return days < LONG_GAP_DAYS ? since : `${since} Start back easy, like the 30 min recovery spin: some fitness fades in a break, though these rides can\u2019t show how much of yours did (in highly trained athletes it drops within 4 weeks, Mujika and Padilla).`;
+}
+
 /**
  * The line, plain words first.
  * @param {ReturnType<typeof fitnessTrend>} t  @param {string} [timeZone]

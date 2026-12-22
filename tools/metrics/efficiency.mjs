@@ -295,7 +295,7 @@ export const HINT = {
   push_to_live_p90_s: 'look at the slowest tenth of pushes: queueing behind the pages lock, batched runs, Pages lag',
   gate_median_s: 'profile the test suite and split or speed its slowest files',
   test_step_median_s: 'profile the test suite and split or speed its slowest files',
-  time_to_fail_median_s: 'a failing run should stop as soon as tests end: check the gate reads the test summary and node exits (--test-force-exit)',
+  time_to_fail_median_s: 'a failing run should stop as soon as tests end: check the gate reads the test summary (never --test-force-exit: it drops tests silently, P-319)',
   red_mains: 'read incidents.jsonl for each red push and give it a guard in tools/ci/push.mjs',
   red_minutes: 'shorten how long main stays red: revert sooner, alert the pusher',
   smoke_false_alarms: 'make smoke wait out Pages propagation before it fails',

@@ -20,6 +20,7 @@ import { relativeLoad, relativeWhy, relativeDays } from './relative-load.js';
 import { lastTimeText } from './last-time.js';
 import { steadyHr, hrAtPower, hrAtPowerText } from './hr-at-power.js';
 import { ridePurpose } from './purpose.js';
+import { repBarsHtml } from './rep-bars.js';
 import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 import { PLANS } from './plan.js';
 import { workKj, totalsLine } from './ride-totals.js';
@@ -246,7 +247,7 @@ export function verdictLine(v) {
  * @param {{samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,
  *   ftp: number, maxHr: number, saved?: Record<number, number>}} r
  */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, maxHrAt = null, now = Date.now() }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, maxHrAt = null, pacedBy = 'power', now = Date.now() }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -276,7 +277,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     loadCheck: check,
     plan: free ? null : planName, // saved with the ride, so the next run of this workout can race it
     intervals: free ? [] : intervals,
-    lastRun: lastRun && { ...lastRun, day: dayLabel(lastRun.at, timeZone, { weekday: true }) }, // the day in the rider's zone (was the device's)
+    lastRun: lastRun && !lastRun.first && { ...lastRun, day: dayLabel(lastRun.at, timeZone, { weekday: true }) }, // the day in the rider's zone (was the device's)
     hrAt: steadyHr(samples, ftp), // saved with the ride, so later rides can compare
     hrAtPower: null,
     ftp,
@@ -326,6 +327,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     out.trust = [...out.trust, { kind: b.ftp.problem ? 'ftp-drift' : 'baseline', text: b.ftp.text }, ...(b.lthr ? [{ kind: 'baseline-hr', text: b.lthr.text }] : [])];
   }
   out.purpose = ridePurpose({ aim: free ? aim : null, checks: free ? [] : checks, efforts: out.efforts, lastRun, past: pastPurpose, curve: baselineRides ? { rides: baselineRides, today: out.bests, now } : null, maxHr, ftp, timeZone, planned: free ? null : plannedIntervals(planName) });
+  out.reps = free || pacedBy === 'hr' ? [] : checks.filter((c) => Number.isFinite(c.watts)).map(({ watts: w, band }) => ({ watts: w, band })); // saved, so a reopened ride draws its bars (rep-bars.js); none by heart rate, whose target wasn't watts
   out.verdict = rideVerdict(out);
   out.effort = out.verdict?.label ?? null; // the one verdict phrase: headline, history label, share card and voice all read it (F-20, F-39)
   return out;
@@ -499,7 +501,7 @@ export function summaryParts(s) {
   const dose = s.trained?.level === 5 ? '; his guide says more than 30 to 40 minutes of it in one session is hard to manage' : '';
   const why = s.trained ? `<p class="sm-trained-why">Why ${s.trained.name}: Coggan's level ${s.trained.level}, ${s.trained.why}${dose}.</p>` : '';
   const jobQ = purpose ? 'Did it do its job?' : went ? 'How did the work go?' : 'What did it train?';
-  const job = question('job', jobQ, [purpose, went, trained], folded('Why it counts', why));
+  const job = question('job', jobQ, [repBarsHtml(s.reps, s.lastRun?.before), purpose, went, trained], folded('Why it counts', why));
 
   // 2. how hard: the effort word, share of FTP, load and time; what the words mean, and the load against your own riding, folded
   const relative = s.relative ? `<p class="sm-relative">${relativeWhy(s.relative)}</p>` : '';
@@ -534,10 +536,7 @@ export function summaryParts(s) {
   const ftpQ = b && !noPower ? question('ftp', 'Is my FTP still right?', [`<p class="sm-ftp" data-ok="${b.ftp.status ? b.ftp.status === 'fits' || (b.ftp.status === 'unconfirmed' && !b.ftp.doubt) : !b.ftp.problem}">${b.ftp.answer ?? b.ftp.text}</p>`], folded('How it is checked', `${b.ftp.detail ? `<p>${b.ftp.detail}</p>` : ''}${b.lthr ? `<p>${b.lthr.text}</p>` : ''}`)) : '';
 
   // 5. can I trust the numbers: a problem first, by name; else what the numbers rest on; the full list folded
-  const shown = (s.trust ?? []).filter((l) => !(b && BASELINE_KINDS.includes(l.kind)));
-  const load = s.loadCheck ? { kind: 'load-check', text: loadCheckText(s.loadCheck), off: LOAD_PROBLEMS.includes(s.loadCheck.kind) } : null;
-  const all = [...shown, ...(load ? [load] : [])];
-  const problems = all.filter((l) => TRUST_PROBLEMS.includes(l.kind) || l.off);
+  const { all, problems } = trustList(s);
   // F-18: a caveat only for a real reason (sensors or settings disagree, a value past its limit, dropouts),
   // named in its own line below the verdict; F-16, F-17: otherwise one line on what the numbers were worked
   // out from, said once and correctly, with no claim about whose setting it is
@@ -578,6 +577,29 @@ export function summaryParts(s) {
   // the heart-rate caveat is said once: in the bottom line when it carries it, else beside the load (y4)
   const hard = question('hard', 'How hard was it?', [head, bottom && hrLoadOnly && !check ? '' : caveat, totals], hardFold);
   return { bottom, top: `${job}${hard}${recover}${ftpQ}${trustQ}${recLine}`, more };
+}
+
+/**
+ * What "Can I trust the numbers?" weighs: every trust line and the load check,
+ * and the ones that name a problem. @param {ReturnType<typeof rideSummary>} s
+ */
+function trustList(s) {
+  const shown = (s.trust ?? []).filter((l) => !(s.baseline && BASELINE_KINDS.includes(l.kind)));
+  const load = s.loadCheck ? { kind: 'load-check', text: loadCheckText(s.loadCheck), off: LOAD_PROBLEMS.includes(s.loadCheck.kind) } : null;
+  const all = [...shown, ...(load ? [load] : [])];
+  return { all, problems: all.filter((l) => TRUST_PROBLEMS.includes(l.kind) || l.off) };
+}
+
+/**
+ * Tomorrow, as the closing voice line says it: the screen's own bottom line
+ * (summaryParts), so a strap-only ride hears it too, and a ride whose numbers
+ * are in doubt hears that instead of a promise.
+ * @param {ReturnType<typeof rideSummary>} s
+ * @returns {string|null} for bookends.js closingLine
+ */
+export function closingTomorrow(s) {
+  const line = recoveryLine(Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null);
+  return line && trustList(s).problems.length ? 'check the numbers on screen first' : line;
 }
 
 /** The summary's heading: the ride's title (round 11: a title line above the effort was a third headline). @param {{title?: string|null}} s @param {string} fallback */

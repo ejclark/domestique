@@ -95,11 +95,11 @@ test('F-4: a 5 x 3 VO2 workout stopped after 3, fading. A: the planned count, th
   assert.equal(plannedIntervals('5 × 3 min VO2'), 5);
   assert.equal(plannedIntervals('Steady'), null);
   assert.equal(plannedIntervals(null), null);
-  const job = answerTo(screen({ ride: 'workout', reps: 3, fade: 0.05 }), 'Did it do its job?');
+  const job = screen({ ride: 'workout', reps: 3, fade: 0.05 }).split('\n').find((l) => l.startsWith('Workout: ')); // under the interval bars (round 12)
   // F-42: the one just under says it still counts, and what it averaged, before the pacing tip
-  assert.equal(job, 'Workout: stopped after 3 of 5 planned intervals; 2 of those 3 on target, 1 just under; the last was 12% under the first, a possible sign of tiring. Interval 3 still counts, though it averaged threshold power (Z4), not VO2 max; no need to redo it. Pacing tip: start the first one a little easier, near 212 W, so the last can hold it.');
+  assert.equal(job, 'Workout: stopped after 3 of 5 planned intervals; 2 of those 3 on target, 1 just under; the last was 12% under the first, a possible sign of tiring. Interval 3 still counts, though it averaged threshold power (Z4), not VO2 max; no need to redo it. Pacing tip: start the first one a little easier, near 212 W, so the last can hold it. Over the first 3, 6 W less per interval than last time (Dec 8).');
   // the whole workout says nothing of a plan cut short
-  assert.match(answerTo(screen({ ride: 'workout' }), 'Did it do its job?'), /^Workout: all 5 intervals on target/);
+  assert.match(screen({ ride: 'workout' }), /\nWorkout: all 5 intervals on target/);
   const full = summaryParts(rideSummary({ samples: [], np: null, movingMs: 0, ftp: 200, maxHr: 190, free: false, planName: '5 × 3 min VO2', checks: [] })).top;
   assert.doesNotMatch(full, /planned/);
 });

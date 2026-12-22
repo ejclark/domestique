@@ -23,7 +23,7 @@ import { Coach, DEFAULT_BAND } from '../../src/coach.js';
 import { Director, speechMs } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
 import { PLANS } from '../../src/plan.js';
-import { statusCue } from '../../src/cue.js';
+import { minuteCue } from '../../src/cue.js';
 import { shownZone } from '../../src/ride-state.js';
 import { KINDS, AS_CHIME } from '../../src/director.js';
 import { renderZones, resetZones } from '../../src/zone-panel.js';
@@ -115,7 +115,7 @@ export function replay(o = {}) {
       const items = watchItems({ live, snap: {}, mode, zone: screen.zone, phase, planned: Boolean(step), anchors: coach.anchors, step, held: coach.hot, effort: coach.effortNow });
       spotlightSpeech(items, spot, vt, live, {}, say);
       const steady = !workout.plan || workout.plan.done;
-      if (steady && cueSec && sec % cueSec === 0) say(`${statusCue(live)} ${coach.statusLine()}`.trim(), 'info');
+      if (steady && cueSec && sec % cueSec === 0) { const line = minuteCue(live, coach); if (say(line, 'info')) coach.told(line); }
       const z = phase === 'stopped' ? 'stopped' : coach.zoneOf(mode === 'hr' ? live.hr : live.watts);
       // easier than a rest asks is fine, and so is under a power band with heart rate near max on a steady
       // effort: the coach said ease off (heart-guard.js)

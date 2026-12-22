@@ -44,11 +44,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
-- Speak effort in the unit the screen coaches; a held-state timer survives one noisy reading (test real noise) [33, 36]
+- Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
 - A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns within 30 s, shorter, then backs off [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
-- A new input or page word reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45]
+- A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
 - Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
 - Ledger tools pick paths with plain ??; a machine-written spark leads with its own subject [75, 77]
 ### Git and push
@@ -316,3 +316,8 @@ The sky Focus (sun over the target band) won blind preference against the old Fo
 ## 94. Rebuilding the sketch in the kit lost the art, twice (Dec 21, sketch as the view)
 Bars, Dial and Loop passed the side-by-side gate and the 2 s check, yet Eric rated them "Mixed: the sketches are still better across the board". The gate compared by eye, and the rebuild had quietly changed sizes: the time went from 124 px to 88, the bars got thinner, the sketch's Inter became Space Grotesk, the track colour got darker, and a 400 x 560 drawing sat inside the page margins. Drawing the sketch's own coordinates (viewBox = the sketch canvas cropped to the band between the view bar and the controls), with live values bound in and a test that checks every sketch shape lands in place, gave a screen a blind judge mostly couldn't tell from the sketch. Rule: ship the sketch itself as the view, with values bound in, and test it against the sketch file; don't re-draw it in the kit.
 
+## 95. The riders were tested on a view the app no longer opens with (Dec 21, round 12)
+Bars became the default ride view on Dec 21, but the text render still drew the old Focus, so held-out live tasks scored a screen the phone doesn't show: on the page's own view "which zone am I in?" fell from ease 4.5 to 2.75, because Bars names no zone. The same render listed text that closed folds hide. Rule: when a default view, fold or order changes, change what the riders read in the same push, and re-run the tasks whose answer it carried.
+
+## 96. A fix said on one hard stroke sent an uneven rider out of the band (Dec 21, P-351)
+Leading the minute's voice line with "Ease under 180 watts" whenever the reading was over cost the replay's noisy rider 6 points of time in band (52% to 46%), which no unit test showed. Judged on the last 6 seconds together it cost nothing, and a brief spike hears only "Power over your band" first. Rule: an instruction in a voice line waits for a held state; replay every persona before and after, not only the tidy one.

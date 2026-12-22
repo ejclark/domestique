@@ -137,7 +137,7 @@ export function lossLine(kind, change, { mode, planned, fallback = null }) {
     const f = fallback ?? fallbackTarget({ mode, kind, ftp: 0 });
     return {
       screen: `No ${n.signal} signal: ${f.screen}`,
-      say: `${n.short} signal lost. ${f.say}.${planned ? ' Steps still change on time.' : ''}`,
+      say: `Keep riding, ${n.signal} signal lost. ${f.say}.${planned ? ' Steps still change on time.' : ''}`,
       kind: 'step',
       tone: 'warn', // amber: act now (brand), not the red of "over your band"
       act: true,

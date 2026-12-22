@@ -23,6 +23,7 @@
 import { HR_ZONES, POWER_ZONES } from './zones.js';
 import { stepVerdict, NEAR } from './story.js';
 import { missJudge, missWords } from './missed.js';
+import { againstLast } from './last-time.js';
 import { BEST_WINDOWS } from './summary.js';
 import { RECENT_DAYS } from './power-curve.js';
 import { dayLabel } from './format.js';
@@ -175,10 +176,7 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
     const missed = groups.map((g) => `${nums(g)} ${missWords(g[0].m, g.length > 1)}`);
     const redo = missed.length ? ` ${missed.join('. ')}; no need to redo ${misses.length === 1 ? 'it' : 'them'}.` : '';
     let growth = '';
-    if (lastRun) {
-      const d = lastRun.avgDiff;
-      growth = `${d === 0 ? 'The same per interval as' : `${Math.abs(d)} W ${d > 0 ? 'more' : 'less'} per interval than`} last time (${dateOf(lastRun.at, timeZone)}).`;
-    }
+    if (lastRun) growth = againstLast(lastRun, lastRun.first ? '' : dateOf(lastRun.at, timeZone));
     return { kind, headline: `Workout: ${head.charAt(0).toLowerCase()}${head.slice(1)}${tail}.${redo}${pace}`, growth };
   }
 

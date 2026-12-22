@@ -79,7 +79,7 @@ test('F-44: the verdict stays the first answer to "How hard was it?"; totals com
   const a = section(screen.split('▸ More')[0], 'How hard was it?');
   assert.match(a[0], /^Moderate ride/);
   assert.match(a[1], /^About 18\.7 miles · about 512 calories/); // 60 min: 10 at 120 W, 40 at 156 W, 10 at 110 W = 512.4 kJ
-  const more = screen.split('▸ More (folded')[1];
+  const more = screen.split('\n▸ More\n')[1];
   assert.doesNotMatch(more, /mi\s*distance/);
 });
 

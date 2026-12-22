@@ -10,5 +10,7 @@ F-43 and F-62 are about size and order: the answer sat smaller than a number bes
 - `screens.mjs` renders the summary's bottom line first (bottom, then top). Text rounds on summary tasks before 77eb276 aren't comparable with later ones: start a new summary baseline at the next full round.
 - The F-43 and F-62 re-tests (Dec 20) were ad-hoc pixel rounds: the old ease wording (scale legacy-ease, not SEQ), one panel agent (3 reading styles) plus one independent rider per side, so about 2 effective observations per task per side. They show direction only, carry no interval, and stay out of docs/ux-scores.csv. The F-43 rounds used the scratch camera and the F-62 rounds shoot.mjs, so their numbers aren't chained.
 
+- Amended Dec 21 (round 12): the text render follows the page's folds and, with `--page` or a task's `glance: true`, its default ride view (Bars). Riders had been reading text the phone hides and a ride view it no longer opens with. The frozen bank keeps the old panels until its live keys are re-judged, so its ledger stays comparable; the held-out bank, which carries the bar, reads the page.
+
 ## Consequences
 The next older-rider re-test of a start or summary screen runs from the repo tool and render.mjs's SEQ prompt, with 5 or more independent riders before anything is called verified. F-62 stays "held-out unconfirmed" until hv3-sum-01 is re-run (its own task).

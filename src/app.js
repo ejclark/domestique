@@ -7,7 +7,7 @@
 
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
-import { statusCue, balanceText } from './cue.js';
+import { statusCue, minuteCue, balanceText } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
 import { Director } from './director.js';
@@ -46,7 +46,7 @@ import { Laps, lapLine, AUTO_LAP_MI, UNDO_SEC } from './laps.js';
 import { setupFitExport, showExport } from './fit-export.js';
 import { setupShare, showShare } from './share-ui.js';
 import { dailyAverage } from './relative-load.js';
-import { lastTime } from './last-time.js';
+import { lastTime, lastRunOf } from './last-time.js';
 import { steadyHr } from './hr-at-power.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
@@ -55,8 +55,8 @@ import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
-import { fitnessTrend, trendText } from './trend.js';
-import { rideSummary, summaryParts, rideHeading, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
+import { fitnessTrend, trendText, gapText } from './trend.js';
+import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, saveBests, loadSteady, saveSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -277,6 +277,9 @@ async function renderHistory() {
     $('history-empty').hidden = rows.length > 0;
     // F-45: am I getting fitter, in one plain line above the list (trend.js)
     const trend = trendText(fitnessTrend(rows, Date.now()));
+    const gap = gapText(rows, Date.now());
+    $('history-gap').textContent = gap;
+    $('history-gap').hidden = !gap;
     $('history-trend').textContent = trend;
     $('history-trend').hidden = !trend;
   } catch (err) {
@@ -452,7 +455,8 @@ globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurf
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
   if (workout.plan && !workout.plan.done) return;
-  voice.say(`${statusCue(live)} ${coach.statusLine(lostFallback)}`.trim(), 'info');
+  const line = minuteCue(live, coach, lostFallback);
+  if (voice.say(line, 'info')) coach.told(line);
 }
 
 /**
@@ -535,7 +539,7 @@ function stopRide() {
   const snap = stats.snapshot();
   // the story of the ride first: how hard, what it costs in recovery, zones, best efforts
   const done = { plan: workout.planName(), intervals: workout.intervalAverages() }; // this ride's intervals, to race next time
-  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastTime(done, recentRides), pastHrAt: demoRide ? [] : recentRides, aim: workout.plan ? null : { mode: coach.mode, low: coach.low, high: coach.high, ...coach.totals }, checks: workout.intervalChecks(coach.anchors.power), pastPurpose: demoRide ? [] : recentRides, baselineRides: demoRide ? null : recentRides, ftpAt: coach.anchorsAt?.power ?? null, lthrAt: coach.anchorsAt?.lthr ?? null, maxHrAt: coach.anchorsAt?.hr ?? null });
+  const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, pacedBy: coach.mode, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastRunOf(done, recentRides), pastHrAt: demoRide ? [] : recentRides, aim: workout.plan ? null : { mode: coach.mode, low: coach.low, high: coach.high, ...coach.totals }, checks: workout.intervalChecks(coach.anchors.power), pastPurpose: demoRide ? [] : recentRides, baselineRides: demoRide ? null : recentRides, ftpAt: coach.anchorsAt?.power ?? null, lthrAt: coach.anchorsAt?.lthr ?? null, maxHrAt: coach.anchorsAt?.hr ?? null });
   $('sum-title').textContent = rideHeading(sum, 'Last ride');
   showStory(sum);
   showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
@@ -561,7 +565,7 @@ function stopRide() {
   renderCoachBar(coach, null, 'rolling', false);
   showEffort();
   showSpotlight([]);
-  voice.say(closingLine(sum.effort), 'step'); // the numbers are on screen; the voice says the headline
+  voice.say(closingLine(sum.effort, closingTomorrow(sum)), 'step'); // the numbers are on screen; the voice says the headline and tomorrow
 }
 
 /** Feed one simulated reading into the same paths real sensors use. */
@@ -743,7 +747,7 @@ async function main() {
   offerResume();
   sensors.reconnectKnown();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  $('test-cue').addEventListener('click', () => speaker.retry(`${statusCue(live)} ${coach.statusLine()}`.trim()));
+  $('test-cue').addEventListener('click', () => speaker.retry(minuteCue(live, coach)));
   $('cue-sec').addEventListener('change', restartCues);
   $('download').addEventListener('click', () => log.download() || note('no-log-yet'));
   for (const id of ['cal-mph', 'cal-watts', 'cue-sec']) {

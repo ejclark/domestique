@@ -30,9 +30,13 @@ export function workoutStartLead(lead = '') {
 }
 
 /**
- * Closing line: "Ride done.", the one headline if there is one, then the fixed close.
+ * Closing line: "Ride done.", the one headline if there is one, tomorrow in the
+ * summary's own words (the two things an older rider without glasses asks and
+ * asked to hear, round 12: 8 of 8), then the fixed close.
  * @param {string|null} headline e.g. "Endurance ride"
+ * @param {string|null} [recovery] summary.js closingTomorrow, e.g. "most riders recover by tomorrow"
  */
-export function closingLine(headline) {
-  return `Ride done. ${headline ? `${headline}. ` : ''}${CLOSING}`;
+export function closingLine(headline, recovery = null) {
+  const next = headline && recovery ? `${recovery[0].toUpperCase()}${recovery.slice(1)}. ` : '';
+  return `Ride done. ${headline ? `${headline}. ` : ''}${next}${CLOSING}`;
 }

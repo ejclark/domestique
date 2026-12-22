@@ -19,6 +19,19 @@ export function statusCue({ hr, watts, rpm, mph }) {
 }
 
 /**
+ * The whole periodic status cue. Out of the band it leads with the fix, then
+ * the numbers (P-351); in the band, numbers first as before.
+ * @param {Parameters<typeof statusCue>[0]} live
+ * @param {{outLine: () => string, statusLine: (lost?: object|null, o?: object) => string}} coach
+ * @param {{say: string}|null} [lost] the fallback while the coached sensor is lost
+ * @returns {string} "Ease under 180 watts. Heart rate 156. 210 watts. Cadence 88. 7 minutes in band so far."
+ */
+export function minuteCue(live, coach, lost = null) {
+  const fix = lost ? '' : coach.outLine();
+  return [fix, statusCue(live), coach.statusLine(lost, { where: !fix })].filter(Boolean).join(' ');
+}
+
+/**
  * Left/right split line for the power tile, from 3 s power and the 10 s
  * smoothed left share. Empty until the pedals report balance. If the
  * pedals don't say which side the share belongs to, the sides are shown

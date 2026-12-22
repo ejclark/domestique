@@ -46,6 +46,28 @@ export function svgToText(svg) {
 }
 
 /**
+ * Split markup into what the page shows and what its closed folds hold, so a
+ * rider's prompt reads as the page does (P-343): each closed <details> keeps
+ * only its label in place, and its body comes back apart, for the prompt to
+ * list last as "not showing until tapped". An open one stays where it is.
+ * @param {string} html
+ * @returns {{shown: string, folds: {label: string, text: string}[]}} text: the fold's body as htmlToText reads it
+ */
+export function splitFolds(html) {
+  const folds = [];
+  const shown = html.replace(/<details\b([^>]*)>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, (m, attrs, label, body) => {
+    if (/\bopen\b/.test(attrs)) return m;
+    const text = htmlToText(body);
+    if (text) folds.push({ label: htmlToText(label), text });
+    return `<details><summary>${label}</summary></details>`;
+  });
+  return { shown, folds };
+}
+
+/** The folds' bodies as the prompt's last lines, '' with none. @param {{label: string, text: string}[]} folds */
+export const foldsText = (folds) => (folds.length ? `\n\n[Not on the screen until tapped open]\n${folds.map((f) => `\u25B8 ${f.label}\n${f.text}`).join('\n')}` : '');
+
+/**
  * HTML to plain text: block tags break lines, inline SVG is read with
  * svgToText, inputs show their label value, hidden elements drop out.
  * @param {string} html

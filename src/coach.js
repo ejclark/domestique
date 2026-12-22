@@ -407,14 +407,60 @@ export class Coach {
   }
 
   /**
+   * What the periodic status cue leads with when the rider is out of the band
+   * (P-351: 4 of 4 held-out riders asked for it before the other numbers):
+   * the correction's own words, "Ease under 180 watts.", once they have been
+   * well out for a few seconds; just the side, "Power over your band.", for a
+   * near miss or a single stroke. '' in the band, resting, near max or told in
+   * the last minute already; the line then keeps its usual order.
+   * @returns {string}
+   */
+  outLine() {
+    if (this.phase !== 'rolling' || this.settling || this.hot?.kind === 'ease' || this.ceilingOnly) return '';
+    if (this.zone !== 'above' && (this.zone !== 'below' || this.pushHeld)) return ''; // pushHeld only bars a push back up
+    if (this.corrected && this.lastNow - this.lastCueAt < 60000) return '';
+    const by = this.heldGap();
+    if (by === null) return `${this.mode === 'hr' ? 'Heart rate' : 'Power'} ${this.zone === 'below' ? 'under' : 'over'} your band.`;
+    return correctionText(this.mode, this.zone, by, this.zone === 'below' ? this.low : this.high, false, this.drift);
+  }
+
+  /**
+   * How far out of the band the last ~6 s sit together, or null when that is a
+   * near miss or too short to say. Not one reading: uneven pedaling jumps 25 W
+   * stroke to stroke, and a fix for one stroke sent the replay's noisy rider
+   * out of the band (52% in band fell to 46%; LESSONS 96).
+   */
+  heldGap() {
+    if (this.trail.length < 5) return null;
+    const by = this.gapOf(this.zone, this.trail.reduce((a, b) => a + b, 0) / this.trail.length);
+    return by < this.opts.minGap[this.mode] ? null : by;
+  }
+
+  /**
+   * The status cue played and led with a fix: count it as the correction it
+   * was, so the coach doesn't say the same words again seconds later.
+   * @param {string} text the line that played
+   */
+  told(text) {
+    const fix = this.outLine();
+    const by = this.heldGap();
+    if (!fix || by === null || !text.startsWith(fix)) return;
+    this.corrected = true;
+    this.gapAtCue = by;
+    this.cueZone = this.zone;
+    this.lastCueAt = this.lastNow;
+  }
+
+  /**
    * Short line for the periodic status cue. With the coached sensor lost it
    * says what to ride by (spotlight.js fallbackTarget), and with heart rate
    * near max on a steady effort it says ease off, never "in your band"
    * (held-out ho-08, ho-11).
    * @param {{say: string}|null} [lost] the fallback while the coached sensor is lost
+   * @param {{where?: boolean}} [o] where: say which side of the band (false when outLine already led with it)
    * @returns {string}
    */
-  statusLine(lost = null) {
+  statusLine(lost = null, { where: sayWhere = true } = {}) {
     if (this.phase === 'stopped') return 'On hold.';
     const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
     if (lost?.say) return `No ${what.toLowerCase()} signal. ${lost.say}.`;
@@ -428,7 +474,7 @@ export class Coach {
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
     // names what it judges: on a power ride "In your band" over a heart rate of 186 read as the heart rate (ho-11)
-    const where = nudged ? '' : ({ in: `${what} in your band`, below: `${what} under your band`, above: `${what} over your band` }[this.zone] ?? '');
+    const where = nudged || !sayWhere ? '' : ({ in: `${what} in your band`, below: `${what} under your band`, above: `${what} over your band` }[this.zone] ?? '');
     const time = mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : '';
     return [where && `${where}.`, time].filter(Boolean).join(' ');
   }

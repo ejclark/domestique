@@ -1,0 +1,12 @@
+/* Interval bars at the top of a workout's summary (src/rep-bars.js): lime = on target, amber = off it, cyan = the target */
+.rb { margin: 4px 0 12px; }
+.rb svg { display: block; width: 100%; height: auto; max-width: 420px; font-family: var(--font-num, var(--font-text)); }
+.rb-band { fill: color-mix(in srgb, var(--mark-cyan) 22%, transparent); }
+.rb-bar { fill: var(--warn); }
+.rb-bar[data-ok="true"] { fill: var(--mark-lime); }
+.rb-last { fill: var(--text); stroke: var(--panel-solid); stroke-width: 1.5; } /* edged, so it reads over a lime bar at night */
+.rb-w { fill: var(--strong); font-size: 17px; font-weight: 800; }
+.rb-v { fill: var(--warn); font-size: 13px; font-weight: 700; }
+.rb-v[data-ok="true"] { fill: var(--text); }
+.rb-k { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.history-gap { font-weight: 700; }

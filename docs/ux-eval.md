@@ -194,4 +194,12 @@ new baseline for the screens it touches):
   thing to fix, or a sensor that's paired but silent). Start-task text rounds
   from 5c71178 to this change read a render that lagged the page; compare
   start tasks only within one side of it. Still lagging: the workout list,
-  which the page folds to the picked card (P-343).
+  which the page folds to the picked card (P-343; fixed in round 12, next line).
+- Dec 21 (round 12): text a closed fold hides (the workout list behind Change workout, every
+  "tap to open" section, More) now comes last, under "[Not on the screen until tapped open]", and a
+  summary task hears the closing voice line, as the page does. `render.mjs --page`, or `glance: true` in
+  a task's state, draws a live workout step as Bars, the page's default view since 07f9e11; the held-out
+  v3 bank uses it, the frozen bank's live tasks still read the old Focus panels until a judge re-keys
+  them (P-364). Compare start, summary and held-out live tasks only within one side of this change. Bars' picture
+  is put into words for text riders ("runs past the target box"), which a phone rider has to see for
+  themselves, so text scores on Bars lean easy; the glance and pixel rounds judge the picture.

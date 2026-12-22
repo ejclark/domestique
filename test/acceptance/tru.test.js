@@ -74,7 +74,7 @@ test('ho-08: a lost strap drops its stale warning and gives a power fallback, el
   const items = watchItems({ live, snap: { driftPct: 6.9 }, mode: 'hr', zone: null, phase: 'rolling', lost: ['hr'], anchors, fallback: steady });
   assert.deepEqual(items.map((i) => i.key), ['lost-hr']);
   assert.equal(items[0].text, 'No heart rate signal: ride by power, about 128 W');
-  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, 'Heart rate signal lost. Ride by power now: about 128 watts.');
+  assert.equal(lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback: steady }).say, 'Keep riding, heart rate signal lost. Ride by power now: about 128 watts.');
   assert.equal(lostDoLine(steady), 'By power: about 128 W');
   // in a workout: the step's own power target
   const work = fallbackTarget({ mode: 'hr', kind: 'hr', step: vo2Work(), ftp: 200, powerOk: true, recentW: 150 });

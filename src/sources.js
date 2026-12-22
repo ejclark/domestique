@@ -13,7 +13,7 @@ export const SOURCES = {
   },
   detraining: {
     url: 'https://pubmed.ncbi.nlm.nih.gov/10966148/',
-    note: 'Mujika and Padilla 2000, Sports Med, Detraining Part I: in highly trained athletes, VO2max declines rapidly within 4 weeks of insufficient training, and endurance performance falls with it. Used for comeback zones after 28 days without a ride with power.',
+    note: 'Mujika and Padilla 2000, Sports Med, Detraining Part I: in highly trained athletes, VO2max declines rapidly within 4 weeks of insufficient training, and endurance performance falls with it. Used for comeback zones after 28 days without a ride with power, and the past-rides line after a break of 2 weeks or more (trend.js gapText).',
   },
   'hrv-ais': {
     url: 'https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf',

@@ -1,4 +1,4 @@
 {
   "about": "The deploy gate and tools/ci/push.mjs fail when fewer tests run than this (P-319: a fail-fast flag once cut a file short silently). Raise it as the suite grows; lower it only in the commit that removes tests on purpose.",
-  "tests": 1590
+  "tests": 1750
 }
