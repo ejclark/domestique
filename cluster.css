@@ -1,0 +1,46 @@
+/* Clusters (src/clusters.js, src/cluster-draw.js): one kind of information each, folded to a lead row or open to
+   its detail. Every colour is a token here, so a style pick restyles all clusters at once. */
+.cl { display: block; width: 100%; height: auto; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; --cl-track: #16233d; }
+:root[data-theme="day"] .cl { --cl-track: #dfe6f1; }
+.cl-hit { fill: transparent; cursor: pointer; }
+.cl-name { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; fill: var(--muted); }
+.cl-lead { font-size: 19px; font-weight: 700; fill: var(--text); }
+.cl[data-open="true"] .cl-lead { font-size: 14px; font-weight: 500; fill: var(--muted); }
+.cl-chev { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cl-zone { fill: none; stroke-width: 26; opacity: 0.28; transition: opacity 0.4s; }
+.cl-zone[data-on="true"] { opacity: 1; }
+.cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
+.cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
+.cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
+.cl-needle { transform-box: view-box; transform-origin: 206px 250px; }
+.cl-needle path { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+.cl-big { font-size: 64px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.cl-big-hr { font-size: 72px; }
+.cl-unit { font-size: 20px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
+.cl-hold { font-size: 17px; font-weight: 700; fill: var(--text); }
+.cl-hold[data-state="limited"], .cl-hold[data-state="empty"] { fill: var(--warn); }
+.cl-beat { fill: var(--mark-lime); transform-box: fill-box; transform-origin: center; }
+.cl-beat[data-state="limited"], .cl-beat[data-state="empty"] { fill: var(--warn); }
+.cl-beat[data-state="rest"] { fill: var(--muted); }
+.cl-res-bg { fill: var(--cl-track); }
+.cl-res { fill: var(--mark-cyan); transition: width 0.95s linear; }
+.cl-k { font-size: 12px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
+.cl-v { font-size: 24px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; }
+.cl-v[data-missing="true"] { fill: var(--muted); }
+.cl-vu { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.cl-miss { font-size: 11px; fill: var(--warn); }
+.cl-band { opacity: 0.12; }
+.cl-band[data-on="true"] { opacity: 0.26; }
+.cl-near { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cl-near-t { font-size: 11px; font-weight: 700; fill: var(--warn); }
+.cl-trace { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cl-dot { fill: var(--text); stroke: var(--bg); stroke-width: 3; transition: cy 0.95s linear; }
+.cl-dot[data-near="true"], .cl-sub[data-near="true"] { fill: var(--warn); }
+.cl-sub { font-size: 16px; font-weight: 700; fill: var(--text); }
+.cl-tz { transition: width 0.95s linear, x 0.95s linear; }
+@media (prefers-reduced-motion: no-preference) {
+  .cl-needle { transition: transform 0.95s ease-out; }
+  .cl-beat { animation: cl-beat 1s ease-out infinite; }
+  .cl-beat[data-state="rest"] { animation-duration: 3s; }
+}
+@keyframes cl-beat { 0% { transform: scale(1.5); opacity: 1; } 60% { transform: scale(0.8); opacity: 0.6; } 100% { transform: scale(1); opacity: 0.9; } }

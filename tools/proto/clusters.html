@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Clusters prototype (Eric, Dec 21): power and heart rate clusters, folded or open (tap a cluster's top row),
+     the four core numbers below, fed by a replayed ride at real speed (or faster). Not part of the app yet:
+     src/clusters.js and src/cluster-draw.js are the build, this page only drives them. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domestique clusters, prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../cluster.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
+  .bar b { color: var(--text); font-size: 15px; margin-right: auto; }
+  .bar button { min-height: 40px; min-width: 48px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); font: inherit; font-weight: 700; }
+  .bar button[aria-pressed="true"] { border-color: var(--mark-cyan); color: var(--mark-cyan); }
+  .stack > div { border-top: 1px solid var(--rule); }
+  .note { padding: 10px 16px 24px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+</style></head>
+<body>
+<div class="bar"><b id="clock">0:00</b><span>speed</span>
+  <button data-speed="1" aria-pressed="true">1x</button><button data-speed="4" aria-pressed="false">4x</button><button data-speed="16" aria-pressed="false">16x</button></div>
+<div class="stack">
+  <div id="c-power"></div>
+  <div id="c-hr"></div>
+  <div id="c-core"></div>
+</div>
+<p class="note">Prototype. A replayed indoor ride (warm-up, a push above FTP, a stop, a long climb), FTP 200 W, max heart rate 190, no speed sensor. Tap POWER or HEART RATE to fold or open it.</p>
+<script type="module">
+import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
+import { powerClusterSvg, hrClusterSvg, coreSvg } from '../../src/cluster-draw.js';
+import { demoScript } from '../../src/demo.js';
+import { heartStep, bodyOf } from '../../src/heart-model.js';
+import { morph } from '../../src/svg-morph.js';
+import { clock } from '../../src/zones.js';
+
+const anchors = { power: 200, hr: 190 };
+const body = bodyOf(anchors);
+const ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr });
+const open = { power: true, hr: true };
+let hr = body.restHr + 20;
+let speed = Number(new URLSearchParams(location.search).get('speed') || 1);
+const start = Number(new URLSearchParams(location.search).get('at') || 0);
+let t = 0;
+// jump ahead to a moment (?at=seconds) so a recording or a glance starts mid-ride
+const stepOnce = () => {
+  const s = demoScript(t);
+  const w = s.watts ? s.watts + (Math.sin(t * 1.7) * 6 + Math.sin(t * 0.37) * 4) : 0;
+  hr = heartStep(hr, { watts: w, sec: t, body });
+  ride.add({ watts: Math.max(0, Math.round(w)), hr, rpm: s.rpm || 0, mph: null });
+  t += 1;
+};
+while (t < start) stepOnce();
+const draw = () => {
+  document.getElementById('clock').textContent = clock(ride.sec * 1000);
+  morph(document.getElementById('c-power'), powerClusterSvg(powerCluster(ride), open.power));
+  morph(document.getElementById('c-hr'), hrClusterSvg(hrCluster(ride), open.hr));
+  morph(document.getElementById('c-core'), coreSvg(coreStrip(ride)));
+};
+draw();
+let timer = null;
+const run = () => { clearInterval(timer); timer = setInterval(() => { for (let i = 0; i < Math.max(1, speed / 1); i++) stepOnce(); draw(); }, 1000 / Math.min(speed, 1)); };
+run();
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fold]');
+  if (f) { open[f.dataset.fold] = !open[f.dataset.fold]; draw(); }
+  const b = e.target.closest('[data-speed]');
+  if (b) { speed = Number(b.dataset.speed); document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }
+});
+window.__proto = { ride, open, draw, stepOnce };
+</script>
+</body></html>
