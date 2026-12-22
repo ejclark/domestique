@@ -22,7 +22,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 /** Rules a builder must follow, each with the check that enforces it. */
 export const RULES = [
-  { rule: 'Push only with node tools/ci/push.mjs: it rebases, tests a clean checkout, then pushes', check: 'ADR 0019, tools/ci/push.mjs' },
+  { rule: 'Push only with node tools/ci/push.mjs: it merges main in, tests a clean checkout, pushes your branch; main takes pull requests that pass the gate', check: 'ADR 0048, tools/ci/push.mjs, .github/workflows/gate.yml' },
   { rule: 'Every colour is a theme.css token; other sheets use var() only', check: 'test/acceptance/col.test.js' },
   { rule: 'Every theme token declares its job and the surfaces it reads on', check: 'test/parts/tokens.test.js' },
   { rule: 'A part reads exactly the data keys it declares', check: 'test/parts/contract.test.js' },

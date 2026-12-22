@@ -1,0 +1,39 @@
+# The gate every pull request passes before it can merge (ADR 0048). The
+# owner's rule on main asks for one check, by this job's name, "gate". To add
+# a check, add a step; the rule on GitHub never changes.
+# Its own file, on pull requests only and never path-filtered: GitHub reads a
+# skipped required check as passed, and one that never starts as waiting.
+# It runs again when a draft is marked ready: that tests the change against
+# main as it is then, and gives auto-merge something to wait for.
+name: gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run before it.
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4 # the change on top of main as it is now
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests, and no fewer than the floor
+        run: |
+          timeout 300 npm test | tee "$RUNNER_TEMP/test.log"
+          ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
+          floor=$(node -p "require('./test/floor.json').tests")
+          [ "${ran:-0}" -ge "$floor" ] || { echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json)."; exit 1; }
+        shell: bash -eo pipefail {0}
+      - name: The site builds
+        run: .github/workflows/build-site.sh . "$RUNNER_TEMP/site" "$GITHUB_SHA"

@@ -4,7 +4,7 @@ Domestique is one training app (ADR 0007: Ride coach and Recovery, then Strength
 led by a live voice ride coach: a static web app (no build, no dependencies) that reads
 Bluetooth power, heart rate and cadence, coaches by voice and haptics, and tells the after-ride
 story. The owner (Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
-deploys to Pages on every green push that changes the site (ADR 0009).
+deploys to Pages on every green merge that changes the site (ADR 0009, 0048).
 
 Run `npm run info` first (current picture, enforced rules; `--json`). Read the Rules index atop
 `LESSONS.md` before your first edit, every session (open an entry when its rule applies); add
@@ -61,11 +61,13 @@ Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`doc
 - Prefer headless runs. Close any shared browser window when done (never hold
   one idle), and always leave one free for the owner's sign-ins.
 
-## Push rule (many builders push to main at once)
+## Push rule (work on a branch; main takes pull requests that pass `gate`)
 ```sh
-node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checkout; pushes
+node tools/ci/push.mjs   # refuses untracked code; merges main in; tests a clean checkout; pushes your branch
 ```
-- Never push another way, never push red or force-push (ADR 0019).
+- Never push another way, never push red or force-push. The pull request is a **draft** while the
+  change is being shaped; once the owner agreed to build it, take it out of draft and turn on
+  auto-merge (`docs/ship-safety.md`, ADR 0048). Refused? Stop and say so; no other route.
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).

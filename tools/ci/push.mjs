@@ -1,25 +1,27 @@
 #!/usr/bin/env node
 /**
- * The shared push for every builder (CLAUDE.md push rule, ADR 0019):
- * refuse untracked code files, rebase on main, refuse merge-conflict
- * markers in changed files and unparseable metrics rows, run the full tests on a
- * clean checkout of the commit (so a file that was never committed fails
- * here, not on main), then push; if main moved meanwhile, repeat.
+ * The shared push for every builder (CLAUDE.md push rule, ADR 0048). It never
+ * touches main: it readies a branch for its pull request, and GitHub merges.
+ * In order: refuse untracked code files, bring main in with a merge (a branch
+ * already pushed is never rewritten, and the shas our logs cite stay real),
+ * refuse merge-conflict markers in changed files and unparseable metrics rows,
+ * run the full tests on a clean checkout of the commit (so a file that was
+ * never committed fails here, not in the gate), then push the branch.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
  * file never staged) passed the builder's own `npm test` and broke main.
- * A rebase that conflicts is aborted (P-294): the branch is left as it was,
- * the conflicting files are printed with the next step, and the push stops;
- * a conflict is never retried as if main had only moved on.
- * Ledgers are union-merged (.gitattributes, ADR 0024), so after each rebase
- * tools/ci/ledgers.mjs checks them: every row parses, each file ends with a
- * newline, one first row per finding id, unique round keys. A P-n the
- * builder's commits claim that main claimed meanwhile is renumbered to the
- * next free id and committed; any other clash refuses the push.
+ * A merge that conflicts is aborted (P-294): the branch is left as it was,
+ * the conflicting files are printed with the next step, and the push stops.
+ * Ledgers are union-merged here (.gitattributes, ADR 0024). GitHub's own merge
+ * ignores that, so a pull request it calls conflicted often only needs this run
+ * again. After each merge tools/ci/ledgers.mjs checks them: every row parses,
+ * each file ends with a newline, one first row per finding id, unique round
+ * keys. A P-n the builder's commits claim that main claimed meanwhile is
+ * renumbered to the next free id and committed; any other clash refuses.
  *
- *   node tools/ci/push.mjs          rebase, clean-test, push HEAD to main
+ *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
  *   node tools/ci/push.mjs --dry    everything but the push
  */
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -53,34 +55,39 @@ export function badJsonl(text) {
   return text.split('\n').map((l, i) => { if (!l.trim()) return 0; try { JSON.parse(l); return 0; } catch { return i + 1; } }).filter(Boolean);
 }
 
-/** A rejected push because main moved on (worth a fresh rebase and test), not a real failure. */
-export const movedOn = (stderr) => /non-fast-forward|fetch first|rejected/.test(stderr);
-
 /** The paths a `git diff --name-only --diff-filter=U` listing names (unmerged files). */
 export const unmerged = (listing) => listing.split('\n').map((s) => s.trim()).filter(Boolean);
 
-/** Is a rebase stopped in this repo (left by a conflict or a crash)? */
-function rebasing(root) {
+/** Is a merge or rebase stopped in this repo (left by a conflict or a crash)? */
+function stopped(root) {
   const git = sh('git rev-parse --git-dir', { cwd: root }).trim();
   const dir = git.startsWith('/') ? git : join(root, git);
-  return existsSync(join(dir, 'rebase-merge')) || existsSync(join(dir, 'rebase-apply'));
+  return ['MERGE_HEAD', 'rebase-merge', 'rebase-apply'].some((f) => existsSync(join(dir, f)));
+}
+
+/** Why this branch can't carry a pull request, or null: main takes merges only, and a detached HEAD has no name to push. */
+export function branchProblem(branch) {
+  if (branch === 'HEAD') return 'HEAD is detached. Name the work first: git switch -c <branch>.';
+  if (branch === 'main') return 'you are on main, which only takes merged pull requests (ADR 0048). Move your commits to a branch: git switch -c <branch>.';
+  return null;
 }
 
 /**
- * `git pull --rebase origin main`, without leaving a half-done rebase behind.
+ * Merge origin/main into this branch, without leaving a half-done merge behind.
  * @returns {{ok: true} | {ok: false, conflicts: string[], error: string}}
- *   conflicts: the files that clashed (the rebase was aborted); empty when the pull failed another way
+ *   conflicts: the files that clashed (the merge was aborted); empty when it failed another way
  */
-export function pullRebase(root) {
+export function mergeMain(root) {
   try {
-    sh('git pull --rebase -q origin main', { cwd: root });
+    sh('git fetch -q origin main', { cwd: root });
+    sh('git merge -q --no-edit FETCH_HEAD', { cwd: root });
     return { ok: true };
   } catch (e) {
     const error = String(e.stderr || e.message).trim();
     let conflicts = [];
-    if (rebasing(root)) {
+    if (stopped(root)) {
       try { conflicts = unmerged(sh('git diff --name-only --diff-filter=U', { cwd: root })); } catch { /* listing failed: still abort */ }
-      try { sh('git rebase --abort', { cwd: root }); } catch { /* nothing to abort */ }
+      try { sh('git merge --abort', { cwd: root }); } catch { /* nothing to abort */ }
     }
     return { ok: false, conflicts, error };
   }
@@ -90,7 +97,7 @@ const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore
 
 /**
  * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,
- * so a test that leans on git history fails here and not in the deploy queue
+ * so a test that leans on git history fails here and not in the gate
  * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
  * Returns the tail of the output or throws.
  */
@@ -125,7 +132,7 @@ function hygiene(root) {
 export const addedLines = (diff) => diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
 
 /**
- * The union-merge check after a rebase (ledgers.mjs, ADR 0024): renumber the
+ * The union-merge check after main comes in (ledgers.mjs, ADR 0024): renumber the
  * builder's own clashing P-n rows and commit that, then return what is
  * still wrong (unparseable rows, missing final newlines, refused id clashes,
  * round keys logged twice).
@@ -140,7 +147,7 @@ function ledgerGuard(root) {
     writeFileSync(file, r.text);
     const what = r.renamed.map((x) => `${x.from} → ${x.to}`).join(', ');
     sh('git add metrics/findings.jsonl', { cwd: root });
-    sh(`git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "Renumber sparks that clashed on rebase: ${what}" -m "Union merge kept main's rows and ours under the same ids (ADR 0024); ours move to the next free ids." -m "Phase: exploit"`, { cwd: root });
+    sh(`git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "Renumber sparks that clashed with main: ${what}" -m "Union merge kept main's rows and ours under the same ids (ADR 0024); ours move to the next free ids." -m "Phase: exploit"`, { cwd: root });
     console.log(`renumbered your clashing spark ids: ${what} (cite the new ids from here on)`);
   }
   return check(readLedgers(root)).problems;
@@ -153,49 +160,48 @@ function main(dry) {
     console.error(`Refusing: untracked code files. Commit them, or move scratch out of the repo:\n  ${loose.join('\n  ')}`);
     return 1;
   }
-  if (rebasing(root)) {
-    console.error('Refusing: a rebase is stopped here. Finish it (git rebase --continue) or drop it (git rebase --abort), then push again.');
+  if (stopped(root)) {
+    console.error('Refusing: a merge or rebase is stopped here. Finish it (git merge --continue, git rebase --continue) or drop it (--abort), then push again.');
     return 1;
   }
-  for (let attempt = 1; attempt <= 5; attempt++) {
-    const pull = pullRebase(root);
-    if (!pull.ok && pull.conflicts.length) {
-      console.error(`Refusing: your commits conflict with main in ${pull.conflicts.length} file(s); the rebase was aborted and your branch is as it was:\n  ${pull.conflicts.join('\n  ')}\nNext: git pull --rebase origin main, fix those files, git add them, git rebase --continue, then run this again.`);
-      return 1;
-    }
-    if (!pull.ok) {
-      console.error(`Refusing: git pull --rebase origin main failed (no conflict; nothing changed):\n${pull.error.split('\n').slice(0, 6).join('\n')}`);
-      return 1;
-    }
-    const dirty = hygiene(root);
-    if (dirty.length) {
-      console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
-      return 1;
-    }
-    const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
-    try {
-      console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
-    } catch (e) {
-      console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
-      return 1;
-    }
-    try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
-      const lenses = sh('node tools/loop/reviewers.mjs --base origin/main', { cwd: root }).trim();
-      if (lenses) console.log(lenses);
-    } catch { /* router missing or failed: push anyway */ }
-    if (dry) { console.log(`dry run: would push ${head} to main`); return 0; }
-    try {
-      sh('git push -q origin HEAD:main', { cwd: root });
-      console.log(`pushed ${head}`);
-      return 0;
-    } catch (e) {
-      if (!movedOn(String(e.stderr)) && !/429/.test(String(e.stderr))) { console.error(String(e.stderr)); return 1; }
-      console.log(`main moved on (attempt ${attempt}); rebasing and testing again`);
-      execSync(`sleep ${3 + Math.floor(Math.random() * 6)}`); // jitter, so racing builders don't collide again in lockstep
-    }
+  const branch = sh('git rev-parse --abbrev-ref HEAD', { cwd: root }).trim();
+  const wrong = branchProblem(branch);
+  if (wrong) { console.error(`Refusing: ${wrong}`); return 1; }
+  const merge = mergeMain(root);
+  if (!merge.ok && merge.conflicts.length) {
+    console.error(`Refusing: your commits conflict with main in ${merge.conflicts.length} file(s); the merge was aborted and your branch is as it was:\n  ${merge.conflicts.join('\n  ')}\nNext: git merge origin/main, fix those files, git add them, git merge --continue, then run this again.`);
+    return 1;
   }
-  console.error('main kept moving: try again in a minute');
-  return 1;
+  if (!merge.ok) {
+    console.error(`Refusing: merging origin/main failed (no conflict; nothing changed):\n${merge.error.split('\n').slice(0, 6).join('\n')}`);
+    return 1;
+  }
+  const dirty = hygiene(root);
+  if (dirty.length) {
+    console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
+    return 1;
+  }
+  const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
+  try {
+    console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
+  } catch (e) {
+    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
+    return 1;
+  }
+  try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
+    const lenses = sh('node tools/loop/reviewers.mjs --base origin/main', { cwd: root }).trim();
+    if (lenses) console.log(lenses);
+  } catch { /* router missing or failed: push anyway */ }
+  if (dry) { console.log(`dry run: would push ${head} to ${branch}`); return 0; }
+  try {
+    execFileSync('git', ['push', '-q', '-u', 'origin', `HEAD:refs/heads/${branch}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    const err = String(e.stderr || e.message);
+    console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
+    return 1;
+  }
+  console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
+  return 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

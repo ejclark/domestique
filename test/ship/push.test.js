@@ -1,7 +1,7 @@
-/** The shared push (tools/ci/push.mjs): untracked code blocks a push; a moved main retries. */
+/** The shared push (tools/ci/push.mjs, ADR 0048): it pushes a branch, never main; untracked code and conflicts stop it. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { untrackedCode, movedOn } from '../../tools/ci/push.mjs';
+import { untrackedCode, branchProblem } from '../../tools/ci/push.mjs';
 
 test('untracked code files are caught; notes and data are not', () => {
   const listing = 'src/gauge-dial.js\nstrength.css\ndocs/notes.md\nmetrics/x.json\nscratch.txt\ntools/parts/catalog.mjs\n';
@@ -9,18 +9,18 @@ test('untracked code files are caught; notes and data are not', () => {
   assert.deepEqual(untrackedCode(''), []);
 });
 
-test('a rejected push because main moved is retried, other errors are not', () => {
-  assert.equal(movedOn(' ! [rejected]        HEAD -> main (fetch first)'), true);
-  assert.equal(movedOn('Permission denied'), false);
+test('main and a detached HEAD are refused by name; a work branch is not', () => {
+  assert.match(branchProblem('main'), /only takes merged pull requests/);
+  assert.match(branchProblem('HEAD'), /detached/);
+  assert.equal(branchProblem('claude/ride-finish'), null);
 });
 
 /*
- * P-294: a rebase that conflicts used to crash push.mjs with a stack trace and
- * leave the rebase half done (HEAD detached). Now it aborts, names the files,
- * and exits 1. A temp origin and two clones that edit the same line.
+ * P-294: a conflict with main used to crash push.mjs with a stack trace and
+ * leave the repo half done. Now it aborts, names the files, and exits 1. A temp origin and two clones that edit the same line.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, existsSync as exists, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, existsSync as exists, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 
 const env = { ...process.env, ...ID, GIT_CONFIG_NOSYSTEM: '1' };
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
 
-/** origin (bare) with main, and clone `b` whose one commit clashes with a newer commit on origin. */
+/** origin (bare) with main, and clone `b` on branch `work` whose one commit clashes with a newer commit on origin. */
 function pair() {
   const tmp = mkdtempSync(join(tmpdir(), 'push-pair-'));
   const origin = join(tmp, 'origin.git');
@@ -42,6 +42,7 @@ function pair() {
   git(a, 'add', '.'); git(a, 'commit', '-q', '-m', 'base'); git(a, 'push', '-q', 'origin', 'main');
   const b = join(tmp, 'b');
   git(tmp, 'clone', '-q', origin, b);
+  git(b, 'switch', '-q', '-c', 'work');
   writeFileSync(join(a, 'notes.txt'), 'from a\n');
   git(a, 'commit', '-q', '-am', 'a edits'); git(a, 'push', '-q', 'origin', 'main');
   writeFileSync(join(b, 'notes.txt'), 'from b\n');
@@ -49,7 +50,7 @@ function pair() {
   return { tmp, b };
 }
 
-test('a conflicted rebase is aborted, its files named, and the push exits 1 without a stack trace', () => {
+test('a conflicted merge is aborted, its files named, and the push exits 1 without a stack trace', () => {
   const { tmp, b } = pair();
   try {
     const before = git(b, 'rev-parse', 'HEAD');
@@ -59,19 +60,47 @@ test('a conflicted rebase is aborted, its files named, and the push exits 1 with
     assert.match(r.stderr, /notes\.txt/);
     assert.match(r.stderr, /Next: /);
     assert.doesNotMatch(r.stderr, /\n\s+at /, 'no stack trace');
-    assert.doesNotMatch(r.stdout, /main moved on/, 'a conflict is not retried');
-    assert.equal(exists(join(b, '.git', 'rebase-merge')) || exists(join(b, '.git', 'rebase-apply')), false, 'rebase aborted');
-    assert.equal(git(b, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main', 'HEAD back on the branch, not detached');
+    assert.equal(exists(join(b, '.git', 'MERGE_HEAD')), false, 'merge aborted');
+    assert.equal(git(b, 'rev-parse', '--abbrev-ref', 'HEAD'), 'work', 'still on the branch');
     assert.equal(git(b, 'rev-parse', 'HEAD'), before, 'the branch is as it was');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('a rebase already stopped (left by an old crash) is refused before anything runs', () => {
+test('a merge or rebase already stopped (left by an old crash) is refused before anything runs', () => {
   const { tmp, b } = pair();
   try {
-    spawnSync('git', ['pull', '--rebase', '-q', 'origin', 'main'], { cwd: b, env });
-    const r = spawnSync('node', [PUSH, '--dry'], { cwd: b, env, encoding: 'utf8' });
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /a rebase is stopped here/);
+    for (const [start, abort] of [[['pull', '--rebase', '-q', 'origin', 'main'], 'rebase'], [['pull', '--no-rebase', '-q', 'origin', 'main'], 'merge']]) {
+      spawnSync('git', start, { cwd: b, env });
+      const r = spawnSync('node', [PUSH, '--dry'], { cwd: b, env, encoding: 'utf8' });
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /a merge or rebase is stopped here/);
+      git(b, abort, '--abort');
+    }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('the push lands on the branch and leaves main alone; a branch that moved on GitHub is refused, never forced', () => {
+  const { tmp, b } = pair();
+  try {
+    git(b, 'reset', '-q', '--hard', 'origin/main'); // drop the clash
+    writeFileSync(join(b, 'package.json'), '{"scripts":{"test":"echo \\"# tests 1\\""}}\n');
+    mkdirSync(join(b, 'test'));
+    writeFileSync(join(b, 'test', 'floor.json'), '{"tests":1}\n');
+    git(b, 'add', '.'); git(b, 'commit', '-q', '-m', 'work');
+    const mine = git(b, 'rev-parse', 'HEAD');
+    const push = () => spawnSync('node', [PUSH], { cwd: b, env, encoding: 'utf8' });
+    const main = git(b, 'ls-remote', 'origin', 'refs/heads/main');
+    const first = push();
+    assert.equal(first.status, 0, first.stderr);
+    assert.match(first.stdout, /pushed \w+ to work/);
+    assert.equal(git(b, 'ls-remote', 'origin', 'refs/heads/main'), main, 'main did not move');
+    git(b, 'merge-base', '--is-ancestor', mine, 'HEAD'); // main came in by merge: the cited sha survives (throws if not)
+    const tip = git(b, 'ls-remote', 'origin', 'refs/heads/work');
+    git(b, 'reset', '-q', '--hard', 'HEAD~1');
+    git(b, 'commit', '-q', '--allow-empty', '-m', 'another line of work');
+    const second = push();
+    assert.equal(second.status, 1);
+    assert.match(second.stderr, /has commits on GitHub that you lack/);
+    assert.equal(git(b, 'ls-remote', 'origin', 'refs/heads/work'), tip, 'the branch on GitHub is as it was');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

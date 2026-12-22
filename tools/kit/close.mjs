@@ -97,7 +97,7 @@ export function close(f, now = new Date()) {
     const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
     if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
   }
-  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs`);
+  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs (same branch, same pull request)`);
   return out;
 }
 

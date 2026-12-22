@@ -93,10 +93,10 @@ if (existsSync(logDir)) {
 
 // Rework and phase tags from git in the window.
 const since = `${days} days ago`;
-const subjects = git('log', `--since=${since}`, '--format=%s').split('\n').filter(Boolean);
+const subjects = git('log', '--no-merges', `--since=${since}`, '--format=%s').split('\n').filter(Boolean);
 const reverts = subjects.filter((s) => /^Revert/.test(s)).length;
 const fixes = subjects.filter((s) => /^Fix\b/.test(s)).length;
-const bodies = git('log', `--since=${since}`, '--format=%B%x00').split('\0');
+const bodies = git('log', '--no-merges', `--since=${since}`, '--format=%B%x00').split('\0');
 const phase = { explore: 0, exploit: 0, untagged: 0 };
 for (const b of bodies.filter((b) => b.trim())) {
   const m = b.match(/^Phase:\s*(explore|exploit)/mi);
