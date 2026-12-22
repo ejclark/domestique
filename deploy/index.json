@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1c1ca68",
+    "at": "2026-12-22T02:56:33.768Z",
+    "run": "50958316278",
+    "note": "Let the coach start the conversation. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "1148447",
     "at": "2026-12-22T02:48:09.100Z",
     "run": "50957119030",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T03:00:49.551Z",
     "run": "50718043440",
     "note": "Add the deprivation test and sketch-first method; Let the deprivation test start from any metric and workout. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "6114c29",
-    "at": "2026-12-20T19:25:21.256Z",
-    "run": "50669321606",
-    "note": "Keep a held-out answer's number out of the P-351 note. Nothing to rate: docs/test/tooling only."
   }
 ]
