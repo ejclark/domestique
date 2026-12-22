@@ -106,6 +106,12 @@ export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = 
   return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
 }
 
+/** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param {object[]} samples one a second */
+export function catchUpClusters(samples, anchors) {
+  ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
+  for (const s of samples) ride.add(s, Boolean(s.held));
+}
+
 /** An open cluster with room to spare also gets its time in zones (after the ride it is on the summary anyway). */
 const ZONES_FROM = 300;
 

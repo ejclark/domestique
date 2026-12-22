@@ -20,6 +20,7 @@
 export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work", 'friction']];
 
 export const CHECKS = [
+  { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
     id: 'loop', v: 1, name: 'The zone strips inside Loop', ask: 'How easy are the zones to read on Loop?',
     answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Hard', 'friction']],

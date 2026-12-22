@@ -91,4 +91,5 @@ What gets easier, what gets harder, what to watch.
 | [0058](0058-features-bring-their-own-check.md) | Every ride feature brings its own check in one small entry, and the ride asks about it | accepted |
 | [0059](0059-a-fix-that-reaches-the-bike.md) | A fix that reaches the bike during the ride: a trial copy, offered on an easy stretch | proposed, not built |
 | [0060](0060-ride-screen-one-button-and-a-stack.md) | The ride screen: Overview first, one button that never moves, the steps stacked, mic and voice as switches on top, a pause that ends by itself | accepted |
+| [0061](0061-a-paused-ride-takes-an-update.md) | A paused ride can take a newer version and come back to the same second | accepted |
 | [0062](0062-dinner-an-app-with-its-own-theme.md) | Dinner joins the site with a theme of its own; ordering in is a map search around the visitor, and no place is kept | accepted |

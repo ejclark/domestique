@@ -27,7 +27,7 @@ The lifting and Today pages had nothing.
   look is tried again after 3, 12 and 30 seconds.
 - **Reload by itself** only within 5 seconds of opening or coming back, before the page is touched, and with nothing to lose.
 - **Offer the button** otherwise, kept in sight while the page scrolls.
-- **Nothing at all** during a ride or a lift, made-up ones too.
+- **Nothing at all** during a ride or a lift, made-up ones too. (A ride its rider has paused: ADR 0061.)
 - Something to lose: a stopped ride that can still resume its workout, a deleted ride's Undo, connected sensors, an open mic,
   a lift's summary, an open card, a form being filled in. A ride left open from before is in storage and comes back.
 - One reload per version (kept for the tab), so a site still handing out the old page can't put a phone in a loop.
