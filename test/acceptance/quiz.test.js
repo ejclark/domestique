@@ -245,7 +245,7 @@ test('one long block: early and late in it, eight minutes apart', async () => {
 
 /* Found by a second reader before the first real ride. */
 test('something for the coach, said while a question waits, still gets there; a symptom gets help at once', async () => {
-  const at = async (say, q = ASKS.left, by) => { let once = false; const r = ride({ reply: (t) => (t === PLACE ? 'trainer' : t === q && !once ? (once = true, null) : null) }); await r.go(q === ASKS.open ? 19.7 : 1.4); assert.equal(r.talk.quiz.open?.text, q, 'the question is up'); if (by) await r.talk.said(say, by); else { r.talk.words(say); await r.talk.heard(say, 0.9); } await r.go(0.2); return r; };
+  const at = async (say, q = ASKS.left, by) => { let once = false; const r = ride({ reply: (t) => (t === PLACE ? 'trainer' : t === q && !once ? (once = true, null) : null) }); await r.go(q === ASKS.open ? 19.7 : 1.4); assert.equal(r.talk.quiz.open?.text, q, 'the question is up'); if (by) await r.talk.said(say, by); else { r.talk.words(say); r.talk.heard(say, 0.9); } await r.go(0.2); return r; };
   for (const say of ['coach should I eat something now', 'I need a break can you make this easier', 'coach should I drop it to five']) { const r = await at(say); assert.equal(r.of('question').at(-1).result, 'other', say); assert.equal(r.calls.length, 1, say); }
   assert.equal((await at('should I ease off here', ASKS.left, 'button')).calls.length, 1);
   for (const say of ['I feel really dizzy', 'my chest hurts']) { const r = await at(say, ASKS.open); assert.ok(r.spoken.some((s) => /Stop pedaling/.test(s.text)), say); }

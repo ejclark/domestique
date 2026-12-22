@@ -256,12 +256,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let deaf = false; // "stop listening" closes the open mic until Talk is tapped
   const mic = new Listener({
     Recognition, coachTalking,
-    onWords: (text) => {
-      if (Date.now() - rippled > RIPPLE_MS && !talk.echo.isOwn(text)) { // words are really coming in, and not the coach's own
+    onWords: (text, over) => {
+      if (Date.now() - rippled > RIPPLE_MS && (over ? talk.echo.joined(text) || !talk.echo.isOwn(text) : !talk.echo.isEcho(text))) { // words are really coming in, and not the coach's own
         rippled = Date.now();
         sign('you');
       }
-      talk.words(text);
+      talk.words(text, over);
     },
     onHeard: async (text, confidence, over) => {
       const q = asking;
@@ -321,7 +321,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     deaf = false;
     buzz('tick');
     if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
-    if (wanted) return openMic();
+    if (wanted) {
+      talk.attend(); // they tapped to say something
+      return openMic();
+    }
     mic.stop();
     rideMic.offLine = null; // they just turned it off, so no need to say it
     label();

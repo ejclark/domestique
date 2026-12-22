@@ -26,7 +26,7 @@ const TROUBLE = { 'audio-capture': 'no-mic', network: 'offline' };
 export class Listener {
   /**
    * @param {{Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean) => void,
-   *   coachTalking?: () => boolean, onWords?: (text: string) => void,
+   *   coachTalking?: () => boolean, onWords?: (text: string, overCoach: boolean) => void,
    *   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,
    *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string}} o onWords: every scrap as it
    *   comes in, finished or not, so the coach can stop talking at the rider's first words
@@ -96,7 +96,7 @@ export class Listener {
         this.hold(words, r[0].confidence);
       }
       this.partial = open.join(' ') || null;
-      if (all.length) this.onWords(all.join(' '));
+      if (all.length) this.onWords(all.join(' '), this.over);
     };
     rec.onerror = (e) => {
       if (!mine()) return;

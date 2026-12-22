@@ -62,6 +62,12 @@ to Claude connection first. The site is static with no build and no server (ADR 
   - Talking over the coach never costs the rider a line. Only words that match what the coach is saying, in order, are its
     own voice; every line it speaks, cues too, is known to `EchoGuard`. At the rider's first three words, or "wait", it stops
     (`Talk.words`). A class can stop it too, so after two wrong stops it finishes its lines until spoken to again.
+  - On a computer the coach's voice reaches the microphone, and Chrome writes it and the rider down as one line. `src/two-voices.js`
+    gives each word to whoever said it, so the coach stops for the rider's part and answers only that. Judged whole, as it was until
+    Dec 22, such a line was "its own voice": it talked on and threw the rider's words away.
+  - What the rider goes on to say while Claude thinks is added up, and nothing is answered until they have finished: then it asks
+    once more with all of it (three times at most, so a halting question can cost up to four calls).
+  - Tapping the mic's icon on stops the coach, holds its cues for the first words and takes the next line as meant for it.
   - Cues wait while the rider talks (`Director.yielding`), a step for its turn, said as things stand by then. Near max heart
     rate nothing waits and nothing stops the coach. Talk with no pause for 20 s is a class, and cues go ahead.
   - **Feedback mode** (`src/talk-notes.js`): "feedback", or Claude hearing some, and the coach writes down every word with the

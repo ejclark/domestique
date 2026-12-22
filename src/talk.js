@@ -6,6 +6,7 @@
 import { sustain } from './power-view.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 import { bandOf, stepName } from './plan.js';
+import { split, joinedIn } from './two-voices.js';
 
 /** Sounds and fillers that aren't words for the coach. */
 const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 'huh', 'ugh', 'er', 'eh', 'phew', 'woo', 'whoo', 'shh']);
@@ -160,6 +161,27 @@ export class EchoGuard {
   /** The same while the coach is speaking: the microphone garbles its voice, so less has to match, and a word or two
    * counts. @param {string} text */
   isOwn(text) { return this.share(text) >= OWN_SHARE; }
+
+  /** Everything it has said lately, each line once, as one run of words. */
+  stream() {
+    const t = this.now();
+    const lines = this.lines.filter((l) => t - l.at < this.keepMs);
+    return lines.filter((l, i) => !lines.slice(i + 1).some((x) => x.text === l.text)).flatMap((l) => l.list);
+  }
+
+  /** The rider's part of a line heard while the coach was speaking; '' when there is none. @param {string} text */
+  rider(text) {
+    const raw = String(text).split(/\s+/).filter((w) => normal(w));
+    const words = raw.map((w) => normal(w).split(' '));
+    const { keep, mixed } = split(words.flat(), this.stream());
+    if (!mixed) return this.isOwn(text) ? '' : text;
+    let i = 0;
+    const rest = raw.filter((w, k) => words[k].map(() => keep[i++]).some(Boolean)).join(' ');
+    return rest && !this.isOwn(rest) ? rest : '';
+  }
+
+  /** Words still coming in while the coach speaks: has the rider joined in? @param {string} text */
+  joined(text) { return joinedIn(normal(text).split(' '), this.stream()); }
 
   /** Five or more words in a row out of a line the coach just said. @param {string} text */
   isCopy(text) {

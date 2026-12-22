@@ -46,7 +46,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 115]
+- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
@@ -498,3 +498,7 @@ walk through every view rode with no workout, where Overview draws no ±. Rule: 
 Resume after a closed page rebuilt the clock and the averages, so every check passed. The zone clocks, distance and laps had started from
 nothing, and the first second back took all the ride's minutes into its own zone. Comparing every number on the screen before and after
 the page loaded found it at once. Rule: to test that something survives, compare the whole screen before and after, not the fields you thought of.
+
+## 128. The mic "cut off" on a computer while every listening test passed (Dec 22, mic cut-off)
+The test microphone heard only the rider, as a headset does. Beside speakers the coach and the rider come back as one line; it was judged whole,
+as the coach's echo, so the coach talked on and the words were lost. Rule: a stand-in for a device must carry what the room adds (desk.mjs), and "still" in a report means the tests can't see it.

@@ -39,7 +39,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | group ride sheet opens where it can be tapped | Host a ride opens its sheet in sight, and closes, on the Demo page and on Build & test |
 | icu connect (mock) | Settings → intervals.icu reads the fixture account, the table shows it, no request reaches intervals.icu, Copy diagnostics gives a clean blob |
 | icu refused (mock) | a turned-down key says so in words |
-| talk (mock) | no strip without a key, and the mic icon says off; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
+| talk (mock) | no strip without a key, and the mic icon says off; with one, save and test, tap a question, ask one aloud, go on after a pause with no second tap; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
 | coach asks first (mock) | a quiet rider with no sensors is asked one free question (trainer or road, ADR 0054), its answers come up in the same strip by themselves, and a tapped one is heeded with no call; "feedback" is written down, costs one small call, waits on the phone for a look and lands in the report |
 | newcomer sends feedback (mock) | an invite link says what joining means and leaves the address bar; a typed line goes to a stand-in for the relay exactly as shown, and comes back; Talk with the coach leads to the key box and its steps |

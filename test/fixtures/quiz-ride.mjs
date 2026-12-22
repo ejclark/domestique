@@ -58,7 +58,7 @@ export function ride({ plan = 'threshold', reply = () => null, watts = null, sto
         said.splice(said.indexOf(s), 1);
         const a = s[1];
         if (a.tap) await talk.tapped(typeof a.tap === 'function' ? a.tap(talk.quiz.open) : a.tap);
-        else for (const line of [a.say ?? a].flat()) { talk.words(line); await talk.heard(line, 0.9); }
+        else for (const line of [a.say ?? a].flat()) { talk.words(line); talk.heard(line, 0.9); await new Promise((r) => { setImmediate(r); }); } // not waited for: the answer comes when they have finished
       }
     }
     return r;
