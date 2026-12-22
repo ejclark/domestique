@@ -1,0 +1,100 @@
+/**
+ * Deploy shots of a workout on the lifting page (strength.html), at the size the page gets on the owner's phone with
+ * Chrome's address bar showing (PAGE_HEIGHT), because a workout is one screen that doesn't scroll. The page runs as it
+ * is, on the harness's held clock: the taps are real clicks, and the microphone and Claude are stand-ins, so the gym
+ * buddy can be photographed in each of its states. Made-up numbers only.
+ *
+ * lift-today (the whole start screen), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
+ * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
+ * lift-last (the last check-in), lift-done (the summary), lift-taps and lift-taps-rest (the buddy off).
+ */
+import { VIEWPORT } from '../pixel-eval/shoot.mjs';
+import { PAGE_HEIGHT } from '../e2e/devices.mjs';
+
+export const LIFT_SCREENS = ['lift-today', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-taps', 'lift-taps-rest'];
+/** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
+const FAKE_KEY = 'sk-ant-made-up';
+export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
+
+/** A microphone that hears what __hear() is given, and a Claude that has nothing to add. */
+const STAND_INS = `(() => {
+  const recs = [];
+  window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor() { recs.push(this); } start() { this.onstart?.({}); } abort() {} };
+  window.__hear = (words, isFinal = true) => recs.at(-1)?.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: words, confidence: 0.9 }], { isFinal })] });
+  const real = window.fetch.bind(window);
+  window.fetch = (url, o) => (String(url).includes('api.anthropic.com') ? new Promise(() => {}) : real(url, o));
+})();`;
+
+/** Tap through the workout, on the held clock, until \`until\` (a page expression) is true. */
+const TO = (until) => `(async () => {
+  const $ = (id) => document.getElementById(id);
+  const seen = (id) => $(id) && !$(id).hidden && $(id).getClientRects().length > 0;
+  for (let n = 0; n < 120; n++) {
+    if (${until}) return true;
+    if (seen('ask') && !seen('rest')) $('rir-row').children[2]?.click();
+    else if (seen('rest-ctl')) $('skip').click();
+    else if (seen('done')) $('done').click();
+    await __px.advance(800);
+  }
+  throw new Error('never reached: ' + ${JSON.stringify(until)});
+})()`;
+const LABEL = "$('label').textContent";
+
+async function open(t, base) {
+  await t.size({ ...VIEWPORT, height: PAGE_HEIGHT });
+  await t.inject(STAND_INS);
+  if ((await t.go(`${base}strength.html`)) === 'missing') return false;
+  for (let i = 0; i < 50 && !(await t.evaluate("document.documentElement.dataset.ready === 'strength'").catch(() => false)); i++) await new Promise((r) => setTimeout(r, 200));
+  await t.evaluate('window.__px.hold()');
+  return true;
+}
+
+/** The workout talked through with the buddy. */
+export async function liftJob(t, base) {
+  const out = {};
+  if (!(await open(t, base))) return out;
+  const wait = (ms) => t.evaluate(`window.__px.advance(${ms})`);
+  const hear = (words, ms, final = true) => t.evaluate(`(__hear(${JSON.stringify(words)}, ${final}), window.__px.advance(${ms}))`);
+  out['lift-today'] = await t.shot('main');
+  await t.evaluate("document.getElementById('start').click()");
+  await wait(20000);
+  out['lift-ready'] = await t.shot();
+  await hear('ready', 2500);
+  await t.evaluate(TO(`/Set 2 of 3 · superset B/.test(${LABEL})`));
+  await wait(12000);
+  out['lift-set'] = await t.shot();
+  await t.evaluate("document.getElementById('done').click()");
+  await wait(21000);
+  out['lift-rest'] = await t.shot();
+  await hear('feedback the picture on the row', 700, false);
+  await hear('feedback the picture on the row has the bench a bit too low for me', 500, false);
+  out['lift-feedback'] = await t.shot();
+  await hear('feedback the picture on the row has the bench a bit too low for me', 6000);
+  await t.evaluate("document.getElementById('rir-row').children[2].click()");
+  await wait(1500);
+  out['lift-next'] = await t.shot();
+  await t.evaluate(TO("/EZ-bar/.test($('exercise').textContent)"));
+  await wait(12000);
+  out['lift-bar'] = await t.shot();
+  await t.evaluate(TO(`/Last set done/.test(${LABEL})`));
+  await wait(9000);
+  out['lift-last'] = await t.shot();
+  await t.evaluate("document.getElementById('rir-row').children[2].click()");
+  await wait(9000);
+  out['lift-done'] = await t.shot();
+  return out;
+}
+
+/** The same screens by taps alone, the buddy off. */
+export async function liftTapsJob(t, base) {
+  const out = {};
+  if (!(await open(t, base))) return out;
+  await t.evaluate("(document.getElementById('start').click(), window.__px.advance(2500))");
+  await t.evaluate(TO(`/Set 1 of 3 · superset A/.test(${LABEL})`)); // the first working set: its weight is a guess, and it says so
+  await t.evaluate('window.__px.advance(3000)');
+  out['lift-taps'] = await t.shot();
+  await t.evaluate(TO(`/Set 1 of 3 · superset B/.test(${LABEL})`));
+  await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
+  out['lift-taps-rest'] = await t.shot();
+  return out;
+}

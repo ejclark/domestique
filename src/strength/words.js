@@ -63,8 +63,32 @@ export function setLine(step) {
   return `${set}, ${repsWord(step)}${spokenWeight(step)}${step.tempo ? ', 3 seconds down' : ''}`;
 }
 
+/**
+ * The target in pieces, so the screen can draw its two numbers big and the rest small (live-ui.js).
+ * n: the number, u: its unit, sub: what it is counted for; word: a load with no number (a band, bodyweight).
+ * Read in a row the pieces are targetText, word for word.
+ * @returns {{reps: {n: string, u: string, sub: string}, load: {n?: string, u?: string, sub?: string, word?: string}, tempo: string}}
+ */
+export function targetParts(step) {
+  const load = /^([\d.]+)( lb)( .*)?$/.exec(weightText(step));
+  return {
+    reps: { n: String(step.reps), u: ' reps', sub: step.side ? ' each side' : '' },
+    load: load ? { n: load[1], u: load[2], sub: load[3] ?? '' } : { word: weightText(step) },
+    tempo: step.tempo ? ' · lower over 3 s' : '',
+  };
+}
+
 /** The target as the screen shows it: "10 reps × 35 lb dumbbell" (· 3 s down). */
-export const targetText = (step) => `${repsWord(step)} × ${weightText(step)}${step.tempo ? ' · lower over 3 s' : ''}`;
+export function targetText(step) {
+  const { reps, load, tempo } = targetParts(step);
+  return `${reps.n}${reps.u}${reps.sub} × ${load.word ?? `${load.n}${load.u}${load.sub}`}${tempo}`;
+}
+
+/** Which plates make that weight, when the number alone doesn't say: "20 lb bar + 5 each side", "5 lb on each peg"; else ''. */
+export function loadHow(step, kit = DEFAULT_KIT) {
+  if (step.load === 'ez') return barPlates(step.weight, kit);
+  return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
+}
 
 /** The next set as the screen shows it: "Goblet squat, set 2 of 3: 10 reps × 35 lb dumbbell". */
 export function nextSetText(step) {

@@ -210,6 +210,9 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2
+  $('undo').click(); // it sits where Done was, so the second tap of a double tap doesn't count
+  assert.equal(text('exercise'), '', 'still resting');
+  advance(750);
   $('undo').click();
   assert.equal(text('label'), 'Warm-up 2 of 2', 'a Done by mistake is one tap to take back');
   advance(750);

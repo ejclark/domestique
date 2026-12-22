@@ -16,7 +16,7 @@ import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
 import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, startText, targetText } from './words.js';
+import { speechFor, finishLine, targetParts } from './words.js';
 import { summarize } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
@@ -28,6 +28,7 @@ import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
+import { drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -63,7 +64,7 @@ function seg(host, items, onPick) {
 
 function drawPick() {
   vm = view();
-  $('today-title').textContent = vm.today.header;
+  dotted($('today-title'), vm.today.header);
   $('today-meta').textContent = vm.today.meta;
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
@@ -98,6 +99,7 @@ function drawPick() {
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
   labeled($('load'), vm.load);
+  $('guide').open = !store.sessions.length;
   $('short').checked = vm.short;
   $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;
@@ -204,7 +206,7 @@ function wirePick() {
 
 /* ---------- live ---------- */
 
-/** A tap this soon after the screen changed was meant for the last screen (a sweaty double tap). */
+/** A tap this soon after the screen changed was meant for the last screen (a sweaty double tap): the rest's buttons sit where Done was. */
 const SETTLE_MS = 600;
 let shown = { key: '', at: 0 };
 const settled = () => Date.now() - shown.at >= SETTLE_MS;
@@ -269,17 +271,20 @@ function draw() {
     $('progress').textContent = `${v.setsTotal} sets`;
     $('label').textContent = 'First lift: set up, then say “ready”';
     $('exercise').textContent = v.step.name;
-    $('target').textContent = targetText(v.step);
+    drawTarget($('target'), $('plates'), v.step, store.kit);
+    drawTrack($('track'), run.session);
     for (const id of ['rir', 'note', 'answered']) $(id).textContent = '';
-    for (const id of ['rest', 'ask', 'rest-ctl']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
-    showDemo(v.step.ex, startText(v.step, store.kit));
+    showDemo(v.step.ex);
     return;
   }
   if (v.phase === 'ready') {
-    for (const id of ['label', 'target', 'rir', 'note', 'answered']) $(id).textContent = '';
+    for (const id of ['label', 'rir', 'note', 'answered']) $(id).textContent = '';
+    drawTarget($('target'), $('plates'), null);
+    drawTrack($('track'), run.session);
     $('exercise').textContent = run.demo ? 'Starting the made-up workout…' : 'Get ready…';
-    for (const id of ['rest', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
     $('progress').textContent = '';
     return;
   }
@@ -293,27 +298,36 @@ function draw() {
   $('label').textContent = vm.label ?? '';
   const isSet = vm.screen === 'set';
   $('exercise').textContent = isSet ? vm.exercise : '';
-  $('target').textContent = isSet ? vm.target : '';
+  drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit);
+  drawTrack($('track'), run.session);
+  drawTank($('tank'), isSet ? v.step : null);
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.note : '';
   $('done').hidden = !isSet;
-  showDemo(isSet ? v.step.ex : null, isSet ? startText(v.step, store.kit) : null);
+  showDemo(isSet ? v.step.ex : null); // the weight is the big number under it
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = vm.screen !== 'rest';
-  if (vm.screen === 'rest') {
+  if (vm.screen !== 'rest') $('next-pics').hidden = true;
+  else {
     $('clock').textContent = vm.clock;
     $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
-    $('next').textContent = vm.next;
+    drawRest($('rest-line'), v);
+    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask });
     const b = run.buddy ? buddy.view() : null;
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     $('skip').textContent = b?.gate ? "I'm ready" : 'Skip rest';
+    $('skip').classList.toggle('st-go', Boolean(b?.gate));
   }
   $('ask').hidden = !vm.ask;
   if (vm.ask) {
     $('question').textContent = vm.ask.question;
     $('hint').textContent = vm.ask.hint;
     $('logged').textContent = vm.ask.logged;
+    const { load } = targetParts(v.asking);
+    $('log-reps').textContent = String(v.asking.reps);
+    $('log-weight').textContent = load.word ?? load.n;
+    $('log-unit').textContent = load.word ? '' : 'lb';
     if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(globalThis.localStorage, CATALOG));
     if (!$('rir-row').childElementCount) {
       $('rir-row').replaceChildren(...vm.ask.options.map((o, n) => {
@@ -345,8 +359,8 @@ function wireLive() {
     play(run.session.done(Date.now()));
     draw();
   });
-  $('more').addEventListener('click', () => { if (run && !run.demo) { play(run.session.addRest(30, Date.now())); draw(); } });
-  $('undo').addEventListener('click', () => { if (run && !run.demo) { play(run.session.undo()); draw(); } });
+  $('more').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.addRest(30, Date.now())); draw(); } });
+  $('undo').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.undo()); draw(); } });
   $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest()); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
@@ -392,7 +406,7 @@ function end() {
   $('finish').textContent = 'Finish';
   const vm = summaryView(sum, { demo });
   $('sum-title').textContent = vm.title;
-  $('sum-facts').textContent = vm.facts.join(' · ');
+  factCells($('sum-facts'), vm.facts);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
   $('sum-saved').textContent = vm.saved;
