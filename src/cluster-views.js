@@ -7,7 +7,8 @@
  * Riders: everyone on the group ride, one row each (riders-draw.js).
  *
  * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next. Dial and Overview, with
- * room for it, show the same facts bigger: the clock on top, the next step and its target on a card at the foot.
+ * room for it, have their own: Dial a clock on top and a card for the next step at the foot, Overview the road (road.js),
+ * where this step and the next stand on the scale of the coached number.
  *
  * Fed by the app's live readings once a second of ride time; a pause holds the averages, zones and bests (clusters.js
  * add), and a new ride starts a new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
@@ -15,7 +16,9 @@
  * view switcher and the controls below, so nothing scrolls.
  */
 import { Ride, powerCluster, hrCluster, coreStrip } from './clusters.js';
-import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg, OVERVIEW_FULL } from './cluster-draw.js';
+import { powerClusterSvg, hrClusterSvg, overviewSvg, stepSvg } from './cluster-draw.js';
+import { overviewRoadSvg, ROAD_MIN } from './overview-road.js';
+import { roadModel } from './road.js';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
 import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
@@ -102,13 +105,13 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   const hc = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
   // brought down from near the limit, the coach names an effort, not a band: say the same words, on the coached number
   if (ease) (mode === 'hr' ? hc : pw).ask = { state: 'over', words: ease, far: true };
-  const cells = coreStrip(r);
+  const cells = coreStrip(r).map((c) => (held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
   const facts = stepFacts(plan, mode, mode === 'hr' ? anchors.hr : anchors.power);
-  // Dial and Overview have a big clock and a card for the next step when the screen has room; short on room, the step row
-  const fullAt = { dial: DIAL_FULL, overview: OVERVIEW_FULL }[view];
+  // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
+  const fullAt = { dial: DIAL_FULL, overview: ROAD_MIN }[view];
   const roomy = Boolean(fullAt) && unitsHigh(el.clientWidth, el.clientHeight) >= fullAt;
   put(s, facts && !roomy ? stepSvg(facts) : '');
   const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
@@ -127,7 +130,9 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   } else if (view === 'overview') {
     put(b, '');
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
-    put(a, overviewSvg({ power: pw, hr: hc, cells, h, facts: roomy ? facts : null }));
+    const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
+    const road = roomy ? roadModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, value: lead.value, band }) : null;
+    put(a, road ? overviewRoadSvg({ road, lead, other, cells, h, held }) : overviewSvg({ power: pw, hr: hc, cells, h }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));

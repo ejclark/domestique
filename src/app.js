@@ -20,6 +20,8 @@ import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
+import { setupEffortPop } from './effort-pop.js';
+import { setupGear, gearStates } from './gear.js';
 import { AutoResume, giveBack } from './auto-resume.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
@@ -198,6 +200,7 @@ const surfaces = new Surfaces()
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
   .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused }))
+  .add('hardware', () => showGear())
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
@@ -490,6 +493,17 @@ function showStop(demo, asking = false) {
   barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
+/** The hardware icons on top of the ride screen (gear.js), repainted once a second. */
+let paintGear = () => {};
+let turned = false; // has a cadence been read this ride?
+function showGear() {
+  if (live.rpm > 0) turned = true;
+  const status = Object.fromEntries(['hr', 'power', 'speed'].map((k) => [k, $(`connect-${k}`).dataset.status]));
+  paintGear(gearStates({ status, lost: sensors.watch.lostKinds(), live, turned, mic: talk?.gear?.() ?? 'off' }));
+}
+/** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
+let effortPop = null;
+
 /** The page while a ride runs: the Stop button and its words. */
 function rideOn(demo) {
   riding = true;
@@ -506,6 +520,9 @@ function ticking(demo) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
   talk?.start({ demo });
+  turned = false;
+  showGear();
+  effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   log.save();
@@ -806,6 +823,8 @@ async function main() {
     storage: localStorage,
   });
   setupClusterTaps(setupViews(localStorage));
+  paintGear = setupGear($('gears'));
+  effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), controls: document.querySelector('.controls'), isRiding: () => riding });
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();

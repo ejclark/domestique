@@ -7,9 +7,10 @@
  *   node tools/ux-eval/view-shots.mjs --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
  *   --view shoots every moment on that one view instead (a reference, such as focus for Bars)
  *
- * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?}]}; key:
+ * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?}]}; key:
  * false shows the strip of a rider with no Claude key (the default is the owner's: a key, mic off; the key is fake); view is a
- * view id (views.js), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
+ * view id (views.js), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
+ * then just rides off; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
  * px (what Chrome leaves on the owner's Pixel 6 with its address bar showing, ADR 0037) at DPR 2.
  *
  * Writes <out>/<id>.png and <out>/truth.json: what the sensors and the plan said at that second (watts as the 3 s
@@ -22,7 +23,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
 import { serveCheckout } from '../deploy-shots/shots.mjs';
-import { harnessSource } from '../pixel-eval/harness.mjs';
+import { AWAKE, harnessSource } from '../pixel-eval/harness.mjs';
 import { EPOCH, TZ, rideSpec, seedStorage } from '../pixel-eval/shoot.mjs';
 import { PROBE } from '../layout/check.mjs';
 import { PROFILES } from './screens.mjs';
@@ -34,6 +35,16 @@ export const SEEN = { width: 412, height: 813, deviceScaleFactor: 2, mobile: tru
 
 /** Pages ridden at once. */
 const PAGES = 6;
+
+/** Legs still, or going again, whatever the rider in the harness does: the packets are replaced, and the heart settles as it would at a light. */
+const LEGS = `(still) => { const c = window.__px.chars['px-power']; c.real ??= c.emit; const zero = window.__px.encode.powerPacket(0, 50, 9999, 0); c.emit = still ? () => c.real.call(c, zero) : c.real;
+  const h = window.__px.chars['px-hr']; h.real ??= h.emit; h.bpm ??= 158; h.emit = () => h.real.call(h, window.__px.encode.hrPacket(h.bpm = still ? Math.max(118, h.bpm - 1) : h.bpm + 2)); }`;
+/** What the rider does once the moment is reached (a moment's `then`). */
+const THEN = {
+  effort: `document.querySelector('#cluster-view [data-effort], #cluster-view, #glance').dispatchEvent(new MouseEvent('click', { bubbles: true })); window.__px.advance(1500, 100)`,
+  pause: `(${LEGS})(true); document.getElementById('pause').click(); window.__px.advance(45000, 500)`,
+  back: `(async () => { const legs = ${LEGS}; legs(true); document.getElementById('pause').click(); await window.__px.advance(45000, 500); legs(false); await window.__px.advance(14000, 100); })()`,
+};
 
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -96,6 +107,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       await p.send('Emulation.setTimezoneOverride', { timezoneId: TZ });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
       await p.go(site.url);
       await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
       // pick the view a few seconds before the moment, so the picture is the settled screen, not the switch
@@ -104,6 +116,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       await p.evaluate(`document.querySelector('[data-view-pill="${m.view}"]').click(); (() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important;animation:none!important}'; document.head.append(s); })()`);
       await p.evaluate(`Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready).then(() => true)`);
       await p.evaluate('window.__px.advance(5000, 100)');
+      if (m.then) await p.evaluate(THEN[m.then]);
       await new Promise((r) => setTimeout(r, 250));
       const readings = await p.evaluate('window.__px.readings.map((r) => ({ hr: r.hr, watts: r.watts, rpm: r.rpm }))');
       const now = await p.evaluate('window.__px.now');

@@ -1,0 +1,30 @@
+/* The road (src/road.js): cyan is the plan, white is you, grey is the scale. Amber only when you are well off. */
+.rw-z { fill: var(--cl-quiet); }
+.rw-z[data-on="true"] { fill: var(--text); opacity: 0.9; }
+.rw-zl { font-size: 13px; font-weight: 700; fill: var(--muted); }
+.rw-zl[data-on="true"] { fill: var(--bg); }
+.rw-fill { fill: var(--mark-cyan); opacity: 0.32; transition: width 0.95s linear; }
+.rw-now { fill: color-mix(in srgb, var(--mark-cyan) 12%, transparent); stroke: var(--mark-cyan); stroke-width: 3; }
+.rw-next { fill: color-mix(in srgb, var(--mark-cyan) 5%, transparent); stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.85; }
+.rw[data-soon="true"] .rw-next { fill: color-mix(in srgb, var(--mark-cyan) 16%, transparent); stroke-width: 3; stroke-dasharray: none; opacity: 1; }
+.rw-edge { font-size: 16px; font-weight: 700; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }
+.rw-nl { font-size: 24px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; }
+.rw-w { font-size: 14px; font-weight: 700; fill: var(--muted); }
+.rw-nt { font-size: 16px; font-weight: 700; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }
+.rw-flag { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.rw-gap { stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 6; }
+.rw-gap[data-state="on"] { opacity: 0; }
+.rw-gap[data-far="true"] { stroke: var(--warn); }
+.rw-you { fill: var(--text); stroke: var(--bg); stroke-width: 3; }
+.rw-you[data-far="true"] { fill: var(--warn); }
+.rw-tick[data-s="done"] { fill: var(--muted); }
+.rw-tick[data-s="now"] { fill: var(--text); }
+.rw-tick[data-s="left"] { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.rw-edge { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.rw-word { font-size: 16px; font-weight: 700; fill: var(--muted); }
+.rw-word[data-held="true"] { fill: var(--accent); }
+.rw-pm { fill: none; stroke: var(--mark-cyan); stroke-width: 1.5; }
+.rw-pmt { font-size: 15px; font-weight: 800; fill: var(--mark-cyan); }
+@media (prefers-reduced-motion: no-preference) {
+  .rw-you { transition: cx 0.95s linear, cy 0.6s ease-out; }
+}

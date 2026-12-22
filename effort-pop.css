@@ -1,0 +1,22 @@
+/* The step's target with its −2 and +2 (src/effort-pop.js): shut while riding, open for a few seconds right above the
+   Pause button after a tap on your number. It lies over the drawing, so opening it moves nothing. */
+body[data-riding="true"] .ride > .effort-bar { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: var(--over, 100px); max-width: 720px; margin: 0 auto;
+  background: var(--panel-solid); border: 2px solid var(--mark-cyan); box-shadow: 0 10px 30px color-mix(in srgb, var(--shade) 60%, transparent); }
+body[data-riding="true"]:not([data-effort="open"]) .ride > .effort-bar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-effort="open"] .ride > .effort-bar { animation: effort-up 0.18s ease-out; }
+}
+@keyframes effort-up { from { opacity: 0; transform: translateY(12px); } }
+.effort-again { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* The sign that the target can be changed, always in sight (a hidden control is found far less often than one that shows):
+   a small ± with a full-size tap area round it, top right of the drawing, stepping aside where a view has something there. */
+.effort-tap { position: absolute; z-index: 1; top: 0; right: 0; width: 48px; height: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.effort-tap::before { content: '\00b1'; width: 34px; height: 24px; border: 1.5px solid var(--mark-cyan); border-radius: 8px; font: 800 17px/21px var(--font-text); text-align: center; color: var(--mark-cyan); background: var(--bg); }
+.effort-tap[aria-expanded="true"]::before { background: var(--mark-cyan); color: var(--bg); }
+body:not([data-riding="true"]) .effort-tap { display: none; }
+body[data-riding="true"] .ride { position: relative; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"], [data-view="lab"]) .effort-tap { top: 58px; }
+body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it changes */
+body[data-lens="data"] .effort-tap { top: -6px; }
+/* Overview's road draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
+body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }

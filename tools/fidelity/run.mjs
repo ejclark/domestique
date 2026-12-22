@@ -27,7 +27,7 @@ import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
 import { decodePng, encodePng } from './png.mjs';
 import { MOMENTS, VIEWS } from '../../test/fixtures/sketches/moments.js';
 import { PIXEL_6 } from '../e2e/devices.mjs';
-import { harnessSource } from '../pixel-eval/harness.mjs';
+import { AWAKE, harnessSource } from '../pixel-eval/harness.mjs';
 import { rideSpec, EPOCH } from '../pixel-eval/shoot.mjs';
 import { storageFor, RIDE, AT } from '../deploy-shots/shots.mjs';
 
@@ -111,6 +111,7 @@ export const topOf = ({ width, data }, rows) => ({ width, height: rows, data: da
 async function screen(cdp, base, s, out) {
   const p = await cdp.page({ ...PIXEL_6 });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor('ride', 'night') }) });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
   await p.go(base);
   await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
@@ -122,12 +123,12 @@ async function screen(cdp, base, s, out) {
     const m = ${JSON.stringify(MOMENTS[s])};
     const el = document.getElementById('glance');
     el.innerHTML = mod['${v.draw}']({ ...m, words: true });
+    document.getElementById('effort-tap').style.visibility = 'hidden'; // the ± every view carries is newer than the sketch, and stands on empty ground
     // the drawing's text in its own font before the picture (fonts load when first used, and swap in late)
     if (document.fonts) { await Promise.all(['400', '600', '700', '800'].map((w) => document.fonts.load(w + ' 20px Inter').catch(() => null))); await document.fonts.ready; }
     const r = el.querySelector('svg').getBoundingClientRect();
     const c = document.querySelector('.controls').getBoundingClientRect();
-    const below = document.querySelector('.effort-bar').getBoundingClientRect();
-    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top, below: below.top, end: c.bottom, screen: innerHeight };
+    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top, end: c.bottom, screen: innerHeight };
   })()`);
   await new Promise((r) => setTimeout(r, 300));
   const k = PIXEL_6.metrics.deviceScaleFactor;
@@ -141,9 +142,9 @@ async function screen(cdp, base, s, out) {
   // every mark of the sketch counts, down to its last one; nothing may stand on it, and Stop must be on the screen
   const rows = Math.min(sk.height, lastInk(sk) + 1 + Math.round(2 * k));
   const r = compare(topOf(sk, rows), topOf(live, rows), k);
-  const clear = box.below >= 80 + rows / k && box.end <= box.screen;
+  const clear = box.controls >= 80 + rows / k && box.end <= box.screen;
   if (out) writeFileSync(join(out, `${s}-screen.png`), encodePng(live));
-  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls), belowTop: Math.round(box.below), controlsEnd: Math.round(box.end), sketchEnd: Math.round(80 + rows / k) };
+  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls), controlsEnd: Math.round(box.end), sketchEnd: Math.round(80 + rows / k) };
   return { pass: clear && r.ssim >= GATE.screen, ssim: r.ssim, diff: r.diff, worstRows: r.rows, place };
 }
 

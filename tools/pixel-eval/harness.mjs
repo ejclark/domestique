@@ -356,3 +356,6 @@ export function install(win, opts) {
  * @param {object} opts install's options
  */
 export const harnessSource = (opts) => `(${install.toString()})(window, ${JSON.stringify(opts)});`;
+
+/** A phone keeps its screen on when asked; headless Chrome refuses, and the app then says so in red. */
+export const AWAKE = `Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => Object.assign(new EventTarget(), { released: false, release: async () => {} }) } })`;

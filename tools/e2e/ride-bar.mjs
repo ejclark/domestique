@@ -2,7 +2,7 @@
  * The ride bar, pressed on every ride view with a finger (DevTools touch events, so the page's own hit testing,
  * capture and clicks run): riding, it is one Pause and no Finish; a tap splits it into Resume and Finish; a brush on
  * Finish, a slide off it and a second finger do nothing; a hold ends the ride, and the finish screen's Resume rides
- * on. Then the same by key. What only Android itself
+ * on. Then the same by key. On each view the ± opens the step's target with -2 and +2 above it. What only Android itself
  * does with a long press is tools/touch's job.
  */
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +39,25 @@ export const rideBarScenario = {
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
     /** What lies over an edge of these buttons, or ''. */
     const over = (ids) => p.evaluate(`${JSON.stringify(ids)}.flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
+    /** The \u00b1 in sight opens the step's target and its two buttons right above Pause; they work, and tuck away. */
+    const effort = async () => {
+      const mark = await p.evaluate(`(() => { const r = (document.querySelector('#cluster-view .rw-pm') ?? document.getElementById('effort-tap')).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      const tap = async ({ x, y }) => { if (mobile) { await touch('touchStart', [{ x, y }]); await touch('touchEnd', []); } else await p.evaluate(`document.elementFromPoint(${x}, ${y}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`); await wait(260); };
+      const open = () => p.evaluate(`document.body.dataset.effort`);
+      if ((await open()) === 'open') await tap(mark); // it shows itself as a ride starts
+      need((await open()) === 'shut', `${await view()}: a tap on \u00b1 does not put the target away`);
+      await tap(mark);
+      need((await open()) === 'open', `${await view()}: a tap on \u00b1 opens nothing`);
+      const [bar, up, pause] = [await at('effort-bar'), await at('effort-up'), await at('pause')];
+      need(bar.bottom <= pause.top && bar.bottom > pause.top - 24 && up.h >= 60 && !(await over(['effort-down', 'effort-up'])), `${await view()}: the target is not clear above Pause: ${JSON.stringify([bar, pause])} ${await over(['effort-down', 'effort-up'])}`);
+      const said = () => p.evaluate(`document.getElementById('effort-band').textContent`);
+      const was = await said();
+      await tap(up);
+      need((await said()) !== was, `${await view()}: + left the target at ${was}`);
+      await tap(await at('effort-down'));
+      await tap(mark);
+      need((await open()) === 'shut', `${await view()}: the target stays up`);
+    };
     const looked = [];
     for (;;) {
       if (looked.length) {
@@ -60,6 +79,7 @@ export const rideBarScenario = {
       looked.push(await view());
       if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
       await is('riding', 'a tap on Resume');
+      await effort();
     }
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');

@@ -35,7 +35,6 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
         if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
         if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
         btn.dataset.status = status;
-        $(`dot-${kind}`).dataset.status = status;
         onStatus(kind, status, detail);
         note(`${kind}-${status}`, detail);
       },

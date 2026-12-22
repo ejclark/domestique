@@ -33,16 +33,11 @@ body {
   backdrop-filter: blur(10px);
 }
 
-/* Ride bar: clock, view pills, sensor lights. One slim row; no title bar while riding. */
+/* Ride bar: clock, view pills, the hardware icons (gear.css). One slim row; no title bar while riding. */
 body[data-riding="true"] .ridebar.ride-only { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .ride-clock { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--bad); box-shadow: 0 0 0 0 var(--glow-bad); animation: beat 1.4s infinite; }
 .badge { background: var(--warn); color: var(--on-accent); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 6px; padding: 2px 5px; }
-/* Sensor lights: small dots that only draw the eye when something's wrong */
-.dots { display: flex; gap: 5px; flex: 0 0 auto; }
-.dot { width: 9px; height: 9px; border-radius: 50%; font-size: 0; background: transparent; border: 1.5px solid var(--muted); transition: all 0.3s; }
-.dot[data-status="connected"] { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 8px var(--glow-ok); }
-.dot[data-status="dropped"], .dot[data-status="retrying"], .dot[data-status="connecting"] { background: var(--warn); border-color: var(--warn); animation: blink 1s infinite; }
 .clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* View pills with a sliding highlight */

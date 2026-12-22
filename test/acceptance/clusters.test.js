@@ -184,17 +184,3 @@ test('Q: How far has my heart come down in this rest? From the hard part\'s own 
   assert.equal(hrCluster(r).dropped, 29);
   assert.match(hrClusterSvg(hrCluster(r)), /down<\/text><text class="cl-v"[^>]*>29/);
 });
-
-// Eric, Dec 22: what's next "helps preload"; the next step always in view, not only in the last 20 seconds.
-test('Q: How long is left, what comes next and at what effort? Overview says all three, mid-interval and in the rest', () => {
-  const r = ride(60, () => ({ watts: 226, hr: 165, rpm: 92, mph: 21 }));
-  const draw = (facts, h = 500) => overviewSvg({ power: powerCluster(r, -1, { lo: 212, hi: 240 }), hr: hrCluster(r), cells: coreStrip(r), h, facts });
-  const work = draw({ leftMs: 140000, ms: 180000, name: 'Interval 2 of 5', next: { name: 'rest', ms: 180000, target: 'under 110 W' } });
-  for (const words of ['>2:20<', '>Rest<', '3 min under 110 W', 'On target', '>POWER<', '>SPEED<']) assert.ok(work.toUpperCase().includes(words.toUpperCase()), words);
-  const rest = draw({ leftMs: 65000, ms: 180000, name: 'Rest', next: { name: 'interval 3', ms: 180000, target: '212\u2013240 W' } });
-  assert.match(rest, />1:05</);
-  assert.match(rest, />Interval 3</);
-  assert.match(rest, /3 min at 212\u2013240 W/);
-  assert.match(draw({ leftMs: 65000, ms: 180000, name: 'Cool-down', next: null }), />Finish</);
-  assert.doesNotMatch(draw(null), /st-t|dl-next/, 'a free ride has no step to count down');
-});

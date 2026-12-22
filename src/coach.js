@@ -272,8 +272,7 @@ export class Coach {
     this.outSince = null;
     this.corrected = false;
     this.lastCueAt = now;
-    // pedals with power bring the ride back by themselves; a strap can't tell riding from a warm heart
-    return Number.isFinite(this.watts) ? 'Paused. Tap Resume or just ride when you\u2019re back.' : 'Paused. Tap Resume when you\u2019re back.';
+    return 'Paused. Tap Resume when you\u2019re back.';
   }
 
   /**

@@ -3,7 +3,7 @@
    stands in it, one tap turns it into the answers, and it folds back by itself (Eric, Dec 21). */
 :root { --strip: 64px; --strip-gap: 8px; }
 .talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; overflow: hidden; }
-body:not([data-riding='true']) .talk-bar { display: none; }
+body:not([data-riding='true']) .talk-bar, .talk-bar[data-key='false'] { display: none; } /* no key, no coach to talk to: the room goes back to the numbers */
 .talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;
   background: var(--panel-solid); color: var(--text); border: 1px solid var(--muted); }
 .talk-bar .talk-go { font-size: 18px; font-weight: 800; border: 2px solid var(--mark-cyan); }
@@ -50,9 +50,6 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-go[data-mic='on']::before, .voice-row:is([data-tone='ok'], [data-tone='warn']) .mic-icon { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
-.talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: 1fr; }
-.talk-bar[data-key='false'][data-strip='quiet'] > button:not(.talk-go) { display: none; }
-.talk-bar[data-key='false'] .talk-go { font-size: 17px; border-width: 1px; }
 /* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the
    drawing shrinks to what is left, and if a screen is too short even then it scrolls, so nothing slides under the strip */
 body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -67,7 +64,6 @@ body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg {
     & .ride { overflow-y: visible; } /* it fits to the pixel, and a scroller is drawn on a layer of its own, half a pixel off */
     & #glance { margin-bottom: 0; }
     & #glance > .sk { margin-bottom: calc(-30vw / 4.12); }
-    & .effort-bar { margin-top: 2px; padding-block: 4px; }
     & .controls { margin-top: 5px; }
   }
 }

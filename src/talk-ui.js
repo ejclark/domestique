@@ -1,7 +1,8 @@
 /**
  * The Talk button and its Settings (ADR 0036). Tap Talk, speak, hear the answer. Everything here stays hidden
- * until the rider saves their own Claude API key, except where the mic stands: that always shows, on the ride and in
- * Preflight, with what is missing. The key box works like the
+ * until the rider saves their own Claude API key. Where the mic stands always shows: in Preflight in words, with what
+ * is missing, and on the ride as one small icon among the hardware (gear.js; Eric, Dec 22: "not information that I'd
+ * want to surface the entire ride"). The key box works like the
  * intervals.icu one: typed here, kept only on this phone, never shown again. When the phone can't hear (a call
  * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap.
  *
@@ -274,7 +275,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   const sw = $('talk-mic');
   const label = () => {
     const key = Boolean(loadClaude(storage));
-    bar.dataset.key = String(key); // with none, only the button that says so shows (talk.css)
+    bar.dataset.key = String(key); // with none, the strip and its room are gone (talk.css); the mic's own icon on top says it is off (gear.js)
     btn.textContent = ear ? 'Listening…' : micLine(mic.on, state, key);
     btn.setAttribute('aria-pressed', String(Boolean(ear)));
     btn.dataset.mic = ear || (mic.on && state === 'listening') ? 'on' : 'off';
@@ -377,6 +378,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
     talked: () => talked,
     copyReport: () => drawSummary.copy(),
+    /** The mic as a piece of gear (gear.js): on, off (or no key), or on but not hearing. */
+    gear: () => (!loadClaude(storage) || !(mic.on || ear) ? 'off' : ear || state === 'listening' || state === 'opening' ? 'on' : 'lost'),
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */

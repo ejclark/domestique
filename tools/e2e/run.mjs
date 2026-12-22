@@ -270,7 +270,7 @@ const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() =
   if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
   if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
   if (box(main).bottom > strip.top || (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto')) return 'the view runs under the strip';
-  const stands = (e) => e.checkVisibility() && box(e).height && getComputedStyle(e).position !== 'absolute';
+  const stands = (e) => e.checkVisibility() && box(e).height && !['absolute', 'fixed'].includes(getComputedStyle(e).position); // the effort's pop lies over the view on purpose
   const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
   const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
   if (into.length) return into.join();
@@ -413,7 +413,7 @@ export const SCENARIOS = [
       const ride = `document.getElementById('demo').click()`;
       await p.evaluate(ride);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
-      check(await p.evaluate(visible('talk-go')) && /needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'with no key, the ride does not say the mic needs one');
+      check(!(await p.evaluate(visible('talk-bar'))) && (await p.evaluate(`document.querySelector('[data-gear="mic"]').dataset.state`)) === 'off', 'with no key, the coach\'s strip takes room, or the mic icon does not say off');
       await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');

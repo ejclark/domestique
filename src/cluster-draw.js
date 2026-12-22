@@ -257,51 +257,47 @@ export function zoneStrip(x, y, w, n, m, sh = 8) {
   return parts.join('');
 }
 
-/** Overview with the big clock and the next step's card; on less room they go back to the step row the other views use. */
-const GAP = 8;
-const GRID_MIN = 262;
-export const OVERVIEW_FULL = CLOCK_H + GRID_MIN + CARD_H + 2 * GAP;
+/**
+ * One number in its own box: its label (and unit) right above it, as big as the box allows, and under power and heart
+ * rate a zone strip with the act in words. The unit sits by the label, so the number can take the whole width.
+ * @param {object} c a coreStrip cell @param {{x: number, y: number, w: number, h: number}} box
+ * @param {object|null} [m] its cluster, for the strip @param {number} [n] how many zones
+ */
+export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
+  const PAD = 20;
+  const chars = c.key === 'mph' ? 4 : 3;
+  const size = Math.min(104, Math.floor((w - 2 * PAD) / (chars * 0.6)), Math.floor((h - (m ? 116 : c.missing ? 70 : 42)) / 0.74));
+  const blockH = 16 + 10 + size * 0.73 + (m ? 64 : c.missing ? 28 : 0);
+  const top = y + (h - blockH) / 2;
+  const base = top + 26 + size * 0.73;
+  const p = [`<text class="cl-k ov-k" x="${x + PAD}" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`];
+  if (c.missing) p.push(`<text class="cl-miss ov-miss" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
+  if (m) {
+    p.push(zoneStrip(x + PAD, base + 22, w - 2 * PAD, n, m, 14));
+    // the act on its own line, large; the zone rides beside it, small
+    const words = m.zone < 0 ? '' : m.ask ? cap(m.ask.words) : zoneName(m);
+    p.push(`<text class="ov-z cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${x + PAD}" y="${f1(base + 64)}">${words}${m.ask ? `<tspan class="ov-z2" dx="8">Z${m.zone + 1}</tspan>` : ''}</text>`);
+  }
+  return p.join('');
+}
 
 /**
- * Overview, a one-screen view (focus on): the four core numbers in a 2 x 2, each as big as its quarter's width
- * allows, with its label (and unit) right above it and a straight zone strip right under power and heart rate.
+ * Overview with no step to show (a free ride): the four core numbers in a 2 x 2, each as big as its quarter allows. On a
+ * workout the road takes its top half (overview-road.js).
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
- * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else. The unit sits by
- * the label, so the number can take the whole width of its quarter without running past it.
- * On a workout with room for it, the time left stands big on top and what comes next, with its target, on a card at
- * the foot, both as on Dial: knowing what is coming "helps preload" (Eric, Dec 22), so its target shows all step long.
- * @param {{power: object, hr: object, cells: object[], h: number, facts?: object|null}} o facts: stepFacts(), or null when
- *   the step row has them or the ride has no steps
+ * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
+ * @param {{power: object, hr: object, cells: object[], h: number}} o
  */
-export function overviewSvg({ power, hr, cells, h: full = 520, facts = null }) {
-  const p = facts ? [clockBlock(facts), nextCard(facts, full - CARD_H)] : [];
-  const top0 = facts ? CLOCK_H + GAP : 0; // the four numbers take what the clock and the card leave
-  const h = facts ? full - CARD_H - GAP - top0 : full;
-  if (facts) p.push(`<g transform="translate(0 ${top0})">`);
+export function overviewSvg({ power, hr, cells, h = 520 }) {
   const upper = Math.round(h * 0.58); // power and heart carry a strip and words, so they get the taller row
-  const PAD = 20;
-  const cell = (c, x, y, half, m, n) => {
-    const chars = c.key === 'mph' ? 4 : 3;
-    const size = Math.min(104, Math.floor((W / 2 - 2 * PAD) / (chars * 0.6)), Math.floor((half - (m ? 116 : 70)) / 0.74));
-    const blockH = 16 + 10 + size * 0.73 + (m ? 64 : c.missing ? 28 : 0);
-    const top = y + (half - blockH) / 2;
-    const base = top + 26 + size * 0.73;
-    p.push(`<text class="cl-k ov-k" x="${x + PAD}" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`);
-    p.push(`<text class="ov-v" data-missing="${Boolean(c.missing)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`);
-    if (c.missing) p.push(`<text class="cl-miss ov-miss" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
-    if (m) {
-      p.push(zoneStrip(x + PAD, base + 22, W / 2 - 2 * PAD, n, m, 14));
-      // the act on its own line, large; the zone rides beside it, small
-      const words = m.zone < 0 ? '' : m.ask ? cap(m.ask.words) : zoneName(m);
-      p.push(`<text class="ov-z cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${x + PAD}" y="${f1(base + 64)}">${words}${m.ask ? `<tspan class="ov-z2" dx="8">Z${m.zone + 1}</tspan>` : ''}</text>`);
-    }
-  };
   const pick = (k) => cells.find((c) => c.key === k);
-  cell(pick('power'), 0, 0, upper, power, POWER_ZONES.length);
-  cell(pick('hr'), W / 2, 0, upper, hr, HR_ZONES.length);
-  cell(pick('rpm'), 0, upper, h - upper);
-  cell(pick('mph'), W / 2, upper, h - upper);
-  p.push(`<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>${facts ? '</g>' : ''}`);
-  const step = facts ? `${clockText(facts.leftMs)} left, ${facts.name}; ` : '';
-  return `<svg class="cl ov" viewBox="0 0 ${W} ${full}" role="img" aria-label="${esc(step + cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
+  const p = [
+    numberCell(pick('power'), { x: 0, y: 0, w: W / 2, h: upper }, power, POWER_ZONES.length),
+    numberCell(pick('hr'), { x: W / 2, y: 0, w: W / 2, h: upper }, hr, HR_ZONES.length),
+    numberCell(pick('rpm'), { x: 0, y: upper, w: W / 2, h: h - upper }),
+    numberCell(pick('mph'), { x: W / 2, y: upper, w: W / 2, h: h - upper }),
+    `<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
+  ];
+  return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
 }

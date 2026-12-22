@@ -14,7 +14,6 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) {
 }
 /* Workout (Dec 19): the 90-second lanes, where you are against where you're going, lead it */
 body[data-riding="true"][data-view="all"] .ride > .trace { order: -1; }
-body[data-riding="true"][data-view="all"] .ride > .effort-bar { display: none !important; }
 /* Workout keeps the step card on top: what to do now and for how long (Dec 19) */
 body[data-riding="true"][data-view="all"] .ride > .plan { order: -2; }
 body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
