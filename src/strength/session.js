@@ -93,7 +93,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) row.reps = Math.max(0, reps);
+    if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
     if (weight != null) row.weight = Math.max(0, weight);
   }
 

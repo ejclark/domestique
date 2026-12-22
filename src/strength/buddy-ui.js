@@ -127,13 +127,13 @@ export function setupBuddy({ storage, voice, wanted }) {
     key: () => Boolean(loadClaude(storage)),
     active: () => Boolean(buddy),
     drawReport,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function}} o @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart }) {
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string}} o @returns {boolean} false: off, or nothing to listen with */
+    start({ session, name, kit, play, onStart, preflight = '' }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: () => loadClaude(storage), ask: askClaude, play, onStart, onStop: close, preflight });
       buddy.intro();
       openEar();
       clearInterval(timer);

@@ -57,11 +57,12 @@ export class Buddy {
    *   voice: {say: (t: string, urgent?: boolean) => void, cut: () => void, active: () => boolean},
    *   echo: import('./buddy-echo.js').Echo, log: import('./buddy-log.js').BuddyLog,
    *   getKey: () => string|null, ask: (key: string, body: object) => Promise<object>,
-   *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, now?: () => number}} o
-   *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over
+   *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, now?: () => number}} o
+   *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
+   *   preflight: one thing to do before the first lift, said first
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, now = () => Date.now() }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, now });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', now = () => Date.now() }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, now });
     this.canHear = false;
     this.wasDeaf = false;
     this.turn = null; // what they're saying: { kind: 'talk'|'feedback', texts, at, noted, applied }
@@ -97,7 +98,7 @@ export class Buddy {
   intro() {
     const first = this.session.step;
     this.loads[first.ex] = first.weight;
-    this.cue(() => W.introLine(first, this.kit));
+    this.cue(() => W.introLine(first, this.kit, this.preflight));
     if (!this.getKey()) this.cue(() => W.NO_KEY_LINE);
   }
 

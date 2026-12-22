@@ -116,3 +116,12 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Segment PR hunts (Eric's idea, P-355): drawn on the Loop.
 - Weekly quests tied to training load that never punish a planned rest day.
 - Group races scored in each rider's own zones, so mixed fitness stays fair.
+
+### O-9: Our own watch app for lifting  (2026-12-22, new, explore, strength, -)
+- Construct: one press starts the watch and the workout together, and each count shows up as the set ends.
+- Variants: a small Garmin (Connect IQ) app that records Strength and hands sets to the phone; or one that only starts
+  the built-in activity. Ours: ADR 0039's file import, which needs one extra start and arrives after the lift.
+- Wargame: a second codebase in Garmin's own language, a developer key and a store listing or side-load; whether an app
+  can use Garmin's own rep counter is not checked, and without it we would count reps from the raw motion ourselves.
+- Score: confidence 0.4; cost L (weeks, not days). Only once the import has held up over a few real lifts and the extra
+  start is what gets forgotten.

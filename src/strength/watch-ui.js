@@ -1,0 +1,161 @@
+/**
+ * Reps from the watch, on the page (ADR 0039): one line to start the watch, then a card that fills itself once the
+ * watch has synced. It looks by itself when the page opens, when the lifter comes back to it, and every two minutes
+ * while it is open; nothing is kept until they tap Save. The matching is watch-match.js, the fetching watch-icu.js.
+ */
+import { loadIcu } from '../icu.js';
+import { readWatch, setsInFile } from './watch-icu.js';
+import { matchSets, matchText, lookText, liftLines } from './watch-match.js';
+import { saveReps } from './watch-save.js';
+
+/** Said first, before the first lift, and shown until they say ready. */
+export const START_LINE = 'Start Strength on your watch.';
+export const START_NOTE = 'On your watch: press START, pick Strength, press START.';
+/** Said with the wrap-up: the reps only leave the watch once it is saved. */
+export const STOP_LINE = 'Stop and save on your watch.';
+/** A workout this old isn't coming any more. */
+export const STALE_MS = 3 * 86400000;
+const EVERY_MS = 120000;
+const TRIES = 15;
+
+const WORDS = {
+  waiting: 'Stop and save Strength on your watch. Its reps show up here by themselves once it syncs.',
+  looking: 'Looking for your watch’s reps…',
+  'no-sets': 'The watch recorded this workout but counted no sets. Next time pick Strength on the watch.',
+  key: 'intervals.icu turned the key down. Check it on the ride page, in Settings.',
+  offline: "Couldn't reach intervals.icu. It looks again by itself.",
+  'no-key': 'This phone has no intervals.icu key, so the reps can’t come in by themselves. Add it on the ride page, in Settings.',
+  'bad-file': "Couldn't read lifting sets in that file.",
+};
+
+const make = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids.filter((k) => k != null));
+  return e;
+};
+const button = (textContent, onTap, className = '') => {
+  const b = make('button', { type: 'button', textContent, className });
+  b.addEventListener('click', onTap);
+  return b;
+};
+
+/**
+ * @param {{storage: Storage, store: import('./store.js').StrengthStore, hosts: HTMLElement[], onSaved: () => void,
+ *   read?: typeof readWatch, now?: () => number}} o hosts: the summary's place and the start screen's; onSaved: the numbers moved
+ */
+export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, now = () => Date.now() }) {
+  let state = 'waiting';
+  let found = null; // matchSets(), with the reps as tapped
+  let saved = ''; // the line after Save
+  let busy = false;
+  let lookedAt = -Infinity;
+  let tries = 0;
+  let drawn = false;
+
+  /** On when the lifter says so; unasked, only where Garmin already reaches this phone through intervals.icu. */
+  const on = () => store.data.watch ?? Boolean(loadIcu(storage));
+
+  const take = (sets) => {
+    const p = store.data.watched;
+    found = p && matchSets(p.log, sets, p.at);
+    if (found && !found.rows.some((r) => r.watch !== null)) { found = null; state = 'no-sets'; }
+  };
+
+  async function check(asked = false) {
+    const p = store.data.watched;
+    if (p && now() - p.end > STALE_MS) forget();
+    if (!store.data.watched || found || busy || (!asked && (now() - lookedAt < EVERY_MS / 2 || tries >= TRIES))) return void (drawn || draw());
+    const was = state;
+    const creds = loadIcu(storage);
+    if (!creds) state = 'no-key';
+    else {
+      busy = true;
+      lookedAt = now();
+      tries += asked ? 0 : 1;
+      if (asked) { state = 'looking'; draw(); }
+      const r = await read(creds, p);
+      busy = false;
+      if (store.data.watched !== p) return; // skipped, or a newer workout, meanwhile
+      state = r.state;
+      if (r.state === 'found') take(r.sets);
+    }
+    if (asked || found || state !== was || !drawn) draw(); // looking by itself never shuts what they have open
+  }
+
+  const forget = () => { found = null; store.setPrefs({ watched: null }); draw(); };
+  const save = () => {
+    const r = saveReps(store, found.rows);
+    found = null;
+    saved = r?.kept.length ? 'Reps saved. A weight you changed since stays as you set it.' : 'Reps saved. Next time’s weights go by them.';
+    onSaved();
+    draw();
+  };
+
+  /** One set to check: why, then the number Save will keep, with the watch's own a tap away. */
+  const checkRow = (r) => {
+    const set = (n) => { r.reps = Math.max(0, n); draw(); };
+    const step = (by, label) => Object.assign(button(by < 0 ? '−' : '+', () => set(r.reps + by)), { ariaLabel: `${r.name}, set ${r.set}: ${label}` });
+    return make('div', { className: 'st-watch-row' },
+      make('p', {}, make('b', { textContent: `${r.name}, set ${r.set}` }), ` ${lookText(r)}`),
+      make('p', { className: 'st-fix' }, make('span', { className: 'st-watch-n', textContent: `${r.reps} reps` }),
+        make('span', { className: 'st-adj' }, step(-1, 'one rep fewer'), step(1, 'one rep more')),
+        r.watch !== null && r.watch !== r.reps ? button(`Use ${r.watch}`, () => set(r.watch), 'st-ghost') : null,
+        r.watch !== null && r.watch === r.reps ? button(`Back to ${r.logged}`, () => set(r.logged), 'st-ghost') : null));
+  };
+
+  const filePick = () => {
+    const input = make('input', { type: 'file', accept: '.fit,.zip' });
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const sets = await setsInFile(await file.arrayBuffer());
+      if (sets?.length) take(sets);
+      else state = 'bad-file';
+      draw();
+    });
+    return make('details', {}, make('summary', { textContent: 'It never came?' }),
+      make('label', { className: 'st-sub' }, 'On Garmin Connect’s website open the workout, choose Export Original, and pick that file here. ', input));
+  };
+
+  function body() {
+    if (found) {
+      const t = matchText(found);
+      return [make('h2', { textContent: t.title }), make('p', { className: 'st-sub', textContent: t.sub }),
+        ...found.rows.filter((r) => r.look).map(checkRow),
+        make('ul', { className: 'st-lifts' }, ...liftLines(found.rows).map((l) => make('li', {}, make('b', { textContent: l.name }), ` · ${l.reps}`))),
+        button('Save these reps', save, 'st-primary st-wide'), button('Keep the planned reps', forget, 'st-ghost')];
+    }
+    const said = make('p', { className: 'st-sub', textContent: WORDS[state] ?? WORDS.waiting });
+    said.setAttribute('role', 'status');
+    return [make('h2', { textContent: 'Reps from your watch' }), said,
+      make('div', { className: 'st-row' }, button('Look now', () => check(true)), button('Skip', forget, 'st-ghost')), filePick()];
+  }
+
+  function draw() {
+    const show = Boolean(store.data.watched);
+    drawn = true;
+    for (const host of hosts) {
+      if (!host) continue;
+      host.hidden = !show && !saved;
+      host.replaceChildren(...(show ? body() : saved ? [make('p', { className: 'st-up', textContent: saved })] : []));
+    }
+  }
+
+  globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tries = 0; check(); } });
+  const timer = setInterval(() => { if (document.visibilityState === 'visible' && store.data.watched) check(); }, EVERY_MS);
+  timer.unref?.();
+
+  return {
+    on, check, draw,
+    /** A workout just ended. @param {object} pending pendingFrom() */
+    ended(pending) {
+      found = null;
+      saved = '';
+      state = 'waiting';
+      tries = 0;
+      lookedAt = -Infinity;
+      store.setPrefs({ watched: pending });
+      draw();
+    },
+  };
+}

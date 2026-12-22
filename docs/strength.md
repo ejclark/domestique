@@ -87,6 +87,14 @@ rest once there's breath. Talk over it any time.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
 
+### Reps from the watch (ADR 0039)
+Garmin counts, the buddy names the lift. "Start Strength on your watch." comes first; after the last set, "Stop and save
+on your watch." Then a card on the summary and the start screen fills itself from the watch's own file
+(`watch-icu.js`, the intervals.icu key from the ride page), matched by when each set ended (`watch-match.js`). Sets the
+watch missed, split or counted more than 2 off come first with a tap to fix; nothing is kept before Save, and Save redoes
+the next weights from the real reps (`watch-save.js`). The switch is in Plan settings. Garmin says the count appears after
+at least four reps, one kind of move per set (epix Gen 2 manual, Recording a Strength Training Activity).
+
 ## Rules and sources
 `src/strength/sources.js` (same shape as `src/sources.js`). Every cue names a
 source; `test/strength/sources.test.js` checks each module's header cites its

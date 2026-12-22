@@ -8,8 +8,6 @@ import { authHeader, viaStrava } from '../icu.js';
 import { parseFit, fitsFromZip } from '../fit.js';
 
 const API = 'https://intervals.icu/api/v1';
-/** The watch can be started this long before the first set, or stopped this long after the last. */
-export const LOOSE_MS = 20 * 60000;
 const DAY = 86400000;
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 
