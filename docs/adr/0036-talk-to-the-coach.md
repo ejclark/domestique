@@ -1,0 +1,73 @@
+# 0036 Talk to the coach: the page calls Claude with the rider's own key
+
+- Status: accepted
+- Date: 2026-12-22
+- Structural: a new outside service (api.anthropic.com) and a second key kept on the phone
+
+## Context
+Eric wants to talk with the coach mid-ride ("that's essentially the interface with voice") and asked for the GitHub Pages
+to Claude connection first. The site is static with no build and no server (ADR 0008), so no back end can hold a key.
+
+## Options
+- **The rider's own API key, called from the page** (chosen): no server, works on Pages today. Anthropic's docs advise
+  against a key in a web page, because a page's code is public; here the key is never in the code, only in this phone's
+  storage. What remains: anyone who can open Chrome on the phone, or any page on the same address, could read it.
+- **A small back end holding one key**: safer for more than one rider, but a new server, bill and sign-in.
+- **Sign in with Claude**: login only; it doesn't carry plan usage.
+
+## Decision
+- `src/talk-claude.js`: plain fetch (no SDK, ADR 0008) with the `anthropic-dangerous-direct-browser-access` header,
+  `claude-sonnet-5-6` (Eric's pick), low effort, no retries. Settings recommends a separate key
+  with a spending limit and says plainly where the key and the sound go.
+- `src/talk.js`: questions the ride can answer (power, zone, hold time, heart rate, time left, next) are answered on the
+  phone, free and at once. Only the rest go to Claude, with one line of live numbers.
+- `src/talk-session.js`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
+  near max heart rate the only answer is to ease off, and a late reply is replaced by it.
+- **Open mic** (Eric, Dec 21: "just have the mic hot out of the gate with a ride"; it began as opt in, an hour earlier): with
+  a key saved it comes on when a real ride starts. The ride screen says so and has a one-tap off switch the phone
+  remembers; no key, no microphone. Practice rides start with it off: that is where the app is shown to other people. `src/talk-listen.js` restarts the
+  recogniser, slower when it keeps failing. `judge()` in `src/talk.js` drops noise, the coach's own voice and a class on
+  the phone; what gets through may still be met with SKIP or NOTED, which are never spoken. A free listening check in
+  Settings shows each judgment with no call. 160 calls a ride at most, 120 of them from the open mic.
+- **No separate voice detector.** On Android Chrome only one of a page's own microphone stream and speech recognition
+  gets sound, and handing recognition an audio track is desktop only, so a detector would deafen it. The recogniser
+  returns only words, which does that job. An Android app could run both.
+- **No sensors is a real ride**: with no reading, the question goes to Claude with what the rider read out loud.
+- The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
+- **The coach speaks first** (Eric, Dec 21: "I have a hard time with conversation starters"): `src/talk-starter.js` asks one
+  easy question 15 s into a ride and another after 3 quiet minutes on an easy stretch, 4 when effort isn't known, slower
+  each time nobody answers. Hard efforts (zone 4 up, by sensor or by the numbers read out) get a short line that "yep"
+  ends; "not yet" buys 10 minutes. Never near max heart rate, in a pause, before a step change or while over the band.
+  Ready-made questions are free and their answers land in the report; after a real answer, Claude words the next one.
+- **A report the rider sends** (Eric, Dec 21: "we need an event to kind of pick that up", so it can "drive that learning
+  loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
+  timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the
+  screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
+- **Each key box turns down the other's key** (Eric pasted his Claude key into the intervals.icu box, Dec 21, so it was kept
+  and sent to the wrong company): `src/key-kind.js`. Nothing is kept or sent, and one already misplaced is dropped unsent.
+- With no key saved nothing listens or calls out, but the mic still shows, crossed out, with what is missing: on the
+  ride and first in Preflight (Eric, Dec 21: "the option should still be there, even if it's not physically working").
+  No test calls the real API.
+
+- **A voice that fails is tried again**: twice, the last time with another English voice on the phone, then a warning chime
+  and buzz, so a silent coach is never taken for a quiet one. Diagnostics and the report keep the kind of error. A page
+  left open says when a newer version is live; it never reloads by itself.
+- **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the voice line
+  in Preflight, then hands off. That line always shows and says when the key is missing: hidden, it hid the reason too. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
+  (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
+- **A ride whose mic is off or deaf says so aloud** (Eric, three rides on Dec 21 with nobody listening): off or a practice ride
+  at 6 s, trouble after 10 s, and not one word a minute after the mic opened, because Android gives a page silence while a
+  call has the microphone (`src/mic-watch.js`). Turn mic off lasts for that ride; only Settings keeps it off.
+- **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
+  it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
+
+## Consequences
+- First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome
+  never dropped out, but 5 of 7 lines would have gone to Claude and he expected to hear a reply. So remarks that aren't about
+  the ride or the body stay on the phone, and the check says it is silent. He rides with fans aimed at him: untested.
+- Still unproven: whether Chrome used the headset's microphone, beeps on a restart, or hears the class or the fans.
+  One app at a time gets the microphone, so a phone call or voice call likely blocks it.
+- Another product line that calls Claude should reuse `talk-claude.js`, not add a second key.
+- Later, a report that sends itself needs somewhere to go: a private repo through a second, narrow token on the phone; a
+  small relay we run; or an Android app. Each holds words off the phone, so each needs Eric's yes and a new record.
+- More than one rider means the back end option; write a new record then.

@@ -19,6 +19,8 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
+ *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
+ *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0 (set
@@ -221,6 +223,23 @@ const connect = `(() => {
   document.getElementById('icu-connect').click();
   return true; })()`;
 
+/** Before the page loads: Claude answers from here, and the microphone always hears one question. */
+const TALK_MOCK = `(() => {
+  const real = window.fetch;
+  window.claudeCalls = [];
+  window.fetch = (url, init) => {
+    if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, init);
+    const body = JSON.parse(init.body);
+    window.claudeCalls.push({ body, headers: Object.keys(init.headers) });
+    return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
+  };
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { this.onstart?.(); setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
+    stop() { this.onend?.(); }
+    abort() { this.onend?.(); }
+  };
+})()`;
+
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS = [
   {
@@ -276,6 +295,169 @@ export const SCENARIOS = [
       const head = await p.evaluate(text('icu-head'));
       check(/turned the key down/.test(head), `refusal said: ${head}`);
       return { head };
+    },
+  },
+  {
+    name: 'wrong key box (mock)',
+    async run(p, base) {
+      const made = 'sk-ant-fake-not-real';
+      const kept = `Object.values(localStorage).join().includes('sk-ant')`;
+      await p.go(`${base}?mock=icu`);
+      await p.waitFor(`document.documentElement.dataset.mock === 'icu' && ${text('icu-head')}.length > 0 && ${text('talk-state')}.length > 0`, 'Settings to render');
+      await p.evaluate(`(() => { document.getElementById('icu-key').value = '${made}'; document.getElementById('icu-connect').click(); })()`);
+      check(/That's a Claude key/.test(await p.evaluate(text('icu-head'))) && !(await p.evaluate(kept)), 'the intervals.icu box took a Claude key');
+      await p.evaluate(`(() => { document.getElementById('talk-key').value = 'madeup0notarealkey'; document.getElementById('talk-save').click(); })()`);
+      check(/doesn't look like a Claude key/.test(await p.evaluate(text('talk-state'))) && (await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null, 'the Claude box took another key');
+      // one already kept from before is dropped on the next open, and never sent
+      await p.evaluate(`localStorage.setItem('ride-coach:icu', JSON.stringify({ athlete: '0', key: '${made}' }))`);
+      await p.go(`${base}?mock=icu`);
+      await p.waitFor(`/saved here by mistake/.test(${text('icu-head')})`, 'the misplaced key to be dropped');
+      check(!(await p.evaluate(kept)), 'the misplaced key is still on the phone');
+      // any read, answered or not, leaves a record here, so none means nothing went out
+      check((await p.evaluate(`localStorage.getItem('ride-coach:icu-last')`)) === null, 'a turned-down key went out to intervals.icu');
+      return { refused: await p.evaluate(text('icu-head')) };
+    },
+  },
+  {
+    name: 'talk (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      const ride = `document.getElementById('demo').click()`;
+      await p.evaluate(ride);
+      await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
+      check(await p.evaluate(visible('talk-go')) && /needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'with no key, the ride does not say the mic needs one');
+      await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
+      await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
+      check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
+      check(await p.evaluate(visible('talk-go')), 'no Talk button on the ride after a key is saved');
+      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk', 'the mic came on by itself on a practice ride');
+      await fits(p, [], device?.metrics.mobile);
+      const h = await p.evaluate(box('talk-go'));
+      check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
+      // tapped until a reading is in: a page behind others in the test browser draws its first numbers late
+      const own = await p.waitFor(`(() => { const t = ${text('talk-said')}; if (/\\d watts/.test(t)) return t; document.querySelector('[data-ask]').click(); return false; })()`, 'the power answer');
+      check((await p.evaluate('claudeCalls.length')) === 1, 'asking for power called Claude');
+      await p.evaluate(`document.getElementById('talk-go').click()`);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
+      const call = await p.evaluate('claudeCalls.at(-1)');
+      check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
+      check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
+      const logged = await p.evaluate(`document.getElementById('events').textContent`);
+      check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
+      // the listening check: hears, judges, never calls
+      const before = await p.evaluate('claudeCalls.length');
+      await p.evaluate(`document.getElementById('talk-check').click()`);
+      const judged = await p.waitFor(`/would go to Claude/.test(${text('talk-check-list')}) && ${text('talk-check-list')}`, 'the listening check to judge a line');
+      check((await p.evaluate('claudeCalls.length')) === before, 'the listening check called Claude');
+      await p.evaluate(`document.getElementById('talk-check').click()`);
+      check(/^Done\. Heard/.test(await p.evaluate(text('talk-check-state'))), 'the check did not end with a count');
+      // the report: what was heard, on this phone, out by tap only and never with the key
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#talk-report .talk-copy').click(); })()`);
+      const report = await p.waitFor('window.copied', 'the report to be copied');
+      check(/^domestique-talk-report v1/.test(report) && /## 1 demo /.test(report) && /## 2 check /.test(report), `the report lacks the ride or the check: ${report.slice(0, 300)}`);
+      check(/did I go out too hard/.test(report) && /spoke \{"text":"Nice and steady/.test(report), 'the report lacks the question or the answer');
+      check(!/sk-ant|not-real/.test(report), 'the report holds the key');
+      check(/holds your words/.test(await p.evaluate(text('talk-report'))), 'the page does not say the report holds words');
+      await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
+      check(!(await p.evaluate(`document.getElementById('talk-report').hidden`)), 'one stray tap deleted the report');
+      await p.evaluate(`document.querySelector('#talk-report .icu-row').lastChild.click()`);
+      check((await p.evaluate(`document.getElementById('talk-report').hidden`)) && !(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the report is still there after Delete it');
+      await p.evaluate(`document.getElementById('talk-forget').click()`);
+      check(/needs a Claude key/.test(await p.evaluate(text('talk-go'))) && !(await p.evaluate(visible('talk-mic'))), 'Talk still works after the key is removed');
+      check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
+      return { own, model: call.body.model, judged };
+    },
+  },
+  {
+    name: 'voice check (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
+        window.saidAloud = []; let cur = null; const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {},
+          speak(u) { cur = u; synth.speaking = true; saidAloud.push(u.text); setTimeout(() => u.onstart?.(), 50); setTimeout(() => { if (cur === u) synth.speaking = false; u.onend?.(); }, 1200); } };
+        Object.defineProperty(window, 'speechSynthesis', { value: synth }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      })()` });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`document.getElementById('setup-bike').click()`);
+      check((await p.evaluate(text('voice-check-word'))) === 'Needs a key', 'with no key, Preflight does not say the voice needs one');
+      await p.evaluate(`document.getElementById('voice-check').click()`);
+      check((await p.evaluate('document.activeElement.id')) === 'talk-key' && await p.evaluate(visible('talk-key')), 'the voice line does not lead to the key box');
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`document.getElementById('setup-bike')?.click()`);
+      check(await p.evaluate(visible('voice-check')), 'no voice check on the start screen with a key saved');
+      const h = await p.evaluate(box('voice-check'));
+      check(h.h >= 56, `Voice check is ${h.h} px tall, too small`);
+      await p.evaluate(`document.getElementById('voice-check').click()`);
+      await p.waitFor(`document.getElementById('voice-check').dataset.tone === 'ok'`, 'the check to pass', 20000);
+      const said = await p.evaluate('saidAloud');
+      check(/legs/.test(said[0]) && /^I heard: did I go out too hard\. Nice and steady\. Hold it there\. We're good/.test(said[1]), `it said ${JSON.stringify(said)}`);
+      check((await p.evaluate('claudeCalls.length')) === 1, 'the check made more than one call');
+      check((await p.evaluate(text('voice-check-word'))) === 'Ready', 'the voice line does not read Ready');
+      await fits(p, ['voice-check'], device?.metrics.mobile);
+      return { said };
+    },
+  },
+  {
+    name: 'open mic (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on by itself');
+      await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
+      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on by itself on a ride with no sensors');
+      await fits(p, ['talk-go', 'talk-mic'], device?.metrics.mobile);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
+      const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
+      check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
+      // one tap off, and the next ride remembers
+      await p.evaluate(`document.getElementById('talk-mic').click()`);
+      check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === null, 'one tap off mid-ride would silence every later ride');
+      const calls = await p.evaluate('claudeCalls.length');
+      await new Promise((r) => setTimeout(r, 1500));
+      check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
+      await p.evaluate(`document.getElementById('talk-mic').click()`);
+      await p.waitFor(`${text('talk-go')} === 'Mic on: just talk' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
+      // the ride over: its summary offers the report, with no reading made up in it either
+      await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
+      await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');
+      await p.waitFor(visible('sum-talk'), 'the report on the ride summary');
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#sum-talk .talk-copy').click(); })()`);
+      const report = await p.waitFor('window.copied', 'the report to be copied');
+      check(/## 1 ride .*open-mic on/.test(report) && /power: no reading/.test(report) && /"micStarts":\d/.test(report), `the report lacks the ride: ${report.slice(0, 400)}`);
+      return { heard: said.split('Heard: ')[1], report: report.split('\n').length };
+    },
+  },
+  {
+    name: 'coach asks first (mock)',
+    async run(p, base) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      // a quiet rider: the microphone hears only what the test says through window.hear
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.SpeechRecognition = window.webkitSpeechRecognition = class {
+        start() { window.hear = (t) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 0.9 }], { isFinal: true })] }); this.onstart?.(); }
+        stop() { this.onend?.(); }
+        abort() { this.onend?.(); }
+      }` });
+      await p.go(base);
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
+      await p.evaluate(`document.getElementById('start').click()`);
+      const asked = await p.waitFor(`(t => /fresh or heavy/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
+      check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
+      await new Promise((r) => setTimeout(r, 9000)); // the question is being said
+      await p.evaluate(`window.hear('heavy')`);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'one word to be answered');
+      const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
+      check(/fresh or heavy/.test(sent.at(-2)) && /Heard: heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
+      return { asked };
     },
   },
 ];

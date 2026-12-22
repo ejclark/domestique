@@ -1,0 +1,98 @@
+/**
+ * Can the coach hear? Chrome says "listening" for a moment on every try, even when a call holds the microphone, so
+ * only a stretch of listening with no trouble counts as hearing. The voice check (voice-check.js) and the ride
+ * (RideMic) say the reason aloud, because a rider with their hands on the bars doesn't read it. Eric rode three times
+ * with nobody listening and only the screen knew (Dec 21). Pure: no DOM, no voice.
+ */
+/** Listening this long with no trouble is hearing. */
+export const WELL_MS = 4000;
+
+export const DEAF_SAID = {
+  blocked: "I can't hear you. Chrome is blocking the microphone for this page.",
+  'no-mic': "I can't hear you. A call or another app may have the microphone.",
+  offline: "I can't hear you. There's no signal to turn speech into words.",
+  unsupported: "I can't hear you. This browser can't turn speech into words.",
+};
+
+export class MicWatch {
+  /** @param {{deafMs: number}} o trouble has to last this long: most of it is over in a second or two */
+  constructor({ deafMs }) {
+    this.deafMs = deafMs;
+    this.start(0);
+  }
+
+  /** The microphone was turned on. @param {number} now */
+  start(now) { Object.assign(this, { why: 'no-mic', badSince: now, goodSince: null }); }
+
+  /** What the recogniser says. @param {string} s @param {number} now */
+  state(s, now) {
+    if (s === 'listening') this.goodSince ??= now;
+    else if (DEAF_SAID[s]) {
+      Object.assign(this, { why: s, goodSince: null });
+      this.badSince ??= now;
+    }
+  }
+
+  /** Why it can't hear, in words to say; null when it can, or it is too soon to tell. @param {number} now @returns {string|null} */
+  deaf(now) {
+    if (this.goodSince !== null && now - this.goodSince >= WELL_MS) this.badSince = null;
+    return this.badSince !== null && now - this.badSince >= this.deafMs ? DEAF_SAID[this.why] : null;
+  }
+}
+
+/** Trouble has to last this long on a ride before it is said. */
+export const DEAF_MS = 10000;
+/** After the start line, so the two don't run together. */
+export const OFF_MS = 6000;
+/** Android gives a page silence, not an error, while a call has the microphone (developer.android.com, Sharing audio
+ * input), so a mic that is on and has not heard one word by now, with a question asked, is worth a line. */
+export const NOTHING_MS = 60000;
+/** Trouble is said this many times a ride at most, so a flaky signal doesn't turn the coach into an alarm. */
+const MOST = 2;
+export const OFF_SAID = "My microphone is off, so I can't hear you. Tap Turn mic on to talk.";
+/** A practice ride leaves the microphone off, because that is where the app is shown to other people. */
+export const PRACTICE_SAID = 'This is a practice ride, so my microphone is off. Tap Turn mic on to talk.';
+export const HEAR_AGAIN = 'I can hear you now.';
+export const NOTHING_SAID = "I haven't heard anything yet. If you're talking, a call may have the microphone.";
+
+/** What the ride says about its own microphone, each line at most once or twice. */
+export class RideMic {
+  constructor() { this.start(0, {}); }
+
+  /** @param {number} now @param {{off?: boolean, practice?: boolean}} o off: the mic isn't coming on by itself */
+  start(now, { off = false, practice = false }) {
+    this.offLine = practice ? PRACTICE_SAID : off ? OFF_SAID : null;
+    Object.assign(this, { began: now, onAt: now, said: 0, told: false, nothing: false, watch: new MicWatch({ deafMs: DEAF_MS }) });
+  }
+
+  /** The mic was turned on, at the start or by a tap. */
+  opened(now) {
+    this.onAt = now;
+    this.watch.start(now);
+  }
+
+  /** @param {string} s @param {number} now */
+  state(s, now) { this.watch.state(s, now); }
+
+  /**
+   * A line to say now, or null. Called every couple of seconds.
+   * @param {number} now @param {{on: boolean, wordsAt: number, asked: boolean}} o on: the mic is meant to be on;
+   *   wordsAt: when any words last came in; asked: the coach has asked its first question
+   */
+  next(now, { on, wordsAt, asked }) {
+    if (!on) return this.offLine && now - this.began >= OFF_MS ? this.offLine : null;
+    const deaf = this.watch.deaf(now);
+    if (deaf) return this.told || this.said >= MOST ? null : `${deaf} I'll keep trying.`;
+    if (this.told) return this.watch.badSince === null ? HEAR_AGAIN : null;
+    const none = wordsAt < this.began && now - this.onAt >= NOTHING_MS;
+    return none && asked && !this.nothing ? NOTHING_SAID : null;
+  }
+
+  /** That line was spoken. @param {string} text */
+  spoke(text) {
+    if (text === this.offLine) this.offLine = null;
+    else if (text === NOTHING_SAID) this.nothing = true;
+    else if (text === HEAR_AGAIN) this.told = false;
+    else Object.assign(this, { told: true, said: this.said + 1 });
+  }
+}

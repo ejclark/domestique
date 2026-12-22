@@ -21,6 +21,8 @@ import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, stopLabel, stopNote } from './start-stop.js';
 import { roll } from './fx.js';
+import { StrapCheck } from './strap-check.js';
+import { SILENT_MS } from './sensors.js';
 import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from './spotlight.js';
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
@@ -38,6 +40,10 @@ import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow } from './zone-panel.js';
 import { renderPower } from './power-view.js';
+import { setupTalk } from './talk-ui.js';
+import { keepVoiceError } from './voice-errors.js';
+import { setupUpdateNote } from './update-note.js';
+import { talkFacts } from './talk.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
 import { bandOf, TARGETS } from './plan.js';
@@ -67,9 +73,22 @@ const KPH_TO_MPH = 0.621371;
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
 const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : holdWakeLock(() => riding, note, wakeOpts)) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
-const speaker = createSpeaker({ report: (type, detail) => note(type, detail), onHealth: (h) => health.set('voice', h) });
+const speaker = createSpeaker({
+  report: (type, detail) => {
+    note(type, detail);
+    talk?.voice?.(type);
+  },
+  onHealth: (h) => health.set('voice', h),
+  onError: (e) => {
+    keepVoiceError(localStorage, e, { hidden: document.hidden, mic: Boolean(talk?.listening?.()), now: Date.now() });
+    talk?.voice?.('error', e);
+    if (e.last && riding) { chime('warn'); buzz('alert'); } // the words won't come: say so another way
+  },
+});
 const voice = new Director({ speak: (text) => speaker.say(text, voice.playing), chime });
 const live = { hr: null, watts: null, rpm: null, mph: null, speedSource: null, leftPct: null };
+const strap = new StrapCheck(); // a strap reading too low to believe counts as lost
+let strapBpm = null; // what the strap last sent, believed or not
 let lostW = null; // power of the minute before the coached sensor went quiet
 let lostHr = null; // and heart rate, for a power ride's fallback
 let lostFallback = null; // what to ride to while it's gone
@@ -169,7 +188,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw())
@@ -181,18 +200,22 @@ const surfaces = new Surfaces()
  */
 function tick() {
   const now = Date.now();
+  if (!coach.paused && !demoSource && sensors.watch.lastAt.hr) {
+    const hr = now - sensors.watch.lastAt.hr < SILENT_MS ? strapBpm : null;
+    sensors.watch.doubt('hr', strap.push({ now, watts: live.watts, hr, ftp: coach.anchors.power, maxHr: coach.anchors.hr }));
+  }
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
   const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
   for (const { kind, change } of sensors.watch.check(now)) {
     if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
-    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind) });
-    note(`${kind}-signal-${change}`);
+    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null });
+    note(`${kind}-signal-${change}`, kind === 'hr' && strap.doubted ? { reads: strap.reads } : {});
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
   lostFallback = sensors.watch.lostKinds().includes(coach.mode) ? fallbackOf(coach.mode) : null;
-  log.sample(now, { ...live, rr: rrSinceSample, ...(coach.paused ? { held: true } : {}) });
+  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : {}) });
   rrSinceSample = [];
   if (log.data.samples.length % 5 === 0) log.save();
   stats.add({ t: now, ...live, held: coach.paused });
@@ -454,9 +477,14 @@ const drawSurfaces = (state) => surfaces.draw(state, (name, err) => {
 });
 globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurfaces(lastState));
 
+/** Talk (talk-ui.js): the ride's numbers for an answer, power over the last 5 s so one pedal stroke doesn't lead. */
+let talk = null;
+const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.watts > 0 ? recentAvg(log.data.samples, Date.now(), 5000, 'watts') : null, ftp: coach.anchors.power, maxHr: coach.anchors.hr, reserve: reserveNow(), snap: lastState.snap, coach, plan: workout.plan, lost: lastState.lost, paused: coach.paused }) : null);
+
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
   if (workout.plan && !workout.plan.done) return;
+  if (talk?.listening?.() && live.hr === null && live.watts === null) return; // riding by talk alone: no "No sensor data yet" every minute
   const line = minuteCue(live, coach, lostFallback);
   if (voice.say(line, 'info')) coach.told(line);
 }
@@ -487,6 +515,8 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   $('replay').disabled = true;
   log.storage = demo ? null : localStorage;
   coach.reset();
+  strap.start();
+  sensors.watch.doubt('hr', false);
   showPause();
   stats = new RideStats();
   resetHero();
@@ -508,6 +538,7 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
+  talk?.start({ demo });
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   log.save();
@@ -529,6 +560,7 @@ function stopRide() {
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
+  talk?.stop();
   stopDemo();
   $('demo').disabled = false;
   $('replay').disabled = false;
@@ -671,7 +703,8 @@ async function main() {
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
-    live.hr = bpm;
+    strapBpm = bpm;
+    live.hr = strap.doubted ? null : bpm; // too low to believe: no surface or cue reads it (strap-check.js)
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
@@ -712,6 +745,7 @@ async function main() {
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();
+  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
@@ -760,6 +794,7 @@ async function main() {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
+  setupUpdateNote({ running: () => version, isRiding: () => riding })();
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }

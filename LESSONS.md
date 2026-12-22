@@ -29,7 +29,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - When a respected source leads, ask why before judging [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
-- Test the shortest real case and both coaching modes live [4, 10]
+- Test the shortest real case, both coaching modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, nothing untracked; history tests fit any commit); fail fast [60, 76, 82]
@@ -39,8 +39,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Teardown waits for child processes to exit; it never fails a pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
-- A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34]
-- Copy promises only what the default ride does (no Lab-only) [19]
+- A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
+- Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
@@ -50,11 +50,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
 - Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
-- Ledger tools pick paths with plain ??; a machine-written spark leads with its own subject [75, 77]
+- Ledger tools pick paths with ??; a machine-written spark leads with its own subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, check git status and diff --check [61, 77, 78]
-- Fan-out scratch goes in /tmp/<variant>/; check picture timestamps [48]
+- Fan-out scratch: /tmp/<variant>/; check picture timestamps [48]
 ### Riders and evals
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not only moments [32, 80]
@@ -321,3 +321,22 @@ Bars became the default ride view on Dec 21, but the text render still drew the 
 
 ## 96. A fix said on one hard stroke sent an uneven rider out of the band (Dec 21, P-351)
 Leading the minute's voice line with "Ease under 180 watts" whenever the reading was over cost the replay's noisy rider 6 points of time in band (52% to 46%), which no unit test showed. Judged on the last 6 seconds together it cost nothing, and a brief spike hears only "Power over your band" first. Rule: an instruction in a voice line waits for a held state; replay every persona before and after, not only the tidy one.
+
+## 97. The owner waited to hear a coach that a silent check would never play (Dec 21, open mic)
+The listening check said "what the coach would hear" and "never asks Claude", yet Eric sat through it saying "I can't hear anything": nothing said that it doesn't talk back, or how to hear it for real. His seven lines also showed that a first-person rule let small talk through, which made-up test lines had missed. Rule: a rehearsal of a feature says before, during and after what it leaves out and how to get the real thing; the first real lines a phone hears become test cases.
+
+## 98. The voice failed 60 times and we only had the count (Dec 21, diagnostics)
+Diagnostics from Eric's Pixel showed 60 of 159 voice lines ending in "error", each in about 0.1 s, but the kind of error was dropped on the way, so the cause couldn't be named, and nothing had tried a line twice. The same blob showed the page three versions old, with nothing on screen saying so. Rule: a recorded failure keeps its kind and the state around it; a hands-free path retries, then says it failed in a way that needs no eyes.
+
+## 99. The check was silent, so it proved half the loop (Dec 21, two tries)
+The listening check showed what the coach would hear and never spoke, and
+trouble with the microphone was only on screen. Eric talked to himself, twice,
+and could not tell which link was broken: his mic, the voice, the key or us.
+Rule: a check runs the whole loop the rider will use, in the channel they will
+use, and names the link that failed.
+
+## 100. We checked that a reading came, never that it could be true (Dec 21, a ride)
+Eric's strap said about 60 with his watch at 85. The app took anything above
+zero as real, so the coach would push a rider whose heart rate it could not
+see, and the near-max warning could never fire.
+Rule: check a sensor against the others before coaching by it.

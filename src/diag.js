@@ -15,6 +15,7 @@
  * on page open; it returns the original promise and never changes a call.
  */
 import { shapeLines, redact } from './shape.js';
+import { voiceErrors } from './voice-errors.js';
 import { closes as closeLog } from './close-reasons.js';
 
 /** Close records carried in the blob (the summary covers all kept). */
@@ -119,6 +120,7 @@ export function diagnostics({ nav, win, storage, version, log, now, closes = nul
       },
       calls: log.slice(),
     },
+    voice: { errors: voiceErrors(storage), voices: win.speechSynthesis?.getVoices?.().filter((v) => /^en\b/i.test(v.lang)).map((v) => `${v.lang}${v.localService ? ' local' : ' network'}${v.default ? ' default' : ''}`).slice(0, 12) ?? [] },
     closes: closes && { summary: closes.summary(), last: closes.recent().slice(-LAST_CLOSES) },
   };
   return redact(blob);
