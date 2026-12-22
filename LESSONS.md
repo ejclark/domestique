@@ -353,5 +353,7 @@ conversation; a dropped line stays visible to whoever answers next.
 They were big, tested and answered in one tap, and they covered the live
 numbers for up to 22 s. Eric: they "stomp all over the current interface".
 The same bar had already covered the group panel and pushed Stop off a laptop.
+Then Eric's screenshots showed Stop cut off: every check drew the whole 915 px
+screen, and Chrome's address bar leaves 813.
 Rule: give what appears mid-ride its own reserved place, then walk every view,
-the group ride and a laptop with it open.
+the group ride and a laptop with it open, at the height the page really gets.

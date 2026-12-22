@@ -90,6 +90,21 @@ export function compare(a, b, scale = 1) {
 }
 
 /**
+ * The last sketch row (from the top of the picture, in device pixels) with anything drawn on it. Below it the sketch is
+ * empty, and the ride's controls may stand there: Bars on a phone gives that room to the coach's strip (ADR 0037).
+ */
+export function lastInk({ width, height, data }) {
+  const at = (x, y) => (y * width + x) * 4;
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) if (Math.abs(data[at(x, y) + c] - data[at(0, height - 1) + c]) > 40) return y;
+  }
+  return -1;
+}
+
+/** The top rows of a picture. @param {number} rows */
+export const topOf = ({ width, data }, rows) => ({ width, height: rows, data: data.subarray(0, rows * width * 4) });
+
+/**
  * The sketch's band of the real phone screen against the sketch's: the app mid-ride on a Pixel 6 in the
  * view the sketch is for (VIEWS[s].lens), with the sketch's moment drawn into it.
  */
@@ -111,7 +126,8 @@ async function screen(cdp, base, s, out) {
     if (document.fonts) { await Promise.all(['400', '600', '700', '800'].map((w) => document.fonts.load(w + ' 20px Inter').catch(() => null))); await document.fonts.ready; }
     const r = el.querySelector('svg').getBoundingClientRect();
     const c = document.querySelector('.controls').getBoundingClientRect();
-    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top };
+    const below = document.querySelector('.effort-bar').getBoundingClientRect();
+    return { top: r.top, left: r.left, width: r.width, height: r.height, controls: c.top, below: below.top, end: c.bottom, screen: innerHeight };
   })()`);
   await new Promise((r) => setTimeout(r, 300));
   const k = PIXEL_6.metrics.deviceScaleFactor;
@@ -122,10 +138,13 @@ async function screen(cdp, base, s, out) {
   await f.waitFor('window.__ready === true', `${s} drawn`);
   const sk = decodePng(Buffer.from((await f.shot({ format: 'png', clip: { x: 0, y: 0, width: W, height: H, scale: 1 } })).data, 'base64'));
   await f.close();
-  const r = compare(sk, live, k);
+  // every mark of the sketch counts, down to its last one; nothing may stand on it, and Stop must be on the screen
+  const rows = Math.min(sk.height, lastInk(sk) + 1 + Math.round(2 * k));
+  const r = compare(topOf(sk, rows), topOf(live, rows), k);
+  const clear = box.below >= 80 + rows / k && box.end <= box.screen;
   if (out) writeFileSync(join(out, `${s}-screen.png`), encodePng(live));
-  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls) };
-  return { pass: r.ssim >= GATE.screen, ssim: r.ssim, diff: r.diff, worstRows: r.rows, place };
+  const place = { top: Math.round(box.top), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), controlsTop: Math.round(box.controls), belowTop: Math.round(box.below), controlsEnd: Math.round(box.end), sketchEnd: Math.round(80 + rows / k) };
+  return { pass: clear && r.ssim >= GATE.screen, ssim: r.ssim, diff: r.diff, worstRows: r.rows, place };
 }
 
 /** Run the gate on every sketch. @returns {Promise<object>} */
