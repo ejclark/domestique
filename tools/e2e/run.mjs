@@ -298,6 +298,27 @@ export const SCENARIOS = [
     },
   },
   {
+    name: 'wrong key box (mock)',
+    async run(p, base) {
+      const made = 'sk-ant-fake-not-real';
+      const kept = `Object.values(localStorage).join().includes('sk-ant')`;
+      await p.go(`${base}?mock=icu`);
+      await p.waitFor(`document.documentElement.dataset.mock === 'icu' && ${text('icu-head')}.length > 0 && ${text('talk-state')}.length > 0`, 'Settings to render');
+      await p.evaluate(`(() => { document.getElementById('icu-key').value = '${made}'; document.getElementById('icu-connect').click(); })()`);
+      check(/That's a Claude key/.test(await p.evaluate(text('icu-head'))) && !(await p.evaluate(kept)), 'the intervals.icu box took a Claude key');
+      await p.evaluate(`(() => { document.getElementById('talk-key').value = 'madeup0notarealkey'; document.getElementById('talk-save').click(); })()`);
+      check(/doesn't look like a Claude key/.test(await p.evaluate(text('talk-state'))) && (await p.evaluate(`localStorage.getItem('ride-coach:claude')`)) === null, 'the Claude box took another key');
+      // one already kept from before is dropped on the next open, and never sent
+      await p.evaluate(`localStorage.setItem('ride-coach:icu', JSON.stringify({ athlete: '0', key: '${made}' }))`);
+      await p.go(`${base}?mock=icu`);
+      await p.waitFor(`/saved here by mistake/.test(${text('icu-head')})`, 'the misplaced key to be dropped');
+      check(!(await p.evaluate(kept)), 'the misplaced key is still on the phone');
+      // any read, answered or not, leaves a record here, so none means nothing went out
+      check((await p.evaluate(`localStorage.getItem('ride-coach:icu-last')`)) === null, 'a turned-down key went out to intervals.icu');
+      return { refused: await p.evaluate(text('icu-head')) };
+    },
+  },
+  {
     name: 'talk (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });

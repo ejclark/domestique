@@ -8,6 +8,7 @@
  * to the event log.
  */
 import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
+import { isClaudeKey, notForIcu, KEPT_CLAUDE } from './key-kind.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
 import { historyView } from './icu-history-view.js';
 import { readinessView } from './readiness.js';
@@ -148,7 +149,15 @@ export function setupIcu({ coach, storage, onChange }) {
     render();
   };
 
+  /** Say so and keep nothing. */
+  const refuse = (why) => {
+    el.key.value = '';
+    el.head.textContent = why;
+    el.head.dataset.state = 'error';
+  };
   el.connect.addEventListener('click', () => {
+    const why = notForIcu(el.key.value);
+    if (why) return refuse(why);
     if (el.key.value.trim()) saveIcu(storage, { athlete: el.athlete.value, key: el.key.value });
     readNow();
   });
@@ -256,6 +265,12 @@ export function setupIcu({ coach, storage, onChange }) {
   }
 
   render();
+  // kept before this box turned Claude keys down: drop it unsent, whatever it was going to read
+  if (isClaudeKey(loadIcu(storage)?.key)) {
+    forgetIcu(storage);
+    render();
+    refuse(KEPT_CLAUDE);
+  }
   // With a key saved, read on its own when the page opens, so the rider never has to tap to see
   // where things stand (Eric, Dec 19: "You should be able to open this and get it yourself").
   if (shouldAutoRead(loadIcu(storage), last.read, Date.now())) readNow();

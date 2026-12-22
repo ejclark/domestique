@@ -43,6 +43,8 @@ to Claude connection first. The site is static with no build and no server (ADR 
   loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
   timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the
   screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
+- **Each key box turns down the other's key** (Eric pasted his Claude key into the intervals.icu box, Dec 21, so it was kept
+  and sent to the wrong company): `src/key-kind.js`. Nothing is kept or sent, and one already misplaced is dropped unsent.
 - With no key saved nothing listens or calls out, but the mic still shows, crossed out, with what is missing: on the
   ride and first in Preflight (Eric, Dec 21: "the option should still be there, even if it's not physically working").
   No test calls the real API.

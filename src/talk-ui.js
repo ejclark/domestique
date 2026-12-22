@@ -17,6 +17,7 @@ import { judge, EchoGuard } from './talk.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
+import { notForClaude } from './key-kind.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -273,6 +274,8 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   };
   el.save.addEventListener('click', () => {
     if (!el.key.value.trim()) return render('Paste your key first.');
+    const why = notForClaude(el.key.value);
+    if (why) return render(why);
     saveClaude(storage, el.key.value);
     render();
     test();
