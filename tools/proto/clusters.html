@@ -23,6 +23,9 @@
   .stack > div:empty { display: none; }
   /* the core numbers sit at the foot of the screen, like a bike computer's bottom row */
   #v-c { margin-top: auto; border-bottom: 0; }
+  /* reserved for the coach (mic state, a question, tap replies), so its messages never cover the numbers */
+  .coach { flex: none; height: 56px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--muted); font-size: 14px; }
+  .coach i { width: 10px; height: 10px; border-radius: 50%; background: var(--mark-cyan); }
 </style></head>
 <body>
 <div class="bar"><b id="clock">0:00</b>
@@ -33,6 +36,7 @@
   <div id="v-b"></div>
   <div id="v-c"></div>
 </div>
+<div class="coach" aria-label="Coach strip (reserved)"><i></i>Coach listening</div>
 <script type="module">
 import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
 import { powerClusterSvg, hrClusterSvg, coreSvg, overviewSvg } from '../../src/cluster-draw.js';

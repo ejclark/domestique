@@ -69,3 +69,30 @@
 .cl-aimw { font-size: 15px; font-weight: 700; fill: var(--mark-cyan); }
 .cl-aimw[data-in="false"] { fill: var(--text); }
 .ov-zs { opacity: 0.45; }
+/* Eric, Dec 21: a colour per zone was taxing and pulled the eye from the zone to chase. Zones are quiet greys told
+   apart by place and label; colour has two jobs only: where you are (light) and where to aim (cyan, the plan). */
+.cl { --cl-quiet: #1f2a42; --cl-quiet-2: #344262; }
+:root[data-theme="day"] .cl { --cl-quiet: #dde3ee; --cl-quiet-2: #c3ccdc; }
+.cl-zone { fill: none; stroke: var(--cl-quiet); opacity: 1; }
+.cl-zone[data-on="true"] { stroke: var(--text); opacity: 0.9; }
+.cl-zl { fill: var(--muted); }
+.cl-zl[data-on="true"] { fill: var(--bg); }
+.cl-zl[data-aim="true"]:not([data-on="true"]), .cl-segl[data-aim="true"]:not([data-on="true"]) { fill: var(--mark-cyan); }
+.cl-track { fill: none; stroke: var(--cl-quiet-2); stroke-width: 3; stroke-linecap: round; }
+.cl-tab { fill: none; stroke: var(--mark-cyan); stroke-width: 8; stroke-linecap: round; }
+.ov-tab { stroke-width: 4; }
+.cl-link { stroke: var(--text); stroke-width: 2; }
+.cl-rider { fill: var(--text); stroke: var(--bg); stroke-width: 3; }
+.cl-rider[data-on-aim="true"] { fill: var(--mark-cyan); }
+.cl-seg { fill: var(--cl-quiet); opacity: 1; }
+.cl-seg[data-on="true"] { fill: var(--cl-quiet-2); opacity: 1; }
+.cl-seg[data-hot="true"] { fill: color-mix(in srgb, var(--warn) 45%, var(--cl-quiet)); }
+.cl-acc { fill: var(--text); opacity: 0.9; }
+.cl-segl { fill: var(--muted); opacity: 1; }
+.cl-segl[data-on="true"] { fill: var(--bg); }
+.cl-tz { fill: var(--cl-quiet-2); stroke: var(--bg); stroke-width: 1; }
+.cl-tz[data-z="0"] { fill: #1e2840; } .cl-tz[data-z="1"] { fill: #2a3552; } .cl-tz[data-z="2"] { fill: #3a4767; }
+.cl-tz[data-z="3"] { fill: #4d5a7c; } .cl-tz[data-z="4"] { fill: #616f92; } .cl-tz[data-z="5"] { fill: #7684a7; } .cl-tz[data-z="6"] { fill: #8b99bb; }
+.cl-tzl { font-size: 11px; font-weight: 700; fill: var(--text); }
+.ov-zs { fill: var(--cl-quiet-2); opacity: 1; }
+.ov-zs[data-on="true"] { fill: var(--text); }

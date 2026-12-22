@@ -90,12 +90,23 @@ test('the heart rate strip lights your zone and fills its accent as far through 
 test('the aim zone is an outline with the word "aim"; your zone is the filled one; the header says which in words', () => {
   const r = ride(60, () => ({ watts: 170, hr: 150 })); // Z3 power, Z3 heart
   const hrOff = hrClusterSvg(hrCluster(r, 3));
-  assert.match(hrOff, /class="cl-aimbox"/);
-  assert.match(hrOff, />aim</);
+  assert.match(hrOff, /class="cl-tab"/, "a lit tab over the zone to chase");
+  assert.match(hrOff, /data-aim="true"/);
   assert.match(hrOff, /aim Z4, you're in Z3/);
   assert.match(hrClusterSvg(hrCluster(r, 2)), /in your zone, Z3/);
   const pwOn = powerClusterSvg(powerCluster(r, 2));
-  assert.match(pwOn, /class="cl-aim"/);
+  assert.match(pwOn, /class="cl-tab"/);
   assert.match(pwOn, /in your zone, Z3/);
-  assert.doesNotMatch(hrClusterSvg(hrCluster(r)), /cl-aimbox|aim Z/, 'a free ride shows no aim');
+  assert.doesNotMatch(hrClusterSvg(hrCluster(r)), /cl-tab|aim Z/, "a free ride shows no aim");
+});
+
+// Eric (Dec 21): a colour per zone was taxing; the dotted 90% line read like an oil gauge with no action.
+test('zones are quiet: no per-zone colours, no dotted near-max line; Z5 warms only near max when it is not the aim', () => {
+  const near = ride(60, () => ({ watts: 260, hr: 176 })); // 93% of max
+  const free = hrClusterSvg(hrCluster(near));
+  assert.doesNotMatch(free, /style="fill:#/, 'no zone hue');
+  assert.doesNotMatch(free, /cl-near"/, 'no dotted line');
+  assert.match(free, /data-hot="true"/);
+  assert.doesNotMatch(hrClusterSvg(hrCluster(near, 4)), /data-hot="true"|near max/, 'Z5 asked for is no alarm');
+  assert.doesNotMatch(powerClusterSvg(powerCluster(near, 4)), /stroke:#/, 'the fan has no zone hues either');
 });

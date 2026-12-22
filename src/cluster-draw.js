@@ -31,6 +31,19 @@ function aimWords(m) {
   return `<text class="cl-aimw" data-in="${inIt}" x="${W - 52}" y="30" text-anchor="end">${inIt ? `in your zone, Z${m.aim + 1}` : `aim Z${m.aim + 1}, you're in Z${m.zone + 1}`}</text>`;
 }
 
+/** Time in each zone as one bar of quiet greys, darker to lighter by zone, each part labelled by its zone when wide enough. */
+function zoneBar(ms, x, y, w, label) {
+  const total = ms.reduce((a, b) => a + b, 0);
+  let bx = x;
+  const parts = ms.map((v, i) => {
+    const pw = total ? (v / total) * w : 0;
+    const r = `<rect class="cl-tz" data-z="${i}" x="${f1(bx)}" y="${y + 8}" width="${f1(pw)}" height="18"/>${pw > 22 ? `<text class="cl-tzl" x="${f1(bx + pw / 2)}" y="${y + 21}" text-anchor="middle">Z${i + 1}</text>` : ''}`;
+    bx += pw;
+    return r;
+  });
+  return `<text class="cl-k" x="${x}" y="${y}">${label}</text>${parts.join('')}`;
+}
+
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
 export function fanPoint(t, r, cx = 206, cy = 250) {
   const a = Math.PI * (1 - t);
@@ -57,23 +70,20 @@ export function powerClusterSvg(m, open = true) {
   const p = [];
   p.push(head('power', 'POWER', '', true));
   p.push(aimWords(m));
-  const total = m.zonesMs.reduce((a, b) => a + b, 0);
+  // zones are quiet and told apart by place and label; colour has two jobs: where you are (lit) and where to aim (cyan)
   POWER_ZONES.forEach((z, i) => {
     const t0 = share(z.lo);
     const t1 = share(Math.min(z.hi, FAN_MAX));
     const gap = 0.006;
-    if (i === m.aim) p.push(`<path class="cl-aim" d="${arc(t0 + gap / 2, t1 - gap / 2, 150)}"/>`);
-    p.push(`<path class="cl-zone" data-on="${i === m.zone}" d="${arc(t0 + gap, t1 - gap, 150)}" style="stroke:${ZONE_COLORS[i]}"/>`);
-    const tz = total ? m.zonesMs[i] / total : 0;
-    p.push(`<path class="cl-zt" d="${arc(t0 + gap, t1 - gap, 172)}" style="stroke:${ZONE_COLORS[i]};stroke-width:${f1(2 + tz * 16)}px"/>`);
+    p.push(`<path class="cl-zone" data-on="${i === m.zone}" d="${arc(t0 + gap, t1 - gap, 150)}"/>`);
     const [lx, ly] = fanPoint((t0 + t1) / 2, 126);
-    p.push(`<text class="cl-zl" data-aim="${i === m.aim}" x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="middle">${i === m.aim ? 'aim ' : ''}Z${i + 1}</text>`);
+    p.push(`<text class="cl-zl" data-on="${i === m.zone}" data-aim="${i === m.aim}" x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="middle">Z${i + 1}</text>`);
   });
-  const [fx0, fy0] = fanPoint(share(1), 140);
-  const [fx1, fy1] = fanPoint(share(1), 186);
-  p.push(`<line class="cl-ftp" x1="${f1(fx0)}" y1="${f1(fy0)}" x2="${f1(fx1)}" y2="${f1(fy1)}"/>`);
+  // the track: a thin rail outside the fan; the stretch over the zone to chase is lit like an active tab
+  p.push(`<path class="cl-track" d="${arc(0, 1, 176)}"/>`);
+  if (m.aim >= 0) p.push(`<path class="cl-tab" d="${arc(share(POWER_ZONES[m.aim].lo) + 0.004, share(Math.min(POWER_ZONES[m.aim].hi, FAN_MAX)) - 0.004, 176)}"/>`);
   const tv = m.smooth ? share(m.smooth / m.ftp) : 0;
-  p.push(`<g class="cl-needle" data-zone="${m.zone}" style="transform:rotate(${f1(-90 + tv * 180)}deg);opacity:${m.smooth ? 1 : 0.25}"><path d="M 200 152 L 206 96 L 212 152 Z"/></g>`);
+  p.push(`<g class="cl-needle" data-zone="${m.zone}" style="transform:rotate(${f1(-90 + tv * 180)}deg);opacity:${m.smooth ? 1 : 0.25}"><path d="M 200 152 L 206 96 L 212 152 Z"/><line class="cl-link" x1="206" y1="96" x2="206" y2="74"/><circle class="cl-rider" data-on-aim="${m.aim >= 0 && m.aim === m.zone}" cx="206" cy="74" r="8"/></g>`);
   p.push(`<text class="cl-big" x="206" y="222" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">W</tspan></text>`);
   // the ride's average sits right under the live watts (Eric, Dec 21: closer to the live power), same kind of number
   p.push(`<text class="cl-avg" x="206" y="250" text-anchor="middle">avg ${m.avg ?? '--'} W</text>`);
@@ -90,9 +100,8 @@ export function powerClusterSvg(m, open = true) {
     const x = 20 + i * 96;
     p.push(`<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`);
   });
-  const tz = top(m.zonesMs);
-  p.push(`<text class="cl-k" x="20" y="${y + 54}">${tz.length ? `outer rim: time in each zone · most in Z${tz[0][1] + 1}` : 'time in zones starts when you pedal'}</text>`);
-  return `<svg class="cl cl-power" data-open="true" viewBox="0 0 ${W} ${y + 66}" role="img" aria-label="Power: ${esc(lead)}">${p.join('')}</svg>`;
+  p.push(zoneBar(m.zonesMs, 20, y + 52, W - 40, 'time in zones'));
+  return `<svg class="cl cl-power" data-open="true" viewBox="0 0 ${W} ${y + 82}" role="img" aria-label="Power: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
 /**
@@ -109,37 +118,34 @@ export function hrClusterSvg(m, open = true) {
   p.push(aimWords(m));
   p.push(`<text class="cl-big cl-big-hr" x="20" y="124">${m.value ?? '--'}<tspan class="cl-unit" dx="4">bpm</tspan></text>`);
   p.push(`<text class="cl-sub" x="${W - 20}" y="96" text-anchor="end">${m.zone >= 0 ? `Z${m.zone + 1} ${esc(m.zoneName)}` : 'no reading'}</text>`);
-  p.push(`<text class="cl-sub" data-near="${m.nearMax}" x="${W - 20}" y="122" text-anchor="end">${m.pctMax ? `${m.pctMax}% of max${m.nearMax ? ', near max' : ''}` : ''}</text>`);
-  // the strip: five equal steps, Z1 to Z5
+  const warn = m.nearMax && m.aim !== HR_ZONES.length - 1;
+  p.push(`<text class="cl-sub" data-near="${warn}" x="${W - 20}" y="122" text-anchor="end">${m.pctMax ? `${m.pctMax}% of max${warn ? ', near max' : ''}` : ''}</text>`);
+  // the strip: five equal steps, Z1 to Z5, quiet; yours lit and filled as far through it as you are
   const x0 = 20;
   const sw = (W - 40) / HR_ZONES.length;
-  const y = 146;
+  const y = 164;
   const h = 40;
+  // Z5 warms only when you are close to max and it isn't the zone you were asked for (hard intervals go there on purpose)
+  const hot = m.pctMax !== null && m.pctMax >= 87 && m.aim !== HR_ZONES.length - 1;
   HR_ZONES.forEach((z, i) => {
     const x = x0 + i * sw;
     const on = i === m.zone;
-    p.push(`<rect class="cl-seg" data-on="${on}" x="${f1(x + 1.5)}" y="${y}" width="${f1(sw - 3)}" height="${h}" rx="6" style="fill:${HR_COLORS[i]}"/>`);
-    if (i === m.aim) p.push(`<rect class="cl-aimbox" x="${f1(x - 1)}" y="${y - 2.5}" width="${f1(sw + 2)}" height="${h + 5}" rx="8"/><text class="cl-aim-t" x="${f1(x + sw / 2)}" y="${y - 8}" text-anchor="middle">aim</text>`);
-    p.push(`<rect class="cl-acc" x="${f1(x + 1.5)}" y="${y}" height="${h}" rx="6" style="fill:${HR_COLORS[i]};width:${f1(on ? Math.max(6, (sw - 3) * m.zoneFrac) : 0)}px"/>`);
-    p.push(`<text class="cl-segl" data-on="${on}" x="${f1(x + sw / 2)}" y="${y + h / 2 + 6}" text-anchor="middle">Z${i + 1}</text>`);
+    p.push(`<rect class="cl-seg" data-on="${on}" data-hot="${hot && i === HR_ZONES.length - 1}" x="${f1(x + 1.5)}" y="${y}" width="${f1(sw - 3)}" height="${h}" rx="6"/>`);
+    p.push(`<rect class="cl-acc" x="${f1(x + 1.5)}" y="${y}" height="${h}" rx="6" style="width:${f1(on ? Math.max(6, (sw - 3) * m.zoneFrac) : 0)}px"/>`);
+    p.push(`<text class="cl-segl" data-on="${on}" data-aim="${i === m.aim}" x="${f1(x + sw / 2)}" y="${y + h / 2 + 6}" text-anchor="middle">Z${i + 1}</text>`);
   });
+  // the track above the strip, its lit tab over the zone to chase, and your heart riding it, linked down to your zone
+  const ty = y - 18;
+  p.push(`<line class="cl-track" x1="${x0}" y1="${ty}" x2="${W - 20}" y2="${ty}"/>`);
+  if (m.aim >= 0) p.push(`<line class="cl-tab" x1="${f1(x0 + m.aim * sw + 1.5)}" y1="${ty}" x2="${f1(x0 + (m.aim + 1) * sw - 1.5)}" y2="${ty}"/>`);
   const mx = m.zone >= 0 ? x0 + m.zone * sw + 1.5 + (sw - 3) * m.zoneFrac : x0;
-  p.push(`<g class="cl-hmark" style="transform:translate(${f1(mx)}px,0px);opacity:${m.zone >= 0 ? 1 : 0}"><path d="M -7 ${y - 12} h 14 l -7 9 z"/><line x1="0" y1="${y - 3}" x2="0" y2="${y + h + 3}"/></g>`);
-  const nx = x0 + 4 * sw;
-  p.push(`<line class="cl-near" x1="${f1(nx)}" y1="${y - 6}" x2="${f1(nx)}" y2="${y + h + 6}"/><text class="cl-near-t" x="${f1(nx)}" y="${y + h + 20}" text-anchor="middle">90% of max</text>`);
+  p.push(`<g class="cl-hmark" style="transform:translate(${f1(mx)}px,0px);opacity:${m.zone >= 0 ? 1 : 0}"><line class="cl-link" x1="0" y1="${ty}" x2="0" y2="${y + h}"/><circle class="cl-rider" data-on-aim="${m.aim >= 0 && m.aim === m.zone}" cx="0" cy="${ty}" r="8"/></g>`);
   const ry = y + h + 52;
   [['avg', m.avg], ['peak', m.peak]].forEach(([k, v], i) => {
     const x = 20 + i * 96;
     p.push(`<text class="cl-k" x="${x}" y="${ry}">${k}</text><text class="cl-v" x="${x}" y="${ry + 26}">${v ?? '--'}<tspan class="cl-vu" dx="3">bpm</tspan></text>`);
   });
-  const total = m.zonesMs.reduce((a, b) => a + b, 0);
-  let bx = 212;
-  m.zonesMs.forEach((ms, i) => {
-    const w = total ? (ms / total) * 180 : 0;
-    p.push(`<rect class="cl-tz" x="${f1(bx)}" y="${ry + 8}" width="${f1(w)}" height="16" style="fill:${HR_COLORS[i]}"/>`);
-    bx += w;
-  });
-  p.push(`<text class="cl-k" x="212" y="${ry}">time in zones</text>`);
+  p.push(zoneBar(m.zonesMs, 212, ry, 180, 'time in zones'));
   return `<svg class="cl cl-hr" data-open="true" data-near="${m.nearMax}" viewBox="0 0 ${W} ${ry + 44}" role="img" aria-label="Heart rate: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
@@ -158,7 +164,7 @@ export function coreSvg(cells) {
 /** A thin straight strip of zones with your place in it lit (a straight bar reads faster than a round one). */
 function zoneStrip(x, y, w, colors, zone, frac, aim = -1) {
   const sw = w / colors.length;
-  return colors.map((c, i) => `<rect class="ov-zs" data-on="${i === zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="8" rx="2" style="fill:${c}"/>${i === aim ? `<rect class="cl-aimbox" x="${f1(x + i * sw - 1)}" y="${y - 3}" width="${f1(sw + 2)}" height="14" rx="4"/>` : ''}`).join('')
+  return colors.map((c, i) => `<rect class="ov-zs" data-on="${i === zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="8" rx="2"/>${i === aim ? `<line class="cl-tab ov-tab" x1="${f1(x + i * sw + 1)}" y1="${y - 6}" x2="${f1(x + (i + 1) * sw - 1)}" y2="${y - 6}"/>` : ''}`).join('')
     + `<rect class="ov-zm" x="${f1(zone >= 0 ? x + zone * sw + (sw - 2) * frac - 2 : x)}" y="${y - 5}" width="4" height="18" rx="2" style="opacity:${zone >= 0 ? 1 : 0}"/>`;
 }
 

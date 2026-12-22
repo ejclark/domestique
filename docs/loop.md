@@ -211,6 +211,9 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | During the ride, show where you are now; charts over time belong to the after-ride read | clusters.test.js |
 | Every zoned metric reads the same way: the live number plus where you are in its zone (no trend arrow) | clusters.test.js |
 | Where you are and where you should be never look alike; colour is never the only signal (aim: cyan outline + word) | clusters.test.js |
+| Every mark on the ride screen says what to do with no explanation (no dotted line you can't act on) | clusters.test.js |
+| Each colour has one job, and as few as possible: zones quiet; light = where you are, cyan = where to aim | clusters.test.js |
+| The coach has its own strip at the foot of every ride view; its messages never cover the numbers | tools/proto |
 | Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
 
 ## Cadence
