@@ -9,8 +9,8 @@
  * On top of each, one step row: time left, a bar that fills to the step's end, and what comes next. Dial and Overview, with
  * room for it, show the same facts bigger: the clock on top, the next step and its target on a card at the foot.
  *
- * Fed by the app's live readings once a second of ride time, so a pause stops the record; a new ride starts a
- * new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
+ * Fed by the app's live readings once a second of ride time; a pause holds the averages, zones and bests (clusters.js
+ * add), and a new ride starts a new record. The stretch to chase (cyan tab) is the coach's own band for the number it is coaching, so the screen,
  * the voice and the target bar never disagree. The views size themselves to the room left between the
  * view switcher and the controls below, so nothing scrolls.
  */
@@ -60,8 +60,11 @@ export function stepFacts(plan, mode = 'power', anchor = null) {
 
 let ride = null;
 
-/** Feed the record up to this second of ride time; a clock that went back means a new ride. */
-export function feed(live, elapsedMs, anchors) {
+/** Held seconds the ride got back when a pause ended by itself (auto-resume.js). @param {object[]} samples */
+export const giveBackClusters = (samples) => samples.forEach((s) => ride?.count(s));
+
+/** Feed the record up to this second of ride time; a clock that went back means a new ride. held: the rider paused. */
+export function feed(live, elapsedMs, anchors, held = false) {
   const sec = Math.floor((elapsedMs ?? 0) / 1000);
   if (!ride || sec < ride.sec - 2 || ride.ftp !== anchors.power || ride.maxHr !== anchors.hr) {
     ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
@@ -69,7 +72,7 @@ export function feed(live, elapsedMs, anchors) {
   }
   const reading = { watts: live.watts ?? null, hr: live.hr ?? null, rpm: live.rpm ?? null, mph: Number.isFinite(live.mph) ? live.mph : null };
   // catch up at most a few seconds (a backgrounded tab), never replay minutes
-  for (let n = 0; ride.sec < sec && n < 5; n++) ride.add(reading);
+  for (let n = 0; ride.sec < sec && n < 5; n++) ride.add(reading, held);
   if (ride.sec < sec) ride.sec = sec;
   return ride;
 }
@@ -85,8 +88,8 @@ const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))
 
 /** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
-export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [] }) {
-  const r = feed(live, snap?.elapsedMs, anchors);
+export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false }) {
+  const r = feed(live, snap?.elapsedMs, anchors, held);
   const step = plan && !plan.done ? plan.current() : null;
   r.step(step?.kind ?? null);
   if (typeof document === 'undefined') return;

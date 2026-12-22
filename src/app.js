@@ -20,6 +20,7 @@ import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
+import { AutoResume, giveBack } from './auto-resume.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
 import { SILENT_MS } from './sensors.js';
@@ -27,7 +28,7 @@ import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from '
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
+import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupIcu } from './icu-ui.js';
@@ -40,7 +41,7 @@ import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow } from './zone-panel.js';
 import { renderPower } from './power-view.js';
-import { renderClusters, setupClusterTaps } from './cluster-views.js';
+import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
 import { keepVoiceError } from './voice-errors.js';
@@ -72,6 +73,8 @@ import { dayLabel, clockLabel } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
+/** How long the Pause button says that a pause ended by itself. */
+const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
@@ -191,10 +194,10 @@ const surfaces = new Surfaces()
   .add('tile colours', (s) => colorTiles(s.mode, s.zone, s.phase))
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
-  .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
+  .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now, held: coach.paused }))
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
-  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows() }))
+  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
@@ -210,6 +213,7 @@ function tick() {
     sensors.watch.doubt('hr', strap.push({ now, watts: live.watts, hr, ftp: coach.anchors.power, maxHr: coach.anchors.hr }));
   }
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
+  if (coach.paused) watchPause(now);
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
   const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
@@ -414,7 +418,24 @@ function togglePause() {
   note(coach.paused ? 'pause' : 'resume', { text: line });
   voice.say(line, 'step');
   buzz('tick');
+  autoResume.begin();
   showPause();
+}
+
+/** One paused second: clear pedaling ends the pause by itself, and what was ridden since it began counts (auto-resume.js). */
+const autoResume = new AutoResume();
+function watchPause(now) {
+  const fresh = !sensors.watch.lost('power', now); // pedals gone quiet leave their last number behind
+  const since = autoResume.read({ t: now, watts: fresh ? live.watts : null, rpm: fresh ? live.rpm : null });
+  if (since === null) return;
+  const line = coach.resume(now, since);
+  log.event(since, 'resume', { by: 'pedals', text: line });
+  const back = giveBack(since, { samples: log.data.samples, stats, coach, laps, workout });
+  giveBackClusters(back);
+  giveBackMiles(back);
+  voice.say(line, 'step');
+  buzz('tick');
+  showPause(`Back on, ${Math.round((now - since) / 1000)} s kept`);
 }
 /** One half of the ride bar: what it does, and under it a small line of help. */
 function barWords(btn, does, help) {
@@ -422,9 +443,12 @@ function barWords(btn, does, help) {
   small.textContent = help;
   btn.replaceChildren(does, ' ', small); // the space keeps a screen reader from running them together
 }
-function showPause() {
+let newsTimer = null;
+function showPause(news = null) {
   const btn = $('pause');
-  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', PAUSE_HINT);
+  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', news ?? PAUSE_HINT);
+  clearTimeout(newsTimer); // news of a pause that ended by itself stands in the hint's place for a moment
+  if (news) newsTimer = setTimeout(showPause, NEWS_MS);
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
@@ -505,8 +529,7 @@ async function resumeRide() {
   rideOn(false);
   log.resume(log.data, now);
   workout.carryOn(now);
-  if (coach.paused) note('resume'); // finished from a pause, as the ride bar does it: Resume means ride
-  else coach.pause(now); // ease back in, as after a pause
+  coach.pause(now); // ease back in, as after a pause; finished from one, Resume means ride
   voice.say(coach.resume(now), 'step');
   showPause();
   ticking(false);
