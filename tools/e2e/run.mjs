@@ -444,13 +444,16 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
       await p.evaluate(`document.getElementById('talk-mic').click()`);
       await p.waitFor(`${text('talk-go')} === 'Mic on: just talk' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
-      // the ride over: its summary offers the report, with no reading made up in it either
+      // the ride over: with no reading there is nothing to save, so the finish screen leads with the report, with no reading made up in it either
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
       await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');
-      await p.waitFor(visible('sum-talk'), 'the report on the ride summary');
-      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#sum-talk .talk-copy').click(); })()`);
+      const main = `document.querySelector('#finish .fin-main')`;
+      await p.waitFor(`${main}?.textContent === 'Copy report'`, 'Copy report first on the finish screen');
+      await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores the lifting finger
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; ${main}.click(); })()`);
       const report = await p.waitFor('window.copied', 'the report to be copied');
       check(/## 1 ride .*open-mic on/.test(report) && /power: no reading/.test(report) && /"micStarts":\d/.test(report), `the report lacks the ride: ${report.slice(0, 400)}`);
+      await p.waitFor(`${main}.textContent === 'Done' && /Copied/.test(${text('finish')})`, 'Done, once the report is copied');
       return { heard: said.split('Heard: ')[1], report: report.split('\n').length };
     },
   },
