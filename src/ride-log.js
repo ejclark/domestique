@@ -5,8 +5,21 @@
  */
 
 const KEY = 'ride-coach:current-log';
+/** A ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */
+const ASIDE = 'ride-coach:unfiled:';
+const parse = (raw) => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+/** Any second with a reading: without one there is no ride to keep. */
+const hasRide = (data) => Boolean(data?.startedAt && data.samples?.some((s) => s.watts > 0 || s.hr > 0));
 
 export class RideLog {
+  static KEY = KEY;
+
   /** @param {Storage|null} [storage] localStorage, or null in tests */
   constructor(storage = globalThis.localStorage ?? null) {
     this.storage = storage;
@@ -14,13 +27,16 @@ export class RideLog {
   }
 
   /**
-   * Begin a fresh ride.
+   * Begin a fresh ride. The log of the last one is set aside first if Past rides doesn't have it, since save()
+   * writes over it.
    * @param {number} nowMs
    * @param {string} version build the ride ran on
    */
   start(nowMs, version) {
+    const kept = !this.storage || RideLog.setAside(this.storage);
     this.data = { startedAt: new Date(nowMs).toISOString(), version, samples: [], events: [] };
     this.event(nowMs, 'ride-start');
+    if (!kept) this.event(nowMs, 'set-aside-failed');
   }
 
   /**
@@ -41,12 +57,13 @@ export class RideLog {
   }
 
   /**
-   * Carry on a ride that a reload interrupted.
-   * @param {object} data a saved log from unfinished()
+   * Carry on a ride that a reload, or Stop, interrupted.
+   * @param {object} data a saved log from unfinished(), or this one's own
    * @param {number} nowMs
    */
   resume(data, nowMs) {
     this.data = data;
+    delete this.data.filed; // it grows from here, so the copy in Past rides is no longer whole
     this.event(nowMs, 'ride-resumed');
   }
 
@@ -63,8 +80,39 @@ export class RideLog {
 
   /** @returns {object|null} the last saved ride, if any */
   static loadSaved(storage = globalThis.localStorage ?? null) {
-    const raw = storage?.getItem(KEY);
-    return raw ? JSON.parse(raw) : null;
+    return parse(storage?.getItem(KEY));
+  }
+
+  /** Did the rider stop it, and not carry on after? @param {object} data */
+  static stopped(data) {
+    const last = data.events?.findLast((e) => e.type === 'ride-stop' || e.type === 'ride-resumed');
+    return last?.type === 'ride-stop';
+  }
+
+  /** Logs that hold a ride Past rides may not have: the last one and any set aside. @param {Storage} storage @returns {{key: string, data: object}[]} */
+  static leftovers(storage) {
+    const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
+    return keys.map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed);
+  }
+
+  /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */
+  static filed(storage, key, startedAt) {
+    if (key !== KEY) return storage.removeItem(key);
+    const data = RideLog.loadSaved(storage);
+    if (data?.startedAt !== startedAt) return undefined; // another ride has started since
+    return storage.setItem(KEY, JSON.stringify({ ...data, filed: true }));
+  }
+
+  /** Move an unfiled last ride out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
+  static setAside(storage) {
+    const data = RideLog.loadSaved(storage);
+    if (!hasRide(data) || data.filed) return true;
+    try {
+      storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
+      return true;
+    } catch {
+      return false; // the phone's store is full
+    }
   }
 
   /**
@@ -78,7 +126,7 @@ export class RideLog {
   static unfinished(storage, nowMs, maxAgeMs = 30 * 60 * 1000) {
     const data = RideLog.loadSaved(storage);
     if (!data?.startedAt || !data.savedAt) return null;
-    if (data.events.some((e) => e.type === 'ride-stop')) return null;
+    if (RideLog.stopped(data)) return null;
     return nowMs - data.savedAt <= maxAgeMs ? data : null;
   }
 

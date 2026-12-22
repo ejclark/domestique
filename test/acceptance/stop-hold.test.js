@@ -30,6 +30,18 @@ test('Q2 the button refuses text selection, in CSS and in script', () => {
   for (const d of ['user-select: none', '-webkit-touch-callout: none', 'touch-action: none']) assert.ok(rule.includes(d), `missing ${d}`);
 });
 
+test('Q4 a finger or mouse kept down long past the stop does not start a new ride as it lifts', async () => {
+  const btn = fakeBtn(); let riding = true; let starts = 0;
+  startStopButton(btn, { isRiding: () => riding, onStart() { starts += 1; }, onStop() { riding = false; } });
+  btn.fire('pointerdown', { pointerId: 1 });
+  await new Promise((r) => setTimeout(r, HOLD_MS + 1100));
+  assert.equal(riding, false);
+  btn.fire('pointerup'); btn.fire('click');
+  assert.equal(starts, 0, 'the lift that ends the hold started a ride');
+  btn.fire('pointerdown', { pointerId: 2 }); btn.fire('pointerup'); btn.fire('click');
+  assert.equal(starts, 1, 'the next tap does');
+});
+
 test('Q3 the hold still ends the ride after HOLD_MS', async () => {
   const btn = fakeBtn(); let stopped = false;
   startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() { stopped = true; } });

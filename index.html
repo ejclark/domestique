@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="lap.css">
   <link rel="stylesheet" href="talk.css">
   <link rel="stylesheet" href="reps.css">
+  <link rel="stylesheet" href="finish.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -126,9 +127,12 @@
   <p id="warn" class="warn" hidden></p>
   <section id="resume" class="resume" hidden>
     <p id="resume-text"></p>
-    <button id="resume-go" class="resume-go">Resume ride</button>
-    <button id="resume-discard">Discard</button>
+    <button id="resume-go" class="resume-go">Keep riding</button>
+    <button id="resume-done">Done</button>
   </section>
+
+  <!-- What Stop opens (src/finish.js): alone on the screen until a tap asks for more -->
+  <section id="finish" class="finish" aria-label="Ride finished" hidden></section>
 
   <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
        the lead lit. They rotate like a paceline, faster once every sensor is live. -->
@@ -360,6 +364,7 @@
     <!-- Last ride: frozen when the ride stops -->
     <section id="summary" class="panel summary" hidden>
       <h2 id="sum-title">Last ride</h2>
+      <div id="sum-kind" class="sum-kind"></div>
       <div id="sum-story" class="sm"></div>
       <!-- the rest of the summary, one tap away (round 11: the top answers the question in about seven numbers) -->
       <details id="sum-more" class="sm-more">
@@ -380,7 +385,7 @@
       <p id="sum-note" class="hint"></p>
       <div id="sum-fit-box" hidden>
         <button id="sum-fit" class="fit-use" type="button">Save for Garmin or Strava</button>
-        <p class="hint">Saves a .fit file with every second and your laps. Import it on Garmin Connect, or upload it to Strava.</p>
+        <p class="hint">Only if your watch didn't record this ride: Garmin may show it twice. Saves a .fit file to import on Garmin Connect or upload to Strava.</p>
       </div>
       <div id="sum-share-box" hidden>
         <button id="sum-share" class="fit-use" type="button">Share a picture of this ride</button>
@@ -392,10 +397,11 @@
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
     <details class="settings history-box" data-for="ride">
       <summary>Past rides</summary>
-      <p id="history-empty" class="hint">Each ride lands here when you stop. Practice rides (Show me a ride, Simulate) and test presses under a minute don't.</p>
+      <p id="history-empty" class="hint">Each ride lands here when you stop. Rides under 10 minutes go under Tests. Practice rides (Show me a ride, Simulate) aren't kept.</p>
       <p id="history-gap" class="history-trend history-gap" hidden></p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
+      <details id="history-tests" class="history-tests" hidden><summary id="history-tests-n">Tests</summary><ol id="history-tests-list" class="history"></ol></details>
     </details>
 
     <!-- Your power curve: best power for each length across kept rides (power-curve.js) -->

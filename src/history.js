@@ -7,12 +7,13 @@
 
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
+import { kindOf } from './ride-kind.js';
 
 const DB = 'domestique-history';
 const STORE = 'rides';
 
-/** Only real rides of a minute or more. @param {{demo: boolean, movingMs: number}} r */
-export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs >= 60000;
+/** Every ride with a reading in it, however short: a short one is kept as a test (ride-kind.js). A demo never is. @param {{demo: boolean, movingMs: number}} r */
+export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs > 0;
 
 /** In-memory backend with the same shape as the IndexedDB one. */
 export function memoryBackend() {
@@ -59,10 +60,16 @@ export class History {
     await this.db.put({ id: startedAt, sum, samples, ...extra });
   }
 
-  /** The rides, newest first, without their samples. */
+  /** The rides, newest first, without their samples; kind: test or ride (ride-kind.js). */
   async list() {
     const rows = await this.db.all();
-    return rows.map(({ id, sum }) => ({ id, sum })).sort((a, b) => b.id - a.id);
+    return rows.map((r) => ({ id: r.id, sum: r.sum, kind: kindOf(r) })).sort((a, b) => b.id - a.id);
+  }
+
+  /** The rider says what a ride was. @param {number} id @param {'test'|'ride'} kind */
+  async setKind(id, kind) {
+    const row = await this.db.get(id);
+    if (row) await this.db.put({ ...row, kind });
   }
 
   /** One ride, whole, or null. @param {number} id */

@@ -28,7 +28,7 @@ import { dayLabel, lengthLabel } from './format.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
-const BESTS_KEY = 'domestique:bests';
+export const BESTS_KEY = 'domestique:bests';
 /** A reading past this is a sensor glitch, not a rider. */
 const MAX_SANE_W = 2500;
 
@@ -143,7 +143,7 @@ export function hrLoad(hrs, lthr) {
   return n >= 60 ? { value: Math.round(sum), from: 'hr' } : null;
 }
 
-const STEADY_KEY = 'domestique:steady';
+export const STEADY_KEY = 'domestique:steady';
 const STEADY_MIN_MS = 20 * 60000;
 
 /**

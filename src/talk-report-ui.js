@@ -18,7 +18,7 @@ const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
  * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog, env: () => object, onChange?: () => void}} o
- * @returns {() => void} redraw after the log changes
+ * @returns {(() => void) & {copy?: () => Promise<boolean>}} redraw after the log changes; copy: what the Copy button does (the finish screen's too)
  */
 export function mountReport(host, { log, env, onChange = () => {} }) {
   if (!host) return () => {};
@@ -40,15 +40,19 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
     box.focus();
     box.select();
   };
-  copy.addEventListener('click', async () => {
+  /** @returns {Promise<boolean>} false when the phone wouldn't, and the words are selected to copy by hand */
+  const copyIt = async () => {
     try {
       await navigator.clipboard.writeText(text());
       said.textContent = 'Copied. Paste it into the chat.';
+      return true;
     } catch {
       byHand();
       said.textContent = "Couldn't copy here. It's selected below, so copy it by hand.";
+      return false;
     }
-  });
+  };
+  copy.addEventListener('click', copyIt);
   share.addEventListener('click', async () => {
     try {
       await navigator.share({ title: 'Domestique coach talk', text: text() });
@@ -64,7 +68,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   });
   read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
 
-  return () => {
+  return Object.assign(() => {
     host.hidden = !log.sessions.length;
     said.textContent = '';
     wipe.textContent = 'Delete it';
@@ -72,5 +76,5 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
     const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
     const notes = log.sessions.reduce((n, s) => n + tally(s).notes, 0);
     about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
-  };
+  }, { copy: copyIt });
 }
