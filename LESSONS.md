@@ -42,7 +42,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
-- Keep the boot guard: reload once on a failed start, then say so [20]
+- Boot guard: one reload, then say so; pop-ups get reserved room [20, 102]
 ### Voice
 - Speak effort in the unit the screen coaches; a held-state timer survives noise (test it) [33, 36, 96]
 - The rider's words win: keep them, stop for them [101]
@@ -348,3 +348,10 @@ didn't sound like ride talk went too: 18 of 34 lines. The coach then asked Eric
 to repeat himself and promised to keep notes nothing kept. He quit at 6 minutes.
 Rule: test a filter on the words it must keep, with a replay of a whole
 conversation; a dropped line stays visible to whoever answers next.
+
+## 102. The reply buttons passed every check and sat on the power number (Dec 21, Eric)
+They were big, tested and answered in one tap, and they covered the live
+numbers for up to 22 s. Eric: they "stomp all over the current interface".
+The same bar had already covered the group panel and pushed Stop off a laptop.
+Rule: give what appears mid-ride its own reserved place, then walk every view,
+the group ride and a laptop with it open.
