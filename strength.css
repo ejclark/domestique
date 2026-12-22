@@ -16,7 +16,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 .st-off, .st-target > .st-by { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; } /* joins the pieces for a screen reader */
 
 /* One stroke of chalk under a title */
-.st-today::after, .st-exercise:not(:empty)::after, #sum-title::after { content: ''; display: block; flex: 0 0 100%; height: 11px; max-width: 210px; background: var(--mood-strength); -webkit-mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; }
+.st-today::after, .st-exercise:not(:empty)::after, #live[data-screen="checkin"] > .st-label::after, #sum-title::after { content: ''; display: block; flex: 0 0 100%; height: 11px; max-width: 210px; background: var(--mood-strength); -webkit-mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; }
 
 /* Buttons: one filled one a screen, the rest are quiet */
 .st-lift button { font: 700 17px var(--font-text); border-radius: 14px; border: 1px solid var(--rule); background: transparent; box-shadow: none; color: var(--strong); padding: 12px 16px; min-height: 48px; cursor: pointer; }
@@ -99,7 +99,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 .st-lift #live > * { flex: none; }
 .st-lift #live > :is(p, h2):empty { display: none; }
 .st-bar { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: var(--muted); font: 600 16px var(--font-num); }
-.st-lift .st-bar button { min-height: 44px; padding: 6px 16px; font-size: 15px; }
+.st-lift .st-bar button { min-height: 48px; padding: 6px 16px; font-size: 15px; }
 .st-tag { color: var(--warn); font-size: 14px; }
 /* A mark a set, a gap between lifts */
 .st-track { display: flex; gap: 3px; align-items: center; height: 10px; margin: 6px 0 14px; }
@@ -133,7 +133,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 /* How many reps to leave: the marks the rest screen asks with, the aim outlined */
 .st-tank { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px 6px; margin-top: 10px; }
 .st-tank .st-key { grid-column: 1 / -1; }
-.st-left { display: grid; place-items: center; height: 38px; border-radius: 8px; background: var(--track); color: var(--muted); font: 700 19px var(--font-num); }
+.st-left { display: grid; place-items: center; height: 38px; border-radius: 8px; background: var(--track); color: var(--text); font: 700 19px var(--font-num); }
 .st-left[data-aim="true"] { background: none; box-shadow: 0 0 0 2px var(--mark-cyan) inset; color: var(--strong); }
 .st-rir { font: 600 15px/1.35 var(--font-text); color: var(--text); margin: 6px 0 0; }
 .st-tank[hidden] + .st-rir { font: 700 24px/1.2 var(--font-num); color: var(--mark-cyan); margin-top: 12px; }
@@ -141,13 +141,13 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 .st-lift button.st-done { width: 100%; min-height: 104px; font: 700 40px var(--font-num); letter-spacing: -0.02em; margin: 12px 0 0; border-radius: 22px; }
 
 /* Rest: the clock, and a line of chalk that wears away with it */
-.st-clock { font: 700 clamp(104px, 34vw, 148px)/0.95 var(--font-num); color: var(--strong); letter-spacing: -0.05em; margin: 2px 0 4px -4px; }
+.st-clock { font: 700 clamp(88px, 26vw, 128px)/0.95 var(--font-num); color: var(--strong); letter-spacing: -0.05em; margin: 2px 0 4px -4px; }
 .st-clock.st-soon { color: var(--ok); }
 .st-rest-line { position: relative; height: 15px; }
 .st-rest-line::before, .st-rest-line::after { content: ''; position: absolute; inset: 0; background: var(--track); -webkit-mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; mask: var(--st-chalk) 0 0 / 100% 100% no-repeat; }
 .st-rest-line::after { background: var(--strong); clip-path: inset(0 calc(100% - var(--left, 0%)) 0 0); transition: clip-path 0.25s linear; }
 .st-soon + .st-rest-line::after { background: var(--ok); }
-.st-next { margin: 14px 0 0; line-height: 1.35; }
+.st-next { margin: 10px 0 0; line-height: 1.35; }
 .st-next .st-key { display: block; color: var(--mark-cyan); }
 .st-next-name { font: 700 22px/1.2 var(--font-num); color: var(--strong); }
 .st-next-set { color: var(--muted); font: 600 15px var(--font-text); }
@@ -163,14 +163,14 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 #live[data-screen="checkin"] > .st-label { font: 700 40px/1.1 var(--font-num); letter-spacing: -0.02em; text-transform: none; color: var(--strong); margin-top: 6px; }
 #live[data-screen="checkin"] > .st-ask { margin-top: auto; }
 /* The check-in */
-.st-ask { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.st-ask { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .st-q { font: 700 19px/1.2 var(--font-text); color: var(--strong); margin: 0 0 8px; }
 .st-rir-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .st-lift .st-rir-row button { min-height: 62px; font: 700 28px var(--font-num); padding: 0; background: var(--track); border-color: transparent; }
 .st-lift .st-ask .st-sub { font-size: 13px; margin: 5px 0 0; }
 .st-logged { color: var(--text); font: 600 14px/1.3 var(--font-text); margin: 10px 0 0; }
 .st-fix { display: grid; grid-template-columns: 1fr 1fr; }
-.st-adj { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; padding: 6px 0; }
+.st-adj { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: 6px 0; }
 .st-adj + .st-adj { border-left: 1px solid var(--rule); padding-left: 10px; }
 .st-adj:first-child { padding-right: 10px; }
 .st-adj .st-cell { display: block; text-align: center; white-space: nowrap; }
@@ -178,7 +178,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 .st-adj .st-u { font-size: 14px; margin-left: 4px; }
 .st-adj .st-cell:has(.st-long) { white-space: normal; line-height: 1.1; }
 .st-adj .st-n.st-long { font-size: 16px; }
-.st-lift .st-adj button { min-height: 46px; padding: 0; font-size: 22px; }
+.st-lift .st-adj button { min-height: 48px; padding: 0; font-size: 22px; }
 /* The reps gauge (parts), without its frame or its number: the number is the one just above it */
 .st-set-check > [data-variant="bar"] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 0; border: 0; background: none; }
 .st-set-check > [data-variant="bar"] > span:nth-child(1) { grid-area: 1 / 2; }
@@ -186,8 +186,8 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
 .st-set-check > [data-variant="bar"] > svg { grid-area: 1 / 1; }
 .st-set-check > [data-variant="bar"] > span:last-child { grid-area: 2 / 1 / 3 / 3; font-size: 13px; }
 .st-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.st-lift #rest-ctl { grid-template-columns: 1fr 1fr 1.5fr; margin-top: auto; padding-top: 12px; }
-.st-lift #rest-ctl button { min-height: 68px; padding: 6px; line-height: 1.2; }
+.st-lift #rest-ctl { grid-template-columns: 1fr 1fr 1.5fr; margin-top: auto; padding-top: 10px; }
+.st-lift #rest-ctl button { min-height: 64px; padding: 6px; line-height: 1.2; }
 
 /* ---------- after ---------- */
 .st-facts { display: grid; grid-template-columns: auto auto auto; margin: 16px 0 12px; border: solid var(--rule); border-width: 1px 0; }

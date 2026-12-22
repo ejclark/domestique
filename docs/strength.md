@@ -71,9 +71,10 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 (`store.lifts`), so they carry to every day the lift appears.
 
 ## The coach
-Set (huge lift name, reps each side × weight, effort, one Done button), rest
-(huge countdown, next set, one-tap reps-in-reserve row, reps/weight fix where
-weight − and + move to the real setting), summary (per lift: up, hold with the
+One screen that never scrolls (ADR 0039; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
+one big number each, five marks for the reps to leave, one Done button), rest
+(huge countdown over a chalk line that wears away, next set, one-tap reps-in-reserve row, reps/weight fix where
+weight − and + move to the real setting; once answered, the next lift's pictures), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 
 ### The gym buddy (ADR 0038)
@@ -107,7 +108,7 @@ blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
 and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
-`buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
+`buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `live-ui.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
 `haptics.js`, `wake.js` read-only.
 
 ## Technique pictures
@@ -134,7 +135,8 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
 ```
 
 ## Known gaps (explore)
-- `npm run audit`, `npm run e2e` and the deploy smoke don't open this page.
+- `npm run audit`, `npm run e2e` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
+  workout, and a walk through each day that fails if a screen scrolls (`tools/deploy-shots/lift.mjs`).
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
   the network-first service worker.
 - Starting weights are light first-session guesses for someone still learning
