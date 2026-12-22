@@ -444,6 +444,7 @@ export const SCENARIOS = [
       await fits(p, [], device?.metrics.mobile);
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
+      await new Promise((r) => setTimeout(r, 400)); // again: on a fast machine the key is tested before the hush tap has settled
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
