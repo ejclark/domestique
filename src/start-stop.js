@@ -5,6 +5,13 @@
  */
 
 export const HOLD_MS = 900;
+/**
+ * Pause is a short hold, long enough that a drip of sweat or a brush can't
+ * pause the ride, short enough not to feel like work (Eric, Dec 21: hold for
+ * both, not sure about holding to pause, so this is the one number to tune).
+ * Resume stays a tap: nothing is lost by resuming.
+ */
+export const PAUSE_HOLD_MS = 350;
 
 /**
  * The hold, in the words the button uses: "1 second" (HOLD_MS rounded to
@@ -64,5 +71,32 @@ export function startStopButton(btn, { isRiding, onStart, onStop }) {
   btn.addEventListener('click', () => {
     if (isRiding() || Date.now() - stoppedAt < 1000) return; // the click that ends a hold
     onStart();
+  });
+}
+
+/**
+ * Pause as a short hold, beside Stop in one bar. Pointer: hold PAUSE_HOLD_MS
+ * to pause, tap to resume. Keyboard (a click with no pointer) toggles at once,
+ * since a key press can't be a stray brush.
+ * @param {HTMLButtonElement} btn
+ * @param {{isPaused: () => boolean, onToggle: () => void, ms?: number}} handlers
+ */
+export function holdToPause(btn, { isPaused, onToggle, ms = PAUSE_HOLD_MS }) {
+  let timer = null;
+  let firedAt = 0;
+  btn.style?.setProperty?.('--hold-ms', `${ms}ms`);
+  const cancel = () => { clearTimeout(timer); timer = null; btn.dataset.holding = false; };
+  btn.addEventListener('pointerdown', (e) => {
+    if (isPaused()) return; // resuming is a tap
+    try { btn.setPointerCapture?.(e.pointerId); } catch {}
+    btn.dataset.holding = true;
+    timer = setTimeout(() => { cancel(); firedAt = Date.now(); onToggle(); }, ms);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, cancel);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('selectstart', (e) => e.preventDefault());
+  btn.addEventListener('click', (e) => {
+    if (Date.now() - firedAt < 600) return; // the click that ends the hold
+    if (e.detail === 0 || isPaused()) onToggle(); // keyboard, or a tap to resume
   });
 }

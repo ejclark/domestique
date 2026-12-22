@@ -19,7 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, stopLabel, stopNote } from './start-stop.js';
+import { startStopButton, stopLabel, stopNote, holdToPause } from './start-stop.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
 import { SILENT_MS } from './sensors.js';
@@ -452,7 +452,8 @@ function togglePause() {
 }
 function showPause() {
   const btn = $('pause');
-  btn.textContent = coach.paused ? 'Resume' : 'Pause';
+  // Pausing is a short hold (start-stop.js holdToPause), so the button says so; Resume is a tap
+  btn.innerHTML = coach.paused ? 'Resume' : 'Pause<small>hold</small>';
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
@@ -762,7 +763,7 @@ async function main() {
     wordsBox.checked = wordsOn();
     wordsBox.addEventListener('change', () => localStorage.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
-  $('pause').addEventListener('click', togglePause);
+  holdToPause($('pause'), { isPaused: () => coach.paused, onToggle: togglePause });
   startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));

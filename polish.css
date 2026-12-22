@@ -47,3 +47,15 @@ body:not([data-riding="true"]) .controls #start[data-ready="false"] small { font
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Pause and Stop as one bar (Eric, Dec 21: easier to hit joined). Lap keeps its own gap at the left; Pause
+   and Stop share one rounded bar split by a hairline. Both are holds: Pause short (PAUSE_HOLD_MS), Stop
+   1 second, each with a fill showing the hold; Resume is a tap. */
+body[data-riding="true"] .controls { column-gap: 0; }
+body[data-riding="true"] .controls .lap:not(.pause) { margin-right: 8px; }
+body[data-riding="true"] .controls #pause { border-radius: 16px 0 0 16px; border-right: 1px solid color-mix(in srgb, var(--shade) 60%, transparent); position: relative; overflow: hidden; }
+body[data-riding="true"] .controls #start { border-radius: 0 16px 16px 0; }
+body[data-riding="true"] .controls #pause::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+body[data-riding="true"] .controls #pause[data-holding="true"]::after { transform: scaleX(1); transition: transform var(--hold-ms, 350ms) linear; }
+body[data-riding="true"] .controls #pause:active { transform: none; }
+body[data-riding="true"] .controls #pause small { display: block; margin-top: 2px; font: 500 12px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; opacity: 0.8; }

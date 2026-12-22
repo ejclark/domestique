@@ -37,3 +37,24 @@ test('Q3 the hold still ends the ride after HOLD_MS', async () => {
   await new Promise((r) => setTimeout(r, HOLD_MS + 50));
   assert.ok(stopped);
 });
+
+test('Q4 Pause is a short hold; a tap resumes; a key toggles at once', async () => {
+  const { holdToPause, PAUSE_HOLD_MS } = await import('../../src/start-stop.js');
+  assert.ok(PAUSE_HOLD_MS >= 250 && PAUSE_HOLD_MS < 900, 'pause hold should be short, under Stop\'s');
+  let paused = false; let toggles = 0;
+  const btn = fakeBtn(); btn.style = { setProperty() {} };
+  holdToPause(btn, { isPaused: () => paused, onToggle: () => { paused = !paused; toggles++; } });
+  btn.fire('click', { detail: 1 }); // a stray tap while riding does nothing
+  assert.equal(toggles, 0);
+  btn.fire('pointerdown', { pointerId: 2 });
+  btn.fire('pointerup'); // let go early: no pause
+  assert.equal(toggles, 0);
+  btn.fire('pointerdown', { pointerId: 2 });
+  await new Promise((r) => setTimeout(r, PAUSE_HOLD_MS + 50));
+  assert.ok(paused, 'held long enough pauses');
+  await new Promise((r) => setTimeout(r, 650));
+  btn.fire('click', { detail: 1 }); // a tap resumes
+  assert.equal(paused, false);
+  btn.fire('click', { detail: 0 }); // keyboard pauses at once
+  assert.equal(paused, true);
+});
