@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fd6ebbe",
+    "at": "2026-12-22T02:21:40.083Z",
+    "run": "50952856941",
+    "note": "Talk to the coach: the page calls Claude with your key. Look at screens: settings."
+  },
+  {
     "sha": "ce81f91",
     "at": "2026-12-22T01:27:52.644Z",
     "run": "50944540042",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T19:05:51.554Z",
     "run": "50667043041",
     "note": "Keep Steady's default heart-rate band inside zone 3 (F-24). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "ca1fe78",
-    "at": "2026-12-20T18:51:47.099Z",
-    "run": "50665582493",
-    "note": "Say most time at all-day pace when the ride was harder (P-315). Look at screens: summary."
   }
 ]

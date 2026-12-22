@@ -1,24 +1,38 @@
 {
-  "before": "f6f8ded880c624666461486770984a7b829513c2",
-  "after": "ca1fe78cff723f1fc3af0d55d18363953719eee1",
-  "paths": 3,
+  "before": "ce81f913a6acfa253690dcc12dfeac0672541ca8",
+  "after": "fd6ebbecd4106390bd596455ed242402e9d54c72",
+  "paths": 17,
   "kinds": {
     "visual": true,
-    "voice": false,
-    "numbers": true,
+    "voice": true,
+    "numbers": false,
     "other": [
+      "docs/adr/0036-talk-to-the-coach.md",
+      "docs/adr/README.md",
+      "docs/e2e.md",
       "metrics/findings.jsonl",
-      "test/acceptance/p315.test.js"
+      "test/acceptance/talk.test.js",
+      "test/ship/e2e.test.js",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 39513,
-    "total": 39620
+    "voice": 41846,
+    "screens": 50155,
+    "total": 50275
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -68,25 +82,25 @@
     {
       "screen": "summary",
       "theme": "day",
-      "kept": true,
-      "changed": 14604,
-      "strong": 12883,
-      "dh": 0,
-      "box": {
-        "x0": 234,
-        "y0": 894,
-        "x1": 939,
-        "y1": 950
-      }
-    },
-    {
-      "screen": "settings",
-      "theme": "day",
       "kept": false,
       "changed": 0,
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 2251852,
+      "strong": 715117,
+      "dh": 937,
+      "box": {
+        "x0": 31,
+        "y0": 0,
+        "x1": 1065,
+        "y1": 5168
+      }
     },
     {
       "screen": "strength",
@@ -101,43 +115,28 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 6170,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 81,
-        "y0": 95,
-        "x1": 1012,
-        "y1": 2294
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 6683,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1013,
-        "y1": 2294
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 6823,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 85,
-        "y0": 95,
-        "x1": 1013,
-        "y1": 2294
-      }
+      "box": null
     },
     {
       "screen": "workout",
@@ -174,9 +173,27 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
   "kept": [
-    "summary-day:changed"
+    "settings-day:changed"
   ]
 }
