@@ -1,0 +1,50 @@
+/**
+ * A rider who does what the coach says: rides the watts last asked for, by voice, with a heart that follows
+ * (src/heart-model.js). In the page, handed over as text. It taps nothing by itself; `script` says when it talks or taps.
+ * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean}[], ftp?: number}} o
+ *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first
+ */
+export async function rider({ min, script = [], ftp = 200 }) {
+  const r = window.rehearsal;
+  const { bodyOf, heartStep } = await import(new URL('src/heart-model.js', location.href).href);
+  const body = bodyOf({ hr: 190, power: ftp, lthr: 173 });
+  const log = [];
+  const from = r.now();
+  let saysAt = r.says.length;
+  let aim = window.riderAim ?? 120;
+  let hr = r.ble.hr ?? 95;
+  let left = script.map((s) => ({ ...s }));
+  let shown = '';
+  while (r.now() - from < min * 60000) {
+    await r.run(1000);
+    const t = (r.now() - from) / 1000;
+    for (; saysAt < r.says.length; saysAt++) {
+      const { text } = r.says[saysAt];
+      log.push([r.sec(), 'it says', text]);
+      const band = /(\d+) to (\d+) watts/.exec(text);
+      const top = /under (\d+) watts/.exec(text);
+      if (/ in \d+ seconds, then/.test(text)) continue; // a heads-up is not yet the change
+      if (band) aim = (Number(band[1]) + Number(band[2])) / 2;
+      else if (top && /Rest/.test(text)) aim = Number(top[1]) - 12;
+      else if (/Pick it up|Add a gear/.test(text)) aim += 12; // coached by beats: a little more, a little less
+      else if (/Back off|Ease|ease/.test(text) && !/ to about (\d+) watts/.test(text)) aim -= 8;
+      window.riderAim = aim;
+    }
+    const paused = document.body.dataset.paused === 'true';
+    const w = paused ? 0 : aim + 6 * Math.sin(t / 7);
+    r.ble.watts = Math.round(r.ble.watts === null ? w : r.ble.watts + (w - r.ble.watts) * 0.4);
+    r.ble.rpm = paused ? 0 : 88;
+    if (paused) r.ble.watts = 0;
+    hr = heartStep(hr, { watts: r.ble.watts, sec: t, body });
+    r.ble.hr = Math.round(hr);
+    left = left.filter((s) => {
+      if (t < s.at || (s.over && !speechSynthesis.speaking && t < s.at + 240)) return true;
+      if (s.say) { r.ear.say(s.say); log.push([r.sec(), s.over ? 'I say over it' : 'I say', s.say]); }
+      if (s.tap) { document.querySelector(s.tap).click(); log.push([r.sec(), 'I tap', s.tap]); }
+      return false;
+    });
+    const now = document.getElementById('talk-said')?.textContent ?? '';
+    if (now !== shown) { shown = now; if (now) log.push([r.sec(), 'strip', now]); }
+  }
+  return { log, clock: document.getElementById('clock').textContent };
+}

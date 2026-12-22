@@ -149,7 +149,9 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
 ```
 
 ## Known gaps (explore)
-- `npm run audit`, `npm run e2e` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
+- A workout under way is kept on the phone (`src/strength/open-lift.js`, ADR 0052): if Chrome closes the page, it opens on
+  Resume, Done or New workout. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
+- `npm run audit` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
   workout, and a walk through each day that fails if a screen scrolls (`tools/deploy-shots/lift.mjs`).
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
   the network-first service worker.

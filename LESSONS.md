@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through every reader; commit it after its side effect succeeds; check every ending [5, 16, 73, 109]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -423,3 +423,9 @@ up. And a check that isn't in the gate doesn't guard anything.
 "183" was cut to "18" at the right edge. The check asks whether a text leaves its drawing or the window; it did neither. The
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
+
+## 113. Every part had passed and nobody had done a whole workout (Dec 22, pilot rehearsal)
+Lesson 109 walked every way a ride can end, and the next page over still lost a whole lift when Chrome closed it; Resume, just
+shipped, brought back the readings but not the interval or the sensors. "Ease off", right once, was said every 30 seconds for
+half an hour inside the rider's own band. Each showed in the first whole session run start to saved, in 15 seconds of made-up time.
+Rule: rehearse the whole session, long and interrupted, before calling it ready, and carry a fix to every page with the same risk.
