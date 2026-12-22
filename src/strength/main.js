@@ -17,7 +17,7 @@ import { buildSteps } from './planner.js';
 import { dayFromQuery } from './program.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts } from './words.js';
-import { summarize } from './summary.js';
+import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { StrengthStore } from './store.js';
 import { dayLabel } from '../format.js';
@@ -30,6 +30,7 @@ import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
+import { wireBody } from './body-ui.js';
 import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
@@ -50,6 +51,8 @@ const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: localStorage, voice, wanted: () => store.data.buddy });
 
 const watch = setupWatch({ storage: localStorage, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: () => drawPick() });
+
+const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
@@ -114,6 +117,7 @@ function drawPick() {
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
   $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  body.draw();
   drawBuddyRow();
   drawEdit();
   drawKit();
@@ -180,7 +184,7 @@ function drawKit() {
 
 function markDone() {
   const w = vm.workout;
-  store.addSession({ dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0 });
+  store.addSession({ dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) });
   store.setPrefs({ pick: null });
   drawPick();
 }
@@ -229,7 +233,8 @@ function play(events) {
   if (events.some((ev) => ev.type === 'finished')) end();
 }
 
-function begin(demo) {
+/** picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put. */
+function begin(demo, picked = null) {
   unlockAudio();
   const now = Date.now();
   if (demo) {
@@ -237,10 +242,10 @@ function begin(demo) {
     run = { demo: true, driver, session: driver.session, workout: DEMO_WORKOUT, kit: DEMO_KIT };
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
   } else {
-    const workout = vm.workout;
+    const workout = picked ?? vm.workout;
     const kit = store.kit;
     const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
-    run = { demo: false, session, workout, kit, dayId: vm.today.id, watch: watch.on() };
+    run = { demo: false, session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());
     run.go = go;
     run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '' });
@@ -403,7 +408,7 @@ function end() {
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal });
   if (!demo && sum.setsDone > 0) {
-    store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })) });
+    store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum) });
     const before = { ...store.lifts };
     store.setLifts(liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
     if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));

@@ -202,6 +202,9 @@ export function weeklySets(workouts) {
 /** The muscles the weekly-sets line reports, in body order. */
 export const MUSCLES = ['quads', 'hamstrings', 'glutes', 'chest', 'back', 'shoulders', 'rear-delts', 'biceps', 'triceps'];
 
+/** A short day, minutes. */
+export const SHORT_MIN = 25;
+
 /**
  * A shorter version of a day for a short window (short-day): drop the last
  * superset pairs until it fits, then take main lifts to 2 sets if it still

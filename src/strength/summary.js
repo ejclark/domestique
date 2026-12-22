@@ -45,3 +45,8 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned }
     next,
   };
 }
+
+/** A finished workout's lifts as they are kept: what was lifted and how many sets, beside the words the page shows. */
+export const sessionLifts = (sum) => sum.lifts.map(({ ex, name, done, sets, nextText }) => ({ ex, name, done, sets, nextText }));
+/** The same for a day marked done without the coach: its sets as planned, and labelled so. */
+export const plannedLifts = (workout) => workout.items.map((it) => ({ ex: it.ex, name: EXERCISES[it.ex].name, done: it.sets, sets: `${it.sets} planned` }));

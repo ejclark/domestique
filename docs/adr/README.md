@@ -76,3 +76,4 @@ What gets easier, what gets harder, what to watch.
 | [0042](0042-reps-from-the-watch.md) | Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save | accepted |
 | [0043](0043-thumb-press-on-android.md) | Press the ride buttons through a real Android, on an emulator in CI, with the old bug as a control | accepted |
 | [0044](0044-picture-rounds.md) | Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts | accepted |
+| [0045](0045-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | accepted |

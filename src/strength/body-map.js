@@ -1,0 +1,58 @@
+/**
+ * The body map's drawing: our own mannequin, front or from behind, in a 200-wide box. One colour job each (body.css):
+ * cyan = the picked area, or the one the map leans toward; the rest brighten as more of their share of the week is done.
+ * areaAt() reads where a thumb landed, so gaps, hands and edges go to the nearest area instead of nowhere.
+ */
+import { AREAS } from './areas.js';
+
+export const BOX = { x: 10, y: 0, w: 180, h: 366 };
+
+/** Half a body each (x up to 100); drawn twice, mirrored. 'rest' parts belong to no area. */
+const PARTS = {
+  front: {
+    back: ['M97 60 L97 68 L66 72 Q82 66 88 56z'],
+    chest: ['M97 74 L97 104 Q80 114 65 101 Q61 92 74 77z'],
+    legs: ['M69 167 Q84 182 97 189 Q98 224 88 254 L72 254 Q60 210 69 167z'],
+    rest: ['M97 109 L97 160 L84 160 Q79 138 80 114 Q90 114 97 109z', 'M76 114 Q75 138 80 160 L73 158 Q67 134 66 107z', 'M97 165 L97 184 Q84 178 71 164z'],
+  },
+  behind: {
+    back: ['M97 52 L97 104 L72 75 Q88 68 90 54z', 'M69 80 L97 109 L97 143 L82 135 Q68 112 66 88z', 'M97 148 L97 164 L75 160 Q80 148 82 140z'],
+    legs: ['M97 169 L97 198 Q80 204 70 190 Q68 176 73 165z', 'M69 197 Q84 209 96 203 Q97 230 88 256 L72 256 Q63 226 69 197z'],
+  },
+  both: {
+    shoulders: ['M66 74 Q46 74 43 98 Q52 100 60 92 Q64 84 72 76z'],
+    arms: ['M42 102 Q51 104 58 98 Q58 122 50 140 L38 138 Q35 120 42 102z'],
+    legs: ['M74 277 L88 277 Q92 304 84 342 L76 342 Q66 306 74 277z'],
+    rest: ['M37 143 L50 145 Q47 168 37 184 L28 181 Q29 160 37 143z', 'M27 186 L36 189 Q36 202 28 204 Q21 200 27 186z', 'M73 259 L88 259 L87 272 L75 272z', 'M76 346 L85 346 Q88 356 84 360 L66 360 Q66 354 76 346z'],
+  },
+};
+
+/** The side that shows an area: the back only from behind, the chest only from the front, the rest from either. */
+export const sideFor = (area, now = 'front') => (area === 'back' ? 'behind' : area === 'chest' ? 'front' : now);
+
+/** The area under a point on the figure, in its own units. Never nothing. */
+export function areaAt(x, y, side) {
+  const out = Math.abs(x - 100);
+  const beside = out >= (y < 98 ? 34 : 39) && !(y >= 165 && out < 50); // past the trunk, but not the outside of a thigh
+  if (y < 210 && beside) return y < 98 ? 'shoulders' : 'arms';
+  if (y >= 163) return 'legs';
+  if (side === 'behind') return 'back';
+  return y < 109 ? 'chest' : 'core';
+}
+
+const twice = (d) => `<path d="${d}"/><path d="${d}" transform="translate(200 0) scale(-1 1)"/>`;
+
+/** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. */
+export function bodySvg(view, { side = 'front', picked = null } = {}) {
+  const lit = picked ?? view.nudge;
+  const tone = (a) => (a === lit ? 'aim' : a === 'rest' || !view.areas[a].done ? 'none' : view.areas[a].share >= 0.67 ? 'full' : 'some');
+  let parts = '';
+  let ring = '';
+  for (const set of [PARTS[side], PARTS.both]) for (const [a, ds] of Object.entries(set)) {
+    const shapes = ds.map(twice).join('');
+    parts += `<g data-m="${a}" data-tone="${tone(a)}">${shapes}</g>`;
+    if (a === picked) ring += shapes;
+  }
+  const words = `Your body ${side === 'behind' ? 'from behind' : 'from the front'}. ${lit && AREAS[lit] ? `Lit: ${AREAS[lit].name.toLowerCase()}. ` : ''}${Object.keys(AREAS).map((a) => `${AREAS[a].name} ${Math.round(view.areas[a].share * 100)}% of its week`).join(', ')}.`;
+  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}"><g data-m="rest" data-tone="none"><circle cx="100" cy="26" r="19"/><rect x="91" y="46" width="18" height="14" rx="4"/></g>${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}</svg>`;
+}
