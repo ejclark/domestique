@@ -2,13 +2,13 @@
  * Send feedback, on the page (ADR 0051): the box where a rider types some, the list of what they said on a ride, and
  * the invite link's welcome. Every note shows as the exact line that would go, beside where it goes, before it can go.
  */
-import { AUTO_KEY, NOTES_KEY, WHERE, cleanLine, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
+import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, cleanLine, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
 
-export const WELCOME = 'You\'re invited to ride with the coach and send feedback. Feedback goes on a public list on GitHub: only the short line you see or hear, never your name, your ride or the conversation.';
+export const WELCOME = 'You\'re invited to ride with the coach and send feedback. Feedback goes on a public list on GitHub: only the short line you see or hear. The app never adds your name, your ride or the conversation.';
 export const REPLACES = 'This takes the place of the invite you have now.';
 export const BROKEN = "That invite link isn't whole. Ask for it again. You can ride without it.";
 /** With no invite there is no way to post without an account, so say what each button needs. */
-export const NO_INVITE = 'Send opens GitHub with this line filled in, where you post it from your own GitHub account and anyone can read it. No account? Share it with whoever showed you the app.';
+export const NO_INVITE = 'FYI, this is public. Send opens GitHub with your line filled in, to post from your own account. No account? Share it with whoever showed you the app.';
 
 /** The box's count, in words. @param {number} n @returns {string} '' when nothing waits for the rider */
 export const countLine = (n) => (n ? `${n} to look at` : '');
@@ -69,7 +69,11 @@ export function setupSend({ outbox, storage, version = () => 'dev' }) {
       return b;
     };
     const acts = [
-      mine && act(n.state === 'opened' ? 'Open again' : 'Send', () => { outbox.reword(n.id, words.value); el.said.textContent = send(outbox.find(n.id)); }, 'send-go'),
+      mine && act(n.state === 'opened' ? 'Open again' : 'Send', () => {
+        const look = changes(words.value);
+        outbox.reword(n.id, words.value);
+        el.said.textContent = look ? LOOK : send(outbox.find(n.id));
+      }, 'send-go'),
       mine && !invited() && navigator.share && act('Share', () => share({ ...n, line: cleanLine(words.value) })),
       n.state === 'sent' && act('Take it back', async (e) => {
         e.target.disabled = true;
@@ -98,10 +102,11 @@ export function setupSend({ outbox, storage, version = () => 'dev' }) {
   };
 
   el.go.addEventListener('click', () => {
+    const look = changes(el.text.value);
     const n = outbox.add(el.text.value, { state: 'review' });
     if (!n) return void (el.said.textContent = 'Type a few words first.');
     el.text.value = '';
-    el.said.textContent = send(n);
+    el.said.textContent = look ? LOOK : send(n); // changed: it waits in the list below for a second tap
   });
   el.share.addEventListener('click', async () => {
     const line = cleanLine(el.text.value);

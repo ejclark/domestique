@@ -27,7 +27,9 @@ start workflows on his own Claude account, as another project of his does. The s
   said is what goes. "Scrap that" drops it, "no, I meant" fixes it, one question at most, none on a hard effort. 20 s of silence means
   yes, only with an invite **and** "Send as I ride" ticked; else it waits for a look after the ride. The 20 s start when the line has been heard to its end; one cut short is
   said again, and one never heard whole waits for a look. In doubt ("scrap that" barely heard, or over the coach) it is held back.
-- `src/send-note.js`: the line, the build and a made-up id leave the phone, nothing else. No signal: it waits and goes once.
+- `src/send-note.js`: the line, the build and a made-up id leave the phone, nothing else. The owner, Dec 22: public is fine with a short
+  notice, and personal details come out first. Patterns take out keys, email and web addresses, phone numbers, handles, street addresses and names with a clue beside them
+  ("my neighbour Sam"); Claude leaves names out when it sums up. A bare name typed with no clue can get through, so a line that was changed is shown before it can go. No signal: it waits and goes once.
   A sent note can be taken back, by "scrap that" for two minutes after or on the page. That closes the issue; it can still be read, and the app says so.
 - `tools/feedback/relay.gs`: checks the code, 20 notes a day, one issue per id, mark-up stripped.
 - `tools/feedback/gate.mjs`: leaves a fingerprint of the words it passed, and `read.mjs` hands the build only words that still match. Only the relay's or the owner's issues, or ones he labels `feedback: ready`; odd ones are held for him;

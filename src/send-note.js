@@ -23,18 +23,45 @@ const TIMEOUT_MS = 20000;
 export const RETRY_MS = 60000;
 
 /** Where a note goes, in words, wherever one can be sent. */
-export const WHERE = 'It goes on a public list on GitHub that anyone can read: only this line and the app version. Not your name, the conversation, your ride or your key. Once there it stays readable, even if you take it back.';
+export const WHERE = 'FYI, this is public: anyone can read it, even if you take it back. Only this line and the app version go, so leave out names and anything personal.';
+/** Shown when something was taken out, so nobody sends words they haven't seen. */
+export const LOOK = 'I took out what looked personal. This is what would go: check it, then tap Send.';
+
+/** A phone number: ten digits or more ending in four together, or the short local form. Watts, times and intervals aren't. @param {string} t */
+const isPhone = (t) => (t.replace(/\D/g, '').length >= 10 && /\d{4}$/.test(t)) || /^\d{3}[-. ]\d{4}$/.test(t);
+const WHO = 'wife|husband|partner|son|daughter|kid|brother|sister|mom|mum|dad|mother|father|friend|buddy|neighbou?r|boss|manager|co-?worker|colleague|doctor|physio|trainer|dr|mr|mrs|ms';
+/**
+ * What gives a person away, by the words around it: a name after "my name is" or "my neighbour", a sign-off, a handle, a
+ * street address. A name with nothing beside it can't be told from any other word, so the rider still looks first.
+ */
+const PERSONAL = [
+  [/\b(my name(?: is|'s|s)) (?!\[)[\p{L}'-]+(?: \p{Lu}[\p{L}'-]+)?/giu, '$1 [name]'],
+  [new RegExp(`\\b((?:${WHO})(?:\\.|,| is| named| called)?) \\p{Lu}[\\p{Ll}'-]+(?: \\p{Lu}[\\p{Ll}'-]+)?`, 'gu'), '$1 [name]'],
+  [new RegExp(`\\b((?:${WHO.replace(/\b\w/g, (c) => c.toUpperCase())})(?:\\.|,)?) \\p{Lu}[\\p{Ll}'-]+(?: \\p{Lu}[\\p{Ll}'-]+)?`, 'gu'), '$1 [name]'],
+  [/\b([Ii]'m|[Ii] am|[Tt]his is) \p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?(?=[,.!]|$| from\b| here\b| in\b)/gu, '$1 [name]'],
+  [/\b([Tt]hanks|[Cc]heers|[Rr]egards|[Bb]est),? \p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?[.!]?$/gu, '$1, [name]'],
+  [/(^|[\s(])@[\w.-]{2,}/g, '$1[name]'],
+  [/\b\d{1,5} (?:\p{Lu}[\p{L}'.-]* ){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Court|Ct|Boulevard|Blvd|Way|Place|Pl)\b\.?/gu, '[address]'],
+  [/\b\d{1,5} (?!minutes?\b|seconds?\b|miles?\b|km\b|laps?\b|watts?\b)(?:\p{L}+ )?(?:street|avenue|boulevard)\b/giu, '[address]'],
+];
+
+/** @param {string} text one line, as it was typed or said */
+const oneLine = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 
 /**
- * A line fit to go out: one line, no key, address, link or phone number in it, and not endless.
+ * A line fit to go out: one line, not endless, with no key, address, link, phone number or name we can tell is one.
  * @param {string} text @returns {string}
  */
 export function cleanLine(text) {
-  const plain = String(text ?? '').replace(/\p{Cf}+/gu, '').replace(/\p{Cc}+/gu, ' ').replace(/[`<>]/g, ''); // hidden ones go without a gap, or half a key could slip past
-  const safe = redact(plain).replace(/\b(https?:\/\/|www\.)\S+|\b[\w-]+(\.[\w-]+)*\.[a-z]{2,}\/\S*|\b[\w-]+\.(com|net|org|io|dev|app|ai|co)\b/gi, '[link]').replace(/\+?\d[\d ().-]{7,}\d/g, '[number]');
-  const one = safe.replace(/\s+/g, ' ').trim();
+  const plain = String(text ?? '').replace(/\p{Cf}+/gu, '').replace(/\p{Cc}+/gu, ' ').replace(/[`<>]/g, '').replace(/’/g, "'"); // hidden ones go without a gap, or half a key could slip past
+  const safe = redact(plain).replace(/\b(https?:\/\/|www\.)\S+|\b[\w-]+(\.[\w-]+)*\.[a-z]{2,}\/\S*|\b[\w-]+\.(com|net|org|io|dev|app|ai|co)\b/gi, '[link]')
+    .replace(/\+?\(?\d[\d ().-]{5,}\d/g, (t) => (isPhone(t) ? '[number]' : t));
+  const one = oneLine(PERSONAL.reduce((t, [re, to]) => t.replace(re, to), oneLine(safe)));
   return one.length <= LINE_MAX ? one : `${one.slice(0, LINE_MAX - 1).replace(/\s+\S*$/, '')}…`;
 }
+
+/** Would the line that goes differ from these words? Then the rider sees it first. @param {string} text */
+export const changes = (text) => cleanLine(text) !== oneLine(text).replace(/’/g, "'");
 
 /** The invite in a link's "#invite=<relay id>.<code>", or null. After the #, so no server's log ever sees it. @param {string} hash */
 export function readInvite(hash) {

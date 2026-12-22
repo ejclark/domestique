@@ -569,21 +569,31 @@ export const SCENARIOS = [
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
         const claude = window.fetch; window.relayed = [];
         window.fetch = (url, init) => {
+          if (String(url).startsWith('version.json')) return new Promise((done) => setTimeout(() => done(claude(url, init)), 4000)); // a slow signal: below, taps must work before it answers
           if (!String(url).startsWith('https://script.google.com/')) return claude(url, init);
           const m = JSON.parse(init.body); window.relayed.push({ url, ...m });
           return Promise.resolve(new Response(JSON.stringify({ ok: true, n: 41 })));
         };
       })()` });
-      await p.go(`${base}#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`);
+      // the first tap answers as soon as the page has loaded, however late the build's name comes
+      await p.go(base);
+      await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('talk-first'))`, 'the page');
+      await p.tap('#talk-first');
+      await p.waitFor(`document.activeElement.id === 'talk-key'`, 'the first tap on Talk with the coach to be answered', 3000);
+      await p.evaluate('localStorage.clear()');
+      await p.go(`${base}?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
       await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
       check(!(await p.evaluate('location.hash')) && (await p.evaluate(`localStorage.getItem('ride-coach:invite')`)) === null, 'the code stayed in the address bar, or was kept before a yes');
       await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
       await p.tap('#invite-note button');
       // a typed line: shown with where it goes, sent as it stands, and taken back
       await p.evaluate(`document.getElementById('send-box').open = true`);
-      check(/public list on GitHub/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
+      check(/^FYI, this is public/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
       await p.evaluate(`document.getElementById('send-text').value = 'The beeps are  too loud, tell me at someone@example.com'`);
       await p.tap('#send-go');
+      check(/took out what looked personal/.test(await p.evaluate(text('send-said'))) && !(await p.evaluate('relayed.length')), 'a line that was changed went out unseen');
+      check((await p.evaluate(`document.querySelector('#send-list textarea').value`)) === 'The beeps are too loud, tell me at [redacted]', 'the line shown is not the line that would go');
+      await p.tap('#send-list .send-go');
       await p.waitFor(`/Sent, number 41/.test(${text('send-list')})`, 'the note to be sent');
       const [m] = await p.evaluate('relayed');
       check(m.line === 'The beeps are too loud, tell me at [redacted]' && Object.keys(m).sort().join() === 'build,code,id,line,op,url,v', `more or less than the line went: ${JSON.stringify(m)}`);

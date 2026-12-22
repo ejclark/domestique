@@ -22,6 +22,8 @@ export const SHORT_MS = 7000;
 const READ_MAX = 4000;
 
 export const HOW = 'Say scrap that to drop it.';
+/** Said once a ride, before the first line that goes by itself. */
+export const PUBLIC = 'This goes public.';
 export const LATER = "It's on your phone to send after the ride.";
 export const NOT_ONE = "I heard no feedback about the app in that. It's in your report.";
 export const SCRAPPED = 'Scrapped.';
@@ -36,7 +38,7 @@ Reply in exactly this form:
 SHORT: one plain sentence, under 16 words, saying what was wrong or wanted, in the rider's sense and close to their words. If they made separate points, up to three such sentences with | between them.
 ASK: one question under 10 words if a builder couldn't act without the answer, else none.
 
-In SHORT leave out names, health, heart rate, weight and other body numbers, places, work, other people, web addresses and codes. Add nothing they didn't say. If an answer or a correction doesn't fit what they were saying, it was someone else: ignore it. If there is no feedback about the app in it, or they end by taking it back ("scrap that"), reply SHORT: none.`;
+In SHORT leave out anything that could tell who someone is: names, addresses, places, employers, phone numbers, email and web addresses, codes. Leave out health and weight, and what is said about other people. Keep watts, heart rate, cadence, times and distances when they are the point. Add nothing they didn't say. If an answer or a correction doesn't fit what they were saying, it was someone else: ignore it. If there is no feedback about the app in it, or they end by taking it back ("scrap that"), reply SHORT: none.`;
 
 /** The one small call a note makes. @param {string} text @param {{asked?: boolean}} [o] asked: the one question has been used */
 export const shortRequest = (text, { asked = false } = {}) => ({
@@ -114,7 +116,7 @@ export class Filing {
     open.making = false;
     open.asking = Boolean(got.ask); // one question a note
     open.asked ||= open.asking;
-    const how = this.told ? '' : ` ${auto ? HOW : LATER}`;
+    const how = this.told ? '' : ` ${auto ? `${PUBLIC} ${HOW}` : LATER}`;
     this.told = true;
     this.trace('filing', { act: 'said back', lines: notes.map((n) => n.line), ask: got.ask, auto });
     this.sayBack(open, `${saidBack(notes.map((n) => n.line))}${got.ask ? ` ${got.ask}` : how}`, got.ask ? ASK_MS : HOLD_MS);

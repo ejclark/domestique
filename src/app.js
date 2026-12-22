@@ -727,12 +727,8 @@ function setupCoach() {
   changed();
 }
 
-/** Entry point. */
-async function main() {
-  if (!navigator.bluetooth) {
-    $('warn').hidden = false;
-    $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
-  }
+/** Which build this is, for the foot of the page, the ride's log and the reports. */
+async function readVersion() {
   try {
     const res = await fetch('version.json', { cache: 'no-store' });
     if (res.ok) version = (await res.json()).version;
@@ -740,6 +736,16 @@ async function main() {
     /* local dev has no version file */
   }
   $('version').textContent = version;
+}
+
+/** Entry point. */
+async function main() {
+  if (!navigator.bluetooth) {
+    $('warn').hidden = false;
+    $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
+  }
+  // Not waited for: on a slow signal nothing on the page would answer a tap until it came
+  const known = readVersion();
 
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
@@ -832,9 +838,11 @@ async function main() {
     if (document.hidden && riding && !demoSource) log.save(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
-  setupUpdateNote({ running: () => version, isRiding: () => riding })();
+  known.then(setupUpdateNote({ running: () => version, isRiding: () => riding })); // it compares builds, so it needs ours first
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }
 
-main();
+// After every script on the page has run (show.js, smoke.js and others listen for "booted"), and before the page counts as loaded
+if (document.readyState === 'complete') main();
+else document.addEventListener('DOMContentLoaded', main, { once: true });
