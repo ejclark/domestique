@@ -1,0 +1,6 @@
+/* Reps from the watch (src/strength/watch-ui.js, ADR 0042): the sets to check. Everything else on the card is strength.css. */
+.st-watch-row { border-top: 1px solid var(--rule); padding: 10px 0; }
+.st-watch-row p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text); }
+.st-watch-row .st-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.st-watch-row .st-adj { display: flex; gap: 6px; }
+.st-watch-n { font: 700 22px var(--font-num); color: var(--strong); min-width: 4.5em; }

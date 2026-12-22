@@ -6,25 +6,27 @@
  *
  * lift-today (the whole start screen), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
  * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
- * lift-last (the last check-in), lift-done (the summary), lift-taps and lift-taps-rest (the buddy off).
+ * lift-last (the last check-in), lift-done (the summary), lift-watch (the watch's reps came in, one set to check), lift-taps and lift-taps-rest (the buddy off).
  * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
  */
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
+import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
 
-export const LIFT_SCREENS = ['lift-today', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-taps', 'lift-taps-rest'];
+export const LIFT_SCREENS = ['lift-today', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
-export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
+export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, startAt: Date.UTC(2026, 11, 14, 14) }) });
 
-/** A microphone that hears what __hear() is given, and a Claude that has nothing to add. */
+/** A microphone that hears what __hear() is given, a Claude that has nothing to add, and an intervals.icu that has the watch's file once __watch is set. */
 const STAND_INS = `(() => {
   const recs = [];
   window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor() { recs.push(this); } start() { this.onstart?.({}); } abort() {} };
   window.__hear = (words, isFinal = true) => recs.at(-1)?.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: words, confidence: 0.9 }], { isFinal })] });
   const real = window.fetch.bind(window);
-  window.fetch = (url, o) => (String(url).includes('api.anthropic.com') ? new Promise(() => {}) : real(url, o));
+  const icu = () => ({ ok: true, status: 200, json: async () => (window.__watch ? [window.__watch.act] : []), arrayBuffer: async () => Uint8Array.from(window.__watch.file).buffer });
+  window.fetch = async (url, o) => (String(url).includes('api.anthropic.com') ? new Promise(() => {}) : String(url).includes('intervals.icu') ? icu() : real(url, o));
 })();`;
 
 /** Tap through the workout, on the held clock, until \`until\` (a page expression) is true. */
@@ -92,6 +94,19 @@ export async function liftJob(t, base) {
   await t.evaluate("document.getElementById('rir-row').children[2].click()");
   await wait(9000);
   out['lift-done'] = await t.shot();
+  // the watch counted 3 on the first working set, and what was logged on the rest
+  const log = await t.evaluate("JSON.parse(localStorage.getItem('domestique:strength:v2')).watched?.log ?? null");
+  if (!log) return out; // a checkout from before the watch
+  const odd = log.findIndex((r) => r.kind === 'work');
+  const file = [...strengthFit(log.map((r, i) => ({ start: r.t - 700, sec: 1, reps: i === odd ? 3 : r.reps })))];
+  await t.evaluate(`(async () => {
+    const { at, end } = JSON.parse(localStorage.getItem('domestique:strength:v2')).watched;
+    window.__watch = { act: { id: 'i1', type: 'Workout', source: 'GARMIN_CONNECT', start_date: new Date(at).toISOString(), elapsed_time: (end - at) / 1000 }, file: ${JSON.stringify(file)} };
+    [...document.querySelectorAll('#watch-sum button')].find((b) => b.textContent === 'Look now').click();
+    await __px.advance(2000);
+    document.getElementById('watch-sum').scrollIntoView({ block: 'start', behavior: 'instant' });
+  })()`);
+  out['lift-watch'] = await t.shot();
   return out;
 }
 

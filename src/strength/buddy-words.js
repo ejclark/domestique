@@ -49,7 +49,7 @@ const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.se
 const sentence = (...bits) => bits.filter(Boolean).join(' ');
 
 /** Before the first set; the Start tap has just said the day's name. */
-export const introLine = (step, kit) => `I'll talk between sets and shut up while you lift. Talk over me any time. First up, ${lower(liftName(step))}, ${loadSay(step, kit)}. Say ready when you're set.`;
+export const introLine = (step, kit, first = '') => `${first ? `${first} ` : ''}I'll talk between sets and shut up while you lift. Talk over me any time. First up, ${lower(liftName(step))}, ${loadSay(step, kit)}. Say ready when you're set.`;
 
 /** The set itself, said as it starts. first: the lifter has just said ready. */
 export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, formCue(step.ex, step.set), step.tempo ? 'Three seconds down.' : '');
