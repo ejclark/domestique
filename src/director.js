@@ -44,7 +44,7 @@ export class Director {
     this.out = { speak, chime, hush };
     this.yielding = () => false; // is the rider talking? Set by talk-ui.js; never true near max heart rate
     this.muted = () => false; // is this line kept off the speaker? (text|null, { urgent }) Set by talk-ui.js (hush.js)
-    this.shown = () => {}; // where a line kept off the speaker goes instead
+    this.hushed = false; // the rider wants no voice (talk-ui.js setHush, hush.js)
     this.held = null; // a step or choice that came while they were: { text, kind, at }
     this.now = now;
     this.until = 0; // estimated end of the line playing
@@ -86,10 +86,9 @@ export class Director {
     return true;
   }
 
-  /** Aloud, or while the rider has hushed the coach, on screen. Its turn and its gaps are the same either way. */
+  /** Aloud, unless the rider has hushed the coach. Its turn and its gaps are the same either way, so nothing piles up. */
   give(text, o) {
-    if (this.muted(text, o)) this.shown(text);
-    else this.out.speak(text);
+    if (!this.muted(text, o)) this.out.speak(text);
   }
 
   /**
@@ -123,12 +122,11 @@ export class Director {
     return this.line?.text ?? null;
   }
 
-  /** Hushed, or back again: whatever is playing or waiting ends here. @returns {string|null} the line that was cut */
+  /** Hushed, or back again: whatever is playing or waiting ends here. */
   drop() {
-    const line = this.hush() ?? this.held?.text ?? null;
+    this.hush();
     this.out.hush(); // the voice can run past the estimate
     this.held = null;
-    return line;
   }
 
   /**

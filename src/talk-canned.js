@@ -5,6 +5,7 @@
  */
 import { normal } from './talk.js';
 import { ASK } from './voice-settings.js';
+import { PLACE } from './quiz.js';
 import { FIRST, UNCLEAR, QUESTIONS, CHEERS } from './talk-starter.js';
 
 /** The last one always lets the coach off: "Not now" stops its questions for ten minutes. */
@@ -16,6 +17,7 @@ const own = (id) => QUESTIONS.find((q) => q.id === id);
 const FITS = [
   [(t) => /^Got it(, \d things)?: /.test(t), ['Scrap that', 'Keep it']], // feedback just said back (note-filing.js)
   [(t) => t === FIRST, ['Fresh', 'Heavy', NOT_NOW]],
+  [(t) => t === PLACE, ['Trainer', 'Road', NOT_NOW]],
   [(t) => t === UNCLEAR, ['The fans', 'The class', NOT_NOW]],
   [(t) => CHEERS.includes(t), ['Still good', 'Tough but okay', 'Need to ease off']],
   [(t) => t === own('both').text(), ['I hear both', 'You get in the way', NOT_NOW]],

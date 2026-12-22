@@ -33,11 +33,11 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
   });
   const log = new TalkLog({ storage: store(), now });
   const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
-  const setHush = (on, by = 'voice') => { hush.on = on; talk.parkNote(); talk.unsaid('hush'); director.drop(); log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
-  director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(s.hot) }); director.shown = (text) => shown.push(text);
+  const setHush = (on, by = 'voice') => { director.hushed = hush.on = on; talk.parkNote(); talk.unsaid('hush'); director.drop(); log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
+  director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(s.hot) });
   const box = outbox?.({ now, storage: store() }) ?? null;
   const talk = new Talk({
-    hushed: () => hush.on, onHush: (on) => setHush(on), show: (x) => { if (x) shown.push(x); }, outbox: box, director, facts: () => facts(s.hot), getKey: () => 'k', now, setTimer, clearTimer, busy: speaking, playing: speaking, trace: (type, d) => log.add(type, d),
+    onHush: (on) => setHush(on), show: (x) => { if (x) shown.push(x); }, outbox: box, director, facts: () => facts(s.hot), getKey: () => 'k', now, setTimer, clearTimer, busy: speaking, playing: speaking, trace: (type, d) => log.add(type, d),
     ask: (k, r) => new Promise((done) => { asked.push(r); const text = s.reply(r); setTimer(() => done({ text, usage: {} }), ms); }),
   });
   director.yielding = () => talk.riderTalking();

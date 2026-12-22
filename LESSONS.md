@@ -29,15 +29,15 @@ and the page audit (`npm run audit`) are our fast loop.
 - A respected source leads: why? [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
-- Test the shortest real case, both coaching modes live [4, 10]
+- Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set it up [111]
 - A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 117]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 118]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
-- Teardown waits for children, never fails a pass [35]
+- Teardown waits for children, fails no pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, all voices [5, 16, 73, 109, 113, 117]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -445,7 +445,12 @@ Rule: consent runs from the end of a line heard whole. Test every wait for a yes
 The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+## 117. Every made-up ride passed, and in the page another voice cut the question off (Dec 22, mid-ride questions)
+Nineteen simulated rides said the coach's questions gave way to every cue. The first run in the real page had "I haven't heard
+anything yet" cut in two seconds after a question, and in another check the answers to tap never came up, because Chrome's "the
+line has ended" can be lost. The simulated ride held only the voice it was built around, and an event that always came.
+Rule: before trusting a simulated session, list everything on the page that can speak, and drop each event it waits for once.
 
-## 117. A browser check failed because the bug planter was editing the same files (Dec 22, hush)
+## 118. A browser check failed because the bug planter was editing the same files (Dec 22, hush)
 Run side by side, the mutation tool's planted bug in `src/hush.js` was served to the rehearsal, which then heard eight lines where one was right.
 It looked like a real fault for a while. Rule: while files are being mutated, nothing else reads that checkout.

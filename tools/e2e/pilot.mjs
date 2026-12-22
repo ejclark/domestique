@@ -77,7 +77,12 @@ export const rideScenario = {
       await run(2500);
     }
     await p.tap('#start');
-    const one = await ride({ min: 26, script: [{ at: 700, say: 'lap' }] });
+    // the ride's few questions (ADR 0054): the first by voice, the hard one by tap, and what is on the strip is big enough
+    const answers = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
+    const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }], answers });
+    const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
+    check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
+    check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 
     await open(p, `${base}?back`, ready); // the phone closed the page in interval 2 of 3, with no warning
@@ -98,16 +103,21 @@ export const rideScenario = {
       await run(2500);
     }
     check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'a connected sensor still asks for a tap');
-    const two = await ride({ min: 12 });
+    const two = await ride({ min: 24, answers });
+    check(asked(two.log).join(', ') === 'How hard is', `after Resume the questions came as: ${asked(two.log).join(', ')}`);
     check(two.log.some(([, , said]) => /averaged \d+ watts/.test(said)), 'interval 2 ended with no word on it');
     await p.evaluate(stop);
     const minutes = await p.evaluate(`Number(/(\\d+):\\d\\d/.exec(document.getElementById('finish').innerText)?.[1])`);
-    check(minutes >= 37, `the ride kept ${minutes} of its 38 minutes`);
+    check(minutes >= 49, `the ride kept ${minutes} of its 50 minutes`);
+    const lines = await p.evaluate(`document.querySelector('.fin-asked')?.innerText ?? ''`);
+    check(/^You answered 5 of 5 questions, 2 by tap\./.test(lines), `the finish screen says of the questions: "${lines}"`);
+    const kept = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:talk-log')).flatMap((s) => s.lines.filter(([, type]) => type === 'question' || type === 'rest').map(([, type, d]) => type === 'rest' ? 'rest' : d.result))`);
+    check(kept.filter((k) => k === 'answered').length === 6 && kept.includes('rest'), `the report holds: ${kept.join(', ')}`);
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
     await clean(p);
-    return { minutes, said: back.said };
+    return { minutes, said: back.said, asked: lines };
   },
 };
 
@@ -133,17 +143,15 @@ export const hushScenario = {
     }
     await p.tap('#start');
     await run(1000);
-    check((await said()).length > 0 && (await strip()) === 'tells', 'a real ride did not start with the coach talking, its words in the strip');
-    await p.tap('#talk-said'); // the words themselves are the button while it talks
+    check((await said()).length > 0 && (await strip()) !== 'hushed', 'a real ride did not start with the coach talking');
+    await p.tap('#talk-hush');
     await run(500);
     const n = (await said()).length;
-    check((await strip()) === 'hushed' && !(await p.evaluate('speechSynthesis.speaking')), 'one tap on its words did not stop it');
-    await p.evaluate(`(window.lines = [], new MutationObserver(() => { const t = document.getElementById('talk-back-said').textContent; if (t !== 'Tap to hear the coach' && t !== lines.at(-1)) lines.push(t); }).observe(document.getElementById('talk-back-said'), { childList: true }))`);
+    check((await strip()) === 'hushed' && !(await p.evaluate('speechSynthesis.speaking')), 'one tap did not stop it');
     await p.evaluate('rehearsal.ble.watts = 70');
     await run(14 * 60000); // well under target, through the warm-up and into the first interval, so there is plenty to say
     check((await said()).length === n, `hushed, it said: ${(await said()).slice(n).join(' / ')}`);
-    const shown = await p.evaluate('window.lines.length');
-    check(shown >= 5, `only ${shown} lines were there to hush, so this proves little`);
+    check(/Interval 1 of/.test(await p.evaluate(`document.getElementById('glance').textContent`)), 'no interval began, so there was nothing to hush');
     await p.evaluate(`Object.assign(rehearsal.ble, { hr: 180, watts: 200 })`);
     await run(4 * 60000);
     const hot = (await said()).slice(n);
@@ -152,14 +160,15 @@ export const hushScenario = {
     await run(20000);
     await p.evaluate(`rehearsal.ear.say('coach talk to me')`);
     await run(6000);
-    check(/^I'm back\./.test((await said()).at(-1)) && (await strip()) !== 'hushed', `"talk to me" brought back: ${(await said()).at(-1)}`);
+    check((await said()).slice(n + 1).some((x) => /^I'm back\./.test(x)) && (await strip()) !== 'hushed', `"talk to me" brought back: ${(await said()).slice(n + 1).join(' / ')}`);
     await run(8000);
     await p.evaluate(`rehearsal.ear.say('quiet')`);
     await run(4000);
     check((await strip()) === 'hushed', '"quiet" did not hush it');
-    await p.tap('#talk-back'); // said and tapped together: the tap was meant for Hush, and lands after the word was heard
+    check(await p.evaluate(`document.getElementById('talk-back-mic').dataset.mic === 'on' && document.getElementById('talk-back-mic').classList.contains('ping')`), 'hushed, the mic does not show that it is on, or that it heard him');
+    await p.tap('#talk-back');
     check((await strip()) !== 'hushed', 'a tap on the hushed strip did not bring it back');
-    await p.tap('#talk-said'); // and a bouncy finger
+    await p.tap('#talk-hush'); // and a bouncy finger
     await run(3000);
     check((await strip()) !== 'hushed', 'the second half of a bouncy tap hushed it again');
     const back = (await said()).length;
@@ -171,7 +180,7 @@ export const hushScenario = {
     await run(4000);
     await p.evaluate(`rehearsal.ear.say("what's my heart rate")`);
     await run(5000);
-    check(/^Heart rate \d+/.test(await p.evaluate(`document.getElementById('talk-back-said').textContent`)) && (await said()).slice(back + 1).length === 0, 'a question to a hushed coach is not answered in writing');
+    check(/^Heart rate \d+/.test(await p.evaluate(`document.getElementById('talk-back-said').textContent`)) && !(await said()).slice(back).some((x) => /^Heart rate/.test(x)), 'a question to a hushed coach is not answered in writing');
     const log = await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`);
     check(['"hushed","by":"tap"', '"back","by":"voice"', '"hushed","by":"voice"'].every((w) => log.includes(w)), 'the report does not say how it was hushed');
 
@@ -183,6 +192,6 @@ export const hushScenario = {
     check((await said()).length === 0 && (await strip()) === 'hushed', `a practice ride said: ${(await said()).join(' / ')}`);
     check(await p.evaluate(`document.getElementById('talk-back').getClientRects().length > 0`), 'a practice ride with no key is silent, with nothing to tap to hear the coach');
     await clean(p);
-    return { shown, hot: hot[0] };
+    return { hot: hot[0] };
   },
 };

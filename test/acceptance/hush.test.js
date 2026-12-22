@@ -1,5 +1,5 @@
 /**
- * Hush (src/hush.js, ADR 0055). The owner, Dec 22, was looking at a ride view to give feedback and the coach kept
+ * Hush (src/hush.js, ADR 0056). The owner, Dec 22, was looking at a ride view to give feedback and the coach kept
  * reading out numbers over it. The rider's questions: "how do
  * I shut it up right now, will it stay shut, what did it say meanwhile, and how do I get it back?"
  */
@@ -14,7 +14,7 @@ import { wired, facts } from '../fixtures/wired.mjs';
 const HOT = 'Heart rate 178, near your max of 190. Ease off.';
 const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 
-test('one word stops it mid-line, and nothing after it is said or chimed; the words still show, in their turn', async () => {
+test('one word stops it mid-line, and nothing after it is said, chimed or written out; the coach keeps its turns', async () => {
   const w = wired(); await w.wait(1000);
   w.director.say('Interval 2 of 4: 180 to 200 watts for 3 minutes. Settle in.', 'step'); await w.wait(500);
   await w.talks('quiet'); await w.wait(1500);
@@ -22,7 +22,7 @@ test('one word stops it mid-line, and nothing after it is said or chimed; the wo
   const n = w.spoken.length; w.tones.length = 0;
   assert.equal(w.director.say('In 10 seconds, rest.', 'step'), true); w.director.tone('go'); w.director.say('Back in your band.', 'nudge');
   await w.wait(20000);
-  assert.equal(w.spoken.length, n); assert.deepEqual(w.tones, []); assert.ok(w.shown.includes('In 10 seconds, rest.'));
+  assert.equal(w.spoken.length, n); assert.deepEqual(w.tones, []); assert.ok(!w.shown.includes('In 10 seconds, rest.'), 'a transcript takes room the numbers need');
   assert.equal(w.director.say('In 10 seconds, rest.', 'step'), false, 'hushed or not, the same line twice in 30 s is dropped');
 });
 
@@ -82,10 +82,10 @@ test('every near-max line the coach has is one hush lets through', () => {
   for (const f of ['src/heart-guard.js', 'src/coach.js', 'src/talk.js']) assert.match(src(f), /'over' : 'near'\} your max/, `${f} words it another way: src/hush.js must know it`);
 });
 
-test('not hushed, nothing changes: lines are said, and the strip is not told of them by the director', () => {
-  let t = 0; const said = []; const shown = []; const d = new Director({ speak: (x) => said.push(x), chime: () => {}, now: () => t }); d.shown = (x) => shown.push(x);
-  d.say('One.', 'step'); t = 9000; d.answer('Two.'); assert.deepEqual(said, ['One.', 'Two.']); assert.deepEqual(shown, []);
-  d.muted = () => true; t = 40000; d.say('Three.', 'step'); assert.equal(d.drop(), 'Three.'); assert.equal(d.held, null); t += 1; d.release(); assert.equal(said.length, 2);
+test('not hushed, nothing changes: lines are said', () => {
+  let t = 0; const said = [];  const d = new Director({ speak: (x) => said.push(x), chime: () => {}, now: () => t });
+  d.say('One.', 'step'); t = 9000; d.answer('Two.'); assert.deepEqual(said, ['One.', 'Two.']);
+  d.muted = () => true; t = 40000; d.say('Three.', 'step'); d.drop(); assert.equal(d.held, null); t += 1; d.release(); assert.equal(said.length, 2);
 });
 
 test('the strip: Hush is at the same end in every ride, key or no key, and the whole strip brings the voice back', () => {
@@ -93,6 +93,8 @@ test('the strip: Hush is at the same end in every ride, key or no key, and the w
   assert.match(html, /<button id="talk-hush"[^>]*>Hush<\/button>/); assert.match(html, /<button id="talk-back"[^>]*><b>Hushed<\/b>/);
   assert.match(css, /\[data-key='false'\]\[data-strip='quiet'\] > button:not\(\.talk-go, \.talk-hush\)/);
   assert.match(css, /\[data-strip='hushed'\] > :not\(\.talk-back\)/);
+  assert.match(html, /id="talk-back-mic" role="img"/); assert.match(css, /\.talk-back i\[data-mic='on'\]/, 'hushed, the mic is still hot, and the strip has to say so');
+  assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*\.ping|prefers-reduced-motion: no-preference\)[^@]*\.ping/, 'the pulse is for phones that allow motion');
 });
 
 test('practice rides start hushed; Show me a ride, which promises the voice, and real rides start talking', () => {
