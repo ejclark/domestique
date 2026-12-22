@@ -1,0 +1,17 @@
+/* The ride bar (start-stop.js): Pause and Stop as one control, half each, the same on every ride view (Eric, Dec 21:
+   joined, easy to hit). One outline and one hairline between them; both halves are set the same way, so the only
+   differences are the ones that mean something: Stop is red because it ends the ride, and Resume is lit because it is
+   the way back. 76 px high, the room every view already left it. */
+body[data-riding="true"] .controls { grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; overflow: hidden; border-radius: 16px;
+  background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--muted); }
+body[data-riding="true"] .controls > button { position: relative; overflow: hidden; min-height: 76px; padding: 6px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: 0.01em; text-transform: none; text-wrap: balance; }
+body[data-riding="true"] .controls > button:active { transform: none; background: color-mix(in srgb, currentColor 16%, transparent); }
+body[data-riding="true"] .controls > :is(#pause, #start) small { display: block; margin-top: 3px; font: 600 13px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; opacity: 1; }
+body[data-riding="true"] .controls > .pause { color: var(--text); }
+body[data-riding="true"] .controls > .start { color: var(--bad); border-left: 1.5px solid var(--muted); }
+body[data-riding="true"] .controls > .pause[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 0 0 0 2px var(--accent); border-radius: 16px 0 0 16px; }
+body[data-riding="true"] .controls > button:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; border-radius: 14px; }
+/* Stop's fill shows how long is left to hold: HOLD_MS in start-stop.js */
+body[data-riding="true"] .controls > .start::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bad) 35%, transparent); transform: scaleX(0); transform-origin: left; }
+body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }

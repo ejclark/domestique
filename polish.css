@@ -8,10 +8,6 @@
 /* Ride, step header: a number never splits from its unit or range ("212–" / "240 W") */
 .nb { white-space: nowrap; }
 
-/* Ride, Stop: 0.22em tracking at 17 px wrapped "Hold 1 second to stop" onto three
-   lines, the loudest block on every ride screen; Lap's tracking fits it on two */
-body[data-riding="true"] .controls .start[data-riding="true"] { letter-spacing: 0.06em; line-height: 1.2; }
-
 /* Start, preflight: Zero the pedals and its hint sat flush to the card edge, unlike the sensor rows */
 .preflight .zero-box { margin: 2px 16px 12px; }
 .preflight .zero-box .hint { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
@@ -40,8 +36,8 @@ body:not([data-riding="true"]) .controls #start[data-ready="false"] small { font
 
 /* Ride controls under a sweaty thumb: a long press on Stop selected its words, the browser cancelled the
    pointer and the hold reset (Eric, Dec 21). No selection, no callout, and no browser gesture (pan, zoom)
-   taking the press away. Pause gets the same, so a press there never turns into a text selection. */
-.controls :is(#start, #pause), body[data-riding="true"] .controls button {
+   taking the press away. Pause and the coach's strip get the same, so a press there never turns into a text selection. */
+.controls :is(#start, #pause), body[data-riding="true"] .controls button, .talk-bar button {
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;

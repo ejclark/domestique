@@ -36,6 +36,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
+import { rideBarScenario } from './ride-bar.mjs';
 import { todayScenario } from './today.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -648,6 +649,7 @@ export const SCENARIOS = [
       return view;
     },
   },
+  rideBarScenario,
   todayScenario,
 ];
 

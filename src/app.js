@@ -19,7 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, stopLabel, stopNote } from './start-stop.js';
+import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN } from './start-stop.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
 import { SILENT_MS } from './sensors.js';
@@ -415,9 +415,15 @@ function togglePause() {
   buzz('tick');
   showPause();
 }
+/** One half of the Pause and Stop bar: what it does, and under it a small line of help. */
+function barWords(btn, does, help) {
+  const small = document.createElement('small');
+  small.textContent = help;
+  btn.replaceChildren(does, ' ', small); // the space keeps a screen reader from running them together
+}
 function showPause() {
   const btn = $('pause');
-  btn.textContent = coach.paused ? 'Resume' : 'Pause';
+  barWords(btn, coach.paused ? 'Resume' : 'Pause', 'Tap');
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
@@ -454,14 +460,16 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
+function showStop(demo, asking = false) {
+  barWords($('start'), asking ? 'Press again to stop' : stopLabel(demo), stopNote(demo));
+  if (asking) voice.say(STOP_AGAIN, 'step');
+}
 /** The page while a ride runs: the Stop button and its words. */
 function rideOn(demo) {
   riding = true;
   document.body.dataset.riding = 'true';
-  $('start').textContent = stopLabel(demo); // how long to hold, then what stopping keeps (F-6, ho-13)
-  const keep = document.createElement('small');
-  keep.textContent = stopNote(demo);
-  $('start').append(keep);
+  showStop(demo);
   $('start').dataset.riding = true;
   $('summary').hidden = true;
   finish.close();
@@ -793,8 +801,8 @@ async function main() {
     wordsBox.checked = wordsOn();
     wordsBox.addEventListener('change', () => localStorage.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
-  $('pause').addEventListener('click', togglePause);
-  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
+  pauseButton($('pause'), { isRiding: () => riding, onToggle: togglePause });
+  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));
