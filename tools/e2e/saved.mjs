@@ -33,7 +33,7 @@ const LIFTS = `import('./src/saved.js').then(({ records }) => records('lift').al
 export const savedScenario = {
   name: 'what the phone already holds',
   async run(p, base) {
-    await p.go(`${base}apps.html`);
+    await p.go(`${base}index.html`);
     const id = await p.evaluate(seed(Date.now()));
     const value = () => p.evaluate(`localStorage.getItem('domestique:strength:v2')`);
     const was = await value();
