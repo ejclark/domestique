@@ -44,7 +44,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
-| pause and stop, every view | the ride bar on every view of a group ride, by finger: two equal halves with nothing over them, a tap pauses and resumes, a held Pause pauses once, a brush, a slide off or a second finger on Stop does nothing, a hold ends the ride; then by key |
+| ride bar, every view | on every view of a group ride, by finger: one wide Pause and no Finish, a tap splits it into Resume and Finish in the same place, nothing lies over them, a brush, a slide off or a second finger on Finish does nothing, a hold ends the ride; then by key |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
 | coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 

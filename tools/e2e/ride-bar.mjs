@@ -1,14 +1,15 @@
 /**
- * Pause and Stop, pressed on every ride view with a finger (DevTools touch events, so the page's own hit testing,
- * capture and clicks run): a tap pauses and resumes, a held Pause pauses once, a brush on Stop and a slide off it do
- * nothing, a second finger changes nothing, and a hold ends the ride. Then the same by key. What only Android itself
+ * The ride bar, pressed on every ride view with a finger (DevTools touch events, so the page's own hit testing,
+ * capture and clicks run): riding, it is one Pause and no Finish; a tap splits it into Resume and Finish; a brush on
+ * Finish, a slide off it and a second finger do nothing; a hold ends the ride, and the finish screen's Resume rides
+ * on. Then the same by key. What only Android itself
  * does with a long press is tools/touch's job.
  */
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 
 export const rideBarScenario = {
-  name: 'pause and stop, every view',
+  name: 'ride bar, every view',
   long: true,
   async run(p, base, device) {
     const mobile = device?.metrics.mobile ?? true;
@@ -36,6 +37,8 @@ export const rideBarScenario = {
       await wait(60);
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
+    /** What lies over an edge of these buttons, or ''. */
+    const over = (ids) => p.evaluate(`${JSON.stringify(ids)}.flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
     const looked = [];
     for (;;) {
       if (looked.length) {
@@ -44,26 +47,28 @@ export const rideBarScenario = {
         if ((await view()) === was) break; // the last view
       }
       await settled(); // a view rises into place
+      const whole = await at('pause');
+      need((await at('start')).h === 0, `${await view()}: Finish shows before a pause`);
+      need(whole.h >= 72 && whole.w >= 360 && !(await over(['pause'])), `${await view()}: Pause is ${whole.w} by ${whole.h} px; over it: ${await over(['pause'])}`);
+      if (mobile) await press('pause', 60); else await p.evaluate(`document.getElementById('pause').click()`);
+      await is('riding paused', 'a tap on Pause');
       const [a, b] = [await at('pause'), await at('start')];
+      need(a.h === whole.h && a.top === whole.top, `${await view()}: the bar moved as it split`);
       need(Math.abs(a.w - b.w) < 1 && a.h === b.h && a.top === b.top && Math.abs(a.right - b.left) < 1, `${await view()}: the halves don't join (${JSON.stringify([a, b])})`);
-      need(a.h >= 72 && a.w >= 140, `${await view()}: Pause is ${a.w} by ${a.h} px`);
-      const over = await p.evaluate(`['pause', 'start'].flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
-      need(!over, `${await view()}: something lies over ${over}`);
+      need(a.h >= 72 && a.w >= 140, `${await view()}: Resume is ${a.w} by ${a.h} px`);
+      need(!(await over(['pause', 'start'])), `${await view()}: something lies over ${await over(['pause', 'start'])}`);
       looked.push(await view());
-      if (!mobile) continue;
-      await press('pause', 60); await is('riding paused', 'a tap on Pause');
-      await press('pause', 60); await is('riding', 'a tap on Resume');
-      await press('start', 200); await is('riding', 'a brush on Stop');
+      if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
+      await is('riding', 'a tap on Resume');
     }
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
-      await press('pause', 60); await is('riding', 'Resume after a held Pause');
-      await press('start', 1100, await at('pause')); await is('riding', 'a hold on Stop that slid onto Pause');
+      await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
       const s = await at('start');
       await touch('touchStart', [s]); await wait(150);
       await touch('touchStart', [s, { x: s.x + 40, y: s.y }]); await wait(150);
-      await touch('touchEnd', []); await wait(1100); await is('riding', 'two fingers brushing Stop');
-      await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped', 'a hold on Stop that rolled 20 px off');
+      await touch('touchEnd', []); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
+      await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
     } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');
     // by key: Enter pauses, held on Stop it ends the ride and starts no other
@@ -79,7 +84,8 @@ export const rideBarScenario = {
     };
     await key('pause', 0); await is('riding paused', 'Enter on Pause');
     await key('pause', 0); await is('riding', 'Enter on Resume');
-    await key('start', 1400); await is('stopped', 'Enter held on Stop');
+    await key('pause', 0);
+    await key('start', 1400); await is('stopped paused', 'Enter held on Finish');
     need(looked.length >= 11, `only ${looked.join(', ')} were looked at`);
     return { views: looked };
   },

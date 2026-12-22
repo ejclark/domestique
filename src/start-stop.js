@@ -1,25 +1,27 @@
 /**
- * The ride bar: Pause and Stop, one control at the foot of every ride view
- * (Eric, Dec 21: joined, easy to hit). Both halves share one way of being
+ * The ride bar, one control at the foot of every ride view (Eric, Dec 21:
+ * joined, easy to hit). Riding, it is one wide Pause; paused, it splits into
+ * Resume and Finish (Eric, Dec 22), so nothing mid-effort can end the ride.
+ * ride-bar.css shows the half that applies. Both halves share one way of being
  * pressed (`press` below), so a sweaty thumb, a second finger or a slip is
  * handled once:
  * - Pause and Resume are a tap: nothing is lost by a stray one. A longer
  *   press does the same thing once, so a held Pause never does nothing.
- * - Stop, which ends the ride, is a hold (HOLD_MS), with a fill showing it.
+ * - Finish, which ends the ride, is a hold (HOLD_MS), with a fill showing it.
  * - Sliding well off either half (SLIP_PX) lets go without doing anything,
  *   and a press begun on one half never works the other.
- * - Keyboard: Enter or Space taps Pause, and is held for Stop. A screen
- *   reader's press can't be held, so Stop asks for a second one.
+ * - Keyboard: Enter or Space taps Pause, and is held for Finish. A screen
+ *   reader's press can't be held, so Finish asks for a second one.
  * The same button starts the ride, with a plain tap.
  */
 
-/** How long Stop is held. */
+/** How long Finish is held. */
 export const HOLD_MS = 900;
 /** A Pause held this long acts without waiting for the finger to lift. */
 export const PAUSE_HELD_MS = 500;
 /** How far off its half a finger may drift, in CSS px, before the press lets go. */
 export const SLIP_PX = 40;
-/** How long Stop waits for the second press of a rider who can't hold it. */
+/** How long Finish waits for the second press of a rider who can't hold it. */
 export const ASK_MS = 6000;
 /** A lifting finger's own click comes within this of the lift. */
 const CLICK_MS = 1000;
@@ -33,15 +35,15 @@ const holdSec = Math.max(1, Math.round(HOLD_MS / 1000));
 export const holdWords = `${holdSec} second${holdSec === 1 ? '' : 's'}`;
 
 /**
- * The button's words while riding: how long to hold, said up front (F-6: a
+ * The Finish half's words: how long to hold, said up front (F-6: a
  * rider didn't know a press does nothing until held), with a second line
  * (stopNote) saying what stopping keeps.
  * @param {boolean} practice a demo or practice ride
  */
-export const stopLabel = (practice) => `Hold ${holdWords} to stop`;
+export const stopLabel = (practice) => `Hold ${holdWords} to finish`;
 
 /**
- * The line under the stop button: stopping keeps the ride so far (Past
+ * The line under them: stopping keeps the ride so far (Past
  * rides), in plain words beside the button itself (F-6, held-out ho-13: only
  * the Past rides hint said so). A practice ride isn't saved, so it says that
  * instead of promising it.
@@ -49,8 +51,11 @@ export const stopLabel = (practice) => `Hold ${holdWords} to stop`;
  */
 export const stopNote = (practice) => (practice ? 'Practice ride: not saved' : 'Your ride so far is saved');
 
-/** What Stop says, on the button and aloud, to a rider who can't hold it. */
-export const STOP_AGAIN = 'Press Stop again to end the ride.';
+/** What Finish says aloud to a rider who can't hold it. */
+export const STOP_AGAIN = 'Press Finish again to end the ride.';
+
+/** Under Pause: where the way out is, since Finish shows only once paused. */
+export const PAUSE_HINT = 'Pause to finish';
 
 /** Is this point further than SLIP_PX outside the button? */
 function slipped(btn, e) {
@@ -63,7 +68,7 @@ function slipped(btn, e) {
  * One half of the bar being pressed. Follows the first finger only, keeps it
  * through a small drift, and sorts what happened into one of three calls.
  * @param {HTMLButtonElement} btn
- * @param {{ms: number, live: () => boolean, onHeld: () => void, onTap?: (e: Event) => void, onPress: () => void}} o
+ * @param {{ms: number, live: () => boolean, onHeld: () => void, onTap?: (e: Event) => void, onPress: (e: Event) => void}} o
  *   live: whether the bar's rules apply now (a ride is on); otherwise only onPress is ever called
  *   onHeld: held for `ms`. onTap: lifted before that, still on the button.
  *   onPress: a click no finger made here: a key, a screen reader, or any click while not live
@@ -132,10 +137,10 @@ function press(btn, { ms, live, onHeld, onTap = () => {}, onPress }) {
   // CSS turns selection off (polish.css); this backs it up.
   for (const ev of ['contextmenu', 'selectstart']) btn.addEventListener(ev, (e) => e.preventDefault());
 
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', (e) => {
     const spent = ours && Date.now() - endedAt < CLICK_MS;
     ours = false;
-    if (!spent) onPress();
+    if (!spent) onPress(e);
   });
 }
 
@@ -145,7 +150,7 @@ function press(btn, { ms, live, onHeld, onTap = () => {}, onPress }) {
  * @param {{isRiding: () => boolean, onToggle: () => void}} handlers
  */
 export function pauseButton(btn, { isRiding, onToggle }) {
-  press(btn, { ms: PAUSE_HELD_MS, live: isRiding, onHeld: onToggle, onTap: () => onToggle(), onPress: onToggle });
+  press(btn, { ms: PAUSE_HELD_MS, live: isRiding, onHeld: onToggle, onTap: () => onToggle(), onPress: () => onToggle() });
 }
 
 /**
@@ -171,6 +176,11 @@ export function startStopButton(btn, { isRiding, onStart, onStop, onAsk = () => 
     live: isRiding,
     onHeld: stop,
     onTap: (e) => { if (!e.pointerType) ask(); }, // a finger, mouse or pen names itself
-    onPress: () => (isRiding() ? ask() : onStart()),
+    onPress: (e) => {
+      if (!isRiding()) onStart();
+      // A tap on the wide Pause splits the bar under the finger, and Chrome hands that tap's click to whatever is there now:
+      // Finish, on the right. So a click that names a finger or a mouse is never the first press of two.
+      else if (!e.pointerType) ask();
+    },
   });
 }

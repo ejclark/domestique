@@ -146,6 +146,12 @@ test('Q8 with a screen reader, whose press cannot be held: Pause acts at once, S
   }
 });
 
+test('Q8b tapping Pause can never finish the ride: the bar splits under the finger, and its click lands on Finish', (t) => {
+  const { s, stop } = bar(t);
+  for (let i = 0; i < 4; i++) { stop.fire('click'); wait(t, 700); }
+  assert.deepEqual([s.stops, s.asks.length], [0, 0]);
+});
+
 test('Q9 Stop forgets the first press when no second one comes', (t) => {
   const { s, stop } = bar(t);
   stop.fire('click', { pointerType: '' }); wait(t, ASK_MS + 10);

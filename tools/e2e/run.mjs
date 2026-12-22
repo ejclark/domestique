@@ -262,7 +262,7 @@ const seedCutOff = (p, min) => p.send('Page.addScriptToEvaluateOnNewDocument', {
   localStorage.setItem('ride-coach:device:hr', 'none');
 })()` });
 
-/** In-page: what is wrong with the ride screen at `height`, or '' when Pause, Stop, the view and the coach's strip all have their place. */
+/** In-page: what is wrong with the ride screen at `height`, or '' when the ride bar, the view and the coach's strip all have their place. */
 const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))).then(() => {
   const box = (e) => e.getBoundingClientRect();
   const strip = box(document.getElementById('talk-bar'));
@@ -274,7 +274,7 @@ const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() =
   const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
   const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
   if (into.length) return into.join();
-  return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('start')).bottom > strip.top) ? 'Pause and Stop are not all on the screen' : '';
+  return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('pause')).bottom > strip.top) ? 'The ride bar is not all on the screen' : '';
 })`;
 
 /**

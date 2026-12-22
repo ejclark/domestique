@@ -1,7 +1,8 @@
-/* The ride bar (start-stop.js): Pause and Stop as one control, half each, the same on every ride view (Eric, Dec 21:
-   joined, easy to hit). One outline and one hairline between them; both halves are set the same way, so the only
-   differences are the ones that mean something: Stop is red because it ends the ride, and Resume is lit because it is
-   the way back. 76 px high, the room every view already left it. */
+/* The ride bar (start-stop.js), the same on every ride view (Eric, Dec 21: joined, easy to hit). Riding, it is one wide
+   Pause; paused, it splits into Resume and Finish, half each (Eric, Dec 22), so nothing mid-effort can end the ride.
+   One outline and one hairline; both halves are set the same way, so the only differences are the ones that mean
+   something: Finish is red because it ends the ride, and Resume is lit because it is the way back. 76 px high either
+   way, the room every view already left it. */
 body[data-riding="true"] .controls { grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; overflow: hidden; border-radius: 16px;
   background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--muted); }
 body[data-riding="true"] .controls > button { position: relative; overflow: hidden; min-height: 76px; padding: 6px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
@@ -17,3 +18,6 @@ body[data-riding="true"] .controls > .start::after { content: ""; position: abso
 body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }
 /* Workout, Data and Lab scroll: the bar stays at the foot instead of below the last number, so a tap never needs a scroll first */
 body[data-riding="true"]:is([data-view="all"], [data-view="lab"]) .controls { position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto; background: var(--panel-solid); }
+/* One button while riding: Finish waits for the pause */
+body[data-riding="true"]:not([data-paused="true"]) .controls > .pause { grid-column: 1 / -1; }
+body[data-riding="true"]:not([data-paused="true"]) .controls > .start { display: none; }

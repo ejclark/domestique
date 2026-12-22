@@ -110,8 +110,8 @@ async function appView(p, base, { view, mode, at = AT.focus }) {
   if (strip) problems.push({ kind: 'covered', text: 'the coach strip covers the view' });
   if (!place.shown) problems.push({ kind: 'missing', text: view });
   if (place.view > place.controls + 1) problems.push({ kind: 'covered', text: `view ends at ${Math.round(place.view)}, controls start at ${Math.round(place.controls)}` });
-  const under = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const b = document.getElementById('start').getBoundingClientRect(); return t && t.height > 0 && b.bottom > t.top + 1 ? Math.round(b.bottom - t.top) : 0; })()`);
-  if (under) problems.push({ kind: 'covered', text: `Stop is ${under} px under the coach strip` });
+  const under = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const b = document.getElementById('pause').getBoundingClientRect(); return t && t.height > 0 && b.bottom > t.top + 1 ? Math.round(b.bottom - t.top) : 0; })()`);
+  if (under) problems.push({ kind: 'covered', text: `Pause is ${under} px under the coach strip` });
   if (place.controlsBottom > place.room + 1) problems.push({ kind: 'clipped', text: `controls end at ${Math.round(place.controlsBottom)} of ${place.room}` });
   return problems;
 }

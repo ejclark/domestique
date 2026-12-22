@@ -19,7 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN } from './start-stop.js';
+import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
 import { SILENT_MS } from './sensors.js';
@@ -416,7 +416,7 @@ function togglePause() {
   buzz('tick');
   showPause();
 }
-/** One half of the Pause and Stop bar: what it does, and under it a small line of help. */
+/** One half of the ride bar: what it does, and under it a small line of help. */
 function barWords(btn, does, help) {
   const small = document.createElement('small');
   small.textContent = help;
@@ -424,7 +424,7 @@ function barWords(btn, does, help) {
 }
 function showPause() {
   const btn = $('pause');
-  barWords(btn, coach.paused ? 'Resume' : 'Pause', 'Tap');
+  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', PAUSE_HINT);
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
@@ -463,7 +463,7 @@ function statusTick() {
 
 /** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
 function showStop(demo, asking = false) {
-  barWords($('start'), asking ? 'Press again to stop' : stopLabel(demo), stopNote(demo));
+  barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
 /** The page while a ride runs: the Stop button and its words. */
@@ -505,10 +505,9 @@ async function resumeRide() {
   rideOn(false);
   log.resume(log.data, now);
   workout.carryOn(now);
-  if (!coach.paused) {
-    coach.pause(now); // ease back in, as after a pause
-    voice.say(coach.resume(now), 'step');
-  }
+  if (coach.paused) note('resume'); // finished from a pause, as the ride bar does it: Resume means ride
+  else coach.pause(now); // ease back in, as after a pause
+  voice.say(coach.resume(now), 'step');
   showPause();
   ticking(false);
 }
