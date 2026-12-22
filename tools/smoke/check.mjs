@@ -135,7 +135,7 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
     }
     if (browser) {
       const tb = Date.now();
-      [report.smoke, report.pages] = await Promise.all([browserRide(base, chrome, budgetMs), openPages(base, pages, { chrome })]);
+      [report.smoke, report.pages] = await Promise.all([browserRide(base, chrome, budgetMs), openPages(base, pages, { chrome, sha7 })]);
       report.browserMs = Date.now() - tb;
       if (report.smoke !== 'pass') throw new Error(`demo ride: ${report.smoke}`);
       const broken = Object.entries(report.pages).filter(([, said]) => said !== 'pass');

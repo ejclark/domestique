@@ -22,31 +22,39 @@ export const READY = {
 export const otherPages = (src) => readdirSync(src).filter((f) => f.endsWith('.html') && f !== 'index.html').sort();
 
 /**
- * Open each page as the owner's Pixel 6, side by side in one Chrome: it must draw itself and raise no error. A page that
- * doesn't is opened again up to `tries` times, `gap` ms apart, since Pages' edges can serve an old file for some seconds.
+ * Open each page as the owner's Pixel 6, side by side in one Chrome: it must be this build's (its sheets carry `sha7`),
+ * draw itself and raise no error. A page that doesn't is opened again until `retryMs` is up, since Pages' edges can serve
+ * an old file for a while. No page gets longer than `ms` a time, even one that hangs: a check that never ends would
+ * never put the last green build back.
  * @param {string} base site URL, ending in / @param {string[]} pages @returns {Promise<Record<string, string>>} page to 'pass' or 'fail: why'
  */
-export async function openPages(base, pages, { chrome = 'google-chrome', tries = 3, gap = 5000, ms = 10000 } = {}) {
+export async function openPages(base, pages, { chrome = 'google-chrome', sha7 = '', retryMs = 60000, gap = 3000, ms = 15000 } = {}) {
   if (!pages.length) return {};
-  const browser = await launch(chrome);
+  const until = Date.now() + retryMs;
+  const browser = await launch(chrome).catch(() => launch(chrome));
   const cdp = await Cdp.open(browser.ws);
   const open = async (page) => {
     if (!READY[page]) return 'fail: no READY line in tools/smoke/pages.mjs';
     const p = await cdp.page(PRIMARY);
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('the page did not draw itself in time')), ms); });
+    const drawn = p.go(`${base}${page}?t=${Date.now()}`).then(() => p.waitFor(`document.readyState === 'complete' && (${READY[page]})`, 'the page to draw itself', ms));
+    drawn.catch(() => {}); // when `late` won, this one still ends later
     try {
-      await p.go(`${base}${page}?t=${Date.now()}`);
-      await p.waitFor(`document.readyState === 'complete' && (${READY[page]})`, 'the page to draw itself', ms);
-      return p.errors.length ? `fail: page error: ${p.errors[0]}` : 'pass';
+      await Promise.race([drawn, late]);
+      if (p.errors.length) return `fail: page error: ${p.errors[0]}`;
+      return !sha7 || await Promise.race([p.evaluate(`Boolean(document.querySelector('link[href*="?v=${sha7}"]'))`), late]) ? 'pass' : `fail: the page is not build ${sha7}`;
     } catch (err) {
-      return `fail: ${p.errors[0] ?? err.message}`;
+      return `fail: ${p.errors.length ? `page error: ${p.errors[0]}` : err.message}`;
     } finally {
-      await p.close();
+      clearTimeout(timer);
+      p.close(); // not awaited: a hung page answers nothing, and the browser is stopped below
     }
   };
   try {
     return Object.fromEntries(await Promise.all(pages.map(async (page) => {
       let said = await open(page);
-      for (let n = 1; n < tries && said !== 'pass'; n++) {
+      while (said !== 'pass' && Date.now() + gap < until) {
         await new Promise((r) => setTimeout(r, gap));
         said = await open(page);
       }

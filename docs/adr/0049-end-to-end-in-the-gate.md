@@ -26,7 +26,7 @@ when the tests took 10 s; they take 55 to 95 s now. The check after a deploy ope
 - Only the strip check: the other twelve paths take no longer, since they run side by side.
 
 ## Consequences
-- What it costs a ship is measured on its own pull request, against 55 to 95 s for the tests alone before it.
+- Measured on its own pull request: the job took 100 s with the end-to-end check beside the tests, 100 s before without it.
 - An end-to-end check that fails by chance now blocks everyone, so the second rule matters more than before.
-- The page check opens a page again twice, 5 s apart, while Pages' edges catch up; the gate's checks never get a second try.
+- The page check opens a page again for up to a minute while Pages' edges catch up, so a broken page is live that long; the gate's checks never get a second try.
 - Reversal: drop the e2e lines from the workflow and the test that asks for them.

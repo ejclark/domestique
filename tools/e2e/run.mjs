@@ -303,7 +303,10 @@ const stripScenario = (plan, group) => ({
       checked += 1;
     };
     for (let i = 0; i < 7; i++) {
-      if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+      if (i) {
+        await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+        await redrawn(); // this turn can come at once, while the new view is still rising into place
+      }
       await redrawn();
       await look(metrics.height, 'drawn at this height');
       if (!metrics.mobile) continue;

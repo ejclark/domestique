@@ -34,12 +34,13 @@ jobs:
   test:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The same gate as a ship: a check that fails here never reaches main (docs/adr/0049)
+      # The same tests and end-to-end check a ship waits for (docs/adr/0049)
       - name: Tests, and end to end on the owner's phone size
         run: |
           (timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1) & e2e=$!
@@ -78,11 +79,13 @@ jobs:
       # Gate step waits for them before anything goes live. The end-to-end run
       # goes beside them: the layout check it holds failed for a night while
       # changes went live, because only the nightly ran it (docs/adr/0049).
+      # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
+      # never wrote a failure down and the gate waited out its full time.
       - name: Start tests
         if: ${{ !inputs.sha }}
         run: |
-          (timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1; echo $? > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
-          (timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1; echo $? > "$RUNNER_TEMP/e2e.rc") < /dev/null > /dev/null 2>&1 &
+          (rc=0; timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
+          (rc=0; timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/e2e.rc") < /dev/null > /dev/null 2>&1 &
       # Docs-only since what is live: test, but leave the site alone. Any
       # doubt or error deploys (outputs empty reads as deploy).
       - name: Plan
@@ -146,7 +149,7 @@ jobs:
       - name: Smoke
         id: smoke
         if: steps.plan.outputs.deploy != 'false'
-        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" --src "$SRC" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" --src "$SRC" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Auto-revert: only when this build reached Pages and failed its smoke,
       # never for a rollback run (no revert loops). Newer pushes wait for this
@@ -182,5 +185,5 @@ jobs:
           artifact_name: revert
       - name: Smoke the revert
         if: failure() && steps.revert.outcome == 'success'
-        run: node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" --src _green $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" --src _green $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

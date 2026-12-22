@@ -22,10 +22,10 @@ test('F-89: every page the build ships is opened after a deploy: a new page need
   assert.deepEqual(Object.keys(READY).sort(), otherPages(root));
 });
 
-test('the page check passes the real pages and fails one whose script never ran', { skip: findChrome() ? false : 'no Chrome on this machine' }, async () => {
+test('the page check passes the real pages and fails one that never draws, raises an error, hangs, or is from another build', { skip: findChrome() ? false : 'no Chrome on this machine' }, async () => {
   const site = await serve(root);
   try {
-    const said = await openPages(site.url, otherPages(root), { chrome: findChrome(), tries: 1, ms: 15000 });
+    const said = await openPages(site.url, otherPages(root), { chrome: findChrome(), retryMs: 0, ms: 15000 });
     assert.deepEqual(said, Object.fromEntries(otherPages(root).map((p) => [p, 'pass'])));
   } finally {
     site.close();
@@ -33,11 +33,16 @@ test('the page check passes the real pages and fails one whose script never ran'
   const broken = mkdtempSync(join(tmpdir(), 'domestique-broken-'));
   writeFileSync(join(broken, 'today.html'), '<main id="today"></main><script type="module" src="gone.js"></script>');
   writeFileSync(join(broken, 'pulse.html'), '<b id="cadence-real">77 rpm</b><script>throw new Error("broke on open")</script>');
+  writeFileSync(join(broken, 'strength.html'), '<script>for (;;) {}</script>');
+  writeFileSync(join(broken, 'parts.html'), '<link href="theme.css?v=0ld0000"><div id="gallery"><i></i></div>');
   const bad = await serve(broken);
   try {
-    const said = await openPages(bad.url, ['today.html', 'pulse.html'], { chrome: findChrome(), tries: 1, ms: 1000 });
-    assert.match(said['today.html'], /^fail: timed out waiting for the page to draw itself/);
-    assert.match(said['pulse.html'], /^fail: page error: Error: broke on open/);
+    const opt = { chrome: findChrome(), retryMs: 0, sha7: 'abc1234' };
+    const [slow, quick] = await Promise.all([openPages(bad.url, ['today.html', 'strength.html'], { ...opt, ms: 2000 }), openPages(bad.url, ['pulse.html', 'parts.html'], { ...opt, ms: 15000 })]);
+    assert.match(slow['today.html'], /^fail: .*draw itself/);
+    assert.match(slow['strength.html'], /^fail: .*draw itself/);
+    assert.match(quick['pulse.html'], /^fail: page error: Error: broke on open/);
+    assert.match(quick['parts.html'], /^fail: the page is not build abc1234/);
   } finally {
     bad.close();
     rmSync(broken, { recursive: true, force: true });
