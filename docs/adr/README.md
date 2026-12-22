@@ -62,7 +62,7 @@ What gets easier, what gets harder, what to watch.
 | [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
 | [0024](0024-union-merged-ledgers-id-check.md) | Union-merged ledgers, checked for id clashes after every rebase | accepted |
 | [0025](0025-view-charters.md) | Each ride view answers one question, written as a charter | accepted |
-| [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | accepted |
+| [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | superseded by 0055 |
 | [0027](0027-lab-exits.md) | Every lab experiment leaves by a door: graduate or retire, each with an exit test | accepted |
 | [0028](0028-retest-changed-screens.md) | Re-test only the task screens that changed, plus a drift sample | accepted |
 | [0029](0029-panel-riders-per-task-budget.md) | Ride a batch as a panel in one agent; budget rider start-load per task | accepted |
@@ -85,4 +85,5 @@ What gets easier, what gets harder, what to watch.
 | [0052](0052-an-open-workout-survives-a-closed-page.md) | A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval | accepted |
 | [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
 | [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
+| [0055](0055-start-screen-one-path-and-a-menu.md) | The start screen is one path (preflight, workout, go); everything else is a page behind a menu | accepted |
 | [0056](0056-hush-the-coach.md) | Hush: one tap or "quiet" and the coach says nothing; two lines still get through; practice rides start hushed | proposed |

@@ -7,29 +7,29 @@
  *   setup   after "Set up my bike" (or Simulate): sensors, then workouts,
  *           then Start, top to bottom, the order a first ride takes.
  *   ride    a returning rider (a strap or pedals paired on this phone):
- *           the picked workout and Start come first, so the next ride is
- *           one tap; sensors and cards sit under it to change.
+ *           the same path, with nothing to explain.
  * F-23 (round 6, sev 3): the old screen stacked both practice paths, a
  * stepper, preflight, five cards, a glossary and a guess paragraph; riders
  * asked for one clear first question. ADR 0012 records the choice.
  *
- * Simulate is a mode for the whole app, not a button bolted on: switch it
- * on and the sensors are played for you, so any workout and any setting
- * can be watched as it would ride, and nothing is saved. In simulate the
- * ride button watches the picked workout instead of riding it.
+ * Since ADR 0055 both kinds of return read the same, top to bottom:
+ * preflight, workout, go. Practice rides live on the Demo page
+ * (start-pages.js), where body[data-sim] says the sensors are played for you.
  *
  * Runs before app.js (module scripts run in page order), so the workout
  * cards exist when the workout picker wires every [data-plan] button.
- * profileBars, entryOf, cardLen, cardFeel, cardMeasure, goLine and wordsKey are pure and
+ * profileBars, entryOf, cardLen, cardFeel, cardMeasure, demoLine, targetLine and wordsKey are pure and
  * tested; the rest wires the page.
  */
 
-import { PLANS, TARGETS, planSec, quickSteps } from './plan.js';
-import { hrPlanNote } from './instructions.js';
+import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
+import { hrPlanNote, unitOf } from './instructions.js';
+import { goPage } from './start-pages.js';
 import { plannedLoad, ENGINE } from './zone-style.js';
 import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
+import { isEased, loadComeback } from './comeback.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const PLAN_KEY = 'ride-coach:plan';
@@ -99,7 +99,7 @@ const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all
  * @returns {string}
  */
 export function cardFeel(plan) {
-  if (!plan.steps.length) return 'any effort';
+  if (!plan.steps.length) return 'one steady effort';
   const top = Math.max(...plan.steps.map((s) => {
     const [lo, hi] = s.target ?? TARGETS[s.kind].power;
     return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES); // whole percent, as the zones are stated
@@ -119,7 +119,7 @@ const Z5 = 4;
  * (P-345: two cards said only "very hard" while load ranked a third higher):
  * the top zone with its feel word, and from Z5 up the minutes spent there.
  * Length and load are on the card's other line (cardLen). "top Z5, very hard
- * · 15 min at Z5+"; Steady keeps "any effort".
+ * · 15 min at Z5+"; Steady keeps "one steady effort".
  * @param {{steps: {kind: string, sec: number, target?: number[]}[]}} plan
  * @returns {string}
  */
@@ -174,36 +174,38 @@ function renderCards() {
 }
 
 /**
- * The line above Start: what is about to be ridden, coached by which number, and
- * whether that number is the rider's own or our starting guess. It names
- * the number the coach really uses (heart rate or power), not always FTP.
- * @param {{plan: {name: string, steps: object[]}, mode: 'hr'|'power', ftp: number|string,
- *   maxHr: number|string, own: {power: boolean, hr: boolean}, sim?: boolean,
- *   band?: {low: number|string, high: number|string}}} o
- *   band: the coach's band, said for Steady only (a workout sets its own per step)
+ * The Demo page's line over "Watch it ride": what will play. A workout plays a cut-down version (plan.js quickSteps),
+ * so it says so: "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
+ * @param {{plan: {name: string, steps: object[]}}} o
  * @returns {string}
  */
-export function goLine({ plan, mode, ftp, maxHr, own, sim = false, band = null }) {
-  const guess = own[mode] ? '' : ' (a starting guess)';
-  const by = mode === 'hr' ? `coached by heart rate, max ${maxHr} bpm${guess}` : `coached by power, FTP ${ftp} W${guess}`;
-  // by heart rate, a plan of short intervals says it goes by feel (H3; instructions.js hrPlanNote)
-  const hrNote = mode === 'hr' && hrPlanNote(plan) ? ` · ${hrPlanNote(plan)}` : '';
-  // Simulate plays a cut-down version (plan.js quickSteps), so say so:
-  // "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
-  if (sim && plan.steps.length) {
-    const quick = quickSteps(plan.steps);
-    const reps = quick.filter((s) => s.kind === 'work').length;
-    return `${plan.name}, played fast: ${reps} short intervals in about ${Math.round(planSec(quick) / 60) || 1} min · ${by}${hrNote}`;
-  }
-  // Steady's blurb says "an effort you set": say which, and where to change it
-  // (the effort bar's −1% and +1%), so the rider isn't left guessing. Worded as an option, "To change it": "set it
-  // in Settings before you start" read as a step owed before Start (F-61 re-test, an older strap-only rider).
-  // The band names the number it coaches by, and the guesses sit under Start (guessNote), so the line says the
-  // band once, with no "coached by" before it (P-347: four lines of small print above Start).
-  if (!plan.steps.length && Number(band?.low) > 0 && Number(band?.high) > 0) {
-    return `${plan.name} · ${cardLen(plan.steps)} · holds ${mode === 'hr' ? 'heart rate' : 'power'} ${band.low} to ${band.high} ${mode === 'hr' ? 'bpm' : 'W'}. To change it: Settings, Band, before you start, or \u22121% and +1% as you ride${hrNote}`;
-  }
-  return `${plan.name} · ${cardLen(plan.steps)} · ${by}${hrNote}`;
+export function demoLine({ plan }) {
+  if (!plan.steps.length) return `${plan.name}: a made-up ride with no plan. Hold Stop when you've seen enough.`;
+  const quick = quickSteps(plan.steps);
+  const reps = quick.filter((s) => s.kind === 'work').length;
+  const mins = Math.round(planSec(quick) / 60) || 1;
+  return `${plan.name}, played fast: ${reps} short interval${reps === 1 ? '' : 's'} in about ${mins} min.`;
+}
+
+/**
+ * The one line under the picked workout: what it will ask for, and what that number rests on (Eric, Dec 22: the
+ * targets are "relevant to my workout", a paragraph above the cards read as "another notification"). A tap opens
+ * what the second half names: the power curve and FTP, the rider's numbers, or the band a steady ride holds.
+ * @param {{plan: {steps: object[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},
+ *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number}} o
+ *   eased: the FTP before it was eased for a comeback (comeback.js), or 0
+ * @returns {{main: string, from: string, page: 'curve'|'prefs', at: string}}
+ */
+export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0 }) {
+  const unit = unitOf(mode);
+  const power = mode === 'power';
+  if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' };
+  const work = plan.steps.filter((s) => s.kind === 'work');
+  const [lo, hi] = bandOf(work[0], mode, power ? ftp : maxHr);
+  const main = !power && hrPlanNote(plan) ? `Go by feel, up to ${hi} ${unit}` : `${work.length > 1 ? 'Efforts at' : 'Hold'} ${lo}\u2013${hi} ${unit}`;
+  if (power) return { main, from: eased ? `Eased after your break: FTP ${ftp} W, was ${eased}` : own.power ? `From your FTP, ${ftp} W` : `From a guess: FTP ${ftp} W`, page: 'curve', at: 'rests' };
+  const from = lthr ? `From your threshold heart rate, ${lthr}` : own.hr ? `From your max heart rate, ${maxHr}` : `From a guess: max heart rate ${maxHr}`;
+  return { main, from, page: 'prefs', at: lthr ? 'lthr' : 'max-hr' };
 }
 
 /** "76 to 90%" for a power zone (its top edge belongs to the next zone). */
@@ -231,28 +233,28 @@ export function wordsKey() {
     + '<p id="pf-base" class="wk-base"></p></details>';
 }
 
-/** The line above Start, from the page. */
-function summary() {
-  const plan = PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady;
-  return goLine({
-    plan,
+/** The picked workout and the rider's numbers, from the page. */
+function picked() {
+  const num = (id) => Number($(id)?.value);
+  const ftp = num('ftp');
+  const cb = loadComeback(localStorage);
+  return {
+    plan: PLANS[localStorage.getItem(PLAN_KEY)] ?? PLANS.steady,
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
-    ftp: $('ftp')?.value,
-    maxHr: $('max-hr')?.value,
+    ftp,
+    maxHr: num('max-hr'),
+    lthr: num('lthr') || null,
     own: ownNumbers(localStorage),
-    sim: document.body.dataset.sim === 'true',
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
-  });
+    eased: isEased(cb, ftp) ? cb.from : 0,
+  };
 }
 
-/** "Set my numbers": open Settings at FTP, so "change in Settings" is one tap. */
-function openNumbers() {
-  const box = $('ftp');
-  const settings = box?.closest?.('details');
-  if (settings) settings.open = true;
-  box?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-  box?.focus?.({ preventScroll: true });
-}
+/** The first of the rider's numbers still a guess that this ride uses, for "Set it". */
+const guessedBox = () => {
+  const { own, mode } = picked();
+  return mode === 'power' && !own.power ? 'ftp' : !own.hr ? 'max-hr' : 'ftp';
+};
 
 /** Is a strap or pedal remembered on this phone (sensor-ui.js stores the device)? */
 const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
@@ -261,14 +263,20 @@ function setupStart() {
   renderCards();
   const key = $('wk-key');
   if (key) key.innerHTML = wordsKey();
-  $('pf-numbers')?.addEventListener('click', openNumbers);
+  $('pf-numbers')?.addEventListener('click', () => goPage('prefs', guessedBox()));
   const body = document.body;
   const store = globalThis.localStorage;
   const own = ownNumbers(store);
   body.dataset.entry = entryOf({ choice: store.getItem(ENTRY_KEY), known: knownDevice(store), own: own.power || own.hr });
   const line = () => {
     const el = $('go-summary');
-    if (el) el.textContent = summary();
+    const now = picked();
+    if (el) el.textContent = demoLine(now);
+    const t = targetLine(now);
+    $('wk-target-main').textContent = t.main;
+    $('wk-target-from').textContent = t.from;
+    Object.assign($('wk-target').dataset, { at: t.at });
+    $('wk-target').setAttribute('href', `#${t.page}`);
   };
   // The first question's second answer: keep it, and open the setup at the sensors
   const setUp = () => {
@@ -289,19 +297,22 @@ function setupStart() {
   const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
   if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
-
-  const sim = $('sim');
-  sim?.addEventListener('click', () => {
-    const on = body.dataset.sim !== 'true';
-    body.dataset.sim = String(on);
-    sim.setAttribute('aria-pressed', String(on));
-    if (on) setUp(); // watching a workout needs the cards
-    line();
+  // The list folds to the picked card: Change opens it, picking one folds it back
+  const more = $('wk-more');
+  const fold = (open) => {
+    body.dataset.wk = open ? 'open' : 'closed';
+    more.setAttribute('aria-expanded', String(open));
+    more.setAttribute('aria-label', open ? 'Keep this workout' : 'Change workout');
+    more.textContent = open ? 'Done' : 'Change';
+  };
+  more?.addEventListener('click', () => fold(body.dataset.wk !== 'open'));
+  cards?.addEventListener('click', (e) => {
+    if (e.target.closest?.('.wk-card') && body.dataset.wk === 'open') fold(false);
   });
-  // Watching a workout plays it through the demo sensors (app.js)
-  $('sim-go')?.addEventListener('click', () => $('demo')?.click());
-  ['coach-mode', 'ftp', 'max-hr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
-  new MutationObserver(line).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding'] });
+  ['coach-mode', 'ftp', 'max-hr', 'lthr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
+  // domestique:numbers: they changed with no box typed in (icu-ui.js: a read, the easing after a break)
+  window.addEventListener('domestique:numbers', line);
+  new MutationObserver(line).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding', 'data-sim'] });
   line();
 }
 

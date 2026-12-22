@@ -43,6 +43,7 @@ import { lastRunOf } from '../../src/last-time.js';
 // W3 reshapes the start screen often: namespace imports, so a renamed export blanks one line instead of breaking every prompt
 import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
+import { menuHtml } from '../../src/start-pages.js';
 import { clock } from '../../src/zones.js';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
 import { rowHtml, DUO_LABEL, DUO_HEAD } from './group-panel.mjs';
@@ -359,15 +360,10 @@ const block = (html, open, tag) => {
   const i = html.indexOf(open);
   return i < 0 ? '' : html.slice(i, html.indexOf(`</${tag}>`, i) + tag.length + 3);
 };
-/** Drop the elements CSS hides (start.css), by an opening-tag pattern, from a slice of markup. */
-
 /**
- * The start screen before a ride, as start.css shows it for the rider's
- * entry (start-steps.js entryOf; ADR 0012): a first visit sees one question
- * with two answers; after "Set up my bike" the intent switch on Ride, sensor
- * rows, workout cards and Start, top to bottom (the ride and Start
- * first when what's in hand is enough, F-61); a returning rider (one who paired
- * sensors, the owner) sees the ride and Start first.
+ * The start screen before a ride (ADR 0055), as start.css and start-pages.css show it: a first visit sees one question
+ * with two answers; after "Set up my bike", and for a returning rider alike, one path: preflight, workout, Start, with
+ * the menu button in the head. A tap opens the menu, the workout list, or what a target rests on.
  * @param {{hr?: string, power?: string, speed?: string, profile?: string, plan?: string, entry?: string}} o
  *   sensor states (preflight.js checkState); plan: the picked workout (Steady by default);
  *   entry: force one, else owner rides, a new rider with a sensor on is setting up, else choosing
@@ -378,55 +374,43 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const own = { power: profile === 'owner', hr: profile === 'owner' };
   const at = entry ?? (profile === 'owner' ? 'ride' : Object.values(states).some((x) => x !== 'off') ? 'setup' : 'choose');
   const html = page();
-  const head = htmlToText(block(html, '<header class="brandbar', 'header'));
+  const brand = block(html, '<header class="brandbar', 'header');
+  const menu = { label: 'After tapping Menu', text: htmlToText(menuHtml().replace(/<a [^>]*><b>(.*?)<\/b><small>(.*?)<\/small><\/a>/g, '<p>[button: $1: $2]</p>')) };
   if (at === 'choose') {
-    return { screen: ['[Start screen]', head, htmlToText(block(html, '<section id="fork"', 'section')), FOLDS].join('\n') };
+    return { screen: ['[Start screen]', `${htmlToText(brand)}   [button: Menu]`, htmlToText(block(html, '<section id="fork"', 'section'))].join('\n') + foldsText([menu]) };
   }
-  // after the first question the intent switch shows, on Ride (the default, entry-intent.js), and the Ride path
-  // hides the practice row (entry.css); the text used to keep that row, so riders read two demo buttons the
-  // page doesn't draw (F-61 re-test). The demos live under Demo.
-  const tabs = '[tabs: Ride (picked) | Demo | Build & test]';
-  const ready = preflight.readiness(states);
-  // enough to ride (a strap-only rider, F-61): entry.css puts the ride and Start first, then sensors, then workouts
-  const enough = preflight.enoughToRide ? preflight.enoughToRide(states, 'hr') : false;
+  const known = profile === 'owner';
+  const ready = preflight.readiness(states, { known });
+  const enough = preflight.enoughToRide(states, 'hr');
   // a row's hint shows only on the next thing to fix or a sensor that's paired but silent (styles.css .pf-hint,
-  // preflight.js paint: no next fix once what's in hand is enough); the text used to show every hint
-  const rows = Object.entries(states).map(([k, s]) => {
+  // preflight.js paint: no next fix once what's in hand is enough)
+  const rows = Object.entries(states).filter(([k, s]) => k !== 'speed' || s !== 'off').map(([k, s]) => {
     const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     const shown = (!enough && k === ready.missing[0]) || v.tone === 'bad';
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value}${shown ? ` — ${v.hint}` : ''}]`;
   });
-  // what the ride will coach by, on its own line under the Preflight head, as preflight.js paint fills it
-  // from Settings (F-48); hidden (empty) unless the coached sensor reads and another one needed doesn't
-  const coachNote = preflight.coachNote ? preflight.coachNote(states, { mode: 'hr', low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1], planned: plan !== 'steady' }) : '';
   const numbers = { ftp: p.ftp, maxHr: p.maxHr, own };
-  const key = steps.wordsKey ? htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`)) : '';
-  const feel = (pl) => (steps.cardMeasure ? ` · ${steps.cardMeasure(pl)}` : steps.cardFeel ? ` · ${steps.cardFeel(pl)}` : '');
-  const cards = Object.entries(PLANS).map(([k, pl]) => `[card${k === plan ? ', picked ✓' : ''}: ${pl.name} · ${steps.cardLen(pl.steps)}${feel(pl)} · ${pl.blurb}]`);
-  const ride = [
-    'Your ride',
-    steps.goLine({ plan: PLANS[plan], mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1] } }),
-    `[button: ${ready.start}]`,
-    `${preflight.guessNote?.(numbers, { hrOnly: enough }) ?? ''} [button: Set my numbers]`,
-  ];
-  const sensors = [`Preflight   ${ready.summary}`, coachNote, ...rows].filter(Boolean);
-  // the list folds to the picked card, and Change workout opens it with the words' key (entry.css, P-343)
-  const onCard = Object.keys(PLANS).indexOf(plan);
-  const workouts = ['Workout', cards[onCard], '[button: Change workout]'];
-  const listOpen = [{ label: 'After tapping Change workout', text: [...cards.filter((c, i) => i !== onCard), key].filter(Boolean).join('\n') }];
-  const parts = enough ? [...ride, ...sensors, ...workouts]
-    : at === 'ride' ? [...ride, ...sensors, ...workouts] : [...sensors, ...workouts, ...ride];
-  return { screen: ['[Start screen]', head, tabs, ...parts, FOLDS].join('\n') + foldsText(listOpen) };
+  const guess = preflight.guessNote(numbers, { hrOnly: enough });
+  const key = htmlToText(steps.wordsKey().replace('<p id="pf-base" class="wk-base"></p>', `<p>${preflight.numbersLine(numbers)}</p>`));
+  const pl = PLANS[plan];
+  const cards = Object.entries(PLANS).map(([k, x]) => `[card${k === plan ? ', picked ✓' : ''}: ${x.name} · ${steps.cardLen(x.steps)} · ${steps.cardMeasure(x)} · ${x.blurb}]`);
+  const target = steps.targetLine({ plan: pl, mode: 'hr', ftp: p.ftp, maxHr: p.maxHr, own, band: { low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1] } });
+  const parts = [
+    `Preflight   ${ready.idle ? `[button: ${ready.summary}]` : ready.summary}`,
+    preflight.coachNote(states, { mode: 'hr', low: DEFAULT_BAND.hr[0], high: DEFAULT_BAND.hr[1], planned: plan !== 'steady' }),
+    '[button: Coach\u2019s voice — Optional, add a key]', ...rows, guess && `${guess} [button: ${/ are /.test(guess) ? 'Set them' : 'Set it'}]`,
+    'Workout   [button: Change]', `${pl.name} · ${steps.cardLen(pl.steps)} · ${steps.cardMeasure(pl)}`,
+    `[button: ${target.main} — ${target.from}]`, `[button: ${ready.start}]`,
+  ].filter(Boolean);
+  return { screen: ['[Start screen]', 'Domestique   [button: Menu]', ...parts].join('\n') + foldsText([{ label: 'After tapping Change', text: [...cards, key].join('\n') }, menu]) };
 }
-
-const FOLDS = '▸ Past rides (tap to open)   ▸ Your power curve (tap to open)   ▸ Why Domestique (tap to open)   ▸ More (tap to open)   ▸ Settings (tap to open)   ▸ Lab (tap to open)';
 
 /** Settings, opened, with the profile's numbers filled in. */
 export function settingsScreen({ profile = 'owner' } = {}) {
   const p = PROFILES[profile];
   const html = page();
   const i = html.indexOf('<summary>Settings</summary>');
-  let part = html.slice(i, html.indexOf('</details>', i));
+  let part = html.slice(i, html.indexOf('\n    </details>', i)); // to its own close: its five groups are folds inside it
   const fill = { 'max-hr': p.maxHr, ftp: p.ftp, lthr: p.lthr, 'band-low': 140, 'band-high': 155 };
   for (const [id, val] of Object.entries(fill)) if (val != null) part = part.replace(new RegExp(`(<input id="${id}")`), `$1 value="${val}"`);
   return { screen: `[Settings, opened]\n${htmlToText(part)}` };

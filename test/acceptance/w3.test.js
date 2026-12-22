@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { numbersLine, ownNumbers, rowView, readiness } from '../../src/preflight.js';
-import { goLine, wordsKey } from '../../src/start-steps.js';
+import { targetLine, wordsKey } from '../../src/start-steps.js';
 import { PLANS } from '../../src/plan.js';
 
 const store = (obj) => ({ getItem: (k) => (k in obj ? obj[k] : null) });
@@ -55,37 +55,33 @@ test('Q3 "What do FTP, load and Z3/Z4/Z5 on these cards mean?" Every term on a c
   for (const t of terms) assert.ok(key.toLowerCase().includes(t.toLowerCase()), `key explains ${t}`);
 });
 
-test('Q4 "What am I about to ride, on which number?" Step 3 names the number the coach really uses', () => {
-  const hr = goLine({ plan: PLANS.steady, mode: 'hr', ftp: 200, maxHr: 190, own: { power: false, hr: false } });
-  assert.match(hr, /heart rate/);
-  assert.match(hr, /190/);
-  assert.doesNotMatch(hr, /FTP/);
-  assert.match(hr, /guess/);
-  const pw = goLine({ plan: PLANS.vo2, mode: 'power', ftp: 250, maxHr: 185, own: { power: true, hr: true } });
-  assert.match(pw, /FTP 250 W/);
-  assert.doesNotMatch(pw, /guess/);
+test('Q4 "What will it ask of me, resting on which number?" One line under the workout says both, and opens the second', () => {
+  const own = { power: true, hr: true };
+  const pw = targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 250, maxHr: 185, own });
+  assert.deepEqual(pw, { main: 'Efforts at 265\u2013300 W', from: 'From your FTP, 250 W', page: 'curve', at: 'rests' });
+  assert.equal(targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 186, maxHr: 185, own, eased: 200 }).from, 'Eased after your break: FTP 186 W, was 200');
+  assert.equal(targetLine({ plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: false, hr: false } }).from, 'From a guess: FTP 200 W');
+  const one = targetLine({ plan: PLANS.endurance, mode: 'power', ftp: 200, maxHr: 190, own });
+  assert.equal(one.main, 'Hold 120\u2013144 W', 'one block is held, not repeated');
+  const hr = targetLine({ plan: PLANS.threshold, mode: 'hr', ftp: 200, maxHr: 190, own: { power: false, hr: false } });
+  assert.match(hr.main, /^Efforts at \d+\u2013\d+ bpm$/);
+  assert.deepEqual([hr.from, hr.page, hr.at], ['From a guess: max heart rate 190', 'prefs', 'max-hr']);
+  assert.equal(targetLine({ plan: PLANS.threshold, mode: 'hr', ftp: 200, maxHr: 190, own, lthr: 165 }).from, 'From your threshold heart rate, 165');
+  // short intervals can't be steered by a heart that takes 90 s to answer
+  assert.match(targetLine({ plan: PLANS.vo2, mode: 'hr', ftp: 200, maxHr: 190, own }).main, /^Go by feel, up to \d+ bpm$/);
 });
-test('Q5 "My phone says Unavailable. Can I still try it?" The hint points to Show me a ride', () => {
+test('Q5 "My phone says Unavailable. Can I still try it?" The hint points to the demo', () => {
   const v = rowView('hr', 'nobt');
   assert.match(v.hint, /Chrome on Android/);
-  assert.match(v.hint, /Show me a ride/);
+  assert.match(v.hint, /demo works on any phone/);
 });
 
-test('Q6 "I have no sensors with me. How do I see a ride?" Step 1 points to Show me a ride while nothing is connected', () => {
+test('Q6 "I have no sensors with me. How do I see a ride?" The preflight points to the demo, unless this phone knows a sensor', () => {
   const r = readiness({ hr: 'off', power: 'off', speed: 'off' });
-  assert.match(r.summary, /Show me a ride/);
+  assert.match(r.summary, /See a demo/);
+  assert.equal(readiness({ hr: 'off', power: 'off', speed: 'off' }, { known: true }).summary, '0 of 2 ready');
   // once one sensor is live, the rider is pairing: say progress, not the practice ride
-  assert.doesNotMatch(readiness({ hr: 'live', power: 'off', speed: 'off' }).summary, /Show me/);
-});
-
-test('Q7 "Steady says an effort I set. What will it hold me to, and how do I change it?" Step 3 says the band and the control', () => {
-  const line = goLine({ plan: PLANS.steady, mode: 'hr', ftp: 200, maxHr: 190, own: { power: false, hr: false }, band: { low: 145, high: 160 } });
-  assert.match(line, /heart rate 145 to 160 bpm/);
-  assert.match(line, /\+1%/);
-  const pw = goLine({ plan: PLANS.steady, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } });
-  assert.match(pw, /power 140 to 170 W/);
-  // a workout sets its own targets step by step, so no fixed band is promised
-  assert.doesNotMatch(goLine({ plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } }), /140 to 170/);
+  assert.doesNotMatch(readiness({ hr: 'live', power: 'off', speed: 'off' }).summary, /demo/);
 });
 
 // ---- Round 8 (F-23, F-41, F-25, F-33): one first question, then the setup ----
@@ -108,7 +104,7 @@ test('Q8 "I just opened it. What do I do first?" (F-23) A first visit asks one q
   assert.doesNotMatch(s, /\[button: Start /);
 });
 
-test('Q9 "I ride most days. How fast can I start the same ride?" (F-23) A returning rider gets Start first: one tap', () => {
+test('Q9 "I ride most days. How fast can I start the same ride?" (F-23) A returning rider is one tap away, with the ride named above it', () => {
   assert.equal(entryOf({ choice: null, known: true, own: false }), 'ride');
   assert.equal(entryOf({ choice: 'setup', known: false, own: false }), 'setup');
   assert.equal(entryOf({ choice: null, known: false, own: true }), 'setup');
@@ -116,7 +112,7 @@ test('Q9 "I ride most days. How fast can I start the same ride?" (F-23) A return
   assert.doesNotMatch(s, /What would you like to do/);
   const start = at(s, /\[button: Start ride\]/);
   assert.ok(start > 0, 'Start ride shows');
-  assert.ok(start < at(s, /\[button: Heart rate strap/) && start < at(s, /\[card/), 'before the sensor rows and the cards');
+  assert.ok(start < at(s, /\[Not on the screen/), 'on the screen itself; it holds the foot of it (start-pages.css), whatever is open above');
   assert.ok(at(s, /3 × 8 min threshold/) < start, 'the ride it will start is named above it');
 });
 
@@ -135,23 +131,17 @@ test('Q10 "It says Start without power. Why, and what do I do?" (F-41) The butto
   assert.match(s, /\[button: Start without power · Pedals asleep[^\]]*spin the cranks/i);
 });
 
-test('Q11 "Are 200 W and 190 mine?" (F-25) A short guess note sits beside Start, with a way to set them', () => {
+test('Q11 "Are 200 W and 190 mine?" (F-25) The preflight says so while they are guesses, with the way to set them, and nothing after', () => {
   const g = guessNote({ ftp: 200, maxHr: 190, own: { power: false, hr: false } });
-  assert.match(g, /FTP 200 W/);
-  assert.match(g, /max heart rate 190/);
-  assert.match(g, /starting guesses/);
-  assert.ok(g.length <= 110, `short: ${g.length} chars`);
-  assert.match(guessNote({ ftp: 250, maxHr: 190, own: { power: true, hr: false } }), /^Max heart rate 190 is a starting guess/);
-  assert.equal(guessNote({ ftp: 250, maxHr: 185, own: { power: true, hr: true } }), 'Your numbers: FTP 250 W, max heart rate 185.');
-  const s = startScreen({ hr: 'live', power: 'live', profile: 'new' }).screen;
-  const start = s.indexOf('[button: Start ride]');
-  const note = s.indexOf('are starting guesses');
-  assert.ok(start > 0 && note > start && note - start < 80, 'right under the start button');
-  assert.match(s.slice(note, note + 120), /\[button: Set my numbers\]/);
+  assert.equal(g, 'FTP 200 W and max heart rate 190 are guesses');
+  assert.equal(guessNote({ ftp: 250, maxHr: 190, own: { power: true, hr: false } }), 'Max heart rate 190 is a guess');
+  assert.equal(guessNote({ ftp: 250, maxHr: 185, own: { power: true, hr: true } }), '');
+  assert.match(startScreen({ hr: 'live', power: 'live', profile: 'new' }).screen, /are guesses \[button: Set them\]/);
+  assert.doesNotMatch(startScreen({ hr: 'live', power: 'live', profile: 'owner' }).screen.split('[Not on the screen')[0], /guess/);
 });
 
 test('Q12 "Which workout did I pick, and how hard is each?" (F-33) The picked card is marked; every card has a load and a difficulty word', () => {
-  assert.equal(cardFeel(PLANS.steady), 'any effort');
+  assert.equal(cardFeel(PLANS.steady), 'one steady effort');
   assert.equal(cardFeel(PLANS.tempo), 'moderate'); // Z3 work: Coggan's effort 3-4 of 10
   assert.equal(cardFeel(PLANS.threshold), 'hard'); // Z4: 4-5 of 10
   assert.equal(cardFeel(PLANS.vo2), 'very hard'); // Z5: 6-7 of 10

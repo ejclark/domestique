@@ -7,7 +7,7 @@
  * Q1 the two very hard cards part by zone (Z5 against Z6) and by time at
  *    Z5 or harder (15 min against 5 min).
  * Q2 every card with steps names its top zone, so cards compare like with
- *    like; Steady keeps "any effort".
+ *    like; Steady keeps "one steady effort".
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,9 +22,9 @@ test('Q1 the two very hard cards part by zone and by time at Z5 or harder', () =
   assert.match(s, /\[card: 5 × 3 min VO2 · 47 min · load 48 · top Z5, very hard · 15 min at Z5\+ · /);
 });
 
-test('Q2 every card with steps names its top zone; Steady keeps any effort', () => {
+test('Q2 every card with steps names its top zone; Steady keeps one steady effort', () => {
   assert.equal(cardMeasure(PLANS.threshold), 'top Z4, hard');
   assert.equal(cardMeasure(PLANS.tempo), 'top Z3, moderate');
   assert.equal(cardMeasure(PLANS.recovery), 'top Z1, easy');
-  assert.equal(cardMeasure(PLANS.steady), 'any effort');
+  assert.equal(cardMeasure(PLANS.steady), 'one steady effort');
 });

@@ -74,7 +74,7 @@ test('tap targets fail on a shrunk ride control (sev 3 under 44 px) and on a but
   assert.deepEqual([pivot.ok, pivot.sev], [false, 2]);
   const tiny = targetChecks(html, [...sheets, '.wk-numbers { min-height: 12px; }']).find((r) => r.what.includes('WCAG 2.5.8'));
   assert.equal(tiny.ok, false);
-  assert.match(tiny.value, /Set my numbers 12 px/);
+  assert.match(tiny.value, /Set it 12 px/);
 });
 
 test('"What do I do right now?" The lines that say act agree, and a planted contradiction fails', () => {

@@ -5,18 +5,40 @@
  * Connect (Import Data) or Strava (Upload activity).
  */
 import { rideToFit, fitName } from './fit-write.js';
+import { markHome, loadHome } from './ride-home.js';
 
 let shown = null;
 
-/** The ride the summary is showing now, or null to hide the button. @param {{samples: object[], events?: object[], movingMs?: number|null}|null} ride */
+/** The ride the summary is showing now, or null to hide the button. @param {{id?: number, samples: object[], events?: object[], movingMs?: number|null}|null} ride */
 export function showExport(ride) {
   shown = ride?.samples?.length ? ride : null;
   const box = document.getElementById('sum-fit-box');
   if (box) box.hidden = !shown;
+  drawHome();
 }
 
-/** Wire the button once. @param {(type: string, detail?: object) => void} note the event log */
-export function setupFitExport(note) {
+/** "It's there already" shows only while nothing says so; then the line says what is known. */
+function drawHome() {
+  const [btn, said] = ['sum-home', 'sum-home-said'].map((id) => document.getElementById(id));
+  if (!btn || !said) return;
+  const home = Boolean(shown?.id) && loadHome(localStorage).includes(shown.id);
+  btn.hidden = !shown?.id || home;
+  said.hidden = !home;
+}
+
+/**
+ * Wire the buttons once.
+ * @param {(type: string, detail?: object) => void} note the event log
+ * @param {() => void} [onHome] a ride's file was made, or the rider said their watch has it
+ */
+export function setupFitExport(note, onHome = () => {}) {
+  const home = () => {
+    if (!shown?.id) return;
+    markHome(localStorage, shown.id);
+    drawHome();
+    onHome();
+  };
+  document.getElementById('sum-home')?.addEventListener('click', home);
   const btn = document.getElementById('sum-fit');
   if (!btn) return;
   btn.addEventListener('click', () => {
@@ -31,6 +53,7 @@ export function setupFitExport(note) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+      home();
       note('fit-export', { bytes: bytes.length, laps: (shown.events ?? []).filter((e) => e.type === 'lap').length });
     } catch (err) {
       note('fit-export-error', { error: String(err) });
