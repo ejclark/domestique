@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e5659ff",
+    "at": "2026-12-22T04:01:14.273Z",
+    "run": "50968006669",
+    "note": "Always show where the coach's mic stands. Look at screens: start, start-strap, focus, rest, stopped, settings, demo-warmup, demo-effort, demo-end, group, focus-hr, track, dial."
+  },
+  {
     "sha": "696e9f9",
     "at": "2026-12-22T03:46:38.175Z",
     "run": "50965837558",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T03:24:16.172Z",
     "run": "50720788945",
     "note": "Add a Track view and make views generic, with focus as a setting. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, workout, lab, group, focus-hr, track."
-  },
-  {
-    "sha": "d7d6b15",
-    "at": "2026-12-21T03:16:06.838Z",
-    "run": "50719814508",
-    "note": "Keep the group riders panel and band words clear on the sky. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, group, focus-hr."
   }
 ]
