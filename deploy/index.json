@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ce81f91",
+    "at": "2026-12-22T01:27:52.644Z",
+    "run": "50944540042",
+    "note": "Fit the Power view's hold time inside its ring. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "361e4d4",
     "at": "2026-12-22T01:25:33.574Z",
     "run": "50944212273",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T18:51:47.099Z",
     "run": "50665582493",
     "note": "Say most time at all-day pace when the ride was harder (P-315). Look at screens: summary."
-  },
-  {
-    "sha": "f6f8ded",
-    "at": "2026-12-20T18:45:35.076Z",
-    "run": "50664986954",
-    "note": "Keep the zone strip's target bracket off its digits (P-310). Look at screens: focus, rest, lab, group, focus-hr."
   }
 ]

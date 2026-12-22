@@ -1,23 +1,19 @@
 {
-  "before": "8bc1808bcc86f24a9db306d9d61ce5b285352d25",
-  "after": "f6f8ded880c624666461486770984a7b829513c2",
-  "paths": 4,
+  "before": "361e4d4e3cade5b70deb2f9e3fb52cec56cd6e96",
+  "after": "ce81f913a6acfa253690dcc12dfeac0672541ca8",
+  "paths": 2,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
-    "other": [
-      "metrics/findings.jsonl",
-      "test/acceptance/p310.test.js",
-      "test/zone-bars-key.test.js"
-    ]
+    "other": []
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 31913,
-    "total": 32036
+    "screens": 40632,
+    "total": 40746
   },
   "skipped": [],
   "screens": [
@@ -47,30 +43,20 @@
     {
       "screen": "focus",
       "theme": "day",
-      "kept": true,
-      "changed": 462,
-      "strong": 399,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 603,
-        "y0": 792,
-        "x1": 730,
-        "y1": 822
-      }
+      "box": null
     },
     {
       "screen": "rest",
       "theme": "day",
-      "kept": true,
-      "changed": 448,
-      "strong": 408,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 176,
-        "y0": 865,
-        "x1": 217,
-        "y1": 896
-      }
+      "box": null
     },
     {
       "screen": "stopped",
@@ -147,51 +133,48 @@
     {
       "screen": "lab",
       "theme": "day",
-      "kept": true,
-      "changed": 448,
-      "strong": 408,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 603,
-        "y0": 469,
-        "x1": 730,
-        "y1": 500
-      }
+      "box": null
     },
     {
       "screen": "group",
       "theme": "day",
-      "kept": true,
-      "changed": 462,
-      "strong": 399,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 603,
-        "y0": 792,
-        "x1": 730,
-        "y1": 822
-      }
+      "box": null
     },
     {
       "screen": "focus-hr",
       "theme": "day",
-      "kept": true,
-      "changed": 738,
-      "strong": 530,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 721,
-        "y0": 792,
-        "x1": 885,
-        "y1": 858
-      }
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "kept": [
-    "focus-day:changed",
-    "rest-day:changed",
-    "lab-day:changed",
-    "group-day:changed",
-    "focus-hr-day:changed"
-  ]
+  "kept": []
 }
