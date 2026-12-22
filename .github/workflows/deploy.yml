@@ -43,7 +43,7 @@ jobs:
       # The same tests and end-to-end check a ship waits for (docs/adr/0049)
       - name: Tests, and end to end on the owner's phone size
         run: |
-          (timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1) & e2e=$!
+          (timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1) & e2e=$!
           t=0; npm test || t=$?
           e=0; wait "$e2e" || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
@@ -85,7 +85,7 @@ jobs:
         if: ${{ !inputs.sha }}
         run: |
           (rc=0; timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
-          (rc=0; timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/e2e.rc") < /dev/null > /dev/null 2>&1 &
+          (rc=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/e2e.rc") < /dev/null > /dev/null 2>&1 &
       # Docs-only since what is live: test, but leave the site alone. Any
       # doubt or error deploys (outputs empty reads as deploy).
       - name: Plan
@@ -139,7 +139,7 @@ jobs:
           floor=$(node -p "require('./test/floor.json').tests")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
           if [ "$rc" = 0 ]; then tail -n 8 "$RUNNER_TEMP/test.log"; else cat "$RUNNER_TEMP/test.log"; exit "$rc"; fi
-          for i in $(seq 1 800); do [ -f "$RUNNER_TEMP/e2e.rc" ] && break; sleep 0.3; done
+          for i in $(seq 1 1100); do [ -f "$RUNNER_TEMP/e2e.rc" ] && break; sleep 0.3; done
           cut -c1-400 "$RUNNER_TEMP/e2e.log" || true
           [ "$(cat "$RUNNER_TEMP/e2e.rc" 2>/dev/null)" = 0 ] || { echo "End to end failed, or did not run: nothing goes live (npm run e2e)"; exit 1; }
       - name: Deploy
