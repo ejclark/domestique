@@ -17,17 +17,25 @@ to Claude connection first. The site is static with no build and no server (ADR 
 
 ## Decision
 - `src/talk-claude.js`: plain fetch (no SDK, ADR 0008) with the `anthropic-dangerous-direct-browser-access` header,
-  `claude-sonnet-5-6` (Eric's pick), low effort, no retries, 60 calls a ride at most. Settings recommends a separate key
+  `claude-sonnet-5-6` (Eric's pick), low effort, no retries. Settings recommends a separate key
   with a spending limit and says plainly where the key and the sound go.
 - `src/talk.js`: questions the ride can answer (power, zone, hold time, heart rate, time left, next) are answered on the
   phone, free and at once. Only the rest go to Claude, with one line of live numbers.
 - `src/talk-session.js`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
   near max heart rate the only answer is to ease off, and a late reply is replaced by it.
+- **Open mic** (opt in, off by default; Eric, Dec 21: "get the mic in there live"): `src/talk-listen.js` restarts the
+  recogniser, slower when it keeps failing. `judge()` in `src/talk.js` drops noise, the coach's own voice and a class on
+  the phone; what gets through may still be met with SKIP or NOTED, which are never spoken. A free listening check in
+  Settings shows each judgment with no call. 160 calls a ride at most, 120 of them from the open mic.
+- **No separate voice detector.** On Android Chrome only one of a page's own microphone stream and speech recognition
+  gets sound, and handing recognition an audio track is desktop only, so a detector would deafen it. The recogniser
+  returns only words, which does that job. An Android app could run both.
+- **No sensors is a real ride**: with no reading, the question goes to Claude with what the rider read out loud.
 - The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
 - With no key saved nothing shows and nothing changes. No test calls the real API.
 
 ## Consequences
-- Tap to talk first. Always listening waits for a test on the phone: Chrome on Android has no on-device recognition, it
-  ends sessions often, and one app at a time gets the microphone, so a phone call or voice call likely blocks it.
+- Unproven until a phone test: whether Chrome uses the headset's microphone, beeps on each restart, or hears the class.
+  One app at a time gets the microphone, so a phone call or voice call likely blocks it.
 - Another product line that calls Claude should reuse `talk-claude.js`, not add a second key.
 - More than one rider means the back end option; write a new record then.

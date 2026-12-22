@@ -11,3 +11,9 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-said { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; margin: 0; padding: 12px 14px;
   font-size: 20px; line-height: 1.35; font-weight: 600; color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
 .talk-said[hidden] { display: none; }
+/* The listening check: newest line first, what was heard over what the coach would do */
+.talk-check { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.talk-check[hidden] { display: none; }
+.talk-check li { padding: 8px 12px; border: 1px solid var(--muted); border-radius: 12px; color: var(--text); }
+.talk-check li[data-act='ignore'] { color: var(--muted); }
+.talk-check b { display: block; font-size: 17px; }

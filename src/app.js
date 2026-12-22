@@ -463,6 +463,7 @@ const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.wa
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
   if (workout.plan && !workout.plan.done) return;
+  if (talk?.listening?.() && live.hr === null && live.watts === null) return; // riding by talk alone: no "No sensor data yet" every minute
   const line = minuteCue(live, coach, lostFallback);
   if (voice.say(line, 'info')) coach.told(line);
 }

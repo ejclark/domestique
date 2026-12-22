@@ -236,6 +236,7 @@ const TALK_MOCK = `(() => {
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
     start() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
     stop() { this.onend?.(); }
+    abort() { this.onend?.(); }
   };
 })()`;
 
@@ -323,10 +324,34 @@ export const SCENARIOS = [
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
       const logged = await p.evaluate(`document.getElementById('events').textContent`);
       check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
+      // the listening check: hears, judges, never calls
+      const before = await p.evaluate('claudeCalls.length');
+      await p.evaluate(`document.getElementById('talk-check').click()`);
+      const judged = await p.waitFor(`/would ask Claude/.test(${text('talk-check-list')}) && ${text('talk-check-list')}`, 'the listening check to judge a line');
+      check((await p.evaluate('claudeCalls.length')) === before, 'the listening check called Claude');
+      await p.evaluate(`document.getElementById('talk-check').click()`);
+      check(/^Done\. Heard/.test(await p.evaluate(text('talk-check-state'))), 'the check did not end with a count');
       await p.evaluate(`document.getElementById('talk-forget').click()`);
       check(!(await p.evaluate(visible('talk-bar'))), 'Talk still shows after the key is removed');
       check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
-      return { own, model: call.body.model };
+      return { own, model: call.body.model, judged };
+    },
+  },
+  {
+    name: 'open mic (mock)',
+    async run(p, base) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:open-mic', 'on')`);
+      await p.go(base);
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on');
+      await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
+      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Just talk'`, 'the open mic on a ride with no sensors');
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
+      const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
+      check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
+      return { heard: said.split('Heard: ')[1] };
     },
   },
 ];

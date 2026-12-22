@@ -10,9 +10,20 @@ import { bandOf, stepName } from './plan.js';
 /** Sounds and fillers that aren't words for the coach. */
 const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 'huh', 'ugh', 'er', 'eh', 'phew', 'woo', 'whoo', 'shh']);
 
+/** Under this the recogniser is guessing. 0 means "not given" on Android, so it isn't held against a line. */
+export const MIN_CONFIDENCE = 0.45;
+
+
 /** Lower case, no punctuation or apostrophes, fillers dropped. @param {string} text */
 export function normal(text) {
   return String(text ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9% ]+/g, ' ').split(/\s+/).filter((w) => w && !FILLER.has(w)).join(' ');
+}
+
+/** Words, or just breathing, wind and scraps? @param {string} text @param {number} [confidence] */
+export function isDialogue(text, confidence) {
+  if (confidence > 0 && confidence < MIN_CONFIDENCE) return false;
+  const words = normal(text).split(' ').filter((w) => w.length > 1);
+  return words.length > 0 && !(words.length > 1 && new Set(words).size === 1);
 }
 
 /** Politeness and the coach's name around a question. */
@@ -32,13 +43,14 @@ const BARE = { power: /^(my )?(power|watts?|wattage|power update|power check)$/,
  * The question a line asks, or null when it isn't one the ride answers. Asks only: an instructor saying "add some
  * power" or "take it to zone four" is not a question, so it sets nothing off.
  * @param {string} text
- * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, unwell
+ * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, quiet, unwell
  */
 export function understand(text) {
   const n = normal(text);
   const t = strip(n);
   if (!t) return null;
   if (/\b(my chest (hurts|is tight|feels tight)|i (have|got|am having|feel) (some )?chest pain|(i|im) (feel |feeling |getting |am )*(dizzy|faint|lightheaded|light headed)|i (think i )?(might|may|am going to|m going to) (faint|pass out)|im going to (faint|pass out)|i cant breathe)\b/.test(n)) return 'unwell';
+  if (/^(be )?(quiet|silent)$|^(hush|mute|shush|shut up)$|^stop (talking|listening)$|\bcant hear (my|the) (instructor|coach|teacher|class|music)\b/.test(t)) return 'quiet';
   if (/^how long (can|could|will|would|do|am) i\b.*\b(hold|keep|sustain|last|go|maintain)\b|^can i (hold|keep|sustain) this\b/.test(t)) return 'hold';
   if (/^how (much|long|many)\b.*\b(left|remaining|to go)\b|^how much longer\b|^(when|whens)\b.*\b(over|done|end|finish)\b|^whats the time left\b/.test(t)) return 'left';
   if (/^(whats|what is|what comes|whats coming|what do i do) (up )?next$|^whats the next (interval|step|one|part)$/.test(t)) return 'next';
@@ -51,6 +63,76 @@ export function understand(text) {
   // "give me my power" lost its first words to strip()
   if (n !== t) for (const [k, re] of METRIC) if (/^my\b/.test(t) && t.split(' ').length <= 4 && re.test(t)) return k;
   return null;
+}
+
+/**
+ * Could these words be meant for the coach? Decides what may go on to Claude, so a class instructor or a TV
+ * doesn't run up calls. Questions, first person, or an answer just after the coach spoke; after a run of lines
+ * that weren't for the coach (skips), only questions and the word "coach".
+ * @param {string} text @param {{sinceCoachMs?: number, skips?: number}} [o]
+ */
+export function forCoach(text, { sinceCoachMs = Infinity, skips = 0 } = {}) {
+  const n = normal(text);
+  const words = n.split(' ').length;
+  if (words > 40) return false;
+  if (/\b(coach|domestique)\b/.test(n)) return true;
+  if (words >= 3 && /^(what|whats|why|how|hows|when|where|should|can|could|do|does|did|is|am|are|will|would|have) /.test(n)) return true;
+  if (skips >= TIRED) return false;
+  if (words >= 3 && /\b(i|im|ive|ill|id|my|me)\b/.test(n)) return true;
+  // one number read off a bike's screen ("180 watts", "heart rate is 152"); a range is an instructor's callout
+  if (words <= 7 && (n.match(/\d+/g) ?? []).length === 1 && /\b(watts?|power|output|heart ?rate|bpm|beats|cadence|rpm|resistance|ftp|minutes?|miles?)\b/.test(n)) return true;
+  return words >= 2 && sinceCoachMs < 15000;
+}
+
+/** Lines ignored in a row, not meant for the coach, before only questions get through. */
+export const TIRED = 3;
+
+/**
+ * Open mic: what to do with a line the microphone picked up. One judgment, used on the ride and by the listening
+ * check in Settings, so the check shows exactly what the ride would do. No trigger word.
+ * @param {string} text @param {number} [confidence]
+ * @param {{overCoach?: boolean, echo?: boolean, sinceCoachMs?: number, skips?: number}} [o]
+ * @returns {{act: 'answer'|'claude'|'ignore', intent?: string, why: string}} why: plain words for the check
+ */
+export function judge(text, confidence, { overCoach = false, echo = false, sinceCoachMs, skips } = {}) {
+  if (!isDialogue(text, confidence)) return { act: 'ignore', why: 'ignored: noise or unclear' };
+  const intent = understand(text);
+  if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
+  if (overCoach || echo) return { act: 'ignore', why: "ignored: the coach was talking" };
+  if (intent) return { act: 'answer', intent, why: 'would answer from your ride, free' };
+  if (forCoach(text, { sinceCoachMs, skips })) return { act: 'claude', why: 'would ask Claude' };
+  return { act: 'ignore', why: "ignored: didn't sound meant for the coach" };
+}
+
+/** Remembers what the coach just said, so its own voice in the microphone isn't taken for the rider. */
+export class EchoGuard {
+  /** @param {{now?: () => number, keepMs?: number}} [o] */
+  constructor({ now = () => Date.now(), keepMs = 15000 } = {}) {
+    this.now = now;
+    this.keepMs = keepMs;
+    this.lines = [];
+  }
+
+  /** @param {string} text a line the coach is saying */
+  said(text) {
+    const t = this.now();
+    this.lines = this.lines.filter((l) => t - l.at < this.keepMs);
+    this.lines.push({ at: t, words: new Set(normal(text).split(' ')) });
+  }
+
+  /** Mostly the coach's own words? Short lines are let through: "power" is a question. @param {string} text */
+  isEcho(text) {
+    const t = this.now();
+    const words = normal(text).split(' ').filter(Boolean);
+    if (words.length < 3) return false;
+    return this.lines.some((l) => t - l.at < this.keepMs && words.filter((w) => l.words.has(w)).length / words.length >= 0.75);
+  }
+
+  /** Milliseconds since the coach last spoke. */
+  since() {
+    const l = this.lines.at(-1);
+    return l ? this.now() - l.at : Infinity;
+  }
 }
 
 /**
@@ -134,8 +216,15 @@ const ANSWERS = {
   left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : `${saidTime(f.stepLeftMs)} left in this step, ${saidTime(f.planLeftMs)} in the workout.`),
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [powerLine(f), f.hr ? `Heart rate ${f.hr}.` : '', holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].filter(Boolean).join(' '),
+  quiet: () => 'Okay, quiet. Tap Talk when you want me.',
   unwell: () => 'Stop pedaling and get off the bike. If you have chest pain, call 911 now.',
 };
+
+/** Which reading each answer needs; without it the question goes to Claude, who has what the rider said aloud. */
+const NEEDS = { power: 'watts', hold: 'watts', zone: 'watts', status: 'watts', average: 'avgWatts', hr: 'hr', cadence: 'rpm', left: 'planLeftMs', next: 'planLeftMs' };
+
+/** Can the ride itself answer this? @param {string} intent @param {ReturnType<typeof talkFacts>} f */
+export const canAnswer = (intent, f) => (intent === 'target' ? f[f.mode === 'hr' ? 'hr' : 'watts'] !== null : !NEEDS[intent] || f[NEEDS[intent]] !== null);
 
 /**
  * What the coach says back. Near max heart rate, easing off leads.
@@ -143,5 +232,5 @@ const ANSWERS = {
  */
 export function answer(intent, f) {
   const say = ANSWERS[intent]?.(f) ?? '';
-  return f.hot && intent !== 'unwell' ? `${hotLine(f)} ${say}`.trim() : say;
+  return f.hot && intent !== 'unwell' && intent !== 'quiet' ? `${hotLine(f)} ${say}`.trim() : say;
 }

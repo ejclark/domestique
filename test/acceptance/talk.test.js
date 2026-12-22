@@ -250,9 +250,9 @@ test('the request is what the API docs show for this model: no thinking off, no 
 });
 
 test('history stays short and carries only words, never thinking blocks', () => {
-  const history = Array.from({ length: 10 }, (_, i) => ({ said: `q${i}`, reply: `a${i}` }));
+  const history = Array.from({ length: 40 }, (_, i) => ({ said: `q${i}`, reply: `a${i}` }));
   const r = askRequest({ said: 'and now', facts: steady(), history });
-  assert.ok(r.messages.length <= 7);
+  assert.ok(r.messages.length <= 25);
   for (const m of r.messages) assert.equal(typeof m.content, 'string');
 });
 
@@ -292,7 +292,7 @@ test('Test the connection says plainly that it worked, or what to do', async () 
 });
 
 test('the coach is told to stay short, use only the numbers given, and send a rider in trouble for help', () => {
-  assert.match(SYSTEM, /under 30 words/); assert.match(SYSTEM, /Use only those numbers/); assert.match(SYSTEM, /chest pain/);
+  assert.match(SYSTEM, /under 30 words/); assert.match(SYSTEM, /never make up a reading/); assert.match(SYSTEM, /chest pain/);
 });
 
 test('markdown and dashes are cleaned so the voice reads plain words', () => {

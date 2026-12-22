@@ -18,8 +18,8 @@ export const PRICE = { in: 2, out: 10 };
 const URL_ = 'https://api.anthropic.com/v1/messages';
 const VERSION = '2026-10-21';
 const TIMEOUT_MS = 12000;
-/** Exchanges sent along, so "and now?" makes sense without the prompt growing all ride. */
-const KEEP = 3;
+/** Exchanges sent along: enough to hold a conversation and the numbers read out in it, without growing all ride. */
+export const KEEP = 12;
 
 /** @param {Storage} storage @returns {string|null} */
 export const loadClaude = (storage) => storage.getItem(CLAUDE_KEY) || null;
@@ -36,18 +36,21 @@ export const SYSTEM = `You are Domestique, a calm cycling coach talking out loud
 
 Reply in one or two short spoken sentences, under 30 words. Plain words only: no lists, symbols or markdown. Say numbers the way a person would.
 
-Each message gives the ride's live numbers, then what the rider said. The numbers are measured; "hold" is an estimate. Use only those numbers. If something isn't there, say you can't see it.
+Each message gives the ride's live numbers, then what the rider said. The numbers are measured; "hold" is an estimate. When a sensor has no reading, the rider may read numbers out from the bike's own screen: use the latest ones they said in this conversation. Use only those two sources and never make up a reading. If you have neither, say you can't see it.
 
 The words come from speech recognition, so some may be misheard, and a class instructor may be talking in the background. If you can't tell what the rider meant, ask them to say it again.
 
 Never tell the rider to go harder than their target. If they mention chest pain, faintness or trouble breathing beyond hard effort, tell them to stop and get help. You can ask a short question back when it helps.`;
 
+/** Added when the words came from the open mic, where most of what is heard isn't for the coach. */
+export const OPEN_MIC = `The microphone is open, so it also hears the class instructor, music and other people. If these words are not the rider talking to you, reply with exactly SKIP. The rider wants few interruptions, so when unsure, SKIP. If the rider is telling you a number or thinking out loud and an answer wouldn't add anything new, reply with exactly NOTED and you will still remember it. Never say what they can already see. Now and then, when it would teach you both something, ask one short question.`;
+
 /** The live numbers as one compact line. @param {ReturnType<import('./talk.js').talkFacts>} f */
 export function factsLine(f) {
   const bits = [
-    f.watts === null ? 'power: no reading' : `power ${f.watts} W${f.zone >= 0 ? `, zone ${f.zone + 1} ${POWER_ZONES[f.zone].name}, ${f.pct}% of FTP ${f.ftp} W` : ''}`,
+    f.watts === null ? `power: no reading; FTP ${f.ftp} W, power zones 2 to 7 start at ${POWER_ZONES.slice(1).map((z) => Math.round(z.lo * f.ftp)).join(', ')} W` : `power ${f.watts} W${f.zone >= 0 ? `, zone ${f.zone + 1} ${POWER_ZONES[f.zone].name}, ${f.pct}% of FTP ${f.ftp} W` : ''}`,
     f.hold && f.hold.state !== 'rest' ? `hold ${f.hold.text} ${f.hold.unit}` : '',
-    f.hr === null ? 'heart rate: no reading' : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
+    f.hr === null ? `heart rate: no reading; max ${f.maxHr}` : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
     f.rpm === null ? '' : `cadence ${f.rpm}`,
     f.avgWatts === null ? '' : `average power ${f.avgWatts} W`,
     `ridden ${saidTime(f.elapsedMs)}`,
@@ -62,15 +65,15 @@ export function factsLine(f) {
 /**
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
- * @param {{said: string, facts: object, history: {said: string, reply: string}[]}} o
+ * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean}} o open: from the open mic
  */
-export function askRequest({ said, facts, history }) {
+export function askRequest({ said, facts, history, open = false }) {
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: `Heard: ${h.said}` }, { role: 'assistant', content: h.reply }]);
   return {
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
-    system: SYSTEM,
+    system: open ? `${SYSTEM}\n\n${OPEN_MIC}` : SYSTEM,
     messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\nHeard: ${said}` }],
   };
 }
