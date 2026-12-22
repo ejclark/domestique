@@ -16,7 +16,7 @@ import { setupUpdateNote } from '../update-note.js';
 const $ = id => document.getElementById(id), KEY = 'domestique:dinner', TESTKEY = 'domestique:dinner-test';
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
 const fresh = () => ({ v: 1, step: 'start', who: 0, i: 0, solo: false, players: [player(), player()], picks: null, got: [], sides: {}, touched: false, mood: 'any', time: 'plan', bags: {}, places: [], deals: false, way: 'delivery', spot: 0, crave: null, kind: {}, hot: {}, dip: {} });
-const PLATES = ['Red plate', 'Blue plate'], SAY = ['nope', 'maybe', 'yum'];
+const PLATES = ['Peach plate', 'Blue plate'], SAY = ['nope', 'maybe', 'yum'];
 // S is what's on screen. In a test round it is a practice copy and the real picks wait, untouched, in REAL.
 let S = fresh(), last = 0, lock = 0, TEST = false, REAL = null, PRACTICE = null, asked = null;
 
@@ -138,7 +138,7 @@ const VIEW = {
     };
     const card = (r, k) => {
       const on = B.picks.includes(r.d.id), d = r.d;
-      return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'red' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
+      return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
         <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
     };

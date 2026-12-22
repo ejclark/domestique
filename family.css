@@ -1,0 +1,23 @@
+/* One team, a colour each (ADR 0063). Loaded by every app, right after theme.css. The ground, the type, the go button and the
+   line at the top are the same everywhere; what is an app's own is its colour (--app) and its texture:
+   the ride has its gauges, lifting a stroke of chalk, Today its line of stops, dinner a woven cloth.
+   --app says whose page this is and nothing else. Cycling and the front door keep the brand's cyan. */
+:where(html) { --app: var(--mark-cyan); }
+[data-app="lift"] { --app: var(--mood-strength); }
+[data-app="today"] { --app: var(--mood-recovery); }
+[data-app="dinner"] { --app: var(--mood-fuel); }
+
+/* the mark: the lead rider in lime, the three behind in the page's own colour */
+.fam-mark { width: 28px; flex: none; }
+.fam-mark polygon { fill: var(--app); }
+.fam-mark polygon:first-child { fill: var(--mark-lime); }
+.fam-mark polygon:nth-child(3) { opacity: 0.7; }
+.fam-mark polygon:nth-child(4) { opacity: 0.45; }
+
+/* The cloth. A thing on it that sets --weave gets a cloth of its own colour. */
+.cloth, .cloth.both::before, .ap-tile[data-app="dinner"] .ap-pic {
+  --check: color-mix(in srgb, var(--weave) var(--weave-soft), transparent);
+  --thread: color-mix(in srgb, var(--weave) var(--weave-line), transparent);
+  --weft: transparent 0 var(--w, 14px), var(--thread) var(--w, 14px) calc(var(--w, 14px) + 1.5px), var(--check) calc(var(--w, 14px) + 1.5px) calc(2 * var(--w, 14px) - 1.5px), var(--thread) calc(2 * var(--w, 14px) - 1.5px) calc(2 * var(--w, 14px));
+  background: repeating-linear-gradient(0deg, var(--weft)), repeating-linear-gradient(90deg, var(--weft)), var(--linen);
+}

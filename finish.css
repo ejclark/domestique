@@ -21,7 +21,7 @@ body[data-finish="card"] .start-tail { display: none; }
 
 .fin-asked { margin: 0; font-size: 15px; line-height: 1.35; color: var(--text); }
 .fin-acts { display: grid; gap: 12px; margin-top: auto; }
-.fin-main { width: 100%; min-height: 76px; border: none; border-radius: 18px; background: var(--ok); color: var(--on-accent); font-size: 22px; font-weight: 800; }
+.fin-main { width: 100%; min-height: 76px; border: none; border-radius: 18px; background: var(--go); color: var(--on-go); font-size: 22px; font-weight: 800; }
 .fin-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .fin-more:is([data-n="2"], [data-n="4"]) { grid-template-columns: repeat(2, 1fr); }
 .fin-act { min-height: 56px; font-size: 16px; font-weight: 700; }

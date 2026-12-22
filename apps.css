@@ -22,23 +22,26 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap-pic { overflow: hidden; }
 .ap-pic svg { display: block; width: 148px; height: auto; margin: -34px 0 -16px; } /* a square drawing with its figure in the middle */
 .ap-pic svg.ap-gauge { width: min(100%, 250px); margin: 0; }
-.ap-pic svg.ap-plate { width: 98px; margin: 0 0 4px; --rim: var(--mark-cyan); } /* round to its edges, as tall as the lift beside it */
+.ap-pic svg.ap-plate { width: 98px; margin: 0 0 4px; --rim: var(--weave); } /* round to its edges, as tall as the lift beside it */
 .ap-pic svg:not(.ap-gauge) > rect:first-child { fill: none; stroke: none; }
 .ap-pic svg:not(.ap-gauge) text { display: none; }
 .ap-gauge .cl-zl { display: none; }
 .ap-word { font: 700 30px var(--font-num); fill: var(--warn); }
 .ap-gauge[data-on="true"] .ap-word { fill: var(--mark-cyan); }
-.ap-go { display: block; margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: var(--ok); color: var(--on-accent); font: 700 19px/1.2 var(--font-num); text-align: center; }
+.ap-go { display: block; margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: var(--go); color: var(--on-go); font: 700 19px/1.2 var(--font-num); text-align: center; }
 .ap-go small { display: block; margin-top: 2px; font: 600 13px/1.3 var(--font-text); }
 .ap-shut { background: none; border-style: dashed; }
-.ap-tour { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--mark-cyan) 14%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--mark-cyan) 50%, var(--bg)); }
+.ap-tour { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--app) 14%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--app) 50%, var(--bg)); }
 .ap-words { flex: 1; min-width: 0; }
 .ap-rail { position: relative; display: grid; gap: 5px; flex: none; }
-.ap-rail::before { content: ''; position: absolute; left: 50%; top: 12px; bottom: 12px; width: 3px; margin-left: -1.5px; background: var(--mark-cyan); }
-.ap-rail i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: var(--mark-cyan); color: var(--on-accent); }
+.ap-rail::before { content: ''; position: absolute; left: 50%; top: 12px; bottom: 12px; width: 3px; margin-left: -1.5px; background: var(--app); }
+.ap-rail i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: var(--app); color: var(--on-accent); }
 .td-i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
 .ap [data-build] { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .ap-what { font: 700 17px var(--font-text); fill: var(--text); }
 .ap .ap-own { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 16px; font: 700 17px var(--font-text); }
 /* a ride or workout left open: first, and amber as everywhere something waits */
 .ap .ap-back { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-top: 14px; padding: 0 16px; border: 2px solid var(--warn); border-radius: 16px; font: 700 19px var(--font-num); color: var(--strong); }
+/* each tile wears its app's own texture, so the page it opens is no surprise (ADR 0063) */
+.ap-tile[data-app="dinner"] .ap-pic { margin: -14px -14px 10px; padding: 12px 0 8px; }
+.ap-tile[data-app="lift"] b::after { content: ''; display: block; width: 74px; height: 6px; margin-top: 1px; background: var(--app); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
