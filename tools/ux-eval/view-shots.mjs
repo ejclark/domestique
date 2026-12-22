@@ -7,7 +7,7 @@
  *   node tools/ux-eval/view-shots.mjs --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
  *   --view shoots every moment on that one view instead (a reference, such as focus for Bars)
  *
- * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?}]}; key:
+ * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?, rpm?, mph?, best?}]}; key:
  * false shows the strip of a rider with no Claude key (the default is the owner's: a key, mic off; the key is fake); view is a
  * view id (views.js), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
  * then just rides off; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
@@ -106,12 +106,12 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       const p = await cdp.page({ metrics: SEEN, touch: true, userAgent: 'view-shots', platform: 'Linux' });
       await p.send('Emulation.setTimezoneOverride', { timezoneId: TZ });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.mph ? { 'ride-coach:device:speed': 'px-wheel', 'ride-coach:best-mph': String(m.best ?? 30) } : {}), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
       await p.go(site.url);
       await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
       // pick the view a few seconds before the moment, so the picture is the settled screen, not the switch
-      const spec = { ...rideSpec({ mode: 'power', ...state }), at: m.at - 5, quiet: m.quiet ?? [] };
+      const spec = { ...rideSpec({ mode: 'power', ...state }), at: m.at - 5, quiet: m.quiet ?? [], rpm: m.rpm ?? null, mph: m.mph ?? null };
       await p.evaluate(`window.__px.ride(${JSON.stringify(spec)})`);
       await p.evaluate(`document.querySelector('[data-view-pill="${m.view}"]').click(); (() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important;animation:none!important}'; document.head.append(s); })()`);
       await p.evaluate(`Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready).then(() => true)`);

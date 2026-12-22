@@ -8,6 +8,7 @@ import { Plan, PLANS } from '../../src/plan.js';
 import { roadModel, roadSvg, roadSaid, repTicks, SOON_MS } from '../../src/road.js';
 import { overviewRoadSvg } from '../../src/overview-road.js';
 import { overviewSvg } from '../../src/cluster-draw.js';
+import { SpeedMoment } from '../../src/speed-moment.js';
 import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
 
 /** The road `sec` seconds into a plan, at a value. */
@@ -18,7 +19,7 @@ function at(planId, sec, value, o = {}) {
 }
 const box = { h: 200, zone: 4 };
 const num = (svg, cls, attr) => Number(svg.match(new RegExp(`class="${cls}"[^>]* ${attr}="([\\d.-]+)"`))?.[1]);
-const edgesOf = (svg) => [...svg.matchAll(/class="rw-edge"[^>]*y="([\d.]+)"/g)].map((m) => Number(m[1]));
+const edgesOf = (svg) => [...svg.matchAll(/class="rw-edge"[^>]*y="([\d.]+)">\d/g)].map((m) => Number(m[1]));
 
 test('Q: Am I inside what this interval asks, over it or under it?', () => {
   const y = (w) => num(roadSvg(at('vo2', 1000, w), box), 'rw-you', 'cy');
@@ -33,9 +34,19 @@ test('Q: How far through am I, and where do I have to go next?', () => {
   const x = (sec) => num(roadSvg(at('vo2', sec, 226), box), 'rw-you', 'cx');
   assert.ok(x(970) < x(1040) && x(1040) < x(1130), 'the marker walks to the end of the block');
   const svg = roadSvg(at('vo2', 1000, 226), box);
-  assert.match(svg, />3:00<tspan[^>]*>rest</);
-  assert.match(svg, />under 110</);
-  assert.match(roadSvg(at('vo2', 1236, 95), box), />212\u2013240</, 'and in the rest, the next interval');
+  for (const t of ['next: rest', '3:00', 'under 110 W']) assert.ok(svg.includes(`>${t}<`), t);
+  assert.match(roadSvg(at('vo2', 1236, 95), box), />212\u2013240 W</, 'and in the rest, the next interval');
+});
+
+test('Q: 110 on a rest: is that a goal or a limit?', () => {
+  assert.match(roadSvg(at('vo2', 1236, 95), box), /class="rw-edge"[^>]*>under 110</);
+});
+
+test('well off target early in a step, the line back to the block never runs through its number', () => {
+  const svg = roadSvg(at('vo2', 965, 112), box);
+  const line = num(svg, 'rw-gap', 'x1');
+  assert.ok(num(svg, 'rw-edge', 'x') - 40 > line, 'the edges stand at the far end');
+  assert.match(roadSvg(at('vo2', 1000, 226), box), /class="rw-edge" x="[\d.]+" text-anchor="start"/);
 });
 
 test('Q: Which interval is this, without reading a sentence?', () => {
@@ -81,21 +92,30 @@ test('a heart-rate ride draws the same road in beats, and a -2 tap moves the blo
 });
 
 /** Overview's own pieces, for one ride. */
-function overview(o = {}) {
+function overview({ keep = () => true, reading = {}, ...o } = {}) {
   const r = new Ride({ ftp: 200, maxHr: 190 });
-  for (let i = 0; i < 60; i++) r.add({ watts: 226, hr: 165, rpm: 92, mph: 21 });
+  for (let i = 0; i < 60; i++) r.add({ watts: 226, hr: 165, rpm: 92, mph: 21, ...reading });
   const [lead, other] = [powerCluster(r, -1, { lo: 212, hi: 240 }), hrCluster(r)];
-  const cells = coreStrip(r);
-  return { svg: overviewRoadSvg({ road: at('vo2', 1000, 226), lead, other, cells: o.cells ?? cells, h: 600, held: o.held }), cells, lead, other };
+  const cells = coreStrip(r).filter((c) => c.key !== 'mph' && keep(c));
+  return { svg: overviewRoadSvg({ road: at('vo2', 1000, 226), lead, other, cells, h: 600, ...o }), cells, lead, other };
 }
+const xOf = (svg, text) => Number(svg.match(new RegExp(`<text[^>]* x="([\\d.]+)"[^>]*>${text}<`))[1]);
 
-test('Overview says each number once: the coached one large on top, the others at the foot', () => {
+test('Q: What are my watts, and am I in the right gear? The watts stay a big figure, with the cadence right beside them', () => {
   const { svg } = overview();
-  for (const label of ['power', 'heart', 'cadence', 'speed']) assert.equal(svg.split(`>${label}<`).length - 1, 1, label);
-  assert.match(svg, /class="ov-v"[^>]*font-size:82px">226</, 'the live watts stay a big figure; the marker only adds to it');
-  assert.equal(svg.split('>226<').length - 1, 1);
-  assert.match(svg, />2:20</);
-  assert.doesNotMatch(svg, /NEXT|left after this/);
+  assert.match(svg, /class="ov-v"[^>]*font-size:78px">226</, 'the marker on the road adds to the number, never replaces it');
+  assert.equal(svg.split('>226<').length - 1, 1, 'said once');
+  assert.match(svg, />92<\/text><text[^>]*>rpm</);
+  assert.ok(xOf(svg, '226') < xOf(svg, '92') && xOf(svg, '92') < xOf(svg, '2:20'), 'a pair, then the time');
+  assert.doesNotMatch(svg, /NEXT|left after this|mph/);
+  // a climb at low cadence, an easy spin at high cadence
+  for (const rpm of [58, 104]) assert.ok(overview({ reading: { rpm } }).svg.includes(`>${rpm}<`));
+});
+
+test('Q: No cadence sensor? Then there is no empty box for it', () => {
+  const { svg } = overview({ keep: (c) => c.key !== 'rpm' });
+  assert.doesNotMatch(svg, />rpm<|no sensor|>--</);
+  assert.match(svg, />heart</);
 });
 
 test('paused, it says so where the time left stands, and gives no orders', () => {
@@ -104,19 +124,39 @@ test('paused, it says so where the time left stands, and gives no orders', () =>
   assert.doesNotMatch(svg, />On target</);
 });
 
-test('cadence and speed can drop out and the rest closes up', () => {
-  const { cells } = overview();
-  const one = overview({ cells: cells.filter((c) => c.key !== 'mph') }).svg;
-  assert.doesNotMatch(one, />speed</);
-  assert.match(one, />cadence</);
-  const none = overview({ cells: cells.filter((c) => c.key === 'power' || c.key === 'hr') }).svg;
-  assert.doesNotMatch(none, />cadence<|>speed</);
-  assert.match(none, />heart</);
-});
-
-test('a free ride keeps the four numbers and draws no step', () => {
+test('a free ride keeps the pair and the heart, and draws no step', () => {
   const { cells, lead, other } = overview();
   const svg = overviewSvg({ power: lead, hr: other, cells, h: 500 });
   assert.doesNotMatch(svg, /rw-|st-t/);
-  for (const label of ['power', 'heart', 'cadence', 'speed']) assert.ok(svg.includes(`>${label}<`));
+  for (const label of ['power', 'cadence', 'heart']) assert.ok(svg.includes(`>${label}<`), label);
+});
+
+/** Seconds of one speed. */
+const go = (m, sec, mph, o = {}) => { let r = null; for (let i = 0; i < sec; i++) r = m.add({ mph, wheel: true, at: (m.t = (m.t ?? 0) + 1000), ...o }); return r; };
+const phone = (best) => { const kept = best ? { 'ride-coach:best-mph': String(best) } : {}; return { kept, getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } }; };
+
+test('Q: Am I flying? Speed shows when it nears my best, says when it beats it, and goes away again', () => {
+  const m = new SpeedMoment(phone(30.2));
+  assert.equal(go(m, 60, 22), null, 'an ordinary speed is not news');
+  assert.deepEqual(go(m, 6, 29.4), { mph: 29.4, best: 30.2, state: 'near' });
+  assert.equal(go(m, 6, 31).state, 'best');
+  assert.equal(go(m, 3, 25).state, 'best', 'still there for a glance a moment later');
+  assert.equal(go(m, 8, 22), null);
+  assert.match(overview({ fast: { mph: 29.4, best: 30.2, state: 'near' } }).svg, />29\.4 mph \u00b7 best 30\.2</);
+});
+
+test('a best is real: held five seconds, measured by a wheel, kept only from a real ride', () => {
+  const s = phone(30);
+  const m = new SpeedMoment(s);
+  go(m, 4, 45);
+  assert.equal(go(m, 1, 20), null, 'one bad reading is no record');
+  assert.equal(go(m, 20, 40, { wheel: false }), null, 'worked out from the watts, it does not count');
+  go(m, 6, 31.5);
+  m.keep();
+  assert.equal(s.kept['ride-coach:best-mph'], '31.5');
+  const first = new SpeedMoment(phone());
+  assert.equal(go(first, 60, 30), null, 'the first ride sets the mark');
+  const demo = new SpeedMoment(null);
+  go(demo, 60, 30);
+  demo.keep();
 });

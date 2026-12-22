@@ -1,7 +1,7 @@
 /**
  * Overview, Power, Heart rate, Dial and Riders: one-screen ride views built from the clusters (clusters.js,
  * cluster-draw.js), live in the app beside Bars (Eric, Dec 22: "a good foundation to build from ... I would like
- * to see these views kind of integrated"). Overview: the four core numbers, two with a zone strip. Power: the
+ * to see these views kind of integrated"). Overview: power with its cadence, the step as a road, heart rate, and speed when it is worth a look. Power: the
  * power cluster open, heart rate folded to its raw numbers with cadence and speed. Heart rate: the reverse.
  * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).
  * Riders: everyone on the group ride, one row each (riders-draw.js).
@@ -91,7 +91,7 @@ const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))
 
 /** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
-export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false }) {
+export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null }) {
   const r = feed(live, snap?.elapsedMs, anchors, held);
   const step = plan && !plan.done ? plan.current() : null;
   r.step(step?.kind ?? null);
@@ -132,7 +132,9 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
     const h = Math.max(230, Math.floor(a.clientHeight * (412 / Math.max(1, a.clientWidth))) - 2);
     const [lead, other] = mode === 'hr' ? [hc, pw] : [pw, hc];
     const road = roomy ? roadModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, value: lead.value, band }) : null;
-    put(a, road ? overviewRoadSvg({ road, lead, other, cells, h, held }) : overviewSvg({ power: pw, hr: hc, cells, h }));
+    // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
+    const mine = cells.filter((c) => c.key !== 'mph' && (c.key !== 'rpm' || r.turned) && (c.key !== 'power' || mode === 'power' || r.powered));
+    put(a, road ? overviewRoadSvg({ road, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));

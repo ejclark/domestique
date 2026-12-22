@@ -26,15 +26,15 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- A respected source leads: why? [68]
+- Respected source leads: why? [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both coaching modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
-- Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers [8, 15, 71, 72, 106, 112]
+- Flaky = a bug: set it up [111]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at both edges; clip checks count scrollers [8, 15, 71, 72, 106, 112, 113]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -423,3 +423,9 @@ up. And a check that isn't in the gate doesn't guard anything.
 "183" was cut to "18" at the right edge. The check asks whether a text leaves its drawing or the window; it did neither. The
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
+
+## 113. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
+that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
+Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went
+down, never on the click that follows.

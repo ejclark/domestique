@@ -78,6 +78,8 @@ export class Ride {
     this.hrTrace = [];
     this.last = { watts: null, hr: null, rpm: null, mph: null };
     this.seen = { hr: null, at: 0 }; // the last heart rate that arrived and when, for a strap that goes quiet
+    this.turned = false; // has a cadence ever been read, and has power: a number no sensor gives takes no room on Overview
+    this.powered = false;
     this.effortPeak = 0; // the highest heart rate of the last hard step, so a rest can say how far it has come down
   }
 
@@ -99,6 +101,8 @@ export class Ride {
     const w = Number.isFinite(r.watts) ? r.watts : 0;
     this.reserve.tick(w, 1);
     this.smooth.add(w, 1);
+    if (r.rpm > 0) this.turned = true;
+    if (w > 0) this.powered = true;
     if (Number.isFinite(r.hr) && r.hr > 0) this.seen = { hr: Math.round(r.hr), at: this.sec };
     if (!held) this.count(r, w);
   }

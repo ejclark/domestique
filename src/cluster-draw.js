@@ -283,21 +283,42 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
 }
 
 /**
- * Overview with no step to show (a free ride): the four core numbers in a 2 x 2, each as big as its quarter allows. On a
- * workout the road takes its top half (overview-road.js).
+ * Heart rate across the whole foot: the number, its zone in words beside it, and the strip under both, as wide as the
+ * screen. A speed worth a look (speed-moment.js) stands in the free corner over the words, and only then.
+ * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones @param {{y: number, h: number}} box
+ * @param {ReturnType<import('./speed-moment.js').SpeedMoment['add']>} [fast]
+ */
+export function wideCell(c, m, n, { y, h }, fast = null) {
+  const size = Math.min(68, Math.floor((h - 74) / 0.74)); // under the watts in size: it is read after them
+  const top = y + (h - (26 + size * 0.73 + 38)) / 2;
+  const base = top + 26 + size * 0.73;
+  const act = m.ask ? cap(m.ask.words) : m.zone < 0 ? c.missing ?? '' : m.nearMax ? `${m.toMax} to max` : esc(m.zoneName);
+  const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
+    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act}</text>`,
+    `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${m.zone < 0 ? '' : `Z${m.zone + 1}`}</text>`,
+    zoneStrip(20, base + 20, W - 40, n, m, 16)];
+  if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 4)}" width="172" height="32" rx="16"/><text x="${W - 106}" y="${f1(top + 18)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
+  return p.join('');
+}
+
+/**
+ * Overview with no step to show (a free ride): power and cadence side by side, because the two together tell the gear
+ * (Eric, Dec 22), heart rate under them. On a workout the road joins in (overview-road.js).
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
- * @param {{power: object, hr: object, cells: object[], h: number}} o
+ * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null}} o a cell left out drops out, and the rest closes up
  */
-export function overviewSvg({ power, hr, cells, h = 520 }) {
-  const upper = Math.round(h * 0.58); // power and heart carry a strip and words, so they get the taller row
+export function overviewSvg({ power, hr, cells, h = 520, fast = null }) {
+  const upper = Math.round(h * 0.54);
   const pick = (k) => cells.find((c) => c.key === k);
+  const rpm = pick('rpm');
+  const split = rpm ? 246 : W;
   const p = [
-    numberCell(pick('power'), { x: 0, y: 0, w: W / 2, h: upper }, power, POWER_ZONES.length),
-    numberCell(pick('hr'), { x: W / 2, y: 0, w: W / 2, h: upper }, hr, HR_ZONES.length),
-    numberCell(pick('rpm'), { x: 0, y: upper, w: W / 2, h: h - upper }),
-    numberCell(pick('mph'), { x: W / 2, y: upper, w: W / 2, h: h - upper }),
-    `<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
+    numberCell(pick('power'), { x: 0, y: 0, w: split, h: upper }, power, POWER_ZONES.length),
+    rpm ? numberCell(rpm, { x: split, y: 0, w: W - split, h: upper }) : '',
+    wideCell(pick('hr'), hr, HR_ZONES.length, { y: upper, h: h - upper }, fast),
+    `<line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
   ];
   return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
 }

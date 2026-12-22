@@ -130,8 +130,9 @@ export function roadSvg(m, { x = 20, y = 0, w = 372, h, zone = -1, far = false }
     const n = draw(m.next, mid + 3, x + w - 1, 'rw-next');
     const cx = (mid + 3 + x + w) / 2;
     const above = n.top - y > y + h - n.bottom; // on the side with more room
-    const ty = above ? n.top - 32 : n.bottom + 24;
-    p.push(`<text class="rw-nl" data-soon="${m.soon}" x="${f1(cx)}" y="${f1(ty)}" text-anchor="middle">${clockText(m.next.ms)}<tspan class="rw-w" dx="5">${esc(m.next.word)}</tspan></text><text class="rw-nt" x="${f1(cx)}" y="${f1(ty + 21)}" text-anchor="middle">${esc(m.next.open ? `under ${m.next.hi}` : `${m.next.lo}\u2013${m.next.hi}`)}</text>`);
+    const ty = above ? n.top - 52 : n.bottom + 20;
+    const line = (cls, dy, t) => `<text class="${cls}" x="${f1(cx)}" y="${f1(ty + dy)}" text-anchor="middle">${t}</text>`;
+    p.push(line('rw-w', 0, `next: ${esc(m.next.word)}`), line('rw-nl', 24, clockText(m.next.ms)), line('rw-nt', 44, esc(targetText(m.next, m.unit))));
   } else {
     p.push(`<path class="rw-flag" d="M ${f1(mid + 22)} ${f1(top - 8)} v 46 m 0 -46 h 30 l -7 9 l 7 9 h -30"/><text class="rw-nt" x="${f1(mid + 38)}" y="${f1(top + 58)}" text-anchor="middle">finish</text>`);
   }
@@ -145,8 +146,10 @@ export function roadSvg(m, { x = 20, y = 0, w = 372, h, zone = -1, far = false }
     p.push(`<line class="rw-gap" data-state="${m.state}" data-far="${far}" x1="${f1(nowX)}" x2="${f1(nowX)}" y1="${f1(from)}" y2="${f1(to)}"/>`);
     you = `<circle class="rw-you" data-state="${m.state}" data-far="${far}" cx="${f1(nowX)}" cy="${f1(vy)}" r="11"/>`;
   }
-  // the two edges asked for, named where the block begins
-  p.push(`<text class="rw-edge" x="${f1(c.a + 4)}" y="${f1(top - 7)}">${m.now.hi}</text>${m.now.open ? '' : `<text class="rw-edge" x="${f1(c.a + 4)}" y="${f1(bottom + 18)}">${m.now.lo}</text>`}`);
+  // the two edges asked for, named where the block begins, or at its end while the line back to it runs there
+  const clash = m.value !== null && m.state !== 'on' && nowX < c.a + 52;
+  const at = clash ? `x="${f1(c.z - 6)}" text-anchor="end"` : `x="${f1(c.a + 4)}" text-anchor="start"`;
+  p.push(`<text class="rw-edge" ${at} y="${f1(top - 7)}">${m.now.open ? `under ${m.now.hi}` : m.now.hi}</text><text class="rw-edge" ${at} y="${f1(bottom + 18)}">${m.now.open ? '' : m.now.lo}</text>`);
   p.push(you);
   return `<g class="rw" data-soon="${m.soon}">${p.join('')}</g>`;
 }

@@ -228,7 +228,7 @@ export function install(win, opts) {
     Object.assign(dev, { id, name, gatt });
     return dev;
   };
-  const devices = [device('px-hr', 'Pixel strap', 0x180d, 0x2a37), device('px-power', 'Pixel pedals', 0x1818, 0x2a63)];
+  const devices = [device('px-hr', 'Pixel strap', 0x180d, 0x2a37), device('px-power', 'Pixel pedals', 0x1818, 0x2a63), device('px-wheel', 'Pixel wheel', 0x1816, 0x2a5b)];
   const bluetooth = {
     getDevices: async () => devices,
     requestDevice: async () => { throw new Error('No picker in the pixel harness'); },
@@ -247,6 +247,17 @@ export function install(win, opts) {
     dv.setUint8(4, Math.round((leftPct ?? 50) * 2));
     dv.setUint16(5, revs & 0xffff, true);
     dv.setUint16(7, time & 0xffff, true);
+    return b;
+  };
+
+  /** Wheel revolution data for a steady speed on a 2155 mm wheel: the count at this second, and when it was reached. */
+  const wheelPacket = (mph) => {
+    const turns = ((now - epoch) / 1000) * ((mph * 1609.344) / 3600 / 2.155);
+    const b = new Uint8Array(7);
+    const dv = new DataView(b.buffer);
+    dv.setUint8(0, 1);
+    dv.setUint32(1, Math.floor(turns), true);
+    dv.setUint16(5, Math.round((((now - epoch) / 1000) * (Math.floor(turns) / turns)) * 1024) & 0xffff, true);
     return b;
   };
 
@@ -286,11 +297,11 @@ export function install(win, opts) {
      * frames (inside the same second) so the screen is drawn.
      * @param {{at: number, persona?: string, seed?: number, plan?: string, mode?: 'hr'|'power',
      *   ftp: number, maxHr: number, lthr?: number, heart?: {hrShift?: number, from?: number, driftPct?: number}, band: [number, number], settleMs?: number}} spec
-     *   band: the coached band (bpm or W) a free ride aims at, as the text screens do; quiet: sensors that stay silent
+     *   band: the coached band (bpm or W) a free ride aims at, as the text screens do; quiet: sensors that stay silent; rpm: this cadence whatever the persona's (0: pedals that give none); mph: a wheel sensor at this speed
      * @returns {Promise<{clock: string|null, heard: Array<{ago: number, text: string}>, readings: number}>}
      */
     async ride(spec) {
-      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400, quiet = [] } = spec;
+      const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400, quiet = [], rpm = null, mph = null } = spec;
       const base = opts.base ?? win.document.baseURI;
       hold(); // before the imports: their real-time load must not move the clock
       const [{ Rider }, P] = await Promise.all([
@@ -315,6 +326,7 @@ export function install(win, opts) {
         }
         const r = rider.next(target);
         if (r.hr != null) r.hr = Math.min(r.hr, maxHr - 1); // as the text screens: a real heart stays under max
+        if (rpm !== null) r.rpm = rpm;
         if (r.rpm > 0) {
           const perSec = r.rpm / 60;
           frac += perSec;
@@ -328,6 +340,7 @@ export function install(win, opts) {
         // a sensor in `quiet` stays paired but silent (a strap-only ride: the pedals never send)
         if (!quiet.includes('hr')) chars['px-hr'].emit(hrPacket(r.hr));
         if (!quiet.includes('power')) chars['px-power'].emit(powerPacket(r.watts, r.leftPct, revs, Math.round(((lastRev - epoch) / 1000) * 1024)));
+        if (mph) chars['px-wheel'].emit(wheelPacket(mph));
         if (pl) pl.tick(1000, r.watts > 0);
         px.readings.push({ t: now, hr: r.hr, watts: r.watts, rpm: r.rpm });
       };

@@ -69,7 +69,7 @@ export const PROFILES = {
   new: { ftp: 200, maxHr: 190, lthr: null, heartLthr: 173 },
 };
 
-/** A sensor's dot on the ride bar: lit, or blinking amber once it has gone silent (styles.css .dot[data-status]). */
+/** A sensor's icon on the ride bar: quiet, or amber with a mark once it has gone silent (gear.js). The frozen tasks keep their words for it. */
 const SENSOR_DOTS = { hr: 'HR', power: 'PWR' };
 
 /**
