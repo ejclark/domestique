@@ -104,7 +104,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--strong); min-height: 3
 .st-bar { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: var(--muted); font: 600 16px var(--font-num); }
 .st-tag { color: var(--warn); font-size: 14px; }
 .st-label { font: 700 20px var(--font-num); color: var(--accent); margin: 14px 0 0; }
-.st-exercise { font: 700 clamp(34px, 10vw, 52px)/1.05 var(--font-num); color: var(--strong); margin: 4px 0; }
+.st-lift .st-exercise { text-transform: none; letter-spacing: 0; font: 700 clamp(34px, 10vw, 52px)/1.05 var(--font-num); color: var(--strong); margin: 4px 0; }
 .st-target { font: 700 clamp(26px, 7.5vw, 36px)/1.15 var(--font-num); color: var(--strong); margin: 6px 0; }
 /* How close to stop: as big as the target, so it reads from the floor (P-41) */
 .st-rir { font: 700 clamp(24px, 7vw, 32px)/1.2 var(--font-num); color: var(--mark-cyan); margin: 8px 0; }
@@ -123,3 +123,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--strong); min-height: 3
 
 .st-facts { font: 700 22px var(--font-num); color: var(--strong); }
 .st-up { font: 700 19px var(--font-text); color: var(--ok); }
+
+/* The gym buddy (buddy-ui.js): one strip, always the same height, so what it says never moves or covers the numbers.
+   White, because cyan is the plan and lime is on target; amber only when it needs something. The words say which. */
+.st-lift button.st-buddy-row { width: 100%; margin: 0 0 8px; border-left: 5px solid var(--muted); }
+.st-lift button.st-buddy-row[data-tone="on"] { border-left-color: var(--strong); }
+.st-lift button.st-buddy-row[data-tone="warn"] { border-left-color: var(--warn); }
+.st-lift button.st-buddy-row span { font-size: 14px; }
+/* always in sight, so "is it hearing me" is never a question */
+.st-buddy { order: 9; flex: 0 0 72px; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 10px; height: 72px; box-sizing: border-box; margin: 8px 0 0; padding: 4px 8px 4px 12px; background: var(--panel-solid); border: 2px solid var(--edge); border-radius: 14px; }
+.st-lift [hidden] { display: none !important; } /* a class that sets display must not bring a hidden part back (rest buttons showed mid-set) */
+.st-buddy-dot { width: 14px; height: 14px; border-radius: 50%; background: transparent; border: 2px solid var(--muted); box-sizing: border-box; }
+.st-buddy:is([data-state="listening"], [data-state="hearing"], [data-state="feedback"], [data-state="thinking"], [data-state="talking"]) .st-buddy-dot { background: var(--strong); border-color: var(--strong); }
+.st-buddy:is([data-state="hearing"], [data-state="feedback"]) { border-color: var(--strong); }
+.st-buddy:is([data-state="hearing"], [data-state="feedback"]) .st-buddy-dot { animation: st-hear 0.9s ease-in-out infinite alternate; }
+.st-buddy[data-state="trouble"] { border-color: var(--warn); }
+@keyframes st-hear { to { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .st-buddy-dot { animation: none !important; } }
+.st-buddy-text { margin: 0; min-width: 0; display: grid; gap: 1px; }
+.st-buddy-text b { color: var(--strong); font: 700 16px/1.25 var(--font-text); }
+/* two lines of what was heard or said, never more: the lift stays the biggest thing on screen */
+.st-buddy-text span { color: var(--text); font: 500 15px/1.3 var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.st-lift .st-buddy button { font-size: 14px; padding: 6px 12px; }
+.st-wait { color: var(--mark-cyan); font: 700 18px/1.3 var(--font-text); margin: 0 0 8px; }
+.st-report { border: 1px solid var(--edge); border-radius: 14px; padding: 2px 12px 10px; margin: 14px 0; }
+.st-report-text { width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; background: var(--bg); color: var(--text); }
+
+/* Sweaty hands: a long press never selects text or opens a menu, a double tap never zooms */
+.st-lift :is(button, .st-bar, .st-buddy, #live) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.st-lift #rest-ctl { grid-template-columns: 1fr 1fr 1fr; }
+
+/* With the buddy on, the strip has its own room at the foot of the screen, as on a ride (ADR 0037): the workout above it
+   fits what is left, and scrolls inside itself on a short phone, so nothing ever slides under the strip. */
+.st-lift main:has(> .st-buddy:not([hidden])) { display: flex; flex-direction: column; height: 100dvh; box-sizing: border-box; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.st-lift main:has(> .st-buddy:not([hidden])) > :is(#live, #summary) { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live:not([hidden]) { display: flex; flex-direction: column; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live > * { flex: none; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-done { flex: 1 0 130px; min-height: 130px; margin-bottom: 0; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live :is(.st-clock, .st-next) { margin-top: 0; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live > :is(.st-row, .st-ask) { margin-top: 8px; margin-bottom: 0; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #live > p:empty { display: none; }

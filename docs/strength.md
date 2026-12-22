@@ -70,12 +70,22 @@ EZ-bar RDL) at a guessed start → with no harder version, one more set (to 5).
 Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
 (`store.lifts`), so they carry to every day the lift appears.
 
-## The coach (unchanged loop)
+## The coach
 Set (huge lift name, reps each side × weight, effort, one Done button), rest
 (huge countdown, next set, one-tap reps-in-reserve row, reps/weight fix where
 weight − and + move to the real setting), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
-Hands-free in Chrome: "done", a number, "skip", "more time".
+
+### The gym buddy (ADR 0038)
+On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
+rest once there's breath. Talk over it any time.
+- **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "too heavy", "make it 20", "skip", "more time",
+  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep.
+- **With the Claude key saved on the ride page**: it answers whatever else is said and reads reps, effort and "that was
+  heavy" out of ordinary talk.
+- **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
+- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
+  still work by hand.
 
 ## Rules and sources
 `src/strength/sources.js` (same shape as `src/sources.js`). Every cue names a
@@ -93,7 +103,11 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
 `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
-blind lifters). DOM: `main.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
+blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
+`buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
+change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
+and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
+`buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
 `haptics.js`, `wake.js` read-only.
 
 ## Technique pictures
@@ -125,8 +139,11 @@ node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens
   the network-first service worker.
 - Starting weights are light first-session guesses for someone still learning
   the lifts (coach review, Dec 19: 2-3 reps in the tank); the first
-  session fixes them. No "how did set 1 feel" auto-adjust yet.
+  session fixes them. With the buddy on, "too heavy" moves the next set.
 - Marking a day done without the coach logs no numbers, so nothing moves up
   from it; Edit weights is the manual path.
+- The buddy has not met a real gym yet: built and tested with a made-up mic,
+  voice and Claude. It can't swap a lift, or turn supersets or the short day
+  on, by voice.
 - Not built: Garmin round trip (S7), drop sets, a past-session list, a
   per-muscle bar chart (weekly sets is one line of numbers).
