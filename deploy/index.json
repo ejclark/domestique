@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3317d48",
+    "at": "2026-12-22T06:04:41.850Z",
+    "run": "50986403852",
+    "note": "Keep the Stop hold through a long press and a small drift. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "8556ccf",
     "at": "2026-12-22T06:01:20.586Z",
     "run": "50986033437",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T07:14:40.822Z",
     "run": "50749393334",
     "note": "Fail the deploy when a view drifts from its sketch; Queue hold-the-band and the ghost game behind Bars fidelity; Draw the sketch in the app's web fonts in the fidelity gate. Look at screens: focus, rest, demo-warmup, demo-effort, demo-end, group, focus-hr."
-  },
-  {
-    "sha": "269f3ca",
-    "at": "2026-12-21T04:54:31.385Z",
-    "run": "50731120250",
-    "note": "Draw Bars as sketch E2 itself, with live values bound in. Look at screens: focus, focus (night), rest, rest (night), settings, settings (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), group, group (night), focus-hr, focus-hr (night)."
   }
 ]
