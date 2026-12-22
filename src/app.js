@@ -604,6 +604,8 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   laps.start();
   open = null;
   rideOn(demo);
+  // a practice ride is for looking, so it starts hushed; Show me promises the voice, and says how many intervals it plays
+  talk?.ready({ quiet: demo && !played, practice: demo });
   log.storage = demo ? null : localStorage;
   coach.reset();
   strap.start();

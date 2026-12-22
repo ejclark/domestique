@@ -35,7 +35,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
 - A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 117]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
 ### Screens and copy
@@ -445,3 +445,7 @@ Rule: consent runs from the end of a line heard whole. Test every wait for a yes
 The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+
+## 117. A browser check failed because the bug planter was editing the same files (Dec 22, hush)
+Run side by side, the mutation tool's planted bug in `src/hush.js` was served to the rehearsal, which then heard eight lines where one was right.
+It looked like a real fault for a while. Rule: while files are being mutated, nothing else reads that checkout.

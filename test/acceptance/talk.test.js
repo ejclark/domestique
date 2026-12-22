@@ -328,8 +328,8 @@ test('Settings and the ride page: hidden without a key, plain about where the ke
   for (const re of [/only on this phone/, /sent only to Anthropic/, /could copy it/, /Google/, /spending limit/, /Remove key/, /Test the connection/, /https:\/\/platform\.claude\.com\/keys\/api-keys/]) assert.match(box, re);
 });
 
-test('every tap question gets an answer: one from the ride, one from Claude', () => {
+test('the one tap question goes to Claude: his power is already the biggest thing on screen, and Hush needed the room', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const asks = [...html.matchAll(/data-ask="([^"]+)"/g)].map((m) => understand(m[1]));
-  assert.deepEqual(asks, ['power', null]);
+  assert.deepEqual(asks, [null]);
 });

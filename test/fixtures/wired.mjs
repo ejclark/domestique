@@ -9,6 +9,7 @@ import { TalkLog } from '../../src/talk-log.js';
 import { talkFacts } from '../../src/talk.js';
 import { coachVoice, freshLine } from '../../src/talk-ui.js';
 import { Director, speechMs } from '../../src/director.js';
+import { Hush, BACK } from '../../src/hush.js';
 import { Reserve } from '../../src/zones.js';
 
 export const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
@@ -31,9 +32,12 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
     speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to }); talk.echo.said(text, { cue: true }); },
   });
   const log = new TalkLog({ storage: store(), now });
+  const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
+  const setHush = (on, by = 'voice') => { talk.unsaid('hush'); director.drop(); hush.on = on; log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
+  director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(s.hot) }); director.shown = (text) => shown.push(text);
   const box = outbox?.({ now, storage: store() }) ?? null;
   const talk = new Talk({
-    outbox: box, director, facts: () => facts(s.hot), getKey: () => 'k', now, setTimer, clearTimer, busy: speaking, playing: speaking, trace: (type, d) => log.add(type, d),
+    hushed: () => hush.on, onHush: (on) => setHush(on), show: (x) => { if (x) shown.push(x); }, outbox: box, director, facts: () => facts(s.hot), getKey: () => 'k', now, setTimer, clearTimer, busy: speaking, playing: speaking, trace: (type, d) => log.add(type, d),
     ask: (k, r) => new Promise((done) => { asked.push(r); const text = s.reply(r); setTimer(() => done({ text, usage: {} }), ms); }),
   });
   director.yielding = () => talk.riderTalking();
@@ -56,5 +60,5 @@ export function wired({ reply = () => 'Nice.', ms = 1000, echo = false, outbox =
     if (finish) hears(text, true);
   };
   log.begin('ride', { build: 'x', openMic: true }); talk.start(); mic.start();
-  return { talk, box, mic, director, log, spoken, asked, tones, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
+  return { hush, setHush, shown, talk, box, mic, director, log, spoken, asked, tones, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
 }

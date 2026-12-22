@@ -8,7 +8,8 @@
 import { understand, answer, hotLine, judge, canAnswer, isDialogue, normal, EchoGuard, MIN_CONFIDENCE } from './talk.js';
 import { Starter, isLater, isYes } from './talk-starter.js';
 import { Note, opensNote, asksNoted, endsNote, addsMore, GOT_IT, NO_NOTE, TAKING, NOTE_MORE_MS } from './talk-notes.js';
-import { Filing, isKeep, isScrap, HOW, SCRAPPED } from './note-filing.js';
+import { Filing, isKeep, isScrap, HOW, KEPT, SCRAPPED } from './note-filing.js';
+import { wantsBack } from './hush.js';
 import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
 /** An answer that can't be spoken within this is about a moment that has passed; it stays on screen only. */
@@ -32,6 +33,8 @@ export const POLITE_MS = 4000;
 const WRONG_CUTS = 2;
 /** Words that stop the coach at once, alone. */
 const STOP_WORDS = /^(coach |domestique )?(stop|wait|quiet|hold on|hang on|one sec\w*|feedback|hey|pause)\b/;
+/** Hushed, only a line that names the coach is worth a call to Claude: the rider reads that answer, a class's nobody. */
+const NAMED = /\b(coach|domestique)\b/;
 /** Lines passed over that go along with the next question, how old they may be, and how old to join a note. */
 const ASIDES = 6;
 const ASIDE_MS = 120000;
@@ -46,12 +49,13 @@ export class Talk {
    *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean, playing?: () => boolean,
    *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
    *   settings: the few settings open to voice (voice-settings.js), or none; outbox: feedback on its way out (send-note.js); without one a note stays in the report
+   *   hushed: has the rider hushed the voice (hush.js)? Lines then show and aren't said; onHush: they said to, or to come back
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
    *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, settings = null, outbox = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
-    Object.assign(this, { director, facts, getKey, ask, settings, show, busy, note, trace, now, setTimer, clearTimer });
+  constructor({ director, facts, getKey, ask, settings = null, outbox = null, hushed = () => false, onHush = () => {}, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+    Object.assign(this, { director, facts, getKey, ask, settings, hushed, onHush, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
     this.echo = new EchoGuard({ now });
@@ -131,7 +135,7 @@ export class Talk {
     if (now - this.riderAt > STRETCH_GAP_MS) this.talkFrom = now;
     this.riderAt = now;
     const words = normal(text).split(' ').length;
-    if (this.wrongCuts >= WRONG_CUTS || (words < 3 && !STOP_WORDS.test(normal(text))) || this.facts()?.hot) return;
+    if (this.hushed() || this.wrongCuts >= WRONG_CUTS || (words < 3 && !STOP_WORDS.test(normal(text))) || this.facts()?.hot) return;
     const line = this.director.hush?.(this.playing());
     if (!line) return;
     this.cut = { text: line, at: now };
@@ -208,6 +212,10 @@ export class Talk {
       this.history = [...this.history, { said: `(Feedback for the people building the app, already written down in the report:) ${e.text}`, reply: GOT_IT }].slice(-KEEP);
     }
     this.starter.heard('', now);
+    if (this.filing && !empty && this.hushed() && !quietly) { // it goes public only once they have heard it read back, so this one waits for a look
+      this.file(note, true);
+      return this.say(() => KEPT);
+    }
     if (this.filing && !empty) return this.file(note, quietly);
     if (note.more && !empty) this.director.tone?.('tick');
     else if (!quietly) this.say(() => (empty ? NO_NOTE : GOT_IT));
@@ -275,6 +283,12 @@ export class Talk {
     const facts = this.live && text?.trim() ? this.facts() : null;
     if (!facts) return;
     const intent = understand(text);
+    if (this.hushed() && wantsBack(text)) return void this.onHush(false);
+    if (intent === 'quiet') {
+      if (by !== 'mic') this.trace('heard', { by, text, intent });
+      this.starter.heard(text, this.now());
+      return void this.onHush(true);
+    }
     if (by !== 'mic') {
       this.trace('heard', { by, text, intent });
       this.starter.heard(text, this.now());
@@ -300,7 +314,7 @@ export class Talk {
    * through to Claude has its own ceiling and gap, and says nothing when Claude finds it wasn't for the coach.
    * @param {string} text @param {number} [confidence] @param {boolean} [overCoach] the coach was speaking too, so a line
    *   that is mostly its words is its own voice coming back; anything else is the rider's, all of it
-   * @returns {Promise<{act: string, intent?: string}|undefined>} what was done, so the page can close the mic on "quiet"
+   * @returns {Promise<{act: string, intent?: string}|undefined>} what was done, so the page can close the mic on "stop listening"
    */
   async heard(text, confidence, overCoach = false) {
     const facts = this.live ? this.facts() : null;
@@ -316,6 +330,12 @@ export class Talk {
       if (ours) this.filing.holdBack('scrap that, over our own line');
       else this.aboutNote(text);
       return { act: 'note' };
+    }
+    if (!echo && this.hushed() && wantsBack(text) && !(confidence > 0 && confidence < MIN_CONFIDENCE)) {
+      kept('hush', 'asked for the voice back');
+      this.closeNote({ quietly: true });
+      this.onHush(false);
+      return { act: 'hush' };
     }
     if (!echo && words && j.intent !== 'unwell') {
       if (this.notes) {
@@ -383,7 +403,7 @@ export class Talk {
       kept('merge', 'came while Claude was thinking');
       return j;
     }
-    const held = !key ? 'no key' : facts.hot ? 'near max heart rate' : this.spend.open >= MAX_OPEN || this.spend.calls >= MAX_CALLS ? 'the ceiling on calls' // openAt: the last line that wasn't for the coach
+    const held = !key ? 'no key' : this.hushed() && !NAMED.test(normal(text)) ? 'hushed, and not said to the coach by name' : facts.hot ? 'near max heart rate' : this.spend.open >= MAX_OPEN || this.spend.calls >= MAX_CALLS ? 'the ceiling on calls' // openAt: the last line that wasn't for the coach
       : !reply && this.now() - this.openAt < OPEN_GAP_MS ? "too soon after a line that wasn't for the coach" : null;
     kept(held ? 'ignore' : 'claude', held ? `ignored: ${held}` : reply ? "asked Claude: may be the answer to the coach's question" : 'asked Claude');
     if (held) {
@@ -458,7 +478,7 @@ export class Talk {
    */
   tick({ talking = false } = {}) {
     const facts = this.live ? this.facts() : null;
-    if (!facts || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
+    if (!facts || this.hushed() || this.notes || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
     const what = this.starter.next(facts, this.now());
     if (!what) return void (this.dueAt = null);
     this.dueAt ??= this.now();
