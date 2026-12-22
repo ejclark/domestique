@@ -32,7 +32,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   const box = make('textarea', { readOnly: true, rows: 8, className: 'talk-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
-  host.replaceChildren(make('p', { className: 'icu-h', textContent: 'Report for the chat' }), about, make('p', { className: 'hint', textContent: HOLDS }), make('div', { className: 'icu-row' }, copy, share, wipe), said, read);
+  host.replaceChildren(make('p', { className: 'icu-h', textContent: 'Report of what the coach heard' }), about, make('p', { className: 'hint', textContent: HOLDS }), make('div', { className: 'icu-row' }, copy, share, wipe), said, read);
 
   const byHand = () => {
     box.value = text();
@@ -44,7 +44,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   const copyIt = async () => {
     try {
       await navigator.clipboard.writeText(text());
-      said.textContent = 'Copied. Paste it into the chat.';
+      said.textContent = 'Copied. Now paste it where you want to send it.';
       return true;
     } catch {
       byHand();

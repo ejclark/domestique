@@ -134,7 +134,7 @@ export class VoiceCheck {
 /** The Preflight line at rest: [word, what a tap does, tone]. @param {{key: boolean, on: boolean, canHear: boolean}} o */
 export function voiceRow({ key, on, canHear }) {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
-  if (!key) return ['Needs a key', 'Tap to add your Claude key, so the coach can hear you and talk back.', 'idle'];
+  if (!key) return ['Needs a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
   if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
   return ['Not checked', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
 }

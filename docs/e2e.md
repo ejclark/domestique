@@ -40,7 +40,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | icu refused (mock) | a turned-down key says so in words |
 | talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
-| coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down, costs one small call, waits on the phone for a look and lands in the report |
+| newcomer sends feedback (mock) | an invite link says what joining means and leaves the address bar; a typed line goes to a stand-in for the relay exactly as shown, and comes back; Talk with the coach leads to the key box and its steps |
 | laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |

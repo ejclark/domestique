@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="talk.css">
   <link rel="stylesheet" href="reps.css">
   <link rel="stylesheet" href="finish.css">
+  <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
@@ -130,6 +131,9 @@
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
   <section id="ride-note" class="ride-note" role="status" hidden></section>
 
+  <!-- Opened from an invite link (src/send-ui.js): what joining means, before anything is kept -->
+  <section id="invite-note" class="invite-note setup-only" role="status" hidden></section>
+
   <!-- One open ride (src/finish.js): what Stop opens, and what the app opens on while a ride waits -->
   <section id="finish" class="finish" aria-label="Your ride" hidden></section>
 
@@ -164,6 +168,7 @@
     <h2 class="fork-q">What would you like to do?</h2>
     <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed</small></button>
     <button id="setup-bike" class="fork-go"><b>Set up my bike</b><small>Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.</small></button>
+    <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
     <div class="sim-row"><button id="sim" class="sim-toggle" aria-pressed="false"><i aria-hidden="true"></i>Simulate any workout</button><small>Switch on, then pick any workout and watch it play, sped up.</small></div>
     <p class="show-why">Show me a ride and Simulate any workout are practice rides on made-up sensor data. Practice rides are not saved to your history.</p>
   </section>
@@ -390,6 +395,19 @@
       <div id="sum-talk" class="talk-report" hidden></div>
     </section>
 
+    <!-- Feedback on its way out (src/send-ui.js, ADR 0053): typed here or said on a ride, always as the line that would go -->
+    <details id="send-box" class="settings send-box">
+      <summary>Send feedback <b id="send-count" class="send-count" hidden></b></summary>
+      <p class="hint">What was wrong, missing or annoying? One thing at a time. With the mic on you can say it mid-ride too: start with “feedback”.</p>
+      <textarea id="send-text" rows="3" maxlength="240" aria-label="Your feedback" placeholder="The beeps are too loud over the class"></textarea>
+      <div class="send-row"><button id="send-go" class="send-go" type="button">Send</button><button id="send-share" type="button" hidden>Share it instead</button></div>
+      <p id="send-where" class="hint"></p>
+      <p id="send-said" class="hint" role="status"></p>
+      <label id="send-auto-row" hidden><input id="send-auto" type="checkbox"> Send as I ride. The coach says the line back, and you have 20 seconds to say “scrap that”.</label>
+      <ol id="send-list" class="send-list" aria-label="Your feedback so far"></ol>
+      <button id="send-leave" class="linkish" type="button" hidden>Forget the invite link</button>
+    </details>
+
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
     <details class="settings history-box" data-for="ride">
       <summary>Past rides</summary>
@@ -481,7 +499,18 @@
       </div>
       <div class="icu" id="talk">
         <p class="icu-h">Talk to the coach</p>
-        <p class="hint">Talk mid-ride and hear the answer. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off. It uses your own Claude API key, which costs money per question and is separate from a Claude plan. Make one at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>, just for Domestique, with a spending limit.</p>
+        <p class="hint">Talk mid-ride and hear the answer. It needs a Claude key. That costs money per question, apart from any Claude plan, and after each ride this page says what it came to. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off.</p>
+        <p class="hint"><b>Were you given a key?</b> Paste it below and tap Save and test. That's all.</p>
+        <div id="key-steps" class="key-steps">
+          <p class="hint"><b>Making your own?</b> Five steps:</p>
+          <ol>
+            <li>Sign in or sign up at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>, the Claude Console.</li>
+            <li>On its Billing page, buy a small amount of credit, and check that auto-reload is off, so it can't spend more than you put in.</li>
+            <li>On <a href="https://platform.claude.com/spending/spend-limits" target="_blank" rel="noopener">Spend limits</a>, set a monthly spending limit, such as $5.</li>
+            <li>On <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">API keys</a>, tap Create key. Name it Domestique. For Scope pick a workspace, not Organization: an Organization key won't work here.</li>
+            <li>Copy the key, since it's shown only once, and paste it below.</li>
+          </ol>
+        </div>
         <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
         <div class="icu-row"><button id="talk-save">Save and test</button> <button id="talk-test" hidden>Test the connection</button> <button id="talk-forget" hidden>Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
