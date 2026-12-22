@@ -30,6 +30,9 @@ export function see(stop, session = globalThis.sessionStorage) {
 
 export const BACK = { apps: { href: './', label: 'All apps' }, tour: { href: 'today.html?from=tour', label: 'The example day' } };
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+/** The family's mark: the lead rider in lime, the three behind in the page's own colour (--app), then the app's name. */
+export const markSvg = '<svg class="fam-mark" viewBox="6 14 86 70" aria-hidden="true"><polygon points="59,17 89,17 78,29 48,29"/><polygon points="45,34 75,34 64,46 34,46"/><polygon points="31,51 61,51 50,63 20,63"/><polygon points="17,68 47,68 36,80 6,80"/></svg>';
+export const nameHtml = (title) => `<span class="fr-name">${markSvg}${title.split(' · ').at(-1)}</span>`;
 export const barHtml = (from) => `<a href="${BACK[from].href}">${arrow}${BACK[from].label}</a>`;
 
 /** What stands on the page while the demo waits for a tap, and when it is over. */
@@ -93,15 +96,18 @@ function setupPlay(from) {
   maySpeak().then((ok) => (ok ? start() : say(askHtml())));
 }
 
+/** The ride page has the mark and its name in a header of its own. */
+const menuBar = () => document.querySelector('.brandbar .menu-go');
+
 function setup() {
   const { from, play } = readFrom(location.search);
   const bar = document.createElement('nav');
   bar.className = 'fr-bar setup-only';
   bar.setAttribute('aria-label', 'Way back');
-  bar.innerHTML = from === 'tour' && document.getElementById('today') ? barHtml('apps') : barHtml(from);
+  bar.innerHTML = (menuBar() ? '' : nameHtml(document.title)) + (from === 'tour' && document.getElementById('today') ? barHtml('apps') : barHtml(from));
   // the lifting page's first screen, so it goes when a workout starts; the ride page's own header, where it takes no
   // height from the one-screen path (the tour's longer words don't fit there); else the top of the page
-  const menu = document.querySelector('.brandbar .menu-go');
+  const menu = menuBar();
   const host = document.getElementById('pick');
   if (host) {
     host.prepend(bar);

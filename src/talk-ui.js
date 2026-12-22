@@ -379,12 +379,15 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   });
   const about = () => ({ build: version(), openMic: isOpen() });
   const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage), tail: checks.report(log.sessions) });
-  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw(), wipes: id === 'talk-report' }));
+  let past = null; // the summary shows a past ride: that ride's own sessions
+  const shown = { get sessions() { return past ?? log.sessions; }, get past() { return Boolean(past); } };
+  const drawSettings = mountReport($('talk-report'), { log, env, onChange: () => redraw() });
+  const drawSummary = mountReport($('sum-talk'), { log: shown, env, wipes: false });
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
     drawSettings();
     drawSummary();
-    if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
+    if ($('sum-talk') && !talked && !past) $('sum-talk').hidden = true;
   };
   const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
   voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), tryKey, dropKey, isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
@@ -408,6 +411,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     gear: () => (!loadClaude(storage) || !mic.on ? 'off' : state === 'listening' || state === 'opening' ? 'on' : 'lost'),
     /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
     report: {
+      of: (from, to) => log.of(from, to),
+      /** The summary shows a past ride: its own report is there to copy, or none. @param {object[]|null} sessions null: this ride again */
+      show(sessions) {
+        past = sessions;
+        redraw();
+      },
       take(from, to) {
         const out = log.take(from, to);
         redraw();
@@ -454,10 +463,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       show('', 'thinking');
     },
     /** @param {{demo?: boolean, was?: {mic: boolean, talk?: object}|null}} [o] was: this ride a moment ago, before the page was loaded again (leave) */
-    start({ demo = false, was = null } = {}) {
+    start({ demo = false, was = null, since = 0 } = {}) {
       check.stop();
       voiceCheck.stop();
-      log[was ? 'goOn' : 'begin'](demo ? 'demo' : 'ride', about());
+      log[was ? 'goOn' : 'begin'](demo ? 'demo' : 'ride', about(), since);
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
       used('ride-on', {});

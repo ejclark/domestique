@@ -138,7 +138,7 @@ test('a talkative class drops the oldest lines and says how many; full or broken
 });
 
 test('the page says what it holds before the buttons, and nothing but a tap sends it', () => {
-  for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/]) assert.match(HOLDS, must);
+  for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/, /saved ride keeps its part until you discard/]) assert.match(HOLDS, must);
   const src = ['talk-log', 'talk-report-ui'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8')).join('');
   assert.doesNotMatch(src, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
@@ -172,4 +172,9 @@ test('A ride that took an update is one report, however often it did, with what 
   other.goOn('demo', { build: 'fffffff', openMic: false });
   other.add('heard', { text: 'hi' });
   assert.equal(other.sessions.length, 2, 'a practice ride never goes on in a real one');
+  const later = new TalkLog({ storage: memoryStorage(), now: () => 1000 });
+  later.begin('ride', { build: 'aaaaaaa' }); later.add('heard', { text: 'the ride before' }); later.end();
+  later.now = () => 9000;
+  later.goOn('ride', { build: 'bbbbbbb' }, 8000); later.add('heard', { text: 'this one' });
+  assert.deepEqual(later.sessions.map((s) => s.lines.length), [2, 1], 'nor an update in the first silent seconds in the ride before it');
 });

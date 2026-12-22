@@ -142,6 +142,7 @@ async function realRide(p, s) {
   await p.go(`${s.url}ride.html`);
   await p.waitFor('window.started', 'the page');
   await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } })); window.started = false`);
+  await p.waitFor('navigator.serviceWorker.controller', 'the service worker'); // loaded again while it starts, a page can be left without one (6 of 29 tries)
   await p.go(`${s.url}ride.html`);
   await p.waitFor('window.started', 'the ride page');
   await s.run(1500);

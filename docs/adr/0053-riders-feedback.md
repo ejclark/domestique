@@ -50,6 +50,17 @@ start workflows on his own Claude account, as another project of his does. The s
 - A comment too long for a line goes on in the next, a ride too long for one address waits as a second, and the relay takes all of a ride or none: nothing is cut or lost quietly.
 - "Send as I ride" still sends one line at a time, as each is confirmed on the bike. Only invited phones have it.
 
+## A ride wakes the chat (added Dec 22, 2026)
+- The owner, Dec 22: no polling for new feedback. So a push: `.github/workflows/ride-note.yml` runs when he files a ride's feedback and leaves one
+  comment on a standing draft pull request, which the project's chat is subscribed to. Nothing runs, or is spent, until he sends something.
+- **Its own workflow, not a job in `feedback.yml`** (chosen): that one never reads a title and never holds `pull-requests: write`, and a check keeps it so.
+  This one needs both, and nothing else: no key, no checkout, no other permission.
+- It matches on the title and on who filed it, never the label: GitHub's form drops a label the repository doesn't have.
+- The comment is a fixed line with the issue's number and link. The words stay in the issue, where whoever reads them treats them as data.
+- The pull request is locked, so a stranger can't wake the chat by commenting there; the workflow opens the lock for its one comment.
+- **Not proven yet**: whether a comment by GitHub's own bot reaches the subscription. If it doesn't, next is a failed check on that pull request's last
+  commit, set by the same workflow with no key.
+
 ## Consequences
 - A key phrase filter can't recognise every hostile text. It saves spend; the safety is what a build can reach, the file list, and the owner's merge.
 - `scope.mjs` catches a build that wandered, not code written to hide: the owner looks at every change from feedback before it merges, so these pull requests never get auto-merge.
