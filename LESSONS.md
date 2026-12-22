@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Ride batches as several personas per agent, plus one solo rider a round [85]
-- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
+- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it; a new app: beside the others [90, 91, 92, 93, 94, 127]
 ### Pictures
 - Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
@@ -495,3 +495,7 @@ none whether the two agreed. Rule: a control used by feel is measured in every s
 ## 126. The effort button was dead on Bars, one swipe after Overview (Dec 22, ride bar)
 Overview hides the shared ± while its own drawing is on the page; after a swipe the drawing stayed behind, hidden, and so did the button. The
 walk through every view rode with no workout, where Overview draws no ±. Rule: walk the views in the ride that draws the most, in swipe order.
+
+## 127. Dinner looked like someone else's app (Dec 22, one family)
+It shipped with a theme of its own, judged on its own, and he had just seen it as a sketch he liked. Beside the other four it was the odd one out
+at once, and so were their buttons: five fills for "press this first". Rule: picture a new app beside every other, at phone size, before it ships.

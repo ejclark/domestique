@@ -23,11 +23,11 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 @keyframes td-out { from { transform: scale(1.12); opacity: 0; } }
 
 /* The filled button: one a screen */
-.td a.td-go, .td button.td-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 18px; background: var(--mark-cyan); color: var(--on-accent); font-weight: 800; font-size: 20px; text-decoration: none; text-align: center; }
+.td a.td-go, .td button.td-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 18px; background: var(--go); color: var(--on-go); font-weight: 800; font-size: 20px; text-decoration: none; text-align: center; }
 
 /* ---------- the day in order ---------- */
 .td-ic { position: relative; display: grid; place-items: center; width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; background: var(--panel-solid); border: 3px solid color-mix(in srgb, var(--muted) 45%, var(--bg)); color: var(--text); flex: none; }
-.td-ic.td-on, .td-now > .td-ic { background: var(--mark-cyan); border-color: var(--mark-cyan); color: var(--on-accent); }
+.td-ic.td-on, .td-now > .td-ic { background: var(--app); border-color: var(--app); color: var(--on-accent); }
 .td-ok > .td-ic { background: color-mix(in srgb, var(--text) 82%, var(--bg)); border-color: transparent; color: var(--bg); }
 .td-list > * { position: relative; }
 .td-list > *::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 4px; background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }

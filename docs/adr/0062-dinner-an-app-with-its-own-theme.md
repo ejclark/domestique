@@ -1,6 +1,6 @@
 # 0062 Dinner joins the site: an app with a theme of its own, and no place kept in it
 
-- Status: accepted (the owner asked for it on the front door, and said yes to it going live, Dec 22)
+- Status: accepted (the owner asked for it on the front door, and said yes to it going live, Dec 22); its look is replaced by 0063
 - Date: 2026-12-22
 - Structural: a new page (`dinner.html`), and the first app that doesn't wear the shared theme
 
