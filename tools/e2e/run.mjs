@@ -441,7 +441,7 @@ export const SCENARIOS = [
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
       // tapped until a reading is in: a page behind others in the test browser draws its first numbers late
-      const own = await p.waitFor(`(() => { const t = ${text('talk-said')}; if (/\\d watts/.test(t)) return t; document.querySelector('[data-ask]').click(); return false; })()`, 'the power answer');
+      const own = await p.waitFor(`(() => { const t = ${text('talk-said')}; if (/\\d watts/.test(t)) return t; document.querySelector('#talk-bar [data-ask]').click(); return false; })()`, 'the power answer');
       check((await p.evaluate('claudeCalls.length')) === 1, 'asking for power called Claude');
       await p.evaluate(`document.getElementById('talk-go').click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
