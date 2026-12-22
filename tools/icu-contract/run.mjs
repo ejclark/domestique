@@ -16,6 +16,7 @@
  */
 import { readIcu, authHeader, viaStrava } from '../../src/icu.js';
 import { readinessView } from '../../src/readiness.js';
+import { setsInFile } from '../../src/strength/watch-icu.js';
 import { comebackOffer } from '../../src/comeback.js';
 
 const athlete = process.env.ICU_ATHLETE_ID?.trim() || '0';
@@ -103,6 +104,15 @@ console.log(`**Activities in the last year, by type:** ${JSON.stringify(byType)}
 const sMonths = {}; for (const a of strength) { const m = (a.start_date_local ?? "").slice(0, 7); sMonths[m] = (sMonths[m] ?? 0) + 1; }
 console.log(`**Strength or Workout sessions by month:** ${JSON.stringify(sMonths)}`);
 console.log(`**Strength sessions:** ${strength.length}; fields they carry (count): ${JSON.stringify(sFields)}`);
+// The watch's own files (ADR 0039): do they arrive, can a web page read them, and do any carry counted sets? Yes/no and counts only.
+const files = list.filter((a) => a?.source === 'GARMIN_CONNECT' && (strength.includes(a) || a === list.find((x) => x?.source === 'GARMIN_CONNECT')));
+const got = await Promise.all(files.map(async (a) => {
+  const res = await fetch(`https://intervals.icu/api/v1/activity/${encodeURIComponent(a.id)}/file`, { headers: { Authorization: authHeader(key), Origin: 'https://ejclark.github.io' } });
+  const sets = res.ok ? await setsInFile(await res.arrayBuffer()) : null;
+  return { ok: res.ok, status: res.status, page: Boolean(res.headers.get('access-control-allow-origin')), fit: sets !== null, sets: Boolean(sets?.length), reps: Boolean(sets?.some((s) => s.reps)) };
+}));
+const n = (k) => got.filter((g) => g[k]).length;
+console.log(`**Watch files:** asked ${got.length}; statuses ${[...new Set(got.map((g) => g.status))].join(', ') || 'none'}; a web page may read ${n('page')}; opened as FIT ${n('fit')}; with counted sets ${n('sets')}; with reps ${n('reps')}`);
 console.log(`**By month and source:** ${JSON.stringify(byMonth)}`);
 console.log(`**Rides carrying each field:** ${JSON.stringify(fieldHits)}`);
 console.log(`**Curve shapes (field names and lengths only):** 42d ${JSON.stringify(curveShape(c42))}; 1y ${JSON.stringify(curveShape(c1y))}`);
