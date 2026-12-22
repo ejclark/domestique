@@ -4,7 +4,8 @@
  * Coming back to the app, or opening it, picks up a newer version by itself: the page reloads if nothing would be lost
  * and the rider hasn't touched it yet. Any other time a newer version shows as a button, "New version ready",
  * so a page never changes under a finger. During a ride or a lift, practice ones too, nothing shows and nothing
- * reloads; the page looks again the moment it ends.
+ * reloads; the page looks again the moment it ends. The one exception is a ride its rider has paused: a newer version is
+ * offered there once every file of it has been fetched, and the ride comes back to the same second (swap.js, ADR 0061).
  *
  * Why Eric's phone stayed silent on Dec 22: a look during a practice ride was skipped and nothing looked when it ended;
  * a look that failed (a phone waking has no signal for a second) waited three minutes for the next; and the version
@@ -15,6 +16,10 @@ export const LOOK_MS = 180000;
 export const RETRY_MS = [3000, 12000, 30000];
 /** A version found later than this after coming back is offered, not taken: the rider is reading by now. */
 export const BACK_MS = 5000;
+/** Over a pause it looks this often: a fix may be on its way. */
+export const PAUSED_LOOK_MS = 10000;
+/** News in the button's place stands this long before a newer version may take it. */
+export const NEWS_MS = 8000;
 const TRIED = 'domestique:updated-to';
 
 /** The commit this very page was built from: the build stamps it on its style sheets (build-site.sh); 'dev' from source. @param {Document} doc */
@@ -28,13 +33,14 @@ const commitOf = (version) => (version ?? '').split(' ')[0];
 
 /**
  * What to do about the version now live.
- * @param {{running: string, live: string|null, active: boolean, back: boolean, held: boolean, tried: string|null}} s
- *   running, live: commits; active: a ride or lift is on; back: the app was just opened or came back, untouched;
+ * @param {{running: string, live: string|null, active: boolean, paused?: boolean, whole?: boolean, back: boolean, held: boolean, tried: string|null}} s
+ *   running, live: commits; active: a ride or lift is on; paused: the rider has paused it; whole: every file of the live version is there; back: the app was just opened or came back, untouched;
  *   held: something here would be lost (a stopped ride, connected sensors, a form); tried: the version last reloaded for
  * @returns {'nothing'|'offer'|'reload'}
  */
-export function updateStep({ running, live, active, back, held, tried }) {
-  if (active || !live || running === 'dev' || live === running) return 'nothing';
+export function updateStep({ running, live, active, paused = false, whole = false, back, held, tried }) {
+  if (!live || running === 'dev' || live === running) return 'nothing';
+  if (active) return paused && whole ? 'offer' : 'nothing';
   return back && !held && tried !== live ? 'reload' : 'offer'; // reloaded for it once already: the site still hands out the old page, so don't go round
 }
 
@@ -49,36 +55,71 @@ export function buildLine(running, version, { locale, timeZone } = {}) {
 const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement?.tagName ?? '');
 
 /**
- * @param {{isActive?: () => boolean, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
+ * @typedef {{isPaused: () => boolean, whole: (sha: string) => Promise<boolean>, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
+ *   for a ride that can be left and come back to (swap.js). whole: is every file of this version there; words: for the button;
+ *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
+ * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
- * @returns {{look: () => Promise<void>, opened: Promise<void>}} look: call it when a ride or lift ends
+ * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
+ *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
-export function setupUpdateNote({ isActive = () => false, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = globalThis.sessionStorage, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = globalThis.sessionStorage, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
   let backAt = null; // when the rider came back, until they touch the page
   let tries = 0;
+  const plain = btn.textContent;
+  let over = false; // a paused ride is on the screen
+  let whole = null; // the last version known to be all there
+  let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
+  let offered = null; // the last one offered over a pause
+  let news = null; // said in the button's place: { words, at }
+  let taken = false;
+  const paused = () => Boolean(pause && isActive() && pause.isPaused());
+  /** Over a pause: a bold line with a smaller one under it. @param {[string, string]} w */
+  const put = ([bold, line]) => {
+    const small = doc.createElement('small');
+    small.textContent = line;
+    btn.replaceChildren(bold, ' ', small); // the space keeps a screen reader from running them together
+  };
   const show = () => {
     for (const el of doc.querySelectorAll?.('[data-build]') ?? []) el.textContent = buildLine(running, version);
   };
   const act = () => {
     const live = commitOf(version) || null;
     const back = backAt !== null && clock() - backAt < BACK_MS;
-    const step = updateStep({ running, live, active: isActive(), back, held: isHeld() || answering(doc), tried: storage?.getItem(TRIED) ?? null });
-    btn.hidden = step !== 'offer';
+    if (taken) return;
+    if (over !== paused()) {
+      over = !over;
+      if (!over) [news, btn.textContent] = [null, plain];
+    }
+    const step = updateStep({ running, live, active: isActive(), paused: over, whole: whole === live, back, held: isHeld() || answering(doc), tried: storage?.getItem(TRIED) ?? null });
+    const fresh = over && step === 'offer' && offered !== live && !(news && clock() - news.at < NEWS_MS);
+    if (fresh) [news, offered] = [null, live];
+    btn.hidden = step !== 'offer' && !news;
+    if (over && !btn.hidden) put(news?.words ?? pause.words());
+    if (fresh) pause.onOffer();
     if (step !== 'reload') return;
     storage?.setItem(TRIED, live);
     reload();
   };
   const look = async () => {
-    if (doc.hidden || isActive()) return act();
+    if (doc.hidden || (isActive() && !paused())) return act();
     try {
       const res = await fetchImpl('version.json', { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
       version = (await res.json()).version ?? null;
       tries = 0;
       show();
+      const live = commitOf(version);
+      if (paused() && live && live !== running && whole !== live) {
+        if (walk?.live !== live) walk = { live, done: pause.whole(live) };
+        const mine = walk;
+        const all = await mine.done;
+        if (walk === mine) walk = null;
+        if (all) whole = live;
+      }
     } catch {
       if (tries < RETRY_MS.length) later(look, RETRY_MS[tries++]); // no signal yet; after these, the next regular look
     }
@@ -90,7 +131,25 @@ export function setupUpdateNote({ isActive = () => false, isHeld = () => false, 
     tries = 0;
     return look();
   };
+  /** A tap or a word, whichever comes first; the other finds it done. */
+  const take = (by) => {
+    if (taken || !paused() || btn.hidden || offered === null || offered !== whole) return false;
+    news = null;
+    taken = pause.onTake(by);
+    if (taken) put(['Updating…', 'Your ride is kept.']);
+    return true;
+  };
+  const stay = () => {
+    taken = false;
+    act();
+  };
+  const tell = (w) => {
+    news = w && { words: w, at: clock() };
+    act();
+  };
   btn.addEventListener('click', () => {
+    if (news && paused()) return tell(null); // read: what is under it shows
+    if (paused()) return void take('tap');
     btn.textContent = 'Updating…';
     reload();
   });
@@ -98,7 +157,8 @@ export function setupUpdateNote({ isActive = () => false, isHeld = () => false, 
   doc.addEventListener('pointerdown', () => { backAt = null; }, { capture: true, passive: true });
   win.addEventListener?.('pageshow', (e) => { if (e.persisted) back(); });
   win.addEventListener?.('online', look);
+  if (pause) setInterval(() => paused() && look(), PAUSED_LOOK_MS);
   setInterval(look, LOOK_MS);
   show();
-  return { look, opened: back() };
+  return { look, opened: back(), take, stay, tell };
 }

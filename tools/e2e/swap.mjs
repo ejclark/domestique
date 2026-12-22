@@ -1,0 +1,330 @@
+/**
+ * A newer version picked up in the middle of a ride (ADR 0061), with the deploy's own build script and the made-up world of
+ * the pilot rehearsal (tools/rehearse/world.js). A whole ride, start to saved, with the update taken by voice in interval 2; the
+ * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { worldSource } from '../rehearse/world.js';
+import { rider } from '../rehearse/rider.js';
+
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const check = (ok, why) => {
+  if (!ok) throw new Error(why);
+};
+const note = `document.getElementById('update-note')`;
+/** The ride as the rider sees it: what has to be the same on both sides. */
+const RIDE = `(() => {
+  const t = (id) => document.getElementById(id)?.textContent.trim() ?? '';
+  const log = JSON.parse(localStorage.getItem('ride-coach:current-log') ?? 'null');
+  return {
+    sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
+    band: t('effort-band'), pct: t('effort-pct'), lap: t('lap'), vo2: t('m-vo2'), miles: t('m-dist'), hushed: document.getElementById('gear-voice') ? document.getElementById('gear-voice').dataset.state === 'off' : document.getElementById('talk-bar').dataset.strip === 'hushed',
+    mic: document.getElementById('gear-mic')?.dataset.state ?? document.getElementById('talk-go').dataset.mic, // the switches at the top (ADR 0060), or the coach's row before them
+    step: log?.place && [log.place.idx, log.place.level, log.place.lift.join()].join(' / '), into: Math.round((log?.place?.inStep ?? 0) / 1000), samples: log?.samples.length ?? 0,
+  };
+})()`;
+const same = (a, b, what) => {
+  for (const k of ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step']) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
+  check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
+  check(b.sec >= a.sec && b.sec - a.sec <= 8, `${what}: the clock went from ${a.sec} to ${b.sec} s`);
+};
+
+/** A site that can be released again in place, and the page driven on it. @param {Function} serve */
+async function stage(p, serve) {
+  const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
+  /** break: { file: contents }, null to leave the file out */
+  const release = (sha, broken = {}) => {
+    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, sha], { stdio: 'pipe' });
+    for (const [file, text] of Object.entries(broken)) text === null ? rmSync(join(out, file)) : writeFileSync(join(out, file), text);
+  };
+  release('aaaaaaa');
+  const site = await serve(out);
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource() });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
+  const s = {
+    release,
+    url: site.url,
+    down: site.down,
+    slow: site.slow,
+    close: () => { site.close(); rmSync(out, { recursive: true, force: true }); },
+    run: (ms) => p.evaluate(`rehearsal.run(${ms})`),
+    /** The legs stop, then the tap: what they still did would count. */
+    async pause() {
+      await p.evaluate('Object.assign(rehearsal.ble, { watts: 0, rpm: 0 })');
+      await s.run(4000);
+      await p.tap('#pause');
+    },
+    see: () => p.evaluate(RIDE),
+    offered: () => p.evaluate(`${note}.checkVisibility() && ${note}.textContent`),
+    says: () => p.evaluate(`rehearsal.says.map((x) => x.text)`),
+    /** Turned by hand, a few seconds at a time, because the files are fetched in real time. */
+    async offer(what) {
+      for (const from = Date.now(); Date.now() - from < 25000;) {
+        await s.run(1500);
+        const words = await s.offered();
+        if (/^New version ready/.test(words)) return words;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      throw new Error(`${what}: the newer version was never offered`);
+    },
+    /** The page has loaded again, on this build, with a ride on. */
+    back: (sha) => p.waitFor(`window.started && !window.old && document.querySelector('[data-build]').textContent.startsWith('Build ${sha}') && document.body.dataset.riding === 'true'`, `the ride on ${sha}`),
+    stop: () => p.evaluate(`(async () => { const b = document.getElementById('start'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); await rehearsal.run(1500); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); await rehearsal.run(2000); })()`),
+  };
+  return s;
+}
+const clean = async (p) => {
+  const errors = await p.evaluate('rehearsal.errors');
+  check(!errors.length, `page error: ${errors[0]}`);
+};
+
+/** A real ride under way: sensors on, a key, the microphone open, three intervals planned. */
+async function realRide(p, s) {
+  await p.go(`${s.url}ride.html`);
+  await p.waitFor('window.started', 'the page');
+  await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } })); window.started = false`);
+  await p.go(`${s.url}ride.html`);
+  await p.waitFor('window.started', 'the ride page');
+  await s.run(1500);
+  await p.evaluate(`document.getElementById('setup-bike')?.click(); rehearsal.ble.hr = 88; rehearsal.ble.watts = 0`);
+  for (const kind of ['hr', 'power']) {
+    await p.tap(`#connect-${kind}`);
+    await s.run(2500);
+  }
+  await p.tap('#start');
+}
+const ride = (p, o) => p.evaluate(`(${rider})(${JSON.stringify(o)})`);
+const connect = async (p, s) => {
+  for (const kind of ['power', 'hr']) {
+    await p.tap(`#platform-note [data-note="${kind}"]`);
+    await s.run(2500);
+  }
+};
+const ANSWERS = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs'], ['How did the update', { tap: 0 }], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }]];
+
+export const swapScenario = (serve) => ({
+  name: 'a new version mid-ride, by voice',
+  long: true,
+  async run(p) {
+    const s = await stage(p, serve);
+    try {
+      await realRide(p, s);
+      await ride(p, { min: 23, script: [{ at: 690, say: 'lap' }, { at: 1300, tap: '#effort-up' }], answers: ANSWERS });
+      s.release('bbbbbbb');
+      await s.run(200000); // riding on: nothing shows
+      check(!(await s.offered()), 'a newer version was offered while riding');
+      await s.pause();
+      const words = await s.offer('a pause');
+      check(/say “update”/.test(words), `the button does not tell how to say it: ${words}`);
+      await s.run(8000); // while the coach still says "say update", the word is its own coming back
+      check((await s.says()).some((x) => /^A newer version is ready/.test(x)), 'the coach did not say so');
+      const was = await s.see();
+      check(was.lap === 'Mark lap 2' && was.mic === 'on', `before: ${JSON.stringify(was)}`);
+      await p.evaluate(`window.old = true; rehearsal.ear.say('update'); rehearsal.run(3000)`).catch(() => {}); // the page goes while it runs
+      await s.back('bbbbbbb');
+      check((await p.evaluate('location.pathname')) === '/ride.html', 'the ride did not come back on its own page');
+      await s.run(2500);
+      same(was, await s.see(), 'after the update');
+      check(/^Updated/.test(await s.offered()), 'nothing on the screen says it is updated');
+      await s.run(16000);
+      const said = (await s.says()).join(' ');
+      check(/Updated, and still paused\. Interval 2 of 3, .*Tap power pedals and heart rate strap at the top of the screen to connect\. Then tap Resume\./.test(said), `back, it said: ${said}`);
+      await connect(p, s);
+      check((await s.see()).paused === 'true', 'connecting a sensor ended the pause');
+      await p.tap('#pause');
+      await s.run(1000);
+      check(!(await s.offered()), 'the news stayed up on Resume');
+      const two = await ride(p, { min: 26, answers: ANSWERS });
+      check(two.log.some(([, , x]) => /averaged \d+ watts/.test(x)), 'interval 2 ended with no word on it');
+      check(two.log.some(([, , x]) => /^How did the update/.test(x)), 'the ride never asked how the update went');
+      check(!two.log.some(([, , x]) => /trainer, or out on the road/.test(x)), 'it asked again what he had answered');
+      await s.stop();
+      const fin = await p.evaluate(`document.getElementById('finish').innerText`);
+      const minutes = Number(/(\d+):\d\d/.exec(fin)?.[1]);
+      check(minutes >= 51, `the ride kept ${minutes} of its 52 minutes`);
+      const holds = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:current-log')).events.filter((e) => /^(pause|resume)$/.test(e.type)).map((e) => e.type).join(' ')`);
+      check(/^(pause resume ?)+$/.test(holds), `the file for Garmin would hold: ${holds}`);
+      check(/Lap/.test(await p.evaluate(`document.querySelector('.sm-laps')?.textContent ?? ''`)), 'the lap before the update is not in the summary');
+      await p.tap('[data-finish-act="done"]');
+      await s.run(3000);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
+      await clean(p);
+      return { minutes, before: was.step };
+    } finally {
+      s.close();
+    }
+  },
+});
+
+export const swapFailsScenario = (serve) => ({
+  name: 'a new version mid-ride that fails',
+  long: true,
+  async run(p) {
+    const s = await stage(p, serve);
+    try {
+      await realRide(p, s);
+      await ride(p, { min: 12, script: [{ at: 300, say: 'lap' }], answers: ANSWERS });
+      await p.tap(':is(#talk-hush, #gear-voice)');
+      await s.run(500);
+      // not all there: a file is missing, so it is never offered
+      s.release('bbbbbbb', { 'src/coach.js': null });
+      await s.pause();
+      for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
+      check(!(await s.offered()), 'a version with a file missing was offered');
+      // whole, but the signal goes at the tap: every file is on the phone by then, so it opens all the same
+      s.release('ccccccc');
+      await s.offer('a pause');
+      check(!(await s.says()).some((x) => /^A newer version/.test(x)), 'hushed, it still said a version is ready');
+      const was = await s.see();
+      check(was.hushed, 'not hushed before the update');
+      await p.evaluate(`navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller !== null)`).then((on) => check(on, 'the page has no service worker to open it with no signal'));
+      // the app gives the phone 5 seconds to store them, and this clock is turned faster than that
+      await p.waitFor(`caches.keys().then(async ([k]) => { const urls = (await (await caches.open(k)).keys()).map((r) => r.url); return urls.filter((u) => u.endsWith('?v=aaaaaaa')).every((u) => urls.includes(u.replace('aaaaaaa', 'ccccccc'))); })`, 'the phone to store every file of the version offered', 15000);
+      s.down(true);
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      await s.back('ccccccc');
+      await s.run(4000);
+      same(was, await s.see(), 'after the signal went');
+      s.down(false);
+      // the site hands out the old page after all: the same ride, on the version he had, and a word that nothing was lost
+      s.release('ddddddd');
+      await s.offer('a second update');
+      const before = await s.see();
+      s.release('ccccccc', { 'version.json': '{"version":"ddddddd 2026-12-22T20:00Z"}' }); // version.json is ahead of the pages
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      await s.back('ccccccc');
+      await s.run(3000);
+      same(before, await s.see(), 'after the old page came back');
+      const again = await s.offered();
+      check(/didn’t load.*Nothing was lost/.test(again), `after a failed update it shows: ${again}`);
+      // one that doesn't start: the page says the ride is kept, and once a working one is live, it is
+      s.release('eeeeeee', { 'src/swap.js': 'throw new Error("a broken build");' });
+      await s.offer('the broken version');
+      const last = await s.see();
+      await new Promise((r) => setTimeout(r, 1500));
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      const failed = `document.documentElement.dataset.bootFailed === 'true' && document.getElementById('boot-failed').checkVisibility() && document.getElementById('boot-failed').textContent`;
+      const told = await p.waitFor(failed, 'the page to say it did not load', 30000);
+      check(/ride you were on is kept/.test(told), `a broken version says: ${told}`);
+      p.errors.length = 0; // the broken build's own
+      s.release('fffffff');
+      await p.go(`${s.url}ride.html`);
+      await s.back('fffffff');
+      await s.run(4000);
+      same(last, await s.see(), 'after a version that did not start');
+      await connect(p, s);
+      await p.tap('#pause');
+      await ride(p, { min: 3 });
+      await s.stop();
+      const minutes = await p.evaluate(`Number(/(\\d+):\\d\\d/.exec(document.getElementById('finish').innerText)?.[1])`);
+      check(minutes >= 14, `the ride kept ${minutes} of its 15 minutes`);
+      await clean(p);
+      return { minutes, told };
+    } finally {
+      s.close();
+    }
+  },
+});
+
+export const swapBareScenario = (serve) => ({
+  name: 'a new version mid-ride, no sensors',
+  long: true,
+  async run(p) {
+    const s = await stage(p, serve);
+    try {
+      await p.go(`${s.url}ride.html`);
+      await p.waitFor('window.started', 'the page');
+      await p.evaluate(`localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:cue-sec', '0'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', low: 150, high: 170, anchors: { hr: 190, power: 200, lthr: 173 } })); window.started = false`);
+      await p.go(`${s.url}ride.html?go`);
+      await p.waitFor('window.started', 'the ride page');
+      await s.run(1500);
+      await p.evaluate(`document.getElementById('setup-bike')?.click(); document.getElementById('start').click()`);
+      await s.run(40000);
+      // Resume while the new page is still on its way: the ride goes on here, and no page comes later
+      s.release('bbbbbbb');
+      await p.tap('#pause');
+      await s.offer('a ride with no sensors');
+      s.slow(2500);
+      await p.evaluate(`{ window.old = true; ${note}.click(); const c = new MessageChannel(); c.port1.onmessage = () => document.getElementById('pause').click(); c.port2.postMessage(0); }`); // from the page itself: DevTools waits for the new one
+      await new Promise((r) => setTimeout(r, 5000));
+      s.slow(0);
+      check(await p.evaluate(`window.old === true && document.body.dataset.paused === 'false' && sessionStorage.getItem('domestique:swap') === null`), 'the page went although he rode on');
+      // with no reading from any sensor there is still a ride to come back to
+      await p.tap('#pause');
+      await s.offer('the same version again');
+      const was = await s.see();
+      const own = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:current-log')).place.own`);
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      await s.back('bbbbbbb');
+      await s.run(2000);
+      same(was, await s.see(), 'a ride with no sensors');
+      check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'it asks for sensors this ride never had');
+      // a version whose workout has other steps: it goes on as a free ride at his own band, and says so
+      const plan = readFileSync(join(repo, 'src/plan.js'), 'utf8').replace('aim(intervals(3, 480, 240)', 'aim(intervals(4, 480, 240)');
+      s.release('ccccccc', { 'src/plan.js': plan.replace(/(from '\.\/[a-z0-9-]+\.js)'/g, "$1?v=ccccccc'") });
+      await s.offer('a version with another workout');
+      await p.evaluate(`window.old = true; ${note}.click()`);
+      await s.back('ccccccc');
+      await s.run(2000);
+      check(/free ride now/.test(await s.offered()), `a changed workout says: ${await s.offered()}`);
+      check((await s.see()).band === `${own.join('\u2013')} W`, `his own band, ${own}, came back as ${(await s.see()).band}`);
+      const heard = (await s.says()).length;
+      await p.tap('#pause');
+      await s.run(130000);
+      const more = (await s.says()).slice(heard);
+      check(!more.some((x) => /No sensor data/.test(x)), `the minute cue is off, and it said: ${more.join(' / ')}`);
+      await clean(p);
+      return { step: was.step };
+    } finally {
+      s.close();
+    }
+  },
+});
+
+export const swapDemoScenario = (serve) => ({
+  name: 'a new version in a practice ride, by tap',
+  long: true,
+  async run(p) {
+    const s = await stage(p, serve);
+    const demo = `(() => { const t = (id) => document.getElementById(id)?.textContent.trim() ?? ''; return { sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), step: t('glance').match(/Interval \\d of \\d|Rest|Warm-up/)?.[0], band: t('effort-band'), paused: document.body.dataset.paused, show: document.body.dataset.show ?? '', hushed: document.getElementById('gear-voice')?.dataset.state ?? document.getElementById('talk-bar').dataset.strip }; })()`;
+    try {
+      let sha = 'aaaaaaa';
+      const done = [];
+      for (const [id, next, secs] of [['demo-workout', 'bbbbbbb', 70000], ['demo', 'ccccccc', 40000], ['show-ride', 'ddddddd', 70000]]) {
+        await p.evaluate('window.started = false').catch(() => {});
+        await p.go(`${s.url}ride.html?${id}`);
+        await p.waitFor(`window.started`, 'the page');
+        await s.run(1500);
+        await p.evaluate(`document.getElementById('${id}').click()`);
+        await s.run(secs);
+        s.release(next);
+        await p.tap('#pause');
+        await s.offer(id);
+        const box = await p.evaluate(`(() => { const r = ${note}.getBoundingClientRect(), c = document.querySelector('.controls').getBoundingClientRect(); return { h: r.height, top: r.top, gap: c.top - r.bottom, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')?.id }; })()`);
+        check(box.h >= 56 && box.top >= 0 && box.gap >= 0 && box.gap < 24 && box.hit === 'update-note', `the offer stands badly: ${JSON.stringify(box)}`);
+        const was = await p.evaluate(demo);
+        await p.evaluate(`window.old = true; ${note}.click()`);
+        await s.back(next);
+        await s.run(2000);
+        const now = await p.evaluate(demo);
+        for (const k of ['step', 'band', 'paused', 'show', 'hushed']) check(was[k] === now[k], `${id}: ${k} was "${was[k]}" and is "${now[k]}"`);
+        check(now.sec >= was.sec && now.sec - was.sec < 8, `${id}: the clock went from ${was.sec} to ${now.sec}`);
+        await p.tap('#pause');
+        await s.run(5000);
+        check((await p.evaluate(demo)).sec > now.sec, `${id}: the ride did not go on`);
+        await s.stop();
+        check(await p.evaluate(`document.body.dataset.riding === 'false' && localStorage.getItem('ride-coach:current-log') === null`), `${id}: a practice ride was stored`);
+        await clean(p);
+        done.push(`${id} ${was.step ?? 'free'} at ${was.sec} s`);
+        sha = next;
+      }
+      return { done, sha };
+    } finally {
+      s.close();
+    }
+  },
+});

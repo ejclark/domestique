@@ -1,6 +1,6 @@
 # 0059 A fix that reaches the bike during the ride
 
-- Status: proposed (nothing here is built or switched on; three decisions are the owner's)
+- Status: proposed; the owner chose the shorter way, ADR 0061, on Dec 22 (nothing here is built or switched on; three decisions are the owner's)
 - Date: 2026-12-22
 - Structural: unattended building, a second copy of the site, and a page that changes during a ride
 - Would extend: ADR 0053 (riders' feedback), 0051 (pages update themselves, never mid-ride)

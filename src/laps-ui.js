@@ -81,9 +81,10 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
   draw();
 
   return {
-    /** A new ride. */
-    start() {
+    /** A new ride, or one that goes on with the laps it had (keep). */
+    start(was = null) {
       laps = new Laps(loadRule(storage));
+      laps.back(was);
       speed = false;
       hideUndo();
       label();
@@ -96,6 +97,7 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
       return Boolean(lap);
     },
     all: () => laps.all(),
+    keep: () => laps.keep(),
     count: () => laps.done.length,
     speed: () => speed,
     rule: () => laps.rule,

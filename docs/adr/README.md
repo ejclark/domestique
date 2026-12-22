@@ -90,3 +90,4 @@ What gets easier, what gets harder, what to watch.
 | [0057](0057-one-front-door-from-one-list.md) | One front door: a list of apps, an example day that joins them, and one link for strangers and riders | accepted |
 | [0058](0058-features-bring-their-own-check.md) | Every ride feature brings its own check in one small entry, and the ride asks about it | accepted |
 | [0059](0059-a-fix-that-reaches-the-bike.md) | A fix that reaches the bike during the ride: a trial copy, offered on an easy stretch | proposed, not built |
+| [0061](0061-a-paused-ride-takes-an-update.md) | A paused ride can take a newer version and come back to the same second | proposed; built, not live |

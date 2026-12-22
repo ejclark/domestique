@@ -70,14 +70,16 @@ export class RideLog {
     this.event(nowMs, 'ride-resumed');
   }
 
-  /** Write the log to storage; errors (quota) are recorded, not thrown. */
+  /** Write the log to storage; errors (quota) are recorded, not thrown. @returns {boolean} written */
   save() {
-    if (!this.storage) return;
+    if (!this.storage) return false;
     try {
       this.data.savedAt = Date.now();
       this.storage.setItem(KEY, JSON.stringify(this.data));
+      return true;
     } catch (err) {
       this.data.events.push({ t: Date.now(), type: 'save-failed', message: String(err) });
+      return false;
     }
   }
 
@@ -95,6 +97,15 @@ export class RideLog {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.dropped) return null;
     return data.open ?? !data.events?.some((e) => e.type === 'ride-stop') ? data : null;
+  }
+
+  /**
+   * The ride left a moment ago on purpose (swap.js), readings or none: a ride by talk alone counts too.
+   * @param {Storage|null} storage @returns {object|null}
+   */
+  static underWay(storage) {
+    const data = RideLog.loadSaved(storage);
+    return data?.startedAt && data.open && !data.dropped && Array.isArray(data.samples) ? data : null;
   }
 
   /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). */

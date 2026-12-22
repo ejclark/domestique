@@ -20,6 +20,7 @@
 export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work", 'friction']];
 
 export const CHECKS = [
+  { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
     id: 'hush', v: 1, name: 'Hushing the coach', it: 'hushing me',
     used: (type, d) => type === 'hush' && d.act === 'hushed' && d.by,

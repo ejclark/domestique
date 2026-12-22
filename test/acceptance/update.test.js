@@ -6,16 +6,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setupUpdateNote, updateStep, buildLine, pageBuild, RETRY_MS, BACK_MS } from '../../src/update-note.js';
+import { setupUpdateNote, updateStep, buildLine, pageBuild, RETRY_MS, BACK_MS, NEWS_MS } from '../../src/update-note.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 
 /** A page built from `aaaaaaa` and the site it asks, both in the test's hands. */
-async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false } = {}) {
-  const s = { live, active, held, down, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
+async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false, pause = false } = {}) {
+  const s = { live, active, held, down, paused: false, whole: true, offers: 0, taken: [], can: true, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
   const on = {};
   const el = (extra) => ({ hidden: true, addEventListener: (k, f) => { on[`btn-${k}`] = f; }, ...extra });
-  const btn = el({});
+  const btn = el({ textContent: 'plain', replaceChildren(...w) { btn.textContent = w.map((x) => x.textContent ?? x).join(''); } });
   const line = {};
   const link = { getAttribute: () => `theme.css?v=${stamp}` };
   const doc = {
@@ -24,12 +24,14 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
     querySelector: (q) => (q.startsWith('link') ? (stamp ? link : null) : null),
     querySelectorAll: () => [line],
     addEventListener: (k, f) => { on[k] = f; },
+    createElement: () => ({ textContent: '' }),
   };
   const real = globalThis.setInterval;
   globalThis.setInterval = (f) => { on.tick = f; return 0; };
   const u = setupUpdateNote({
     isActive: () => s.active,
     isHeld: () => s.held,
+    pause: pause ? { isPaused: () => s.paused, whole: async () => s.whole, words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
     fetchImpl: async () => {
       s.asked += 1;
       if (s.down) throw new Error('no signal');
@@ -44,7 +46,7 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
   });
   globalThis.setInterval = real;
   await u.opened;
-  return { s, doc, btn, line, look: u.look, on, back: () => on.visibilitychange(), touch: () => on.pointerdown(), tick: () => on.tick() };
+  return { s, doc, btn, line, look: u.look, take: u.take, tell: u.tell, on, back: () => on.visibilitychange(), touch: () => on.pointerdown(), tick: () => on.tick() };
 }
 
 test('coming back to the app picks up a newer version by itself', async () => {
@@ -168,4 +170,82 @@ test('the ride, lifting and Today pages all watch for a newer version and say wh
     assert.match(read(page), /href="update\.css"/, page);
     assert.match(read(main), /setupUpdateNote\(/, main);
   }
+});
+
+/** A ride on, a newer version out. */
+async function midRide(o = {}) {
+  const p = await phone({ active: true, pause: true, ...o });
+  p.s.live = 'bbbbbbb';
+  await p.look();
+  return p;
+}
+
+test('Paused, a newer version is offered; riding, never, and Resume puts it away', async () => {
+  const p = await midRide();
+  assert.equal(p.btn.hidden, true);
+  assert.equal(p.take('voice'), false, 'nor can a word take it');
+  p.s.paused = true;
+  await p.look();
+  assert.equal(p.btn.hidden, false);
+  assert.equal(p.btn.textContent, 'New tap');
+  await p.look();
+  assert.equal(p.s.offers, 1, 'said once');
+  p.s.paused = false;
+  await p.look();
+  assert.equal(p.btn.hidden, true);
+  assert.equal(p.btn.textContent, 'plain');
+  assert.deepEqual([p.s.reloads, p.s.taken], [0, []]);
+});
+
+test('A lift, or a ride that can\u2019t be come back to, is offered nothing even when paused; nor is a version that is not all there', async () => {
+  const lift = await midRide({ pause: false });
+  lift.s.paused = true;
+  await lift.look();
+  assert.equal(lift.btn.hidden, true);
+  const p = await midRide();
+  Object.assign(p.s, { paused: true, whole: false });
+  await p.look();
+  assert.equal(p.btn.hidden, true);
+  p.s.whole = true;
+  await p.look();
+  assert.equal(p.btn.hidden, false);
+});
+
+test('A tap and a word at once take it once', async () => {
+  const p = await midRide();
+  p.s.paused = true;
+  await p.look();
+  assert.equal(p.take('voice'), true);
+  p.on['btn-click']();
+  assert.equal(p.take('voice'), false);
+  assert.deepEqual(p.s.taken, ['voice']);
+  assert.match(p.btn.textContent, /^Updating/);
+});
+
+test('When the ride can\u2019t be put away safely it says so, stays, and can be tried again', async () => {
+  const p = await midRide();
+  Object.assign(p.s, { paused: true, can: false });
+  await p.look();
+  p.on['btn-click']();
+  p.tell(['No room', 'x']);
+  assert.match(p.btn.textContent, /^No room/);
+  p.on['btn-click'](); // read
+  assert.equal(p.btn.textContent, 'New tap');
+  p.s.can = true;
+  p.on['btn-click']();
+  assert.deepEqual(p.s.taken, ['tap', 'tap']);
+});
+
+test('Back again, the news stands for a moment; one still newer waits for it', async () => {
+  const p = await phone({ active: true, pause: true });
+  p.s.paused = true;
+  p.tell(['Updated', 'x']);
+  assert.equal(p.btn.hidden, false);
+  p.s.live = 'ccccccc';
+  await p.look();
+  assert.match(p.btn.textContent, /^Updated/);
+  p.s.now += NEWS_MS;
+  await p.look();
+  assert.equal(p.btn.textContent, 'New tap');
+  assert.equal(p.s.offers, 1);
 });

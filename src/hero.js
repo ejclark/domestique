@@ -46,6 +46,8 @@ let lastAt = null;
 
 /** Distance so far, in miles (from the wheel sensor, or estimated from power). */
 export const rideMiles = () => miles;
+/** Held seconds that turned out to have been ridden (auto-resume.js). @param {{mph?: number|null}[]} samples one a second */
+export const giveBackMiles = (samples) => { for (const s of samples) miles += (s.mph ?? 0) / 3600; };
 
 /** Start a new ride: distance, zone times, the lead dial and the pillar traces. */
 export function resetHero() {
