@@ -31,6 +31,7 @@ test('no file saves or reads around src/saved.js, or spells a saved name itself'
     if (f === 'src/saved.js' || f === 'src/saved-keys.js') continue;
     const s = f === 'ride.html' ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
     assert.deepEqual(around(s), [], `${f}: use phone, tab or records() from src/saved.js, and a name from its list`);
+    if (/\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved\.js'/, `${f}: a merge left its import of K behind`);
   }
 });
 
@@ -41,7 +42,7 @@ test('the check sees each way round', () => {
 });
 
 test('the names a phone already holds never change, and none is there twice', () => {
-  const held = 'domestique:bests domestique:boot-retry domestique:dinner domestique:dinner-test domestique:entry domestique:parts-picks domestique:parts-views domestique:steady domestique:strength:buddy domestique:strength:open domestique:strength:v2 domestique:swap domestique:tour domestique:updated-to domestique:week domestique:weight ride-coach:auto-lap ride-coach:best-mph ride-coach:buzz ride-coach:cal-mph ride-coach:cal-watts ride-coach:checks ride-coach:claude ride-coach:closes ride-coach:coach ride-coach:comeback ride-coach:cue-sec ride-coach:current-log ride-coach:device: ride-coach:dragged ride-coach:feedback ride-coach:glance-words ride-coach:icu ride-coach:icu-last ride-coach:invite ride-coach:lab ride-coach:level: ride-coach:open-mic ride-coach:plan ride-coach:quiz ride-coach:ride-home ride-coach:rider-name ride-coach:send-as-i-ride ride-coach:send-notes ride-coach:show-restore ride-coach:talk-log ride-coach:theme ride-coach:unfiled: ride-coach:view ride-coach:view-first ride-coach:voice-errors'.split(' ');
+  const held = 'domestique:bests domestique:boot-retry domestique:dinner domestique:dinner-test domestique:entry domestique:parts-picks domestique:parts-views domestique:steady domestique:strength:buddy domestique:strength:open domestique:strength:v2 domestique:swap domestique:tour domestique:updated-to domestique:views-added domestique:week domestique:weight ride-coach:auto-lap ride-coach:best-mph ride-coach:buzz ride-coach:cal-mph ride-coach:cal-watts ride-coach:checks ride-coach:claude ride-coach:closes ride-coach:coach ride-coach:comeback ride-coach:cue-sec ride-coach:current-log ride-coach:device: ride-coach:dragged ride-coach:feedback ride-coach:glance-words ride-coach:icu ride-coach:icu-last ride-coach:invite ride-coach:lab ride-coach:lab-mode ride-coach:level: ride-coach:open-mic ride-coach:plan ride-coach:quiz ride-coach:ride-home ride-coach:rider-name ride-coach:send-as-i-ride ride-coach:send-notes ride-coach:show-restore ride-coach:talk-log ride-coach:theme ride-coach:unfiled: ride-coach:view ride-coach:view-first ride-coach:voice-errors'.split(' ');
   const names = SAVED.map((s) => s.name);
   assert.deepEqual(held.filter((n) => !names.includes(n)), []);
   assert.equal(new Set(names).size, names.length);

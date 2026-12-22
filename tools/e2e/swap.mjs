@@ -61,11 +61,15 @@ const nothingHappened = (a, b, what) => {
     check(at < 0 && x.length === y.length, `${what}: in ${k}, "${x.slice(Math.max(0, at - 1), at + 2).join(' | ')}" became "${y.slice(Math.max(0, at - 1), at + 2).join(' | ')}"`);
   }
 };
+/** The ride's clock against the time that really went by, never a number of seconds: a slow machine takes longer to load, and the clock runs on meanwhile. */
+const clockRan = (a, b, what) => {
+  const [gone, passed] = [b.sec - a.sec, b.now - a.now];
+  check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
+};
 export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) => {
   for (const k of keys) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
   check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
-  const [gone, passed] = [b.sec - a.sec, b.now - a.now]; // a slow machine takes longer to load, and the ride's clock runs on meanwhile
-  check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
+  clockRan(a, b, what);
 };
 
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
@@ -94,8 +98,19 @@ export async function stage(p, serve, first = repo) {
       await p.tap('#pause');
     },
     see: () => p.evaluate(RIDE),
-    /** Until the microphone is between no two sessions: it closes after 8 quiet seconds, and is open again half a second later. */
-    listening: () => p.evaluate(`(async () => { for (let i = 0; i < 100 && !rehearsal.ear.open; i++) await rehearsal.run(50); return rehearsal.ear.open; })()`).then((on) => check(on, 'the microphone did not open again')),
+    /**
+     * Say it while the microphone is open, in one go with looking: it closes after 8 quiet seconds and opens again half a second later,
+     * and a word in between is lost. Looking first and saying it in a second call lost it on a slow machine: the page then never left.
+     */
+    say: (word) => p.evaluate(`(async () => {
+      for (let i = 0; i < 200 && rehearsal.ear.open; i++) await rehearsal.run(50);
+      for (let i = 0; i < 200 && !rehearsal.ear.open; i++) await rehearsal.run(50);
+      if (!rehearsal.ear.open) return false;
+      window.old = true;
+      rehearsal.ear.say('${word}');
+      rehearsal.run(3000); // not waited for: the page goes while it runs
+      return true;
+    })()`).then((on) => check(on, 'the microphone did not open again')),
     offered: () => p.evaluate(`${note}.checkVisibility() && ${note}.textContent`),
     says: () => p.evaluate(`rehearsal.says.map((x) => x.text)`),
     /** Turned by hand, a few seconds at a time, because the files are fetched in real time. */
@@ -109,7 +124,10 @@ export async function stage(p, serve, first = repo) {
       throw new Error(`${what}: the newer version was never offered`);
     },
     /** The page has loaded again, on this build, with a ride on. */
-    back: (sha) => p.waitFor(`window.started && !window.old && document.querySelector('[data-build]').textContent.startsWith('Build ${sha}') && document.body.dataset.riding === 'true'`, `the ride on ${sha}`),
+    back: (sha) => p.waitFor(`window.started && !window.old && document.querySelector('[data-build]').textContent.startsWith('Build ${sha}') && document.body.dataset.riding === 'true'`, `the ride on ${sha}`).catch(async (e) => {
+      const left = await p.evaluate(`window.old !== true`).catch(() => true);
+      throw new Error(`${e.message}: ${left ? 'the page left, and the ride did not come back' : 'the page never left, so the tap or the word was not taken'}`);
+    }),
     stop: () => p.evaluate(`(async () => { const b = document.getElementById('start'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); await rehearsal.run(1500); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); await rehearsal.run(2000); })()`),
   };
   return s;
@@ -162,8 +180,7 @@ export const swapScenario = (serve) => ({
       check((await s.says()).some((x) => /^A newer version is ready/.test(x)), 'the coach did not say so');
       const was = await s.see();
       check(was.lap === 'Mark lap 2' && was.mic === 'on', `before: ${JSON.stringify(was)}`);
-      await s.listening(); // a word said while Chrome starts listening again is lost, and he would say it twice
-      await p.evaluate(`window.old = true; rehearsal.ear.say('update'); rehearsal.run(3000)`).catch(() => {}); // the page goes while it runs
+      await s.say('update');
       await s.back('bbbbbbb');
       check((await p.evaluate('location.pathname')) === '/ride.html', 'the ride did not come back on its own page');
       await s.run(2500);
@@ -333,7 +350,7 @@ export const swapDemoScenario = (serve) => ({
   long: true,
   async run(p) {
     const s = await stage(p, serve);
-    const demo = `(() => { const t = (id) => document.getElementById(id)?.textContent.trim() ?? ''; return { sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), step: t('glance').match(/Interval \\d of \\d|Rest|Warm-up/)?.[0], band: t('effort-band'), paused: document.body.dataset.paused, show: document.body.dataset.show ?? '', hushed: document.getElementById('gear-voice')?.dataset.state ?? document.getElementById('talk-bar').dataset.strip }; })()`;
+    const demo = `(() => { const t = (id) => document.getElementById(id)?.textContent.trim() ?? ''; return { now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), step: t('glance').match(/Interval \\d of \\d|Rest|Warm-up/)?.[0], band: t('effort-band'), paused: document.body.dataset.paused, show: document.body.dataset.show ?? '', hushed: document.getElementById('gear-voice')?.dataset.state ?? document.getElementById('talk-bar').dataset.strip }; })()`;
     try {
       let sha = 'aaaaaaa';
       const done = [];
@@ -355,7 +372,7 @@ export const swapDemoScenario = (serve) => ({
         await s.run(2000);
         const now = await p.evaluate(demo);
         for (const k of ['step', 'band', 'paused', 'show', 'hushed']) check(was[k] === now[k], `${id}: ${k} was "${was[k]}" and is "${now[k]}"`);
-        check(now.sec >= was.sec && now.sec - was.sec < 8, `${id}: the clock went from ${was.sec} to ${now.sec}`);
+        clockRan(was, now, id);
         await p.tap('#pause');
         await s.run(5000);
         check((await p.evaluate(demo)).sec > now.sec, `${id}: the ride did not go on`);

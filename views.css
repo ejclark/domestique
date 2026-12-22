@@ -1,12 +1,13 @@
 /*
  * The three ride views (views.js), after Eric's Dec 18 note: Focus is the
  * one-screen glance; Data is everything else in one scroll, with nothing
- * shown twice; Lab holds the experiments.
+ * shown twice; the Lab stop is
+ * in lab-mode.css.
  *
  * Data, top to bottom (story.css, Dec 18 epic): interval by interval, the
  * last 10 minutes (the old Trends chart), time in zones with speed and the
  * watts equation, ride totals, Stop. Focus owns the trace, the workout
- * card and the controls, so Data doesn't repeat them; Lab readouts stay in Lab.
+ * card and the controls, so Data doesn't repeat them.
  */
 
 /* Data: the 10-minute chart sits under the controls at a fixed height. */
@@ -21,32 +22,6 @@ body[data-riding="true"][data-view="all"] .lab-chips { display: none !important;
 
 /* Focus: experiments' readouts moved to Lab; a group ride has a view of its own (Riders). */
 body[data-riding="true"][data-view="focus"] .lab-wind { display: none !important; }
-
-/* Lab: under the trace (your own numbers stay in view), what each
-   switched-on experiment shows, then the switches. */
-.lab-view { display: none !important; }
-body[data-riding="true"][data-view="lab"] .lab-view {
-  display: block !important; order: 3; margin: 0 0 8px; padding: 10px 14px 4px;
-  border: 1px solid var(--edge); border-radius: 14px; background: var(--panel);
-}
-.lv-head { margin: 0; font: 800 15px var(--font-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.lv-head small { display: block; margin-top: 4px; font: 600 13px var(--font-text); letter-spacing: 0; text-transform: none; color: var(--muted); }
-.lab-view .lab-x small { color: var(--muted); }
-
-body[data-riding="true"][data-view="lab"] .ride { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-body[data-riding="true"][data-view="lab"] .ride > .tiles { flex: 0 0 auto; order: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
-body[data-riding="true"][data-view="lab"] .tiles > :not(.lab-chips),
-body[data-riding="true"][data-view="lab"] .ride > #plan,
-body[data-riding="true"][data-view="lab"] .ride > #session,
-body[data-riding="true"][data-view="lab"] .ride > .mini,
-body[data-riding="true"][data-view="lab"] .ride > .chart { display: none !important; }
-body[data-riding="true"][data-view="lab"] .ride > .controls { order: 5; }
-body[data-riding="true"][data-view="lab"] .lab-chips { display: grid; gap: 6px; padding: 0 6px; }
-body[data-riding="true"][data-view="lab"] .ride > .tiles { margin-bottom: 8px; }
-body[data-riding="true"][data-view="lab"] .lab-chips:not(:has(:not([hidden]))) { display: none; }
-body[data-riding="true"][data-view="lab"][data-lab-wind="on"] .lab-wind:not([hidden]) {
-  display: grid; margin: 0; font: 700 15px var(--font-num); color: var(--text);
-}
 
 /* Data: an all-clear Watch line only repeats the trace's check mark, so it
    shows only when it has something to say (fresh-eyes read, Dec 18). */

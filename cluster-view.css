@@ -18,6 +18,3 @@ body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-len
   #cluster-view { width: 100vw; margin-left: calc(50% - 50vw); }
   body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"], [data-lens="dial"], [data-lens="riders"]) .ride { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
 }
-/* a fork the coach offers (Lab: Mid-interval choices) stays tappable on Dial, as it was before Dial joined these views */
-body[data-riding="true"][data-view="focus"][data-lens="dial"] #plan:has(#pivot:not([hidden])) { display: grid !important; order: -1; }
-body[data-riding="true"][data-view="focus"][data-lens="dial"] #plan :is(.plan-now, .plan-prog) { display: none !important; }

@@ -5,9 +5,7 @@
 #glance { display: none; }
 body[data-riding="true"][data-view="focus"][data-glance="on"] #glance { display: block; order: -2; margin: 0 0 8px; }
 body[data-riding="true"][data-view="focus"][data-glance="on"] :is(.tiles, #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
-body[data-riding="true"][data-view="focus"][data-glance="on"] #plan { order: -1; padding: 6px 12px; min-height: 0; }
-/* the plan card shows only while a fork is up (it must stay tappable) */
-body[data-riding="true"][data-view="focus"][data-glance="on"] #plan:not(:has(#pivot:not([hidden]))) { display: none !important; }
+body[data-riding="true"][data-view="focus"][data-glance="on"] #plan { display: none !important; }
 /* Loop is a lens of this layout (views.js): the old panels hide there even without a model */
 body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace, #story, #lab-view, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
 

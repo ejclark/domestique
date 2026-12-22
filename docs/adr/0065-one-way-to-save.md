@@ -7,7 +7,7 @@
 
 ## Context
 The owner wants the ground settled before more is built on it, so nothing is done twice. A home online (a server, sign-in) may
-come next; it is not decided here. Counted on main 5033c90: 49 named values, read and written straight from 48 files, some names
+come next; it is not decided here. Counted on main 5033c90: 49 named values (51 by the time it was built), read and written straight from 48 files, some names
 spelled in up to four of them. Two shapes for the same thing: a ride is a row of its own (IndexedDB `domestique-history`), a lift is
 an entry in one value holding kit, program, weights and lifts (`domestique:strength:v2`), cut at 60, so the 61st pushes the first
 off the phone for good. Dinner is one value for both people. Nothing says which values are secret but the code that reads them.

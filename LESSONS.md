@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep, none untracked); tests never load app.js; fail fast [60, 76, 82, 135]
+- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
 - Flaky = a bug: set up its case [111, 123]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132]
-- Trace a new state or ledger shape through its readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 134]
+- Trace a new state or ledger shape through its readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -525,11 +525,17 @@ from a shared part is debt: list the exempt ones, and look at each again wheneve
 It shipped with a theme of its own, judged on its own, and he had just seen it as a sketch he liked. Beside the other four it was the odd one out
 at once, and so were their buttons: five fills for "press this first". Rule: picture a new app beside every other, at phone size, before it ships.
 
-## 134. A finished lift could vanish on a full phone (Dec 22, one way to save)
+## 134. "Every view" was the first seven, so Pause stood too high on Workout and nobody saw it (Dec 22, Lab mode)
+The coach's strip check stepped through the views a fixed number of times. New views and a new order moved Workout past the count, and before that
+it had never been in it: with no plan its page is short, Pause stood under the last line, and the strip pushed it down 72 px. The new
+check then hung the gate for 240 s with no word: once touched, the page asks before leaving a ride, and that question holds the whole browser. Rule: a check over "every view" walks until the
+line ends, and one that leaves a ride answers the page's question first.
+
+## 135. A finished lift could vanish on a full phone (Dec 22, one way to save)
 The page wrote the finished lift, swallowed the "no room" error, and then dropped the lift under way, its only other copy. Two open pages wrote
 over each other the same way: each wrote back all it had read when it opened. A fresh reviewer of the decision found both, before any code.
 Rule: a save is done when it reads back; drop the old copy only then; and change what the store holds now, not what the page remembers.
 
-## 135. The tests were green with a ride page that couldn't start (Dec 22, one way to save)
+## 136. The tests were green with a ride page that couldn't start (Dec 22, one way to save)
 A merge left a name declared twice in app.js. No test loads that file, so 2,471 passed; only the browser run would have seen it.
 Rule: after a merge or a scripted edit, `node --check` every changed file, and wait for the browser run before calling it green.

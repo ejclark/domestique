@@ -53,7 +53,7 @@ test('just used, just asked: on the next easy stretch, and never twice', async (
 test('ninety minutes: a handful of features, the effort questions exactly as they were, and nothing in a hard part or a compared rest', async () => {
   const plain = await ride({ ...LONG, reply: all }).go(90);
   // a rider who tries what is offered, and pauses once
-  const uses = { over: ['talk:heard', { act: 'answer', cutIn: true }], hush: ['hush', { act: 'hushed', by: 'voice' }], views: ['view', {}], laps: ['talk:heard', { act: 'setting', why: 'marked a lap' }], note: ['talk:feedback', {}], ask: ['talk-asked', { intent: 'power' }] };
+  const uses = { lab: ['lab', { id: 'pivots', picked: true }], over: ['talk:heard', { act: 'answer', cutIn: true }], hush: ['hush', { act: 'hushed', by: 'voice' }], views: ['view', {}], laps: ['talk:heard', { act: 'setting', why: 'marked a lap' }], note: ['talk:feedback', {}], ask: ['talk-asked', { intent: 'power' }] };
   let todo = []; let read = 0;
   const cue = (x) => {
     for (; read < x.spoken.length; read++) { const e = CHECKS.find((k) => k.try?.say === x.spoken[read].text); if (e) todo.push([x.now() + 20000, uses[e.id]]); }

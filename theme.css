@@ -135,11 +135,9 @@ body {
 /* Text that was hard-white or hard-black now follows the mode */
 .tile[data-zone="in"] .num { color: var(--strong); text-shadow: none; }
 .warn, .badge { color: var(--on-accent); }
-.sheet-done, .seg button[data-on="true"], .pivot-go, button.start { color: var(--on-accent); }
+.sheet-done, .seg button[data-on="true"], button.start { color: var(--on-accent); }
 .seg button[data-on="true"] { background: var(--ok); }
 button.start, .sheet-done { background: var(--go); color: var(--on-go); }
-.pivot-go { background: var(--accent); }
-#pivot-title { color: var(--accent); }
 .demo-go::before { color: var(--ok); }
 .demo-go:active { color: var(--text); }
 .mchips .reserve b, .om-eq .om-pw b { color: var(--strong); }

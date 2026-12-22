@@ -39,11 +39,13 @@ const LIST = {
   theme: ['ride-coach:theme', 'setting', 'day, night or by the phone'],
   partPicks: ['domestique:parts-picks', 'setting', 'the look picked for each part'],
   partViews: ['domestique:parts-views', 'setting', 'views the rider put together'],
+  viewsAdded: ['domestique:views-added', 'setting', 'ride screens added from the Lab'],
   // this phone's own
   device: ['ride-coach:device:', 'device', 'the paired strap, pedals and speed sensor', 'starts'],
   view: ['ride-coach:view', 'device', 'the ride screen last used'],
   viewFirst: ['ride-coach:view-first', 'device', 'the ride screen has moved to the newest first view'],
   lab: ['ride-coach:lab', 'device', 'experiments switched on'],
+  labMode: ['ride-coach:lab-mode', 'device', 'the Lab is on over the ride screens'],
   buzz: ['ride-coach:buzz', 'device', 'vibration on or off'],
   glanceWords: ['ride-coach:glance-words', 'device', 'words under the big numbers'],
   openMic: ['ride-coach:open-mic', 'device', 'listening switched off'],
