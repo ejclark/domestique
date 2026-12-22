@@ -107,9 +107,12 @@ export function hrCluster(ride) {
     pctMax,
     // near max: the last zone (90% of max and up, Garmin's default), where the old Focus warned and Bars doesn't (F-76)
     nearMax: pctMax !== null && pctMax >= 90,
+    // how far through its zone the heart is, 0 at the zone's floor to 1 at its ceiling (the strip's accent);
+    // the open-ended zones are drawn from 50% of max and up to 100%
+    zoneFrac: zone >= 0 ? Math.min(1, Math.max(0, (hr / ride.maxHr - Math.max(0.5, HR_ZONES[zone].lo)) / (Math.min(1, HR_ZONES[zone].hi) - Math.max(0.5, HR_ZONES[zone].lo)))) : 0,
     avg: ride.hrSec ? Math.round(ride.hrSum / ride.hrSec) : null,
     peak: ride.hrPeak ? Math.round(ride.hrPeak) : null,
-    trace: [...ride.hrTrace],
+    trace: [...ride.hrTrace], // kept for the after-ride read (Eric, Dec 21: a line over time is for later, not mid-ride)
     zonesMs: [...ride.hrMs],
     maxHr: ride.maxHr,
   };

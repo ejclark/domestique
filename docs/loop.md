@@ -206,6 +206,9 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | A missing sensor says so in words, never a made-up 0 | clusters.test.js |
 | One kind of information per cluster: lead number folded, detail open | clusters.test.js |
 | Judge motion and taps live (a replayed ride), not only still pictures | tools/proto/clusters.html, a short recording |
+| Readable while bouncing: every live figure is large; small text holds labels only | clusters.test.js |
+| Numbers of one kind sit together; an average sits by its live number | clusters.test.js |
+| During the ride, show where you are now; charts over time belong to the after-ride read | clusters.test.js |
 
 ## Cadence
 - **Event-driven** (no polling): an idea, a rating tap, a real ride, a demo,

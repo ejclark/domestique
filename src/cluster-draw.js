@@ -6,7 +6,7 @@
  * detail. All colour comes from classes (cluster.css), so a style pick
  * (the board's Ink, Telemetry ...) is a stylesheet, not a redraw.
  */
-import { POWER_ZONES, HR_ZONES, clock } from './zones.js';
+import { POWER_ZONES, HR_ZONES } from './zones.js';
 import { ZONE_COLORS, HR_COLORS } from './ring.js';
 
 const W = 412;
@@ -48,7 +48,7 @@ export function powerClusterSvg(m, open = true) {
   const lead = `${m.value ?? '--'} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${holdWords}`;
   if (!open) return `<svg class="cl cl-power" data-open="false" viewBox="0 0 ${W} 56" role="img" aria-label="Power: ${lead}">${head('power', 'POWER', lead, false)}</svg>`;
   const p = [];
-  p.push(head('power', 'POWER', `${m.pct ?? '--'}% of FTP ${m.ftp} W`, true));
+  p.push(head('power', 'POWER', '', true));
   const total = m.zonesMs.reduce((a, b) => a + b, 0);
   POWER_ZONES.forEach((z, i) => {
     const t0 = share(z.lo);
@@ -65,69 +65,71 @@ export function powerClusterSvg(m, open = true) {
   p.push(`<line class="cl-ftp" x1="${f1(fx0)}" y1="${f1(fy0)}" x2="${f1(fx1)}" y2="${f1(fy1)}"/>`);
   const tv = m.smooth ? share(m.smooth / m.ftp) : 0;
   p.push(`<g class="cl-needle" data-zone="${m.zone}" style="transform:rotate(${f1(-90 + tv * 180)}deg);opacity:${m.smooth ? 1 : 0.25}"><path d="M 200 152 L 206 96 L 212 152 Z"/></g>`);
-  p.push(`<text class="cl-big" x="206" y="226" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">W</tspan></text>`);
+  p.push(`<text class="cl-big" x="206" y="222" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">W</tspan></text>`);
+  // the ride's average sits right under the live watts (Eric, Dec 21: closer to the live power), same kind of number
+  p.push(`<text class="cl-avg" x="206" y="250" text-anchor="middle">avg ${m.avg ?? '--'} W</text>`);
   // the beating dot sits just left of the words, wherever their length puts them
   const hx = 206 - (holdWords.length * 9.4) / 2;
-  p.push(`<circle class="cl-beat" data-state="${m.hold.state}" cx="${f1(hx - 12)}" cy="276" r="5"/>`);
-  p.push(`<text class="cl-hold" data-state="${m.hold.state}" x="${f1(hx)}" y="282">${esc(holdWords)}</text>`);
+  p.push(`<circle class="cl-beat" data-state="${m.hold.state}" cx="${f1(hx - 12)}" cy="282" r="5"/>`);
+  p.push(`<text class="cl-hold" data-state="${m.hold.state}" x="${f1(hx)}" y="288">${esc(holdWords)}</text>`);
   // the reserve above FTP, as a thin bar under the hold time: full when fresh, empty when spent
-  p.push(`<rect class="cl-res-bg" x="146" y="292" width="120" height="4" rx="2"/><rect class="cl-res" x="146" y="292" height="4" rx="2" style="width:${f1(120 * m.tank)}px"/>`);
+  p.push(`<rect class="cl-res-bg" x="146" y="298" width="120" height="4" rx="2"/><rect class="cl-res" x="146" y="298" height="4" rx="2" style="width:${f1(120 * m.tank)}px"/>`);
   const y = 336;
-  const cells = [['avg', m.avg], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w])];
-  cells.forEach(([k, v], i) => {
+  // one row of power-as-a-share and power records, label over number (Eric, Dec 21: % of FTP belongs here)
+  const cells = [[`of FTP ${m.ftp}`, m.pct, '%'], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w, 'W'])];
+  cells.forEach(([k, v, u], i) => {
     const x = 20 + i * 96;
-    p.push(`<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="3">W</tspan></text>`);
+    p.push(`<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`);
   });
   const tz = top(m.zonesMs);
-  p.push(`<text class="cl-k" x="20" y="${y + 54}">${tz.length ? `outer rim: time in each zone · most ${tz.map(([ms, i]) => `Z${i + 1} ${clock(ms)}`).join(' · ')}` : 'time in zones starts when you pedal'}</text>`);
+  p.push(`<text class="cl-k" x="20" y="${y + 54}">${tz.length ? `outer rim: time in each zone · most in Z${tz[0][1] + 1}` : 'time in zones starts when you pedal'}</text>`);
   return `<svg class="cl cl-power" data-open="true" viewBox="0 0 ${W} ${y + 66}" role="img" aria-label="Power: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
 /**
- * Heart rate. Folded: "171 bpm · Z4 Threshold · 90% of max". Open: the last two minutes as a line over the
- * zone bands, the near-max line dashed and named, then average, peak and time in zones.
+ * Heart rate. Folded: "171 bpm · Z4 Threshold · 90% of max". Open: the number, then the five zones as one flat
+ * strip, the zone you're in lit, with an accent filled as far through that zone as your heart is (Eric, Dec 21:
+ * "straight up heart zones", flatter and more compact; the line over time is for the after-ride read). The
+ * near-max line sits at 90%, where Z5 starts. Then average, peak and time in zones.
  */
 export function hrClusterSvg(m, open = true) {
   const lead = `${m.value ?? '--'} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
   if (!open) return `<svg class="cl cl-hr" data-open="false" data-near="${m.nearMax}" viewBox="0 0 ${W} 56" role="img" aria-label="Heart rate: ${lead}">${head('hr', 'HEART RATE', lead, false)}</svg>`;
   const p = [];
-  p.push(head('hr', 'HEART RATE', `of max ${m.maxHr} bpm`, true));
-  // trace box: 50% to 100% of max, last 120 s, left to right
-  const x0 = 20;
-  const x1 = W - 20;
-  const y0 = 150;
-  const y1 = 250;
-  const yOf = (hr) => y1 - Math.min(1, Math.max(0, (hr / m.maxHr - 0.5) / 0.5)) * (y1 - y0);
-  HR_ZONES.forEach((z, i) => {
-    const a = yOf(Math.min(1, z.hi) * m.maxHr);
-    const b = yOf(Math.max(0.5, z.lo) * m.maxHr);
-    if (b - a > 0.5) p.push(`<rect class="cl-band" data-on="${i === m.zone}" x="${x0}" y="${f1(a)}" width="${x1 - x0}" height="${f1(b - a)}" style="fill:${HR_COLORS[i]}"/>`);
-  });
-  const yNear = yOf(0.9 * m.maxHr);
-  p.push(`<line class="cl-near" x1="${x0}" y1="${f1(yNear)}" x2="${x1}" y2="${f1(yNear)}"/><text class="cl-near-t" x="${x1}" y="${y0 - 6}" text-anchor="end">dashed: 90% of max</text>`);
-  const n = 120;
-  const pts = m.trace.map((h, i) => (h ? `${f1(x1 - ((m.trace.length - 1 - i) * (x1 - x0)) / (n - 1))},${f1(yOf(h))}` : null)).filter(Boolean);
-  p.push(`<polyline class="cl-trace" points="${pts.join(' ')}"/>`);
-  const lastY = m.value ? yOf(m.value) : y1;
-  p.push(`<circle class="cl-dot" data-near="${m.nearMax}" cx="${x1}" cy="${f1(lastY)}" r="6"/>`);
-  p.push(`<text class="cl-k" x="${x0}" y="${y1 + 18}">2 min ago</text><text class="cl-k" x="${x1}" y="${y1 + 18}" text-anchor="end">now</text>`);
-  p.push(`<text class="cl-big cl-big-hr" x="20" y="120">${m.value ?? '--'}<tspan class="cl-unit" dx="4">bpm</tspan></text>`);
+  p.push(head('hr', 'HEART RATE', '', true));
+  p.push(`<text class="cl-big cl-big-hr" x="20" y="124">${m.value ?? '--'}<tspan class="cl-unit" dx="4">bpm</tspan></text>`);
   p.push(`<text class="cl-sub" x="${W - 20}" y="96" text-anchor="end">${m.zone >= 0 ? `Z${m.zone + 1} ${esc(m.zoneName)}` : 'no reading'}</text>`);
-  p.push(`<text class="cl-sub" data-near="${m.nearMax}" x="${W - 20}" y="120" text-anchor="end">${m.pctMax ? `${m.pctMax}% of max${m.nearMax ? ', near max' : ''}` : ''}</text>`);
-  const y = 300;
+  p.push(`<text class="cl-sub" data-near="${m.nearMax}" x="${W - 20}" y="122" text-anchor="end">${m.pctMax ? `${m.pctMax}% of max${m.nearMax ? ', near max' : ''}` : ''}</text>`);
+  // the strip: five equal steps, Z1 to Z5
+  const x0 = 20;
+  const sw = (W - 40) / HR_ZONES.length;
+  const y = 146;
+  const h = 40;
+  HR_ZONES.forEach((z, i) => {
+    const x = x0 + i * sw;
+    const on = i === m.zone;
+    p.push(`<rect class="cl-seg" data-on="${on}" x="${f1(x + 1.5)}" y="${y}" width="${f1(sw - 3)}" height="${h}" rx="6" style="fill:${HR_COLORS[i]}"/>`);
+    p.push(`<rect class="cl-acc" x="${f1(x + 1.5)}" y="${y}" height="${h}" rx="6" style="fill:${HR_COLORS[i]};width:${f1(on ? Math.max(6, (sw - 3) * m.zoneFrac) : 0)}px"/>`);
+    p.push(`<text class="cl-segl" data-on="${on}" x="${f1(x + sw / 2)}" y="${y + h / 2 + 6}" text-anchor="middle">Z${i + 1}</text>`);
+  });
+  const mx = m.zone >= 0 ? x0 + m.zone * sw + 1.5 + (sw - 3) * m.zoneFrac : x0;
+  p.push(`<g class="cl-hmark" style="transform:translate(${f1(mx)}px,0px);opacity:${m.zone >= 0 ? 1 : 0}"><path d="M -7 ${y - 12} h 14 l -7 9 z"/><line x1="0" y1="${y - 3}" x2="0" y2="${y + h + 3}"/></g>`);
+  const nx = x0 + 4 * sw;
+  p.push(`<line class="cl-near" x1="${f1(nx)}" y1="${y - 6}" x2="${f1(nx)}" y2="${y + h + 6}"/><text class="cl-near-t" x="${f1(nx)}" y="${y + h + 20}" text-anchor="middle">90% of max</text>`);
+  const ry = y + h + 52;
   [['avg', m.avg], ['peak', m.peak]].forEach(([k, v], i) => {
     const x = 20 + i * 96;
-    p.push(`<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="3">bpm</tspan></text>`);
+    p.push(`<text class="cl-k" x="${x}" y="${ry}">${k}</text><text class="cl-v" x="${x}" y="${ry + 26}">${v ?? '--'}<tspan class="cl-vu" dx="3">bpm</tspan></text>`);
   });
   const total = m.zonesMs.reduce((a, b) => a + b, 0);
   let bx = 212;
   m.zonesMs.forEach((ms, i) => {
     const w = total ? (ms / total) * 180 : 0;
-    p.push(`<rect class="cl-tz" x="${f1(bx)}" y="${y + 8}" width="${f1(w)}" height="16" style="fill:${HR_COLORS[i]}"/>`);
+    p.push(`<rect class="cl-tz" x="${f1(bx)}" y="${ry + 8}" width="${f1(w)}" height="16" style="fill:${HR_COLORS[i]}"/>`);
     bx += w;
   });
-  p.push(`<text class="cl-k" x="212" y="${y}">time in zones</text>`);
-  return `<svg class="cl cl-hr" data-open="true" data-near="${m.nearMax}" viewBox="0 0 ${W} ${y + 44}" role="img" aria-label="Heart rate: ${esc(lead)}">${p.join('')}</svg>`;
+  p.push(`<text class="cl-k" x="212" y="${ry}">time in zones</text>`);
+  return `<svg class="cl cl-hr" data-open="true" data-near="${m.nearMax}" viewBox="0 0 ${W} ${ry + 44}" role="img" aria-label="Heart rate: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
 /** The four core numbers in a row; a missing sensor says so in words. */

@@ -45,3 +45,42 @@ test('folded, each cluster is one row with its lead; open, it keeps one shape se
   r.add({ watts: 260, hr: 173 });
   assert.equal(tags(powerClusterSvg(powerCluster(r))), tags(a), 'the needle and rims glide instead of the picture being rebuilt');
 });
+
+// Eric's first reaction (Dec 21, on his phone): % of FTP was small, sat apart, read hard while bouncing around;
+// it belongs with the label-and-number row, and the average belongs near the live watts. As rules for every cluster:
+test('readable while moving: every number in an open cluster is drawn large (a value class), small text holds no figures', () => {
+  const r = ride(400, (i) => ({ watts: i < 300 ? 150 : 260, hr: 160 }));
+  for (const svg of [powerClusterSvg(powerCluster(r)), hrClusterSvg(hrCluster(r))]) {
+    for (const [, cls, body] of svg.matchAll(/<text class="([\w-]+)"[^>]*>(.*?)<\/text>/g)) {
+      const text = body.replace(/<[^>]+>/g, '');
+      // labels may name a fixed mark (Z3, best 5 s, of FTP 200, the 90%-of-max line); live figures may not be small
+      const figures = text.replace(/90% of max|2 min ago/g, '').replace(/\bZ\d\b/g, '').replace(/\b(best \d+ (s|min)|of FTP \d+)/g, '');
+      if (/\d/.test(figures)) assert.ok(['cl-big', 'cl-v', 'cl-avg', 'cl-hold', 'cl-sub', 'cl-lead'].includes(cls), `"${text}" is a figure in small text (${cls})`);
+    }
+  }
+});
+
+test('numbers of one kind sit together: % of FTP in the row with the best efforts, the average by the live watts', () => {
+  const svg = powerClusterSvg(powerCluster(ride(400, () => ({ watts: 220, hr: 160 }))));
+  const y = (re) => Number(new RegExp(`<text class="[\\w-]+" x="[\\d.]+" y="([\\d.]+)"[^>]*>${re}`).exec(svg)?.[1]);
+  assert.equal(y('of FTP 200'), y('best 5 s'), 'same row');
+  assert.ok(Math.abs(y('avg ') - y('\\d+<tspan class="cl-unit"')) <= 40, 'average within a line of the live watts');
+});
+
+// Eric's heart rate reaction (Dec 21): the bands in the two-minute graph were too small; show the zones flat, with an
+// accent as far through the zone as you are. A line over time is for the after-ride read. As rules:
+test('during the ride, a cluster shows where you are now; no chart over time', () => {
+  const r = ride(200, () => ({ watts: 220, hr: 161.5 }));
+  for (const svg of [powerClusterSvg(powerCluster(r)), hrClusterSvg(hrCluster(r))]) assert.doesNotMatch(svg, /<polyline/);
+});
+
+test('the heart rate strip lights your zone and fills its accent as far through the zone as you are', () => {
+  const mid = hrCluster(ride(30, () => ({ watts: 200, hr: 161.5 }))); // 85% of 190: halfway through Z4 (80-90%)
+  assert.equal(mid.zone, 3);
+  assert.ok(Math.abs(mid.zoneFrac - 0.5) < 0.05, String(mid.zoneFrac)); // shown rounded to 162 bpm
+  const svg = hrClusterSvg(mid);
+  assert.match(svg, /class="cl-seg" data-on="true"/);
+  const w = [...svg.matchAll(/class="cl-acc"[^>]*width:([\d.]+)px/g)].map((x) => Number(x[1]));
+  assert.equal(w.filter((v) => v > 0).length, 1, 'one accent, in your zone');
+  assert.ok(Math.abs(w[3] - 69.8 * mid.zoneFrac) < 1, String(w[3]));
+});
