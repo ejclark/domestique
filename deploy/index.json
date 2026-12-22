@@ -1,5 +1,11 @@
 [
   {
+    "sha": "52689a7",
+    "at": "2026-12-22T19:05:33.564Z",
+    "run": "51143916131",
+    "note": "Let each new ride feature bring its own question; Measure a control's laid-out height, not a card sliding in. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "419d3ee",
     "at": "2026-12-22T18:44:31.076Z",
     "run": "51139324602",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T06:07:00.601Z",
     "run": "50986886869",
     "note": "Knees and elbows only bend the way a body can, on every lift. Look at screens: strength."
-  },
-  {
-    "sha": "3317d48",
-    "at": "2026-12-22T06:04:41.850Z",
-    "run": "50986403852",
-    "note": "Keep the Stop hold through a long press and a small drift. Nothing to rate: no screen or spoken line differs."
   }
 ]
