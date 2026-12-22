@@ -1,6 +1,6 @@
 # 0042 Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save
 
-- Status: proposed (a test version on a branch until the owner says go)
+- Status: accepted (Eric, Dec 22: "Put it live")
 - Date: 2026-12-22
 - Structural: a new data source for lifting (the watch's own activity file, through intervals.icu)
 

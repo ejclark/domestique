@@ -20,6 +20,8 @@ await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
 const advance = async (ms) => { for (let t = 0; t < ms; t += 250) mock.timers.tick(250); await settle(); };
+/** The file is unzipped off the main thread, in real time: wait for the card, not for a number of turns. */
+const until = async (host, words) => { for (const end = performance.now() + 10000; !words.test(host.textContent) && performance.now() < end;) await new Promise((ok) => setImmediate(ok)); };
 const tap = (host, words) => host.all().find((e) => e.tagName === 'BUTTON' && words.test(e.textContent)).click();
 const kept = () => JSON.parse(storage.get(KEY));
 
@@ -48,6 +50,7 @@ test('the workout ends, the card waits, then fills itself; an odd set is fixed i
   acts = [{ id: 'i1', type: 'Workout', source: 'GARMIN_CONNECT', start_date: new Date(T0).toISOString(), elapsed_time: (Date.now() - T0) / 1000 }];
   file = gzBuffer(log.map((r, i) => ({ start: r.t - 25000, sec: 22, reps: i === work ? 3 : r.reps })));
   await advance(240000);
+  await until($('watch-sum'), /to check/);
   assert.match($('watch-sum').textContent, /1 set to check/);
   assert.match($('watch-sum').textContent, /The watch counted 3\. Planned/);
   const reps = kept().sessions[0].reps;
