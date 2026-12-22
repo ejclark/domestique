@@ -22,6 +22,11 @@ export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work"
 export const CHECKS = [
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
+    id: 'loop', v: 1, name: 'The zone strips inside Loop', ask: 'How easy are the zones to read on Loop?',
+    answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Hard', 'friction']],
+    used: (type, d) => type === 'view' && d.to === 'lap' && 'tap',
+  },
+  {
     id: 'steps', v: 1, name: 'The steps stacked on Overview', ask: 'How is it to see what comes next?', least: 3, anyway: true,
     answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Hard', 'friction']],
     used: (type) => type === 'coach-cue',

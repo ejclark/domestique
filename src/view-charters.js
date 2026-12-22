@@ -16,7 +16,7 @@ export const CHARTERS = {
   focus: {
     pill: 'Bars',
     focus: true, // fits one screen (Eric, Dec 21: focus is a setting of a view)
-    ownGauge: 'a straight bar zoomed on the step, drawn as the sketch Eric picked and signed off (ADR 0035)',
+    ownGauge: 'a straight bar zoomed on the step, drawn as the sketch Eric picked and signed off (ADR 0035); it keeps the target about 75 px wide on every plan, where the strip shrinks a sweet-spot target to 21 (ADR 0050)',
     question: 'What do I do with my legs this second?',
     moment: 'mid-effort, sweaty, glancing for a second or two',
     act: 'hold, push or ease to the number the step asks for',
@@ -91,13 +91,13 @@ export const CHARTERS = {
   lap: {
     pill: 'Loop',
     focus: true,
-    ownGauge: 'a trial: the track is the lap itself, with Bars\u2019 target bar inside',
+    gauge: 'strip',
     pilot: true, // a trial view: laps today, segments later (Eric, Dec 21: same tracing, different shape)
     question: 'How far round this lap am I, and am I on target?',
     moment: 'mid-effort, glancing, on a step with a clear end',
-    act: 'keep the bar in the target box until the lap ends',
-    shows: ['an elongated loop you go round once per step, finish at the top', 'time left and a small target bar inside', 'what\u2019s next and when'],
-    leaves: ['ride totals', 'zone names', 'speed and W/kg'],
+    act: 'keep the marker under the lit stretch until the lap ends',
+    shows: ['an elongated loop you go round once per step, finish at the top', 'inside it time left, big, then the coached number and the other one, each on the same strip of zones as Overview, with the act in words and the target\u2019s edges', 'cadence, small', 'what\u2019s next and when'],
+    leaves: ['ride totals', 'zones by name', 'speed and W/kg'],
   },
   rest: {
     pill: null, // not a pill: Focus becomes it during a workout's rest, and goes back when the next interval starts

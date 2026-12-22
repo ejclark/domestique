@@ -150,3 +150,11 @@
 .rd-r[data-stale="true"] > :not(.rd-n, .rd-say) { opacity: 0.4; }
 .rd-none { font-size: 22px; font-weight: 700; fill: var(--text); }
 .rd-none2 { font-size: 18px; font-weight: 600; fill: var(--muted); }
+
+/* a number over its strip inside another view's picture (stripCell: Loop's track) */
+.sc-v { font-size: 35px; font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.sc-v[data-missing="true"] { fill: var(--muted); }
+.sc-v .cl-unit { font-size: 14px; }
+.sc-w { font-size: 17px; }
+.sc-w[data-long="true"] { font-size: 14px; } /* "Ease to 150 W" beside "187 bpm" is the tightest pair */
+.sc-aim { font-size: 14px; font-weight: 700; fill: var(--gauge-aim); }

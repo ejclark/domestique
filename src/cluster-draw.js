@@ -301,6 +301,35 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
   return p.join('');
 }
 
+/** What the words beside a number say: a lost sensor, the act (none while paused), the beats left near max, or its zone's name when wanted. */
+function actWords(m, { missing = '', held = false, names = false } = {}) {
+  if (missing) return missing;
+  if (held) return '';
+  return m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
+}
+
+/**
+ * One number over its zone strip in a box of any width, for a view with a picture of its own around it (Loop: inside the
+ * track): the number with its unit, the act or zone in words at the right end, the strip, and under the stretch asked for
+ * its own edges. The parts are always drawn, so an in-place update glides the marker.
+ * @param {object} m its cluster @param {{x: number, y: number, w: number}} box y: the number's baseline; it ends 52 under it
+ * @param {{unit: string, missing?: string, held?: boolean}} o missing: what a sensor that went quiet says
+ */
+export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) {
+  const n = FANS[m.kind].zones.length;
+  const act = actWords(m, { missing, held }).replace(new RegExp(` ${unit}$`), ''); // its unit stands beside the number; "Ease to 150 W" beside a heart keeps its own
+  const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
+  const edges = !m.band ? '' : m.band.lo > 0 ? `${m.band.lo}\u2013${m.band.hi} ${unit}` : `under ${m.band.hi} ${unit}`;
+  const half = edges.length * 4.1; // half its width at 14 px, so the words stay over the strip
+  const mid = m.tab ? x + ((m.tab[0] + m.tab[1]) / 2) * (w / n) : x + w / 2;
+  const said = (t) => t || '\u00a0'; // an empty text has no node, and the morph would rebuild the drawing
+  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? '--'}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
+    + `<text class="ov-wz" x="${x + w}" y="${y - 21}" text-anchor="end">${said(act ? place : '')}</text>`
+    + `<text class="ov-w sc-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || missing)}" data-long="${act.length > 11}" x="${x + w}" y="${y}" text-anchor="end">${said(act || place)}</text>`
+    + zoneStrip(x, y + 18, w, n, m, 18, true)
+    + `<text class="sc-aim" x="${f1(Math.min(x + w - half, Math.max(x + half, mid)))}" y="${y + 52}" text-anchor="middle">${said(edges)}</text>`;
+}
+
 /**
  * One number across the whole width, the same shape for power and heart rate: the number, its act or zone in words beside
  * it, and under both one strip of all its zones, as wide as the screen. The cadence stands beside the watts, smaller. A
@@ -316,7 +345,7 @@ export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast
   const top = y + (h - (26 + size * 0.73 + 42)) / 2;
   const base = top + 26 + size * 0.73;
   const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
-  const act = c.lost || (m.zone < 0 && !m.ask) ? c.missing ?? '' : held ? '' : m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
+  const act = c.lost || (m.zone < 0 && !m.ask) ? c.missing ?? '' : actWords(m, { held, names });
   const nx = c.key === 'hr' ? 120 : 106;
   const px = 18 + size * 1.98; // three digits wide, and a breath
   const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,

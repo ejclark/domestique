@@ -15,26 +15,15 @@ body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace,
 .g-title { font-size: 15px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
 .g-time { font-size: 88px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .g-time-k { font-size: 26px; font-weight: 500; fill: var(--muted); letter-spacing: 0; }
-.g-ttrack, .g-ptrack { fill: var(--panel-solid); stroke: var(--rule); stroke-width: 1; }
-.g-tfill { fill: var(--text); opacity: 0.85; }
-.g-pfill, .g-arrow { fill: var(--muted); }
-.g-tick { stroke: var(--muted); stroke-width: 1.5; }
-.g-end, .g-finish { stroke: var(--mark-cyan); stroke-width: 4; stroke-linecap: round; }
+.g-finish { stroke: var(--mark-cyan); stroke-width: 4; stroke-linecap: round; }
 .g-end-t { font-size: 12px; font-weight: 700; fill: var(--mark-cyan); letter-spacing: 0.08em; }
 .g-small { font-size: 13px; fill: var(--muted); }
 .g-say { font-size: 27px; font-weight: 800; fill: var(--text); }
-.g-say-s { font-size: 20px; }
-:is(.g-say, .g-pfill, .g-dot, .g-arrow)[data-state="on"] { fill: var(--mark-lime); }
-:is(.g-say, .g-pfill, .g-dot, .g-arrow):is([data-state="under"], [data-state="over"]) { fill: var(--warn); }
-.g-box { fill: color-mix(in srgb, var(--mark-cyan) 18%, transparent); stroke: var(--mark-cyan); stroke-width: 2.5; }
-.g-edge { font-size: 14px; font-weight: 700; fill: var(--mark-cyan); }
-.g-pv { font-size: 26px; font-weight: 800; fill: var(--on-bright); }
-.g-pv[data-state="missing"] { fill: var(--muted); }
-.g-lv { font-size: 22px; font-weight: 700; fill: var(--power); }
+.g-say-s { font-size: 16px; }
+:is(.g-say, .g-dot)[data-state="on"] { fill: var(--mark-lime); }
+:is(.g-say, .g-dot):is([data-state="under"], [data-state="over"]) { fill: var(--warn); }
 .g-next-d { font-size: 16px; fill: var(--mark-cyan); opacity: 0.85; }
-.g-next-line { font-size: 18px; font-weight: 700; font-weight: 600; fill: var(--mark-cyan); }
-.g-other { font-size: 22px; font-weight: 700; fill: var(--hr); }
-.g-other[data-m="power"] { fill: var(--power); }
+.g-next-line { font-size: 18px; font-weight: 600; fill: var(--mark-cyan); }
 .g-rpm { font-size: 18px; font-weight: 600; fill: var(--cadence); }
 /* loop */
 .g-loop, .g-loop-done { fill: none; stroke-width: 20; stroke-linejoin: round; }
@@ -42,10 +31,8 @@ body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace,
 .g-loop-done { stroke: var(--text); opacity: 0.75; }
 .g-dir { fill: none; stroke: var(--mark-cyan); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .g-dot { stroke: var(--bg); stroke-width: 4; fill: var(--muted); }
-:root[data-theme="day"] .g-pv { fill: #ffffff; }
 @media (prefers-reduced-motion: no-preference) {
-  .g-tfill, .g-pfill { transition: width 0.95s linear; }
-  .g-arrow, .g-dot { transition: transform 0.95s ease-out, opacity 0.3s; }
+  .g-dot { transition: transform 0.95s ease-out, opacity 0.3s; }
   .g-loop-done { transition: stroke-dasharray 0.95s ease-out; }
 }
 
