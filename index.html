@@ -282,6 +282,7 @@
       <button id="talk-go" class="talk-go" type="button" aria-pressed="false">Talk</button>
       <button type="button" data-ask="What's my power?">My power</button>
       <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
+      <button id="talk-mic" class="talk-mic" type="button">Turn mic on</button>
     </section>
 
     <!-- Session control: the effort target and the ride level the session has
@@ -467,13 +468,13 @@
       </div>
       <div class="icu" id="talk">
         <p class="icu-h">Talk to the coach</p>
-        <p class="hint">Ask out loud mid-ride and hear the answer. It uses your own Claude API key, which costs money per question and is separate from a Claude plan. Make one at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>, just for Domestique, with a spending limit.</p>
+        <p class="hint">Talk mid-ride and hear the answer. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off. It uses your own Claude API key, which costs money per question and is separate from a Claude plan. Make one at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>, just for Domestique, with a spending limit.</p>
         <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
         <div class="icu-row"><button id="talk-save">Save and test</button> <button id="talk-test" hidden>Test the connection</button> <button id="talk-forget" hidden>Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
-        <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: listen the whole ride, no button (trial)</label>
+        <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
         <div class="icu-row"><button id="talk-check">Listening check</button></div>
-        <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing before you turn open mic on.</p>
+        <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>
         <p id="talk-check-state" class="hint" role="status" hidden></p>
         <ol id="talk-check-list" class="talk-check" aria-live="polite" hidden></ol>
         <div id="talk-report" class="talk-report" hidden></div>

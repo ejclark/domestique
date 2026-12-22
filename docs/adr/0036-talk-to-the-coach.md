@@ -23,7 +23,9 @@ to Claude connection first. The site is static with no build and no server (ADR 
   phone, free and at once. Only the rest go to Claude, with one line of live numbers.
 - `src/talk-session.js`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
   near max heart rate the only answer is to ease off, and a late reply is replaced by it.
-- **Open mic** (opt in, off by default; Eric, Dec 21: "get the mic in there live"): `src/talk-listen.js` restarts the
+- **Open mic** (Eric, Dec 21: "just have the mic hot out of the gate with a ride"; it began as opt in, an hour earlier): with
+  a key saved it comes on when a real ride starts. The ride screen says so and has a one-tap off switch the phone
+  remembers; no key, no microphone. Practice rides start with it off: that is where the app is shown to other people. `src/talk-listen.js` restarts the
   recogniser, slower when it keeps failing. `judge()` in `src/talk.js` drops noise, the coach's own voice and a class on
   the phone; what gets through may still be met with SKIP or NOTED, which are never spoken. A free listening check in
   Settings shows each judgment with no call. 160 calls a ride at most, 120 of them from the open mic.

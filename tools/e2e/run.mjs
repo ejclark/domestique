@@ -234,7 +234,7 @@ const TALK_MOCK = `(() => {
     return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
   };
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
+    start() { this.onstart?.(); setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
     stop() { this.onend?.(); }
     abort() { this.onend?.(); }
   };
@@ -311,6 +311,7 @@ export const SCENARIOS = [
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
       check(await p.evaluate(visible('talk-go')), 'no Talk button on the ride after a key is saved');
+      check((await p.evaluate(text('talk-go'))) === 'Talk', 'the mic came on by itself on a practice ride');
       await fits(p, [], device?.metrics.mobile);
       const h = await p.evaluate(box('talk-go'));
       check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
@@ -350,18 +351,28 @@ export const SCENARIOS = [
   },
   {
     name: 'open mic (mock)',
-    async run(p, base) {
+    async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
       await p.go(base);
       await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
-      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:open-mic', 'on')`);
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
       await p.go(base);
-      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on');
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
-      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Just talk'`, 'the open mic on a ride with no sensors');
+      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on by itself on a ride with no sensors');
+      await fits(p, ['talk-go', 'talk-mic'], device?.metrics.mobile);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
       const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
       check(/power: no reading/.test(said) && /heart rate: no reading/.test(said), `a reading was made up: ${said}`);
+      // one tap off, and the next ride remembers
+      await p.evaluate(`document.getElementById('talk-mic').click()`);
+      check((await p.evaluate(text('talk-go'))) === 'Talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === 'off', 'the phone did not keep the mic off');
+      const calls = await p.evaluate('claudeCalls.length');
+      await new Promise((r) => setTimeout(r, 1500));
+      check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
+      await p.evaluate(`document.getElementById('talk-mic').click()`);
+      await p.waitFor(`${text('talk-go')} === 'Mic on: just talk' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
       // the ride over: its summary offers the report, with no reading made up in it either
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
       await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');

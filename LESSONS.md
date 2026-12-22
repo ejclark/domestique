@@ -40,7 +40,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34]
-- Copy promises only what the default ride does (no Lab-only); a rehearsal says what it leaves out [19, 97]
+- Copy promises only what the default ride does; a tryout says so [19, 97]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice

@@ -122,7 +122,7 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
  */
 export async function testClaude(key, o) {
   const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
-  return r.text ? { ok: true, text: 'Connected. The Talk button shows on your next ride.', usage: r.usage } : { ok: false, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
+  return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
 }
 
 /** What went wrong, and what to do, in words. */

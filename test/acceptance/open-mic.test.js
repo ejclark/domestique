@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { judge, canAnswer, isDialogue, forCoach, understand, EchoGuard, talkFacts } from '../../src/talk.js';
 import { Listener, SETTLE_MS } from '../../src/talk-listen.js';
-import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine } from '../../src/talk-ui.js';
+import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine, micWanted, micLine, MIC_ON } from '../../src/talk-ui.js';
 import { Talk, MAX_OPEN, OPEN_GAP_MS } from '../../src/talk-session.js';
 import { askRequest, KEEP } from '../../src/talk-claude.js';
 import { Director, speechMs } from '../../src/director.js';
@@ -218,9 +218,10 @@ test('Claude is told the mic is open, and only then', () => {
   assert.doesNotMatch(askRequest({ said: 'x', facts: facts(), history: [] }).system, /SKIP/);
 });
 
-test('Settings: open mic is off and hidden without a key; the free check says it never asks Claude', () => {
+test('Settings: open mic is hidden without a key and says it comes on by itself; the free check says it never asks Claude', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">/);
+  assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">[^<]*by itself when you start a ride/);
+  assert.match(html, /Once a key is saved, the microphone comes on when you start a ride/);
   assert.match(html, /id="talk-check"/); assert.match(html, /never asks Claude, so it's free/);
 });
 
@@ -263,6 +264,22 @@ test('the check says it is silent before and during, and how to hear the coach a
   assert.match(html, /The check is silent\..*the coach doesn't talk back/);
   assert.match(CHECK_SCRIPT, /staying silent/);
   assert.equal(hearLine({ key: true, open: false }), 'To hear the coach, tick Open mic, start a ride (no sensors needed) and ask “can you hear me”.');
-  assert.match(hearLine({ key: false, open: false }), /save your Claude key, tick Open mic, start/);
+  assert.match(hearLine({ key: false, open: false }), /save your Claude key, start/);
   assert.match(hearLine({ key: true, open: true }), /^To hear the coach, start a ride/);
+});
+
+// ---- on from the start (Eric, Dec 21: "just have the mic hot out of the gate with a ride") ----
+
+test('the mic comes on with a ride once a key is saved, stays off once turned off, and never without a key', () => {
+  assert.equal(micWanted({ key: 'k', kept: null }), true);
+  assert.equal(micWanted({ key: 'k', kept: 'on' }), true, 'ticked in the first version');
+  assert.equal(micWanted({ key: 'k', kept: 'off' }), false);
+  assert.equal(micWanted({ key: null, kept: null }), false); assert.equal(micWanted({ key: '', kept: 'on' }), false);
+});
+
+test('the ride screen says the mic is on only while Chrome is listening, and how to stop it', () => {
+  assert.equal(micLine(true, 'listening'), 'Mic on: just talk');
+  for (const s of ['opening', 'no-mic', 'offline']) assert.doesNotMatch(micLine(true, s), /Mic on/, s);
+  assert.equal(micLine(false, 'listening'), 'Talk');
+  assert.match(MIC_ON, /mic is on.*quiet.*Turn mic off/);
 });
