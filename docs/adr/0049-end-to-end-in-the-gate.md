@@ -1,0 +1,32 @@
+# 0049 The end-to-end check runs in the gate, and the check after a deploy opens every page
+
+- Status: accepted
+- Date: 2026-12-22
+- Structural: a workflow change (`deploy.yml`) and what the gate and the smoke check cover
+
+## Context
+"Coach strip keeps every view clear" failed now and then on main. It was right each time: three ride views slid Pause and
+Stop under the coach's strip for part of a second when Chrome's address bar appeared (F-87). Changes went live over it,
+because it ran only in the nightly, whose failure on Dec 22 nobody saw, and by hand, where lesson 104 asked builders to
+remember it. One did run it, and pushed over the failure. It was kept out of the gate to protect a 40 s push-to-live, from
+when the tests took 10 s; they take 55 to 95 s now. The check after a deploy opened only the ride page.
+
+## Decision
+- `npm run e2e -- --require` runs beside `npm test`, on every pull request and in the ship job before the deploy, on the
+  owner's Pixel 6 size. Red or skipped, nothing goes live. The laptop size and the live site stay nightly.
+- A check in the gate looks at a moment it sets up, never one it happens to hit: wait for the ride clock, not a fixed time.
+  One that fails now and then is a bug report. Find what differs between runs first; never loosen, retry or skip it.
+- After a deploy, `tools/smoke/pages.mjs` opens every page the build ships and expects each to draw itself without an
+  error; a failure puts the last green build back, as for the ride. A new page without a ready sign fails `npm test`.
+
+## Options weighed
+- Keep it nightly and alert on failure: up to a day late, on what a rider's thumb needs.
+- Have the push tool run it: cloud sessions often have no Chrome, so it would skip in silence.
+- A separate job the ship waits for: no shared processor, but it adds its whole length to every ship.
+- Only the strip check: the other twelve paths take no longer, since they run side by side.
+
+## Consequences
+- What it costs a ship is measured on its own pull request, against 55 to 95 s for the tests alone before it.
+- An end-to-end check that fails by chance now blocks everyone, so the second rule matters more than before.
+- The page check opens a page again twice, 5 s apart, while Pages' edges catch up; the gate's checks never get a second try.
+- Reversal: drop the e2e lines from the workflow and the test that asks for them.

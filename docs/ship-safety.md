@@ -5,14 +5,17 @@ moment because every push is gated, checked live, and undone by itself if it
 breaks. Confidence in the process, not a frozen demo build.
 
 ## The path of a push (`.github/workflows/deploy.yml`, one job)
-1. **Gate**: `npm test` runs in the background while the site builds
+1. **Gate**: `npm test` and the end-to-end check (`npm run e2e`, ADR 0049)
+   run in the background while the site builds
    (`.github/workflows/build-site.sh` stamps every file with the commit) and
-   uploads; nothing deploys until the tests pass.
+   uploads; nothing deploys until both pass.
 2. **Deploy** to GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
    stamped sheet, script and module import returns 200 with this build's
    stamp; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
    demo, watches the live clock tick, holds Stop and waits for the summary.
+   Every other page the build ships opens too (`tools/smoke/pages.mjs`): each
+   must draw itself with no error.
 4. **Auto-revert**: if the smoke fails, the same job builds the last green
    commit (`tools/rollback/last-green.mjs`: newest successful push run on
    main), deploys it and smoke-checks it. The run stays red so the break is

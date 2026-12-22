@@ -3,7 +3,7 @@
  * Post-deploy smoke check: is the live site the build we just shipped, and
  * does the core demo path work there?
  *
- *   node tools/smoke/check.mjs --url https://ejclark.github.io/domestique/ --sha <full sha> [--no-browser]
+ *   node tools/smoke/check.mjs --url https://ejclark.github.io/domestique/ --sha <full sha> [--src <built from>] [--no-browser]
  *
  * 1. Polls version.json (cache-busted) until it names the sha.
  * 2. Fetches index.html; every stamped sheet, script and module import
@@ -11,12 +11,14 @@
  *    ~90 s, while Pages' edges catch up).
  * 3. Opens ?smoke=1 in headless Chrome (src/smoke.js rides the demo to the
  *    summary) and reads <html data-smoke> from --dump-dom.
+ * 4. Opens every other page the build ships (pages.mjs): each must draw itself with no error.
  *
- * Prints one JSON line ({ok, sha, assets, smoke, ms, why}) and exits 1 on
+ * Prints one JSON line ({ok, sha, assets, smoke, pages, ms, why}) and exits 1 on
  * failure. Dependency-free; Chrome comes with GitHub's ubuntu runners.
  */
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { otherPages, openPages } from './pages.mjs';
 
 /**
  * Local stamped asset paths an HTML page links (href/src with ?v=).
@@ -114,11 +116,11 @@ function browserRide(base, chrome, budgetMs) {
 }
 
 /** Run the whole check; returns the report. */
-export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000, budgetMs = 20000 }) {
+export async function smoke({ url, sha, browser = true, chrome = 'google-chrome', waitMs = 120000, budgetMs = 20000, pages = [] }) {
   const base = url.endsWith('/') ? url : `${url}/`;
   const sha7 = sha.slice(0, 7);
   const t0 = Date.now();
-  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', ms: 0, why: '' };
+  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
   try {
     await waitForVersion(base, sha7, waitMs);
     // Pages edges can serve the old index for a few seconds after version.json flips
@@ -133,9 +135,11 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
     }
     if (browser) {
       const tb = Date.now();
-      report.smoke = await browserRide(base, chrome, budgetMs);
+      [report.smoke, report.pages] = await Promise.all([browserRide(base, chrome, budgetMs), openPages(base, pages, { chrome })]);
       report.browserMs = Date.now() - tb;
       if (report.smoke !== 'pass') throw new Error(`demo ride: ${report.smoke}`);
+      const broken = Object.entries(report.pages).filter(([, said]) => said !== 'pass');
+      if (broken.length) throw new Error(broken.map(([page, said]) => `${page}: ${said}`).join('; '));
     }
     report.ok = true;
   } catch (err) {
@@ -148,10 +152,10 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const a = parseArgs(process.argv.slice(2));
   if (!a.url || !a.sha) {
-    console.error('usage: check.mjs --url <site url> --sha <commit> [--no-browser] [--chrome path] [--wait-ms n]');
+    console.error('usage: check.mjs --url <site url> --sha <commit> [--src built-from] [--no-browser] [--chrome path] [--wait-ms n]');
     process.exit(2);
   }
-  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000), budgetMs: Number(a['budget-ms'] || 20000) });
+  const report = await smoke({ url: a.url, sha: a.sha, browser: !a['no-browser'], chrome: a.chrome || process.env.CHROME || 'google-chrome', waitMs: Number(a['wait-ms'] || 120000), budgetMs: Number(a['budget-ms'] || 20000), pages: otherPages(a.src || '.') });
   if (a['force-fail']) Object.assign(report, { ok: false, why: 'forced failure (drill)' });
   console.log(JSON.stringify(report));
   process.exit(report.ok ? 0 : 1);

@@ -1,10 +1,11 @@
 // npm run e2e (tools/e2e/run.mjs): skips cleanly without Chrome, serves the
 // repo the way Pages does (plus a made-up version.json), refuses paths
 // outside the repo, and covers the core paths by name. The Chrome run itself
-// happens in the nightly workflow and from any session with Chrome.
+// happens in the deploy gate, the nightly and any session with Chrome.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { request } from 'node:http';
 import { e2e, findChrome, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
 
@@ -14,6 +15,19 @@ test('without Chrome the run is skipped with a clear line, not failed', async ()
   assert.match((await e2e({ chrome: null })).skipped, /no Chrome found/);
   const out = execFileSync('node', ['tools/e2e/run.mjs'], { env: { ...process.env, CHROME: '' }, encoding: 'utf8' });
   assert.match(out, /^e2e skipped: no Chrome found/);
+});
+
+test('the gate runs the end-to-end check before anything goes live, on a push and on a PR, and a run that was skipped fails it (ADR 0049)', () => {
+  assert.throws(() => execFileSync('node', ['tools/e2e/run.mjs', '--require'], { env: { ...process.env, CHROME: '' }, stdio: 'pipe' }), { status: 1 });
+  const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const [, ship] = yml.split('\n  ship:');
+  assert.match(ship, /npm run -s e2e -- --require/);
+  // whichever workflow tests pull requests, wherever that job moves to
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  const onPr = readdirSync(dir).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]).filter(([, t]) => /^  pull_request:/m.test(t) && /npm test/.test(t));
+  assert.ok(onPr.length, 'no workflow tests pull requests');
+  for (const [f, t] of onPr) assert.match(t.split('\n  ship:')[0], /npm run -s e2e -- --require/, `${f} tests pull requests without the end-to-end check`);
+  assert.ok(ship.indexOf('e2e.rc" 2>/dev/null)" = 0 ]') < ship.indexOf('name: Deploy\n'), 'the verdict is read before the deploy');
 });
 
 const get = (url, path) => new Promise((resolve) => request(new URL(url), { path }, (res) => {
@@ -38,6 +52,8 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
   }
 });
 
+// The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
+// on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear', 'an open ride waits', 'stop, resume, done', 'today page']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'today page']);
 });

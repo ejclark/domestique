@@ -25,9 +25,8 @@ and at least 48 px tall (sweaty-hand S1).
 
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
-the demo ride is still the long pole). e2e is not on the deploy path, so
-push-to-live is unchanged; nightly runs `all` locally and the Pixel 6
-against the live site.
+the demo ride is still the long pole). The gate runs the Pixel 6 only;
+nightly runs `all` locally and the Pixel 6 against the live site.
 Headless Chrome, a fresh empty profile per scenario and device, all side by side
 (10-25 s with a cold Chrome; the demo ride is the long pole at ~9 s). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
@@ -46,12 +45,14 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, New ride and Undo work, Done keeps it once (the ride was lost before ADR 0046) |
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
-| coach strip keeps every view clear | all seven views, alone and on a practice group ride, at the full 915 px and at the 813 px Chrome's address bar leaves: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
+| coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
-Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,
-against a local server and the live site) and from any session with Chrome.
-Not on deploy: push-to-live stays under ~40 s, and the post-deploy smoke
-(`tools/smoke/check.mjs`) already rides the demo on every ship.
+Where it runs: in the gate, on every pull request and before every deploy
+(`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
+(`.github/workflows/nightly-ux.yml`, job `e2e`, both devices and the live
+site); and from any session with Chrome. A scenario waits for something on the
+page (the ride clock moving), never a fixed time, and sets up the moment it
+checks. One that fails now and then is a bug report: don't loosen or retry it.
 
 ## A real thumb press: `tools/touch/run.mjs`
 Headless Chrome's touches skip Android's own long-press handling, so holding Stop selected its words on the owner's Pixel

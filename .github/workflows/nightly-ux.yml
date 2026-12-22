@@ -4,8 +4,8 @@
 # (tools/ux-eval/nightly.mjs). The report lands in the run's summary.
 # A second job runs the headless end-to-end paths (npm run e2e: first run,
 # demo ride, intervals.icu in mock mode, diagnostics) against a local server
-# and the live site; kept here, not in deploy, so pushes stay fast. The local
-# run renders as the owner's Pixel 6 and a Mac laptop (tools/e2e/devices.mjs).
+# and the live site. The gate runs the Pixel 6 on every change (ADR 0049); the
+# Mac laptop (tools/e2e/devices.mjs) and the live site are only here.
 name: nightly-ux
 
 on:

@@ -32,7 +32,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both coaching modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep, nothing untracked; any commit's history); fail fast [60, 76, 82]
+- Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
+- Flaky = a bug: set up its case [111]
 - A new check proves it can fail (known or planted bug); edge fixtures hold only the edge; fix false alarms in the tool; press phone bugs by phone [8, 15, 71, 72, 106]
 - Mutate after logic edits; read survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
@@ -409,3 +410,11 @@ A kept 20-second test ride ended the day on the Today page, and one tap along th
 been checked once, on its own. An independent reviewer who combined them found eight faults in three minutes.
 Rule: test a day with its short, extra and repeated entries, and give a new page one independent read before asking the
 owner. In a public repo, sample people, hours and places come from round, invented numbers.
+
+## 111. The check that failed now and then was right every time (Dec 22, Pause and Stop)
+"Coach strip keeps every view clear" failed in some runs and passed in others, was put down to load, and changes went live
+over it. The views were sized by a script once a second, so when Chrome's address bar appeared Pause and Stop sat
+under the strip until the next turn; the check caught that only when the turn fell between its two looks. It had also
+failed in the nightly, which nobody read, and lesson 104 had left running it to memory.
+Rule: a check that fails now and then is a bug report: find what differs between runs, then make the check set that moment
+up. And a check that isn't in the gate doesn't guard anything.

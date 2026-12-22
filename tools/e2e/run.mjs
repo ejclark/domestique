@@ -24,8 +24,8 @@
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
- * packages. Without Chrome it prints a "skipped" line and exits 0 (set
- * CHROME=/path/to/chrome). Prints one line per scenario and a JSON summary;
+ * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
+ * --require, which the deploy gate passes (set CHROME=/path/to/chrome). Prints one line per scenario and a JSON summary;
  * exits 1 when any scenario fails.
  */
 import { spawn, execFileSync } from 'node:child_process';
@@ -257,6 +257,65 @@ const seedCutOff = (p, min) => p.send('Page.addScriptToEvaluateOnNewDocument', {
   localStorage.setItem('ride-coach:current-log', JSON.stringify({ startedAt: new Date(at).toISOString(), version: 'e2e', samples, events: [{ t: at, type: 'ride-start' }], savedAt: end }));
   localStorage.setItem('ride-coach:device:hr', 'none');
 })()` });
+
+/** In-page: what is wrong with the ride screen at `height`, or '' when Pause, Stop, the view and the coach's strip all have their place. */
+const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))).then(() => {
+  const box = (e) => e.getBoundingClientRect();
+  const strip = box(document.getElementById('talk-bar'));
+  const main = document.querySelector('main.ride');
+  if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
+  if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
+  if (box(main).bottom > strip.top || (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto')) return 'the view runs under the strip';
+  const stands = (e) => e.checkVisibility() && box(e).height && getComputedStyle(e).position !== 'absolute';
+  const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
+  const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
+  if (into.length) return into.join();
+  return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('start')).bottom > strip.top) ? 'Pause and Stop are not all on the screen' : '';
+})`;
+
+/**
+ * ADR 0037: every view, alone and on a group ride (the fullest screen there is), at the whole screen and at the height
+ * Chrome's address bar leaves: Stop was cut off at that one while the 915 px check passed (Eric's screenshots, Dec 21).
+ * Each view is drawn at the whole screen first, then looked at the moment the bar appears and again once it has been
+ * redrawn: a view sized once a second was wrong only in between, so a look at any time passed or failed by luck (F-87).
+ */
+const stripScenario = (plan, group) => ({
+  name: `coach strip keeps every view clear (${plan}${group ? ', group' : ''})`,
+  async run(p, base, device) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+    const { metrics } = device ?? PRIMARY;
+    await p.go(base);
+    await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group}}'); localStorage.removeItem('ride-coach:view')`);
+    await p.go(base);
+    await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+    await p.evaluate(`document.getElementById('demo').click()`);
+    await p.waitFor(`document.body.dataset.riding === 'true' && (document.body.dataset.group === 'on') === ${group}`, 'the practice ride');
+    const redrawn = async () => {
+      const was = await p.evaluate(text('clock'));
+      await p.waitFor(`${text('clock')} !== '${was}'`, 'the ride clock to move on');
+    };
+    await redrawn(); // the first live numbers
+    let checked = 0;
+    const look = async (height, when) => {
+      const bad = await p.evaluate(stripProblem(height));
+      const view = await p.evaluate(`document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')`);
+      check(!bad, `${view.trim()} (${height} px high, ${when}): ${bad}`);
+      checked += 1;
+    };
+    for (let i = 0; i < 7; i++) {
+      if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+      await redrawn();
+      await look(metrics.height, 'drawn at this height');
+      if (!metrics.mobile) continue;
+      await p.send('Emulation.setDeviceMetricsOverride', { ...metrics, height: PAGE_HEIGHT });
+      await look(PAGE_HEIGHT, 'the moment the address bar shows');
+      await redrawn();
+      await look(PAGE_HEIGHT, 'once redrawn');
+      await p.send('Emulation.setDeviceMetricsOverride', metrics);
+    }
+    return { checked };
+  },
+});
 
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS = [
@@ -524,49 +583,7 @@ export const SCENARIOS = [
       return { said };
     },
   },
-  {
-    // ADR 0037: every view, alone and on a group ride (the fullest screen there is), at the whole screen and at the height
-    // Chrome's address bar leaves: Stop was cut off at that one while the 915 px check passed (Eric's screenshots, Dec 21)
-    name: 'coach strip keeps every view clear',
-    async run(p, base, device) {
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
-      const { metrics } = device ?? PRIMARY;
-      let checked = 0;
-      for (const [plan, group] of [['vo2', true], ['steady', true], ['vo2', false]]) {
-        await p.go(base);
-        await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group}}'); localStorage.removeItem('ride-coach:view')`);
-        await p.go(base);
-        await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
-        await p.evaluate(`document.getElementById('demo').click()`);
-        await p.waitFor(`document.body.dataset.riding === 'true' && (document.body.dataset.group === 'on') === ${group}`, 'the practice ride');
-        await new Promise((r) => setTimeout(r, 1500)); // the first live numbers
-        for (let i = 0; i < 7; i++) {
-          if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
-          await new Promise((r) => setTimeout(r, 1100)); // the picture is redrawn once a second
-          for (const height of metrics.mobile ? [metrics.height, PAGE_HEIGHT] : [metrics.height]) {
-            await p.send('Emulation.setDeviceMetricsOverride', { ...metrics, height });
-            const bad = await p.evaluate(`new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))).then(() => {
-              const box = (e) => e.getBoundingClientRect();
-              const strip = box(document.getElementById('talk-bar'));
-              const main = document.querySelector('main.ride');
-              if (innerHeight !== ${height}) return 'the page is ' + innerHeight + ' px high';
-              if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
-              if (box(main).bottom > strip.top || (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto')) return 'the view runs under the strip';
-              const stands = (e) => e.checkVisibility() && box(e).height && getComputedStyle(e).position !== 'absolute';
-              const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
-              const into = parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n);
-              if (into.length) return into.join();
-              return document.body.dataset.view === 'focus' && (parts.at(-1).end > strip.top || box(document.getElementById('start')).bottom > strip.top) ? 'Pause and Stop are not all on the screen' : '';
-            })`);
-            const view = await p.evaluate(`document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')`);
-            check(!bad, `${view.trim()} (${plan}${group ? ', group' : ''}, ${height} px high): ${bad}`);
-            checked += 1;
-          }
-        }
-      }
-      return { checked };
-    },
-  },
+  ...[['vo2', true], ['steady', true], ['vo2', false]].map(([plan, group]) => stripScenario(plan, group)),
   {
     name: 'an open ride waits',
     async run(p, base) {
@@ -670,7 +687,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
-    process.exit(0);
+    process.exit(args.includes('--require') ? 1 : 0);
   }
   for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms${r.ok ? '' : `  ${r.why}`}`);
   console.log(JSON.stringify(report));

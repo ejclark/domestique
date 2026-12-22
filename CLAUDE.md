@@ -55,7 +55,7 @@ Test-first: write the rider's question and answer key as a failing test in
 passes, then check the live page in both coaching modes (power and heart rate), day and night.
 
 ## End-to-end and the browser
-`npm run e2e` (headless Chrome, 10-25 s): first run, demo ride, intervals.icu connect in mock
+`npm run e2e` (headless Chrome, ~40 s; in the gate, ADR 0049): first run, demo ride, intervals.icu connect in mock
 mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never a real key), diagnostics. Settings →
 Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`docs/e2e.md`).
 - Prefer headless runs. Close any shared browser window when done (never hold
