@@ -1,0 +1,41 @@
+/**
+ * Putting the checked reps into a finished workout (ADR 0042). The page already moved the weights on from the logged
+ * reps; if a count changes, that step is taken back and worked out again, so a set the plan called 12 and the watch
+ * called 8 doesn't raise the weight. A lift changed by hand, or lifted again since, is left as it is.
+ */
+import { summarize } from './summary.js';
+import { nextForWorkout, liftUpdates } from './progression.js';
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+
+/** Kept when a workout ends: enough to redo its ending. before: the lifts' numbers it started from. */
+export function pendingFrom({ session, workout, sum, before, after }) {
+  const touched = Object.keys(after).filter((ex) => !same(before[ex], after[ex]));
+  const pick = (from) => Object.fromEntries(touched.map((ex) => [ex, copy(from[ex]) ?? null]));
+  return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after) };
+}
+
+/**
+ * @param {import('./store.js').StrengthStore} store @param {{i: number, reps: number}[]} rows matchSets rows, as checked
+ * @returns {{sum: object, kept: string[]}|null} kept: lifts whose next weight was left alone because it changed since
+ */
+export function saveReps(store, rows) {
+  const p = store.data.watched;
+  if (!p) return null;
+  const log = p.log.map((r, i) => ({ ...r, reps: rows.find((x) => x.i === i)?.reps ?? r.reps }));
+  const workout = { name: p.name, items: p.items };
+  const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit));
+  const kept = Object.keys(p.after).filter((ex) => !same(store.lifts[ex] ?? null, p.after[ex]));
+  for (const [ex, was] of Object.entries(p.before)) {
+    if (kept.includes(ex)) continue;
+    if (was) store.lifts[ex] = was;
+    else delete store.lifts[ex];
+  }
+  store.setLifts(Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
+  const old = store.sessions.find((s) => s.at === p.at);
+  const sum = summarize(workout, log, store.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
+  if (old) Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })), counted: 'watch' });
+  store.setPrefs({ watched: null });
+  return { sum, kept };
+}

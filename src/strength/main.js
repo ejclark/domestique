@@ -24,6 +24,8 @@ import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
 import { setupBuddy, pickLine, waitLine } from './buddy-ui.js';
+import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
+import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
@@ -45,6 +47,8 @@ let run = null; // { session, workout, kit, demo, driver, timer, dayId }
 let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: localStorage, voice, wanted: () => store.data.buddy });
+
+const watch = setupWatch({ storage: localStorage, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: () => drawPick() });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
@@ -121,6 +125,7 @@ function drawBuddyRow() {
   $('buddy-row').dataset.tone = l.tone;
   $('buddy-row').disabled = !buddy.ears;
   $('listen').checked = store.data.buddy;
+  $('watch').checked = watch.on();
 }
 
 /** "How heavy: ..." with its label bold, so the line scans. */
@@ -192,6 +197,7 @@ function wirePick() {
     });
   }
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
+  $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
   $('start').addEventListener('click', () => begin(false));
   $('mark').addEventListener('click', markDone);
@@ -232,13 +238,13 @@ function begin(demo) {
     const workout = vm.workout;
     const kit = store.kit;
     const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
-    run = { demo: false, session, workout, kit, dayId: vm.today.id };
+    run = { demo: false, session, workout, kit, dayId: vm.today.id, watch: watch.on() };
     const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go });
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '' });
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
-      speaker.retry(`${workout.name}. Here we go.`);
+      speaker.retry(`${workout.name}. ${run.watch ? START_LINE : 'Here we go.'}`);
       setTimeout(go, 1800);
     }
   }
@@ -270,7 +276,8 @@ function draw() {
     $('label').textContent = 'First lift: set up, then say “ready”';
     $('exercise').textContent = v.step.name;
     $('target').textContent = targetText(v.step);
-    for (const id of ['rir', 'note', 'answered']) $(id).textContent = '';
+    for (const id of ['rir', 'answered']) $(id).textContent = '';
+    $('note').textContent = run.watch ? START_NOTE : '';
     for (const id of ['rest', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
     showDemo(v.step.ex, startText(v.step, store.kit));
@@ -375,17 +382,20 @@ function wireLive() {
 
 function end() {
   if (!run) return;
-  const { session, workout, kit, demo, dayId } = run;
+  const { session, workout, kit, demo, dayId, watch: counted } = run;
   clearInterval(run.timer);
   releaseWakeLock();
   const sum = summarize(workout, session.log, kit, { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal });
   if (!demo && sum.setsDone > 0) {
     store.addSession({ dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, reps: sum.reps, upCount: sum.upCount, lifts: sum.lifts.map(({ name, sets, nextText }) => ({ name, sets, nextText })) });
+    const before = { ...store.lifts };
     store.setLifts(liftUpdates(workout, nextForWorkout(workout, session.log, kit)));
+    if (counted) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     store.setPrefs({ pick: null });
   }
-  if (run.buddy) buddy.finished(finishLine(sum)); // it stays on a little, for what should change next time
-  else speaker.say(finishLine(sum), PRIORITY.step);
+  const bye = counted && sum.setsDone > 0 ? `${STOP_LINE} ${finishLine(sum)}` : finishLine(sum);
+  if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
+  else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;
   finishAt = 0;
@@ -420,4 +430,5 @@ wireGear({ onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } })
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) store.setPrefs({ pick: linked });
 drawPick();
+watch.check();
 document.documentElement.dataset.ready = 'strength';

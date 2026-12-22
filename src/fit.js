@@ -1,7 +1,8 @@
 /**
  * A small reader for Garmin FIT activity files: just enough to pull the
- * per-second records (time, heart rate, power) and the rider settings the
- * head unit stores (FTP and max heart rate in its zones message).
+ * per-second records (time, heart rate, power), the rider settings the
+ * head unit stores (FTP and max heart rate in its zones message) and the
+ * sets a watch counts in its Strength activity.
  *
  * FIT is a stream of definition messages (which fields a local message
  * type carries, and their sizes) and data messages that follow them. We
@@ -12,14 +13,16 @@
  * using the browser's own deflate.
  */
 
-const MSG = { record: 20, session: 18, zones: 7, lap: 19 };
+const MSG = { record: 20, session: 18, zones: 7, lap: 19, set: 225 };
 // field numbers inside those messages
 const F = {
   record: { time: 253, hr: 3, power: 7, cadence: 4 },
   session: { maxHr: 17, ftp: 45, sport: 5, subSport: 6 },
   zones: { maxHr: 1, ftp: 3 },
   lap: { elapsed: 7, avgHr: 15, avgPower: 19 },
+  set: { duration: 0, reps: 3, type: 5, start: 6 },
 };
+const ACTIVE_SET = 1; // set_type: 0 rest, 1 active
 const SPORT = { 2: 'cycling' };
 const SUB_SPORT = { 6: 'indoor cycling', 58: 'virtual ride' };
 const FIT_EPOCH = 631065600; // 1989-12-31 in Unix seconds
@@ -56,7 +59,8 @@ function uint(v, at, size, little) {
  * Parse a FIT file.
  * @param {ArrayBuffer} buf
  * @returns {{records: {t: number, hr: number|null, watts: number|null, rpm: number|null}[], settings: {ftp: number|null, maxHr: number|null},
- *   start: number|null, laps: {watts: number|null, hr: number|null, minutes: number|null}[], sport: string|null, crcOk: boolean|null}}
+ *   start: number|null, laps: {watts: number|null, hr: number|null, minutes: number|null}[], sport: string|null, crcOk: boolean|null,
+ *   sets: {start: number, sec: number, reps: number|null}[]}} sets: a strength activity's lifting sets, rests left out; start in Unix ms
  */
 export function parseFit(buf) {
   const v = new DataView(buf);
@@ -69,6 +73,7 @@ export function parseFit(buf) {
   const records = [];
   const settings = { ftp: null, maxHr: null };
   const laps = [];
+  const sets = [];
   let sport = null;
   let lastTime = null;
   let at = headerSize;
@@ -128,11 +133,13 @@ export function parseFit(buf) {
     } else if (def.global === MSG.lap) {
       const ms = vals[F.lap.elapsed];
       laps.push({ watts: vals[F.lap.avgPower] ?? null, hr: vals[F.lap.avgHr] ?? null, minutes: ms === null || ms === undefined ? null : Math.round(ms / 6000) / 10 });
+    } else if (def.global === MSG.set && vals[F.set.type] === ACTIVE_SET && vals[F.set.start] != null) {
+      sets.push({ start: (vals[F.set.start] + FIT_EPOCH) * 1000, sec: (vals[F.set.duration] ?? 0) / 1000, reps: vals[F.set.reps] ?? null });
     }
   }
   // the file's own check digits, when it carries them: CRC over everything before them
   const crcOk = v.byteLength >= end + 2 ? fitCrc(new Uint8Array(buf, 0, end)) === v.getUint16(end, true) : null;
-  return { records, settings, start: records.length ? (records[0].t + FIT_EPOCH) * 1000 : null, laps, sport, crcOk };
+  return { records, settings, start: records.length ? (records[0].t + FIT_EPOCH) * 1000 : null, laps, sport, crcOk, sets };
 }
 
 /**

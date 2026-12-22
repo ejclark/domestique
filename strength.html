@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="strength.css">
   <link rel="stylesheet" href="parts.css">
+  <link rel="stylesheet" href="watch.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
 </head>
@@ -50,6 +51,7 @@
         <label class="st-switch"><input type="checkbox" id="superset"> <span id="superset-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"> <span>Gym buddy: runs your sets by voice and talks with you between them</span></label>
         <p class="st-sub">Chrome sends the sound to Google to turn it into words, and what you say between sets goes to Claude with your own key. The full record stays on this phone.</p>
+        <label class="st-switch"><input type="checkbox" id="watch"> <span>Garmin watch counts your reps: a reminder to start it, then its reps come in by themselves (through intervals.icu)</span></label>
         <p id="kit-line" class="st-sub"></p>
         <details id="kit"><summary>Equipment</summary>
           <div class="st-kit">
@@ -62,6 +64,7 @@
       <!-- Your gear (gear.js): near the top until opened once, then a button under the plan -->
       <button id="gear-row" class="st-row-btn st-gear-row" type="button" aria-controls="gear"><b id="gear-row-title">New to this gear? 30-second look ›</b><span id="gear-row-sub"></span></button>
 
+      <div id="watch-pick" class="st-report" hidden></div>
       <p id="lead-group" class="st-group st-lead-group"></p>
       <div id="lead"></div>
       <button id="start" class="st-primary st-huge" type="button">Start</button>
@@ -137,6 +140,7 @@
       <h1 id="sum-title"></h1>
       <p id="sum-facts" class="st-facts"></p>
       <p id="sum-up" class="st-up"></p>
+      <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>
       <ul id="sum-lifts" class="st-lifts"></ul>
       <p id="sum-saved" class="st-sub"></p>

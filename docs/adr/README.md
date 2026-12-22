@@ -72,3 +72,4 @@ What gets easier, what gets harder, what to watch.
 | [0037](0037-coach-strip.md) | The coach's strip: one reserved place, 72 px, at the foot of every ride view | accepted |
 | [0038](0038-gym-buddy.md) | Gym buddy: the phone runs the lifts, Claude only talks between sets | accepted |
 | [0039](0039-settings-by-voice.md) | Settings by voice: a short fixed list, checked on the phone; laps are the first | accepted |
+| [0042](0042-reps-from-the-watch.md) | Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save | accepted |
