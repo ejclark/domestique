@@ -32,7 +32,7 @@ function oldPage(mem) {
   const save = () => mem.setItem(KEY, JSON.stringify(data));
   return { data, save, add: (s) => { data.sessions = [s, ...data.sessions].slice(0, 60); save(); } };
 }
-const without = ({ changed, id, ...row }) => row;
+const without = ({ changed, id, form, ...row }) => row;
 const value = (mem) => JSON.parse(mem.getItem(KEY));
 
 test('lifts saved in every older shape get a row each, word for word, and the old value isn’t touched', async () => {

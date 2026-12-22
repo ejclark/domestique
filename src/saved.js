@@ -7,6 +7,7 @@
  *   so the same calls can one day be answered by a server too.
  */
 import { K, kindOf, mayTravel } from './saved-keys.js';
+import { bringUp, formOf } from './form.js';
 
 export { K, kindOf, mayTravel };
 
@@ -29,11 +30,12 @@ export const tab = shelf('sessionStorage');
 
 /**
  * Where each kind of row lives: a database of its own, always at version 1. An older page asks for version 1, so raising
- * one would lock it out after a rollback; a new kind gets a new database instead.
+ * one would lock it out after a rollback; a new kind gets a new database instead. steps: how older rows are brought up to
+ * today's form (form.js); none yet.
  */
 const KINDS = {
-  ride: { db: 'domestique-history', store: 'rides' },
-  lift: { db: 'domestique-lifts', store: 'lifts' },
+  ride: { db: 'domestique-history', store: 'rides', steps: [] },
+  lift: { db: 'domestique-lifts', store: 'lifts', steps: [] },
 };
 
 /** When a row last changed. A row from before `changed`, or discarded since by an older page, says so by its id or its discard. @param {{id: number, changed?: number, discarded?: number}} row */
@@ -96,11 +98,14 @@ export function records(kind, { rows, now = Date.now } = {}) {
     kept = null; // blocked outright
   }
   if (!kept) return null;
+  const up = (row) => bringUp(row, at.steps);
   return {
-    ...kept,
+    remove: kept.remove,
+    get: async (id) => up(await kept.get(id)),
+    all: async () => (await kept.all()).map(up),
     /** @param {{id: number}} row @param {{changed?: number}} [o] changed: when it did, for a row that comes from elsewhere @returns {Promise<object>} the row as kept */
     async put(row, { changed } = {}) {
-      const marked = { ...row, changed: changed ?? changeTime(row.changed, now()) };
+      const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
       await kept.put(marked);
       return marked;
     },

@@ -28,7 +28,8 @@ What is saved, by what may happen to it (each name, its kind and its owner is in
   storage (`length` and `key` too, which finding a kept ride rests on), over the same names. A name that isn't on the list fails the
   tests. `records(kind)` is for things he collects, a row each in
   IndexedDB, always awaited (`get`, `all`, `put`, `remove`), so the same call can later be answered from further away.
-- **One shape for a row:** `{ id, changed, discarded?, ...its own fields }`, the shape rides have plus `changed`. `id` is the moment
+- **One shape for a row:** `{ id, form, changed, discarded?, ...its own fields }`, the shape rides have plus the two. `form` is for
+  the day the shape itself changes (ADR 0066); none means the first. `id` is the moment
   it began, in ms, or a word where no moment fits; owner, kind and id name it for good. `changed` is when it last changed: of two
   copies the newer wins. A row without it (every ride so far, or one an older page discarded) reads as the later of its id and its
   discard. `discarded` is a time, not a delete, so Undo works and a second device can be told.

@@ -73,6 +73,7 @@ import { setupCurve, renderCurve } from './curve-ui.js';
 import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
+import { goesOn } from './form.js';
 import { History, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
 import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf } from './ride-keep.js';
@@ -1067,6 +1068,7 @@ async function main() {
   // a paused ride is written down and come back to, so there a newer version is on offer; a replay of a saved ride can't be, and is left alone
   const pause = {
     isPaused: () => coach.paused && (!demoSource || Boolean(demoSource.place)),
+    goesOn,
     whole: (sha) => wholeVersion(sha, { fetchImpl: (...a) => fetch(...a), base: document.baseURI, settled: onPhone }),
     words: () => readyShown(Boolean(talk?.listening?.())),
     onOffer: () => {

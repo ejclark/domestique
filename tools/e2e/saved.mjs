@@ -42,7 +42,7 @@ export const savedScenario = {
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.waitFor(`${LIFTS}.then((l) => l.length === 3)`, 'a row for each of the three lifts');
     check((await value()) === was, 'the old copy of the lifts was changed');
-    const rows = await p.evaluate(`${LIFTS}.then((l) => l.sort((a, b) => b.id - a.id).map(({ id, changed, ...x }) => x))`);
+    const rows = await p.evaluate(`${LIFTS}.then((l) => l.sort((a, b) => b.id - a.id).map(({ id, form, changed, ...x }) => x))`);
     check(JSON.stringify(rows) === JSON.stringify(JSON.parse(was).sessions), 'a lift is not word for word what it was');
 
     await p.go(`${base}ride.html#past`);

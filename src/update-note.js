@@ -57,8 +57,8 @@ export function buildLine(running, version, { locale, timeZone } = {}) {
 const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement?.tagName ?? '');
 
 /**
- * @typedef {{isPaused: () => boolean, whole: (sha: string) => Promise<boolean>, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
- *   for a ride that can be left and come back to (swap.js). whole: is every file of this version there; words: for the button;
+ * @typedef {{isPaused: () => boolean, whole: (sha: string) => Promise<boolean>, goesOn?: (told: object) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
+ *   for a ride that can be left and come back to (swap.js). whole: is every file of this version there; goesOn: can it carry this ride (form.js), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
  * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
@@ -111,11 +111,12 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     try {
       const res = await fetchImpl('version.json', { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
-      version = (await res.json()).version ?? null;
+      const told = await res.json();
+      version = told.version ?? null;
       tries = 0;
       show();
       const live = commitOf(version);
-      if (paused() && live && live !== running && whole !== live) {
+      if (paused() && live && live !== running && whole !== live && (pause.goesOn?.(told) ?? true)) {
         if (walk?.live !== live) walk = { live, done: pause.whole(live) };
         const mine = walk;
         const all = await mine.done;

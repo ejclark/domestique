@@ -28,6 +28,7 @@
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
+ *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
@@ -49,6 +50,7 @@ import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
+import { fromLiveScenario } from './from-live.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -916,6 +918,7 @@ export const SCENARIOS = [
   swapFailsScenario(serve),
   swapBareScenario(serve),
   swapDemoScenario(serve),
+  fromLiveScenario(serve),
 ];
 
 /**

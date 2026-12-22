@@ -3,6 +3,7 @@
  * live, and the button that should have said so never came up. The page watches for a newer version without ever
  * interrupting a ride or a lift; tools/e2e/update.mjs walks the same thing in a browser.
  */
+import { goesOn } from '../../src/form.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 /** A page built from `aaaaaaa` and the site it asks, both in the test's hands. */
 async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false, pause = false } = {}) {
-  const s = { live, active, held, down, paused: false, whole: true, offers: 0, taken: [], can: true, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
+  const s = { live, active, held, down, paused: false, whole: true, offers: 0, taken: [], can: true, carries: 1, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
   const on = {};
   const el = (extra) => ({ hidden: true, addEventListener: (k, f) => { on[`btn-${k}`] = f; }, ...extra });
   const btn = el({ textContent: 'plain', replaceChildren(...w) { btn.textContent = w.map((x) => x.textContent ?? x).join(''); } });
@@ -31,11 +32,11 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
   const u = setupUpdateNote({
     isActive: () => s.active,
     isHeld: () => s.held,
-    pause: pause ? { isPaused: () => s.paused, whole: async () => s.whole, words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
+    pause: pause ? { isPaused: () => s.paused, whole: async () => s.whole, goesOn: (told) => goesOn(told, 1), words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
     fetchImpl: async () => {
       s.asked += 1;
       if (s.down) throw new Error('no signal');
-      return { ok: true, json: async () => ({ version: `${s.live} 2026-12-22T16:22Z` }) };
+      return { ok: true, json: async () => ({ version: `${s.live} 2026-12-22T16:22Z`, carries: s.carries }) };
     },
     doc,
     win: { addEventListener: (k, f) => { on[k] = f; } },
@@ -207,6 +208,18 @@ test('A lift, or a ride that can\u2019t be come back to, is offered nothing even
   await p.look();
   assert.equal(p.btn.hidden, true);
   p.s.whole = true;
+  await p.look();
+  assert.equal(p.btn.hidden, false);
+});
+
+test('a version that can\u2019t carry this ride isn\u2019t offered over a pause; it is once the ride has ended', async () => {
+  const p = await midRide();
+  Object.assign(p.s, { paused: true, carries: 2 });
+  await p.look();
+  assert.equal(p.btn.hidden, true);
+  assert.equal(p.take('voice'), false);
+  Object.assign(p.s, { paused: false, active: false });
+  p.touch();
   await p.look();
   assert.equal(p.btn.hidden, false);
 });
