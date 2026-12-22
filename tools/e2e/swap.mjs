@@ -205,6 +205,13 @@ export const swapScenario = (serve) => ({
       const holds = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:current-log')).events.filter((e) => /^(pause|resume)$/.test(e.type)).map((e) => e.type).join(' ')`);
       check(/^(pause resume ?)+$/.test(holds), `the file for Garmin would hold: ${holds}`);
       check(/Lap/.test(await p.evaluate(`document.querySelector('.sm-laps')?.textContent ?? ''`)), 'the lap before the update is not in the summary');
+      await p.go(`${s.url}ride.html?again`); // loaded again before Save: the report is still there, as one ride
+      await p.waitFor(`window.started && document.querySelector('[data-finish-act="copy"]')?.getClientRects().length`, 'Copy report after the page was loaded again');
+      await s.run(1500); // past the moment it ignores a lifting finger
+      await p.tap('[data-finish-act="copy"]');
+      await s.run(500);
+      const parts = await p.evaluate(`rehearsal.copied?.match(/^## \\d+ ride |^\\S+ (update|resumed) /gm)?.map((x) => x.trim().split(' ').at(-1)).join(' ')`);
+      check(parts === 'ride update', `the report of a ride with one update holds: ${parts}`);
       await p.tap('[data-finish-act="done"]');
       await s.run(3000);
       await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');

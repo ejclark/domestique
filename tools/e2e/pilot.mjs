@@ -89,6 +89,9 @@ export const rideScenario = {
     await open(p, `${base}ride.html?back`, ready); // the phone closed the page in interval 2 of 3, with no warning
     await run(60000);
     await p.waitFor(`document.querySelector('[data-finish-act="resume"]')?.getClientRects().length`, 'the open ride');
+    await p.tap('[data-finish-act="copy"]'); // its report is there before Resume or Save (Eric, Dec 22)
+    await run(500);
+    check(/^\S+ heard .*"text":"lap"/m.test(await p.evaluate('rehearsal.copied ?? ""')), 'after the page closed, Copy report does not hold the lap from before it');
     await p.tap('[data-finish-act="resume"]');
     await run(3000);
     const back = await p.evaluate(`({ said: rehearsal.says.map((s) => s.text).join(' '), type: document.body.dataset.wtype ?? null, taps: [...document.querySelectorAll('#platform-note [data-note]')].map((b) => b.dataset.note) })`);
@@ -115,6 +118,9 @@ export const rideScenario = {
     const kept = await p.evaluate(`JSON.parse(localStorage.getItem('ride-coach:talk-log')).flatMap((s) => s.lines.filter(([, type]) => type === 'question' || type === 'rest').map(([, type, d]) => type === 'rest' ? 'rest' : d.result))`);
     check(kept.filter((k) => k === 'answered').length === 6 && kept.includes('rest'), `the report holds: ${kept.join(', ')}`);
     await p.tap('[data-finish-act="copy"]');
+    // closed, resumed, stopped and resumed again: one ride, one report, and still there if the page is loaded again before Save
+    const whole = (copied, when) => check(copied?.match(/^## \d+ ride /gm)?.length === 1 && /"text":"lap"/.test(copied) && /"the text was too small"/.test(copied) && copied.match(/^\S+ resumed /gm)?.length === 2, `${when} the report is not one whole ride: ${copied?.match(/^## .*|^\S+ resumed .*/gm)?.join(' / ')}`);
+    whole(await p.evaluate('rehearsal.copied'), 'at the finish');
     const end = await p.evaluate(`rehearsal.copied.split('## New features')[1] ?? ''`);
     check(/Caused friction:\n- The new start screen: "the text was too small"/.test(end) && /Still untried:/.test(end), `the report ends with: ${end}`);
     // discarded, the ride's part of the report goes too; Undo brings both back
@@ -126,10 +132,16 @@ export const rideScenario = {
     await p.tap('[data-note-act="undo"]');
     await run(1500);
     check((await reports()) === had, 'Undo did not bring the report back');
+    await open(p, `${base}ride.html?again`, ready);
+    await run(1500);
+    await p.waitFor(`document.querySelector('[data-finish-act="copy"]')?.getClientRects().length`, 'Copy report after the page was loaded again');
+    await p.tap('[data-finish-act="copy"]');
+    await run(500);
+    whole(await p.evaluate('rehearsal.copied'), 'loaded again before Save,');
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
-    // and its report stays with it: both halves, whole
+    // and its report stays with it: both sides of the closed page, whole
     await p.evaluate(`document.querySelector('#history .history-ride').click()`);
     await run(1500);
     await p.evaluate(`document.querySelector('#sum-talk .talk-copy').click()`);
