@@ -30,6 +30,8 @@ const set = (id, text) => {
 export const reservePct = () => (reserve ? reserve.pct() : 100);
 
 /** Time in each zone so far, ms, power and heart rate (copies, for the Data feed: data-feed.js). */
+/** The reserve above FTP this ride (W' model), for the Power view. */
+export const reserveNow = () => reserve;
 export const zoneMs = () => ({ power: [...powerClock.ms], hr: [...hrClock.ms] });
 
 /** VO2 work so far this ride, in ms. */

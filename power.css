@@ -1,0 +1,32 @@
+/* Power, a trial view (src/power-view.js): one power cluster, drawn edge to edge like Bars. */
+#power-view { display: none; }
+body[data-riding="true"][data-view="focus"][data-lens="power"] #power-view { display: block; order: -2; }
+body[data-riding="true"][data-view="focus"][data-lens="power"] :is(#glance, .tiles, #plan, #plan-strip, #plan-next, #level-chip) { display: none !important; }
+body[data-riding="true"][data-view="focus"][data-lens="power"] .ride > :is(#trace, #story, #lab-view, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
+.pw-svg { display: block; width: 100%; height: auto; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; }
+@media (max-width: 520px) { #power-view .pw-svg { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 4px; max-height: 68.5dvh; } }
+.pw-ring-bg { fill: none; stroke: #16233d; stroke-width: 16; }
+:root[data-theme="day"] .pw-ring-bg { stroke: #dfe6f1; }
+.pw-ring { fill: none; stroke-width: 16; stroke-linecap: round; }
+.pw-pulse { fill: none; stroke-width: 2; opacity: 0.35; transform-box: fill-box; transform-origin: center; }
+.pw-k { font-size: 15px; fill: var(--muted); letter-spacing: 0.04em; }
+.pw-big { font-size: 104px; font-weight: 800; fill: var(--text); letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+.pw-unit { font-size: 30px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
+.pw-w { font-size: 22px; font-weight: 700; fill: var(--text); }
+.pw-est { font-size: 13px; fill: var(--muted); }
+.pw-step { opacity: 0.35; }
+.pw-step[data-on="true"] { opacity: 1; }
+.pw-zl { font-size: 13px; font-weight: 600; fill: var(--muted); }
+.pw-marker line { stroke: var(--text); stroke-width: 3; }
+.pw-marker path { fill: var(--text); }
+.pw-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 4 4; }
+.pw-ftp-t { font-size: 12px; font-weight: 700; fill: var(--mark-cyan); }
+.pw-tz { opacity: 0.9; }
+.pw-tzt { font-size: 18px; font-weight: 600; fill: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .pw-pulse { animation: pw-beat 1s ease-out infinite; }
+  .pw-pulse[data-state="rest"] { animation-duration: 3s; }
+  .pw-marker { transition: transform 0.95s linear; }
+  .pw-ring { transition: stroke-dasharray 0.95s linear; }
+}
+@keyframes pw-beat { from { transform: scale(0.92); opacity: 0.55; } to { transform: scale(1.12); opacity: 0; } }

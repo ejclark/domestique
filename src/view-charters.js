@@ -28,6 +28,16 @@ export const CHARTERS = {
     shows: ['time left with a thin bar', 'a needle on an arc, the target as a cyan stretch', 'what\u2019s next and when'],
     leaves: ['ride totals', 'zone names', 'speed and W/kg'],
   },
+  power: {
+    pill: 'Power',
+    focus: true,
+    pilot: true, // a trial view (Eric, Dec 21): one cluster, power only; lead number, then its detail
+    question: 'How long could I hold this power, and where am I in my zones?',
+    moment: 'mid-ride, glancing, plan or free ride',
+    act: 'pace by how long the power could last',
+    shows: ['how long you could hold this power, in a reserve ring that beats each second', 'the seven power zones as a staircase with your power on it', 'time in each zone so far', 'the FTP the estimate uses'],
+    leaves: ['heart rate and cadence', 'the plan', 'speed'],
+  },
   lap: {
     pill: 'Loop',
     focus: true,

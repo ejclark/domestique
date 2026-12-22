@@ -22,7 +22,7 @@
 
 import { CHARTERS } from './view-charters.js';
 
-export const VIEWS = ['focus', 'dial', 'lap', 'all', 'data', 'lab'];
+export const VIEWS = ['focus', 'dial', 'lap', 'power', 'all', 'data', 'lab'];
 const KEY = 'ride-coach:view';
 const SWIPE_PX = 60;
 
@@ -47,13 +47,13 @@ export function setupViews(storage) {
   const pills = document.querySelectorAll('[data-view-pill]');
   const main = document.querySelector('main.ride');
   /** The view showing now (Data and Track are lenses of a shared layout). */
-  const current = () => ({ data: 'data', lap: 'lap', dial: 'dial' })[body.dataset.lens] ?? body.dataset.view;
+  const current = () => ({ data: 'data', lap: 'lap', dial: 'dial', power: 'power' })[body.dataset.lens] ?? body.dataset.view;
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
     // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; Dial and Loop are
     // the one-screen layout's other glance drawings (glance.css)
-    const layout = view === 'data' ? 'all' : view === 'lap' || view === 'dial' ? 'focus' : view;
-    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : view === 'lap' || view === 'dial' ? view : '';
+    const layout = view === 'data' ? 'all' : view === 'lap' || view === 'dial' || view === 'power' ? 'focus' : view;
+    const lens = view === 'data' ? 'data' : view === 'all' ? 'workout' : view === 'lap' || view === 'dial' || view === 'power' ? view : '';
     if (body.dataset.view === layout && (body.dataset.lens ?? '') === lens) return;
     body.dataset.view = layout;
     body.dataset.lens = lens;
