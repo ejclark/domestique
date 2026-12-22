@@ -764,9 +764,9 @@ const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
- * `url`, or a local server. Devices: devices.mjs ids, "all", or the Pixel 6.
+ * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
-export async function e2e({ url, only, device, chrome = findChrome() } = {}) {
+export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -775,7 +775,7 @@ export async function e2e({ url, only, device, chrome = findChrome() } = {}) {
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
   try {
-    const picked = SCENARIOS.filter((s) => !only || s.name.includes(only));
+    const picked = scenarios.filter((s) => !only || s.name.includes(only));
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));

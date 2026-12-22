@@ -22,6 +22,7 @@ import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
 import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
+import { Checks } from './checks.js';
 import { Hush, TAP_BACK, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { KEPT } from './note-filing.js';
@@ -275,9 +276,24 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   out.addEventListener('click', openAnswers);
   $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
-  const trace = (type, detail) => log.add(type, detail);
+  const checks = new Checks({ storage, trace: (type, detail) => log.add(type, detail) });
+  /** The ride's log calls this on every event, so a slip in it may never reach the ride. */
+  const used = (type, detail) => {
+    try {
+      checks.seen(type, detail, Date.now());
+    } catch (err) {
+      log.add('checks-error', { error: String(err) });
+    }
+  };
+  const trace = (type, detail = {}) => {
+    log.add(type, detail);
+    used(`talk:${type}`, detail);
+  };
+  /** The ride screen showing, by the name its pill goes by (views.js). */
+  const screen = () => document.body.dataset.lens || document.body.dataset.view;
+  globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, outbox, storage, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, storage, checks, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
   director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(facts()?.hot) });
 
@@ -445,7 +461,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     voiceCheck?.draw();
   });
   const about = () => ({ build: version(), openMic: isOpen() });
-  const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage) });
+  const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage), tail: checks.report(log.sessions) });
   const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
@@ -464,6 +480,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** One or two lines on what the ride's questions showed. */
     asked: () => talk.quizSaid(),
     copyReport: () => drawSummary.copy(),
+    /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
+    seen: used,
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
@@ -498,6 +516,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       log.begin(demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo });
+      used('ride-on', {});
       deaf = false;
       practice = demo;
       wanted = isOpen() && !demo;
@@ -514,7 +533,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         if (mic.on) coachTalking();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
         if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
-        if ((n += 1) % 4 === 0) talk.watch();
+        if ((n += 1) % 4 === 0) {
+          talk.watch();
+          checks.on(screen());
+        }
         if (n % 8) return;
         if (hush.on && !facts()?.hot) hush.calm();
         if ((!talk.quiz.open && tellMic()) || !mic.on) return; // a question gets its answer time first; then the mic's trouble is news
