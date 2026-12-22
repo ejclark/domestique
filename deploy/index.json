@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6bf581a",
+    "at": "2026-12-22T06:51:49.403Z",
+    "run": "50994026145",
+    "note": "Bring the watch's rep counts into the gym buddy's workout; Log the lens walks for reps from the watch; Wait for the watch card, not a count of turns, in its page test. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "6badcb0",
     "at": "2026-12-22T06:39:49.092Z",
     "run": "50992200426",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T01:25:33.574Z",
     "run": "50944212273",
     "note": "Add Power, a trial view: how long you could hold this power. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "013b936",
-    "at": "2026-12-22T00:13:21.817Z",
-    "run": "50932671426",
-    "note": "Log round 12: held-out ease 4.9 to 5.3 on the page's own render; Correct round 12 cost timestamps. Nothing to rate: docs/test/tooling only."
   }
 ]
