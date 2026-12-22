@@ -13,6 +13,7 @@ import { ASKS, PLACE } from '../../src/quiz.js';
 import { verdictSaid } from '../../src/quiz-words.js';
 import { reportText } from '../../src/talk-log.js';
 import { speechMs } from '../../src/director.js';
+import { desk } from '../fixtures/desk.mjs';
 import { ride, store, all as effort, MIN } from '../fixtures/quiz-ride.mjs';
 
 const of = (id) => CHECKS.find((e) => e.id === id);
@@ -52,7 +53,7 @@ test('just used, just asked: on the next easy stretch, and never twice', async (
 test('ninety minutes: a handful of features, the effort questions exactly as they were, and nothing in a hard part or a compared rest', async () => {
   const plain = await ride({ ...LONG, reply: all }).go(90);
   // a rider who tries what is offered, and pauses once
-  const uses = { hush: ['hush', { act: 'hushed', by: 'voice' }], views: ['view', {}], laps: ['talk:heard', { act: 'setting', why: 'marked a lap' }], note: ['talk:feedback', {}], ask: ['talk-asked', { intent: 'power' }] };
+  const uses = { over: ['talk:heard', { act: 'answer', cutIn: true }], hush: ['hush', { act: 'hushed', by: 'voice' }], views: ['view', {}], laps: ['talk:heard', { act: 'setting', why: 'marked a lap' }], note: ['talk:feedback', {}], ask: ['talk-asked', { intent: 'power' }] };
   let todo = []; let read = 0;
   const cue = (x) => {
     for (; read < x.spoken.length; read++) { const e = CHECKS.find((k) => k.try?.say === x.spoken[read].text); if (e) todo.push([x.now() + 20000, uses[e.id]]); }
@@ -163,11 +164,12 @@ test('"how did it go" is read as it is said; trouble wins over a polite start, a
 });
 
 test('one feature a quarter of an hour, saved up but never two in a row; what he did himself comes before an offer, and an offer before what happens anyway', () => {
-  const c = new Checks({ storage: store() }); c.start(0); c.seen('view', {}, 0);
+  const list = ['steps', 'hush', 'start', 'views', 'laps', 'pause', 'cues'].map(of); // the rule, whatever is newest today
+  const c = new Checks({ storage: store(), list }); c.start(0); c.seen('view', {}, 0);
   assert.equal(c.next(10000, { quietMs: 0 }), null, 'not before it has had time to work'); assert.equal(c.next(20000).check, 'views');
   assert.equal(c.next(5000, { quietMs: 44000 }), null); assert.equal(c.next(5000, { quietMs: 45000 }).kind, 'try');
   c.offered('hush', 0); assert.equal(c.next(GAP_MS), null, 'past the gap, but its turn is not up');
-  const d = new Checks({ storage: store() }); d.start(0); d.offered('hush', 0);
+  const d = new Checks({ storage: store(), list }); d.start(0); d.offered('hush', 0);
   assert.equal(d.next(GAP_MS - 1, { elapsedMs: EVERY_MS }), null); assert.equal(d.next(GAP_MS, { elapsedMs: 1 }).check, 'views', 'the first turn is there from the start');
   d.offered('views', GAP_MS); assert.equal(d.next(3 * GAP_MS, { elapsedMs: EVERY_MS }), null); assert.equal(d.next(3 * GAP_MS, { elapsedMs: EVERY_MS + 1 }).check, 'laps');
   for (let i = 0; i < 3; i++) d.seen('coach-cue', {}, 0);
@@ -215,4 +217,18 @@ test('"skip" holds through Stop and Resume, an answer that never comes is let go
   for (const [n, left] of [[1, 'pause'], [2, undefined]]) { const c = new Checks({ storage: s, list: [of('pause')] }); c.start(0); c.seen('resume', {}, 0); c.closed(q, 'missed', {}, 30000, {}); const d = new Checks({ storage: s, list: [of('pause')] }); d.start(0); d.seen('resume', {}, 0); assert.equal(d.next(30000)?.check, left, `after ${n}`); }
   const c = new Checks({ storage: store(), list: [of('pause')] }); c.start(0); c.seen('resume', {}, 0);
   for (const still of ['pause', 'pause', undefined]) { c.closed(q, 'cut', {}, 30000, {}); assert.equal(c.next(31000)?.check, still); }
+});
+
+test('talking over the coach counts when it stopped for a line meant for it, not for a line said after it, and not for a class', async () => {
+  const COACH = 'That is a lovely start, so ease into the warm-up and let your heart rate come to you slowly over the next few minutes.';
+  const uses = (r) => r.lines('heard').filter((d) => of('over').used('talk:heard', d)).length;
+  const say = async (text, at, o) => { const r = desk({ reply: () => 'SKIP', ...o }); await r.wait(20000); r.director.answer(COACH); await r.wait(at); await r.talks(text); await r.wait(9000); return r; };
+  for (const hears of ['near', 'even', 'headset']) {
+    assert.equal(uses(await say('feedback the numbers on this screen are too small to read', 1500, { hears })), 1, hears);
+    assert.equal(uses(await say('how is my power', 9000, { hears })), 0, `${hears}: the coach had finished`);
+    assert.equal(uses(await say('come on team we are almost at the top of this climb now', 1500, { hears })), 0, `${hears}: a class`);
+    const r = desk({ hears }); await r.wait(20000); r.director.answer(of('over').try.say); await r.wait(2500); await r.talks("how's my power"); await r.wait(9000);
+    assert.equal(uses(r), 1, `${hears}: tried at once, over the offer itself`);
+  }
+  const alone = desk(); await alone.wait(20000); alone.director.answer(of('over').try.say); await alone.wait(9000); assert.equal(uses(alone), 0, 'its own offer');
 });

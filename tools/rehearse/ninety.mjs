@@ -13,7 +13,7 @@ import { rider } from './rider.js';
 const swipe = `document.querySelector('[data-view-step="1"]').click()`;
 const answers = [
   ['on the trainer, or', 'on the trainer'], ['How long have you been', 'about two minutes'], ['How hard is this', { tap: 2 }], ['feel most', 'my legs mostly'],
-  ['getting set up', 'good'], ['Say stop talking', 'stop talking'], ['hushing me', 'worked great'],
+  ['getting set up', 'good'], ['Ask for a number', "how's my power"], ['talking over me', 'good'], ['Say stop talking', 'stop talking'], ['hushing me', 'worked great'],
   ['Swipe the screen', { run: swipe }], ['changing screens', { tap: 1 }], ['got in the way', 'the numbers moved around on me'],
   ['Say lap', 'lap'], ['the lap by voice', 'easy'], ['Say feedback', 'feedback the clock could be bigger'], ['leaving that feedback', { tap: 0 }],
   ['push and ease calls', { tap: 1 }], ['pausing', 'no trouble at all'], ['tapping your answers', 'fine'], ['Ask me how', "how's my power"],
