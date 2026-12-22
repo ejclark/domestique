@@ -196,9 +196,9 @@ test('numbers read off the bike get through; an instructor calling a range does 
 
 test('a rider who pauses mid-thought gets one answer to the whole of it, not half', async () => {
   const land = []; const r = rig({ reply: () => new Promise((x) => land.push(x)) });
-  const first = r.talk.heard('my legs feel heavy', 0.9); r.talk.heard('and I slept badly so should I ease off', 0.9);
+  const first = r.talk.heard('my legs feel heavy', 0.9); const rest = r.talk.heard('and I slept badly so should I ease off', 0.9);
   land[0]({ text: 'Half.', usage: {} }); await new Promise((x) => setImmediate(x));
-  land[1]({ text: 'Whole.', usage: {} }); await first;
+  land[1]({ text: 'Whole.', usage: {} }); await first; await rest;
   assert.deepEqual(r.spoken, ['Whole.']); assert.match(r.calls[1].messages.at(-1).content, /legs feel heavy and I slept badly/);
 });
 

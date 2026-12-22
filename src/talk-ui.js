@@ -265,9 +265,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       }
       talk.words(text, over);
     },
-    onHeard: async (text, confidence, over) => {
+    onSame: () => talk.same(),
+    onHeard: async (text, confidence, over, when) => {
       const q = asking;
-      const r = await talk.heard(text, confidence, over);
+      const r = await talk.heard(text, confidence, over, when);
       if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
       if (r?.act === 'ignore' && NAMED.test(text) && !talk.echo.isOwn(text)) sign('missed');
       if (r?.intent !== 'deaf') return;
@@ -443,6 +444,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     voice(type, e) {
       if (type === 'speech-start') {
         if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
+        if (e?.text) talk.started(e.text);
         if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
         voiceCheck.voice('start');
@@ -504,12 +506,13 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       director.held = null;
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);
-      const { starts } = mic;
+      const { starts, gaps } = mic;
       mic.stop();
       mic.starts = 0;
+      mic.gaps = { n: 0, ms: 0 };
       talk.stop();
       talked = Boolean(log.open);
-      log.end({ micStarts: starts, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
+      log.end({ micStarts: starts, micGaps: gaps.n, micGapMs: gaps.ms, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
       redraw();
       show('', 'answer');
       if (talk.spend.calls) render(`Last ride: ${talk.spend.calls} question${talk.spend.calls === 1 ? '' : 's'} to Claude, ${costSaid(talk.spend.usd)}.`);

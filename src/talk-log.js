@@ -134,6 +134,18 @@ export function tally(s) {
 }
 
 /**
+ * How long the answers took, from the rider's last word to the coach's first: the middle one, and the middle of each part
+ * (`lag` lines, talk-session.js). '' when nothing was answered. @param {{lines: any[]}} s @returns {string}
+ */
+export function waits(s) {
+  const all = s.lines.filter(([, type]) => type === 'lag').map(([, , d]) => d);
+  if (!all.length) return '';
+  const mid = (key) => (all.map((d) => d[key] ?? 0).sort((a, b) => a - b)[Math.floor(all.length / 2)] / 1000).toFixed(1);
+  const parts = [['phoneMs', 'the phone finishing the line'], ['settleMs', 'making sure of it'], ['thinkMs', 'Claude'], ['turnMs', 'waiting for quiet'], ['voiceMs', 'the voice starting']];
+  return `answers: ${all.length}, half within ${mid('ms')} s of the last word (${parts.map(([k, name]) => `${name} ${mid(k)}`).join(', ')}), slowest ${(Math.max(...all.map((d) => d.ms)) / 1000).toFixed(1)} s`;
+}
+
+/**
  * The report as text. Pure.
  * @param {object[]} sessions @param {{build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null}} env
  *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.js report)
@@ -156,6 +168,7 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
     return [
       '',
       `## ${i + 1} ${s.kind} at ${new Date(s.at).toISOString()} build ${s.build} open-mic ${s.openMic ? 'on' : 'off'}: heard ${n.heard}, ignored ${n.ignored}, asked Claude ${n.asked}, spoke ${n.spoken}, ${n.questions ? `questions ${n.questions}, ` : ''}errors ${n.errors}${s.dropped ? `, first ${s.dropped} lines dropped` : ''}`,
+      ...(waits(s) ? [waits(s)] : []),
       ...s.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
     ];
   });

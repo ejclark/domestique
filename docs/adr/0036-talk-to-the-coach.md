@@ -81,6 +81,18 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
+- **An answer comes as soon as it can** (Eric's ask, Dec 22). A real reply takes about a second; the rest of the wait was ours. Cues still wait 1.5 s of quiet, but an answer was asked for, so it
+  waits 0.6 s (1.5 when the line stops short: "and", "because"). A line the phone is sure of settles in 0.2 s, not 0.6. A line sent twice
+  is no new words. Going on while Claude thinks asks again at once with all of it. Answering sooner may cost two calls more in one stretch of
+  talk, and no more (Eric's yes, Dec 22): after the third call it waits for 1.5 s of quiet and asks once. An answer that starts in a pause for
+  thought stops at the rider's first word, not the third. Other people talking hold an answer 2 s, not 20, and one cut for nothing is then said to its
+  end unless the rider says stop. "Should I…" skips the gap after a class line; it used to be dropped and answered with a later question.
+- **Replies are not streamed.** In real reports a longer reply takes hardly longer, so speaking the first sentence early would save
+  a fifth of a second at best, for a reply that could no longer be checked whole (SKIP, NOTED, FEEDBACK, near max heart rate). Look again if replies grow.
+- **The wait is measured on every ride**: `lag` lines and one `answers:` line in the report hold its parts, never the words.
+  `tools/rehearse/lag.mjs` sweeps pretend delays for a before and after. The phone's own delay before it finishes a line is the largest
+  unknown; if real rides show it is long, start thinking on words that have stopped growing. `micGapMs` is what Chrome takes to open again.
+
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome
   never dropped out, but 5 of 7 lines would have gone to Claude and he expected to hear a reply. So remarks that aren't about

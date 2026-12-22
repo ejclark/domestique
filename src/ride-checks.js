@@ -24,6 +24,11 @@ const FOR_COACH = new Set(['answer', 'setting', 'note', 'hush', 'update']);
 
 export const CHECKS = [
   {
+    id: 'quick', v: 1, name: 'How soon the coach answers', ask: 'How is the wait for my answers today?', least: 3,
+    answers: [['Fine', 'worked'], ['A bit long', 'friction'], ['Too long', 'friction']],
+    used: (type, d) => type === 'talk:lag' && (d.by === 'claude' || d.by === 'phone') && 'voice',
+  },
+  {
     id: 'over', v: 1, name: 'Talking over the coach', it: 'talking over me',
     used: (type, d) => type === 'talk:heard' && Boolean(d.cutIn) && FOR_COACH.has(d.act) && 'voice',
     try: { say: "One to try when you like. Ask for a number while I'm still talking. No need to wait.", show: 'To try: “how’s my power” while I talk' },

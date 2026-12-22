@@ -16,7 +16,7 @@ const answers = [
   ['getting set up', 'good'], ['Ask for a number', "how's my power"], ['talking over me', 'good'], ['Say stop talking', 'stop talking'], ['hushing me', 'worked great'],
   ['Swipe the screen', { run: swipe }], ['changing screens', { tap: 1 }], ['got in the way', 'the numbers moved around on me'],
   ['Say lap', 'lap'], ['the lap by voice', 'easy'], ['Say feedback', 'feedback the clock could be bigger'], ['leaving that feedback', { tap: 0 }],
-  ['push and ease calls', { tap: 1 }], ['pausing', 'no trouble at all'], ['tapping your answers', 'fine'], ['Ask me how', "how's my power"],
+  ['push and ease calls', { tap: 1 }], ['pausing', 'no trouble at all'], ['tapping your answers', 'fine'], ['Ask me how', "how's my power"], ['wait for my answers', 'fine'],
 ];
 const min = 60;
 const script = [30, 45, 60, 75].flatMap((m) => [{ at: m * min, aim: 205 }, { at: (m + 5) * min, aim: 130 }]).concat([{ at: 21 * min, say: 'talk to me' }, { at: 23 * min, say: 'talk to me' }, { at: 52 * min, tap: '#pause' }, { at: 53 * min, tap: '#pause' }]);

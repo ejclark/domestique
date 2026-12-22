@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank each change with before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
+- Bank changes with before/after numbers; say what roles load in one place (context.mjs) [83, 84, 137]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -539,3 +539,9 @@ Rule: a save is done when it reads back; drop the old copy only then; and change
 ## 136. The tests were green with a ride page that couldn't start (Dec 22, one way to save)
 A merge left a name declared twice in app.js. No test loads that file, so 2,471 passed; only the browser run would have seen it.
 Rule: after a merge or a scripted edit, `node --check` every changed file, and wait for the browser run before calling it green.
+
+## 137. The wait for an answer was mostly ours, and the first guess blamed Claude (Dec 22, faster answers)
+Replies took about a second and came whole; the coach then sat out timers meant for cues nobody asked for, and beside a class it waited many
+seconds. Streaming, the first idea, would have saved a fifth of a second. The first sweep tried two pauses and said "no more
+talking over"; every pause from 0.4 to 2.4 s said three times more, and up to four extra calls. Rule: split a wait into its parts, from a real report, before
+cutting any, and sweep the whole range of what the cut could cost before saying it costs nothing.

@@ -80,7 +80,7 @@ export const rideScenario = {
     // the ride's few questions (ADR 0054): the first by voice, the hard one by tap, and what is on the strip is big enough
     // and those about new features (ADR 0058), on what is left of the easy stretches
     const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
-    const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }], answers });
+    const one = await ride({ min: 26, script: [{ at: 690, say: 'lap' }, { at: 1000, say: "how's my power" }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
     check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
     check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
@@ -147,6 +147,7 @@ export const rideScenario = {
     await p.evaluate(`document.querySelector('#sum-talk .talk-copy').click()`);
     await run(500);
     const its = await p.evaluate(`({ shown: !document.getElementById('sum-talk').hidden, says: document.getElementById('sum-talk').innerText, copied: rehearsal.copied })`);
+    check(/^answers: \d+, half within \d+\.\d s of the last word/m.test(its.copied), 'the report does not say how long the answers took');
     check(its.shown && /heard on this ride/.test(its.says) && its.copied.match(/^## \d+ ride /gm)?.length === had && /"the text was too small"/.test(its.copied), `the saved ride's own report: ${its.says.slice(0, 200)}`);
     await clean(p);
     return { minutes, said: back.said, asked: lines };

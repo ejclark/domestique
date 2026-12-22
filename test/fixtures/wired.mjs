@@ -29,7 +29,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) 
   const speaking = () => Boolean(line) && t < line.to;
   const director = new Director({
     now, chime: (k) => tones.push(k), hush: () => { if (speaking()) { line.to = t; spoken.at(-1).to = t; spoken.at(-1).cut = true; } },
-    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); },
+    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); setTimer(() => talk.started(text), 100); },
   });
   const log = new TalkLog({ storage: store(), now });
   const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
@@ -38,11 +38,11 @@ export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) 
   const box = outbox?.({ now, storage: store() }) ?? null;
   const talk = new Talk({
     onHush: (on) => setHush(on), show: (x) => { if (x) shown.push(x); }, outbox: box, director, facts: () => facts(s.hot), getKey: () => 'k', now, setTimer, clearTimer, busy: speaking, playing: speaking, trace: (type, d) => log.add(type, d),
-    ask: (k, r) => new Promise((done) => { asked.push(r); const text = s.reply(r); setTimer(() => done({ text, usage: {} }), ms); }),
+    ask: (k, r) => new Promise((done) => { asked.push(r); const text = s.reply(r); setTimer(() => done({ text, usage: s.usage ?? {} }), ms); }),
   });
   director.yielding = () => talk.riderTalking();
   class R { constructor() { rec = this; } start() { this.onstart?.(); } abort() { this.onend?.(); } }
-  const mic = new Listener({ Recognition: R, now, setTimer, clearTimer, coachTalking: coachVoice({ director, speaking, now }), onWords: (w) => talk.words(w), onHeard: (...a) => talk.heard(...a), onState: () => {} });
+  const mic = new Listener({ Recognition: R, now, setTimer, clearTimer, coachTalking: coachVoice({ director, speaking, now }), onWords: (w) => talk.words(w), onSame: () => talk.same(), onHeard: (...a) => talk.heard(...a), onState: () => {} });
   const flush = () => new Promise((r) => setImmediate(r));
   const step = async () => {
     t += 100;
