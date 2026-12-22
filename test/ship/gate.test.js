@@ -19,7 +19,10 @@ test('its one job is called gate, always runs, and no step may fail quietly', ()
   assert.deepEqual(jobs, ['gate'], 'the rule on main names this job');
   assert.doesNotMatch(gate, /^ {4}(name|if):/m, 'a skipped job counts as passed');
   assert.doesNotMatch(gate, /continue-on-error|\|\| true/);
-  assert.match(gate, /bash -eo pipefail/, 'a red npm test stops the step though its output is piped');
+  assert.match(gate, /bash -eo pipefail/, 'a red npm test is seen though its output is piped');
+  assert.match(gate, /\[ "\$t" = 0 \]/, 'the tests decide');
+  assert.match(gate, /npm run -s e2e -- --require/, 'and so does the end-to-end check (ADR 0049)');
+  assert.match(gate, /cut -c1-400 "\$RUNNER_TEMP\/e2e\.log"; \[ "\$e" = 0 \]; fi/);
 });
 
 test('the gate can only read, and nothing in it merges, approves or publishes', () => {
@@ -28,6 +31,5 @@ test('the gate can only read, and nothing in it merges, approves or publishes', 
 });
 
 test('shipping starts from main only, never from a pull request', () => {
-  assert.doesNotMatch(on(yml('deploy')), /pull_request/);
-  assert.match(yml('deploy'), /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(yml('deploy'), /\n  ship:\n    if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'\n/);
 });

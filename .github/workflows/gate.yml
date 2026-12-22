@@ -22,15 +22,24 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4 # the change on top of main as it is now
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tests, and no fewer than the floor
+      # The end-to-end check runs beside the tests, as in the ship job (ADR 0049).
+      # It is dependable from the change that taught it --require; before that,
+      # one of its checks went red now and then, so this waits for that change.
+      - name: Tests, no fewer than the floor, and end to end on the owner's phone size
         run: |
-          timeout 300 npm test | tee "$RUNNER_TEMP/test.log"
+          e2e=
+          if grep -q -e '--require' tools/e2e/run.mjs; then
+            (timeout 240 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1) & e2e=$!
+          else echo "End to end not run: tools/e2e/run.mjs has no --require yet (ADR 0049)"; fi
+          t=0; timeout 300 npm test | tee "$RUNNER_TEMP/test.log" || t=$?
+          if [ -n "$e2e" ]; then e=0; wait "$e2e" || e=$?; cut -c1-400 "$RUNNER_TEMP/e2e.log"; [ "$e" = 0 ]; fi
+          [ "$t" = 0 ]
           ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
           floor=$(node -p "require('./test/floor.json').tests")
           [ "${ran:-0}" -ge "$floor" ] || { echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json)."; exit 1; }

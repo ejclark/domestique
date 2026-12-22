@@ -78,5 +78,5 @@ What gets easier, what gets harder, what to watch.
 | [0044](0044-picture-rounds.md) | Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts | accepted |
 | [0045](0045-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | accepted |
 | [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing | accepted |
-| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own unlinked page until the owner has used it | accepted |
 | [0048](0048-pull-requests-merge-on-the-gate.md) | A ready pull request merges itself once the gate is green | proposed |
+| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own unlinked page until the owner has used it | accepted |

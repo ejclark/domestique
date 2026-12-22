@@ -1,8 +1,7 @@
 # Test and ship (docs/ship-safety.md). On a push to main: test and build at
 # once, publish to GitHub Pages, smoke-check the live site
 # (tools/smoke/check.mjs rides the demo in headless Chrome), and if the smoke
-# fails put the last green build back live in the same job. Pull requests are
-# tested by gate.yml; merging one is the push that starts this (ADR 0048).
+# fails put the last green build back live in the same job. PRs only test.
 # A manual run with a sha puts that commit live (one-step rollback,
 # tools/rollback.sh); drill=true fails the smoke on purpose to prove the
 # auto-revert. A push that changes only docs/, metrics/, .claude/ or *.md
@@ -14,6 +13,7 @@ run-name: ${{ inputs.sha && format('rollback to {0}', inputs.sha) || (inputs.dri
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
     inputs:
       sha:
@@ -31,8 +31,18 @@ env:
   SITE_URL: https://ejclark.github.io/domestique/
 
 jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
   ship:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

@@ -38,4 +38,5 @@ main it has nothing to wait for.
 - Each change is tested twice, on the pull request and on main: about 1.5 minutes more before it is live.
 - GitHub ignores `merge=union` (ADR 0024), so two open changes that both add a log row can show as conflicted: run `push.mjs` again.
 - Two clashing changes can turn main red; the live site stays on the last good build and the next change must fix it.
-- A check outside `gate` (thumb-press, nightly e2e) doesn't hold a merge. Add it to `gate` once it is steady.
+- The end-to-end check joins `gate` with 0049, which makes it dependable. A check outside `gate` (thumb-press) doesn't hold a merge.
+- Until 0048 and 0049 are both on main, `deploy.yml` keeps its own pull request job, so tests run twice there; then drop that job.
