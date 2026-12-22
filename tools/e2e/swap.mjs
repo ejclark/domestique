@@ -12,10 +12,10 @@ import { worldSource } from '../rehearse/world.js';
 import { rider } from '../rehearse/rider.js';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
-const check = (ok, why) => {
+export const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
-const note = `document.getElementById('update-note')`;
+export const note = `document.getElementById('update-note')`;
 /** The ride as the rider sees it: what has to be the same on both sides. */
 const RIDE = `(() => {
   const t = (id) => document.getElementById(id)?.textContent.trim() ?? '';
@@ -66,21 +66,21 @@ const clockRan = (a, b, what) => {
   const [gone, passed] = [b.sec - a.sec, b.now - a.now];
   check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
 };
-const same = (a, b, what) => {
-  for (const k of ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
+export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) => {
+  for (const k of keys) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
   check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
   clockRan(a, b, what);
 };
 
-/** A site that can be released again in place, and the page driven on it. @param {Function} serve */
-async function stage(p, serve) {
+/** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
+export async function stage(p, serve, first = repo) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
   /** break: { file: contents }, null to leave the file out */
-  const release = (sha, broken = {}) => {
-    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, sha], { stdio: 'pipe' });
+  const release = (sha, broken = {}, from = repo) => {
+    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), from, out, sha], { stdio: 'pipe' });
     for (const [file, text] of Object.entries(broken)) text === null ? rmSync(join(out, file)) : writeFileSync(join(out, file), text);
   };
-  release('aaaaaaa');
+  release('aaaaaaa', {}, first);
   const site = await serve(out);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource() });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
@@ -132,13 +132,13 @@ async function stage(p, serve) {
   };
   return s;
 }
-const clean = async (p) => {
+export const clean = async (p) => {
   const errors = await p.evaluate('rehearsal.errors');
   check(!errors.length, `page error: ${errors[0]}`);
 };
 
 /** A real ride under way: sensors on, a key, the microphone open, three intervals planned. */
-async function realRide(p, s) {
+export async function realRide(p, s) {
   await p.go(`${s.url}ride.html`);
   await p.waitFor('window.started', 'the page');
   await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'threshold'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } })); window.started = false`);
@@ -153,14 +153,14 @@ async function realRide(p, s) {
   }
   await p.tap('#start');
 }
-const ride = (p, o) => p.evaluate(`(${rider})(${JSON.stringify(o)})`);
-const connect = async (p, s) => {
+export const ride = (p, o) => p.evaluate(`(${rider})(${JSON.stringify(o)})`);
+export const connect = async (p, s) => {
   for (const kind of ['power', 'hr']) {
     await p.tap(`#platform-note [data-note="${kind}"]`);
     await s.run(2500);
   }
 };
-const ANSWERS = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs'], ['How did the update', { tap: 0 }], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }]];
+export const ANSWERS = [['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs'], ['How did the update', { tap: 0 }], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }]];
 
 export const swapScenario = (serve) => ({
   name: 'a new version mid-ride, by voice',

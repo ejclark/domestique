@@ -11,6 +11,8 @@
  * a look that failed (a phone waking has no signal for a second) waited three minutes for the next; and the version
  * said to be running was read from the site, not from the page, so an old page could take itself for the new one.
  */
+import { K, tab } from './saved.js';
+
 export const LOOK_MS = 180000;
 /** A look that failed is tried again this soon. */
 export const RETRY_MS = [3000, 12000, 30000];
@@ -20,7 +22,7 @@ export const BACK_MS = 5000;
 export const PAUSED_LOOK_MS = 10000;
 /** News in the button's place stands this long before a newer version may take it. */
 export const NEWS_MS = 8000;
-const TRIED = 'domestique:updated-to';
+const TRIED = K.updatedTo;
 
 /** The commit this very page was built from: the build stamps it on its style sheets (build-site.sh); 'dev' from source. @param {Document} doc */
 export function pageBuild(doc) {
@@ -55,15 +57,15 @@ export function buildLine(running, version, { locale, timeZone } = {}) {
 const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement?.tagName ?? '');
 
 /**
- * @typedef {{isPaused: () => boolean, whole: (sha: string) => Promise<boolean>, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
- *   for a ride that can be left and come back to (swap.js). whole: is every file of this version there; words: for the button;
+ * @typedef {{isPaused: () => boolean, whole: (sha: string) => Promise<boolean>, goesOn?: (told: object) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
+ *   for a ride that can be left and come back to (swap.js). whole: is every file of this version there; goesOn: can it carry this ride (form.js), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
  * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
  * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = globalThis.sessionStorage, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
@@ -109,11 +111,12 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     try {
       const res = await fetchImpl('version.json', { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
-      version = (await res.json()).version ?? null;
+      const told = await res.json();
+      version = told.version ?? null;
       tries = 0;
       show();
       const live = commitOf(version);
-      if (paused() && live && live !== running && whole !== live) {
+      if (paused() && live && live !== running && whole !== live && (pause.goesOn?.(told) ?? true)) {
         if (walk?.live !== live) walk = { live, done: pause.whole(live) };
         const mine = walk;
         const all = await mine.done;

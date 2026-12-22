@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); fail fast; walk all views [60, 76, 82, 134]
+- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
 - Flaky = a bug: set up its case [111, 123]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
@@ -51,14 +51,14 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132]
-- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130]
+- Trace a new state or ledger shape through its readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
-- Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
+- Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
-- Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
 - Judge a drawn view by its picture, keyed blind on facts; a text prompt draws what the page does [88, 107]
@@ -530,3 +530,12 @@ The coach's strip check stepped through the views a fixed number of times. New v
 it had never been in it: with no plan its page is short, Pause stood under the last line, and the strip pushed it down 72 px. The new
 check then hung the gate for 240 s with no word: once touched, the page asks before leaving a ride, and that question holds the whole browser. Rule: a check over "every view" walks until the
 line ends, and one that leaves a ride answers the page's question first.
+
+## 135. A finished lift could vanish on a full phone (Dec 22, one way to save)
+The page wrote the finished lift, swallowed the "no room" error, and then dropped the lift under way, its only other copy. Two open pages wrote
+over each other the same way: each wrote back all it had read when it opened. A fresh reviewer of the decision found both, before any code.
+Rule: a save is done when it reads back; drop the old copy only then; and change what the store holds now, not what the page remembers.
+
+## 136. The tests were green with a ride page that couldn't start (Dec 22, one way to save)
+A merge left a name declared twice in app.js. No test loads that file, so 2,471 passed; only the browser run would have seen it.
+Rule: after a merge or a scripted edit, `node --check` every changed file, and wait for the browser run before calling it green.

@@ -24,9 +24,11 @@
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *   a whole lift, a whole ride   start to saved, by voice, the page closed midway (pilot.mjs, "The pilot rehearsal" in docs/e2e.md)
+ *   what the phone already holds   a ride and lifts from the version before, opened by this one, and on a full phone (saved.mjs)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
+ *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
@@ -42,11 +44,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
+import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
+import { fromLiveScenario } from './from-live.mjs';
 import { labScenario } from './lab.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
@@ -875,10 +879,10 @@ export const SCENARIOS = [
       await p.go(ridePage(base));
       await p.waitFor(`window.indexedDB && ${text('history-empty')}`, 'the page');
       await p.evaluate(`(async () => {
-        const [{ rideFromLog }, { History, idbBackend }] = [await import('./src/ride-keep.js'), await import('./src/history.js')];
+        const [{ rideFromLog }, { History }, { records }] = [await import('./src/ride-keep.js'), await import('./src/history.js'), await import('./src/saved.js')];
         const ride = (days, sec, watts) => { const at = Date.now() - days * 86400000; return rideFromLog({ startedAt: new Date(at).toISOString(), events: [], samples: Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr: 140, rpm: 85, mph: 18 })) }, { ftp: 200, maxHr: 190 }); };
         const said = (r, text) => ({ ...r, extra: { ...r.extra, talk: [{ kind: 'ride', at: r.startedAt, build: 'x', openMic: true, dropped: 0, lines: [[1000, 'heard', { text }]] }] } });
-        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) { const r = ride(...o); await new History(idbBackend()).save(o[0] === 3 ? said(r, 'lap please') : r); }
+        for (const o of [[1, 900, 210], [2, 62, 320], [3, 1200, 200]]) { const r = ride(...o); await new History(records('ride')).save(o[0] === 3 ? said(r, 'lap please') : r); }
         return true; })()`);
       await p.evaluate(`localStorage.setItem('domestique:bests', '{"60":320}'); localStorage.setItem('ride-coach:device:hr', 'none')`);
       await p.go(`${base}ride.html?again#past`);
@@ -917,6 +921,7 @@ export const SCENARIOS = [
       return { best: await best() };
     },
   },
+  savedScenario,
   todayScenario,
   appsScenario,
   dinnerScenario,
@@ -928,6 +933,7 @@ export const SCENARIOS = [
   swapFailsScenario(serve),
   swapBareScenario(serve),
   swapDemoScenario(serve),
+  fromLiveScenario(serve),
 ];
 
 /**
