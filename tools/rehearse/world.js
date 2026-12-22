@@ -70,6 +70,8 @@ export function world(opts = {}) {
     if (turning || window.rehearsal.held) return;
     const upTo = t + 20;
     while (step(upTo));
+    // the time a ride spent waiting here counts after the page loads again; a page that never started counts for nothing, near enough as the ride does
+    if (document.body?.dataset.riding === 'true') sessionStorage.setItem('rehearsal:clock', String(t));
     paint();
   }, 20);
 

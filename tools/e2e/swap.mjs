@@ -60,6 +60,8 @@ async function stage(p, serve) {
       await p.tap('#pause');
     },
     see: () => p.evaluate(RIDE),
+    /** Until the microphone is between no two sessions: it closes after 8 quiet seconds, and is open again half a second later. */
+    listening: () => p.evaluate(`(async () => { for (let i = 0; i < 100 && !rehearsal.ear.open; i++) await rehearsal.run(50); return rehearsal.ear.open; })()`).then((on) => check(on, 'the microphone did not open again')),
     offered: () => p.evaluate(`${note}.checkVisibility() && ${note}.textContent`),
     says: () => p.evaluate(`rehearsal.says.map((x) => x.text)`),
     /** Turned by hand, a few seconds at a time, because the files are fetched in real time. */
@@ -125,6 +127,7 @@ export const swapScenario = (serve) => ({
       check((await s.says()).some((x) => /^A newer version is ready/.test(x)), 'the coach did not say so');
       const was = await s.see();
       check(was.lap === 'Mark lap 2' && was.mic === 'on', `before: ${JSON.stringify(was)}`);
+      await s.listening(); // a word said while Chrome starts listening again is lost, and he would say it twice
       await p.evaluate(`window.old = true; rehearsal.ear.say('update'); rehearsal.run(3000)`).catch(() => {}); // the page goes while it runs
       await s.back('bbbbbbb');
       check((await p.evaluate('location.pathname')) === '/ride.html', 'the ride did not come back on its own page');

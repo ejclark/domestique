@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111, 123]
-- A new check proves it fails; edge fixtures hold only the edge; press phone bugs by phone, edges too; clip checks count scrollers; wake watchers by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126]
+- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
 - Teardown waits; fails no pass [35]
@@ -502,3 +502,8 @@ the page loaded found it at once. Rule: to test that something survives, compare
 ## 128. The mic "cut off" on a computer while every listening test passed (Dec 22, mic cut-off)
 The test microphone heard only the rider, as a headset does. Beside speakers the coach and the rider come back as one line; it was judged whole,
 as the coach's echo, so the coach talked on and the words were lost. Rule: a stand-in for a device must carry what the room adds (desk.mjs), and "still" in a report means the tests can't see it.
+
+## 129. A check passed four times and stopped the deploy the fifth (Dec 22, mic cut-off)
+The update rehearsal said "update" whenever the page was ready, and now and then that fell in the half second between two microphone sessions, where
+words are lost. Forcing that moment failed it every time, on the old code too, so the change under test was innocent. Rule: for a check that fails
+only sometimes, find the moment it depends on, force it on the old code, and wait for that moment in the check; never just run it again.
