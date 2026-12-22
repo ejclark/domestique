@@ -52,7 +52,7 @@ export const CHARTERS = {
     question: 'What are my four numbers, and am I in the zone I should be?',
     moment: 'mid-ride, glancing, plan or free ride',
     act: 'check all four at once, then chase the cyan zone',
-    shows: ['time left in the step and what comes next', 'power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the watts or beats asked for under a cyan tab', 'the act in words: push, ease or on target, and by how much'],
+    shows: ['time left in the step, big, and on a card what comes next, how long and at what target (on a short screen both sit in one small row)', 'power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the watts or beats asked for under a cyan tab', 'the act in words: push, ease or on target, and by how much'],
     leaves: ['time in zones', 'best efforts', 'the plan beyond the next step'],
   },
   pwr: {
