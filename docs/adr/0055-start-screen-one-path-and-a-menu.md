@@ -1,6 +1,6 @@
 # 0055 The start screen is one path; everything else is a page behind a menu
 
-- Status: proposed
+- Status: accepted (Eric, Dec 22: "everything that's good to ship at your discretion")
 - Date: 2026-12-22
 - Supersedes: 0026; amends 0012 (its first question stands)
 
