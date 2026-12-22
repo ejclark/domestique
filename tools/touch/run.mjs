@@ -98,7 +98,7 @@ async function runCase(cdp, url, c, map, out) {
   await waitFor(cdp, `document.body.dataset.riding === 'true'`, 'the demo ride');
   await sleep(2500);
   if (c.paused) { await evaluate(cdp, `document.getElementById('pause').click()`); await sleep(500); }
-  const box = await evaluate(cdp, `(() => { const r = document.getElementById('${c.button}').getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+  const box = await evaluate(cdp, `(() => { const r = document.getElementById('${c.button}')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
   if (!box) return { ...c, pass: false, why: 'the button is not on the screen', events: [] };
   await evaluate(cdp, WATCH);
   const before = await evaluate(cdp, `document.getElementById('pause').getAttribute('aria-pressed')`);
