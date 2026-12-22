@@ -8,8 +8,8 @@
   <meta name="description" content="A voice ride coach for your phone: power and heart rate zones at a glance, spoken cues, and an honest after-ride story.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Domestique">
-  <meta property="og:title" content="Domestique: rides beside you, speaks when it counts">
-  <meta property="og:description" content="A voice ride coach for your phone: power and heart rate zones at a glance, spoken cues, and an honest after-ride story.">
+  <meta property="og:title" content="Domestique: pick an app, or see them work together">
+  <meta property="og:description" content="It started with a bike coach that talks to you while you ride. Try it in 2 minutes, no bike needed.">
   <meta property="og:url" content="https://ejclark.github.io/domestique/">
   <meta property="og:image" content="https://ejclark.github.io/domestique/icons/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="gear.css">
   <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -86,10 +87,12 @@
   <script type="module" src="src/mock.js"></script><!-- ?mock=icu only: intervals.icu from test fixtures -->
   <script type="module" src="src/diag.js"></script><!-- before app.js: notes intervals.icu calls for Copy diagnostics -->
   <script type="module" src="src/theme.js"></script>
+  <script type="module" src="src/apps/door.js"></script><!-- a first visit to the bare address opens the front door, apps.html; before app.js, so nothing else shows first -->
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/start-pages.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/show.js"></script>
+  <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
   <script type="module" src="src/feedback.js"></script>
   <script type="module" src="src/lab-boot.js"></script>
   <script type="module" src="src/smoke.js"></script><!-- ?smoke=1 only: the post-deploy demo ride -->
@@ -168,7 +171,14 @@
     <!-- What the ride coaches by when only the coached sensor reads (preflight.js coachNote, F-48) -->
     <p id="pf-coach" class="pf-coach" aria-live="polite" hidden></p>
     <!-- Will the coach hear me and talk back? First, since the coach can help with the rest once it talks (voice-check.js; Eric, Dec 21) -->
-    <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle"><i class="gear" data-gear="mic" data-state="off" aria-hidden="true"></i><span class="pf-name">Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
+    <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle" aria-expanded="false" aria-controls="key-box"><i class="gear" data-gear="mic" data-state="off" aria-hidden="true"></i><span class="pf-name">Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
+    <!-- A Claude key without a trip to Settings (voice-check.js; Eric, Dec 22): the row above opens this, a paste is tested at once.
+         Not a form: Chrome would offer to keep the key with the passwords -->
+    <div id="key-box" class="key-box" role="group" aria-label="Claude key" hidden>
+      <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <div class="key-do"><button id="key-go" type="button">Save and test</button><button id="key-swap" type="button" hidden>Use another key</button><button id="key-drop" type="button" hidden>Remove key</button><button id="key-how" class="linkish" type="button">How do I get one?</button></div>
+      <p class="hint">Kept only on this phone, sent only to Anthropic. The test costs under 1 cent.</p>
+    </div>
     <button id="connect-hr" class="sensor pf-row"><i class="gear" data-gear="hr" data-state="off" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="gear" data-gear="power" data-state="off" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>

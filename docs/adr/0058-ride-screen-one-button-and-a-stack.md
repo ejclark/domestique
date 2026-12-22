@@ -1,4 +1,4 @@
-# 0057 The ride screen: one button, a stack of steps, a row of hardware
+# 0058 The ride screen: one button, a stack of steps, a row of hardware
 
 - Status: proposed (built and pictured; the owner has not said yes to it live)
 - Date: 2026-12-22

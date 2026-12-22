@@ -1,0 +1,29 @@
+/** The front door (apps.html, ADR 0057): draws the list, and lets the bike coach's gauge play. Keeps nothing on the phone. */
+import { APPS, TOUR } from './list.js';
+import { drawApps } from './draw.js';
+import { gaugeSvg, MOMENTS } from './gauge.js';
+import { applyTheme } from '../theme.js';
+import { setupUpdateNote } from '../update-note.js';
+
+const BEAT = 2800;
+
+/** The next moment, moved into the drawing that is there, so the needle swings instead of jumping. */
+export function swing(svg, i) {
+  const next = svg.cloneNode(false);
+  next.innerHTML = gaugeSvg(i).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  svg.querySelector('.cl-needle').style.transform = next.querySelector('.cl-needle').style.transform;
+  svg.querySelector('.cl-rider').dataset.onAim = next.querySelector('.cl-rider').dataset.onAim;
+  const zones = next.querySelectorAll('.cl-zone');
+  svg.querySelectorAll('.cl-zone').forEach((z, k) => { z.dataset.on = zones[k].dataset.on; });
+  svg.querySelector('.ap-word').textContent = next.querySelector('.ap-word').textContent;
+  svg.dataset.on = next.querySelector('.cl-rider').dataset.onAim;
+}
+
+if (globalThis.document?.getElementById?.('apps')) {
+  applyTheme();
+  document.getElementById('apps').innerHTML = drawApps(APPS, TOUR);
+  const svg = document.querySelector('.ap-gauge');
+  let i = 0;
+  if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => document.hidden || swing(svg, i = (i + 1) % MOMENTS.length), BEAT);
+  setupUpdateNote();
+}

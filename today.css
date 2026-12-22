@@ -119,3 +119,9 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .td-week .td-go { margin-top: 10px; }
 .td .td-warn { color: var(--warn); font-weight: 700; }
 .td .td-note { color: var(--muted); font-size: 15px; text-align: center; }
+
+/* what the others told it (the example day only) */
+.td-from { list-style: none; margin: 0; padding: 0 14px 4px 18px; font-size: 15px; }
+.td-from li { display: flex; gap: 8px; align-items: center; padding: 3px 0; line-height: 1.25; }
+.td-from .td-i { color: var(--mark-cyan); }
+.td-list > div:not(.td-lead) > .td-from { padding-left: 62px; }

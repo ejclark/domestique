@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 121]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 122]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, fails no pass [35]
@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
+- New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
 - Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, all voices [5, 16, 73, 109, 113, 117]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
@@ -465,7 +465,13 @@ default, open every dialog once in a browser; before shipping a change to state 
 Run side by side, the mutation tool's planted bug in `src/hush.js` was served to the rehearsal, which then heard eight lines where one was right.
 It looked like a real fault for a while. Rule: while files are being mutated, nothing else reads that checkout.
 
-## 121. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 121. The address that opened the ride page now opened something else, and our own links still used it (Dec 22, front door)
+The bare address began sending unknown phones to the new front door. Browser checks caught the runs that open it; nothing caught
+Today's "Ride page" link and lifting's "Ride coach", which looped a visitor back to the front door. A fresh reader found both by
+driving it on a slow line, plus the old screen flashing first. Rule: before an address changes meaning, grep every link and
+check that uses it, follow each one as a new visitor, and load it once on a slow connection.
+
+## 122. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went

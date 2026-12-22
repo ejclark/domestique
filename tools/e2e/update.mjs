@@ -32,7 +32,7 @@ export const updateScenario = (serve, leaveRideOpen) => ({
     };
     try {
       // a practice ride: left alone, then offered where the rider is looking, then taken on coming back
-      await p.go(site.url);
+      await p.go(`${site.url}index.html`);
       await runs('aaaaaaa', 'the start screen');
       await p.evaluate(`document.getElementById('demo').click()`);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride');
