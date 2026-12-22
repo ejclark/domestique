@@ -51,6 +51,13 @@ export const PROBE = `(() => {
       if (b.l < s.l - 1 || b.r > s.r + 1 || b.t < s.t - 1 || b.b > s.b + 1 || b.l < -1 || b.r > W + 1 || b.b > H + 1) out.push({ kind: 'clipped', text: name(t), box: b });
       for (let j = i + 1; j < texts.length; j++) if (cross(b, boxes[j])) out.push({ kind: 'overlap', text: name(t), with: name(texts[j]) });
     });
+    // a gauge's number stands on the middle of its gauge, whatever stands near it (Eric, Dec 22: "183" sat aside, pushed by "bpm")
+    const big = svg.querySelector('.cl-big'), fan = svg.querySelector('.cl-track');
+    if (big && fan) {
+      const g = box(fan), n = document.createRange(); n.selectNodeContents(big.firstChild ?? big); // the digits alone: with a unit in the text the whole is centred and the number isn't
+      const r = n.getBoundingClientRect(), k = (g.r - g.l) / 328, off = ((r.left + r.right) / 2 + k - (g.l + g.r) / 2) / k; // the trailing letter-spacing, as gaugeNumber says
+      if (Math.abs(off) > 1.5) out.push({ kind: 'off centre', text: name(big), by: Math.round(off) });
+    }
     const marks = [...svg.querySelectorAll('.ov-rule, .cl-link, .cl-rider, .ov-zm, .cl-chev, .rd-mark path')].filter((m) => { const st = getComputedStyle(m); return st.opacity !== '0' && st.display !== 'none' && getComputedStyle(m.parentElement).opacity !== '0'; })
       .concat([...svg.querySelectorAll('.cl-needle path')].filter((m) => box(m).b - box(m).t < 20)); // a needle lying flat; upright, its box is mostly empty
     for (const mk of marks) { const r0 = box(mk); const mb = { l: r0.l - 2, r: r0.r + 2, t: r0.t - 2, b: r0.b + 2 }; /* a hairline has no width of its own */ texts.forEach((t, i) => { if (cross(mb, boxes[i], 1, 1)) out.push({ kind: 'crossed', text: name(t), by: mk.getAttribute('class') ?? 'the needle' }); }); }
@@ -111,8 +118,8 @@ async function appView(p, base, { view, mode, at = AT.focus }) {
   if (strip) problems.push({ kind: 'covered', text: 'the coach strip covers the view' });
   if (!place.shown) problems.push({ kind: 'missing', text: view });
   if (place.view > place.controls + 1) problems.push({ kind: 'covered', text: `view ends at ${Math.round(place.view)}, controls start at ${Math.round(place.controls)}` });
-  const under = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const b = document.getElementById('start').getBoundingClientRect(); return t && t.height > 0 && b.bottom > t.top + 1 ? Math.round(b.bottom - t.top) : 0; })()`);
-  if (under) problems.push({ kind: 'covered', text: `Stop is ${under} px under the coach strip` });
+  const under = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const b = document.getElementById('pause').getBoundingClientRect(); return t && t.height > 0 && b.bottom > t.top + 1 ? Math.round(b.bottom - t.top) : 0; })()`);
+  if (under) problems.push({ kind: 'covered', text: `Pause is ${under} px under the coach strip` });
   if (place.controlsBottom > place.room + 1) problems.push({ kind: 'clipped', text: `controls end at ${Math.round(place.controlsBottom)} of ${place.room}` });
   return problems;
 }

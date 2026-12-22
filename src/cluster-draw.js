@@ -7,6 +7,7 @@
  * (the board's Ink, Telemetry ...) is a stylesheet, not a redraw.
  */
 import { POWER_ZONES, HR_ZONES } from './zones.js';
+import { ICONS, ICON_OF } from './icons.js';
 
 export const W = 412;
 export const f1 = (n) => (Math.round(n * 10) / 10).toString();
@@ -93,6 +94,28 @@ export function stepSvg(s) {
     + `<rect class="st-bg" x="20" y="56" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="56" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/></svg>`;
 }
 
+/** Heights of the two parts Dial and Overview share: the clock with its bar, and the card for what is next. */
+export const CLOCK_H = 102;
+export const CARD_H = 72;
+
+/** The clock on top: the step's name, the time left as the biggest thing on screen, a bar that fills to the step's end. */
+export function clockBlock(s) {
+  const t = clockText(s.leftMs);
+  const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
+  return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)}</text>`
+    + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}<tspan class="cl-unit" dx="8">left</tspan></text>`
+    + `<rect class="st-bg" x="20" y="92" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="92" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/>`;
+}
+
+/** What comes next, in the plan's cyan. */
+export function nextCard(s, y) {
+  const n = s.next;
+  return `<rect class="dl-next" x="20" y="${f1(y)}" width="${W - 40}" height="${CARD_H}" rx="12"/>`
+    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${clockText(s.leftMs)}</text>`
+    + `<text class="dl-next-n" x="34" y="${f1(y + 44)}">${esc(n ? cap(n.name) : 'Finish')}</text>`
+    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${span(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
+}
+
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
 export const CX = 206;
 export const CY = 176; // the fan's centre
@@ -170,7 +193,7 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
   const hold = m.hold.state === 'rest' ? ['easy', ''] : [m.hold.text, m.hold.unit];
   const lead = `${m.value ?? '--'} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
   if (!open) return folded('power', 'POWER', m, 'W', extra ?? [['avg W', m.avg, ''], ['of FTP', m.pct, '%'], ['can hold', hold[0], hold[1]]], POWER_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, 'W', `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
   // one row of one kind of number (Eric, Dec 21: % of FTP belongs here); "holds 10 min" under the watts was read as time left
   p.push(factRow([['can hold', ...hold], ['of FTP', m.pct, '%'], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w, 'W'])], 20, 75, 210, 86));
   // the reserve above FTP, a thin bar under how long you could hold: full when fresh, empty when spent
@@ -179,10 +202,24 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
   return `<svg class="cl cl-power" data-open="true" viewBox="0 0 ${W} ${zones ? 304 : 254}" role="img" aria-label="Power: ${esc(lead)}">${p.join('')}</svg>`;
 }
 
+/**
+ * The number at a gauge's heart, one template for every gauge (Power, Heart rate, Dial). The digits stand dead centre,
+ * alone in their text: a unit after them pushed the number aside, more for "bpm" than for "W" (Eric, Dec 22: the big 183
+ * "is off centered because it gets pushed by the label"). What it is, is a small heart or bolt in one fixed spot above;
+ * the unit stays in the drawing's spoken label, in the line under the number and in the folded row.
+ * @param {object} m its cluster @param {{cls?: string, y?: number}} [o] a size of its own, and the baseline that goes with it
+ */
+export function gaugeNumber(m, { cls = '', y = CY - 16 } = {}) {
+  const name = ICON_OF[m.kind];
+  const ico = ICONS[name].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
+  return `<g class="cl-ico" data-icon="${name}" transform="translate(${CX - 15.6} ${CY - 98}) scale(1.3)">${ico}</g>`
+    // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
+    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
+}
+
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
-function heart(m, unit, under) {
-  return `<text class="cl-big" x="${CX}" y="150" text-anchor="middle">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`
-    + `<text class="cl-avg" x="${CX}" y="178" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
+function heart(m, under) {
+  return `${gaugeNumber(m)}<text class="cl-avg" x="${CX}" y="183" text-anchor="middle">${under}</text>`; // right under the live number (Eric, Dec 21)
 }
 
 /** An open gauge's two free corners: your zone on the left, the act on the right. */
@@ -206,7 +243,7 @@ function cornerStatus(m, act) {
 export function hrClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
   const lead = `${m.value ?? '--'} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
   if (!open) return folded('hr', 'HEART RATE', m, 'bpm', extra ?? [['avg bpm', m.avg, ''], ['of max', m.pctMax, '%'], ['peak bpm', m.peak, '']], HR_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, 'bpm', `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
   if (m.zone >= 0) p.push(factRow([['of max', m.pctMax, '%'], ['beats to max', m.toMax, ''], m.dropped === null || m.dropped === undefined ? ['peak', m.peak, 'bpm'] : ['down', m.dropped, 'bpm']], 20, 140, 210));
   else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${clockText(m.lost.sec * 1000)} ago: check the strap` : 'no heart signal: check the strap'}</text>`);
   if (zones) p.push(zoneBar(m.zonesMs, 20, 272, W - 40, 'time in zones'));
@@ -225,49 +262,91 @@ export function coreSvg(cells) {
   return `<svg class="cl cl-core" viewBox="0 0 ${W} 76" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}${c.missing ? `, ${c.missing}` : ''}`).join('; '))}">${p.join('')}</svg>`;
 }
 
-/** A thin straight strip of n zones with your place in it lit and marked, and a cyan tab over the stretch asked for. */
-export function zoneStrip(x, y, w, n, m, sh = 8) {
+/**
+ * A thin straight strip of n zones with your place in it lit and marked, and a cyan tab over the stretch asked for.
+ * named: each zone's name inside it, so all seven can be counted; the lit one leaves its place to the marker (the caller
+ * says that zone in words).
+ */
+export function zoneStrip(x, y, w, n, m, sh = 8, named = false) {
   const sw = w / n;
   const parts = [];
-  for (let i = 0; i < n; i++) parts.push(`<rect class="ov-zs" data-on="${i === m.zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="${sh}" rx="2"/>`);
+  for (let i = 0; i < n; i++) parts.push(`<rect class="ov-zs" data-on="${i === m.zone}" x="${f1(x + i * sw + 1)}" y="${y}" width="${f1(sw - 2)}" height="${sh}" rx="2"${named ? ' data-named="true"' : ''}/>${named ? `<text class="ov-zl" x="${f1(x + (i + 0.5) * sw)}" y="${f1(y + sh / 2 + 4.5)}" text-anchor="middle">${i === m.zone ? '' : `Z${i + 1}`}</text>` : ''}`);
   if (m.tab) parts.push(`<line class="cl-tab ov-tab" x1="${f1(x + m.tab[0] * sw + 2)}" y1="${y - 7}" x2="${f1(x + Math.max(m.tab[0] + 0.15, m.tab[1]) * sw - 2)}" y2="${y - 7}"/>`);
   parts.push(`<rect class="ov-zm" x="${f1(m.zone >= 0 ? x + m.zone * sw + 1 + (sw - 6) * (m.zoneFrac ?? 0) : x)}" y="${y - 5}" width="4" height="${sh + 10}" rx="2" style="opacity:${m.zone >= 0 ? 1 : 0}"/>`);
   return parts.join('');
 }
 
 /**
- * Overview, a one-screen view (focus on): the four core numbers in a 2 x 2, each as big as its quarter's width
- * allows, with its label (and unit) right above it and a straight zone strip right under power and heart rate.
- * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
- * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else. The unit sits by
- * the label, so the number can take the whole width of its quarter without running past it.
- * @param {{power: object, hr: object, cells: object[], h: number}} o
+ * One number in its own box: its label (and unit) right above it, as big as the box allows, and under power and heart
+ * rate a zone strip with the act in words. The unit sits by the label, so the number can take the whole width.
+ * @param {object} c a coreStrip cell @param {{x: number, y: number, w: number, h: number}} box
+ * @param {object|null} [m] its cluster, for the strip @param {number} [n] how many zones
  */
-export function overviewSvg({ power, hr, cells, h = 520 }) {
-  const p = [];
-  const upper = Math.round(h * 0.58); // power and heart carry a strip and words, so they get the taller row
+export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
   const PAD = 20;
-  const cell = (c, x, y, half, m, n) => {
-    const chars = c.key === 'mph' ? 4 : 3;
-    const size = Math.min(104, Math.floor((W / 2 - 2 * PAD) / (chars * 0.6)), Math.floor((half - (m ? 116 : 70)) / 0.74));
-    const blockH = 16 + 10 + size * 0.73 + (m ? 64 : c.missing ? 28 : 0);
-    const top = y + (half - blockH) / 2;
-    const base = top + 26 + size * 0.73;
-    p.push(`<text class="cl-k ov-k" x="${x + PAD}" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`);
-    p.push(`<text class="ov-v" data-missing="${Boolean(c.missing)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`);
-    if (c.missing) p.push(`<text class="cl-miss ov-miss" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
-    if (m) {
-      p.push(zoneStrip(x + PAD, base + 22, W / 2 - 2 * PAD, n, m, 14));
-      // the act on its own line, large; the zone rides beside it, small
-      const words = m.zone < 0 ? '' : m.ask ? cap(m.ask.words) : zoneName(m);
-      p.push(`<text class="ov-z cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${x + PAD}" y="${f1(base + 64)}">${words}${m.ask ? `<tspan class="ov-z2" dx="8">Z${m.zone + 1}</tspan>` : ''}</text>`);
-    }
-  };
+  const chars = c.key === 'mph' ? 4 : 3;
+  const size = Math.min(104, Math.floor((w - 2 * PAD) / (chars * 0.6)), Math.floor((h - (m ? 116 : c.missing ? 70 : 42)) / 0.74));
+  const blockH = 16 + 10 + size * 0.73 + (m ? 64 : c.missing ? 28 : 0);
+  const top = y + (h - blockH) / 2;
+  const base = top + 26 + size * 0.73;
+  const p = [`<text class="cl-k ov-k" x="${x + PAD}" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`];
+  if (c.missing) p.push(`<text class="cl-miss ov-miss" data-lost="${Boolean(c.lost)}" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
+  if (m) {
+    p.push(zoneStrip(x + PAD, base + 22, w - 2 * PAD, n, m, 14));
+    // the act on its own line, large; the zone rides beside it, small
+    const words = m.zone < 0 ? '' : m.ask ? cap(m.ask.words) : zoneName(m);
+    p.push(`<text class="ov-z cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${x + PAD}" y="${f1(base + 64)}">${words}${m.ask ? `<tspan class="ov-z2" dx="8">Z${m.zone + 1}</tspan>` : ''}</text>`);
+  }
+  return p.join('');
+}
+
+/**
+ * One number across the whole width, the same shape for power and heart rate: the number, its act or zone in words beside
+ * it, and under both one strip of all its zones, as wide as the screen. The cadence stands beside the watts, smaller. A
+ * speed worth a look (speed-moment.js) stands in the free corner over the words, and only then.
+ * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones
+ * @param {{y: number, h: number, size?: number}} box size: the most the number may grow to
+ * @param {{pair?: object|null, fast?: ReturnType<import('./speed-moment.js').SpeedMoment['add']>, nudge?: boolean, held?: boolean}} [o]
+ *   pair: the cadence's cell; nudge: the \u00b1 that says a tap here changes the target; held: paused, so nothing is asked; names: false
+ *   on a workout, where "Recovery" beside the heart read as an order while the step said push (simulated riders, Dec 22)
+ */
+export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast = null, nudge = false, held = false, names = true } = {}) {
+  const size = Math.min(most, Math.floor((h - 74) / 0.74));
+  const top = y + (h - (26 + size * 0.73 + 42)) / 2;
+  const base = top + 26 + size * 0.73;
+  const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
+  const act = c.lost || (m.zone < 0 && !m.ask) ? c.missing ?? '' : held ? '' : m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
+  const nx = c.key === 'hr' ? 120 : 106;
+  const px = 18 + size * 1.98; // three digits wide, and a breath
+  const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
+    nudge ? `<rect class="ov-pm" x="${nx}" y="${f1(top - 2)}" width="30" height="21" rx="7"/><text class="ov-pmt" x="${nx + 15}" y="${f1(top + 14)}" text-anchor="middle">\u00b1</text>` : '',
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
+    pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
+    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || c.lost)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
+    `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${act ? place : ''}</text>`,
+    zoneStrip(20, f1(base + 20) * 1, W - 40, n, m, 18, true)];
+  if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 9)}" width="172" height="30" rx="15"/><text x="${W - 106}" y="${f1(top + 11.5)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
+  return p.join('');
+}
+
+/**
+ * Overview with no step to show (a free ride): power and cadence side by side, because the two together tell the gear
+ * (Eric, Dec 22), heart rate under them. On a workout the steps join in (overview-steps.js).
+ * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
+ * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
+ * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null}} o a cell left out drops out, and the rest closes up
+ */
+export function overviewSvg({ power, hr, cells, h = 520, fast = null }) {
+  const upper = Math.round(h * 0.54);
   const pick = (k) => cells.find((c) => c.key === k);
-  cell(pick('power'), 0, 0, upper, power, POWER_ZONES.length);
-  cell(pick('hr'), W / 2, 0, upper, hr, HR_ZONES.length);
-  cell(pick('rpm'), 0, upper, h - upper);
-  cell(pick('mph'), W / 2, upper, h - upper);
-  p.push(`<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`);
+  const rpm = pick('rpm');
+  const split = rpm ? 246 : W;
+  const p = [
+    numberCell(pick('power'), { x: 0, y: 0, w: split, h: upper }, power, POWER_ZONES.length),
+    rpm ? numberCell(rpm, { x: split, y: 0, w: W - split, h: upper }) : '',
+    wideCell(pick('hr'), hr, HR_ZONES.length, { y: upper, h: h - upper }, { fast }),
+    `<line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`,
+  ];
   return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
 }

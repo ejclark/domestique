@@ -11,7 +11,12 @@
 .cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
 .cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
 .cl-needle { transform-box: view-box; transform-origin: 206px 176px; /* the fan's centre, CX CY in cluster-draw.js */ }
-.cl-big { font-size: 64px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.cl-big { font-size: 58px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+/* a gauge's own icon, over its number: which number this is, never how it is going. Red for a heart, yellow for power, as
+   riders know them (Eric, Dec 22), and nowhere else. They never blink or change, so neither reads as an alarm; both sit
+   clear of the lime (yes) and the amber (act), for color-blind riders too, and the shape says it without the color. */
+.cl-ico[data-icon="heart"] { fill: var(--icon-heart); }
+.cl-ico[data-icon="bolt"] { fill: var(--icon-bolt); }
 .cl-unit { font-size: 20px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
 .cl-avg { font-size: 20px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .cl-hold { font-size: 17px; font-weight: 700; fill: var(--text); }
@@ -38,9 +43,11 @@
 /* overview: four numbers, one strip each */
 .ov-v { font-size: 84px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 .ov-v[data-missing="true"] { fill: var(--muted); }
+.ov-v[data-lost="true"] { fill: var(--warn); }
 .ov-u { font-size: 18px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
 .ov-k { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
 .ov-miss { font-size: 14px; }
+.ov-miss[data-lost="true"] { font-size: 20px; font-weight: 700; }
 .ov-zs[data-on="true"] { opacity: 1; }
 .ov-zm { fill: var(--text); transition: x 0.95s linear; }
 .ov-z { font-size: 16px; font-weight: 700; fill: var(--text); }
@@ -127,8 +134,7 @@
 .cl-corner[data-near="true"] { fill: var(--warn); }
 /* Dial (src/dial-draw.js): the Power view's gauge for the coached number. The cyan is the plan's, as everywhere: the
    edges asked for and what is next. */
-.dl-big { font-size: 71px; }
-.dl-big .cl-unit { font-size: 16px; }
+.dl-big { font-size: 64px; }
 .dl-act { font-size: 21px; font-weight: 700; fill: var(--text); }
 .dl-act[data-near="true"] { fill: var(--warn); }
 .dl-edge { font-size: 15px; font-weight: 700; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }

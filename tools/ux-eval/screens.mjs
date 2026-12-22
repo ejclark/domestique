@@ -54,7 +54,7 @@ import { htmlToText, svgToText, splitFolds, foldsText } from './text.mjs';
 import { glanceModel } from '../../src/glance.js';
 import { barsSvg } from '../../src/glance-sketch.js';
 import { effortBandText } from '../../src/coach-ui.js';
-import { stopLabel, stopNote } from '../../src/start-stop.js';
+import { PAUSE_HINT } from '../../src/start-stop.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 const T0 = Date.UTC(2026, 11, 18, 23, 0);
@@ -70,7 +70,7 @@ export const PROFILES = {
   new: { ftp: 200, maxHr: 190, lthr: null, heartLthr: 173 },
 };
 
-/** A sensor's dot on the ride bar: lit, or blinking amber once it has gone silent (styles.css .dot[data-status]). */
+/** A sensor's icon on the ride bar: quiet, or amber with a mark once it has gone silent (gear.js). The frozen tasks keep their words for it. */
 const SENSOR_DOTS = { hr: 'HR', power: 'PWR' };
 
 /**
@@ -222,7 +222,7 @@ export function liveScreen(o) {
       // the effort control's own words (coach-ui.js); "target" stands for its label, which near max
       // reads "heart rate near max" (views.css)
       `[Effort control] −1%   ${((g, t) => (coach.hot?.kind === 'ease' ? `heart rate near max: ${t}` : g ? t : `target ${t}`))(lostNow(at).includes(mode), effortBandText(coach, lostNow(at).includes(mode)))}   +1%`,
-      `[Buttons] Pause   ${stopLabel(false)} (${stopNote(false)})`,
+      `[Buttons] Pause (${PAUSE_HINT})`,
     ].filter(Boolean);
     return { screen: out.join('\n'), heard: recentLines(heard, vt) };
   } finally {
@@ -252,7 +252,7 @@ function barsScreen({ bars: m, at, dots, duo, band, near }) {
     `(time bar: ${Math.round(m.frac * 100)}% full; ${m.mode === 'power' ? 'power' : 'heart rate'} bar: ${end}${m.rest ? '; the box runs from zero up to the ceiling' : ''})`,
     duo,
     `[Effort control] \u22121%   ${near ? `heart rate near max: ${band}` : `target ${band}`}   +1%`,
-    `[Buttons] Pause   ${stopLabel(false)} (${stopNote(false)})`,
+    `[Buttons] Pause (${PAUSE_HINT})`,
   ].filter(Boolean).join('\n');
 }
 

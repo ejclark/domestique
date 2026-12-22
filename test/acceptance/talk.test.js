@@ -7,7 +7,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { understand, answer, powerLine, talkFacts } from '../../src/talk.js';
-import { listenOnce, deafLine } from '../../src/talk-ui.js';
 import { Talk, ANSWER_WAIT_MS, MAX_CALLS } from '../../src/talk-session.js';
 import { MODEL, SYSTEM, WHY, askRequest, readReply, askClaude, testClaude, tryClaude, costUsd, costSaid, loadClaude, saveClaude, forgetClaude, CLAUDE_KEY } from '../../src/talk-claude.js';
 import { Director } from '../../src/director.js';
@@ -217,27 +216,6 @@ test('after the ride stops nothing is answered, not even a reply still on its wa
   assert.equal(r.spoken.length, 0);
 });
 
-// ---- hearing one line ----
-
-/** A stand-in for the browser's recogniser: plays a script on start. */
-const ears = (script) => class { start() { queueMicrotask(() => script(this)); } stop() { this.onend?.(); } };
-const line = (...texts) => ({ results: texts.map((t) => Object.assign([{ transcript: t }], { isFinal: true })) });
-
-test('one tap, one line heard, even when Android repeats it as it grows or never marks it final', async () => {
-  const grow = ears((r) => { r.onresult(line('what')); r.onresult(line('what', "what's my", "what's my power")); r.onend(); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: grow }).done, { text: "what's my power" });
-  const split = ears((r) => { r.onresult(line('how long', 'can I hold this')); r.onend(); });
-  assert.deepEqual(await listenOnce({ Recognition: split }).done, { text: 'how long can I hold this' });
-});
-
-test('when the phone hears nothing it says why and points to the tap questions', async () => {
-  assert.equal((await listenOnce({ Recognition: ears((r) => { r.onerror({ error: 'not-allowed' }); r.onend(); }) }).done).error, 'not-allowed');
-  assert.equal((await listenOnce({ Recognition: ears((r) => r.onend()) }).done).error, 'no-speech');
-  assert.equal((await listenOnce({ Recognition: null }).done).error, 'unsupported');
-  for (const e of ['not-allowed', 'no-speech', 'unsupported', 'network', 'audio-capture']) assert.match(deafLine(e), /Tap a question instead/, e);
-  assert.match(deafLine('no-speech'), /on a call/);
-});
-
 // ---- the Claude request ----
 
 test('the request is what the API docs show for this model: no thinking off, no sampling settings', () => {
@@ -340,13 +318,12 @@ test('the key is kept in one place, can be forgotten, and never reaches diagnost
 
 test('Settings and the ride page: hidden without a key, plain about where the key and the sound go', () => {
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-bar"[^>]*data-key="false"/); // says the mic needs a key, never hides it (Eric, Dec 21)
   assert.match(html, /id="talk-key" type="password"/);
   const box = html.slice(html.indexOf('id="talk"'), html.indexOf('id="speed-home"'));
   for (const re of [/only on this phone/, /sent only to Anthropic/, /could copy it/, /Google/, /spending limit/, /Remove key/, /Test the connection/, /https:\/\/platform\.claude\.com\/keys\/api-keys/]) assert.match(box, re);
 });
 
-test('the one tap question goes to Claude: his power is already the biggest thing on screen, and Hush needed the room', () => {
+test('the one tap question goes to Claude: his power is already the biggest thing on screen', () => {
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const asks = [...html.matchAll(/data-ask="([^"]+)"/g)].map((m) => understand(m[1]));
   assert.deepEqual(asks, [null]);

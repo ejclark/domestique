@@ -42,7 +42,6 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
         if (kind === 'speed') placeSpeed();
         const news = btn.dataset.status !== status; // a sensor looked for every 15 s is one line in the log, not hundreds
         btn.dataset.status = status;
-        $(`dot-${kind}`).dataset.status = status;
         onStatus(kind, status, detail);
         if (news) note(`${kind}-${status}`, detail);
       },

@@ -1,4 +1,4 @@
-# A real thumb press on Stop and Pause in Chrome on an Android emulator
+# A real thumb press on Stop, Pause and the coach's strip in Chrome on an Android emulator
 # (tools/touch/run.mjs, docs/adr/0043). Headless Chrome skips Android's own
 # long-press handling, which is how a Stop that selected its words passed every
 # check. Each run first presses the build that had that bug, which must fail.
@@ -15,6 +15,8 @@ on:
     paths: &buttons
       - 'ride.html'
       - 'polish.css'
+      - 'ride-bar.css'
+      - 'talk.css'
       - 'styles.css'
       - 'src/start-stop.js'
       - 'tools/touch/**'

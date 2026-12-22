@@ -37,6 +37,13 @@ export const zoneMs = () => ({ power: [...powerClock.ms], hr: [...hrClock.ms] })
 /** VO2 work so far this ride, in ms. */
 export const vo2Ms = () => vo2Time(powerClock.ms, hrClock.ms);
 
+/** A held second that turned out to have been ridden (auto-resume.js): its time goes to the zones it was ridden in, not to the zone of the second the pause ended. @param {{hr?: number|null, watts?: number|null}} s @param {number} movedMs @param {{hr: number, power: number}} anchors */
+export function giveBackZone(s, movedMs, anchors) {
+  hrClock.add(zoneIndex(s.hr, anchors.hr, HR_ZONES), movedMs);
+  powerClock.add(zoneIndex(s.watts, anchors.power, POWER_ZONES), movedMs);
+  lastMoving += movedMs;
+}
+
 /** Nothing to draw up front since the zone dials were retired (Dec 19); kept so callers stay simple. */
 export function setupZones() {}
 

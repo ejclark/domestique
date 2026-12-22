@@ -67,6 +67,8 @@ export class RideLog {
   resume(data, nowMs) {
     this.data = data;
     Object.assign(this.data, { open: true, filed: false, dropped: false });
+    // cut off or finished while paused: going on ends that pause too, or the file for Garmin stays stopped (fit-write.js)
+    if (this.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type === 'pause') this.event(nowMs, 'resume');
     this.event(nowMs, 'ride-resumed');
   }
 

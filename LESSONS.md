@@ -26,7 +26,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- A respected source leads: why? [68]
+- Respected source leads: why? [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
@@ -34,12 +34,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111, 123]
-- A new check proves it can fail; edge fixtures hold only the edge; press phone bugs by phone; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119]
+- A new check proves it fails; edge fixtures hold only the edge; press phone bugs by phone, edges too; clip checks count scrollers; wake watchers by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
-- Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
-- Teardown waits for children, fails no pass [35]
+- Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
+- Teardown waits; fails no pass [35]
 ### Screens and copy
-- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
+- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it; Pause never moves [9, 25, 30, 125]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
@@ -445,6 +445,7 @@ Rule: consent runs from the end of a line heard whole. Test every wait for a yes
 The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
+
 ## 117. Every made-up ride passed, and in the page another voice cut the question off (Dec 22, mid-ride questions)
 Nineteen simulated rides said the coach's questions gave way to every cue. The first run in the real page had "I haven't heard
 anything yet" cut in two seconds after a question, and in another check the answers to tap never came up, because Chrome's "the
@@ -480,3 +481,17 @@ the middle of a busy session, after other lines, not as the first thing that hap
 ## 123. A ship was stopped because a card was measured while it slid in (Dec 22, voice check)
 The row is 56 px, but the card it sits in arrives scaled to 98.5%, so a look in the first moments read 55 and failed the gate. Two sessions had
 seen it before and put it down to the machine. Rule: measure laid-out size (offsetHeight), not the drawn box, and when a check fails "only here", find why.
+
+## 124. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
+that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
+Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went
+down, never on the click that follows.
+
+## 125. Pause stood higher with the coach on, and only the owner saw it (Dec 22, ride bar)
+The coach's row under Pause came with a Claude key, so the same button had two places. Every check asked whether each layout was whole,
+none whether the two agreed. Rule: a control used by feel is measured in every state of the screen, and its place must be the same.
+
+## 126. The effort button was dead on Bars, one swipe after Overview (Dec 22, ride bar)
+Overview hides the shared ± while its own drawing is on the page; after a swipe the drawing stayed behind, hidden, and so did the button. The
+walk through every view rode with no workout, where Overview draws no ±. Rule: walk the views in the ride that draws the most, in swipe order.

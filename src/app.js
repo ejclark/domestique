@@ -19,7 +19,11 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, stopLabel, stopNote } from './start-stop.js';
+import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
+import { setupEffortPop } from './effort-pop.js';
+import { setupGear } from './gear.js';
+import { SpeedMoment } from './speed-moment.js';
+import { AutoResume, giveBack } from './auto-resume.js';
 import { roll } from './fx.js';
 import { StrapCheck } from './strap-check.js';
 import { SILENT_MS } from './sensors.js';
@@ -27,7 +31,7 @@ import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from '
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
+import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupIcu, loadLast } from './icu-ui.js';
@@ -38,9 +42,9 @@ import { TraceView } from './trace.js';
 import { rideState, Surfaces, labFlags, shownZone } from './ride-state.js';
 import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
-import { zoneMs, reserveNow } from './zone-panel.js';
+import { zoneMs, reserveNow, giveBackZone } from './zone-panel.js';
 import { renderPower } from './power-view.js';
-import { renderClusters, setupClusterTaps } from './cluster-views.js';
+import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
 import { Outbox } from './send-note.js';
@@ -77,6 +81,8 @@ import { dayLabel, clockLabel } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
+/** How long the Pause button says that a pause ended by itself. */
+const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
@@ -197,11 +203,15 @@ const surfaces = new Surfaces()
   .add('tile colours', (s) => colorTiles(s.mode, s.zone, s.phase))
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
-  .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
+  .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now, held: coach.paused }))
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
-  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows() }))
-  .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
+  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused, lost: sensors.watch.lostKinds(), fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
+  .add('hardware', () => showGear())
+  .add('clock', (s) => {
+    $('clock').textContent = clock(s.snap.elapsedMs);
+    $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
+  })
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
 
@@ -216,6 +226,7 @@ function tick() {
     sensors.watch.doubt('hr', strap.push({ now, watts: live.watts, hr, ftp: coach.anchors.power, maxHr: coach.anchors.hr }));
   }
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
+  if (coach.paused && !demoSource) watchPause(now); // the made-up rider never stops pedaling, so a practice ride waits for the tap
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
   const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
@@ -428,11 +439,37 @@ function togglePause() {
   note(coach.paused ? 'pause' : 'resume', { text: line });
   voice.say(line, 'step');
   buzz('tick');
+  autoResume.begin();
   showPause();
 }
-function showPause() {
+
+/** One paused second: clear pedaling ends the pause by itself, and what was ridden since it began counts (auto-resume.js). */
+const autoResume = new AutoResume();
+function watchPause(now) {
+  const fresh = !sensors.watch.lost('power', now); // pedals gone quiet leave their last number behind
+  const since = autoResume.read({ t: now, watts: fresh ? live.watts : null, rpm: fresh ? live.rpm : null });
+  if (since === null) return;
+  const line = coach.resume(now, since);
+  log.event(since, 'resume', { by: 'pedals', text: line });
+  const back = giveBack(since, { samples: log.data.samples, stats, coach, laps, workout, ridden: (s, ms) => giveBackZone(s, ms, coach.anchors) });
+  giveBackClusters(back);
+  giveBackMiles(back);
+  voice.say(line, 'step');
+  buzz('tick');
+  showPause(`Back on, ${Math.round((now - since) / 1000)} s kept`);
+}
+/** One half of the ride bar: what it does, and under it a small line of help. */
+function barWords(btn, does, help) {
+  const small = document.createElement('small');
+  small.textContent = help;
+  btn.replaceChildren(does, ' ', small); // the space keeps a screen reader from running them together
+}
+let newsTimer = null;
+function showPause(news = null) {
   const btn = $('pause');
-  btn.textContent = coach.paused ? 'Resume' : 'Pause';
+  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', news ?? PAUSE_HINT);
+  clearTimeout(newsTimer); // news of a pause that ended by itself stands in the hint's place for a moment
+  if (news) newsTimer = setTimeout(showPause, NEWS_MS);
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
 }
@@ -469,6 +506,19 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
+function showStop(demo, asking = false) {
+  barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
+  if (asking) voice.say(STOP_AGAIN, 'step');
+}
+/** The mic, the coach's voice and any lost sensor, top right (gear.js): repainted once a second, and as soon as one changes. */
+let gear = setupGear(null);
+let speedMoment = new SpeedMoment(null); // a speed near this rider's best (speed-moment.js)
+function showGear() {
+  gear.paint({ mic: talk?.gear?.() ?? 'off', voice: talk?.speaks?.() ?? 'on', lost: sensors.watch.lostKinds() });
+}
+/** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
+let effortPop = null;
 /** The ride so far, written to the phone with its place in the workout, so Resume can go back to it (ride-place.js). */
 function saveLog() {
   log.data.place = placeOf(workout);
@@ -486,10 +536,7 @@ function awaitSensors(kinds) {
 function rideOn(demo) {
   riding = true;
   document.body.dataset.riding = 'true';
-  $('start').textContent = stopLabel(demo); // how long to hold, then what stopping keeps (F-6, ho-13)
-  const keep = document.createElement('small');
-  keep.textContent = stopNote(demo);
-  $('start').append(keep);
+  showStop(demo);
   $('start').dataset.riding = true;
   $('summary').hidden = true;
   finish.close();
@@ -501,6 +548,9 @@ function ticking(demo) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
   talk?.start({ demo });
+  speedMoment = new SpeedMoment(demo ? null : localStorage);
+  showGear();
+  effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   saveLog();
@@ -526,10 +576,8 @@ async function resumeRide() {
   rideOn(false);
   log.resume(log.data, now);
   workout.carryOn(now);
-  if (!coach.paused) {
-    coach.pause(now); // ease back in, as after a pause
-    voice.say(coach.resume(now), 'step');
-  }
+  coach.pause(now); // ease back in, as after a pause; finished from one, Resume means ride
+  voice.say(coach.resume(now), 'step');
   showPause();
   awaitSensors(missingSensors(log.data.samples, sensors.watch.lastAt)); // still not connected since the page closed
   ticking(false);
@@ -662,6 +710,7 @@ function stopRide() {
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
   talk?.stop();
+  speedMoment.keep();
   stopDemo();
   $('demo').disabled = false;
   $('replay').disabled = false;
@@ -825,6 +874,8 @@ async function main() {
     storage: localStorage,
   });
   setupClusterTaps(setupViews(localStorage));
+  gear = setupGear($('gears'), { mic: () => talk?.flipMic(), voice: () => talk?.flipVoice() });
+  effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), controls: document.querySelector('.controls'), isRiding: () => riding });
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
@@ -836,7 +887,7 @@ async function main() {
   laps = setupLaps({ storage: localStorage, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
   const outbox = new Outbox({ storage: localStorage, build: () => version });
   sending = setupSend({ outbox, storage: localStorage, version: () => version });
-  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
+  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); }, onGear: showGear, sign: (s) => gear.sign(s) });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
@@ -846,8 +897,8 @@ async function main() {
     wordsBox.checked = wordsOn();
     wordsBox.addEventListener('change', () => localStorage.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
-  $('pause').addEventListener('click', togglePause);
-  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide });
+  pauseButton($('pause'), { isRiding: () => riding, onToggle: togglePause });
+  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));

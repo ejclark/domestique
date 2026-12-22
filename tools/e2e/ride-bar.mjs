@@ -1,0 +1,116 @@
+/**
+ * The ride bar, pressed on every ride view with a finger (DevTools touch events, so the page's own hit testing,
+ * capture and clicks run): riding, it is one Pause and no Finish; a tap splits it into Resume and Finish; a brush on
+ * Finish, a slide off it and a second finger do nothing; a hold ends the ride, and the finish screen's Resume rides
+ * on. Then the same by key. On each view the ± opens the step's target with -2 and +2 above it. What only Android itself
+ * does with a long press is tools/touch's job.
+ */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const need = (ok, why) => { if (!ok) throw new Error(why); };
+
+export const rideBarScenario = {
+  name: 'ride bar, every view',
+  long: true,
+  async run(p, base, device) {
+    const mobile = device?.metrics.mobile ?? true;
+    await p.go(`${base}ride.html`)
+    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true}')`); // a group ride, so the Riders view is there too
+    await p.go(`${base}ride.html`)
+    await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+    const ride = async () => {
+      await p.evaluate(`document.getElementById('demo-workout').click()`);
+      await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride');
+    };
+    await ride();
+    const at = (id) => p.evaluate(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; })()`);
+    const state = () => p.evaluate(`(document.body.dataset.riding === 'true' ? 'riding' : 'stopped') + (document.body.dataset.paused === 'true' ? ' paused' : '')`);
+    const is = async (want, what) => { const got = await state(); need(got === want, `${await view()}: ${what}: ${got}, not ${want}`); };
+    const view = () => p.evaluate(`(document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')).trim()`);
+    const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(({ x, y }, id) => ({ x, y, id })) });
+    /** A finger down on a button, optionally sliding somewhere else, then up. */
+    const press = async (id, ms, slide) => {
+      const from = await at(id);
+      await touch('touchStart', [from]);
+      if (slide) { await wait(150); await touch('touchMove', [slide]); }
+      await wait(ms);
+      await touch('touchEnd', []);
+      await wait(60);
+    };
+    const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
+    /** What lies over an edge of these buttons, or ''. */
+    const over = (ids) => p.evaluate(`${JSON.stringify(ids)}.flatMap((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [[4, 38], [r.width - 5, 38], [r.width / 2, 3], [r.width / 2, r.height - 4]].map(([x, y]) => [id, x, y, document.elementFromPoint(r.left + x, r.top + y)]).filter(([, , , e]) => e?.closest('button')?.id !== id).map(([, x, y, e]) => id + ' at ' + x + ',' + y + ': ' + (e?.id || e?.className || e?.nodeName)); }).join('; ')`);
+    /** The \u00b1 in sight opens the step's target and its two buttons right above Pause; they work, and tuck away. */
+    const effort = async () => {
+      const mark = await p.evaluate(`(() => { const r = (document.querySelector('#cluster-view .ov-pm') ?? document.getElementById('effort-tap')).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      const tap = async ({ x, y }) => { if (mobile) { await touch('touchStart', [{ x, y }]); await touch('touchEnd', []); } else await p.evaluate(`document.elementFromPoint(${x}, ${y}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`); await wait(260); };
+      const open = () => p.evaluate(`document.body.dataset.effort`);
+      if ((await open()) === 'open') await tap(mark); // it shows itself as a ride starts
+      need((await open()) === 'shut', `${await view()}: a tap on \u00b1 does not put the target away`);
+      await tap(mark);
+      need((await open()) === 'open', `${await view()}: a tap on \u00b1 opens nothing`);
+      const [bar, up, pause] = [await at('effort-bar'), await at('effort-up'), await at('pause')];
+      need(bar.bottom <= pause.top && bar.bottom > pause.top - 24 && up.h >= 60 && !(await over(['effort-down', 'effort-up'])), `${await view()}: the target is not clear above Pause: ${JSON.stringify([bar, pause])} ${await over(['effort-down', 'effort-up'])}`);
+      const said = () => p.evaluate(`document.getElementById('effort-band').textContent`);
+      const was = await said();
+      await tap(up);
+      need((await said()) !== was, `${await view()}: + left the target at ${was}`);
+      await tap(await at('effort-down'));
+      await tap(mark);
+      need((await open()) === 'shut', `${await view()}: the target stays up`);
+    };
+    const looked = [];
+    for (;;) {
+      if (looked.length) {
+        const was = await view();
+        await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+        if ((await view()) === was) break; // the last view
+      }
+      await settled(); // a view rises into place
+      // Overview's drawing says where Coach stands; every other view has its own place for it, never the one Overview left behind
+      const stands = `(() => { const b = document.getElementById('coach-me'), was = b.hidden; b.hidden = false; const m = getComputedStyle(b).marginLeft; b.hidden = was; return m; })()`;
+      if (await p.evaluate(`document.body.dataset.lens === 'overview'`)) await p.waitFor(`${stands} === '-28px'`, 'Coach to stand in its step on Overview');
+      else need((await p.evaluate(stands)) === '0px', `${await view()}: Coach stands where Overview put it`);
+      const whole = await at('pause');
+      need((await at('start')).h === 0, `${await view()}: Finish shows before a pause`);
+      need(whole.h >= 72 && whole.w >= 360 && !(await over(['pause'])), `${await view()}: Pause is ${whole.w} by ${whole.h} px; over it: ${await over(['pause'])}`);
+      if (mobile) await press('pause', 60); else await p.evaluate(`document.getElementById('pause').click()`);
+      await is('riding paused', 'a tap on Pause');
+      const [a, b] = [await at('pause'), await at('start')];
+      need(a.h === whole.h && a.top === whole.top, `${await view()}: the bar moved as it split`);
+      need(Math.abs(a.w - b.w) < 1 && a.h === b.h && a.top === b.top && Math.abs(a.right - b.left) < 1, `${await view()}: the halves don't join (${JSON.stringify([a, b])})`);
+      need(a.h >= 72 && a.w >= 140, `${await view()}: Resume is ${a.w} by ${a.h} px`);
+      need(!(await over(['pause', 'start'])), `${await view()}: something lies over ${await over(['pause', 'start'])}`);
+      looked.push(await view());
+      if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
+      await is('riding', 'a tap on Resume');
+      await effort();
+    }
+    if (mobile) {
+      await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
+      await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
+      const s = await at('start');
+      await touch('touchStart', [s]); await wait(50); // a brush, kept short: a slow machine stretches it toward the hold that ends the ride
+      await touch('touchStart', [s, { x: s.x + 40, y: s.y }]); await wait(50);
+      await touch('touchEnd', []); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
+      await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
+    } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+    await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');
+    // by key: Enter pauses, held on Stop it ends the ride and starts no other
+    await wait(1100);
+    await ride();
+    const key = async (id, ms) => {
+      await p.evaluate(`document.getElementById('${id}').focus()`);
+      const k = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' };
+      await p.send('Input.dispatchKeyEvent', { type: 'keyDown', ...k });
+      for (let t = 0; t < ms; t += 100) { await wait(100); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', autoRepeat: true, ...k }); }
+      await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...k });
+      await wait(60);
+    };
+    await key('pause', 0); await is('riding paused', 'Enter on Pause');
+    await key('pause', 0); await is('riding', 'Enter on Resume');
+    await key('pause', 0);
+    await key('start', 1400); await is('stopped paused', 'Enter held on Finish');
+    need(looked.length >= 11, `only ${looked.join(', ')} were looked at`);
+    return { views: looked };
+  },
+};

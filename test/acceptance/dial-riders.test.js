@@ -37,7 +37,8 @@ test('Q: Coached by heart rate, does the gauge show my heart rate zones, and whe
   assert.equal(svg.match(/class="cl-zone"/g).length, 5);
   // 50% of max is the left end, 100% the right: 98.4% is near the right end
   assert.ok(angle(svg) > 80 && angle(svg) < 90, String(angle(svg)));
-  assert.ok(texts(svg).some((t) => /^187\s+bpm$/.test(t)));
+  assert.ok(texts(svg).includes('187'), 'the digits alone, so nothing pushes them off the centre');
+  assert.match(svg, /aria-label="[^"]*187 bpm/, 'the unit is said');
   assert.ok(texts(svg).some((t) => /^Ease -4 bpm/.test(t)), texts(svg).join('|'));
 });
 

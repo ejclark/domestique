@@ -17,7 +17,7 @@ export const appsScenario = {
       await p.waitFor(`document.querySelector('.fr-over:not([hidden]) a.fr-go')`, 'what comes next');
       const left = await p.evaluate(`new Promise((ok) => setTimeout(() => ok({ search: location.search, view: localStorage.getItem('ride-coach:view'), up: !document.querySelector('.fr-over').hidden }), 400))`);
       if (/play/.test(left.search)) throw new Error('Back would start the demo again');
-      if (left.view !== 'focus') throw new Error(`the demo left the ride page on ${left.view}`);
+      if (left.view !== 'overview') throw new Error(`the demo left the ride page on ${left.view}`);
       if (!left.up) throw new Error('what comes next did not stay up');
       await p.tap('.fr-over a.fr-go');
     };

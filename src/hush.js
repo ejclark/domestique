@@ -7,8 +7,8 @@
  */
 import { normal, strip } from './talk.js';
 
-/** In the hushed strip while there is no line to show. */
-export const TAP_BACK = 'Tap to hear the coach';
+/** A practice ride starts hushed: read once as it starts, so the silence has a reason and a way out. */
+export const HUSHED_START = 'Practice rides start quiet. Tap the megaphone at the top to hear the coach.';
 /** First thing said when the voice comes back. */
 export const BACK = "I'm back.";
 

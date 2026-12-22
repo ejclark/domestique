@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { judge, canAnswer, isDialogue, forCoach, understand, EchoGuard, talkFacts } from '../../src/talk.js';
 import { Listener, SETTLE_MS } from '../../src/talk-listen.js';
-import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine, micWanted, micLine, MIC_ON } from '../../src/talk-ui.js';
+import { coachVoice, TAIL_MS, CHECK_SCRIPT, hearLine, micWanted } from '../../src/talk-ui.js';
 import { Talk, MAX_OPEN, OPEN_GAP_MS } from '../../src/talk-session.js';
 import { askRequest, KEEP } from '../../src/talk-claude.js';
 import { Director, speechMs } from '../../src/director.js';
@@ -275,12 +275,4 @@ test('the mic comes on with a ride once a key is saved, stays off once turned of
   assert.equal(micWanted({ key: 'k', kept: 'on' }), true, 'ticked in the first version');
   assert.equal(micWanted({ key: 'k', kept: 'off' }), false);
   assert.equal(micWanted({ key: null, kept: null }), false); assert.equal(micWanted({ key: '', kept: 'on' }), false);
-});
-
-test('the ride screen says the mic is on only while Chrome is listening, and how to stop it', () => {
-  assert.equal(micLine(true, 'listening'), 'Mic on: just talk');
-  for (const s of ['opening', 'no-mic', 'offline']) assert.doesNotMatch(micLine(true, s), /Mic on/, s);
-  assert.equal(micLine(false, 'listening'), 'Mic off: tap to talk');
-  assert.equal(micLine(false, 'off', false), 'Mic off: needs a Claude key');
-  assert.match(MIC_ON, /Mic on.*feedback.*“Quiet” hushes me/);
 });

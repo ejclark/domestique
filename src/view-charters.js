@@ -49,11 +49,11 @@ export const CHARTERS = {
     focus: true,
     gauge: 'strip',
     pilot: true, // Eric, Dec 22: Overview, Power and Heart rate "a good foundation to build from"
-    question: 'What are my four numbers, and am I in the zone I should be?',
+    question: 'What do I do now, for how long, and what comes next?',
     moment: 'mid-ride, glancing, plan or free ride',
-    act: 'check all four at once, then chase the cyan zone',
-    shows: ['time left in the step and what comes next', 'power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the watts or beats asked for under a cyan tab', 'the act in words: push, ease or on target, and by how much'],
-    leaves: ['time in zones', 'best efforts', 'the plan beyond the next step'],
+    act: 'keep the marker under the lit stretch, and see what the next steps ask',
+    shows: ['watts and cadence side by side, big, with the act in words: push, ease or on target, and by how much', 'one strip of all your zones, your spot marked and the stretch asked for lit', 'the steps, stacked: this one with its time left, big, and which interval it is; under it the next ones with their length and target, then what is left of the ride (on a short screen one small row instead)', 'heart rate in the same shape; a speed only when it nears your best'],
+    leaves: ['time in zones', 'best efforts', 'an everyday speed'],
   },
   pwr: {
     pill: 'Power',

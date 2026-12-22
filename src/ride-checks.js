@@ -21,6 +21,11 @@ export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work"
 
 export const CHECKS = [
   {
+    id: 'steps', v: 1, name: 'The steps stacked on Overview', ask: 'How is it to see what comes next?', least: 3, anyway: true,
+    answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Hard', 'friction']],
+    used: (type) => type === 'coach-cue',
+  },
+  {
     id: 'hush', v: 1, name: 'Hushing the coach', it: 'hushing me',
     used: (type, d) => type === 'hush' && d.act === 'hushed' && d.by,
     slip: (type, d, sinceMs) => type === 'hush' && d.act === 'back' && sinceMs < 10000,
@@ -49,7 +54,7 @@ export const CHECKS = [
     try: { say: "One to try when you like. Ask me how's my power, or any other number.", show: 'To try: “how’s my power”' },
   },
   { id: 'taps', v: 1, name: 'Tapping an answer', it: 'tapping your answers', least: 2, anyway: true, used: (type, d) => (type === 'talk:question' || type === 'talk:heard') && d.by === 'tap' && 'tap' },
-  { id: 'pause', v: 1, name: 'Pause and Resume', it: 'pausing', used: (type) => type === 'resume' && 'tap' },
+  { id: 'pause', v: 2, name: 'Pause and Resume, one button', it: 'pausing', used: (type) => type === 'resume' && 'tap' },
   {
     id: 'cues', v: 1, name: 'The push and ease calls', ask: 'How are my push and ease calls for you?', least: 3, anyway: true,
     answers: [['Useful', 'worked'], ['Too many', 'friction'], ['Not noticed', 'friction']],

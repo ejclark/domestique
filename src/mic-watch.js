@@ -49,9 +49,9 @@ export const OFF_MS = 6000;
 export const NOTHING_MS = 60000;
 /** Trouble is said this many times a ride at most, so a flaky signal doesn't turn the coach into an alarm. */
 const MOST = 2;
-export const OFF_SAID = "My microphone is off, so I can't hear you. Tap Turn mic on to talk.";
+export const OFF_SAID = "My microphone is off, so I can't hear you. Tap the microphone at the top to talk.";
 /** A practice ride leaves the microphone off, because that is where the app is shown to other people. */
-export const PRACTICE_SAID = 'This is a practice ride, so my microphone is off. Tap Turn mic on to talk.';
+export const PRACTICE_SAID = 'This is a practice ride, so my microphone is off. Tap the microphone at the top to talk.';
 export const HEAR_AGAIN = 'I can hear you now.';
 export const NOTHING_SAID = "I haven't heard anything yet. If you're talking, a call may have the microphone.";
 

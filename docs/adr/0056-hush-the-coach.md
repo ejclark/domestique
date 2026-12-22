@@ -1,6 +1,6 @@
 # 0056 Hush: one tap and the coach only writes
 
-- Status: accepted (Eric, Dec 22: live before the first real ride, which decides what stays)
+- Status: accepted (Eric, Dec 22: live before the first real ride, which decides what stays); 0060 moves the button to the megaphone on top
 - Date: 2026-12-22
 - Structural: no (extends the coach's strip, ADR 0037, and what "quiet" means, ADR 0036)
 

@@ -1,6 +1,6 @@
 # 0037 The coach's strip: one reserved place at the foot of every ride view
 
-- Status: accepted; its strip states are extended by 0056 (Eric saw pictures of the three states, then said to put it live)
+- Status: accepted; its strip states are extended by 0056 (Eric saw pictures of the three states, then said to put it live); 0060 replaces the reserved place: the strip comes up over Pause only when there is something to read or tap
 - Date: 2026-12-22
 - Structural: a fixed part of the ride screen's template that every view must leave room for
 

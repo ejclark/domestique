@@ -53,6 +53,8 @@
   --cadence: #c8d3e6;
   --mark-lime: #c6ff3d;
   --mark-cyan: #22d3ee;
+  --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
+  --icon-bolt: #ffe680;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   /* Product-line moods (parts.css [data-line]): identity only, on titles and
      a side rule, never on numbers or state, so status colours keep one job.
@@ -95,6 +97,8 @@
   --cadence: #3e4a63;
   --mark-lime: #3a6e00;
   --mark-cyan: #006f84;
+  --icon-heart: #d11a3a;
+  --icon-bolt: #7d6a00;
   --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
   --mood-recovery: #0b4243; /* deep teal */
   --mood-strength: #a1165f; /* deep raspberry */
@@ -127,7 +131,6 @@ body {
 .warn, .badge { color: var(--on-accent); }
 .sheet-done, .seg button[data-on="true"], .pivot-go, .start { color: var(--on-accent); }
 .start, .sheet-done, .seg button[data-on="true"] { background: var(--ok); }
-.start[data-riding="true"] { color: var(--strong); background: var(--bad); }
 .pivot-go { background: var(--accent); }
 #pivot-title { color: var(--accent); }
 .demo-go::before { color: var(--ok); }
