@@ -1,7 +1,7 @@
 {
   "before": "b984d9b5c02f866d23118b520b0ae063bb8ec601",
-  "after": "ac03b041d14c50bbc480d9a064aaed5dc27a1eaa",
-  "paths": 17,
+  "after": "bd747c77fba80c3f2303923dc8f825e52d829569",
+  "paths": 18,
   "kinds": {
     "visual": true,
     "voice": true,
@@ -13,6 +13,7 @@
       "docs/deploy-shots.md",
       "docs/loop.md",
       "docs/strength.md",
+      "metrics/reviews.jsonl",
       "test/deploy-shots.test.js",
       "test/strength/live-ui.test.js",
       "test/strength/page.test.js",
@@ -26,15 +27,15 @@
     "night"
   ],
   "ms": {
-    "voice": 46027,
-    "screens": 84912,
-    "total": 85035
+    "voice": 43657,
+    "screens": 83980,
+    "total": 84104
   },
   "skipped": [
-    "lift-taps (day): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
-    "lift-taps (night): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
-    "lift-taps-rest (day): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)",
-    "lift-taps-rest (night): Day A does not fit one screen: Leg extension (bench attachment) Set 1 of 3 · superset A (0 px over, picture 128 px)"
+    "lift-taps (day): does not fit one screen: Day B: Next: Chest-supported row (incline bench), set 1 of 3: 10 reps × 20 lb each hand Rest (6 px over, picture 130 px)",
+    "lift-taps (night): does not fit one screen: Day B: Next: Chest-supported row (incline bench), set 1 of 3: 10 reps × 20 lb each hand Rest (6 px over, picture 130 px)",
+    "lift-taps-rest (day): does not fit one screen: Day B: Next: Chest-supported row (incline bench), set 1 of 3: 10 reps × 20 lb each hand Rest (6 px over, picture 130 px)",
+    "lift-taps-rest (night): does not fit one screen: Day B: Next: Chest-supported row (incline bench), set 1 of 3: 10 reps × 20 lb each hand Rest (6 px over, picture 130 px)"
   ],
   "voice": {
     "harness": {
@@ -76,15 +77,10 @@
       "screen": "start-strap",
       "theme": "night",
       "kept": false,
-      "changed": 7823,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 48,
-        "y0": 314,
-        "x1": 1013,
-        "y1": 2709
-      }
+      "box": null
     },
     {
       "screen": "focus",
@@ -194,8 +190,8 @@
       "screen": "strength",
       "theme": "night",
       "kept": true,
-      "changed": 1655196,
-      "strong": 788624,
+      "changed": 1655168,
+      "strong": 788649,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -271,10 +267,15 @@
       "screen": "workout",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 7414,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 68,
+        "y0": 93,
+        "x1": 1013,
+        "y1": 2308
+      }
     },
     {
       "screen": "lab",
@@ -289,10 +290,15 @@
       "screen": "lab",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 8432,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 73,
+        "y0": 103,
+        "x1": 984,
+        "y1": 2308
+      }
     },
     {
       "screen": "group",
@@ -307,10 +313,15 @@
       "screen": "group",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 3588,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 84,
+        "y0": 93,
+        "x1": 991,
+        "y1": 2308
+      }
     },
     {
       "screen": "focus-hr",
@@ -343,10 +354,15 @@
       "screen": "track",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 4667,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 135,
+        "y0": 93,
+        "x1": 1003,
+        "y1": 2308
+      }
     },
     {
       "screen": "dial",
@@ -361,17 +377,22 @@
       "screen": "dial",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 4361,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 135,
+        "y0": 94,
+        "x1": 1003,
+        "y1": 2308
+      }
     },
     {
       "screen": "lift-today",
       "theme": "day",
       "kept": true,
-      "changed": 4049477,
-      "strong": 2062528,
+      "changed": 4051037,
+      "strong": 2063717,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -398,8 +419,8 @@
       "screen": "lift-ready",
       "theme": "day",
       "kept": true,
-      "changed": 804701,
-      "strong": 530899,
+      "changed": 804747,
+      "strong": 530911,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -426,8 +447,8 @@
       "screen": "lift-set",
       "theme": "day",
       "kept": true,
-      "changed": 669107,
-      "strong": 343869,
+      "changed": 669142,
+      "strong": 343882,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -454,8 +475,8 @@
       "screen": "lift-rest",
       "theme": "day",
       "kept": true,
-      "changed": 1489912,
-      "strong": 291176,
+      "changed": 1489950,
+      "strong": 291243,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -482,8 +503,8 @@
       "screen": "lift-feedback",
       "theme": "day",
       "kept": true,
-      "changed": 1483905,
-      "strong": 320209,
+      "changed": 1483925,
+      "strong": 320228,
       "dh": 0,
       "box": {
         "x0": 0,
@@ -510,8 +531,8 @@
       "screen": "lift-next",
       "theme": "day",
       "kept": true,
-      "changed": 728053,
-      "strong": 271539,
+      "changed": 728046,
+      "strong": 271535,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -538,8 +559,8 @@
       "screen": "lift-bar",
       "theme": "day",
       "kept": true,
-      "changed": 653388,
-      "strong": 378625,
+      "changed": 653428,
+      "strong": 378634,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -566,8 +587,8 @@
       "screen": "lift-last",
       "theme": "day",
       "kept": true,
-      "changed": 1470153,
-      "strong": 190677,
+      "changed": 1470205,
+      "strong": 190725,
       "dh": 0,
       "box": {
         "x0": 42,
@@ -594,8 +615,8 @@
       "screen": "lift-done",
       "theme": "day",
       "kept": true,
-      "changed": 1102564,
-      "strong": 455660,
+      "changed": 1102543,
+      "strong": 455650,
       "dh": 0,
       "box": {
         "x0": 42,
