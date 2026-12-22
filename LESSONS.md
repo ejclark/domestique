@@ -24,9 +24,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; keeping a setting needs evidence at or above it [3, 26, 46]
-- A default says it's a guess and how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- A respected source leads: ask why first [68]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
+- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- A respected source leads: ask why [68]
 - Riders split between defensible answers: settle the definition or key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both coaching modes live [4, 10]
@@ -392,9 +392,16 @@ aim" with 190 to 210 asked, because the aim was a zone and the ask is a band. Ke
 anyone saw a screen, caught both in the first round.
 Rule: judge a drawn view from its picture, with questions and keys written from the ride's facts by someone who never saw it.
 
+<<<<<<< HEAD
 ## 108. The app promised "Your ride so far is saved" and could write over it (Dec 22, end-of-ride walk-through)
 The Stop button's words were tested, and saving at Stop was tested. Nobody had closed the page mid-ride and come back an
 hour later: no Resume was offered and the next Start wrote over the only copy. Walking the seven ways a ride can end on a
 simulated phone found it in one run, with the summary 280 px below the screen and a 40-second test setting records.
 Rule: for anything the rider can't get back, walk every way it can end (stop, crash, close, full store, twice) and check
 what is stored after each, not what the screen says.
+=======
+## 108. The first nudge would have named the back nearly every week (Dec 22, body map)
+The sketch lit the area with the fewest sets. Worked through on the real 3-day plan, the back gets 9 sets and the legs about
+43, so a week done exactly as planned would still have been told it skipped the back. The sketch's made-up week hid it.
+Rule: before a screen says something is behind, run it on a week done as planned; it must stay quiet.
+>>>>>>> origin/main

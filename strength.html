@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="strength.css">
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="watch.css">
+  <link rel="stylesheet" href="body.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/strength/main.js"></script>
 </head>
@@ -61,6 +62,8 @@
           </div>
         </details>
       </div><!-- /settings-panel -->
+      <!-- The body map (body-ui.js): tap a part of the body, get one lift or two for it -->
+      <button id="body-row" class="st-row-btn st-bm-row" type="button" aria-controls="body"><span id="body-row-fig" class="st-bm-row-fig" aria-hidden="true"></span><span class="st-bm-row-words"><b id="body-row-title"></b><span id="body-row-sub"></span></span></button>
       <!-- Your gear (gear.js): near the top until opened once, then a button under the plan -->
       <button id="gear-row" class="st-row-btn st-gear-row" type="button" aria-controls="gear"><b id="gear-row-title">New to this gear? 30-second look ›</b><span id="gear-row-sub"></span></button>
 
@@ -123,6 +126,19 @@
       <div id="rest-ctl" class="st-row" hidden><button id="undo" type="button">Undo Done</button><button id="more" type="button">+30 s</button><button id="skip" type="button">Skip rest</button></div>
       <button id="done" class="st-primary st-done" type="button">Done</button>
       <p id="voice-note" class="st-sub" hidden></p>
+    </section>
+
+    <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
+      <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-bm-map">
+        <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-turn" class="st-bm-turn" type="button"></button></div>
+        <div id="body-fig" class="st-bm-fig"></div>
+        <div class="st-bm-side"><button id="body-back" type="button">Back</button><button id="body-chest" type="button">Chest</button><button id="body-legs" type="button">Legs</button></div>
+      </div>
+      <h2 id="body-pick" role="status"></h2>
+      <p id="body-line"></p>
+      <div id="body-lifts" class="st-bm-lifts"></div>
+      <div id="body-go" class="st-bm-go"></div>
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
