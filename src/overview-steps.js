@@ -41,7 +41,7 @@ export function overviewStepsSvg({ steps, lead, other, cells, h, held = false, f
     stackSvg(steps, { x: 20, y: LEAD_H + PAD, w: W - 40, h: h - LEAD_H - foot - 2 * PAD, held }),
     '</g>',
   ];
-  if (theirs) p.push(wideCell(theirs, other, ZONES_OF[other.kind], { y: h - foot, h: FOOT_H, size: 60 }, { pair: pairOf(other), fast }));
+  if (theirs) p.push(wideCell(theirs, other, ZONES_OF[other.kind], { y: h - foot, h: FOOT_H, size: 60 }, { pair: pairOf(other), fast, held, names: false }));
   const said = `${mine.label} ${mine.text} ${steps.unit}${words ? `, ${words.toLowerCase()}` : ''}; ${held ? 'paused, ' : ''}${stackSaid(steps)}; ${cells.filter((c) => c !== mine).map((c) => `${c.label} ${c.text} ${c.unit}`).join('; ')}${fast ? `; ${fast.mph.toFixed(1)} mph, ${fast.state === 'best' ? 'a new best' : `near your best of ${fast.best.toFixed(1)}`}` : ''}`;
   return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(said)}">${p.join('')}</svg>`;
 }

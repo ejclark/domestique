@@ -18,7 +18,7 @@ function at(planId, sec, o = {}) {
   for (let i = 0; i < sec; i++) plan.tick(1000, true);
   return stackModel({ plan, mode: 'power', anchor: 200, ...o });
 }
-const rowsOf = (svg) => [...svg.matchAll(/<g class="ss-row"[^>]*>.*?<\/g>/g)].map((g) => [...g[0].matchAll(/<text[^>]*>([^<]*)</g)].map((t) => t[1]).join(' | '));
+const rowsOf = (svg) => [...svg.matchAll(/<g class="ss-row"[^>]*>.*?<\/g>/g)].map((g) => [...g[0].matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((t) => t[1].replace(/<[^>]+>/g, '')).join(' | '));
 const sizeOf = (svg, cls) => Number(svg.match(new RegExp(`class="${cls}"[^>]*font-size:([\\d.]+)px`))[1]);
 
 test('Q: How long is left in this one? It is the first thing on the step, and big', () => {
@@ -26,15 +26,15 @@ test('Q: How long is left in this one? It is the first thing on the step, and bi
   assert.match(svg, /class="ss-t"[^>]*>2:20<tspan[^>]*>left</);
   assert.ok(sizeOf(svg, 'ss-t') >= 72, 'at arm\'s length');
   assert.ok(sizeOf(stackSvg(at('endurance', 900), { h: 340 }), 'ss-t') >= 80, 'and bigger when there is little else to show');
-  const fill = (sec) => Number(stackSvg(at('vo2', sec), { h: 340 }).match(/class="ss-fill"[^>]*width:([\d.]+)px/)[1]);
+  const fill = (sec) => Number(stackSvg(at('vo2', sec), { h: 340 }).match(/class="st-fill"[^>]*width:([\d.]+)px/)[1]);
   assert.ok(fill(970) < fill(1040) && fill(1040) < fill(1130), 'the fill reaches the end as it runs out');
   assert.match(stackSvg(at('vo2', 1000), { h: 340, held: true }), />paused</);
 });
 
 test('Q: What comes next, how long, how hard, and after that?', () => {
-  assert.deepEqual(rowsOf(stackSvg(at('vo2', 1000), { h: 340 })).slice(0, 3), ['Rest | 3 min | under 110 W', 'Interval 3 | 3 min | 212\u2013240 W', 'Rest | 3 min | under 110 W']);
-  assert.match(stackSvg(at('vo2', 1000), { h: 340 }), />\d more steps, \d+ min, then the finish</);
-  assert.deepEqual(rowsOf(stackSvg(at('vo2', 2500), { h: 340 })), ['Finish |  | '], 'the last step');
+  assert.deepEqual(rowsOf(stackSvg(at('vo2', 1000), { h: 340 })).slice(0, 3), ['Next: Rest | 3 min | under 110 W', 'Interval 3 | 3 min | 212\u2013240 W', 'Rest | 3 min | under 110 W']);
+  assert.match(stackSvg(at('vo2', 1000), { h: 340 }), />then \d more steps, \d+ min</);
+  assert.deepEqual(rowsOf(stackSvg(at('vo2', 2500), { h: 340 })), ['Next: Finish |  | '], 'the last step');
   assert.deepEqual(rowsOf(stackSvg(at('sweetspot', 60), { h: 350 })).at(-1), 'Finish |  | ', 'a short plan is all there');
 });
 
@@ -96,6 +96,10 @@ test('Q: Where am I in my zones, all seven of them, and where should I be?', () 
   const you = (w) => Number(overview({ reading: { watts: w } }).svg.match(/class="ov-zm" x="([\d.]+)"/)[1]);
   assert.ok(you(226) > x1 && you(226) < x2, 'on target, he is under the lit stretch');
   assert.ok(you(150) < x1 && you(270) > x2, 'and beside it when he is not');
+});
+
+test('Q: "Recovery" beside my heart while I am told to push: which is it? On a workout only the asked number gives words', () => {
+  assert.doesNotMatch(overview({ reading: { hr: 100, watts: 112 } }).svg, />Recovery</);
 });
 
 test('power and heart rate are the same drawing', () => {

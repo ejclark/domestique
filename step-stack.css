@@ -1,6 +1,5 @@
 /* The steps, stacked (src/step-stack.js): cyan is the plan, white is the clock and what is hard, grey is what is easy. */
 .ss-now { fill: color-mix(in srgb, var(--mark-cyan) 8%, transparent); stroke: var(--mark-cyan); stroke-width: 3; }
-.ss-fill { fill: var(--mark-cyan); opacity: 0.24; transition: width 0.95s linear; }
 .ss-name { font-size: 18px; font-weight: 700; fill: var(--text); }
 .ss-t { font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
 .ss-left { font-size: 20px; font-weight: 700; fill: var(--text); letter-spacing: 0; }
@@ -8,7 +7,8 @@
 .ss-aim { font-size: 21px; font-weight: 800; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }
 .ss-row rect { fill: var(--cl-quiet); opacity: 0.75; }
 .ss-row text { font-size: 18px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
-.ss-row:is([data-kind="rest"], [data-kind="warmup"], [data-kind="cooldown"], [data-kind="finish"]) .ss-rn { fill: var(--muted); }
+.ss-row:is([data-kind="rest"], [data-kind="warmup"], [data-kind="cooldown"], [data-kind="finish"]) .ss-rn { fill: color-mix(in srgb, var(--muted) 55%, var(--text)); }
+.ss-row .ss-next { font-size: 15px; fill: var(--muted); }
 .ss-row .ss-rt { fill: var(--mark-cyan); }
 /* seconds from the change, the next step comes forward */
 .ss-row[data-soon="true"] rect { fill: color-mix(in srgb, var(--mark-cyan) 20%, var(--bg)); stroke: var(--mark-cyan); stroke-width: 2; opacity: 1; }

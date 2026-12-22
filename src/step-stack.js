@@ -1,7 +1,7 @@
 /**
  * The steps, stacked like directions on a map (Eric, Dec 22: "a stacking model ... starting with the next segment, but you
- * could also scale that out"): the one you are in on top, tall, its time left the biggest thing on it and a fill that
- * reaches the end as it runs out; under it the next ones, a row each, with their length and what they ask. As many as fit,
+ * could also scale that out"): the one you are in on top, tall, its time left the biggest thing on it over a bar that
+ * fills to its end; under it the next ones, a row each, with their length and what they ask. As many as fit,
  * then one line for the rest of the ride. The target column lines up, so what changes from step to step is read down it.
  *
  * stackModel says what is true, stackSvg draws it in a box of any height, so any view can take it. Your own number is not
@@ -56,7 +56,7 @@ export function stackModel({ plan, mode, anchor, band = null }) {
 export const targetText = (b, unit) => (b.open ? `under ${b.hi} ${unit}` : `${b.lo}\u2013${b.hi} ${unit}`);
 
 /** A step's name, with its number when the ride has several: "Interval 3", "Rest", "Easy spin". */
-const nameOf = (b, reps) => { const n = cap(b.word); return b.kind === 'work' && !b.named && reps > 1 ? `${n} ${b.rep}` : n.length > NAME_MAX ? `${n.slice(0, NAME_MAX - 1)}\u2026` : n; };
+const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.kind === 'work' && !b.named && reps > 1 ? `${n} ${b.rep}` : n.length > most ? `${n.slice(0, most - 1)}\u2026` : n; };
 
 /** The stack in words, for a screen reader: this step and the next. */
 export function stackSaid(m) {
@@ -100,11 +100,12 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
   const { rows, all, nowH, rowH } = stackFit(h, m.later.length);
   const [l, r] = [x + 14, x + w - 14];
   const t = clockText(m.leftMs);
-  const size = t.length > 5 ? 50 : Math.min(t.length > 4 ? 84 : 100, nowH - 44);
-  const base = y + nowH - 18;
+  const base = y + nowH - 27;
+  const size = t.length > 5 ? 50 : Math.min(t.length > 4 ? 84 : 100, Math.floor((nowH - 27 - 36) / 0.73)); // figures stand 0.73 of their size
   const p = [
     `<rect class="ss-now" x="${x + 1.5}" y="${f1(y + 1.5)}" width="${w - 3}" height="${f1(nowH - 3)}" rx="14"/>`,
-    `<rect class="ss-fill" x="${x + 1.5}" y="${f1(y + 1.5)}" height="${f1(nowH - 3)}" rx="14" style="width:${f1((w - 3) * m.done)}px"/>`,
+    // how far through, the same bar as on every other view, under the figures and never behind them
+    `<rect class="st-bg" x="${l}" y="${f1(y + nowH - 17)}" width="${r - l}" height="7" rx="3.5"/><rect class="st-fill" x="${l}" y="${f1(y + nowH - 17)}" height="7" rx="3.5" style="width:${f1((r - l) * m.done)}px"/>`,
     `<text class="ss-name" x="${l}" y="${f1(y + 26)}">${esc(nameOf(m.now, m.reps))}</text><text class="ss-aim" x="${r}" y="${f1(y + 27)}" text-anchor="end">${esc(targetText(m.now, m.unit))}</text>`,
     `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" data-held="${held}" dx="8">${held ? 'paused' : 'left'}</tspan></text>`,
     repTicks(m, r, f1(base - 46) * 1), // above the word beside the time, which grows when paused
@@ -114,12 +115,12 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
     const top = y + nowH + GAP + i * (rowH + GAP);
     const ty = f1(top + rowH / 2 + 6.5);
     p.push(`<g class="ss-row" data-kind="${b?.kind ?? 'finish'}" data-soon="${m.soon && i === 0}"><rect x="${x + 1}" y="${f1(top)}" width="${w - 2}" height="${f1(rowH)}" rx="11"/>`
-      + `<text class="ss-rn" x="${l}" y="${ty}">${b ? esc(nameOf(b, m.reps)) : 'Finish'}</text><text class="ss-rl" x="${x + 214}" y="${ty}" text-anchor="end">${b ? span(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
+      + `<text class="ss-rn" x="${l}" y="${ty}">${i ? '' : '<tspan class="ss-next">Next: </tspan>'}<tspan>${b ? esc(nameOf(b, m.reps, i ? NAME_MAX : 10)) : 'Finish'}</tspan></text><text class="ss-rl" x="${x + 217}" y="${ty}" text-anchor="end">${b ? span(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
   }
   if (!all) {
     const rest = m.later.slice(rows);
     const min = Math.max(1, Math.round(rest.reduce((a, b) => a + b.ms, 0) / 60000));
-    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min, then the finish</text>`);
+    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min</text>`);
   }
   return `<g class="ss">${p.join('')}</g>`;
 }

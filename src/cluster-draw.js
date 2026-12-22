@@ -308,21 +308,23 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
  * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones
  * @param {{y: number, h: number, size?: number}} box size: the most the number may grow to
  * @param {{pair?: object|null, fast?: ReturnType<import('./speed-moment.js').SpeedMoment['add']>, nudge?: boolean, held?: boolean}} [o]
- *   pair: the cadence's cell; nudge: the \u00b1 that says a tap here changes the target; held: paused, so nothing is asked
+ *   pair: the cadence's cell; nudge: the \u00b1 that says a tap here changes the target; held: paused, so nothing is asked; names: false
+ *   on a workout, where "Recovery" beside the heart read as an order while the step said push (simulated riders, Dec 22)
  */
-export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast = null, nudge = false, held = false } = {}) {
+export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast = null, nudge = false, held = false, names = true } = {}) {
   const size = Math.min(most, Math.floor((h - 74) / 0.74));
   const top = y + (h - (26 + size * 0.73 + 42)) / 2;
   const base = top + 26 + size * 0.73;
-  const act = held ? '' : m.ask ? cap(m.ask.words) : m.zone < 0 ? c.missing ?? '' : m.nearMax ? `${m.toMax} to max` : esc(m.zoneName);
+  const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
+  const act = m.zone < 0 && !m.ask ? c.missing ?? '' : held ? '' : m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
   const nx = c.key === 'hr' ? 120 : 106;
   const px = 18 + size * 1.98; // three digits wide, and a breath
   const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
     nudge ? `<rect class="ov-pm" x="${nx}" y="${f1(top - 2)}" width="30" height="21" rx="7"/><text class="ov-pmt" x="${nx + 15}" y="${f1(top + 14)}" text-anchor="middle">\u00b1</text>` : '',
     `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
     pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
-    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act}</text>`,
-    `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${m.zone < 0 ? '' : `Z${m.zone + 1}`}</text>`,
+    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
+    `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${act ? place : ''}</text>`,
     zoneStrip(20, f1(base + 20) * 1, W - 40, n, m, 18, true)];
   if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 9)}" width="172" height="30" rx="15"/><text x="${W - 106}" y="${f1(top + 11.5)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
   return p.join('');
