@@ -5,7 +5,7 @@
  */
 import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
 import { spoken } from './send-voice.js';
-import { deafLine, listenOnce } from './talk-ui.js';
+import { deafLine, listenOnce } from './listen-once.js';
 
 export const WELCOME = 'You\'re invited to ride with the coach and send feedback. Feedback goes on a public list on GitHub: only the short line you see or hear. The app never adds your name, your ride or the conversation.';
 export const REPLACES = 'This takes the place of the invite you have now.';
@@ -14,8 +14,6 @@ export const BROKEN = "That invite link isn't whole. Ask for it again. You can r
 export const NO_INVITE = 'FYI, this is public. Send opens GitHub once with all of it filled in, to post from your own account. No account? Share it with whoever showed you the app.';
 /** While the phone listens here: the words that do something, since anything else is a comment. */
 export const LISTENING = 'Listening. Say a comment, “drop 2” or “send it all”.';
-/** The longest one comment said here can run. */
-const TALK_MS = 45000;
 /** Chrome opens a new page only on a tap. */
 export const NEEDS_TAP = 'Tap Send: GitHub only opens on a tap.';
 
@@ -187,14 +185,14 @@ export function setupSend({ outbox, storage, onWaiting = () => {} }) {
     el.said.textContent = LISTENING;
     for (let on = true, first = true; on; first = false) {
       let stopped = false;
-      const turn = listenOnce({ Recognition, ms: TALK_MS, onWords: (t) => { el.text.value = t; label(); } });
+      const turn = listenOnce({ Recognition, onWords: (t) => { el.text.value = t; label(); } });
       let taken = false; // Send took the words as they stood in the box
       ear = { stop: (sent = false) => { stopped = true; taken = sent; turn.stop(); } };
       const r = await turn.done;
       if (taken) break;
       el.text.value = '';
       on = r.text ? hear(r.text) && !stopped : false;
-      if (!r.text && (first || r.error !== 'no-speech') && !stopped) el.said.textContent = deafLine(r.error).replace('Tap a question', 'Type it');
+      if (!r.text && (first || r.error !== 'no-speech') && !stopped) el.said.textContent = deafLine(r.error);
       else if (el.said.textContent === LISTENING && !on) el.said.textContent = '';
     }
     ear = null;

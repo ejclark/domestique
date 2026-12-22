@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { store } from '../fixtures/wired.mjs';
 import { LINE_MAX, Outbox, RIDE_MAX, URL_MAX, fits, issueUrl, linesOf, relayUrl, saveInvite, shareText, stateLine } from '../../src/send-note.js';
 import { spoken } from '../../src/send-voice.js';
+import { deafLine, listenOnce } from '../../src/listen-once.js';
 import { sendWord } from '../../src/send-ui.js';
 import { commentsOf, decide, wordsOf } from '../../tools/feedback/gate.mjs';
 import { childOf, errorsIn, mapOf } from '../../tools/feedback/split.mjs';
@@ -93,6 +94,12 @@ test('said aloud: drop some, send, undo, stop; anything else is a new comment', 
   is('drop 9', { act: 'none', at: 9 }); is('send it all', { act: 'send' }); is('okay ship it', { act: 'send' }); is('send', { act: 'send' }); is('put it back', { act: 'undo' }); is("that's it", { act: 'stop' });
   for (const t of ['send it sooner after a ride', 'drop the target by ten watts on the last interval', 'the last one was too long', 'remove the beeps', 'stop talking over the class']) is(t, { act: 'add', text: t });
   is('feedback the map is dark', { act: 'add', text: 'the map is dark' }); is('um', { act: 'none' }); is('bigger text', { act: 'add', text: 'bigger text' }); is('drop five', { act: 'drop', at: [4] }); is('drop 12', { act: 'drop', at: [11] }, 12); is('drop it', { act: 'none' }, 0);
+});
+
+test('the mic after a ride keeps the words it has, joins split ones without repeats, and says why when there are none', async () => {
+  let rec; const Recognition = class { constructor() { rec = this; } start() {} stop() { this.onend(); } }; const results = (...ts) => ({ results: ts.map((transcript) => [{ transcript }]) });
+  const seen = []; const one = listenOnce({ Recognition, onWords: (t) => seen.push(t) }); rec.onresult(results('the map')); rec.onresult(results('the map', 'the map is dark', 'at night')); one.stop(); assert.deepEqual(await one.done, { text: 'the map is dark at night' }); assert.equal(seen[0], 'the map');
+  const none = listenOnce({ Recognition }); rec.onerror({ error: 'network' }); rec.onend(); assert.deepEqual(await none.done, { error: 'network' }); assert.match(deafLine('network'), /No signal.*Type it/); assert.match(deafLine('not-allowed'), /blocked/); assert.match(deafLine('no-speech'), /didn't hear you/);
 });
 
 // ---- picking it apart ----
