@@ -121,7 +121,7 @@ const $ = (id) => document.getElementById(id);
  *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them; outbox: where feedback said on a ride waits and goes (send-note.js)
  *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to
  */
-export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {} }) {
   const bar = $('talk-bar');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
@@ -233,7 +233,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const screen = () => document.body.dataset.lens || document.body.dataset.view;
   globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, outbox, storage, checks, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, outbox, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
   director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(facts()?.hot) });
 
@@ -408,6 +408,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     gear: () => (!loadClaude(storage) || !mic.on ? 'off' : state === 'listening' || state === 'opening' ? 'on' : 'lost'),
     /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
     seen: used,
+    /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.js). */
+    leave() {
+      if (talk.notes) mic.flush(); // a note half spoken is kept
+      talk.closeNote({ quietly: true });
+      return { hushed: hush.on, mic: wanted && !deaf, talk: talk.keep() };
+    },
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */
@@ -435,21 +441,23 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       director.hushed = hush.on;
       show('', 'thinking');
     },
-    start({ demo = false } = {}) {
+    /** @param {{demo?: boolean, was?: {mic: boolean, talk?: object}|null}} [o] was: this ride a moment ago, before the page was loaded again (leave) */
+    start({ demo = false, was = null } = {}) {
       check.stop();
       voiceCheck.stop();
       log.begin(demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
-      talk.start({ quiz: !demo });
+      talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
       used('ride-on', {});
       deaf = false;
       practice = demo;
-      wanted = isOpen() && !demo;
+      wanted = was ? was.mic && Boolean(loadClaude(storage)) : isOpen() && !demo;
       openMic();
       const off = !isOpen();
       rideMic.start(Date.now(), { off, practice: demo && !off });
       if (mic.on) rideMic.opened(Date.now());
-      if (hush.on && demo) show(HUSHED_START, 'answer', { mute: true }); // nothing will be said, so say once where the voice is
+      if (was) rideMic.offLine = null; // they know how they had it
+      else if (hush.on && demo) show(HUSHED_START, 'answer', { mute: true }); // nothing will be said, so say once where the voice is
       label();
       clearInterval(beat);
       let n = 0;

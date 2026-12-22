@@ -12,7 +12,8 @@ import { summarize } from '../../src/strength/summary.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines } from '../../src/strength/open-lift.js';
 import { gym, WORKOUT } from '../strength/buddy-gym.js';
 import { Coach } from '../../src/coach.js';
-import { Plan, PLANS } from '../../src/plan.js';
+import { Plan, PLANS, quickSteps } from '../../src/plan.js';
+import { Workout } from '../../src/workout.js';
 import { StepLog } from '../../src/story.js';
 import { Difficulty } from '../../src/difficulty.js';
 import { knownPlace, missingSensors, placeOf, placeSaid, putBack, sensorsSaid } from '../../src/ride-place.js';
@@ -106,6 +107,7 @@ function workoutAt(idx, inStep) {
   } };
   w.coach.anchors = { hr: 190, power: 200 };
   Object.assign(w.plan, { idx, inStep });
+  w.enterStep();
   return w;
 }
 const work2 = PLANS.threshold.steps.findIndex((s) => s.kind === 'work' && s.rep === 2);
@@ -128,12 +130,33 @@ test('Q: The phone closed Chrome in interval 2 of 3. Does Resume know where I wa
   assert.equal(placeSaid(w), 'Interval 2 of 3, 3 minutes left, 190 to 210 watts.');
 });
 
-test('A free ride, a demo or a plan this app no longer has goes back to a free ride', () => {
+test('A free ride or a plan this app no longer has goes back to a free ride', () => {
   assert.equal(placeOf({ plan: null, coach: {} }), null);
-  assert.equal(placeOf({ ...workoutAt(1, 0), demo: true }), null);
   assert.equal(knownPlace(null), false);
   assert.equal(knownPlace({ plan: 'gone', idx: 0, ms: [1] }), false);
   assert.equal(knownPlace({ plan: 'threshold', idx: 0, ms: [1, 2] }), false, 'rewritten since');
+});
+
+test('Q: I nudged this interval up two watts. Is it still up when I come back, and is my own band still mine?', () => {
+  const was = workoutAt(work2, MIN);
+  was.coach.setBand('power', 192, 212);
+  was.saved = { low: 150, high: 170 };
+  const place = JSON.parse(JSON.stringify(placeOf(was)));
+  const w = workoutAt(0, 0);
+  putBack(w, 0, place, []);
+  assert.deepEqual([w.coach.low, w.coach.high], [192, 212]);
+  for (const p of [place, { ...place, ms: [1] }]) { // the second: a version whose workout has other steps
+    const page = { start() { this.began = this.saved; this.plan = this.plan ?? null; }, freeRidden() {}, plan: null };
+    try { Workout.prototype.pickUp.call(page, was.coach, 0, p, []); } catch { /* putBack needs the whole page */ }
+    assert.deepEqual(page.began, { low: 150, high: 170 }, 'not the step\'s, which the settings hold by now');
+  }
+});
+
+test('A practice ride has a place too, on its short version of the workout', () => {
+  const short = { plan: 'vo2', idx: 3, ms: quickSteps(PLANS.vo2.steps).map((s) => s.sec * 1000) };
+  assert.equal(knownPlace(short), false, 'the whole workout has more steps');
+  assert.ok(knownPlace({ ...short, quick: true }));
+  assert.equal(placeOf(Object.assign(workoutAt(1, 0), { demo: true })).quick, true);
 });
 
 test('An interval ridden at an eased target is still judged by that target after Resume', () => {

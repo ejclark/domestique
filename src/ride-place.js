@@ -3,7 +3,7 @@
  * same interval (ADR 0052). The log held only the readings: a rider whose phone closed Chrome in interval 2 of 3 came
  * back to "Steady ride", with no targets and no sensors, and nothing on the ride screen to tap (rehearsal, Dec 22).
  */
-import { PLANS, bandOf, stepName } from './plan.js';
+import { PLANS, bandOf, quickSteps, stepName } from './plan.js';
 import { Difficulty } from './difficulty.js';
 import { StepLog } from './story.js';
 import { vo2Ms } from './zone-panel.js';
@@ -11,17 +11,22 @@ import { vo2Ms } from './zone-panel.js';
 /**
  * The workout's place, small enough to save every few seconds.
  * @param {import('./workout.js').Workout} w
- * @returns {{plan: string, idx: number, inStep: number, ms: number[], lift: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null} null on a free ride
+ * @returns {{plan: string, quick?: boolean, idx: number, inStep: number, ms: number[], lift: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null} null on a free ride
  */
 export function placeOf(w) {
-  if (!w.plan || !w.coach || w.demo) return null;
+  if (!w.plan || !w.coach) return null;
   const { idx, inStep, steps, done } = w.plan;
   const { level, start, strong } = w.level;
-  return { plan: w.running, idx, inStep, ms: steps.map((s) => s.ms), lift: steps.map((s) => s.lift ?? 0), done, level, start, strong, vo2: vo2Ms() - w.vo2At };
+  const own = w.saved ? [w.saved.low, w.saved.high] : null; // the rider's own band, set aside while the workout runs
+  return { plan: w.running, ...(w.demo ? { quick: true } : {}), band: [w.coach.low, w.coach.high], own, idx, inStep, ms: steps.map((s) => s.ms), lift: steps.map((s) => s.lift ?? 0), done, level, start, strong, vo2: vo2Ms() - w.vo2At };
 }
 
 /** Is this place one this app can still go back to? A plan may have been renamed or rewritten since. */
-export const knownPlace = (place) => Boolean(PLANS[place?.plan]?.steps?.length && PLANS[place.plan].steps.length === place.ms?.length && place.idx < place.ms.length);
+export function knownPlace(place) {
+  const steps = PLANS[place?.plan]?.steps ?? [];
+  const n = (place?.quick && steps.length ? quickSteps(steps) : steps).length; // quick: a practice ride's short version
+  return Boolean(n && n === place.ms?.length && place.idx < n);
+}
 
 /** The intervals ridden so far, rebuilt from the readings: each one carries the step it was ridden in (app.js tick). */
 function stepLog(steps, samples, ftp) {
@@ -50,6 +55,8 @@ export function putBack(w, now, place, samples) {
   plan.idx = place.idx;
   plan.setLevel(place.level, true);
   w.enterStep(now);
+  if (place.band) coach.retarget(...place.band, now); // the step's target, as the rider last nudged it
+  w.onBand?.();
   plan.inStep = place.inStep;
   plan.done = place.done;
   w.vo2At = vo2Ms() - place.vo2;

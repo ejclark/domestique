@@ -25,6 +25,7 @@
  *   a whole lift, a whole ride   start to saved, by voice, the page closed midway (pilot.mjs, "The pilot rehearsal" in docs/e2e.md)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
+ *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0, or 1 with
@@ -45,6 +46,7 @@ import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
+import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
@@ -74,7 +76,10 @@ export function findChrome(env = process.env) {
  * @param {string} [root] @returns {Promise<{url: string, close: () => void}>}
  */
 export function serve(root = ROOT) {
-  const server = createServer((req, res) => {
+  let down = false; // no signal, for a test that wants none
+  let slow = 0; // ms before each answer
+  const server = createServer((req, res) => (down ? req.socket.destroy() : slow ? setTimeout(answer, slow, req, res) : answer(req, res)));
+  const answer = (req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let file = normalize(join(root, rel));
     if (!file.startsWith(normalize(root + sep)) && file !== normalize(root)) return res.writeHead(403).end();
@@ -84,8 +89,8 @@ export function serve(root = ROOT) {
     if (!existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(readFileSync(file));
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+  };
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
 }
 
 /** The checkout's short commit, for the local build stamp. */
@@ -809,6 +814,10 @@ export const SCENARIOS = [
   rideScenario,
   hushScenario,
   updateScenario(serve, (p) => seedCutOff(p, 45)),
+  swapScenario(serve),
+  swapFailsScenario(serve),
+  swapBareScenario(serve),
+  swapDemoScenario(serve),
 ];
 
 /**

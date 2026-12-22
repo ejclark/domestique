@@ -46,12 +46,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 127]
+- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
-- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: all voices, muted [5, 16, 73, 109, 113, 117, 122]
+- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -254,7 +254,6 @@ The "one character is something" case drew a dash plus the words "no reading", s
 ## 72. A rewrite dropped an argument, and every test still passed (Dec 19, E-1 back)
 6ec340f passed the workout step to every near-max reader; 20 minutes later 6746b9f rewrote the watch line's call and left the step out, so the voice said "near your max" inside the plan's band again. The unit test read heart-guard alone, and the acceptance replay rode the new default rider, who has a threshold HR, so the bug's condition never came up. Rule: a regression check proves it can still fail: plant the bug it guards after changing riders or defaults (the eval gate's header says how), and give the sweep the rider profile the bug needs as its own axis.
 
-
 ## 73. Two readers of one ledger drifted, and the bar read a re-test (Dec 20, process audit)
 `rounds.mjs` learned the newer held-out banks (`hv<N>-*` task ids) and folds each into its own round; `next.mjs` still read only `ho-*` as held-out, so round 10's v3 riders were counted as tuned (tuned n 135) and the bar's held-out check read a 6-task v1 re-test (1.00, n 18) instead of the full v3 set (0.89, n 45). Rule: when one reader of a ledger learns a new id shape or round kind, grep for every other reader in the same push (`rg "ho-" tools/`), and a partial round is marked a slice so no reader takes it for the full set.
 
@@ -263,7 +262,6 @@ A blind rider costs about 155k tokens of fixed overhead whatever it does, and bu
 
 ## 75. Templated sparks fold into one (Dec 20, F-68)
 The efficiency audit's first breach sparks shared one sentence frame, so sparks.mjs folded them as near-duplicates (word overlap 0.6+) and only one reached the top 10. Rule: a machine-written spark leads with its own subject and a hint in distinct words, keeps the shared frame short, and its test checks the pairwise overlap stays under FOLD.
-
 
 ## 76. A test pinned to what history happens to hold (Dec 20, P-290)
 My close-out CLI test picked "the last commit that touched push.mjs" as its sha and asserted which lenses it routes to; the lens set changes the moment the next commit touches that file (mine did), so the assertion was true only until push. Rule: a test that reads real git history asserts only what holds for any commit it could pick (the lens the picked file always triggers), or builds its own temp repo.
@@ -496,6 +494,11 @@ none whether the two agreed. Rule: a control used by feel is measured in every s
 Overview hides the shared ± while its own drawing is on the page; after a swipe the drawing stayed behind, hidden, and so did the button. The
 walk through every view rode with no workout, where Overview draws no ±. Rule: walk the views in the ride that draws the most, in swipe order.
 
-## 127. The mic "cut off" on a computer while every listening test passed (Dec 22, mic cut-off)
+## 127. Coming back to a ride put its whole time into one zone, and nobody had looked (Dec 22, update mid-ride)
+Resume after a closed page rebuilt the clock and the averages, so every check passed. The zone clocks, distance and laps had started from
+nothing, and the first second back took all the ride's minutes into its own zone. Comparing every number on the screen before and after
+the page loaded found it at once. Rule: to test that something survives, compare the whole screen before and after, not the fields you thought of.
+
+## 128. The mic "cut off" on a computer while every listening test passed (Dec 22, mic cut-off)
 The test microphone heard only the rider, as a headset does. Beside speakers the coach and the rider come back as one line; it was judged whole,
 as the coach's echo, so the coach talked on and the words were lost. Rule: a stand-in for a device must carry what the room adds (desk.mjs), and "still" in a report means the tests can't see it.

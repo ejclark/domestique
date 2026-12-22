@@ -79,6 +79,7 @@ export function showAim(t) {
 export class ShowRide extends DemoRide {
   constructor() {
     super({ aim: showAim });
+    this.kind = 'show';
     this.ended = false;
     /** Intervals the show plays before it stops (the opening line says so). */
     this.played = showReps();
@@ -169,7 +170,8 @@ function setupShow() {
   const note = $('show-note');
   if (note) note.textContent = showNote();
   // a show cut off by a closed page left the coach in power: put the rider's mode back once the page is wired
-  window.addEventListener('domestique:booted', () => returnMode($('coach-mode'), localStorage), { once: true });
+  // (not when the show itself has just come back from picking up a newer version, swap.js: it is still riding)
+  window.addEventListener('domestique:booted', () => body.dataset.riding !== 'true' && returnMode($('coach-mode'), localStorage), { once: true });
   $('show-ride')?.addEventListener('click', () => {
     if (body.dataset.riding === 'true') return;
     primeSpeech();
