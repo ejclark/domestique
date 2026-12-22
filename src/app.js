@@ -449,7 +449,7 @@ globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurf
 
 /** Talk (talk-ui.js): the ride's numbers for an answer, power over the last 5 s so one pedal stroke doesn't lead. */
 let talk = null;
-const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.watts > 0 ? recentAvg(log.data.samples, Date.now(), 5000, 'watts') : null, ftp: coach.anchors.power, maxHr: coach.anchors.hr, reserve: reserveNow(), snap: lastState.snap, coach, plan: workout.plan, lost: lastState.lost, paused: coach.paused }) : null);
+const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.watts > 0 ? recentAvg(log.data.samples, Date.now(), 5000, 'watts') : null, ftp: coach.anchors.power, maxHr: coach.anchors.hr, reserve: reserveNow(), snap: lastState.snap, coach, plan: workout.plan, lost: lastState.lost, paused: coach.paused, choice: Boolean(workout.offer) }) : null);
 
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
@@ -565,7 +565,7 @@ function undoDrop() {
 /** Put an open ride on the finish screen. */
 function showOpen(o) {
   open = o;
-  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0 });
+  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, waited: !o.here, talked: o.here && Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0, asked: o.here ? talk?.asked?.() : [] });
 }
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */

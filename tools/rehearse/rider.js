@@ -1,10 +1,11 @@
 /**
  * A rider who does what the coach says: rides the watts last asked for, by voice, with a heart that follows
  * (src/heart-model.js). In the page, handed over as text. It taps nothing by itself; `script` says when it talks or taps.
- * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean}[], ftp?: number}} o
- *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first
+ * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean}[], ftp?: number, answers?: [string, string|{tap: number}][]}} o
+ *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first; answers: to a line of the
+ *   coach's, by a piece of it: what the rider says once it has been said, or which of the strip's answers they tap (-1: the last)
  */
-export async function rider({ min, script = [], ftp = 200 }) {
+export async function rider({ min, script = [], ftp = 200, answers = [] }) {
   const r = window.rehearsal;
   const { bodyOf, heartStep } = await import(new URL('src/heart-model.js', location.href).href);
   const body = bodyOf({ hr: 190, power: ftp, lthr: 173 });
@@ -20,6 +21,8 @@ export async function rider({ min, script = [], ftp = 200 }) {
     const t = (r.now() - from) / 1000;
     for (; saysAt < r.says.length; saysAt++) {
       const { text } = r.says[saysAt];
+      const a = answers.find(([bit]) => text.includes(bit));
+      if (a) left.push({ at: t + text.split(' ').length * 0.37 + 2, ...(typeof a[1] === 'string' ? { say: a[1] } : { answer: a[1].tap }) });
       log.push([r.sec(), 'it says', text]);
       const band = /(\d+) to (\d+) watts/.exec(text);
       const top = /under (\d+) watts/.exec(text);
@@ -40,6 +43,7 @@ export async function rider({ min, script = [], ftp = 200 }) {
     left = left.filter((s) => {
       if (t < s.at || (s.over && !speechSynthesis.speaking && t < s.at + 240)) return true;
       if (s.say) { r.ear.say(s.say); log.push([r.sec(), s.over ? 'I say over it' : 'I say', s.say]); }
+      if (s.answer !== undefined) { const b = [...document.querySelectorAll('#talk-canned button')].filter((x) => x.getClientRects().length).at(s.answer); log.push([r.sec(), 'I tap', b?.textContent ?? 'nothing there']); b?.click(); }
       if (s.tap) { document.querySelector(s.tap).click(); log.push([r.sec(), 'I tap', s.tap]); }
       return false;
     });

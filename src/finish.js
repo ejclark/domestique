@@ -13,17 +13,18 @@ import { dayLabel, clockLabel } from './format.js';
 const GRACE_MS = 700;
 
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, timeZone?: string}} o
- *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it; notes: feedback from the ride the rider hasn't decided on
+ * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], timeZone?: string}} o
+ *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it; notes: feedback from the ride the rider hasn't decided on;
+ *   asked: what the coach's questions showed (quiz-lines.js)
  */
-export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, timeZone }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, asked = [], timeZone }) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
   const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
   const at = samples[0]?.t;
   const shape = read ? shareModel({ sum, samples, ftp, maxHr, date: new Date(at) }) : { bars: [], by: '' };
   return {
-    read, waited, talked, copied, notes,
+    read, waited, talked, copied, notes, asked: asked ?? [],
     status: copied ? 'Copied. Now paste it where you want to send it.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
     title: waited ? `${dayLabel(at, timeZone, { weekday: true })}, ${clockLabel(at, timeZone)}` : sum.title ?? 'Your ride',
     time: sum.moving,
@@ -59,6 +60,7 @@ export function finishHtml(m) {
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
+    ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
     ${m.read ? '<p class="fin-note">Done keeps this ride. New ride deletes it.</p>' : ''}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
