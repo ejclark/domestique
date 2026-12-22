@@ -42,8 +42,7 @@ one entry per miss when you finish.
 ## Test and measure
 ```sh
 npm test                                  # ~1,500 tests, 30 s alone, 2+ min beside other builders: give it a 300 s timeout
-npm run audit                             # page audit; severity 3+ fails
-node tools/ux-eval/evidence.mjs           # is each task's answer on screen
+npm run audit                             # page audit; severity 3+ fails (each task's answer on screen: tools/ux-eval/evidence.mjs)
 node tools/ux-eval/render.mjs --batch     # blind-rider prompts (15 a batch), no keys
 node tools/ux-eval/round.mjs prep|report  # a whole blind round: spawn.json, then report.md + draft findings
 node tools/ux-eval/score.mjs answers.json # grade with 95% CI, append ux-scores
@@ -52,7 +51,8 @@ node tools/mutate/run.mjs src/<file>.js   # planted-bug check after logic edits
 ```
 Test-first: write the rider's question and answer key as a failing test in
 `test/acceptance/<stream>.test.js` (never `test/acceptance.test.js`, W0 owns it), build until it
-passes, then check the live page in both coaching modes (power and heart rate), day and night.
+passes, then check the live page in power and heart rate, day and night. A ride feature ships with its
+own check: one entry in `src/ride-checks.js` (ADR 0057), and the ride asks him about it.
 
 ## End-to-end and the browser
 `npm run e2e` (headless Chrome, ~30 s; in the gate, ADR 0049): first run, demo ride, intervals.icu connect in mock

@@ -135,6 +135,7 @@ const speedFactor = () =>
 /** Add a line to the on-screen event list and the ride log. */
 function note(type, detail = {}) {
   log.event(Date.now(), type, detail);
+  talk?.seen?.(type, detail);
   const li = document.createElement('li');
   const time = clockLabel(Date.now(), undefined, { seconds: true });
   li.textContent = `${time} ${type}${detail.text ? `: ${detail.text}` : ''}${detail.name ? ` (${detail.name})` : ''}`;

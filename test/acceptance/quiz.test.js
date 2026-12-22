@@ -8,69 +8,14 @@ import assert from 'node:assert/strict';
 import { Quiz, PLACE, ASKS, ON_TRAINER, ON_ROAD, NO_MORE, DROP_BPM } from '../../src/quiz.js';
 import { timeSaid, effortSaid, placeSaid, endsQuiz, isSkip, gradeTime, timeChoices } from '../../src/quiz-words.js';
 import { quizLines, restFall } from '../../src/quiz-lines.js';
-import { Talk } from '../../src/talk-session.js';
 import { TalkLog, reportText } from '../../src/talk-log.js';
 import { cannedFor } from '../../src/talk-canned.js';
-import { talkFacts, understand } from '../../src/talk.js';
+import { understand } from '../../src/talk.js';
 import { FIRST, CHEERS } from '../../src/talk-starter.js';
 import { finishModel, finishHtml } from '../../src/finish.js';
-import { Director, speechMs } from '../../src/director.js';
-import { Plan, PLANS, bandOf } from '../../src/plan.js';
-import { Reserve } from '../../src/zones.js';
-
-const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) }; };
-const MIN = 60000;
-
-/**
- * A made-up ride: the real workout, a heart that follows it, the page's loop, and a rider who answers.
- * reply(text, r) is called as each question ends; what it returns is said, or tapped with { tap }.
- */
-function ride({ plan = 'threshold', reply = () => null, watts = null, storage = store(), quiz = true, cue = null, hot = () => null } = {}) {
-  let t = 1e9; const t0 = t; let timers = []; let hr = 95;
-  const p = PLANS[plan].steps.length ? new Plan(PLANS[plan].steps) : null;
-  const spoken = []; const calls = []; const trace = []; const shows = []; const said = [];
-  const log = new TalkLog({ storage, now: () => t }); log.begin('ride', { build: 'test', openMic: true });
-  const r = { spoken, calls, trace, shows, said, storage, log, paused: false, plan: p, elapsed: 0, watts: 100 };
-  const director = new Director({ speak: (text) => spoken.push({ at: t - t0, text, part: p?.current()?.kind, rep: p?.current()?.rep, left: p?.left() }), chime: () => {}, now: () => t });
-  const facts = () => {
-    const step = p && !p.done ? p.current() : null;
-    return talkFacts({ live: { watts: r.watts, hr: Math.round(hr), rpm: 88 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: r.elapsed, avgWatts: null }, coach: { mode: 'power', low: 100, high: 400, hot: hot(r) }, plan: p && !p.done ? p : null, paused: r.paused, step });
-  };
-  const talk = new Talk({ director, facts, storage, getKey: () => 'k', now: () => t, ask: async (k, q) => { calls.push(q); return { text: 'SKIP', usage: {} }; }, trace: (type, d) => { trace.push([type, d]); log.add(type, d); }, show: (...a) => shows.push(a), setTimer: (fn, ms) => timers.push([t + ms, fn]), clearTimer: () => {} });
-  Object.assign(r, { talk, director, now: () => t });
-  talk.start({ quiz });
-  r.of = (type) => trace.filter(([k]) => k === type).map(([, d]) => d);
-  r.asked = () => spoken.filter((s) => s.text === PLACE || Object.values(ASKS).includes(s.text));
-  r.go = async (min) => {
-    for (const end = t + min * MIN; t < end;) {
-      t += 1000;
-      const due = timers.filter(([at]) => at <= t); timers = timers.filter(([at]) => at > t); due.forEach(([, fn]) => fn());
-      if (!r.paused) { r.elapsed += 1000; p?.tick(1000, true); }
-      const step = p && !p.done ? p.current() : null;
-      r.watts = watts ? watts(r.elapsed) : step ? bandOf(step, 'power', 200).reduce((a, b) => a + b) / 2 : 100;
-      hr += (70 + r.watts * 0.5 - hr) / 60;
-      cue?.(r);
-      talk.watch();
-      if (((t - t0) / 1000) % 2 === 0) await talk.tick();
-      const o = talk.quiz.open;
-      if (o && o.ended === null && t >= o.until) {
-        talk.quiz.voiceEnded(o.until);
-        const a = reply(o.text, r);
-        if (a) said.push([t + (a.after ?? 1500), a]);
-      }
-      for (const s of said.filter(([at]) => at <= t)) {
-        said.splice(said.indexOf(s), 1);
-        const a = s[1];
-        if (a.tap) await talk.tapped(typeof a.tap === 'function' ? a.tap(talk.quiz.open) : a.tap);
-        else for (const line of [a.say ?? a].flat()) { talk.words(line); await talk.heard(line, 0.9); }
-      }
-    }
-    return r;
-  };
-  return r;
-}
-const onTrainer = (rest = {}) => (text) => (text === PLACE ? 'the trainer' : rest[text] ?? null);
-const all = onTrainer({ [ASKS.left]: 'about three minutes', [ASKS.effort]: 'seven', [ASKS.open]: 'my legs are burning' });
+import { speechMs } from '../../src/director.js';
+import { PLANS } from '../../src/plan.js';
+import { ride, store, onTrainer, all, MIN } from '../fixtures/quiz-ride.mjs';
 
 test('about five questions in a whole workout: two fresh, the same two in the hard parts, one in a rest', async () => {
   const r = await ride({ reply: all }).go(52);
@@ -341,4 +286,10 @@ test('a question cut off takes its answers off the screen; a hushed coach shows 
   assert.equal(c.of('question').find((x) => x.id === 'left').result, 'cut'); assert.ok(c.shows.some(([t], i) => t === ASKS.left && c.shows[i + 1]?.[0] === ''));
   const h = ride({ reply: (q) => (q === PLACE ? { tap: 'Trainer' } : null) }); h.director.hushed = true; await h.go(0.6);
   assert.deepEqual(h.asked(), []); assert.ok(h.shows.some(([t, , o]) => t === PLACE && o.opens)); assert.equal(h.of('question')[0].mute, true); assert.equal(h.talk.quiz.state, 'on');
+});
+
+test('hushed after the coach has been talking, a question still stays up long enough to tap (lesson 121)', async () => {
+  const r = ride({ reply: onTrainer() }); await r.go(0.6); assert.ok(r.spoken.length > 1); r.director.hushed = true; r.director.muted = () => true;
+  await r.go(0.8); const o = r.talk.quiz.open; assert.equal(o?.id, 'left', JSON.stringify(r.of('question').at(-1)));
+  await r.talk.tapped(o.answers[0].text); assert.deepEqual([r.of('question').at(-1).result, r.of('question').at(-1).by], ['answered', 'tap']);
 });

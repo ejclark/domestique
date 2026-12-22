@@ -16,9 +16,9 @@ export const KEEP_SESSIONS = 3;
 const MOST_SESSIONS = 8;
 export const KEEP_LINES = 400;
 
-/** Never dropped to make room: the rider's feedback, and what the ride's questions showed (quiz.js). */
-const KEPT = new Set(['feedback', 'question', 'rest']);
-const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback' || type === 'question');
+/** Never dropped to make room: the rider's feedback, and what the ride's questions showed (quiz.js, checks.js). */
+const KEPT = new Set(['feedback', 'question', 'rest', 'check', 'screens']);
+const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback' || type === 'question' || type === 'check');
 /** The newest few, and older ones that still hold feedback. @param {object[]} all */
 const keepers = (all) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
@@ -97,9 +97,9 @@ export function tally(s) {
 /**
  * The report as text. Pure.
  * @param {object[]} sessions @param {{build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null}} env
- *   key: the saved key, only so that it can be taken out if it ever got in
+ *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.js report)
  */
-export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null }) {
+export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }) {
   const notes = sessions.reduce((n, s) => n + tally(s).notes, 0);
   const head = [
     'domestique-talk-report v1',
@@ -120,6 +120,6 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
       ...s.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
     ];
   });
-  const text = redact(head.concat(body).join('\n'));
+  const text = redact(head.concat(body, tail.length ? ['', ...tail] : []).join('\n'));
   return key ? text.split(key).join('[redacted]') : text;
 }

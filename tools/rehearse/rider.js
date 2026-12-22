@@ -1,9 +1,9 @@
 /**
  * A rider who does what the coach says: rides the watts last asked for, by voice, with a heart that follows
  * (src/heart-model.js). In the page, handed over as text. It taps nothing by itself; `script` says when it talks or taps.
- * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean}[], ftp?: number, answers?: [string, string|{tap: number}][]}} o
+ * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean, aim?: number, run?: string}[], ftp?: number, answers?: [string, string|{tap: number}|{run: string}][]}} o
  *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first; answers: to a line of the
- *   coach's, by a piece of it: what the rider says once it has been said, or which of the strip's answers they tap (-1: the last)
+ *   coach's, by a piece of it: what the rider says once it has been said, or which of the strip's answers they tap (-1: the last), or something done on the page (run, as text); aim: from here on they ride these watts
  */
 export async function rider({ min, script = [], ftp = 200, answers = [] }) {
   const r = window.rehearsal;
@@ -22,7 +22,7 @@ export async function rider({ min, script = [], ftp = 200, answers = [] }) {
     for (; saysAt < r.says.length; saysAt++) {
       const { text } = r.says[saysAt];
       const a = answers.find(([bit]) => text.includes(bit));
-      if (a) left.push({ at: t + text.split(' ').length * 0.37 + 2, ...(typeof a[1] === 'string' ? { say: a[1] } : { answer: a[1].tap }) });
+      if (a) left.push({ at: t + text.split(' ').length * 0.37 + 2, ...(typeof a[1] === 'string' ? { say: a[1] } : a[1].run ? { run: a[1].run } : { answer: a[1].tap }) });
       log.push([r.sec(), 'it says', text]);
       const band = /(\d+) to (\d+) watts/.exec(text);
       const top = /under (\d+) watts/.exec(text);
@@ -44,6 +44,8 @@ export async function rider({ min, script = [], ftp = 200, answers = [] }) {
       if (t < s.at || (s.over && !speechSynthesis.speaking && t < s.at + 240)) return true;
       if (s.say) { r.ear.say(s.say); log.push([r.sec(), s.over ? 'I say over it' : 'I say', s.say]); }
       if (s.answer !== undefined) { const b = [...document.querySelectorAll('#talk-canned button')].filter((x) => x.getClientRects().length).at(s.answer); log.push([r.sec(), 'I tap', b?.textContent ?? 'nothing there']); b?.click(); }
+      if (s.aim) aim = window.riderAim = s.aim;
+      if (s.run) { new Function(s.run)(); log.push([r.sec(), 'I do', s.run.slice(0, 60)]); }
       if (s.tap) { document.querySelector(s.tap).click(); log.push([r.sec(), 'I tap', s.tap]); }
       return false;
     });
