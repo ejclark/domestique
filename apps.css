@@ -22,6 +22,7 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap-pic { overflow: hidden; }
 .ap-pic svg { display: block; width: 148px; height: auto; margin: -34px 0 -16px; } /* a square drawing with its figure in the middle */
 .ap-pic svg.ap-gauge { width: min(100%, 250px); margin: 0; }
+.ap-pic svg.ap-plate { width: 98px; margin: 0 0 4px; --rim: var(--mark-cyan); } /* round to its edges, as tall as the lift beside it */
 .ap-pic svg:not(.ap-gauge) > rect:first-child { fill: none; stroke: none; }
 .ap-pic svg:not(.ap-gauge) text { display: none; }
 .ap-gauge .cl-zl { display: none; }

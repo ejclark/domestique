@@ -16,6 +16,7 @@
 import { gaugeSvg } from './gauge.js';
 import { cardSvg } from '../strength/card.js';
 import { moveFor } from '../strength/technique.js';
+import { photoPlate, PHOTO } from '../dinner/plate.js';
 
 export const APPS = [
   { id: 'ride', name: 'Bike coach', line: 'Talks to you while you ride, so you know when to push and when to ease off.', pic: gaugeSvg, big: true, open: true,
@@ -23,7 +24,9 @@ export const APPS = [
     own: { label: 'Ride with my own bike', href: 'ride.html' } },
   { id: 'lift', name: 'Lifting', line: 'Shows each move and times your rest.', pic: () => cardSvg(moveFor('row'), 0.5, { mode: 'demo' }), open: true,
     go: { label: 'Open Lifting', href: 'strength.html' } },
-  { id: 'dinner', name: 'Dinner', line: '', open: false },
+  // a CC0 photo, since a tile has no room for a credit; every photo in the app has one
+  { id: 'dinner', name: 'Dinner', line: 'Two people tap what looks good. It finds what you both want.', pic: () => `<svg class="ap-plate" viewBox="0 0 320 320" aria-hidden="true">${photoPlate(PHOTO.friedrice)}</svg>`, open: true,
+    go: { label: 'Open Dinner', href: 'dinner.html' } },
 ];
 
 /** Where the apps are shown working together: an example day on the Today page (src/apps/example.js). */

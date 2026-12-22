@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Domestique · Dinner</title>
+  <!-- A picture game for two on one phone (explore, ADR 0062): tap what looks good, pass the phone, get the dinner you both want,
+       with its recipe and shopping list, or a map of places near you. Logic in src/dinner/; its own theme in dinner.css. -->
+  <meta name="description" content="Two people tap what looks good on one phone and find the dinner they both want, with an easy recipe and a shopping list.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap">
+  <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="from.css">
+  <link rel="stylesheet" href="dinner.css">
+  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <script type="module" src="src/dinner/main.js"></script>
+  <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door -->
+</head>
+<body>
+  <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
+  <main id="app"></main>
+  <p data-build>Build dev</p>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
