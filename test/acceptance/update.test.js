@@ -162,8 +162,8 @@ test('a screenshot tells which build a phone runs, and never dates an old page a
   assert.equal(p.line.textContent, 'Build aaaaaaa');
 });
 
-test('the ride, lifting and Today pages all watch for a newer version and say which one they run', () => {
-  for (const [page, main] of [['ride.html', 'src/app.js'], ['strength.html', 'src/strength/main.js'], ['today.html', 'src/today/main.js'], ['index.html', 'src/apps/main.js']]) {
+test('every app’s page watches for a newer version and says which one it runs', () => {
+  for (const [page, main] of [['ride.html', 'src/app.js'], ['strength.html', 'src/strength/main.js'], ['today.html', 'src/today/main.js'], ['dinner.html', 'src/dinner/main.js'], ['index.html', 'src/apps/main.js']]) {
     assert.match(read(page), /data-build/, page);
     assert.match(read(page), /href="update\.css"/, page);
     assert.match(read(main), /setupUpdateNote\(/, main);
