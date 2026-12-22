@@ -93,6 +93,28 @@ export function stepSvg(s) {
     + `<rect class="st-bg" x="20" y="56" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="56" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/></svg>`;
 }
 
+/** Heights of the two parts Dial and Overview share: the clock with its bar, and the card for what is next. */
+export const CLOCK_H = 102;
+export const CARD_H = 72;
+
+/** The clock on top: the step's name, the time left as the biggest thing on screen, a bar that fills to the step's end. */
+export function clockBlock(s) {
+  const t = clockText(s.leftMs);
+  const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
+  return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)}</text>`
+    + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}<tspan class="cl-unit" dx="8">left</tspan></text>`
+    + `<rect class="st-bg" x="20" y="92" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="92" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/>`;
+}
+
+/** What comes next, in the plan's cyan. */
+export function nextCard(s, y) {
+  const n = s.next;
+  return `<rect class="dl-next" x="20" y="${f1(y)}" width="${W - 40}" height="${CARD_H}" rx="12"/>`
+    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${clockText(s.leftMs)}</text>`
+    + `<text class="dl-next-n" x="34" y="${f1(y + 44)}">${esc(n ? cap(n.name) : 'Finish')}</text>`
+    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${span(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
+}
+
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
 export const CX = 206;
 export const CY = 176; // the fan's centre
@@ -235,16 +257,27 @@ export function zoneStrip(x, y, w, n, m, sh = 8) {
   return parts.join('');
 }
 
+/** Overview with the big clock and the next step's card; on less room they go back to the step row the other views use. */
+const GAP = 8;
+const GRID_MIN = 262;
+export const OVERVIEW_FULL = CLOCK_H + GRID_MIN + CARD_H + 2 * GAP;
+
 /**
  * Overview, a one-screen view (focus on): the four core numbers in a 2 x 2, each as big as its quarter's width
  * allows, with its label (and unit) right above it and a straight zone strip right under power and heart rate.
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else. The unit sits by
  * the label, so the number can take the whole width of its quarter without running past it.
- * @param {{power: object, hr: object, cells: object[], h: number}} o
+ * On a workout with room for it, the time left stands big on top and what comes next, with its target, on a card at
+ * the foot, both as on Dial: knowing what is coming "helps preload" (Eric, Dec 22), so its target shows all step long.
+ * @param {{power: object, hr: object, cells: object[], h: number, facts?: object|null}} o facts: stepFacts(), or null when
+ *   the step row has them or the ride has no steps
  */
-export function overviewSvg({ power, hr, cells, h = 520 }) {
-  const p = [];
+export function overviewSvg({ power, hr, cells, h: full = 520, facts = null }) {
+  const p = facts ? [clockBlock(facts), nextCard(facts, full - CARD_H)] : [];
+  const top0 = facts ? CLOCK_H + GAP : 0; // the four numbers take what the clock and the card leave
+  const h = facts ? full - CARD_H - GAP - top0 : full;
+  if (facts) p.push(`<g transform="translate(0 ${top0})">`);
   const upper = Math.round(h * 0.58); // power and heart carry a strip and words, so they get the taller row
   const PAD = 20;
   const cell = (c, x, y, half, m, n) => {
@@ -268,6 +301,7 @@ export function overviewSvg({ power, hr, cells, h = 520 }) {
   cell(pick('hr'), W / 2, 0, upper, hr, HR_ZONES.length);
   cell(pick('rpm'), 0, upper, h - upper);
   cell(pick('mph'), W / 2, upper, h - upper);
-  p.push(`<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>`);
-  return `<svg class="cl ov" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
+  p.push(`<line class="ov-rule" x1="${W / 2}" y1="16" x2="${W / 2}" y2="${h - 16}"/><line class="ov-rule" x1="16" y1="${upper}" x2="${W - 16}" y2="${upper}"/>${facts ? '</g>' : ''}`);
+  const step = facts ? `${clockText(facts.leftMs)} left, ${facts.name}; ` : '';
+  return `<svg class="cl ov" viewBox="0 0 ${W} ${full}" role="img" aria-label="${esc(step + cells.map((c) => `${c.label} ${c.text} ${c.unit}`).join('; '))}">${p.join('')}</svg>`;
 }
