@@ -30,6 +30,12 @@ export const CHECKS = [
   },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
+    id: 'lab', v: 1, name: 'Trying an experiment from the Lab', it: 'trying that experiment',
+    used: (type, d) => type === 'lab' && d.picked === true && 'tap',
+    slip: (type, d, sinceMs) => type === 'lab' && d.picked === false && sinceMs < 4000,
+    try: { say: 'One to try when you like. Past Data is the Lab. Switch something on there, and it shows on your ride.', show: 'To try: the Lab, past Data' },
+  },
+  {
     id: 'loop', v: 1, name: 'The zone strips inside Loop', ask: 'How easy are the zones to read on Loop?',
     answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Hard', 'friction']],
     used: (type, d) => type === 'view' && d.to === 'lap' && 'tap',

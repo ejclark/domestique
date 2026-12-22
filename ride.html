@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="step-stack.css">
   <link rel="stylesheet" href="effort-pop.css">
   <link rel="stylesheet" href="gear.css">
+  <link rel="stylesheet" href="lab-mode.css">
   <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="from.css">
@@ -114,16 +115,18 @@
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button data-view-pill="overview" role="tab">Overview</button>
-      <button data-view-pill="focus" role="tab">Bars</button>
       <button data-view-pill="pwr" role="tab">Power</button>
+      <button data-view-pill="power" role="tab">Power trial</button>
       <button data-view-pill="heart" role="tab">Heart rate</button>
+      <button data-view-pill="focus" role="tab">Bars</button>
       <button data-view-pill="dial" role="tab">Dial</button>
       <button data-view-pill="riders" role="tab">Riders</button>
       <button data-view-pill="lap" role="tab">Loop</button>
-      <button data-view-pill="power" role="tab">Power trial</button>
       <button data-view-pill="all" role="tab">Workout</button>
       <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
+      <!-- The Lab's beaker, over the view's name: lit while the Lab is on; a tap on it or the name opens the experiments (src/lab-list.js) -->
+      <button id="lab-open" class="lab-open" type="button" aria-expanded="false" aria-controls="lab-now" aria-label="Lab. Experiments"><i class="beaker" aria-hidden="true"></i></button>
       <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
     <!-- the microphone and the coach's voice, a switch each; a sensor that drops out shows here too (src/gear.js) -->
@@ -225,10 +228,17 @@
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
     <!-- Workout view: how each step of the workout went (story.js) -->
     <section id="story" class="story ride-only" aria-label="Interval by interval"></section>
-    <!-- Lab view: every experiment's switch, with its readouts below (lab.js) -->
-    <section id="lab-view" class="lab-view ride-only" aria-label="Lab experiments">
-      <p class="lv-head">Lab <small>Experiments, each off until you switch it on. What they show appears above.</small></p>
-      <div id="lab-list-ride" class="lab-list"></div>
+    <!-- Lab stop, the last view: a picture and a switch for each experiment, and the finished views to add to the line; nothing runs here (lab-stop.js, ADR 0064) -->
+    <section id="lab-view" class="lab-view ride-only" aria-label="Lab">
+      <h3 class="lb-h">Try an experiment <small class="lb-on-say">it shows where it would live</small><small class="lb-off-say">the Lab is off, so none runs</small></h3>
+      <div id="lab-tiles" class="lab-list lb-grid" data-lab-kind="tiles"></div>
+      <h3 class="lb-h">Add a view <small>it joins your swipe line</small></h3>
+      <div id="lab-views" class="lb-views"></div>
+    </section>
+    <!-- The list the beaker opens on any ride screen, in the room above Pause, your numbers under it (lab-list.js) -->
+    <section id="lab-now" class="lab-now ride-only" aria-label="Lab experiments">
+      <div id="lab-rows" class="lab-list" data-lab-kind="rows"></div>
+      <div class="lb-foot"><b id="lab-live"></b><button id="lab-done" type="button">Done</button></div>
     </section>
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
@@ -286,7 +296,6 @@
       <i class="plan-prog" aria-hidden="true"></i>
       <div class="callout">
         <p id="watch" class="watch" data-tone="ok"><span class="watch-k">Check</span> <span id="watch-text">All clear</span></p>
-        <div id="pivot" class="pivot" hidden><span id="pivot-title"></span><button id="pivot-a" class="pivot-go"></button><button id="pivot-b" class="pivot-keep"></button></div>
       </div>
       <canvas id="plan-strip" aria-label="Workout steps with your effort traced over them"></canvas>
       <p id="plan-next" class="plan-next"></p>
@@ -320,6 +329,9 @@
     </section>
 
     <canvas id="chart" class="chart ride-only"></canvas>
+
+    <!-- A quick choice mid-interval, right above Pause on every ride screen (Lab: workout.js showOffer) -->
+    <section id="pivot" class="pivot" aria-label="A choice" hidden><p class="pivot-h"><i class="beaker" aria-hidden="true"></i><b id="pivot-title"></b></p><button id="pivot-a" class="pivot-go" type="button"></button><button id="pivot-b" class="pivot-keep" type="button"></button></section>
 
     <!-- The coach's strip (talk-ui.js, ADR 0060): up only while there is something to read or tap, over the Pause button and never on
          it; the drawing above gives it the room -->

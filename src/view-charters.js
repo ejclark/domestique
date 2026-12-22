@@ -5,7 +5,7 @@
  * a new or custom view starts here with its own question (ADR 0025).
  *
  * A one-screen view names the shared gauge it uses, `gauge: 'fan'` (gaugeFan) or `'strip'` (zoneStrip), or says in
- * `ownGauge` why it draws its own (ADR 0050; the Lab is free to vary).
+ * `ownGauge` why it draws its own (ADR 0050). With the Lab off, every view uses the shared parts; an experiment may vary, because the mode is the boundary (ADR 0064).
  *
  * Eric, Dec 19 10:34 PM: "each view would benefit with a more explicit
  * purpose defined ... That could also result in additional and/or custom
@@ -78,7 +78,7 @@ export const CHARTERS = {
     leaves: ['the line over time (after the ride)', 'the plan beyond the next step'],
   },
   power: {
-    pill: 'Power trial',
+    pill: 'Power trial', // an experiment: in the line only while the Lab runs it (ADR 0064)
     focus: true,
     ownGauge: 'a trial: how long the power lasts as a ring, the zones as a staircase',
     pilot: true, // a trial view (Eric, Dec 21): one cluster, power only; lead number, then its detail
@@ -126,10 +126,10 @@ export const CHARTERS = {
   },
   lab: {
     pill: 'Lab',
-    question: 'What does this experiment show me?',
-    moment: 'trying something new, on an easy stretch',
-    act: 'switch an experiment on or off',
-    shows: ['each experiment\u2019s switch and readout (ghost of your last interval, pretend partner, headwind, pedal stroke)'],
-    leaves: ['the step card', 'ride totals'],
+    question: 'What could I try on my screens?',
+    moment: 'going through the views, before a ride or on an easy stretch',
+    act: 'switch an experiment on, or add a view',
+    shows: ['a picture of each experiment in the spot it would live in, with its switch', 'the finished views to add to the line'],
+    leaves: ['anything running: an experiment shows on the ride screens, in its own spot', 'the step card', 'ride totals'],
   },
 };

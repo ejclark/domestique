@@ -16,7 +16,6 @@ body[data-riding="true"][data-view="all"] .ride > .story:not(:empty) {
 body[data-riding="true"][data-view="all"] .ride > .trace { order: -1; }
 /* Workout keeps the step card on top: what to do now and for how long (Dec 19) */
 body[data-riding="true"][data-view="all"] .ride > .plan { order: -2; }
-body[data-riding="true"][data-view="all"][data-pivot="on"] .ride > .plan { order: 0; }
 body[data-riding="true"][data-view="all"] .ride > .chart { margin-top: 0; }
 
 .sy-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }

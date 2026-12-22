@@ -8,6 +8,8 @@ body:not([data-riding='true']) .talk-bar, .ride > .talk-bar[data-strip='quiet'] 
 /* the room to spare goes above it, so it stands on the button's own gap whatever the view does with that one's margin */
 body[data-riding='true'][data-view='focus'] .ride > .talk-bar { margin-top: auto; }
 body[data-riding='true'][data-view] .ride > .talk-bar:not([data-strip='quiet']) + .controls { margin-top: var(--strip-gap); }
+/* a short Workout or Data (no plan, a ride just begun) leaves room under its last line: it goes above the foot, so Pause stands where it does elsewhere */
+body[data-riding='true'][data-view='all'] .ride > .talk-bar, body[data-riding='true'][data-view='all'] .ride > .talk-bar[data-strip='quiet'] + .controls { margin-top: auto; }
 /* views that scroll keep it at the foot, on top of the button that is kept there too (ride-bar.css) */
 body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 5; position: sticky; bottom: 84px; z-index: 2; }
 .talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;

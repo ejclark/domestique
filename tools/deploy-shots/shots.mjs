@@ -329,6 +329,18 @@ const JOBS = {
     const out = { workout: await t.shot(), track, dial };
     await pill('lab');
     out.lab = await t.shot();
+    // the Lab as a mode (ADR 0064): the list its beaker opens, then a quick choice in its spot; an older commit has neither
+    if (await t.evaluate(`Boolean(document.getElementById('lab-open'))`)) {
+      await t.evaluate(`document.querySelector('#lab-tiles input[data-lab="pivots"]').click()`);
+      await pill('overview');
+      await t.evaluate(`document.getElementById('lab-open').click()`);
+      await t.evaluate('window.__px.advance(1500, 100)');
+      out['lab-list'] = await t.shot();
+      await t.evaluate(`(() => { document.getElementById('lab-done').click(); document.getElementById('pivot').hidden = false; document.body.dataset.pivot = 'on';
+        [['pivot-title', 'Reserve almost empty'], ['pivot-a', 'Rest now'], ['pivot-b', 'Push on']].forEach(([id, text]) => { document.getElementById(id).textContent = text; }); return window.__px.advance(1500, 100); })()`);
+      out['lab-choice'] = await t.shot();
+      await t.evaluate(`document.getElementById('pivot').hidden = true; document.body.dataset.pivot = 'off'`);
+    }
     await t.evaluate(`(() => { document.querySelector('input[data-lab="partner"]')?.click(); return window.__px.advance(3000, 100); })()`);
     // the riders' own view since Dec 22; on an older commit without it the panel sat under Bars
     await pill('focus');
@@ -404,7 +416,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
+export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', 'lab-list': 'views', 'lab-choice': 'views', group: 'views', 'focus-hr': 'hr', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride

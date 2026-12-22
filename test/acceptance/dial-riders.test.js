@@ -120,11 +120,11 @@ test('six riders still fit, names are text, never markup', () => {
 
 test('Q: Where do I find the others? Riders sits after Dial on a group ride, and riding alone you never swipe past it', () => {
   assert.equal(VIEWS[VIEWS.indexOf('dial') + 1], 'riders');
-  assert.equal(neighbor('dial', 1, true), 'riders');
-  assert.equal(neighbor('riders', 1, true), 'lap');
-  assert.equal(neighbor('dial', 1), 'lap');
-  assert.equal(neighbor('lap', -1), 'dial');
-  assert.equal(neighbor('riders', -1), 'dial', 'a friend who left does not strand you there');
+  assert.equal(neighbor('dial', 1, { group: true }), 'riders');
+  assert.equal(neighbor('riders', 1, { group: true }), 'data');
+  assert.equal(neighbor('heart', 1, { group: true }), 'riders', 'with no view added, after Heart rate');
+  assert.equal(neighbor('dial', 1), 'data');
+  assert.equal(neighbor('riders', -1, { added: ['dial'] }), 'dial', 'a friend who left does not strand you there');
   assert.ok(CHARTERS.riders.focus);
   assert.match(CHARTERS.riders.question, /harder/);
 });

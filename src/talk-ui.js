@@ -232,6 +232,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   /** The ride screen showing, by the name its pill goes by (views.js). */
   const screen = () => document.body.dataset.lens || document.body.dataset.view;
   globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
+  globalThis.addEventListener?.('ride-lab', (e) => talk.live && used('lab', e.detail));
   const settings = laps && new VoiceSettings({ laps, note });
   const talk = new Talk({ director, facts, settings, outbox, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();

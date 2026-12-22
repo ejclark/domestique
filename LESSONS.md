@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
+- Test what CI tests (clean checkout, one commit deep); fail fast; walk all views [60, 76, 82, 134]
 - Flaky = a bug: set up its case [111, 123]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
@@ -524,3 +524,9 @@ from a shared part is debt: list the exempt ones, and look at each again wheneve
 ## 133. Dinner looked like someone else's app (Dec 22, one family)
 It shipped with a theme of its own, judged on its own, and he had just seen it as a sketch he liked. Beside the other four it was the odd one out
 at once, and so were their buttons: five fills for "press this first". Rule: picture a new app beside every other, at phone size, before it ships.
+
+## 134. "Every view" was the first seven, so Pause stood too high on Workout and nobody saw it (Dec 22, Lab mode)
+The coach's strip check stepped through the views a fixed number of times. New views and a new order moved Workout past the count, and before that
+it had never been in it: with no plan its page is short, Pause stood under the last line, and the strip pushed it down 72 px. The new
+check then hung the gate for 240 s with no word: once touched, the page asks before leaving a ride, and that question holds the whole browser. Rule: a check over "every view" walks until the
+line ends, and one that leaves a ride answers the page's question first.

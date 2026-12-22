@@ -5,7 +5,9 @@
  * - focus: what do I do this second? (a rest turns it into the rest view, rest-view.js)
  * - all (shown as "Workout"): how is this workout going, and what's left?
  * - data: every number, raw: the lanes, zone times, ride so far
- * - lab: the experiments, their switches and readouts
+ * - lab: the last stop, a showcase of the experiments and the views to add (lab-stop.js); the Lab itself is a mode over
+ *   every view (lab-state.js, ADR 0064)
+ * - power ("Power trial"): an experiment, in the line only while the Lab runs it
  * - focus ("Bars"), lap ("Loop"): one-screen glance views drawn from one model (glance.js)
  * - overview, pwr, heart, dial: one-screen views built from the clusters (cluster-views.js)
  * - riders: who is working how hard on a group ride; riding alone, swipes pass it by
@@ -18,14 +20,22 @@
  * of them is showing is body[data-lens] ("workout" or "data"), and
  * view-charters.css shows each one's own sections.
  *
- * Switch with the pills in the ride bar or by swiping sideways on the
+ * The line is short, and riders add to it (lineOf). Switch with the arrows in the ride bar or by swiping sideways on the
  * ride screen (not on the dial, which drags). The choice is remembered.
  */
 
 import { CHARTERS } from './view-charters.js';
+import { loadLab } from './lab-state.js';
+import { viewTilesHtml } from './lab-stop.js';
 
-/** In swipe order; the first is what a new phone opens on (Eric, Dec 22: Overview in place of Bars, which is one swipe on). */
-export const VIEWS = ['overview', 'focus', 'pwr', 'heart', 'dial', 'riders', 'lap', 'power', 'all', 'data', 'lab'];
+/** Every view in swipe order; the first is what a new phone opens on. Which of them are in a rider's line: lineOf. */
+export const VIEWS = ['overview', 'pwr', 'power', 'heart', 'focus', 'dial', 'riders', 'lap', 'all', 'data', 'lab'];
+/**
+ * Finished views a rider adds to the line from the Lab stop (ADR 0064). The line itself is short, Overview, Power,
+ * Heart rate, Data, Lab, so someone going through it comes to the Lab (Eric, Dec 22: "custom views that people can add over time").
+ */
+export const ADDABLE = ['focus', 'dial', 'lap', 'all'];
+const ADDED_KEY = 'domestique:views-added';
 /** Views drawn in the one-screen layout as its lenses: the glance drawings, the Power trial and the cluster views. */
 const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'heart'];
 const KEY = 'ride-coach:view';
@@ -34,14 +44,40 @@ const MOVED_KEY = 'ride-coach:view-first';
 const SWIPE_PX = 60;
 
 /**
+ * The views in the line now. Riders only on a group ride, the Power trial only while the Lab runs it, the ADDABLE ones
+ * once added. The view on screen always is, so nobody is stranded on one that left.
+ * @param {string} view the one on screen
+ * @param {{group?: boolean, trial?: boolean, added?: string[]}} [has]
+ */
+export function lineOf(view, { group = false, trial = false, added = [] } = {}) {
+  const inLine = (v) => (v === 'riders' ? group : v === 'power' ? trial : !ADDABLE.includes(v) || added.includes(v));
+  return VIEWS.filter((v) => v === view || inLine(v));
+}
+
+/**
+ * The views this phone has added. A phone from before views were added keeps the one it was on, whichever that was: it
+ * is what its rider opens on, so it stays in the line without being asked for.
+ * @param {Storage} storage @returns {string[]}
+ */
+export function addedViews(storage) {
+  let list = null;
+  try { list = JSON.parse(storage.getItem(ADDED_KEY) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
+  if (!Array.isArray(list)) {
+    list = [storage.getItem(KEY)];
+    storage.setItem(ADDED_KEY, JSON.stringify(ADDABLE.filter((v) => list.includes(v))));
+  }
+  return ADDABLE.filter((v) => list.includes(v));
+}
+
+/**
  * The view one swipe away.
  * @param {string} view
  * @param {1|-1} dir 1 = next (swipe left), -1 = previous
- * @param {boolean} [group] a group ride is on, so Riders is one of the views
+ * @param {{group?: boolean, trial?: boolean, added?: string[]}} [has] what else is in the line (lineOf)
  * @returns {string}
  */
-export function neighbor(view, dir, group = false) {
-  const list = VIEWS.filter((v) => group || v !== 'riders' || v === view);
+export function neighbor(view, dir, has) {
+  const list = lineOf(view, has);
   const i = Math.max(0, list.indexOf(view));
   return list[Math.min(list.length - 1, Math.max(0, i + dir))];
 }
@@ -69,7 +105,8 @@ export function setupViews(storage) {
   const main = document.querySelector('main.ride');
   /** The view showing now (Data and Track are lenses of a shared layout). */
   const current = () => (body.dataset.lens === 'data' || FOCUS_LENSES.includes(body.dataset.lens) ? body.dataset.lens : body.dataset.view);
-  const beside = (view, dir) => neighbor(view, dir, body.dataset.group === 'on');
+  let added = addedViews(storage); // before firstView, which moves a phone on Bars to Overview
+  const beside = (view, dir) => neighbor(view, dir, { group: body.dataset.group === 'on', trial: loadLab(storage).trial, added });
   /** Say on each arrow where it goes; again when a group ride starts or ends, because Riders comes and goes. */
   const nameSteps = (view) => steps.forEach((b) => {
     const to = beside(view, Number(b.dataset.viewStep));
@@ -77,6 +114,20 @@ export function setupViews(storage) {
     b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
   });
   globalThis.addEventListener?.('ride-group', () => nameSteps(current()));
+  // the Lab switched on or off: the Power trial joins or leaves, and a rider who is on it goes to the view it is a trial of
+  globalThis.addEventListener?.('ride-lab', () => (current() === 'power' && !loadLab(storage).trial ? set('pwr') : nameSteps(current())));
+  // the Lab stop's finished views, each a button that adds it to the line or takes it out
+  const shelf = document.getElementById('lab-views');
+  if (shelf) shelf.innerHTML = viewTilesHtml(ADDABLE, added);
+  shelf?.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-add-view]');
+    if (!b) return;
+    const v = b.dataset.addView;
+    added = ADDABLE.filter((x) => (x === v ? !added.includes(v) : added.includes(x)));
+    storage.setItem(ADDED_KEY, JSON.stringify(added));
+    b.setAttribute('aria-pressed', String(added.includes(v)));
+    nameSteps(current());
+  });
   const set = (view) => {
     if (!VIEWS.includes(view)) view = 'all';
     // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; the
@@ -115,6 +166,7 @@ export function setupViews(storage) {
     start = null;
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) set(beside(current(), dx < 0 ? 1 : -1));
   });
-  set(firstView(storage));
+  const first = firstView(storage);
+  set(first === 'power' && !loadLab(storage).trial ? 'pwr' : first);
   return set;
 }

@@ -47,6 +47,7 @@ import { appsScenario } from './apps.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
+import { labScenario } from './lab.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -307,7 +308,8 @@ const stripProblem = (height) => `(async () => {
     if (up ? strip.height !== 64 : strip.height) return 'the strip is ' + strip.height + ' px';
     if (up && (strip.bottom > box(pause).top - 6 || strip.top < 0)) return 'the strip is on the Pause button, or off the screen';
     if (box(pause).bottom > innerHeight) return 'Pause is not all on the screen';
-    if (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto') return 'the view does not scroll';
+    const scroller = document.body.dataset.view === 'lab' ? document.getElementById('lab-view') : main; // the Lab stop scrolls inside itself, when it has to
+    if (document.body.dataset.view !== 'focus' && getComputedStyle(scroller).overflowY !== 'auto') return 'the view does not scroll';
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
@@ -338,7 +340,7 @@ const stripScenario = (plan, group) => ({
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
     const { metrics } = device ?? PRIMARY;
     await p.go(ridePage(base));
-    await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group}}'); localStorage.removeItem('ride-coach:view')`);
+    await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group},"trial":true}'); localStorage.setItem('domestique:views-added', '["focus","dial","lap","all"]'); localStorage.removeItem('ride-coach:view')`);
     await p.go(ridePage(base));
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     await p.evaluate(`document.getElementById('demo').click()`);
@@ -355,10 +357,13 @@ const stripScenario = (plan, group) => ({
       check(!bad, `${view.trim()} (${height} px high, ${when}): ${bad}`);
       checked += 1;
     };
-    // the one-screen views, Bars to Power trial; a group ride adds Riders
-    for (let i = 0; i < (group ? 8 : 7); i++) {
+    // on a group ride every view there is, the Lab stop too; alone, the first seven: the others draw the same with or without friends
+    const showing = () => p.evaluate(`document.body.dataset.view + document.body.dataset.lens`);
+    for (let i = 0; group || i < 7; i++) {
       if (i) {
+        const was = await showing();
         await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+        if ((await showing()) === was) break; // the end of the line
         await redrawn(); // this turn can come at once, while the new view is still rising into place
       }
       await redrawn();
@@ -862,6 +867,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  labScenario,
   {
     name: 'discard a saved ride',
     async run(p, base, device) {
@@ -930,6 +936,9 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
+/** The longest, a whole ride, takes 120 to 140 s on GitHub; the gate itself gives them all 240 s. */
+const LONGEST_MS = 200000;
+
 /**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
@@ -952,13 +961,16 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
-        const detail = await s.run(p, base, d);
+        // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
+        let late;
+        const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}`)), LONGEST_MS); });
+        const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
       } catch (err) {
         return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
       } finally {
-        await p.close();
+        await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, async () => {

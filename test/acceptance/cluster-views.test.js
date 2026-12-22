@@ -2,7 +2,7 @@
 // these views kind of integrated"), beside Bars, which stays the default. Rider's questions and answer keys.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VIEWS, firstView } from '../../src/views.js';
+import { VIEWS, firstView, lineOf } from '../../src/views.js';
 import { CHARTERS } from '../../src/view-charters.js';
 import { asksFor, stepFacts, feed, CLUSTER_VIEWS } from '../../src/cluster-views.js';
 import { powerCluster } from '../../src/clusters.js';
@@ -10,14 +10,14 @@ import { PLANS, Plan } from '../../src/plan.js';
 
 const anchors = { power: 200, hr: 190 };
 
-test('Q: Does a ride open on Overview, with Bars, Power and Heart rate a swipe on?', () => {
-  assert.deepEqual(VIEWS.slice(0, 4), ['overview', 'focus', 'pwr', 'heart']);
+test('Q: Does a ride open on Overview, with Power and Heart rate a swipe on?', () => {
+  assert.deepEqual(lineOf('overview').slice(0, 3), ['overview', 'pwr', 'heart']);
   for (const [id, name] of Object.entries(CLUSTER_VIEWS)) {
     assert.equal(CHARTERS[id].pill, name);
     assert.ok(CHARTERS[id].focus, `${id} is one screen`);
   }
-  // nothing was taken away: the older views are all still there
-  for (const v of ['dial', 'lap', 'power', 'all', 'data', 'lab']) assert.ok(VIEWS.includes(v), v);
+  // nothing was taken away: the older views are all still there, to add from the Lab stop
+  for (const v of ['focus', 'dial', 'lap', 'power', 'all', 'data', 'lab']) assert.ok(VIEWS.includes(v), v);
 });
 
 test('Q: My phone was on Bars from before: does it move to Overview once, and keep Bars if I go back to it?', () => {

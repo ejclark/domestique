@@ -14,7 +14,7 @@ export const rideBarScenario = {
   async run(p, base, device) {
     const mobile = device?.metrics.mobile ?? true;
     await p.go(`${base}ride.html`)
-    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true}')`); // a group ride, so the Riders view is there too
+    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["focus","dial","lap","all"]')`); // every view there is: a group ride, the Power trial, and all that can be added
     await p.go(`${base}ride.html`)
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     const ride = async () => {
@@ -83,7 +83,7 @@ export const rideBarScenario = {
       looked.push(await view());
       if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
       await is('riding', 'a tap on Resume');
-      await effort();
+      if ((await view()) !== 'lab') await effort(); // the Lab stop shows no step, so no target to change
     }
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');

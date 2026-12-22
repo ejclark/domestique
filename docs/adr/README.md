@@ -94,3 +94,4 @@ What gets easier, what gets harder, what to watch.
 | [0061](0061-a-paused-ride-takes-an-update.md) | A paused ride can take a newer version and come back to the same second | accepted |
 | [0062](0062-dinner-an-app-with-its-own-theme.md) | Dinner joins the site with a theme of its own; ordering in is a map search around the visitor, and no place is kept | accepted |
 | [0063](0063-one-family-a-colour-and-a-texture-each.md) | One family: one ground, one go button, one line at the top; a colour and a texture for each app | accepted |
+| [0064](0064-the-lab-is-a-mode.md) | The Lab is a mode over every ride screen, with a last stop people swipe into; the line is five views and riders add the rest | accepted |

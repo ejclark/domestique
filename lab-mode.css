@@ -1,0 +1,88 @@
+/* The Lab as a mode over every ride screen (ADR 0064; src/lab-state.js, lab-stop.js, lab-list.js).
+   One beaker, drawn in the mic's and megaphone's line (talk.css): an outline while the Lab is off, lit in a disc of the
+   text's own colour while it is on. Ink on purpose: lime, cyan and amber keep their one job each. */
+:root { --beaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.8h6M10.2 2.8v6L4.9 18a2.1 2.1 0 0 0 1.8 3.2h10.6a2.1 2.1 0 0 0 1.8-3.2L13.8 8.8v-6M7.6 15h8.8'/%3E%3C/svg%3E");
+  --beaker-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.8h6M10.2 2.8v6L4.9 18a2.1 2.1 0 0 0 1.8 3.2h10.6a2.1 2.1 0 0 0 1.8-3.2L13.8 8.8v-6'/%3E%3Cpath fill='%23000' stroke='none' d='M7.9 14.6h8.2l2 3.6a1 1 0 0 1-.9 1.6H6.8a1 1 0 0 1-.9-1.6z'/%3E%3C/svg%3E"); }
+.beaker { display: inline-block; position: relative; flex: 0 0 auto; width: 20px; height: 20px; color: var(--text); vertical-align: middle; }
+.beaker::before { content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--beaker) center / contain no-repeat; mask: var(--beaker) center / contain no-repeat; }
+:is(.pivot, .wk-carry) .beaker, body[data-lab="on"] :is(.lab-open, .lb-all) .beaker, .lb-tile:has(input:checked) .beaker { width: 24px; height: 24px; margin: -2px; border-radius: 50%; background: var(--text); color: var(--bg); }
+:is(.pivot, .wk-carry) .beaker::before, body[data-lab="on"] :is(.lab-open, .lb-all) .beaker::before, .lb-tile:has(input:checked) .beaker::before { inset: 3px 4px 5px; --beaker: var(--beaker-lit); }
+/* the same mark inside a drawing (BEAKER_DISC) */
+.lb-disc { fill: var(--text); }
+.lb-glass { fill: none; stroke: var(--bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lb-liquid { fill: var(--bg); }
+
+/* In the view switcher: over the name, on the middle of the pill, so the row holds nothing new and the whole middle is the tap area */
+.views .lab-open { position: absolute; inset: 0 52px; z-index: 1; width: auto; min-height: 48px; display: block; border: 0; border-radius: 14px; background: none; box-shadow: none; }
+.views .lab-open .beaker { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); }
+body[data-lab="on"] .views .lab-open .beaker { top: 4px; margin: 0; }
+.views [data-view-pill][aria-selected="true"] { padding-top: 23px; line-height: 1.1; font-size: 13px; }
+.views .lab-open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* a lost sensor takes the name's place; the beaker gives way too */
+.ridebar:has(.gear-lost:not([hidden])) .lab-open { display: none; }
+
+/* A quick choice, right above Pause on every view; the coach's strip, when it is up too, stands between them (talk.css) */
+.pivot { display: none; }
+body[data-riding="true"][data-pivot="on"] .ride > .pivot:not([hidden]) { box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto; margin-top: auto; padding: 10px; border: 1.5px solid var(--text); border-radius: 18px; background: var(--panel-solid); }
+.pivot-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 11px; min-height: 24px; margin: 0; padding-left: 4px; font-size: 18px; font-weight: 800; color: var(--text); }
+.pivot button { min-height: 48px; padding: 0 10px; border-radius: 14px; font-size: 18px; font-weight: 800; }
+.pivot-go { background: var(--text); color: var(--bg); border: 0; }
+.pivot-keep { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+body[data-riding="true"][data-view][data-pivot="on"] .ride > .pivot:not([hidden]) ~ :is(.talk-bar, .controls) { margin-top: var(--strip-gap); }
+body[data-riding="true"]:is([data-view="all"], [data-view="lab"])[data-pivot="on"] .ride > .pivot:not([hidden]) { order: 5; position: sticky; bottom: 84px; z-index: 3; }
+body[data-riding="true"]:is([data-view="all"], [data-view="lab"])[data-pivot="on"] .ride:has(> .talk-bar:not([data-strip="quiet"])) > .pivot:not([hidden]) { bottom: calc(84px + var(--strip) + var(--strip-gap)); }
+
+body[data-riding="true"][data-view="lab"] .ride > .controls { order: 5; } /* after the coach's strip and a choice, which are kept at the foot there */
+
+/* The Lab stop, and the list the beaker opens: each takes the room between the top row and Pause, and nothing else shows with it */
+.lab-view, .lab-now { display: none !important; }
+body[data-riding="true"][data-view="lab"]:not([data-lab-list="open"]) .ride > :not(#lab-view, .pivot, .talk-bar, .controls),
+body[data-riding="true"][data-view][data-lab-list="open"] .ride > :not(#lab-now, .pivot, .talk-bar, .controls) { display: none !important; }
+body[data-riding="true"][data-view="lab"]:not([data-lab-list="open"]) .ride > #lab-view,
+body[data-riding="true"][data-view][data-lab-list="open"] .ride > #lab-now { display: block !important; box-sizing: border-box; order: 0; flex: 1 1 0; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.lb-h { margin: 4px 2px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 800 18px/1.2 var(--font-text); color: var(--text); letter-spacing: 0; text-transform: none; }
+.lb-h small { font: 500 14px/1.2 var(--font-text); color: var(--muted); }
+body[data-lab="on"] .lb-off-say, body:not([data-lab="on"]) .lb-on-say { display: none; }
+.lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.lb-views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lb-tile { box-sizing: border-box; display: grid; gap: 5px; align-content: start; min-width: 0; margin: 0; padding: 4px 4px 7px; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--panel-solid); box-shadow: none; color: var(--text); text-align: left; cursor: pointer; }
+.lb-tile:is(:has(input:checked), [aria-pressed="true"]) { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.lb-tile > b { padding: 0 3px; font: 700 14px/1.2 var(--font-text); }
+.lb-view > b, .lb-view { text-align: center; }
+.lb-pic { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--bg); }
+.lb-sw { display: flex; align-items: center; justify-content: space-between; padding: 0 3px; }
+.lb-add { justify-self: center; padding: 3px 10px; border: 1.5px solid var(--mark-cyan); border-radius: 999px; font: 700 14px/1.2 var(--font-text); color: var(--mark-cyan); }
+.lb-add::before { content: '+ Add'; }
+[aria-pressed="true"] > .lb-add { border-color: transparent; color: var(--text); padding-inline: 2px; }
+[aria-pressed="true"] > .lb-add::before { content: '\2713\a0 Added'; }
+/* the switch: a filled track is on */
+:is(.lab-view, .lab-now) input[role="switch"] { appearance: none; -webkit-appearance: none; flex: 0 0 auto; box-sizing: border-box; width: 44px; height: 26px; margin: 0; border: 2px solid var(--muted); border-radius: 999px; background: radial-gradient(circle at 11px 50%, var(--muted) 7px, transparent 7.500px); cursor: pointer; }
+:is(.lab-view, .lab-now) input[role="switch"]:checked { border-color: var(--text); background: radial-gradient(circle at 29px 50%, var(--bg) 8px, transparent 8.500px) var(--text); }
+:is(.lb-tile, .lb-row):has(input:focus-visible), .lb-view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#lab-rows { border: 1px solid var(--edge); border-radius: 18px; background: var(--panel-solid); padding: 0 14px; }
+.lb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 0; padding: 0; color: var(--text); cursor: pointer; }
+.lb-row + .lb-row { border-top: 1px solid var(--rule); }
+.lb-row b { display: block; font: 700 17px/1.2 var(--font-text); }
+.lb-row small { display: block; margin-top: 2px; font: 500 14px/1.2 var(--font-text); color: var(--muted); }
+.lb-all { justify-content: flex-start; min-height: 56px; }
+.lb-all b { flex: 1 1 auto; font-size: 21px; font-weight: 800; }
+.lb-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 4px 0; }
+#lab-live { font: 800 30px/1.1 var(--font-text); font-variant-numeric: tabular-nums; color: var(--text); }
+#lab-done { flex: 0 0 auto; min-width: 104px; min-height: 52px; border: 1.5px solid var(--muted); border-radius: 14px; background: var(--panel-solid); color: var(--text); font-size: 18px; font-weight: 800; }
+
+/* The pictures: ink for the thing itself, quiet for what stands around it */
+.lb-ink, .lb-plan, .lb-soft { fill: none; stroke: var(--text); stroke-linecap: round; stroke-linejoin: round; }
+.lb-plan { stroke: var(--mark-cyan); }
+.lb-soft { stroke: var(--track); stroke-linecap: butt; }
+.lb-fill { fill: var(--text); }
+.lb-quiet { fill: var(--track); }
+.lb-ok { fill: var(--ok); }
+.lb-box { fill: var(--panel-solid); stroke: var(--text); stroke-width: 2; }
+.lb-edge { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 1.5; }
+.lb-aim { fill: none; stroke: var(--mark-cyan); stroke-width: 2.5; }
+.lb-t { font: 700 12px var(--font-text); fill: var(--text); }
+.lb-t.lb-on { fill: var(--bg); }
+
+/* Carry difficulty, on the workout's card before the ride (src/lab-marks.js) */
+.wk-carry { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; padding: 2px 0 2px 2px; font: 600 15px/1.3 var(--font-text); color: var(--text); text-align: left; }

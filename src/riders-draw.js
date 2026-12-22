@@ -9,6 +9,7 @@
  */
 import { W, f1, cap, esc, zoneStrip } from './cluster-draw.js';
 import { POWER_ZONES } from './zones.js';
+import { BEAKER_DISC } from './lab-stop.js';
 
 const PAD = 20;
 /** A row is never taller than this, or two riders would drift apart and stop reading as a pair. */
@@ -26,7 +27,8 @@ export function apart(r, me) {
 /** One rider's row, rh high, from y. */
 function row(r, me, y, rh, act) {
   const full = rh >= ROW_FULL;
-  const p = [`<text class="rd-n" x="${PAD}" y="${f1(y + 24)}">${esc(r.name)}</text>`];
+  // the pretend partner is an experiment, so the Lab's beaker stands before the name (lab-mode.css)
+  const p = [`${r.lab ? `<g class="rd-lab" transform="translate(${PAD} ${f1(y + 7)})">${BEAKER_DISC}</g>` : ''}<text class="rd-n" x="${PAD + (r.lab ? 28 : 0)}" y="${f1(y + 24)}">${esc(r.name)}</text>`];
   const zone = r.zone >= 0 && !r.stale ? `Z${r.zone + 1}` : '';
   const say = r.stale ? 'signal lost \u00b7 your ride carries on' : r.you ? (act ? cap(act.words) : '') : apart(r, me);
   const status = [say, zone].filter(Boolean).join(' \u00b7 ');
