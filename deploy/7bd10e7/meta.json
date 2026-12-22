@@ -1,0 +1,23 @@
+{
+  "before": "7ec0f2731cd95ccc7e072c3c936d3520b00e2148",
+  "after": "7bd10e706a4bbf7bb37e5a752642d4c469df3fe5",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl",
+      "metrics/round-cost.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
