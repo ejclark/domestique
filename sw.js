@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {})); // or the phone may stop the worker with a file half stored
         return res;
       })
       .catch(() => caches.match(e.request)),
