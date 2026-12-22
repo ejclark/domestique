@@ -39,5 +39,5 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 });
 
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'icu connect (mock)', 'icu refused (mock)']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'icu connect (mock)', 'icu refused (mock)', 'talk (mock)']);
 });

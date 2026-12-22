@@ -19,6 +19,8 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
+ *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
+ *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
  * packages. Without Chrome it prints a "skipped" line and exits 0 (set
@@ -221,6 +223,22 @@ const connect = `(() => {
   document.getElementById('icu-connect').click();
   return true; })()`;
 
+/** Before the page loads: Claude answers from here, and the microphone always hears one question. */
+const TALK_MOCK = `(() => {
+  const real = window.fetch;
+  window.claudeCalls = [];
+  window.fetch = (url, init) => {
+    if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, init);
+    const body = JSON.parse(init.body);
+    window.claudeCalls.push({ body, headers: Object.keys(init.headers) });
+    return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
+  };
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
+    stop() { this.onend?.(); }
+  };
+})()`;
+
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS = [
   {
@@ -276,6 +294,39 @@ export const SCENARIOS = [
       const head = await p.evaluate(text('icu-head'));
       check(/turned the key down/.test(head), `refusal said: ${head}`);
       return { head };
+    },
+  },
+  {
+    name: 'talk (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.go(base);
+      await p.waitFor(`${text('talk-state')}.length > 0 && document.readyState === 'complete'`, 'the Talk settings');
+      const ride = `document.getElementById('demo').click()`;
+      await p.evaluate(ride);
+      await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo ride');
+      check(!(await p.evaluate(visible('talk-bar'))), 'Talk shows with no key saved');
+      await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
+      await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
+      check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');
+      check(await p.evaluate(visible('talk-go')), 'no Talk button on the ride after a key is saved');
+      await fits(p, [], device?.metrics.mobile);
+      const h = await p.evaluate(box('talk-go'));
+      check(h.h >= 56, `Talk is ${h.h} px tall, too small for a sweaty tap`);
+      // tapped until a reading is in: a page behind others in the test browser draws its first numbers late
+      const own = await p.waitFor(`(() => { const t = ${text('talk-said')}; if (/\\d watts/.test(t)) return t; document.querySelector('[data-ask]').click(); return false; })()`, 'the power answer');
+      check((await p.evaluate('claudeCalls.length')) === 1, 'asking for power called Claude');
+      await p.evaluate(`document.getElementById('talk-go').click()`);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
+      const call = await p.evaluate('claudeCalls.at(-1)');
+      check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
+      check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
+      const logged = await p.evaluate(`document.getElementById('events').textContent`);
+      check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
+      await p.evaluate(`document.getElementById('talk-forget').click()`);
+      check(!(await p.evaluate(visible('talk-bar'))), 'Talk still shows after the key is removed');
+      check(!(await p.evaluate(`Object.values(localStorage).join().includes('sk-ant')`)), 'the key is still on the phone after Remove key');
+      return { own, model: call.body.model };
     },
   },
 ];

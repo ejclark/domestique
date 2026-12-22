@@ -75,10 +75,11 @@ export const applicable = (fields, live) => fields.filter((f) => !f.path.include
 
 /**
  * Patterns that must never leave the phone or land in the repo: API keys
- * (long runs mixing letters and digits), basic-auth headers, intervals.icu
+ * (Claude's sk-ant- keys, long runs mixing letters and digits), basic-auth headers, intervals.icu
  * athlete ids (i + digits), e-mail addresses.
  */
 export const SECRET_PATTERNS = [
+  ['Claude API key', /\bsk-ant-[\w-]+/],
   ['key-like token', /\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{20,}\b/],
   ['basic auth', /Basic\s+[A-Za-z0-9+/=]{8,}/],
   ['API_KEY credential', /API_KEY:/],

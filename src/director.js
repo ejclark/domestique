@@ -72,6 +72,21 @@ export class Director {
     return true;
   }
 
+  /**
+   * An answer to something the rider asked (talk-session.js): it plays only when nothing else is, at the lowest
+   * priority, so any cue can cut in on it. It starts no quiet gap, so a correction right after it still comes, and
+   * the same answer twice is fine because the rider asked twice.
+   * @param {string} text @returns {boolean} false while another line plays; the caller tries again
+   */
+  answer(text) {
+    const now = this.now();
+    if (!text || now < this.until) return false;
+    this.until = now + speechMs(text);
+    this.playing = KINDS.info.p;
+    this.out.speak(text);
+    return true;
+  }
+
   /** A chime: good, tick, go, warn, heads. @param {string} kind */
   tone(kind) {
     this.out.chime(kind);

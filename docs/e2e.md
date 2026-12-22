@@ -39,6 +39,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | demo ride | `?smoke=1` rides the demo to the summary (`src/smoke.js`) |
 | icu connect (mock) | Settings → intervals.icu reads the fixture account, the table shows it, no request reaches intervals.icu, Copy diagnostics gives a clean blob |
 | icu refused (mock) | a turned-down key says so in words |
+| talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log |
 
 Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,
 against a local server and the live site) and from any session with Chrome.

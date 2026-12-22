@@ -38,6 +38,8 @@ import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow } from './zone-panel.js';
 import { renderPower } from './power-view.js';
+import { setupTalk } from './talk-ui.js';
+import { talkFacts } from './talk.js';
 import { applyHrThreshold } from './zones.js';
 import { zoneOf } from './zone-style.js';
 import { bandOf, TARGETS } from './plan.js';
@@ -454,6 +456,10 @@ const drawSurfaces = (state) => surfaces.draw(state, (name, err) => {
 });
 globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurfaces(lastState));
 
+/** Talk (talk-ui.js): the ride's numbers for an answer, power over the last 5 s so one pedal stroke doesn't lead. */
+let talk = null;
+const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.watts > 0 ? recentAvg(log.data.samples, Date.now(), 5000, 'watts') : null, ftp: coach.anchors.power, maxHr: coach.anchors.hr, reserve: reserveNow(), snap: lastState.snap, coach, plan: workout.plan, lost: lastState.lost, paused: coach.paused }) : null);
+
 /** Periodic status cue on a steady ride, only into a quiet spell. A workout's own step lines carry it. */
 function statusTick() {
   if (workout.plan && !workout.plan.done) return;
@@ -508,6 +514,7 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
   }
   restartCues();
   sampleTimer = setInterval(tick, 1000);
+  talk?.start();
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   log.save();
@@ -529,6 +536,7 @@ function stopRide() {
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
+  talk?.stop();
   stopDemo();
   $('demo').disabled = false;
   $('replay').disabled = false;
@@ -712,6 +720,7 @@ async function main() {
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();
+  talk = setupTalk({ storage: localStorage, director: voice, facts: rideFacts, note, onTap: unlockAudio });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play

@@ -7,6 +7,10 @@
  * Dec 19; the notes are our own summary, see coaching-research.md.
  */
 export const SOURCES = {
+  'chest-pain': {
+    url: 'https://www.heart.org/en/health-topics/house-calls/what-does-chest-pain-mean',
+    note: 'American Heart Association: call 911 for chest pain, especially if sudden or severe, or with nausea, dizziness or shortness of breath. Used for what the coach answers when a rider says they feel unwell (talk.js).',
+  },
   'sleep-athlete': {
     url: 'https://experts.arizona.edu/en/publications/sleep-and-the-athlete-narrative-review-and-2021-expert-consensus-/',
     note: 'Walsh et al. 2021, Br J Sports Med 55(7): athletes are prone to sleep problems, defined as habitually under 7 hours or poor quality; a night or more without sleep cuts performance; recommends an individualised approach over a fixed 7 to 9 hours. Readiness holds a hard call to moderate after under 6 h, or an hour under your usual (our own floors).',
@@ -119,6 +123,7 @@ export const SOURCES = {
 
 /** The guidance a rider meets by default, and the source behind each. */
 export const CUES = {
+  'talk unwell': 'chest-pain',
   'zone-meaning-power': 'power-levels',
   'zone-meaning-hr': 'hr-engine',
   'hr-zone-edges': 'hr-zones',

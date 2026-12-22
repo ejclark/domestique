@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="power.css">
   <link rel="stylesheet" href="switcher.css">
   <link rel="stylesheet" href="lap.css">
+  <link rel="stylesheet" href="talk.css">
   <link rel="stylesheet" href="reps.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
@@ -275,6 +276,14 @@
       <p id="level-chip" class="level-chip" data-dir="flat"></p>
     </section>
 
+    <!-- Talk (talk-ui.js): hidden until a Claude key is saved in Settings; above the target bar so it needs no scroll -->
+    <section id="talk-bar" class="talk-bar" aria-label="Talk to the coach" hidden>
+      <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
+      <button id="talk-go" class="talk-go" type="button" aria-pressed="false">Talk</button>
+      <button type="button" data-ask="What's my power?">My power</button>
+      <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
+    </section>
+
     <!-- Session control: the effort target and the ride level the session has
          adapted to. 1% taps; the middle opens the Adjust panel. -->
     <section class="effort-bar">
@@ -454,6 +463,14 @@
             <ul id="icu-ready-lines"></ul>
           </div>
         </div>
+      </div>
+      <div class="icu" id="talk">
+        <p class="icu-h">Talk to the coach</p>
+        <p class="hint">Ask out loud mid-ride and hear the answer. It uses your own Claude API key, which costs money per question and is separate from a Claude plan. Make one at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>, just for Domestique, with a spending limit.</p>
+        <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <div class="icu-row"><button id="talk-save">Save and test</button> <button id="talk-test" hidden>Test the connection</button> <button id="talk-forget" hidden>Remove key</button></div>
+        <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
+        <p class="hint">The key is kept only on this phone and sent only to Anthropic, with your question and your ride numbers. It isn't locked away: anyone who can open Chrome on this phone could copy it. When you tap Talk, Chrome may send the sound to Google to turn it into words.</p>
       </div>
       <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
       <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>

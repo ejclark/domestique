@@ -1,0 +1,13 @@
+/* Talk (talk-ui.js, ADR 0036): a big button to tap mid-ride with two ready-made questions beside it, in one row
+   above the target bar so it needs no scroll. The answer floats over the view for a few seconds, moving nothing.
+   Shown only on a ride, and only with a Claude key saved. */
+.talk-bar { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+.talk-bar[hidden], body:not([data-riding='true']) .talk-bar { display: none; }
+body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-bar { order: 4; }
+.talk-bar button { min-height: 64px; border-radius: 16px; font-size: 16px; font-weight: 700; background: var(--panel-solid);
+  color: var(--text); border: 1px solid var(--muted); }
+.talk-bar .talk-go { font-size: 22px; font-weight: 800; border: 2px solid var(--mark-cyan); }
+.talk-bar .talk-go[aria-pressed='true'] { border-width: 5px; }
+.talk-said { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; margin: 0; padding: 12px 14px;
+  font-size: 20px; line-height: 1.35; font-weight: 600; color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 16px; }
+.talk-said[hidden] { display: none; }

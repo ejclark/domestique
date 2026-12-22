@@ -1,0 +1,139 @@
+/**
+ * Claude for the questions the ride can't answer by itself (ADR 0036). Optional: it runs only with the rider's own
+ * API key, typed into Settings, kept only in this phone's storage under one name and sent only to
+ * api.anthropic.com in a header. The key is never in the app's code, an address, the event log or diagnostics.
+ *
+ * Browser calls need the anthropic-dangerous-direct-browser-access header (platform.claude.com, Authentication,
+ * "Requests sent from a browser"). The name is a fair warning: the docs advise against a key in a web page, so
+ * Settings says to use a separate key with a spending limit. Plain fetch, not the SDK: the site has no build and
+ * no dependencies (ADR 0008).
+ */
+import { POWER_ZONES } from './zones.js';
+import { saidTime } from './talk.js';
+
+export const CLAUDE_KEY = 'ride-coach:claude';
+/** The medium model, Eric's pick (Dec 21). Prices per million tokens from the Claude models page, Dec 2026. */
+export const MODEL = 'claude-sonnet-5-6';
+export const PRICE = { in: 2, out: 10 };
+const URL_ = 'https://api.anthropic.com/v1/messages';
+const VERSION = '2026-10-21';
+const TIMEOUT_MS = 12000;
+/** Exchanges sent along, so "and now?" makes sense without the prompt growing all ride. */
+const KEEP = 3;
+
+/** @param {Storage} storage @returns {string|null} */
+export const loadClaude = (storage) => storage.getItem(CLAUDE_KEY) || null;
+/** @param {Storage} storage @param {string} key an empty key keeps nothing */
+export function saveClaude(storage, key) {
+  const k = String(key ?? '').trim();
+  if (k) storage.setItem(CLAUDE_KEY, k);
+  else storage.removeItem(CLAUDE_KEY);
+}
+/** @param {Storage} storage */
+export const forgetClaude = (storage) => storage.removeItem(CLAUDE_KEY);
+
+export const SYSTEM = `You are Domestique, a calm cycling coach talking out loud with a rider in the middle of an indoor ride. Your words are read by a phone's voice into a headset.
+
+Reply in one or two short spoken sentences, under 30 words. Plain words only: no lists, symbols or markdown. Say numbers the way a person would.
+
+Each message gives the ride's live numbers, then what the rider said. The numbers are measured; "hold" is an estimate. Use only those numbers. If something isn't there, say you can't see it.
+
+The words come from speech recognition, so some may be misheard, and a class instructor may be talking in the background. If you can't tell what the rider meant, ask them to say it again.
+
+Never tell the rider to go harder than their target. If they mention chest pain, faintness or trouble breathing beyond hard effort, tell them to stop and get help. You can ask a short question back when it helps.`;
+
+/** The live numbers as one compact line. @param {ReturnType<import('./talk.js').talkFacts>} f */
+export function factsLine(f) {
+  const bits = [
+    f.watts === null ? 'power: no reading' : `power ${f.watts} W${f.zone >= 0 ? `, zone ${f.zone + 1} ${POWER_ZONES[f.zone].name}, ${f.pct}% of FTP ${f.ftp} W` : ''}`,
+    f.hold && f.hold.state !== 'rest' ? `hold ${f.hold.text} ${f.hold.unit}` : '',
+    f.hr === null ? 'heart rate: no reading' : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
+    f.rpm === null ? '' : `cadence ${f.rpm}`,
+    f.avgWatts === null ? '' : `average power ${f.avgWatts} W`,
+    `ridden ${saidTime(f.elapsedMs)}`,
+    f.step ? `now ${f.step.name}, ${saidTime(f.stepLeftMs)} left; workout ${saidTime(f.planLeftMs)} left` : 'no workout set',
+    `target ${f.band.join(' to ')} ${f.mode === 'hr' ? 'bpm' : 'W'}`,
+    f.next ? `next ${f.next.name}, ${saidTime(f.next.ms)}` : '',
+    f.paused ? 'paused' : '',
+  ];
+  return bits.filter(Boolean).join('; ');
+}
+
+/**
+ * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
+ * for it; past turns go as plain words, never thinking blocks.
+ * @param {{said: string, facts: object, history: {said: string, reply: string}[]}} o
+ */
+export function askRequest({ said, facts, history }) {
+  const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: `Heard: ${h.said}` }, { role: 'assistant', content: h.reply }]);
+  return {
+    model: MODEL,
+    max_tokens: 1500,
+    output_config: { effort: 'low' },
+    system: SYSTEM,
+    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\nHeard: ${said}` }],
+  };
+}
+
+/** Words a voice can read: no markdown, no dashes, units spelled out. @param {string} t */
+const spoken = (t) => t.replace(/[*_`#]+/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/(\d)\s?W\b/g, '$1 watts').replace(/\bbpm\b/g, 'beats').replace(/\s+/g, ' ').trim();
+
+/** A 200 answer as words to say, or why there are none. @param {object} json */
+export function readReply(json) {
+  const usage = json?.usage;
+  const text = spoken((json?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(' '));
+  if (json?.stop_reason === 'refusal') return { error: 'declined', usage };
+  if (json?.stop_reason === 'max_tokens') return { error: 'cut', usage };
+  return text ? { text, usage } : { error: 'empty', usage };
+}
+
+const STATUS = { 401: 'key', 403: 'key', 402: 'limit', 429: 'limit', 400: 'request', 404: 'request' };
+
+/**
+ * One call, never retried: a late answer is no use mid-ride.
+ * @param {string} key @param {object} body @param {{fetchImpl?: typeof fetch, timeoutMs?: number}} [o]
+ * @returns {Promise<{text?: string, error?: string, usage?: object}>}
+ */
+export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+  try {
+    const res = await fetchImpl(URL_, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': VERSION, 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      const why = await res.json().catch(() => null);
+      // out of credit arrives as a 400, so its message is read for that one word
+      return { error: /credit balance/i.test(why?.error?.message ?? '') ? 'limit' : STATUS[res.status] ?? 'busy' };
+    }
+    return readReply(await res.json());
+  } catch (err) {
+    return { error: err?.name === 'TimeoutError' ? 'slow' : 'offline' };
+  }
+}
+
+/**
+ * "Test the connection": one tiny question, and the result in words.
+ * @param {string} key @param {{fetchImpl?: typeof fetch}} [o] @returns {Promise<{ok: boolean, text: string, usage?: object}>}
+ */
+export async function testClaude(key, o) {
+  const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
+  return r.text ? { ok: true, text: 'Connected. The Talk button shows on your next ride.', usage: r.usage } : { ok: false, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
+}
+
+/** What went wrong, and what to do, in words. */
+export const WHY = {
+  key: 'Claude turned this key down. Check that you copied all of it, or make a new one.',
+  limit: 'The key works, but it has no credit left or has hit its limit. Check Billing and Limits in the Claude Console.',
+  offline: "Couldn't reach Claude. Check your signal and try again.",
+  slow: 'Claude took too long to answer. Try again.',
+  busy: 'Claude is busy right now. Try again in a minute.',
+  request: 'Claude refused the request. That is ours to fix: use Copy diagnostics below.',
+  declined: "Claude won't answer that one.",
+  cut: "The answer didn't finish. Try again.",
+  empty: 'Claude sent an empty answer. Try again.',
+};
+
+/** Dollars for one answer, from the tokens the API counted. @param {{input_tokens?: number, output_tokens?: number}} [u] */
+export const costUsd = (u) => ((u?.input_tokens ?? 0) * PRICE.in + (u?.output_tokens ?? 0) * PRICE.out) / 1e6;

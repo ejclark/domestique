@@ -1,0 +1,33 @@
+# 0036 Talk to the coach: the page calls Claude with the rider's own key
+
+- Status: accepted
+- Date: 2026-12-22
+- Structural: a new outside service (api.anthropic.com) and a second key kept on the phone
+
+## Context
+Eric wants to talk with the coach mid-ride ("that's essentially the interface with voice") and asked for the GitHub Pages
+to Claude connection first. The site is static with no build and no server (ADR 0008), so no back end can hold a key.
+
+## Options
+- **The rider's own API key, called from the page** (chosen): no server, works on Pages today. Anthropic's docs advise
+  against a key in a web page, because a page's code is public; here the key is never in the code, only in this phone's
+  storage. What remains: anyone who can open Chrome on the phone, or any page on the same address, could read it.
+- **A small back end holding one key**: safer for more than one rider, but a new server, bill and sign-in.
+- **Sign in with Claude**: login only; it doesn't carry plan usage.
+
+## Decision
+- `src/talk-claude.js`: plain fetch (no SDK, ADR 0008) with the `anthropic-dangerous-direct-browser-access` header,
+  `claude-sonnet-5-6` (Eric's pick), low effort, no retries, 60 calls a ride at most. Settings recommends a separate key
+  with a spending limit and says plainly where the key and the sound go.
+- `src/talk.js`: questions the ride can answer (power, zone, hold time, heart rate, time left, next) are answered on the
+  phone, free and at once. Only the rest go to Claude, with one line of live numbers.
+- `src/talk-session.js`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
+  near max heart rate the only answer is to ease off, and a late reply is replaced by it.
+- The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
+- With no key saved nothing shows and nothing changes. No test calls the real API.
+
+## Consequences
+- Tap to talk first. Always listening waits for a test on the phone: Chrome on Android has no on-device recognition, it
+  ends sessions often, and one app at a time gets the microphone, so a phone call or voice call likely blocks it.
+- Another product line that calls Claude should reuse `talk-claude.js`, not add a second key.
+- More than one rider means the back end option; write a new record then.
