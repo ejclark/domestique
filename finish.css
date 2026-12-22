@@ -1,4 +1,4 @@
-/* The finish screen (src/finish.js, ADR 0045): one phone screen, nothing else on it until a tap asks. */
+/* The finish screen (src/finish.js, ADR 0046): one phone screen, nothing else on it until a tap asks. */
 .finish[hidden] { display: none; }
 .finish { min-height: calc(100dvh - 48px); display: flex; flex-direction: column; gap: 14px; padding: 8px 4px 4px; }
 body[data-finish] > :not(#finish):not(.start-tail) { display: none !important; }

@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through every reader; commit it only after its side effect succeeds; check every ending [5, 16, 73, 108]
+- Trace a new state or ledger shape through every reader; commit it after its side effect succeeds; check every ending [5, 16, 73, 109]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -392,16 +392,14 @@ aim" with 190 to 210 asked, because the aim was a zone and the ask is a band. Ke
 anyone saw a screen, caught both in the first round.
 Rule: judge a drawn view from its picture, with questions and keys written from the ride's facts by someone who never saw it.
 
-<<<<<<< HEAD
-## 108. The app promised "Your ride so far is saved" and could write over it (Dec 22, end-of-ride walk-through)
+## 108. The first nudge would have named the back nearly every week (Dec 22, body map)
+The sketch lit the area with the fewest sets. Worked through on the real 3-day plan, the back gets 9 sets and the legs about
+43, so a week done exactly as planned would still have been told it skipped the back. The sketch's made-up week hid it.
+Rule: before a screen says something is behind, run it on a week done as planned; it must stay quiet.
+
+## 109. The app promised "Your ride so far is saved" and could write over it (Dec 22, end-of-ride walk-through)
 The Stop button's words were tested, and saving at Stop was tested. Nobody had closed the page mid-ride and come back an
 hour later: no Resume was offered and the next Start wrote over the only copy. Walking the seven ways a ride can end on a
 simulated phone found it in one run, with the summary 280 px below the screen and a 40-second test setting records.
 Rule: for anything the rider can't get back, walk every way it can end (stop, crash, close, full store, twice) and check
 what is stored after each, not what the screen says.
-=======
-## 108. The first nudge would have named the back nearly every week (Dec 22, body map)
-The sketch lit the area with the fewest sets. Worked through on the real 3-day plan, the back gets 9 sets and the legs about
-43, so a week done exactly as planned would still have been told it skipped the back. The sketch's made-up week hid it.
-Rule: before a screen says something is behind, run it on a week done as planned; it must stay quiet.
->>>>>>> origin/main

@@ -71,6 +71,12 @@ test('1. A ride already in Past rides whole is left alone; an old stop under a m
   delete old.open;
   put(s, old);
   assert.deepEqual(await fileLeftovers({ storage: s, history: h, rider }), []);
+  const minute = logOf(60, { at: T0 + 9e6, stopped: true });
+  delete minute.open;
+  put(s, minute);
+  assert.equal((await fileLeftovers({ storage: s, history: h, rider })).length, 1, 'an old one of a minute was meant to be kept');
+  put(s, logOf(1, { at: T0 + 1e7, stopped: true, open: false }));
+  assert.equal((await fileLeftovers({ storage: s, history: h, rider })).length, 1, 'a kept one of any length');
 });
 
 test('2. A ride thrown away is gone once the next one starts, and never reaches Past rides', async () => {
