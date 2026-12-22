@@ -19,7 +19,15 @@
 /** Answers to "How did it go?", and what each one means. */
 export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work", 'friction']];
 
+/** Lines the coach acts on by itself, so meant for it: Claude may still find that one passed on to it was the class talking. */
+const FOR_COACH = new Set(['answer', 'setting', 'note', 'hush', 'update']);
+
 export const CHECKS = [
+  {
+    id: 'over', v: 1, name: 'Talking over the coach', it: 'talking over me',
+    used: (type, d) => type === 'talk:heard' && Boolean(d.cutIn) && FOR_COACH.has(d.act) && 'voice',
+    try: { say: "One to try when you like. Ask for a number while I'm still talking. No need to wait.", show: 'To try: “how’s my power” while I talk' },
+  },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
     id: 'loop', v: 1, name: 'The zone strips inside Loop', ask: 'How easy are the zones to read on Loop?',

@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RideLog } from '../../src/ride-log.js';
 import { History, GONE_MS, memoryBackend, shouldKeep } from '../../src/history.js';
+import { fileLeftovers, countRide, discardPast, putBack, withTalk } from '../../src/ride-keep.js';
+import { ride as rides } from '../fixtures/quiz-ride.mjs';
 import { idbRows } from '../../src/saved.js';
-import { fileLeftovers, countRide, discardPast, putBack } from '../../src/ride-keep.js';
 import { rowHtml } from '../../src/past-ui.js';
 import { TalkLog } from '../../src/talk-log.js';
 import { finishModel, finishHtml, noteHtml } from '../../src/finish.js';
@@ -193,7 +194,7 @@ test('5. "Get rid of that test ride": out of the list, the averages, the bests a
   assert.deepEqual(await ids(h), [[3, 2, 1], []]);
   assert.deepEqual(loadBests(s), { 10: 500, 60: 300 });
   assert.deepEqual(loadSteady(s).map((r) => r.drift), [3, 9]);
-  assert.equal('discarded' in (await h.get(id)) || 'talk' in (await h.get(id)), false);
+  assert.equal('discarded' in (await h.get(id)), false);
 });
 
 test('5. A best from before rides were kept survives a discard; one that a discarded ride set does not come back', async () => {
@@ -235,6 +236,46 @@ test('5. One delete, not two: the ride takes its part of the coach\'s report alo
   assert.deepEqual(heard(), ['a listening check', 'the other ride']);
   await putBack(o);
   assert.deepEqual(heard(), ['mine', 'a listening check', 'the other ride']);
+});
+
+test('5. "Which ride was that?": every saved ride keeps its own report, long after the report itself has let it go, until it is discarded', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  let t = T0;
+  const log = new TalkLog({ storage: s, now: () => t });
+  const talk = async (id) => ((await h.get(id))?.talk ?? []).flatMap((x) => x.lines.filter(([, type]) => type === 'heard').map(([, , d]) => d.text));
+  const day = (n) => T0 + n * DAY;
+  for (let n = 1; n <= 6; n++) {
+    t = day(n); log.begin('ride', {}); log.add('heard', { text: `ride ${n}` }); log.end({});
+    if (n === 2) { t += 30000; log.begin('ride', {}); log.add('heard', { text: 'and on again' }); log.end({}); } // Stop, then Resume
+    const ride = { startedAt: day(n), sum: { moving: `${n}:00` }, samples: [{ t: day(n) }, { t: day(n) + 60000 }], extra: { events: [] } };
+    await h.save(withTalk(ride, log));
+    t += 90000; log.begin('check', {}); log.add('heard', { text: 'a check, not a ride' }); log.end({});
+  }
+  assert.equal(log.of(day(1), day(1) + 60000).length, 0, 'the report has let it go');
+  assert.deepEqual([await talk(day(1)), await talk(day(2)), await talk(day(6))], [['ride 1'], ['ride 2', 'and on again'], ['ride 6']]);
+  const o = { history: h, storage: s, id: day(1), now: day(7), report: log };
+  await discardPast(o); await putBack(o);
+  assert.deepEqual(await talk(day(1)), ['ride 1'], 'put back, it still has it');
+  await discardPast(o); await h.purge(day(7) + GONE_MS + 1);
+  assert.equal(await h.get(day(1)), null, 'and it leaves the phone with the ride');
+});
+
+test('5. A ride where nobody said a word has a report too: what the coach asked, with no answer', async () => {
+  const r = await rides({ reply: () => null }).go(3);
+  const [its] = withTalk({ startedAt: r.log.sessions[0].at, samples: [], extra: {} }, r.log).extra.talk;
+  assert.equal(its, undefined, 'not while it is still open');
+  r.log.end({});
+  const [done] = withTalk({ startedAt: r.log.sessions[0].at, samples: [], extra: {} }, r.log).extra.talk;
+  assert.ok(done.lines.some(([, type]) => type === 'opened'));
+});
+
+test('5. A ride filed later, because its save failed, has its report too', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  const at = T0 + DAY; const log = new TalkLog({ storage: s, now: () => at });
+  log.begin('ride', {}); log.add('heard', { text: 'mine' }); log.end({});
+  s.setItem(RideLog.KEY, JSON.stringify({ startedAt: new Date(at).toISOString(), open: false, samples: Array.from({ length: 300 }, (_, i) => ({ t: at + i * 1000, watts: 150, hr: 130 })), events: [] }));
+  await fileLeftovers({ storage: s, history: h, rider: { ftp: 200, maxHr: 185 }, report: log });
+  assert.equal((await h.get(at)).talk[0].lines[0][2].text, 'mine');
 });
 
 test('5. The list: Discard beside each ride, then Undo in its place, then Put back under Discarded', () => {

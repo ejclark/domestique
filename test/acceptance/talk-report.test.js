@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TalkLog, reportText, tally, LOG_KEY, KEEP_SESSIONS, KEEP_LINES } from '../../src/talk-log.js';
+import { memoryStorage } from '../../src/strength/store.js';
 import { HOLDS } from '../../src/talk-report-ui.js';
 import { Talk, ANSWER_WAIT_MS, OPEN_GAP_MS } from '../../src/talk-session.js';
 import { talkFacts } from '../../src/talk.js';
@@ -137,7 +138,7 @@ test('a talkative class drops the oldest lines and says how many; full or broken
 });
 
 test('the page says what it holds before the buttons, and nothing but a tap sends it', () => {
-  for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/]) assert.match(HOLDS, must);
+  for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/, /saved ride keeps its part until you discard/]) assert.match(HOLDS, must);
   const src = ['talk-log', 'talk-report-ui'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8')).join('');
   assert.doesNotMatch(src, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
@@ -151,4 +152,29 @@ test('the counts are right, and empty details are left out of a line', () => {
   log.add('reply', { text: 'fine' }); log.add('spoke', { text: 'fine' }); log.add('mic', { state: 'x', error: 'not counted' });
   assert.deepEqual(log.sessions[0].lines[0][2], { text: 'a', act: 'ignore', n: 0 });
   assert.deepEqual(tally(log.sessions[0]), { heard: 2, ignored: 1, asked: 1, spoken: 1, questions: 0, notes: 0, errors: 2 });
+});
+
+test('A ride that took an update is one report, however often it did, with what was said before it', () => {
+  const storage = memoryStorage();
+  const log = new TalkLog({ storage, now: () => 1000 });
+  log.begin('ride', { build: 'aaaaaaa', openMic: true });
+  log.add('feedback', { text: 'the clock is too small' });
+  log.end({ calls: 1 });
+  for (const build of ['bbbbbbb', 'ccccccc', 'ddddddd', 'eeeeeee']) {
+    const next = new TalkLog({ storage, now: () => 2000 });
+    next.goOn('ride', { build, openMic: true });
+    next.end({ calls: 2 });
+  }
+  const { sessions } = new TalkLog({ storage });
+  assert.equal(sessions.length, 1);
+  assert.deepEqual(sessions[0].lines.map(([, type]) => type), ['feedback', 'update', 'update', 'update', 'update', 'end']);
+  const other = new TalkLog({ storage, now: () => 3000 });
+  other.goOn('demo', { build: 'fffffff', openMic: false });
+  other.add('heard', { text: 'hi' });
+  assert.equal(other.sessions.length, 2, 'a practice ride never goes on in a real one');
+  const later = new TalkLog({ storage: memoryStorage(), now: () => 1000 });
+  later.begin('ride', { build: 'aaaaaaa' }); later.add('heard', { text: 'the ride before' }); later.end();
+  later.now = () => 9000;
+  later.goOn('ride', { build: 'bbbbbbb' }, 8000); later.add('heard', { text: 'this one' });
+  assert.deepEqual(later.sessions.map((s) => s.lines.length), [2, 1], 'nor an update in the first silent seconds in the ride before it');
 });

@@ -76,7 +76,7 @@ import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { goesOn } from './form.js';
 import { History, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
-import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf } from './ride-keep.js';
+import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf, withTalk } from './ride-keep.js';
 import { setupFinish } from './finish.js';
 import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
@@ -359,11 +359,12 @@ const moveRide = (does) => async (id) => {
 };
 let pastList;
 
-/** The ride the summary shows, when it is one of the rider's own: the file to export, and Discard at the foot of it. */
+/** The ride the summary shows, when it is one of the rider's own: the file to export, a past one's part of the coach's report, and Discard at the foot of it. */
 let summaryOf = null;
 function exportOf(ride) {
   showExport(ride);
   summaryOf = ride?.id ?? null;
+  talk?.report.show(ride?.talk ?? null);
   $('sum-discard').hidden = !summaryOf;
 }
 function discardShown() {
@@ -385,7 +386,8 @@ async function openPast(id) {
     tidySummaryTiles();
   }
   $('sum-note').textContent = '';
-  exportOf({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
+  const its = r.talk?.length ? r.talk : talk?.report.of(...spanOf(r, id)) ?? []; // a ride kept before rides had their own: it may still be in the last few
+  exportOf({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null, talk: its });
   showShare({ sum: r.sum, samples: r.samples ?? [], ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(id) });
   $('summary').hidden = false;
   goPage('ride');
@@ -576,14 +578,16 @@ function rideOn(demo) {
   $('demo').disabled = true;
   $('replay').disabled = true;
 }
+/** When the ride under way began, for its part of the coach's report. */
+const rideSince = () => Date.parse(log.data.startedAt ?? '') || 0;
 /** The once-a-second tick, the cues, the coach's ear and the screen kept on. */
 function ticking(demo, was = null) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
-  talk?.start({ demo, was });
+  talk?.start({ demo, was, since: rideSince() });
   speedMoment = new SpeedMoment(demo ? null : phone);
   showGear();
-  effortPop.open(); // seen once as the ride starts, then a tap on the number away
+  if (!was) effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   saveLog();
@@ -642,7 +646,7 @@ function stay() {
   leaving = null;
   stayHere(tab, window);
   updates.stay();
-  if (riding) talk?.start({ demo: Boolean(demoSource), was });
+  if (riding) talk?.start({ demo: Boolean(demoSource), was, since: rideSince() });
 }
 
 /** This page was loaded for a newer version in the middle of a ride: the same ride, in the same second, still paused. @returns {boolean} false: nothing to come back to */
@@ -683,7 +687,7 @@ async function keepRide() {
   countRide(phone, ride.sum, todayIso());
   try {
     if (!pastRides) throw new Error('this browser keeps no rides');
-    await pastRides.save(ride);
+    await pastRides.save(withTalk(ride, talk?.report));
     RideLog.filed(phone, RideLog.KEY, new Date(ride.startedAt).toISOString());
     if (!riding) finish.say('saved', ride.sum.moving);
     navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear rides to make room; it decides by itself
@@ -754,7 +758,7 @@ async function pickUp() {
   }
   if (!pastRides) return;
   pastRides.purge(Date.now()).catch((err) => note('history-error', { error: String(err) }));
-  const filed = await fileLeftovers({ storage: phone, history: pastRides, rider: riderNow(), note });
+  const filed = await fileLeftovers({ storage: phone, history: pastRides, rider: riderNow(), note, report: talk?.report });
   if (filed.length) await renderHistory();
 }
 

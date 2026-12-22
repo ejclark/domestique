@@ -7,7 +7,7 @@
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
-export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. It's kept only on this phone and leaves only when you tap. Your key is never in it.";
+export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. It's kept only on this phone and leaves only when you tap. A saved ride keeps its part until you discard the ride. Your key is never in it.";
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -20,7 +20,7 @@ const SURE = 'Tap again to delete';
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog, env: () => object, onChange?: () => void, wipes?: boolean}} o wipes: offer to delete the report
+ * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog|{sessions: object[], past?: boolean}, env: () => object, onChange?: () => void, wipes?: boolean}} o wipes: offer to delete the report; log.past: it is one past ride's own
  * @returns {(() => void) & {copy?: () => Promise<boolean>}} redraw after the log changes; copy: what the Copy button does (the finish screen's too)
  */
 export function mountReport(host, { log, env, onChange = () => {}, wipes = true }) {
@@ -78,6 +78,6 @@ export function mountReport(host, { log, env, onChange = () => {}, wipes = true 
     read.open = false;
     const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
     const notes = log.sessions.reduce((n, s) => n + tally(s).notes, 0);
-    about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}.`;
+    about.textContent = `${notes ? `${count(notes, 'note')} of your feedback saved. ` : ''}${count(heard, 'line')} heard ${log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
   }, { copy: copyIt });
 }

@@ -43,6 +43,16 @@ export class TalkLog {
     this.next = { kind, at: this.now(), ...about };
   }
 
+  /** The ride goes on after the page loaded again (swap.js): the same session, so it is one report. @param {'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about
+   * @param {number} [since] when this ride began: an older session is another ride's */
+  goOn(kind, about, since = 0) {
+    const last = this.sessions.at(-1);
+    if (last?.kind !== kind || last.at < since) return this.begin(kind, about);
+    if (last.lines.at(-1)?.[1] === 'end') last.lines.pop();
+    [this.open, this.next] = [last, null];
+    return this.add('update', { build: about.build });
+  }
+
   /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */
   add(type, detail = {}) {
     if (this.next) {
@@ -66,11 +76,15 @@ export class TalkLog {
     this.open = this.next = null;
   }
 
-  /** Take a ride's own sessions out (it is being discarded): begun between its first second and its last. @returns {object[]} for give() */
+  /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.js), however many come after. @returns {object[]} */
+  of(from, to) {
+    return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to);
+  }
+
+  /** Take them out: the ride is being discarded. @returns {object[]} for give() */
   take(from, to) {
-    const its = (s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to;
-    const out = this.sessions.filter(its);
-    if (out.length) this.#keep(this.sessions.filter((s) => !its(s)));
+    const out = this.of(from, to);
+    if (out.length) this.#keep(this.sessions.filter((s) => !out.includes(s)));
     return out;
   }
 

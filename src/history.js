@@ -41,11 +41,11 @@ export class History {
   /**
    * Discard a ride: out of everything now, off the phone a week later (purge).
    * @param {number} id @param {number|null} at null puts it back
-   * @param {object[]} [talk] its part of the coach's report (talk-log.js), which goes and comes back with it
+   * @param {object[]} [talk] its part of the coach's report (talk-log.js), for a ride kept before rides had their own
    */
   async discard(id, at, talk = []) {
-    const { discarded, talk: had, ...row } = (await this.db.get(id)) ?? {};
-    if (row.id) await this.db.put(at ? { ...row, discarded: at, talk } : row);
+    const { discarded, ...row } = (await this.db.get(id)) ?? {};
+    if (row.id) await this.db.put({ ...row, talk: row.talk?.length ? row.talk : talk, ...(at && { discarded: at }) });
   }
 
   /** Take a ride off the phone at once. @param {number} id */

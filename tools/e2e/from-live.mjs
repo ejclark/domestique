@@ -59,7 +59,7 @@ const KEPT = `(() => {
   const all = Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]));
   const log = JSON.parse(all['ride-coach:current-log'] ?? 'null');
   const lines = JSON.parse(all['ride-coach:talk-log'] ?? '[]').flatMap((s) => s.lines).map(([, type, x]) => type + JSON.stringify(x));
-  return { form: log?.form ?? 1, startedAt: log?.startedAt, samples: log?.samples ?? [], lines,
+  return { form: log?.form ?? 1, startedAt: log?.startedAt, samples: log?.samples ?? [], lines, reports: JSON.parse(all['ride-coach:talk-log'] ?? '[]').filter((s) => s.kind === 'ride').length,
     settings: ['ride-coach:coach', 'ride-coach:plan', 'ride-coach:claude', 'ride-coach:auto-lap', 'ride-coach:level:threshold', 'ride-coach:device:hr', 'ride-coach:device:power', 'domestique:weight', 'domestique:bests'].map((k) => k + ' ' + all[k]) };
 })()`;
 
@@ -94,12 +94,13 @@ export const fromLiveScenario = (serve) => ({
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('bbbbbbb');
       await s.run(2500);
-      same(was, await s.see(), `from ${live.sha}`, ['paused', 'plan', 'lap', 'hushed', 'mic', 'step']); // not how the screen words things: that may change
+      same(was, await s.see(), `from ${live.sha}`, ['paused', 'plan', 'lap', 'hushed', 'mic', 'step', 'box']); // not how the screen words things: that may change
       const has = await p.evaluate(KEPT);
       check(has.startedAt === had.startedAt && JSON.stringify(has.samples.slice(0, had.samples.length)) === JSON.stringify(had.samples), 'readings from before the update changed or went');
       for (const [i, x] of had.settings.entries()) check(has.settings[i] === x, `a setting changed: ${x.split(' ')[0]}`);
       const lost = had.lines.filter((x) => !has.lines.includes(x));
       check(!lost.length, `the report lost ${lost.length} lines: ${lost[0]}`);
+      check(has.reports === had.reports, `the ride's report is in ${has.reports} parts, and was in ${had.reports}`);
       await connect(p, s);
       await p.tap('#pause');
       await ride(p, { min: 3, answers: ANSWERS });

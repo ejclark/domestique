@@ -407,7 +407,8 @@ export class Talk {
     const echo = this.quiz.open ? this.quizEcho(line) : overCoach ? !mine : asked ? this.echo.isCopy(line) : this.echo.isEcho(line);
     const text = mine || line;
     let j = judge(text, confidence, { echo, sinceCoachMs: this.echo.since(), skips: this.skips, engaged: this.skips === 0 && this.history.some((h) => h.said) });
-    const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, act, intent: j.intent, why, ...(text !== line && { whole: line }) });
+    const cutIn = Boolean(this.cut && this.cut.at >= this.talkFrom) || text !== line; // said over the coach: it stopped for this, or its words are in the line too
+    const kept = (act, why) => this.trace('heard', { by: 'mic', text, confidence: round(confidence), overCoach, cutIn, act, intent: j.intent, why, ...(text !== line && { whole: line }) });
     const words = normal(text).split(' ').filter(Boolean).length;
     const tapped = !echo && words > 0 && this.now() - this.tappedAt < TAPPED_LINE_MS; // they tapped to say this, so it is meant for the coach
     if (tapped) this.tappedAt = -Infinity;

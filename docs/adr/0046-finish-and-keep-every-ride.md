@@ -61,6 +61,10 @@ tap started another; and a ride left unanswered opens with a big Resume each tim
 - **The words are Save ride and Discard**, the same word wherever a ride can go: the finish screen, each row of Past rides, the
   foot of a ride's summary. Under Stop: "Then save it or discard it". The page ignores taps for 0.7 s after the finish screen.
 - **One delete, not two** (Eric): the ride takes its own part of the coach's report along. The report's own delete is in Settings only.
+- **Every saved ride has its report** (Eric, Dec 22: he'll send the ride's log when something doesn't work, and expects one with
+  each ride). The report itself keeps the last few sessions; a saved ride now carries its own part in Past rides, copied from
+  the foot of its summary. In IndexedDB, not localStorage, whose 5 MB the ride under way needs: at most 75 KB beside some 700 KB of
+  readings for 90 minutes. Settings' delete leaves those copies, and the page says so; Discard takes them.
 - **One tap, Undo in its place.** The row stays where it was. A week long the ride is under "Discarded (n)", then it leaves the
   phone. A week is our pick. A ride discarded at the finish goes there too, so a closed page no longer ends its Undo.
 - **What it set goes with it.** Averages, trends, "last time" and the list read only kept rides. A best goes back to the best of
