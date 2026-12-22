@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- Clusters prototype (Eric, Dec 21): power and heart rate clusters, folded or open (tap a cluster's top row),
+     the four core numbers below, fed by a replayed ride at real speed (or faster). Not part of the app yet:
+     src/clusters.js and src/cluster-draw.js are the build, this page only drives them. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domestique clusters, prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../cluster.css">
+<style>
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; -webkit-tap-highlight-color: transparent; }
+  /* focus on: one screen, no scrolling (Eric, Dec 21: on a ride he won't want to scroll) */
+  body[data-focus="on"] { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px; color: var(--muted); flex: none; }
+  .bar b { color: var(--text); font-size: 15px; min-width: 44px; }
+  .bar .view { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .bar .name { min-width: 92px; text-align: center; font-weight: 700; color: var(--text); font-size: 15px; }
+  .bar button { min-height: 40px; min-width: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel-solid); color: var(--text); font: inherit; font-weight: 700; }
+  .bar button[aria-pressed="true"] { border-color: var(--mark-cyan); color: var(--mark-cyan); }
+  .stack { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stack > div { border-top: 1px solid var(--rule); flex: none; }
+  .stack > div:empty { display: none; }
+  /* the core numbers sit at the foot of the screen, like a bike computer's bottom row */
+  #v-c { margin-top: auto; border-bottom: 0; }
+  /* reserved for the coach (mic state, a question, tap replies), so its messages never cover the numbers */
+  .coach { flex: none; height: 56px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--muted); font-size: 14px; }
+  .coach i { width: 10px; height: 10px; border-radius: 50%; background: var(--mark-cyan); }
+</style></head>
+<body>
+<div class="bar"><b id="clock">0:00</b>
+  <span class="view"><button data-step="-1" aria-label="Previous view">&lt;</button><span class="name" id="vname">Overview</span><button data-step="1" aria-label="Next view">&gt;</button></span>
+  <button data-speed="1" aria-pressed="true">1x</button><button data-speed="4" aria-pressed="false">4x</button></div>
+<div class="stack" id="stack">
+  <div id="v-a"></div>
+  <div id="v-b"></div>
+  <div id="v-c"></div>
+</div>
+<div class="coach" aria-label="Coach strip (reserved)"><i></i>Coach listening</div>
+<script type="module">
+import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
+import { powerClusterSvg, hrClusterSvg, coreSvg, overviewSvg } from '../../src/cluster-draw.js';
+import { demoScript } from '../../src/demo.js';
+import { heartStep, bodyOf } from '../../src/heart-model.js';
+import { morph } from '../../src/svg-morph.js';
+import { clock } from '../../src/zones.js';
+
+const anchors = { power: 200, hr: 190 };
+const body = bodyOf(anchors);
+const ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr });
+const open = { power: true, hr: true };
+let hr = body.restHr + 20;
+let speed = Number(new URLSearchParams(location.search).get('speed') || 1);
+const start = Number(new URLSearchParams(location.search).get('at') || 0);
+let t = 0;
+// jump ahead to a moment (?at=seconds) so a recording or a glance starts mid-ride
+const stepOnce = () => {
+  const s = demoScript(t);
+  const w = s.watts ? s.watts + (Math.sin(t * 1.7) * 6 + Math.sin(t * 0.37) * 4) : 0;
+  hr = heartStep(hr, { watts: w, sec: t, body });
+  ride.add({ watts: Math.max(0, Math.round(w)), hr, rpm: s.rpm || 0, mph: null });
+  t += 1;
+};
+while (t < start) stepOnce();
+// three one-screen views, composed from the clusters: the overview uses folded forms, the zoomed views open ones
+const VIEWS = ['overview', 'power', 'hr'];
+const NAMES = { overview: 'Overview', power: 'Power', hr: 'Heart rate' };
+let view = VIEWS.includes(new URLSearchParams(location.search).get('view')) ? new URLSearchParams(location.search).get('view') : 'overview';
+document.body.dataset.focus = 'on';
+const slot = (id, html) => { const el = document.getElementById(id); if (html) morph(el, html); else el.replaceChildren(); };
+// the replayed ride's plan: the zone each part asks for (power, heart rate), so "aim" shows; -1 = none
+const aimAt = (sec) => { const t = sec % 360; return t < 120 ? [1, 1] : t < 180 ? [4, 3] : t < 260 ? [-1, -1] : [2, 2]; };
+const draw = () => {
+  document.getElementById('clock').textContent = clock(ride.sec * 1000);
+  document.getElementById('vname').textContent = NAMES[view];
+  const [pa, ha] = aimAt(ride.sec);
+  const pw = powerCluster(ride, pa);
+  const hc = hrCluster(ride, ha);
+  const cells = coreStrip(ride);
+  if (view === 'overview') {
+    const stack = document.getElementById('stack');
+    const h = Math.max(360, Math.floor(stack.clientHeight * (412 / stack.clientWidth)) - 2);
+    slot('v-a', overviewSvg({ power: pw, hr: hc, cells, h }));
+    slot('v-b', '');
+    slot('v-c', '');
+  } else if (view === 'power') {
+    slot('v-a', powerClusterSvg(pw, open.power));
+    slot('v-b', hrClusterSvg(hc, false));
+    slot('v-c', coreSvg(cells.filter((c) => c.key !== 'power' && c.key !== 'hr')));
+  } else {
+    slot('v-a', hrClusterSvg(hc, open.hr));
+    slot('v-b', powerClusterSvg(pw, false));
+    slot('v-c', coreSvg(cells.filter((c) => c.key !== 'power' && c.key !== 'hr')));
+  }
+};
+draw();
+let timer = null;
+const run = () => { clearInterval(timer); if (!speed) return; // ?speed=0 holds the moment (the layout check)
+  timer = setInterval(() => { for (let i = 0; i < Math.max(1, speed / 1); i++) stepOnce(); draw(); }, 1000 / Math.min(speed, 1)); };
+run();
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fold]');
+  if (f) { const k = f.dataset.fold; if (view === k || view === 'overview') open[k] = !open[k]; else view = k; draw(); }
+  const st = e.target.closest('[data-step]');
+  if (st) { view = VIEWS[(VIEWS.indexOf(view) + Number(st.dataset.step) + VIEWS.length) % VIEWS.length]; draw(); }
+  const b = e.target.closest('[data-speed]');
+  if (b) { speed = Number(b.dataset.speed); document.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }
+});
+window.__proto = { ride, open, draw, stepOnce, setView: (v) => { view = v; draw(); } };
+</script>
+</body></html>

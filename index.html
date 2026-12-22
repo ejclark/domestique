@@ -40,6 +40,8 @@
   <link rel="stylesheet" href="entry.css">
   <link rel="stylesheet" href="glance.css">
   <link rel="stylesheet" href="power.css">
+  <link rel="stylesheet" href="cluster.css">
+  <link rel="stylesheet" href="cluster-view.css">
   <link rel="stylesheet" href="switcher.css">
   <link rel="stylesheet" href="lap.css">
   <link rel="stylesheet" href="talk.css">
@@ -102,9 +104,12 @@
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button data-view-pill="focus" role="tab">Bars</button>
+      <button data-view-pill="overview" role="tab">Overview</button>
+      <button data-view-pill="pwr" role="tab">Power</button>
+      <button data-view-pill="heart" role="tab">Heart rate</button>
       <button data-view-pill="dial" role="tab">Dial</button>
       <button data-view-pill="lap" role="tab">Loop</button>
-      <button data-view-pill="power" role="tab">Power</button>
+      <button data-view-pill="power" role="tab">Power trial</button>
       <button data-view-pill="all" role="tab">Workout</button>
       <button data-view-pill="data" role="tab">Data</button>
       <button data-view-pill="lab" role="tab">Lab</button>
@@ -204,6 +209,8 @@
     <!-- Glance views (glance.js, glance-draw.js): Bars, Dial, Loop, one model, one screen; drawn from sketches E2, F3, E1 -->
     <section id="glance" class="glance" aria-live="off" aria-label="Your number against the target, time left and what's next" hidden></section>
     <section id="power-view" class="power-view" aria-label="Power"></section>
+    <!-- Overview, Power and Heart rate (cluster-views.js): one screen each, built from the clusters -->
+    <section id="cluster-view" class="cluster-view" aria-label="Your numbers and zones"></section>
     <!-- Main panel of Focus and All (trace.js): now's numbers on top, each lane's
          last 90 s left of "now", the workout's targets coming in from the right. -->
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>

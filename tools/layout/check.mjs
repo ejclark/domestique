@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * Layout check: no clipped or overlapping text on a Pixel 6 (coordinator review, Dec 22: "bpm" ran off the
+ * Overview's edge and "rpm" across its divider). Opens a page in headless Chrome at the Pixel 6's room with
+ * Chrome's bars showing (412 x 780 CSS px at 2.625x), holds still (no transitions), and for every SVG view
+ * (svg.cl) reports:
+ * - clipped: a text box outside its SVG or the window;
+ * - overlap: two texts whose ink crosses (cap height to baseline, plus descenders), or side by side with under 4 px between;
+ * - crossed: a text box that a rule, marker line, rider dot or fold mark crosses;
+ * - scroll: the page taller than the window (focus views are one screen).
+ * Boxes are the browser's own text boxes, so a font change is measured, not guessed. Scripted: costs no tokens.
+ *
+ *   node tools/layout/check.mjs                   # the clusters prototype (every view, four moments) and the app's views
+ *   node tools/layout/check.mjs --json
+ */
+import { pathToFileURL } from 'node:url';
+import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
+import { harnessSource } from '../pixel-eval/harness.mjs';
+import { rideSpec, EPOCH } from '../pixel-eval/shoot.mjs';
+import { storageFor, RIDE, AT } from '../deploy-shots/shots.mjs';
+
+export const ROOM = { width: 412, height: 780, deviceScaleFactor: 2.625, mobile: true };
+
+/** In-page probe: returns the problems on the page as plain objects. */
+export const PROBE = `(() => {
+  const out = [];
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+  /* texts side by side need a 4 px gap (a word run into the next reads as one); stacked ones may touch */
+  const cross = (a, b, m = 2, mx = -4) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > mx && Math.min(a.b, b.b) - Math.max(a.t, b.t) > m;
+  const name = (el) => (el.textContent || el.getAttribute('class') || '').trim().slice(0, 24);
+  const W = innerWidth, H = innerHeight;
+  for (const svg of document.querySelectorAll('svg.cl')) {
+    const s = box(svg);
+    const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim() && getComputedStyle(t).opacity !== '0');
+    // a text's ink, not its line box: from the cap height above its baseline to just under it (lower if a letter
+    // hangs below), across the width the browser lays out; line boxes add leading that no eye sees
+    const ink = (t) => {
+      const r = box(t);
+      const m = t.getScreenCTM();
+      const y = Number(t.getAttribute('y'));
+      const segs = [t, ...t.querySelectorAll('tspan')].map((e) => ({ fs: parseFloat(getComputedStyle(e).fontSize), txt: e === t ? [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('') : e.textContent }));
+      const top = Math.max(...segs.filter((g) => g.txt.trim()).map((g) => g.fs)) * 0.74;
+      const bot = Math.max(...segs.filter((g) => g.txt.trim()).map((g) => g.fs * (/[gjpqy,]/.test(g.txt) ? 0.22 : 0.02)));
+      return { l: r.l, r: r.r, t: m.f + m.d * (y - top), b: m.f + m.d * (y + bot) };
+    };
+    const boxes = texts.map(ink);
+    texts.forEach((t, i) => {
+      const b = boxes[i];
+      if (b.l < s.l - 1 || b.r > s.r + 1 || b.t < s.t - 1 || b.b > s.b + 1 || b.l < -1 || b.r > W + 1 || b.b > H + 1) out.push({ kind: 'clipped', text: name(t), box: b });
+      for (let j = i + 1; j < texts.length; j++) if (cross(b, boxes[j])) out.push({ kind: 'overlap', text: name(t), with: name(texts[j]) });
+    });
+    const marks = [...svg.querySelectorAll('.ov-rule, .cl-link, .cl-rider, .ov-zm, .cl-chev')].filter((m) => { const st = getComputedStyle(m); return st.opacity !== '0' && st.display !== 'none' && getComputedStyle(m.parentElement).opacity !== '0'; });
+    for (const mk of marks) { const r0 = box(mk); const mb = { l: r0.l - 2, r: r0.r + 2, t: r0.t - 2, b: r0.b + 2 }; /* a hairline has no width of its own */ texts.forEach((t, i) => { if (cross(mb, boxes[i], 1, 1)) out.push({ kind: 'crossed', text: name(t), by: mk.getAttribute('class') }); }); }
+  }
+  if (document.documentElement.scrollHeight > H + 1) out.push({ kind: 'scroll', height: document.documentElement.scrollHeight, room: H });
+  return out;
+})()`;
+
+/** Check each page; returns {pass, results: [{page, problems}]}. */
+export async function layout({ chrome = findChrome(), pages } = {}) {
+  if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
+  const local = await serve();
+  const browser = await launch(chrome);
+  const cdp = await Cdp.open(browser.ws);
+  const results = [];
+  try {
+    for (const path of pages ?? defaultPages()) {
+      const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'layout-check', platform: 'Linux' });
+      if (typeof path === 'object') { results.push({ page: `app ${path.view} (${path.mode})`, problems: await appView(p, local.url, path) }); await p.close(); continue; }
+      await p.go(`${local.url}${path}`);
+      await p.waitFor(`document.querySelector('svg.cl') !== null && document.fonts.status === 'loaded'`, `${path} drawn`);
+      await p.evaluate(`Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready).then(() => { const s = document.createElement('style'); s.textContent = '*{transition:none!important;animation:none!important}'; document.head.append(s); window.__proto?.draw?.(); return true; })`);
+      results.push({ page: path, problems: await p.evaluate(PROBE) });
+      await p.close();
+    }
+  } finally {
+    cdp.ws.close();
+    await browser.stop();
+    local.close();
+  }
+  return { room: ROOM, pass: results.every((r) => r.problems.length === 0), results };
+}
+
+/**
+ * A view in the real app mid-ride (the pixel harness's VO2 ride, interval 3), with today's controls: the probe,
+ * plus the view's bottom above the controls and the controls on screen (coordinator, Dec 22: check the views fit
+ * with the target bar and the Lap, Pause and Stop row, not only the prototype's empty page).
+ */
+async function appView(p, base, { view, mode }) {
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor(mode === 'hr' ? 'hr' : 'ride', 'night') }) });
+  await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await p.go(base);
+  await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
+  await p.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode, at: AT.focus }))})`);
+  await p.evaluate(`document.querySelector('[data-view-pill="${view}"]').click(); Promise.all(['400','600','700','800'].map((w) => document.fonts.load(w + ' 20px Inter'))).then(() => document.fonts.ready)`);
+  await p.evaluate('window.__px.advance(3000, 100)');
+  const problems = await p.evaluate(PROBE);
+  const place = await p.evaluate(`(() => { const v = document.getElementById('cluster-view').getBoundingClientRect(); const c = document.querySelector('.controls').getBoundingClientRect(); return { view: v.bottom, top: v.top, controls: c.top, controlsBottom: c.bottom, room: innerHeight, shown: v.height > 0 }; })()`);
+  const strip = await p.evaluate(`(() => { const t = document.getElementById('talk-bar')?.getBoundingClientRect(); const v = document.getElementById('cluster-view').getBoundingClientRect(); return t && t.height > 0 && t.top < v.bottom - 1 && t.bottom > v.top + 1; })()`);
+  if (strip) problems.push({ kind: 'covered', text: 'the coach strip covers the view' });
+  if (!place.shown) problems.push({ kind: 'missing', text: view });
+  if (place.view > place.controls + 1) problems.push({ kind: 'covered', text: `view ends at ${Math.round(place.view)}, controls start at ${Math.round(place.controls)}` });
+  if (place.controlsBottom > place.room + 1) problems.push({ kind: 'clipped', text: `controls end at ${Math.round(place.controlsBottom)} of ${place.room}` });
+  return problems;
+}
+
+/** The app's three cluster views, coached by power and by heart rate. */
+export function appPages() {
+  return ['overview', 'pwr', 'heart'].flatMap((view) => ['power', 'hr'].map((mode) => ({ view, mode })));
+}
+
+/** Every view of the clusters prototype, folded and open, at a free-ride, an on-aim and an off-aim moment. */
+export function defaultPages() {
+  const out = [];
+  for (const view of ['overview', 'power', 'hr']) for (const at of [60, 150, 220, 300]) out.push(`tools/proto/clusters.html?view=${view}&at=${at}&speed=0`);
+  return [...out, ...appPages()];
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const r = await layout();
+  if (r.skipped) console.log(`layout skipped: ${r.skipped}`);
+  else if (process.argv.includes('--json')) console.log(JSON.stringify(r));
+  else {
+    for (const x of r.results) console.log(`${x.problems.length ? 'FAIL' : 'ok  '} ${x.page}${x.problems.map((q) => `\n     ${q.kind}: ${q.text ?? ''}${q.with ? ` x ${q.with}` : ''}${q.by ? ` by ${q.by}` : ''}${q.height ? ` ${q.height} > ${q.room}` : ''}`).join('')}`);
+    process.exitCode = r.pass ? 0 : 1;
+  }
+}
