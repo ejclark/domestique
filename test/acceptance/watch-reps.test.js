@@ -1,5 +1,5 @@
 /**
- * Reps from the watch (ADR 0039): the questions a lifter asks when a Garmin counts and the gym buddy names the lifts.
+ * Reps from the watch (ADR 0042): the questions a lifter asks when a Garmin counts and the gym buddy names the lifts.
  * Every activity here is made up (test/strength/watch-fit.js); no test calls intervals.icu.
  */
 import test from 'node:test';

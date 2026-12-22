@@ -1,5 +1,5 @@
 /**
- * The watch's own count of a workout, fetched by itself (ADR 0039): Garmin already sends every activity to
+ * The watch's own count of a workout, fetched by itself (ADR 0042): Garmin already sends every activity to
  * intervals.icu, and intervals.icu hands back the file the watch wrote. So: find the activity that was recorded while
  * this workout ran, open its file, read its sets. Uses the key saved on the ride page (src/icu.js); it goes only to
  * intervals.icu, in the header.

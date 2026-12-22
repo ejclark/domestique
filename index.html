@@ -311,9 +311,6 @@
     <canvas id="chart" class="chart ride-only"></canvas>
 
     <section class="controls">
-      <button id="lap" class="lap ride-only" aria-label="Mark a lap">Lap</button>
-      <!-- after a tapped lap, a few seconds to take it back (laps.js unmark; Eric, Dec 21) -->
-      <button id="lap-undo" class="lap-undo" type="button" hidden>Undo lap</button>
       <button id="pause" class="lap pause ride-only" aria-pressed="false">Pause</button>
       <button id="start" class="start">Start ride</button>
       <button id="demo-workout" class="demo-go setup-only">Try a 4-minute demo workout</button>
@@ -353,6 +350,9 @@
         <div class="seg"><button id="adj-narrow" aria-label="Narrower band">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen" aria-label="Wider band">+</button></div></div>
       <div class="adj-row"><span class="adj-k">Status cues</span>
         <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
+      <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
+      <div class="adj-row ride-only"><span class="adj-k">Laps</span>
+        <div class="seg"><button id="lap" class="lap-mark">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden>Undo lap</button></div></div>
     </section>
   </div>
 
@@ -437,15 +437,15 @@
       <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
       <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
       <p class="hint">Saved on this phone as soon as you leave the box, like every number above. No save button.</p>
-      <label>Auto lap every
-        <select id="auto-lap">
-          <option value="0">off (tap Lap yourself)</option>
-          <option value="1">1 mile</option>
-          <option value="5">5 miles</option>
-          <option value="10">10 miles</option>
+      <label>Auto lap every <input id="auto-lap" type="number" min="0.25" max="180" step="any" inputmode="decimal" aria-label="Auto lap length">
+        <select id="auto-lap-unit" aria-label="Auto lap unit">
+          <option value="mi">miles</option>
+          <option value="min">minutes</option>
+          <option value="off">off</option>
         </select>
       </label>
-      <p class="hint">Like Garmin's Auto Lap (5 miles by default). Lap still marks one any time, with a few seconds to undo it.</p>
+      <p id="auto-lap-said" class="hint" aria-live="polite"></p>
+      <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
       <label><input id="glance-words" type="checkbox"> Show what to do in words on Bars, Dial and Loop</label>
       <p class="hint">Off: the bar, needle or dot shows it and the voice says it. On: "Push above 212 W" shows too.</p>
       <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>

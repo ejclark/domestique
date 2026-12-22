@@ -1,4 +1,4 @@
-# 0039 Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save
+# 0042 Reps from the watch: Garmin counts, the gym buddy names the lift, the lifter taps Save
 
 - Status: proposed (a test version on a branch until the owner says go)
 - Date: 2026-12-22

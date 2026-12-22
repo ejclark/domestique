@@ -1,5 +1,5 @@
 /**
- * Putting the checked reps into a finished workout (ADR 0039). The page already moved the weights on from the logged
+ * Putting the checked reps into a finished workout (ADR 0042). The page already moved the weights on from the logged
  * reps; if a count changes, that step is taken back and worked out again, so a set the plan called 12 and the watch
  * called 8 doesn't raise the weight. A lift changed by hand, or lifted again since, is left as it is.
  */

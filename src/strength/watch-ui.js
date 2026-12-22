@@ -1,5 +1,5 @@
 /**
- * Reps from the watch, on the page (ADR 0039): one line to start the watch, then a card that fills itself once the
+ * Reps from the watch, on the page (ADR 0042): one line to start the watch, then a card that fills itself once the
  * watch has synced. It looks by itself when the page opens, when the lifter comes back to it, and every two minutes
  * while it is open; nothing is kept until they tap Save. The matching is watch-match.js, the fetching watch-icu.js.
  */

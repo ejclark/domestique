@@ -19,6 +19,7 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
+ *   laps by voice  "lap every ten minutes" and "undo that" change the setting with no call; Mark lap in Adjust
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
  *
@@ -240,6 +241,13 @@ const TALK_MOCK = `(() => {
   };
 })()`;
 
+/** A quiet rider: the microphone hears only what the test says through window.hear. */
+const HEAR_ONLY = `window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { window.hear = (t) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 0.9 }], { isFinal: true })] }); this.onstart?.(); }
+    stop() { this.onend?.(); }
+    abort() { this.onend?.(); }
+  }`;
+
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS = [
   {
@@ -441,12 +449,7 @@ export const SCENARIOS = [
     name: 'coach asks first (mock)',
     async run(p, base) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
-      // a quiet rider: the microphone hears only what the test says through window.hear
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.SpeechRecognition = window.webkitSpeechRecognition = class {
-        start() { window.hear = (t) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: t, confidence: 0.9 }], { isFinal: true })] }); this.onstart?.(); }
-        stop() { this.onend?.(); }
-        abort() { this.onend?.(); }
-      }` });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEAR_ONLY });
       await p.go(base);
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
       await p.go(base);
@@ -473,6 +476,39 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === calls, 'a note cost a call');
       check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
       return { asked };
+    },
+  },
+  {
+    name: 'laps by voice (mock)',
+    async run(p, base, device) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEAR_ONLY });
+      await p.go(base);
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')`);
+      await p.go(base);
+      await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
+      await p.evaluate(`document.getElementById('start').click()`);
+      await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on');
+      check(!(await p.evaluate(visible('lap'))), 'a lap button is on the ride screen');
+      const kept = `localStorage.getItem('ride-coach:auto-lap')`;
+      await new Promise((r) => setTimeout(r, 2500)); // the first second has no ride to talk about yet
+      await p.evaluate(`window.hear('lap every ten minutes')`);
+      const said = await p.waitFor(`(t => /every 10 minutes/.test(t) && t)(${text('talk-said')})`, 'the change to be said back');
+      check((await p.evaluate(kept)) === '10min' && (await p.evaluate(`document.getElementById('auto-lap').value + document.getElementById('auto-lap-unit').value`)) === '10min', 'the setting did not change, or Settings still shows the old one');
+      await p.evaluate(`window.hear('undo that')`);
+      await p.waitFor(`/^Back to a lap every 5 miles/.test(${text('talk-said')}) && ${kept} === '5'`, 'the change to be undone');
+      // no mic: Mark lap is in Adjust, with its undo beside it
+      await p.evaluate(`document.getElementById('effort-open').click()`);
+      await p.waitFor(visible('lap'), 'Mark lap in the Adjust sheet');
+      await new Promise((r) => setTimeout(r, 1500)); // something ridden, and the sheet in place
+      await p.evaluate(`document.getElementById('lap').scrollIntoView({ block: 'end' })`);
+      await fits(p, ['lap'], device?.metrics.mobile);
+      await p.evaluate(`document.getElementById('lap').click()`);
+      check((await p.evaluate(text('lap'))) === 'Mark lap 2' && await p.evaluate(visible('lap-undo')), 'Mark lap did not mark one, or gave no undo');
+      await p.evaluate(`document.getElementById('lap-undo').click()`);
+      check((await p.evaluate(text('lap'))) === 'Mark lap 1' && !(await p.evaluate(visible('lap-undo'))), 'the undo did not take the lap back');
+      check((await p.evaluate('claudeCalls.length')) === 0, 'a lap cost a call to Claude');
+      return { said };
     },
   },
   {

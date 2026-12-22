@@ -1,4 +1,4 @@
-/* Reps from the watch (src/strength/watch-ui.js, ADR 0039): the sets to check. Everything else on the card is strength.css. */
+/* Reps from the watch (src/strength/watch-ui.js, ADR 0042): the sets to check. Everything else on the card is strength.css. */
 .st-watch-row { border-top: 1px solid var(--edge); padding: 10px 0; }
 .st-watch-row p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text); }
 .st-watch-row .st-fix { margin-top: 8px; }

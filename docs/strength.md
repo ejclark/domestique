@@ -87,7 +87,7 @@ rest once there's breath. Talk over it any time.
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
   still work by hand.
 
-### Reps from the watch (ADR 0039)
+### Reps from the watch (ADR 0042)
 Garmin counts, the buddy names the lift. "Start Strength on your watch." comes first; after the last set, "Stop and save
 on your watch." Then a card on the summary and the start screen fills itself from the watch's own file
 (`watch-icu.js`, the intervals.icu key from the ride page), matched by when each set ended (`watch-match.js`). Sets the

@@ -44,12 +44,13 @@ export class Talk {
    * @param {{director: object, facts: () => object|null, getKey: () => string|null, ask: (key: string, req: object) => Promise<object>,
    *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean, playing?: () => boolean,
    *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
+   *   settings: the few settings open to voice (voice-settings.js), or none
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
    *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
-    Object.assign(this, { director, facts, getKey, ask, show, busy, note, trace, now, setTimer, clearTimer });
+  constructor({ director, facts, getKey, ask, settings = null, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+    Object.assign(this, { director, facts, getKey, ask, settings, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
     this.echo = new EchoGuard({ now });
@@ -75,6 +76,23 @@ export class Talk {
     this.notes = null;
     this.noted = { n: 0, at: -Infinity, text: '' };
     this.starter.start(this.now());
+    this.settings?.start();
+  }
+
+  /**
+   * A setting changed, a lap marked or the last of those undone, all on the phone (voice-settings.js, ADR 0039): Claude
+   * never sees these lines. Near max heart rate a setting waits, because the only thing to say then is to ease off.
+   * @param {string} text @param {{confidence?: number, onPurpose?: boolean}} [o] @returns {string|null} what was done, or null: not ours
+   */
+  setting(text, { confidence, onPurpose = false } = {}) {
+    const r = this.settings?.take(text, { now: this.now(), confidence, onPurpose, hold: Boolean(this.facts()?.hot) });
+    if (!r) return null;
+    this.heeded();
+    this.starter.heard(text, this.now());
+    if (r.held) this.say(() => hotLine(this.facts()) || 'Say that again now.');
+    else if (r.say) this.say(() => r.say, { setting: true });
+    else this.unsaid('a newer answer');
+    return r.did;
   }
 
   stop() {
@@ -204,6 +222,8 @@ export class Talk {
       this.trace('heard', { by, text, intent });
       this.starter.heard(text, this.now());
       if (intent !== 'unwell' && (this.notes || opensNote(text))) return this.notes ? this.addNote(text) : this.openNote(text);
+      const did = intent === 'unwell' ? null : this.setting(text, { onPurpose: true });
+      if (did) return void this.note('talk-asked', { intent: 'setting' });
     }
     if (intent === 'unwell') this.closeNote({ quietly: true });
     if (intent && (canAnswer(intent, facts) || !this.getKey())) {
@@ -249,6 +269,11 @@ export class Talk {
         this.wrongCuts = 0;
         this.openNote(text, { more: Boolean(more) });
         return { act: 'note' };
+      }
+      const did = this.setting(text, { confidence });
+      if (did) {
+        kept('setting', did);
+        return { act: 'setting' };
       }
     }
     const number = asked && /^\d+$/.test(normal(text)) && !(confidence > 0 && confidence < MIN_CONFIDENCE); // "7", to "from one to ten"
@@ -378,6 +403,7 @@ export class Talk {
   /** Say something nobody asked for: once, now or not at all. @param {{kind: string, text: string, id?: string}} what */
   open(what) {
     if (!this.live || this.facts()?.hot || this.busy() || !this.director.answer(what.text)) return;
+    this.settings?.leave();
     const now = this.now();
     this.dueAt = null;
     this.show(what.text, 'answer');
@@ -390,15 +416,17 @@ export class Talk {
   /**
    * Speak when the coach is not speaking; give up on the voice when that takes too long. The line is worked out as
    * it plays, so the numbers are current, and it shows on screen too, in case the voice can't be heard.
-   * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error'}} [o] urgent: cut in now
+   * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error', setting?: boolean}} [o] urgent: cut in now;
+   *   setting: about a setting, so the next words may be too
    */
-  say(line, { urgent = false, state = 'answer' } = {}) {
+  say(line, { urgent = false, state = 'answer', setting = false } = {}) {
+    if (!setting) this.settings?.leave();
     this.unsaid('a newer answer'); // the newest question wins
     const since = this.now();
     const attempt = () => {
       if (!this.live) return;
       const text = line();
-      this.show(text, state);
+      if (text !== this.pending) this.show(text, state); // once: shown again, a question folded away the answers just opened
       this.pending = text;
       const polite = !urgent && this.now() - since < POLITE_MS && this.riderTalking();
       if (urgent ? this.director.say(text, 'step', { urgent }) : !polite && !this.busy() && this.director.answer(text)) {

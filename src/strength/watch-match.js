@@ -1,5 +1,5 @@
 /**
- * The watch's sets against the workout's (ADR 0039). The gym buddy knows which lift and when each set ended; the watch
+ * The watch's sets against the workout's (ADR 0042). The gym buddy knows which lift and when each set ended; the watch
  * knows how many times the wrist moved. A watch set belongs to the set whose time holds its middle: from the Done
  * before to this Done. Nothing here is saved: it says what the watch saw and which sets need a look, and the lifter
  * taps.

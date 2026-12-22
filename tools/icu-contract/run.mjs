@@ -104,7 +104,7 @@ console.log(`**Activities in the last year, by type:** ${JSON.stringify(byType)}
 const sMonths = {}; for (const a of strength) { const m = (a.start_date_local ?? "").slice(0, 7); sMonths[m] = (sMonths[m] ?? 0) + 1; }
 console.log(`**Strength or Workout sessions by month:** ${JSON.stringify(sMonths)}`);
 console.log(`**Strength sessions:** ${strength.length}; fields they carry (count): ${JSON.stringify(sFields)}`);
-// The watch's own files (ADR 0039): do they arrive, can a web page read them, and do any carry counted sets? Yes/no and counts only.
+// The watch's own files (ADR 0042): do they arrive, can a web page read them, and do any carry counted sets? Yes/no and counts only.
 const files = list.filter((a) => a?.source === 'GARMIN_CONNECT' && (strength.includes(a) || a === list.find((x) => x?.source === 'GARMIN_CONNECT')));
 const got = await Promise.all(files.map(async (a) => {
   const res = await fetch(`https://intervals.icu/api/v1/activity/${encodeURIComponent(a.id)}/file`, { headers: { Authorization: authHeader(key), Origin: 'https://ejclark.github.io' } });

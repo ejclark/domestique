@@ -46,10 +46,10 @@ test('every expert round carries them; plain rounds and the old batch head do no
 
 test('the markup reader finds the ride controls with their ancestors and names', () => {
   const ride = buttons(html, { 'data-riding': 'true' });
-  const lap = ride.find((b) => b.chain.at(-1).id === 'lap');
-  assert.equal(lap.label, 'Mark a lap');
-  assert.ok(lap.chain.some((n) => n.tag === 'body' && n.attrs['data-riding'] === 'true'));
-  assert.ok(lap.chain.some((n) => n.classes.includes('controls')));
+  const pause = ride.find((b) => b.chain.at(-1).id === 'pause');
+  assert.equal(pause.label, 'Pause');
+  assert.ok(pause.chain.some((n) => n.tag === 'body' && n.attrs['data-riding'] === 'true'));
+  assert.ok(pause.chain.some((n) => n.classes.includes('controls')));
 });
 
 test('the cascade picks by specificity before source order and skips state-only rules', () => {
@@ -67,9 +67,9 @@ test('"Can I hit it with a sweaty thumb?" Every mid-ride control is at least 48 
 });
 
 test('tap targets fail on a shrunk ride control (sev 3 under 44 px) and on a button under the WCAG floor', () => {
-  const lap = targetChecks(html, [...sheets, 'body[data-riding="true"] .controls .lap { min-height: 40px; }']).find((r) => r.what === 'tap target: Mark a lap');
-  assert.equal(lap.ok, false);
-  assert.equal(lap.sev, 3);
+  const pause = targetChecks(html, [...sheets, 'body[data-riding="true"] .controls .lap { min-height: 40px; }']).find((r) => r.what === 'tap target: Pause');
+  assert.equal(pause.ok, false);
+  assert.equal(pause.sev, 3);
   const pivot = targetChecks(html, [...sheets, 'body[data-riding="true"] .pivot button { min-height: 46px; }']).find((r) => r.what.includes('pivot-a'));
   assert.deepEqual([pivot.ok, pivot.sev], [false, 2]);
   const tiny = targetChecks(html, [...sheets, '.wk-numbers { min-height: 12px; }']).find((r) => r.what.includes('WCAG 2.5.8'));

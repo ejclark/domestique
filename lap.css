@@ -1,6 +1,6 @@
-/* Lap undo (app.js undoLap; Eric, Dec 21: a tap that laps with no way back feels wrong). The tapped lap stands at
-   once; this chip floats above the ride controls for a few seconds so it can be taken back, and covers nothing else. */
-.controls { position: relative; }
-.lap-undo { position: absolute; left: 0; bottom: calc(100% + 8px); min-height: 48px; padding: 0 18px; border-radius: 999px;
-  background: var(--panel-solid); color: var(--text); border: 2px solid var(--mark-cyan); font-weight: 700; z-index: 5; }
+/* Laps in the Adjust sheet (laps-ui.js, ADR 0039): mark one by hand with no mic, and take it back for a few seconds.
+   The Undo stands beside the button it undoes and covers nothing. */
+#adjust .seg :is(.lap-mark, .lap-undo) { min-height: 48px; }
+.lap-undo { border: 2px solid var(--mark-cyan); }
 .lap-undo[hidden] { display: none; }
+#auto-lap[hidden] { display: none; }
