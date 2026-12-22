@@ -90,3 +90,4 @@ What gets easier, what gets harder, what to watch.
 | [0057](0057-one-front-door-from-one-list.md) | One front door: a list of apps, an example day that joins them, and one link for strangers and riders | accepted |
 | [0058](0058-features-bring-their-own-check.md) | Every ride feature brings its own check in one small entry, and the ride asks about it | accepted |
 | [0059](0059-a-fix-that-reaches-the-bike.md) | A fix that reaches the bike during the ride: a trial copy, offered on an easy stretch | proposed, not built |
+| [0062](0062-dinner-an-app-with-its-own-theme.md) | Dinner joins the site with a theme of its own; ordering in is a map search around the visitor, and no place is kept | accepted |
