@@ -6,7 +6,7 @@
 
 ## Context
 Dinner opened with a theme of its own. The owner, after seeing it: he wants "a better theme all around that looks well, especially one
-that ties with the overall cohesion of the app ecosystem", and the yellow and red read as fake colours, a college's.
+that ties with the overall cohesion of the app ecosystem", and the yellow and red read as fake colours, another brand's.
 Pictured side by side, the other four had drifted too: the button to press first was dark green on two, teal on one, red and
 black on dinner; only two pages said their name, and the ride page's was the whole site's.
 
@@ -22,7 +22,7 @@ black on dinner; only two pages said their name, and the ride page's was the who
   lifting is raspberry, Today sage, dinner apricot. And one texture: gauges, chalk, the line of stops, a woven cloth.
 - The front door's tile wears the same texture, so the page behind it is no surprise.
 - `--go` is what to press; `--ok` stays "on target". Day used one dark green for both.
-- Dinner's mood was grain; gold beside near-black is a college's too. Apricot by night and cinnamon by day clear every status, zone and
+- Dinner's mood was grain; gold beside near-black reads as another brand's too. Apricot by night and cinnamon by day clear every status, zone and
   metric colour by the audit's distances. "Red plate" is now "Peach plate"; red keeps one job, stop.
 
 ## Consequences

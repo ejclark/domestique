@@ -58,7 +58,7 @@ jobs, the mark, Space Grotesk numerals) stay the same in every line (R2, R9).
 | Ride coach | sand (the power colour) | `--power` | `--power` | calm, exact: the Wind Tunnel itself |
 | Recovery | sage-teal | `#88c8b8` | `#0b4243` (deep teal) | calm, organic, unhurried |
 | Strength | raspberry | `#e155a1` | `#a1165f` (deep raspberry) | high energy, effort |
-| Fuel | apricot | `#f8b884` | `#5a1b00` (cinnamon) | warm, homely, food (was grain until Dec 22, ADR 0063: gold beside near-black read as a college's colours) |
+| Fuel | apricot | `#f8b884` | `#5a1b00` (cinnamon) | warm, homely, food (was grain until Dec 22, ADR 0063: gold beside near-black read as another brand's) |
 
 Tokens live in `theme.css` (`--mood-*`, used by `parts.css [data-line]`).
 Enforced by `npm run audit` (`moodChecks` in `tools/audit/run.mjs`, all
