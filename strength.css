@@ -238,3 +238,8 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text);
    what is above it scrolls inside itself, so nothing ever slides under the strip. */
 .st-lift main:has(> .st-buddy:not([hidden])) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
 .st-lift main:has(> .st-buddy:not([hidden])) > #summary { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* A workout the page closed on (src/strength/open-lift.js) stands alone on the start screen until it is resumed, kept or deleted */
+#pick[data-open="true"] > :not(#open-lift) { display: none; }
+.st-open-sub { font-size: 18px; color: var(--text); margin: 14px 0 18px; }
+.st-open .st-row button { min-height: 60px; }

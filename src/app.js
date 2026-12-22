@@ -68,6 +68,7 @@ import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { History, idbBackend, shouldKeep, listLine } from './history.js';
 import { countRide, fileLeftovers, rideFromLog } from './ride-keep.js';
 import { setupFinish } from './finish.js';
+import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
@@ -77,7 +78,7 @@ const KPH_TO_MPH = 0.621371;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
-const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : holdWakeLock(() => riding, note, wakeOpts)) });
+const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
   report: (type, detail) => {
@@ -194,7 +195,7 @@ const surfaces = new Surfaces()
   .add('coach bar', (s) => renderCoachBar(coach, s.zone, s.phase, true))
   .add('effort', (s) => showEffort(s.zone, s.lost.includes(coach.mode)))
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now }))
-  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
+  .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
   .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows() }))
   .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
@@ -222,9 +223,10 @@ function tick() {
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
   lostFallback = sensors.watch.lostKinds().includes(coach.mode) ? fallbackOf(coach.mode) : null;
-  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : {}) });
+  log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : planned && lastState?.phase !== 'stopped' ? { step: workout.plan.idx } : {}) });
   rrSinceSample = [];
-  if (log.data.samples.length % 5 === 0) log.save();
+  if (awaited.length) awaitSensors(awaited);
+  if (log.data.samples.length % 5 === 0) saveLog();
   stats.add({ t: now, ...live, held: coach.paused });
   chart.push(live);
   coach.drift = lastState?.drift ?? null; // the drift the screen shows, so a nudge names the same cause (F-38)
@@ -457,6 +459,19 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** The ride so far, written to the phone with its place in the workout, so Resume can go back to it (ride-place.js). */
+function saveLog() {
+  log.data.place = placeOf(workout);
+  log.save();
+}
+/** Sensors a resumed ride had and this page has not heard from: a button each on the ride screen, until they connect. */
+let awaited = [];
+function awaitSensors(kinds) {
+  const still = kinds.filter((k) => !sensors.watch.lastAt[k] && $(`connect-${k}`).dataset.status !== 'connected');
+  if (still.join() !== awaited.join()) health.set('sensors', still);
+  awaited = still;
+}
+
 /** The page while a ride runs: the Stop button and its words. */
 function rideOn(demo) {
   riding = true;
@@ -478,7 +493,7 @@ function ticking(demo) {
   talk?.start({ demo });
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
-  log.save();
+  saveLog();
   holdWakeLock(() => riding, note, wakeOpts);
 }
 
@@ -505,6 +520,7 @@ async function resumeRide() {
     voice.say(coach.resume(now), 'step');
   }
   showPause();
+  awaitSensors(missingSensors(log.data.samples, sensors.watch.lastAt)); // still not connected since the page closed
   ticking(false);
 }
 
@@ -601,7 +617,11 @@ function startRide(resumeData = null, { demo = false, plan, played } = {}) {
       stats.add(s);
       chart.push(s);
     }
-    voice.say('Ride resumed. ' + statusCue(live), 'step');
+    const place = resumeData.place ?? null;
+    workout.pickUp(coach, Date.now(), place, resumeData.samples);
+    const missing = missingSensors(resumeData.samples, sensors.watch.lastAt);
+    awaitSensors(missing);
+    voice.say(['Ride resumed.', placeSaid(workout) || (missing.length ? '' : statusCue(live)), sensorsSaid(missing)].filter(Boolean).join(' '), 'step');
   } else {
     log.start(Date.now(), version);
     if (demo) note('demo-start');
@@ -631,7 +651,8 @@ function stopRide() {
   $('demo').disabled = false;
   $('replay').disabled = false;
   note('ride-stop');
-  log.save();
+  awaitSensors([]);
+  saveLog();
   const demoRide = !log.storage; // a demo ride sets no records
   log.storage = localStorage; // a demo ride ran without saving
   releaseWakeLock();
@@ -820,7 +841,7 @@ async function main() {
   });
   window.addEventListener('beforeunload', (e) => {
     if (!riding) return;
-    log.save();
+    saveLog();
     e.preventDefault(); // Chrome asks before leaving mid-ride
   });
   pickUp();
@@ -835,7 +856,7 @@ async function main() {
   }
   document.addEventListener('visibilitychange', () => {
     note(document.hidden ? 'screen-hidden' : 'screen-visible');
-    if (document.hidden && riding && !demoSource) log.save(); // the phone may never come back to this page
+    if (document.hidden && riding && !demoSource) saveLog(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
   known.then(setupUpdateNote({ running: () => version, isRiding: () => riding })); // it compares builds, so it needs ours first

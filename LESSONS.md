@@ -43,15 +43,15 @@ and the page audit (`npm run audit`) are our fast loop.
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 114]
+- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 115]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 113]
+- The rider's words win: keep them, stop for them; test a long talk; heard = to its end [101, 103, 114]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through every reader; commit it after its side effect succeeds; check every ending [5, 16, 73, 109]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -424,12 +424,18 @@ up. And a check that isn't in the gate doesn't guard anything.
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
 
-## 113. "They heard it" was counted when the line began (Dec 22, riders' feedback)
+## 113. Every part had passed and nobody had done a whole workout (Dec 22, pilot rehearsal)
+Lesson 109 walked every way a ride can end, and the next page over still lost a whole lift when Chrome closed it; Resume, just
+shipped, brought back the readings but not the interval or the sensors. "Ease off", right once, was said every 30 seconds for
+half an hour inside the rider's own band. Each showed in the first whole session run start to saved, in 15 seconds of made-up time.
+Rule: rehearse the whole session, long and interrupted, before calling it ready, and carry a fix to every page with the same risk.
+
+## 114. "They heard it" was counted when the line began (Dec 22, riders' feedback)
 A read-back that a warning cut off after one second counted as heard, so a line the rider never got to refuse would have gone
 to a public list. Our own tests let every line play out. Two independent readers each found it, by cutting it short.
 Rule: consent runs from the end of a line heard whole. Test every wait for a yes with the line cut, the words barely heard and the yes too late.
 
-## 114. The first tap was lost while the page waited for its own version number (Dec 22, first screen)
+## 115. The first tap was lost while the page waited for its own version number (Dec 22, first screen)
 The page put its buttons to work only after `version.json` had answered. Two checks tapped sooner, now and then, and nothing happened;
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.

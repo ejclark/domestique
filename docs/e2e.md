@@ -112,3 +112,12 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
    dates, curve values and Strava-copy counts end to end.
 4. Writes (future: pushing a planned workout) could be tested safely there.
 5. Until then: mock mode for e2e, the drift check on his account for honesty.
+
+## The pilot rehearsal
+`npm run e2e -- --only "a whole"`: one lift and one ride from start to saved, by voice, the page killed midway, resumed and
+kept (`tools/e2e/pilot.mjs`, ADR 0052). `tools/rehearse/world.js` makes up what is round the page: a clock turned by hand (40
+minutes in about 15 s), a voice that takes as long as speech, a microphone that misses words while it restarts, a strap and
+pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach says; give them lines to say or things to tap
+at a moment, and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
+`getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
+microphone restarts and a sensor's range are still the phone's to show.

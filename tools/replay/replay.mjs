@@ -112,7 +112,7 @@ export function replay(o = {}) {
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen;
       // the spotlight speaks as the app's does (spotlight.js showSpotlight): heart rate near max, balance, cadence
       const step = workout.plan && !workout.plan.done ? workout.plan.current() : null;
-      const items = watchItems({ live, snap: {}, mode, zone: screen.zone, phase, planned: Boolean(step), anchors: coach.anchors, step, held: coach.hot, effort: coach.effortNow });
+      const items = watchItems({ live, snap: {}, mode, zone: screen.zone, phase, planned: Boolean(step), anchors: coach.anchors, step, held: coach.hot, effort: coach.effortNow, asked: coach.asked });
       spotlightSpeech(items, spot, vt, live, {}, say);
       const steady = !workout.plan || workout.plan.done;
       if (steady && cueSec && sec % cueSec === 0) { const line = minuteCue(live, coach); if (say(line, 'info')) coach.told(line); }
