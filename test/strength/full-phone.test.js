@@ -1,0 +1,33 @@
+/** A phone with no room left, on the lifting page itself: the lift he just finished waits, open, and is kept once there is room. */
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { byId, storage } from './page-dom.js';
+import { KEY } from '../../src/strength/store.js';
+import { OPEN_KEY } from '../../src/strength/open-lift.js';
+
+globalThis.fetch = async () => ({ ok: false });
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
+storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, sessions: [{ name: 'Day A', at: 5, minutes: 30 }] }));
+await import('../../src/strength/main.js');
+const $ = (id) => byId[id];
+const kept = () => JSON.parse(storage.get(KEY)).sessions;
+
+test('a finished lift a full phone couldn’t keep stays open, and Done keeps it once there is room', () => {
+  $('start').click();
+  for (let i = 0; i < 4; i++) { // two to warm up, two that count
+    $('done').click();
+    for (let t = 0; t < 120; t++) mock.timers.tick(1000);
+  }
+  assert.ok(storage.has(OPEN_KEY), 'written down as it goes');
+  const set = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  $('finish').click(); $('finish').click();
+  assert.equal(kept().length, 1, 'the phone has only the old one');
+  assert.ok(storage.has(OPEN_KEY), 'so the new one isn’t let go');
+  globalThis.localStorage.setItem = set;
+  $('again').click();
+  assert.equal($('open-lift').hidden, false);
+  $('open-done').click();
+  assert.equal(kept().length, 2);
+  assert.equal(storage.has(OPEN_KEY), false);
+});
