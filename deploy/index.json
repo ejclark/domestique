@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b763aa4",
+    "at": "2026-12-22T16:26:09.533Z",
+    "run": "51108810115",
+    "note": "Share one gauge across ride views; give riders their own. Look at screens: focus, focus (night), rest, rest (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
+  },
+  {
     "sha": "e6bf766",
     "at": "2026-12-22T16:06:09.787Z",
     "run": "51104200300",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T04:01:14.273Z",
     "run": "50968006669",
     "note": "Always show where the coach's mic stands. Look at screens: start, start-strap, focus, rest, stopped, settings, demo-warmup, demo-effort, demo-end, group, focus-hr, track, dial."
-  },
-  {
-    "sha": "696e9f9",
-    "at": "2026-12-22T03:46:38.175Z",
-    "run": "50965837558",
-    "note": "Doubt a strap reading too low for the work being done. Nothing to rate: no screen or spoken line differs."
   }
 ]
