@@ -28,8 +28,38 @@ export const CHARTERS = {
     shows: ['time left with a thin bar', 'a needle on an arc, the target as a cyan stretch', 'what\u2019s next and when'],
     leaves: ['ride totals', 'zone names', 'speed and W/kg'],
   },
-  power: {
+  overview: {
+    pill: 'Overview',
+    focus: true,
+    pilot: true, // Eric, Dec 22: Overview, Power and Heart rate "a good foundation to build from"
+    question: 'What are my four numbers, and am I in the zone I should be?',
+    moment: 'mid-ride, glancing, plan or free ride',
+    act: 'check all four at once, then chase the cyan zone',
+    shows: ['power, heart rate, cadence and speed, each as big as its quarter allows', 'a zone strip under power and heart rate: your zone lit, the zone to chase under a cyan tab'],
+    leaves: ['time in zones', 'best efforts', 'the plan beyond this step'],
+  },
+  pwr: {
     pill: 'Power',
+    focus: true,
+    pilot: true,
+    question: 'Where is my power in its zones, how long could I hold it, and how does it compare with my best?',
+    moment: 'mid-ride, glancing, plan or free ride',
+    act: 'pace by the zone to chase and how long the power could last',
+    shows: ['the seven zones as a fan, your zone lit, a needle and marker at your power, the zone to chase under a cyan tab', 'average power under the live watts', 'how long you could hold it', '% of FTP and best 5 s, 1 min, 5 min', 'time in zones', 'heart rate folded to its raw numbers', 'cadence and speed'],
+    leaves: ['the plan beyond this step', 'charts over time (after the ride)'],
+  },
+  heart: {
+    pill: 'Heart rate',
+    focus: true,
+    pilot: true,
+    question: 'Where is my heart rate in its zones, and how far through my zone am I?',
+    moment: 'mid-ride, glancing, plan or free ride; zone 2 rides',
+    act: 'ease or press to stay in the zone to chase',
+    shows: ['the five zones as a flat strip, your zone lit with how far through it you are, the zone to chase under a cyan tab', '% of max, average and peak', 'time in zones', 'power folded to its raw numbers', 'cadence and speed'],
+    leaves: ['the line over time (after the ride)', 'the plan beyond this step'],
+  },
+  power: {
+    pill: 'Power trial',
     focus: true,
     pilot: true, // a trial view (Eric, Dec 21): one cluster, power only; lead number, then its detail
     question: 'How long could I hold this power, and where am I in my zones?',

@@ -1,0 +1,112 @@
+/* Clusters (src/clusters.js, src/cluster-draw.js): one kind of information each, folded to a lead row or open to
+   its detail. Every colour is a token here, so a style pick restyles all clusters at once. */
+.cl { display: block; width: 100%; height: auto; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; --cl-track: #16233d; }
+:root[data-theme="day"] .cl { --cl-track: #dfe6f1; }
+.cl-hit { fill: transparent; cursor: pointer; }
+.cl-name { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; fill: var(--muted); }
+.cl-lead { font-size: 19px; font-weight: 700; fill: var(--text); }
+.cl[data-open="true"] .cl-lead { font-size: 14px; font-weight: 500; fill: var(--muted); }
+.cl-chev { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cl-zone { fill: none; stroke-width: 26; opacity: 0.45; transition: opacity 0.4s; }
+.cl-zone[data-on="true"] { opacity: 1; }
+.cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
+.cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
+.cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
+.cl-needle { transform-box: view-box; transform-origin: 206px 250px; }
+.cl-needle path { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+.cl-big { font-size: 64px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.cl-big-hr { font-size: 72px; }
+.cl-unit { font-size: 20px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
+.cl-avg { font-size: 20px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.cl-hold { font-size: 17px; font-weight: 700; fill: var(--text); }
+.cl-hold[data-state="limited"], .cl-hold[data-state="empty"] { fill: var(--warn); }
+.cl-beat { fill: var(--mark-lime); transform-box: fill-box; transform-origin: center; }
+.cl-beat[data-state="limited"], .cl-beat[data-state="empty"] { fill: var(--warn); }
+.cl-beat[data-state="rest"] { fill: var(--muted); }
+.cl-res-bg { fill: var(--cl-track); }
+.cl-res { fill: var(--mark-cyan); transition: width 0.95s linear; }
+.cl-k { font-size: 12px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
+.cl-v { font-size: 24px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; }
+.cl-v[data-missing="true"] { fill: var(--muted); }
+.cl-vu { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.cl-miss { font-size: 11px; fill: var(--warn); }
+/* heart rate strip: zones dim, yours lit faintly, the accent filled as far through it as your heart is */
+.cl-seg { opacity: 0.45; }
+.cl-seg[data-on="true"] { opacity: 0.5; }
+.cl-acc { transition: width 0.95s linear; }
+.cl-segl { font-size: 14px; font-weight: 800; fill: var(--text); opacity: 0.7; }
+.cl-segl[data-on="true"] { fill: var(--bg); opacity: 1; }
+.cl-hmark path { fill: var(--text); }
+.cl-hmark line { stroke: var(--text); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) { .cl-hmark { transition: transform 0.95s linear; } }
+.cl-near { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cl-near-t { font-size: 11px; font-weight: 700; fill: var(--warn); }
+.cl-sub[data-near="true"] { fill: var(--warn); }
+.cl-sub { font-size: 16px; font-weight: 700; fill: var(--text); }
+.cl-tz { transition: width 0.95s linear, x 0.95s linear; }
+@media (prefers-reduced-motion: no-preference) {
+  .cl-needle { transition: transform 0.95s ease-out; }
+  .cl-beat { animation: cl-beat 1s ease-out infinite; }
+  .cl-beat[data-state="rest"] { animation-duration: 3s; }
+}
+@keyframes cl-beat { 0% { transform: scale(1.5); opacity: 1; } 60% { transform: scale(0.8); opacity: 0.6; } 100% { transform: scale(1); opacity: 0.9; } }
+/* overview: four numbers, one strip each */
+.ov-v { font-size: 84px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.ov-v[data-missing="true"] { fill: var(--muted); }
+.ov-u { font-size: 18px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
+.ov-k { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ov-miss { font-size: 14px; }
+.ov-zs[data-on="true"] { opacity: 1; }
+.ov-zm { fill: var(--text); transition: x 0.95s linear; }
+.ov-z { font-size: 16px; font-weight: 700; fill: var(--text); }
+.ov-z[data-near="true"] { fill: var(--warn); }
+.ov-rule { stroke: var(--rule); stroke-width: 1; }
+/* where you should be: a cyan outline (cyan = the plan) and the word "aim"; where you are: the filled zone and its
+   marker. Zone hues are for telling zones apart only; lime and amber stay status words, so the two never look alike. */
+.cl-aim { fill: none; stroke: var(--mark-cyan); stroke-width: 34; }
+.cl-aimbox { fill: none; stroke: var(--mark-cyan); stroke-width: 3; }
+.cl-aim-t, .cl-zl[data-aim="true"] { font-size: 12px; font-weight: 800; fill: var(--mark-cyan); }
+.cl-aimw { font-size: 15px; font-weight: 700; fill: var(--mark-cyan); }
+.cl-aimw[data-in="false"] { fill: var(--text); }
+.ov-zs { opacity: 0.45; }
+/* Eric, Dec 21: a colour per zone was taxing and pulled the eye from the zone to chase. Zones are quiet greys told
+   apart by place and label; colour has two jobs only: where you are (light) and where to aim (cyan, the plan). */
+.cl { --cl-quiet: #1f2a42; --cl-quiet-2: #344262; }
+:root[data-theme="day"] .cl { --cl-quiet: #dde3ee; --cl-quiet-2: #c3ccdc; }
+.cl-zone { fill: none; stroke: var(--cl-quiet); opacity: 1; }
+.cl-zone[data-on="true"] { stroke: var(--text); opacity: 0.9; }
+.cl-zl { fill: var(--muted); }
+.cl-zl[data-on="true"] { fill: var(--bg); }
+.cl-zl[data-aim="true"]:not([data-on="true"]), .cl-segl[data-aim="true"]:not([data-on="true"]) { fill: var(--mark-cyan); }
+.cl-track { fill: none; stroke: var(--cl-quiet-2); stroke-width: 3; stroke-linecap: round; }
+.cl-tab { fill: none; stroke: var(--mark-cyan); stroke-width: 8; stroke-linecap: round; }
+.ov-tab { stroke-width: 4; }
+.cl-link { stroke: var(--text); stroke-width: 2; }
+.cl-rider { fill: var(--text); stroke: var(--bg); stroke-width: 3; }
+.cl-rider[data-on-aim="true"] { fill: var(--mark-cyan); }
+.cl-seg { fill: var(--cl-quiet); opacity: 1; }
+.cl-seg[data-on="true"] { fill: var(--cl-quiet-2); opacity: 1; }
+.cl-seg[data-hot="true"] { fill: color-mix(in srgb, var(--warn) 45%, var(--cl-quiet)); }
+.cl-acc { fill: var(--text); opacity: 0.9; }
+.cl-segl { fill: var(--muted); opacity: 1; }
+.cl-segl[data-on="true"] { fill: var(--bg); }
+.cl-tz { fill: var(--cl-quiet-2); stroke: var(--bg); stroke-width: 1; }
+.cl-tz[data-z="0"] { fill: #1e2840; } .cl-tz[data-z="1"] { fill: #2a3552; } .cl-tz[data-z="2"] { fill: #3a4767; }
+.cl-tz[data-z="3"] { fill: #4d5a7c; } .cl-tz[data-z="4"] { fill: #616f92; } .cl-tz[data-z="5"] { fill: #7684a7; } .cl-tz[data-z="6"] { fill: #8b99bb; }
+.cl-tzl { font-size: 11px; font-weight: 700; fill: var(--text); }
+.ov-zs { fill: var(--cl-quiet-2); opacity: 1; }
+.ov-zs[data-on="true"] { fill: var(--text); }
+/* Dec 22 (coordinator review + Eric's fold note): folded clusters show raw numbers; the heart strip's lit zone is
+   solid with its label readable, and how far through it you are is a thin bar under it, not a fill over it. */
+.cl-fv { font-size: 46px; font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.cl-fz { font-size: 14px; font-weight: 700; fill: var(--text); }
+.cl-fz[data-near="true"] { fill: var(--warn); }
+.cl-seg[data-on="true"] { fill: var(--text); }
+.cl-seg[data-hot="true"] { fill: var(--cl-quiet); stroke: var(--warn); stroke-width: 2.5; }
+.cl-seg[data-hot="true"][data-on="true"] { fill: var(--text); }
+.cl-acc-bg { fill: var(--cl-quiet); }
+.cl-acc { fill: var(--text); opacity: 1; }
+.ov-k .ov-u { font-size: 14px; text-transform: none; letter-spacing: 0; }
+.cl-big-hr { font-size: 104px; }
+.cl-segl { font-size: 18px; }
+.ov-z { font-size: 18px; }

@@ -28,9 +28,9 @@ test('the number breathes: a one-second spike moves the smoothed power a little,
   assert.ok(v > 200 && v < 250, String(v));
 });
 
-test('Power is a one-screen trial view in the switcher, after Loop', () => {
+test('Power trial is a one-screen trial view in the switcher, after Loop (the cluster Power view took the name)', () => {
   assert.ok(VIEWS.indexOf('power') === VIEWS.indexOf('lap') + 1);
-  assert.equal(CHARTERS.power.pill, 'Power');
+  assert.equal(CHARTERS.power.pill, 'Power trial');
   assert.ok(CHARTERS.power.focus && CHARTERS.power.pilot);
 });
 

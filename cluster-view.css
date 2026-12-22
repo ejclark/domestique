@@ -1,0 +1,12 @@
+/* Overview, Power and Heart rate (src/cluster-views.js): one screen each in the one-screen layout, sized by the
+   script to the room left above the controls, so a ride never scrolls. The open cluster gives up height first. */
+#cluster-view { display: none; }
+body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"]) #cluster-view { display: flex; flex-direction: column; order: -2; min-height: 0; overflow: hidden; }
+body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"]) :is(#glance, .tiles, #plan, #plan-strip, #plan-next, #level-chip, #power-view) { display: none !important; }
+body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"]) .ride > :is(#trace, #story, #lab-view, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
+#cluster-view > div { flex: none; min-height: 0; }
+#cluster-view > div:empty { display: none; }
+#cluster-view > .cv-a { flex: 1 1 auto; display: flex; justify-content: center; }
+#cluster-view > .cv-a > svg { width: 100%; height: 100%; max-height: 100%; }
+#cluster-view > .cv-b, #cluster-view > .cv-c { border-top: 1px solid var(--rule); }
+@media (max-width: 520px) { #cluster-view { width: 100vw; margin-left: calc(50% - 50vw); } }
