@@ -1,6 +1,6 @@
 # 0039 Settings by voice: a short fixed list, checked on the phone; laps are the first
 
-- Status: proposed (built and tested on a branch; it goes live on Eric's own yes)
+- Status: accepted (Eric said to put it live, Dec 22)
 - Date: 2026-12-22
 - Structural: what a microphone may change in the app, and where laps are set
 
