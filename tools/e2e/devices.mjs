@@ -15,9 +15,7 @@
  * Sources: https://blisk.io/devices/details/google-pixel-6 and
  * https://yesviz.com/devices/google-pixel-6/ (both list 412 × 915 CSS px,
  * DPR 2.625, 1080 × 2400, ~411 ppi). 915 is the whole screen; with Chrome's
- * address bar and Android's navigation bar showing, the page sees roughly
- * 76 px less, so anything that must be on the first screen is judged with
- * margin (the e2e checks use the full 915).
+ * address bar showing the page is PAGE_HEIGHT.
  */
 export const PIXEL_6 = {
   id: 'pixel6',
@@ -28,6 +26,13 @@ export const PIXEL_6 = {
   userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
   platform: 'Linux armv8l',
 };
+
+/**
+ * What the page gets on Eric's Pixel 6 with Chrome's address bar showing, from his own screenshots (Dec 21): 864 x 1920 px
+ * for 412 x 915, the page starting 213 px down, so 915 - 213 / 2.1 = 813. A ride is one screen that doesn't scroll, so the
+ * bar never hides: this, not 915, is what he rides with, and Stop was cut off at it.
+ */
+export const PAGE_HEIGHT = 813;
 
 /**
  * MacBook Pro 14" in Chrome: the default scaled display is 1512 × 982 points
