@@ -69,17 +69,6 @@ export function feed(live, elapsedMs, anchors) {
   return ride;
 }
 
-/** Room for the views: from the section's top down to the coach's strip (ADR 0037), less the target bar and controls under it. */
-function fit(el) {
-  const r = el.getBoundingClientRect();
-  const controls = document.querySelector('main.ride > .controls')?.getBoundingClientRect();
-  const below = controls ? Math.max(0, controls.bottom - r.bottom) : 0;
-  const strip = document.getElementById('talk-bar')?.getBoundingClientRect();
-  const foot = strip?.height ? strip.top : innerHeight; // to the page's foot, Pause and Stop ended under the strip
-  const room = Math.floor(foot - r.top - below - 8);
-  if (room >= 240 && Math.abs(room - el.clientHeight) > 1) el.style.height = `${room}px`;
-}
-
 /** An open cluster with room to spare also gets its time in zones (after the ride it is on the summary anyway). */
 const ZONES_FROM = 300;
 
@@ -94,7 +83,6 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   const el = document.getElementById('cluster-view');
   if (!el || !(view in CLUSTER_VIEWS) || document.body.dataset.riding !== 'true') return;
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
-  fit(el);
   const ask = asksFor({ band, mode, step });
   const pw = powerCluster(r, -1, ask.power);
   const hc = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
