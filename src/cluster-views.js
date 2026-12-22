@@ -89,9 +89,41 @@ const ZONES_FROM = 300;
  */
 const unitsHigh = (w, h) => Math.floor(h * (412 / Math.max(1, Math.min(w, 480)))) - 2;
 
+/** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.js). */
+let latest = null;
+let sizes = null;
+const redrawn = (el) => {
+  if (sizes || typeof ResizeObserver === 'undefined') return;
+  let h = el.clientHeight;
+  sizes = new ResizeObserver(() => {
+    if (Math.abs(el.clientHeight - h) < 2 || !el.clientHeight) return;
+    h = el.clientHeight;
+    renderClusters(latest);
+  });
+  sizes.observe(el);
+};
+
+/** What a number says when its sensor read this ride and fell silent. */
+const LOST_SAID = { hr: 'strap lost', power: 'pedals lost', rpm: 'pedals lost' };
+const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
+
+/** Overview draws the place of the coach's button in the step it is about; elsewhere the button has a place of its own (effort-pop.css). */
+function placeCoach(el) {
+  const btn = document.getElementById('coach-me');
+  const at = el.querySelector('.ss-coach')?.getBoundingClientRect();
+  if (!btn?.style?.setProperty) return;
+  btn.dataset.placed = String(Boolean(at));
+  if (!at) return;
+  const from = btn.parentElement.getBoundingClientRect();
+  btn.style.setProperty('--x', `${Math.round(at.left + at.width / 2 - from.left)}px`);
+  btn.style.setProperty('--y', `${Math.round(at.top + at.height / 2 - from.top)}px`);
+}
+
 /** Draw the view showing, if it is one of these. riders: the group ride's rows (lab.js), you first. band: what the coach asks for now, [low, high]
  * in its unit; ease: what it says instead while a heart near its limit is brought down ("ease to 150 W"). */
-export function renderClusters({ live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null }) {
+export function renderClusters(o) {
+  const { live, snap, plan, mode, anchors, band = null, ease = null, riders = [], held = false, fast = null, lost = [] } = o;
+  latest = o;
   const r = feed(live, snap?.elapsedMs, anchors, held);
   const step = plan && !plan.done ? plan.current() : null;
   r.step(step?.kind ?? null);
@@ -105,7 +137,7 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
   const hc = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
   // brought down from near the limit, the coach names an effort, not a band: say the same words, on the coached number
   if (ease) (mode === 'hr' ? hc : pw).ask = { state: 'over', words: ease, far: true };
-  const cells = coreStrip(r).map((c) => (held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
+  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
@@ -142,6 +174,8 @@ export function renderClusters({ live, snap, plan, mode, anchors, band = null, e
     put(b, powerClusterSvg(pw, false, { extra: [['of FTP', pw.pct, '%'], ...core] }));
     put(a, hrClusterSvg(hc, true, { act: pw.ask, zones: a.clientHeight >= ZONES_FROM - 30 }));
   }
+  placeCoach(el);
+  redrawn(el);
 }
 
 /** A tap on the folded cluster opens it: it switches to that number's own view. */

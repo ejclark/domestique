@@ -37,7 +37,7 @@ body:not([data-riding="true"]) .controls #start[data-ready="false"] small { font
 /* Ride controls under a sweaty thumb: a long press on Stop selected its words, the browser cancelled the
    pointer and the hold reset (Eric, Dec 21). No selection, no callout, and no browser gesture (pan, zoom)
    taking the press away. Pause and the coach's strip get the same, so a press there never turns into a text selection. */
-.controls :is(#start, #pause), body[data-riding="true"] .controls button, .talk-bar button {
+.controls :is(#start, #pause), body[data-riding="true"] .controls button, .talk-bar button, .gear-sw, .coach-me {
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;

@@ -21,7 +21,7 @@ import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
 import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
 import { setupEffortPop } from './effort-pop.js';
-import { setupGear, gearStates } from './gear.js';
+import { setupGear } from './gear.js';
 import { SpeedMoment } from './speed-moment.js';
 import { AutoResume, giveBack } from './auto-resume.js';
 import { roll } from './fx.js';
@@ -206,9 +206,12 @@ const surfaces = new Surfaces()
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now, held: coach.paused }))
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
-  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused, fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
+  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused, lost: sensors.watch.lostKinds(), fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
   .add('hardware', () => showGear())
-  .add('clock', (s) => { $('clock').textContent = clock(s.snap.elapsedMs); })
+  .add('clock', (s) => {
+    $('clock').textContent = clock(s.snap.elapsedMs);
+    $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
+  })
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));
 
@@ -508,14 +511,11 @@ function showStop(demo, asking = false) {
   barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
-/** The hardware icons on top of the ride screen (gear.js), repainted once a second. */
-let paintGear = () => {};
+/** The mic, the coach's voice and any lost sensor, top right (gear.js): repainted once a second, and as soon as one changes. */
+let gear = setupGear(null);
 let speedMoment = new SpeedMoment(null); // a speed near this rider's best (speed-moment.js)
-let turned = false; // has a cadence been read this ride?
 function showGear() {
-  if (live.rpm > 0) turned = true;
-  const status = Object.fromEntries(['hr', 'power', 'speed'].map((k) => [k, $(`connect-${k}`).dataset.status]));
-  paintGear(gearStates({ status, lost: sensors.watch.lostKinds(), live, turned, mic: talk?.gear?.() ?? 'off', voice: talk?.speaks?.() ?? 'on' }));
+  gear.paint({ mic: talk?.gear?.() ?? 'off', voice: talk?.speaks?.() ?? 'on', lost: sensors.watch.lostKinds() });
 }
 /** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
 let effortPop = null;
@@ -548,7 +548,6 @@ function ticking(demo) {
   restartCues();
   sampleTimer = setInterval(tick, 1000);
   talk?.start({ demo });
-  turned = false;
   speedMoment = new SpeedMoment(demo ? null : localStorage);
   showGear();
   effortPop.open(); // seen once as the ride starts, then a tap on the number away
@@ -875,12 +874,7 @@ async function main() {
     storage: localStorage,
   });
   setupClusterTaps(setupViews(localStorage));
-  paintGear = setupGear($('gears'));
-  $('gears')?.addEventListener('click', (e) => { // the megaphone beside the mic (ADR 0056)
-    if (!e.target.closest?.('[data-gear="voice"]')) return;
-    talk?.flipVoice();
-    showGear();
-  });
+  gear = setupGear($('gears'), { mic: () => talk?.flipMic(), voice: () => talk?.flipVoice() });
   effortPop = setupEffortPop({ ride: document.querySelector('.ride'), bar: $('effort-bar'), btn: $('effort-tap'), controls: document.querySelector('.controls'), isRiding: () => riding });
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
@@ -893,7 +887,7 @@ async function main() {
   laps = setupLaps({ storage: localStorage, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
   const outbox = new Outbox({ storage: localStorage, build: () => version });
   sending = setupSend({ outbox, storage: localStorage, version: () => version });
-  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
+  talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); }, onGear: showGear, sign: (s) => gear.sign(s) });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play

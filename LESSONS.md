@@ -37,9 +37,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - A new check proves it can fail; edge fixtures hold only the edge; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
-- Teardown waits for children, fails no pass [35]
+- Teardown waits; fails no pass [35]
 ### Screens and copy
-- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it [9, 25, 30]
+- Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it; Pause never moves [9, 25, 30, 125]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
@@ -485,3 +485,7 @@ Pause splits into Resume and Finish on lift, and Chrome then sends the click to 
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went
 down, never on the click that follows.
+
+## 125. Pause stood higher with the coach on, and only the owner saw it (Dec 22, ride bar)
+The coach's row under Pause came with a Claude key, so the same button had two places. Every check asked whether each layout was whole,
+none whether the two agreed. Rule: a control used by feel is measured in every state of the screen, and its place must be the same.

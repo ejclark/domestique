@@ -43,9 +43,11 @@
 /* overview: four numbers, one strip each */
 .ov-v { font-size: 84px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 .ov-v[data-missing="true"] { fill: var(--muted); }
+.ov-v[data-lost="true"] { fill: var(--warn); }
 .ov-u { font-size: 18px; font-weight: 600; fill: var(--muted); letter-spacing: 0; }
 .ov-k { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
 .ov-miss { font-size: 14px; }
+.ov-miss[data-lost="true"] { font-size: 20px; font-weight: 700; }
 .ov-zs[data-on="true"] { opacity: 1; }
 .ov-zm { fill: var(--text); transition: x 0.95s linear; }
 .ov-z { font-size: 16px; font-weight: 700; fill: var(--text); }

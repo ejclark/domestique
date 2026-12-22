@@ -51,7 +51,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
 | front door | `apps.html`: the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
-| coach strip keeps every view clear (three rides) | all seven views, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
+| coach strip keeps every view clear (three rides) | all seven views, with the strip away and with answers up, Pause in the same place both times, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
 Where it runs: in the gate, on every pull request and before every deploy
 (`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
@@ -62,7 +62,7 @@ treats it as a finger's), and sets up the moment it checks. One that fails now a
 
 ## A real thumb press: `tools/touch/run.mjs`
 Headless Chrome's touches skip Android's own long-press handling, so holding Stop selected its words on the owner's Pixel
-while every check here passed. The thumb-press workflow presses Stop, Pause and the coach's strip in Chrome on an Android emulator with
+while every check here passed. The thumb-press workflow presses Stop, Pause and the mic's icon in Chrome on an Android emulator with
 `adb shell input`, after proving it still catches that bug on the old build (ADR 0043). It needs a booted emulator or phone on
 adb; cloud sessions have neither, so push a branch, open a PR and read the job's log. New ride button: add a line to
 `tools/touch/press.mjs`.

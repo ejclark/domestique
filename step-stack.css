@@ -8,11 +8,12 @@
 .ss-row rect { fill: var(--cl-quiet); opacity: 0.75; }
 .ss-row text { font-size: 18px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
 .ss-row:is([data-kind="rest"], [data-kind="warmup"], [data-kind="cooldown"], [data-kind="finish"]) .ss-rn { fill: color-mix(in srgb, var(--muted) 55%, var(--text)); }
-.ss-row .ss-next { font-size: 15px; fill: var(--muted); }
+.ss-row .ss-next { font-size: 13px; fill: var(--muted); }
 .ss-row .ss-rt { fill: var(--mark-cyan); }
 /* seconds from the change, the next step comes forward */
 .ss-row[data-soon="true"] rect { fill: color-mix(in srgb, var(--mark-cyan) 20%, var(--bg)); stroke: var(--mark-cyan); stroke-width: 2; opacity: 1; }
 .ss-row[data-soon="true"] .ss-rn { fill: var(--text); }
+.ss-coach { fill: none; }
 .ss-more { font-size: 16px; font-weight: 600; fill: var(--muted); }
 .ss-word { font-size: 16px; font-weight: 700; fill: var(--muted); }
 .ss-tick[data-s="done"] { fill: var(--muted); }

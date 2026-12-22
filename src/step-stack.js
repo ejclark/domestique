@@ -65,18 +65,23 @@ export function stackSaid(m) {
   return `${m.now.word}${count}, ${clockText(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${span(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
 }
 
-/** Interval ticks, right-aligned to x: ridden filled, this one lit, still to come hollow. */
-export function repTicks(m, x, y) {
+/** Interval ticks from x on, in the room there is: ridden filled, this one lit, still to come hollow. Said as a number when too many. */
+export function repTicks(m, x, y, room = 100) {
   if (m.reps < 2) return '';
-  if (m.reps > MAX_TICKS) return `<text class="ss-word" x="${x}" y="${y + 12}" text-anchor="end">${Math.min(m.reps, m.repsDone + (m.now.kind === 'work' ? 1 : 0))} of ${m.reps}</text>`;
-  const w = m.reps > 6 ? 8 : 13;
-  const gap = 4;
-  const x0 = x - m.reps * (w + gap) + gap;
+  const gap = m.reps > 6 ? 3 : 4;
+  const w = Math.min(13, Math.floor((room + gap) / m.reps - gap));
+  if (m.reps > MAX_TICKS || w < 5) return `<text class="ss-word" x="${f1(x)}" y="${y + 12}">${Math.min(m.reps, m.repsDone + (m.now.kind === 'work' ? 1 : 0))} of ${m.reps}</text>`;
+  const x0 = x;
   return Array.from({ length: m.reps }, (_, i) => {
     const s = i < m.repsDone ? 'done' : i === m.repsDone && m.now.kind === 'work' ? 'now' : 'left';
     return `<rect class="ss-tick" data-s="${s}" x="${f1(x0 + i * (w + gap))}" y="${s === 'now' ? y - 3 : y}" width="${w}" height="${s === 'now' ? 18 : 12}" rx="3"/>`;
   }).join('');
 }
+
+/** The coach's button (coach-me in index.html) stands in the step you are in, at its right: this far in from the corner, this wide. */
+const COACH = { d: 48, right: 14, up: 22 };
+/** About how wide words are set, so nothing is drawn into the next thing: 18 px and 21 px bold figures and letters. */
+const wide = (t, size) => t.length * size * 0.56;
 
 /**
  * How a box of this height is shared: the step you are in, then whole rows, then the line for the rest when not all fit.
@@ -101,14 +106,20 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, held = false }) {
   const [l, r] = [x + 14, x + w - 14];
   const t = clockText(m.leftMs);
   const base = y + nowH - 27;
-  const size = t.length > 5 ? 50 : Math.min(t.length > 4 ? 84 : 100, Math.floor((nowH - 27 - 36) / 0.73)); // figures stand 0.73 of their size
+  const word = held ? 'paused' : 'left';
+  const free = w - 28 - COACH.d - 14 - 8 - wide('paused', 20); // beside the coach's button, with the longer word, so a pause moves nothing
+  const size = Math.min(t.length > 5 ? 50 : 100, Math.floor((nowH - 27 - 36) / 0.73), Math.floor(free / ((t.length - 1) * 0.62 + 0.3))); // figures stand 0.73 of their size
+  const name = nameOf(m.now, m.reps);
+  const aim = targetText(m.now, m.unit);
+  const ticksAt = l + wide(name, 20) + 10;
   const p = [
     `<rect class="ss-now" x="${x + 1.5}" y="${f1(y + 1.5)}" width="${w - 3}" height="${f1(nowH - 3)}" rx="14"/>`,
     // how far through, the same bar as on every other view, under the figures and never behind them
     `<rect class="st-bg" x="${l}" y="${f1(y + nowH - 17)}" width="${r - l}" height="7" rx="3.5"/><rect class="st-fill" x="${l}" y="${f1(y + nowH - 17)}" height="7" rx="3.5" style="width:${f1((r - l) * m.done)}px"/>`,
-    `<text class="ss-name" x="${l}" y="${f1(y + 26)}">${esc(nameOf(m.now, m.reps))}</text><text class="ss-aim" x="${r}" y="${f1(y + 27)}" text-anchor="end">${esc(targetText(m.now, m.unit))}</text>`,
-    `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" data-held="${held}" dx="8">${held ? 'paused' : 'left'}</tspan></text>`,
-    repTicks(m, r, f1(base - 46) * 1), // above the word beside the time, which grows when paused
+    `<text class="ss-name" x="${l}" y="${f1(y + 26)}">${esc(name)}</text><text class="ss-aim" x="${r}" y="${f1(y + 27)}" text-anchor="end">${esc(aim)}</text>`,
+    `<text class="ss-t" x="${l - 2}" y="${f1(base)}" style="font-size:${f1(size)}px">${t}<tspan class="ss-left" data-held="${held}" dx="8">${word}</tspan></text>`,
+    repTicks(m, ticksAt, y + 14, r - wide(aim, 21) - 12 - ticksAt), // beside the name they count
+    `<circle class="ss-coach" cx="${r + 14 - COACH.right - COACH.d / 2}" cy="${f1(y + nowH - COACH.up - COACH.d / 2)}" r="${COACH.d / 2}"/>`, // the place of the coach's button
   ];
   for (let i = 0; i < rows; i++) {
     const b = m.later[i];

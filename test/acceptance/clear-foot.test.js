@@ -1,38 +1,79 @@
 /**
  * The foot of the ride screen holds one button (Eric, Dec 22: "over a third of the screen is eaten up with all these
- * buttons, especially the mic off"), the effort stays a tap away, and the hardware is a row of small icons on top.
+ * buttons, especially the mic off"), the effort stays a tap away, and the mic and the coach's voice
+ * are two buttons on top.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GEAR, gearStates, gearRow, gearState } from '../../src/gear.js';
+import { SWITCHES, gearRow, lostHtml, lostSaid, lostSensors, setupGear, SIGN_MS } from '../../src/gear.js';
 import { onNumber, setupEffortPop, OPEN_MS } from '../../src/effort-pop.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const html = read('index.html');
 
-test('Q: With no Claude key, does the ride screen talk about it? No: the strip and its room are gone, the mic icon says off', () => {
-  assert.match(read('talk.css'), /\.talk-bar\[data-key='false'\]:not\(\[data-strip='hushed'\]\) \{ display: none; \}/);
-  assert.equal(gearStates({ mic: 'off' }).mic, 'off');
+/** A corner to fill: enough of an element for setupGear. */
+function corner() {
+  const el = () => ({ dataset: {}, attrs: {}, on: {}, hidden: true, innerHTML: '', setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { this.on[t] = f; } });
+  const [mark, mic, voice] = [el(), el(), el()];
+  const taps = [];
+  const gear = setupGear({ set innerHTML(v) {}, children: [mark, mic, voice] }, { mic: () => taps.push('mic'), voice: () => taps.push('voice') });
+  return { mark, mic, voice, taps, ...gear };
+}
+
+test('Q: With no Claude key, does the ride screen talk about it? No: only the crossed-out mic, and a tap on it says why', () => {
+  assert.match(html, /id="coach-me"[^>]* hidden /, 'no coach to ask');
+  assert.match(read('src/talk-ui.js'), /const flipMic = \(\) => \{\s*onTap\(\);\s*if \(!loadClaude\(storage\)\) \{\s*show\(NO_KEY, 'error'\);/);
   assert.match(read('src/voice-check.js'), /'Optional, add a key', 'Tap to add your Claude key/, 'the pre-flight still says what is missing');
 });
 
-test('Q: Is my gear working? Each piece has its own icon and state, never by color alone', () => {
-  assert.deepEqual(GEAR.map((g) => g.kind), ['mic', 'voice', 'hr', 'power', 'cadence', 'speed']);
-  const riding = { status: { hr: 'connected', power: 'connected' }, live: { hr: 150, watts: 200, rpm: 90 }, turned: true };
-  assert.deepEqual(gearStates({ ...riding, mic: 'on' }), { mic: 'on', voice: 'on', hr: 'on', power: 'on', cadence: 'on', speed: 'off' });
-  const quiet = gearStates({ ...riding, lost: ['power'], live: { hr: 150, watts: 200, rpm: null } });
-  assert.deepEqual([quiet.power, quiet.cadence, quiet.hr], ['lost', 'lost', 'on'], 'linked but silent is lost, and the pedals take the cadence with them');
-  assert.equal(gearStates({ ...riding, live: { hr: 150, watts: 0, rpm: null } }).cadence, 'on', 'still legs are not a lost sensor');
-  assert.deepEqual(['connected', 'retrying', 'dropped', 'off', undefined].map(gearState), ['on', 'lost', 'lost', 'off', 'off']);
-  assert.deepEqual([gearStates({ ...riding, mic: 'on', voice: 'off' })].map((g) => [g.mic, g.voice]), [['on', 'off']], 'hushed, he still listens: two states, two icons');
-  assert.match(gearRow({ mic: 'on', voice: 'off' }), /<button[^>]*data-gear="voice" data-state="off" aria-pressed="true" aria-label="Hushed\. Hear the coach again"/);
-  const row = gearRow({ hr: 'lost', power: 'on' });
-  assert.match(row, /data-gear="hr" data-state="lost" role="img" aria-label="Heart rate strap: lost, no signal"/);
-  assert.match(row, /data-gear="speed"[^>]* hidden/, 'a sensor never paired takes no room');
+test('Q: How do I mute the mic, or the coach? Tap its icon: two switches, two states, crossed out when off', () => {
+  assert.deepEqual(SWITCHES.map((s) => s.kind), ['mic', 'voice']);
+  assert.match(gearRow(), /<button type="button" class="gear-sw" id="gear-\w+" data-gear="mic"[^>]*aria-label="Microphone on\. Tap to mute"/);
+  const c = corner();
+  c.mic.on.click(); c.voice.on.click(); assert.deepEqual(c.taps, ['mic', 'voice']);
+  c.paint({ mic: 'on', voice: 'off' });
+  assert.deepEqual([c.mic.dataset.state, c.voice.dataset.state], ['on', 'off'], 'hushed, the coach still listens');
+  assert.equal(c.voice.attrs['aria-label'], 'Coach hushed. Tap to hear the coach');
   const css = read('gear.css');
-  assert.match(css, /data-state="off"\]::after \{[^}]*rotate\(45deg\)/, 'off is crossed out');
-  assert.match(css, /data-state="lost"\]::after \{ content: '!'/, 'lost carries a mark');
+  for (const [k, off] of [['mic', 'mic-off'], ['voice', 'sound-off']]) assert.match(css, new RegExp(`data-gear="${k}"\\]\\[data-state="off"\\] \\{ --g: var\\(--${off}\\)`), 'a shape, not only a color');
+});
+
+test('Q: Can a sweaty thumb hit them? 48 px across, 8 px apart, and a tap area of 9.2 mm or more on his phone', () => {
+  const css = read('gear.css');
+  assert.match(css, /\.gears \{ display: flex; gap: 8px;/); assert.match(css, /\.gears > \.gear-sw \{[^}]*width: 48px; height: 48px;/);
+  const MM = 66.7 / 412; // a Pixel 6's glass is 1080 dots wide at 411 to the inch, shown as 412 px
+  for (const [, t, r, b, l] of css.matchAll(/\.gear-sw(?::last-child)?::after \{[^}]*inset: -(\d+)px -(\d+)px -(\d+)px -(\d+)px/g)) {
+    assert.ok((48 + Number(t) + Number(b)) * MM >= 9.2 && (48 + Number(l) + Number(r)) * MM >= 9.2, `${48 + Number(l) + Number(r)} px`);
+  }
+  assert.equal([...css.matchAll(/\.gear-sw(?::last-child)?::after \{[^}]*inset/g)].length, 2);
+});
+
+test('Q: Did a sensor drop out? Nothing shows while all is well; a lost one is a filled mark with its icon and a word', () => {
+  assert.deepEqual(lostSensors([]), []); assert.equal(lostSaid([]), '');
+  const c = corner();
+  c.paint({ mic: 'on', voice: 'on', lost: [] }); assert.equal(c.mark.hidden, true);
+  c.paint({ mic: 'on', voice: 'on', lost: ['hr'] });
+  assert.equal(c.mark.hidden, false); assert.match(c.mark.innerHTML, /data-gear="hr"><\/i>lost$/); assert.equal(c.mark.attrs['aria-label'], 'Heart rate strap lost, no signal');
+  c.paint({ mic: 'on', voice: 'on', lost: [] }); assert.equal(c.mark.hidden, true, 'and it goes when the strap is back');
+  assert.equal(lostSaid(lostSensors(['power', 'hr'])), 'Heart rate strap and Power pedals lost, no signal');
+  assert.match(lostHtml(lostSensors(['power', 'hr'])), /"hr"><\/i><i class="gear" data-gear="power"><\/i>!$/);
+  assert.match(read('gear.css'), /\.gear-lost \{[^}]*background: var\(--warn\)/);
+  assert.match(read('src/app.js'), /gear\.paint\(\{[^}]*lost: sensors\.watch\.lostKinds\(\)/, 'only one that has read this ride: pedals left at home are not news');
+});
+
+test('Q: Did it hear me? The mic answers: a ring while I talk, a question mark when it could not make out what I asked the coach', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const c = corner();
+  c.sign('you'); assert.equal(c.mic.dataset.sign, 'you'); t.mock.timers.tick(SIGN_MS.you); assert.equal(c.mic.dataset.sign, undefined);
+  c.sign('missed'); c.sign('you'); assert.equal(c.mic.dataset.sign, 'missed', 'a class talking on does not wipe it');
+  t.mock.timers.tick(SIGN_MS.missed); assert.equal(c.mic.dataset.sign, undefined);
+});
+
+test('Q: How do I ask the coach how it is going? A button in the step it is about, on every ride view', () => {
+  assert.match(html, /<button id="coach-me"[^>]*aria-label="Coach me: how is it going, and what next\?"/);
+  assert.match(read('effort-pop.css'), /\.coach-me \{[^}]*width: 48px; height: 48px;/);
+  assert.match(read('src/step-stack.js'), /class="ss-coach"/, 'Overview keeps its place free inside the step');
 });
 
 /** Just enough of a page for the pop: elements that remember their listeners. */

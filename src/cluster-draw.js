@@ -290,8 +290,8 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
   const top = y + (h - blockH) / 2;
   const base = top + 26 + size * 0.73;
   const p = [`<text class="cl-k ov-k" x="${x + PAD}" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
-    `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`];
-  if (c.missing) p.push(`<text class="cl-miss ov-miss" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="${x + PAD}" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`];
+  if (c.missing) p.push(`<text class="cl-miss ov-miss" data-lost="${Boolean(c.lost)}" x="${x + PAD}" y="${f1(base + 26)}">${c.missing}</text>`);
   if (m) {
     p.push(zoneStrip(x + PAD, base + 22, w - 2 * PAD, n, m, 14));
     // the act on its own line, large; the zone rides beside it, small
@@ -316,14 +316,14 @@ export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast
   const top = y + (h - (26 + size * 0.73 + 42)) / 2;
   const base = top + 26 + size * 0.73;
   const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
-  const act = m.zone < 0 && !m.ask ? c.missing ?? '' : held ? '' : m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
+  const act = c.lost || (m.zone < 0 && !m.ask) ? c.missing ?? '' : held ? '' : m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
   const nx = c.key === 'hr' ? 120 : 106;
   const px = 18 + size * 1.98; // three digits wide, and a breath
   const p = [`<text class="cl-k ov-k" x="20" y="${f1(top + 14)}">${c.label}<tspan class="ov-u" dx="8">${c.unit}</tspan></text>`,
     nudge ? `<rect class="ov-pm" x="${nx}" y="${f1(top - 2)}" width="30" height="21" rx="7"/><text class="ov-pmt" x="${nx + 15}" y="${f1(top + 14)}" text-anchor="middle">\u00b1</text>` : '',
-    `<text class="ov-v" data-missing="${Boolean(c.missing)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
+    `<text class="ov-v" data-missing="${Boolean(c.missing)}" data-lost="${Boolean(c.lost)}" x="18" y="${f1(base)}" style="font-size:${size}px">${c.text}</text>`,
     pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
-    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
+    `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || c.lost)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
     `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${act ? place : ''}</text>`,
     zoneStrip(20, f1(base + 20) * 1, W - 40, n, m, 18, true)];
   if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 9)}" width="172" height="30" rx="15"/><text x="${W - 106}" y="${f1(top + 11.5)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);

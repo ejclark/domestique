@@ -126,8 +126,8 @@
       <button data-view-pill="lab" role="tab">Lab</button>
       <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
-    <!-- one icon for each piece of hardware (src/gear.js): crossed out when off, amber with a mark when it drops out -->
-    <span id="gears" class="gears" role="group" aria-label="Hardware"></span>
+    <!-- the microphone and the coach's voice, a switch each; a sensor that drops out shows here too (src/gear.js) -->
+    <span id="gears" class="gears" role="group" aria-label="Microphone and coach's voice"></span>
   </div>
 
   <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
@@ -297,6 +297,8 @@
          adapted to. Shut while riding; a tap on your number opens it for a few seconds (src/effort-pop.js).
          1% taps; the middle opens the Adjust panel. -->
     <button id="effort-tap" class="effort-tap" type="button" aria-expanded="false" aria-controls="effort-bar" aria-label="Change this step's target"></button>
+    <!-- Ask the coach how it is going, beside the workout it is about (talk-ui.js; Overview draws its place: overview-steps.js) -->
+    <button id="coach-me" class="coach-me" type="button" hidden aria-label="Coach me: how is it going, and what next?" data-ask="Coach, how is my ride going so far, and what should I focus on next?"></button>
     <section id="effort-bar" class="effort-bar" aria-label="This step's target">
       <button id="effort-down" class="effort-btn" aria-label="This step 1 percent easier">&minus;1%</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
@@ -319,6 +321,14 @@
 
     <canvas id="chart" class="chart ride-only"></canvas>
 
+    <!-- The coach's strip (talk-ui.js, ADR 0060): up only while there is something to read or tap, over the Pause button and never on
+         it; the drawing above gives it the room -->
+    <section id="talk-bar" class="talk-bar" aria-label="The coach" data-strip="quiet">
+      <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
+      <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
+      <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
+    </section>
+
     <!-- mid-ride, one bar: Pause and Stop (start-stop.js, ride-bar.css), the same on every view -->
     <section class="controls">
       <button id="pause" class="lap pause ride-only" aria-pressed="false">Pause</button>
@@ -326,21 +336,6 @@
       <button id="demo-workout" hidden>Try a 4-minute demo workout</button>
     </section>
   </main>
-  <!-- The coach's strip (talk-ui.js, ADR 0037): the one place anything the coach shows may be, at the foot of every ride view and
-       outside its scroll, 64 px high with 8 above. There when the rider has a Claude key, so the coach can answer, and while the
-       coach is hushed: then the whole strip is the button that brings the voice back (hush.js, ADR 0056). With no key the megaphone
-       in the hardware row (gear.js) hushes. -->
-  <section id="talk-bar" class="talk-bar" aria-label="The coach" data-key="false" data-strip="quiet">
-    <button id="talk-go" class="talk-go" type="button" aria-pressed="false" data-mic="off">Mic off</button>
-    <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
-    <button id="talk-mic" class="talk-mic" type="button">Turn mic on</button>
-    <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
-    <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
-    <button id="talk-hush" class="talk-hush" type="button">Hush</button>
-    <button id="talk-back" class="talk-back" type="button"><b>Hushed</b><span id="talk-back-said">Tap to hear the coach</span><i id="talk-back-mic" role="img" aria-label="Microphone off" data-mic="off"></i></button>
-    <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
-  </section>
-
   <!-- Adjust panel: the full effort dial and the other workout controls -->
   <div id="adjust" class="sheet" hidden>
     <div id="adjust-backdrop" class="sheet-backdrop"></div>

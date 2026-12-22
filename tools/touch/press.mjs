@@ -5,8 +5,8 @@
 
 /**
  * The presses. `drift` is how far the thumb rolls while it is down, in CSS px (a sweaty thumb never lands and lifts
- * on one point); `paused`: the ride is paused first, since that is when Finish shows; the coach's strip
- * is there because a practice ride starts hushed (ADR 0056); `hold` is how long it stays down. `want` is what must have happened by the end: the ride stopped, it paused, or nothing changed.
+ * on one point); `paused`: the ride is paused first, since that is when Finish shows; the mic's icon stands for
+ * the small buttons on top (gear.js); `hold` is how long it stays down. `want` is what must have happened by the end: the ride stopped, it paused, or nothing changed.
  */
 export const CASES = [
   { id: 'stop-still', name: 'hold Finish, thumb still', button: 'start', paused: true, hold: 1500, drift: 0, want: 'stopped' },
@@ -15,7 +15,7 @@ export const CASES = [
   { id: 'stop-slip', name: 'hold Finish, thumb slides onto Resume', button: 'start', paused: true, hold: 1500, drift: -190, want: 'nothing' },
   { id: 'pause-roll', name: 'hold Pause, thumb rolls 14 px', button: 'pause', hold: 1500, drift: 14, want: 'paused' },
   { id: 'pause-tap', name: 'tap Pause', button: 'pause', hold: 80, drift: 0, want: 'paused' },
-  { id: 'strip-roll', name: "hold the coach's strip, thumb rolls 14 px", button: 'talk-back', hold: 1500, drift: 14, want: 'nothing' },
+  { id: 'mic-roll', name: 'hold the mic, thumb rolls 14 px', button: 'gear-mic', hold: 1500, drift: 14, want: 'nothing' },
 ];
 
 /** The thumb lands, settles past Android's long-press time (about 500 ms), then rolls in this many small moves. */

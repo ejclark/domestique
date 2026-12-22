@@ -2,6 +2,7 @@
  * Answers to tap when there is no breath to talk (ADR 0036, Eric, Dec 21). The rider's question: "can I keep this
  * going without saying a word, and without it getting in my way?"
  */
+import { stripFor } from '../../src/talk-ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -52,12 +53,21 @@ test('near max heart rate a tap gets ease off, not a chat; after the ride it doe
   r.talk.stop(); assert.equal(await r.talk.tapped('Yes'), undefined); assert.equal(r.calls.length, 0);
 });
 
-test('the strip: outside the scrolling view, one height whatever it shows, so it can never cover a number or grow', () => {
+test('the strip: over the Pause button in the page\'s own flow, one height, so it can never cover a number or move Pause', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
-  assert.ok(html.indexOf('id="talk-bar"') > html.indexOf('</main>'), 'inside the view it scrolls away or lies over it');
+  assert.match(html, /<section id="talk-bar"[^>]*data-strip="quiet">[\s\S]*?<\/section>\s*<!--[^>]*-->\s*<section class="controls">/, 'right before the button, which keeps the foot of the screen');
   assert.match(css, /--strip: 64px; --strip-gap: 8px/); assert.match(css, /\.talk-bar \{ flex: 0 0 var\(--strip\); height: var\(--strip\);[^}]*overflow: hidden/);
-  const strip = css.slice(0, css.indexOf('/* The listening check')); assert.doesNotMatch(strip, /position: (absolute|fixed|sticky)|z-index/);
+  const strip = css.slice(0, css.indexOf('/* The listening check')); assert.doesNotMatch(strip, /position: (absolute|fixed)/);
   for (const id of ['talk-said', 'talk-answer', 'talk-canned']) assert.ok(html.indexOf(`id="${id}"`) > html.indexOf('id="talk-bar"'), `${id} is outside the strip`);
+});
+
+test('Q: When does the coach take room on the screen? Only when there is something to read or to tap', () => {
+  const at = (o) => stripFor({ text: 'Nice and steady.', state: 'answer', ...o });
+  assert.equal(at({}), 'quiet', 'he can hear it: no transcript (the owner, Dec 22)');
+  assert.equal(at({ hushed: true }), 'says', 'the answer to what he asked, with no voice to say it');
+  assert.equal(at({ state: 'thinking', hushed: true }), 'quiet'); assert.equal(at({ text: '', state: 'error' }), 'quiet');
+  assert.equal(at({ state: 'error' }), 'says', 'trouble with the mic'); assert.equal(at({ mute: true }), 'says');
+  for (const hushed of [true, false]) assert.equal(at({ asking: true, hushed }), 'asks', 'a question has answers to tap');
 });
 
 test('on the strip a question is only its question: the voice says the rest', () => {
