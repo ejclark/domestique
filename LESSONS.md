@@ -40,7 +40,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Every mark answers in words (what, how much, when); check it live: the eye lands on the instruction; no other view says it [9, 25, 30]
 - A missing sensor is a dash, never zero; an empty read says what was there, why, next step [17, 34, 98]
-- Promise only what the default ride does; tryouts say what they skip [19, 97]
+- Promise only what a default ride does; tryouts say what they skip [19, 97]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-) [7, 43]
 - Keep the boot guard: reload once on a failed start, then say so [20]
 ### Voice
@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
 - A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
 - Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
-- Ledger tools pick paths with plain ??; a machine-written spark leads with its own subject [75, 77]
+- Ledger tools pick paths with ??; a machine-written spark leads with its own subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, check git status and diff --check [61, 77, 78]
