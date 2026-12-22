@@ -33,8 +33,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
-- Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119]
+- Flaky = a bug: set up its case [111, 123]
+- A new check proves it can fail; edge fixtures hold only the edge; press phone bugs by phone; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, fails no pass [35]
@@ -474,3 +474,7 @@ check that uses it, follow each one as a new visitor, and load it once on a slow
 "Another line has cut in" compared the last line spoken with the question. Hushed, the question isn't spoken, so the last line was always
 another one, and each question closed within a second. The test for a hushed coach had no earlier line. Rule: test a silent or muted path in
 the middle of a busy session, after other lines, not as the first thing that happens.
+
+## 123. A ship was stopped because a card was measured while it slid in (Dec 22, voice check)
+The row is 56 px, but the card it sits in arrives scaled to 98.5%, so a look in the first moments read 55 and failed the gate. Two sessions had
+seen it before and put it down to the machine. Rule: measure laid-out size (offsetHeight), not the drawn box, and when a check fails "only here", find why.

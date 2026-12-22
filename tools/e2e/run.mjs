@@ -206,8 +206,8 @@ const check = (ok, why) => {
 };
 const visible = (id) => `(() => { const e = document.getElementById('${id}'); return !!e && e.getClientRects().length > 0; })()`;
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').trim()`;
-/** Rendered box of an element in CSS px, or null. */
-const box = (id) => `(() => { const e = document.getElementById('${id}'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; })()`;
+/** Rendered box of an element in CSS px, or null. h is its laid-out height: a card that is still sliding in is drawn 1.5% smaller, and a 56 px row read 55 (Dec 22). */
+const box = (id) => `(() => { const e = document.getElementById('${id}'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: e.offsetHeight ?? Math.round(r.height) }; })()`;
 
 /**
  * Fit checks for the device the page renders as: no sideways scroll, and on
