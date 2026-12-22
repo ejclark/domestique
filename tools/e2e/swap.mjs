@@ -24,11 +24,45 @@ const RIDE = `(() => {
     now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
     band: t('effort-band'), pct: t('effort-pct'), lap: t('lap'), vo2: t('m-vo2'), miles: t('m-dist'), hushed: document.getElementById('gear-voice') ? document.getElementById('gear-voice').dataset.state === 'off' : document.getElementById('talk-bar').dataset.strip === 'hushed',
     mic: document.getElementById('gear-mic')?.dataset.state ?? document.getElementById('talk-go').dataset.mic, // the switches at the top (ADR 0060), or the coach's row before them
-    step: log?.place && [log.place.idx, log.place.level, log.place.lift.join()].join(' / '), into: Math.round((log?.place?.inStep ?? 0) / 1000), samples: log?.samples.length ?? 0,
+    step: log?.place && [log.place.idx, log.place.level, log.place.lift.join()].join(' / '), into: Math.round((log?.place?.inStep ?? 0) / 1000), samples: log?.samples.length ?? 0, box: document.body.dataset.effort === 'open',
   };
 })()`;
+/** Every word on the ride screen in every view, and the report so far: whatever he could notice missing. The clock, the offer and what waits for a sensor are left out. */
+const ALL = `(async () => {
+  const out = {};
+  const words = () => {
+    const skip = '#clock, .ride-clock, #update-note, #platform-note, #talk-said, .gear-lost, script, style';
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest(skip) || !n.parentElement.checkVisibility({ visibilityProperty: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    const got = [];
+    while (walk.nextNode()) if (walk.currentNode.data.trim()) got.push(walk.currentNode.data.trim());
+    return got.join(' | ');
+  };
+  const next = () => [...document.querySelectorAll('[data-view-step="1"]')].at(-1);
+  const prev = () => document.querySelector('[data-view-step="-1"]');
+  const tab = () => document.querySelector('[data-view-pill][aria-selected="true"]')?.textContent;
+  const first = tab();
+  out.opens = first;
+  for (let i = 0; i < 12; i++) { out['view ' + tab()] = words(); if (next().disabled) break; next().click(); await rehearsal.run(1200); }
+  for (let i = 0; i < 12 && tab() !== first; i++) { prev().click(); await rehearsal.run(300); }
+  await rehearsal.run(1200);
+  out.reports = JSON.parse(localStorage.getItem('ride-coach:talk-log') ?? '[]').filter((s) => s.kind === 'ride').length;
+  return out;
+})()`;
+/** As though nothing happened: the same words in every view, and each number where it was, give or take the seconds that went by. */
+const nothingHappened = (a, b, what) => {
+  check(Object.keys(a).join() === Object.keys(b).join(), `${what}: it showed ${Object.keys(a)}, and shows ${Object.keys(b)}`);
+  for (const k of Object.keys(a)) {
+    const [x, y] = [a[k], b[k]].map((t) => String(t).split(' | '));
+    const at = x.findIndex((t, i) => {
+      if (/^(Elapsed|Stopped)$/.test(x[i - 1]) || / ago/.test(t)) return false; // the pause itself, still running
+      const [n, m] = [t, y[i] ?? ''].map((v) => (v.match(/\d+/g) ?? []).map(Number));
+      return t.replace(/\d+/g, '#') !== (y[i] ?? '').replace(/\d+/g, '#') || n.some((v, j) => Math.abs(v - m[j]) > (k === 'reports' ? 0 : 2));
+    });
+    check(at < 0 && x.length === y.length, `${what}: in ${k}, "${x.slice(Math.max(0, at - 1), at + 2).join(' | ')}" became "${y.slice(Math.max(0, at - 1), at + 2).join(' | ')}"`);
+  }
+};
 const same = (a, b, what) => {
-  for (const k of ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step']) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
+  for (const k of ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
   check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
   const [gone, passed] = [b.sec - a.sec, b.now - a.now]; // a slow machine takes longer to load, and the ride's clock runs on meanwhile
   check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
@@ -198,6 +232,8 @@ export const swapFailsScenario = (serve) => ({
       s.release('ddddddd');
       await s.offer('a second update');
       const before = await s.see();
+      await connect(p, s); // the last page load let go of them
+      const all = await p.evaluate(ALL);
       s.release('ccccccc', { 'version.json': '{"version":"ddddddd 2026-12-22T20:00Z"}' }); // version.json is ahead of the pages
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('ccccccc');
@@ -205,6 +241,8 @@ export const swapFailsScenario = (serve) => ({
       same(before, await s.see(), 'after the old page came back');
       const again = await s.offered();
       check(/didn’t load.*Nothing was lost/.test(again), `after a failed update it shows: ${again}`);
+      await connect(p, s);
+      nothingHappened(all, await p.evaluate(ALL), 'after the page loaded again');
       // one that doesn't start: the page says the ride is kept, and once a working one is live, it is
       s.release('eeeeeee', { 'src/swap.js': 'throw new Error("a broken build");' });
       await s.offer('the broken version');

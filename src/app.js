@@ -580,7 +580,7 @@ function ticking(demo, was = null) {
   talk?.start({ demo, was });
   speedMoment = new SpeedMoment(demo ? null : localStorage);
   showGear();
-  effortPop.open(); // seen once as the ride starts, then a tap on the number away
+  if (!was) effortPop.open(); // seen once as the ride starts, then a tap on the number away
   renderInstructions(coach, workout.plan); // the panel is filled before the first tick
   renderDialTarget(coach, workout.plan, live);
   saveLog();

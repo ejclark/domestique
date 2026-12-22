@@ -457,7 +457,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     start({ demo = false, was = null } = {}) {
       check.stop();
       voiceCheck.stop();
-      log.begin(demo ? 'demo' : 'ride', about());
+      log[was ? 'goOn' : 'begin'](demo ? 'demo' : 'ride', about());
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
       used('ride-on', {});
