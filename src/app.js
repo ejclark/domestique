@@ -30,7 +30,7 @@ import { BreathRate, demoRr } from './breath.js';
 import { setupHero, renderHero, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
-import { setupIcu } from './icu-ui.js';
+import { setupIcu, loadLast } from './icu-ui.js';
 import { setupPreflight } from './preflight.js';
 import { renderInstructions } from './instructions.js';
 import { renderDialTarget } from './dial-target.js';
@@ -59,6 +59,8 @@ import { lastTime, lastRunOf } from './last-time.js';
 import { steadyHr } from './hr-at-power.js';
 import { setupWeight } from './weight-ui.js';
 import { setupWhy } from './why-ui.js';
+import { goPage } from './start-pages.js';
+import { homeLine, loadHome, whereIs } from './ride-home.js';
 import { setupCurve, renderCurve } from './curve-ui.js';
 import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
@@ -289,6 +291,8 @@ const pastRides = globalThis.indexedDB ? new History(idbBackend()) : null;
 /** List the past rides, newest first, each a button that reopens its summary. */
 /** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
 let recentRides = [];
+/** What the phone knows of where rides went (ride-home.js). */
+const homeKnown = () => ({ home: loadHome(localStorage), read: loadLast(localStorage).good });
 async function renderHistory() {
   if (!pastRides) return renderCurve([], loadBests(localStorage));
   try {
@@ -302,10 +306,15 @@ async function renderHistory() {
       const b = document.createElement('button');
       b.className = 'history-ride';
       b.textContent = listLine(r);
+      if (whereIs(r.id, homeKnown()) === 'missing') b.append(Object.assign(document.createElement('small'), { textContent: 'Not on Garmin yet' }));
       b.addEventListener('click', () => openPast(r.id));
       li.append(b);
       ol.append(li);
     }
+    const line = homeLine(rows, { ...homeKnown(), now: Date.now() });
+    $('home-note').hidden = !line;
+    $('home-note').textContent = line?.text ?? '';
+    $('home-note').onclick = () => (line.ids.length > 1 ? goPage('past') : openPast(line.ids[0]));
     $('history-empty').hidden = rows.length > 0;
     // F-45: am I getting fitter, in one plain line above the list (trend.js)
     const trend = trendText(fitnessTrend(rows, Date.now()));
@@ -331,10 +340,10 @@ async function openPast(id) {
     tidySummaryTiles();
   }
   $('sum-note').textContent = '';
-  showExport({ samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
+  showExport({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
   showShare({ sum: r.sum, samples: r.samples ?? [], ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(id) });
   $('summary').hidden = false;
-  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  goPage('ride');
 }
 
 /** This ride's laps (laps-ui.js): they close by themselves, by voice, or from the Adjust sheet. */
@@ -381,7 +390,7 @@ function showSample(kind) {
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
   $('summary').hidden = false;
-  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  goPage('ride');
   note('sample-summary', { kind });
 }
 
@@ -403,7 +412,7 @@ function showWorkoutSample() {
   showExport(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
   $('summary').hidden = false;
-  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  goPage('ride');
   note('sample-summary', { kind: 'workout' });
 }
 
@@ -576,7 +585,7 @@ async function pickUp() {
     const ride = rideFromLog(data, riderNow(), { saved: loadBests(localStorage) });
     showStory(ride.sum);
     $('sum-title').textContent = rideHeading(ride.sum, 'Your ride');
-    showExport({ samples: data.samples, events: data.events, movingMs: ride.extra.snap.movingMs });
+    showExport({ id: ride.startedAt, samples: data.samples, events: data.events, movingMs: ride.extra.snap.movingMs });
     showShare({ sum: ride.sum, samples: data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(ride.startedAt) });
     renderRide(gridSnap(ride.extra.snap, ride.sum), null, 'sum', null);
     renderFatigue(gridSnap(ride.extra.snap, ride.sum), 'sum');
@@ -663,7 +672,7 @@ function stopRide() {
   const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, pacedBy: coach.mode, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastRunOf(done, recentRides), pastHrAt: demoRide ? [] : recentRides, aim: workout.plan ? null : { mode: coach.mode, low: coach.low, high: coach.high, ...coach.totals }, checks: workout.intervalChecks(coach.anchors.power), pastPurpose: demoRide ? [] : recentRides, baselineRides: demoRide ? null : recentRides, ftpAt: coach.anchorsAt?.power ?? null, lthrAt: coach.anchorsAt?.lthr ?? null, maxHrAt: coach.anchorsAt?.hr ?? null });
   $('sum-title').textContent = rideHeading(sum, 'Last ride');
   showStory(sum);
-  showExport({ samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
+  showExport({ id: demoRide ? null : Date.parse(log.data.startedAt ?? '') || null, samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
   showShare({ sum, samples: log.data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(Date.parse(log.data.startedAt ?? '') || Date.now()) });
   const ride = { startedAt: Date.parse(log.data.startedAt ?? '') || Date.now(), sum, samples: log.data.samples, extra: { snap, inBand: inBandPct(), totals: { ...coach.totals }, events: log.data.events } };
   renderRide(gridSnap(snap, sum), inBandPct(), 'sum', coach.totals);
@@ -673,7 +682,7 @@ function stopRide() {
   $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;
   if (!demoRide) showOpen({ ride, data: log.data, here: true });
-  else if (document.body.dataset.show !== 'true') $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' }); // show.js brings its own up
+  else if (document.body.dataset.show !== 'true') goPage('ride'); // show.js brings its own up
   workout.stop();
   saveCoach(localStorage, coach); // the rider's own band, back from the workout
   colorTiles(coach.mode, null, 'rolling');
@@ -807,7 +816,8 @@ async function main() {
   setupHaptics(localStorage);
   setupHero(coach.mode === 'power' ? 'power' : 'hr');
   setupFitImport();
-  setupFitExport(note);
+  setupFitExport(note, renderHistory);
+  window.addEventListener('domestique:read', renderHistory); // intervals.icu may list a ride that was only here
   setupShare(note);
   setupWeight(localStorage);
   setupWhy();

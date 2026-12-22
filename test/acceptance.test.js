@@ -314,12 +314,10 @@ test('Q: What does Domestique promise, and can I check where its advice comes fr
   const links = [...html.matchAll(/<a href="(https:[^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.length, Object.keys(SOURCES).length);
   for (const s of Object.values(SOURCES)) assert.ok(links.includes(s.url.replace(/&/g, '&amp;')));
-  // its own row on the start screen (round 11: no tester found it inside More), and the tagline opens it
+  // its own page in the menu (round 11: no tester found it inside More; ADR 0054), and the tagline opens it
   const { readFileSync } = await import('node:fs');
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(page, /<details id="why" class="settings why"><summary>Why Domestique<\/summary>/);
-  const more = page.slice(page.indexOf('<summary>More</summary>'), page.indexOf('<summary>Settings</summary>'));
-  assert.doesNotMatch(more, /id="why"/);
+  assert.match(page, /<details id="why" class="settings why" data-in="why"><summary>Why Domestique<\/summary>/);
   assert.match(page, /<a [^>]*href="#why"[^>]*>Rides beside you\. Speaks when it counts\.<\/a>/);
 });
 

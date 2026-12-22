@@ -1,9 +1,11 @@
 /**
  * Web Bluetooth connections to the three ride sensors: heart rate strap,
- * power pedals and wheel speed sensor. Each connect() needs a user tap
- * (browser rule). Drops are retried with backoff so a brief signal loss
- * mid-ride doesn't end the session. Where Chrome supports getDevices(), a
- * sensor picked once can be reconnected after a reload without the picker.
+ * power pedals and wheel speed sensor. The first pick needs a tap in Chrome's
+ * own list (browser rule). Drops are retried with backoff so a brief signal
+ * loss mid-ride doesn't end the session. Where Chrome remembers a page's
+ * sensors (getDevices(), behind two switches on Android as of Dec 2026:
+ * docs/auto-connect.md), one picked before connects by itself when the app
+ * opens, and one still asleep is looked for quietly until it wakes.
  */
 
 import { parseHeartRate, parseCyclingPower, parseCsc } from './ble-parse.js';
@@ -31,6 +33,11 @@ export class SensorLink {
     this.device = null;
     this.retries = 0;
     this.wanted = false;
+    this.looking = false; // one retry loop at a time
+    this.dropped = () => this.handleDrop();
+    this.wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    /** Is anyone looking at the page? A phone in a pocket shouldn't keep searching for a strap in a drawer. */
+    this.watched = () => !globalThis.document?.hidden || globalThis.document.body.dataset.riding === 'true';
   }
 
   /** Show the device picker and connect. Must run inside a tap handler. */
@@ -44,15 +51,24 @@ export class SensorLink {
    * @param {BluetoothDevice} device
    */
   async use(device) {
-    this.device = device;
-    this.device.addEventListener('gattserverdisconnected', () => this.handleDrop());
-    this.wanted = true;
+    this.hold(device);
     await this.connect();
+  }
+
+  /** Make this the sensor to keep: one drop listener, on it alone. */
+  hold(device) {
+    this.device?.removeEventListener?.('gattserverdisconnected', this.dropped);
+    this.device = device;
+    device.addEventListener('gattserverdisconnected', this.dropped);
+    this.wanted = true;
+    this.retries = 0;
   }
 
   /**
    * Reconnect the device picked last time, without the picker. Resolves
-   * false where getDevices() isn't available or the device isn't found.
+   * false where getDevices() isn't available or the device isn't found, and
+   * otherwise after the first try: a strap still in the drawer is looked for
+   * from there on, so it connects when it goes on, with no tap.
    * @param {string|null} id the device id saved from an earlier connect
    * @returns {Promise<boolean>}
    */
@@ -60,13 +76,14 @@ export class SensorLink {
     if (!id || !navigator.bluetooth?.getDevices) return false;
     const device = (await navigator.bluetooth.getDevices()).find((d) => d.id === id);
     if (!device) return false;
-    await this.use(device);
+    this.hold(device);
+    await this.connect().catch(() => void this.look());
     return true;
   }
 
   /** Connect GATT and start notifications on the measurement characteristic. */
   async connect() {
-    this.onStatus('connecting', { name: this.device.name });
+    if (!this.looking) this.onStatus('connecting', { name: this.device.name });
     const server = await this.device.gatt.connect();
     const service = await server.getPrimaryService(this.spec.service);
     this.service = service;
@@ -92,19 +109,28 @@ export class SensorLink {
     return runZero(cp);
   }
 
-  /** Retry with backoff (1s, 2s, 4s… capped at 15s) while the sensor is wanted. */
+  /** The link dropped: say so, and look for it while it is wanted. */
   async handleDrop() {
     if (!this.wanted) return;
     this.onStatus('dropped', { name: this.device.name });
+    await this.look();
+  }
+
+  /** Try again with backoff (1s, 2s, 4s… capped at 15s) until it answers, another one is picked, or it isn't wanted. */
+  async look() {
+    if (this.looking) return;
+    this.looking = true;
     while (this.wanted && !this.device.gatt.connected) {
-      const wait = Math.min(15000, 1000 * 2 ** this.retries++);
-      await new Promise((r) => setTimeout(r, wait));
+      const { device } = this;
+      await this.wait(Math.min(15000, 1000 * 2 ** Math.min(this.retries++, 4)));
+      if (!this.wanted || this.device !== device || !this.watched()) continue;
       try {
         await this.connect();
       } catch (err) {
-        this.onStatus('retrying', { name: this.device.name, message: String(err) });
+        if (this.wanted && this.device === device) this.onStatus('retrying', { name: device.name, message: String(err) });
       }
     }
+    this.looking = false;
   }
 
   /** Disconnect and stop retrying. */

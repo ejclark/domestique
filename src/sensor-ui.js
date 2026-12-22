@@ -22,6 +22,11 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
   const links = {};
   const watch = new SensorWatch();
 
+  /** The speed sensor is optional (speed is estimated without one), so its row sits in Settings until one is paired; then it is hardware to check. */
+  const placeSpeed = () => {
+    if (localStorage.getItem(deviceKey('speed'))) $('pf-guess-row')?.before($('connect-speed'));
+  };
+
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
   function setup(kind, onData) {
     const btn = $(`connect-${kind}`);
@@ -34,10 +39,12 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
         if (kind === 'speed') onWheel(status === 'connected');
         if (kind === 'power' && $('zero-box')) $('zero-box').hidden = status !== 'connected';
         if (status === 'connected' && detail.id) localStorage.setItem(deviceKey(kind), detail.id);
+        if (kind === 'speed') placeSpeed();
+        const news = btn.dataset.status !== status; // a sensor looked for every 15 s is one line in the log, not hundreds
         btn.dataset.status = status;
         $(`dot-${kind}`).dataset.status = status;
         onStatus(kind, status, detail);
-        note(`${kind}-${status}`, detail);
+        if (news) note(`${kind}-${status}`, detail);
       },
     });
     btn.addEventListener('click', async () => {
@@ -50,6 +57,7 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
       }
     });
     links[kind] = link;
+    if (kind === 'speed') placeSpeed();
     if (kind === 'power') setupZero(link);
   }
 

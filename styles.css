@@ -591,14 +591,3 @@ body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transit
 .icu-ready h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
 .icu-ready p, .icu-ready ul { margin: 0.25rem 0; }
 .icu-ready ul { padding-left: 1.1rem; }
-
-/* Start-screen readiness glance (#ready-today), above Show me a ride: one quiet line, detail one tap away */
-.ready-today { margin: 0.5rem 0 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted); border-radius: 10px; }
-.ready-today summary { cursor: pointer; list-style-position: inside; }
-.ready-today .rt-from { color: var(--muted); font-size: 0.85rem; }
-.ready-today ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
-
-/* Comeback zones offer (#comeback), under today's readiness */
-.comeback { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--warn); }
-.comeback p { margin: 0 0 0.4rem; }
-.comeback-do { display: flex; gap: 0.5rem; flex-wrap: wrap; }

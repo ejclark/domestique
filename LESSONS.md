@@ -67,9 +67,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only screens shot; one browser context per state [37, 56, 65, 81, 87, 115]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
+- Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
@@ -435,3 +435,8 @@ Its test called the look by hand and passed. On the phone nothing called it: loo
 none came at its end, and one failed look waited three minutes. The page also asked the site which version it was running.
 Rule: test a watcher through the events that wake it (open, return, end of ride, failed look), and ask a thing about itself
 at the thing, not at the place that describes the newest one.
+
+## 115. One rider's data showed on another rider's screen shot (Dec 22, start screen)
+The camera opened five rider states in one browser. Storage carried over, so the strap-only rider showed the owner's workout
+and an easing offer, and the "before" pictures were wrong. Rule: one fresh browser context for each state in a picture run.
+

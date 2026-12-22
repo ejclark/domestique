@@ -211,3 +211,7 @@ Kept outside the repo, so only what changed, not the keys. The state of the seve
 
 - Unit keys, not rider tasks: "a ride is kept from exactly one minute" (`test/answer-key.test.js`) and "30 seconds is not kept" (`test/acceptance.test.js`) now say kept from the first moving second. `test/ride-log.test.js`: a stopped ride, and one left more than half an hour, now wait for the rider instead of being dropped. Reason: the button promised "Your ride so far is saved", and a closed page could lose the ride. No task in the bank asks about it.
 
+
+## 2026-12-22, the start screen is one path with a menu (ADR 0054)
+
+- start-04: the question asked about "the Simulate button", which is gone (every pretend ride is now a demo). It asks the same of Show me a ride; the evidence is "made-up" in place of "Simulat"; key and `must` unchanged.

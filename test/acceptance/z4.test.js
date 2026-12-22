@@ -6,31 +6,17 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { startScreen, settingsScreen } from '../../tools/ux-eval/screens.mjs';
 import { readiness, rowView } from '../../src/preflight.js';
-import { goLine } from '../../src/start-steps.js';
-import { PLANS } from '../../src/plan.js';
 import { RideStats } from '../../src/metrics.js';
 import { shouldKeep } from '../../src/history.js';
 
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const newRider = () => startScreen({ profile: 'new' }).screen;
 
-test('Q1 "Which do I tap first to see it?" Show me a ride comes before Simulate, which is not in the brand bar', () => {
-  assert.ok(html.indexOf('id="show-ride"') < html.indexOf('id="sim"'), 'Show me first');
-  const bar = html.slice(html.indexOf('<header class="brandbar'), html.indexOf('</header>', html.indexOf('<header class="brandbar')));
-  assert.doesNotMatch(bar, /id="sim"/);
+test('Q1 "Which do I tap first to see it?" Show me a ride is the first answer, says it is guided, and that nothing is saved', () => {
   const screen = newRider();
-  assert.ok(screen.indexOf('Show me a ride') < screen.indexOf('Simulate'));
-});
-
-test('Q2 "How is Simulate different from Show me a ride?" Each is named by what it does', () => {
-  const screen = newRider();
-  // Show me: a guided ride that plays itself; Simulate: pick any workout and watch it
+  assert.ok(screen.indexOf('Show me a ride') < screen.indexOf('Set up my bike'));
   assert.match(screen, /Show me a ride[^\n]*guided/i);
-  assert.match(screen, /\[button: Simulate any workout\]/);
-  assert.match(screen, /pick (any|a) workout/i);
   assert.match(screen, /not saved to your history/i);
 });
 
@@ -50,16 +36,9 @@ test('Q3 "What do I get if I start without sensors?" (start-01) A clock and voic
   assert.match(startScreen({ profile: 'new', entry: 'setup' }).screen, /\[button: Start without sensors · clock and voice cues/);
 });
 
-test('Q4 "No sensors and an iPhone: how do I see a ride?" Step 1 and the Unavailable hint point to Show me a ride', () => {
-  assert.match(readiness({ hr: 'off', power: 'off', speed: 'off' }).summary, /Show me a ride/);
-  assert.match(rowView('hr', 'nobt').hint, /Show me a ride/);
-});
-
-test('Q5 "How do I set Steady\'s effort before I start?" (start-03) Step 3 names Settings, Band', () => {
-  const line = goLine({ plan: PLANS.steady, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true }, band: { low: 140, high: 170 } });
-  assert.match(line, /Settings/);
-  assert.match(line, /Band/);
-  assert.match(line, /before you start/);
+test('Q4 "No sensors and an iPhone: how do I see a ride?" The preflight and the Unavailable hint point to the demo', () => {
+  assert.match(readiness({ hr: 'off', power: 'off', speed: 'off' }).summary, /See a demo/);
+  assert.match(rowView('hr', 'nobt').hint, /demo/);
 });
 
 test('Q6 "Does my new FTP save by itself?" (set-01) Settings says it saves when you leave the box', () => {

@@ -226,10 +226,10 @@ test('Q6 a closed fold is listed last, an open one stays in place', () => {
   assert.equal(foldsText([]), '');
 });
 
-test('Q6 the start screen shows the picked workout alone, the rest behind Change workout', () => {
+test('Q6 the start screen shows the picked workout alone, the rest behind Change', () => {
   const [on, off] = startScreen({ hr: 'live' }).screen.split('[Not on the screen until tapped open]');
-  assert.equal((on.match(/\[card/g) ?? []).length, 1);
-  assert.match(on, /Change workout/);
+  assert.equal((on.match(/ · any effort| · load \d+/g) ?? []).length, 1);
+  assert.match(on, /\[button: Change\]/);
   assert.ok((off.match(/\[card/g) ?? []).length >= 7);
 });
 

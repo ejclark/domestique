@@ -1,0 +1,23 @@
+/* The hardware row (src/gear.js): one icon a piece, quiet when all is well. The state is a shape first: crossed out when
+   off, an exclamation mark when it dropped out. Color only backs that up. */
+.gears { display: flex; gap: 5px; flex: 0 0 auto; align-items: center; }
+.gear { position: relative; width: 18px; height: 18px; color: var(--muted); }
+.gear[hidden] { display: none; }
+.gear::before { content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+.gear[data-gear="mic"] { --g: var(--mic); }
+.gear[data-gear="hr"] { --g: var(--i-heart); }
+.gear[data-gear="power"] { --g: var(--i-bolt); }
+.gear[data-gear="cadence"] { --g: var(--i-crank); }
+.gear[data-gear="cadence"]::before { inset: -2px; } /* the crank is drawn smaller in its box than the rest */
+.gear[data-gear="speed"] { --g: var(--i-wheel); }
+/* off: a stroke through it, with a gap cut beside the stroke so it reads at 18 px */
+.gear[data-state="off"]::before { opacity: 0.55; }
+.gear[data-state="off"]::after { content: ''; position: absolute; left: -2px; right: -2px; top: calc(50% - 1px); height: 2px; background: currentColor; box-shadow: 0 2px 0 var(--bg); transform: rotate(45deg); }
+/* dropped out: amber, larger mark, still there until it is back */
+.gear[data-state="lost"] { color: var(--warn); }
+.gear[data-state="lost"]::after { content: '!'; position: absolute; right: -4px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--warn); color: var(--bg);
+  font: 900 10px/12px var(--font-text); text-align: center; box-shadow: 0 0 0 1.5px var(--bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .gear[data-state="lost"] { animation: gear-lost 0.7s ease-in-out 4; }
+}
+@keyframes gear-lost { 50% { transform: scale(1.35); } }

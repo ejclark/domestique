@@ -27,24 +27,20 @@ test('Q1 strap only: the Preflight head says ready with heart rate only, in the 
 // and the FTP talk under it. Q2 Steady's line says the band and how to change it, once, with no "coached by"
 // repeat (the band names the metric; the guesses sit under Start). Q3 under Start, a heart-rate-only rider
 // reads only the number their ride uses; a rider with power keeps both.
-test('P-347 Q2 Steady says the band and how to change it, with no coached-by repeat', async () => {
-  const { goLine } = await import('../../src/start-steps.js');
+test('P-347 Q2 Steady says the band it holds, short, and a tap changes it', async () => {
+  const { targetLine } = await import('../../src/start-steps.js');
   const { PLANS } = await import('../../src/plan.js');
-  const own = { power: false, hr: false };
-  const hr = goLine({ plan: PLANS.steady, mode: 'hr', ftp: 200, maxHr: 190, own, band: { low: 145, high: 160 } });
-  assert.equal(hr, 'Steady · Any length · holds heart rate 145 to 160 bpm. To change it: Settings, Band, before you start, or \u22121% and +1% as you ride');
-  const pw = goLine({ plan: PLANS.steady, mode: 'power', ftp: 200, maxHr: 190, own, band: { low: 140, high: 170 } });
-  assert.match(pw, /^Steady · Any length · holds power 140 to 170 W\. /);
-  assert.match(goLine({ plan: PLANS.vo2, mode: 'hr', ftp: 200, maxHr: 190, own }), /coached by heart rate, max 190 bpm \(a starting guess\)/, 'a workout keeps what it is coached by');
+  const o = { plan: PLANS.steady, ftp: 200, maxHr: 190, own: { power: false, hr: false } };
+  assert.deepEqual(targetLine({ ...o, mode: 'hr', band: { low: 145, high: 160 } }), { main: 'Hold 145\u2013160 bpm', from: 'The effort you set. Tap to change it', page: 'prefs', at: 'band-low' });
+  assert.equal(targetLine({ ...o, mode: 'power', band: { low: 140, high: 170 } }).main, 'Hold 140\u2013170 W');
 });
 
-test('P-347 Q3 under Start, a heart-rate-only rider reads only the number the ride uses', async () => {
+test('P-347 Q3 a heart-rate-only rider reads only the number the ride uses', async () => {
   const { guessNote } = await import('../../src/preflight.js');
-  assert.equal(guessNote({ ftp: 200, maxHr: 190, own: { power: false, hr: false } }, { hrOnly: true }), 'Max heart rate 190 is a starting guess, so heart-rate targets may feel off.');
-  assert.equal(guessNote({ ftp: 200, maxHr: 185, own: { power: false, hr: true } }, { hrOnly: true }), 'Your max heart rate: 185.');
-  assert.match(guessNote({ ftp: 200, maxHr: 190, own: { power: false, hr: false } }), /^FTP 200 W and max heart rate 190 are starting guesses/, 'with power, both');
+  const own = { power: false, hr: false };
+  assert.equal(guessNote({ ftp: 200, maxHr: 190, own }, { hrOnly: true }), 'Max heart rate 190 is a guess');
+  assert.equal(guessNote({ ftp: 200, maxHr: 185, own: { power: false, hr: true } }, { hrOnly: true }), '', 'a number of theirs is a setting, not a check');
+  assert.equal(guessNote({ ftp: 200, maxHr: 190, own }), 'FTP 200 W and max heart rate 190 are guesses', 'with power, both');
   const s = startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen;
-  const start = s.indexOf('[button: Start with heart rate only]');
-  assert.doesNotMatch(s.slice(0, s.indexOf('Preflight')), /FTP/, 'no FTP from the top of the screen to the sensors');
-  assert.ok(s.indexOf('Max heart rate 190 is a starting guess') > start);
+  assert.doesNotMatch(s.slice(0, s.indexOf('After tapping')), /FTP/, 'no FTP on the screen itself');
 });

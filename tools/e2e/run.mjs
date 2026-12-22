@@ -226,7 +226,7 @@ async function fits(p, ids, mobile) {
 
 /** Open Settings' intervals.icu block, type a fake key and read. */
 const connect = `(() => {
-  const d = document.getElementById('icu').closest('details'); if (d) d.open = true;
+  location.hash = 'prefs'; for (let d = document.getElementById('icu').closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   document.getElementById('icu-athlete').value = 'mock';
   document.getElementById('icu-key').value = 'mock-key-not-real';
   document.getElementById('icu-connect').click();
@@ -336,8 +336,8 @@ export const SCENARIOS = [
     async run(p, base, device) {
       await p.go(base);
       await p.waitFor(`${text('pf-summary')}.length > 0`, 'the preflight line');
-      // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike, with Simulate under them
-      for (const id of ['show-ride', 'setup-bike', 'sim']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
+      // a first visit asks one question (ADR 0012): Show me a ride or Set up my bike; the menu holds the rest
+      for (const id of ['show-ride', 'setup-bike']) check(await p.evaluate(visible(id)), `#${id} is not on the first-visit screen`);
       const view = await fits(p, ['show-ride', 'setup-bike'], device?.metrics.mobile);
       check(!(await p.evaluate(visible('preflight'))), 'the sensor rows show before the rider chose Set up my bike');
       await p.evaluate(`document.getElementById('setup-bike').click()`);

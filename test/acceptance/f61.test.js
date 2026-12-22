@@ -36,15 +36,12 @@ test('Q1 strap only: the button says what the ride uses, with no pedal fix', () 
   assert.match(startScreen({ hr: 'live', power: 'quiet', profile: 'new' }).screen, /\[button: Power pedals — Asleep — Paired, but quiet\. Spin the cranks\]/, 'asleep pedals keep their fix');
 });
 
-test('Q2 strap only: the ride and Start lead, above the sensors, the workout cards and definitions', () => {
+test('Q2 strap only: the path names the ride and ends on a Start that says it works with the strap alone', () => {
   for (const profile of ['new', 'owner']) {
-    const s = startScreen({ hr: 'live', power: 'off', profile }).screen;
-    const start = at(s, /\[button: Start with heart rate only\]/);
-    assert.ok(start < at(s, /Your strap is enough/), `${profile}: the line that says the strap is enough follows`);
-    assert.ok(start < at(s, /\[button: Heart rate strap/), `${profile}: before the sensor rows`);
-    assert.ok(start < at(s, /\[card/), `${profile}: before the workout cards`);
-    assert.ok(start < at(s, /What FTP, load and the zones mean/), `${profile}: before the definitions`);
-    assert.ok(at(s, /^Your ride$/m) < start, `${profile}: the ride it starts is named above it`);
+    const s = startScreen({ hr: 'live', power: 'off', profile }).screen.split('[Not on the screen')[0];
+    assert.ok(at(s, /Your strap is enough/) < at(s, /\[button: Heart rate strap/), `${profile}: said before the sensor rows`);
+    assert.ok(at(s, /^Steady · /m) < at(s, /\[button: Start with heart rate only\]/), `${profile}: the ride it starts is named above it`);
+    assert.doesNotMatch(s, /What FTP, load and the zones mean|\[card/, `${profile}: no list or definitions in the way`);
   }
 });
 
@@ -63,12 +60,6 @@ test('Q4 enough to ride: the coached sensor reads and another needed one does no
   assert.equal(enoughToRide({ hr: 'off', power: 'off' }, 'hr'), false);
   const pf = readFileSync(new URL('../../src/preflight.js', import.meta.url), 'utf8');
   assert.match(pf, /dataset\.enough\s*=/, 'the page marks it on the preflight');
-  const css = readFileSync(new URL('../../entry.css', import.meta.url), 'utf8');
-  const rule = (sel) => new RegExp(`\\[data-intent="ride"\\]:has\\(#preflight\\[data-enough="true"\\]\\)\\s*${sel}\\s*\\{\\s*order:\\s*(\\d)`).exec(css)?.[1];
-  const pre = rule('\\.preflight');
-  const go = rule(':is\\(\\.go, main\\.ride, \\.go-numbers\\)');
-  const wk = rule('\\.workouts');
-  assert.ok(pre && go && wk, 'Ride path orders Start, preflight and workouts');
-  assert.ok(+go < +pre && +pre < +wk, `Start ${go} < preflight ${pre} < workouts ${wk}`);
-  assert.ok(css.lastIndexOf('data-enough') > css.indexOf(':has(#preflight[data-ready="false"]) main.ride'), 'after the not-ready rule, so it wins the tie');
+  // since ADR 0054 there is nothing to reorder: Start holds the foot of the screen in every state (start-pages.css)
+  assert.match(readFileSync(new URL('../../start-pages.css', import.meta.url), 'utf8'), /main\.ride \{ position: sticky; bottom: 0;/);
 });
