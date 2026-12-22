@@ -12,7 +12,7 @@
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
  * MacBook Pro browser with --device mac or all (nightly only; docs/e2e.md).
  *
- * Scenarios (each in a fresh, empty browser profile, run side by side):
+ * Scenarios (each in a fresh, empty browser profile, six at a time):
  *   first run      the start screen a new rider sees: the first question, then the setup
  *   demo ride      ?smoke=1 rides the demo to the summary (src/smoke.js)
  *   icu connect    ?mock=icu: Settings → intervals.icu connect and read from
@@ -281,6 +281,7 @@ const stripProblem = (height) => `new Promise((ok) => requestAnimationFrame(() =
  */
 const stripScenario = (plan, group) => ({
   name: `coach strip keeps every view clear (${plan}${group ? ', group' : ''})`,
+  long: true,
   async run(p, base, device) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
     const { metrics } = device ?? PRIMARY;
@@ -522,6 +523,7 @@ export const SCENARIOS = [
   },
   {
     name: 'coach asks first (mock)',
+    long: true,
     async run(p, base) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEAR_ONLY });
@@ -647,6 +649,12 @@ export const SCENARIOS = [
 ];
 
 /**
+ * Pages open at once. All sixteen together, beside the tests on the gate's four cores, took over 15 s to open, and two
+ * timed out (Dec 22): a check in the gate can't depend on how busy the machine is.
+ */
+const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
+
+/**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. Devices: devices.mjs ids, "all", or the Pixel 6.
  */
@@ -661,21 +669,25 @@ export async function e2e({ url, only, device, chrome = findChrome() } = {}) {
   try {
     const picked = SCENARIOS.filter((s) => !only || s.name.includes(only));
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
-    const results = await Promise.all(
-      runs.map(async ({ s, d, name }) => {
-        const p = await cdp.page(d);
-        const ts = Date.now();
-        try {
-          const detail = await s.run(p, base, d);
-          if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
-          return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
-        } catch (err) {
-          return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
-        } finally {
-          await p.close();
-        }
-      }),
-    );
+    // the long ones first, so the run ends when the last short one does; the report keeps the list's order
+    const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
+    const results = [];
+    const runOne = async ({ s, d, name }) => {
+      const p = await cdp.page(d);
+      const ts = Date.now();
+      try {
+        const detail = await s.run(p, base, d);
+        if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
+        return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
+      } catch (err) {
+        return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
+      } finally {
+        await p.close();
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
+    }));
     return { ok: results.every((r) => r.ok), base: url ? base : 'local', devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();

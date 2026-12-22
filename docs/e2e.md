@@ -27,8 +27,8 @@ Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
 the demo ride is still the long pole). The gate runs the Pixel 6 only;
 nightly runs `all` locally and the Pixel 6 against the live site.
-Headless Chrome, a fresh empty profile per scenario and device, all side by side
-(10-25 s with a cold Chrome; the demo ride is the long pole at ~9 s). No packages: `tools/e2e/run.mjs`
+Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
+(~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
 Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 

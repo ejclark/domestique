@@ -27,6 +27,8 @@ when the tests took 10 s; they take 55 to 95 s now. The check after a deploy ope
 
 ## Consequences
 - Measured on its own pull request: the job took 100 s with the end-to-end check beside the tests, 100 s before without it.
+- Six pages open at a time, not all sixteen: beside the tests on a slow runner two timed out before their page had opened. On one
+  core, sixteen at once failed 15 of 16 and six at a time passes all; on a free machine six is also faster (29 s against 37 s).
 - An end-to-end check that fails by chance now blocks everyone, so the second rule matters more than before.
 - The page check opens a page again for up to a minute while Pages' edges catch up, so a broken page is live that long; the gate's checks never get a second try.
 - Reversal: drop the e2e lines from the workflow and the test that asks for them.
