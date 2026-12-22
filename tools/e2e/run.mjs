@@ -445,6 +445,7 @@ export const SCENARIOS = [
       await new Promise((r) => setTimeout(r, 400));
       await p.evaluate(`${voice}.click()`);
       check((await p.evaluate(`${voice}.dataset.state`)) === 'on', 'a second tap does not bring the voice back');
+      await p.waitFor(`!speechSynthesis.speaking && document.getElementById('talk-bar').dataset.strip === 'quiet'`, 'his line about being back to end', 30000);
       await p.evaluate(`(() => { document.getElementById('talk').closest('details').open = true; document.getElementById('talk-key').value = 'sk-ant-fake-not-real'; document.getElementById('talk-save').click(); })()`);
       await p.waitFor(`/^Connected/.test(${text('talk-state')})`, 'the test to say connected');
       check(await p.evaluate(`document.getElementById('talk-key').value === ''`), 'the key box still holds the key');

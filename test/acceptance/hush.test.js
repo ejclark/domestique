@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gearRow } from '../../src/gear.js';
 import { readFileSync } from 'node:fs';
 import { Hush, wantsBack } from '../../src/hush.js';
 import { Director } from '../../src/director.js';
@@ -88,10 +89,11 @@ test('not hushed, nothing changes: lines are said', () => {
   d.muted = () => true; t = 40000; d.say('Three.', 'step'); d.drop(); assert.equal(d.held, null); t += 1; d.release(); assert.equal(said.length, 2);
 });
 
-test('the strip: Hush is at the same end in every ride, key or no key, and the whole strip brings the voice back', () => {
+test('Hush is a tap away on every ride: at the end of the strip, on the megaphone with no key, and the whole strip brings the voice back', () => {
   const html = src('index.html'); const css = src('talk.css');
   assert.match(html, /<button id="talk-hush"[^>]*>Hush<\/button>/); assert.match(html, /<button id="talk-back"[^>]*><b>Hushed<\/b>/);
-  assert.match(css, /\[data-key='false'\]\[data-strip='quiet'\] > button:not\(\.talk-go, \.talk-hush\)/);
+  assert.match(css, /\[data-key='false'\]:not\(\[data-strip='hushed'\]\) \{ display: none; \}/, 'no key, no strip, but never silent with nothing to tap (ADR 0057)');
+  assert.match(gearRow({ voice: 'on' }), /<button type="button" class="gear" data-gear="voice"/); assert.match(src('gear.css'), /data-gear="voice"\]::after \{[^}]*inset: -19px -15px/, 'a full thumb, as small as the icon looks');
   assert.match(css, /\[data-strip='hushed'\] > :not\(\.talk-back\)/);
   assert.match(html, /id="talk-back-mic" role="img"/); assert.match(css, /\.talk-back i\[data-mic='on'\]/, 'hushed, the mic is still hot, and the strip has to say so');
   assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*\.ping|prefers-reduced-motion: no-preference\)[^@]*\.ping/, 'the pulse is for phones that allow motion');
