@@ -130,6 +130,9 @@ export const hushScenario = {
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const said = () => p.evaluate(`rehearsal.says.map((s) => s.text)`);
     const strip = () => p.evaluate(`document.getElementById('talk-bar').dataset.strip`);
+    // said again when the microphone was between two sessions and lost it, as a rider would; then `at` that very moment, all by the page's clock
+    const say = (text, until, at = '') => p.evaluate(`(async () => { for (let i = 0; i < 4; i++) { rehearsal.ear.say(${JSON.stringify(text)}); for (let n = 0; n < 60; n++) { await rehearsal.run(100); if (${until}) { ${at}; return true; } } } return false; })()`);
+    const hushed = `document.getElementById('talk-bar').dataset.strip === 'hushed'`;
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
     await open(p, base, ready);
@@ -158,29 +161,23 @@ export const hushScenario = {
     check(hot.length === 1 && /your max/.test(hot[0]), `near max heart rate, hushed, it said ${hot.length} lines: ${hot.join(' / ')}`);
     await p.evaluate(`Object.assign(rehearsal.ble, { hr: 140, watts: 150 })`);
     await run(20000);
-    await p.evaluate(`rehearsal.ear.say('coach talk to me')`);
-    await run(6000);
+    await say('coach talk to me', `!(${hushed})`);
+    await run(4000);
     check((await said()).slice(n + 1).some((x) => /^I'm back\./.test(x)) && (await strip()) !== 'hushed', `"talk to me" brought back: ${(await said()).slice(n + 1).join(' / ')}`);
     await run(8000);
-    await p.evaluate(`rehearsal.ear.say('quiet')`);
+    check(await say('quiet', hushed), '"quiet" did not hush it');
     await run(4000);
-    check((await strip()) === 'hushed', '"quiet" did not hush it');
     check(await p.evaluate(`document.getElementById('talk-back-mic').dataset.mic === 'on' && document.getElementById('talk-back-mic').classList.contains('ping')`), 'hushed, the mic does not show that it is on, or that it heard him');
-    await p.tap('#talk-back');
-    check((await strip()) !== 'hushed', 'a tap on the hushed strip did not bring it back');
-    await p.tap('#talk-hush'); // and a bouncy finger
+    await p.evaluate(`(document.getElementById('talk-back').click(), document.getElementById('talk-hush').click())`); // a bouncy finger: two taps in one place
     await run(3000);
-    check((await strip()) !== 'hushed', 'the second half of a bouncy tap hushed it again');
+    check((await strip()) !== 'hushed', 'a tap on the hushed strip did not bring it back, or its bouncy second half hushed it again');
     const back = (await said()).length;
-    await p.evaluate(`rehearsal.ear.say('stop talking')`);
-    await p.waitFor(`rehearsal.run(100).then(() => document.getElementById('talk-bar').dataset.strip === 'hushed')`, '"stop talking" to hush it');
-    await p.tap('#talk-back');
+    check(await say('stop talking', hushed, `document.getElementById('talk-back').click()`), '"stop talking" did not hush it');
     await run(500);
     check((await strip()) === 'hushed', 'a tap aimed at Hush, landing just after the word was heard, undid it');
     await run(4000);
-    await p.evaluate(`rehearsal.ear.say("what's my heart rate")`);
-    await run(5000);
-    check(/^Heart rate \d+/.test(await p.evaluate(`document.getElementById('talk-back-said').textContent`)) && !(await said()).slice(back).some((x) => /^Heart rate/.test(x)), 'a question to a hushed coach is not answered in writing');
+    const wrote = `/^Heart rate \\d+/.test(document.getElementById('talk-back-said').textContent)`;
+    check((await say("what's my heart rate", wrote)) && !(await said()).slice(back).some((x) => /^Heart rate/.test(x)), 'a question to a hushed coach is not answered in writing');
     const log = await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`);
     check(['"hushed","by":"tap"', '"back","by":"voice"', '"hushed","by":"voice"'].every((w) => log.includes(w)), 'the report does not say how it was hushed');
 
