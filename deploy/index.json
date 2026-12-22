@@ -1,5 +1,11 @@
 [
   {
+    "sha": "419d3ee",
+    "at": "2026-12-22T18:44:31.076Z",
+    "run": "51139324602",
+    "note": "Open a front door: one link to every app. Look at screens: strength."
+  },
+  {
     "sha": "f1b0204",
     "at": "2026-12-22T18:40:55.342Z",
     "run": "51138711549",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T06:04:41.850Z",
     "run": "50986403852",
     "note": "Keep the Stop hold through a long press and a small drift. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "8556ccf",
-    "at": "2026-12-22T06:01:20.586Z",
-    "run": "50986033437",
-    "note": "Talk through lifting with a gym buddy between sets. Look at screens: strength."
   }
 ]
