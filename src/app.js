@@ -835,7 +835,7 @@ async function main() {
   setupWhy();
   laps = setupLaps({ storage: localStorage, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
   const outbox = new Outbox({ storage: localStorage, build: () => version });
-  sending = setupSend({ outbox, storage: localStorage, version: () => version });
+  sending = setupSend({ outbox, storage: localStorage, onWaiting: (n) => finish.waiting(n) });
   talk = setupTalk({ storage: localStorage, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); } });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once

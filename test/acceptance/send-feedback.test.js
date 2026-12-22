@@ -8,12 +8,13 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { wired, store } from '../fixtures/wired.mjs';
-import { Outbox, AUTO_KEY, LINE_MAX, NOTES_KEY, changes, cleanLine, readInvite, loadInvite, saveInvite, issueUrl, relayUrl, stateLine, WHERE } from '../../src/send-note.js';
+import { Outbox, RIDE_MAX, AUTO_KEY, LINE_MAX, NOTES_KEY, changes, cleanLine, readInvite, loadInvite, saveInvite, issueUrl, relayUrl, stateLine, WHERE } from '../../src/send-note.js';
 import { Filing, GONE_MS, HELD, HOLD_MS, KEPT, TAKEN_BACK, SCRAPPED, isFix, isScrap, readShort, saidBack, shortRequest } from '../../src/note-filing.js';
 import { cannedFor } from '../../src/talk-canned.js';
 import { askClaude, WHY } from '../../src/talk-claude.js';
 import { finishModel, finishHtml } from '../../src/finish.js';
 import { NOTE_QUIET_MS } from '../../src/talk-notes.js';
+import { commentsOf, RIDE_MAX as GATE_MAX } from '../../tools/feedback/gate.mjs';
 
 const INVITE = { relay: 'AKfycbMADEUPMADEUPMADEUP', code: 'abc123def456' };
 /** An outbox with an invite, the rider's yes, and a relay that answers (or doesn't). */
@@ -150,7 +151,7 @@ test('no signal: it waits on the phone and goes later, once; a full day, a dead 
 test('an invite is read only from a well-made link and points only at Google; without one, GitHub opens with the line filled in', () => {
   assert.deepEqual(readInvite(`#invite=${INVITE.relay}.${INVITE.code}`), INVITE); for (const h of ['', '#invite=x.y', '#invite=../../evil.abc123def', `#invite=${INVITE.relay}.abc123/../x`]) assert.equal(readInvite(h), null, h); assert.deepEqual(readInvite(`#invite=${INVITE.relay}.${INVITE.code}.`), INVITE, 'a full stop after it');
   assert.match(relayUrl(INVITE.relay), /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/); const s = store(); saveInvite(s, INVITE); assert.deepEqual(loadInvite(s), INVITE); saveInvite(s, null); assert.equal(loadInvite(s), null);
-  const u = new URL(issueUrl({ line: 'Text & beeps #1', build: 'abc' })); assert.equal(u.origin + u.pathname, 'https://github.com/ejclark/domestique/issues/new'); assert.equal(u.searchParams.get('feedback'), 'Text & beeps #1');
+  const u = new URL(issueUrl({ lines: ['Text & beeps #1'], build: 'abc' })); assert.equal(u.origin + u.pathname, 'https://github.com/ejclark/domestique/issues/new'); assert.equal(u.searchParams.get('feedback'), 'Text & beeps #1');
   const form = readFileSync(new URL('../../.github/ISSUE_TEMPLATE/feedback.yml', import.meta.url), 'utf8'); for (const id of ['feedback', 'version']) { assert.match(form, new RegExp(`id: ${id}\\n`)); assert.ok(u.searchParams.has(id)); }
 });
 
@@ -171,8 +172,13 @@ test('the relay files one issue per note, repeats included, and answers with its
   assert.deepEqual(r.post({ op: 'back' }), { ok: true, n: 41 }); assert.deepEqual(r.calls[1].body, { state: 'closed', state_reason: 'not_planned' });
 });
 
+test('the relay files a whole ride as one issue that reads the same as GitHub\'s own form', () => {
+  const r = relay(); assert.deepEqual(r.post({ line: undefined, lines: ['Bigger text', 'Beeps `too` loud'] }), { ok: true, n: 41 }); const { title, body } = r.calls[0].body;
+  assert.equal(r.calls.length, 1); assert.equal(title, 'Ride feedback: 2 comments'); assert.deepEqual(commentsOf(body), ['Bigger text', 'Beeps too loud']); assert.match(body, /### App version\n\nabc1234/); assert.equal(RIDE_MAX, GATE_MAX);
+});
+
 test('no invite code, a malformed note, mark-up and a full day are turned away or made plain', () => {
-  const r = relay(); assert.equal(r.post({ code: 'wrong' }).why, 'code'); assert.equal(r.post('not json').why, 'bad'); assert.equal(r.post({ id: 'x' }).why, 'bad'); assert.equal(r.post({ line: ' ' }).why, 'bad'); assert.equal(r.post({ op: 'back', id: 'unknown-id' }).why, 'bad'); assert.equal(r.calls.length, 0);
+  const r = relay(); assert.equal(r.post({ code: 'wrong' }).why, 'code'); assert.equal(r.post('not json').why, 'bad'); assert.equal(r.post({ id: 'x' }).why, 'bad'); for (const lines of [[], ['Fine', '!!'], Array(41).fill('Fine')]) assert.equal(r.post({ lines }).why, 'bad', 'all of a ride or none'); assert.equal(r.post({ line: ' ' }).why, 'bad'); assert.equal(r.post({ op: 'back', id: 'unknown-id' }).why, 'bad'); assert.equal(r.calls.length, 0);
   r.post({ line: '```\n### App version <img src=x> \u202e@everyone', build: '$(x)' }); assert.doesNotMatch(r.calls[0].body.body.replace(/^### Your feedback\n\n```text\n|\n```\n\n### App version\n\nunknown\n\nSent by a rider through the app\. Not written by the account it is posted from\.$/g, ''), /[`<>\n\u202e]/);
   for (let i = 0; i < 30; i++) r.post({ id: `note-id-x${i}` }); assert.equal(r.calls.length, 20); assert.equal(r.post({ id: 'note-id-z' }).why, 'full'); r.s.day = '2026-12-23'; assert.ok(r.post({ id: 'note-id-z' }).ok);
   for (const status of [500, 401]) { const down = relay({ status }); assert.equal(down.post({}).why, 'later', 'our trouble, not the note\'s'); assert.equal(down.props.has('n:note-id-1'), false); assert.match(down.props.get('DAY'), / 0$/); }

@@ -157,6 +157,12 @@ export function setupFinish({ onDone, onResume, onFresh, onUndo, onSee, onFile, 
       note.innerHTML = noteHtml(what, time);
       note.hidden = false;
     },
+    /** Feedback was sent, dropped or added below: its button keeps count. @param {number} n */
+    waiting(n) {
+      if (!shown || (shown.notes ?? 0) === n) return;
+      shown = { ...shown, notes: n };
+      draw();
+    },
     close,
   };
 }

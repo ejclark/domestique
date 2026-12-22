@@ -4,7 +4,7 @@ Why it is built this way: [ADR 0053](adr/0053-riders-feedback.md).
 
 ```
 rider says "feedback…" ─▶ coach says the line back ─▶ 20 s to "scrap that" ─▶ relay ─▶ public issue `feedback`
-or types it in Send feedback ───────────────────────────────────────────────┘             │
+or after the ride: drop the noise, "Send all 5", as ONE issue for the ride ─────┘         │
                                               gate.mjs: who, what, how many today (no AI) ◀┘
    held for the owner ◀─ odd ──┤
    waits its turn ◀─ over cap ─┤
@@ -13,9 +13,23 @@ or types it in Send feedback ─────────────────
                                                                                      └─▶ changes direction: the owner
 ```
 
+## A whole ride in one issue
+The end of a ride lists every comment that waits. A cross or "drop two" takes one off, the box or the mic adds one, and one Send files the
+rest as one issue ("Ride feedback: 5 comments"), by the relay or as GitHub's `ride.yml` form filled in. An issue holds 40
+comments, or about 20 of the longest; past that the rest stay on the phone and the page says how many. Then a session picks it apart:
+
+```sh
+node tools/feedback/split.mjs --list                  # what nobody has sorted yet
+node tools/feedback/read.mjs <n> --owner              # one ride's comments
+node tools/feedback/split.mjs <n> plan.json           # check the plan: every comment has a place
+node tools/feedback/split.mjs <n> plan.json --file    # one issue a problem, the ride's own closed with a map
+```
+Comments about the same problem become one issue that says how often it came up on the ride: more often, look at it sooner.
+Nothing runs this by itself: the owner asks, or a lap does it.
+
 | Label | Means | Who moves it on |
 |---|---|---|
-| `feedback` | just in | `gate.mjs` |
+| `feedback` | just in (GitHub's forms leave it off until it exists here; the relay, the gate or `split.mjs --file` makes it) | `gate.mjs` |
 | `feedback: waiting` | passed, but builds are off, the day is full, or 3 changes already wait; it doesn't restart by itself | the owner, with `feedback: ready` |
 | `feedback: ready` | the owner says look at this one; only his counts | `gate.mjs` |
 | `feedback: fix` / `idea` / `for the owner` | sorted | a pull request / a lap / the owner |

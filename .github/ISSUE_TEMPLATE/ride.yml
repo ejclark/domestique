@@ -1,0 +1,20 @@
+name: Feedback from a whole ride
+description: Everything that came up on one ride, in one list. This list is public.
+title: "Ride feedback: "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What came up on the ride
+      description: One problem to a line. They may or may not be related, and repeats are fine. Each is picked apart into its own issue afterwards. Anyone can read this, so leave out names, health and anything private.
+      placeholder: |
+        1. The beeps are too loud over the class
+        2. The next step is hard to read
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: At the foot of the app's start screen. The app fills it in for you.

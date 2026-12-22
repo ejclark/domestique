@@ -4,11 +4,12 @@
  * are still the words the gate let through: anyone can change their own issue later, and a comment can say anything.
  *
  *   node tools/feedback/read.mjs <number>           what the gate passed; exit 1 and the reason when it didn't, or they changed
+ *   A whole ride's issue comes back as `comments`, every one, numbered from 1 by their place (skill `feedback` picks it apart).
  *   node tools/feedback/read.mjs <number> --owner   the owner asked for this one himself: shown unchecked, to sort and not to build
  */
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { STARTED, mark, wordsOf } from './gate.mjs';
+import { STARTED, commentsOf, mark, wordsOf } from './gate.mjs';
 
 /**
  * @param {{title: string, body: string, state: string, labels: {name: string}[]}} issue
@@ -41,5 +42,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error(`Stop: ${why}.`);
     process.exit(1);
   }
-  console.log(JSON.stringify({ issue: n, checked: !why, words: wordsOf(issue.body).slice(0, 1200) }));
+  const ride = commentsOf(issue.body);
+  console.log(JSON.stringify({ issue: n, checked: !why, ...(ride ? { comments: ride } : { words: wordsOf(issue.body).slice(0, 1200) }) }));
 }

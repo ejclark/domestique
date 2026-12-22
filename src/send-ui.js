@@ -1,17 +1,30 @@
 /**
- * Send feedback, on the page (ADR 0053): the box where a rider types some, the list of what they said on a ride, and
- * the invite link's welcome. Every note shows as the exact line that would go, beside where it goes, before it can go.
+ * Send feedback, on the page (ADR 0053): what the rider said on a ride as one list, a box to add to it, and one button
+ * that sends all of it together. Every comment shows as the exact line that would go before it can go. The noise comes
+ * off with a tap on its cross or by voice ("drop two"). The invite link's welcome is here too.
  */
-import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, cleanLine, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
+import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
+import { spoken } from './send-voice.js';
+import { deafLine, listenOnce } from './talk-ui.js';
 
 export const WELCOME = 'You\'re invited to ride with the coach and send feedback. Feedback goes on a public list on GitHub: only the short line you see or hear. The app never adds your name, your ride or the conversation.';
 export const REPLACES = 'This takes the place of the invite you have now.';
 export const BROKEN = "That invite link isn't whole. Ask for it again. You can ride without it.";
 /** With no invite there is no way to post without an account, so say what each button needs. */
-export const NO_INVITE = 'FYI, this is public. Send opens GitHub with your line filled in, to post from your own account. No account? Share it with whoever showed you the app.';
+export const NO_INVITE = 'FYI, this is public. Send opens GitHub once with all of it filled in, to post from your own account. No account? Share it with whoever showed you the app.';
+/** While the phone listens here: the words that do something, since anything else is a comment. */
+export const LISTENING = 'Listening. Say a comment, “drop 2” or “send it all”.';
+/** The longest one comment said here can run. */
+const TALK_MS = 45000;
+/** Chrome opens a new page only on a tap. */
+export const NEEDS_TAP = 'Tap Send: GitHub only opens on a tap.';
 
 /** The box's count, in words. @param {number} n @returns {string} '' when nothing waits for the rider */
 export const countLine = (n) => (n ? `${n} to look at` : '');
+
+/** The one button, which says how much goes. @param {number} n */
+export const sendWord = (n) => (n > 1 ? `Send all ${n}` : 'Send');
+const things = (n) => `${n} comment${n === 1 ? '' : 's'}`;
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -20,61 +33,96 @@ const make = (tag, props = {}, ...kids) => {
 };
 
 /**
- * @param {{outbox: import('./send-note.js').Outbox, storage: Storage, version?: () => string}} o
+ * @param {{outbox: import('./send-note.js').Outbox, storage: Storage, onWaiting?: (n: number) => void}} o onWaiting: how many are left for the rider
  * @returns {{waiting: () => number, open: () => void}} waiting: notes the rider hasn't decided on; open: the box, in view
  */
-export function setupSend({ outbox, storage, version = () => 'dev' }) {
+export function setupSend({ outbox, storage, onWaiting = () => {} }) {
   const $ = (id) => document.getElementById(id);
-  const el = Object.fromEntries(['box', 'count', 'text', 'go', 'share', 'where', 'said', 'auto', 'auto-row', 'list', 'leave'].map((k) => [k, $(`send-${k}`)]));
+  const el = Object.fromEntries(['box', 'count', 'text', 'go', 'share', 'mic', 'where', 'said', 'auto', 'auto-row', 'list', 'gone', 'leave'].map((k) => [k, $(`send-${k}`)]));
   if (Object.values(el).some((e) => !e)) return { waiting: () => 0, open() {} };
+  const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
   const invited = () => Boolean(loadInvite(storage));
-  const build = () => String(version()).split(' ')[0];
+  const rows = () => [...el.list.querySelectorAll('textarea')];
   let typing = false; // a line is being changed in place
+  let undo = null; // puts the last dropped one back
+  let ear = null; // the phone is listening here
 
-  /** Out by the door this phone has. */
-  const send = (n) => {
-    if (!invited()) {
-      window.open(issueUrl(n), '_blank', 'noopener');
-      outbox.set(n.id, { state: 'opened' }); // the page can't see whether it was posted there, so the line stays until they clear it
-      return 'GitHub has your line filled in. Post it there.';
-    }
-    outbox.set(n.id, { state: 'ready', why: undefined });
-    outbox.flush();
-    return '';
+  const act = (textContent, on, className = '') => {
+    const b = make('button', { type: 'button', textContent, className });
+    b.addEventListener('click', on);
+    return b;
   };
-  const share = async (n) => {
-    try {
-      await navigator.share({ title: 'Domestique feedback', text: shareText(n) });
-      return true;
-    } catch {
-      return false;
-    }
+  const label = () => { el.go.textContent = sendWord(rows().length + (el.text.value.trim() ? 1 : 0)); };
+  const putBack = () => {
+    undo?.();
+    undo = null;
+    el.said.textContent = '';
+  };
+  const drop = (ids) => {
+    const backs = ids.map((id) => outbox.drop(id)).reverse(); // last out, first back, so each lands where it was
+    undo = () => backs.forEach((back) => back());
+    el.said.replaceChildren(`Dropped ${ids.length > 1 ? things(ids.length) : 'it'}. `, act('Undo', putBack, 'linkish'));
   };
 
-  /** One note: its line, what became of it, and what the rider can do about it. */
-  const row = (n) => {
-    const mine = ['review', 'refused', 'opened'].includes(n.state);
-    const words = mine ? make('textarea', { value: n.line, rows: 2, maxLength: 240 }) : make('p', { textContent: n.line });
-    if (mine) {
-      words.setAttribute('aria-label', 'This line goes out');
-      words.addEventListener('change', () => { // no redraw: it comes just before a tap on Send, whose button must still be there
-        typing = true;
-        if (!outbox.reword(n.id, words.value)) words.value = n.line;
-        typing = false;
-      });
+  /**
+   * What is in the boxes becomes what would go: an emptied line is dropped, a typed one joins the list.
+   * @returns {boolean} true when something personal came out of one, so the rider looks before it goes
+   */
+  const settle = () => {
+    let look = false;
+    for (const t of rows()) {
+      if (!t.value.trim()) outbox.drop(t.dataset.id);
+      else if (outbox.reword(t.dataset.id, t.value)) look ||= changes(t.value);
     }
-    const act = (textContent, on, className = '') => {
-      const b = make('button', { type: 'button', textContent, className });
-      b.addEventListener('click', on);
-      return b;
-    };
+    if (el.text.value.trim()) {
+      look ||= changes(el.text.value);
+      if (outbox.addAll(el.text.value).length) el.text.value = '';
+    }
+    draw(true);
+    return look;
+  };
+
+  /** All of it, out by the door this phone has. @param {boolean} tapped */
+  const send = (tapped) => {
+    if (settle()) return LOOK;
+    if (!outbox.toReview().length) return 'Say or type a few words first.';
+    undo = null;
+    if (invited()) {
+      while (outbox.bundle()); // one issue, or a second for a very long ride
+      outbox.flush();
+      return '';
+    }
+    if (!tapped && navigator.userActivation?.isActive === false) return NEEDS_TAP;
+    const got = outbox.bundle();
+    window.open(issueUrl(got), '_blank', 'noopener'); // the page can't see whether it was posted there, so it stays below until they clear it
+    return got.left ? `GitHub's page holds ${got.lines.length} at a time. Post those, then send the other ${got.left} from here.` : `GitHub has ${got.lines.length > 1 ? 'all of it' : 'your line'} filled in. Post it there.`;
+  };
+
+  /** One comment still the rider's: its line to change, and a cross to drop it. */
+  const row = (n, i) => {
+    const words = make('textarea', { value: n.line, rows: 1, maxLength: 240 });
+    words.dataset.id = n.id;
+    words.setAttribute('aria-label', `Comment ${i + 1}, as it goes out`);
+    words.addEventListener('change', () => { // no redraw: it comes just before a tap on Send, whose button must still be there
+      typing = true;
+      outbox.reword(n.id, words.value);
+      typing = false;
+    });
+    const x = act('✕', () => drop([n.id]), 'send-side');
+    x.setAttribute('aria-label', `Drop comment ${i + 1}`);
+    const li = make('li', {}, make('b', { textContent: String(i + 1) }), words, x);
+    if (n.state === 'refused') li.append(make('small', { textContent: stateLine(n) }));
+    li.dataset.state = n.state;
+    return li;
+  };
+
+  /** What went together, what became of it, and what can still be done about it. */
+  const parcel = (all) => {
+    const [n] = all;
+    const lines = all.map((x) => x.line);
+    const clear = () => all.forEach((x) => outbox.drop(x.id));
     const acts = [
-      mine && act(n.state === 'opened' ? 'Open again' : 'Send', () => {
-        const look = changes(words.value);
-        outbox.reword(n.id, words.value);
-        el.said.textContent = look ? LOOK : send(outbox.find(n.id));
-      }, 'send-go'),
-      mine && !invited() && navigator.share && act('Share', () => share({ ...n, line: cleanLine(words.value) })),
+      n.state === 'opened' && n.via !== 'share' && act('Open again', () => window.open(issueUrl({ lines, build: all.at(-1).build }), '_blank', 'noopener')),
       n.state === 'sent' && act('Take it back', async (e) => {
         e.target.disabled = true;
         if (!(await outbox.takeBack(n.id))) {
@@ -82,36 +130,94 @@ export function setupSend({ outbox, storage, version = () => 'dev' }) {
           el.said.textContent = "Couldn't take it back just now. Check your signal and try again.";
         }
       }),
-      n.state !== 'sent' && act(['review', 'refused', 'ready'].includes(n.state) ? 'Drop' : 'Clear', () => outbox.drop(n.id)),
+      n.state !== 'sent' && act(n.state === 'ready' ? 'Drop' : 'Clear', clear),
     ].filter(Boolean);
-    const li = make('li', {}, words, make('small', { textContent: stateLine(n) }), make('div', { className: 'send-row' }, ...acts));
+    const what = all.length > 1 ? make('details', {}, make('summary', { textContent: things(all.length) }), make('ol', {}, ...lines.map((l) => make('li', { textContent: l })))) : make('p', { textContent: n.line });
+    const li = make('li', {}, what, make('small', { textContent: stateLine(n) }), make('div', { className: 'send-row' }, ...acts));
     li.dataset.state = n.state;
     return li;
   };
 
-  const draw = () => {
+  const draw = (now = false) => {
     if (typing) return;
-    const [n, yes] = [outbox.toReview().length, invited()];
-    el.count.textContent = countLine(n);
-    el.count.hidden = !n;
+    const [mine, yes] = [outbox.toReview(), invited()];
+    el.count.textContent = countLine(mine.length);
+    el.count.hidden = !mine.length;
+    const link = $('sum-notes'); // a practice ride ends on its summary, not the finish screen
+    if (link) {
+      link.hidden = !mine.length;
+      link.textContent = `Your feedback (${mine.length})`;
+    }
     el.where.textContent = yes ? WHERE : NO_INVITE;
     el.share.hidden = yes || !navigator.share;
+    el.mic.hidden = !Recognition;
     el['auto-row'].hidden = el.leave.hidden = !yes;
     el.auto.checked = outbox.auto();
-    if (!el.list.contains(document.activeElement) || document.activeElement.tagName !== 'TEXTAREA') el.list.replaceChildren(...outbox.notes.filter((x) => x.state !== 'held').reverse().map(row));
+    if (now || document.activeElement?.tagName !== 'TEXTAREA' || !el.list.contains(document.activeElement)) el.list.replaceChildren(...mine.map(row));
+    const went = outbox.notes.filter((x) => !['held', 'review', 'refused'].includes(x.state));
+    el.gone.replaceChildren(...went.filter((x, i) => !x.ride || went.findIndex((y) => y.ride === x.ride) === i).reverse().map((x) => parcel(outbox.mates(x))));
+    label();
+    onWaiting(mine.length);
   };
 
+  /** One line heard, done or added. @returns {boolean} keep listening? */
+  const hear = (text) => {
+    const mine = outbox.toReview();
+    const got = spoken(text, mine.length);
+    el.said.textContent = LISTENING;
+    if (got.act === 'stop') return false;
+    if (got.act === 'send') {
+      el.said.textContent = send(false);
+      return false;
+    }
+    if (got.act === 'undo') putBack();
+    else if (got.act === 'drop') drop(got.at.map((i) => mine[i].id));
+    else if (got.act === 'add') {
+      outbox.addAll(got.text);
+      if (changes(got.text)) el.said.textContent = LOOK;
+    } else el.said.textContent = got.at ? `There is no number ${got.at}. ${LISTENING}` : `I heard “${text}”. Say a little more.`;
+    return true;
+  };
+
+  /** Listen line after line until the rider stops talking, says so, or taps again. */
+  const listen = async () => {
+    if (ear) return void ear.stop();
+    settle();
+    el.mic.setAttribute('aria-pressed', 'true');
+    el.said.textContent = LISTENING;
+    for (let on = true, first = true; on; first = false) {
+      let stopped = false;
+      const turn = listenOnce({ Recognition, ms: TALK_MS, onWords: (t) => { el.text.value = t; label(); } });
+      let taken = false; // Send took the words as they stood in the box
+      ear = { stop: (sent = false) => { stopped = true; taken = sent; turn.stop(); } };
+      const r = await turn.done;
+      if (taken) break;
+      el.text.value = '';
+      on = r.text ? hear(r.text) && !stopped : false;
+      if (!r.text && (first || r.error !== 'no-speech') && !stopped) el.said.textContent = deafLine(r.error).replace('Tap a question', 'Type it');
+      else if (el.said.textContent === LISTENING && !on) el.said.textContent = '';
+    }
+    ear = null;
+    el.mic.setAttribute('aria-pressed', 'false');
+    label();
+  };
+
+  el.text.addEventListener('input', label);
+  el.mic.addEventListener('click', listen);
   el.go.addEventListener('click', () => {
-    const look = changes(el.text.value);
-    const n = outbox.add(el.text.value, { state: 'review' });
-    if (!n) return void (el.said.textContent = 'Type a few words first.');
-    el.text.value = '';
-    el.said.textContent = look ? LOOK : send(n); // changed: it waits in the list below for a second tap
+    if (ear && spoken(el.text.value, 1).act !== 'add') el.text.value = ''; // "send it all", said and tapped
+    ear?.stop(true);
+    el.said.textContent = send(true);
   });
   el.share.addEventListener('click', async () => {
-    const line = cleanLine(el.text.value);
-    if (!line) return void (el.said.textContent = 'Type a few words first.');
-    if (await share({ line, build: build() })) el.said.textContent = 'Handed to the app you picked.';
+    if (settle()) return void (el.said.textContent = LOOK);
+    const mine = outbox.toReview();
+    if (!mine.length) return void (el.said.textContent = 'Say or type a few words first.');
+    try {
+      await navigator.share({ title: 'Domestique feedback', text: shareText({ lines: mine.map((n) => n.line), build: mine.at(-1).build }) });
+      outbox.bundle({ via: 'share' });
+      el.said.textContent = '';
+    } catch { /* closed without picking an app: it all stays */ }
   });
   el.auto.addEventListener('change', () => {
     if (el.auto.checked) storage.setItem(AUTO_KEY, 'on');
@@ -122,7 +228,7 @@ export function setupSend({ outbox, storage, version = () => 'dev' }) {
     storage.removeItem(AUTO_KEY);
     outbox.hold();
   });
-  outbox.onChange = draw;
+  outbox.onChange = () => draw();
   addEventListener('online', () => outbox.flush());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) outbox.flush(); });
   addEventListener('storage', (e) => { // another tab changed them

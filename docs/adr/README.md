@@ -83,7 +83,7 @@ What gets easier, what gets harder, what to watch.
 | [0050](0050-dial-shares-the-gauge-riders-own-view.md) | One shared gauge in every ride view, and riders have a view of their own on a group ride | accepted |
 | [0051](0051-pages-update-themselves-on-return.md) | A page picks up a newer version when you come back to it, never during a ride or a lift | accepted |
 | [0052](0052-an-open-workout-survives-a-closed-page.md) | A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval | accepted |
-| [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
+| [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, a ride's worth in one issue, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
 | [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
 | [0055](0055-start-screen-one-path-and-a-menu.md) | The start screen is one path (preflight, workout, go); everything else is a page behind a menu | accepted |
 | [0056](0056-hush-the-coach.md) | Hush: one tap or "quiet" and the coach says nothing; two lines still get through; practice rides start hushed | accepted |

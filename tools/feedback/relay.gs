@@ -1,6 +1,6 @@
 /**
  * The feedback relay (ADR 0053): a Google Apps Script web app in the owner's own Google account. A rider's phone posts
- * one short line here; this files it as an issue on the public list. It exists so a rider needs no GitHub account and
+ * one short line here, or a whole ride's at once; this files it as an issue on the public list. It exists so a rider needs no GitHub account and
  * the public page holds no secret. The GitHub token and the invite code live in this script's properties, never here.
  *
  * Setup, once (docs/feedback.md has the steps): paste this file into a new project at script.google.com, add the
@@ -11,6 +11,8 @@ var LABEL = 'feedback';
 /** Notes taken in a day, from everyone together. */
 var A_DAY = 20;
 var LINE_MAX = 240;
+/** The most comments in one ride's issue. */
+var RIDE_MAX = 40;
 
 function doPost(e) {
   var r;
@@ -29,7 +31,7 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** @param {{v: number, code: string, op: string, id: string, line?: string, build?: string}} m */
+/** @param {{v: number, code: string, op: string, id: string, line?: string, lines?: string[], build?: string}} m lines: a whole ride's, one issue */
 function take(m) {
   var props = PropertiesService.getScriptProperties();
   var code = props.getProperty('CODE');
@@ -42,8 +44,9 @@ function take(m) {
     if (m.op !== 'add') return { ok: false, why: 'bad' };
     var seen = props.getProperty('n:' + m.id);
     if (seen) return { ok: true, n: Number(seen) }; // the phone lost our answer and asked again
-    var line = tidy(m.line);
-    if (!/[A-Za-z\u00c0-\uffff]{2}/.test(line)) return { ok: false, why: 'bad' };
+    var lines = (Array.isArray(m.lines) ? m.lines : [m.line]).map(tidy);
+    var words = function (l) { return /[A-Za-z\u00c0-\uffff]{2}/.test(l); };
+    if (!lines.length || lines.length > RIDE_MAX || !lines.every(words)) return { ok: false, why: 'bad' }; // all of it or none: a comment is never left out quietly
     var day = Utilities.formatDate(new Date(), 'America/Chicago', 'yyyy-MM-dd');
     var kept = String(props.getProperty('DAY') || '').split(' ');
     var count = kept[0] === day ? Number(kept[1]) : 0;
@@ -51,7 +54,7 @@ function take(m) {
     props.setProperty('DAY', day + ' ' + (count + 1)); // before the call, so one that times out after filing still counts
     var issue;
     try {
-      issue = github('post', '/issues', { title: 'Feedback: ' + line.slice(0, 60), body: bodyOf(line, m), labels: [LABEL] });
+      issue = github('post', '/issues', { title: lines.length > 1 ? 'Ride feedback: ' + lines.length + ' comments' : 'Feedback: ' + lines[0].slice(0, 60), body: bodyOf(lines, m), labels: [LABEL] });
     } catch (err) {
       if (err.refused) props.setProperty('DAY', day + ' ' + count); // GitHub said no, so nothing was filed
       throw err;
@@ -76,10 +79,12 @@ function tidy(line) {
   return String(line || '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029`<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LINE_MAX);
 }
 
-/** The same shape GitHub's own form gives (.github/ISSUE_TEMPLATE/feedback.yml), so one reader fits both. */
-function bodyOf(line, m) {
+/** The same shape GitHub's own forms give (.github/ISSUE_TEMPLATE, feedback.yml and ride.yml), so one reader fits both. */
+function bodyOf(lines, m) {
+  var ride = lines.length > 1;
+  var words = ride ? lines.map(function (l, i) { return (i + 1) + '. ' + l; }).join('\n') : lines[0];
   var build = /^[\w.-]{1,20}$/.test(String(m.build)) ? m.build : 'unknown';
-  return ['### Your feedback', '', '```text', line, '```', '', '### App version', '', build, '', 'Sent by a rider through the app. Not written by the account it is posted from.'].join('\n');
+  return ['### ' + (ride ? 'What came up on the ride' : 'Your feedback'), '', '```text', words, '```', '', '### App version', '', build, '', 'Sent by a rider through the app. Not written by the account it is posted from.'].join('\n');
 }
 
 function github(method, path, payload) {

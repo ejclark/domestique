@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121]
-- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: all voices, muted [5, 16, 73, 109, 113, 117, 122]
+- Trace a new state or ledger shape through its readers; commit after its effect; rehearse whole: all voices, muted, full [5, 16, 73, 109, 113, 117, 122, 124]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -480,3 +480,7 @@ the middle of a busy session, after other lines, not as the first thing that hap
 ## 123. A ship was stopped because a card was measured while it slid in (Dec 22, voice check)
 The row is 56 px, but the card it sits in arrives scaled to 98.5%, so a look in the first moments read 55 and failed the gate. Two sessions had
 seen it before and put it down to the machine. Rule: measure laid-out size (offsetHeight), not the drawn box, and when a check fails "only here", find why.
+## 124. The first real feedback issue reached nobody (Dec 22, a ride's feedback)
+GitHub's form names the label `feedback`, but the repository had no such label, and GitHub drops an unknown one without a word. So the owner's first note
+(#41) sat outside everything that looks for the label. The sending was also tested one note at a time, never a ride's worth: 16 taps for five.
+Rule: a hand-off to an outside service is checked from its far end, on real settings, and a flow is rehearsed with a real ride's amount.
