@@ -541,19 +541,17 @@ export const SCENARIOS = [
       await p.go(base);
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'the mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`);
-      const asked = await p.waitFor(`(t => /fresh or heavy/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
+      const asked = await p.waitFor(`(t => /trainer, or out on the road/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
       check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
-      // no breath to talk: one tap on the question puts its answers in the same strip, big enough to hit, and a tap is an answer
-      check((await p.evaluate(`document.getElementById('talk-bar').dataset.strip`)) === 'asks', 'the question is not in the strip');
-      await p.evaluate(`document.getElementById('talk-answer').click()`);
-      check((await p.evaluate(text('talk-canned'))) === 'FreshHeavyNot now', 'the first question has no answers to tap');
+      // no breath to talk: once it has been said its answers take its place in the strip, big enough to hit, and a tap is an answer (ADR 0054)
+      await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'answers'`, 'the answers to come up by themselves', 15000);
+      check((await p.evaluate(text('talk-canned'))) === 'TrainerRoadNot now', 'the first question has no answers to tap');
       await new Promise((r) => setTimeout(r, 450)); // a second tap sooner is the same bouncy one
       const low = await p.evaluate(`Math.min(...[...document.querySelectorAll('#talk-canned button')].map((b) => b.getBoundingClientRect().height))`);
       check(low >= 64 && (await p.evaluate(`(b => b.height === 64 && b.bottom <= innerHeight)(document.getElementById('talk-bar').getBoundingClientRect())`)), `an answer is ${low}px high, or the strip grew or left the screen`);
       await p.evaluate(`document.querySelectorAll('#talk-canned button')[1].click()`);
-      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'a tapped answer to be answered');
-      const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
-      check(/fresh or heavy/.test(sent.at(-2)) && /Heard: Heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
+      await p.waitFor(`/^Eyes on the road/.test(${text('talk-said')})`, 'the road to end the questions');
+      check((await p.evaluate('claudeCalls.length')) === 0, 'the answer cost a call');
       // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0053). This stand-in never answers in
       // the form asked for, so the rider's own words wait on the phone for a look, and nothing goes anywhere
       const calls = await p.evaluate('claudeCalls.length');

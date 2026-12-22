@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = bug: set it up [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 117]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms; press phone bugs by phone, at edges; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114, 118]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, page word or default view reaches every caller (app, screens, replay, gates) in one push [40, 42, 45, 95, 104]
-- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse it whole [5, 16, 73, 109, 113]
+- Trace a new state or ledger shape through its readers; commit it once its side effect succeeds; rehearse whole, all voices [5, 16, 73, 109, 113, 117]
 - Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
 ### Git and push
 - Gate a push on npm's exit code, never a pipe; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -446,7 +446,13 @@ The page put its buttons to work only after `version.json` had answered. Two che
 on a slow signal a rider's first tap would have been lost the same way. Making the file 4 s late made it fail every time.
 Rule: nothing a tap needs waits on the network. Test the first tap with the network slow.
 
-## 117. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
+## 117. Every made-up ride passed, and in the page another voice cut the question off (Dec 22, mid-ride questions)
+Nineteen simulated rides said the coach's questions gave way to every cue. The first run in the real page had "I haven't heard
+anything yet" cut in two seconds after a question, and in another check the answers to tap never came up, because Chrome's "the
+line has ended" can be lost. The simulated ride held only the voice it was built around, and an event that always came.
+Rule: before trusting a simulated session, list everything on the page that can speak, and drop each event it waits for once.
+
+## 118. A tap on Pause could press the button that appeared under the finger (Dec 22, ride bar)
 Pause splits into Resume and Finish on lift, and Chrome then sends the click to whatever stands there now. On the right half
 that was Finish, so two quick taps asked to end the ride. Every test pressed the middle.
 Rule: when a press changes the layout under the finger, test the press at both edges, and act on the pointer that went
