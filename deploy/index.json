@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d570422",
+    "at": "2026-12-22T03:33:21.354Z",
+    "run": "50963912379",
+    "note": "Retry failed voice lines and say when a newer version is out; Fit the lessons index under its size limit; Add a spoken voice check before the ride. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "1c1ca68",
     "at": "2026-12-22T02:56:33.768Z",
     "run": "50958316278",
@@ -112,11 +118,5 @@
     "at": "2026-12-21T03:11:41.652Z",
     "run": "50719205350",
     "note": "Draw Focus as a sky: your number as a sun over the target band. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), group, group (night), focus-hr, focus-hr (night)."
-  },
-  {
-    "sha": "83f8dba",
-    "at": "2026-12-21T03:00:49.551Z",
-    "run": "50718043440",
-    "note": "Add the deprivation test and sketch-first method; Let the deprivation test start from any metric and workout. Nothing to rate: docs/test/tooling only."
   }
 ]
