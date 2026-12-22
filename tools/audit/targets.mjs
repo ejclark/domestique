@@ -16,8 +16,8 @@
  * runs. Rules behind state pseudo-classes (:active, :hover...) don't count.
  */
 
-/** Containers whose buttons are used mid-ride (ride bar, effort bar, pivot, controls, Adjust sheet). */
-export const RIDE_SCOPES = ['.ridebar', '.effort-bar', '#pivot', '.controls', '#adjust'];
+/** Containers whose buttons are used mid-ride (ride bar, effort bar, coach's strip, pivot, controls, Adjust sheet). */
+export const RIDE_SCOPES = ['.ridebar', '.effort-bar', '.talk-bar', '#pivot', '.controls', '#adjust'];
 export const RIDE_MIN = 48;
 export const HIG_MIN = 44;
 export const WCAG_MIN = 24;

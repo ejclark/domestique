@@ -413,6 +413,7 @@ export const SCENARIOS = [
       await p.waitFor(`document.getElementById('talk-open')?.checked && document.readyState === 'complete'`, 'open mic to be on by itself');
       await p.evaluate(`document.getElementById('start').click()`); // no sensors at all
       await p.waitFor(`document.body.dataset.riding === 'true' && ${text('talk-go')} === 'Mic on: just talk'`, 'the mic to come on by itself on a ride with no sensors');
+      await p.evaluate(`document.getElementById('talk-said').click()`); // a tap puts the welcome line away
       await fits(p, ['talk-go', 'talk-mic'], device?.metrics.mobile);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'an answer with no tap');
       const said = await p.evaluate('claudeCalls.at(-1).body.messages.at(-1).content');
@@ -453,10 +454,13 @@ export const SCENARIOS = [
       await p.evaluate(`document.getElementById('start').click()`);
       const asked = await p.waitFor(`(t => /fresh or heavy/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
       check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
-      // no breath to talk: the answers sit under the question, big enough to hit, and a tap is an answer
+      // no breath to talk: one tap on the question puts its answers in the same strip, big enough to hit, and a tap is an answer
+      check((await p.evaluate(`document.getElementById('talk-bar').dataset.strip`)) === 'asks', 'the question is not in the strip');
+      await p.evaluate(`document.getElementById('talk-answer').click()`);
       check((await p.evaluate(text('talk-canned'))) === 'FreshHeavyNot now', 'the first question has no answers to tap');
+      await new Promise((r) => setTimeout(r, 450)); // a second tap sooner is the same bouncy one
       const low = await p.evaluate(`Math.min(...[...document.querySelectorAll('#talk-canned button')].map((b) => b.getBoundingClientRect().height))`);
-      check(low >= 72 && (await p.evaluate(`document.getElementById('talk-canned').getBoundingClientRect().top >= 0`)), `an answer is ${low}px high or off the screen`);
+      check(low >= 64 && (await p.evaluate(`(b => b.height === 64 && b.bottom <= innerHeight)(document.getElementById('talk-bar').getBoundingClientRect())`)), `an answer is ${low}px high, or the strip grew or left the screen`);
       await p.evaluate(`document.querySelectorAll('#talk-canned button')[1].click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'a tapped answer to be answered');
       const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
@@ -469,6 +473,39 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === calls, 'a note cost a call');
       check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
       return { asked };
+    },
+  },
+  {
+    // ADR 0037: a group ride is the fullest screen there is, so if this one fits they all do
+    name: 'coach strip keeps every view clear',
+    async run(p, base) {
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
+      await p.go(base);
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'vo2'); localStorage.setItem('ride-coach:lab', '{"partner":true}')`);
+      await p.go(base);
+      await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+      await p.evaluate(`document.getElementById('demo').click()`);
+      await p.waitFor(`document.body.dataset.riding === 'true' && document.body.dataset.group === 'on'`, 'the practice group ride');
+      const seen = [];
+      for (let i = 0; i < 7; i++) {
+        if (i) await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);
+        await new Promise((r) => setTimeout(r, 1100)); // the picture is redrawn once a second
+        const bad = await p.evaluate(`(() => {
+          const box = (e) => e.getBoundingClientRect();
+          const strip = box(document.getElementById('talk-bar'));
+          const main = document.querySelector('main.ride');
+          if (strip.height !== 64 || strip.bottom > innerHeight) return 'the strip is ' + strip.height + ' px, or off the screen';
+          if (box(main).bottom > strip.top || getComputedStyle(main).overflowY !== 'auto') return 'the view runs under the strip';
+          if (document.body.dataset.view !== 'focus') return '';
+          const parts = [...main.children].filter((e) => e.checkVisibility() && box(e).height).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => c.checkVisibility()).map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
+          if (parts.at(-1).end > strip.top) return parts.at(-1).n + ' is under the strip';
+          return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b) => 'something runs into ' + b.n).join();
+        })()`);
+        const view = await p.evaluate(`document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')`);
+        check(!bad, `${view}: ${bad}`);
+        seen.push(view.trim());
+      }
+      return { seen };
     },
   },
 ];

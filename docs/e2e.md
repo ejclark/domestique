@@ -41,7 +41,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | icu refused (mock) | a turned-down key says so in words |
 | talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
-| coach asks first (mock) | a quiet rider with no sensors is asked one free question, and an answer tapped under it reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| coach strip keeps every view clear | on a practice group ride, all seven views: the coach's strip is 64 px at the foot, and no number or control runs under it or into another |
 
 Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,
 against a local server and the live site) and from any session with Chrome.

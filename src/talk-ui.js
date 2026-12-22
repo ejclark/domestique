@@ -16,7 +16,7 @@ import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
 import { judge, answer, EchoGuard } from './talk.js';
 import { opensNote } from './talk-notes.js';
-import { cannedFor } from './talk-canned.js';
+import { cannedFor, askShown } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
@@ -29,6 +29,9 @@ export const LISTEN_MS = 10000;
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
 const ASKED_MS = 22000;
+/** Longer than this, a line is set smaller, so three lines still fit the strip. */
+const LONG = 95;
+const DOUBLE_MS = 350;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
 export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
@@ -48,7 +51,7 @@ export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
 export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
 
 /** On screen as the ride starts. */
-export const MIC_ON = 'The mic is on for this ride. Just talk, or say “feedback” to leave us a note. Say “quiet” or tap Turn mic off to stop it.';
+export const MIC_ON = 'Mic on. Just talk, or say “feedback” to leave us a note. “Quiet” stops it.';
 
 /** The big button's words, which always say where the mic stands: hidden, a missing key looked like a broken app (Eric,
  * Dec 21). Never says it is on before Chrome says it is listening. @param {boolean} on @param {string} state @param {boolean} [key] */
@@ -163,31 +166,45 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   let ear = null;
 
   const canned = $('talk-canned');
-  /** Answers to tap under a question the coach just asked; anything else on screen takes them away. */
-  const offer = (text, state) => {
+  let asking = null; // the question in the strip, waiting for a tap
+  /** The strip shows one thing at a time (talk.css): quiet, says, asks or answers. */
+  const strip = (state) => { bar.dataset.strip = state; };
+  const later = (ms) => {
+    clearTimeout(hide);
+    hide = setTimeout(() => show('', 'thinking'), ms);
+  };
+  const show = (text, state) => {
+    clearTimeout(hide);
     const answers = canned && state === 'answer' && talk.live ? cannedFor(text) : [];
-    canned?.replaceChildren(...answers.map((a) => {
+    asking = answers.length ? { text, answers } : null;
+    out.textContent = asking ? askShown(text) : text;
+    out.dataset.state = state;
+    out.dataset.long = String(out.textContent.length > LONG);
+    out.hidden = !text;
+    strip(!text ? 'quiet' : asking ? 'asks' : 'says');
+    if (text && state !== 'thinking') later(asking ? ASKED_MS : SHOW_MS);
+  };
+  /** One tap on the question: its answers take its place, until one is tapped or they are left alone. */
+  const openAnswers = () => {
+    if (!asking) return show('', 'thinking'); // a plain line: a tap puts it away
+    const at = Date.now();
+    canned.replaceChildren(...asking.answers.map((a) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = a;
       b.addEventListener('click', () => {
+        if (Date.now() - at < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
         onTap();
-        show('', 'answer');
+        show('', 'thinking');
         talk.tapped(a);
       });
       return b;
     }));
-    if (canned) canned.hidden = !answers.length;
-    return answers.length > 0;
+    strip('answers');
+    later(ASKED_MS);
   };
-  const show = (text, state) => {
-    clearTimeout(hide);
-    const asks = offer(text, state);
-    out.textContent = text;
-    out.dataset.state = state;
-    out.hidden = !text;
-    if (state !== 'thinking') hide = setTimeout(() => show('', 'thinking'), asks ? ASKED_MS : SHOW_MS);
-  };
+  out.addEventListener('click', openAnswers);
+  $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
   const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
@@ -212,7 +229,9 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   const mic = new Listener({
     Recognition, coachTalking, onWords: (text) => talk.words(text),
     onHeard: async (text, confidence, over) => {
+      const q = asking;
       const r = await talk.heard(text, confidence, over);
+      if (q && asking === q && !talk.starter.asked) show('', 'thinking'); // answered out loud: fold away
       if (r?.intent !== 'quiet') return;
       hushed = true; // for this ride: said aloud, so it may have been a class; the switch is what the phone remembers
       mic.stop();

@@ -24,6 +24,15 @@ const FITS = [
 const YES_NO = /^(is|are|was|were|do|does|did|can|could|will|would|should|shall|have|has|had|want|ready|still|feeling|got|any)\b/;
 
 /**
+ * The question itself, for the screen: the voice says the rest, and two short lines fit where the talk buttons are.
+ * @param {string} text
+ */
+export function askShown(text) {
+  const parts = String(text ?? '').trim().split(/(?<=[.!?])\s+/);
+  return parts.filter((p) => p.endsWith('?')).at(-1) ?? parts.join(' ');
+}
+
+/**
  * What to offer under this line of the coach's. @param {string} text @returns {string[]} none when it isn't a question
  */
 export function cannedFor(text) {
