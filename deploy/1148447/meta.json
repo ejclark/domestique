@@ -1,27 +1,26 @@
 {
-  "before": "344ee783472f4bb2edcfbd39b6829570479df9fd",
-  "after": "c4868716ae672a78b85e85d9d2aa39453b415e15",
-  "paths": 7,
+  "before": "23b0d9f00ae32846fff0f341df012ba4925fd7e8",
+  "after": "1148447f0c318da26da7cae01b37bcf95b3f11cb",
+  "paths": 15,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "docs/ux-keys-changelog.md",
-      "metrics/findings.jsonl",
-      "test/coach-key.test.js",
-      "test/pixel-eval.test.js",
-      "test/ux/keys.test.js",
-      "test/ux/tasks.json"
+      "LESSONS.md",
+      "docs/adr/0036-talk-to-the-coach.md",
+      "docs/e2e.md",
+      "test/acceptance/open-mic.test.js",
+      "test/acceptance/talk-report.test.js",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 38099,
-    "voice": 39751,
-    "total": 40056
+    "screens": 30885,
+    "total": 31057
   },
   "skipped": [],
   "screens": [
@@ -82,11 +81,16 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
+      "kept": true,
+      "changed": 984856,
+      "strong": 289233,
+      "dh": 94,
+      "box": {
+        "x0": 32,
+        "y0": 1042,
+        "x1": 1065,
+        "y1": 6414
+      }
     },
     {
       "screen": "strength",
@@ -159,15 +163,27 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 286
-  },
-  "kept": []
+  "kept": [
+    "settings-day:changed"
+  ]
 }

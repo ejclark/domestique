@@ -1,5 +1,11 @@
 [
   {
+    "sha": "1148447",
+    "at": "2026-12-22T02:48:09.100Z",
+    "run": "50957119030",
+    "note": "Coach talk: a report the rider can send, and a less eager mic; Turn the mic on by itself when a ride starts; Fit the lessons index under its size limit. Look at screens: settings."
+  },
+  {
     "sha": "23b0d9f",
     "at": "2026-12-22T02:25:11.530Z",
     "run": "50953513427",
@@ -112,11 +118,5 @@
     "at": "2026-12-20T19:25:21.256Z",
     "run": "50669321606",
     "note": "Keep a held-out answer's number out of the P-351 note. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c486871",
-    "at": "2026-12-20T19:21:42.654Z",
-    "run": "50668849842",
-    "note": "Keep Steady's default power band inside zone 3 (P-349, P-350). Look at voice: 286 spoken lines differ in 7 rides (voice-diff.md)."
   }
 ]
