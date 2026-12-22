@@ -28,7 +28,7 @@ import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { liftCard, showDemo, wireTechnique } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
-import { drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, factCells } from './live-ui.js';
+import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -271,7 +271,7 @@ function draw() {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('progress').textContent = `${v.setsTotal} sets`;
     $('label').textContent = 'First lift: set up, then say “ready”';
-    $('exercise').textContent = v.step.name;
+    drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'note', 'answered']) $(id).textContent = '';
@@ -284,7 +284,7 @@ function draw() {
     for (const id of ['label', 'rir', 'note', 'answered']) $(id).textContent = '';
     drawTarget($('target'), $('plates'), null);
     drawTrack($('track'), run.session);
-    $('exercise').textContent = run.demo ? 'Starting the made-up workout…' : 'Get ready…';
+    drawName($('exercise'), run.demo ? 'Starting the made-up workout…' : 'Get ready…');
     for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
     $('progress').textContent = '';
     return;
@@ -298,7 +298,7 @@ function draw() {
   $('progress').textContent = vm.progress;
   $('label').textContent = vm.label ?? '';
   const isSet = vm.screen === 'set';
-  $('exercise').textContent = isSet ? vm.exercise : '';
+  drawName($('exercise'), isSet ? vm.exercise : '');
   drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit);
   drawTrack($('track'), run.session);
   drawTank($('tank'), isSet ? v.step : null);

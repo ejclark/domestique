@@ -106,6 +106,7 @@ export async function liftTapsJob(t, base) {
   await t.evaluate(TO(`/Set 1 of 3 · superset B/.test(${LABEL})`));
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
+  const tight = [];
   for (const day of ['Day A', 'Day B', 'Day C']) {
     await open(t, base);
     await t.evaluate(`(async () => {
@@ -117,8 +118,8 @@ export async function liftTapsJob(t, base) {
       await __px.advance(2500);
     })()`);
     await t.evaluate(TO("!$('summary').hidden", FITS));
-    const tight = await t.evaluate('window.__tight ?? []');
-    if (tight.length) throw new Error(`${day} does not fit one screen: ${tight.join('; ')}`);
+    tight.push(...(await t.evaluate('window.__tight ?? []')).map((x) => `${day}: ${x}`));
   }
+  if (tight.length) throw new Error(`does not fit one screen: ${tight.join('; ')}`);
   return out;
 }

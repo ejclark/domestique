@@ -68,6 +68,12 @@ export function drawTarget(host, how, step, kit) {
   how.textContent = step ? loadHow(step, kit) : '';
 }
 
+/** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
+export function drawName(host, name) {
+  const [, lift, note] = /^(.*?)( \(.*\))?$/.exec(name);
+  show(host, name, () => [...(lift ? [lift] : []), ...(note ? [el('span', 'st-where', note)] : [])]);
+}
+
 /** The workout so far, one mark a set. */
 export function drawTrack(host, session) {
   const groups = setMarks(session.steps, session.i, session.phase);

@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setMarks, tankAim, restShare } from '../../src/strength/live-ui.js';
+import { El } from './page-dom.js'; // also puts the stand-in document in place
+import { setMarks, tankAim, restShare, drawName } from '../../src/strength/live-ui.js';
 import { targetParts, targetText, weightText, loadHow } from '../../src/strength/words.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { programView } from '../../src/strength/render.js';
@@ -64,4 +65,16 @@ test('Q: "How long have I got?" the line is the rest still left, and more rest m
   assert.equal(restShare({ restSec: 75, restLeftSec: 15 }), 0.2);
   assert.equal(restShare({ restSec: 105, restLeftSec: 45 }).toFixed(2), '0.43');
   assert.equal(restShare({ restSec: 0, restLeftSec: 0 }), 0);
+});
+
+test('Q: "Which lift is it?" the name leads; its bracketed note is there, small, and the words never change', () => {
+  const host = new El('h2');
+  drawName(host, 'Leg extension (bench attachment)');
+  assert.equal(host.textContent, 'Leg extension (bench attachment)');
+  assert.equal(host.children[0], 'Leg extension');
+  assert.equal(host.children[1].className, 'st-where');
+  drawName(host, 'Split squat');
+  assert.deepEqual(host.children, ['Split squat']);
+  drawName(host, '');
+  assert.equal(host.textContent, '');
 });
