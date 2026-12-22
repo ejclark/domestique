@@ -879,7 +879,7 @@ async function main() {
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
   // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, an open mic and feedback half typed
-  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ isActive: () => riding, isHeld: () => Boolean(open?.here || thrown || $('send-text')?.value || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in index.html stands down
 }

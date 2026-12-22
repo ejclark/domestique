@@ -20,13 +20,12 @@ import { cannedFor, askShown } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
-import { notForClaude } from './key-kind.js';
 import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
 import { Hush, TAP_BACK, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { KEPT } from './note-filing.js';
-import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
+import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
 export const LISTEN_MS = 10000;
@@ -159,9 +158,6 @@ export function listenOnce({ Recognition, onWords = () => {}, ms = LISTEN_MS }) 
 }
 
 const $ = (id) => document.getElementById(id);
-
-/** Money in words: under a cent reads as that, not as $0.00. @param {number} usd */
-export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /**
  * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, outbox?: object, version?: () => string, onTap?: () => void, warn?: () => void}} o
@@ -427,19 +423,23 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     el.state.dataset.ok = String(r.ok);
     render(r.ok ? `${r.text} That test cost ${costSaid(costUsd(r.usage))}.` : r.text);
   };
-  el.save.addEventListener('click', () => {
-    if (!el.key.value.trim()) return render('Paste your key first.');
-    const why = notForClaude(el.key.value);
-    if (why) return render(why);
-    saveClaude(storage, el.key.value);
-    render();
-    test();
-  });
+  /** A key pasted here or on the preflight row takes the same way in. */
+  const tryKey = async (raw) => {
+    el.save.disabled = true;
+    el.state.textContent = 'Asking Claude…';
+    const r = await tryClaude(storage, raw);
+    el.save.disabled = false;
+    el.state.dataset.ok = String(r.ok);
+    render(r.text);
+    return r;
+  };
+  el.save.addEventListener('click', () => tryKey(el.key.value));
   el.test.addEventListener('click', test);
-  el.forget.addEventListener('click', () => {
+  const dropKey = () => {
     forgetClaude(storage);
     render('Key removed from this phone. Talk is off.');
-  });
+  };
+  el.forget.addEventListener('click', dropKey);
   $('talk-open')?.addEventListener('change', (e) => {
     keepOpen(e.target.checked);
     voiceCheck?.draw();
@@ -454,7 +454,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if ($('sum-talk') && !talked) $('sum-talk').hidden = true;
   };
   const check = setupCheck({ Recognition, coachTalking, onTap, onStart: () => voiceCheck?.stop(), log, about, onDone: redraw, toHear: () => hearLine({ key: Boolean(loadClaude(storage)), open: isOpen() }) });
-  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
+  voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), tryKey, dropKey, isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
   render();
   redraw();
 

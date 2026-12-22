@@ -1,6 +1,6 @@
 /**
  * Claude for the questions the ride can't answer by itself (ADR 0036). Optional: it runs only with the rider's own
- * API key, typed into Settings, kept only in this phone's storage under one name and sent only to
+ * API key, pasted in Settings or on the preflight row, kept only in this phone's storage under one name and sent only to
  * api.anthropic.com in a header. The key is never in the app's code, an address, the event log or diagnostics.
  *
  * Browser calls need the anthropic-dangerous-direct-browser-access header (platform.claude.com, Authentication,
@@ -10,6 +10,7 @@
  */
 import { POWER_ZONES } from './zones.js';
 import { saidTime } from './talk.js';
+import { notForClaude } from './key-kind.js';
 
 export const CLAUDE_KEY = 'ride-coach:claude';
 /** The medium model, Eric's pick (Dec 21). Prices per million tokens from the Claude models page, Dec 2026. */
@@ -134,8 +135,26 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
  */
 export async function testClaude(key, o) {
   const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
-  return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
+  return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, error: r.error, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
 }
+
+/**
+ * A pasted key, from Settings or the preflight row: looked at, tested, then kept. One that Claude turns down isn't kept, so the key
+ * before it stays; one with no credit left, or no signal to test it, is.
+ * @param {Storage} storage @param {string} raw @param {{fetchImpl?: typeof fetch}} [o] @returns {Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}>}
+ */
+export async function tryClaude(storage, raw, o) {
+  const key = String(raw ?? '').trim();
+  const why = key ? notForClaude(key) : 'Paste your key first.';
+  if (why) return { ok: false, kept: false, text: why };
+  const r = await testClaude(key, o);
+  if (r.error === 'key') return { ok: false, kept: false, text: `${r.text} It wasn't kept.` };
+  saveClaude(storage, key);
+  return { ok: r.ok, kept: true, untested: ['offline', 'slow', 'busy'].includes(r.error), text: r.ok ? `${r.text} That test cost ${costSaid(costUsd(r.usage))}.` : r.text };
+}
+
+/** Money in words: under a cent reads as that, not as $0.00. @param {number} usd */
+export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /** What went wrong, and what to do, in words. */
 export const WHY = {
