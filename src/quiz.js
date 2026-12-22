@@ -85,10 +85,11 @@ export class Quiz {
     this.start(0, { off: true });
   }
 
-  /** @param {number} now @param {{off?: boolean}} [o] off: a practice ride */
-  start(now, { off = false } = {}) {
+  /** @param {number} now @param {{off?: boolean, back?: boolean}} [o] off: a practice ride; back: the ride goes on from just now, however short it is (swap.js) */
+  start(now, { off = false, back = false } = {}) {
     this.checks?.start(now, { off });
     Object.assign(this, {
+      back,
       state: off ? 'off' : 'ask', // ask: where is he? then on (the trainer) or off
       began: now, places: 0, askedAt: -Infinity,
       queue: { fresh: ['left', 'effort'], work: ['left', 'effort'] },
@@ -426,7 +427,7 @@ export class Quiz {
     } catch {
       // unreadable: start clean
     }
-    if (this.state !== 'off' && was && f.elapsedMs > HARD_FROM_MS && now - was.at < KEEP_FOR_MS) {
+    if (this.state !== 'off' && was && (this.back || f.elapsedMs > HARD_FROM_MS) && now - was.at < KEEP_FOR_MS) {
       Object.assign(this, was, { askedAt: now, cuts: 0, aloneUntil: was.aloneUntil ?? -Infinity });
       this.checks?.resume();
     } else this.turn = was ? 1 - (was.turn ?? 0) : 0;

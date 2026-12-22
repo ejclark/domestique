@@ -37,6 +37,17 @@ export class Laps {
     this.from = this.size() >= rule.every ? this.size() : 0;
   }
 
+  /** What a page coming back needs to go on with the same laps (ride-log.js keeps it as JSON). */
+  keep() {
+    return { done: this.done, raw: this.raw, cur: this.cur, from: this.from };
+  }
+
+  /** @param {ReturnType<Laps['keep']>|null} [was] kept by keep(), maybe by another version of this app: one that doesn't fit is left */
+  back(was) {
+    if (![was?.done, was?.raw].every(Array.isArray) || was.done.length !== was.raw.length || !Number.isFinite(was.cur?.ms)) return;
+    Object.assign(this, { done: was.done, raw: was.raw, cur: { ...blank(), ...was.cur }, from: was.from || 0 });
+  }
+
   /** How much of the lap being ridden counts, in the rule's own unit: moving minutes, or miles. */
   size() {
     return this.rule.unit === 'min' ? this.cur.ms / 60000 : this.cur.mi;

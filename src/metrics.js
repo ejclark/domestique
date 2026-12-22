@@ -13,7 +13,7 @@
  *   rider is fading at that effort
  */
 
-const MOVING_WATTS = 15;
+export const MOVING_WATTS = 15;
 const MIN_DRIFT_MS = 10 * 60 * 1000; // drift needs at least 10 moving minutes
 
 export class RideStats {

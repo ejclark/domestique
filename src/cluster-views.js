@@ -80,6 +80,12 @@ export function feed(live, elapsedMs, anchors, held = false) {
   return ride;
 }
 
+/** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param {object[]} samples one a second */
+export function catchUpClusters(samples, anchors) {
+  ride = new Ride({ ftp: anchors.power, maxHr: anchors.hr, smoothSec: 1 });
+  for (const s of samples) ride.add(s, Boolean(s.held));
+}
+
 /** An open cluster with room to spare also gets its time in zones (after the ride it is on the summary anyway). */
 const ZONES_FROM = 300;
 

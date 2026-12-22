@@ -13,6 +13,7 @@ import { isSkip, endsQuiz, forTheCoach, verdictSaid } from './quiz-words.js';
 import { quizLines } from './quiz-lines.js';
 import { Filing, isKeep, isScrap, HOW, KEPT, SCRAPPED } from './note-filing.js';
 import { wantsBack } from './hush.js';
+import { wantsUpdate } from './swap.js';
 import { askRequest, factsLine, costUsd, WHY, KEEP } from './talk-claude.js';
 
 /** An answer that can't be spoken within this is about a moment that has passed; it stays on screen only. */
@@ -57,12 +58,13 @@ export class Talk {
    *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
    *   settings: the few settings open to voice (voice-settings.js), or none; outbox: feedback on its way out (send-note.js); without one a note stays in the report; storage: where the ride's questions are kept through a closed page (quiz.js); checks: the new features they may ask about (checks.js)
    *   onHush: the rider said to hush (true) or to talk again (false); whether they have is `director.hushed` (hush.js)
+   *   onUpdate: the rider said to update; true when a newer version was on offer and is going in (update-note.js)
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
    *   rider's own report (talk-log.js), with the words, kept on this phone
    */
-  constructor({ director, facts, getKey, ask, settings = null, outbox = null, storage = null, checks = null, onHush = () => {}, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
-    Object.assign(this, { director, facts, getKey, ask, settings, onHush, show, busy, note, trace, now, setTimer, clearTimer });
+  constructor({ director, facts, getKey, ask, settings = null, outbox = null, storage = null, checks = null, onHush = () => {}, onUpdate = () => false, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+    Object.assign(this, { director, facts, getKey, ask, settings, onHush, onUpdate, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
     this.echo = new EchoGuard({ now });
@@ -97,8 +99,8 @@ export class Talk {
   /** Too hard an effort for a question back? */
   busyLegs() { return Boolean(this.facts()?.hot) || this.starter.effortOf(this.facts() ?? {}, this.now()) === 'hard'; }
 
-  /** A new ride: nothing carried over from the last one. @param {{quiz?: boolean}} [o] quiz: ask the ride's few questions (quiz.js) */
-  start({ quiz = false } = {}) {
+  /** A new ride: nothing carried over from the last one. @param {{quiz?: boolean, back?: object|null}} [o] quiz: ask the ride's few questions (quiz.js); back: it is the ride of a moment ago, with what keep() gave (swap.js) */
+  start({ quiz = false, back = null } = {}) {
     this.live = true;
     this.history = [];
     this.asking = false;
@@ -115,9 +117,17 @@ export class Talk {
     this.noted = { n: 0, at: -Infinity, text: '' };
     this.unwellAt = -Infinity; // they said they feel faint, or have chest pain
     this.starter.start(this.now());
-    this.quiz.start(this.now(), { off: !quiz });
+    this.quiz.start(this.now(), { off: !quiz, back: Boolean(back) });
     this.settings?.start();
     this.filing?.start();
+    if (Number.isFinite(back?.noted?.n)) this.noted = back.noted;
+    if (Number.isFinite(back?.spend?.calls)) this.spend = back.spend; // one ceiling a ride, however often it is updated
+    if (Array.isArray(back?.history)) this.history = back.history;
+  }
+
+  /** What this conversation holds, for a page that goes on with it. */
+  keep() {
+    return { noted: this.noted, spend: this.spend, history: this.history };
   }
 
   /**
@@ -313,6 +323,7 @@ export class Talk {
     if (!facts) return;
     const intent = understand(text);
     if (this.director.hushed && wantsBack(text)) return void this.onHush(false);
+    if (!this.notes && wantsUpdate(text) && this.onUpdate()) return;
     if (intent === 'quiet') {
       if (by !== 'mic') this.trace('heard', { by, text, intent });
       this.starter.heard(text, this.now());
@@ -365,6 +376,11 @@ export class Talk {
       if (ours) this.filing.holdBack('scrap that, over our own line');
       else this.aboutNote(text);
       return { act: 'note' };
+    }
+    // the coach has just said "say update", so the word alone counts as an echo only while it is still talking
+    if (!(echo && overCoach) && !this.notes && wantsUpdate(text) && !(confidence > 0 && confidence < MIN_CONFIDENCE) && this.onUpdate()) {
+      kept('update', 'put the newer version in');
+      return { act: 'update' };
     }
     if (!echo && this.director.hushed && wantsBack(text) && !(confidence > 0 && confidence < MIN_CONFIDENCE)) {
       kept('hush', 'asked for the voice back');

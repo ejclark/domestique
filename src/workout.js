@@ -301,13 +301,24 @@ export class Workout {
     const { say } = this;
     const known = knownPlace(place);
     this.say = () => false;
+    if (place?.own) this.saved = { low: place.own[0], high: place.own[1] }; // theirs to go back to, whether or not the workout is still known
     try {
-      this.start(coach, now, false, known ? place.plan : 'steady');
+      this.start(coach, now, Boolean(place?.quick), known ? place.plan : 'steady');
       if (known) putBack(this, now, place, samples);
+      if (!this.plan) this.freeRidden(samples);
     } finally {
       this.say = say;
     }
     return known;
+  }
+
+  /** A free ride's story so far, ten minutes at a time. */
+  freeRidden(samples) {
+    for (const s of samples.filter((x) => !x.held)) {
+      this.freeMs += 1000; // one reading a second
+      const i = Math.floor(this.freeMs / BLOCK_MS);
+      this.free.add(i, s, [0, Infinity], 'free', this.freeMs - i * BLOCK_MS);
+    }
   }
 
   restoreBand(now) {

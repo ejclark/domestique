@@ -97,7 +97,7 @@ test('Hush is a tap away on every ride, key or no key: the megaphone beside the 
 });
 
 test('practice rides start hushed; Show me a ride, which promises the voice, and real rides start talking', () => {
-  assert.match(src('src/app.js'), /ready\(\{ quiet: demo && !played, practice: demo \}\)/);
+  assert.match(src('src/app.js'), /ready\(\{ quiet: was \? was\.hushed : demo && !played, practice: demo \}\)/);
   assert.ok(src('src/app.js').indexOf('talk?.ready(') < src('src/app.js').indexOf('workout.start(coach, Date.now(), demo'), 'the opening line comes before the hush');
   assert.equal(understand('quiet'), 'quiet'); assert.ok(facts());
 });
