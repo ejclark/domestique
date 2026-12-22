@@ -32,5 +32,5 @@
 .fb-json { font: 12px/1.4 ui-monospace, monospace; }
 .fb-trains { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .fb-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
-.fb-actions button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; font: 700 15px/1 var(--font-text); background: var(--ok); color: #03140a; }
+.fb-actions button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; font: 700 15px/1 var(--font-text); background: var(--go); color: var(--on-go); }
 .fb-actions .fb-quiet { background: none; color: var(--muted); border: 1px solid var(--edge); }

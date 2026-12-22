@@ -3,7 +3,7 @@
 .send-box textarea { display: block; box-sizing: border-box; width: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 16px/1.4 var(--font-text); resize: vertical; }
 .send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .send-row button { min-height: 52px; padding: 0 20px; border-radius: 14px; font: 700 16px/1 var(--font-text); }
-.send-row .send-go { background: var(--ok); color: var(--on-accent); border: none; }
+.send-row .send-go { background: var(--go); color: var(--on-go); border: none; }
 .send-row .send-go { flex: 1 1 auto; font-size: 18px; min-height: 60px; }
 /* one comment a line: its number (what "drop 2" means), its words, and a side button the same size as the mic's */
 .send-list, .send-gone { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }

@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo rider a round [85]
-- Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
+- Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
 - Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
@@ -520,3 +520,7 @@ ignored early taps as it opened, never as it closed. Rule: when a tap swaps the 
 ## 132. Loop kept its own rough zone bar for days after the shared strip was good (Dec 22, zone strips)
 Loop and Bars were written exceptions to the shared gauge (ADR 0050), so no check asked again, and the owner saw the gap first. Rule: an exemption
 from a shared part is debt: list the exempt ones, and look at each again whenever the part changes.
+
+## 133. Dinner looked like someone else's app (Dec 22, one family)
+It shipped with a theme of its own, judged on its own, and he had just seen it as a sketch he liked. Beside the other four it was the odd one out
+at once, and so were their buttons: five fills for "press this first". Rule: picture a new app beside every other, at phone size, before it ships.

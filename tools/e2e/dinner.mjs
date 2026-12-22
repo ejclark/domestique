@@ -61,7 +61,7 @@ export const dinnerScenario = {
     await look('the match');
     await p.tap('[data-act="cook"]');
     const recipe = await p.waitFor(text('#tonight'), 'the recipe');
-    check(/Left out for Red plate: onions/.test(recipe) && !/yellow onion/i.test(recipe), 'the onions one of them never eats are still in it');
+    check(/Left out for Peach plate: onions/.test(recipe) && !/yellow onion/i.test(recipe), 'the onions one of them never eats are still in it');
     await p.tap('#heat-fajitas-hot');
     await p.evaluate(`document.querySelectorAll('details').forEach((d) => { d.open = true; })`);
     await look('everything unfolded');
