@@ -379,7 +379,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   });
   const about = () => ({ build: version(), openMic: isOpen() });
   const env = () => ({ ...about(), userAgent: navigator.userAgent, speechIn: Boolean(Recognition), key: loadClaude(storage), tail: checks.report(log.sessions) });
-  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw() }));
+  const [drawSettings, drawSummary] = ['talk-report', 'sum-talk'].map((id) => mountReport($(id), { log, env, onChange: () => redraw(), wipes: id === 'talk-report' }));
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
     drawSettings();
@@ -406,6 +406,18 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     /** The mic's icon (gear.js): on, off (or no key), or on but not hearing; and the tap on it. */
     flipMic,
     gear: () => (!loadClaude(storage) || !mic.on ? 'off' : state === 'listening' || state === 'opening' ? 'on' : 'lost'),
+    /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
+    report: {
+      take(from, to) {
+        const out = log.take(from, to);
+        redraw();
+        return out;
+      },
+      give(sessions) {
+        log.give(sessions);
+        redraw();
+      },
+    },
     /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
     seen: used,
     /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.js). */

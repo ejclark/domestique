@@ -91,7 +91,7 @@ export class RideLog {
   }
 
   /**
-   * The ride waiting for the rider's word: begun, and neither kept (Done) nor thrown away (New ride), however long
+   * The ride waiting for the rider's word: begun, and neither kept (Save) nor thrown away (Discard), however long
    * ago. A log from before ADR 0046 has no `open`; it waits if it was never stopped.
    * @param {Storage|null} storage @returns {object|null}
    */

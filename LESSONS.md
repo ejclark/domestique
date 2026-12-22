@@ -36,14 +36,14 @@ and the page audit (`npm run audit`) are our fast loop.
 - Flaky = a bug: set up its case [111, 123]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
-- Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read files [28, 79]
+- Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
 ### Screens and copy
 - Every mark answers in words (what, how much, when); the eye lands on the instruction (live); no other view says it; Pause never moves [9, 25, 30, 125]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room [20, 102, 116]
+- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps [20, 102, 116, 131]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
@@ -61,7 +61,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, blind riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read everything: opaque names, keys hidden; walk the first run with no sensors on an iPhone [29, 38]
-- Judge a drawn view by its picture, keyed blind on ride facts; a text prompt draws what the page does [88, 107]
+- Judge a drawn view by its picture, keyed blind on facts; a text prompt draws what the page does [88, 107]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas per agent, plus one solo rider a round [85]
@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
+- Bank each change with before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -512,3 +512,7 @@ only sometimes, find the moment it depends on, force it on the old code, and wai
 GitHub's form names the label `feedback`, but the repository had no such label, and GitHub drops an unknown one without a word. So the owner's first note
 (#41) sat outside everything that looks for the label. The sending was also tested one note at a time, never a ride's worth: 16 taps for five.
 Rule: a hand-off to an outside service is checked from its far end, on real settings, and a flow is rehearsed with a real ride's amount.
+
+## 131. A double tap on one screen worked the button under it on the next (Dec 22, discard)
+Start ride came up right under New ride, so the second half of a double tap started a ride nobody asked for, and left it open. The finish screen
+ignored early taps as it opened, never as it closed. Rule: when a tap swaps the screen, the next screen's button in that place ignores it too; press it twice in the check.

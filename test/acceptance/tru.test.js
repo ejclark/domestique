@@ -139,11 +139,11 @@ test('ho-05: a partner\'s lost signal says your ride carries on', () => {
   assert.match(ridersSvg([{ name: 'Sam', you: false, stale: true, zone: -1, zoneFrac: 0, pct: '--', hr: '--', rpm: '--', watts: '' }]), /signal lost · your ride carries on/);
 });
 
-// ho-13 "If I hold to stop now, do I lose the ride?" Key: no, stopping saves it (practice rides aren't saved).
-// F-6: next to the button, how long to hold and, plainly, that the ride so far is kept.
-test('ho-13, F-6: the stop button says how long to hold, and its note says the ride so far is saved', () => {
+// ho-13 "If I hold to stop now, do I lose the ride?" Key: no, you then choose to save or discard it (practice rides aren't saved).
+// F-6: next to the button, how long to hold and, plainly, that saving or discarding comes next.
+test('ho-13, F-6: the stop button says how long to hold, and its note says you then save or discard', () => {
   assert.equal(stopLabel(false), 'Hold 1 second to finish');
   assert.equal(stopLabel(true), 'Hold 1 second to finish');
-  assert.equal(stopNote(false), 'Your ride so far is saved');
+  assert.equal(stopNote(false), 'Then save it or discard it');
   assert.equal(stopNote(true), 'Practice ride: not saved');
 });

@@ -1,7 +1,7 @@
 /**
  * One ride at a time, and none lost (ADR 0046). The ride under way is written to localStorage every few seconds
- * (ride-log.js) and stays there, open, until the rider says what becomes of it: Done files it into Past rides
- * (history.js), New ride throws it away. A page that closes in between changes nothing: the ride waits.
+ * (ride-log.js) and stays there, open, until the rider says what becomes of it: Save files it into Past rides
+ * (history.js), Discard throws it away. A page that closes in between changes nothing: the ride waits.
  *
  * A ride used to vanish when the phone closed the page and the rider came back more than half an hour later, or tapped
  * Start instead of Resume: the next one wrote over the only copy. If filing a kept ride fails, its log stays and is
@@ -9,7 +9,7 @@
  */
 import { RideLog } from './ride-log.js';
 import { summarize } from './metrics.js';
-import { rideSummary, saveBests, saveSteady } from './summary.js';
+import { rideSummary, saveBests, saveSteady, loadBests, setBests, dropSteady } from './summary.js';
 import { shouldKeep } from './history.js';
 
 /**
@@ -28,6 +28,54 @@ export function rideFromLog(data, { ftp, maxHr, lthr = null, kg = null }, more =
 export function countRide(storage, sum, date) {
   saveBests(storage, sum.bests ?? []);
   if (sum.steady) saveSteady(storage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, date);
+}
+
+/**
+ * A kept ride is discarded: what countRide wrote for it is taken back. Saved bests don't say which ride set them, so a
+ * best goes back only when this ride's own number is the one saved: to the best of the rides still kept, or to what the
+ * ride itself beat (`was`: that one may be older than the kept rides), whichever is higher.
+ * @param {Storage} storage @param {object} sum the discarded ride's @param {object[]} kept the other rides' sums
+ * @param {object[]} [gone] sums of rides discarded before it, so what it beat isn't one of those
+ */
+export function uncountRide(storage, sum, kept, gone = []) {
+  const saved = loadBests(storage);
+  const at = (s, sec) => s.bests?.find((b) => b.sec === sec);
+  for (const { sec, w, was } of sum.bests ?? []) {
+    if (saved[sec] !== w) continue;
+    let before = was;
+    for (let g; before && (g = gone.map((s) => at(s, sec)).find((b) => b?.w === before && (b.was ?? 0) < before)); ) before = g.was;
+    const next = Math.max(before ?? 0, ...kept.map((s) => at(s, sec)?.w ?? 0));
+    if (next) saved[sec] = next;
+    else delete saved[sec];
+  }
+  setBests(storage, saved);
+  const { steady } = sum;
+  if (steady) dropSteady(storage, steady);
+}
+
+/** When a ride's part of the coach's report began: between its first second and its last. @param {{samples?: object[]}} ride @param {number} from its start */
+export const spanOf = (ride, from) => [from, ride?.samples?.at(-1)?.t ?? from];
+
+/**
+ * Discard a ride in Past rides, with what it set and its part of the coach's report (Eric, Dec 22: one delete, not two).
+ * @param {{history: import('./history.js').History, storage: Storage, id: number, now: number, report?: {take: (from: number, to: number) => object[]}}} o
+ */
+export async function discardPast({ history, storage, id, now, report }) {
+  const { kept, gone } = await history.both();
+  const ride = kept.find((r) => r.id === id);
+  if (!ride) return;
+  await history.discard(id, now, report?.take(...spanOf(await history.get(id), id)));
+  uncountRide(storage, ride.sum, kept.filter((r) => r !== ride).map((r) => r.sum), gone.map((r) => r.sum));
+}
+
+/** Put a discarded ride back: it counts again, on the day it was ridden. @param {{history: import('./history.js').History, storage: Storage, id: number, report?: {give: (sessions: object[]) => void}}} o */
+export async function putBack({ history, storage, id, report }) {
+  const ride = (await history.both()).gone.find((r) => r.id === id);
+  if (!ride) return;
+  const { talk = [] } = await history.get(id);
+  await history.discard(id, null);
+  report?.give(talk);
+  countRide(storage, ride.sum, new Date(id).toISOString().slice(0, 10));
 }
 
 /**
