@@ -59,7 +59,7 @@ test('Q: After two rides, can I find both, newest first, and reopen the first on
 test('Q: A simulated ride never lands in my history', async () => {
   const { shouldKeep } = await import('../src/history.js');
   assert.equal(shouldKeep({ demo: true, movingMs: 3600000 }), false);
-  assert.equal(shouldKeep({ demo: false, movingMs: 30000 }), false); // under a minute: a test press, not a ride
+  assert.equal(shouldKeep({ demo: false, movingMs: 30000 }), true); // any length, if the rider taps Done (ADR 0046)
   assert.equal(shouldKeep({ demo: false, movingMs: 600000 }), true);
 });
 

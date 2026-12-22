@@ -202,9 +202,6 @@ footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .panel { margin-top: 16px; }
 .panel h2 { margin: 0 0 6px; }
 .summary { border-radius: var(--radius); padding: 12px; animation: rise 0.5s ease both; }
-.resume { background: var(--panel); border: 1px solid var(--warn); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; animation: rise 0.4s ease both; }
-.resume p { grid-column: 1 / -1; margin: 0; }
-.resume-go { background: var(--warn); color: var(--on-accent); border: none; font-weight: 800; }
 
 /* Before a ride: brand, preflight, Start. The ride panels stay folded away
    until there's a ride to show; the preflight rows carry the live readings. */

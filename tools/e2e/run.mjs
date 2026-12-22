@@ -248,6 +248,15 @@ const HEAR_ONLY = `window.SpeechRecognition = window.webkitSpeechRecognition = c
     abort() { this.onend?.(); }
   }`;
 
+/** Before the page loads, once: a made-up 20-minute ride whose page closed `min` minutes ago, never stopped. */
+const seedCutOff = (p, min) => p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+  if (!location.protocol.startsWith('http') || localStorage.getItem('ride-coach:current-log')) return;
+  const end = Date.now() - ${min} * 60000, at = end - 1200000;
+  const samples = Array.from({ length: 1200 }, (_, i) => ({ t: at + i * 1000, watts: 150 + (i % 7), hr: 140, rpm: 85, mph: 18 }));
+  localStorage.setItem('ride-coach:current-log', JSON.stringify({ startedAt: new Date(at).toISOString(), version: 'e2e', samples, events: [{ t: at, type: 'ride-start' }], savedAt: end }));
+  localStorage.setItem('ride-coach:device:hr', 'none');
+})()` });
+
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS = [
   {
@@ -435,13 +444,16 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
       await p.evaluate(`document.getElementById('talk-mic').click()`);
       await p.waitFor(`${text('talk-go')} === 'Mic on: just talk' && localStorage.getItem('ride-coach:open-mic') === null`, 'one tap to turn the mic back on');
-      // the ride over: its summary offers the report, with no reading made up in it either
+      // the ride over: with no reading there is nothing to save, so the finish screen leads with the report, with no reading made up in it either
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, isPrimary: true }))`);
       await p.waitFor(`document.body.dataset.riding === 'false'`, 'the hold to stop the ride');
-      await p.waitFor(visible('sum-talk'), 'the report on the ride summary');
-      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; document.querySelector('#sum-talk .talk-copy').click(); })()`);
+      const main = `document.querySelector('#finish .fin-main')`;
+      await p.waitFor(`${main}?.textContent === 'Copy report'`, 'Copy report first on the finish screen');
+      await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores the lifting finger
+      await p.evaluate(`(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; ${main}.click(); })()`);
       const report = await p.waitFor('window.copied', 'the report to be copied');
       check(/## 1 ride .*open-mic on/.test(report) && /power: no reading/.test(report) && /"micStarts":\d/.test(report), `the report lacks the ride: ${report.slice(0, 400)}`);
+      await p.waitFor(`${main}.textContent === 'Done' && /Copied/.test(${text('finish')})`, 'Done, once the report is copied');
       return { heard: said.split('Heard: ')[1], report: report.split('\n').length };
     },
   },
@@ -552,6 +564,62 @@ export const SCENARIOS = [
         }
       }
       return { checked };
+    },
+  },
+  {
+    name: 'an open ride waits',
+    async run(p, base) {
+      await seedCutOff(p, 45); // closed mid-ride, opened again long after
+      await p.go(base);
+      const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
+      const opened = () => p.waitFor(`${visible('finish')} && document.querySelector('.fin-main')?.textContent === 'Resume'`, 'the open ride, with Resume first');
+      const past = () => p.evaluate(`document.querySelectorAll('#history li').length`);
+      await opened();
+      check(!(await p.evaluate(visible('start'))), 'Start can be tapped over an open ride');
+      await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores a lifting finger
+      await p.evaluate(`${act('fresh')}.click()`);
+      check(/20:00 ride deleted/.test(await p.evaluate(text('ride-note'))) && (await p.evaluate(visible('start'))), 'New ride does not lead to the start screen');
+      await p.evaluate(`document.querySelector('[data-note-act="undo"]').click()`);
+      await opened();
+      await new Promise((r) => setTimeout(r, 900));
+      check((await past()) === 0, 'a ride is in Past rides before Done');
+      await p.evaluate(`${act('done')}.click()`);
+      await p.waitFor(`/20:00 ride saved/.test(${text('ride-note')}) && document.querySelectorAll('#history li').length === 1`, 'Done to keep it');
+      await p.go(`${base}?again`);
+      await p.waitFor(`document.querySelectorAll('#history li').length === 1 && ${visible('start')}`, 'the kept ride after a reload, with nothing open');
+      check(!(await p.evaluate(visible('finish'))), 'a kept ride is still open after a reload');
+      return { note: 'resume, new ride, undo, done' };
+    },
+  },
+  {
+    name: 'stop, resume, done',
+    async run(p, base) {
+      await seedCutOff(p, 1);
+      await p.go(base);
+      const act = (a) => `document.querySelector('[data-finish-act="${a}"]')`;
+      const riding = (on) => p.waitFor(`document.body.dataset.riding === '${on}'`, on ? 'the ride to go on' : 'the ride to stop');
+      const tap = async (a) => {
+        await p.waitFor(act(a), a);
+        await new Promise((r) => setTimeout(r, 900));
+        await p.evaluate(`${act(a)}.click()`);
+      };
+      const stop = async () => {
+        await riding(true);
+        await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+        await riding(false);
+        await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))`);
+      };
+      await tap('resume');
+      await stop();
+      const view = await p.evaluate(`({ h: innerHeight, page: document.documentElement.scrollHeight, last: Math.max(...[...document.querySelectorAll('#finish button')].map((b) => b.getBoundingClientRect().bottom)) })`);
+      check(view.last <= view.h && view.page <= view.h, `the finish screen runs past the phone (${JSON.stringify(view)})`);
+      await tap('resume');
+      await stop();
+      await tap('done');
+      await p.waitFor(`${visible('start')} && /ride saved/.test(${text('ride-note')})`, 'the start screen, saying it is saved');
+      const n = await p.waitFor(`document.querySelectorAll('#history li').length`, 'Past rides');
+      check(n === 1, `one ride, stopped twice, is ${n} in Past rides`);
+      return view;
     },
   },
 ];

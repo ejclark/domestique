@@ -15,7 +15,7 @@
  *
  * Screens: start (sensors linked, before a ride), start-strap (a new rider with
  * only a strap, the whole start screen), focus (5 × 3 VO2, 1:30
- * into rep 1), rest (1:30 into the first rest), stopped (right after Stop),
+ * into rep 1), rest (1:30 into the first rest), stopped (right after Stop: the finish screen),
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
  * connected in mock mode), strength (strength.html), and the "Show me a
  * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
@@ -279,6 +279,7 @@ const JOBS = {
       b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
       await window.__px.advance(1500, 50); scrollTo({ top: 0, behavior: 'instant' }); await window.__px.advance(200, 16); return true; })()`);
     out.stopped = await t.shot();
+    await t.evaluate(`(async () => { document.querySelector('[data-finish-act="story"]')?.click(); await window.__px.advance(300, 16); return true; })()`); // a tap below the finish screen (src/finish.js)
     out.summary = await t.shot('#summary');
     out.numbers = await t.evaluate(NUMBERS);
     return out;

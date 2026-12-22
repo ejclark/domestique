@@ -297,9 +297,9 @@ test('saved bests keep the higher value; a tie leaves it', () => {
   assert.deepEqual(loadBests(st), {});
 });
 
-test('answer key: a ride is kept from exactly one minute of moving, never a demo', async () => {
+test('answer key: a ride the rider keeps is kept from its first moving second, never a demo', async () => {
   const { shouldKeep } = await import('../src/history.js');
-  assert.equal(shouldKeep({ demo: false, movingMs: 59999 }), false);
-  assert.equal(shouldKeep({ demo: false, movingMs: 60000 }), true);
+  assert.equal(shouldKeep({ demo: false, movingMs: 0 }), false);
+  assert.equal(shouldKeep({ demo: false, movingMs: 1000 }), true);
   assert.equal(shouldKeep({ demo: true, movingMs: 3600000 }), false);
 });

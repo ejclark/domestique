@@ -124,7 +124,7 @@ body {
 
 /* Text that was hard-white or hard-black now follows the mode */
 .tile[data-zone="in"] .num { color: var(--strong); text-shadow: none; }
-.warn, .badge, .resume-go { color: var(--on-accent); }
+.warn, .badge { color: var(--on-accent); }
 .sheet-done, .seg button[data-on="true"], .pivot-go, .start { color: var(--on-accent); }
 .start, .sheet-done, .seg button[data-on="true"] { background: var(--ok); }
 .start[data-riding="true"] { color: var(--strong); background: var(--bad); }

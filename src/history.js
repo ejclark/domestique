@@ -11,8 +11,8 @@ import { dayLabel } from './format.js';
 const DB = 'domestique-history';
 const STORE = 'rides';
 
-/** Only real rides of a minute or more. @param {{demo: boolean, movingMs: number}} r */
-export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs >= 60000;
+/** Every ride the rider keeps, however short, if a sensor read anything. A demo never is. @param {{demo: boolean, movingMs: number}} r */
+export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs > 0;
 
 /** In-memory backend with the same shape as the IndexedDB one. */
 export function memoryBackend() {
@@ -39,7 +39,7 @@ export function idbBackend(idb = globalThis.indexedDB) {
       const tx = db.transaction(STORE, mode);
       const req = fn(tx.objectStore(STORE));
       tx.oncomplete = () => ok(req?.result ?? null);
-      tx.onerror = () => fail(tx.error);
+      tx.onerror = tx.onabort = () => fail(tx.error); // a full store can abort at the commit, with no error event
     });
   };
   return {

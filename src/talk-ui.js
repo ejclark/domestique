@@ -374,6 +374,9 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   redraw();
 
   return {
+    /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
+    talked: () => talked,
+    copyReport: () => drawSummary.copy(),
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
     listening: () => mic.on,
     /** The phone's voice, for the report: that a line really started, and each error. Never throws into the voice. */

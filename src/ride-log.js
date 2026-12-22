@@ -5,8 +5,24 @@
  */
 
 const KEY = 'ride-coach:current-log';
+/** A kept ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */
+const ASIDE = 'ride-coach:unfiled:';
+const parse = (raw) => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+/** Any second with a reading: without one there is no ride to keep. */
+const hasRide = (data) => Boolean(data?.startedAt && data.samples?.some((s) => s.watts > 0 || s.hr > 0));
+
+/** Thrown away with Discard in the app from before ADR 0046, which marked it only by this stop. */
+const oldDiscard = (data) => data.open === undefined && data.events?.some((e) => e.type === 'ride-stop' && e.text === 'discarded after reload');
 
 export class RideLog {
+  static KEY = KEY;
+
   /** @param {Storage|null} [storage] localStorage, or null in tests */
   constructor(storage = globalThis.localStorage ?? null) {
     this.storage = storage;
@@ -14,13 +30,16 @@ export class RideLog {
   }
 
   /**
-   * Begin a fresh ride.
+   * Begin a fresh ride. The log of the last one is set aside first if Past rides doesn't have it, since save()
+   * writes over it.
    * @param {number} nowMs
    * @param {string} version build the ride ran on
    */
   start(nowMs, version) {
-    this.data = { startedAt: new Date(nowMs).toISOString(), version, samples: [], events: [] };
+    const kept = !this.storage || RideLog.setAside(this.storage);
+    this.data = { startedAt: new Date(nowMs).toISOString(), version, open: true, samples: [], events: [] };
     this.event(nowMs, 'ride-start');
+    if (!kept) this.event(nowMs, 'set-aside-failed');
   }
 
   /**
@@ -41,12 +60,13 @@ export class RideLog {
   }
 
   /**
-   * Carry on a ride that a reload interrupted.
-   * @param {object} data a saved log from unfinished()
+   * Carry on a ride that a reload, or Stop, interrupted.
+   * @param {object} data a saved log from waiting(), or this one's own
    * @param {number} nowMs
    */
   resume(data, nowMs) {
     this.data = data;
+    Object.assign(this.data, { open: true, filed: false, dropped: false });
     this.event(nowMs, 'ride-resumed');
   }
 
@@ -63,23 +83,50 @@ export class RideLog {
 
   /** @returns {object|null} the last saved ride, if any */
   static loadSaved(storage = globalThis.localStorage ?? null) {
-    const raw = storage?.getItem(KEY);
-    return raw ? JSON.parse(raw) : null;
+    return parse(storage?.getItem(KEY));
   }
 
   /**
-   * A saved ride that was never stopped and was still going recently,
-   * i.e. one a reload or crash cut off.
-   * @param {Storage|null} storage
-   * @param {number} nowMs
-   * @param {number} [maxAgeMs] how stale a ride can be and still resume
-   * @returns {object|null}
+   * The ride waiting for the rider's word: begun, and neither kept (Done) nor thrown away (New ride), however long
+   * ago. A log from before ADR 0046 has no `open`; it waits if it was never stopped.
+   * @param {Storage|null} storage @returns {object|null}
    */
-  static unfinished(storage, nowMs, maxAgeMs = 30 * 60 * 1000) {
+  static waiting(storage) {
     const data = RideLog.loadSaved(storage);
-    if (!data?.startedAt || !data.savedAt) return null;
-    if (data.events.some((e) => e.type === 'ride-stop')) return null;
-    return nowMs - data.savedAt <= maxAgeMs ? data : null;
+    if (!hasRide(data) || data.dropped) return null;
+    return data.open ?? !data.events?.some((e) => e.type === 'ride-stop') ? data : null;
+  }
+
+  /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). */
+  static mark(storage, change) {
+    const data = RideLog.loadSaved(storage);
+    if (data) storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+  }
+
+  /** Rides the rider kept that Past rides may not have yet: the last one and any set aside. @param {Storage} storage @returns {{key: string, data: object}[]} */
+  static leftovers(storage) {
+    const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
+    const waits = RideLog.waiting(storage) !== null;
+    return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: parse(storage.getItem(key)) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
+  }
+
+  /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */
+  static filed(storage, key, startedAt) {
+    if (key !== KEY) return storage.removeItem(key);
+    if (RideLog.loadSaved(storage)?.startedAt !== startedAt) return undefined; // another ride has started since
+    return RideLog.mark(storage, { filed: true });
+  }
+
+  /** Move a last ride that is neither filed nor thrown away out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
+  static setAside(storage) {
+    const data = RideLog.loadSaved(storage);
+    if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
+    try {
+      storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
+      return true;
+    } catch {
+      return false; // the phone's store is full
+    }
   }
 
   /** @returns {string} file name for a download of this ride */

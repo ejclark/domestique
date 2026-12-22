@@ -38,13 +38,16 @@ export const stopNote = (practice) => (practice ? 'Practice ride: not saved' : '
 export function startStopButton(btn, { isRiding, onStart, onStop }) {
   let holdTimer = null;
   let stoppedAt = 0;
+  let stopPress = false; // this press began as a hold on Stop, however long it lasts
+  let liftedAt = 0;
   const cancel = () => {
     clearTimeout(holdTimer);
     holdTimer = null;
     btn.dataset.holding = false;
   };
   btn.addEventListener('pointerdown', (e) => {
-    if (!isRiding()) return;
+    stopPress = isRiding();
+    if (!stopPress) return;
     // Keep the press on the button through a small finger drift: without
     // capture, sliding a few pixels off fired pointerleave and dropped the hold
     try { btn.setPointerCapture?.(e.pointerId); } catch {}
@@ -55,6 +58,7 @@ export function startStopButton(btn, { isRiding, onStart, onStop }) {
       onStop();
     }, HOLD_MS);
   });
+  btn.addEventListener('pointerup', () => { liftedAt = Date.now(); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, cancel);
   btn.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press opens no menu
   // A long press on Android starts selecting the button's words, and the
@@ -62,7 +66,10 @@ export function startStopButton(btn, { isRiding, onStart, onStop }) {
   // CSS turns selection off (polish.css); this backs it up.
   btn.addEventListener('selectstart', (e) => e.preventDefault());
   btn.addEventListener('click', () => {
-    if (isRiding() || Date.now() - stoppedAt < 1000) return; // the click that ends a hold
+    // the click that ends a hold: a finger or mouse kept down past the stop used to start a new ride as it lifted
+    const ends = stopPress && Date.now() - liftedAt < 1000;
+    stopPress = false;
+    if (isRiding() || ends || Date.now() - stoppedAt < 1000) return;
     onStart();
   });
 }

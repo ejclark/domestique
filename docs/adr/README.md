@@ -77,3 +77,4 @@ What gets easier, what gets harder, what to watch.
 | [0043](0043-thumb-press-on-android.md) | Press the ride buttons through a real Android, on an emulator in CI, with the old bug as a control | accepted |
 | [0044](0044-picture-rounds.md) | Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts | accepted |
 | [0045](0045-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | accepted |
+| [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Done keeps it, New ride deletes it, a closed page loses nothing | accepted |

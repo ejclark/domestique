@@ -634,3 +634,4 @@
 {"id":"P-403","kind":"opportunity","type":"feature","at":"2026-12-22","where":"Pick two body areas for one workout, once picking one has been used","source":"owner","from":null,"stream":null,"status":"open","cost":"S"}
 {"id":"P-404","kind":"opportunity","type":"opportunity","at":"2026-12-22","where":"Count a hard ride toward the legs on the body map","source":"byproduct","from":null,"stream":null,"status":"open","cost":"M"}
 {"id":"P-405","kind":"opportunity","type":"opportunity","at":"2026-12-22","where":"Keep more than one workout waiting for its watch reps","source":"byproduct","from":null,"stream":null,"status":"open","cost":"M"}
+{"id":"P-406","kind":"opportunity","type":"feature","at":"2026-12-22","where":"Resume after the app closed loses the workout step: save the plan's place in the live log so an interval ride carries on mid-interval","source":"byproduct","from":"5f1e522","stream":"W6","status":"open"}

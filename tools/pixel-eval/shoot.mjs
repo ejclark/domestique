@@ -325,6 +325,7 @@ async function shoot(cdp, base, shot, out) {
 const STOP_AND_SHOW = `(async () => { const b = document.getElementById('start');
   b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await window.__px.advance(1300, 50);
   b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await window.__px.advance(1500, 50);
+  document.querySelector('[data-finish-act="story"]')?.click(); // the finish screen comes first (src/finish.js)
   document.getElementById('summary')?.scrollIntoView({ behavior: 'instant', block: 'start' }); await window.__px.advance(300, 16);
   return { clock: document.getElementById('clock')?.textContent ?? null, heard: [] }; })()`;
 

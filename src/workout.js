@@ -155,6 +155,7 @@ export class Workout {
    * @returns {boolean} true when a plan is running
    */
   start(coach, now, demo = false, key = this.key, played) {
+    this.stopped = null;
     this.coach = coach;
     this.demo = demo;
     this.running = key;
@@ -249,8 +250,15 @@ export class Workout {
     return 0;
   }
 
-  /** The ride ended: put the rider's own band back. */
+  /** The ride ended: put the rider's own band back. What was running is kept a while, for a Stop taken back (carryOn). */
   stop() {
+    const { coach } = this;
+    this.stopped = coach && {
+      own: { coach, plan: this.plan, saved: this.saved, free: this.free },
+      band: [coach.low, coach.high],
+      step: { ceilingOnly: coach.ceilingOnly, effort: coach.effort, step: coach.step },
+      wtype: document.body.dataset.wtype,
+    };
     if (this.coach) this.restoreBand(Date.now());
     if (this.plan && !this.demo) this.level.save(this.storage, this.running);
     this.coach = null;
@@ -265,6 +273,20 @@ export class Workout {
     this.free = null;
     if (globalThis.document?.body) delete document.body.dataset.wtype;
     renderRest(null);
+  }
+
+  /** Stop was an accident: the same step, band and intervals go on from here. @param {number} now @returns {boolean} false with nothing to carry on */
+  carryOn(now) {
+    const was = this.stopped;
+    if (!was) return false;
+    this.stopped = null;
+    Object.assign(this, was.own, { lastAt: now });
+    Object.assign(this.coach, was.step);
+    this.coach.retarget(...was.band, now);
+    this.onBand();
+    document.body.dataset.wtype = was.wtype;
+    document.body.dataset.plan = this.plan ? 'on' : 'off';
+    return true;
   }
 
   restoreBand(now) {
