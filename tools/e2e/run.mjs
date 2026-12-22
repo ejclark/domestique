@@ -248,7 +248,7 @@ const TALK_MOCK = `(() => {
     return Promise.resolve(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Nice and steady. Hold it there.' }], usage: { input_tokens: 400, output_tokens: 30 } }), { status: 200 }));
   };
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() { this.onstart?.(); setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
+    start() { this.onstart?.(); if (!window.quietRoom) setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: 'did I go out too hard' }], { isFinal: true })] }); this.onend?.(); }, 300); }
     stop() { this.onend?.(); }
     abort() { this.onend?.(); }
   };
@@ -484,7 +484,8 @@ export const SCENARIOS = [
       await new Promise((r) => setTimeout(r, 400)); // again: on a fast machine the key is tested before the hush tap has settled
       await p.evaluate(`${mic}.click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
-      await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said: this microphone never stops talking, so it waits a few seconds first', 12000);
+      await p.evaluate('window.quietRoom = true'); // or he asks again every 3 s, and the newest question wins
+      await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said', 12000);
       check(!(await p.evaluate(visible('talk-bar'))), 'an answer that is said is written too');
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
@@ -492,6 +493,7 @@ export const SCENARIOS = [
       const logged = await p.evaluate(`document.getElementById('events').textContent`);
       check(!/sk-ant|too hard/.test(logged), 'the event log holds the key or what the rider said');
       // the listening check: hears, judges, never calls
+      await p.evaluate('window.quietRoom = false');
       const before = await p.evaluate('claudeCalls.length');
       await p.evaluate(`document.getElementById('talk-check').click()`);
       const judged = await p.waitFor(`/would go to Claude/.test(${text('talk-check-list')}) && ${text('talk-check-list')}`, 'the listening check to judge a line');

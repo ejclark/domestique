@@ -44,8 +44,9 @@ test('Q: Can a sweaty thumb hit them? 48 px across, 8 px apart, and a tap area o
   assert.match(css, /\.gears \{ display: flex; gap: 8px;/); assert.match(css, /\.gears > \.gear-sw \{[^}]*width: 48px; height: 48px;/);
   const MM = 66.7 / 412; // a Pixel 6's glass is 1080 dots wide at 411 to the inch, shown as 412 px
   for (const [, t, r, b, l] of css.matchAll(/\.gear-sw(?::last-child)?::after \{[^}]*inset: -(\d+)px -(\d+)px -(\d+)px -(\d+)px/g)) {
-    assert.ok((48 + Number(t) + Number(b)) * MM >= 9.2 && (48 + Number(l) + Number(r)) * MM >= 9.2, `${48 + Number(l) + Number(r)} px`);
+    assert.ok((44 + Number(t) + Number(b)) * MM >= 9.2 && (44 + Number(l) + Number(r)) * MM >= 9.2, `${44 + Number(l) + Number(r)} px`);
   }
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, '').split('.gear-sw {')[1], /gear-sw[^{]*\{[^}]*border: /, 'one border in every state, or the tap area shrinks with it');
   assert.equal([...css.matchAll(/\.gear-sw(?::last-child)?::after \{[^}]*inset/g)].length, 2);
 });
 
