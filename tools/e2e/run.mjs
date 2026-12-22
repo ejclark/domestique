@@ -453,11 +453,14 @@ export const SCENARIOS = [
       await p.evaluate(`document.getElementById('start').click()`);
       const asked = await p.waitFor(`(t => /fresh or heavy/.test(t) && t)(${text('talk-said')})`, 'the first question', 40000);
       check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
-      await new Promise((r) => setTimeout(r, 9000)); // the question is being said
-      await p.evaluate(`window.hear('heavy')`);
-      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'one word to be answered');
+      // no breath to talk: the answers sit under the question, big enough to hit, and a tap is an answer
+      check((await p.evaluate(text('talk-canned'))) === 'FreshHeavyNot now', 'the first question has no answers to tap');
+      const low = await p.evaluate(`Math.min(...[...document.querySelectorAll('#talk-canned button')].map((b) => b.getBoundingClientRect().height))`);
+      check(low >= 72 && (await p.evaluate(`document.getElementById('talk-canned').getBoundingClientRect().top >= 0`)), `an answer is ${low}px high or off the screen`);
+      await p.evaluate(`document.querySelectorAll('#talk-canned button')[1].click()`);
+      await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'a tapped answer to be answered');
       const sent = await p.evaluate('claudeCalls.at(-1).body.messages.map((m) => m.content)');
-      check(/fresh or heavy/.test(sent.at(-2)) && /Heard: heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
+      check(/fresh or heavy/.test(sent.at(-2)) && /Heard: Heavy$/.test(sent.at(-1)), `Claude did not get the question with the answer: ${sent}`);
       // "feedback" is written down whole, with no call to Claude, and is in the report
       const calls = await p.evaluate('claudeCalls.length');
       await p.evaluate(`window.hear('feedback the map is hard to read at night')`);

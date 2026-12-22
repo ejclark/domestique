@@ -16,6 +16,7 @@ import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
 import { judge, answer, EchoGuard } from './talk.js';
 import { opensNote } from './talk-notes.js';
+import { cannedFor } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
@@ -25,8 +26,9 @@ import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } 
 
 /** Stop waiting for words after this. */
 export const LISTEN_MS = 10000;
-/** An answer stays on screen this long. */
+/** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
+const ASKED_MS = 22000;
 /** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
 export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
@@ -160,12 +162,31 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   let hide = null;
   let ear = null;
 
+  const canned = $('talk-canned');
+  /** Answers to tap under a question the coach just asked; anything else on screen takes them away. */
+  const offer = (text, state) => {
+    const answers = canned && state === 'answer' && talk.live ? cannedFor(text) : [];
+    canned?.replaceChildren(...answers.map((a) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = a;
+      b.addEventListener('click', () => {
+        onTap();
+        show('', 'answer');
+        talk.tapped(a);
+      });
+      return b;
+    }));
+    if (canned) canned.hidden = !answers.length;
+    return answers.length > 0;
+  };
   const show = (text, state) => {
     clearTimeout(hide);
+    const asks = offer(text, state);
     out.textContent = text;
     out.dataset.state = state;
     out.hidden = !text;
-    if (state !== 'thinking') hide = setTimeout(() => { out.hidden = true; }, SHOW_MS);
+    if (state !== 'thinking') hide = setTimeout(() => show('', 'thinking'), asks ? ASKED_MS : SHOW_MS);
   };
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);

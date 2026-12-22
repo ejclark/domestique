@@ -167,6 +167,24 @@ export class Talk {
     else if (!quietly) this.say(() => (empty ? NO_NOTE : GOT_IT));
   }
 
+  /**
+   * A ready-made answer, tapped (talk-canned.js): the same as saying it, with a tick to say it landed.
+   * @param {string} text
+   */
+  tapped(text) {
+    if (!this.live) return undefined;
+    const now = this.now();
+    const asked = this.starter.asked?.kind;
+    this.director.tone?.('tick');
+    if (isLater(text) || (asked === 'cheer' && isYes(text))) {
+      this.trace('heard', { by: 'tap', text });
+      this.starter.heard(text, now);
+      if (isLater(text)) this.starter.later(now);
+      return undefined;
+    }
+    return this.said(text, 'tap');
+  }
+
   /** "Did you get my feedback?" Yes with its first words, or start now with what was passed over. */
   sayNoted() {
     if (!this.noted.n && this.asides.some((a) => this.now() - a.at < ASIDE_NOTE_MS)) {

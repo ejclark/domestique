@@ -69,6 +69,9 @@ to Claude connection first. The site is static with no build and no server (ADR 
     and outlast later rides. They reach us only when the rider sends the report.
   - Lines nobody answered go along with the next question, so the coach knows what was said. That sends Claude more of
     what the microphone hears, a class included: at most six lines from the last two minutes.
+- **Answers to tap** (Eric, Dec 21: on a hard effort his voice may not be picked up): while a question of the coach's is on
+  screen, up to three written answers sit under it, 72 px high (`src/talk-canned.js`). A tap goes the way the spoken words
+  would. On the phone only so far; the watch hasn't been looked into.
 - **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
