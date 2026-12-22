@@ -6,7 +6,8 @@
  * holds the microphone, no permission, no speech recognition), the ready-made questions still work by tap.
  *
  * Open mic: with a key saved, the microphone comes on by itself when a real ride starts (Eric, Dec 21: "just have the
- * mic hot out of the gate"), and the ride screen says so beside a one-tap off switch the phone remembers. No button
+ * mic hot out of the gate"), and the ride screen says so beside a one-tap off switch for that ride. Only the tick in
+ * Settings keeps it off, and a ride with its mic off says so aloud (mic-watch.js RideMic). No button
  * and no trigger word (talk-listen.js); talk.js judge() drops what isn't for the coach. A practice ride starts with
  * it off, because that is where the app is shown to other people. The listening check shows those judgments for a minute with no
  * call to Claude, so the rider can try their headset and a class first.
@@ -18,13 +19,14 @@ import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
 import { notForClaude } from './key-kind.js';
+import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
 export const LISTEN_MS = 10000;
 /** An answer stays on screen this long. */
 const SHOW_MS = 15000;
-/** Open mic on this phone: 'off' once the rider turned it off; anything else is on. Counts only with a key saved. */
+/** Open mic on this phone: 'off' once the rider unticked it in Settings; anything else is on. Counts only with a key saved. */
 export const OPEN_KEY = 'ride-coach:open-mic';
 /** The coach's voice reaches the recogniser late, so the mic stays deaf this long after a line ends. */
 export const TAIL_MS = 900;
@@ -174,6 +176,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   };
   let wanted = false; // this ride's microphone, on or off
   let practice = false;
+  const rideMic = new RideMic(); // says aloud when the coach can't hear
   let heardOut = { started: 0, errors: 0 }; // lines the phone's voice really started this ride, and its errors
   let beat = null; // hears the coach's lines end, and every 8th time asks whether the coach should speak first
   let state = 'off'; // what the recogniser last said
@@ -190,6 +193,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     },
     onState: (s) => {
       micState(s);
+      rideMic.state(s, Date.now());
       state = s;
       label();
       if (s === 'listening') return;
@@ -202,8 +206,20 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     if (!talk.live || !wanted || hushed) return;
     trace('mic', { state: 'opening' });
     state = 'opening';
+    if (!mic.on) rideMic.opened(Date.now());
     mic.start();
     label();
+  };
+
+  /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
+  const tellMic = () => {
+    if (hushed || ear || !loadClaude(storage)) return false;
+    const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.starter.opened });
+    if (!line || !director.say(line, 'warn')) return false;
+    rideMic.spoke(line);
+    talk.echo.said(line);
+    trace('mic', { said: line });
+    return true;
   };
 
   const sw = $('talk-mic');
@@ -220,15 +236,19 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     if (ear) ear.stop();
     wanted = !mic.on;
     hushed = false;
-    if (!practice) keepOpen(wanted);
+    if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
     if (wanted) return openMic();
     mic.stop();
     label();
-    show('The mic is off, and stays off until you turn it on.', 'answer');
+    rideMic.offLine = null; // they just turned it off, so no need to say it
+    show('The mic is off for this ride. To keep it off every ride, untick Open mic in Settings.', 'answer');
   });
   btn.addEventListener('click', async () => {
     onTap();
-    if (!loadClaude(storage)) return show(NO_KEY, 'error');
+    if (!loadClaude(storage)) {
+      show(NO_KEY, 'error');
+      return void director.say(NO_KEY, 'warn');
+    }
     if (ear) return ear.stop();
     show('', 'answer');
     mic.stop(); // one listener at a time
@@ -327,14 +347,18 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
       practice = demo;
       wanted = isOpen() && !demo;
       openMic();
+      const off = !isOpen();
+      rideMic.start(Date.now(), { off, practice: demo && !off });
+      if (mic.on) rideMic.opened(Date.now());
       if (mic.on) show(MIC_ON, 'answer');
+      else if (loadClaude(storage)) show(off ? OFF_SAID : PRACTICE_SAID, 'answer');
       label();
       clearInterval(beat);
       let n = 0;
       beat = setInterval(() => {
-        if (!mic.on) return;
-        coachTalking();
+        if (mic.on) coachTalking();
         if ((n += 1) % 8) return;
+        if (tellMic() || !mic.on) return;
         if (mic.on && state === 'listening' && !ear) talk.tick({ talking: Date.now() - mic.wordsAt < 2500 });
       }, BEAT_MS);
     },

@@ -55,6 +55,9 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the voice line
   in Preflight, then hands off. That line always shows and says when the key is missing: hidden, it hid the reason too. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
   (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
+- **A ride whose mic is off or deaf says so aloud** (Eric, three rides on Dec 21 with nobody listening): off or a practice ride
+  at 6 s, trouble after 10 s, and not one word a minute after the mic opened, because Android gives a page silence while a
+  call has the microphone (`src/mic-watch.js`). Turn mic off lasts for that ride; only Settings keeps it off.
 - **A strap reading too low to believe counts as lost** (Eric's said 60, his watch 85, and the coach would have said "Pick
   it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 

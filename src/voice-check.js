@@ -135,7 +135,7 @@ export class VoiceCheck {
 export function voiceRow({ key, on, canHear }) {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
   if (!key) return ['Needs a key', 'Tap to add your Claude key, so the coach can hear you and talk back.', 'idle'];
-  if (!on) return ['Mic off', 'You turned it off, so a ride starts without it. Tick Open mic in Settings, or tap Turn mic on as you ride.', 'idle'];
+  if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
   return ['Not checked', 'Headset on, then tap. The coach asks, you answer.', 'idle'];
 }
 

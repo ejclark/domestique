@@ -419,7 +419,7 @@ export const SCENARIOS = [
       // one tap off, and the next ride remembers
       await p.evaluate(`document.getElementById('talk-mic').click()`);
       check((await p.evaluate(text('talk-go'))) === 'Mic off: tap to talk' && (await p.evaluate(text('talk-mic'))) === 'Turn mic on', 'one tap did not turn the mic off');
-      check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === 'off', 'the phone did not keep the mic off');
+      check((await p.evaluate(`localStorage.getItem('ride-coach:open-mic')`)) === null, 'one tap off mid-ride would silence every later ride');
       const calls = await p.evaluate('claudeCalls.length');
       await new Promise((r) => setTimeout(r, 1500));
       check((await p.evaluate('claudeCalls.length')) === calls, 'the mic still hears after it was turned off');
