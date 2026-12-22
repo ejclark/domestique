@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fc16e03",
+    "at": "2026-12-22T17:47:43.050Z",
+    "run": "51127050425",
+    "note": "Ask a few short questions mid-ride and grade them on the phone. Look at screens: stopped, summary."
+  },
+  {
     "sha": "79bbe6b",
     "at": "2026-12-22T17:35:21.205Z",
     "run": "51124427106",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T05:21:32.141Z",
     "run": "50980108065",
     "note": "Log the zone label's reviews, cost and a covered group panel. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "7ec0f27",
-    "at": "2026-12-22T05:17:27.197Z",
-    "run": "50979310207",
-    "note": "Name the zone beside the number on Bars. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), group, group (night), focus-hr, focus-hr (night)."
   }
 ]
