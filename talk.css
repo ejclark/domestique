@@ -2,7 +2,7 @@
    above it. The screen gives it that room, so nothing the coach shows covers a number, and it never grows: a question
    stands in it, one tap turns it into the answers, and it folds back by itself (Eric, Dec 21). */
 :root { --strip: 64px; --strip-gap: 8px; }
-.talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; overflow: hidden; }
+.talk-bar { flex: 0 0 var(--strip); height: var(--strip); margin-top: var(--strip-gap); display: grid; grid-template-columns: 2fr 1fr 1fr 92px; gap: 8px; overflow: hidden; }
 body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-bar button { height: var(--strip); min-height: 64px; min-width: 0; padding: 4px 6px; border-radius: 16px; font-size: 16px; font-weight: 700; line-height: 1.15;
   background: var(--panel-solid); color: var(--text); border: 1px solid var(--muted); }
@@ -17,12 +17,31 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-bar .talk-canned button { font-size: 19px; font-weight: 800; border: 2px solid var(--mark-cyan); }
 .talk-bar .talk-answer { background: var(--mark-cyan); color: var(--panel-solid); border: 0; font-weight: 800; }
 /* one thing at a time: the buttons, a line with the mic beside it, a question with its answer button, or the answers */
-.talk-bar[data-strip='quiet'] > :is(.talk-said, .talk-answer, .talk-canned),
+.talk-bar[data-strip='quiet'] > :is(.talk-said, .talk-answer, .talk-canned, .talk-back),
 .talk-bar[data-strip='says'] > :not(.talk-go, .talk-said),
+.talk-bar[data-strip='tells'] > :not(.talk-said, .talk-hush),
+.talk-bar[data-strip='hushed'] > :not(.talk-back),
 .talk-bar[data-strip='asks'] > :not(.talk-said, .talk-answer),
 .talk-bar[data-strip='answers'] > :not(.talk-canned) { display: none; }
 .talk-bar[data-strip='says'] { grid-template-columns: var(--strip) minmax(0, 1fr); }
-.talk-bar[data-strip='asks'] { grid-template-columns: minmax(0, 1fr) 92px; }
+.talk-bar:is([data-strip='asks'], [data-strip='tells']) { grid-template-columns: minmax(0, 1fr) 92px; }
+.talk-bar[data-strip='hushed'] { grid-template-columns: minmax(0, 1fr); }
+/* Hush (hush.js): two icons for two states. The megaphone is the coach's voice, crossed out on a filled block once hushed;
+   the mic beside it is still lit while the coach listens (the owner, Dec 22) */
+.talk-hush::before, .talk-back b::before { content: ''; display: block; width: 26px; height: 26px; margin: 0 auto 2px; background: currentColor; -webkit-mask: var(--sound) center / contain no-repeat; mask: var(--sound) center / contain no-repeat; }
+.talk-back b::before { -webkit-mask-image: var(--sound-off); mask-image: var(--sound-off); }
+.talk-bar .talk-back { display: grid; grid-template-columns: 84px minmax(0, 1fr) 48px; align-items: center; padding: 0; overflow: hidden; text-align: left; border: 2px solid var(--text); }
+.talk-back b { align-self: stretch; align-content: center; text-align: center; font-size: 15px; background: var(--text); color: var(--panel-solid); }
+.talk-back i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.talk-back i::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
+.talk-back i[data-mic='on'] { background: var(--mark-cyan); color: var(--panel-solid); }
+.talk-back i[data-mic='on']::before { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+/* one short pulse of an icon when the voice goes off or on, and of the mic when it heard the rider */
+@media (prefers-reduced-motion: no-preference) { .ping:is(.talk-hush, .talk-go)::before, .ping.talk-back b::before, .talk-back i.ping { animation: ping 0.4s ease-in-out 2; } }
+@keyframes ping { 50% { transform: scale(1.3); } }
+.talk-back span { padding: 0 8px 0 12px; font-size: 18px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.talk-back span:not([data-long='false']) { font-size: 16px; }
+.talk-back span[data-long='true'] { font-size: 14px; line-height: 1.15; }
 .talk-bar[data-strip='answers'] { grid-template-columns: minmax(0, 1fr); }
 .talk-bar[data-strip='says'] .talk-go { font-size: 0; }
 .talk-bar[data-strip='says'] .talk-go::before { width: 28px; height: 28px; margin: 0; }
@@ -53,10 +72,12 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-go::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; background: currentColor;
   -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
 .talk-go[data-mic='on']::before { -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M20 9.3a4.2 4.2 0 0 1 0 5.9'/%3E%3C/svg%3E");
+  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
 :root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
   --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
-.talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: 1fr; }
-.talk-bar[data-key='false'][data-strip='quiet'] > button:not(.talk-go) { display: none; }
+.talk-bar[data-key='false'][data-strip='quiet'] { grid-template-columns: minmax(0, 1fr) 92px; }
+.talk-bar[data-key='false'][data-strip='quiet'] > button:not(.talk-go, .talk-hush) { display: none; }
 .talk-bar[data-key='false'] .talk-go { font-size: 17px; border-width: 1px; }
 /* The room the strip takes comes out of the drawing above it, never out of Pause and Stop: in a one-screen view the
    drawing shrinks to what is left, and if a screen is too short even then it scrolls, so nothing slides under the strip */

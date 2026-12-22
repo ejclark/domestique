@@ -321,14 +321,16 @@
     </section>
   </main>
   <!-- The coach's strip (talk-ui.js, ADR 0037): the one place anything the coach shows may be, at the foot of every ride view and
-       outside its scroll, 64 px high with 8 above. Quiet, it says where the mic stands, key or no key. -->
+       outside its scroll, 64 px high with 8 above. Quiet, it says where the mic stands, key or no key.
+       Hush (hush.js, ADR 0056) is always at its right end; hushed, the whole strip is the button that brings the voice back. -->
   <section id="talk-bar" class="talk-bar" aria-label="The coach" data-key="false" data-strip="quiet">
     <button id="talk-go" class="talk-go" type="button" aria-pressed="false" data-mic="off">Mic off</button>
-    <button type="button" data-ask="What's my power?">My power</button>
     <button type="button" data-ask="Coach, how is my ride going so far, and what should I focus on next?">Coach me</button>
     <button id="talk-mic" class="talk-mic" type="button">Turn mic on</button>
     <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
     <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
+    <button id="talk-hush" class="talk-hush" type="button">Hush</button>
+    <button id="talk-back" class="talk-back" type="button"><b>Hushed</b><span id="talk-back-said">Tap to hear the coach</span><i id="talk-back-mic" role="img" aria-label="Microphone off" data-mic="off"></i></button>
     <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
   </section>
 
@@ -525,7 +527,7 @@
       <summary>Talk to the coach</summary>
       <div class="icu" id="talk">
         <p class="icu-h">Talk to the coach</p>
-        <p class="hint">Talk mid-ride and hear the answer. It needs a Claude key. That costs money per question, apart from any Claude plan, and after each ride this page says what it came to. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off.</p>
+        <p class="hint">Talk mid-ride and hear the answer. It needs a Claude key. That costs money per question, apart from any Claude plan, and after each ride this page says what it came to. Once a key is saved, the microphone comes on when you start a ride, and the ride screen has a switch to turn it off. To stop the voice, tap Hush or say “quiet”; to bring it back, tap the same place or say “talk to me”.</p>
         <p class="hint"><b>Were you given a key?</b> Paste it below and tap Save and test. That's all.</p>
         <div id="key-steps" class="key-steps">
           <p class="hint"><b>Making your own?</b> Five steps:</p>
