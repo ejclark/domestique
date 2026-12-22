@@ -17,6 +17,7 @@ import { StrengthStore } from '../strength/store.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { dayLabel } from '../format.js';
+import { setupUpdateNote } from '../update-note.js';
 
 const DAY = 86400000;
 
@@ -179,4 +180,5 @@ export function setupToday({ root, storage, history, clock = Date.now }) {
 if (globalThis.document?.getElementById?.('today')) {
   applyTheme();
   setupToday({ root: document.getElementById('today'), storage: localStorage, history: new History(idbBackend()) });
+  setupUpdateNote({ isHeld: () => location.hash === '#week' }); // the usual week may be half filled in
 }

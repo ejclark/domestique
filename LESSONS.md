@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers [8, 15, 71, 72, 106, 112]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 113]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -67,8 +67,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ride batches as several personas per agent, plus one solo rider a round [85]
 - Stuck designs: sketch art first (real chrome reserved), rank signals by deprivation ladders; pass = named right in a blurred 2 s look; judge the build beside its sketch; ship the sketch itself with values bound, tested against it [90, 91, 92, 93, 94]
 ### Pictures
-- Look at renders; pixel diffs need a control; screenshots use a fixed virtual clock and finished animations; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
-- Before redrawing or resizing a picture, grep every way it's drawn and any fixed CSS size [58, 67]
+- Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards cover only screens the camera shoots [37, 56, 65, 81, 87]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test new strings, cards, largest type in the slot; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
 - Bank each change with measured before/after numbers; say what a role loads in one place (context.mjs) [83, 84]
@@ -423,3 +423,9 @@ up. And a check that isn't in the gate doesn't guard anything.
 "183" was cut to "18" at the right edge. The check asks whether a text leaves its drawing or the window; it did neither. The
 scroller round the drawing was 12 px narrower than the page, and a scroller cuts at its own edge. Looking at the picture found it.
 Rule: a clipping check measures against everything that can cut (each scroller round the drawing), not only the page.
+
+## 113. The update button existed and never showed (Dec 22, Eric's phone ran the old Dial)
+Its test called the look by hand and passed. On the phone nothing called it: looks were skipped during a practice ride and
+none came at its end, and one failed look waited three minutes. The page also asked the site which version it was running.
+Rule: test a watcher through the events that wake it (open, return, end of ride, failed look), and ask a thing about itself
+at the thing, not at the place that describes the newest one.

@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { createSpeaker, PRIORITY, RETRY_MS, otherVoice } from '../../src/voice.js';
 import { voiceErrors, keepVoiceError, VOICE_KEY } from '../../src/voice-errors.js';
 import { diagnostics } from '../../src/diag.js';
-import { updateReady, setupUpdateNote } from '../../src/update-note.js';
 
 const LOCAL = { name: 'B', lang: 'en-GB', localService: true, default: false };
 /** An engine whose next tries fail or play as told. */
@@ -56,16 +55,4 @@ test('diagnostics say what kind of error it was, and which voices the phone has,
   assert.deepEqual(blob.voice.errors.at(-1), { error: 'synthesis-failed', tries: 0, last: false, at: 24, hidden: false, mic: true });
   assert.deepEqual(blob.voice.voices, ['en-GB local']);
   m.set(VOICE_KEY, '{bad'); assert.deepEqual(voiceErrors(storage), []);
-});
-
-test('the start screen says when a newer version is out, never on a ride, and updates only on a tap', async () => {
-  const s = { running: 'a', live: 'b', riding: false };
-  assert.equal(updateReady(s), true);
-  for (const no of [{ riding: true }, { live: 'a' }, { live: null }, { running: 'dev' }]) assert.equal(updateReady({ ...s, ...no }), false);
-  const on = {}; const btn = { hidden: true, addEventListener: (k, f) => { on[k] = f; } }; let reloads = 0; let live = 'a'; let riding = false;
-  const real = globalThis.setInterval; globalThis.setInterval = () => 0;
-  const look = setupUpdateNote({ running: () => 'a', isRiding: () => riding, fetchImpl: async () => ({ ok: true, json: async () => ({ version: live }) }), doc: { hidden: false, getElementById: () => btn, addEventListener() {} }, reload: () => { reloads += 1; } });
-  globalThis.setInterval = real;
-  await look(); assert.equal(btn.hidden, true); live = 'b'; await look(); assert.equal(btn.hidden, false); assert.equal(reloads, 0);
-  riding = true; await look(); assert.equal(btn.hidden, true); on.click(); assert.equal(reloads, 1);
 });

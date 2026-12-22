@@ -32,10 +32,6 @@ body:not([data-riding='true']) .talk-bar { display: none; }
 .talk-check li { padding: 8px 12px; border: 1px solid var(--muted); border-radius: 12px; color: var(--text); }
 .talk-check li[data-act='ignore'] { color: var(--muted); }
 .talk-check b { display: block; font-size: 17px; }
-/* A newer version is live (update-note.js): start screen only */
-.update-note { display: block; width: 100%; min-height: 56px; margin: 0 0 12px; padding: 12px; font-size: 17px; font-weight: 700; text-align: left;
-  color: var(--text); background: var(--panel-solid); border: 2px solid var(--mark-cyan); border-radius: 14px; }
-.update-note[hidden], body[data-riding='true'] .update-note { display: none; }
 #talk-open { width: auto; margin: 0 8px 0 0; }
 /* The report for the chat: what it holds is said above the buttons */
 .talk-report { margin: 12px 0; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; }
