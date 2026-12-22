@@ -21,7 +21,7 @@ const RIDE = `(() => {
   const t = (id) => document.getElementById(id)?.textContent.trim() ?? '';
   const log = JSON.parse(localStorage.getItem('ride-coach:current-log') ?? 'null');
   return {
-    sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
+    now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
     band: t('effort-band'), pct: t('effort-pct'), lap: t('lap'), vo2: t('m-vo2'), miles: t('m-dist'), hushed: document.getElementById('gear-voice') ? document.getElementById('gear-voice').dataset.state === 'off' : document.getElementById('talk-bar').dataset.strip === 'hushed',
     mic: document.getElementById('gear-mic')?.dataset.state ?? document.getElementById('talk-go').dataset.mic, // the switches at the top (ADR 0060), or the coach's row before them
     step: log?.place && [log.place.idx, log.place.level, log.place.lift.join()].join(' / '), into: Math.round((log?.place?.inStep ?? 0) / 1000), samples: log?.samples.length ?? 0,
@@ -30,7 +30,8 @@ const RIDE = `(() => {
 const same = (a, b, what) => {
   for (const k of ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step']) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
   check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
-  check(b.sec >= a.sec && b.sec - a.sec <= 8, `${what}: the clock went from ${a.sec} to ${b.sec} s`);
+  const [gone, passed] = [b.sec - a.sec, b.now - a.now]; // a slow machine takes longer to load, and the ride's clock runs on meanwhile
+  check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
 };
 
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve */
