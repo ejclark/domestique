@@ -265,6 +265,7 @@ function draw() {
   const v = run.session.view(Date.now());
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
+  $('live').dataset.screen = v.phase;
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Done';
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
@@ -327,6 +328,7 @@ function draw() {
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);
     $('log-weight').textContent = load.word ?? load.n;
+    $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
     if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(globalThis.localStorage, CATALOG));
     if (!$('rir-row').childElementCount) {

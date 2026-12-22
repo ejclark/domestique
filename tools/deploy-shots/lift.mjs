@@ -7,6 +7,8 @@
  * lift-today (the whole start screen), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
  * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
  * lift-last (the last check-in), lift-done (the summary), lift-taps and lift-taps-rest (the buddy off).
+ * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
+ * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
  */
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
@@ -26,11 +28,12 @@ const STAND_INS = `(() => {
 })();`;
 
 /** Tap through the workout, on the held clock, until \`until\` (a page expression) is true. */
-const TO = (until) => `(async () => {
+const TO = (until, each = '') => `(async () => {
   const $ = (id) => document.getElementById(id);
   const seen = (id) => $(id) && !$(id).hidden && $(id).getClientRects().length > 0;
   for (let n = 0; n < 120; n++) {
     if (${until}) return true;
+    ${each}
     if (seen('ask') && !seen('rest')) $('rir-row').children[2]?.click();
     else if (seen('rest-ctl')) $('skip').click();
     else if (seen('done')) $('done').click();
@@ -39,6 +42,13 @@ const TO = (until) => `(async () => {
   throw new Error('never reached: ' + ${JSON.stringify(until)});
 })()`;
 const LABEL = "$('label').textContent";
+
+/** The lift is drawn at least this tall, CSS px. */
+const MIN_FIG = 130;
+/** Notes each screen that doesn't fit, by what it shows. Only the one-screen template (ADR 0039) promises to. */
+const FITS = `{ const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
+  if ($('track') && !live.hidden && (live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < ${MIN_FIG}))
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + (live.scrollHeight - live.clientHeight) + ' px over, picture ' + fig + ' px)'); }`;
 
 async function open(t, base) {
   await t.size({ ...VIEWPORT, height: PAGE_HEIGHT });
@@ -67,9 +77,9 @@ export async function liftJob(t, base) {
   await wait(21000);
   out['lift-rest'] = await t.shot();
   await hear('feedback the picture on the row', 700, false);
-  await hear('feedback the picture on the row has the bench a bit too low for me', 500, false);
+  await hear('feedback the picture on the row has the bench a bit too low for me', 2000);
   out['lift-feedback'] = await t.shot();
-  await hear('feedback the picture on the row has the bench a bit too low for me', 6000);
+  await wait(6000);
   await t.evaluate("document.getElementById('rir-row').children[2].click()");
   await wait(1500);
   out['lift-next'] = await t.shot();
@@ -96,5 +106,19 @@ export async function liftTapsJob(t, base) {
   await t.evaluate(TO(`/Set 1 of 3 · superset B/.test(${LABEL})`));
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
+  for (const day of ['Day A', 'Day B', 'Day C']) {
+    await open(t, base);
+    await t.evaluate(`(async () => {
+      [...document.querySelectorAll('#week button')].find((b) => b.textContent.includes('${day}')).click();
+      document.getElementById('buddy-row')?.click(); // on
+      document.getElementById('start').click();
+      await __px.advance(20000);
+      __hear('ready');
+      await __px.advance(2500);
+    })()`);
+    await t.evaluate(TO("!$('summary').hidden", FITS));
+    const tight = await t.evaluate('window.__tight ?? []');
+    if (tight.length) throw new Error(`${day} does not fit one screen: ${tight.join('; ')}`);
+  }
   return out;
 }

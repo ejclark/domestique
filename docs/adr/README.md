@@ -71,3 +71,4 @@ What gets easier, what gets harder, what to watch.
 | [0036](0036-talk-to-the-coach.md) | Talk to the coach: the page calls Claude with the rider's own key | accepted |
 | [0037](0037-coach-strip.md) | The coach's strip: one reserved place, 72 px, at the foot of every ride view | accepted |
 | [0038](0038-gym-buddy.md) | Gym buddy: the phone runs the lifts, Claude only talks between sets | accepted |
+| [0039](0039-lifting-page-look.md) | The lifting page looks like the ride views, and a workout is one screen | proposed |
