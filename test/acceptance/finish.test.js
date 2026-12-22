@@ -1,14 +1,16 @@
 /**
  * Ending and storing a ride, one open ride at a time (ADR 0046). The rider's questions, each with its answer key:
  * 1. "Is my ride safe if the phone dies?"  2. "I hop in and out to test: does that pollute anything?"
- * 3. "Does a 5-minute cool-down count?"  4. "What do I do on the finish screen?"
+ * 3. "Does a 5-minute cool-down count?"  4. "What do I do on the finish screen?"  5. "How do I get rid of a test ride?"
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RideLog } from '../../src/ride-log.js';
-import { History, idbBackend, memoryBackend, shouldKeep } from '../../src/history.js';
-import { fileLeftovers, countRide } from '../../src/ride-keep.js';
+import { History, GONE_MS, idbBackend, memoryBackend, shouldKeep } from '../../src/history.js';
+import { fileLeftovers, countRide, discardPast, putBack } from '../../src/ride-keep.js';
+import { rowHtml } from '../../src/past-ui.js';
+import { TalkLog } from '../../src/talk-log.js';
 import { finishModel, finishHtml, noteHtml } from '../../src/finish.js';
 import { loadBests, loadSteady } from '../../src/summary.js';
 
@@ -138,29 +140,118 @@ test('4. After Stop: one lead number, Done first, and the ways on beside it', ()
   assert.equal(m.status, 'Stopped');
   assert.deepEqual(m.facts, [['148 W', 'avg power'], ['140 bpm', 'avg heart rate'], ['57', 'load']]);
   assert.equal(m.bars.length, 60);
-  assert.deepEqual(acts({}), ['DONE', 'resume', 'fresh', 'story']);
-  assert.deepEqual(acts({ talked: true }), ['DONE', 'resume', 'fresh', 'story', 'copy']);
-  assert.match(finishHtml(m), /Done keeps this ride\. New ride deletes it\./);
+  assert.deepEqual(acts({}), ['DONE', 'resume', 'discard', 'story']);
+  assert.deepEqual(acts({ talked: true }), ['DONE', 'resume', 'discard', 'story', 'copy']);
+  assert.match(finishHtml(m), />Save ride<.*>Discard</s);
 });
 
 test('4. A ride left open leads with Resume and says when it was', () => {
   const m = finishModel({ ...base, waited: true, timeZone: 'America/Chicago' });
   assert.equal(m.status, 'Left open');
   assert.equal(m.title, 'Wed, Dec 23, 9:00 AM');
-  assert.deepEqual(acts({ waited: true }), ['RESUME', 'done', 'fresh', 'story']);
+  assert.deepEqual(acts({ waited: true }), ['RESUME', 'done', 'discard', 'story']);
 });
 
 test('4. With no reading there is nothing to keep, so the report leads; a short ride draws no gaps', () => {
   const none = { samples: [{ t: T0 }], sum: { moving: '0:00' }, talked: true };
-  assert.deepEqual(acts(none), ['COPY', 'done', 'resume', 'fresh']);
-  assert.deepEqual(acts({ ...none, copied: true }), ['DONE', 'resume', 'fresh', 'copy']);
-  assert.doesNotMatch(finishHtml(finishModel({ ...base, ...none })), /keeps this ride/);
+  assert.deepEqual(acts(none), ['COPY', 'done', 'resume']);
+  assert.deepEqual(acts({ ...none, copied: true }), ['DONE', 'resume', 'copy']);
+  assert.match(finishHtml(finishModel({ ...base, ...none })), />Done</, 'nothing is saved, so it does not say Save');
   const short = finishModel({ ...base, samples: logOf(41).samples });
   assert.ok(short.bars.length > 0 && short.bars.every((b) => b > 0));
 });
 
 test('4. The start screen then says what became of the ride, with the one tap that may be wanted', () => {
   assert.match(noteHtml('saved', '45:01'), /45:01 ride saved\..*See it/);
-  assert.match(noteHtml('deleted', '0:41'), /0:41 ride deleted\..*Undo/);
+  assert.match(noteHtml('discarded', '0:41'), /0:41 ride discarded\..*Undo/);
   assert.match(noteHtml('failed', '45:01'), /not saved yet.*Save the file/);
+});
+
+/** Made-up kept rides, a day apart: what each set, as rideSummary writes it. */
+const DAY = 86400000;
+const kept = async (h, s, n, bests, steady) => {
+  const sum = { moving: `${n}:00`, bests, steady };
+  await h.save({ startedAt: T0 + n * DAY, sum, samples: [{ t: T0 + n * DAY }, { t: T0 + n * DAY + 60000 }] });
+  countRide(s, sum, new Date(T0 + n * DAY).toISOString().slice(0, 10));
+};
+const best = (w, was = null, sec = 60) => ({ sec, w, was, best: !was || w > was });
+const ids = async (h) => { const b = await h.both(); return [b.kept.map((r) => (r.id - T0) / DAY), b.gone.map((r) => (r.id - T0) / DAY)]; };
+
+test('5. "Get rid of that test ride": out of the list, the averages, the bests and the steady rides; put back, it all returns', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  await kept(h, s, 1, [best(210)], { zone: 2, drift: 3, minutes: 25 });
+  await kept(h, s, 2, [best(300, 210), best(500, null, 10)], { zone: 2, drift: 9, minutes: 21 });
+  await kept(h, s, 3, [best(190, 300)]);
+  const id = T0 + 2 * DAY;
+  await discardPast({ history: h, storage: s, id, now: T0 });
+  assert.deepEqual(await ids(h), [[3, 1], [2]]);
+  assert.deepEqual((await h.list()).map((r) => r.id), [T0 + 3 * DAY, T0 + DAY], 'nothing that reads the list counts it');
+  assert.deepEqual(loadBests(s), { 60: 210 }, 'the minute goes back to the next best; ten seconds had no other');
+  assert.deepEqual(loadSteady(s).map((r) => r.drift), [3]);
+  await putBack({ history: h, storage: s, id });
+  assert.deepEqual(await ids(h), [[3, 2, 1], []]);
+  assert.deepEqual(loadBests(s), { 10: 500, 60: 300 });
+  assert.deepEqual(loadSteady(s).map((r) => r.drift), [3, 9]);
+  assert.equal('discarded' in (await h.get(id)) || 'talk' in (await h.get(id)), false);
+});
+
+test('5. A best from before rides were kept survives a discard; one that a discarded ride set does not come back', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  s.setItem('domestique:bests', JSON.stringify({ 60: 250 })); // older than any kept ride
+  await kept(h, s, 1, [best(300, 250)]);
+  await kept(h, s, 2, [best(400, 300)]);
+  await discardPast({ history: h, storage: s, id: T0 + DAY, now: T0 });
+  assert.deepEqual(loadBests(s), { 60: 400 }, 'not the ride that holds the best: it stands');
+  await discardPast({ history: h, storage: s, id: T0 + 2 * DAY, now: T0 });
+  assert.deepEqual(loadBests(s), { 60: 250 });
+});
+
+test('5. A discarded ride can be put back for a week, then it leaves the phone; a kept one never does', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  await kept(h, s, 1, []);
+  await kept(h, s, 2, []);
+  await discardPast({ history: h, storage: s, id: T0 + DAY, now: T0 });
+  await h.purge(T0 + GONE_MS);
+  assert.deepEqual(await ids(h), [[2], [1]]);
+  await h.purge(T0 + GONE_MS + 1);
+  assert.deepEqual(await ids(h), [[2], []]);
+  assert.equal(await h.get(T0 + DAY), null);
+});
+
+test('5. One delete, not two: the ride takes its part of the coach\'s report along, and brings it back', async () => {
+  const [h, s] = [new History(memoryBackend()), store()];
+  let t = T0;
+  const log = new TalkLog({ storage: s, now: () => t });
+  const say = (kind, at, text) => { t = at; log.begin(kind, {}); log.add('heard', { text }); log.end({}); };
+  say('ride', T0 + DAY + 50, 'mine');
+  say('check', T0 + DAY + 1000, 'a listening check');
+  say('ride', T0 + 2 * DAY + 50, 'the other ride');
+  await kept(h, s, 1, []);
+  await kept(h, s, 2, []);
+  const heard = () => new TalkLog({ storage: s }).sessions.map((x) => x.lines[0][2].text);
+  const o = { history: h, storage: s, id: T0 + DAY, now: T0, report: log };
+  await discardPast(o);
+  assert.deepEqual(heard(), ['a listening check', 'the other ride']);
+  await putBack(o);
+  assert.deepEqual(heard(), ['mine', 'a listening check', 'the other ride']);
+});
+
+test('5. The list: Discard beside each ride, then Undo in its place, then Put back under Discarded', () => {
+  const r = { id: T0, sum: { moving: '0:41', title: '<b>' } };
+  const tz = { timeZone: 'America/Chicago' };
+  assert.match(rowHtml(r, tz), /data-past="open">Wed, Dec 23.*&lt;b&gt;.*data-past="discard" aria-label="Discard: Wed, Dec 23, 0:41">Discard</);
+  assert.match(rowHtml({ ...r, discarded: 1 }, { ...tz, here: true }), /0:41 discarded<.*data-past="back"[^>]*>Undo</);
+  assert.match(rowHtml({ ...r, discarded: 1 }, tz), /0:41<\/p>.*data-past="back"[^>]*>Put back</);
+  assert.match(rowHtml(r, { ...tz, missing: true }), /Not on Garmin yet/);
+});
+
+test('5. Discarding a row of tests leaves no best behind, and a tie with an older best leaves that one alone', async () => {
+  for (const [older, first, left] of [[null, best(300), {}], [300, best(300, 300), { 60: 300 }]]) {
+    const [h, s] = [new History(memoryBackend()), store()];
+    if (older) s.setItem('domestique:bests', JSON.stringify({ 60: older }));
+    await kept(h, s, 1, [first]);
+    await kept(h, s, 2, [best(400, 300)]);
+    for (const n of [1, 2]) await discardPast({ history: h, storage: s, id: T0 + n * DAY, now: T0 });
+    assert.deepEqual(loadBests(s), left);
+  }
 });

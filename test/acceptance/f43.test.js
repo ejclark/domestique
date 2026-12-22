@@ -70,7 +70,7 @@ test('Q2 the fix reads at least as big as the ok row\'s live reading (15 px), in
   const small = px('#start\\[data-ready="false"\\] small', 'font-size');
   assert.ok(small >= 15, `button fix line ${small}px`);
   assert.ok(px('\\.sensor\\.pf-row\\[data-tone="bad"\\] \\.state', 'font-size') >= 17, 'what is wrong ("Asleep") as big as the fix');
-  // before a ride only: mid-ride the same button is Stop, whose "your ride so far is saved" stays small
+  // before a ride only: mid-ride the same button is Stop, whose "then save it or discard it" stays small
   assert.match(css, /body:not\(\[data-riding="true"\]\) \.controls #start\[data-ready="false"\] small \{/);
 });
 

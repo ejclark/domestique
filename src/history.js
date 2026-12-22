@@ -11,6 +11,9 @@ import { dayLabel } from './format.js';
 const DB = 'domestique-history';
 const STORE = 'rides';
 
+/** How long a discarded ride can be put back: our own pick, long enough to miss it. */
+export const GONE_MS = 7 * 24 * 3600000;
+
 /** Every ride the rider keeps, however short, if a sensor read anything. A demo never is. @param {{demo: boolean, movingMs: number}} r */
 export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs > 0;
 
@@ -21,6 +24,7 @@ export function memoryBackend() {
     put: async (row) => void rows.set(row.id, structuredClone(row)),
     get: async (id) => (rows.has(id) ? structuredClone(rows.get(id)) : null),
     all: async () => [...rows.values()].map((r) => structuredClone(r)),
+    remove: async (id) => void rows.delete(id),
   };
 }
 
@@ -46,6 +50,7 @@ export function idbBackend(idb = globalThis.indexedDB) {
     put: (row) => run('readwrite', (s) => s.put(row)).then(() => undefined),
     get: (id) => run('readonly', (s) => s.get(id)).then((r) => r ?? null),
     all: () => run('readonly', (s) => s.getAll()),
+    remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   };
 }
 
@@ -59,10 +64,35 @@ export class History {
     await this.db.put({ id: startedAt, sum, samples, ...extra });
   }
 
-  /** The rides, newest first, without their samples. */
+  /** The rides, newest first, without their samples. Discarded ones are left out: nothing counts or compares with them. */
   async list() {
-    const rows = await this.db.all();
-    return rows.map(({ id, sum }) => ({ id, sum })).sort((a, b) => b.id - a.id);
+    return (await this.both()).kept;
+  }
+
+  /** The rides kept and the ones discarded this week, each newest first, without their samples. */
+  async both() {
+    const rows = (await this.db.all()).map(({ id, sum, discarded }) => ({ id, sum, ...(discarded && { discarded }) })).sort((a, b) => b.id - a.id);
+    return { kept: rows.filter((r) => !r.discarded), gone: rows.filter((r) => r.discarded) };
+  }
+
+  /**
+   * Discard a ride: out of everything now, off the phone a week later (purge).
+   * @param {number} id @param {number|null} at null puts it back
+   * @param {object[]} [talk] its part of the coach's report (talk-log.js), which goes and comes back with it
+   */
+  async discard(id, at, talk = []) {
+    const { discarded, talk: had, ...row } = (await this.db.get(id)) ?? {};
+    if (row.id) await this.db.put(at ? { ...row, discarded: at, talk } : row);
+  }
+
+  /** Take a ride off the phone at once. @param {number} id */
+  async remove(id) {
+    await this.db.remove(id);
+  }
+
+  /** Delete what was discarded more than a week ago. @param {number} now */
+  async purge(now) {
+    for (const r of await this.db.all()) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
   }
 
   /** One ride, whole, or null. @param {number} id */

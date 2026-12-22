@@ -67,8 +67,9 @@ import { setupCurve, renderCurve } from './curve-ui.js';
 import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
-import { History, idbBackend, shouldKeep, listLine } from './history.js';
-import { countRide, fileLeftovers, rideFromLog } from './ride-keep.js';
+import { History, idbBackend, shouldKeep } from './history.js';
+import { setupPast } from './past-ui.js';
+import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf } from './ride-keep.js';
 import { setupFinish } from './finish.js';
 import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
@@ -299,21 +300,10 @@ const homeKnown = () => ({ home: loadHome(localStorage), read: loadLast(localSto
 async function renderHistory() {
   if (!pastRides) return renderCurve([], loadBests(localStorage));
   try {
-    const rows = await pastRides.list();
+    const { kept: rows, gone } = await pastRides.both();
     recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null, plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], hrAt: r.sum?.hrAt ?? {}, purpose: r.sum?.purpose ?? null, bests: r.sum?.bests ?? [] }));
     renderCurve(rows.map((r) => ({ at: r.id, bests: r.sum?.bests ?? [] })), loadBests(localStorage));
-    const ol = $('history');
-    ol.innerHTML = '';
-    for (const r of rows) {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.className = 'history-ride';
-      b.textContent = listLine(r);
-      if (whereIs(r.id, homeKnown()) === 'missing') b.append(Object.assign(document.createElement('small'), { textContent: 'Not on Garmin yet' }));
-      b.addEventListener('click', () => openPast(r.id));
-      li.append(b);
-      ol.append(li);
-    }
+    pastList.draw({ kept: rows, gone, missing: (id) => whereIs(id, homeKnown()) === 'missing' });
     const line = homeLine(rows, { ...homeKnown(), now: Date.now() });
     $('home-note').hidden = !line;
     $('home-note').textContent = line?.text ?? '';
@@ -331,6 +321,35 @@ async function renderHistory() {
   }
 }
 
+/** Take a kept ride out, or put it back, then draw again what counts: the list, the curve, the averages (past-ui.js). */
+const moveRide = (does) => async (id) => {
+  try {
+    await does({ history: pastRides, storage: localStorage, id, now: Date.now(), report: talk?.report });
+    if (does === putBack && thrown?.ride.startedAt === id) { // discarded as it finished, put back from the list: the start screen's Undo is spent
+      thrown = null;
+      finish.close();
+    }
+  } catch (err) {
+    note('history-error', { error: String(err) });
+  }
+  await renderHistory();
+};
+let pastList;
+
+/** The ride the summary shows, when it is one of the rider's own: the file to export, and Discard at the foot of it. */
+let summaryOf = null;
+function exportOf(ride) {
+  showExport(ride);
+  summaryOf = ride?.id ?? null;
+  $('sum-discard').hidden = !summaryOf;
+}
+function discardShown() {
+  if (open?.ride.startedAt === summaryOf) return finish.discard();
+  $('summary').hidden = true;
+  goPage('past');
+  return pastList.discard(summaryOf);
+}
+
 /** Reopen a past ride's summary where the last ride's shows. @param {number} id */
 async function openPast(id) {
   const r = await pastRides.get(id);
@@ -343,7 +362,7 @@ async function openPast(id) {
     tidySummaryTiles();
   }
   $('sum-note').textContent = '';
-  showExport({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
+  exportOf({ id, samples: r.samples ?? [], events: r.events ?? [], movingMs: r.snap?.movingMs ?? null });
   showShare({ sum: r.sum, samples: r.samples ?? [], ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(id) });
   $('summary').hidden = false;
   goPage('ride');
@@ -390,7 +409,7 @@ function showSample(kind) {
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
-  showExport(null);
+  exportOf(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
   $('summary').hidden = false;
   goPage('ride');
@@ -412,7 +431,7 @@ function showWorkoutSample() {
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   $('sum-note').textContent = 'A made-up ride, to show what the summary can say. Nothing is saved.';
-  showExport(null);
+  exportOf(null);
   showShare({ sum, samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(), sample: true });
   $('summary').hidden = false;
   goPage('ride');
@@ -535,7 +554,7 @@ async function resumeRide() {
   ticking(false);
 }
 
-/** Done: the ride is kept, whatever its length, and counts from now on. If saving fails its log stays for the next time the app opens. */
+/** Save: the ride is kept, whatever its length, and counts from now on. If saving fails its log stays for the next time the app opens. */
 async function keepRide() {
   const { ride } = open;
   open = null;
@@ -557,19 +576,36 @@ async function keepRide() {
   updates?.look();
 }
 let kept = null; // the last ride kept, for See it
-let thrown = null; // the last ride thrown away: it goes for good when the next one starts
+let thrown = null; // the last ride discarded, for Undo
+let filing = null; // it being filed as discarded: Undo waits for it
 
-/** New ride: this one is thrown away. Its log is only written over once the next ride starts, so until then Undo brings it back. */
-function dropRide() {
-  thrown = open;
+/**
+ * Discard: this ride goes, with its part of the coach's report. Undo opens it again until the next one starts, since its
+ * log is only written over then. It is also filed as discarded, so a stray tap on a long ride survives a closed page:
+ * Past rides can put it back for a week.
+ */
+async function dropRide() {
+  const { ride } = open;
+  thrown = { ...open, talk: talk?.report?.take(...spanOf(ride, ride.startedAt)) ?? [] };
   open = null;
   RideLog.mark(localStorage, { dropped: true });
-  finish.say('deleted', thrown.ride.sum.moving);
+  finish.say('discarded', ride.sum.moving);
   updates?.look();
+  if (!pastRides || !shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return;
+  filing = pastRides.save({ ...ride, extra: { ...ride.extra, discarded: Date.now(), talk: thrown.talk } })
+    .catch((err) => note('history-error', { error: String(err) })); // Undo still works, from the log
+  await filing;
+  await renderHistory();
 }
-function undoDrop() {
+async function undoDrop() {
+  const back = thrown;
+  thrown = null;
   RideLog.mark(localStorage, { dropped: false });
-  showOpen(thrown);
+  talk?.report?.give(back.talk);
+  showOpen(back);
+  await filing;
+  await pastRides?.remove(back.ride.startedAt).catch((err) => note('history-error', { error: String(err) }));
+  await renderHistory();
 }
 
 /** Put an open ride on the finish screen. */
@@ -589,7 +625,7 @@ async function pickUp() {
     const ride = rideFromLog(data, riderNow(), { saved: loadBests(localStorage) });
     showStory(ride.sum);
     $('sum-title').textContent = rideHeading(ride.sum, 'Your ride');
-    showExport({ id: ride.startedAt, samples: data.samples, events: data.events, movingMs: ride.extra.snap.movingMs });
+    exportOf({ id: ride.startedAt, samples: data.samples, events: data.events, movingMs: ride.extra.snap.movingMs });
     showShare({ sum: ride.sum, samples: data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(ride.startedAt) });
     renderRide(gridSnap(ride.extra.snap, ride.sum), null, 'sum', null);
     renderFatigue(gridSnap(ride.extra.snap, ride.sum), 'sum');
@@ -597,6 +633,7 @@ async function pickUp() {
     showOpen({ ride, data, here: false });
   }
   if (!pastRides) return;
+  pastRides.purge(Date.now()).catch((err) => note('history-error', { error: String(err) }));
   const filed = await fileLeftovers({ storage: localStorage, history: pastRides, rider: riderNow(), note });
   if (filed.length) await renderHistory();
 }
@@ -678,7 +715,7 @@ function stopRide() {
   const sum = rideSummary({ samples: log.data.samples, np: snap.np, movingMs: snap.movingMs, ftp: coach.anchors.power, maxHr: coach.anchors.hr, saved: loadBests(localStorage), practice: demoRide, elapsedMs: snap.elapsedMs, miles: rideMiles(), speedEst: live.speedSource === 'power', driftPct: snap.driftPct, steadyBefore: loadSteady(localStorage), laps: laps.all(), lthr: coach.anchors.lthr ?? null, kg: loadWeight(localStorage)?.kg ?? null, free: !workout.plan, pacedBy: coach.mode, planName: workout.planName(), recent: demoRide ? null : dailyAverage(recentRides, Date.now()), intervals: done.intervals, lastRun: demoRide ? null : lastRunOf(done, recentRides), pastHrAt: demoRide ? [] : recentRides, aim: workout.plan ? null : { mode: coach.mode, low: coach.low, high: coach.high, ...coach.totals }, checks: workout.intervalChecks(coach.anchors.power), pastPurpose: demoRide ? [] : recentRides, baselineRides: demoRide ? null : recentRides, ftpAt: coach.anchorsAt?.power ?? null, lthrAt: coach.anchorsAt?.lthr ?? null, maxHrAt: coach.anchorsAt?.hr ?? null });
   $('sum-title').textContent = rideHeading(sum, 'Last ride');
   showStory(sum);
-  showExport({ id: demoRide ? null : Date.parse(log.data.startedAt ?? '') || null, samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
+  exportOf({ id: demoRide ? null : Date.parse(log.data.startedAt ?? '') || null, samples: log.data.samples, events: log.data.events, movingMs: snap.movingMs });
   showShare({ sum, samples: log.data.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, date: new Date(Date.parse(log.data.startedAt ?? '') || Date.now()) });
   const ride = { startedAt: Date.parse(log.data.startedAt ?? '') || Date.now(), sum, samples: log.data.samples, extra: { snap, inBand: inBandPct(), totals: { ...coach.totals }, events: log.data.events } };
   renderRide(gridSnap(snap, sum), inBandPct(), 'sum', coach.totals);
@@ -816,7 +853,9 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onFresh: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport(), onNotes: () => sending.open() });
+  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: () => $('sum-fit').click(), onCopy: () => talk.copyReport(), onNotes: () => sending.open() });
+  pastList = setupPast({ onOpen: openPast, onDiscard: moveRide(discardPast), onBack: moveRide(putBack) });
+  $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),

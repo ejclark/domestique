@@ -108,7 +108,7 @@ test('the report parses: a head, a line for each session, a line for each event'
   assert.deepEqual(JSON.parse(events.at(-1).split(' end ')[1]), { micStarts: 7 });
 });
 
-test('it outlives a reload, keeps only the last few, and Delete it leaves nothing', () => {
+test('it outlives a reload, keeps only the last few, and Delete report leaves nothing', () => {
   const storage = store(); const log = new TalkLog({ storage });
   for (let i = 0; i < KEEP_SESSIONS + 2; i++) { log.begin('check', about); log.add('heard', { text: `line ${i}`, act: 'ignore' }); log.end(); }
   const again = new TalkLog({ storage });

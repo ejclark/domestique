@@ -396,6 +396,7 @@
         <button id="sum-share" class="fit-use" type="button">Share a picture of this ride</button>
         <img id="sum-share-img" class="share-img" hidden alt="">
       </div>
+      <button id="sum-discard" class="sum-discard" type="button" hidden>Discard ride</button>
       <div id="sum-talk" class="talk-report" hidden></div>
     </section>
 
@@ -415,10 +416,16 @@
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
     <details class="settings history-box" data-in="past">
       <summary>Past rides</summary>
-      <p id="history-empty" class="hint">Each ride lands here when you tap Done. Demo rides aren't kept.</p>
+      <p id="history-empty" class="hint">Each ride lands here when you tap Save ride. Demo rides aren't kept.</p>
       <p id="history-gap" class="history-trend history-gap" hidden></p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
+      <!-- What was discarded, for a week (src/past-ui.js): a stray tap on a real ride can be taken back later too -->
+      <details id="history-gone" class="history-gone" hidden>
+        <summary></summary>
+        <p class="hint">Gone for good 7 days after you discard them.</p>
+        <ol class="history"></ol>
+      </details>
     </details>
 
     <!-- Your power curve: best power for each length across kept rides (power-curve.js) -->

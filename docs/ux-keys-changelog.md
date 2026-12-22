@@ -216,3 +216,7 @@ Kept outside the repo, so only what changed, not the keys. The state of the seve
 
 - start-04: the question asked about "the Simulate button", which is gone (every pretend ride is now a demo). It asks the same of Show me a ride; the evidence is "made-up" in place of "Simulat"; key and `must` unchanged.
 - Later that day: the Coach's voice row opens its own key box; a key is no longer looked for in Settings first.
+
+## 2026-12-22, Save ride and Discard (ADR 0046)
+
+- ho-13, unit key only (`test/acceptance/tru.test.js`, `live8.test.js`): the line under Stop reads "Then save it or discard it", not "Your ride so far is saved", which wasn't so since a ride waits for the rider's word. Answer unchanged in meaning: stopping loses nothing. The held-out key outside the repo needs the same evidence change before its next round.

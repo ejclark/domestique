@@ -117,6 +117,15 @@ export const rideScenario = {
     await p.tap('[data-finish-act="copy"]');
     const end = await p.evaluate(`rehearsal.copied.split('## New features')[1] ?? ''`);
     check(/Caused friction:\n- The new start screen: "the text was too small"/.test(end) && /Still untried:/.test(end), `the report ends with: ${end}`);
+    // discarded, the ride's part of the report goes too; Undo brings both back
+    const reports = () => p.evaluate(`(JSON.parse(localStorage.getItem('ride-coach:talk-log')) ?? []).filter((s) => s.kind === 'ride').length`);
+    const had = await reports();
+    await p.tap('[data-finish-act="discard"]');
+    await run(1500);
+    check(had > 0 && (await reports()) === 0, `Discard left ${await reports()} of the ride's ${had} reports`);
+    await p.tap('[data-note-act="undo"]');
+    await run(1500);
+    check((await reports()) === had, 'Undo did not bring the report back');
     await p.tap('[data-finish-act="done"]');
     await run(3000);
     await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');

@@ -349,7 +349,7 @@ export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, sp
   const html = page();
   const empty = htmlToText(/<p id="history-empty"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '');
   const trend = trendText(fitnessTrend(rides, T0), TZ);
-  const list = rides.length ? rides.map((r) => `[button: ${listLine(r, TZ)}]`).join('\n') : empty;
+  const list = rides.length ? rides.map((r) => `[button: ${listLine(r, TZ)}] [Discard]`).join('\n') : empty;
   return { screen: `[Start screen, below Start]\n▸ Past rides (opened)\n${[gapText(rides, T0, TZ), trend].filter(Boolean).map((l) => `${l}\n`).join('')}${list}` };
 }
 
