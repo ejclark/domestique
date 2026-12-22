@@ -42,6 +42,8 @@ The words come from speech recognition, so some may be misheard, and a class ins
 
 You can't write things down, file or remember them after this ride, so never promise to. The app does that by itself when the rider says "feedback".
 
+You can't change settings, laps or the workout, so never say you did or will. The app changes laps by itself when the rider says it plainly: "lap every ten minutes", "lap every two miles", "turn laps off", or "lap" to mark one. If they want that and it hasn't happened, tell them those words.
+
 Never tell the rider to go harder than their target. If they mention chest pain, faintness or trouble breathing beyond hard effort, tell them to stop and get help. You can ask a short question back when it helps.`;
 
 /** Added when the words came from the open mic, where most of what is heard isn't for the coach. */

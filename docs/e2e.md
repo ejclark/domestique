@@ -42,6 +42,7 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | talk (mock) | no Talk without a key; with one, save and test, tap a question, ask one aloud; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
 | coach asks first (mock) | a quiet rider with no sensors is asked one free question, one tap swaps it for the answers in the same strip, and a tapped answer reaches the stand-in for Claude with the question; "feedback" is written down with no call and lands in the report |
+| laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
 | coach strip keeps every view clear | all seven views, alone and on a practice group ride, at the full 915 px and at the 813 px Chrome's address bar leaves: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
 Where it runs: nightly (`.github/workflows/nightly-ux.yml`, job `e2e`,

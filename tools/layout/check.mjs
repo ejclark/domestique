@@ -84,7 +84,7 @@ export async function layout({ chrome = findChrome(), pages } = {}) {
 /**
  * A view in the real app mid-ride (the pixel harness's VO2 ride, interval 3), with today's controls: the probe,
  * plus the view's bottom above the controls and the controls on screen (coordinator, Dec 22: check the views fit
- * with the target bar and the Lap, Pause and Stop row, not only the prototype's empty page).
+ * with the target bar and the Pause and Stop row, not only the prototype's empty page).
  */
 async function appView(p, base, { view, mode }) {
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor(mode === 'hr' ? 'hr' : 'ride', 'night') }) });

@@ -221,7 +221,7 @@ export function liveScreen(o) {
       // the effort control's own words (coach-ui.js); "target" stands for its label, which near max
       // reads "heart rate near max" (views.css)
       `[Effort control] −1%   ${((g, t) => (coach.hot?.kind === 'ease' ? `heart rate near max: ${t}` : g ? t : `target ${t}`))(lostNow(at).includes(mode), effortBandText(coach, lostNow(at).includes(mode)))}   +1%`,
-      `[Buttons] Lap   Pause   ${stopLabel(false)} (${stopNote(false)})`,
+      `[Buttons] Pause   ${stopLabel(false)} (${stopNote(false)})`,
     ].filter(Boolean);
     return { screen: out.join('\n'), heard: recentLines(heard, vt) };
   } finally {
@@ -251,7 +251,7 @@ function barsScreen({ bars: m, at, dots, duo, band, near }) {
     `(time bar: ${Math.round(m.frac * 100)}% full; ${m.mode === 'power' ? 'power' : 'heart rate'} bar: ${end}${m.rest ? '; the box runs from zero up to the ceiling' : ''})`,
     duo,
     `[Effort control] \u22121%   ${near ? `heart rate near max: ${band}` : `target ${band}`}   +1%`,
-    `[Buttons] Lap   Pause   ${stopLabel(false)} (${stopNote(false)})`,
+    `[Buttons] Pause   ${stopLabel(false)} (${stopNote(false)})`,
   ].filter(Boolean).join('\n');
 }
 

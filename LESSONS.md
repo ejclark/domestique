@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to the screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader (screen, voice) [31, 44, 51]
-- A new input, page word or default view reaches every caller (app.js, screens.mjs, replay, gates) in one push [40, 42, 45, 95]
+- New input, page word or default view reaches every caller (app, screens.mjs, replay, gates) in one push [40, 42, 45, 95, 104]
 - Trace a new state or ledger shape through every reader; commit state only after its side effect succeeds [5, 16, 73]
 - Ledger tools pick paths with ??; a machine-written spark leads with its own subject [75, 77]
 ### Git and push
@@ -365,3 +365,9 @@ was cut in two. A look at the page found one more no test saw: rest buttons show
 sets `display` beats the `hidden` attribute.
 Rule: test a conversation as one long run with the app's own voice, late words and pauses in it; and any class that sets
 display gets a `[hidden]` rule.
+
+## 104. The check that would have caught it existed, and nobody ran it (Dec 22, laps by voice)
+Overview, Power and Heart rate went live drawing down to the page's foot, 72 px too far, so Pause and Stop sat under the
+coach's strip on every ride. The e2e scenario "coach strip keeps every view clear" fails on that in 5 s, but e2e is not on
+the push path. The views and the strip were built side by side, each green alone.
+Rule: a change to a ride view, the strip or the controls runs `npm run e2e -- --only strip` (with Chrome) before its push.

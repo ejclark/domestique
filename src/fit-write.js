@@ -58,7 +58,9 @@ const SPORT_CYCLING = 2;
 const SUB_SPORT_INDOOR = 6;
 const EVENT = { timer: 0, session: 8, lap: 9, activity: 26 };
 const EVENT_TYPE = { start: 0, stop: 1, stopAll: 4 };
-const LAP_TRIGGER = { manual: 0, sessionEnd: 7 };
+const LAP_TRIGGER = { manual: 0, time: 1, distance: 2, sessionEnd: 7 };
+/** Why a lap event closed: by the rider, or by the auto lap rule's minutes or miles (laps.js). */
+const lapTrigger = (e) => (!e.auto ? LAP_TRIGGER.manual : e.auto === 'min' ? LAP_TRIGGER.time : LAP_TRIGGER.distance);
 
 /** Seconds since the FIT epoch. @param {number} ms Unix ms */
 const fitTime = (ms) => Math.round((ms - FIT_EPOCH_MS) / 1000);
@@ -197,7 +199,7 @@ export function rideToFit({ samples, events = [], movingMs = null }) {
     w.write('record', { timestamp: fitTime(s.t), hr: s.hr, cadence: s.rpm, power: goodWatts(s.watts) ? s.watts : null, speed: ms === null ? null : ms * 1000, distance: meters * 100 });
   }
 
-  // laps: each Lap tap closes one; the ride's end closes the last
+  // laps: each lap event closes one; the ride's end closes the last
   const marks = events.filter((e) => e.type === 'lap' && e.t > start && e.t <= end).sort((a, b) => a.t - b.t);
   const bounds = [start, ...marks.map((e) => e.t), end + 1000];
   let movingLeft = movingMs ?? elapsedMs;
@@ -214,7 +216,7 @@ export function rideToFit({ samples, events = [], movingMs = null }) {
     w.write('lap', {
       timestamp: fitTime(b - 1000), index: lapCount, event: EVENT.lap, eventType: EVENT_TYPE.stop, startTime: fitTime(a),
       elapsed: (b - a), timer: timerMs, distance: lapMeters * 100, ...stats(inLap),
-      trigger: last ? LAP_TRIGGER.sessionEnd : LAP_TRIGGER.manual, sport: SPORT_CYCLING,
+      trigger: last ? LAP_TRIGGER.sessionEnd : lapTrigger(marks[i]), sport: SPORT_CYCLING,
     });
     lapCount += 1;
   }

@@ -533,14 +533,14 @@ body[data-pivot="on"] #watch { visibility: hidden; }
 .effort-band::before { content: 'THIS STEP\2019S TARGET'; }
 .effort-bar .track { display: none; }
 .effort-btn .effort-u { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; margin-top: 2px; opacity: 0.8; }
-/* Lap beside Hold to stop: a tap, no hold, since an extra lap costs nothing */
-body[data-riding="true"] .controls { grid-template-columns: minmax(80px, 1fr) minmax(80px, 1fr) 2fr; }
+/* Pause beside Hold to stop; laps left the ride screen (ADR 0039) */
+body[data-riding="true"] .controls { grid-template-columns: minmax(96px, 1fr) 2fr; }
 body[data-riding="true"] .controls .lap { min-height: 72px; font-size: 17px; font-weight: 800; letter-spacing: 0.06em; border-radius: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--rule); touch-action: manipulation; }
 body[data-riding="true"] .controls .lap:active { transform: scale(0.96); }
 /* Zero the pedals: sits under the power pedals row, shown once they connect */
 .zero-box { margin: 2px 0 10px; }
 .zero-box .hint { margin: 6px 2px 0; }
-/* Pause beside Lap: once paused it reads Resume and is lit, so the way back is the obvious tap */
+/* Pause: once paused it reads Resume and is lit, so the way back is the obvious tap */
 body[data-riding="true"] .controls .pause[aria-pressed="true"] { color: var(--accent); border: 2px solid var(--accent); }
 /* While paused, a glance shows it: the step card leads with PAUSED and the live numbers dim (they still read, so the strap can be checked) */
 body[data-riding="true"][data-paused="true"] .plan-step::before { content: 'PAUSED \00b7  '; color: var(--accent); font-weight: 800; }

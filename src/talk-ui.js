@@ -22,6 +22,7 @@ import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
 import { notForClaude } from './key-kind.js';
 import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
+import { VoiceSettings } from './voice-settings.js';
 import { askClaude, testClaude, loadClaude, saveClaude, forgetClaude, costUsd } from './talk-claude.js';
 
 /** Stop waiting for words after this. */
@@ -153,10 +154,11 @@ const $ = (id) => document.getElementById(id);
 export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, version?: () => string, onTap?: () => void, warn?: () => void}} o
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, version?: () => string, onTap?: () => void, warn?: () => void}} o
+ *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them
  *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz
  */
-export function setupTalk({ storage, director, facts, note, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onTap = () => {}, warn = () => {} }) {
   const bar = $('talk-bar');
   const btn = $('talk-go');
   const out = $('talk-said');
@@ -207,7 +209,8 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
   $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
   const trace = (type, detail) => log.add(type, detail);
-  const talk = new Talk({ director, facts, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const settings = laps && new VoiceSettings({ laps, note });
+  const talk = new Talk({ director, facts, settings, getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
 
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
@@ -377,6 +380,7 @@ export function setupTalk({ storage, director, facts, note, version = () => 'dev
     voice(type, e) {
       if (type === 'speech-start') {
         if (e?.text) talk.echo.said(e.text, { cue: true }); // every line, cues too, so none is taken for the rider
+        if (/^Lap \d+:/.test(e?.text ?? '')) settings?.about(Date.now()); // "make that every two miles"
         heardOut.started += 1;
         voiceCheck.voice('start');
       }
