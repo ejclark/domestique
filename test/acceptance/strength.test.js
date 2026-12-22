@@ -153,6 +153,6 @@ test('the repo copy stays generic: the home kit, no owner name', () => {
 });
 
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {
-  assert.doesNotMatch(readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), /strength\.html/);
+  assert.doesNotMatch(readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'), /strength\.html/);
   assert.match(readFileSync(new URL('../../.github/workflows/build-site.sh', import.meta.url), 'utf8'), /for f in [^;]*strength\.html/);
 });

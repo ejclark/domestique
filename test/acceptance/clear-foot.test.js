@@ -10,7 +10,7 @@ import { SWITCHES, gearRow, lostHtml, lostSaid, lostSensors, setupGear, SIGN_MS 
 import { onNumber, setupEffortPop, OPEN_MS } from '../../src/effort-pop.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = read('ride.html');
 
 /** A corner to fill: enough of an element for setupGear. */
 function corner() {

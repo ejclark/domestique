@@ -7,8 +7,9 @@
  *   id, name  required
  *   line      one short sentence: what it does for you
  *   pic       () => SVG string, drawn by the app's own code so it can't drift from the app; none draws no picture
- *   go        { label, href, note }: where it opens. href must be a page of this site
- *   own       { label, href }: a second way in, for someone who has the gear (big apps only)
+ *   go        { label, href, note }: where it opens. href must be a page of this site. Its plain address
+ *             (ride.html) is the one to bookmark, so nothing is added to it but what starts a demo
+ *   own       { label, href }: the app itself, for someone who has the gear (big apps only)
  *   big       takes the full width, with its button showing (cycling leads: Eric, Dec 22)
  *   open      false: listed, not linked
  */
@@ -18,10 +19,10 @@ import { moveFor } from '../strength/technique.js';
 
 export const APPS = [
   { id: 'ride', name: 'Bike coach', line: 'Talks to you while you ride, so you know when to push and when to ease off.', pic: gaugeSvg, big: true, open: true,
-    go: { label: 'Try a 2-minute ride', href: './?from=apps&play=ride', note: 'No bike or sensors needed. Turn your sound on.' },
-    own: { label: 'Ride with my own bike', href: './?from=apps' } },
+    go: { label: 'Try a 2-minute ride', href: 'ride.html?play=ride', note: 'No bike or sensors needed. Turn your sound on.' },
+    own: { label: 'Ride with my own bike', href: 'ride.html' } },
   { id: 'lift', name: 'Lifting', line: 'Shows each move and times your rest.', pic: () => cardSvg(moveFor('row'), 0.5, { mode: 'demo' }), open: true,
-    go: { label: 'Open Lifting', href: 'strength.html?from=apps' } },
+    go: { label: 'Open Lifting', href: 'strength.html' } },
   { id: 'dinner', name: 'Dinner', line: '', open: false },
 ];
 

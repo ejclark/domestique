@@ -316,7 +316,7 @@ test('Q: What does Domestique promise, and can I check where its advice comes fr
   for (const s of Object.values(SOURCES)) assert.ok(links.includes(s.url.replace(/&/g, '&amp;')));
   // its own page in the menu (round 11: no tester found it inside More; ADR 0055), and the tagline opens it
   const { readFileSync } = await import('node:fs');
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../ride.html', import.meta.url), 'utf8');
   assert.match(page, /<details id="why" class="settings why" data-in="why"><summary>Why Domestique<\/summary>/);
   assert.match(page, /<a [^>]*href="#why"[^>]*>Rides beside you\. Speaks when it counts\.<\/a>/);
 });
@@ -386,7 +386,7 @@ test('Q: Can I share a picture of my ride made only from the ride itself?', asyn
   assert.equal(m.stats[1][1], String(sum.hrLoad.value));
   // it's on the summary, next to the Garmin button
   const { readFileSync } = await import('node:fs');
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../ride.html', import.meta.url), 'utf8');
   assert.match(page, /id="sum-share"/);
 });
 
@@ -422,9 +422,9 @@ test('Q: Does each ride get a short title that says what it was, built from the 
 test('Q: If I open the app while a new version is still publishing and a file fails to load, does it fix itself?', async () => {
   const { readFileSync } = await import('node:fs');
   const vm = await import('node:vm');
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../ride.html', import.meta.url), 'utf8');
   const guard = page.match(/<script id="boot-guard">([\s\S]*?)<\/script>/);
-  assert.ok(guard, 'index.html has an inline boot guard that needs no file of its own');
+  assert.ok(guard, 'ride.html has an inline boot guard that needs no file of its own');
   // it runs before any module script, so a module that fails can't stop it
   assert.ok(page.indexOf('id="boot-guard"') < page.indexOf('type="module"'));
   const run = (retries, { boot = false, scriptError = false } = {}) => {
@@ -910,7 +910,7 @@ test('Q (Eric, Dec 19: zones measure well "as long as your baseline capabilities
 
 test('Q (Eric, Dec 19: "Intervals.icu is setup"): Can I connect my intervals.icu account so my key stays on my phone, and see my FTP, since when, and my power curve?', async () => {
   const { readFileSync } = await import('node:fs');
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../ride.html', import.meta.url), 'utf8');
   // a place to enter the athlete ID and key, a password box that the browser won't autofill, and words saying where the key goes
   assert.match(html, /<input id="icu-athlete"[^>]*>/);
   assert.match(html, /<input id="icu-key" type="password" autocomplete="off"[^>]*>/);

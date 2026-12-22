@@ -1,34 +1,29 @@
 /**
- * One link for everyone (ADR 0057): the bare address opens the front door for someone this phone doesn't know, and the
- * ride page for a rider. Known is what the ride page already means by it (start-steps.js entryOf): a strap or pedals once
- * paired, a number of their own, or setup begun. Any page, query or hash in the address was asked for, so it is left alone,
- * and so is a link followed from another page of this site (Today's "Ride page"): only an arrival from outside is a first visit.
+ * The base address is the list of apps, for everyone (ADR 0057; Eric, Dec 22: "isn't it a bit presumptuous to basically
+ * march me to an app when I go to the base page?"). It used to be the ride page, so two things that lived there are
+ * looked after: an address that names a part of the ride page (#past, #invite=..., ?mock=icu) still opens that part, and a
+ * ride or workout left open is offered at the top, never started or thrown away here.
  */
-import { ENTRY_KEY, entryOf, knownDevice } from '../start-steps.js';
-import { ownNumbers } from '../preflight.js';
+import { RideLog } from '../ride-log.js';
+import { loadOpen } from '../strength/open-lift.js';
 
-/** Signs of someone already using it: a ride left open, a key for the coach. */
-const STARTED = ['ride-coach:current-log', 'ride-coach:claude'];
+/** The ride page's own pages (start-pages.js PAGES; a test keeps the two the same) and what else its addresses carry. */
+export const RIDE_PAGES = ['menu', 'past', 'curve', 'prefs', 'demo', 'feedback', 'why', 'build', 'ride'];
+const RIDE_QUERY = ['mock', 'smoke', 'from', 'play']; // from and play: links on a page still open from before the move
 
-/** What apps add to a link when it is shared: not something the visitor asked for. */
-const TRACKING = /^(utm_\w+|fbclid|gclid|igshid|igsh|si)$/;
-export const asked = (search) => [...new URLSearchParams(search).keys()].some((k) => !TRACKING.test(k));
-
-/** @param {{storage: Storage, path?: string, search?: string, hash?: string, site?: string, referrer?: string}} o @returns {boolean} */
-export function toFrontDoor({ storage, path = '/', search = '', hash = '', site = '', referrer = '' }) {
-  if (asked(search) || hash || !path.endsWith('/')) return false;
-  if (site && referrer.startsWith(site)) return false;
-  try {
-    if (STARTED.some((k) => storage.getItem(k))) return false;
-    const own = ownNumbers(storage);
-    return entryOf({ choice: storage.getItem(ENTRY_KEY), known: knownDevice(storage), own: own.power || own.hr }) === 'choose';
-  } catch {
-    return false; // no storage to read: the ride page still works
-  }
+/** Where an old address of the ride page went, or null: this is the list. @param {{search?: string, hash?: string}} o */
+export function movedTo({ search = '', hash = '' }) {
+  const part = hash.replace(/^#/, '');
+  const q = new URLSearchParams(search);
+  return RIDE_PAGES.includes(part) || part.startsWith('invite=') || RIDE_QUERY.some((k) => q.has(k)) ? `ride.html${search}${hash}` : null;
 }
 
-if (globalThis.document?.getElementById('show-ride')
-  && toFrontDoor({ storage: localStorage, path: location.pathname, search: location.search, hash: location.hash, site: new URL('.', location.href).href, referrer: document.referrer })) {
-  document.documentElement.style.visibility = 'hidden'; // no flash of a screen they are leaving, and nothing on it to tap
-  location.replace('apps.html');
+/** What was left open, and the way back to each. @param {Storage} storage @returns {{label: string, href: string}[]} */
+export function leftOpen(storage) {
+  const out = [];
+  try {
+    if (RideLog.waiting(storage)) out.push({ label: 'Back to your ride', href: 'ride.html' });
+    if (loadOpen(storage)) out.push({ label: 'Back to your workout', href: 'strength.html' });
+  } catch { /* no storage to read: nothing can be open */ }
+  return out;
 }

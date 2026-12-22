@@ -175,7 +175,7 @@ test('Q11 holding the coach strip selects no words either', () => {
 });
 
 test('Q12 one bar for every view: no other sheet styles Pause or Stop mid-ride', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   for (const [, sheet] of html.matchAll(/<link rel="stylesheet" href="([\w-]+\.css)"/g)) {
     if (sheet === 'ride-bar.css') continue;
     const css = readFileSync(new URL(`../../${sheet}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

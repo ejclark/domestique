@@ -24,7 +24,7 @@ test('Q2 the words a rider reads are unchanged, and markup in the text is escape
 });
 
 test('Q3 the no-wrap class and the polish sheet are on the page, loaded last', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.at(-1), 'polish.css');
   assert.match(readFileSync(new URL('../../polish.css', import.meta.url), 'utf8'), /\.nb \{ white-space: nowrap; \}/);

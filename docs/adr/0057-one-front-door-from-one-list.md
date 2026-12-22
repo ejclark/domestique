@@ -1,8 +1,8 @@
 # 0057 One front door: a list of apps, an example day, and one link for everyone
 
-- Status: accepted (Eric picked the list from three sketches and asked for it live, Dec 22)
+- Status: accepted (Eric picked the list from three sketches and asked for it live, Dec 22; the base address changed the same day, see Decision)
 - Date: 2026-12-22
-- Structural: a new page (`apps.html`), and what the bare address opens on a phone the app doesn't know
+- Structural: the base address (`index.html`) is the list of apps, and the ride page moved to `ride.html`
 
 ## Context
 Eric wants one link to point people at: "check out each app ... that we're building up as a product line", which "may also
@@ -21,17 +21,26 @@ before saying what this is: two of two simulated visitors left after the demo an
   and no link. A broken entry is left out. A test joins an app nobody planned.
 - "See them work together" opens the real Today page on a made-up person's day (`today.html?from=tour`, `example.js`): held in
   memory, never saved, and the visitor's own data is never read. Each stop leads on; what was tried comes back ticked.
-- The bare address opens the front door only when the ride page would have asked its first question (`entryOf` says
-  `choose`). A paired sensor, a number of one's own, a key, an open ride or setup begun means a rider, who lands on the
-  ride page. Any address with a page, a query or a hash is left alone, so checks open `index.html` by name; so is a link
-  followed from another page of this site. Tracking tags a shared link picks up (`fbclid`, `utm_*`) don't count as a query.
-- Pages opened from the front door show the way back (`?from=`, `from.js`). Opened any other way they are unchanged.
+- **The base address opens the list for everyone, and each app has its own plain address**: `ride.html`, `strength.html`,
+  `today.html`. First version: a phone it knew (a paired sensor, a key, an open ride) was sent on to the ride page. Within
+  the half hour Eric was "stuck" there with no way to the rest, and found it "a bit presumptuous to basically march me to
+  an app when I go to the base page"; "think of like bookmarks"; "features that are trying to be intelligent tend to be the
+  source of frustration". So nothing guesses who is asking (`door.js`), and a test keeps it that way.
+- What lived at the base address is looked after. A ride or workout left open shows first on the list ("Back to your ride"),
+  read and never changed there. An address that names a part of the ride page (`#past`, `#invite=`, `?mock=icu`) goes on to
+  `ride.html`. An old home screen icon opens the list; holding it offers each app (`manifest.webmanifest` shortcuts).
+  Saved numbers, rides and sensor permissions belong to the site, not the page, so they carry over.
+- Every build answers at `ride.html` and at `apps.html`, the list's first address, a rollback to an older commit too
+  (`build-site.sh`). The smoke ride and the picture tools open `ride.html`.
+- Every app shows "All apps" at the top right (`from.js`), on a line that was there anyway; on the tour it says "The example
+  day". Never on a live ride.
 - The demo starts from the tile's own tap where the browser counts it (Chrome does); where it doesn't, one more tap starts it.
 - A stranger's words: no watts or zones on the gauge or the example day. Every simulated visitor shown them stumbled there.
 
 ## Consequences
 - The checks behind this are simulated, two visitors a screen. Real people opening the link decide.
 - The demo ride itself still shows watts and zones, with one line that explains them.
-- A returning visitor who only watched the demo sees the front door again, by design.
-- Reversal: drop the `door.js` line from `index.html` and the bare address is the ride page again; delete `apps.html`,
-  `apps.css`, `from.css` and `src/apps/` to remove the rest.
+- A rider is one tap further from Start than before, unless they bookmark `ride.html`.
+- With no signal, the ride page opens only on a phone that has opened `ride.html` once since the move.
+- Open branches that edit `index.html` need that edit moved to `ride.html`.
+- Reversal: `git mv ride.html index.html` and the list back to `apps.html`; keep `ride.html` answering, since it is bookmarked.

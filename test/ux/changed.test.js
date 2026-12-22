@@ -43,7 +43,7 @@ test('median, importsOf and unseen', () => {
   assert.equal(median([0, 0.13, 0, 0.5]), 0.065);
   assert.equal(median([]), null);
   assert.deepEqual(importsOf("import { a } from '../../src/a.js';\nimport * as b from \"./b.mjs\";\nconst c = await import('../c.js');\nimport x from 'node:fs';"), ['../../src/a.js', './b.mjs', '../c.js']);
-  assert.deepEqual(unseen(['src/a.js', 'src/b.js', 'styles.css', 'index.html', 'docs/x.md'], new Set(['src/a.js'])), ['src/b.js', 'styles.css', 'index.html']); // index.html too: the render never draws it (review of 167ad5e)
+  assert.deepEqual(unseen(['src/a.js', 'src/b.js', 'styles.css', 'ride.html', 'docs/x.md'], new Set(['src/a.js'])), ['src/b.js', 'styles.css', 'ride.html']); // ride.html too: the render never draws it (review of 167ad5e)
 });
 
 /** A temp repo with a tiny screens.mjs whose text comes from src/words.js. */

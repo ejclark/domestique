@@ -47,7 +47,7 @@ export const ride = {
     const planned = plannedOn(week, 'ride', dow);
     if (planned === false || (planned === null && ahead)) return did;
     const when = timeOn(week, 'ride', dow);
-    const go = { label: 'Open ride', href: './' };
+    const go = { label: 'Open ride', href: 'ride.html' };
     if (ahead) return [{ ...base, when, go }];
     const open = !plan.steps.length;
     return [...did, { ...base, when, min, sub: plan.name, aim: aimText(plan, coach),

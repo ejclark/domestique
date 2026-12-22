@@ -72,7 +72,7 @@ function renderReadiness(read, now) {
   $('icu-ready-lines').replaceChildren(...v.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
 }
 
-/** The start-screen glance (index.html #ready-today), on top of the workout it helps pick. */
+/** The start-screen glance (ride.html #ready-today), on top of the workout it helps pick. */
 function renderReadyToday(read, now) {
   const box = $('ready-today');
   if (!box) return;

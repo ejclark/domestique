@@ -140,7 +140,7 @@ test('the page says what it holds before the buttons, and nothing but a tap send
   for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/]) assert.match(HOLDS, must);
   const src = ['talk-log', 'talk-report-ui'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8')).join('');
   assert.doesNotMatch(src, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   for (const id of ['talk-report', 'sum-talk']) assert.match(html, new RegExp(`id="${id}"[^>]*hidden`));
 });
 

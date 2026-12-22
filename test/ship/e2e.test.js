@@ -39,7 +39,7 @@ const get = (url, path) => new Promise((resolve) => request(new URL(url), { path
 test('the local server serves the page, modules, fixtures and a build stamp, and nothing outside the repo', async () => {
   const s = await serve();
   try {
-    const page = await get(s.url, '/?mock=icu');
+    const page = await get(s.url, '/ride.html?mock=icu');
     assert.equal(page.status, 200);
     assert.match(page.body, /src="src\/mock\.js"/);
     assert.equal((await get(s.url, '/src/mock.js')).type, 'text/javascript');

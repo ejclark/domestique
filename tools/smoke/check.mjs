@@ -6,7 +6,7 @@
  *   node tools/smoke/check.mjs --url https://ejclark.github.io/domestique/ --sha <full sha> [--src <built from>] [--no-browser]
  *
  * 1. Polls version.json (cache-busted) until it names the sha.
- * 2. Fetches index.html; every stamped sheet, script and module import
+ * 2. Fetches index.html, ride.html and apps.html; every stamped sheet, script and module import
  *    (?v=<sha7>) must carry this build's stamp and return 200 (retried for
  *    ~90 s, while Pages' edges catch up).
  * 3. Opens ?smoke=1 in headless Chrome (src/smoke.js rides the demo to the
@@ -89,10 +89,13 @@ async function waitForVersion(base, sha7, ms) {
 
 /** Every stamped asset, and every module those scripts import, must be this build's and 200. */
 async function checkAssets(base, sha7) {
-  const html = await get(`${base}?${bust()}`);
   const seen = new Set();
-  let queue = stampedRefs(html);
-  if (!queue.length) throw new Error('index.html links no stamped assets');
+  let queue = [];
+  for (const page of ['', 'ride.html', 'apps.html']) { // the list of apps, the ride page, and the list's first address
+    const refs = stampedRefs(await get(`${base}${page}?${bust()}`));
+    if (!refs.length) throw new Error(`${page || 'index.html'} links no stamped assets`);
+    queue.push(...refs.filter((r) => !queue.some((x) => x.path === r.path)));
+  }
   while (queue.length) {
     const fresh = queue.filter((r) => !seen.has(r.path));
     fresh.forEach((r) => seen.add(r.path));
@@ -106,7 +109,7 @@ async function checkAssets(base, sha7) {
 
 /** Ride the demo in headless Chrome and return the verdict. */
 function browserRide(base, chrome, budgetMs) {
-  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}?smoke=1&${bust()}`];
+  const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}ride.html?smoke=1&${bust()}`];
   return new Promise((resolve) => {
     execFile(chrome, args, { timeout: 60000, maxBuffer: 32 << 20 }, (err, stdout) => {
       if (err && !stdout) return resolve(`fail: chrome ${err.code ?? err.message}`);

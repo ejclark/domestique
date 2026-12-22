@@ -13,7 +13,7 @@ import { seen } from './from.js';
 const DAY = 86400000;
 const MIN = 60000;
 /** Where each stop of the day leads on the tour. A system not named here keeps its own button. */
-const DOORS = { ride: './?from=tour&play=ride', lift: 'strength.html?from=tour' };
+const DOORS = { ride: 'ride.html?from=tour&play=ride', lift: 'strength.html?from=tour' };
 const LABELS = { ride: 'Try the ride', lift: 'Try the lift' };
 /** In a stranger's words: "5 × 3 min VO2" and "212 to 240 W" meant nothing to four of four simulated visitors (Dec 22). */
 const PLAIN = { ride: { sub: 'Five hard 3-minute efforts, with rests', aim: '' }, lift: { sub: 'Whole body, with dumbbells' } };

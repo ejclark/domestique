@@ -27,7 +27,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { extname, join, normalize, sep } from 'node:path';
+import { basename, dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { seedStorage, rideSpec, VIEWPORT, EPOCH, TZ } from '../pixel-eval/shoot.mjs';
@@ -93,6 +93,7 @@ export function fileFor(root, rel, { toolsRoot = TOOLS_ROOT, deps = toolSrcDeps(
     let file = normalize(join(base, rel));
     if (!file.startsWith(normalize(base + sep)) && file !== normalize(base)) return null;
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (basename(file) === 'ride.html' && !existsSync(file)) file = join(dirname(file), 'index.html'); // before ADR 0057 the ride page was the bare address
     return existsSync(file) ? file : null;
   };
   if (rel.startsWith('/tools/')) return pick(toolsRoot);
@@ -267,7 +268,7 @@ const NUMBERS = `(() => { const o = {}; const t = document.getElementById('sum-t
 /** The jobs for one checkout and theme; each returns {screen: png|null} (+ numbers). */
 const JOBS = {
   async ride(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: AT.focus }))})`);
     const out = { focus: await t.shot() };
@@ -285,7 +286,7 @@ const JOBS = {
     return out;
   },
   async show(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     const at = async (sec, from) => t.evaluate(`window.__px.advance(${(sec - from) * 1000}, 100).then(() => { scrollTo({ top: 0, behavior: 'instant' }); return true; })`);
     // park the clock first (P-225): before this the page followed real time, so the show would start, and each
@@ -302,7 +303,7 @@ const JOBS = {
   // The views the ride job doesn't cover (P-318: struck-through trace labels and a zone frame on a digit shipped
   // unseen): Workout and Lab at the focus moment, the group ride with the pretend partner, and heart-rate coaching.
   async views(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: AT.focus }))})`);
     const pill = (v) => t.evaluate(`(() => { document.querySelector('[data-view-pill="${v}"]')?.click(); scrollTo({ top: 0, behavior: 'instant' }); return window.__px.advance(2500, 100); })()`);
@@ -322,7 +323,7 @@ const JOBS = {
     return out;
   },
   async hr(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, mode: 'hr', at: AT.focus }))})`);
     return { 'focus-hr': await t.shot() };
@@ -330,19 +331,19 @@ const JOBS = {
   // A rider with only a strap (F-61): the strap reads, the pedals were never paired; the whole start screen,
   // so the shot shows where Start sits against the sensors and the workout list.
   async strap(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     await t.evaluate('window.__px.sensors({ live: ["hr"], secs: 9 }).then(() => true)');
     return { 'start-strap': await t.shot('body') };
   },
   async start(t, base) {
-    await t.go(base);
+    await t.go(`${base}ride.html`);
     await t.booted();
     await sleep(1500);
     return { start: await t.shot() };
   },
   async settings(t, base) {
-    await t.go(`${base}?mock=icu`);
+    await t.go(`${base}ride.html?mock=icu`);
     await t.booted();
     const sel = await t.evaluate(`(() => {
       if (document.querySelector('[data-in="prefs"]')) location.hash = 'prefs'; // its own page since ADR 0055; older builds have a fold

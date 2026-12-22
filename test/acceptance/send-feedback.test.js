@@ -187,7 +187,7 @@ test('a key at its spending limit says so, and whom to ask; it is not called our
 });
 
 test('the way to the coach is on the first screen, and the key steps cover a given key, a limit and the scope that works', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'); assert.match(html, /id="talk-first"[^>]*><b>Talk with the coach/);
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'); assert.match(html, /id="talk-first"[^>]*><b>Talk with the coach/);
   const talk = html.slice(html.indexOf('id="talk"'), html.indexOf('id="talk-key"')); assert.match(talk, /Were you given a key\?/); assert.match(talk, /spending limit, such as \$5/); assert.match(talk, /pick a workspace, not Organization/); assert.match(talk, /auto-reload is off/);
 });
 

@@ -163,7 +163,7 @@ test('a screenshot tells which build a phone runs, and never dates an old page a
 });
 
 test('the ride, lifting and Today pages all watch for a newer version and say which one they run', () => {
-  for (const [page, main] of [['index.html', 'src/app.js'], ['strength.html', 'src/strength/main.js'], ['today.html', 'src/today/main.js'], ['apps.html', 'src/apps/main.js']]) {
+  for (const [page, main] of [['ride.html', 'src/app.js'], ['strength.html', 'src/strength/main.js'], ['today.html', 'src/today/main.js'], ['index.html', 'src/apps/main.js']]) {
     assert.match(read(page), /data-build/, page);
     assert.match(read(page), /href="update\.css"/, page);
     assert.match(read(main), /setupUpdateNote\(/, main);

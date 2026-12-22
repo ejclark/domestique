@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Pixel riders, step 1: phone screenshots of each task's screen state, taken
- * from the real app (index.html served from this checkout) in headless
+ * from the real app (ride.html served from this checkout) in headless
  * Chrome, so blind riders can answer the same tasks from images instead of
  * the text render (tools/ux-eval/render.mjs), which can't show hierarchy,
  * colour jobs, size, contrast or crowding.
@@ -301,7 +301,7 @@ async function shoot(cdp, base, shot, out) {
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
       return r.result.value;
     };
-    await s('Page.navigate', { url: base });
+    await s('Page.navigate', { url: `${base}ride.html` });
     for (let i = 0; !(await evaluate('Boolean(window.__px?.booted)').catch(() => false)); i++) {
       if (i > 100) throw new Error('the app did not boot in 20 s');
       await new Promise((r) => setTimeout(r, 200));

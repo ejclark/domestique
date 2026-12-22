@@ -469,7 +469,9 @@ It looked like a real fault for a while. Rule: while files are being mutated, no
 The bare address began sending unknown phones to the new front door. Browser checks caught the runs that open it; nothing caught
 Today's "Ride page" link and lifting's "Ride coach", which looped a visitor back to the front door. A fresh reader found both by
 driving it on a slow line, plus the old screen flashing first. Rule: before an address changes meaning, grep every link and
-check that uses it, follow each one as a new visitor, and load it once on a slow connection.
+check that uses it, follow each one as a new visitor, and load it once on a slow connection. (Same day: the owner, a known
+rider, was sent past the list and "stuck"; walk it as him too. When the base moved for good, the old version's own links broke
+in open tabs: follow those as well.)
 
 ## 122. A question the hushed coach only showed was over before it could be read (Dec 22, feature checks)
 "Another line has cut in" compared the last line spoken with the question. Hushed, the question isn't spoken, so the last line was always

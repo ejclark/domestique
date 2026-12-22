@@ -1,4 +1,4 @@
-/* The front door (apps.html, src/apps/draw.js; ADR 0057). One job each: green = the one thing to press first; cyan = where
+/* The front door (index.html, src/apps/draw.js; ADR 0057). One job each: green = the one thing to press first; cyan = where
    to aim on the gauge, and the way into the example day. Colours from theme.css. */
 body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap main { max-width: 480px; margin: 0 auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
@@ -38,4 +38,6 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .td-i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
 .ap [data-build] { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .ap-what { font: 700 17px var(--font-text); fill: var(--text); }
-.ap-own { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: -8px; font-weight: 700; text-decoration: underline !important; text-underline-offset: 4px; }
+.ap .ap-own { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 16px; font: 700 17px var(--font-text); }
+/* a ride or workout left open: first, and amber as everywhere something waits */
+.ap .ap-back { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-top: 14px; padding: 0 16px; border: 2px solid var(--warn); border-radius: 16px; font: 700 19px var(--font-num); color: var(--strong); }

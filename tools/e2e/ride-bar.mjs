@@ -13,9 +13,9 @@ export const rideBarScenario = {
   long: true,
   async run(p, base, device) {
     const mobile = device?.metrics.mobile ?? true;
-    await p.go(`${base}index.html`); // by name: the bare address is the front door on a new phone
+    await p.go(`${base}ride.html`)
     await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true}')`); // a group ride, so the Riders view is there too
-    await p.go(`${base}index.html`); // by name: the bare address is the front door on a new phone
+    await p.go(`${base}ride.html`)
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     const ride = async () => {
       await p.evaluate(`document.getElementById('demo').click()`);

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = read('ride.html');
 const css = read('switcher.css');
 
 test('one arrow each side of the view name, wired to step one view', () => {

@@ -10,7 +10,7 @@ import { driftLine } from '../../src/zone-style.js';
 import { SHOW_SEC } from '../../src/show.js';
 import { PLANS, planSec, quickSteps } from '../../src/plan.js';
 
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
 const text = (re) => (re.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, ' ');
 
 test('F-63 "Is Set up my bike a practice ride too?" No: the line under the two answers speaks of a demo ride only', () => {

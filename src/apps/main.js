@@ -1,6 +1,7 @@
-/** The front door (apps.html, ADR 0057): draws the list, and lets the bike coach's gauge play. Keeps nothing on the phone. */
+/** The front door (index.html, ADR 0057): draws the list, offers what was left open, and lets the bike coach's gauge play. Keeps nothing on the phone. */
 import { APPS, TOUR } from './list.js';
-import { drawApps } from './draw.js';
+import { drawApps, drawOpen } from './draw.js';
+import { leftOpen, movedTo } from './door.js';
 import { gaugeSvg, MOMENTS } from './gauge.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
@@ -19,8 +20,13 @@ export function swing(svg, i) {
   svg.dataset.on = next.querySelector('.cl-rider').dataset.onAim;
 }
 
-if (globalThis.document?.getElementById?.('apps')) {
+const moved = globalThis.document?.getElementById?.('apps') && movedTo(location);
+if (moved) location.replace(moved);
+else if (globalThis.document?.getElementById?.('apps')) {
   applyTheme();
+  const open = () => { document.getElementById('open').innerHTML = drawOpen(leftOpen(localStorage)); };
+  open();
+  addEventListener('pageshow', open); // back from the ride page, which may have finished it
   document.getElementById('apps').innerHTML = drawApps(APPS, TOUR);
   const svg = document.querySelector('.ap-gauge');
   let i = 0;

@@ -54,7 +54,7 @@ test('near max heart rate a tap gets ease off, not a chat; after the ride it doe
 });
 
 test('the strip: over the Pause button in the page\'s own flow, one height, so it can never cover a number or move Pause', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'); const css = readFileSync(new URL('../../talk.css', import.meta.url), 'utf8');
   assert.match(html, /<section id="talk-bar"[^>]*data-strip="quiet">[\s\S]*?<\/section>\s*<!--[^>]*-->\s*<section class="controls">/, 'right before the button, which keeps the foot of the screen');
   assert.match(css, /--strip: 64px; --strip-gap: 8px/); assert.match(css, /\.talk-bar \{ flex: 0 0 var\(--strip\); height: var\(--strip\);[^}]*overflow: hidden/);
   const strip = css.slice(0, css.indexOf('/* The listening check')); assert.doesNotMatch(strip, /position: (absolute|fixed)/);

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PAGES, pageOf, menuHtml } from '../../src/start-pages.js';
 
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 const at = (s) => html.indexOf(s);
 
 test('Q1 "What do I do, in order?" Preflight, then the workout, then Start, and nothing between that is neither', () => {

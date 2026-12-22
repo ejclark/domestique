@@ -116,7 +116,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...seedStorage(state, m.theme ?? 'night'), ...(m.mph ? { 'ride-coach:device:speed': 'px-wheel', 'ride-coach:best-mph': String(m.best ?? 30) } : {}), ...(m.key === false ? {} : { 'ride-coach:claude': 'sk-ant-fake-not-real' }) } }) });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
       if (m.mic) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HEARS });
-      await p.go(site.url);
+      await p.go(`${site.url}ride.html`);
       await p.waitFor('Boolean(window.__px?.booted)', 'app boot');
       // pick the view a few seconds before the moment, so the picture is the settled screen, not the switch
       const spec = { ...rideSpec({ mode: 'power', ...state }), at: m.at - 5, quiet: m.quiet ?? [], rpm: m.rpm ?? null, mph: m.mph ?? null };

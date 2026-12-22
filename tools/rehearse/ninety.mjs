@@ -26,10 +26,10 @@ const scenario = {
   async run(p, base) {
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ killed: true })}; window.addEventListener('domestique:booted', () => { window.started = true; })` });
-    await p.go(`${base}index.html`);
+    await p.go(`${base}ride.html`);
     await p.waitFor('window.started && window.rehearsal', 'the page');
     await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', 'steady'); localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } }))`);
-    await p.go(`${base}index.html?go`);
+    await p.go(`${base}ride.html?go`);
     await p.waitFor(`location.search === '?go' && window.started && window.rehearsal`, 'the page again');
     await run(1500);
     await p.evaluate(`rehearsal.ble.hr = 88; rehearsal.ble.watts = 0`);

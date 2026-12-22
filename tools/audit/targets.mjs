@@ -1,6 +1,6 @@
 /**
  * Sweaty-hand tap targets: how tall each control on the ride page is
- * guaranteed to be, read from the real markup (index.html) and the
+ * guaranteed to be, read from the real markup (ride.html) and the
  * stylesheets it loads, in load order, with a small CSS cascade (selector
  * match, specificity, then source order).
  *
@@ -133,7 +133,7 @@ const inScope = (chain, scope) => chain.some((n) => (scope[0] === '#' ? n.id ===
 /**
  * Tap-target rows for the audit: each mid-ride control's guaranteed height
  * while riding against 48 px, and the smallest other button against 24 px.
- * @param {string} html index.html @param {string[]} sheets its stylesheets in load order
+ * @param {string} html ride.html @param {string[]} sheets its stylesheets in load order
  */
 export function targetChecks(html, sheets) {
   const rows = [];

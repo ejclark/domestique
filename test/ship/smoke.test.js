@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 
 test('F-89: every page the build ships is opened after a deploy: a new page needs its READY line, and a dropped one loses it', () => {
   const build = readFileSync(join(root, '.github/workflows/build-site.sh'), 'utf8');
-  const shipped = [...new Set(build.match(/\b[a-z-]+\.html\b/g))].filter((f) => f !== 'index.html' && existsSync(join(root, f)));
+  const shipped = [...new Set(build.match(/\b[a-z-]+\.html\b/g))].concat('index.html').filter((f, i, all) => all.indexOf(f) === i && f !== 'ride.html' && existsSync(join(root, f)));
   assert.deepEqual(otherPages(root), shipped.sort(), 'a page in the repo is not shipped, or the other way round');
   assert.deepEqual(Object.keys(READY).sort(), otherPages(root));
 });
@@ -78,8 +78,8 @@ test('clockSec reads the ride clock', () => {
   assert.equal(clockSec('--'), 0);
 });
 
-test('index.html loads the smoke module after the app, so it hears the boot', () => {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+test('ride.html loads the smoke module after the app, so it hears the boot', () => {
+  const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const app = html.indexOf('src="src/app.js"');
   const smoke = html.indexOf('src="src/smoke.js"');
   assert.ok(app > 0 && smoke > app);
