@@ -1,0 +1,164 @@
+/**
+ * The Today page (today.html): reads what this phone already keeps, builds the day (day.js) and draws it (draw.js).
+ * Levels: the day, one thing (#one-<id>), your usual week (#week). They live in the address, so the phone's back gesture
+ * steps out again. It writes one thing only, your usual week; rides and lifts are read, never touched.
+ */
+import { SYSTEMS } from './systems.js';
+import { dayOf } from './day.js';
+import { drawDay, drawOne, drawWeek } from './draw.js';
+import { loadWeek, saveWeek, cleanWeek } from './week.js';
+import { rodeMinutes } from './ride.js';
+import { applyTheme } from '../theme.js';
+import { History, idbBackend } from '../history.js';
+import { PLAN_KEY } from '../start-steps.js';
+import { loadCoach } from '../coach-ui.js';
+import { ownNumbers } from '../preflight.js';
+import { StrengthStore } from '../strength/store.js';
+import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
+import { parseWellness } from '../readiness.js';
+import { dayLabel } from '../format.js';
+
+const DAY = 86400000;
+
+/** Minutes after midnight, by this phone's clock. */
+const minuteOf = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
+const isoOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/**
+ * Everything the systems read, for today (ahead 0) or tomorrow (ahead 1).
+ * @param {{storage: Storage, rides: object[], wellness: object[], nowMs: number, ahead?: number}} o
+ */
+export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
+  const midnight = new Date(nowMs).setHours(0, 0, 0, 0);
+  const then = new Date(nowMs);
+  then.setDate(then.getDate() + ahead);
+  const before = new Date(midnight);
+  before.setDate(before.getDate() - 1);
+  const store = new StrengthStore({ getItem: (k) => storage.getItem(k), setItem: () => {} }, nowMs); // read only: opening this page must not start the program
+  const coach = loadCoach(storage);
+  const rode = rides.filter((r) => r.id >= before.getTime() && r.id < midnight).reduce((t, r) => t + (rodeMinutes(r) ?? 0), 0);
+  return {
+    now: ahead ? 0 : minuteOf(nowMs), nowMs, midnight, ahead, minuteOf,
+    localNow: Date.parse(`${isoOf(nowMs)}T12:00:00Z`), // readiness.js reads days in UTC, at noon: this phone's day, with this morning's reading in it
+    dow: (then.getDay() + 6) % 7, iso: isoOf(then.getTime()),
+    week: loadWeek(storage), rides, rode, wellness,
+    strength: { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions },
+    planKey: storage.getItem(PLAN_KEY),
+    coach: { mode: coach.mode, anchor: coach.anchors[coach.mode], own: ownNumbers(storage)[coach.mode] },
+  };
+}
+
+/** The wellness days the ride page last read. */
+export function keptWellness(storage) {
+  try {
+    const kept = JSON.parse(storage.getItem(ICU_LAST));
+    return kept?.read?.wellness ?? kept?.good?.wellness ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** Last night's sleep, fresh from intervals.icu with the key saved on the ride page; null when it can't be read. */
+export async function freshWellness(storage, { fetchFn = globalThis.fetch, nowMs = Date.now() } = {}) {
+  const icu = loadIcu(storage);
+  if (!icu) return null;
+  try {
+    const res = await fetchFn(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(icu.athlete || '0')}/wellness?oldest=${isoOf(nowMs - 90 * DAY)}&newest=${isoOf(nowMs)}`, { headers: { Authorization: authHeader(icu.key), Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const days = parseWellness(await res.json());
+    return days.length ? days : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {{root: HTMLElement, storage: Storage, history: History, clock?: () => number}} o */
+export function setupToday({ root, storage, history, clock = Date.now }) {
+  let rides = [];
+  let wellness = keptWellness(storage);
+  let edit = null; // the usual week while it is being changed
+  let failed = false;
+  let was = null;
+  let deep = 0; // steps taken in from the day
+
+  function draw() {
+    const nowMs = clock();
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (hash === 'week') {
+      edit ??= loadWeek(storage);
+      root.innerHTML = drawWeek(edit, { failed });
+    } else {
+      edit = null;
+      const ctx = readDay({ storage, rides, wellness, nowMs });
+      const day = dayOf(ctx, SYSTEMS);
+      if (day.failed.length) console.warn('Today left out:', day.failed.join(', '));
+      const tomorrow = dayOf(readDay({ storage, rides, wellness, nowMs, ahead: 1 }), SYSTEMS).items.filter((x) => x.go);
+      root.innerHTML = hash.startsWith('one-') ? drawOne(day, hash.slice(4), { now: ctx.now })
+        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow });
+    }
+    const level = hash === 'week' || hash.startsWith('one-') ? 1 : 0;
+    if (!level) deep = 0;
+    root.dataset.level = String(level);
+    if (was !== null && was !== hash) { root.dataset.move = level ? 'in' : 'out'; globalThis.scrollTo?.(0, 0); } else delete root.dataset.move;
+    was = hash;
+    root.querySelector('.td-strip [aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }
+
+  /** The form as a week. */
+  const read = () => {
+    const v = (n) => root.querySelector(`#wk-${n}`)?.value ?? '';
+    return cleanWeek({ ...edit, lift: { ...edit.lift, at: v('lift-at'), weekend: v('lift-weekend') }, ride: { ...edit.ride, at: v('ride-at'), weekend: v('ride-weekend') }, work: { ...edit.work, from: v('work-from'), to: v('work-to'), back: v('work-back') } });
+  };
+
+  root.addEventListener('click', (e) => {
+    const day = e.target.closest('[data-kind]');
+    if (day) {
+      const list = edit[day.dataset.kind].days;
+      const d = Number(day.dataset.day);
+      edit[day.dataset.kind].days = list.includes(d) ? list.filter((x) => x !== d) : [...list, d];
+      day.setAttribute('aria-pressed', String(edit[day.dataset.kind].days.includes(d)));
+      return;
+    }
+    const b = e.target.closest('[data-open]');
+    if (!b) return;
+    const id = b.dataset.open;
+    if (!id) return out();
+    deep += 1;
+    location.hash = id === 'week' ? 'week' : `one-${encodeURIComponent(id)}`;
+  });
+  /** Out to the day: back through the steps taken in, so the phone's own back gesture isn't left with them. */
+  function out() {
+    if (!deep) { location.hash = ''; return; }
+    const n = deep;
+    deep = 0;
+    globalThis.history.go(-n);
+  }
+  root.addEventListener('submit', (e) => {
+    e.preventDefault();
+    edit = read();
+    failed = !saveWeek(storage, edit);
+    if (failed) return draw();
+    out();
+  });
+  globalThis.addEventListener('hashchange', draw);
+  // Coming back to the page (after a ride or lift) or the clock moving on can change what leads; never redraw over the form
+  const again = () => { if (document.visibilityState === 'visible' && location.hash !== '#week') { applyTheme(); draw(); load(); } };
+  document.addEventListener('visibilitychange', again);
+  globalThis.addEventListener('pageshow', (e) => e.persisted && again());
+  setInterval(() => { if (document.visibilityState === 'visible' && location.hash !== '#week') draw(); }, 60000);
+
+  /** Rides from this phone, then last night's sleep. Each redraws on its own; neither is needed for the page to work. */
+  async function load() {
+    const list = await history.list().catch(() => null);
+    if (list) { rides = list; if (location.hash !== '#week') draw(); }
+    const fresh = await freshWellness(storage, { nowMs: clock() });
+    if (fresh) { wellness = fresh; if (location.hash !== '#week') draw(); }
+  }
+  draw();
+  return load();
+}
+
+if (globalThis.document?.getElementById?.('today')) {
+  applyTheme();
+  setupToday({ root: document.getElementById('today'), storage: localStorage, history: new History(idbBackend()) });
+}

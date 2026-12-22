@@ -40,7 +40,21 @@ export function areaAt(x, y, side) {
   return y < 109 ? 'chest' : 'core';
 }
 
+const HEAD = '<g data-m="rest" data-tone="none"><circle cx="100" cy="26" r="19"/><rect x="91" y="46" width="18" height="14" rx="4"/></g>';
 const twice = (d) => `<path d="${d}"/><path d="${d}" transform="translate(200 0) scale(-1 1)"/>`;
+
+/**
+ * The figure as SVG for one workout (the Today page): what it trains most is lit, what else it trains is half lit.
+ * @param {Record<string, number>} sets areas.js setsIn()
+ */
+export function workoutSvg(sets) {
+  const most = Object.keys(sets).reduce((a, b) => (sets[b] > sets[a] ? b : a));
+  const side = sideFor(most);
+  const tone = (a) => (!(sets[a] > 0) ? 'none' : a === most ? 'aim' : 'part');
+  const parts = [PARTS[side], PARTS.both].flatMap((set) => Object.entries(set)).map(([a, ds]) => `<g data-m="${a}" data-tone="${tone(a)}">${ds.map(twice).join('')}</g>`).join('');
+  const words = `Trains ${Object.keys(sets).filter((a) => sets[a] > 0).sort((a, b) => sets[b] - sets[a]).map((a) => AREAS[a].name.toLowerCase()).join(', ')}, most first.`;
+  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}</svg>`;
+}
 
 /** The figure as SVG. picked: the tapped area (ringed and lit); with none, the nudge is lit. */
 export function bodySvg(view, { side = 'front', picked = null } = {}) {
@@ -54,5 +68,5 @@ export function bodySvg(view, { side = 'front', picked = null } = {}) {
     if (a === picked) ring += shapes;
   }
   const words = `Your body ${side === 'behind' ? 'from behind' : 'from the front'}. ${lit && AREAS[lit] ? `Lit: ${AREAS[lit].name.toLowerCase()}. ` : ''}${Object.keys(AREAS).map((a) => `${AREAS[a].name} ${Math.round(view.areas[a].share * 100)}% of its week`).join(', ')}.`;
-  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}"><g data-m="rest" data-tone="none"><circle cx="100" cy="26" r="19"/><rect x="91" y="46" width="18" height="14" rx="4"/></g>${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}</svg>`;
+  return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}${ring ? `<g class="st-bm-ring">${ring}</g>` : ''}</svg>`;
 }

@@ -8,6 +8,7 @@
 .st-bm [data-tone="none"] { fill: color-mix(in srgb, var(--muted) 32%, var(--bg)); }
 .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--muted) 78%, var(--bg)); }
 .st-bm [data-tone="full"] { fill: color-mix(in srgb, var(--text) 78%, var(--bg)); }
+.st-bm [data-tone="part"] { fill: color-mix(in srgb, var(--mark-cyan) 45%, var(--bg)); }
 .st-bm [data-tone="aim"] { fill: var(--mark-cyan); }
 .st-bm .st-bm-ring { fill: none; stroke: var(--strong); stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 

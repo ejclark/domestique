@@ -157,6 +157,8 @@ export function programView(s) {
     suggest: `Suggested week: ${split.days.map((id, k) => `${split.week[k]} ${DAYS[id].name}`).join(', ')}. Hard rides on the days between.`,
     today: {
       id: pick,
+      name: DAYS[pick].name,
+      minutes,
       header: `${pick === today ? 'Today' : 'Viewing'} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${e.sets} sets${s.superset ? ' · supersets' : ''}`,
       lead,

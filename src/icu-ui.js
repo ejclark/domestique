@@ -7,7 +7,7 @@
  * shows its state and time when Settings opens. Nothing here writes the key
  * to the event log.
  */
-import { loadIcu, saveIcu, forgetIcu, readIcu } from './icu.js';
+import { loadIcu, saveIcu, forgetIcu, readIcu, ICU_LAST } from './icu.js';
 import { isClaudeKey, notForIcu, KEPT_CLAUDE } from './key-kind.js';
 import { icuStatus, icuBestsLine } from './icu-status.js';
 import { historyView } from './icu-history-view.js';
@@ -19,7 +19,7 @@ export const COMEBACK = 'ride-coach:comeback';
 import { stampAnchor } from './baseline.js';
 import { mountReady, storedPicks } from './part-adapt.js';
 
-export const ICU_LAST = 'ride-coach:icu-last';
+export { ICU_LAST };
 const $ = (id) => document.getElementById(id);
 
 function loadLast(storage) {

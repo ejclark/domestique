@@ -39,6 +39,8 @@ const byArea = (workouts) => {
   const w = weeklySets(workouts);
   return Object.fromEntries(KEYS.map((a) => [a, AREAS[a].muscles.reduce((t, m) => t + (w[m] ?? 0), 0)]));
 };
+/** Sets by area in one workout: what it trains. */
+export const setsIn = (workout) => byArea([workout]);
 /** Sets by area over the last seven days. */
 export const setsByArea = (sessions, now) => byArea(sessions.filter((s) => s.at > now - WINDOW && s.at <= now).map((s) => ({ items: itemsOf(s) })));
 
