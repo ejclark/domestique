@@ -8,6 +8,7 @@
  * Pure but for the two storage helpers; numbers in, words out.
  */
 import { dayLabel } from './format.js';
+import { SPAN_DAYS } from './icu.js';
 
 /** Start times of rides whose file was made here, or that the rider said are there already. */
 export const HOME_KEY = 'ride-coach:ride-home';
@@ -36,13 +37,14 @@ export function markHome(storage, id) {
 /**
  * Where one kept ride stands.
  * @param {number} id its start
- * @param {{home: number[], read: {at: number, rideSpans?: [number, number][]}|null}} o read: the last good intervals.icu read
+ * @param {{home: number[], read: {at: number, rideSpans?: [number, number][]|null}|null}} o read: the last good intervals.icu read
  * @returns {'home'|'waiting'|'missing'|'unknown'} missing: intervals.icu was read well after it and doesn't list it
  */
 export function whereIs(id, { home, read }) {
   if (home.includes(id)) return 'home';
   if (!read?.rideSpans) return 'unknown';
   if (read.rideSpans.some(([from, to]) => id >= from - EARLY && id <= to)) return 'home';
+  if (read.at - id > SPAN_DAYS * 24 * HOUR) return 'unknown'; // older than what was read
   return read.at >= id + SYNC_WAIT ? 'missing' : 'waiting';
 }
 

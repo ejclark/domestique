@@ -2,7 +2,7 @@
 // lower? What was I on before? When do I test again? Can I go back?
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comebackOffer, comebackState, easeNow, isEased, GAP_DAYS, RETEST_DAYS } from '../src/comeback.js';
+import { comebackOffer, comebackState, easeNow, isEased, READ_FRESH, GAP_DAYS, RETEST_DAYS } from '../src/comeback.js';
 import { SOURCES } from '../src/sources.js';
 
 const NOW = Date.UTC(2026, 11, 19, 15);
@@ -66,6 +66,7 @@ test('it eases by itself once per break, and never over the rider: taken back, s
   assert.equal(easeNow(o, { skip: '2025-01-01:140' }), true, 'an older break says nothing about this one');
   assert.equal(easeNow(o, { from: 200, to: 154, at: last }), false, 'eased already, and FTP typed since');
   assert.equal(easeNow(o, { from: 220, to: 180, at: last - DAY }), true);
+  assert.equal(easeNow(o, {}, null, READ_FRESH + 1), false, 'a read from weeks ago has not seen the rides since');
   assert.equal(easeNow(null, {}), false);
   assert.deepEqual([isEased({ to: 154 }, 154), isEased({ to: 154 }, 200), isEased({}, 200)], [true, false, false]);
 });

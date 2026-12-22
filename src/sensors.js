@@ -34,16 +34,35 @@ export class SensorLink {
     this.retries = 0;
     this.wanted = false;
     this.looking = false; // one retry loop at a time
+    this.live = false; // readings are subscribed to, which a bare link isn't yet
+    this.turn = 0; // goes up with every pick, let-go and stop, so a connect still under way knows it was overtaken
+    this.busy = -1; // the turn being connected
+    this.heard = (e) => this.onData(this.spec.parse(e.target.value));
     this.dropped = () => this.handleDrop();
     this.wait = (ms) => new Promise((r) => setTimeout(r, ms));
     /** Is anyone looking at the page? A phone in a pocket shouldn't keep searching for a strap in a drawer. */
     this.watched = () => !globalThis.document?.hidden || globalThis.document.body.dataset.riding === 'true';
   }
 
-  /** Show the device picker and connect. Must run inside a tap handler. */
+  /** Show the device picker and connect. Must run inside a tap handler. Closed without a pick, the one before is looked for again. */
   async pick() {
-    const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [this.spec.service] }] });
+    if (this.device?.gatt.connected) this.letGo(); // a linked sensor doesn't advertise, so it wouldn't be in the list
+    let device;
+    try {
+      device = await navigator.bluetooth.requestDevice({ filters: [{ services: [this.spec.service] }] });
+    } catch (err) {
+      if (this.wanted && !this.live) void this.look();
+      throw err;
+    }
     await this.use(device);
+  }
+
+  /** Drop the link but go on wanting the sensor: silent or stuck, it starts over. */
+  letGo() {
+    this.turn += 1;
+    this.live = false;
+    this.device.gatt.disconnect();
+    if (this.wanted) this.onStatus('retrying', { name: this.device.name });
   }
 
   /**
@@ -52,12 +71,20 @@ export class SensorLink {
    */
   async use(device) {
     this.hold(device);
-    await this.connect();
+    try {
+      await this.connect();
+    } catch (err) {
+      void this.look();
+      throw err;
+    }
   }
 
   /** Make this the sensor to keep: one drop listener, on it alone. */
   hold(device) {
     this.device?.removeEventListener?.('gattserverdisconnected', this.dropped);
+    if (this.device && this.device !== device) this.device.gatt.disconnect();
+    this.turn += 1;
+    this.live = false;
     this.device = device;
     device.addEventListener('gattserverdisconnected', this.dropped);
     this.wanted = true;
@@ -83,15 +110,37 @@ export class SensorLink {
 
   /** Connect GATT and start notifications on the measurement characteristic. */
   async connect() {
-    if (!this.looking) this.onStatus('connecting', { name: this.device.name });
-    const server = await this.device.gatt.connect();
-    const service = await server.getPrimaryService(this.spec.service);
-    this.service = service;
-    const ch = await service.getCharacteristic(this.spec.characteristic);
-    ch.addEventListener('characteristicvaluechanged', (e) => this.onData(this.spec.parse(e.target.value)));
-    await ch.startNotifications();
-    this.retries = 0;
-    this.onStatus('connected', { name: this.device.name, id: this.device.id });
+    const { device, turn } = this;
+    /** Overtaken by a tap while waiting: leave quietly, and leave no link behind that nobody listens to. */
+    const mine = () => {
+      if (this.turn === turn) return true;
+      if (!this.wanted || this.device !== device) device.gatt.disconnect();
+      return false;
+    };
+    this.busy = turn;
+    if (!this.looking) this.onStatus('connecting', { name: device.name });
+    try {
+      const server = await device.gatt.connect();
+      if (!mine()) return;
+      const service = await server.getPrimaryService(this.spec.service);
+      const ch = await service.getCharacteristic(this.spec.characteristic);
+      if (!mine()) return;
+      this.ch?.removeEventListener('characteristicvaluechanged', this.heard);
+      this.ch = ch;
+      this.service = service;
+      ch.addEventListener('characteristicvaluechanged', this.heard);
+      await ch.startNotifications();
+      if (!mine()) return;
+      this.live = true;
+      this.retries = 0;
+      this.onStatus('connected', { name: device.name, id: device.id });
+    } catch (err) {
+      if (!mine()) return;
+      device.gatt.disconnect(); // half a link reads nothing, and would hide the sensor from the next try
+      throw err;
+    } finally {
+      if (this.busy === turn) this.busy = -1;
+    }
   }
 
   /**
@@ -111,7 +160,8 @@ export class SensorLink {
 
   /** The link dropped: say so, and look for it while it is wanted. */
   async handleDrop() {
-    if (!this.wanted) return;
+    if (!this.wanted || !this.live) return; // while connecting, whoever asked tries again
+    this.live = false;
     this.onStatus('dropped', { name: this.device.name });
     await this.look();
   }
@@ -120,10 +170,10 @@ export class SensorLink {
   async look() {
     if (this.looking) return;
     this.looking = true;
-    while (this.wanted && !this.device.gatt.connected) {
+    while (this.wanted && !this.live) {
       const { device } = this;
       await this.wait(Math.min(15000, 1000 * 2 ** Math.min(this.retries++, 4)));
-      if (!this.wanted || this.device !== device || !this.watched()) continue;
+      if (!this.wanted || this.device !== device || this.live || this.busy === this.turn || !this.watched()) continue;
       try {
         await this.connect();
       } catch (err) {
@@ -136,6 +186,8 @@ export class SensorLink {
   /** Disconnect and stop retrying. */
   disconnect() {
     this.wanted = false;
+    this.live = false;
+    this.turn += 1;
     if (this.device?.gatt.connected) this.device.gatt.disconnect();
     this.onStatus('off', {});
   }

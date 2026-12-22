@@ -49,9 +49,8 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
     });
     btn.addEventListener('click', async () => {
       if (isLive(kind)) return;
-      if (link.wanted) link.disconnect(); // stuck or silent: start over with the picker
       try {
-        await link.pick();
+        await link.pick(); // stuck or silent: it starts over
       } catch (err) {
         note(`${kind}-error`, { text: err.message });
       }

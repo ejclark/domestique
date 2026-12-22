@@ -224,7 +224,7 @@ export function setupIcu({ coach, storage, onChange }) {
   /** Coming back after a break (comeback.js): eased by itself once, or offered on the power page after the rider took it back. */
   const cbBox = $('comeback');
   const ease = (o) => {
-    storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), prevAt: coach.anchorsAt?.power ?? null }));
+    storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), day: o.lastDay, prevAt: coach.anchorsAt?.power ?? null }));
     useFtp(o.estimate, Date.parse(`${o.lastDay}T12:00:00Z`));
   };
   const cbOffer = () => (last.good ? comebackOffer({ ftp: coach.anchors.power, eftp: last.good.eftp, now: Date.now() }) : null);
@@ -236,7 +236,7 @@ export function setupIcu({ coach, storage, onChange }) {
     const [use, undo] = [$('comeback-use'), $('comeback-undo')];
     const o = cbOffer();
     // never under a rider mid-ride: the next look at the start screen does it
-    if (easeNow(o, cb, coach.anchorsAt?.power ?? null) && document.body.dataset.riding !== 'true') return ease(o);
+    if (easeNow(o, cb, coach.anchorsAt?.power ?? null, Date.now() - (last.good?.at ?? 0)) && document.body.dataset.riding !== 'true') return ease(o);
     const eased = isEased(cb, coach.anchors.power);
     cbBox.hidden = !eased && !o;
     use.hidden = eased;
@@ -257,7 +257,7 @@ export function setupIcu({ coach, storage, onChange }) {
     $('comeback-undo').addEventListener('click', () => {
       const cb = loadComeback(storage);
       if (!cb.from) return;
-      const day = last.good?.eftp?.at(-1)?.day;
+      const day = cb.day ?? last.good?.eftp?.at(-1)?.day;
       storage.setItem(COMEBACK, JSON.stringify(day ? { skip: `${day}:${cb.to}` } : {})); // taken back: not eased again for this break
       useFtp(cb.from, null);
       if (cb.prevAt) coach.anchorsAt.power = cb.prevAt;

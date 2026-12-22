@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep, none untracked); fail fast [60, 76, 82]
 - Flaky = a bug: set up its case [111]
-- A new check proves it can fail (planted bug); edge fixtures hold only the edge; fix false alarms there; press phone bugs by phone; clip checks count scrollers; wake watchers by event [8, 15, 71, 72, 106, 112, 114]
+- A new check proves it can fail (planted bug); edge fixtures hold only the edge; press phone bugs by phone; clip checks count scrollers; wake watchers by event; open dialogs [8, 15, 71, 72, 106, 112, 114, 119]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after [11, 18, 54]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values (settings too), not lookups; load()/main() read files [28, 79]
 - Teardown waits for children, never fails a pass [35]
@@ -454,3 +454,8 @@ Rule: before trusting a simulated session, list everything on the page that can 
 ## 118. One rider's data showed on another rider's screen shot (Dec 22, start screen)
 The camera opened five rider states in one browser. Storage carried over, so the strap-only rider showed the owner's workout
 and an easing offer, and the "before" pictures were wrong. Rule: one fresh browser context for each state in a picture run.
+
+## 119. A new "show only this page" rule hid a dialog, and the open dialog froze the page (Dec 22, start screen)
+Everything at the foot was hidden unless marked, the group-ride sheet too. 2,186 tests and every browser check passed; an independent
+reader found it, with a reconnect that a tap doubled and an easing that trusted a five-week-old read. Rule: after a rule that hides by
+default, open every dialog once in a browser; before shipping a change to state or sensors, one fresh reader looks for ways to break it.

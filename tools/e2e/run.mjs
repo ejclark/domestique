@@ -355,6 +355,20 @@ export const SCENARIOS = [
     },
   },
   {
+    name: 'group ride sheet opens where it can be tapped',
+    async run(p, base) {
+      for (const page of ['demo', 'build']) { // with a pretend friend, and for two phones: a sheet hidden by its page would freeze the screen
+        await p.go(`${base}?${page}#${page}`);
+        await p.waitFor(`document.body.dataset.page === '${page}' && document.readyState === 'complete'`, `the ${page} page`);
+        await p.evaluate(`document.getElementById('link-host').closest('details').open = true`);
+        await p.tap('#link-host');
+        await p.waitFor(visible('ls-close'), `the sheet on the ${page} page`);
+        await p.tap('#ls-close');
+      }
+      return { note: 'demo, build' };
+    },
+  },
+  {
     name: 'icu connect (mock)',
     async run(p, base) {
       await p.go(`${base}?mock=icu`);

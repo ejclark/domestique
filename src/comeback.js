@@ -62,6 +62,9 @@ export function loadComeback(storage) {
   }
 }
 
+/** How old a read may be and still ease by itself. Our own choice. */
+export const READ_FRESH = 6 * 3600000;
+
 /** Is the FTP in use the eased one? @param {{to?: number}} cb @param {number} ftp */
 export const isEased = (cb, ftp) => Boolean(cb?.to) && cb.to === ftp;
 
@@ -71,9 +74,10 @@ export const isEased = (cb, ftp) => Boolean(cb?.to) && cb.to === ftp;
  * @param {ReturnType<typeof comebackOffer>} offer
  * @param {{to?: number, at?: number, skip?: string}} cb what is kept (loadComeback)
  * @param {number|null} setAt when the FTP in use was set or took effect
+ * @param {number} readAge ms since intervals.icu was read: an old read can't tell a break from rides it hasn't seen
  */
-export function easeNow(offer, cb, setAt = null) {
-  if (!offer) return false;
+export function easeNow(offer, cb, setAt = null, readAge = 0) {
+  if (!offer || readAge > READ_FRESH) return false;
   const last = noon(offer.lastDay);
   return !(cb?.at >= last) && !cb?.skip?.startsWith(`${offer.lastDay}:`) && !(setAt > last);
 }

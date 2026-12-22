@@ -128,11 +128,16 @@ function failure(status) {
   return `intervals.icu answered with an error (${status}). Try again later.`;
 }
 
-/** Start and end of each ride listed in the last 30 days, so a ride kept here can be found there (ride-home.js). @returns {[number, number][]} */
+/** How far back rideSpans lists rides. */
+export const SPAN_DAYS = 30;
+/** Start and end of each ride listed lately, so a ride kept here can be found there (ride-home.js); null when one can't be read, so nothing is called missing.
+ * @returns {[number, number][]|null} */
 export function rideSpans(acts, now) {
-  return (acts ?? []).filter((a) => /Ride/.test(a?.type ?? ''))
-    .map((a) => [Date.parse(a.start_date ?? ''), a.elapsed_time ?? a.icu_recording_time ?? a.moving_time ?? 0])
-    .filter(([from]) => now - from < 30 * DAY).map(([from, sec]) => [from, from + sec * 1000]);
+  // a ride that came through Strava can lack its type, its length and the world's time: then the phone's own clock, and up to 3 h
+  const spans = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)))
+    .map((a) => [Date.parse(a.start_date ?? String(a.start_date_local ?? '').slice(0, 19)), a.elapsed_time ?? a.icu_recording_time ?? a.moving_time ?? 3 * 3600]);
+  if (spans.some(([from]) => Number.isNaN(from))) return null;
+  return spans.filter(([from]) => now - from < SPAN_DAYS * DAY).map(([from, sec]) => [from, from + sec * 1000]);
 }
 
 /**

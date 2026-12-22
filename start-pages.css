@@ -8,7 +8,7 @@
 body[data-page] .path-only, body:not([data-page]) .page-head { display: none; }
 body[data-page]:not([data-page="demo"]):not([data-riding="true"]) :is(#fork, #workouts), body[data-page]:not([data-riding="true"]) .controls { display: none; }
 body:not([data-page="demo"]) .go, body:not([data-entry="choose"]):not([data-page="demo"]) #fork { display: none; }
-body:not([data-finish]) .start-tail > :not([data-shown]) { display: none; }
+body:not([data-finish]) .start-tail > :not([data-shown], dialog) { display: none; }
 body[data-page] main.ride:not(body[data-riding="true"] *) { display: none; }
 
 /* ---------- The path: two panels, then Start by the thumb ---------- */
@@ -76,9 +76,9 @@ body[data-riding="true"] .page-head { display: none; }
 .menu-row small { font-size: 14px; color: var(--muted); }
 
 /* A page is its one section, open; its own fold line would only say the title twice */
-.start-tail > details[data-shown]:not([data-in="build"]) { margin-top: 0; }
-.start-tail > details[data-shown]:not([data-in="build"]) > summary { display: none; }
-.start-tail > details[data-in="build"] > summary { min-height: 48px; display: flex; align-items: center; font: 700 17px var(--font-text); color: var(--strong); }
+.start-tail > details[data-shown]:not([data-in~="build"]) { margin-top: 0; }
+.start-tail > details[data-shown]:not([data-in~="build"]) > summary { display: none; }
+.start-tail > details[data-in~="build"] > summary { min-height: 48px; display: flex; align-items: center; font: 700 17px var(--font-text); color: var(--strong); }
 
 /* Settings: five groups, your numbers open */
 .set-group { border-top: 1px solid var(--rule); }
@@ -118,6 +118,6 @@ body[data-finish] .sm-curve-link { display: none; }
 #sum-home[hidden] { display: none; }
 .go .start { border: none; }
 body:not([data-riding="true"]) .controls #start[data-ready="enough"] { font-size: 19px; letter-spacing: 0.06em; }
-.start-tail > details[data-in="build"] > summary { position: relative; list-style: none; }
-.start-tail > details[data-in="build"] > summary::after { content: ''; position: absolute; right: 8px; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-.start-tail > details[data-in="build"][open] > summary::after { transform: rotate(135deg); }
+.start-tail > details[data-in~="build"] > summary { position: relative; list-style: none; }
+.start-tail > details[data-in~="build"] > summary::after { content: ''; position: absolute; right: 8px; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.start-tail > details[data-in~="build"][open] > summary::after { transform: rotate(135deg); }

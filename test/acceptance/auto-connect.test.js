@@ -16,7 +16,7 @@ function strap(id, answersAt = 1) {
       dev.gatt.connected = true;
       return { getPrimaryService: async () => ({ getCharacteristic: async () => ch }) };
     } };
-  return Object.assign(dev, { id, name: 'Strap' });
+  return Object.assign(dev, { id, name: 'Strap', ch });
 }
 function link(devices) {
   Object.defineProperty(globalThis.navigator, 'bluetooth', { value: devices && { getDevices: async () => devices }, configurable: true });
@@ -85,6 +85,60 @@ test('a dropped link is looked for once, however often the same strap was picked
   await settle();
   assert.equal(seen.filter((s) => s === 'dropped').length, 1);
   assert.equal(d.gatt.connected, true);
+});
+
+test('the list closed without a pick: the search for the known strap goes on', async () => {
+  const d = strap('a', 4);
+  const { l, seen } = link([d]);
+  navigator.bluetooth.requestDevice = async () => { throw new Error('cancelled'); };
+  await l.reconnectKnown('a');
+  await assert.rejects(l.pick(), /cancelled/);
+  await settle();
+  assert.equal(seen.at(-1), 'connected');
+});
+
+test('the same strap tapped while it is still connecting is heard once, not twice', async () => {
+  const d = strap('a');
+  const slow = d.gatt.connect.bind(d.gatt);
+  d.gatt.connect = async () => { await settle(5); return slow(); };
+  const { l, seen } = link([d]);
+  let got = 0;
+  l.spec = { ...l.spec, parse: (v) => v };
+  l.onData = () => { got += 1; };
+  const first = l.reconnectKnown('a');
+  await settle(2);
+  navigator.bluetooth.requestDevice = async () => d;
+  await l.pick();
+  await first;
+  await settle();
+  d.ch.dispatchEvent(new Event('characteristicvaluechanged'));
+  assert.equal(got, 1);
+  assert.equal(d.gatt.connected, true);
+  assert.equal(seen.filter((s) => s === 'connected').length, 1);
+});
+
+test('another strap picked while the old one connects: the old one is let go and never heard', async () => {
+  const [a, b] = [strap('a'), strap('b')];
+  const slow = a.gatt.connect.bind(a.gatt);
+  a.gatt.connect = async () => { await settle(9); return slow(); };
+  const { l } = link([a, b]);
+  const first = l.reconnectKnown('a');
+  await settle(2);
+  await l.use(b);
+  await first;
+  await settle();
+  assert.deepEqual([a.gatt.connected, b.gatt.connected, l.device], [false, true, b]);
+});
+
+test('linked, but its readings failed to start: it lets go and tries again', async () => {
+  const d = strap('a');
+  let fails = 2;
+  d.ch.startNotifications = async () => { if (fails-- > 0) throw new Error('GATT error'); };
+  const { l, seen } = link([d]);
+  await l.reconnectKnown('a');
+  assert.equal(seen.includes('connected'), false);
+  await settle();
+  assert.equal(seen.at(-1), 'connected');
 });
 
 test('Chrome remembers no sensors (the usual phone): today’s tap stays', async () => {

@@ -43,7 +43,11 @@ test('several rides are one line, old ones none', () => {
 });
 
 test('the spans come from rides only, by the world’s clock', () => {
-  const acts = [{ type: 'VirtualRide', start_date: '2026-12-21T15:02:00Z', elapsed_time: 2880 }, { type: 'Run', start_date: '2026-12-21T09:00:00Z', elapsed_time: 60 }, { type: 'Ride', start_date: '2026-01-01T09:00:00Z', elapsed_time: 60 }, { type: 'Ride' }];
+  const acts = [{ type: 'VirtualRide', start_date: '2026-12-21T15:02:00Z', elapsed_time: 2880 }, { type: 'Run', start_date: '2026-12-21T09:00:00Z', elapsed_time: 60 }, { type: 'Ride', start_date: '2026-01-01T09:00:00Z', elapsed_time: 60 }];
   assert.deepEqual(rideSpans(acts, T + HOUR), [[T + 120000, T + 120000 + 2880000]]);
   assert.deepEqual(rideSpans(null, T), []);
+  assert.equal(rideSpans([{ type: 'Ride' }], T), null, 'one it cannot place: it claims nothing');
+  const [[from]] = rideSpans([{ source: 'STRAVA', start_date_local: '2026-12-21T15:02:00' }], T + HOUR);
+  assert.equal(from, new Date(2026, 11, 21, 15, 2).getTime(), 'through Strava, with no type: by the phone’s clock');
+  assert.equal(whereIs(T - 40 * 24 * HOUR, { home: [], read: { at: T, rideSpans: [] } }), 'unknown', 'older than what was read');
 });
