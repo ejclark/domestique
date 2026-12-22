@@ -44,7 +44,7 @@ import { feedGroups, renderFeed } from './data-feed.js';
 import { glanceModel, renderGlance, wordsOn, WORDS_KEY } from './glance.js';
 import { zoneMs, reserveNow, giveBackZone } from './zone-panel.js';
 import { renderPower } from './power-view.js';
-import { renderClusters, setupClusterTaps, giveBackClusters } from './cluster-views.js';
+import { renderClusters, stripsNow, setupClusterTaps, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
 import { setupTalk } from './talk-ui.js';
 import { Outbox } from './send-note.js';
@@ -187,6 +187,12 @@ const inBandPct = () =>
 /** Lab experiments the ride state reads each second. */
 const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
 
+/** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param {object} s the ride state */
+const shown = (s) => {
+  const easing = coach.hot?.kind === 'ease';
+  return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost };
+};
+
 /**
  * Surfaces drawn from the one ride state (ride-state.js), in order. A new
  * feature that shows something adds itself here and reads only the state.
@@ -194,7 +200,7 @@ const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
   // the glance views (Bars, Loop) draw one model: the number against its band, time left, what's next
-  .add('glance views', (s) => renderGlance(glanceModel({ plan: s.plan, live: s.live, mode: s.mode, anchors: coach.anchors, lost: s.lost })))
+  .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s), asked: shown(s).band, strips: stripsNow(shown(s)) })))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
   .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes, lost: s.lost, fallback: lostFallback }))
@@ -206,7 +212,7 @@ const surfaces = new Surfaces()
   .add('zones and totals', (s) => renderHero({ live: s.live, snap: s.snap, coach, breaths: s.breaths, now: s.now, held: coach.paused }))
   .add('spotlight', (s) => showSpotlight(watchItems({ live: s.live, snap: s.cueSnap, mode: s.mode, zone: s.zone, phase: s.phase, lost: s.lost, planned: Boolean(s.plan && !s.plan.done), anchors: coach.anchors, step: s.plan && !s.plan.done ? s.plan.current() : null, fallback: lostFallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked, hrReads: strap.reads }), Boolean(s.cue), $('coach-state').textContent, voice, { live: s.live, snap: s.cueSnap }))
   .add('power view', (s) => renderPower({ live: s.live, coach, reserve: reserveNow(), zonesMs: zoneMs().power, now: s.now }))
-  .add('cluster views', (s) => renderClusters({ live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: coach.hot?.kind === 'ease' ? null : [coach.low, coach.high], ease: coach.hot?.kind === 'ease' ? coach.hot.to?.effort : null, riders: groupRows(), held: coach.paused, lost: sensors.watch.lostKinds(), fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
+  .add('cluster views', (s) => renderClusters({ ...shown(s), riders: groupRows(), fast: speedMoment.add({ mph: s.live.mph, wheel: s.live.speedSource === 'wheel' && !coach.paused, at: s.now }) }))
   .add('hardware', () => showGear())
   .add('clock', (s) => {
     $('clock').textContent = clock(s.snap.elapsedMs);

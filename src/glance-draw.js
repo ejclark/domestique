@@ -4,16 +4,19 @@
  * Eric (Dec 21) after a first-glance comprehension check scored them 7 of 7:
  * - Bars (sketch E2) is drawn as the sketch itself: glance-sketch.js.
  * - Loop (E1): an elongated track you go round once per step ("horse track
- *   ... makes me think 'lap'"), with time and a small target bar inside.
+ *   ... makes me think 'lap'"), with time left inside and, since Dec 22, the
+ *   same zone strips as every other view under it (cluster-draw.js stripCell):
+ *   its own watts bar was "less polished, lower fidelity" (Eric).
  * Every view shows what's next and when. The picture carries the instruction;
  * words show only when m.words is on. Moving parts are set through inline
  * style (width, transform, dash), so an in-place update (svg-morph.js) lets
  * CSS glide them; every element is always drawn, so the shape never changes.
  */
 import { clock } from './zones.js';
+import { stripCell } from './cluster-draw.js';
 
 const W = 400;
-const H = 560;
+const H = 540;
 export const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const f1 = (n) => (Math.round(n * 10) / 10).toString();
 
@@ -29,36 +32,10 @@ function nextParts(m) {
   return [name, rest.join(' · ')];
 }
 
-const svg = (cls, m, parts) => `<svg class="g-svg ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${m.title}. ${clock(m.leftMs)} left. ${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`)}">${parts.join('')}</svg>`;
-
-/** The pillars and the words line every view shares. */
-function foot(m, parts) {
-  parts.push(`<text class="g-other" data-m="${m.mode === 'power' ? 'hr' : 'power'}" x="16" y="${H - 12}">${esc(m.other)}</text>`);
-  parts.push(`<text class="g-rpm" x="${W - 16}" y="${H - 12}" text-anchor="end">${esc(m.rpm)}</text>`);
-}
-
-/** A bar of the coached number against its target box, x0..x1 at y, h high. */
-function powerBar(m, x0, x1, y, h, parts, labels = true) {
-  const w = x1 - x0;
-  const px = (v) => x0 + shareOf(v, m.scale) * w;
-  const bx0 = px(m.band[0]);
-  const bx1 = px(m.band[1]);
-  const end = m.value === null ? x0 : px(m.value);
-  parts.push(`<rect class="g-ptrack" x="${x0}" y="${y}" width="${w}" height="${h}" rx="${h / 4}"/>`);
-  parts.push(`<rect class="g-box" x="${f1(bx0)}" y="${y - 4}" width="${f1(Math.max(4, bx1 - bx0))}" height="${h + 8}" rx="8"/>`);
-  parts.push(`<rect class="g-pfill" data-state="${m.state}" x="${x0}" y="${y + 6}" height="${h - 12}" rx="${(h - 12) / 4}" style="width:${f1(Math.max(0, end - x0))}px"/>`);
-  // the arrow at the bar's end points the way to go; it fades out on target
-  const dir = m.state === 'under' ? 1 : m.state === 'over' ? -1 : 0;
-  parts.push(`<path class="g-arrow" data-state="${m.state}" d="M -7 -10 L 7 0 L -7 10 Z" style="transform:translate(${f1(end + 14 * (dir || 1))}px,${f1(y + h / 2)}px) scaleX(${dir || 1});opacity:${dir ? 1 : 0}"/>`);
-  if (labels) {
-    // edges too close to label apart get one "212–240" over the box's middle
-    const tight = !m.rest && bx1 - bx0 < 44;
-    parts.push(`<text class="g-edge" x="${f1(tight ? (bx0 + bx1) / 2 : bx0)}" y="${y - 10}" text-anchor="middle">${m.rest ? '' : tight ? `${m.band[0]}–${m.band[1]}` : m.band[0]}</text>`);
-    parts.push(`<text class="g-edge" x="${f1(bx1)}" y="${y - 10}" text-anchor="middle">${tight ? '' : m.band[1]}</text>`);
-  }
-}
+const svg = (cls, m, parts) => `<svg class="g-svg cl ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${m.title}. ${clock(m.leftMs)} left. ${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`)}">${parts.join('')}</svg>`;
 
 const LOOP = { cx: 200, top: 26, a: 150, straight: 150 };
+const STRIP = { x: 84, w: 232 }; // clear of the track's inner edge down to the second strip's foot
 
 /** A point on the loop at a share of the lap, from the finish line at the top, clockwise. */
 export function loopPoint(t) {
@@ -80,7 +57,7 @@ export function loopPoint(t) {
   return [cx + a * Math.cos(ang), cyTop + a * Math.sin(ang)];
 }
 
-/** Loop (sketch E1). @param {object} m a glance model, with words */
+/** Loop (sketch E1). @param {object} m a glance model, with words and strips (cluster-views.js stripsNow) */
 export function loopSvg(m) {
   const p = [];
   const { cx, top, a, straight } = LOOP;
@@ -91,8 +68,9 @@ export function loopSvg(m) {
   p.push(`<text class="g-end-t" x="${cx}" y="${top + 36}" text-anchor="middle">FINISH</text>`);
   // which way round: an arrow just past the start line, clockwise
   p.push(`<path class="g-dir" d="M ${cx + 26} ${top - 9} L ${cx + 40} ${top} L ${cx + 26} ${top + 9}"/>`);
+  const [lead, other] = m.strips; // the coached number, then the other one
   const [dx, dy] = loopPoint(m.frac);
-  p.push(`<circle class="g-dot" data-state="${m.state}" r="14" cx="0" cy="0" style="transform:translate(${f1(dx)}px,${f1(dy)}px)"/>`);
+  p.push(`<circle class="g-dot" data-state="${lead.m.ask?.state ?? m.state}" r="14" cx="0" cy="0" style="transform:translate(${f1(dx)}px,${f1(dy)}px)"/>`);
   // the title's two parts on their own lines, so neither runs into the ring (Eric's Pixel 6, Dec 22: "Interval 1 of
   // 1 · 0 left after this" crossed it; the ring's inside is about 210 px wide this high)
   const [stepWords, ...after] = String(m.title ?? '').split(' · ');
@@ -101,13 +79,14 @@ export function loopSvg(m) {
   p.push(`<text class="g-small" x="${cx}" y="${after.length ? 125 : 120}" text-anchor="middle">one lap = this ${m.rest ? 'rest' : m.kind === 'work' ? 'interval' : 'step'}</text>`);
   p.push(`<text class="g-time" x="${cx}" y="200" text-anchor="middle">${clock(m.leftMs)}</text>`);
   p.push(`<text class="g-time-k" x="${cx}" y="226" text-anchor="middle">left</text>`);
-  powerBar(m, 70, 330, 272, 48, p);
-  p.push(`<text class="g-lv" data-state="${m.state}" x="${cx}" y="354" text-anchor="middle">${m.value ?? '--'} ${m.unit}</text>`);
-  p.push(`<text class="g-say g-say-s" data-state="${m.state}" x="${cx}" y="374" text-anchor="middle">${m.words ? esc(m.say) : ''}</text>`);
+  // the coached number's strip, and the other one's under it, as wide as the straights allow; alone, it takes the middle
+  p.push(stripCell(lead.m, { ...STRIP, y: other ? 268 : 300 }, lead));
+  if (other) p.push(stripCell(other.m, { ...STRIP, y: 362 }, other));
+  p.push(`<text class="g-say g-say-s" data-state="${m.state}" x="${cx}" y="418" text-anchor="middle">${m.words ? esc(m.say) : ''}</text>`);
+  p.push(`<text class="g-rpm" x="${cx}" y="440" text-anchor="middle">${esc(m.rpm)}</text>`);
   const [name, detail] = nextParts(m);
   const ny = top + 2 * a + straight + 30;
   p.push(`<text class="g-next-line" x="${cx}" y="${ny}" text-anchor="middle">${esc(`Next in ${clock(m.leftMs)}: ${name}`)}</text>`);
   p.push(`<text class="g-next-d" x="${cx}" y="${ny + 22}" text-anchor="middle">${esc(detail)}</text>`);
-  foot(m, p);
   return svg('g-loopv', m, p);
 }
