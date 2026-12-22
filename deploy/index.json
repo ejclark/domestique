@@ -1,5 +1,11 @@
 [
   {
+    "sha": "79bbe6b",
+    "at": "2026-12-22T17:35:21.205Z",
+    "run": "51124427106",
+    "note": "Let riders talk feedback in, and newcomers find the coach. Look at screens: start, start-strap, settings."
+  },
+  {
     "sha": "3d72a87",
     "at": "2026-12-22T17:23:39.715Z",
     "run": "51121685530",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T05:17:27.197Z",
     "run": "50979310207",
     "note": "Name the zone beside the number on Bars. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), group, group (night), focus-hr, focus-hr (night)."
-  },
-  {
-    "sha": "5e8e1e9",
-    "at": "2026-12-22T05:15:31.019Z",
-    "run": "50979088911",
-    "note": "Let the rider's voice win over the coach. Look at screens: settings."
   }
 ]
