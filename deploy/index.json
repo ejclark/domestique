@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5033c90",
+    "at": "2026-12-22T21:57:36.106Z",
+    "run": "51179925031",
+    "note": "Give every app one shared look, a colour and a texture each; Keep the fold arrow inside its line on the dinner page. Look at screens: start, start (night), start-strap, start-strap (night), stopped, strength, strength (night), lift-today, lift-today (night), lift-body, lift-ready, lift-set, lift-bar, lift-done, lift-taps, apps, apps (night), dinner-start, dinner-start (night), dinner-play, dinner-play (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
+  },
+  {
     "sha": "f8d2bed",
     "at": "2026-12-22T21:40:20.194Z",
     "run": "51176536420",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T13:51:27.352Z",
     "run": "51073980819",
     "note": "One open ride at a time: Done, Resume or New ride; Log the lens walks for the ride finish. Look at screens: stopped, stopped (night), summary, summary (night)."
-  },
-  {
-    "sha": "f66e4b4",
-    "at": "2026-12-22T12:24:25.813Z",
-    "run": "51056349242",
-    "note": "Pick what to lift on a body map, nudged toward the plan's gaps; Log the lens walks for the body map; Renumber sparks that clashed on rebase: P-396 → P-403, P-397 → P-404, P-398 → P-405. Look at screens: strength, strength (night), lift-today, lift-today (night), lift-body (new), lift-body (night) (new)."
   }
 ]
