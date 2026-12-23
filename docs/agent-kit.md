@@ -28,7 +28,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Evals: behavior cases over many samples (coach judgment, agent rules), and a model judge | `tools/evals/`, `docs/evals.md` (ADR 0020) | each lap, and after voice or decision changes |
 | Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
 | Research method (method, sample, SEQ, intervals, AI-rider bias) | skill `ux-research`; deep brief in the project folder `experts/ux-research.md` | planning or judging an evaluation |
-| Expert lenses (architect, systems, data, product, a11y, security, perf, UX research, dual audience) | skill `review`, `tools/loop/reviewers.mjs`, agent `reviewer` (ADR 0017) | before a push |
+| Expert lenses (architect, systems, data, product, information architecture, a11y, security, perf, UX research, dual audience) | skill `review`, `tools/loop/reviewers.mjs`, agent `reviewer` (ADR 0017) | before a push |
 | Numbers | `metrics/` (schema in `metrics/README.md`), `docs/ux-scores.csv` | by retro, scored-loop |
 
 Spawning: only the session with the Agent tool (the orchestrator) can spawn

@@ -135,7 +135,7 @@ test('every lens has a checklist, triggers that compile, and a name', () => {
     const sec = section(md, l.id);
     assert.ok(sec.split('\n').filter((x) => x.startsWith('- ')).length >= 4, `${l.id}: a checklist of 4+ items`);
   }
-  for (const want of ['ux-research', 'architect', 'systems', 'data', 'product', 'accessibility', 'security-privacy', 'performance', 'dual-audience'])
+  for (const want of ['ux-research', 'architect', 'systems', 'data', 'product', 'information-architecture', 'accessibility', 'security-privacy', 'performance', 'dual-audience'])
     assert.ok(ids.includes(want), want);
   assert.match(section(md, 'dual-audience'), /Structured data behind every view/);
 });
