@@ -39,11 +39,12 @@ export const pauseNotesScenario = (serve) => ({
       await p.tap('#pause');
       await s.run(1000);
       check(!(await p.evaluate(shown)) && (await s.see()).paused === 'false', 'the card stayed, or the ride did not go on');
-      await ride(p, { min: 3, script: [{ at: 30, open: true, say: 'feedback the clock is hard to read' }], answers: ANSWERS });
+      // well after "How did pausing go?", 28 s in: said on top of the answer to that, words fall where the microphone reopens and are lost
+      const two = await ride(p, { min: 4, script: [{ at: 90, open: true, say: 'feedback the clock is hard to read' }], answers: ANSWERS });
       await s.pause();
       await s.run(1200);
       const next = await p.evaluate(shown);
-      check(/clock is hard to read/i.test(next) && !/beeps/i.test(next), `the second pause shows: ${next}`);
+      check(/clock is hard to read/i.test(next) && !/beeps/i.test(next), `the second pause shows: ${next}; ${JSON.stringify(two.log.slice(-14))}`);
       // sent, and Chrome drops the page behind GitHub's tab
       await p.tap('#pause-notes .send-go');
       const left = await s.see();
