@@ -1,0 +1,38 @@
+{
+  "before": "31231ca9ad612a8b6d70eb88b0823c0d41bd11d0",
+  "after": "7f95d9f19f870b65a3599538ecff33c54f543602",
+  "paths": 18,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude-plugin/marketplace.json",
+      ".claude/agents/.claude-plugin/plugin.json",
+      ".claude/kit-check.mjs",
+      ".claude/skills/review/lenses.json",
+      "CLAUDE.md",
+      "LESSONS.md",
+      "docs/adr/0070-the-kit-reaches-cloud-jobs-as-a-plugin.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/anthropic-docs.json",
+      "test/kit/docs.test.js",
+      "test/kit/kit.test.js",
+      "test/kit/plugin.test.js",
+      "test/ship/deploy-filter.test.js",
+      "tools/ci/deploy-filter.mjs",
+      "tools/e2e/pilot.mjs",
+      "tools/kit/brief.mjs",
+      "tools/kit/docs.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 9
+  },
+  "skipped": [],
+  "kept": []
+}

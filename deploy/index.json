@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7f95d9f",
+    "at": "2026-12-23T20:35:28.644Z",
+    "run": "51432066236",
+    "note": "Look up Anthropic's docs a section at a time; say what loads; Log the review of the docs lookup; Let the closed-midway lift check allow for the set in flight; +8 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "31231ca",
     "at": "2026-12-23T20:31:59.876Z",
     "run": "51431130093",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T22:37:14.863Z",
     "run": "51187833822",
     "note": "Keep the coach's report through a reload before Save; List heart rate before power, all things equal; Shoot a free ride and a ride left open after each deploy; +1 more. Look at screens: free, reopened."
-  },
-  {
-    "sha": "2e76a4e",
-    "at": "2026-12-22T22:28:53.500Z",
-    "run": "51186251172",
-    "note": "Make the Lab a mode over every ride screen; Rehearse the update by voice without losing the word. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), lab-list (new), lab-list (night) (new), lab-choice (new), lab-choice (night) (new), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
   }
 ]
