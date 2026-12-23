@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f1978b5",
+    "at": "2026-12-23T07:30:55.875Z",
+    "run": "51276456201",
+    "note": "Measure distance and movement on today's screens; drop careful questions; Log the review of the screen checks; Run the screen checks after a release, not in its gate. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "d5b81ae",
     "at": "2026-12-23T06:55:31.007Z",
     "run": "51270363670",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T20:58:19.020Z",
     "run": "51167666435",
     "note": "Offer a newer version while a ride is paused. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9272dfb",
-    "at": "2026-12-22T20:46:05.036Z",
-    "run": "51165076549",
-    "note": "New ride screen: Overview first, one Pause that splits, steps stacked. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night), lift-today (night)."
   }
 ]
