@@ -554,6 +554,8 @@ A feature went out switched off, with a browser check that said "no page mention
 
 ## 140. Two checks that passed or failed by luck each hid a bug (Dec 22, ride night)
 "Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check. A third, "feedback sent from a pause", spoke in the quarter second while the microphone reopened (`ear.lost`): a script that means to be heard says `open: true`.
+A third, Dec 23: the lift check read "5 of 22" while the sixth set was landing, then failed because the reopened page rightly said 6.
+A check that reads a moving count allows for the one in flight, both ways.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
