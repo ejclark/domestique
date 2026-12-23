@@ -4,8 +4,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { APPS, TOUR } from '../../src/apps/list.js';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { APPS } from '../../src/apps/list.js';
 import { appsText, drawApps, drawOpen, isApp } from '../../src/apps/draw.js';
 import { gaugeSvg, MOMENTS } from '../../src/apps/gauge.js';
 import { exampleDay, exampleHtml, tourSystems } from '../../src/apps/example.js';
@@ -31,11 +31,11 @@ const tour = async (stops = [], nowMs = NOW) => {
 };
 
 test('what can I try: cycling first and biggest, each open app one tap away, and every door leads to a page we ship', () => {
-  const html = drawApps(APPS, TOUR);
+  const html = drawApps(APPS);
   assert.equal(APPS[0].id, 'ride');
   assert.match(html, /^<div class="ap-list"><div class="ap-tile ap-big"><a href="ride\.html\?play=ride">/);
   const build = read('.github/workflows/build-site.sh');
-  for (const href of [...APPS.filter((a) => a.open).map((a) => a.go.href), TOUR.href]) {
+  for (const href of APPS.filter((a) => a.open).flatMap((a) => [a.go, a.own].filter(Boolean)).map((d) => d.href)) {
     const page = href.replace(/[?#].*/, '');
     assert.ok(existsSync(root(page)) && build.includes(page), page);
     assert.match(read(page), /src="src\/apps\/from\.js"/, `${page} can't show the way back`);
@@ -43,18 +43,36 @@ test('what can I try: cycling first and biggest, each open app one tap away, and
   assert.doesNotMatch(html, /undefined|NaN|null/);
 });
 
+test('where is my own day: one tap from the front door, with the example beside it, and each door leads there once', () => {
+  const html = drawApps(APPS);
+  const tile = html.match(/<div class="ap-tile ap-pair" data-app="today">.*?<\/div><\/div>/)?.[0] ?? '';
+  assert.deepEqual([...tile.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[2], m[1]]), [['My day', 'today.html'], ['Example day', 'today.html?from=tour']]);
+  assert.match(tile, /<b>Today<\/b><span class="ap-line">See them work together/, 'the page’s title promises it');
+  assert.equal(html.match(/today\.html\?from=tour/g).length, 1, 'one door to the example day');
+  assert.equal(html.match(/href="today\.html"/g).length, 1, 'one door to your own');
+  assert.equal(html.match(/class="ap-go"/g).length, 1, 'still one green button on the page');
+  for (const own of [{ label: 'Mine', href: 'https://example.com' }, {}, undefined]) assert.ok(!isApp({ ...APPS.at(-1), own }), 'a pair needs both doors, on this site');
+});
+
+test('no page is a room without a door: every app page has its plain address on the front door', () => {
+  const plain = APPS.filter((a) => a.open).map((a) => (a.own ?? a.go).href);
+  const pages = readdirSync(root('.')).filter((f) => f.endsWith('.html') && read(f).includes('src="src/apps/from.js"'));
+  assert.ok(pages.length >= 4);
+  assert.deepEqual(pages.filter((f) => !plain.includes(f)), []);
+});
+
 test('an app that isn’t ready is listed without a link', () => {
   const soon = [...APPS, { id: 'soon', name: 'Soon', line: '', open: false }];
-  const html = drawApps(soon, TOUR);
+  const html = drawApps(soon);
   assert.match(html, /<div class="ap-tile ap-shut"><b>Soon<\/b><span class="ap-line">Not open yet/);
   assert.doesNotMatch(html, /claude\.ai|http/);
-  assert.match(appsText(soon, TOUR), /^Bike coach · .+\nLifting · .+\nDinner · .+ · dinner\.html\nSoon · not open yet\n/);
+  assert.match(appsText(soon), /^Bike coach · .+\nLifting · .+\nDinner · .+ · dinner\.html\nToday · .+ · today\.html, today\.html\?from=tour\nSoon · not open yet$/);
 });
 
 test('an app nobody planned joins with one entry; a broken one is left out and the rest still show', () => {
   const guitar = { id: 'tabs', name: 'Guitar <tabs>', line: 'Slows a song down', open: true, go: { label: 'Open', href: 'tabs.html?from=apps' }, pic: () => '<svg id="g"></svg>' };
   const bad = [{ id: 'x' }, { id: 'y', name: 'No door', open: true }, { id: 'z', name: 'Elsewhere', open: true, go: { label: 'Go', href: 'https://example.com' } }, { id: 'j', name: 'J', open: true, go: { label: 'Go', href: 'javascript:1' } }];
-  const html = drawApps([...APPS, ...bad, guitar, { ...guitar, id: 'boom', name: 'Broken picture', pic: () => { throw new Error('x'); } }], TOUR);
+  const html = drawApps([...APPS, ...bad, guitar, { ...guitar, id: 'boom', name: 'Broken picture', pic: () => { throw new Error('x'); } }]);
   assert.ok(html.includes('Guitar &lt;tabs&gt;') && html.includes('<svg id="g">') && html.includes('Broken picture'));
   for (const b of bad) assert.ok(!isApp(b) && !(b.name && html.includes(`<b>${b.name}<`)), b.id);
   assert.equal(html.match(/class="ap-tile/g).length, APPS.length + 2);

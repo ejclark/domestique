@@ -1,5 +1,5 @@
 /** The front door (index.html, ADR 0057): draws the list, offers what was left open, and lets the bike coach's gauge play. Keeps nothing on the phone. */
-import { APPS, TOUR } from './list.js';
+import { APPS } from './list.js';
 import { drawApps, drawOpen } from './draw.js';
 import { leftOpen, movedTo } from './door.js';
 import { gaugeSvg, MOMENTS } from './gauge.js';
@@ -28,7 +28,7 @@ else if (globalThis.document?.getElementById?.('apps')) {
   const open = () => { document.getElementById('open').innerHTML = drawOpen(leftOpen(phone)); };
   open();
   addEventListener('pageshow', open); // back from the ride page, which may have finished it
-  document.getElementById('apps').innerHTML = drawApps(APPS, TOUR);
+  document.getElementById('apps').innerHTML = drawApps(APPS);
   const svg = document.querySelector('.ap-gauge');
   let i = 0;
   if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => document.hidden || swing(svg, i = (i + 1) % MOMENTS.length), BEAT);

@@ -1,6 +1,6 @@
 # 0047 Today is one list that every system joins, on its own page until he has used it
 
-- Status: accepted for the page as an explore build (the owner tapped the sketch, chose Day as the first view, and said "Build it"); not linked from the app until he says so
+- Status: accepted for the page as an explore build (the owner tapped the sketch, chose Day as the first view, and said "Build it"); on the front door since Dec 22, at his word (ADR 0057)
 - Date: 2026-12-22
 - Structural: a new page (`today.html`), a shape every system hands its items over in, and one new key on the phone
 
