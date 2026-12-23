@@ -56,8 +56,8 @@ export function applyTheme(pick = read()) {
   root.dataset.theme = theme;
   root.dataset.themePick = pick;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[theme]);
-  const clock = document.querySelector('.ride-clock');
-  if (clock) clock.title = `Screen: ${pick === 'auto' ? `auto (${theme})` : pick}. Tap to change.`;
+  const btn = document.getElementById('day-night');
+  btn?.setAttribute('aria-label', `Screen: ${pick === 'auto' ? `auto (${theme})` : pick}. Tap to change.`);
   return theme;
 }
 
@@ -66,7 +66,7 @@ if (globalThis.document) {
   globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
   setInterval(() => applyTheme(), 5 * 60 * 1000); // auto crosses 7 PM / 7 AM mid-ride
   document.addEventListener('click', (e) => {
-    if (!e.target.closest?.('.ride-clock')) return;
+    if (!e.target.closest?.('#day-night')) return;
     const pick = nextPick(read());
     try { phone.setItem(KEY, pick); } catch { /* private mode: this ride only */ }
     applyTheme(pick);

@@ -106,11 +106,12 @@
     Start, the last ride's summary; tools and settings folded away below. During a ride
     (body[data-riding]): one screen, no scrolling, every control in reach.
   -->
-  <!-- Ride bar: ride clock, view pills and sensor lights in one slim row.
+  <!-- Ride bar: day or night, view pills, microphone and voice in one slim row. The ride's own time is on the bar with Pause in it.
        The brand lives on the start screen, so riding gives this height to the numbers.
        Swipe sideways on the ride screen, or tap a pill, to change view. -->
   <div class="ridebar ride-only">
-    <span class="ride-clock"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span><span id="demo-badge" class="badge" hidden>Sim</span></span>
+    <!-- day or night screen: a tap goes auto, day, night (src/theme.js) -->
+    <button id="day-night" class="day-night" type="button"><i aria-hidden="true"></i></button>
     <!-- Only the current view's name shows, between left and right arrows that say "swipe to change views"
          (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
@@ -346,6 +347,8 @@
 
     <!-- mid-ride, one bar: Pause and Stop (start-stop.js, ride-bar.css), the same on every view -->
     <section class="controls">
+      <!-- how long I've ridden, of how long, in the same place on every view; a tap on it is a tap on Pause (Eric, Dec 22: at the top left it felt "out of place") -->
+      <span class="ride-clock ride-only"><span class="clock-now"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span></span><small id="clock-of">ride time</small><span id="demo-badge" class="badge" hidden>Sim</span></span>
       <button id="pause" class="lap pause ride-only" aria-pressed="false">Pause</button>
       <button id="start" class="start">Start ride</button>
       <button id="demo-workout" hidden>Try a 4-minute demo workout</button>

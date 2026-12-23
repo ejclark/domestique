@@ -13,6 +13,13 @@ body[data-riding="true"] .controls > .pause { color: var(--text); }
 body[data-riding="true"] .controls > .start { color: var(--bad); border-left: 1.5px solid var(--muted); }
 body[data-riding="true"] .controls > .pause[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--accent); border-radius: 16px 0 0 16px; }
 body[data-riding="true"] .controls > button:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; border-radius: 14px; }
+/* The ride's time, at the left end of the bar and never moving: the words of Pause keep clear of it, riding (centred) and paused */
+body[data-riding="true"] .controls { position: relative; }
+body[data-riding="true"] .ride-clock { position: absolute; z-index: 1; left: 14px; top: 0; bottom: 0; display: grid; align-content: center; gap: 2px; pointer-events: none; color: var(--text); }
+.ride-clock .live-dot { animation: none; }
+.ride-clock small { font: 600 13px/1.2 var(--font-text); color: var(--muted); }
+body[data-riding="true"] .controls > .pause { padding-inline: 88px; }
+body[data-riding="true"][data-paused="true"] .controls > .pause { padding-inline: 88px 8px; }
 /* Stop's fill shows how long is left to hold: HOLD_MS in start-stop.js */
 body[data-riding="true"] .controls > .start::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bad) 25%, transparent); transform: scaleX(0); transform-origin: left; }
 body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }

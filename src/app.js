@@ -223,6 +223,7 @@ const surfaces = new Surfaces()
   .add('clock', (s) => {
     $('clock').textContent = clock(s.snap.elapsedMs);
     $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
+    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${clock(s.plan.total())}` : 'ride time';
   })
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost })));

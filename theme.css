@@ -167,5 +167,6 @@ button.start, .sheet-done { background: var(--go); color: var(--on-go); }
 .wordmark { font-family: var(--font-num); letter-spacing: -0.03em; background: none; -webkit-text-fill-color: currentColor; color: var(--strong); }
 .tagline { color: var(--muted); }
 
-/* The ride clock is also the day/night switch (theme.js) */
-.ride-clock { cursor: pointer; }
+/* Day or night screen (theme.js): a disc, half lit */
+.day-night { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 48px; margin: 0 -4px 0 -8px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted); }
+.day-night i { width: 20px; height: 20px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
