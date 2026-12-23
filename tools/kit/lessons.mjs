@@ -10,6 +10,13 @@
  *
  *   node tools/kit/lessons.mjs --check                 every entry cited by a rule line (exit 1 if not); prints the next id
  *   node tools/kit/lessons.mjs --archive [--days 7] [--now 2026-12-27]
+ *   node tools/kit/lessons.mjs --list                  one line a lesson, to pick from before briefing a builder
+ *   node tools/kit/lessons.mjs --show 33,64,40         those lessons as a block to paste into the brief
+ *
+ * Before you hand a job out, read --list against its text and put the (at most
+ * three) lessons it is likeliest to repeat into the brief with --show. A
+ * lesson named in the brief stopped a mistake that the Rules index alone let
+ * through; matching lessons to files by path or words picked too few right ones.
  *
  * An entry is a "## " section with prose, or one "- **N. Title (Dec 19):** ..."
  * bullet in a section of bullets. Its date is the first "Mon D" in its title,
@@ -150,9 +157,36 @@ export function archive(lessonsText, archiveText = '', { days = 7, now = new Dat
   return { lessons: keep.replace(/\n{3,}/g, '\n\n'), archive: moved.length ? `${base.replace(/\n*$/, '\n\n')}${out.join('')}`.replace(/\n{3,}/g, '\n\n') : base, moved };
 }
 
+/** A lesson on one line: what happened (its title, undated), then its rule. An entry that names no rule keeps its first sentence. */
+export function oneLine(e) {
+  const flat = e.text.replace(/\s+/g, ' ');
+  const title = e.title.replace(/^\d+\.\s*/, '').replace(/\s*\((?:[A-Z][a-z]{2} \d|[^)]*\b[A-Z][a-z]{2} \d{1,2}\b)[^)]*\)/, '').replace(/[.:]$/, '');
+  const told = flat.replace(/^- \*\*.+?\*\*\s*/, '').replace(`## ${e.title}`, '').trim();
+  const rule = told.match(/\bRule: (.+?[.!?])(?= [A-Z(]|$)/)?.[1] ?? told.match(/^.+?[.!?](?= [A-Z(]|$)/)?.[0] ?? told;
+  return `${entryId(e)}. ${title}. ${rule[0]?.toUpperCase() ?? ''}${rule.slice(1)}`;
+}
+
+/** Every lesson on one line, by id. @returns {string} */
+export const listed = (lessonsText, archiveText = '') => [...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))]
+  .filter((e) => entryId(e) !== null).sort((a, b) => entryId(a) - entryId(b)).map(oneLine).join('\n');
+
+/** At most this many lessons go in a brief: a long list reads like the index the builder already has. */
+export const BRIEF_MAX = 3;
+
+/** The picked lessons as a block for a builder's brief. @param {number[]} ids @returns {string} */
+export function forBrief(ids, lessonsText, archiveText = '') {
+  if (!ids.length || ids.length > BRIEF_MAX) throw new Error(`Name 1 to ${BRIEF_MAX} lessons, e.g. --show 33,64,40`);
+  const all = new Map([...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map((e) => [entryId(e), e]));
+  const gone = ids.filter((id) => !all.has(id));
+  if (gone.length) throw new Error(`No lesson ${gone.join(', ')}`);
+  return ['Past misses closest to this job:', ...ids.map((id) => `- LESSONS ${oneLine(all.get(id))}`)].join('\n');
+}
+
 function main(argv) {
   const opt = (k) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : null);
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+  if (argv.includes('--list')) return console.log(listed(read(LESSONS), read(ARCHIVE)));
+  if (argv.includes('--show')) return console.log(forBrief((opt('show') ?? '').split(',').filter((x) => x.trim()).map(Number), read(LESSONS), read(ARCHIVE)));
   if (argv.includes('--archive')) {
     const now = opt('now') ? new Date(`${opt('now')}T23:59:59Z`) : new Date();
     const r = archive(read(LESSONS), read(ARCHIVE), { days: Number(opt('days') ?? 7), now });
@@ -164,4 +198,6 @@ function main(argv) {
   if (!c.ok) process.exitCode = 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
+}
