@@ -5,7 +5,7 @@
  * a new or custom view starts here with its own question (ADR 0025).
  *
  * A one-screen view names the shared gauge it uses, `gauge: 'fan'` (gaugeFan) or `'strip'` (zoneStrip), or says in
- * `ownGauge` why it draws its own (ADR 0050). With the Lab off, every view uses the shared parts; an experiment may vary, because the mode is the boundary (ADR 0064).
+ * `ownGauge` why it draws its own (ADR 0050). Every view of the app uses the shared parts; an experiment may vary, because its switch is the boundary (ADR 0068).
  *
  * `needs` names the sensors that fill a view, any one of them; a real ride that has none of those leaves it out of the line (ADR 0064).
  *
@@ -15,17 +15,6 @@
  * "One view should be raw data".
  */
 export const CHARTERS = {
-  focus: {
-    pill: 'Bars',
-    needs: ['hr', 'power'],
-    focus: true, // fits one screen (Eric, Dec 21: focus is a setting of a view)
-    ownGauge: 'a straight bar zoomed on the step, drawn as the sketch Eric picked and signed off (ADR 0035); it keeps the target about 75 px wide on every plan, where the strip shrinks a sweet-spot target to 21 (ADR 0050)',
-    question: 'What do I do with my legs this second?',
-    moment: 'mid-effort, sweaty, glancing for a second or two',
-    act: 'hold, push or ease to the number the step asks for',
-    shows: ['time left as a bar filling to the step\u2019s end', 'the coached number as a bar against the cyan target box', 'what\u2019s next and when', 'the other readings small', 'effort control', 'Pause, Stop'],
-    leaves: ['ride totals', 'charts of the past', 'experiment switches'],
-  },
   dial: {
     pill: 'Dial',
     needs: ['hr', 'power'],
@@ -84,7 +73,7 @@ export const CHARTERS = {
     leaves: ['the line over time (after the ride)', 'the plan beyond the next step'],
   },
   power: {
-    pill: 'Power trial', // an experiment: in the line only while the Lab runs it (ADR 0064)
+    pill: 'Stamina', // an experiment: in the line only while it is switched on (ADR 0068)
     needs: ['power'],
     focus: true,
     ownGauge: 'a trial: how long the power lasts as a ring, the zones as a staircase',
@@ -107,7 +96,7 @@ export const CHARTERS = {
     leaves: ['ride totals', 'zones by name', 'speed and W/kg'],
   },
   rest: {
-    pill: null, // not a pill: Focus becomes it during a workout's rest, and goes back when the next interval starts
+    pill: null, // not a pill: the one-screen layout becomes it during a workout's rest, and goes back when the next interval starts
     question: 'Am I recovered for the next one?',
     moment: 'in a rest between intervals, breathing hard, glancing',
     act: 'spin easy under the ceiling until the next interval',
@@ -130,13 +119,5 @@ export const CHARTERS = {
     // Eric, Dec 19 10:51 PM: "a flat data feed, organized/clustered by groupings"
     shows: ['a flat feed of label and value rows, in groups: power, heart rate, cadence and speed, ride so far, time in zones, settings in use, sensors'],
     leaves: ['charts and lanes', 'verdicts and warnings', 'the step card', 'interval by interval'],
-  },
-  lab: {
-    pill: 'Lab',
-    question: 'What could I try on my screens?',
-    moment: 'going through the views, before a ride or on an easy stretch',
-    act: 'switch an experiment on, or add a view',
-    shows: ['a picture of each experiment in the spot it would live in, with its switch', 'the finished views to add to the line'],
-    leaves: ['anything running: an experiment shows on the ride screens, in its own spot', 'the step card', 'ride totals'],
   },
 };

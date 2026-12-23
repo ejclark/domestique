@@ -24,9 +24,9 @@ body[data-riding="true"][data-paused="true"] .controls > .pause { padding-inline
 body[data-riding="true"] .controls > .start::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bad) 25%, transparent); transform: scaleX(0); transform-origin: left; }
 body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }
 /* Workout, Data and Lab scroll: the bar stays at the foot instead of below the last number, so a tap never needs a scroll first */
-body[data-riding="true"]:is([data-view="all"], [data-view="lab"]) .controls { position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto; background: var(--panel-solid); }
+body[data-riding="true"][data-view="all"] .controls { position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto; background: var(--panel-solid); }
 /* One button while riding: Finish waits for the pause */
 body[data-riding="true"]:not([data-paused="true"]) .controls > .pause { grid-column: 1 / -1; }
 body[data-riding="true"]:not([data-paused="true"]) .controls > .start { display: none; }
-/* Bars and Loop draw to their own size: what room is left goes above the button, so it stands at the foot on every view */
+/* Loop draws to its own size: what room is left goes above the button, so it stands at the foot on every view */
 body[data-riding="true"][data-view="focus"]:is([data-glance="on"], [data-lens="lap"]) .ride > .controls { margin-top: auto; }

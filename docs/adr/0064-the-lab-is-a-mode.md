@@ -1,6 +1,6 @@
 # 0064 The Lab is a mode over every ride screen, and a stop people come across
 
-- Status: accepted (Eric, Dec 22, by voice, on the design as described; pictures followed)
+- Status: accepted; the Lab stop, the mode and the beaker's place superseded by 0068. Views waiting for their sensor stands
 - Date: 2026-12-22
 - Structural: ride state (one switch over every experiment), which views are in the swipe line, and where an experiment may be drawn
 - Extends: 0027 (how an experiment leaves the Lab). Changes 0025's Lab view, 0050's exceptions for trial views, and 0060's order of views

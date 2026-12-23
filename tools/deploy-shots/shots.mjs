@@ -14,14 +14,14 @@
  * screens' synthetic one and Settings reads the ?mock=icu fixtures.
  *
  * Screens: start (sensors linked, before a ride), start-strap (a new rider with
- * only a strap, the whole start screen), focus (5 × 3 VO2, 1:30
- * into rep 1), rest (1:30 into the first rest), stopped (right after Stop: the finish screen),
+ * only a strap, the whole start screen), focus (the view a ride opens on,
+ * Overview, in 5 × 3 VO2, 1:30 into rep 1), rest (1:30 into the first rest), stopped (right after Stop: the finish screen),
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
- * connected in mock mode), strength (strength.html), and the "Show me a
+ * connected in mock mode), lab (Settings with Experiments open), strength (strength.html), and the "Show me a
  * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
  * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers;
- * Workout, Lab and the group ride (pretend partner) at the focus moment, and
- * focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs); the front door, and
+ * Workout, Loop, Dial and the group ride (pretend partner) at the focus moment, with an experiment on the
+ * beaker's list and a quick choice (lab-list, lab-choice), and focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs); the front door, and
  * the dinner game at four moments.
  */
 import { spawn } from 'node:child_process';
@@ -39,7 +39,7 @@ const TOOLS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 const UA = PIXEL_6.userAgent;
 /** The ride the live screens come from: the text screens' owner, 5 × 3 VO2, steady rider. */
-export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'owner', view: 'focus', seed: 7 };
+export const RIDE = { plan: 'vo2', mode: 'power', persona: 'steady', profile: 'owner', view: 'overview', seed: 7 };
 /** Seconds into that ride: 1:30 into rep 1 (it starts at 10:00) and 1:30 into the rest after it. */
 export const AT = { focus: 690, rest: 870 };
 /** Seconds into the Show me ride: warm-up, the last second of interval 1, the last seconds of interval 2. */
@@ -315,7 +315,7 @@ const JOBS = {
     return out;
   },
   // The views the ride job doesn't cover (P-318: struck-through trace labels and a zone frame on a digit shipped
-  // unseen): Workout and Lab at the focus moment, the group ride with the pretend partner, and heart-rate coaching.
+  // unseen): Workout, Loop and Dial at the focus moment, the group ride with the pretend partner, and heart-rate coaching.
   async views(t, base) {
     await t.go(`${base}ride.html`);
     await t.booted();
@@ -327,24 +327,21 @@ const JOBS = {
     const dial = await t.shot();
     await pill('all');
     const out = { workout: await t.shot(), track, dial };
-    await pill('lab');
-    out.lab = await t.shot();
-    // the Lab as a mode (ADR 0064): the list its beaker opens, then a quick choice in its spot; an older commit has neither
-    if (await t.evaluate(`Boolean(document.getElementById('lab-open'))`)) {
-      await t.evaluate(`document.querySelector('#lab-tiles input[data-lab="pivots"]').click()`);
-      await pill('overview');
+    await pill('overview');
+    // with Quick choices on (its switch is in Settings since ADR 0068, on the Lab stop before that): the list the beaker
+    // opens, then a quick choice in its spot; a commit from before the beaker (ADR 0064) has neither
+    if (await t.evaluate(`Boolean(document.getElementById('lab-open') && document.querySelector('input[data-lab="pivots"]'))`)) {
+      await t.evaluate(`document.querySelector('input[data-lab="pivots"]').click()`);
       await t.evaluate(`document.getElementById('lab-open').click()`);
       await t.evaluate('window.__px.advance(1500, 100)');
       out['lab-list'] = await t.shot();
-      await t.evaluate(`(() => { document.getElementById('lab-done').click(); document.getElementById('pivot').hidden = false; document.body.dataset.pivot = 'on';
+      await t.evaluate(`(() => { (document.getElementById('lab-back') ?? document.getElementById('lab-done')).click(); document.getElementById('pivot').hidden = false; document.body.dataset.pivot = 'on';
         [['pivot-title', 'Reserve almost empty'], ['pivot-a', 'Rest now'], ['pivot-b', 'Push on']].forEach(([id, text]) => { document.getElementById(id).textContent = text; }); return window.__px.advance(1500, 100); })()`);
       out['lab-choice'] = await t.shot();
       await t.evaluate(`document.getElementById('pivot').hidden = true; document.body.dataset.pivot = 'off'`);
     }
     await t.evaluate(`(() => { document.querySelector('input[data-lab="partner"]')?.click(); return window.__px.advance(3000, 100); })()`);
-    // the riders' own view since Dec 22; on an older commit without it the panel sat under Bars
-    await pill('focus');
-    await pill('riders');
+    await pill('riders'); // the riders' own view since Dec 22
     out.group = await t.shot();
     return out;
   },
@@ -398,7 +395,12 @@ const JOBS = {
       top.scrollIntoView({ behavior: 'instant' });
       return '#' + top.id; })()`);
     await sleep(2500); // the mock intervals.icu read
-    return { settings: sel ? await t.shot(sel) : null };
+    const settings = sel ? await t.shot(sel) : null;
+    // Experiments open and every other group shut, as a rider finds it (ADR 0068); an older commit has no such group
+    const lab = await t.evaluate(`(() => { const xp = document.getElementById('set-lab'); if (!xp) return false;
+      document.querySelectorAll('details.set-group').forEach((d) => { d.open = d === xp; });
+      xp.scrollIntoView({ behavior: 'instant', block: 'center' }); return true; })()`);
+    return { settings, lab: lab ? await t.shot() : null };
   },
   /** The front door, whole. */
   async apps(t, base) {
@@ -432,7 +434,7 @@ const JOBS = {
 };
 
 /** Which job makes each screen. */
-export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'views', 'lab-list': 'views', 'lab-choice': 'views', group: 'views', 'focus-hr': 'hr', free: 'free', reopened: 'free', track: 'views', dial: 'views' };
+export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.startsWith('lift-taps') ? 'liftTaps' : 'lift'])), start: 'start', 'start-strap': 'strap', focus: 'ride', rest: 'ride', stopped: 'ride', summary: 'ride', settings: 'settings', strength: 'strength', apps: 'apps', 'dinner-start': 'dinner', 'dinner-play': 'dinner', 'dinner-match': 'dinner', 'dinner-out': 'dinner', 'demo-warmup': 'show', 'demo-effort': 'show', 'demo-end': 'show', workout: 'views', lab: 'settings', 'lab-list': 'views', 'lab-choice': 'views', group: 'views', 'focus-hr': 'hr', free: 'free', reopened: 'free', track: 'views', dial: 'views' };
 
 /**
  * localStorage for the strap-only start (F-61): a new rider on a steady ride

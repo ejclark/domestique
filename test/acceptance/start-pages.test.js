@@ -26,7 +26,8 @@ test('Q3 "Where did the rest go?" Every page has one question, a home in the pag
   for (const [key, p] of Object.entries(PAGES)) {
     assert.match(p.question, /\?$/, key);
     if (key !== 'demo') assert.match(html, new RegExp(`data-in="[^"]*\\b${key}\\b`), `${key} has nothing on it`);
-    assert.equal(menuHtml().includes(`href="#${key}"`), !['menu', 'ride'].includes(key), key);
+    assert.equal(menuHtml().includes(`href="#${key}"`), !['menu', 'ride'].includes(key) && !p.from, key);
+    if (p.from) assert.ok(PAGES[p.from[0]] && html.includes(`id="${p.from[1]}"`), `${key} has no way back`);
   }
   // every section at the foot belongs to a page, or it would show nowhere (start-pages.css hides what has none)
   const tail = html.slice(at('start-tail'));

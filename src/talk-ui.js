@@ -233,7 +233,6 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   /** The ride screen showing, by the name its pill goes by (views.js). */
   const screen = () => document.body.dataset.lens || document.body.dataset.view;
   globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
-  globalThis.addEventListener?.('ride-lab', (e) => talk.live && used('lab', e.detail));
   const settings = laps && new VoiceSettings({ laps, note });
   const talk = new Talk({ director, facts, settings, outbox, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
@@ -474,7 +473,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       log.goOn(demo ? 'demo' : 'ride', about(), since, was ? 'update' : 'resumed');
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
-      used('ride-on', {});
+      used('ride-on', { lab: document.body.dataset.lab === 'on' });
       deaf = false;
       practice = demo;
       wanted = was ? was.mic && Boolean(loadClaude(storage)) : isOpen() && !demo;

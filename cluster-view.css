@@ -1,11 +1,11 @@
 /* Overview, Power, Heart rate, Dial and Riders (src/cluster-views.js): one screen each in the one-screen layout. The page's own layout
    gives them the room left above the controls, so Pause and Stop stay clear the moment the page changes height (Chrome's
    address bar); sized by the script once a second, they sat under the coach's strip until its next turn (F-87).
-   The open cluster gives up height first; on a page too short for 240 px the view scrolls, like Bars (talk.css). */
+   The open cluster gives up height first; on a page too short for 240 px the view scrolls (talk.css). */
 #cluster-view { display: none; }
 body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"], [data-lens="dial"], [data-lens="riders"]) #cluster-view { display: flex; flex-direction: column; order: -2; flex: 1 1 0; min-height: 240px; overflow: hidden; }
 body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"], [data-lens="dial"], [data-lens="riders"]) :is(#glance, .tiles, #plan, #plan-strip, #plan-next, #level-chip, #power-view) { display: none !important; }
-body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"], [data-lens="dial"], [data-lens="riders"]) .ride > :is(#trace, #story, #lab-view, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
+body[data-riding="true"][data-view="focus"]:is([data-lens="overview"], [data-lens="pwr"], [data-lens="heart"], [data-lens="dial"], [data-lens="riders"]) .ride > :is(#trace, #story, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
 #cluster-view > div { flex: none; min-height: 0; }
 #cluster-view > div:empty { display: none; }
 #cluster-view > .cv-a { flex: 1 1 0; display: flex; justify-content: center; }

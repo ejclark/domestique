@@ -208,10 +208,10 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Rule | Checked in |
 |---|---|
 | A picture must read with no explanation in a 2-second look | comprehension check (docs/deprivation-test.md) |
-| The live screen is the sketch: same size, place, font | test/fidelity.test.js |
-| The picture carries the instruction; words are an option, off by default | glance.test.js, sketch-bars.test.js |
+| The live screen is the sketch, where a view is held to one: same size, place, font (none is since Bars left, ADR 0068) | test/fidelity.test.js |
+| The picture carries the instruction; words are an option, off by default | glance.test.js |
 | What's next is always on screen | glance.test.js |
-| Gauges of one type share one drawing; a view that differs says why, the Lab is free to vary (ADR 0050) | dial-riders.test.js |
+| Gauges of one type share one drawing; a view that differs says why, an experiment is free to vary (ADR 0050) | dial-riders.test.js |
 | A gauge's look (colours, line weights) sits apart from its shape, so a theme can change it; never what a colour means | dial-riders.test.js |
 | Motion must run: a drawing keeps one shape from second to second | glance.test.js, clusters.test.js |
 | A missing sensor says so in words, never a made-up 0 | clusters.test.js |

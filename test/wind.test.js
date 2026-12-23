@@ -48,6 +48,6 @@ test('Lab switches load off by default and ignore junk; graduated read on, retir
   const mem = (v) => ({ getItem: (k) => (k === 'ride-coach:lab' ? v : null) });
   const base = { wind: false, partner: false, stroke: false, ghost: true, drift: false, lanes: false, facts: true, records: false, pivots: false, carry: false, link: false, trial: false };
   assert.deepEqual(loadLab(mem(null)), base);
-  assert.deepEqual(loadLab(mem('{"records":true,"wind":true,"ghost":false}')), { ...base, records: true });
+  assert.deepEqual(loadLab(mem('{"pivots":true,"records":true,"carry":true,"wind":true,"ghost":false}')), { ...base, pivots: true }, 'a dropped one, and one that became a setting, no longer run here');
   assert.deepEqual(loadLab(mem('nope')), base);
 });

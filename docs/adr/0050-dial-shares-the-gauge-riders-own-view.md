@@ -1,6 +1,6 @@
 # 0050 One shared gauge in every ride view, and riders have a view of their own
 
-- Status: accepted
+- Status: accepted; Bars, its one exception among finished views, removed by 0068
 - Date: 2026-12-22
 - Structural: a new ride view that comes and goes with a group ride; Dial moves from the glance views (0035) to the cluster views (0037)
 

@@ -80,7 +80,7 @@ body[data-riding="true"] .page-head { display: none; }
 .start-tail > details[data-shown]:not([data-in~="build"]) > summary { display: none; }
 .start-tail > details[data-in~="build"] > summary { min-height: 48px; display: flex; align-items: center; font: 700 17px var(--font-text); color: var(--strong); }
 
-/* Settings: five groups, your numbers open */
+/* Settings: a group each, your numbers open */
 .set-group { border-top: 1px solid var(--rule); }
 .set-group > summary { position: relative; display: flex; align-items: center; min-height: 56px; font: 700 17px var(--font-text); color: var(--strong); cursor: pointer; list-style: none; }
 .set-group > summary::-webkit-details-marker { display: none; }

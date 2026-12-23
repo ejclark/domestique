@@ -4,10 +4,6 @@
  */
 
 /* Switches in the Lab group */
-.lab-x { display: grid !important; grid-template-columns: auto 1fr; gap: 10px; align-items: start; margin: 12px 0 !important; }
-.lab-x input { width: 22px; height: 22px; margin-top: 2px; }
-.lab-x b { display: block; color: var(--text); }
-.lab-x small { display: block; margin-top: 2px; line-height: 1.4; }
 
 .lab-wind { display: none; }
 
@@ -75,7 +71,7 @@ body[data-linked="true"] #link-off { display: block; }
 /* Pedal stroke (Lab): crank circle and where the push peaks, shown in Lab
    once switched on and the pedals send angles */
 .lab-stroke { display: none; }
-body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
+body[data-riding="true"][data-view="focus"][data-lab-stroke="on"] .lab-stroke:not([hidden]) {
   display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 10px;
   border-radius: 12px; background: var(--panel); border: 1px solid var(--edge);
 }
@@ -83,7 +79,3 @@ body[data-riding="true"][data-view="lab"][data-lab-stroke="on"] .lab-stroke:not(
 .lab-stroke small { font: 600 13px var(--font-text); color: var(--text); }
 .lab-stroke small::before { content: 'Lab · '; color: var(--accent); }
 /* What would graduate each experiment, and what already left the lab (ADR 0027) */
-.lab-x .lab-exit { color: var(--muted); font-style: italic; }
-.lab-left { margin: 16px 0 4px; }
-.lab-left small { display: block; line-height: 1.4; color: var(--muted); }
-.lab-left b { color: var(--text); font-weight: 600; }

@@ -201,8 +201,13 @@ new baseline for the screens it touches):
 - Dec 21 (round 12): text a closed fold hides (the workout list behind Change workout, every
   "tap to open" section, More) now comes last, under "[Not on the screen until tapped open]", and a
   summary task hears the closing voice line, as the page does. `render.mjs --page`, or `glance: true` in
-  a task's state, draws a live workout step as Bars, the page's default view since 07f9e11; the held-out
+  a task's state, drew a live workout step as Bars, the page's default view from 07f9e11 to Dec 22; the held-out
   v3 bank uses it, the frozen bank's live tasks still read the old Focus panels until a judge re-keys
   them (P-364). Compare start, summary and held-out live tasks only within one side of this change. Bars' picture
   is put into words for text riders ("runs past the target box"), which a phone rider has to see for
   themselves, so text scores on Bars lean easy; the glance and pixel rounds judge the picture.
+- Dec 23 (ADR 0068): Bars is gone, so `--page` and `glance: true` now read Overview, the view a ride opens on, on
+  every live ride: a step, a free ride and a lost sensor. The page's own code draws it (`src/cluster-views.js`) and the
+  prompt reads that drawing, with a line in words for each zone strip, the step's bar and its ticks. A partner's row is in
+  Riders, listed as a swipe away. Compare held-out live tasks only within one side of this change, and re-check their
+  keys first: they were written against Bars.

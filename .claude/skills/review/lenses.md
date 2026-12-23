@@ -84,7 +84,7 @@ lanes; scope cut before quality cut; one roadmap picture, epics not stories.
   agent can read (and the other way round)?
 
 ## information-architecture
-Fires on: an added button, heading, fold or switch; the front door's list, the Lab, view charters; a new page.
+Fires on: an added button, heading, fold or switch; the front door's list, Settings and its experiments, view charters; a new page.
 Principles: the words and the place do the explaining. You built it, so you know the answers: read the picture as
 someone who doesn't. For a new page a fresh reader does this, given the picture and what each item does, nothing else.
 - Belongs: the group's purpose in one sentence, then each item's kind by what it does, not its label (act, preference,

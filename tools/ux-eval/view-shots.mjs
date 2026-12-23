@@ -5,7 +5,7 @@
  * looking at the screen.
  *
  *   node tools/ux-eval/view-shots.mjs --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
- *   --view shoots every moment on that one view instead (a reference, such as focus for Bars)
+ *   --view shoots every moment on that one view instead (a reference, such as overview)
  *
  * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?, rpm?, mph?, best?, mic?}]}; mic: true has the
  * microphone on and working; key:
@@ -109,7 +109,7 @@ export async function viewShots({ moments, out, root, check = false, chrome = fi
     const queue = moments.map((m, i) => [m, i]);
     const worker = async () => { for (let job = queue.shift(); job; job = queue.shift()) rows[job[1]] = await one(job[0]); };
     const one = async (m) => {
-      const state = { ...m, view: 'focus' };
+      const state = { ...m, view: 'overview' };
       const p = await cdp.page({ metrics: SEEN, touch: true, userAgent: 'view-shots', platform: 'Linux' });
       await p.send('Emulation.setTimezoneOverride', { timezoneId: TZ });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

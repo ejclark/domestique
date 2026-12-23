@@ -28,11 +28,12 @@ safe side.
 
 ## 2. Do the pass marks match a real rider?
 
-Not yet known. The Lab's **Glance test** (Settings › Lab) flashes the dial
-for one second and asks what a reading said, with near-miss choices. Run it
-on the bike at your real distance; a reading that scores under 2 of 2
+Not yet known. The way to find out is a glance test on the bike at the
+rider's real distance: flash the screen for one second, then ask what a
+reading said, with near-miss choices. A reading that scores under 2 of 2
 means its pass mark is too low for that rider, and the audit's threshold
-should move up to match.
+should move up to match. An early version ran in the app's Lab; it is no
+longer there.
 
 ## 3. Do the readings fit together?
 

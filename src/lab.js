@@ -1,10 +1,7 @@
 /**
- * The Lab: experiments kept out of the main design until they earn a place.
- * A mode over every ride screen (lab-state.js, ADR 0064): on, each picked
- * experiment shows in the spot it would live in; off, none does. Its switches
- * are on the start screen, in the list a ride screen opens (lab-list.js) and on the
- * Lab stop (lab-stop.js), and what runs is mirrored on <body> as
- * data-lab-<id>="on" so a piece can show only when it's on.
+ * The Lab: experiments kept out of the main design until they earn a place. Each has its own page and switch in Settings
+ * (experiments.js, ADR 0068), and shows in the spot it would live in; the list a ride screen's beaker opens (lab-list.js)
+ * can switch one off mid-ride. What runs is mirrored on <body> as data-lab-<id>="on", and data-lab="on" while any does.
  *
  *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
@@ -22,9 +19,10 @@
 
 import { speedFor, windCost } from './wind.js';
 import { partnerPacket } from './partner.js';
-import { EXPERIMENTS, GRADUATED, RETIRED, WAITING, labState, running, saveLab, tapped } from './lab-state.js';
-import { rowsHtml, tilesHtml } from './lab-stop.js';
+import { EXPERIMENTS, WAITING, labPicks, running, savePicks } from './lab-state.js';
+import { nowHtml, pageFor, pagesHtml, rowsHtml } from './experiments.js';
 import { showLive } from './lab-list.js';
+import { goPage } from './start-pages.js';
 import { createRoom, makePacket, readPacket, rows } from './duo.js';
 import { peer } from './link.js';
 import { simPeer } from './link-sim.js';
@@ -36,53 +34,37 @@ export const SIM_WIND_MPH = 8;
 const attr = (id) => `lab${id[0].toUpperCase()}${id.slice(1)}`;
 
 /**
- * Wire every Lab switch on the page (the start screen's group, the list any
- * ride screen opens, the Lab stop's tiles) to one state: a change in one shows
- * in all, is kept on this phone, and is mirrored on <body> as data-lab="on"
- * and data-lab-<id>="on". "ride-lab" tells the views (views.js).
+ * Draw the experiments in Settings and on their pages, and wire every switch on the page to one state: a change in one
+ * shows in all, is kept on this phone, and is mirrored on <body>. "ride-lab" tells the views (views.js).
  */
 export function setupLab() {
-  const lists = [...document.querySelectorAll('#lab-list, .lab-list')];
-  if (!lists.length) return;
-  let state = labState();
-  if (state.on) saveLab(state); // carried over from before the Lab was a mode: keep it, whatever view comes next
+  const [list, pages, now] = ['lab-list', 'try', 'lab-rows'].map((id) => document.getElementById(id));
+  if (!list || !pages || !now) return;
+  let picks = labPicks();
+  savePicks(picks); // carried over from an older version: keep it, whatever view comes next
   const show = () => {
-    const on = running(state);
-    document.body.dataset.lab = state.on ? 'on' : 'off';
+    const on = running(picks);
+    document.body.dataset.lab = WAITING.some((e) => on[e.id]) ? 'on' : 'off';
     for (const e of EXPERIMENTS) document.body.dataset[attr(e.id)] = on[e.id] ? 'on' : 'off';
     document.querySelectorAll('input[data-lab]').forEach((box) => { box.checked = on[box.dataset.lab] === true; });
-    document.querySelectorAll('input[data-lab-mode]').forEach((box) => { box.checked = state.on; });
+    list.innerHTML = rowsHtml(on);
   };
-  for (const list of new Set(lists)) {
-    list.innerHTML = labHtml(list.dataset.labKind, state);
-    list.addEventListener('change', (ev) => {
-      const { lab, labMode } = ev.target?.dataset ?? {};
-      if (lab) state = tapped(state, lab);
-      else if (labMode !== undefined) state = { ...state, on: ev.target.checked };
-      else return;
-      saveLab(state);
-      show();
-      globalThis.dispatchEvent?.(new CustomEvent('ride-lab', { detail: { on: state.on, id: lab ?? null, picked: lab ? state.picks[lab] : null } }));
-    });
-  }
+  const pick = (id, yes) => {
+    picks = { ...picks, [id]: yes };
+    savePicks(picks);
+    show();
+    globalThis.dispatchEvent?.(new CustomEvent('ride-lab', { detail: { id, picked: yes } }));
+  };
+  pages.innerHTML = pagesHtml(running(picks));
+  for (const at of [pages, now]) at.addEventListener('change', (e) => e.target?.dataset?.lab && pick(e.target.dataset.lab, e.target.checked));
+  // a row switched off stays, to be switched on again, until the list closes: it is drawn as the list opens
+  globalThis.addEventListener?.('ride-lab-open', () => { now.innerHTML = nowHtml(running(picks)); });
+  // two phones have to be linked before they can ride together, so its page leads there
+  document.getElementById('link-first')?.addEventListener('click', () => {
+    if (!picks.link) pick('link', true);
+    goPage(pageFor('link'), 'link');
+  });
   show();
-}
-
-/** The switches in the form their place needs: tiles on the Lab stop, short rows in the ride's list, every word on the start screen. */
-const labHtml = (kind, state) => (kind === 'tiles' ? tilesHtml(running(state)) : kind === 'rows' ? rowsHtml(running(state), state.on) : labListHtml(running(state), state.on));
-
-/**
- * The start screen's list: the one switch, then the experiments still in the
- * lab, each with what it tests and what would graduate it, then one line
- * naming what already left by each door.
- * @param {Record<string, boolean>} on @param {boolean} [mode] the Lab itself is on
- */
-export function labListHtml(on, mode = false) {
-  const names = (set) => EXPERIMENTS.filter((e) => set.has(e.id)).map((e) => e.name).join(', ');
-  const all = `<label class="lab-x"><input type="checkbox" data-lab-mode${mode ? ' checked' : ''}><span><b>Lab</b><small>Off, the ride screens show none of these. Your picks are kept for next time.</small></span></label>`;
-  const rows = WAITING.map((e) => `<label class="lab-x"><input type="checkbox" data-lab="${e.id}"${on[e.id] ? ' checked' : ''}><span><b>${e.name}</b><small>${e.purpose}</small><small class="lab-exit">Joins the app when ${e.exit}</small></span></label>`).join('');
-  const left = `<p class="lab-left"><small><b>Now in the app:</b> ${names(GRADUATED)}.</small><small><b>Dropped:</b> ${names(RETIRED)}.</small></p>`;
-  return all + rows + left;
 }
 
 /**
@@ -106,7 +88,7 @@ export function windReadout(live, sim) {
   };
 }
 
-export { EXPERIMENTS, GRADUATED, RETIRED, loadLab } from './lab-state.js';
+export { EXPERIMENTS, GRADUATED, RETIRED, CHOICES, loadLab } from './lab-state.js';
 
 /** This phone's group ride room; the pretend partner joins it like a phone would. */
 const room = createRoom('me');

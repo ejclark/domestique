@@ -6,25 +6,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Sensed } from '../../src/sensed.js';
-import { fills, lineOf, needLine, neighbor, waiting } from '../../src/views.js';
+import { fills, lineOf, neighbor } from '../../src/views.js';
 
 const on = (o) => Sensed.kindsOf(o);
 
 test('Q: Nothing is connected: which screens do I swipe through? The ones that still say something', () => {
-  assert.deepEqual(lineOf('overview', { sensed: [] }), ['overview', 'data', 'lab']);
+  assert.deepEqual(lineOf('overview', { sensed: [] }), ['overview', 'data']);
   assert.equal(neighbor('overview', 1, { sensed: [] }), 'data');
-  assert.deepEqual(lineOf('overview', { sensed: [], trial: true, added: ['focus', 'dial', 'lap', 'all'] }), ['overview', 'lap', 'all', 'data', 'lab'], 'Loop and Workout run on time');
+  assert.deepEqual(lineOf('overview', { sensed: [], trial: true, added: ['dial', 'lap', 'all'] }), ['overview', 'lap', 'all', 'data'], 'Loop and Workout run on time');
 });
 
 test('Q: Only my strap, or only my pedals: do I get that one, and the views either can fill?', () => {
-  assert.deepEqual(lineOf('overview', { sensed: ['hr'] }), ['overview', 'heart', 'data', 'lab']);
-  assert.deepEqual(lineOf('overview', { sensed: ['power'], lead: 'power', trial: true }), ['overview', 'pwr', 'power', 'data', 'lab']);
-  for (const k of ['hr', 'power']) for (const v of ['focus', 'dial']) assert.ok(fills(v, [k]), `${v} with ${k}`);
+  assert.deepEqual(lineOf('overview', { sensed: ['hr'] }), ['overview', 'heart', 'data']);
+  assert.deepEqual(lineOf('overview', { sensed: ['power'], lead: 'power', trial: true }), ['overview', 'pwr', 'power', 'data']);
+  for (const k of ['hr', 'power']) for (const v of ['dial']) assert.ok(fills(v, [k]), `${v} with ${k}`);
   assert.deepEqual(lineOf('overview', { sensed: ['hr', 'power'] }), lineOf('overview'));
 });
 
 test('Q: The practice ride, or before any ride: is every view there to look at?', () => {
-  assert.deepEqual(lineOf('overview', { sensed: undefined }), ['overview', 'heart', 'pwr', 'data', 'lab']);
+  assert.deepEqual(lineOf('overview', { sensed: undefined }), ['overview', 'heart', 'pwr', 'data']);
   const s = new Sensed();
   s.start({ practice: true });
   assert.equal(s.kinds, null);
@@ -62,10 +62,7 @@ test('Q: What counts as connected? Linked, or read in the last seconds; not one 
   assert.deepEqual(on({ linked: (k) => k === 'power', lastAt: {}, lost: () => false }), ['power'], 'pedals still asleep are connected');
 });
 
-test('Q: Where did Heart rate go? The Lab stop says which views need what', () => {
-  assert.equal(needLine(waiting({ sensed: [] }), []), 'Heart rate and Power need a sensor');
-  assert.equal(needLine(waiting({ sensed: ['power'] }), ['power']), 'Heart rate needs a strap');
-  assert.equal(needLine(waiting({ sensed: ['hr'] }), ['hr']), 'Power needs a power meter');
-  assert.equal(needLine(waiting({ sensed: [], added: ['dial'] }), []), 'Heart rate, Power and Dial need a sensor');
-  assert.equal(needLine(waiting({}), undefined), 'it joins your swipe line');
+test('Q: Where did Heart rate go? Settings, Ride screens, says when a screen shows', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../ride.html', import.meta.url), 'utf8'), /id="screen-list"><\/div>\s*<p class="hint">On a ride, a screen that needs a sensor shows once that sensor is connected\./);
 });

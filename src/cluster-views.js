@@ -1,6 +1,6 @@
 /**
  * Overview, Power, Heart rate, Dial and Riders: one-screen ride views built from the clusters (clusters.js,
- * cluster-draw.js), live in the app beside Bars (Eric, Dec 22: "a good foundation to build from ... I would like
+ * cluster-draw.js), live in the app (Eric, Dec 22: "a good foundation to build from ... I would like
  * to see these views kind of integrated"). Overview: power with its cadence over its zones, the steps stacked, heart rate, and speed when it is worth a look. Power: the
  * power cluster open, heart rate folded to its raw numbers with cadence and speed. Heart rate: the reverse.
  * Dial: the coached number alone on the Power view's gauge, with a big clock and the next step (dial-draw.js).

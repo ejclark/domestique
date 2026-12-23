@@ -7,7 +7,7 @@
 import { RideLog } from '../ride-log.js';
 import { loadOpen } from '../strength/open-lift.js';
 
-/** The ride page's own pages (start-pages.js PAGES; a test keeps the two the same) and what else its addresses carry. */
+/** The ride page's own pages (start-pages.js PAGES, but the experiments', which are newer than the move; a test keeps the two the same) and what else its addresses carry. */
 export const RIDE_PAGES = ['menu', 'past', 'curve', 'prefs', 'demo', 'feedback', 'why', 'build', 'ride'];
 const RIDE_QUERY = ['mock', 'smoke', 'from', 'play']; // from and play: links on a page still open from before the move
 

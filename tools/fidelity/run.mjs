@@ -15,6 +15,8 @@
  * count, not just the drawing. Passes at GATE.screen. Scripted so it
  * costs no tokens; test/fidelity.test.js runs it in npm test whenever Chrome
  * is on the machine (CI has it), so a drift from the sketch fails the deploy.
+ * With no sketch listed in moments.js it says so and runs nothing: since Bars
+ * left (Dec 23, ADR 0068) no view is held to a sketch.
  *
  *   node tools/fidelity/run.mjs            # one line per sketch, then JSON
  *   node tools/fidelity/run.mjs --out dir  # also sketch, live and diff-map PNGs
@@ -91,7 +93,7 @@ export function compare(a, b, scale = 1) {
 
 /**
  * The last sketch row (from the top of the picture, in device pixels) with anything drawn on it. Below it the sketch is
- * empty, and the ride's controls may stand there: Bars on a phone gives that room to the coach's strip (ADR 0037).
+ * empty, and the ride's controls or the coach's strip may stand there (ADR 0037).
  */
 export function lastInk({ width, height, data }) {
   const at = (x, y) => (y * width + x) * 4;
@@ -110,7 +112,7 @@ export const topOf = ({ width, data }, rows) => ({ width, height: rows, data: da
  */
 async function screen(cdp, base, s, out) {
   const p = await cdp.page({ ...PIXEL_6 });
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: storageFor('ride', 'night') }) });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage: { ...storageFor('ride', 'night'), 'ride-coach:view': VIEWS[s].lens } }) });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: AWAKE });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
   await p.go(`${base}ride.html`);
@@ -151,12 +153,14 @@ async function screen(cdp, base, s, out) {
 /** Run the gate on every sketch. @returns {Promise<object>} */
 export async function fidelity({ chrome = findChrome(), out, only } = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
+  const sketches = Object.keys(MOMENTS).filter((k) => !only || k.includes(only));
+  if (!sketches.length) return { skipped: 'no live view is held to a sketch now (test/fixtures/sketches/moments.js); nothing was run' };
   const local = await serve();
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
   const results = [];
   try {
-    for (const s of Object.keys(MOMENTS).filter((k) => !only || k.includes(only))) {
+    for (const s of sketches) {
       const p = await cdp.page({ metrics: { width: 900, height: H, deviceScaleFactor: 2, mobile: false }, touch: false, userAgent: 'fidelity', platform: 'Linux' });
       await p.go(`${local.url}tools/fidelity/frame.html?s=${s}`);
       await p.waitFor('window.__ready === true', `${s} drawn`);

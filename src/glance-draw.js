@@ -2,7 +2,6 @@
  * The glance views as SVG strings, from one glance model (glance.js). Each
  * was drawn first as a sketch with the app's real chrome reserved, chosen by
  * Eric (Dec 21) after a first-glance comprehension check scored them 7 of 7:
- * - Bars (sketch E2) is drawn as the sketch itself: glance-sketch.js.
  * - Loop (E1): an elongated track you go round once per step ("horse track
  *   ... makes me think 'lap'"), with time left inside and, since Dec 22, the
  *   same zone strips as every other view under it (cluster-draw.js stripCell):

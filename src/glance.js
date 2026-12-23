@@ -1,17 +1,16 @@
 /**
- * The glance views' one model (Eric, Dec 21: views are generic; "focus" is a
+ * A glance view's model (Eric, Dec 21: views are generic; "focus" is a
  * setting meaning one screen). Every second it turns the ride state into
  * what a glance needs, in the order the power-only deprivation test ranked:
- * time left, the number against its target, what's next, and cadence small. Bars (sketch E2) and Loop (E1) draw this one model
- * (glance-draw.js), so they always agree. Dial was the third until Dec 22; it now
+ * time left, the number against its target, what's next, and cadence small. Loop (sketch E1) draws it
+ * (glance-draw.js). Bars (sketch E2) did too until Dec 23 (ADR 0068), and Dial until Dec 22; Dial now
  * shares the Power view's gauge (dial-draw.js). Words on screen are an
- * option, off by default: the bar, needle or dot says "raise power" and the
+ * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
 import { bandOf, stepName } from './plan.js';
 import { nextLine } from './instructions.js';
 import { loopSvg } from './glance-draw.js';
-import { barsSvg } from './glance-sketch.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
 import { K, phone } from './saved.js';
@@ -33,7 +32,7 @@ export function glanceScale(plan, mode, anchor) {
 }
 
 /**
- * The scale a bar, dial or mini bar draws on for one step: zoomed around the
+ * The scale a dial or mini bar draws on for one step: zoomed around the
  * target so an 8 W gap is a visible gap (sketch E2 drew about 2.4 px per watt;
  * the whole ride's 0-270 W gave 1), with room below the band to show "short"
  * and above it to show "over". A rest's ceiling gets the bottom 60%.
@@ -100,8 +99,8 @@ export function instruction(state, kind, mode, band, unit) {
 }
 
 
-/** The glance drawing for each lens of the one-screen layout (views.js). */
-export const GLANCE_DRAW = { '': barsSvg, lap: loopSvg };
+/** The glance drawing for each lens of the one-screen layout that has one (views.js); the others draw themselves (cluster-views.js). */
+export const GLANCE_DRAW = { lap: loopSvg };
 
 export const WORDS_KEY = K.glanceWords;
 
@@ -112,7 +111,7 @@ export function wordsOn(storage = phone) {
 
 /**
  * Draw the glance view that shows, updating it in place (svg-morph.js) so
- * bars and needles glide; with no model the old Focus panels come back.
+ * its dot and strips glide.
  * @param {object|null} m from glanceModel
  */
 export function renderGlance(m) {
@@ -122,6 +121,6 @@ export function renderGlance(m) {
   if (!el) return;
   el.hidden = !m;
   if (!m || body.dataset.view !== 'focus') return;
-  const draw = GLANCE_DRAW[body.dataset.lens ?? ''] ?? barsSvg;
-  morph(el, draw({ ...m, words: wordsOn() }));
+  const draw = GLANCE_DRAW[body.dataset.lens ?? ''];
+  if (draw) morph(el, draw({ ...m, words: wordsOn() }));
 }

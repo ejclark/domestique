@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, can be found; the eye lands on the instruction (live); no other view says it; Pause never moves [9, 25, 30, 125, 142]
+- Marks answer in words (what, how much, when), belong, can be found; the eye lands on the instruction (live), said on one view; Pause, names stay put [9, 25, 30, 125, 142, 143]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
@@ -560,3 +560,6 @@ Leaving a ride that a finger has touched, Chrome asks "leave this page?", and he
 
 ## 142. Every check passed and he still couldn't find it (Dec 22, screen logic)
 The Lab went live with a plain preference filed as an experiment, and sign-in with a door that never said "sign in". No check asked whether a thing belongs where it is or can be found. Ten candidate rules, tried blind on screens as they were when the owner found a problem, caught 5 of his 11; a fresh reader with no rules caught 4, and both missed the preference. "Could two people both be right with opposite choices?" then caught it blind, and a goal told without the place caught the sign-in. Rule: a screen that gains an item walks the lens `information-architecture`; a new page gets a fresh reader and a goal in `tools/loop/doors.mjs`. Our browser check had missed the sign-in too, because it opened `devices.html` by its address: a check of a feature starts at the front door and taps its way there. Still missed by all: what belongs together sitting far apart, and a part that moves when another appears.
+
+## 143. A mark that came and went pushed the name it stood over (Dec 23, Lab in Settings)
+The beaker got its own line above the view's name, so the name sat lower than it had without one; every check passed, because each looked at one state. Eric saw it in the first picture. Rule: a mark that comes and goes takes no room of its own, and its check measures what is beside it with the mark on and off, on every view, the longest name first. (An absolutely placed mark keeps the spot it would have had in the line only as inline-block; as a block it jumps to the edge.)

@@ -1,8 +1,8 @@
 /*
  * The three ride views (views.js), after Eric's Dec 18 note: Focus is the
  * one-screen glance; Data is everything else in one scroll, with nothing
- * shown twice; the Lab stop is
- * in lab-mode.css.
+ * shown twice; what the Lab
+ * shows is in lab-mode.css.
  *
  * Data, top to bottom (story.css, Dec 18 epic): interval by interval, the
  * last 10 minutes (the old Trends chart), time in zones with speed and the

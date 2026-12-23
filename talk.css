@@ -59,14 +59,3 @@ body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll
 body[data-riding='true'][data-view='focus'] .ride > #trace,
 body[data-riding='true'][data-view='focus'][data-glance='on'] .ride > #glance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 130px; }
 body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg { flex: 0 1 auto; min-height: 0; }
-/* On a phone Bars is the sketch at its own size (ADR 0035), never scaled down: the room comes from the empty foot under
-   its last mark (sketch y 675 to 705) and from the gaps between the controls. It does shrink on a
-   shorter page, like Chrome's with the address bar showing */
-@media (max-width: 520px) and (min-height: 900px) {
-  body[data-riding='true'][data-view='focus'][data-glance='on']:not([data-lens='lap'], [data-lens='power']) {
-    & .ride { overflow-y: visible; } /* it fits to the pixel, and a scroller is drawn on a layer of its own, half a pixel off */
-    & #glance { margin-bottom: 0; }
-    & #glance > .sk { margin-bottom: calc(-30vw / 4.12); }
-    & .controls { margin-top: 5px; }
-  }
-}

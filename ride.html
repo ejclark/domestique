@@ -116,19 +116,17 @@
          (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button data-view-pill="overview" role="tab">Overview</button>
-      <button data-view-pill="heart" role="tab">Heart rate</button>
-      <button data-view-pill="pwr" role="tab">Power</button>
-      <button data-view-pill="power" role="tab">Power trial</button>
-      <button data-view-pill="focus" role="tab">Bars</button>
-      <button data-view-pill="dial" role="tab">Dial</button>
-      <button data-view-pill="riders" role="tab">Riders</button>
-      <button data-view-pill="lap" role="tab">Loop</button>
-      <button data-view-pill="all" role="tab">Workout</button>
-      <button data-view-pill="data" role="tab">Data</button>
-      <button data-view-pill="lab" role="tab">Lab</button>
-      <!-- The Lab's beaker, over the view's name: lit while the Lab is on; a tap on it or the name opens the experiments (src/lab-list.js) -->
-      <button id="lab-open" class="lab-open" type="button" aria-expanded="false" aria-controls="lab-now" aria-label="Lab. Experiments"><i class="beaker" aria-hidden="true"></i></button>
+      <button data-view-pill="overview" role="tab"><i class="beaker" aria-hidden="true"></i>Overview</button>
+      <button data-view-pill="heart" role="tab"><i class="beaker" aria-hidden="true"></i>Heart rate</button>
+      <button data-view-pill="pwr" role="tab"><i class="beaker" aria-hidden="true"></i>Power</button>
+      <button data-view-pill="power" role="tab"><i class="beaker" aria-hidden="true"></i>Stamina</button>
+      <button data-view-pill="dial" role="tab"><i class="beaker" aria-hidden="true"></i>Dial</button>
+      <button data-view-pill="riders" role="tab"><i class="beaker" aria-hidden="true"></i>Riders</button>
+      <button data-view-pill="lap" role="tab"><i class="beaker" aria-hidden="true"></i>Loop</button>
+      <button data-view-pill="all" role="tab"><i class="beaker" aria-hidden="true"></i>Workout</button>
+      <button data-view-pill="data" role="tab"><i class="beaker" aria-hidden="true"></i>Data</button>
+      <!-- While an experiment runs a beaker stands beside the view's name, which never moves for it (Eric, Dec 23); a tap on either opens what is on (src/lab-list.js) -->
+      <button id="lab-open" class="lab-open" type="button" aria-expanded="false" aria-controls="lab-now" aria-label="Experiments being tried"></button>
       <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
     <!-- the microphone and the coach's voice, a switch each; a sensor that drops out shows here too (src/gear.js) -->
@@ -207,6 +205,8 @@
       <ul id="ready-today-lines"></ul>
     </details>
     <div id="wk-cards" class="wk-cards"></div>
+    <!-- When the last ride of it ended easier or harder: start there? (carry.js, ADR 0068) -->
+    <div id="carry-q" class="carry-q path-only" role="group" aria-labelledby="carry-ask" hidden></div>
     <!-- What the picked workout asks for, and what that rests on; a tap opens it (start-steps.js targetLine) -->
     <a id="wk-target" class="wk-target path-only" href="#curve"><b id="wk-target-main"></b><small id="wk-target-from"></small></a>
     <div id="wk-key"></div>
@@ -222,7 +222,7 @@
   </section>
 
   <main class="ride">
-    <!-- Glance views (glance.js, glance-draw.js): Bars, Loop, one model, one screen; drawn from sketches E2, E1 -->
+    <!-- Glance view (glance.js, glance-draw.js): Loop, one screen; drawn from sketch E1 -->
     <section id="glance" class="glance" aria-live="off" aria-label="Your number against the target, time left and what's next" hidden></section>
     <section id="power-view" class="power-view" aria-label="Power"></section>
     <!-- Overview, Power, Heart rate, Dial and Riders (cluster-views.js): one screen each, built from the clusters -->
@@ -232,17 +232,14 @@
     <section id="trace" class="trace ride-only" aria-live="off" aria-label="Power, heart rate and cadence: the last 90 seconds and the targets ahead"></section>
     <!-- Workout view: how each step of the workout went (story.js) -->
     <section id="story" class="story ride-only" aria-label="Interval by interval"></section>
-    <!-- Lab stop, the last view: a picture and a switch for each experiment, and the finished views to add to the line; nothing runs here (lab-stop.js, ADR 0064) -->
-    <section id="lab-view" class="lab-view ride-only" aria-label="Lab">
-      <h3 class="lb-h">Try an experiment <small class="lb-on-say">it shows where it would live</small><small class="lb-off-say">the Lab is off, so none runs</small></h3>
-      <div id="lab-tiles" class="lab-list lb-grid" data-lab-kind="tiles"></div>
-      <h3 class="lb-h">Add a view <small id="lab-views-say">it joins your swipe line</small></h3>
-      <div id="lab-views" class="lb-views"></div>
-    </section>
     <!-- The list the beaker opens on any ride screen, in the room above Pause, your numbers under it (lab-list.js) -->
-    <section id="lab-now" class="lab-now ride-only" aria-label="Lab experiments">
-      <div id="lab-rows" class="lab-list" data-lab-kind="rows"></div>
-      <div class="lb-foot"><b id="lab-live"></b><button id="lab-done" type="button">Done</button></div>
+    <section id="lab-now" class="lab-now ride-only" aria-label="Being tried now">
+      <div class="lb-now">
+        <div class="lb-top"><button id="lab-back" class="lb-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10.500 5.500 4 12l6.500 6.500"/></svg>Back</button><b>Being tried now</b></div>
+        <div id="lab-rows"></div>
+        <p class="lb-more">Find more in Settings, before a ride.</p>
+      </div>
+      <p class="lb-foot"><b id="lab-live"></b></p>
     </section>
     <!-- Now: what to act on this second. In Focus, one tile is the big panel (tap to cycle). -->
     <section class="tiles" aria-live="off">
@@ -488,6 +485,7 @@
         <button id="sample-workout">Sample summary: a workout, second time</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
+      <p class="hint"><a href="parts.html">Compare display parts</a>: every gauge and group in its variants, side by side. Pick the ones you like, or build your own view.</p>
       <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
       <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
     </details>
@@ -522,10 +520,29 @@
       </label>
       <p id="auto-lap-said" class="hint" aria-live="polite"></p>
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
-      <label><input id="glance-words" type="checkbox"> Show what to do in words on Bars, Dial and Loop</label>
-      <p class="hint">Off: the bar, needle or dot shows it and the voice says it. On: "Push above 212 W" shows too.</p>
+      <label><input id="glance-words" type="checkbox"> Show what to do in words on Loop</label>
+      <p class="hint">Off: the dot and the zone strips show it and the voice says it. On: "Push above 212 W" shows too.</p>
       <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
       <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
+      </details>
+      <!-- What the coach says that can be switched off (says.js) -->
+      <details class="set-group" id="set-says">
+      <summary>What the coach says</summary>
+      <p class="set-lead"><b>Always said:</b> what to do next, when to push or ease, your heart rate near its max, and a lost sensor.</p>
+      <div id="says-list"></div>
+      </details>
+      <!-- Finished ride screens a rider can add (views.js, experiments.js) -->
+      <details class="set-group" id="set-screens">
+      <summary>Ride screens</summary>
+      <p class="set-lead">Swipe between these as you ride. Overview, Heart rate, Power and Data are always there. Add more:</p>
+      <div id="screen-list"></div>
+      <p class="hint">On a ride, a screen that needs a sensor shows once that sensor is connected.</p>
+      </details>
+      <!-- The Lab: what is still on trial, each opening on a page of its own (lab.js, experiments.js, ADR 0068) -->
+      <details class="set-group" id="set-lab">
+      <summary>Experiments</summary>
+      <p class="set-lead">Things we’re still trying out. All off unless you turn one on.</p>
+      <div id="lab-list"></div>
       </details>
       <details class="set-group">
       <summary>Garmin and intervals.icu</summary>
@@ -596,15 +613,11 @@
       </details>
     </details>
 
-    <details class="settings lab" data-in="build" data-fold="true">
-      <summary>Lab</summary>
-      <p class="hint">Experiments, off by default and kept out of the main design. Try one on a ride, then decide if it earns a place.</p>
-      <div id="lab-list"></div>
-      <p class="hint"><a href="parts.html">Compare display parts</a>: every gauge and group in its variants, side by side. Pick the ones you like, or build your own view.</p>
-    </details>
+    <!-- One experiment opened from Settings: a page each, and the one whose address it is shows (start-pages.js, experiments.js) -->
+    <section id="try" data-in="try-pivots try-trial try-link try-partner"></section>
 
     <!-- Group ride (src/link-ui.js): two phones, or in Demo a pretend friend -->
-    <details class="settings lab" data-in="build demo" data-fold="true">
+    <details class="settings lab" data-in="build demo try-link" data-fold="true">
       <summary>Ride with a friend</summary>
       <div id="link" class="link">
         <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>

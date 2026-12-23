@@ -1,13 +1,12 @@
-/* Glance views (src/glance.js, src/glance-draw.js): Bars and Loop, the one-screen views drawn from sketches
-   E2 and E1 (Eric, Dec 21). Shown in the one-screen layout while a plan step is live and its sensor reads;
-   otherwise the old Focus panels stay. Motion: widths, dashes and transforms glide over the second between
+/* Glance views (src/glance.js, src/glance-draw.js): Loop, the one-screen view drawn from sketch
+   E1 (Eric, Dec 21). Shown in the one-screen layout while a plan step is live and its sensor reads. Motion: widths, dashes and transforms glide over the second between
    readings, so the bar, needle and dot move instead of jumping (the picture is updated in place). */
 #glance { display: none; }
 body[data-riding="true"][data-view="focus"][data-glance="on"] #glance { display: block; order: -2; margin: 0 0 8px; }
 body[data-riding="true"][data-view="focus"][data-glance="on"] :is(.tiles, #trace, #rest-card, #plan .plan-now, #plan .plan-prog, #plan-strip, #plan-next, #level-chip) { display: none !important; }
 body[data-riding="true"][data-view="focus"][data-glance="on"] #plan { display: none !important; }
 /* Loop is a lens of this layout (views.js): the old panels hide there even without a model */
-body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace, #story, #lab-view, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
+body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace, #story, #session, #data-feed, #rest-card, .mini, #chart) { display: none !important; }
 
 .g-svg { width: 100%; height: auto; display: block; font-family: var(--font-num, var(--font-text)); }
 .g-title { font-size: 15px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
@@ -32,38 +31,4 @@ body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace,
 @media (prefers-reduced-motion: no-preference) {
   .g-dot { transition: transform 0.95s ease-out, opacity 0.3s; }
   .g-loop-done { transition: stroke-dasharray 0.95s ease-out; }
-}
-
-/* Bars drawn as sketch E2 itself (src/glance-sketch.js): the sketch's font and colours, through theme tokens
-   so day mode works. The sketch's track colour has no token, so it gets one here. */
-.sk { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; --sk-track: #16233d; }
-:root[data-theme="day"] .sk { --sk-track: #dfe6f1; }
-.sk-text { fill: var(--text); }
-.sk-muted { fill: var(--muted); }
-.sk-cyan { fill: var(--mark-cyan); }
-.sk-track { fill: var(--sk-track); }
-.sk-tfill { fill: var(--text); opacity: 0.9; }
-.sk-tick { stroke: var(--bg); stroke-width: 2; }
-.sk-rule { stroke: var(--sk-track); stroke-width: 2; }
-.sk-box { fill: color-mix(in srgb, var(--mark-cyan) 12%, transparent); stroke: var(--mark-cyan); stroke-width: 3; }
-.sk-next { fill: none; stroke: var(--mark-cyan); stroke-width: 2.5; }
-.sk-fill, .sk-arrow, .sk-say { fill: var(--muted); }
-:is(.sk-fill, .sk-arrow, .sk-say)[data-state="on"] { fill: var(--mark-lime); }
-:is(.sk-fill, .sk-arrow, .sk-say):is([data-state="under"], [data-state="over"]) { fill: var(--warn); }
-.sk-pv { fill: var(--bg); }
-.sk-pv[data-in="false"] { fill: var(--text); }
-:root[data-theme="day"] .sk-pv[data-in="true"] { fill: #ffffff; }
-.sk-zc { fill: var(--bg); }
-.sk-z { fill: var(--text); }
-.sk-z[data-on="fill"] { fill: var(--bg); }
-:root[data-theme="day"] .sk-z[data-on="fill"] { fill: #ffffff; }
-@media (prefers-reduced-motion: no-preference) {
-  .sk-tfill, .sk-fill { transition: width 0.95s linear; }
-  rect.sk-arrow { transition: x 0.95s linear, width 0.95s linear, opacity 0.3s; }
-  path.sk-arrow { transition: transform 0.95s linear, opacity 0.3s; }
-}
-/* The sketch was drawn edge to edge on a 412 px phone; draw it the same, at the sketch's own scale, and shrink it
-   on a phone too short to hold it between the view bar and the controls. */
-@media (max-width: 520px) {
-  #glance .sk { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-top: 4px; max-height: 68.5dvh; }
 }

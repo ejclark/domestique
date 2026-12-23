@@ -35,6 +35,11 @@ test('no file saves or reads around src/saved.js, or spells a saved name itself'
   }
 });
 
+test('Settings has the switch for words on the glance views, off by default, saved on this phone', () => {
+  assert.match(read('ride.html'), /<input id="glance-words" type="checkbox">/, 'unchecked by default');
+  assert.match(read('src/app.js'), /phone\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);
+});
+
 test('the check sees each way round', () => {
   for (const s of ["localStorage.setItem('a', 1)", 'globalThis.sessionStorage', 'indexedDB.open(x)', "document.cookie = 'a=b'", "put('ride-coach:new', 1)", 'get(`domestique:x:${id}`)']) assert.notDeepEqual(around(s), [], s);
   assert.deepEqual(around("// localStorage\n/* 'ride-coach:x' */ addEventListener('domestique:booted', go);"), []);

@@ -28,6 +28,8 @@ import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
 import { clock } from './zones.js';
 import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
+import { startLevel, useCarry } from './carry.js';
+import { says } from './says.js';
 import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
@@ -184,9 +186,9 @@ export class Workout {
     const last = $('m-vo2-last');
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
-    // the level carried from the last ride is a Lab idea until the rider is asked to accept it
-    const carry = !demo && document.body.dataset.labCarry === 'on';
-    this.level = new Difficulty(carry ? Difficulty.load(this.storage, key) : 1);
+    // where the last ride of it ended is used only when the rider said so on its card (carry.js)
+    this.level = new Difficulty(demo ? 1 : startLevel(this.storage, key));
+    if (!demo) useCarry(this.storage, key);
     this.shift = 0;
     // a carried level says so on screen, not only in the start line (H4)
     this.why = this.level.level === 1 ? null : 'carried';
@@ -480,7 +482,7 @@ export class Workout {
     renderRest(rf ? restCard({ kind: 'rest', mode: this.coach.mode, ...rf, reps: this.plan.reps(), ceiling: bandOf(step, 'hr', anchors.hr)[1], hrNow: live.hr }) : null);
     if (moving && step?.kind === 'work' && !this.plan.done && this.mid) {
       // inside a long interval: halfway with time left, and the last minute of the last one (round 2 listeners)
-      const due = midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
+      const due = says('mid', this.storage) && midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
       // out of the band, the nudge is the line that matters: a halfway would hold it back 15 s (voice eval V-4)
       const inBand = this.coach.zoneOf(this.coach.mode === 'hr' ? live.hr : live.watts) === 'in';
       if (due === 'half' && inBand && this.say(halfwaySaid({ mode: this.coach.mode, leftMs: this.plan.left(), hr: live.hr, lastPeak: this.prevPeak }), 'report')) this.mid.half = true;

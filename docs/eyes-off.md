@@ -18,8 +18,8 @@ the coach **said** in the last 30 s, with the screen hidden? Idea P3, #9.
    (`src/why.js`), which a rider reads before the first ride.
 2. Voice lines are never written by hand: they are what the app's Coach,
    Workout and Director speak on the same virtual ride the screen prompt is
-   built from (`tools/ux-eval/screens.mjs`, seed 7). Lab-only voices (facts,
-   records) are off, as in the default app.
+   built from (`tools/ux-eval/screens.mjs`, seed 7). The zone facts
+   aren't run here, and new bests are off, as in the default app.
 3. Give each batch to one fresh blind rider (`.claude/agents/blind-rider.md`;
    only the session with the Agent tool can start one). Join replies.
 4. `node tools/eyes-off/score.mjs answers.json` grades with the bank's own keys

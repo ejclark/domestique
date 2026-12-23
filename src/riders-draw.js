@@ -9,7 +9,7 @@
  */
 import { W, f1, cap, esc, zoneStrip } from './cluster-draw.js';
 import { POWER_ZONES } from './zones.js';
-import { BEAKER_DISC } from './lab-stop.js';
+import { BEAKER_DISC } from './experiments.js';
 
 const PAD = 20;
 /** A row is never taller than this, or two riders would drift apart and stop reading as a pair. */

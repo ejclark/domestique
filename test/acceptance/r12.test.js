@@ -8,7 +8,7 @@
  * Q4 "I'm over: what do I do?" Out of the band, the minute's voice line leads with the fix (P-351).
  * Q5 "The watts went blank: am I still riding?" The lost-signal line opens with "Keep riding".
  * Q7 "Was it hard, and will I be all right tomorrow?" The closing voice line says both.
- * Q6 The text blind riders read is the page's: closed folds listed last (P-343), and Bars on a live step with --page.
+ * Q6 The text blind riders read is the page's: closed folds listed last (P-343), and Overview on a live ride with --page.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -233,14 +233,44 @@ test('Q6 the start screen shows the picked workout alone, the rest behind Change
   assert.ok((off.match(/\[card/g) ?? []).length >= 7);
 });
 
-test('Q6 a live step reads as Bars, as the page draws it; a free ride and a lost sensor keep the old panels', () => {
+test('Q6 a live ride reads as Overview, as the page draws it, on a step, a free ride and with a lost sensor', () => {
   const page = (o) => liveScreen({ glance: true, ...o }).screen;
-  const bars = page({ plan: 'threshold', at: 625 });
-  assert.match(bars, /‹ Bars ›/);
-  assert.doesNotMatch(bars, /\[Main panel\]|Check:/);
-  assert.match(page({ plan: 'steady', at: 300 }), /\[Main panel\]/);
-  assert.match(page({ plan: 'threshold', at: 700, drop: { power: 650 } }), /\[Main panel\]/);
+  const step = page({ plan: 'threshold', at: 625 });
+  assert.match(step, /\u2039 Overview \u203a/);
+  assert.doesNotMatch(step, /\[Main panel\]|Check:|Bars/);
+  for (const said of [/Interval 1 {3}190\u2013210 W\n7:35 left/, /Next: Rest {3}4 min {3}under 110 W/, /10:25 of 52:00/]) assert.match(step, said);
+  // what only the picture says is read off the drawing's own marks
+  assert.match(step, /\(power strip, 7 zones: Z\d is lit, with your mark in it, (inside|short of|past) the cyan stretch/);
+  assert.match(step, /ticks beside the step's name: 0 filled, 1 lit, 2 hollow/);
+  const late = page({ plan: 'threshold', at: 625, persona: 'lagger' });
+  assert.match(late, /Push \+\d+ W/);
+  assert.match(late, /power strip[^)]*short of the cyan stretch/, 'the words and the mark agree');
+
+  const free = page({ plan: 'steady', at: 300 });
+  assert.match(free, /\u2039 Overview \u203a/);
+  assert.match(free, /\[button: \u00b1\]/);
+  assert.match(free, /5:00 ride time/);
+  assert.match(page({ plan: 'threshold', at: 700, drop: { power: 650 } }), /-- {3}pedals lost/);
   assert.match(liveScreen({ plan: 'threshold', at: 625 }).screen, /\[Main panel\]/, 'the frozen bank still reads the panels its keys were written against');
+});
+
+test('F-75 the zone of the number I am coached by stands beside it on Overview, by power and by heart rate', () => {
+  for (const [mode, name] of [['power', 'power'], ['hr', 'heart rate']]) {
+    const { screen } = liveScreen({ glance: true, plan: 'threshold', mode, at: 1000 });
+    const lit = new RegExp(`\\(${name} strip, \\d zones: (Z\\d) is lit`).exec(screen)?.[1];
+    assert.ok(lit, screen);
+    const own = screen.slice(screen.indexOf(mode === 'hr' ? 'heart bpm' : 'power W'), screen.indexOf('Interval 1'));
+    assert.match(own, new RegExp(`(^|\\n)${lit}\\n\\d+ .*On target`), 'over what to do, beside the number');
+  }
+});
+
+test('Q6 a friend on the ride is a swipe away in Riders, and one ride\'s text never carries into the next', () => {
+  const page = (o) => liveScreen({ glance: true, ...o }).screen;
+  const alone = page({ plan: 'tempo', at: 900 });
+  const [now, away] = page({ plan: 'tempo', at: 900, partner: { name: 'Jo', ftp: 160 } }).split('[Not on the screen until tapped open]');
+  assert.doesNotMatch(now, /Jo/);
+  assert.match(away, /Riders, another view: swipe to it\n[\s\S]*\nJo /);
+  assert.equal(page({ plan: 'tempo', at: 900 }), alone);
 });
 
 test('Q6 the page carries what the text claims: the gap line, the sheet, both filled by app.js', () => {

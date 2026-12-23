@@ -20,7 +20,7 @@ test('Q1 every view, and every pill on the page, has one question, a moment, an 
     for (const k of ['moment', 'act']) assert.ok(c[k], `${v} has a ${k}`);
     assert.ok(c.shows.length && c.leaves.length, `${v} says what it shows and what it leaves`);
   }
-  const pills = [...html.matchAll(/data-view-pill="([a-z]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+  const pills = [...html.matchAll(/data-view-pill="([a-z]+)"[^>]*>(?:<i[^>]*><\/i>)?([^<]+)</g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(pills.map(([v]) => v), VIEWS);
   for (const [v, label] of pills) assert.equal(CHARTERS[v].pill, label, `${v}'s pill reads its charter's name`);
 });

@@ -5,10 +5,11 @@
  *
  * - live: rides the real Coach, Workout and Director on a virtual clock with
  *   a replay persona (tools/replay/riders.mjs) up to a chosen second, then
- *   reads the workout panel, the watch line and the Focus zone bars (or the
- *   Workout view's lanes and story) as the page draws them. Options: a
- *   sensor that goes silent from a given second (`drop`), and a linked
- *   riding partner shown in the group ride panel (`partner`).
+ *   reads the workout panel, the watch line and the zone bars (or the
+ *   Workout view's lanes and story): the panels the frozen bank's keys were
+ *   written against. With `glance`, it reads the view a ride opens on,
+ *   Overview, as the page draws it. Options: a sensor that goes silent from a
+ *   given second (`drop`), and a linked riding partner (`partner`).
  * - summary: rideSummary + summaryParts on a made-up ride (sample-rides.js
  *   or a plain synthetic one), the same call the app's sample buttons make.
  *   The workout ride takes `fade` and `reps` to vary how it went.
@@ -51,8 +52,8 @@ import { createPartner, stepPartner } from '../../src/partner.js';
 import { FRIEND } from '../../src/link-sim.js';
 import { seeded } from '../replay/riders.mjs';
 import { htmlToText, svgToText, splitFolds, foldsText } from './text.mjs';
-import { glanceModel } from '../../src/glance.js';
-import { barsSvg } from '../../src/glance-sketch.js';
+import { renderClusters, catchUpClusters } from '../../src/cluster-views.js';
+import { SENSORS } from '../../src/gear.js';
 import { effortBandText } from '../../src/coach-ui.js';
 import { PAUSE_HINT } from '../../src/start-stop.js';
 
@@ -97,8 +98,8 @@ function duoText(room, now) {
  * @param {{plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,
  *   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},
  *   heart?: {hrShift?: number, driftPct?: number}}} o
- *   glance: draw Focus as the page does since Dec 21, Bars over the old panels while a plan step is live (render.mjs
- *   --page); off, the old panels, which the frozen bank's live keys were written against.
+ *   glance: the page's own first view, Overview, drawn by the page's own code (render.mjs --page); off, the old panels,
+ *   which the frozen bank's live keys were written against. A ride with a partner adds Riders, which is a swipe away.
  *   heart: a rider whose heart runs hotter than their usual line (riders.mjs): hrShift bpm over it from the
  *   start (heat, fatigue), driftPct % an hour of creep at the same power. A task that shows near max, drift
  *   or a hot heart names it here, so the state is on purpose, not a side effect of the rider model.
@@ -147,6 +148,13 @@ export function liveScreen(o) {
     let lostHr = null;
     let fallback = null;
     const spot = speechMemory();
+    const board = glance && view === 'focus' ? clusterBoard() : null;
+    // what the one-screen views draw from this second (app.js `shown`)
+    const shown = () => {
+      const easing = coach.hot?.kind === 'ease';
+      return { live, snap: stats.snapshot(), plan: workout.plan, mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: lostNow((vt - START) / 1000) };
+    };
+    if (board) catchUpClusters([], coach.anchors); // a new ride's record, whatever this process rode before
     const stepNow = () => (workout.plan && !workout.plan.done ? workout.plan.current() : null);
     for (let sec = 1; sec <= at; sec++) {
       vt += 1000;
@@ -188,6 +196,7 @@ export function liveScreen(o) {
       const vNow = mode === 'hr' ? live.hr : live.watts;
       const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked });
       spotlightSpeech(itemsNow, spot, vt, live, stats.snapshot(), say);
+      if (board) renderClusters(shown());
       if (sec === at) trace.el = { innerHTML: '' };
       trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout', lost, fallback });
     }
@@ -201,11 +210,18 @@ export function liveScreen(o) {
     const txt = (id) => htmlToText(String(el(id).textContent || el(id).innerHTML || ''));
     const watch = watchText(items);
     const dots = Object.entries(SENSOR_DOTS).map(([k, d]) => (drop[k] && at >= drop[k] ? `${d} (blinking amber)` : d)).join(' ');
-    // the page draws Bars over the old Focus panels while a plan step is live and its sensor reads (app.js 'glance
-    // views', glance.css): the step card, zone strip, Check line and Next line are hidden, the group panel stays
-    const bars = glance && view === 'focus' ? glanceModel({ plan: workout.plan, live, mode, anchors: coach.anchors, lost: lostNow(at) }) : null;
-    if (bars) {
-      return { screen: barsScreen({ bars, at, dots, duo: mate && duoText(room, vt), band: effortBandText(coach, false), near: coach.hot?.kind === 'ease' }), heard: recentLines(heard, vt) };
+    if (board) {
+      const rows = mate && duoRows(room, vt);
+      const target = effortBandText(coach, lostNow(at).includes(mode), stepNow()?.kind);
+      const tap = Math.max(1, Math.round((mode === 'hr' ? p.maxHr : p.ftp) / 100));
+      return {
+        screen: overviewScreen({
+          svg: board.draw('overview', shown()), at, total: stepNow() ? workout.plan.total() : null, lost: lostNow(at),
+          effort: `[button: \u2212${tap} ${mode === 'hr' ? 'bpm' : 'W'}]   ${coach.hot?.kind === 'ease' ? `heart rate near max: ${target}` : target}   [button: +${tap} ${mode === 'hr' ? 'bpm' : 'W'}]`,
+          riders: rows && board.draw('riders', { ...shown(), riders: rows }),
+        }),
+        heard: recentLines(heard, vt),
+      };
     }
     const out = [
       `[Ride bar] ${clock(at * 1000)}   Focus | Workout | Lab   (${view === 'workout' ? 'Workout' : 'Focus'} view showing)   sensors: ${dots}`,
@@ -234,26 +250,77 @@ export function liveScreen(o) {
 /** The voice lines of the last 45 s, with how long ago. @param {{t: number, text: string}[]} heard @param {number} now */
 const recentLines = (heard, now) => heard.filter((h) => now - h.t <= 45000).map((h) => `"${h.text}" (${Math.round((now - h.t) / 1000)} s ago)`);
 
+/** The room a cluster view gets on the owner's phone with Chrome's address bar showing (412 x 813), measured on a picture of the page, Dec 22. */
+const SLOT = { clientWidth: 412, clientHeight: 640 };
+
 /**
- * The one-screen Bars view as text, reading the drawing's own SVG (glance-sketch.js barsSvg). Text can't show a bar
- * against a box, so each bar gets one line in words saying only what its picture shows: how full, and on which
- * side of the target box it ends (its state colour and arrow). The words option stays off, as it is by default.
- * @param {{bars: object, at: number, dots: string, duo: string|null, band: string, near: boolean}} o
+ * The page's place for the one-screen views, just enough of it for cluster-views.js to draw into, so a prompt reads the
+ * very drawing the page shows, picked and laid out by the page's own code. Needs the fake DOM.
+ * @returns {{draw: (lens: string, shown: object) => string}} draw: one view's markup this second
  */
-function barsScreen({ bars: m, at, dots, duo, band, near }) {
-  const svg = barsSvg({ ...m, words: false });
-  const text = svgToText(svg);
-  const arrow = /class="sk-arrow"[^>]*opacity:1"/.test(svg) ? `, an arrow points ${m.state === 'over' ? 'back' : 'up'} to the box` : ''; // drawn only past a small miss
-  const end = { on: 'ends inside the target box (lime)', under: `stops short of the target box (amber${arrow})`, over: `runs past the target box (amber${arrow})`, missing: 'is empty' }[m.state];
+function clusterBoard() {
+  const doc = globalThis.document;
+  const slot = () => ({
+    ...SLOT, html: '', children: [], firstElementChild: null, replaceChildren(html = '') { this.html = html; },
+    ownerDocument: { createElement: () => ({ content: {}, set innerHTML(v) { this.content.firstElementChild = v; } }) },
+  });
+  const el = { ...SLOT, dataset: {}, children: [], get firstElementChild() { return this.children[0]; }, querySelector: () => null, replaceChildren() {} };
+  const find = doc.getElementById;
+  doc.getElementById = (id) => (id === 'cluster-view' ? el : find(id));
+  return {
+    draw(lens, shown) {
+      el.children = [slot(), slot(), slot()];
+      Object.assign(doc.body.dataset, { lens, riding: 'true' }); // until now it only kept the ride's record
+      renderClusters(shown);
+      return el.children.map((c) => c.html).join('');
+    },
+  };
+}
+
+/** A cluster drawing's words, with the units and small words that follow a number set apart from it, as the page's spacing does. */
+const drawnText = (svg) => svgToText(svg.replace(/<tspan/g, ' <tspan')).replace(/ {2,}(?! )/g, (gap) => (gap.length === 3 ? gap : ' '));
+
+/**
+ * What only the picture says, a line for each zone strip and one for the step's bar and ticks, read off the drawing's own
+ * marks: which zone is lit, where the rider's mark stands against the stretch asked for, how full the bar is.
+ * @param {string} svg
+ */
+function marksText(svg) {
+  const num = (tag, k) => Number(new RegExp(`\\b${k}="([-\\d.]+)"`).exec(tag)?.[1]);
+  const lines = [];
+  let from = 0;
+  for (const m of svg.matchAll(/<rect class="ov-zm"[^>]*>/g)) {
+    const strip = svg.slice(from, m.index);
+    from = m.index;
+    const zones = [...strip.matchAll(/<rect class="ov-zs" data-on="(true|false)"/g)];
+    const name = zones.length === 7 ? 'power' : 'heart rate';
+    const lit = zones.findIndex((z) => z[1] === 'true');
+    const tab = /<line class="cl-tab[^>]*>/.exec(strip)?.[0];
+    const at = num(m[0], 'x') + num(m[0], 'width') / 2;
+    const side = !tab ? '' : at < num(tab, 'x1') ? ', short of the cyan stretch over the strip' : at > num(tab, 'x2') ? ', past the cyan stretch over the strip' : ', inside the cyan stretch over the strip';
+    lines.push(`${name} strip, ${zones.length} zones: ${lit < 0 ? `none lit, no mark${tab ? '; a cyan stretch stands over it' : ''}` : `Z${lit + 1} is lit, with your mark in it${side}`}`);
+  }
+  const [bg, fill] = [/<rect class="st-bg"[^>]*>/, /<rect class="st-fill"[^>]*>/].map((re) => re.exec(svg)?.[0]);
+  const ticks = (k) => (svg.match(new RegExp(`class="ss-tick" data-s="${k}"`, 'g')) ?? []).length;
+  if (bg && fill) lines.push(`bar under the time left: ${Math.round((Number(/width:([\d.]+)px/.exec(fill)[1]) / num(bg, 'width')) * 100)}% full`);
+  if (ticks('done') + ticks('now') + ticks('left')) lines.push(`ticks beside the step's name: ${ticks('done')} filled, ${ticks('now')} lit, ${ticks('left')} hollow`);
+  return lines.map((l) => `(${l})`).join('\n');
+}
+
+/**
+ * Overview as text (cluster-draw.js, overview-steps.js), under the page's own top bar and over its Pause bar. Closed or a
+ * swipe away: the target's two buttons, behind the \u00b1, and Riders on a group ride.
+ * @param {{svg: string, at: number, total: number|null, lost: string[], effort: string, riders: string|null}} o total: the workout's length, ms
+ */
+function overviewScreen({ svg, at, total, lost, effort, riders }) {
+  const gone = SENSORS.filter((s) => lost.includes(s.kind)); // a lost sensor's sign stands where the view's name was (gear.js)
   return [
-    `[Ride bar] ${clock(at * 1000)}   \u2039 Bars \u203A   sensors: ${dots}`,
-    '[Bars, one full-screen picture; the time left is the biggest thing on it]',
-    text,
-    `(time bar: ${Math.round(m.frac * 100)}% full; ${m.mode === 'power' ? 'power' : 'heart rate'} bar: ${end}${m.rest ? '; the box runs from zero up to the ceiling' : ''})`,
-    duo,
-    `[Effort control] \u22121%   ${near ? `heart rate near max: ${band}` : `target ${band}`}   +1%`,
-    `[Buttons] Pause (${PAUSE_HINT})`,
-  ].filter(Boolean).join('\n');
+    `[Top bar] \u2039 ${gone.length ? `${gone.map((s) => `${s.name} icon`).join(', ')} ${gone.length === 1 ? 'lost' : '!'} (amber)` : 'Overview'} \u203A`,
+    `[Overview, one full-screen picture]${svg.includes('data-effort') ? '' : '   [button: \u00b1]'}`, // a step draws its own \u00b1; else the page's stands top right
+    drawnText(svg),
+    marksText(svg),
+    `[Pause bar] ${clock(at * 1000)} ${total ? `of ${clock(total)}` : 'ride time'}   [button: Pause (${PAUSE_HINT})]`,
+  ].join('\n') + foldsText([{ label: '\u00b1', text: effort }, ...(riders ? [{ label: 'Riders, another view: swipe to it', text: drawnText(riders) }] : [])]);
 }
 
 /** A plain synthetic ride: [seconds, share of FTP] blocks, with a little wobble. */

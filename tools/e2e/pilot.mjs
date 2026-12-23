@@ -187,7 +187,7 @@ export const hushScenario = {
     await p.evaluate('rehearsal.ble.watts = 70');
     await run(14 * 60000); // well under target, through the warm-up and into the first interval, so there is plenty to say
     check((await said()).length === n, `hushed, it said: ${(await said()).slice(n).join(' / ')}`);
-    check(/Interval 1 of/.test(await p.evaluate(`document.getElementById('glance').textContent`)), 'no interval began, so there was nothing to hush');
+    check(/Interval 1/.test(await p.evaluate(`document.getElementById('cluster-view').textContent`)), 'no interval began, so there was nothing to hush');
     await p.evaluate(`Object.assign(rehearsal.ble, { hr: 180, watts: 200 })`);
     await run(4 * 60000);
     const hot = (await said()).slice(n);

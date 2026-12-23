@@ -1,6 +1,6 @@
 /**
  * A real ride shows only the views its sensors can fill (ADR 0064), in the made-up world of the pilot rehearsal. A phone that
- * opens on Heart rate starts with no strap, connects one, takes an update and loses the strap; then a practice ride shows every view.
+ * opens on Heart rate starts with no strap, connects one, takes an update, takes another while on a screen that is gone, and loses the strap; then a practice ride shows every view.
  */
 import { check, clean, note, stage } from './swap.mjs';
 
@@ -36,18 +36,13 @@ export const sensorViewsScenario = (serve) => ({
       await s.run(3000);
       check((await p.evaluate(VIEW)) === 'overview', `no strap, and the ride opened on ${await p.evaluate(VIEW)}`);
       check((await p.evaluate(`localStorage.getItem('ride-coach:view')`)) === 'heart', 'the view he rides on was forgotten');
-      const bare = await says('overview,data,lab', 'no sensors');
-      // the Lab stop says where they went, in the room it has
+      const bare = await says('overview,data', 'no sensors');
       await p.evaluate(`{ localStorage.setItem('ride-coach:view', 'heart'); while (!document.querySelector('[data-view-step="1"]').disabled) document.querySelector('[data-view-step="1"]').click(); }`);
-      const stop = await p.evaluate(`(() => { const e = document.getElementById('lab-views-say'), v = document.getElementById('lab-view'); return { says: e.textContent, seen: e.checkVisibility(), wide: e.scrollWidth - e.clientWidth, over: v.scrollHeight - v.clientHeight, end: document.getElementById('lab-views').getBoundingClientRect().bottom, bar: document.querySelector('.controls').getBoundingClientRect().top }; })()`);
-      check(stop.seen && stop.says === 'Heart rate and Power need a sensor' && stop.wide <= 1, `the Lab stop says: ${JSON.stringify(stop)}`);
-      check(!(d?.metrics.mobile ?? true) || (stop.over <= 1 && stop.end <= stop.bar), `the Lab stop no longer fits: ${JSON.stringify(stop)}`);
       // a strap mid-ride brings its view, and the screen stays where it was
       await p.evaluate(`rehearsal.ble.hr = 120; document.getElementById('connect-hr').click()`);
       await s.run(4000);
-      check((await p.evaluate(VIEW)) === 'lab', `connecting a strap moved the screen to ${await p.evaluate(VIEW)}`);
-      await says('overview,heart,data,lab', 'a strap');
-      check((await p.evaluate(`document.getElementById('lab-views-say').textContent`)) === 'Power needs a power meter', 'the Lab stop still asks for a strap');
+      check((await p.evaluate(VIEW)) === 'data', `connecting a strap moved the screen to ${await p.evaluate(VIEW)}`);
+      await says('overview,heart,data', 'a strap');
       // back on Heart rate, an update: its page has heard no sensor yet, and the view is still there
       await p.evaluate(`{ const back = document.querySelector('[data-view-step="-1"]'); while (${VIEW} !== 'heart') back.click(); }`);
       at('the update');
@@ -59,7 +54,19 @@ export const sensorViewsScenario = (serve) => ({
       await s.back('bbbbbbb');
       await s.run(2000);
       check((await p.evaluate(VIEW)) === 'heart', `after the update the ride is on ${await p.evaluate(VIEW)}`);
-      await says('overview,heart,data,lab', 'after an update, the strap still to tap');
+      await says('overview,heart,data', 'after an update, the strap still to tap');
+      // and one on a screen that the newer version no longer has (Bars, the Lab stop) goes on, on Overview
+      at('an update from a screen that is gone');
+      await p.tap('#pause');
+      await s.run(3000);
+      s.release('ccccccc');
+      await p.tap('#pause');
+      await s.offer('a second pause');
+      await p.evaluate(`localStorage.setItem('ride-coach:view', 'lab'); window.old = true; ${note}.click()`);
+      await s.back('ccccccc');
+      await s.run(2000);
+      check((await p.evaluate(VIEW)) === 'overview', `left on the Lab stop, the ride is on ${await p.evaluate(VIEW)}`);
+      await says('overview,heart,data', 'after the second update');
       at('the strap lost');
       // connected again and lost: it keeps its place, and the view says so
       await p.tap('#platform-note [data-note="hr"]');
@@ -68,8 +75,8 @@ export const sensorViewsScenario = (serve) => ({
       await s.run(3000);
       await p.evaluate(`rehearsal.ble.on = false; rehearsal.devices[0x180d].drop()`);
       await s.run(9000);
-      await says('overview,heart,data,lab', 'the strap lost');
-      check((await p.evaluate(VIEW)) === 'heart', 'losing the strap changed the screen');
+      await says('overview,heart,data', 'the strap lost');
+      check((await p.evaluate(VIEW)) === 'overview', 'losing the strap changed the screen');
       await s.stop();
       at('the practice ride');
       // a practice ride is for looking: every view, with made-up numbers
@@ -80,7 +87,7 @@ export const sensorViewsScenario = (serve) => ({
       await p.evaluate(`document.getElementById('demo-workout').click()`);
       await s.run(3000);
       const all = (await line()).split(',').sort().join();
-      check(all === 'data,heart,lab,overview,pwr', `a practice ride shows ${all}`);
+      check(all === 'data,heart,overview,pwr', `a practice ride shows ${all}`);
       await clean(p);
       return { bare };
     } finally {

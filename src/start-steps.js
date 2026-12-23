@@ -22,6 +22,7 @@
  * tested; the rest wires the page.
  */
 
+import { startLevel } from './carry.js';
 import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
 import { hrPlanNote, unitOf } from './instructions.js';
 import { goPage } from './start-pages.js';
@@ -193,16 +194,17 @@ export function demoLine({ plan }) {
  * targets are "relevant to my workout", a paragraph above the cards read as "another notification"). A tap opens
  * what the second half names: the power curve and FTP, the rider's numbers, or the band a steady ride holds.
  * @param {{plan: {steps: object[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},
- *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number}} o
+ *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number, level?: number}} o
  *   eased: the FTP before it was eased for a comeback (comeback.js), or 0
+ *   level: where the rider chose to start it (carry.js), 1 as written
  * @returns {{main: string, from: string, page: 'curve'|'prefs', at: string}}
  */
-export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0 }) {
+export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0, level = 1 }) {
   const unit = unitOf(mode);
   const power = mode === 'power';
   if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' };
   const work = plan.steps.filter((s) => s.kind === 'work');
-  const [lo, hi] = bandOf(work[0], mode, power ? ftp : maxHr);
+  const [lo, hi] = bandOf(level === 1 ? work[0] : { ...work[0], lift: level }, mode, power ? ftp : maxHr);
   const main = !power && hrPlanNote(plan) ? `Go by feel, up to ${hi} ${unit}` : `${work.length > 1 ? 'Efforts at' : 'Hold'} ${lo}\u2013${hi} ${unit}`;
   if (power) return { main, from: eased ? `Eased after your break: FTP ${ftp} W, was ${eased}` : own.power ? `From your FTP, ${ftp} W` : `From a guess: FTP ${ftp} W`, page: 'curve', at: 'rests' };
   const from = lthr ? `From your threshold heart rate, ${lthr}` : own.hr ? `From your max heart rate, ${maxHr}` : `From a guess: max heart rate ${maxHr}`;
@@ -248,6 +250,7 @@ function picked() {
     own: ownNumbers(phone),
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
     eased: isEased(cb, ftp) ? cb.from : 0,
+    level: startLevel(phone, phone.getItem(PLAN_KEY) ?? ''),
   };
 }
 
@@ -298,6 +301,7 @@ function setupStart() {
   const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
   if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
+  globalThis.addEventListener?.('ride-carry', line);
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');
   const fold = (open) => {

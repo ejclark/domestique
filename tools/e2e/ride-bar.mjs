@@ -14,7 +14,7 @@ export const rideBarScenario = {
   async run(p, base, device) {
     const mobile = device?.metrics.mobile ?? true;
     await p.go(`${base}ride.html`)
-    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["focus","dial","lap","all"]')`); // every view there is: a group ride, the Power trial, and all that can be added
+    await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]')`); // every view there is: a group ride, the Stamina trial, and all that can be added
     await p.go(`${base}ride.html`)
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     const ride = async () => {
@@ -83,7 +83,7 @@ export const rideBarScenario = {
       looked.push(await view());
       if (mobile) { await press('start', 200); await is('riding paused', 'a brush on Finish'); await press('pause', 60); } else await p.evaluate(`document.getElementById('pause').click()`);
       await is('riding', 'a tap on Resume');
-      if ((await view()) !== 'lab') await effort(); // the Lab stop shows no step, so no target to change
+      await effort();
     }
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
@@ -110,7 +110,7 @@ export const rideBarScenario = {
     await key('pause', 0); await is('riding', 'Enter on Resume');
     await key('pause', 0);
     await key('start', 1400); await is('stopped paused', 'Enter held on Finish');
-    need(looked.length >= 11, `only ${looked.join(', ')} were looked at`);
+    need(looked.length >= 9, `only ${looked.join(', ')} were looked at`);
     return { views: looked };
   },
 };

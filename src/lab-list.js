@@ -1,9 +1,8 @@
 /**
- * The beaker over the view's name (ADR 0064): on every ride screen it says
- * whether the Lab is on, and a tap on it or on the name opens the list of
- * experiments in the room between the top row and Pause. Shut by a second
- * tap, Done, Escape or going to another view. Pause and the coach's strip stay where they
- * are, and the coached numbers stay in sight under the list.
+ * The beaker beside the view's name (ADR 0068): it is there only while an experiment runs, and a tap on it or on the name
+ * opens the list of what is being tried, in the room between the top row and Pause. Shut by Back, on the screen or the
+ * phone, by Escape or by going to another view. Pause and the coach's strip stay where they are, and the coached numbers
+ * stay in sight under the list.
  */
 
 const $ = (id) => document.getElementById(id);
@@ -24,21 +23,23 @@ export function setupLabList() {
   const btn = $('lab-open');
   const body = document.body;
   if (!btn) return;
-  const name = () => {
-    const on = body.dataset.lab === 'on';
-    btn.setAttribute('aria-label', `Lab is ${on ? 'on' : 'off'}. Experiments`);
+  const open = () => body.dataset.labList === 'open';
+  const ours = () => globalThis.history?.state?.labList === true;
+  const set = (to) => {
+    if (open() === to) return;
+    if (to) globalThis.dispatchEvent?.(new Event('ride-lab-open')); // lab.js draws what is on
+    body.dataset.labList = to ? 'open' : 'shut';
+    btn.setAttribute('aria-expanded', String(to));
+    // a step of its own in the phone's history, so the phone's Back shuts the list and not the ride
+    if (to) globalThis.history?.pushState({ ...globalThis.history.state, labList: true }, '');
+    else if (ours() && body.dataset.riding === 'true') globalThis.history.back();
+    else if (ours()) globalThis.history.replaceState({ ...globalThis.history.state, labList: undefined }, ''); // the ride is over and its pages move on: no step back under them
   };
-  const set = (open) => {
-    if ((body.dataset.labList === 'open') === open) return;
-    body.dataset.labList = open ? 'open' : 'shut';
-    btn.setAttribute('aria-expanded', String(open));
-  };
-  btn.addEventListener('click', () => set(body.dataset.labList !== 'open'));
-  $('lab-done')?.addEventListener('click', () => set(false));
+  btn.addEventListener('click', () => set(!open()));
+  $('lab-back')?.addEventListener('click', () => set(false));
+  globalThis.addEventListener?.('popstate', () => { if (!ours()) set(false); });
   globalThis.addEventListener?.('keydown', (e) => { if (e.key === 'Escape') set(false); });
   globalThis.addEventListener?.('ride-view', () => set(false));
-  globalThis.addEventListener?.('ride-lab', name);
   // a ride that ends takes the list with it, so the next one opens on the ride
   new MutationObserver(() => { if (body.dataset.riding !== 'true') set(false); }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });
-  name();
 }

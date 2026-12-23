@@ -315,8 +315,7 @@ const stripProblem = (height) => `(async () => {
     if (up ? strip.height !== 64 : strip.height) return 'the strip is ' + strip.height + ' px';
     if (up && (strip.bottom > box(pause).top - 6 || strip.top < 0)) return 'the strip is on the Pause button, or off the screen';
     if (box(pause).bottom > innerHeight) return 'Pause is not all on the screen';
-    const scroller = document.body.dataset.view === 'lab' ? document.getElementById('lab-view') : main; // the Lab stop scrolls inside itself, when it has to
-    if (document.body.dataset.view !== 'focus' && getComputedStyle(scroller).overflowY !== 'auto') return 'the view does not scroll';
+    if (document.body.dataset.view !== 'focus' && getComputedStyle(main).overflowY !== 'auto') return 'the view does not scroll';
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
@@ -347,7 +346,7 @@ const stripScenario = (plan, group) => ({
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: TALK_MOCK });
     const { metrics } = device ?? PRIMARY;
     await p.go(ridePage(base));
-    await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group},"trial":true}'); localStorage.setItem('domestique:views-added', '["focus","dial","lap","all"]'); localStorage.removeItem('ride-coach:view')`);
+    await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('ride-coach:plan', '${plan}'); localStorage.setItem('ride-coach:lab', '{"partner":${group},"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]'); localStorage.removeItem('ride-coach:view')`);
     await p.go(ridePage(base));
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     await p.evaluate(`document.getElementById('demo').click()`);
@@ -364,9 +363,9 @@ const stripScenario = (plan, group) => ({
       check(!bad, `${view.trim()} (${height} px high, ${when}): ${bad}`);
       checked += 1;
     };
-    // on a group ride every view there is, the Lab stop too; alone, the first seven: the others draw the same with or without friends
+    // on a group ride every view there is; alone, the first six: the others draw the same with or without friends
     const showing = () => p.evaluate(`document.body.dataset.view + document.body.dataset.lens`);
-    for (let i = 0; group || i < 7; i++) {
+    for (let i = 0; group || i < 6; i++) {
       if (i) {
         const was = await showing();
         await p.evaluate(`document.querySelector('[data-view-step="1"]').click()`);

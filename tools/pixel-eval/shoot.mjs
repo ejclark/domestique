@@ -85,11 +85,12 @@ export function selectTasks(bank, ids = STARTER_IDS) {
 }
 
 /**
- * The live state with the text screens' defaults filled in (screens.mjs liveScreen).
+ * The live state with the text screens' defaults filled in (screens.mjs liveScreen), on the view a ride opens on.
+ * view: a view id (views.js), or 'workout' as the bank names that one.
  * @param {object} state a task's state
  */
 export function liveState(state) {
-  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, heart } = state;
+  const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'overview', seed = 7, heart } = state;
   return { plan, mode, persona, at, profile, view, seed, ...(heart ? { heart } : {}) }; // heart: a hot heart the task asks for (screens.mjs)
 }
 
@@ -124,8 +125,8 @@ export function seedStorage(state, theme) {
     'ride-coach:coach': JSON.stringify({ mode: s.mode, bands: { ...DEFAULT_BAND }, anchors, anchorsAt }),
     'ride-coach:plan': s.plan,
     'ride-coach:theme': theme,
-    'ride-coach:view': s.view === 'workout' ? 'all' : 'focus',
-    'ride-coach:view-first': 'overview', // already moved, so Bars asked for is Bars shown
+    'ride-coach:view': s.view === 'workout' ? 'all' : s.view,
+    'ride-coach:view-first': 'overview', // a version from before Dec 23 moved a phone to its new first view once; this one has moved
     'ride-coach:device:hr': 'px-hr',
     'ride-coach:device:power': 'px-power',
   };

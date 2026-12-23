@@ -11,17 +11,25 @@
  * PAGES, pageOf and menuHtml are pure; setupPages wires them to the page.
  */
 
-/** Each page: its title, the question it answers, and its line in the menu (none: it opens from where it belongs). */
+import { WAITING } from './lab-state.js';
+import { pageFor } from './experiments.js';
+
+/**
+ * Each page: its title, the question it answers, and its line in the menu (none: it opens from where it belongs). `from`:
+ * the page and the place on it that its way back leads to.
+ */
 export const PAGES = {
   menu: { title: 'Menu', question: 'Where is everything that is not this ride?' },
   past: { title: 'Past rides', question: 'What have I ridden, and how did it go?', line: 'What you rode and how it went' },
   curve: { title: 'Your power', question: 'What do my targets rest on, and am I getting stronger?', line: 'Your best power for each length, and what targets rest on' },
-  prefs: { title: 'Settings', question: 'Where do I change my numbers, the coach or a connection?', line: 'Your numbers, the coach, intervals.icu' },
+  prefs: { title: 'Settings', question: 'Where do I change my numbers, the coach or a connection?', line: 'Your numbers, the coach, ride screens, experiments, intervals.icu' },
   demo: { title: 'Demo', question: 'What is a ride like, with no bike or sensors?', line: 'Watch a ride, no bike or sensors needed' },
   feedback: { title: 'Send feedback', question: 'How do I say what is wrong or missing?', line: 'What was wrong, missing or annoying' },
   why: { title: 'Why Domestique', question: 'What is this, and can I trust it?', line: 'What it is and what it rests on' },
-  build: { title: 'Build & test', question: 'What can I try or check while building the app?', line: 'For building the app: samples, Lab, logs' },
+  build: { title: 'Build & test', question: 'What can I try or check while building the app?', line: 'For building the app: samples, parts, logs' },
   ride: { title: 'Your ride', question: 'How did that ride go?' },
+  // each experiment on trial opens on a page of its own (experiments.js)
+  ...Object.fromEntries(WAITING.map((e) => [pageFor(e.id), { title: e.name, question: 'What do I get, where does it show, and do I want to try it?', from: ['prefs', 'set-lab'] }])),
 };
 
 /** The page an address asks for, or '' for the start screen. @param {string} hash */
@@ -59,6 +67,8 @@ export function setupPages(win = globalThis) {
     let next = pageOf(win.location.hash);
     if (next === 'ride' && $('summary').hidden) next = ''; // an old address, with no ride open
     const moved = next !== page;
+    const back = PAGES[page]?.from; // from an experiment's page, Settings opens where it was left
+    if (moved && back && next === back[0]) aim ??= back[1];
     page = next;
     if (page) body.dataset.page = page;
     else delete body.dataset.page;
@@ -102,6 +112,7 @@ export function setupPages(win = globalThis) {
   });
   $('page-back').addEventListener('click', () => {
     if (win.history.state?.inside) win.history.back();
+    else if (PAGES[page]?.from) replace(`#${PAGES[page].from[0]}`);
     else show('');
   });
   win.addEventListener('hashchange', draw);

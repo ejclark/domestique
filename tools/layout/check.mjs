@@ -99,7 +99,7 @@ export async function layout({ chrome = findChrome(), pages } = {}) {
 }
 
 /**
- * A view in the real app mid-ride (the pixel harness's VO2 ride, interval 3), with today's controls: the probe,
+ * A view in the real app mid-ride (the pixel harness's VO2 ride, on Overview until its pill is tapped), with today's controls: the probe,
  * plus the view's bottom above the controls and the controls on screen (coordinator, Dec 22: check the views fit
  * with the target bar and the Pause and Stop row, not only the prototype's empty page).
  */

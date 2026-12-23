@@ -25,13 +25,17 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 | `numbers.md` | the after-ride numbers changed | two columns, before and after |
 | `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |
 
-Screens: start, focus (1:30 into rep 1 of 5 × 3 VO2), rest, stopped,
+Screens: start, focus (the view a ride opens on, Overview, 1:30 into rep 1 of
+5 × 3 VO2), rest, stopped,
 summary (whole card), settings (intervals.icu in `?mock=icu`), strength,
 and the Show me ride (docs/demo.md) at 0:15, 0:54 and 1:58 (`demo-warmup`,
-`demo-effort`, `demo-end`), plus Workout, Lab and the group ride with the
-pretend partner at the focus moment (`workout`, `lab`, `group`) and focus
+`demo-effort`, `demo-end`), plus Workout, Loop, Dial and the group ride with the
+pretend partner at the focus moment (`workout`, `track`, `dial`, `group`) and focus
 coached by heart rate (`focus-hr`), added after the Dec 20 audit found slips
-in views the camera skipped (P-318). A ride with no workout on Overview, coached
+in views the camera skipped (P-318). The Lab (ADR 0068): Settings with
+Experiments open (`lab`), and mid-ride with Quick choices on, the list the beaker
+opens (`lab-list`) and a choice over Pause (`lab-choice`); a commit without one of
+these leaves that shot out. A ride with no workout on Overview, coached
 by heart rate (`free`), and that ride with the page loaded again before Save (`reopened`). A workout on the lifting page, state by
 state at the height Chrome leaves (`lift-*`, `lift.mjs`).
 Day theme; night too when the change touches night styling. Nothing visible

@@ -46,6 +46,7 @@ import { zoneMs, reserveNow, giveBackZone, catchUpZones } from './zone-panel.js'
 import { renderPower } from './power-view.js';
 import { renderClusters, stripsNow, setupClusterTaps, catchUpClusters, giveBackClusters } from './cluster-views.js';
 import { groupRows } from './lab.js';
+import { says } from './says.js';
 import { setupTalk } from './talk-ui.js';
 import { Outbox } from './send-note.js';
 import { setupSend } from './send-ui.js';
@@ -192,7 +193,7 @@ const inBandPct = () =>
   coach.totals.activeMs ? (coach.totals.inBandMs / coach.totals.activeMs) * 100 : null;
 
 /** Lab experiments the ride state reads each second. */
-const LAB_IDS = ['drift', 'ghost', 'lanes', 'facts', 'records'];
+const LAB_IDS = ['drift', 'ghost', 'lanes'];
 
 /** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param {object} s the ride state */
 const shown = (s) => {
@@ -206,7 +207,7 @@ const shown = (s) => {
  */
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
-  // the glance views (Bars, Loop) draw one model: the number against its band, time left, what's next
+  // the glance view (Loop): the number against its band, time left, what's next
   .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s), asked: shown(s).band, strips: stripsNow(shown(s)) })))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
@@ -284,10 +285,10 @@ function tick() {
   drawSurfaces(state);
 }
 
-/** Lab engine: one sourced zone fact on an easy stretch (facts.js). It reads only the ride state. */
+/** One sourced zone fact on an easy stretch (facts.js). It reads only the ride state. */
 const facts = { said: new Set(), zone: null, since: 0 };
 function factsEngine(s) {
-  if (!s.lab.facts) return;
+  if (!says('facts')) return;
   const ftp = coach.anchors.power;
   const plan = s.plan && !s.plan.done ? s.plan : null;
   const step = plan?.current() ?? null;
@@ -519,11 +520,11 @@ function showPause(news = null) {
   updates?.look(); // over a pause a newer version is offered, and gone again on Resume
 }
 
-/** Lab engine: a new best said as it happens (records.js), against saved bests (Simulate: pretend ones). */
+/** A new best said as it happens (records.js; a switch in Settings, says.js), against saved bests (Simulate: pretend ones). */
 let records = new RecordWatch();
 function recordsEngine(s) {
   records.push(s.live.watts);
-  if (!s.lab.records) return;
+  if (!says('records')) return;
   const r = records.check(s.now);
   if (r && voice.say(recordLine(r), 'nudge')) {
     records.commit(r, s.now);

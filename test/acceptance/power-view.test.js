@@ -1,5 +1,5 @@
 /**
- * Power trial view (src/power-view.js). Eric, Dec 21: "knowing our FTP and current power, we know how long we can
+ * Stamina, a trial view (src/power-view.js). Eric, Dec 21: "knowing our FTP and current power, we know how long we can
  * sustain"; zones as a graphic, time in zones. Rider question: "how long could I hold this, and where am I?"
  */
 import test from 'node:test';
@@ -28,9 +28,9 @@ test('the number breathes: a one-second spike moves the smoothed power a little,
   assert.ok(v > 200 && v < 250, String(v));
 });
 
-test('Power trial is a one-screen trial view in the switcher, right after the Power view it is a trial of', () => {
+test('Stamina is a one-screen trial view in the switcher, right after the Power view it is a trial of', () => {
   assert.ok(VIEWS.indexOf('power') === VIEWS.indexOf('pwr') + 1);
-  assert.equal(CHARTERS.power.pill, 'Power trial');
+  assert.equal(CHARTERS.power.pill, 'Stamina');
   assert.ok(CHARTERS.power.focus && CHARTERS.power.pilot);
 });
 

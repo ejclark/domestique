@@ -1,6 +1,6 @@
 /**
- * Glance views (src/glance.js, src/glance-draw.js): Bars (E2), Loop (E1), one model. Dial was
- * the third until Dec 22; its keys are in dial-riders.test.js now.
+ * The glance view (src/glance.js, src/glance-draw.js): Loop (E1). Dial was one until Dec 22 (dial-riders.test.js
+ * has its keys now), and Bars (E2) until Dec 23 (ADR 0068).
  * Rider questions: live-01/06 "am I where I should be?", live-03 "how long?", live-04 "what's next, when?",
  * live-07 "am I resting right?". Eric, Dec 21: the picture carries the instruction (words off by default),
  * every view shows what's next, and motion must actually run (the drawing keeps one shape so CSS glides).
@@ -11,7 +11,6 @@ import { readFileSync } from 'node:fs';
 import { Plan, PLANS, bandOf } from '../../src/plan.js';
 import { glanceModel, glanceScale, stepScale, GLANCE_DRAW } from '../../src/glance.js';
 import { loopSvg, loopPoint, shareOf } from '../../src/glance-draw.js';
-import { barsSvg } from '../../src/glance-sketch.js';
 import { Ride } from '../../src/clusters.js';
 import { numbersOf, stripsNow } from '../../src/cluster-views.js';
 import { CHARTERS } from '../../src/view-charters.js';
@@ -46,40 +45,30 @@ test('8 W short mid-interval: under, band-edge words for the voice, 1:30 left, n
   assert.equal(m.next.name, 'Rest');
 });
 
-test('the picture carries the instruction: no words on screen by default, both views', () => {
-  for (const draw of [barsSvg, loopSvg]) {
+test('the picture carries the instruction: no words on screen by default', () => {
+  for (const draw of [loopSvg]) {
     const svg = draw({ ...active(), words: false });
     assert.doesNotMatch(svg, />Push above 212 W</, draw.name);
     assert.match(svg, /data-state="under"/, `${draw.name} colours the off-target mark`);
     assert.match(svg, />1:30</, `${draw.name} shows time left`);
   }
-  assert.match(barsSvg({ ...active(), words: true }), />Push above 212 W</, 'words are an option');
+  assert.match(loopSvg({ ...active(), words: true }), />Push above 212 W</, 'words are an option');
 });
 
 test('every view shows what is next and when', () => {
-  for (const draw of [barsSvg, loopSvg]) {
+  for (const draw of [loopSvg]) {
     assert.match(draw(active()), /Rest/, draw.name);
     assert.match(draw(rest()), /Interval 2 of 5/, draw.name);
-    // Bars (sketch E2) names the next step under its own big time left: "Next: Rest, ..."
     assert.match(draw(active()), /(NEXT · IN 1:30|Next in 1:30|>Next: rest)/, draw.name);
   }
 });
 
 test('a second later the drawing has the same shape, so bars and dot glide instead of jumping', () => {
   const later = show({ plan: at('work', 1, 91), live: { watts: 230, hr: 185, rpm: 97 }, mode: 'power', anchors });
-  for (const draw of [barsSvg, loopSvg]) assert.equal(tags(draw(later)), tags(draw(active())), draw.name);
+  for (const draw of [loopSvg]) assert.equal(tags(draw(later)), tags(draw(active())), draw.name);
   const css = readFileSync(new URL('../../glance.css', import.meta.url), 'utf8');
   assert.match(css, /\.g-loop-done \{ transition: stroke-dasharray/);
   assert.match(css, /\.g-dot \{ transition: transform/);
-});
-
-test('the power bar stops short of the target box at 204 and sits in it at 226', () => {
-  const short = barsSvg(active());
-  const fill = (svg) => Number(/class="sk-fill"[^>]*width:([\d.]+)px/.exec(svg)[1]);
-  const box = (svg) => Number(/class="sk-box" x="([\d.]+)"/.exec(svg)[1]);
-  assert.ok(24 + fill(short) < box(short), 'bar ends left of the box');
-  const on = barsSvg(active({ live: { watts: 226 } }));
-  assert.ok(24 + fill(on) > box(on));
 });
 
 test('loop geometry: halfway, finish at the top', () => {
@@ -93,7 +82,7 @@ test('loop geometry: halfway, finish at the top', () => {
 test('no glance without a live step or with the coached sensor lost; a missing reading is a dash', () => {
   assert.equal(glanceModel({ plan: null, live: {}, mode: 'power', anchors }), null);
   assert.equal(glanceModel({ plan: at('work', 1, 10), live: { watts: 200 }, mode: 'power', anchors, lost: ['power'] }), null);
-  assert.match(barsSvg(active({ live: { watts: null, hr: null } })), />-- W</);
+  assert.match(loopSvg(active({ live: { watts: null, hr: null } })), />--</);
 });
 
 test('the bars zoom on the step so an 8 W gap shows (about 2 px a watt on a 368 px bar)', () => {
@@ -110,11 +99,10 @@ test('heart-rate mode draws in bpm; the ride scale stays for reference', () => {
   assert.deepEqual(glanceScale(p, 'power', 200), [0, Math.round(240 * 1.12)]);
 });
 
-test('Bars and Loop are one-screen views; Loop is a pilot; each lens has a drawing', () => {
-  for (const v of ['focus', 'lap']) assert.ok(VIEWS.includes(v) && CHARTERS[v].focus, v);
-  assert.deepEqual([CHARTERS.focus.pill, CHARTERS.lap.pill], ['Bars', 'Loop']);
-  assert.equal(CHARTERS.lap.pilot, true);
-  assert.deepEqual(Object.keys(GLANCE_DRAW).sort(), ['', 'lap']);
+test('Loop is a one-screen view and a pilot, and it has a drawing', () => {
+  assert.ok(VIEWS.includes('lap') && CHARTERS.lap.focus);
+  assert.deepEqual([CHARTERS.lap.pill, CHARTERS.lap.pilot], ['Loop', true]);
+  assert.deepEqual(Object.keys(GLANCE_DRAW), ['lap']);
 });
 
 test('the morph walks text beside elements, so the time beside its "left" tspan updates', () => {

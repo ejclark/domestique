@@ -1,5 +1,5 @@
 // Overview, Power and Heart rate in the app (Eric, Dec 22: "a good foundation to build from ... I would like to see
-// these views kind of integrated"), beside Bars, which stays the default. Rider's questions and answer keys.
+// these views kind of integrated"), first beside Bars, which left on Dec 23 (ADR 0068). Rider's questions and answer keys.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VIEWS, firstView, lineOf } from '../../src/views.js';
@@ -16,8 +16,8 @@ test('Q: Does a ride open on Overview, with Heart rate and Power a swipe on?', (
     assert.equal(CHARTERS[id].pill, name);
     assert.ok(CHARTERS[id].focus, `${id} is one screen`);
   }
-  // nothing was taken away: the older views are all still there, to add from the Lab stop
-  for (const v of ['focus', 'dial', 'lap', 'power', 'all', 'data', 'lab']) assert.ok(VIEWS.includes(v), v);
+  // nothing was taken away: the older views are all still there, to add in Settings
+  for (const v of ['dial', 'lap', 'power', 'all', 'data']) assert.ok(VIEWS.includes(v), v);
 });
 
 test('Q: Which comes first, heart rate or power? Heart rate, all things equal; the number I am coached by leads the whole ride', async () => {
@@ -34,7 +34,7 @@ test('Q: Which comes first, heart rate or power? Heart rate, all things equal; t
   for (const mode of ['hr', 'power']) {
     // the swipe line, with the trial right after the view it is a trial of
     const line = lineOf('overview', { lead: mode, trial: true, added: ['dial'] });
-    assert.deepEqual(line, mode === 'hr' ? ['overview', 'heart', 'pwr', 'power', 'dial', 'data', 'lab'] : ['overview', 'pwr', 'power', 'heart', 'dial', 'data', 'lab']);
+    assert.deepEqual(line, mode === 'hr' ? ['overview', 'heart', 'pwr', 'power', 'dial', 'data'] : ['overview', 'pwr', 'power', 'heart', 'dial', 'data']);
     // Overview with no step to show: the one that leads is on top, cadence always beside power
     const r = { watts: 160, hr: 140, rpm: 88 };
     const cells = [['hr', '140', 'heart'], ['power', '160', 'power'], ['rpm', '88', 'cadence']].map(([key, text, label]) => ({ key, text, label, unit: '' }));
@@ -55,12 +55,13 @@ test('Q: Which comes first, heart rate or power? Heart rate, all things equal; t
   }
 });
 
-test('Q: My phone was on Bars from before: does it move to Overview once, and keep Bars if I go back to it?', () => {
+test('Q: My phone was on Bars, or on the Lab stop: what does a ride open on now? Overview, every time', () => {
   const phone = (kept) => ({ kept, getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } });
   assert.equal(firstView(phone({})), 'overview');
-  const mine = phone({ 'ride-coach:view': 'focus' });
-  assert.equal(firstView(mine), 'overview');
-  assert.equal(firstView(mine), 'focus', 'Bars picked after that is a choice, and stays');
+  for (const gone of ['focus', 'lab', 'junk']) {
+    const mine = phone({ 'ride-coach:view': gone, 'ride-coach:view-first': 'overview' });
+    assert.deepEqual([firstView(mine), firstView(mine)], ['overview', 'overview'], gone);
+  }
   assert.equal(firstView(phone({ 'ride-coach:view': 'heart' })), 'heart', 'any other view they chose is kept');
 });
 

@@ -41,7 +41,8 @@ Owning stream = the one that owns the files. An idea spanning streams is cut
 into one slice per stream. Create or update the issue:
 `gh issue create --repo ejclark/domestique --title "<I-n> <short>" --label "flow: queued" --body "<construct, tasks it moves, rank, link to docs/ideas.md>"`
 (or comment on the stream issue if it's small). Note the issue in the row.
-Risky changes ship behind a Lab switch first.
+Risky changes ship as an experiment first: off until switched on in Settings, Experiments (`src/lab-state.js`, ADR 0068),
+with what it has to prove and by when.
 
 ## 6. Close the loop
 When the stream proves it, update the row: kept, changed (how), or dropped

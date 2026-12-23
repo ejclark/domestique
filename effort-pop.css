@@ -15,7 +15,7 @@ body[data-riding="true"]:not([data-effort="open"]) .ride > .effort-bar { display
 .effort-tap[aria-expanded="true"]::before { background: var(--mark-cyan); color: var(--bg); }
 body:not([data-riding="true"]) .effort-tap { display: none; }
 body[data-riding="true"] .ride { position: relative; }
-body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"], [data-view="lab"]) .effort-tap { top: 58px; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .effort-tap { top: 58px; }
 body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it changes */
 body[data-lens="data"] .effort-tap { top: -6px; }
 /* Overview draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
@@ -30,12 +30,12 @@ body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-pat
 .coach-me::after { content: ''; position: absolute; inset: -4px -2px; }
 .coach-me[data-busy="true"] { box-shadow: 0 0 0 4px var(--mark-cyan); }
 @media (prefers-reduced-motion: no-preference) { .coach-me.ping::before { animation: ping 0.4s ease-in-out 2; } }
-body[data-lens="overview"]:not([data-view="lab"]) .coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -28px; }
-body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"], [data-view="lab"]) .coach-me { top: 58px; }
+body[data-lens="overview"] .coach-me[data-placed="true"] { top: var(--y); left: var(--x); right: auto; margin: -26px 0 0 -28px; }
+body:is([data-lens="pwr"], [data-lens="heart"], [data-lens="riders"]) .coach-me { top: 58px; }
 body[data-lens="workout"] .coach-me { right: 158px; }
 body[data-lens="data"] .coach-me { top: -6px; }
 /* these three are full of numbers: the bubble alone, with nothing behind it, so it covers none of them */
-body:is([data-lens="workout"], [data-lens="data"], [data-view="lab"]) .coach-me { width: 48px; height: 48px; padding: 0; background: none; font-size: 0; }
-body:is([data-lens="workout"], [data-lens="data"], [data-view="lab"]) .coach-me::before { left: 12px; top: 12px; }
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me { width: 48px; height: 48px; padding: 0; background: none; font-size: 0; }
+body:is([data-lens="workout"], [data-lens="data"]) .coach-me::before { left: 12px; top: 12px; }
 body[data-lens="lap"] .coach-me { right: auto; left: 0; } /* the loop's own drawing has the right side */
 :root { --ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16a1.8 1.8 0 0 1 1.8 1.8v9.4A1.8 1.8 0 0 1 20 17h-8l-4.6 4v-4H4a1.8 1.8 0 0 1-1.8-1.8V5.8A1.8 1.8 0 0 1 4 4z'/%3E%3Cpath d='M7.6 10.5v.1M12 10.5v.1M16.4 10.5v.1' stroke-width='2.8'/%3E%3C/svg%3E"); }
