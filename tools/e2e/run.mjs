@@ -44,6 +44,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
+import { homeScenario } from './home.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
@@ -922,6 +923,7 @@ export const SCENARIOS = [
     },
   },
   savedScenario,
+  homeScenario,
   todayScenario,
   appsScenario,
   dinnerScenario,

@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="update.css">
   <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/apps/main.js"></script>
+  <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
 </head>
 <body class="ap">
   <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
@@ -35,6 +36,7 @@
     <p class="ap-lead">It started with a bike coach. Now there are more.</p>
     <div id="open"></div>
     <div id="apps"></div>
+    <p data-home hidden></p>
     <p data-build>Build dev</p>
   </main>
   <noscript>This page needs JavaScript.</noscript>

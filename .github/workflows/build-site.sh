@@ -13,7 +13,7 @@ V=${SHA::7}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
-for f in layouts.html parts.html pulse.html pulse.js strength.html today.html dinner.html ride.html apps.html metrics; do
+for f in layouts.html parts.html pulse.html pulse.js strength.html today.html dinner.html ride.html apps.html devices.html metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
 # The ride page moved from the base address to ride.html, and the list from apps.html to the base (ADR 0057): both

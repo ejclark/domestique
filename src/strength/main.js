@@ -529,5 +529,6 @@ const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) store.setPrefs({ pick: linked });
 drawPick();
 watch.check();
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); } }); // a lift from another device (home/follow.js)
 takeIn(store, liftRows); // nothing on the page waits for it
 document.documentElement.dataset.ready = 'strength';

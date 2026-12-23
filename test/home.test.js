@@ -1,0 +1,309 @@
+/**
+ * The home online (ADR 0067). A rider's questions: "Is my ride on my laptop too?", "What if I have no signal?", "What did it
+ * send?", "Who else can see it?", "Can I take it back?". The real server and the real door, made-up people and rides.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { K, memoryRows, records } from '../src/saved.js';
+import { memoryStorage, StrengthStore } from '../src/strength/store.js';
+import { liftDetail } from '../src/strength/lift-rows.js';
+import { TRAVELS, asker, forTheRoad, markOf, signedIn, sync, unpack } from '../src/home/sync.js';
+import { liftCame, rideCame } from '../src/home/arrive.js';
+import { busyNow, homeLine } from '../src/home/follow.js';
+import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
+import { loadBests } from '../src/summary.js';
+import { home } from '../tools/home/stand-in.mjs';
+
+const HOME = 'http://home.test';
+const T = Date.parse('2026-12-20T15:00:00Z');
+const ride = (id = T, more = {}) => ({ id, sum: { np: 171, moving: '15:00', bests: [{ sec: 60, w: 240 }] }, snap: { movingMs: 9e5 }, inBand: 80, totals: null, events: [{ type: 'ride-start', t: id }], talk: [{ heard: 'pretend words' }], samples: Array.from({ length: 900 }, (_, i) => ({ t: id + i * 1000, watts: 150 + (i % 60), hr: 140, rpm: 85, mph: 16.4 })), ...more });
+const lift = (at, more = {}) => ({ id: at, at, dayId: 'f3a', name: 'Day A', coached: true, minutes: 40, setsDone: 20, lifts: [], items: [], weights: { 'db-bench': { lb: 45 } }, log: [{ reps: 10 }], ...more });
+
+/** One pretend device. */
+function device(h, { signal = () => true } = {}) {
+  const storage = memoryStorage();
+  const rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
+  const sent = [];
+  const get = async (url, o) => {
+    if (!signal()) throw new TypeError('Failed to fetch');
+    if (o?.method === 'PUT') sent.push({ url, body: o.body, headers: o.headers });
+    return h.fetch(url, o);
+  };
+  const came = [];
+  return {
+    storage, rows, sent, came, get,
+    signin: (email = 'rider@example.com', o) => takeCard(h.card(email, o), { home: HOME, storage, get }),
+    go: (busy = () => false) => { const me = signedIn(storage); return sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy, came: (...a) => came.push(a) }); },
+    leave: (how) => leave(how, { home: HOME, storage, get }),
+  };
+}
+async function pair(o) {
+  const h = home();
+  const [a, b] = [device(h, o), device(h)];
+  assert.deepEqual([await a.signin(), await b.signin()], ['', '']);
+  return { h, a, b };
+}
+
+test('"Is my ride on my laptop too?" Every reading of it, and the lift, and nothing goes twice', async () => {
+  const { a, b } = await pair();
+  await a.rows.ride.put(ride());
+  await a.rows.lift.put(lift(T + 9e6));
+  assert.deepEqual(await a.go(), { did: 'all', sent: 2, got: 0 });
+  assert.deepEqual(await b.go(), { did: 'all', sent: 0, got: 2 });
+  const { talk, ...said } = await a.rows.ride.get(T);
+  assert.deepEqual(await b.rows.ride.get(T), said, 'the same ride, but for what was said to the coach');
+  assert.deepEqual(await b.rows.lift.get(T + 9e6), await a.rows.lift.get(T + 9e6));
+  for (const d of [a, b]) assert.deepEqual(await d.go(), { did: 'all', sent: 0, got: 0 });
+});
+
+test('two devices add up: each ends with both rides', async () => {
+  const { a, b } = await pair();
+  await a.rows.ride.put(ride(T));
+  await b.rows.ride.put(ride(T + 1e8));
+  await a.go(); await b.go(); await a.go();
+  for (const d of [a, b]) assert.deepEqual((await d.rows.ride.all()).map((r) => r.id).sort(), [T, T + 1e8]);
+});
+
+test('"What did it send?" Only what is on the list: never the coach’s report, never a field nobody listed', async () => {
+  const { a } = await pair();
+  await a.rows.ride.put(ride(T, { newThing: 'private' }));
+  await a.go();
+  const row = await unpack(a.sent[0].body);
+  assert.deepEqual(Object.keys(row).filter((k) => !TRAVELS.ride.includes(k)), []);
+  assert.doesNotMatch(JSON.stringify(row), /pretend words|private/);
+  // and nothing a ride or a lift needs is left behind: a field added there must be put on the list, or kept off it on purpose
+  assert.deepEqual(Object.keys(ride()).filter((k) => !TRAVELS.ride.includes(k)), ['talk']);
+  const detail = liftDetail({ items: [] }, {}, { log: [], endedAt: 1, awayMs: 0 });
+  assert.deepEqual(Object.keys({ ...lift(1), ...detail }).filter((k) => !TRAVELS.lift.includes(k)), []);
+  assert.deepEqual(forTheRoad('ride', { id: 1, talk: [1] }), { id: 1 });
+});
+
+test('"What if I have no signal?" The ride is safe here, and goes later', async () => {
+  let on = true;
+  const h = home();
+  const [c, d] = [device(h, { signal: () => on }), device(h)];
+  await c.signin(); await d.signin();
+  await c.rows.ride.put(ride());
+  on = false;
+  assert.equal((await c.go()).did, 'later');
+  assert.equal((await c.rows.ride.get(T)).samples.length, 900);
+  on = true;
+  assert.equal((await c.go()).sent, 1);
+  assert.equal((await d.go()).got, 1);
+});
+
+test('a ride or lift that starts stops it before the next row', async () => {
+  const { a } = await pair();
+  await a.rows.ride.put(ride(T)); await a.rows.ride.put(ride(T + 1e8));
+  assert.deepEqual(await a.go(() => true), { did: 'stopped', sent: 0, got: 0 });
+  let asked = 0;
+  assert.deepEqual(await a.go(() => (asked += 1) > 1), { did: 'stopped', sent: 1, got: 0 });
+  assert.equal((await a.go()).sent, 1);
+});
+
+test('a discard reaches the other device, putting it back does too, and each keeps its own coach report', async () => {
+  const { a, b } = await pair();
+  await a.rows.ride.put(ride()); await a.go(); await b.go();
+  await b.rows.ride.put({ ...(await b.rows.ride.get(T)), discarded: Date.now() });
+  await b.go(); await a.go();
+  const there = await a.rows.ride.get(T);
+  assert.ok(there.discarded && there.talk.length === 1 && there.samples.length === 900);
+  const { discarded, ...back } = there;
+  await a.rows.ride.put(back);
+  await a.go(); await b.go();
+  assert.equal((await b.rows.ride.get(T)).discarded, undefined);
+});
+
+test('a ride taken off this phone doesn’t come back from the home, and a new device never gets a discarded one', async () => {
+  const { h, a } = await pair();
+  await a.rows.ride.put(ride(T, { discarded: Date.now() }));
+  await a.go();
+  await a.rows.ride.remove(T);
+  await a.go();
+  assert.equal(await a.rows.ride.get(T), null);
+  const { a: x } = await pair();
+  await x.rows.ride.put(ride()); await x.rows.ride.remove(T); await x.rows.ride.put(ride(T + 1));
+  await x.go(); await x.rows.ride.remove(T + 1); x.storage.setItem(K.homeMark, JSON.stringify({ ...markOf(x.storage, 1), after: 0 }));
+  await x.go();
+  assert.equal(await x.rows.ride.get(T + 1), null, 'one it sent itself is no news, whatever number it asks from');
+  const c = device(h);
+  await c.signin();
+  assert.deepEqual(await c.go(), { did: 'all', sent: 0, got: 0 });
+  // a week on, the home lets go of what was in it
+  h.db.exec(`UPDATE rows SET gone = ${Date.now() - 8 * 86400000}`);
+  await c.go();
+  assert.equal(h.db.prepare('SELECT body FROM rows').get().body, null);
+});
+
+test('of two copies the newer wins, whichever arrives last', async () => {
+  const { a, b } = await pair();
+  await a.rows.lift.put(lift(T), { changed: T + 5 }); await a.go(); await b.go();
+  await a.rows.lift.put(lift(T, { reps: 1 }), { changed: T + 10 });
+  await b.rows.lift.put(lift(T, { reps: 2 }), { changed: T + 20 });
+  await b.go(); await a.go(); await b.go();
+  for (const d of [a, b]) assert.equal((await d.rows.lift.get(T)).reps, 2);
+});
+
+test('more than one answer’s worth of changes all arrive', async () => {
+  const { a, b } = await pair();
+  for (let i = 0; i < 230; i++) await a.rows.lift.put(lift(T + i));
+  await a.go();
+  assert.equal((await b.go()).got, 230);
+});
+
+test('"Who else can see it?" Not the other person, not a stranger, not without a sign-in, not a card made for another site', async () => {
+  const { h, a } = await pair();
+  await a.rows.ride.put(ride()); await a.go();
+  const p = device(h);
+  assert.equal(await p.signin('partner@example.com'), '');
+  assert.deepEqual(await p.go(), { did: 'all', sent: 0, got: 0 });
+  assert.equal((await h.fetch(`${HOME}/row/ride/${T}`, { headers: { authorization: `Bearer ${signedIn(p.storage).token}` } })).status, 404);
+  for (const path of ['/since/0', `/row/ride/${T}`]) assert.equal((await h.fetch(HOME + path)).status, 401, path);
+  const signin = async (credential) => (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential }) })).status;
+  const other = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  const me = 'rider@example.com';
+  assert.equal(await signin(h.card('stranger@example.com')), 403);
+  for (const [why, o] of Object.entries({ forged: { key: other }, 'another site': { aud: 'x' }, stale: { exp: 1 }, 'another signer': { iss: 'https://x.test' }, 'email not checked': { email_verified: false }, 'no signature': { alg: 'none' }, 'unknown key': { kid: 'k2' } })) assert.equal(await signin(h.card(me, o)), 401, why);
+  for (const junk of ['', 'a.b.c', null, 7]) assert.equal(await signin(junk), 401);
+  // no list, or no client set up: nobody gets in
+  h.env.INVITED = '';
+  assert.equal(await signin(h.card(me)), 403);
+  h.env.GOOGLE_CLIENT = undefined;
+  assert.equal(await signin(h.card(me, { aud: undefined })), 401);
+});
+
+test('taken off the list, or signed out elsewhere: the device is told and keeps what it has', async () => {
+  const { h, a } = await pair();
+  await a.rows.ride.put(ride()); await a.go();
+  h.env.INVITED = 'partner@example.com';
+  assert.equal((await a.go()).did, 'signed-out');
+  assert.ok(await a.rows.ride.get(T));
+});
+
+test('"Can I take it back?" Deleting empties the home of this person only; devices keep theirs; signing in again sends it all again', async () => {
+  const { h, a, b } = await pair();
+  const p = device(h);
+  await p.signin('partner@example.com'); await p.rows.lift.put(lift(5)); await p.go();
+  await a.rows.ride.put(ride()); await a.go(); await b.go();
+  assert.match(await a.leave('delete'), /Deleted/);
+  assert.deepEqual(['rows', 'people', 'devices'].map((t) => h.db.prepare(`SELECT count(*) AS n FROM ${t}`).get().n), [1, 1, 1], 'the partner’s');
+  assert.equal((await b.go()).did, 'signed-out');
+  for (const d of [a, b]) assert.ok(await d.rows.ride.get(T));
+  b.storage.removeItem(K.homeSignIn);
+  assert.equal(await b.signin(), '', 'the same person on the other device');
+  assert.equal((await b.go()).sent, 1, 'nothing counts as sent from before');
+});
+
+test('a delete that didn’t get through says so and leaves the device signed in', async () => {
+  let on = true;
+  const h = home();
+  const a = device(h, { signal: () => on });
+  await a.signin();
+  on = false;
+  assert.match(await a.leave('delete'), /Not deleted/);
+  assert.ok(signedIn(a.storage));
+  assert.match(await a.leave('out'), /Signed out here/);
+  assert.equal(signedIn(a.storage), null);
+});
+
+test('someone else’s sign-in on the same device doesn’t mix two people’s rides', async () => {
+  const { h, a } = await pair();
+  await a.leave('out');
+  assert.match(await a.signin('partner@example.com'), /belong to another account/);
+  assert.equal(signedIn(a.storage), null);
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM devices').get().n, 1, 'and it left no sign-in behind');
+  assert.equal(await a.signin(), '');
+});
+
+test('the home turns down what it can’t keep', async () => {
+  const { h, a } = await pair();
+  const put = async (path, o) => (await h.fetch(HOME + path, { method: 'PUT', body: 'x', ...o, headers: { authorization: `Bearer ${signedIn(a.storage).token}`, 'x-changed': '5', ...o?.headers } })).status;
+  assert.equal(await put('/row/ride/1'), 200);
+  assert.equal(await put('/row/key/1'), 404);
+  assert.equal(await put('/row/ride/1/2'), 404);
+  assert.equal(await put('/row/ride/1', { headers: { 'x-changed': 'soon' } }), 400);
+  assert.equal(await put('/row/ride/1', { body: '' }), 400);
+  assert.equal(await put('/row/ride/1', { body: new Uint8Array(1_500_001) }), 413);
+  assert.equal((await h.fetch(`${HOME}/since/0`, { method: 'OPTIONS' })).headers.get('access-control-allow-origin'), 'http://site.test', 'only our site may ask from a browser');
+});
+
+test('a ride from another device counts for bests, once, and is taken back when discarded', () => {
+  const s = memoryStorage();
+  const r = ride();
+  rideCame(s, r, null);
+  assert.equal(loadBests(s)[60], 240);
+  rideCame(s, { ...r, sum: { ...r.sum, bests: [{ sec: 60, w: 200 }] } }, null);
+  assert.equal(loadBests(s)[60], 240, 'a lower one never lowers it');
+  rideCame(s, { ...r, discarded: 1 }, r, [{ bests: [{ sec: 60, w: 210 }] }]);
+  assert.equal(loadBests(s)[60], 210);
+});
+
+test('a lift from another device joins the lifting page’s list; only the newest sets the weights', () => {
+  const s = memoryStorage();
+  new StrengthStore(s).addSession({ at: T, name: 'here', dayId: 'f3a' }, { 'db-bench': { lb: 50 } });
+  liftCame(s, lift(T - 1e9));
+  assert.equal(new StrengthStore(s).lifts['db-bench'].lb, 50);
+  liftCame(s, lift(T + 1e9));
+  liftCame(s, lift(T + 1e9));
+  const { sessions, lifts } = new StrengthStore(s);
+  assert.deepEqual(sessions.map((x) => x.at), [T + 1e9, T, T - 1e9]);
+  assert.equal(lifts['db-bench'].lb, 45);
+  assert.equal(sessions[0].log, undefined, 'the list keeps the summary, the row the rest');
+});
+
+test('with no home yet no page mentions it, and the live site has none until it is opened on purpose', () => {
+  assert.equal(homeLine({ home: null }, null, {}), null);
+  assert.match(pageHtml({ where: { home: null }, counts: { ride: 1, lift: 0 } }), /Not open yet/);
+  for (const f of ['ride.html', 'strength.html', 'index.html']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /<p data-home hidden><\/p>/, f);
+  assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: null \}|https:\/\/[\w.-]+\.workers\.dev/);
+});
+
+test('the lines say what happened, when, and that nothing is lost', () => {
+  const where = { home: HOME };
+  assert.match(homeLine(where, null, {}), /Only on this device/);
+  assert.equal(homeLine(where, {}, { at: 1000 }, 1000 + 5 * 60_000), 'On all your devices, checked 5 min ago');
+  assert.equal(homeLine(where, {}, { at: 0 + 1 }, 3 * 3600_000 + 1), 'On all your devices, checked 3 h ago');
+  assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 sent, 1 fetched.');
+  assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
+  assert.match(roundLine({ did: 'later' }), /safe on this device/);
+  const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
+  assert.match(out, /1 ride and 2 lifts/);
+  assert.match(out, /what you say to the coach/);
+  assert.match(out, /could technically read it/);
+});
+
+test('busy: riding, a ride waiting to be saved, or a lift under way', () => {
+  const doc = (riding, ready, live) => ({ body: { dataset: { riding } }, documentElement: { dataset: { ready } }, getElementById: () => (live === undefined ? null : { hidden: !live }) });
+  const s = memoryStorage();
+  assert.equal(busyNow(doc('false'), s), false);
+  assert.equal(busyNow(doc('true'), s), true);
+  assert.equal(busyNow(doc(undefined, 'strength', true), s), true);
+  assert.equal(busyNow(doc(undefined, 'strength', false), s), false);
+  s.setItem(K.liftOpen, '{}');
+  assert.equal(busyNow(doc('false'), s), true);
+  s.removeItem(K.liftOpen);
+  s.setItem(K.rideLog, JSON.stringify({ startedAt: new Date(T).toISOString(), open: true, samples: [{ t: T, watts: 200 }, { t: T + 1000, watts: 200 }], events: [] }));
+  assert.equal(busyNow(doc('false'), s), true);
+});
+
+test('what went so far belongs to one person, and an unreadable note starts over', () => {
+  const s = memoryStorage();
+  s.setItem(K.homeMark, JSON.stringify({ person: 1, after: 9, sent: { 'ride:1': 1 }, at: 1 }));
+  assert.equal(markOf(s, 1).after, 9);
+  assert.equal(markOf(s, 2).after, 0);
+  s.setItem(K.homeMark, '{');
+  assert.equal(markOf(s, 1).after, 0);
+});
+
+test('putting it live: the database’s id goes in at deploy time only, and the address is read back', async () => {
+  const { withDatabase, addressIn } = await import('../tools/home/deploy.mjs');
+  const toml = readFileSync(new URL('../home/wrangler.toml', import.meta.url), 'utf8');
+  const id = '0'.repeat(8) + '-0000-0000-0000-' + '0'.repeat(12);
+  assert.match(withDatabase(toml, id), new RegExp(`database_id = "${id}"`));
+  assert.throws(() => withDatabase(toml, undefined), /no id/);
+  assert.equal(addressIn('Uploaded\n  https://domestique-home.pretend.workers.dev\nCurrent'), 'https://domestique-home.pretend.workers.dev');
+  assert.equal(addressIn('nothing'), null);
+  assert.doesNotMatch(toml, /[0-9a-f]{32}|account_id/, 'no account detail in a public repository');
+});

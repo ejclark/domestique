@@ -107,6 +107,7 @@ export function records(kind, { rows, now = Date.now } = {}) {
     async put(row, { changed } = {}) {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
       await kept.put(marked);
+      globalThis.dispatchEvent?.(new CustomEvent('domestique:kept')); // the home online copies it once nothing is under way (home/follow.js)
       return marked;
     },
   };
