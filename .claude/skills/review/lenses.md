@@ -86,7 +86,9 @@ lanes; scope cut before quality cut; one roadmap picture, epics not stories.
 ## information-architecture
 Fires on: an added button, heading, fold or switch; the front door's list, Settings and its experiments, view charters; a new page.
 Principles: the words and the place do the explaining. You built it, so you know the answers: read the picture as
-someone who doesn't. For a new page a fresh reader does this, given the picture and what each item does, nothing else.
+someone who doesn't. A new page, or a screen laid out anew, also gets one fresh reader (ADR 0069): all its pictures in
+one go, two plain facts each, none of the lines below, and only this: "What is wrong with this screen's design for the
+person using it? Finding nothing is a good result: many screens are fine as they are."
 - Belongs: the group's purpose in one sentence, then each item's kind by what it does, not its label (act, preference,
   reading, page, thing on trial). Two people could both be right with opposite choices? A preference, so settings.
   Evidence would settle it for everyone? It can be on trial. Settled? With its finished siblings.

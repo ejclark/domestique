@@ -27,7 +27,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Respected source leads: why? [68]
-- Riders split between defensible answers: settle the definition or key before the copy [89]
+- Riders split between defensible answers: settle the key before the copy [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
@@ -58,13 +58,13 @@ and the page audit (`npm run audit`) are our fast loop.
 - ls before creating a file; after mutating or stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample vs the last score; held-out rounds stay full [23, 24, 86]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture, keyed blind on facts; a text prompt draws what the page does [88, 107]
+- Judge a drawn view by its picture: a fresh reader, facts, one plain question, no rules; a text prompt draws what the page does [88, 107, 144]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Several personas an agent, one solo rider a round [85]
+- Several personas an agent, one solo a round [85]
 - Stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, values bound, tested against it [90, 91, 92, 93, 94, 133]
 ### Pictures
 - Look at renders; pixel diffs need a control; shoot with a fixed clock, animations finished; deploy cards: only shot screens; one browser context a state [37, 56, 65, 81, 87, 118]
@@ -563,3 +563,9 @@ The Lab went live with a plain preference filed as an experiment, and sign-in wi
 
 ## 143. A mark that came and went pushed the name it stood over (Dec 23, Lab in Settings)
 The beaker got its own line above the view's name, so the name sat lower than it had without one; every check passed, because each looked at one state. Eric saw it in the first picture. Rule: a mark that comes and goes takes no room of its own, and its check measures what is beside it with the mark on and off, on every view, the longest name first. (An absolutely placed mark keeps the spot it would have had in the line only as inline-block; as a block it jumps to the edge.)
+
+## 144. Twelve careful questions lost to one plain one (Dec 23, screen checks)
+Questions written from 48 past catches, each with a pass condition and exceptions, were scored on 37 the writer never
+saw. They found 10; the lens's rules 17; "what is wrong with this screen's design?" 18, with fewer complaints than the rules.
+A narrow question can't see what nobody thought to ask. Rule: before adding a check a model reads, score it on hidden
+cases against one plain question; keep it only for what that misses. Distance and movement go to a script. ADR 0069.
