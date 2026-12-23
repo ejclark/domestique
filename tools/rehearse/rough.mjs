@@ -11,9 +11,8 @@
  */
 import { wired, store } from '../../test/fixtures/wired.mjs';
 import { Outbox } from '../../src/send-note.js';
+import { HEARD_MS } from '../../src/talk-reply.js';
 
-/** Long enough to have got something out of it. */
-export const HEARD_MS = 1500;
 export const NEVER = 30000;
 const WORD = 350;
 const ANSWER = 'You are doing well so hold it there and let your heart rate settle.';

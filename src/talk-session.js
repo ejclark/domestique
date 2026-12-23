@@ -550,7 +550,7 @@ export class Talk {
     // "I feel", a gasp, "faint": two lines to the phone, one to anybody else
     const both = `${now0 - this.lastLine.at < GASP_MS ? this.lastLine.text : ''} ${text}`;
     if (!echo && !(confidence > 0 && confidence < MIN_CONFIDENCE) && !understand(text) && understand(both) === 'unwell') text = both.trim();
-    if (!echo) this.lastLine = { text, at: now0 };
+    if (!echo) this.lastLine = { text: understand(text) === 'unwell' ? '' : text, at: now0 }; // answered already, so it colours nothing after it
     let j = judge(text, confidence, { echo, sinceCoachMs: this.echo.since(), skips: this.skips, engaged: this.skips === 0 && this.history.some((h) => h.said) });
     let goesOn = false; // it is the rest of what they just asked
     const lone = !echo && LONE_HELLO.test(normal(text)) && this.history.some((h) => h.said);

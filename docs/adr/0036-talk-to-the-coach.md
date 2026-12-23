@@ -114,6 +114,9 @@ hear; it gates the push (`test/acceptance/heard.test.js`). The report now holds 
 said; a tick, got it and nothing to say. A tap lights the coach's button the same way, until the whole answer has been said; the
 room can't cut that one off, and a second tap on the way asks nothing new. The button says what it asks.
 
+**What Claude is sent beyond before:** a fixed sentence when his last answer was cut off before he heard it; a line whose words stopped growing, so one
+thought can be two calls; and, on a tap while another line is with Claude, that line again as something heard just before.
+
 **Other shapes, read Dec 23.** None is built; the two voice services need the owner's yes, an account and his voice sent there.
 
 | Shape | What it would change | Cost | Read |

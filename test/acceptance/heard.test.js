@@ -89,6 +89,14 @@ test('feeling faint is never lost to a pause for breath, on any phone', async ()
   const f = ear(); f.l.urgent = (t) => /faint/.test(t); f.say('I feel fine'); f.wind(STILL_MS); f.say('I feel faint', true); f.wind(SURE_MS); assert.equal(f.heard.at(-1)[0], 'I feel faint', 'the phone thinking better of a word');
 });
 
+test('once "I feel faint" is answered, the next lines are only themselves', async () => {
+  for (const said of [['I feel faint'], ['I feel', 'faint']]) {
+    const r = wired({ reply: () => 'SHORT: You are holding it well.' }); await r.wait(12000); for (const l of said) { await r.talks(l); await r.wait(900); }
+    const LATER = ['the music is good today', 'I like this bike a lot', 'how is my ride going so far', 'the window is open', 'that was a big hill']; for (const l of LATER) { await r.talks(l); await r.wait(1500); }
+    const unwell = r.lines('heard').filter((e) => e.intent === 'unwell'); assert.equal(unwell.length, 1, JSON.stringify(unwell.map((e) => e.text)));
+  }
+});
+
 test('a class that talks for ever costs no more calls for the hurry', async () => {
   const r = wired({ reply: () => 'SKIP' }); const LINES = ['what are we going to do now', 'can you feel that in your legs', 'I want you to push with me']; await r.wait(12000);
   for (let i = 0; i < 100; i++) { await r.talks(LINES[i % 3], { finish: i % 3 === 2 }); await r.wait(1500); } assert.ok(r.asked.length <= 24, `${r.asked.length}`);
