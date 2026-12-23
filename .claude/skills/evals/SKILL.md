@@ -42,7 +42,7 @@ counts only once it agrees with the owner's own calls on the same samples.
 | push | every push, inside `npm test` | free and fast: a 4 s slice of the voice sweep, the bug museum. Keep the gate well under its 5 minutes |
 | release | after each release and nightly | free but slow: browser scripts, audit. A fault that would hurt mid-ride belongs in the rehearsals that block a release (`tools/e2e/`) instead, if it adds only seconds |
 | change | only when a file it guards changed | the matching code suite (`tools/evals/run.mjs --suite <id>`, minutes; `--record` so the next change has something to compare with); riders only for the changed screens (`round.mjs prep --changed-since`) |
-| wide | when the bar is in question, or the model behind riders changes | full blind round, judges |
+| wide | when the bar is in question, or the model behind riders changes | full blind round |
 | ride | after his ride | his answers; each miss becomes a finding, then a case |
 
 ## Life cycle

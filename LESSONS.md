@@ -574,9 +574,10 @@ the last release's tests took before adding to them; what needn't block runs aft
 
 ## 145. The coach's evals sat unscored for four days while one slipped (Dec 23, evals skill)
 The full voice sweep was meant to run after voice changes. Eighteen such commits landed from Dec 19 to 23 and it ran for
-none of them; scored again, "warnings are never dropped" was down from 100% to 96%, with near-max warnings skipped in 6 of
-168 simulated rides. The push gate rides a slice and can't see it. Rule: an eval that runs "when X changes" names X in a
-file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`).
+none of them; scored again, "warnings are never dropped" was down from 100% to 96%. It went to the owner as warnings the
+coach skips; read one by one, all 6 rides had just been told to rest or cool down, so the check was too strict, not the
+coach wrong (F-93). The push gate rides a slice and can't see either. Rule: an eval that runs "when X changes" names X in a
+file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`); read the failures before you report the rate.
 A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
 
 ## 146. The front door kept sending its daily rider to the demo (Dec 23, front door)
