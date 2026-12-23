@@ -1,5 +1,7 @@
 # Pixel riders: blind riders answer from phone screenshots
 
+Parked Dec 23: why, and what brings them back, is in the registry of skill `evals`.
+
 The text render (`tools/ux-eval/render.mjs`) lets blind riders answer from a
 description of each screen. It can't show what a glancing rider actually
 uses: visual hierarchy, what each colour is doing, size, contrast, crowding.

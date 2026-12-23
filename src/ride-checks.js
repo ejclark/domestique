@@ -24,7 +24,12 @@ const FOR_COACH = new Set(['answer', 'setting', 'note', 'hush', 'update']);
 
 export const CHECKS = [
   {
-    id: 'quick', v: 1, name: 'How soon the coach answers', ask: 'How is the wait for my answers today?', least: 3,
+    id: 'heard', v: 1, name: 'Seeing that the coach heard you', ask: 'Could you tell when I had heard you?', least: 3,
+    answers: [['Yes', 'worked'], ['Sometimes', 'friction'], ['No', 'friction']],
+    used: (type, d) => type === 'talk:answered' && (d.by === 'tap' ? 'tap' : 'voice'),
+  },
+  {
+    id: 'quick', v: 2, name: 'How soon the coach answers', ask: 'How is the wait for my answers today?', least: 3,
     answers: [['Fine', 'worked'], ['A bit long', 'friction'], ['Too long', 'friction']],
     used: (type, d) => type === 'talk:lag' && (d.by === 'claude' || d.by === 'phone') && 'voice',
   },

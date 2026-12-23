@@ -134,15 +134,25 @@ export function tally(s) {
 }
 
 /**
- * How long the answers took, from the rider's last word to the coach's first: the middle one, and the middle of each part
- * (`lag` lines, talk-session.js). '' when nothing was answered. @param {{lines: any[]}} s @returns {string}
+ * How long he waited, from his last word to an answer he could really hear: the middle one, where the time went, how many were
+ * cut off, and what got no answer at all (`answered` lines, talk-reply.js; the parts are the `lag` lines, talk-session.js). A
+ * report from before Dec 23 has only the parts, which left out every answer cut off or never given. @param {{lines: any[]}} s @returns {string}
  */
 export function waits(s) {
-  const all = s.lines.filter(([, type]) => type === 'lag').map(([, , d]) => d);
-  if (!all.length) return '';
-  const mid = (key) => (all.map((d) => d[key] ?? 0).sort((a, b) => a - b)[Math.floor(all.length / 2)] / 1000).toFixed(1);
+  const of = (kind) => s.lines.filter(([, type]) => type === kind).map(([, , d]) => d);
+  const lag = of('lag');
+  const felt = of('answered');
+  const heard = felt.length ? felt.filter((d) => !d.none) : lag;
+  if (!heard.length && !felt.length) return '';
+  const mid = (all, key) => (all.map((d) => d[key] ?? 0).sort((a, b) => a - b)[Math.floor(all.length / 2)] / 1000).toFixed(1);
   const parts = [['phoneMs', 'the phone finishing the line'], ['settleMs', 'making sure of it'], ['thinkMs', 'Claude'], ['turnMs', 'waiting for quiet'], ['voiceMs', 'the voice starting']];
-  return `answers: ${all.length}, half within ${mid('ms')} s of the last word (${parts.map(([k, name]) => `${name} ${mid(k)}`).join(', ')}), slowest ${(Math.max(...all.map((d) => d.ms)) / 1000).toFixed(1)} s`;
+  const went = lag.length ? ` (${parts.map(([k, name]) => `${name} ${mid(lag, k)}`).join(', ')})` : '';
+  const cuts = felt.reduce((n, d) => n + (d.cuts ?? 0), 0);
+  const none = Object.entries(Object.groupBy(felt.filter((d) => d.none), (d) => d.none)).map(([why, all]) => `${why} ${all.length}`);
+  return [
+    heard.length ? `answers: ${heard.length}, half within ${mid(heard, 'ms')} s of the last word${went}, slowest ${(Math.max(...heard.map((d) => d.ms)) / 1000).toFixed(1)} s` : 'answers: 0',
+    cuts ? `cut off as they began: ${cuts}` : '', none.length ? `no answer: ${none.join(', ')}` : '',
+  ].filter(Boolean).join('; ');
 }
 
 /**

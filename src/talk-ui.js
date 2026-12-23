@@ -15,13 +15,13 @@
 import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
-import { judge, answer, EchoGuard } from './talk.js';
+import { judge, answer, understand, EchoGuard } from './talk.js';
 import { opensNote } from './talk-notes.js';
 import { cannedFor, askShown } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
-import { RideMic, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
+import { RideMic, Spell, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
 import { Checks } from './checks.js';
 import { Hush, HUSHED_START, BACK } from './hush.js';
@@ -37,8 +37,6 @@ const BRIEF_MS = 4000;
 /** Longer than this, a line is set smaller, so three lines still fit the strip. */
 const LONG = 95;
 const DOUBLE_MS = 350;
-/** On the screen while Claude is asked (talk-session.js). */
-const THINKING = 'Thinking…';
 /** Said and tapped at once: the later of the two lands on a strip the first has already changed, so for this long it changes nothing. */
 const CROSS_MS = 1500;
 /** "Stop pedaling, call 911" plays to its end whatever is tapped meanwhile. */
@@ -121,9 +119,9 @@ const $ = (id) => document.getElementById(id);
 /**
  * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, outbox?: object, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void}} o
  *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them; outbox: where feedback said on a ride waits and goes (send-note.js)
- *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to
+ *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.js)
  */
-export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }) {
   const bar = $('talk-bar');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
@@ -145,6 +143,15 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   /** The strip shows one thing at a time (talk.css): quiet, says, asks or answers. */
   const strip = (state) => { bar.dataset.strip = state; };
   const me = $('coach-me');
+  /** He was heard, and what comes of it: on the microphone for a word, on Coach for a tap. Read from the talk as it stands, often, so it can't get stuck. */
+  const light = () => {
+    const s = talk.signal();
+    hold(s.by === 'voice' ? s.sign : null);
+    if (!me) return;
+    if (s.by === 'tap' && s.sign) me.dataset.sign = s.sign;
+    else delete me.dataset.sign;
+    me.setAttribute('aria-busy', String(s.by === 'tap' && Boolean(s.sign)));
+  };
   const later = (ms) => {
     clearTimeout(hide);
     hide = setTimeout(() => show('', 'thinking'), ms);
@@ -158,7 +165,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     out.dataset.long = String(out.textContent.length > LONG);
     out.hidden = !text;
     strip(stripFor({ text, state, asking: Boolean(asking), hushed: hush.on, mute }));
-    if (me) me.dataset.busy = String(text === THINKING); // asked, and not answered yet
+    light();
     if (text && state !== 'thinking') later(asking ? ASKED_MS : brief ? BRIEF_MS : SHOW_MS);
   };
   /**
@@ -255,20 +262,29 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let state = 'off'; // what the recogniser last said
   const micState = changes((s) => trace('mic', { state: s }));
   let rippled = -Infinity; // the mic's icon last moved
+  const spell = new Spell(); // a long stretch with no words
+  const unheard = ({ ears, starts }) => {
+    const s = spell.end(Date.now(), ears, starts);
+    if (s) trace('silence', s);
+  };
   let deaf = false; // "stop listening" closes the open mic until Talk is tapped
   const mic = new Listener({
-    Recognition, coachTalking,
+    Recognition, coachTalking, urgent: (text) => understand(text) === 'unwell', soon: (text) => talk.soon(text),
     onWords: (text, over) => {
       if (Date.now() - rippled > RIPPLE_MS && (over ? talk.echo.joined(text) || !talk.echo.isOwn(text) : !talk.echo.isEcho(text))) { // words are really coming in, and not the coach's own
         rippled = Date.now();
         sign('you');
       }
       talk.words(text, over);
+      unheard(mic);
     },
     onSame: () => talk.same(),
     onHeard: async (text, confidence, over, when) => {
       const q = asking;
-      const r = await talk.heard(text, confidence, over, when);
+      const done = talk.heard(text, confidence, over, when);
+      light(); // at once, not when the answer is in
+      const r = await done;
+      light();
       if (q && asking === q && !talk.starter.asked && !talk.quiz.open) show('', 'thinking'); // answered out loud: fold away
       if (r?.act === 'ignore' && NAMED.test(text) && !talk.echo.isOwn(text)) sign('missed');
       if (r?.intent !== 'deaf') return;
@@ -336,6 +352,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     onTap();
     pulse(me);
     talk.said(me.dataset.ask, 'tap');
+    light();
   });
 
   let voiceCheck = null;
@@ -449,6 +466,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         heardOut.started += 1;
         voiceCheck.voice('start');
       }
+      if (type === 'speech-end') director.ended(e?.text);
       if (type === 'speech-end' && talk.quiz.open && !talk.quiz.open.ended) {
         talk.quiz.voiceEnded(Date.now());
         openQuiz();
@@ -478,6 +496,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       deaf = false;
       practice = demo;
       wanted = was ? was.mic && Boolean(loadClaude(storage)) : isOpen() && !demo;
+      spell.begin(Date.now(), mic.ears, mic.starts);
       openMic();
       const off = !isOpen();
       rideMic.start(Date.now(), { off, practice: demo && !off });
@@ -489,6 +508,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       let n = 0;
       beat = setInterval(() => {
         if (mic.on) coachTalking();
+        light();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
         if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
         if ((n += 1) % 4 === 0) {
@@ -508,10 +528,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);
       const { starts, gaps } = mic;
+      if (mic.on) unheard(mic);
       mic.stop();
       mic.starts = 0;
       mic.gaps = { n: 0, ms: 0 };
       talk.stop();
+      light();
       talked = Boolean(log.open);
       log.end({ micStarts: starts, micGaps: gaps.n, micGapMs: gaps.ms, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
       redraw();

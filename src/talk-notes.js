@@ -7,8 +7,12 @@
  */
 import { normal } from './talk.js';
 
-/** This long with no words ends a note. */
+/** This long with no words ends a note they asked for by name, or one that stops short ("it would be nice to"): they are looking for the rest. */
 export const NOTE_QUIET_MS = 6000;
+/** A whole thought that Claude took for feedback, in the middle of talk, needs less: they don't know a note is open. On a real ride 6 s, and then the summing up, was 8 to 17 s of silence; going on after "Got it" still joins (NOTE_MORE_MS). */
+export const NOTE_DONE_MS = 2500;
+/** More words that a thought doesn't end on than an answer waits for (talk-session.js): here a second or two is cheap. */
+const STOPS_SHORT = /\b(and|but|or|so|because|cause|cuz|then|if|when|where|while|than|to|the|a|an|my|your|of|for|with|at|in|on|um|uh|er|hmm|like|be|is|are|was|have|has|i|we|you|not|just|really|would|will|could|should|can)$/;
 /** "Feedback" alone opens one: time to think before the first word. */
 export const NOTE_FIRST_MS = 12000;
 /** A class that never pauses can't hold the coach quiet for a whole ride. */
@@ -53,23 +57,23 @@ export function addsMore(text) {
 
 /** One note, from its first word to "Got it". */
 export class Note {
-  /** @param {{at: number, ride: string, before?: string[]}} o before: lines just before it that were passed over */
-  constructor({ at, ride, before = [] }) {
-    Object.assign(this, { at, ride, before, parts: [], lastAt: at, bare: true });
+  /** @param {{at: number, ride: string, before?: string[]}} o before: lines just before it that were passed over; saidAt: its first words came in then, and Claude took a moment to see they were a note */
+  constructor({ at, ride, before = [], saidAt = at }) {
+    Object.assign(this, { at, ride, before, parts: [], lastAt: Number.isFinite(saidAt) ? Math.min(at, saidAt) : at, bare: true });
   }
 
   /** @param {string} text @param {number} now */
   add(text, now) {
     this.parts.push(text);
-    this.lastAt = now;
+    if (now > this.at) this.lastAt = now;
     if (!isBare(text)) this.bare = false;
   }
 
   /** Finished? @param {number} now @param {number} wordsAt when any words last came in */
   over(now, wordsAt) {
-    return now - this.at >= NOTE_MAX_MS || now - Math.max(this.lastAt, wordsAt) >= (this.bare ? NOTE_FIRST_MS : NOTE_QUIET_MS);
+    return now - this.at >= NOTE_MAX_MS || now - Math.max(this.lastAt, wordsAt) >= (this.bare ? NOTE_FIRST_MS : this.parts.some(opensNote) || STOPS_SHORT.test(normal(this.parts.at(-1))) ? NOTE_QUIET_MS : NOTE_DONE_MS);
   }
 
   /** For the report. */
-  entry() { return { text: this.parts.join('. '), before: this.before.length ? this.before.join('. ') : null, secs: Math.round((this.lastAt - this.at) / 1000), ride: this.ride }; }
+  entry() { return { text: this.parts.join('. '), before: this.before.length ? this.before.join('. ') : null, secs: Math.max(0, Math.round((this.lastAt - this.at) / 1000)), ride: this.ride }; }
 }

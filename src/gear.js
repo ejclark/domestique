@@ -8,8 +8,10 @@
  * takes the place of the view's name: filled amber, its own icon and the word "lost", so it never hangs on color alone.
  * The number itself says it too (cluster-draw.js), and the coach says it aloud.
  *
- * The icon answers the rider as well: a ring while his words come in, a question mark when he called the coach and it
- * couldn't make out the rest.
+ * The icon answers the rider as well: on a real ride silence read as a dead microphone (ADR 0036). A ring while his
+ * words come in; lit with three dots once the coach has them and an answer is coming; lit with the microphone while it
+ * answers; lit with a tick when it has got something and has nothing to say; a question mark when he called the coach and it
+ * couldn't make out the rest. A tap on Coach lights that button the same way (talk-ui.js), so voice and tap read as one.
  */
 import { setupIcons } from './icons.js';
 
@@ -46,17 +48,22 @@ export const gearRow = () => `<span class="gear-lost" role="status" hidden></spa
 /**
  * Fill the corner on the page.
  * @param {HTMLElement} box @param {Record<string, () => void>} [taps] what a tap on each switch does
- * @returns {{paint: (s: {mic: string, voice: string, lost: string[]}) => void, sign: (sign: 'you'|'missed') => void}}
- *   paint touches only what changed; sign: the mic's icon answers him
+ * @returns {{paint: (s: {mic: string, voice: string, lost: string[]}) => void, sign: (sign: 'you'|'missed') => void, hold: (sign: 'working'|'answering'|'noted'|null) => void}}
+ *   paint touches only what changed; sign: the mic's icon answers him, for a moment; hold: until told otherwise
  */
 export function setupGear(box, taps = {}) {
-  if (!box) return { paint() {}, sign() {} };
+  if (!box) return { paint() {}, sign() {}, hold() {} };
   setupIcons();
   box.innerHTML = gearRow();
   const [mark, ...buttons] = box.children;
   SWITCHES.forEach((s, i) => buttons[i].addEventListener('click', () => taps[s.kind]?.()));
   let was = '';
   let timer = null;
+  let held = null; // what the coach is at
+  const rest = () => {
+    if (held) buttons[0].dataset.sign = held;
+    else delete buttons[0].dataset.sign;
+  };
   return {
     paint({ lost = [], ...states }) {
       SWITCHES.forEach((s, i) => {
@@ -75,10 +82,18 @@ export function setupGear(box, taps = {}) {
     },
     sign(sign) {
       const mic = buttons[0];
-      if (mic.dataset.sign === 'missed' && sign === 'you' && timer) return; // "say that again" is not wiped by the class talking on
+      if (sign === 'you' && ((mic.dataset.sign === 'missed' && timer) || (held && held !== 'answering'))) return; // neither "say that again" nor "it's coming" is wiped by the class talking on
       clearTimeout(timer);
       mic.dataset.sign = sign;
-      timer = setTimeout(() => { timer = null; delete mic.dataset.sign; }, SIGN_MS[sign]);
+      timer = setTimeout(() => { timer = null; rest(); }, SIGN_MS[sign]);
+    },
+    hold(sign) {
+      if (sign === held) return;
+      held = sign;
+      if (timer && !sign) return; // the moment's own sign runs out first
+      clearTimeout(timer);
+      timer = null;
+      rest();
     },
   };
 }

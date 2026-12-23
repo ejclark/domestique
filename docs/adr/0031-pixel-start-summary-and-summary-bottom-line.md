@@ -1,6 +1,6 @@
 # 0031 Pixel riders reach start and summary; the summary render opens with its bottom line
 
-Status: accepted (Dec 20, 2026)
+Status: accepted (Dec 20, 2026); pixel riders parked Dec 23 (ADR 0020 addendum), and re-testing F-62 is one of the things that brings them back
 
 ## Context
 F-43 and F-62 are about size and order: the answer sat smaller than a number beside it, or below the fold of a long card. Text riders can't see either, and pixel riders (tools/pixel-eval) only reached live-ride tasks, so the re-tests used a scratch camera that skipped reduced motion and caught a fade mid-way (lesson 87). Then F-62 added a bottom line at the top of the after-ride summary (src/bottom-line.js), which changes what the text render shows on every summary task.

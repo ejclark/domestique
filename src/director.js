@@ -132,6 +132,11 @@ export class Director {
     this.until = Math.min(this.until, this.now());
   }
 
+  /** The phone's voice has finished this line: its turn is over now, not when the estimate says (it runs a second or two long). @param {string} text */
+  ended(text) {
+    if (this.line?.text === text) this.until = Math.min(this.until, this.now());
+  }
+
   /** Hushed, or back again: whatever is playing or waiting ends here. */
   drop() {
     this.hush();

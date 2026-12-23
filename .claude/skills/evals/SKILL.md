@@ -42,16 +42,18 @@ counts only once it agrees with the owner's own calls on the same samples.
 | push | every push, inside `npm test` | free and fast: a 4 s slice of the voice sweep, the bug museum. Keep the gate well under its 5 minutes |
 | release | after each release and nightly | free but slow: browser scripts, audit. A fault that would hurt mid-ride belongs in the rehearsals that block a release (`tools/e2e/`) instead, if it adds only seconds |
 | change | only when a file it guards changed | the matching code suite (`tools/evals/run.mjs --suite <id>`, minutes; `--record` so the next change has something to compare with); riders only for the changed screens (`round.mjs prep --changed-since`) |
-| wide | when the bar is in question, or the model behind riders changes | full blind round, judges |
+| wide | when the bar is in question, or the model behind riders changes | full blind round |
 | ride | after his ride | his answers; each miss becomes a finding, then a case |
 
 ## Life cycle
-1. **Add**: grader, key, proof, row. Then read the first failures yourself: it may be the grader that is wrong.
+1. **Add**: grader, key, proof, row.
+   **Read**: the failures one by one before you report a rate, since the grader may be what's wrong; and
+   compare two runs only on the same samples (`resampled`).
 2. **Graduate**: a capability case at 100% in two recorded runs becomes a regression case. 100% is a regression case's job, never a reason to cut it.
 3. **Demote** (run it less often): a token-costing case that never fails. First make sure
    the streak was earned on today's screens: `node tools/ux-eval/changed.mjs --from <sha last scored>`.
    If its screen changed, the old passes prove nothing: score it once more, then demote.
-   A held-out bank that gets easy is not demoted but replaced (ADR 0015).
+   A held-out bank is never demoted: after two rounds it joins the tuned bank and a fresh one takes over (ADR 0015).
 4. **Retire**: what it guards is gone, or another eval has been shown to catch the same fault. Set
    `status: "retired"` (or `parked` if it may return) with a `note`: the date, why, and what guards it now, or
    "nothing". The row stays; one case of a suite goes in the row's `dropped`. A case that

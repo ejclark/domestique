@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
-- Trace a new state or ledger shape through readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
+- Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 147]
+- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -574,11 +574,13 @@ cases against one plain question; keep it only for what that misses. Distance an
 The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
 the last release's tests took before adding to them; what needn't block runs after it.
 
-## 145. The coach's evals sat unscored for four days while one slipped (Dec 23, evals skill)
+## 145. Two scores from different samples read as a slip (Dec 23, evals skill)
 The full voice sweep was meant to run after voice changes. Eighteen such commits landed from Dec 19 to 23 and it ran for
-none of them; scored again, "warnings are never dropped" was down from 100% to 96%, with near-max warnings skipped in 6 of
-168 simulated rides. The push gate rides a slice and can't see it. Rule: an eval that runs "when X changes" names X in a
-file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`).
+none of them. Scored again, "warnings are never dropped" read 96% after 100%, and went to the owner as warnings the coach
+skips. Both halves were wrong: the new run rode 168 rides, not the first run's 84, and in all 6 failing rides the coach had
+just said to rest or cool down, so the check was too strict (F-93). A second reader found the first half:
+ridden on the same 168, the coach of Dec 20 scores the same 162. Rule: an eval that runs "when X changes" names X in a
+file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`); before reporting a rate, read its failures and check the samples match.
 A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
 
 ## 146. The front door kept sending its daily rider to the demo (Dec 23, front door)
@@ -586,7 +588,13 @@ The big button and the tile started the 2-minute demo; riding was the quiet seco
 strangers only, and they did find the demo. Nobody asked what the person who comes back every day taps. Rule: the filled
 button is for the most frequent visit, not the first one; a once-only path is a link beside it. Test a door as both.
 
-## 147. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
+## 147. The clock stopped at the first sound, on a tidy phone (Dec 23, first ride after "faster answers")
+The report said half the answers came within 1.7 s; the rider felt 10 to 30 and stopped. It timed 8 of 26 questions, counted an answer cut off
+after 0.2 s as an answer, and left out silence. The pretend phone heard words as they were said and finished every line in a second, so nothing
+in the tests was ever slow. Rule: time what the person gets (an answer heard, or none), count every try, and rehearse on the worst phone and
+room we know of; when a report and the rider disagree, the report is measuring the wrong thing.
+
+## 148. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
 Our own research had proposed splitting this file into rules that load when a matching file opens, straight from the guide.
 A one-line probe rule, a subfolder `CLAUDE.md` and our rider type were each tried in a cloud job first: none loaded, and the
 guide has a separate page saying such jobs load less. The split would have hidden rules from every job, with no error.

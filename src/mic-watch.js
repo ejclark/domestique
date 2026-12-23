@@ -96,3 +96,23 @@ export class RideMic {
     else Object.assign(this, { told: true, said: this.said + 1 });
   }
 }
+
+/** Longer than this with no words, and the report says so: was the rider quiet, or was the phone deaf? */
+export const SPELL_MS = 20000;
+
+/**
+ * A stretch with no words at all. On a real ride 88 s went by with none, just after the signal had dropped, and nothing told a
+ * quiet rider from a deaf microphone (Dec 23). The phone's own "I hear a sound" and "I hear a voice" may tell, where it gives them.
+ */
+export class Spell {
+  /** @param {number} now @param {{sound: number, speech: number}} ears counts so far (talk-listen.js) @param {number} starts */
+  begin(now, ears, starts) { this.was = { now, sound: ears.sound, speech: ears.speech, starts }; }
+
+  /** Words have come, or the ride is over. @returns {object|null} for the report */
+  end(now, ears, starts) {
+    const { was } = this;
+    this.begin(now, ears, starts);
+    if (!was || now - was.now < SPELL_MS) return null;
+    return { secs: Math.round((now - was.now) / 1000), sounds: ears.sound - was.sound, voices: ears.speech - was.speech, restarts: starts - was.starts, tells: ears.sound + ears.speech > 0 };
+  }
+}

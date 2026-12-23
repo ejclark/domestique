@@ -79,7 +79,7 @@ export function repTicks(m, x, y, room = 100) {
 }
 
 /** The coach's button (coach-me in ride.html) stands in the step you are in, at its right: this wide, this high, this far up. */
-const COACH = { w: 56, h: 52, up: 21 };
+const COACH = { w: 60, h: 52, up: 21 };
 /** About how wide words are set, so nothing is drawn into the next thing: 18 px and 21 px bold figures and letters. */
 const wide = (t, size) => t.length * size * 0.56;
 

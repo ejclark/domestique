@@ -171,7 +171,7 @@ export function createSpeaker({
       setHealth('ok');
     };
     u.onend = () => {
-      report('speech-end');
+      report('speech-end', { text });
       if (mine()) {
         gone(line, 'finished');
         next();

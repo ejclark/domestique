@@ -6,7 +6,7 @@
 import { Talk } from '../../src/talk-session.js';
 import { Listener } from '../../src/talk-listen.js';
 import { TalkLog } from '../../src/talk-log.js';
-import { talkFacts } from '../../src/talk.js';
+import { talkFacts, understand } from '../../src/talk.js';
 import { coachVoice, freshLine } from '../../src/talk-ui.js';
 import { Director, speechMs } from '../../src/director.js';
 import { Hush, BACK } from '../../src/hush.js';
@@ -29,7 +29,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) 
   const speaking = () => Boolean(line) && t < line.to;
   const director = new Director({
     now, chime: (k) => tones.push(k), hush: () => { if (speaking()) { line.to = t; spoken.at(-1).to = t; spoken.at(-1).cut = true; } },
-    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); setTimer(() => talk.started(text), 100); },
+    speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); const said = line; setTimer(() => talk.started(text), 100); setTimer(() => { if (line === said) director.ended(text); }, line.to - t); },
   });
   const log = new TalkLog({ storage: store(), now });
   const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
@@ -42,13 +42,15 @@ export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) 
   });
   director.yielding = () => talk.riderTalking();
   class R { constructor() { rec = this; } start() { this.onstart?.(); } abort() { this.onend?.(); } }
-  const mic = new Listener({ Recognition: R, now, setTimer, clearTimer, coachTalking: coachVoice({ director, speaking, now }), onWords: (w) => talk.words(w), onSame: () => talk.same(), onHeard: (...a) => talk.heard(...a), onState: () => {} });
+  const mic = new Listener({ Recognition: R, now, setTimer, clearTimer, coachTalking: coachVoice({ director, speaking, now }), onWords: (w) => talk.words(w), onSame: () => talk.same(), urgent: (x) => understand(x) === 'unwell', soon: (x) => talk.soon(x), onHeard: (...a) => talk.heard(...a), onState: () => {} });
+  const signs = []; // what his icon shows, each change of it
   const flush = () => new Promise((r) => setImmediate(r));
   const step = async () => {
     t += 100;
     for (const x of q.filter((y) => y.at <= t).sort((a, b) => a.at - b.at)) { q = q.filter((y) => y !== x); x.fn(); }
     await flush();
     mic.coachTalking();
+    const { sign, by } = talk.signal(); if (sign !== signs.at(-1)?.sign) signs.push({ at: t, sign, by });
     if (!speaking()) director.release((h) => freshLine(h, facts(s.hot)));
   };
   const hears = (text, isFinal) => rec.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: 0.95 }], { isFinal })] });
@@ -60,5 +62,5 @@ export function wired({ reply = () => 'Nice.', ms = 1000, outbox = null } = {}) 
     if (finish) hears(text, true);
   };
   log.begin('ride', { build: 'x', openMic: true }); talk.start(); mic.start();
-  return { hears, hush, setHush, shown, talk, box, mic, director, log, spoken, asked, tones, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
+  return { hears, hush, setHush, shown, talk, box, mic, director, log, spoken, asked, tones, signs, s, wait, talks, now, end: () => rec.onend?.(), lines: (type) => log.sessions.at(-1)?.lines.filter((l) => l[1] === type).map((l) => l[2]) ?? [], said: () => spoken.map((x) => x.text) };
 }
