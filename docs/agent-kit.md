@@ -44,10 +44,11 @@ project, which load less, so nothing we depend on may sit only in the right-hand
 | `CLAUDE.md` | loads | loads |
 | Rules by path (`.claude/rules/` with `paths:`), a `CLAUDE.md` in a subfolder | load when a matching file opens | no: a probe of each stayed silent (`Read`, `head`, `sed -n`) |
 | `.claude/skills/`, `.claude/agents/` | load | not listed in the job that looked, and a job the night before reviewed with general helpers; the guide says some threads skip them |
+| Plugins turned on for his account | load | load, says the guide: `domestique:<name>` helpers (ADR 0070), not yet seen in a job |
 | Hooks and permission rules (`.claude/settings.json`) | run | no, says the guide. A guarantee lives in `tools/ci/push.mjs` and the release gate |
 
 A helper's opening, asked only to say ok: `general-purpose` 137,797 tokens, one limited to two tools 73,133. Our riders,
-judges and reviewers are written as limited types but start as general ones here, so each pays the difference. Spawn a
+judges and reviewers are written as limited types but start as general ones here until the plugin is on, so each pays the difference. Spawn a
 helper for parallel work, noisy reading or fresh eyes, never for a better answer.
 
 ## Briefs and close-out are scripts (P-290)

@@ -13,8 +13,8 @@
    "page": "claude-projects",
    "section": "Get skills, plugins, connectors, and tools into threads",
    "hash": "4e943c8aeb3c",
-   "took": "A plugin is the documented way to get our helper types and skills into cloud jobs; not done, the owner decides",
-   "where": "nowhere yet"
+   "took": "Our four helper types are a plugin for the owner's account, the documented way into cloud jobs",
+   "where": "docs/adr/0070; .claude-plugin/marketplace.json; .claude/agents/.claude-plugin/plugin.json"
   },
   {
    "page": "memory",

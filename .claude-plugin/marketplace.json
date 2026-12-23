@@ -1,0 +1,12 @@
+{
+  "name": "domestique",
+  "description": "What helps build Domestique, the live voice ride coach",
+  "owner": { "name": "Domestique" },
+  "plugins": [
+    {
+      "name": "domestique",
+      "source": "./.claude/agents",
+      "description": "Domestique's four helpers: builder, blind-rider, judge, reviewer. For building the app; does nothing elsewhere."
+    }
+  ]
+}
