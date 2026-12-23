@@ -1,8 +1,9 @@
 /**
  * A rider who does what the coach says: rides the watts last asked for, by voice, with a heart that follows
  * (src/heart-model.js). In the page, handed over as text. It taps nothing by itself; `script` says when it talks or taps.
- * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean, aim?: number, run?: string}[], ftp?: number, answers?: [string, string|{tap: number}|{run: string}][]}} o
- *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first; answers: to a line of the
+ * @param {{min: number, script?: {at: number, say?: string, tap?: string, over?: boolean, open?: boolean, aim?: number, run?: string}[], ftp?: number, answers?: [string, string|{tap: number}|{run: string}][]}} o
+ *   min: how long to ride; at: seconds into this stretch; over: wait for the coach to be speaking first; open: wait for the microphone,
+ *   for a check of what comes after a word: Chrome closes it after 8 quiet seconds and a word said in the 0.25 s until it is back is lost (ear.lost); answers: to a line of the
  *   coach's, by a piece of it: what the rider says once it has been said, or which of the strip's answers they tap (-1: the last), or something done on the page (run, as text); aim: from here on they ride these watts
  */
 export async function rider({ min, script = [], ftp = 200, answers = [] }) {
@@ -41,7 +42,7 @@ export async function rider({ min, script = [], ftp = 200, answers = [] }) {
     hr = heartStep(hr, { watts: r.ble.watts, sec: t, body });
     r.ble.hr = Math.round(hr);
     left = left.filter((s) => {
-      if (t < s.at || (s.over && !speechSynthesis.speaking && t < s.at + 240)) return true;
+      if (t < s.at || (s.open && !r.ear.open) || (s.over && !speechSynthesis.speaking && t < s.at + 240)) return true;
       if (s.say) { r.ear.say(s.say); log.push([r.sec(), s.over ? 'I say over it' : 'I say', s.say]); }
       if (s.answer !== undefined) { const b = [...document.querySelectorAll('#talk-canned button')].filter((x) => x.getClientRects().length).at(s.answer); log.push([r.sec(), 'I tap', b?.textContent ?? 'nothing there']); b?.click(); }
       if (s.aim) aim = window.riderAim = s.aim;

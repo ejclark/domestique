@@ -72,7 +72,7 @@ export const fromLiveScenario = (serve) => ({
     try {
       await realRide(p, s);
       await p.evaluate(`localStorage.setItem('domestique:weight', '{"value":170,"unit":"lb"}'); localStorage.setItem('domestique:bests', '{"60":999}')`);
-      await ride(p, { min: 14, script: [{ at: 300, say: 'lap' }], answers: ANSWERS });
+      await ride(p, { min: 14, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
       await s.pause();
       s.release('bbbbbbb');
       const waits = (await p.evaluate(KEPT)).form < carries(repo);

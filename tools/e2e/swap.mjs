@@ -169,7 +169,7 @@ export const swapScenario = (serve) => ({
     const s = await stage(p, serve);
     try {
       await realRide(p, s);
-      await ride(p, { min: 23, script: [{ at: 690, say: 'lap' }, { at: 1300, tap: '#effort-up' }], answers: ANSWERS });
+      await ride(p, { min: 23, script: [{ at: 690, open: true, say: 'lap' }, { at: 1300, tap: '#effort-up' }], answers: ANSWERS });
       s.release('bbbbbbb');
       await s.run(200000); // riding on: nothing shows
       check(!(await s.offered()), 'a newer version was offered while riding');
@@ -230,7 +230,7 @@ export const swapFailsScenario = (serve) => ({
     const s = await stage(p, serve);
     try {
       await realRide(p, s);
-      await ride(p, { min: 12, script: [{ at: 300, say: 'lap' }], answers: ANSWERS });
+      await ride(p, { min: 12, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
       await p.tap(':is(#talk-hush, #gear-voice)');
       await s.run(500);
       // not all there: a file is missing, so it is never offered

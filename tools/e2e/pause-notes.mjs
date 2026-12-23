@@ -17,7 +17,7 @@ export const pauseNotesScenario = (serve) => ({
     const s = await stage(p, serve);
     try {
       await realRide(p, s);
-      const one = await ride(p, { min: 7, script: [{ at: 200, say: 'feedback the beeps are too loud over the class' }], answers: ANSWERS });
+      const one = await ride(p, { min: 7, script: [{ at: 200, open: true, say: 'feedback the beeps are too loud over the class' }], answers: ANSWERS });
       check((await s.says()).some((x) => /Pause to (send|look at) it/.test(x)), `the coach never said a pause can send it: ${JSON.stringify(one.log?.slice(-4))}`);
       check(!(await p.evaluate(shown)), 'the card is up while riding');
       await s.pause();
@@ -39,7 +39,7 @@ export const pauseNotesScenario = (serve) => ({
       await p.tap('#pause');
       await s.run(1000);
       check(!(await p.evaluate(shown)) && (await s.see()).paused === 'false', 'the card stayed, or the ride did not go on');
-      await ride(p, { min: 3, script: [{ at: 30, say: 'feedback the clock is hard to read' }], answers: ANSWERS });
+      await ride(p, { min: 3, script: [{ at: 30, open: true, say: 'feedback the clock is hard to read' }], answers: ANSWERS });
       await s.pause();
       await s.run(1200);
       const next = await p.evaluate(shown);
