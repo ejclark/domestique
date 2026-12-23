@@ -40,11 +40,10 @@ and the page audit (`npm run audit`) are our fast loop.
 - Teardown waits; fails no pass [35]
 ### Screens and copy
 - Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
-- A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
+- Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
-- A delete is named after what it takes and asks on its own screen; a sign-out is said first; one ride's fate is chosen at the ride [147]
-- Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps [20, 102, 116, 131]
+- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 147]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
