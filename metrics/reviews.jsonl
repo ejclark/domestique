@@ -210,16 +210,9 @@
 {"at":"2026-12-23T06:41:44.242Z","sha":"af821cb","lens":"performance","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T06:41:44.293Z","sha":"af821cb","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T07:14:18.403Z","sha":"fc75e478","lens":"architect","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T15:44:10.190Z","sha":"937410a","lens":"architect","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T15:44:10.257Z","sha":"937410a","lens":"data","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T15:44:10.321Z","sha":"937410a","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:17:41.212Z","sha":"149f8ab","lens":"architect","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:17:41.245Z","sha":"149f8ab","lens":"data","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:17:41.276Z","sha":"149f8ab","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T16:36:31.827Z","sha":"efb3a55","lens":"architect","verdict":"pass","raised":[],"independent":true}
-{"at":"2026-12-23T16:36:31.875Z","sha":"efb3a55","lens":"data","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T16:36:31.919Z","sha":"efb3a55","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
-{"at":"2026-12-23T16:36:31.963Z","sha":"efb3a55","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:36:22.209Z","sha":"3547edf","lens":"ux-research","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:36:22.257Z","sha":"3547edf","lens":"information-architecture","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:36:22.303Z","sha":"3547edf","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
