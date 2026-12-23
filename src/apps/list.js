@@ -9,8 +9,9 @@
  *   pic       () => SVG string, drawn by the app's own code so it can't drift from the app; none draws no picture
  *   go        { label, href, note }: where it opens. href must be a page of this site. Its plain address
  *             (ride.html) is the one to bookmark, so nothing is added to it but what starts a demo
- *   own       { label, href }: the app itself, where `go` opens a demo or an example of it (big and pair apps)
- *   big       takes the full width, with its button showing (cycling leads: Eric, Dec 22)
+ *   own       { label, href }: the app itself, where `go` opens a demo or an example of it (big and pair apps).
+ *             It leads: most taps come from someone here to use the app, not to see it shown (Eric, Dec 23)
+ *   big       takes the full width, with its button showing (cycling leads: Eric, Dec 22); `go` is a small link under `own`
  *   pair      takes the full width with two doors side by side, `own` first (and the rest of the tile opens it): a page of your own, and an example
  *   open      false: listed, not linked
  */
@@ -22,8 +23,8 @@ import { icon } from '../today/draw.js';
 
 export const APPS = [
   { id: 'ride', name: 'Bike coach', line: 'Talks to you while you ride, so you know when to push and when to ease off.', pic: gaugeSvg, big: true, open: true,
-    go: { label: 'Try a 2-minute ride', href: 'ride.html?play=ride', note: 'No bike or sensors needed. Turn your sound on.' },
-    own: { label: 'Ride with my own bike', href: 'ride.html' } },
+    own: { label: 'Ride', href: 'ride.html' },
+    go: { label: 'New here? Try a 2-minute demo', href: 'ride.html?play=ride', note: 'No bike needed. Turn your sound on.' } },
   { id: 'lift', name: 'Lifting', line: 'Shows each move and times your rest.', pic: () => cardSvg(moveFor('row'), 0.5, { mode: 'demo' }), open: true,
     go: { label: 'Open Lifting', href: 'strength.html' } },
   // a CC0 photo, since a tile has no room for a credit; every photo in the app has one

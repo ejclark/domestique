@@ -13,9 +13,8 @@ import { shouldKeep } from '../../src/history.js';
 
 const newRider = () => startScreen({ profile: 'new' }).screen;
 
-test('Q1 "Which do I tap first to see it?" Show me a ride is the first answer, says it is guided, and that nothing is saved', () => {
+test('Q1 "Which do I tap to see it without a bike?" Show me a ride says it is guided, and that nothing is saved', () => {
   const screen = newRider();
-  assert.ok(screen.indexOf('Show me a ride') < screen.indexOf('Set up my bike'));
   assert.match(screen, /Show me a ride[^\n]*guided/i);
   assert.match(screen, /not saved to your history/i);
 });

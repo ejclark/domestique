@@ -97,7 +97,7 @@ test('Q8 "I just opened it. What do I do first?" (F-23) A first visit asks one q
   assert.match(s, /What would you like to do\?/);
   assert.match(s, /\[button: Show me a ride[^\n]*no sensors or bike/i);
   assert.match(s, /\[button: Set up my bike[^\n]*strap[^\n]*spin the cranks[^\n]*tap/i);
-  assert.ok(at(s, /Show me a ride/) < at(s, /Set up my bike/), 'the demo path comes first');
+  assert.ok(at(s, /Set up my bike/) < at(s, /Show me a ride/), 'riding comes first; the demo is there for whoever has no bike (ADR 0057)');
   // the setup itself (sensor rows, workout cards, the start button) is behind "Set up my bike"
   assert.doesNotMatch(s, /\[button: Heart rate strap/);
   assert.doesNotMatch(s, /\[card/);

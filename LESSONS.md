@@ -26,8 +26,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why? [68]
-- Riders split between defensible answers: settle the key before the copy [89]
+- Respected source leads: why [68]
+- Defensible answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, can be found; the eye lands on the instruction (live), said on one view; Pause, names stay put [9, 25, 30, 125, 142, 143]
+- Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - ls before creating a file; after mutating or stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full; run its guards [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, facts, one plain question, no rules; a text prompt draws what the page does [88, 107, 144]
@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 145]
+- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 147]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -554,7 +554,7 @@ A feature went out switched off, with a browser check that said "no page mention
 
 ## 140. Two checks that passed or failed by luck each hid a bug (Dec 22, ride night)
 "Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check. A third, "feedback sent from a pause", spoke in the quarter second while the microphone reopened (`ear.lost`): a script that means to be heard says `open: true`.
-A third, Dec 23: the lift check read "5 of 22" while the sixth set was landing, then failed because the reopened page rightly said 6.
+A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing, then failed because the reopened page rightly said 6.
 A check that reads a moving count allows for the one in flight, both ways.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
@@ -574,7 +574,19 @@ cases against one plain question; keep it only for what that misses. Distance an
 The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
 the last release's tests took before adding to them; what needn't block runs after it.
 
-## 145. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
+## 145. The coach's evals sat unscored for four days while one slipped (Dec 23, evals skill)
+The full voice sweep was meant to run after voice changes. Eighteen such commits landed from Dec 19 to 23 and it ran for
+none of them; scored again, "warnings are never dropped" was down from 100% to 96%, with near-max warnings skipped in 6 of
+168 simulated rides. The push gate rides a slice and can't see it. Rule: an eval that runs "when X changes" names X in a
+file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`).
+A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
+
+## 146. The front door kept sending its daily rider to the demo (Dec 23, front door)
+The big button and the tile started the 2-minute demo; riding was the quiet second choice. It was tested on simulated
+strangers only, and they did find the demo. Nobody asked what the person who comes back every day taps. Rule: the filled
+button is for the most frequent visit, not the first one; a once-only path is a link beside it. Test a door as both.
+
+## 147. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
 Our own research had proposed splitting this file into rules that load when a matching file opens, straight from the guide.
 A one-line probe rule, a subfolder `CLAUDE.md` and our rider type were each tried in a cloud job first: none loaded, and the
 guide has a separate page saying such jobs load less. The split would have hidden rules from every job, with no error.

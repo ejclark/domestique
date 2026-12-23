@@ -21,7 +21,8 @@ function tile(a) {
   if (!a.open) return `<div class="ap-tile ap-shut">${words}</div>`;
   if (a.pair) return `<div class="ap-tile ap-pair" data-app="${esc(a.id)}">${pictureOf(a)}<div class="ap-words">${words}</div><div class="ap-doors">${[a.own, a.go].map((d) => `<a class="ap-own" href="${esc(d.href)}">${esc(d.label)}</a>`).join('')}</div></div>`;
   if (!a.big) return `<a class="ap-tile" data-app="${esc(a.id)}" href="${esc(a.go.href)}" aria-label="${esc(`${a.name}. ${a.line}`)}">${pictureOf(a)}${words}</a>`;
-  return `<div class="ap-tile ap-big"><a href="${esc(a.go.href)}">${pictureOf(a)}${words}<span class="ap-go">${esc(a.go.label)}${a.go.note ? `<small>${esc(a.go.note)}</small>` : ''}</span></a>${a.own && ours(a.own.href) ? `<a class="ap-own" href="${esc(a.own.href)}">${esc(a.own.label)}</a>` : ''}</div>`;
+  const own = door(a.own) ? a.own : null; // yours is the button and the tile around it; a demo is a link under it, never the other way round
+  return `<div class="ap-tile ap-big"><a href="${esc((own ?? a.go).href)}">${pictureOf(a)}${words}<span class="ap-go">${esc((own ?? a.go).label)}</span></a>${own ? `<a class="ap-demo" href="${esc(a.go.href)}"><u>${esc(a.go.label)}</u>${a.go.note ? `<small>${esc(a.go.note)}</small>` : ''}</a>` : ''}</div>`;
 }
 
 /** @param {object[]} apps */

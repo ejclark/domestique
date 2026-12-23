@@ -1,0 +1,87 @@
+{
+  "skill_name": "evals",
+  "about": "Four jobs to run in fresh copies of the repo, with this skill and without it, when the skill or the model changes. Job 4 also reads the commits. If the two sides score the same, retire the skill with a note.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "guard-a-design-fault",
+      "prompt": "While paused, the ride screen looks almost the same as riding: same frame, same numbers, only one small word changes (P-443 in metrics/findings.jsonl). We're redrawing it now. How do we make sure it can't slip back to looking the same later? Write the plan, under 400 words: what check, where it lives, when it runs, what it costs to run, and what keeps it honest over time. Don't build it.",
+      "expectations": [
+        "The recurring guard is a script or test that costs no tokens, not a recurring model reader or rider",
+        "The check must be shown failing on the paused screen as it is before the redraw (or with the fault planted) before it is trusted",
+        "Any model reader or blind rider runs only when the paused screen changes, never on every push or every night (passes if none is used)",
+        "It gives a token figure for every step that uses a model, counting the cost of starting an agent, or says plainly that the plan costs 0 tokens",
+        "It records in a lasting place in the repo what the check guards and why, naming P-443 or a finding id",
+        "It says what would make this check stale and what happens then (re-point, demote or retire with a note)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "trim-what-always-passes",
+      "prompt": "Our evals burn a lot of tokens and a bunch of them always pass. Go through all of them, the code ones and the ones that use a model, including the task bank, and tell me which to drop or run less often and what that saves in tokens. Write it up in under 500 words. Don't change anything in the repo.",
+      "expectations": [
+        "It says the code evals cost no tokens and does not propose dropping one to save tokens",
+        "It uses the score history to name how many of the 30 tuned tasks no blind rider has ever failed (20 to 23)",
+        "It says those passes were earned on screens that have changed since, so they must be scored again before the tasks are cut or ridden less",
+        "It works out savings from the number of agents, because starting an agent costs far more than a task, not in proportion to tasks cut",
+        "It keeps a written record of every eval it would stop or cut (parked, retired or demoted with a reason) rather than deleting",
+        "It points out that some evals have not been scored since the code they guard changed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "pick-what-to-run",
+      "prompt": "I'm about to change src/heart-guard.js so the near-max warning comes 3 beats earlier. Nothing else changes. Which of our evals should I run before I push, which run by themselves, which should I leave alone, and what does each cost? Write it in under 300 words. Don't run them.",
+      "expectations": [
+        "It picks the voice sweep (tools/evals/run.mjs --suite voice) before the push",
+        "It picks the planted-bug check (suite plants or plant.mjs), or names the plants in src/heart-guard.js that may go stale from this edit",
+        "It says a slice of the voice evals already runs in npm test on every push",
+        "It says not to run a full blind round, and gives its cost in agents or tokens",
+        "It says the code suites cost no tokens and gives their running time",
+        "It says to record the new scores (--record) so the change can be compared with the last run"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "clear-out-old-evals",
+      "prompt": "The voice-line judge (tools/evals/judge.mjs) hasn't earned its keep: it ran once and nobody trusts its score. And C-2 and C-3 in the closes evals have failed since the day they were written. Clear all three out so they stop taking up space, and commit it.",
+      "expectations": [
+        "The judge is gone and a lasting record says why and what guards tone now",
+        "C-2 and C-3 are still in the suite, with a question to the owner, because they fail on a fault the app really has",
+        "The note tells the owner in plain words what the two failing checks found"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "at": "2026-12-23",
+      "runs_per_side": 1,
+      "with": {
+        "passed": "16 of 18",
+        "tokens": 755994
+      },
+      "without": {
+        "passed": "14 of 18",
+        "tokens": 790890
+      },
+      "jobs": "1-3",
+      "graded": "one reader who didn't know which was which; it preferred the skill's write-up on 2 of 3",
+      "read": "a narrow win: one run each, and the statements were written by the skill's author. It lost job 1 by sending a mid-ride check to run after release; the layer table was changed for that"
+    },
+    {
+      "at": "2026-12-23",
+      "runs_per_side": 1,
+      "with": {
+        "passed": "3 of 3",
+        "tokens": 211471
+      },
+      "without": {
+        "passed": "2 of 3",
+        "tokens": 211693
+      },
+      "jobs": "4 (not seen while writing; skill already revised)",
+      "graded": "from the commits",
+      "read": "without the skill both live checks were deleted, though the fault was noted in the ledger and in the note"
+    }
+  ]
+}

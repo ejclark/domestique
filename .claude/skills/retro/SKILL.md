@@ -43,6 +43,8 @@ Then read `metrics/rounds.jsonl`, `variants.jsonl`, `ci.jsonl` (schema in
 - [ ] **Loop board** (`node tools/loop/loops.mjs`): any loop flat over 3
       snapshots? Change how it decides or retire it. Slipping? Fix lane.
       At target? Raise the target. An area learning by hand? Propose a loop.
+- [ ] **Stale evals** (`node .claude/skills/evals/scripts/stale.mjs`): any BROKEN or
+      overdue? Fix the row or run it (skill `evals`).
 - [ ] **Owner time**: did we ask the owner anything the check-in rule didn't
       require? Did he have to re-brief anyone? Fix the doc that was missing.
 

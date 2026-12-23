@@ -2,8 +2,8 @@
  * The start screen: one first question, then the setup on one screen.
  *
  *   choose  a first visit: "What would you like to do?" with two answers,
- *           Show me a ride (try it now, no bike) or Set up my bike. The
- *           sensor rows, workout cards and Start wait behind the second.
+ *           Set up my bike or Show me a ride (try it now, no bike). The
+ *           sensor rows, workout cards and Start wait behind the first.
  *   setup   after "Set up my bike" (or Simulate): sensors, then workouts,
  *           then Start, top to bottom, the order a first ride takes.
  *   ride    a returning rider (a strap or pedals paired on this phone):
