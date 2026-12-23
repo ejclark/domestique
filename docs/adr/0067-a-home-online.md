@@ -23,8 +23,21 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
 - **Ride feedback is the one thing that goes during a ride**: one short line at a time, by the outbox, never waited for (ADR 0053). `notes` in `where.js` switches it on.
 - **Its own workflow** (`home.yml`): our tests, then the server in Cloudflare's own runtime, then live, and back to the one before if it doesn't answer.
 - **The way in is a button at the top of the front door** (Dec 22, the owner: "shouldn't this sign in be part of the front door?"). "Sign in, By invite", since
-  the list turns everyone else away; then "Your account" with "Synced 4 min ago", "Syncing…" or "Will sync later". One drawing (`homeWay`, `wayHtml` in `follow.js`), so
+  the list turns everyone else away; then "Your account" (since Dec 23 "You") with "Synced 4 min ago", "Syncing…" or "Will sync later". One drawing (`homeWay`, `wayHtml` in `follow.js`), so
   Past rides and the lifting page show the same one, never an email, never during a ride. It replaces a line at the foot that never said "sign in".
+
+## The account page is about the account (Dec 23, 2026)
+The owner cleared three test rides with "Delete the copies online". It deleted his account and signed him out, and the page only said "Deleted".
+He then agreed a map of the whole app: what one app uses stays in it, what several use lives on one page, "You"; a delete sits beside what it deletes.
+- **`devices.html` is "You".** Its title says signed in, signed out or deleted before anything else; Google's button never shows beside news of a sign-out.
+- **What becomes of a ride is chosen at the ride** (ADR 0046), so "Copy now" is gone. A copy that failed says so and has "Try again".
+- **A ride discarded before it was ever copied is never sent.** Until now it went, with every reading. One discarded later sends only the word that
+  it is gone (`GONE` in `sync.js`), which replaces the readings at once, not after a week. Each device keeps its own copy to put back for a week.
+- **"Delete my account…" opens a screen of its own**: what goes, what stays, the way to discard one ride, and Keep first. Taps in its first 0.7 s don't count.
+- **One switch, "Copy online"**, for a rider who wants rides on the phone only (`domestique:home-off`, this device). Off, nothing new goes or comes; what is online stays.
+- A device that was signed in before says "Signed out" at the door, not "By invite". Other open tabs follow at once.
+- Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.
+- Next, not here: Garmin, the Claude key, day or night and feedback move to You.
 
 ## Options weighed (prices read Dec 22, 2026)
 - **Cloudflare Workers and D1** (chosen): $0 for this size, errors and not a bill over the free limits, no machine to look after, exports as SQL.
