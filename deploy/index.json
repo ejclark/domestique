@@ -1,5 +1,11 @@
 [
   {
+    "sha": "10997c3",
+    "at": "2026-12-23T16:42:55.976Z",
+    "run": "51384765626",
+    "note": "Log the reviews of riding first on the front door. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "3547edf",
     "at": "2026-12-23T16:39:06.631Z",
     "run": "51383506955",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T21:57:36.106Z",
     "run": "51179925031",
     "note": "Give every app one shared look, a colour and a texture each; Keep the fold arrow inside its line on the dinner page. Look at screens: start, start (night), start-strap, start-strap (night), stopped, strength, strength (night), lift-today, lift-today (night), lift-body, lift-ready, lift-set, lift-bar, lift-done, lift-taps, apps, apps (night), dinner-start, dinner-start (night), dinner-play, dinner-play (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
-  },
-  {
-    "sha": "f8d2bed",
-    "at": "2026-12-22T21:40:20.194Z",
-    "run": "51176536420",
-    "note": "Send a whole ride's feedback as one issue; Discard a ride in one tap, as it finishes or later; Put the shared zone strips inside Loop's track. Look at screens: stopped, stopped (night), summary, summary (night), track, track (night), lift-done, lift-done (night)."
   }
 ]
