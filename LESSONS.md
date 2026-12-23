@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
 - Flaky = a bug: set up its case [111, 123]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
+- A new check fails first; rehearse a switch on, in a browser; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 139]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
@@ -548,3 +548,6 @@ cutting any, and sweep the whole range of what the cut could cost before saying 
 
 ## 138. A page with an address and no door (Dec 22, Today)
 Today went live with its own address, and the front door shipped hours later with only the example day leading to it, so the owner's own page could be reached only by way of a made-up person's. Every check opened today.html by typing its address, so none noticed; a paper review of the site's structure did. Rule: a page people come back to has a plain door on the front page, and a test lists the pages and looks for each door.
+
+## 139. The rehearsal of switching it on skipped the browser (Dec 22, home online)
+A feature went out switched off, with a browser check that said "no page mentions it". Switching it on was rehearsed with a made-up address, but only in the tests that need no browser: this machine has none, the run said "skipped", and the release stopped on that very check with the rider waiting. Rule: a switch is rehearsed on, whole, before the day (a draft PR runs the browser checks where a machine can't), and a check on it follows the setting.
