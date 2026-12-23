@@ -213,3 +213,8 @@
 {"at":"2026-12-23T16:17:41.212Z","sha":"149f8ab","lens":"architect","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:17:41.245Z","sha":"149f8ab","lens":"data","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-23T16:17:41.276Z","sha":"149f8ab","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-23T16:36:22.209Z","sha":"3547edf","lens":"ux-research","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-23T16:36:22.257Z","sha":"3547edf","lens":"information-architecture","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-23T16:36:22.303Z","sha":"3547edf","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-23T16:36:22.348Z","sha":"3547edf","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-23T16:36:22.386Z","sha":"3547edf","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
