@@ -318,6 +318,7 @@ const pastRides = rideRows && new History(rideRows);
 /** List the past rides, newest first, each a button that reopens its summary. */
 /** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
 let recentRides = [];
+globalThis.addEventListener?.('domestique:came', () => { if (!riding) renderHistory(); }); // a ride from another device (home/follow.js)
 /** What the phone knows of where rides went (ride-home.js). */
 const homeKnown = () => ({ home: loadHome(phone), read: loadLast(phone).good });
 async function renderHistory() {

@@ -97,6 +97,7 @@
   <script type="module" src="src/feedback.js"></script>
   <script type="module" src="src/lab-boot.js"></script>
   <script type="module" src="src/smoke.js"></script><!-- ?smoke=1 only: the post-deploy demo ride -->
+  <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
 </head>
 <body>
   <p id="boot-failed" class="boot-failed" role="alert">Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it.</p>
@@ -441,6 +442,7 @@
       <p id="history-gap" class="history-trend history-gap" hidden></p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
+      <p data-home hidden></p>
       <!-- What was discarded, for a week (src/past-ui.js): a stray tap on a real ride can be taken back later too -->
       <details id="history-gone" class="history-gone" hidden>
         <summary></summary>

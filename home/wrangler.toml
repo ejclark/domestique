@@ -1,0 +1,15 @@
+# The home online (ADR 0067). tools/home/deploy.mjs fills in the database's id at deploy time: no account detail is kept here.
+name = "domestique-home"
+main = "server.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE = "https://ejclark.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "domestique-home"
+database_id = "filled-in-at-deploy"
+migrations_dir = "migrations"

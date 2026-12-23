@@ -52,10 +52,13 @@ const LIST = {
   showRestore: ['ride-coach:show-restore', 'device', 'the setting to put back after "Show me"'],
   sendAuto: ['ride-coach:send-as-i-ride', 'device', 'notes go out as they are said'],
   sendNotes: ['ride-coach:send-notes', 'device', 'notes waiting to go out'],
+  homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
+  homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
   icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],
+  homeSignIn: ['domestique:home-sign-in', 'key', 'this device’s sign-in to the home online'],
   invite: ['ride-coach:invite', 'key', 'the invite that lets notes be sent'],
   // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
   strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],

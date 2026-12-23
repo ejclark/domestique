@@ -1,0 +1,37 @@
+# 0067 A home online: a copy of finished rides and lifts, on Cloudflare, by Google sign-in
+
+- Status: accepted to build (the owner, Dec 22, 2026); not live: that waits for his accounts and his word
+- Date: 2026-12-22
+- Structural: the first server of our own, a sign-in, a new page (`devices.html`), a new workflow
+- Extends: ADR 0008 (the site stays static, no dependencies), 0065 (the door and the rows this copies). Changes the reasoning of 0004 on Strava
+
+## Context
+Everything is saved in one phone's browser. A lost phone loses it, and a laptop starts empty. Dinner for two, feedback without
+GitHub, places near a visitor and posting to Strava each need somewhere online as well. Riding must go on needing no signal and no sign-in.
+
+## Decision
+- **The phone first, always.** A ride or lift is saved as before; a copy goes a few seconds later, never beside a ride or a lift
+  (asked before every row). Any failure leaves the phone as it was, and the next page opened tries again.
+- **`home/server.js`**, one file on Cloudflare Workers with one D1 database: rows by person, kind and id, squeezed on the phone and never
+  opened there. Each person's changes carry a running number, so a device asks "what is new since 41?" and no clock decides what is news.
+  Of two copies the newer `changed` wins, as ADR 0065 says.
+- **What goes is a list, field by field** (`TRAVELS` in `src/home/sync.js`). What was said to the coach isn't on it, nor any key.
+- **Google sign-in and an invite list.** The server checks Google's signature itself; the emails that may enter are a secret, read at
+  every request. Google's script loads on `devices.html` only. The device keeps a token of ours, the server only its fingerprint.
+- **Off by one line.** `src/home/where.js` holds the address and the Google client ID. While it says null, no page mentions a home and nothing leaves the phone.
+- **A lift from another device joins the lifting page's list**, and the newest sets the weights. A ride's bests count on arrival, so no device calls an old best new.
+- **Ride feedback is the one thing that goes during a ride**: one short line at a time, by the outbox, never waited for (ADR 0053). `notes` in `where.js` switches it on.
+- **Its own workflow** (`home.yml`): our tests, then the server in Cloudflare's own runtime, then live, and back to the one before if it doesn't answer.
+
+## Options weighed (prices read Dec 22, 2026)
+- **Cloudflare Workers and D1** (chosen): $0 for this size, errors and not a bill over the free limits, no machine to look after, exports as SQL.
+- Supabase: sign-in built in, but a free project pauses after a quiet week, and never pausing is $25 a month.
+- A small machine on Fly.io: $2.19 a month and up, easiest to leave, but backups and updates are ours.
+- Sending everything to Strava first: since June 2026 its API asks the developer for a paid subscription and serves ten people at most.
+
+## Consequences
+- Whoever runs the account, and Cloudflare, could read the copies; the page says so before anyone signs in.
+- Deleting removes a person's rows, devices and email at once; Cloudflare's go-back copies run out in 7 days on the free plan.
+- Settings, personal bests with no ride behind them, dinner and the kit don't travel yet.
+- Every page under ejclark.github.io shares one browser storage, so another project there could read the sign-in, as it could the coach's key today. An address of our own would end that.
+- A database change may only add. The server must answer the site version before and after it.

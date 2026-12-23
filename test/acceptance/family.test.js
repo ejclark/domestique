@@ -10,7 +10,7 @@ import { APPS } from '../../src/apps/list.js';
 import { contrast, parseTheme } from '../../src/tokens.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const PAGES = ['index.html', 'ride.html', 'strength.html', 'today.html', 'dinner.html'];
+const PAGES = ['index.html', 'ride.html', 'strength.html', 'today.html', 'dinner.html', 'devices.html'];
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('every app loads the shared look before its own, and says whose page it is', () => {

@@ -1,0 +1,13 @@
+/* Your devices (devices.html, ADR 0067): one question, one button, then what goes and what stays. */
+.dv { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.5 var(--font-text); }
+.dv main { max-width: 520px; margin: 0 auto; padding: 24px 20px 48px; }
+.dv h1 { margin: 12px 0 8px; color: var(--strong); font: 700 27px/1.2 var(--font-num); text-wrap: balance; }
+.dv p { margin: 0 0 12px; }
+.dv button { min-height: 48px; padding: 10px 18px; border: 1px solid var(--rule); border-radius: 14px; background: none; color: var(--text); font: 600 16px var(--font-text); }
+.dv button.dv-go { width: 100%; border: 0; background: var(--go); color: var(--on-go); font: 700 19px var(--font-text); }
+.dv button.dv-bad { border-color: var(--bad); color: var(--strong); }
+.dv-google { min-height: 48px; margin: 16px 0; }
+.dv-said { min-height: 1.5em; margin-top: 12px; color: var(--strong); }
+.dv-what { margin: 12px 0; padding: 16px 18px 6px; border-radius: 20px; background: var(--panel-solid); font-size: 16px; }
+.dv-what b { color: var(--strong); }
+.dv-ends { display: grid; gap: 10px; justify-items: start; margin-top: 24px; }

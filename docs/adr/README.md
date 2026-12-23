@@ -97,3 +97,4 @@ What gets easier, what gets harder, what to watch.
 | [0064](0064-the-lab-is-a-mode.md) | The Lab is a mode over every ride screen, with a last stop people swipe into; the line is five views and riders add the rest | accepted |
 | [0065](0065-one-way-to-save.md) | One way to save: one door, one list of what is saved, one row per ride or lift | accepted |
 | [0066](0066-an-update-never-interrupts.md) | An update mid-ride leaves the ride alone, also when what is saved changes shape; a release check from the live version | accepted |
+| [0067](0067-a-home-online.md) | A home online: a copy of finished rides and lifts on Cloudflare, by Google sign-in; the phone always saves first | accepted to build, not live |

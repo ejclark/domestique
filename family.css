@@ -21,3 +21,7 @@
   --weft: transparent 0 var(--w, 14px), var(--thread) var(--w, 14px) calc(var(--w, 14px) + 1.5px), var(--check) calc(var(--w, 14px) + 1.5px) calc(2 * var(--w, 14px) - 1.5px), var(--thread) calc(2 * var(--w, 14px) - 1.5px) calc(2 * var(--w, 14px));
   background: repeating-linear-gradient(0deg, var(--weft)), repeating-linear-gradient(90deg, var(--weft)), var(--linen);
 }
+
+/* the one line about copies on other devices, in any app (src/home/follow.js) */
+[data-home] a, .home-line { color: var(--text); font: 600 15px/1.4 var(--font-text); }
+[data-home] a, .home-line { display: inline-block; padding: 12px 0; }

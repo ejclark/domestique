@@ -81,11 +81,24 @@ export class Filing {
     this.start();
   }
 
-  start() {
+  /** @param {ReturnType<Filing['carry']>} [back] the note still waiting when the page took an update (swap.js) */
+  start(back = null) {
     this.open = null; // { ids, words, asked, asking, making, heard }: the note just said back, still the rider's to drop or fix; making: being summed up; heard: to its end
     this.gone = null; // { ids, at }: the last that went out
     this.turn = {}; // the newest summing-up; an older one that comes late is dropped
-    this.told = false; // how to drop one has been said this ride
+    this.told = Boolean(back); // how to drop one has been said this ride
+    // heard to its end before the update: it goes by itself after a whole wait of its own, and can still be dropped or fixed
+    const ids = (Array.isArray(back?.ids) ? back.ids : []).filter((id) => this.outbox.find(id)?.state === 'review');
+    if (!ids.length || !this.outbox.auto()) return;
+    ids.forEach((id) => this.outbox.set(id, { state: 'held' }));
+    this.open = { ids, words: String(back.words ?? ''), asked: true, asking: false, making: false, heard: true };
+    this.timer = this.setTimer(() => this.settle(), HOLD_MS);
+  }
+
+  /** The note said back and heard, for a page that goes on with it; one not heard to its end waits for a look. */
+  carry() {
+    const { open } = this;
+    return open?.heard && !open.making ? { ids: open.ids, words: open.words } : null;
   }
 
   /**

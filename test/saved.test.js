@@ -18,7 +18,7 @@ const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/
 
 const STORAGE = /\b(localStorage|sessionStorage|indexedDB|openDatabase|cookieStore)\b|document\.cookie|\bcaches\s*\.|\.getDirectory\(/;
 /** Not saved names: what the page's parts call out to each other. */
-const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers']);
+const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came']);
 /** What a file does around the door, in words; none is what we want. */
 function around(src) {
   const s = bare(src);
