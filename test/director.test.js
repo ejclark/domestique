@@ -15,6 +15,23 @@ const rig = () => {
   return { d, spoken, chimes, at: (ms) => (t = ms) };
 };
 
+test('director: a line the phone would not say is over, so nothing waits for it', () => {
+  const { d, spoken, at } = rig();
+  d.answer('Okay, a lap every 10 minutes. Say undo that if I got it wrong.');
+  at(100);
+  d.unheard('some older line');
+  assert.equal(d.answer('Next.'), false, 'another line failing says nothing about this one');
+  d.unheard('Okay, a lap every 10 minutes. Say undo that if I got it wrong.');
+  assert.equal(d.line.cut, true);
+  assert.equal(d.until, 100);
+  assert.equal(d.answer('Next.'), true);
+  assert.equal(spoken.at(-1), 'Next.');
+  const { until } = d;
+  at(until + 5000);
+  d.unheard('Next.');
+  assert.equal(d.until, until, 'one long over stays over since then');
+});
+
 test('director: events always speak, info waits for quiet, lower never cuts in (F-14)', () => {
   const { d, spoken, at } = rig();
   assert.equal(d.say('Go. 212 to 240 watts.', 'step'), true);

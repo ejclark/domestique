@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
-- Flaky = a bug: force its moment [111, 123]
+- Flaky = a bug: force its moment [111, 123, 140]
 - A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
@@ -551,3 +551,6 @@ Today went live with its own address, and the front door shipped hours later wit
 
 ## 139. The rehearsal of switching it on skipped the browser (Dec 22, home online)
 A feature went out switched off, with a browser check that said "no page mentions it". Switching it on was rehearsed with a made-up address, but only in the tests that need no browser: this machine has none, the run said "skipped", and the release stopped on that very check with the rider waiting. Rule: a switch is rehearsed on, whole, before the day (a draft PR runs the browser checks where a machine can't), and a check on it follows the setting.
+
+## 140. Two checks that passed or failed by luck each hid a bug (Dec 22, ride night)
+"Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check.

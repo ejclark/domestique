@@ -795,6 +795,10 @@ export const SCENARIOS = [
       await p.evaluate(`window.hear('lap every ten minutes')`);
       const said = await p.waitFor(`(t => /every 10 minutes/.test(t) && t)(${text('talk-said')})`, 'the change to be said back');
       check((await p.evaluate(kept)) === '10min' && (await p.evaluate(`document.getElementById('auto-lap').value + document.getElementById('auto-lap-unit').value`)) === '10min', 'the setting did not change, or Settings still shows the old one');
+      // its line has "undo that" in it, so while it talks those words are taken for its own. Here the voice is refused, so a moment after the line had
+      // its turn nobody is talking, and the rider is heard (they weren't for as long as the line would have lasted, Dec 22)
+      await p.waitFor(`JSON.parse(localStorage.getItem('ride-coach:talk-log') ?? '[]').at(-1)?.lines.some(([, type, d]) => type === 'spoke' && /every 10 minutes/.test(d.text))`, 'the line to have its turn');
+      await new Promise((r) => setTimeout(r, 1200));
       await p.evaluate(`window.hear('undo that')`);
       await p.waitFor(`/^Back to a lap every 5 miles/.test(${text('talk-said')}) && ${kept} === '5'`, 'the change to be undone');
       // no mic: Mark lap is in Adjust, with its undo beside it
@@ -825,8 +829,18 @@ export const SCENARIOS = [
       await opened();
       check(!(await p.evaluate(visible('start'))), 'Start can be tapped over an open ride');
       await new Promise((r) => setTimeout(r, 900)); // past the moment it ignores a lifting finger
-      await p.evaluate(`${act('discard')}.click()`);
-      await p.evaluate(`document.getElementById('start').click()`); // the second half of a double tap: Start ride comes up under Discard, and it started a ride (Dec 22)
+      // the second half of a double tap: Start ride comes up under Discard, and it started a ride (Dec 22). Both in one go, because two calls from here
+      // can land further apart than a double tap; and on a phone that takes most of a second to put the ride away, which hears the second tap late
+      await p.evaluate(`{
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (...a) { Storage.prototype.setItem = real; for (const from = performance.now(); performance.now() - from < 900;); return real.apply(this, a); };
+        ${act('discard')}.click();
+        const slow = Storage.prototype.setItem === real;
+        Storage.prototype.setItem = real;
+        document.getElementById('start').click();
+        window.wasSlow = slow;
+      }`);
+      check(await p.evaluate('window.wasSlow'), 'putting the ride away no longer writes at once, so this check needs another way to be slow');
       check(/20:00 ride discarded/.test(await p.evaluate(text('ride-note'))) && (await p.evaluate(visible('start'))), 'Discard does not lead to the start screen, or a double tap started a ride');
       await new Promise((r) => setTimeout(r, 800));
       await p.evaluate(`document.querySelector('[data-note-act="undo"]').click()`);

@@ -122,6 +122,16 @@ export class Director {
     return this.line?.text ?? null;
   }
 
+  /**
+   * The phone's voice gave up on a line that never started. Nothing is playing, so nobody waits for its end, and the rider's
+   * words aren't taken for the coach's for as long as it would have lasted. @param {string} text
+   */
+  unheard(text) {
+    if (!this.line || this.line.text !== text) return;
+    this.line.cut = true;
+    this.until = Math.min(this.until, this.now());
+  }
+
   /** Hushed, or back again: whatever is playing or waiting ends here. */
   drop() {
     this.hush();

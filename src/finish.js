@@ -117,6 +117,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     $('summary').hidden = true;
     scrollTo({ top: 0, behavior: 'instant' });
     then();
+    leftAt = Date.now(); // again: a phone busy putting the ride away hears a second tap only now
   };
   const acts = {
     done: leave(onDone),
@@ -124,6 +125,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     resume: () => {
       leftAt = Date.now();
       onResume();
+      leftAt = Date.now();
     },
     story,
     notes: () => {

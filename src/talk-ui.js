@@ -456,7 +456,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       if (type !== 'error') return;
       heardOut.errors += 1;
       if (e.last) voiceCheck.voice('gave-up');
-      if (e.last && director.line) director.line.cut = true; // not heard
+      if (e.last && !e.started) director.unheard(e.text);
+      if (e.last && director.line) director.line.cut = true; // not heard, or not to its end
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
     /** Before the first line of a ride. @param {{quiet?: boolean, practice?: boolean}} o quiet: it starts hushed. Hush lasts until

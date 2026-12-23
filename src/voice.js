@@ -98,7 +98,7 @@ const OWN_CUT = new Set(['interrupted', 'canceled']);
  *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
  *   setTimer?: Function, clearTimer?: Function,
  *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void,
- *   onError?: (e: {error: string, tries: number, last: boolean}) => void}} [o] onError: each engine error; last: no more tries
+ *   onError?: (e: {error: string, tries: number, last: boolean, text: string, started: boolean}) => void}} [o] onError: each engine error; last: no more tries
  * Every line said leaves exactly once through onGone, with why (close-reasons.js
  * REASONS: finished, replaced, stale, skipped, timeout, error, cleared) and the
  * time it was asked for; `what` is 'voice.p' + its priority, never its text.
@@ -178,7 +178,7 @@ export function createSpeaker({
       stall = null;
       setHealth('failed', { error });
       const again = tries < RETRY_MS.length && error !== 'not-allowed' && !(line.started && now() - line.startedAt > HALF_SAID_MS);
-      onError({ error: error ?? 'unknown', tries, last: !again });
+      onError({ error: error ?? 'unknown', tries, last: !again, text, started: line.started });
       if (again) {
         const slot = { text, p, u: null, started: false, at }; // holds the turn, so a higher line can still cut in
         line.gone = true; // the same line, still on its way

@@ -19,9 +19,9 @@ export function voiceErrors(storage) {
 }
 
 /** @param {Storage} storage @param {{error: string, tries: number, last: boolean}} e @param {{hidden: boolean, mic: boolean, now: number}} when */
-export function keepVoiceError(storage, e, { hidden, mic, now }) {
+export function keepVoiceError(storage, { error, tries, last }, { hidden, mic, now }) {
   try {
-    storage.setItem(VOICE_KEY, JSON.stringify([...voiceErrors(storage), { ...e, at: now, hidden, mic }].slice(-KEEP)));
+    storage.setItem(VOICE_KEY, JSON.stringify([...voiceErrors(storage), { error, tries, last, at: now, hidden, mic }].slice(-KEEP)));
   } catch {
     /* full or blocked storage: the voice matters more than its log */
   }
