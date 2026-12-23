@@ -1,58 +1,45 @@
 {
-  "before": "2e76a4e0e46d44b5a70edcde9b3abbc04c93f199",
-  "after": "4d7ea1c9dea9068e013b0c9fbd84c0a7f021550f",
-  "paths": 30,
+  "before": "7f95d9f19f870b65a3599538ecff33c54f543602",
+  "after": "63ed7d67a0ceb9ffe13930c5aabc7b6baa602993",
+  "paths": 16,
   "kinds": {
     "visual": true,
-    "voice": true,
-    "numbers": true,
+    "voice": false,
+    "numbers": false,
     "other": [
-      "docs/adr/0046-finish-and-keep-every-ride.md",
-      "docs/adr/0064-the-lab-is-a-mode.md",
-      "docs/deploy-shots.md",
-      "docs/loop.md",
+      "LESSONS.md",
+      "devices.html",
+      "docs/adr/0067-a-home-online.md",
+      "home/server.js",
       "metrics/findings.jsonl",
-      "test/acceptance/charters.test.js",
-      "test/acceptance/cluster-views.test.js",
-      "test/acceptance/dial-riders.test.js",
-      "test/acceptance/finish.test.js",
-      "test/acceptance/lab-mode.test.js",
-      "test/acceptance/talk-report.test.js",
-      "test/deploy-shots.test.js",
-      "test/spotlight.test.js",
-      "tools/deploy-shots/plan.mjs",
-      "tools/deploy-shots/shots.mjs",
-      "tools/e2e/lab.mjs",
-      "tools/e2e/pilot.mjs",
-      "tools/e2e/swap.mjs"
+      "metrics/reviews.jsonl",
+      "test/home.test.js",
+      "test/saved.test.js",
+      "tools/e2e/home.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 43887,
-    "screens": 65868,
-    "total": 66018
+    "screens": 50806,
+    "total": 51480
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 480679,
+      "strong": 212431,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 76,
+        "y0": 79,
+        "x1": 1047,
+        "y1": 2280
+      }
     },
     {
       "screen": "start-strap",
@@ -201,30 +188,20 @@
     {
       "screen": "free",
       "theme": "day",
-      "kept": true,
-      "changed": 318980,
-      "strong": 214390,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 55,
-        "y0": 473,
-        "x1": 1027,
-        "y1": 1860
-      }
+      "box": null
     },
     {
       "screen": "reopened",
       "theme": "day",
-      "kept": true,
-      "changed": 472533,
-      "strong": 354385,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 42,
-        "y0": 1332,
-        "x1": 1039,
-        "y1": 2248
-      }
+      "box": null
     },
     {
       "screen": "track",
@@ -408,7 +385,6 @@
     }
   ],
   "kept": [
-    "free-day:changed",
-    "reopened-day:changed"
+    "start-day:changed"
   ]
 }

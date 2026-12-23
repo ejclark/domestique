@@ -1,5 +1,11 @@
 [
   {
+    "sha": "63ed7d6",
+    "at": "2026-12-23T20:46:08.178Z",
+    "run": "51433964564",
+    "note": "Say account where the account is deleted, and never send a discarded ride; Keep a ride whole when its discard crosses another device's fetch; Log the review of the account page; +3 more. Look at screens: start."
+  },
+  {
     "sha": "7f95d9f",
     "at": "2026-12-23T20:35:28.644Z",
     "run": "51432066236",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T22:51:20.046Z",
     "run": "51190322251",
     "note": "Save through one door, from one list of names; Give every lift a row of its own, and lose none on the way; Prove each release carries a ride begun on the live version. Look at screens: start."
-  },
-  {
-    "sha": "4d7ea1c",
-    "at": "2026-12-22T22:37:14.863Z",
-    "run": "51187833822",
-    "note": "Keep the coach's report through a reload before Save; List heart rate before power, all things equal; Shoot a free ride and a ride left open after each deploy; +1 more. Look at screens: free, reopened."
   }
 ]
