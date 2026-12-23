@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e5917ac",
+    "at": "2026-12-23T06:13:30.099Z",
+    "run": "51263379490",
+    "note": "Put Sign in at the top of the front door. Look at screens: lift-body, apps."
+  },
+  {
     "sha": "717c4f4",
     "at": "2026-12-23T06:06:02.601Z",
     "run": "51262299539",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T19:05:33.564Z",
     "run": "51143916131",
     "note": "Let each new ride feature bring its own question; Measure a control's laid-out height, not a card sliding in. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "419d3ee",
-    "at": "2026-12-22T18:44:31.076Z",
-    "run": "51139324602",
-    "note": "Open a front door: one link to every app. Look at screens: strength."
   }
 ]
