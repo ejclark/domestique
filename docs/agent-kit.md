@@ -25,7 +25,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | The loop that runs all of this | `docs/loop.md`, skill `loop`, `npm run loop` | each lap |
 | Ideas and their fate | `docs/ideas.md` | by idea-intake |
 | Reverse-engineered references | `docs/absorb/` | by absorb |
-| Evals: behavior cases over many samples (coach judgment, agent rules), and a model judge | `tools/evals/`, `docs/evals.md` (ADR 0020) | each lap, and after voice or decision changes |
+| Evals: every check that scores behavior, its cost, when it runs, how it retires | skill `evals` (its `registry.json` and `stale.mjs`), `docs/evals.md` (ADR 0020) | adding, choosing or trimming one; each retro |
 | Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
 | Research method (method, sample, SEQ, intervals, AI-rider bias) | skill `ux-research`; deep brief in the project folder `experts/ux-research.md` | planning or judging an evaluation |
 | Expert lenses (architect, systems, data, product, information architecture, a11y, security, perf, UX research, dual audience) | skill `review`, `tools/loop/reviewers.mjs`, agent `reviewer` (ADR 0017) | before a push |

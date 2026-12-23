@@ -54,3 +54,13 @@ seeded speaker (C-1..C-5, `docs/evals.md`); known gaps (Adjust has no
 Escape, returns no focus) are capability cases at 0%, not fixes. The log is
 recording only, stays on the phone (last 200) and reaches agents through
 Copy diagnostics, with no text or rider numbers (ADR 0003).
+
+## Addendum (2026-12-23): one life cycle, and nothing dropped without a note
+The owner asked for one place that says what an eval is made of, when it runs and how it ends. Skill `evals` holds it;
+`.claude/skills/evals/registry.json` has a row per eval, code or model; `stale.mjs` there reads it with the score logs and
+git, and exits 1 when a guard's file is gone, a reason is missing, or a scored case has vanished with no note. An eval that
+always passes is run less often if it costs tokens and kept if it doesn't; retiring needs a note on what guards the thing now.
+Weighed: a prose checklist (free to write, but nothing would have shown that the coach's cases went unscored from Dec 19 to
+23 while V-3 slipped); a field on every case (true to the case, but 30 rider tasks and private banks can't carry it).
+Harder: a new eval now needs a row. The script is run by the retro, not yet by `npm test`: files in `test/` publish a new
+app version, so that waits for the next app change. Sources: `docs/evals.md`.

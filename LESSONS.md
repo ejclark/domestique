@@ -27,7 +27,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Respected source leads: why? [68]
-- Riders split between defensible answers: settle the key before the copy [89]
+- Defensible answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - ls before creating a file; after mutating or stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
 - Public repo: invented data [110]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86]
+- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full; run its guards [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, facts, one plain question, no rules; a text prompt draws what the page does [88, 107, 144]
@@ -571,3 +571,10 @@ A narrow question can't see what nobody thought to ask. Rule: before adding a ch
 cases against one plain question; keep it only for what that misses. Distance and movement go to a script. ADR 0069.
 The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
 the last release's tests took before adding to them; what needn't block runs after it.
+
+## 145. The coach's evals sat unscored for four days while one slipped (Dec 23, evals skill)
+The full voice sweep was meant to run after voice changes. Eighteen such commits landed from Dec 19 to 23 and it ran for
+none of them; scored again, "warnings are never dropped" was down from 100% to 96%, with near-max warnings skipped in 6 of
+168 simulated rides. The push gate rides a slice and can't see it. Rule: an eval that runs "when X changes" names X in a
+file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`).
+A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
