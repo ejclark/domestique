@@ -1,0 +1,97 @@
+{
+ "about": "Sections of Anthropic's docs we rely on (tools/kit/docs.mjs --changed, --mark). hash: the section's text when last checked.",
+ "checked": "2026-12-23",
+ "rows": [
+  {
+   "page": "claude-projects",
+   "section": "What threads pick up from your repositories",
+   "hash": "7bb80a472636",
+   "took": "Cloud jobs run no hooks or permission rules and can skip our skills and agents, so guarantees are code and CI",
+   "where": "docs/agent-kit.md What loads where; tools/ci/push.mjs"
+  },
+  {
+   "page": "claude-projects",
+   "section": "Get skills, plugins, connectors, and tools into threads",
+   "hash": "4e943c8aeb3c",
+   "took": "Our four helper types are a plugin for the owner's account, the documented way into cloud jobs",
+   "where": "docs/adr/0070; .claude-plugin/marketplace.json; .claude/agents/.claude-plugin/plugin.json"
+  },
+  {
+   "page": "memory",
+   "section": "Path-specific rules",
+   "hash": "1d03f3c9b4b5",
+   "took": "Not used: they did not load in our cloud jobs when probed, so rules stay in one index every job reads",
+   "where": "LESSONS.md Rules; docs/agent-kit.md What loads where"
+  },
+  {
+   "page": "memory",
+   "section": "Write effective instructions",
+   "hash": "29a0733a547a",
+   "took": "CLAUDE.md stays short (guide: under 200 lines, ours 120) and concrete enough to check",
+   "where": ".claude/kit-check.mjs BUDGET"
+  },
+  {
+   "page": "best-practices",
+   "section": "Tell Claude what it can't see",
+   "hash": "fb54d3139dfa",
+   "took": "Write down only what a job could not find, or would not look for",
+   "where": "CLAUDE.md"
+  },
+  {
+   "page": "best-practices",
+   "section": "Give Claude a check to run",
+   "hash": "8be7ee2b7740",
+   "took": "Every change has a command that passes or fails, and a report shows its output",
+   "where": "CLAUDE.md Test and measure"
+  },
+  {
+   "page": "best-practices",
+   "section": "Enforce the rules that can't have exceptions",
+   "hash": "a5be659c32f8",
+   "took": "A rule with no exceptions is code: the push tool refuses, it does not ask",
+   "where": "tools/ci/push.mjs"
+  },
+  {
+   "page": "best-practices",
+   "section": "Know what subagents cost",
+   "hash": "6cc964743632",
+   "took": "Helpers for parallel work, noisy reading or fresh eyes, never for a better answer",
+   "where": "docs/agent-kit.md What loads where"
+  },
+  {
+   "page": "best-practices",
+   "section": "What you can stop doing",
+   "hash": "03526c2f177e",
+   "took": "No capitals for emphasis, no \"be thorough\", no file-layout tour in the instructions",
+   "where": "CLAUDE.md"
+  },
+  {
+   "page": "sub-agents",
+   "section": "What loads at startup",
+   "hash": "39e22f9a9e44",
+   "took": "A helper type limited to a few tools opens at about half the size; omitClaudeMd also exists",
+   "where": "docs/agent-kit.md What loads where"
+  },
+  {
+   "page": "prompt-caching",
+   "section": "Subagents and the cache",
+   "hash": "c13f6413548b",
+   "took": "A helper's stored context lasts five minutes, so don't leave one waiting",
+   "where": "the performance brief"
+  },
+  {
+   "page": "costs",
+   "section": "Reduce token usage",
+   "hash": "ae543d06c53a",
+   "took": "Long output goes to a file and only the needed lines are printed",
+   "where": "habit in jobs, checked Dec 23"
+  },
+  {
+   "page": "prompting-claude-opus-5-6",
+   "section": "Where to start",
+   "hash": "a384f7e182c9",
+   "took": "Its sample prompts are for apps that call the API; Claude Code needs none of them added",
+   "where": "nowhere, on purpose"
+  }
+ ]
+}

@@ -37,7 +37,7 @@
         "^index\\.html$",
         "^sw\\.js$",
         "^CLAUDE\\.md$",
-        "^\\.claude/",
+        "^\\.claude(-plugin)?/",
         "^\\.gitattributes$"
       ],
       "content": [],

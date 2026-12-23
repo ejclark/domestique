@@ -14,13 +14,14 @@
  * --private-ok  may read the private project folder for context (still never committed)
  * --push-by     a push cutoff, only when an evening needs one (no default)
  */
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PROJECT = '/mnt/project-files/domestique';
+const HERE = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
 
-/** The setup line: a clone of the local mirror whose origin is the real remote (a local origin can't push). */
-export const setup = (slug) =>
-  `git clone -q file:///home/claude/ship2 /home/claude/${slug} && cd /home/claude/${slug} && git remote set-url origin "$(git -C /home/claude/ship2 remote get-url origin)" && git pull -q --rebase origin main`;
+/** The setup line: a clone of the checkout this runs in, on main, whose origin is the real remote (a local origin can't push). */
+export const setup = (slug, from = HERE) =>
+  `git clone -q ${from} /tmp/${slug} && cd /tmp/${slug} && git remote set-url origin "$(git -C ${from} remote get-url origin)" && git fetch -q origin main && git checkout -q -B main origin/main`;
 
 /** Split a comma list into trimmed, non-empty ids. */
 export const list = (s) => (typeof s === 'string' ? s.split(',').map((x) => x.trim()).filter(Boolean) : []);
@@ -60,7 +61,7 @@ export function brief(o) {
     'Build and ship:',
     '- Failing test first; run `npm test` (300 s timeout).',
     '- Walk the lenses `node tools/loop/reviewers.mjs --show` names (skill `review`).',
-    `- Commit with \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`: imperative subject under 72 chars naming ${idText}, a why-body, \`Phase: explore|exploit\`, and the trailer \`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\`.`,
+    `- Commit with \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`: imperative subject under 72 chars naming ${idText}, a why-body, \`Phase: explore|exploit\`, and the \`Co-Authored-By\` trailer your session gives you.`,
     `- Push only with \`node tools/ci/push.mjs\`${o.pushBy ? `, before ${o.pushBy}` : ''}; never push another way, red, or forced. A conflict stops it: fix, then run it again.`,
     `- Close out with the pushed sha: \`node tools/kit/close.mjs --sha <sha>${ids.length ? ` --findings ${ids.join(',')}` : ''} --stream ${stream} --note "<what changed, for a rider>" --walked <lenses you walked>\`; log 1-3 sparks (\`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>\`); commit that and push once more.`,
     '',

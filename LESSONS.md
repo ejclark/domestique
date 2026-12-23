@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank changes with before/after numbers; say what roles load in one place (context.mjs) [83, 84, 137]
+- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 148]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -554,6 +554,8 @@ A feature went out switched off, with a browser check that said "no page mention
 
 ## 140. Two checks that passed or failed by luck each hid a bug (Dec 22, ride night)
 "Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check. A third, "feedback sent from a pause", spoke in the quarter second while the microphone reopened (`ear.lost`): a script that means to be heard says `open: true`.
+A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing, then failed because the reopened page rightly said 6.
+A check that reads a moving count allows for the one in flight, both ways.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
@@ -591,3 +593,11 @@ The report said half the answers came within 1.7 s; the rider felt 10 to 30 and 
 after 0.2 s as an answer, and left out silence. The pretend phone heard words as they were said and finished every line in a second, so nothing
 in the tests was ever slow. Rule: time what the person gets (an answer heard, or none), count every try, and rehearse on the worst phone and
 room we know of; when a report and the rider disagree, the report is measuring the wrong thing.
+
+## 148. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
+Our own research had proposed splitting this file into rules that load when a matching file opens, straight from the guide.
+A one-line probe rule, a subfolder `CLAUDE.md` and our rider type were each tried in a cloud job first: none loaded, and the
+guide has a separate page saying such jobs load less. The split would have hidden rules from every job, with no error.
+Rule: before moving a rule to where a tool promises to load it, plant a probe line there in the kind of session that does the
+work, and see it arrive. The table: docs/agent-kit.md, What loads where. (Also checked and left alone: `npm test` prints
+600 KB, but the recent jobs sampled send it to a file already, so shrinking it would save next to nothing.)

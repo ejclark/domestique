@@ -27,10 +27,9 @@ one entry per miss when you finish.
   quote what the source says a number means, inside its stated scope.
 - **Wind Tunnel brand:** navy night, lime = on target, amber = caution,
   cyan = the plan. Rubric: `docs/brand-rubric.md`. Voice: calm, exact, brief.
-- **Garmin is the source of truth** (Eric, Dec 19: "All my data is in Garmin
-  ecosystem as the source of truth"). On conflict (rides, FTP, threshold HR,
-  sleep, HRV) the Garmin value wins and the screen names its source; our own
-  rides export back to Garmin (FIT) so his record stays whole.
+- **Garmin is the source of truth** (Eric, Dec 19: "All my data is in Garmin ecosystem as the source of
+  truth"). On conflict (rides, FTP, threshold HR, sleep, HRV) the Garmin value wins and the screen names
+  its source; our own rides export back to Garmin (FIT) so his record stays whole.
 - **Judge at the system level.** A detail can look worse alone and be better
   in the whole. Examples from the owner are constructs to extract, not specs.
 - **Harsh evaluation.** Find what puts the work low, fix it, raise the bar.
@@ -107,14 +106,15 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
 | `review` | before a push: walk the expert lenses the router names |
 
-Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session
-holding the Agent tool spawns them (builders hand back prompt files). How the kit fits and how
-it is measured: `docs/agent-kit.md`.
+Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session holding the
+Agent tool spawns them (builders hand back prompt files). In a cloud job they are `domestique:<name>` once the plugin is on (ADR 0070); if
+not listed, start a `general-purpose` helper told to read `.claude/agents/<name>.md` first and follow it. Skills are often
+not listed there: open `.claude/skills/<name>/SKILL.md` yourself. How the kit fits, loads and is measured: `docs/agent-kit.md`.
+How Claude itself works (agents, prompts, caching): `node tools/kit/docs.mjs find <words>`, Anthropic's live docs.
 
 ## Talking to the owner
-Report at the epic level on one roadmap picture, not per story. Check in only when an idea would
-change his goal, costs money or needs an account, conflicts with his principles or another idea,
-or data says drop something he asked for. Use leftover usage before the weekly reset; break work
-into parallel slices. When his answer is needed, the question is the first line, short, with
-tappable answers (the task card's question and option buttons); never inside a text block or a
-fold he must open (Eric, Dec 19). Builders hand the question back that way.
+Report at the epic level on one roadmap picture, not per story. Check in only when an idea would change his
+goal, costs money or needs an account, conflicts with his principles or another idea, or data says drop
+something he asked for. Use leftover usage before the weekly reset; break work into parallel slices. When his
+answer is needed, the question is the first line, short, with tappable answers (the task card's question and
+option buttons); never inside a text block or a fold he must open (Eric, Dec 19). Builders hand it back that way.

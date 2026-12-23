@@ -1,0 +1,6 @@
+{
+  "name": "domestique",
+  "displayName": "Domestique helpers",
+  "description": "Domestique's four helpers: builder, blind-rider, judge, reviewer. For building the app; does nothing elsewhere.",
+  "agents": ["./builder.md", "./blind-rider.md", "./judge.md", "./reviewer.md"]
+}

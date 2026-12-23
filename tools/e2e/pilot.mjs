@@ -43,7 +43,9 @@ export const liftScenario = {
     await open(p, `${page}?back`, ready); // the phone closed the page, with no warning
     await p.evaluate('rehearsal.run(240000)'); // four minutes away
     const says = await p.evaluate(`document.getElementById('open-lift')?.innerText ?? 'the start screen, with every set gone'`);
-    check(/still open/.test(says) && says.includes(left), `after the page closed at ${left} sets it shows: ${says}`);
+    // The sixth set can land between reading the count and the page closing: never fewer than it showed, never more than he did.
+    const kept = Number(/(\d+) of 22/.exec(says)?.[1]);
+    check(/still open/.test(says) && kept >= parseInt(left, 10) && kept <= one.sets, `after the page closed at ${left} sets it shows: ${says}`);
     check(await p.evaluate(`!document.getElementById('start').getClientRects().length`), 'Start can be tapped over an open lift');
     await p.tap('#open-go');
     const two = await p.evaluate(`(window.lifterSets = 6, (${lifter})({ maxMin: 45 }))`);

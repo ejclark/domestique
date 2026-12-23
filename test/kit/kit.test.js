@@ -1,7 +1,7 @@
 /** P-290: the brief generator holds the boilerplate rules; close-out writes well-formed rows. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { brief, setup } from '../../tools/kit/brief.mjs';
@@ -13,9 +13,8 @@ test('the brief carries every rule an orchestrator used to type', () => {
   for (const must of [
     'Task (F-1, P-2; name p999): Make the summary say watts.',
     setup('p999'),
-    'git remote set-url origin "$(git -C /home/claude/ship2 remote get-url origin)"',
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
-    'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',
+    '`Co-Authored-By` trailer your session gives you',
     'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
     'node tools/loop/reviewers.mjs --show',
     'node tools/kit/close.mjs --sha <sha> --findings F-1,P-2 --stream kit',
@@ -24,6 +23,11 @@ test('the brief carries every rule an orchestrator used to type', () => {
   ]) assert.ok(b.includes(must), `missing: ${must}`);
   assert.ok(b.includes('ADR 0003'), 'public-repo rule by default');
   assert.doesNotMatch(b, /before \d|US Central|last entries/, 'no push cutoff unless asked; Rules index, not last entries');
+});
+
+test('the setup clones a checkout that exists, not one machine\'s mirror', () => {
+  const from = setup('p999').match(/git clone -q (\S+)/)[1];
+  assert.ok(existsSync(join(from, 'CLAUDE.md')), from);
 });
 
 test('the brief stays short, and its options change only their lines', () => {
@@ -98,6 +102,6 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
 test('the brief CLI passes every flag through', async () => {
   const { execFileSync } = await import('node:child_process');
   const out = execFileSync('node', ['tools/kit/brief.mjs', '--task', 'Fix the chime.', '--name', 'chime', '--findings', 'F-7', '--files', 'tools/a/*', '--no-src', '--private-ok', '--stream', 'W7', '--push-by', '9 PM'], { cwd: new URL('../../', import.meta.url) }).toString();
-  for (const must of ['Task (F-7; name chime): Fix the chime.', '/home/claude/chime', 'Edit only tools/a/*', 'never src/', 'may read the private project folder', '--stream W7', 'before 9 PM']) assert.ok(out.includes(must), `missing: ${must}`);
+  for (const must of ['Task (F-7; name chime): Fix the chime.', '/tmp/chime', 'Edit only tools/a/*', 'never src/', 'may read the private project folder', '--stream W7', 'before 9 PM']) assert.ok(out.includes(must), `missing: ${must}`);
   assert.throws(() => execFileSync('node', ['tools/kit/brief.mjs', '--name', 'x'], { cwd: new URL('../../', import.meta.url), stdio: 'pipe' }), /--task/);
 });
