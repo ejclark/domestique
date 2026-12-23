@@ -71,7 +71,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
 - Fit-test strings, cards, largest type; limbs reach marks; angles blend the short way, all frames checked; shoot each state [49, 64, 69, 70, 105]
 ### Performance
-- Bank changes with before/after numbers; say what roles load in one place (context.mjs) [83, 84, 137]
+- Bank before/after numbers; say what roles load in one place (context.mjs), probed [83, 84, 137, 145]
 - Script a step done twice (log tokens); derived renders run after first paint or reuse its pass [66, 74]
 
 ## Numbers and sources
@@ -571,3 +571,11 @@ A narrow question can't see what nobody thought to ask. Rule: before adding a ch
 cases against one plain question; keep it only for what that misses. Distance and movement go to a script. ADR 0069.
 The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
 the last release's tests took before adding to them; what needn't block runs after it.
+
+## 145. The guide said rules load by path; in our jobs they don't (Dec 23, Anthropic's docs)
+Our own research had proposed splitting this file into rules that load when a matching file opens, straight from the guide.
+A one-line probe rule, a subfolder `CLAUDE.md` and our rider type were each tried in a cloud job first: none loaded, and the
+guide has a separate page saying such jobs load less. The split would have hidden rules from every job, with no error.
+Rule: before moving a rule to where a tool promises to load it, plant a probe line there in the kind of session that does the
+work, and see it arrive. The table: docs/agent-kit.md, What loads where. (Also checked and left alone: `npm test` prints
+600 KB, but the recent jobs sampled send it to a file already, so shrinking it would save next to nothing.)
