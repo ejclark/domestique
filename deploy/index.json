@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d5b81ae",
+    "at": "2026-12-23T06:55:31.007Z",
+    "run": "51270363670",
+    "note": "Keep an experiment's picture inside its frame on a wide page. Look at screens: strength."
+  },
+  {
     "sha": "559315b",
     "at": "2026-12-23T06:50:08.788Z",
     "run": "51269184714",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T20:46:05.036Z",
     "run": "51165076549",
     "note": "New ride screen: Overview first, one Pause that splits, steps stacked. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night), lift-today (night)."
-  },
-  {
-    "sha": "cfda935",
-    "at": "2026-12-22T20:32:42.205Z",
-    "run": "51162326182",
-    "note": "Open the dinner game from the front door; Start Dinner afresh when a saved game can't be drawn. Look at screens: apps, apps (night), dinner-start (new), dinner-start (night) (new), dinner-play (new), dinner-play (night) (new), dinner-match (new), dinner-match (night) (new), dinner-out (new), dinner-out (night) (new)."
   }
 ]
