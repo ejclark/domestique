@@ -159,7 +159,7 @@ test('which way it goes: signed in first, then an invite, else by hand; never th
   saveInvite(storage, invite);
   assert.equal(box.door().home, HOME);
   assert.deepEqual(doorOf(storage, { ...AT, notes: false }), invite);
-  assert.deepEqual(doorOf(storage), invite, 'the live site takes none until it is switched on');
+  assert.deepEqual(doorOf(storage, { home: null, google: null, notes: false }), invite, 'with no home yet, as before');
   storage.removeItem(K.homeSignIn);
   assert.deepEqual(box.door(), invite);
   storage.removeItem(AUTO_KEY);
