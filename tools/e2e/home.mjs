@@ -123,13 +123,13 @@ export const homeScenario = {
       check(!(await p.evaluate(`document.getElementById('google')`)), 'asked to sign in while being told it is deleted');
       check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 0, 'a copy is still there');
       check((await p.evaluate(RIDES)).length === 3 && (await q.evaluate(RIDES)).length === 2, 'a device lost a ride');
-      // signing in again is offered, and a round planned before the delete doesn't take the button away
       await p.tap('[data-do="again"]');
-      await sleep(4500);
-      check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
       // the other device is told why, at the door and on the page, not asked in as a stranger
       await q.go(`${base}index.html`);
       await q.waitFor(`/^Sign in Signed out/.test((${WAY})?.says)`, 'the other device to say it was signed out');
+      // meanwhile: signing in again is offered, and a round planned before the delete (4 s, follow.js) didn't take the button away
+      await sleep(1500);
+      check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
       check(!q.errors.length, `the other device: ${q.errors[0]}`);
       cdp.ws.close();
       return { readings: got.samples.length };
