@@ -13,7 +13,7 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 /** A page built from `aaaaaaa` and the site it asks, both in the test's hands. */
 async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false, pause = false } = {}) {
-  const s = { live, active, held, down, paused: false, whole: true, offers: 0, taken: [], can: true, carries: 1, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
+  const s = { live, active, held, down, paused: false, whole: true, offers: 0, ready: false, canLeave: true, taken: [], can: true, carries: 1, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
   const on = {};
   const el = (extra) => ({ hidden: true, addEventListener: (k, f) => { on[`btn-${k}`] = f; }, ...extra });
   const btn = el({ textContent: 'plain', replaceChildren(...w) { btn.textContent = w.map((x) => x.textContent ?? x).join(''); } });
@@ -32,7 +32,7 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
   const u = setupUpdateNote({
     isActive: () => s.active,
     isHeld: () => s.held,
-    pause: pause ? { isPaused: () => s.paused, whole: async () => s.whole, goesOn: (told) => goesOn(told, 1), words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
+    pause: pause ? { isPaused: () => s.paused, canLeave: () => s.canLeave, onReady: (on) => { s.ready = on; }, whole: async () => s.whole, goesOn: (told) => goesOn(told, 1), words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
     fetchImpl: async () => {
       s.asked += 1;
       if (s.down) throw new Error('no signal');
@@ -174,9 +174,9 @@ test('every app’s page watches for a newer version and says which one it runs'
 });
 
 /** A ride on, a newer version out. */
-async function midRide(o = {}) {
+async function midRide(o = {}, site = {}) {
   const p = await phone({ active: true, pause: true, ...o });
-  p.s.live = 'bbbbbbb';
+  Object.assign(p.s, { live: 'bbbbbbb' }, site);
   await p.look();
   return p;
 }
@@ -198,13 +198,36 @@ test('Paused, a newer version is offered; riding, never, and Resume puts it away
   assert.deepEqual([p.s.reloads, p.s.taken], [0, []]);
 });
 
+test('Riding, a newer version is marked, and changes nothing else', async () => {
+  const p = await midRide();
+  await p.look();
+  await p.look();
+  assert.deepEqual([p.s.ready, p.btn.hidden, p.s.offers, p.s.reloads], [true, true, 0, 0]);
+  p.s.paused = true;
+  await p.look();
+  assert.deepEqual([p.btn.hidden, p.s.offers], [false, 1], 'and the pause offers it');
+  p.s.paused = false;
+  await p.look();
+  assert.equal(p.s.ready, true, 'riding on: still marked');
+  p.s.live = 'aaaaaaa';
+  await p.look();
+  assert.equal(p.s.ready, false, 'taken back: the mark goes');
+});
+
+test('Riding, nothing is said of a version that can\u2019t be taken at the next pause', async () => {
+  for (const no of [{ whole: false }, { carries: 2 }, { canLeave: false }]) {
+    const p = await midRide({}, no);
+    assert.equal(p.s.ready, false, JSON.stringify(no));
+  }
+});
+
 test('A lift, or a ride that can\u2019t be come back to, is offered nothing even when paused; nor is a version that is not all there', async () => {
   const lift = await midRide({ pause: false });
   lift.s.paused = true;
   await lift.look();
   assert.equal(lift.btn.hidden, true);
-  const p = await midRide();
-  Object.assign(p.s, { paused: true, whole: false });
+  const p = await midRide({}, { whole: false });
+  p.s.paused = true;
   await p.look();
   assert.equal(p.btn.hidden, true);
   p.s.whole = true;
@@ -213,8 +236,8 @@ test('A lift, or a ride that can\u2019t be come back to, is offered nothing even
 });
 
 test('a version that can\u2019t carry this ride isn\u2019t offered over a pause; it is once the ride has ended', async () => {
-  const p = await midRide();
-  Object.assign(p.s, { paused: true, carries: 2 });
+  const p = await midRide({}, { carries: 2 });
+  p.s.paused = true;
   await p.look();
   assert.equal(p.btn.hidden, true);
   assert.equal(p.take('voice'), false);

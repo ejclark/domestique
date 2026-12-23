@@ -113,6 +113,17 @@ export async function stage(p, serve, first = repo) {
     })()`).then((on) => check(on, 'the microphone did not open again')),
     offered: () => p.evaluate(`${note}.checkVisibility() && ${note}.textContent`),
     says: () => p.evaluate(`rehearsal.says.map((x) => x.text)`),
+    /** Riding on: Pause says that a newer version waits, and nothing else changes. The files are fetched in real time. */
+    async marked(what) {
+      const says = () => p.evaluate(`document.getElementById('pause').innerText`);
+      for (const from = Date.now(); Date.now() - from < 25000 && !/New version: pause/.test(await says());) {
+        await s.run(5000);
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      check(/New version: pause/.test(await says()), `${what}: Pause says ${await says()}`);
+      await s.run(65000);
+      check((await s.see()).paused === 'false' && !(await s.offered()), `${what}: the ride was stopped, or the offer itself was up while riding`);
+    },
     /** Turned by hand, a few seconds at a time, because the files are fetched in real time. */
     async offer(what) {
       for (const from = Date.now(); Date.now() - from < 25000;) {
@@ -171,8 +182,7 @@ export const swapScenario = (serve) => ({
       await realRide(p, s);
       await ride(p, { min: 23, script: [{ at: 690, open: true, say: 'lap' }, { at: 1300, tap: '#effort-up' }], answers: ANSWERS });
       s.release('bbbbbbb');
-      await s.run(200000); // riding on: nothing shows
-      check(!(await s.offered()), 'a newer version was offered while riding');
+      await s.marked('the first new version');
       await s.pause();
       const words = await s.offer('a pause');
       check(/say “update”/.test(words), `the button does not tell how to say it: ${words}`);
@@ -194,6 +204,12 @@ export const swapScenario = (serve) => ({
       await p.tap('#pause');
       await s.run(1000);
       check(!(await s.offered()), 'the news stayed up on Resume');
+      await p.evaluate('Object.assign(rehearsal.ble, { watts: 180, rpm: 85 })'); // the pause stopped the legs
+      s.release('ccccccc');
+      await s.marked('one more, after the page was loaded again');
+      s.release('bbbbbbb');
+      await s.run(65000);
+      check(/Pause to finish/.test(await p.evaluate(`document.getElementById('pause').innerText`)), 'a version taken back is still said to be ready');
       const two = await ride(p, { min: 26, answers: ANSWERS });
       check(two.log.some(([, , x]) => /averaged \d+ watts/.test(x)), 'interval 2 ended with no word on it');
       check(two.log.some(([, , x]) => /^How did the update/.test(x)), 'the ride never asked how the update went');

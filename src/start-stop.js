@@ -56,6 +56,8 @@ export const STOP_AGAIN = 'Press Finish again to end the ride.';
 
 /** Under Pause: where the way out is, since Finish shows only once paused. */
 export const PAUSE_HINT = 'Pause to finish';
+/** In its place while a newer version waits for a pause (update-note.js). */
+export const READY_HINT = 'New version: pause to get it';
 
 /** Is this point further than SLIP_PX outside the button? */
 function slipped(btn, e) {

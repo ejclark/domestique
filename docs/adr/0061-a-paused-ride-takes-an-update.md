@@ -11,7 +11,10 @@ fastest", on indoor rides and short demo runs, with no development mode of its o
 through the usual checks on his yes, and one thing was missing: his phone taking the new version without losing the ride.
 
 ## Decision
-- **Offered over a pause only**, just above the bar with Pause in it: a tap, or "update" with the mic on. Resume is the no. Resume while the new page is still loading stops it. While riding nothing shows. The page looks as the pause begins and every 10 seconds of it.
+- **Offered over a pause only**, just above the bar with Pause in it: a tap, or "update" with the mic on. Resume is the no. Resume while the new page is still loading stops it. The page looks as the pause begins and every 10 seconds of it.
+- **Riding, Pause says that one waits** (added Dec 22, evening), once every file is on the phone and the version can carry the ride. No button, no question and no sound:
+  nothing is wanted of the rider yet, and he chose the research on sounds over a ding for it. The coach says it when he pauses. The page asks for `version.json` (under 1 kB)
+  every 30 seconds and walks a new version's files once.
 - **Whole before it is offered.** Every file of the version is fetched first, and the service worker keeps each. A half-published
   version, a missing file or a lost signal means no offer, and a signal lost at the tap changes nothing.
 - **The ride is written down and read back, then the page loads.** The log holds the readings, the place in the workout, the target as

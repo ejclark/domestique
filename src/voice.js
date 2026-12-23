@@ -28,9 +28,17 @@ export const TONES = {
   heads: [[740, 0, 0.08], [740, 0.14, 0.08]], // something's coming
 };
 
-/** Play a chime. @param {keyof TONES} kind */
+/**
+ * How loud a chime peaks, 0 to 1. Loudness decides whether it is heard over a fan and a class (Dec 22 research: at 0.3 it was
+ * likely lost), and a soft start over 20 ms keeps it from startling. Notes of one chime follow each other, so this can't clip.
+ */
+export const LOUD = 0.6;
+const ATTACK_S = 0.02;
+
+/** Play a chime. A page loaded again mid-ride has sound asleep until it is asked for once more after a tap. @param {keyof TONES} kind */
 export function chime(kind) {
   if (!audio || !TONES[kind]) return;
+  if (audio.state !== 'running') audio.resume?.();
   const t0 = audio.currentTime + 0.01;
   for (const [f, at, dur] of TONES[kind]) {
     const o = audio.createOscillator();
@@ -38,7 +46,7 @@ export function chime(kind) {
     o.type = 'sine';
     o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t0 + at);
-    g.gain.exponentialRampToValueAtTime(0.3, t0 + at + 0.012);
+    g.gain.exponentialRampToValueAtTime(LOUD, t0 + at + ATTACK_S);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
     o.connect(g).connect(audio.destination);
     o.start(t0 + at);

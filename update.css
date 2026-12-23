@@ -8,6 +8,9 @@ button#update-note[hidden], body[data-riding='true']:not([data-paused='true']) #
 body[data-riding='true'] .controls { anchor-name: --ride-controls; }
 body[data-riding='true'] #update-note { position: fixed; top: auto; left: 12px; width: calc(100% - 24px); margin: 0; bottom: 190px; bottom: calc(anchor(--ride-controls top) + 8px); }
 #update-note small { display: block; margin-top: 2px; font: 600 14px/1.3 var(--font-text); }
+/* Found while riding: Pause, where it is taken, says so with a cyan dot until then */
+#pause[data-ready='true'][aria-pressed='false'] small { font-size: 15px; }
+#pause[data-ready='true'][aria-pressed='false'] small::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--mark-cyan); }
 /* These two pages have no padding of their own; one thing open on Today fits the phone exactly, so there it waits */
 body:is(.td, .st-lift) > :is(#update-note, p[data-build]) { width: calc(100% - 32px); max-width: 528px; margin-inline: auto; }
 body.td > :is(#update-note, p[data-build]) { max-width: 448px; }

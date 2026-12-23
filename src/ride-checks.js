@@ -33,6 +33,16 @@ export const CHECKS = [
     used: (type, d) => type === 'talk:heard' && Boolean(d.cutIn) && FOR_COACH.has(d.act) && 'voice',
     try: { say: "One to try when you like. Ask for a number while I'm still talking. No need to wait.", show: 'To try: “how’s my power” while I talk' },
   },
+  {
+    id: 'mark', v: 1, name: 'Pause says a newer version waits', ask: 'How easy was it to notice the update waiting?', anyway: true,
+    answers: [['Easy', 'worked'], ['So-so', 'friction'], ['Missed it', 'friction']],
+    used: (type) => type === 'update-spotted',
+  },
+  {
+    id: 'loud', v: 1, name: 'Louder sounds', ask: 'How loud are the beeps today?', least: 3, anyway: true,
+    answers: [['Just right', 'worked'], ['Too loud', 'friction'], ['Too quiet', 'friction']],
+    used: (type) => type === 'coach-cue',
+  },
   { id: 'pause-send', v: 1, name: 'Sending feedback from a pause', it: 'sending feedback during the pause', used: (type) => type === 'notes-sent-paused' && 'tap' },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {

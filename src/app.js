@@ -19,7 +19,7 @@ import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
 import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
-import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT } from './start-stop.js';
+import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './start-stop.js';
 import { setupEffortPop } from './effort-pop.js';
 import { setupGear } from './gear.js';
 import { SpeedMoment } from './speed-moment.js';
@@ -499,9 +499,11 @@ function barWords(btn, does, help) {
   btn.replaceChildren(does, ' ', small); // the space keeps a screen reader from running them together
 }
 let newsTimer = null;
+let newer = false; // a newer version waits for a pause (update-note.js)
 function showPause(news = null) {
   const btn = $('pause');
-  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', news ?? PAUSE_HINT);
+  coach.paused ? barWords(btn, 'Resume', 'Tap') : barWords(btn, 'Pause', news ?? (newer ? READY_HINT : PAUSE_HINT));
+  btn.dataset.ready = String(newer);
   clearTimeout(newsTimer); // news of a pause that ended by itself stands in the hint's place for a moment
   if (news) newsTimer = setTimeout(showPause, NEWS_MS);
   btn.setAttribute('aria-pressed', String(coach.paused));
@@ -1079,6 +1081,12 @@ async function main() {
   // a paused ride is written down and come back to, so there a newer version is on offer; a replay of a saved ride can't be, and is left alone
   const pause = {
     isPaused: () => coach.paused && (!demoSource || Boolean(demoSource.place)),
+    canLeave: () => !demoSource || Boolean(demoSource.place),
+    onReady: (on) => {
+      newer = on;
+      if (on) note('update-spotted');
+      if (riding && !coach.paused) showPause();
+    },
     goesOn,
     whole: (sha) => wholeVersion(sha, { fetchImpl: (...a) => fetch(...a), base: document.baseURI, settled: onPhone }),
     words: () => readyShown(Boolean(talk?.listening?.())),
