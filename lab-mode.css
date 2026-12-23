@@ -65,7 +65,7 @@ body[data-page="try-pivots"] .xp-card[data-xp="pivots"], body[data-page="try-tri
 .xp-pics { display: grid; grid-template-columns: 1.62fr 1fr; gap: 10px; }
 .xp-pics figure { margin: 0; display: grid; grid-template-rows: 158px auto; gap: 5px; }
 .xp-pics figure > div { display: grid; place-items: center; border-radius: 12px; background: var(--bg); padding: 6px; box-sizing: border-box; }
-.xp-pics .lb-pic { background: none; }
+.xp-pics .lb-pic { max-height: 146px; background: none; }
 .xp-pics .xp-where { height: 146px; width: auto; }
 .xp-pics figcaption { text-align: center; font: 600 14px/1.2 var(--font-text); color: var(--muted); }
 .xp-ph { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 2; }
