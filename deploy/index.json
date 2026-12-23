@@ -1,5 +1,11 @@
 [
   {
+    "sha": "559315b",
+    "at": "2026-12-23T06:50:08.788Z",
+    "run": "51269184714",
+    "note": "Move the Lab into Settings and take out Bars; Fix what a second reader found in the Lab's move; Log the reviews of the Lab's move. Look at screens: focus, focus (night), rest, rest (night), settings, settings (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab (new), lab (night) (new), lab-list, lab-list (night), lab-choice, lab-choice (night), group, group (night), focus-hr, focus-hr (night), free, free (night), track, track (night), dial, dial (night)."
+  },
+  {
     "sha": "3c6252f",
     "at": "2026-12-23T06:17:35.832Z",
     "run": "51264229027",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T20:32:42.205Z",
     "run": "51162326182",
     "note": "Open the dinner game from the front door; Start Dinner afresh when a saved game can't be drawn. Look at screens: apps, apps (night), dinner-start (new), dinner-start (night) (new), dinner-play (new), dinner-play (night) (new), dinner-match (new), dinner-match (night) (new), dinner-out (new), dinner-out (night) (new)."
-  },
-  {
-    "sha": "8072dab",
-    "at": "2026-12-22T19:52:43.529Z",
-    "run": "51153911099",
-    "note": "Open the list of apps at the base address, for everyone. Look at screens: start, start (night), start-strap, start-strap (night), strength, strength (night), lift-today, lift-today (night)."
   }
 ]
