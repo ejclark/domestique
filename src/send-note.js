@@ -135,7 +135,7 @@ export function fits(lines, build, { relay = false } = {}) {
 /** The words for the share sheet. @param {{lines: string[], build: string}} n */
 export const shareText = ({ lines, build }) => (lines.length > 1 ? `Domestique ride feedback (version ${build}):\n${numbered(lines)}` : `Domestique feedback: ${lines[0]} (version ${build})`);
 
-const REFUSED = { out: 'This phone was signed out, so it didn’t go. Tap Send to post it yourself, or sign in again under Your devices.', code: 'That invite link no longer works. Ask for a new one.', full: "Today's feedback list is full. It will be tried again tomorrow.", bad: "It couldn't be taken as it is. Shorten it and send it again." };
+const REFUSED = { out: 'This phone was signed out, so it didn’t go. Tap Send to post it yourself, or sign in again at the top of the front door.', code: 'That invite link no longer works. Ask for a new one.', full: "Today's feedback list is full. It will be tried again tomorrow.", bad: "It couldn't be taken as it is. Shorten it and send it again." };
 
 /**
  * What a note is waiting for, or what became of it, in words.

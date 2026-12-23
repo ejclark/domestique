@@ -43,6 +43,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
+- A delete is named after what it takes and asks on its own screen; a sign-out is said first; one ride's fate is chosen at the ride [147]
 - Boot guard: one reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps [20, 102, 116, 131]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
@@ -583,3 +584,9 @@ A shallow clone hides this: the agents suite counted 50 commits of 872 and said 
 The big button and the tile started the 2-minute demo; riding was the quiet second choice. It was tested on simulated
 strangers only, and they did find the demo. Nobody asked what the person who comes back every day taps. Rule: the filled
 button is for the most frequent visit, not the first one; a once-only path is a link beside it. Test a door as both.
+
+## 147. A button about copies deleted the account (Dec 23, the account page)
+"Delete the copies online" took the account and every device's sign-in. The owner tapped it to clear three test rides, was signed out,
+and read only "Deleted". The front door then said "Sign in", rightly, and he took that for a fault. Every line was true somewhere in small
+print. Each part had passed its own check; nobody had asked where the button belongs or how much it takes. Rule: name a delete after the
+biggest thing it takes, ask on a screen that says what goes and what stays, and title the next screen with the new state.

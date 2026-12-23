@@ -56,6 +56,7 @@ const LIST = {
   sendNotes: ['ride-coach:send-notes', 'device', 'notes waiting to go out'],
   homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
+  homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],

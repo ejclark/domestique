@@ -13,7 +13,7 @@ import { liftDetail } from '../src/strength/lift-rows.js';
 import { TRAVELS, asker, forTheRoad, markOf, signedIn, sync, unpack } from '../src/home/sync.js';
 import { liftCame, rideCame } from '../src/home/arrive.js';
 import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.js';
-import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
+import { leave, pageHtml, roundLine, takeCard, TAP_MS } from '../src/home/page.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
 
@@ -119,6 +119,7 @@ test('a discard reaches the other device, putting it back does too, and each kee
 
 test('a ride taken off this phone doesn’t come back from the home, and a new device never gets a discarded one', async () => {
   const { h, a } = await pair();
+  await a.rows.ride.put(ride()); await a.go();
   await a.rows.ride.put(ride(T, { discarded: Date.now() }));
   await a.go();
   await a.rows.ride.remove(T);
@@ -136,6 +137,37 @@ test('a ride taken off this phone doesn’t come back from the home, and a new d
   h.db.exec(`UPDATE rows SET gone = ${Date.now() - 8 * 86400000}`);
   await c.go();
   assert.equal(h.db.prepare('SELECT body FROM rows').get().body, null);
+});
+
+/** The owner, Dec 23: what becomes of a ride is said once, as it ends. Before, a ride thrown away at the finish was sent online with every reading in it. */
+test('"I threw that ride away." One never copied is never sent; one that was loses its readings online at once, and can still come back', async () => {
+  const { h, a, b } = await pair();
+  await a.rows.ride.put(ride(T, { discarded: Date.now() }));
+  assert.deepEqual(await a.go(), { did: 'all', sent: 0, got: 0 });
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM rows').get().n, 0, 'thrown away at the finish: nothing left the phone');
+  // Undo before anyone copied it: now it is a ride like any other
+  await a.rows.ride.put(ride()); await a.go(); await b.go();
+  await a.rows.ride.put({ ...(await a.rows.ride.get(T)), discarded: Date.now() });
+  assert.equal((await a.go()).sent, 1);
+  assert.deepEqual(Object.keys(await unpack(a.sent.at(-1).body)).sort(), ['changed', 'discarded', 'form', 'id'], 'the word that it is gone, and nothing it held');
+  await b.go();
+  assert.ok((await b.rows.ride.get(T)).discarded);
+  assert.equal((await b.rows.ride.get(T)).samples.length, 900, 'the other device can still put it back');
+  const { discarded, ...back } = await a.rows.ride.get(T);
+  await a.rows.ride.put(back); await a.go();
+  const c = device(h);
+  await c.signin(); await c.go();
+  assert.equal((await c.rows.ride.get(T)).samples.length, 900, 'put back, a new device gets it whole');
+});
+
+test('a discard still gets there when this device has lost its note of what it sent', async () => {
+  const { h, a } = await pair();
+  await a.rows.ride.put(ride()); await a.go();
+  await a.rows.ride.put({ ...(await a.rows.ride.get(T)), discarded: Date.now() });
+  a.storage.removeItem(K.homeMark);
+  await a.go(); await a.go();
+  assert.ok(h.db.prepare('SELECT gone FROM rows').get().gone);
+  assert.ok((await a.rows.ride.get(T)).discarded, 'and it didn’t come back here');
 });
 
 test('of two copies the newer wins, whichever arrives last', async () => {
@@ -188,7 +220,8 @@ test('"Can I take it back?" Deleting empties the home of this person only; devic
   const p = device(h);
   await p.signin('partner@example.com'); await p.rows.lift.put(lift(5)); await p.go();
   await a.rows.ride.put(ride()); await a.go(); await b.go();
-  assert.match(await a.leave('delete'), /Deleted/);
+  assert.equal(await a.leave('delete'), '');
+  assert.equal(signedIn(a.storage), null);
   assert.deepEqual(['rows', 'people', 'devices'].map((t) => h.db.prepare(`SELECT count(*) AS n FROM ${t}`).get().n), [1, 1, 1], 'the partner’s');
   assert.equal((await b.go()).did, 'signed-out');
   for (const d of [a, b]) assert.ok(await d.rows.ride.get(T));
@@ -205,7 +238,7 @@ test('a delete that didn’t get through says so and leaves the device signed in
   on = false;
   assert.match(await a.leave('delete'), /Not deleted/);
   assert.ok(signedIn(a.storage));
-  assert.match(await a.leave('out'), /Signed out here/);
+  assert.equal(await a.leave('out'), '');
   assert.equal(signedIn(a.storage), null);
 });
 
@@ -274,31 +307,86 @@ test('"Where do I sign in?" At the top of the front door, in those words, and it
 test('"Am I signed in, and is it copied?" The same place says so in words, never with an email', () => {
   const min = 60_000;
   const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
-  assert.deepEqual(at(null), { state: 'going', title: 'Your account', note: 'Syncing…' });
-  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Your account', note: 'Synced 4 min ago' });
+  assert.deepEqual(at(null), { state: 'going', title: 'You', note: 'Syncing…' });
+  assert.deepEqual(at(4 * min), { state: 'copied', title: 'You', note: 'Synced 4 min ago' });
   assert.deepEqual(at(10 * min).state, 'copied');
   assert.deepEqual(at(10 * min + 1).state, 'going', 'an old answer isn’t ticked before it is asked again');
   assert.equal(at(3 * 60 * min).note, 'Synced 3 h ago');
-  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'Your account', note: 'Will sync later' }, did);
+  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'You', note: 'Will sync later' }, did);
   assert.equal(at(1, 'all').state, 'copied');
   assert.deepEqual(at(1 * min, 'later', 2 * min).state, 'copied', 'another tab’s copy since then counts');
   assert.equal(at(null, 'later').note, 'Will sync later');
-  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'Your account', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
+  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'You', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
   assert.doesNotMatch(wayHtml(at(0)), /@|rider/);
 });
 
 test('the lines say what happened, when, and that nothing is lost', () => {
   const where = { home: HOME };
-  assert.equal(homeLine({ at: null }), 'Copying to all your devices');
-  assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'On all your devices, checked 5 min ago');
-  assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'On all your devices, checked 3 h ago');
+  assert.equal(homeLine({ at: null }), 'Copying…');
+  assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'Copied online, checked 5 min ago');
+  assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'Copied online, checked 3 h ago');
   assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 sent, 1 fetched.');
   assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
   assert.match(roundLine({ did: 'later' }), /safe on this device/);
-  const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
+  const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
   assert.match(out, /1 ride and 2 lifts/);
   assert.match(out, /what you say to the coach/);
   assert.match(out, /could technically read it/);
+});
+
+const ME = { token: 't', person: 1, who: 'x' };
+const page = (o) => pageHtml({ where: { home: HOME }, me: ME, mark: { at: T }, now: T + 60_000, counts: { ride: 3, lift: 0 }, said: '', at: '', ...o });
+
+/** The owner, Dec 23: "Delete the copies online" cleared three test rides, he thought. It deleted his account, and small print was the only warning. */
+test('"What does this button delete?" It says account, asks on a screen of its own, and says what goes and what stays', () => {
+  const calm = page();
+  assert.match(calm, /<button data-do="sure" type="button">Delete my account…<\/button>/);
+  assert.doesNotMatch(calm, /Delete the copies|data-do="delete"/, 'one tap never deletes, and nothing calls it copies');
+  const ask = page({ at: 'sure' });
+  assert.match(ask, /<h1[^>]*>Delete your account\?<\/h1>/);
+  assert.match(ask, /every ride and lift copied online/i);
+  assert.match(ask, /signed out on all your devices/i);
+  assert.match(ask, /3 rides and 0 lifts on this phone/);
+  assert.match(ask, /can’t be undone/);
+  assert.match(ask, /href="ride\.html#past"/, 'the way to clear a single ride is right there');
+  assert.deepEqual([...ask.matchAll(/data-do="(\w+)"/g)].map((m) => m[1]), ['keep', 'delete'], 'nothing else to tap, and keeping comes first');
+  assert.match(ask, /data-do="delete"[^>]*>Delete my account</);
+  assert.ok(TAP_MS >= 500, 'a double tap on the first button doesn’t answer the question');
+});
+
+test('"Am I still signed in?" Deleted or signed out, the page says so in its title, before it offers Google again', () => {
+  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]]) {
+    const html = page({ me: null, at });
+    assert.match(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1], says, at);
+    assert.match(html, /signed out/i, at);
+    assert.match(html, /Still on this phone:<\/b> 3 rides/, at);
+    assert.doesNotMatch(html, /dv-google/, `${at}: not asked to sign in in the same breath`);
+    assert.match(html, /data-do="again"/, at);
+  }
+});
+
+test('"Am I signed in?" First thing on the page; a copy that worked needs no button, one that didn’t has Try again', () => {
+  assert.match(page(), /<h1[^>]*>You’re signed in<\/h1>/);
+  assert.match(page(), /Copied online, checked 1 min ago/);
+  assert.doesNotMatch(page(), /Copy now|data-do="copy"|dv-google/);
+  const failed = page({ round: { did: 'later', at: T + 50_000 } });
+  assert.match(failed, /safe on this device/);
+  assert.match(failed, /data-do="copy"[^>]*>Try again</);
+  assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
+});
+
+test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
+  assert.match(page(), /role="switch" data-do="auto" checked/);
+  const off = page({ off: true });
+  assert.match(off, /role="switch" data-do="auto">/);
+  assert.match(off, /stay on this phone only/);
+  assert.equal(homeWay({ home: HOME }, ME, { at: T }, null, T, { off: true }).note, 'Copying is off');
+  assert.doesNotMatch(page({ me: null }), /role="switch"/);
+});
+
+test('a device that was signed out says that at the door, not "By invite" as to a stranger', () => {
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Signed out');
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 
 test('busy: riding, a ride waiting to be saved, or a lift under way', () => {

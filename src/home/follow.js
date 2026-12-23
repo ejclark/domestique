@@ -26,18 +26,20 @@ const ago = (at, now) => {
 };
 
 /** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark */
-export const homeLine = (mark, now = Date.now()) => (mark.at ? `On all your devices, checked ${ago(mark.at, now)}` : 'Copying to all your devices');
+export const homeLine = (mark, now = Date.now()) => (mark.at ? `Copied online, checked ${ago(mark.at, now)}` : 'Copying…');
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
  * @param {{home: string|null}} where @param {object|null} me signedIn() @param {{at: number|null}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
+ * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
-export function homeWay(where, me, mark, round = null, now = Date.now()) {
+export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: 'By invite' }; // a stranger is turned away while the list is short: said before the tap
-  const title = 'Your account';
+  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  const title = 'You';
+  if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at > (mark.at ?? 0) ? round.did : ''; // another page's round may have ended well since
   if (did === 'later' || did === 'stopped') return { state: 'waits', title, note: 'Will sync later' };
   if (!mark.at || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
@@ -49,12 +51,15 @@ const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', w
 /** The same small button on every page that has one. */
 export const wayHtml = ({ state, title, note }) => `<a href="devices.html" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
 
+/** What another tab may change about being signed in. */
+export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
+
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
 export function copyNow({ doc = document, storage = phone, where = WHERE } = {}) {
   going ??= (async () => {
     const me = signedIn(storage);
-    if (!where.home || !me) return { did: 'nothing' };
+    if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
     const rows = { ride: records('ride'), lift: records('lift') };
     const { rideCame, liftCame } = await import('./arrive.js');
@@ -62,7 +67,7 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
       const came = [];
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
-        busy: () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || signedIn(storage)?.token !== me.token,
+        busy: () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token,
         came: (kind, row, had) => came.push([kind, row, had]),
       });
       const kept = came.some(([k]) => k === 'ride') ? (await rows.ride.all()).filter((x) => !x.discarded) : [];
@@ -84,7 +89,7 @@ const busyNowCheap = (doc, storage) => Boolean(storage.getItem(K.liftOpen)) || (
 /** Fill the page's place for it. @param {{did: string, at: number}} [o.round] as in homeWay */
 export function drawWay({ doc = document, storage = phone, where = WHERE, round } = {}) {
   const me = signedIn(storage);
-  const way = homeWay(where, me, markOf(storage, me?.person), round);
+  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)) });
   for (const at of doc.querySelectorAll('[data-home]')) {
     at.hidden = !way;
     at.innerHTML = way ? wayHtml(way) : '';
@@ -94,7 +99,11 @@ export function drawWay({ doc = document, storage = phone, where = WHERE, round 
 if (globalThis.document?.querySelector && WHERE.home) {
   let timer = null;
   let round = null;
-  const draw = (did) => { if (did) round = { did, at: Date.now() }; drawWay({ round }); };
+  const draw = (did) => {
+    if (did) round = { did, at: Date.now() };
+    drawWay({ round });
+    if (did) dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
+  };
   const soon = () => {
     if (going || !signedIn(phone)) return;
     clearTimeout(timer);
@@ -104,6 +113,7 @@ if (globalThis.document?.querySelector && WHERE.home) {
   soon();
   addEventListener('domestique:kept', () => { draw('kept'); soon(); });
   addEventListener('pageshow', (e) => { if (e.persisted) { draw(); soon(); } }); // back from signing in, or out
+  addEventListener('storage', (e) => { if (HOME_KEYS.includes(e.key)) draw(); }); // signed in or out in another tab
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     draw();

@@ -10,7 +10,9 @@ export const TRAVELS = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
   lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted'],
 };
-export const forTheRoad = (kind, row) => Object.fromEntries(TRAVELS[kind].filter((f) => row[f] !== undefined).map((f) => [f, row[f]]));
+/** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
+const GONE = ['id', 'form', 'changed', 'discarded'];
+export const forTheRoad = (kind, row) => Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f] !== undefined).map((f) => [f, row[f]]));
 
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 export const pack = async (row) => through(new TextEncoder().encode(JSON.stringify(row)), new CompressionStream('gzip'));
@@ -65,7 +67,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       for (const row of await rows[kind].all()) {
         const changed = changedAt(row);
         const name = `${kind}:${row.id}`;
-        if (mark.sent[name] >= changed) continue;
+        if (mark.sent[name] >= changed || (row.discarded && !mark.sent[name])) continue; // thrown away before it was ever copied: it never leaves
         if (busy()) return { did: 'stopped', ...n };
         await ask(`/row/${kind}/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...(row.discarded && { 'x-gone': String(row.discarded) }) }, body: await pack(forTheRoad(kind, row)) });
         mark.sent[name] = changed;
@@ -90,8 +92,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
               came(kind, row, mine);
               n.got += 1;
             }
-            mark.sent[name] = changed;
           }
+          mark.sent[name] = changed; // also where this device's is newer: the home has the ride, so a discard of it here must go
         }
         mark.after = seq;
         keep();
