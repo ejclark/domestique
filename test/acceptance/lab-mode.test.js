@@ -160,3 +160,9 @@ test('Q: What are my numbers while the list is open?', () => {
   assert.equal(liveLine({ watts: 0, hr: null }), '0 W');
   assert.equal(liveLine({ watts: null, hr: null }), 'No sensor reading');
 });
+
+test('Q: My phone is full: do I still get my ride and my switches?', () => {
+  const full = { getItem: (k) => ({ [LEVEL]: '0.97', [PICKS]: '{"pivots":true}' })[k] ?? null, setItem: () => { throw new Error('QuotaExceededError'); } };
+  for (const act of [() => useCarry(full, 'vo2'), () => answerCarry(full, 'vo2', true), () => savePicks({ trial: true }, full)]) assert.doesNotThrow(act);
+  assert.equal(loadLab(full).pivots, true);
+});

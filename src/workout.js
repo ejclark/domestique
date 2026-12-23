@@ -159,6 +159,7 @@ export class Workout {
    * @returns {boolean} true when a plan is running
    */
   start(coach, now, demo = false, key = this.key, played) {
+    const again = this.saved && this.plan && this.running === key ? this.level.start : null; // the same workout begun over mid-ride starts where it did
     this.stopped = null;
     this.coach = coach;
     this.demo = demo;
@@ -187,7 +188,7 @@ export class Workout {
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
     // where the last ride of it ended is used only when the rider said so on its card (carry.js)
-    this.level = new Difficulty(demo ? 1 : startLevel(this.storage, key));
+    this.level = new Difficulty(demo ? 1 : again ?? startLevel(this.storage, key));
     if (!demo) useCarry(this.storage, key);
     this.shift = 0;
     // a carried level says so on screen, not only in the start line (H4)

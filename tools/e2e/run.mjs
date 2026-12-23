@@ -416,7 +416,8 @@ export const SCENARIOS = [
       for (const page of ['demo', 'build']) { // with a pretend friend, and for two phones: a sheet hidden by its page would freeze the screen
         await p.go(`${base}ride.html?${page}#${page}`);
         await p.waitFor(`document.body.dataset.page === '${page}' && document.readyState === 'complete'`, `the ${page} page`);
-        await p.evaluate(`document.getElementById('link-host').closest('details').open = true`);
+        await p.evaluate(`{ const on = document.querySelector('input[data-lab="link"]'); if (!on.checked) on.click(); document.getElementById('link-host').closest('details').open = true; }`); // Friend’s phone is an experiment
+        check(await p.evaluate(visible('link-host')), `nothing to host with on the ${page} page`);
         await p.tap('#link-host');
         await p.waitFor(visible('ls-close'), `the sheet on the ${page} page`);
         await p.tap('#ls-close');

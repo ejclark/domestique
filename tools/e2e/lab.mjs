@@ -71,6 +71,7 @@ export const labScenario = {
     // an experiment's own address leads back to Settings too
     await p.evaluate(`history.replaceState(null, '', '#try-link'); dispatchEvent(new HashChangeEvent('hashchange'))`);
     await page('try-link');
+    need(!(await p.evaluate(`document.getElementById('link').closest('details').checkVisibility()`)), 'Ride with a friend shows, with nothing in it');
     await tap('#link-first');
     await p.waitFor(`document.getElementById('link-host').checkVisibility()`, 'the way to link two phones');
     await tap('.xp-card[data-xp="link"] input');
@@ -131,6 +132,17 @@ export const labScenario = {
       await still();
     }
     need(seen.join() === 'overview,heart,pwr,power,dial,lap,data' || seen.join() === 'overview,pwr,power,heart,dial,lap,data', `the swipe line is ${seen.join(', ')}`);
+
+    // Stamina switched off on its own screen: the rider is on Power, and the row is still there to take it back
+    await p.evaluate(`{ const back = document.querySelector('[data-view-step="-1"]'); while (document.body.dataset.lens !== 'power') back.click(); }`);
+    await still();
+    await tap('#lab-open');
+    await tap('#lab-rows .lb-row:has([data-lab="trial"])');
+    await p.waitFor(`document.body.dataset.labTrial === 'off' && document.body.dataset.lens === 'pwr'`, 'Power in place of Stamina');
+    await tap('#lab-rows .lb-row:has([data-lab="trial"])');
+    await p.waitFor(`document.body.dataset.labTrial === 'on'`, 'Stamina to come back');
+    await tap('#lab-back');
+    await shut('its Back');
 
     // both off from the list: the rows stay to be switched on again, and once it is shut there is no beaker and no Stamina
     await tap('#lab-open');

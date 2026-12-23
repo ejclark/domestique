@@ -74,8 +74,10 @@ export function labPicks(storage = phone) {
 /** Keep the picks on this phone; what an older page saved beside them stays. @param {Record<string, boolean>} picks @param {Storage} [storage] */
 export function savePicks(picks, storage = phone) {
   const all = { ...savedPicks(storage), ...picks };
-  storage?.setItem(KEY, JSON.stringify(all));
-  storage?.setItem(MODE_KEY, 'on');
+  try {
+    storage?.setItem(KEY, JSON.stringify(all));
+    storage?.setItem(MODE_KEY, 'on');
+  } catch { /* the phone is full or blocked: they hold until the page closes */ }
 }
 
 /** @param {Record<string, boolean>} picks what runs, by experiment: a graduated one always, one that left never */
@@ -83,3 +85,6 @@ export const running = (picks) => Object.fromEntries(EXPERIMENTS.map((e) => [e.i
 
 /** What runs on this phone. @param {Storage} [storage] @returns {Record<string, boolean>} */
 export const loadLab = (storage = phone) => running(labPicks(storage));
+
+/** Whether any experiment is on. @param {Storage} [storage] */
+export const trying = (storage = phone) => Object.values(labPicks(storage)).some(Boolean);

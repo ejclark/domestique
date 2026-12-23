@@ -12,6 +12,7 @@
  * ride starts with it off, because that is where the app is shown to other people. The listening check shows those
  * judgments for a minute with no call to Claude, so the rider can try their headset and a class first.
  */
+import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
 import { judge, answer, EchoGuard } from './talk.js';
@@ -473,7 +474,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       log.goOn(demo ? 'demo' : 'ride', about(), since, was ? 'update' : 'resumed');
       heardOut = { started: 0, errors: 0 };
       talk.start({ quiz: !demo, back: was && (was.talk ?? {}) });
-      used('ride-on', { lab: document.body.dataset.lab === 'on' });
+      used('ride-on', { lab: trying(storage) });
       deaf = false;
       practice = demo;
       wanted = was ? was.mic && Boolean(loadClaude(storage)) : isOpen() && !demo;

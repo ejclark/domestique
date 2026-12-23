@@ -17,7 +17,10 @@ export function loadCarry(storage) {
   return { always: kept.always === true, use: { ...kept.use } };
 }
 
-const save = (storage, c) => storage.setItem(K.carry, JSON.stringify(c));
+/** A phone with no room left keeps the ride going without it: this runs as a ride starts. */
+const save = (storage, c) => {
+  try { storage.setItem(K.carry, JSON.stringify(c)); } catch { /* full or blocked: asked again next time */ }
+};
 
 /** The question for a level, or null when the workout is as written. @param {number} level 1 = as written */
 export function carryAsk(level) {

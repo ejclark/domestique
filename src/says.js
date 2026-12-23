@@ -36,12 +36,17 @@ const row = (s, on) => `<label class="lb-row"><span><b>${s.name}</b><small data-
 /** @param {Record<string, boolean>} on @returns {string} */
 export const saysHtml = (on) => SAYS.map((s) => row(s, on[s.id] === true)).join('');
 
+/** With no room left on the phone the switches still work the page, and are as they were next time. */
+const keep = (storage, on) => {
+  try { storage.setItem(K.says, JSON.stringify(on)); } catch { /* full or blocked */ }
+};
+
 /** Draw the switches and keep what they say. @param {Document} [doc] @param {Storage} [storage] */
 export function setupSays(doc = globalThis.document, storage = phone) {
   const list = doc.getElementById('says-list');
   const cue = doc.getElementById('cue-sec');
   if (!list || !cue) return;
-  storage.setItem(K.says, JSON.stringify(loadSays(storage))); // carried over from the Lab before its picks are written again
+  keep(storage, loadSays(storage)); // carried over from the Lab before its picks are written again
   const sec = () => Math.max(0, Number(cue.value) || 0);
   let last = sec() || 60; // the time to go back to when it is switched on again
   list.innerHTML = saysHtml({ ...loadSays(storage), minute: sec() > 0 });
@@ -58,6 +63,6 @@ export function setupSays(doc = globalThis.document, storage = phone) {
     if (id === 'minute') {
       cue.value = String(e.target.checked ? last : 0);
       cue.dispatchEvent(new Event('change'));
-    } else storage.setItem(K.says, JSON.stringify({ ...loadSays(storage), [id]: e.target.checked }));
+    } else keep(storage, { ...loadSays(storage), [id]: e.target.checked });
   });
 }
