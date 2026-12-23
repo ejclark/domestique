@@ -1,82 +1,47 @@
 {
-  "before": "3d72a87017461ca67eb28c2a9cc1ef744d829a2f",
-  "after": "79bbe6b5ff8e3e526e3be39622e43b4b13332dd0",
-  "paths": 41,
+  "before": "69edc7c9ec162c891e53c7758070b8c74014ecfd",
+  "after": "07f83555f1bf94327340958fd2ceaf32483e4590",
+  "paths": 13,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      ".claude/skills/feedback/SKILL.md",
-      ".github/ISSUE_TEMPLATE/feedback.yml",
-      ".github/workflows/feedback.yml",
-      "CLAUDE.md",
-      "LESSONS.md",
-      "docs/adr/0036-talk-to-the-coach.md",
       "docs/adr/0053-riders-feedback.md",
-      "docs/adr/README.md",
-      "docs/e2e.md",
       "docs/feedback.md",
-      "docs/loop.md",
-      "metrics/findings.jsonl",
-      "test/acceptance/rider-first.test.js",
+      "test/acceptance/hush.test.js",
       "test/acceptance/send-feedback.test.js",
-      "test/fixtures/wired.mjs",
       "test/ship/e2e.test.js",
-      "test/ship/feedback.test.js",
-      "tools/e2e/run.mjs",
-      "tools/feedback/cases.json",
-      "tools/feedback/gate.mjs",
-      "tools/feedback/read.mjs",
-      "tools/feedback/relay.gs",
-      "tools/feedback/scope.mjs"
+      "tools/e2e/pause-notes.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 41995,
-    "screens": 56103,
-    "total": 56701
+    "screens": 46792,
+    "total": 47207
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
       "theme": "day",
-      "kept": true,
-      "changed": 619660,
-      "strong": 144575,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 31,
-        "y0": 1132,
-        "x1": 1049,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "start-strap",
       "theme": "day",
-      "kept": true,
-      "changed": 660027,
-      "strong": 209246,
-      "dh": 152,
-      "box": {
-        "x0": 31,
-        "y0": 1622,
-        "x1": 1049,
-        "y1": 3283
-      }
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     },
     {
       "screen": "focus",
@@ -117,16 +82,11 @@
     {
       "screen": "settings",
       "theme": "day",
-      "kept": true,
-      "changed": 1127594,
-      "strong": 333948,
-      "dh": 927,
-      "box": {
-        "x0": 32,
-        "y0": 924,
-        "x1": 1065,
-        "y1": 6764
-      }
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     },
     {
       "screen": "strength",
@@ -183,6 +143,24 @@
       "box": null
     },
     {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
       "screen": "group",
       "theme": "day",
       "kept": false,
@@ -193,6 +171,24 @@
     },
     {
       "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -334,11 +330,52 @@
       "strong": 0,
       "dh": 0,
       "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     }
   ],
-  "kept": [
-    "start-day:changed",
-    "start-strap-day:changed",
-    "settings-day:changed"
-  ]
+  "kept": []
 }
