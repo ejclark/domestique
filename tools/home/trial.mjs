@@ -1,7 +1,7 @@
 /**
  * The server in Cloudflare's own runtime, on this computer (wrangler dev --local): our tests run it on Node, which is
  * more forgiving. Signs in, keeps a 90-minute ride, reads it back, turns a stranger away, deletes it all. No account needed.
- * WRANGLER is how to run wrangler (.github/workflows/home.yml pins it).
+ * WRANGLER is how to run wrangler when it isn't in node_modules (.github/workflows/home.yml puts it there, pinned).
  */
 import { spawn, execSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -10,9 +10,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { CLIENT, madeUpGoogle } from './stand-in.mjs';
+import { WRANGLER_HERE } from './deploy.mjs';
 import { asker, pack, unpack } from '../../src/home/sync.js';
 
-const WRANGLER = process.env.WRANGLER ?? 'npx --no-install wrangler';
+const WRANGLER = process.env.WRANGLER ?? WRANGLER_HERE;
 const PORT = 8898;
 const HOME = `http://127.0.0.1:${PORT}`;
 const dir = mkdtempSync(join(tmpdir(), 'home-'));

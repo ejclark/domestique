@@ -7,10 +7,13 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { WHERE } from '../../src/home/where.js';
 
 const NAME = 'domestique-home';
 const EMPTY = 'filled-in-at-deploy';
+/** By its full path: the work happens in a folder of its own, where npx would not find it. */
+export const WRANGLER_HERE = fileURLToPath(new URL('../../node_modules/.bin/wrangler', import.meta.url));
 
 /** The settings with the database's id in place. @param {string} toml @param {string} id */
 export function withDatabase(toml, id) {
@@ -34,7 +37,7 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'home-'));
   try {
     cpSync(new URL('../../home/', import.meta.url), dir, { recursive: true });
-    const wrangler = (...a) => execFileSync('npx', ['--no-install', 'wrangler', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NODE_PATH: '' } });
+    const wrangler = (...a) => execFileSync(WRANGLER_HERE, a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
     const find = () => JSON.parse(wrangler('d1', 'list', '--json')).find((d) => d.name === NAME)?.uuid;
     const toml = join(dir, 'wrangler.toml');
     let id = find();

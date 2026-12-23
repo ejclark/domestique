@@ -4,6 +4,7 @@
  * A site with no home yet shows nothing of it.
  */
 import { serveHome } from '../home/stand-in.mjs';
+import { writeFileSync } from 'node:fs';
 import { findChrome, launch, Cdp } from './run.mjs';
 
 const check = (ok, say) => { if (!ok) throw new Error(say); };
@@ -15,9 +16,13 @@ const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(wh
   globalThis.google = { accounts: { id: { initialize: (o) => { globalThis.gotCard = o.callback; }, renderButton: (at) => {
     const b = document.createElement('button'); b.id = 'google'; b.textContent = 'Sign in with Google'; b.onclick = () => gotCard({ credential: ${JSON.stringify(card)} }); at.append(b); } } } };`;
 
+/** A picture for whoever reviews the page, when SHOTS names a folder (home.yml). */
+const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+
 const signIn = async (p, base) => {
   await p.go(`${base}devices.html`);
   await p.waitFor(`document.getElementById('google')`, 'Google’s button');
+  await shot(p, 'signed-out');
   await p.tap('#google');
   await p.waitFor(`/^(Done|Everything)/.test(${SAID})`, 'the first copy');
   return p.evaluate(SAID);
@@ -45,6 +50,7 @@ export const homeScenario = {
       check((await signIn(q, base)) === 'Done: 1 fetched.', 'the ride was not fetched');
       const [got] = await q.evaluate(RIDES);
       check(got.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
+      await shot(q, 'copied');
       const wide = await q.evaluate('document.documentElement.scrollWidth - innerWidth');
       check(wide <= 0, `the page is ${wide} px too wide`);
 
@@ -54,6 +60,8 @@ export const homeScenario = {
       await q.waitFor(`import('./src/home/sync.js').then(async (m) => { const { phone } = await import('./src/saved.js'); return Object.keys(m.markOf(phone, 1).sent).length === 2; })`, 'the second ride to go by itself');
       await p.go(`${base}ride.html#past`);
       await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
+
+      await shot(p, 'past-rides');
 
       await p.go(`${base}devices.html`);
       await p.waitFor(`document.querySelector('[data-do="sure"]')`, 'the way to delete');
