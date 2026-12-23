@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3547edf",
+    "at": "2026-12-23T16:39:06.631Z",
+    "run": "51383506955",
+    "note": "Lead with riding on the front door; the demo becomes a small link. Look at screens: apps, apps (night)."
+  },
+  {
     "sha": "35b4639",
     "at": "2026-12-23T16:23:56.098Z",
     "run": "51380618062",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T21:40:20.194Z",
     "run": "51176536420",
     "note": "Send a whole ride's feedback as one issue; Discard a ride in one tap, as it finishes or later; Put the shared zone strips inside Loop's track. Look at screens: stopped, stopped (night), summary, summary (night), track, track (night), lift-done, lift-done (night)."
-  },
-  {
-    "sha": "af79743",
-    "at": "2026-12-22T21:27:16.411Z",
-    "run": "51173981855",
-    "note": "Hear the rider over the coach's own voice from the speakers; Say \"update\" in the rehearsal only while the microphone is open. Nothing to rate: no screen or spoken line differs."
   }
 ]
