@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { K, memoryRows, records } from '../src/saved.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
@@ -257,7 +258,7 @@ test('with no home yet no page mentions it, and the live site has none until it 
   assert.equal(homeLine({ home: null }, null, {}), null);
   assert.match(pageHtml({ where: { home: null }, counts: { ride: 1, lift: 0 } }), /Not open yet/);
   for (const f of ['ride.html', 'strength.html', 'index.html']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /<p data-home hidden><\/p>/, f);
-  assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: null, notes: false \}|https:\/\/[\w.-]+\.workers\.dev/);
+  assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: '[\w.-]+\.apps\.googleusercontent\.com', notes: false \}|https:\/\/[\w.-]+\.workers\.dev/);
 });
 
 test('the lines say what happened, when, and that nothing is lost', () => {
@@ -298,7 +299,7 @@ test('what went so far belongs to one person, and an unreadable note starts over
 });
 
 test('putting it live: the database’s id goes in at deploy time only, and the address is read back', async () => {
-  const { withDatabase, addressIn } = await import('../tools/home/deploy.mjs');
+  const { withDatabase, addressIn, invitedCount } = await import('../tools/home/deploy.mjs');
   const toml = readFileSync(new URL('../home/wrangler.toml', import.meta.url), 'utf8');
   const id = '0'.repeat(8) + '-0000-0000-0000-' + '0'.repeat(12);
   assert.match(withDatabase(toml, id), new RegExp(`database_id = "${id}"`));
@@ -306,4 +307,21 @@ test('putting it live: the database’s id goes in at deploy time only, and the 
   assert.equal(addressIn('Uploaded\n  https://domestique-home.pretend.workers.dev\nCurrent'), 'https://domestique-home.pretend.workers.dev');
   assert.equal(addressIn('nothing'), null);
   assert.doesNotMatch(toml, /[0-9a-f]{32}|account_id/, 'no account detail in a public repository');
+  // An invite list that lets nobody in stops the release, before anything changes, and the public log never shows what it held
+  assert.equal(invitedCount('rider@pretend.com'), 1);
+  assert.equal(invitedCount(' rider@pretend.com,\n two@pretend.co.uk '), 2);
+  for (const none of [undefined, '', ' , \n']) assert.throws(() => invitedCount(none), /missing or empty/);
+  for (const bad of ['Sam', 'sam@', '@pretend.com', 'Sam <sam@pretend.com>', '"sam@pretend.com"', 'sam@pretend', 'sam@example.com', 'rider@pretend.com;sam@pretend.com', 'a@pretend.com, sam']) {
+    assert.throws(() => invitedCount(bad), (err) => /entry \d of \d is not an email/.test(err.message) && !/sam|pretend/i.test(err.message), bad);
+  }
+});
+
+test('a release with no usable invite list stops at once, saying so, with a failed run', () => {
+  for (const HOME_INVITED of ['', 'sam-pretend']) {
+    const { status, stderr, stdout } = spawnSync(process.execPath, ['tools/home/deploy.mjs'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, HOME_INVITED, GITHUB_ACTIONS: 'true' } });
+    assert.equal(status, 1);
+    assert.match(stderr, /^::error::HOME_INVITED.*Nothing was changed/);
+    assert.doesNotMatch(stderr + stdout, /sam-pretend/);
+  }
+  assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
 });

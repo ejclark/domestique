@@ -21,6 +21,18 @@ export function withDatabase(toml, id) {
   if (!toml.includes(EMPTY) || !/^[0-9a-f-]{36}$/.test(id)) throw new Error('no place for the database id, or no id');
   return toml.replace(EMPTY, id);
 }
+/**
+ * How many may sign in, or a stop that says what is wrong with the list and never what it holds: this log is public.
+ * Read the way the server reads it (home/server.js). @param {string} [list]
+ */
+export function invitedCount(list) {
+  const all = (list ?? '').split(/[\s,]+/).filter(Boolean);
+  const fix = 'Set the HOME_INVITED secret again: only the email you sign in to Google with, commas between more.';
+  if (!all.length) throw new Error(`HOME_INVITED is missing or empty, so nobody could sign in. Nothing was changed. ${fix}`);
+  const bad = all.findIndex((one) => !/^[^@\s"'<>;:]+@[^@\s"'<>;:]+\.[a-z]{2,}$/i.test(one) || /@example\./i.test(one));
+  if (bad >= 0) throw new Error(`HOME_INVITED: entry ${bad + 1} of ${all.length} is not an email address. Nothing was changed. ${fix}`);
+  return all.length;
+}
 /** The address in what wrangler says after a deploy, or null. @param {string} said */
 export const addressIn = (said) => /https:\/\/[\w-]+\.[\w-]+\.workers\.dev/.exec(said)?.[0] ?? null;
 
@@ -35,6 +47,7 @@ async function answers(address, tries = 20) {
 }
 
 async function main() {
+  const invited = invitedCount(process.env.HOME_INVITED); // before anything is made or changed
   const dir = mkdtempSync(join(tmpdir(), 'home-'));
   try {
     cpSync(new URL('../../home/', import.meta.url), dir, { recursive: true });
@@ -49,7 +62,7 @@ async function main() {
     writeFileSync(toml, withDatabase(readFileSync(toml, 'utf8'), id));
     wrangler('d1', 'migrations', 'apply', 'DB', '--remote'); // only ever adds, so the server still live goes on reading it
     const secrets = join(dir, 'secrets.json');
-    writeFileSync(secrets, JSON.stringify({ INVITED: process.env.HOME_INVITED ?? '', GITHUB_KEY: process.env.HOME_GITHUB_KEY ?? '' }));
+    writeFileSync(secrets, JSON.stringify({ INVITED: process.env.HOME_INVITED, GITHUB_KEY: process.env.HOME_GITHUB_KEY ?? '' }));
     const was = (() => { try { return JSON.parse(wrangler('deployments', 'list', '--json')).length > 0; } catch { return false; } })();
     const address = addressIn(wrangler('deploy', '--secrets-file', secrets, '--var', `GOOGLE_CLIENT:${WHERE.google ?? ''}`));
     if (!address) throw new Error('deployed, but no address came back: open Workers & Pages once on Cloudflare to pick one');
@@ -57,10 +70,10 @@ async function main() {
       if (was) wrangler('rollback', '--message', 'did not answer', '--yes');
       throw new Error(`${address} did not answer${was ? '; the server of before is back' : ''}`);
     }
-    console.log(`live: ${address}`);
+    console.log(`live: ${address}\nmay sign in: ${invited} ${invited === 1 ? 'person' : 'people'}\nride feedback key: ${process.env.HOME_GITHUB_KEY ? 'set' : 'not set'}`);
     if (WHERE.home && WHERE.home !== address) throw new Error(`the site asks ${WHERE.home}, not this address (src/home/where.js)`);
   } finally {
     rmSync(dir, { recursive: true, force: true }); // it held the invite list
   }
 }
-if (import.meta.main ?? process.argv[1]?.endsWith('tools/home/deploy.mjs')) main().catch((err) => { console.error(err.message); process.exitCode = 1; });
+if (import.meta.main ?? process.argv[1]?.endsWith('tools/home/deploy.mjs')) main().catch((err) => { console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${err.message.split('\n')[0]}`); process.exitCode = 1; });

@@ -4,4 +4,4 @@
  * notes: the server has its key for the feedback list, so a ride's feedback can go through it (send-note.js).
  * A test puts its own in place before the page's scripts run.
  */
-export const WHERE = globalThis.domestiqueHome ?? { home: null, google: null, notes: false };
+export const WHERE = globalThis.domestiqueHome ?? { home: null, google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', notes: false };

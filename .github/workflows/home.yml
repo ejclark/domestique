@@ -1,5 +1,5 @@
 # The home online's server (docs/adr/0067), apart from the site: it changes seldom, and the site works without it.
-# Checked in Cloudflare's own runtime on every change; put live from main, only once the owner's three secrets are there.
+# Checked in Cloudflare's own runtime on every change; put live from main, only once the owner's Cloudflare secrets are there.
 name: home
 on:
   push:
@@ -45,7 +45,7 @@ jobs:
           HOME_INVITED: ${{ secrets.HOME_INVITED }}
           HOME_GITHUB_KEY: ${{ secrets.HOME_GITHUB_KEY }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$HOME_INVITED" ]; then
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Checked, not live: the Cloudflare secrets are not set yet." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
           node tools/home/deploy.mjs | tee -a "$GITHUB_STEP_SUMMARY"
