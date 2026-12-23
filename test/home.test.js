@@ -170,6 +170,59 @@ test('a discard still gets there when this device has lost its note of what it s
   assert.ok((await a.rows.ride.get(T)).discarded, 'and it didn’t come back here');
 });
 
+/** Found by a second reader: the word that a ride is gone, saved over the ride itself, would have emptied it on every device. */
+test('a ride discarded between "what is new?" and fetching it leaves every other device’s readings alone', async () => {
+  const { h, a, b } = await pair();
+  await a.rows.ride.put(ride()); await a.go(); await b.go();
+  await a.rows.ride.put(ride(T, { totals: 1 })); // changed again, so the other device has it to fetch
+  await a.go();
+  const real = h.fetch;
+  h.fetch = async (url, o) => {
+    if (o?.method !== 'PUT' && url.endsWith(`/row/ride/${T}`)) { // just before the fetch, it is discarded, and an older server would hand over what was sent
+      h.fetch = real;
+      await a.rows.ride.put({ ...(await a.rows.ride.get(T)), discarded: Date.now() });
+      await a.go();
+      return new Response(a.sent.at(-1).body);
+    }
+    return real(url, o);
+  };
+  await b.go(); await b.go();
+  const there = await b.rows.ride.get(T);
+  assert.ok(there.discarded);
+  assert.equal(there.samples.length, 900);
+  assert.ok(there.sum);
+});
+
+test('a discard made while earlier rides are still going is heard before its turn comes', async () => {
+  const { h, a } = await pair();
+  await a.rows.ride.put(ride(T)); await a.rows.ride.put(ride(T + 1e8));
+  let turn = 0;
+  const busy = () => { turn += 1; return false; };
+  const put = a.rows.ride.get;
+  a.rows.ride.get = async (id) => { if (id === T + 1e8 && turn === 1) { turn = 9; await a.rows.ride.put(ride(id, { discarded: Date.now() })); } return put(id); };
+  assert.equal((await a.go(busy)).sent, 1);
+  assert.deepEqual(h.db.prepare('SELECT id FROM rows').all().map((r) => r.id), [String(T)]);
+});
+
+test('whatever an older page sends along with a discard, the home keeps nothing of it', async () => {
+  const { h, a } = await pair();
+  await h.fetch(`${HOME}/row/ride/7`, { method: 'PUT', body: 'every reading', headers: { authorization: `Bearer ${signedIn(a.storage).token}`, 'x-changed': '5', 'x-gone': '5' } });
+  assert.deepEqual({ ...h.db.prepare('SELECT gone, body FROM rows').get() }, { gone: 5, body: null });
+});
+
+test('"Did it delete?" Signed out before the tap: no, and it says so. An answer lost on the way: the next try settles it', async () => {
+  const { h, a, b } = await pair();
+  await b.rows.ride.put(ride()); await b.go();
+  h.db.exec('DELETE FROM devices WHERE since = (SELECT min(since) FROM devices) AND rowid = 1');
+  assert.match(await a.leave('delete'), /^Not deleted: this phone was signed out/);
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM rows').get().n, 1);
+  assert.equal(signedIn(a.storage), null);
+  const deaf = async (url, o) => { await b.get(url, o); throw new TypeError('Failed to fetch'); };
+  assert.match(await leave('delete', { home: HOME, storage: b.storage, get: deaf }), /may not be deleted/);
+  assert.equal(await leave('delete', { home: HOME, storage: b.storage, get: b.get, tried: true }), '');
+  assert.equal(signedIn(b.storage), null);
+});
+
 test('of two copies the newer wins, whichever arrives last', async () => {
   const { a, b } = await pair();
   await a.rows.lift.put(lift(T), { changed: T + 5 }); await a.go(); await b.go();
@@ -236,7 +289,7 @@ test('a delete that didn’t get through says so and leaves the device signed in
   const a = device(h, { signal: () => on });
   await a.signin();
   on = false;
-  assert.match(await a.leave('delete'), /Not deleted/);
+  assert.match(await a.leave('delete'), /may not be deleted/);
   assert.ok(signedIn(a.storage));
   assert.equal(await a.leave('out'), '');
   assert.equal(signedIn(a.storage), null);
@@ -325,7 +378,7 @@ test('the lines say what happened, when, and that nothing is lost', () => {
   assert.equal(homeLine({ at: null }), 'Copying…');
   assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'Copied online, checked 5 min ago');
   assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'Copied online, checked 3 h ago');
-  assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 sent, 1 fetched.');
+  assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 copied online, 1 came from your other devices.');
   assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
   assert.match(roundLine({ did: 'later' }), /safe on this device/);
   const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
@@ -340,7 +393,7 @@ const page = (o) => pageHtml({ where: { home: HOME }, me: ME, mark: { at: T }, n
 /** The owner, Dec 23: "Delete the copies online" cleared three test rides, he thought. It deleted his account, and small print was the only warning. */
 test('"What does this button delete?" It says account, asks on a screen of its own, and says what goes and what stays', () => {
   const calm = page();
-  assert.match(calm, /<button data-do="sure" type="button">Delete my account…<\/button>/);
+  assert.match(calm, /<button[^>]* data-do="sure"[^>]*>Delete my account…<\/button>/);
   assert.doesNotMatch(calm, /Delete the copies|data-do="delete"/, 'one tap never deletes, and nothing calls it copies');
   const ask = page({ at: 'sure' });
   assert.match(ask, /<h1[^>]*>Delete your account\?<\/h1>/);

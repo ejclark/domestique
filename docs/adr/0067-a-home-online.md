@@ -33,10 +33,12 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 - **What becomes of a ride is chosen at the ride** (ADR 0046), so "Copy now" is gone. A copy that failed says so and has "Try again".
 - **A ride discarded before it was ever copied is never sent.** Until now it went, with every reading. One discarded later sends only the word that
   it is gone (`GONE` in `sync.js`), which replaces the readings at once, not after a week. Each device keeps its own copy to put back for a week.
+  The server keeps nothing of a discarded row either, whatever an older page sends. A device that meets that word where it expected a ride never saves it over the ride.
 - **"Delete my account…" opens a screen of its own**: what goes, what stays, the way to discard one ride, and Keep first. Taps in its first 0.7 s don't count.
 - **One switch, "Copy online"**, for a rider who wants rides on the phone only (`domestique:home-off`, this device). Off, nothing new goes or comes; what is online stays.
 - A device that was signed in before says "Signed out" at the door, not "By invite". Other open tabs follow at once.
 - Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.
+- Known gap: with copying off or signed out for over a week, a ride discarded meanwhile stays online until it is discarded again.
 - Next, not here: Garmin, the Claude key, day or night and feedback move to You.
 
 ## Options weighed (prices read Dec 22, 2026)

@@ -64,9 +64,11 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
   const kinds = Object.keys(TRAVELS).filter((k) => rows[k]);
   try {
     for (const kind of kinds) {
-      for (const row of await rows[kind].all()) {
+      for (const { id } of await rows[kind].all()) {
+        const row = await rows[kind].get(id); // as it is now: it may have been discarded, or put back, while the ones before it went
+        if (!row) continue;
         const changed = changedAt(row);
-        const name = `${kind}:${row.id}`;
+        const name = `${kind}:${id}`;
         if (mark.sent[name] >= changed || (row.discarded && !mark.sent[name])) continue; // thrown away before it was ever copied: it never leaves
         if (busy()) return { did: 'stopped', ...n };
         await ask(`/row/${kind}/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...(row.discarded && { 'x-gone': String(row.discarded) }) }, body: await pack(forTheRoad(kind, row)) });
@@ -85,10 +87,12 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
         if (rows[kind] && !(mark.sent[name] >= changed)) {
           const mine = await rows[kind].get(Number(id));
           if (!mine || changed > changedAt(mine)) {
-            const row = gone ? mine && { ...mine, discarded: gone } : { ...(mine?.talk && { talk: mine.talk }), ...(await unpack(new Uint8Array(await (await ask(`/row/${kind}/${id}`)).arrayBuffer()))) };
+            const got = gone ? { discarded: gone } : await unpack(new Uint8Array(await (await ask(`/row/${kind}/${id}`)).arrayBuffer()));
+            // discarded since the list was read: only that word came, so what this device has stays whole, to put back
+            const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...got };
             if (row && row.id !== Number(id)) throw new Error('a row under another’s name');
             if (row) { // a discard of something this device never had needs nothing
-              await rows[kind].put(row, { changed });
+              await rows[kind].put(row, { changed, came: true });
               came(kind, row, mine);
               n.got += 1;
             }

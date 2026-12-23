@@ -103,11 +103,11 @@ export function records(kind, { rows, now = Date.now } = {}) {
     remove: kept.remove,
     get: async (id) => up(await kept.get(id)),
     all: async () => (await kept.all()).map(up),
-    /** @param {{id: number}} row @param {{changed?: number}} [o] changed: when it did, for a row that comes from elsewhere @returns {Promise<object>} the row as kept */
-    async put(row, { changed } = {}) {
+    /** @param {{id: number}} row @param {{changed?: number, came?: boolean}} [o] changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns {Promise<object>} the row as kept */
+    async put(row, { changed, came = false } = {}) {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
       await kept.put(marked);
-      globalThis.dispatchEvent?.(new CustomEvent('domestique:kept')); // the home online copies it once nothing is under way (home/follow.js)
+      globalThis.dispatchEvent?.(new CustomEvent('domestique:kept', { detail: { came } })); // the home online copies it once nothing is under way (home/follow.js)
       return marked;
     },
   };

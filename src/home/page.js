@@ -5,7 +5,7 @@
  */
 import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
-import { asker, markOf, signedIn } from './sync.js';
+import { asker, markOf, signedIn, SignedOut } from './sync.js';
 import { copyNow, homeLine, homeWay, HOME_KEYS } from './follow.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
@@ -14,10 +14,12 @@ const GOOGLE = 'https://accounts.google.com/gsi/client';
 /** Taps this soon after the question opens are the second half of the tap that opened it. */
 export const TAP_MS = 700;
 
+const NOT_IN = 'Not deleted: this phone was signed out before you tapped. Sign in again to delete your account.';
+
 /** What to say after a round. @param {{did: string, sent?: number, got?: number}} r */
 export function roundLine({ did, sent = 0, got = 0 }) {
   const n = (x, w) => `${x} ${w}`;
-  if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'sent'), got && n(got, 'fetched')].filter(Boolean).join(', ')}.` : 'Everything is copied.';
+  if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices')].filter(Boolean).join(', ')}.` : 'Everything is copied.';
   if (did === 'stopped') return 'A ride or lift is still open. Save or finish it, and copying goes on.';
   if (did === 'signed-out') return 'This device was signed out. Sign in to go on copying; what is here stays here.';
   if (did === 'later') return 'Couldn’t reach the copy just now. Everything is safe on this device, and it tries again by itself.';
@@ -33,7 +35,7 @@ const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence
   + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
 
 const LEFT = {
-  deleted: ['Your account is deleted', 'Everything copied online is gone, and you’re signed out on all your devices. The backups behind it run out within 7 days.'],
+  deleted: ['Your account is deleted', 'Everything copied online is gone, and you’re signed out on all your devices. The backups behind it run out within 7 days. Signing in again makes a new account and copies what is on this phone.'],
   out: ['You’re signed out', 'New rides and lifts stay on this phone until you sign in again.'],
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
@@ -50,7 +52,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, off 
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
   if (!me && LEFT[at]) {
     const [head, line] = LEFT[at];
-    return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p><button data-do="again" type="button">Sign in again</button>`;
+    return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p>${say}<button data-do="again" type="button">Sign in again</button>`;
   }
   if (!me) {
     return `${title('Sign in to keep a copy online')}<p>This device has ${has}. Sign in and they are copied, now and after each one you save. Do the same on your other device to see them there.</p>
@@ -72,7 +74,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, off 
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
-    <div class="dv-ends"><button data-do="out" type="button">Sign out on this phone</button><button data-do="sure" type="button">Delete my account…</button></div>`;
+    <div class="dv-ends"><button data-do="out" type="button">Sign out on this phone</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
 }
 
 /**
@@ -99,16 +101,24 @@ export async function takeCard(credential, { home, storage, get = globalThis.fet
   return '';
 }
 
-/** Sign out here, or delete the account. What is on the device stays. @returns {Promise<string>} '' when done, else what to say */
-export async function leave(how, { home, storage, get }) {
+/**
+ * Sign out here, or delete the account. What is on the device stays.
+ * @param {{home: string, storage: Storage, get?: typeof fetch, tried?: boolean}} o tried: a delete was asked before and its answer never came
+ * @returns {Promise<string>} '' when done, else what to say
+ */
+export async function leave(how, { home, storage, get, tried = false }) {
   const me = signedIn(storage);
-  if (!me) return '';
+  if (!me) return how === 'delete' ? NOT_IN : '';
   const ask = asker(home, me.token, get);
   if (how === 'delete') {
     try {
       await ask('/me', { method: 'DELETE' });
-    } catch {
-      return 'Not deleted: couldn’t reach your account. Nothing has changed. Try again in a minute.';
+    } catch (err) {
+      if (!(err instanceof SignedOut)) return 'No answer, so it may not be deleted. Try again in a minute.';
+      if (!tried) { // signed out elsewhere or off the list: this phone can't delete it
+        storage.removeItem(K.homeSignIn);
+        return NOT_IN;
+      }
     }
     storage.removeItem(K.homeWas);
     storage.removeItem(K.homeMark);
@@ -136,13 +146,21 @@ if (root) {
   const s = { where: WHERE, said: '', at: '', round: null };
   let sureAt = 0;
   let turn = 0;
+  let html = '';
+  let tried = false;
   const count = async (kind) => ((await records(kind)?.all().catch(() => [])) ?? []).filter((r) => !r.discarded).length;
   const draw = async ({ focus = false } = {}) => {
     const mine = turn += 1;
     const counts = { ride: await count('ride'), lift: await count('lift') };
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
-    root.innerHTML = pageHtml({ ...s, me, mark: markOf(phone, me?.person), counts, off: Boolean(phone.getItem(K.homeOff)) });
+    const next = pageHtml({ ...s, me, mark: markOf(phone, me?.person), counts, off: Boolean(phone.getItem(K.homeOff)) });
+    if (next === html) return;
+    const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
+    root.innerHTML = html = next;
+    if (open && root.querySelector('details')) root.querySelector('details').open = true; // news by itself never closes what is being read
+    if (held) root.querySelector(`[data-do="${held}"]`)?.focus({ preventScroll: true });
+    if (s.at === 'sure') sureAt = Date.now(); // from when it can be seen
     if (focus) {
       scrollTo({ top: 0, behavior: 'instant' });
       root.querySelector('h1').focus({ preventScroll: true }); // another screen: a screen reader starts at its title
@@ -160,19 +178,22 @@ if (root) {
     return draw();
   };
   const go = async (how) => {
-    s.said = await leave(how, { home: WHERE.home, storage: phone });
+    s.said = await leave(how, { home: WHERE.home, storage: phone, tried });
+    tried = how === 'delete' && Boolean(s.said);
     if (!s.said) s.at = how === 'delete' ? 'deleted' : 'out';
+    else if (!signedIn(phone)) s.at = 'elsewhere';
   };
   root.addEventListener('click', async (e) => {
     const what = e.target.closest('[data-do]')?.dataset.do;
-    if (!what || what === 'auto' || (s.at === 'sure' && Date.now() - sureAt < TAP_MS)) return;
+    if (!what || what === 'auto' || (s.at === 'sure' && !(Date.now() - sureAt >= TAP_MS))) return;
     s.said = '';
     if (what === 'copy') return void copy();
-    if (what === 'sure') [s.at, sureAt] = ['sure', Date.now()];
-    if (what === 'keep' || what === 'again') s.at = '';
+    if (what === 'sure') [s.at, sureAt] = ['sure', Infinity];
+    if (what === 'keep' || what === 'again') [s.at, tried] = ['', false];
     if (what === 'out' || what === 'delete') {
       for (const b of root.querySelectorAll('button')) b.disabled = true;
       await go(what);
+      html = ''; // drawn again whatever it says: the buttons are off
     }
     draw({ focus: true });
   });
@@ -188,15 +209,14 @@ if (root) {
   });
   addEventListener('domestique:round', ({ detail }) => {
     s.round = detail;
-    if (detail.did === 'signed-out' && !s.at) s.at = 'elsewhere';
-    if (s.at !== 'sure') draw(); // the question stays as it was read
+    if (detail.did === 'signed-out' && (!s.at || s.at === 'sure')) s.at = 'elsewhere'; // a question about an account this phone is no longer in
+    if (s.at !== 'sure') draw(); // else the question stays as it was read
   });
   // signed in or out in another tab, or come back to by the Back button
   addEventListener('storage', (e) => {
-    if (!HOME_KEYS.includes(e.key) || (s.at === 'sure' && signedIn(phone))) return;
-    if (signedIn(phone)) s.at = '';
-    else if (e.key === K.homeSignIn && !s.at) s.at = 'elsewhere';
-    draw();
+    if (!HOME_KEYS.includes(e.key)) return;
+    if (e.key === K.homeSignIn) s.at = signedIn(phone) ? '' : 'elsewhere';
+    if (s.at !== 'sure') draw();
   });
   addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
   draw();
