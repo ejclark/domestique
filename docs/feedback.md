@@ -4,7 +4,7 @@ Why it is built this way: [ADR 0053](adr/0053-riders-feedback.md).
 
 ```
 rider says "feedback…" ─▶ coach says the line back ─▶ 20 s to "scrap that" ─▶ relay ─▶ public issue `feedback`
-or after the ride: drop the noise, "Send all 5", as ONE issue for the ride ─────┘         │
+or at a pause, or after the ride: drop the noise, "Send all 5", as ONE issue for the ride ─────┘         │
                                               gate.mjs: who, what, how many today (no AI) ◀┘
    held for the owner ◀─ odd ──┤
    waits its turn ◀─ over cap ─┤

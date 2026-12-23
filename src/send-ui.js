@@ -2,6 +2,10 @@
  * Send feedback, on the page (ADR 0053): what the rider said on a ride as one list, a box to add to it, and one button
  * that sends all of it together. Every comment shows as the exact line that would go before it can go. The noise comes
  * off with a tap on its cross or by voice ("drop two"). The invite link's welcome is here too.
+ *
+ * Paused in the middle of a ride, the same list and the same button lie above the bar with Resume in it (Eric, Dec 22: "if my
+ * feedback exposes a bug ... why not queue that up"), so a fix can start while he rides. GitHub opens in a tab of its
+ * own; the ride waits, paused, in this one.
  */
 import { AUTO_KEY, LOOK, NOTES_KEY, WHERE, changes, issueUrl, loadInvite, readInvite, saveInvite, shareText, stateLine } from './send-note.js';
 import { spoken } from './send-voice.js';
@@ -22,6 +26,12 @@ export const countLine = (n) => (n ? `${n} to look at` : '');
 
 /** The one button, which says how much goes. @param {number} n */
 export const sendWord = (n) => (n > 1 ? `Send all ${n}` : 'Send');
+/** On the pause's button. @param {number} n */
+export const pauseWord = (n) => (n > 1 ? `Send ${n} notes` : 'Send this note');
+/** Under it: who can read it, and what to do in GitHub's tab. @param {boolean} invited it goes by itself, with no page to post it on */
+export const pauseSays = (invited) => (invited ? 'This is public.' : 'This is public. GitHub opens with it filled in: post it there, then come back.');
+/** The most notes a pause writes out; the rest are counted. */
+const PAUSE_LINES = 3;
 const things = (n) => `${n} comment${n === 1 ? '' : 's'}`;
 
 const make = (tag, props = {}, ...kids) => {
@@ -31,13 +41,13 @@ const make = (tag, props = {}, ...kids) => {
 };
 
 /**
- * @param {{outbox: import('./send-note.js').Outbox, storage: Storage, onWaiting?: (n: number) => void}} o onWaiting: how many are left for the rider
- * @returns {{waiting: () => number, open: () => void}} waiting: notes the rider hasn't decided on; open: the box, in view
+ * @param {{outbox: import('./send-note.js').Outbox, storage: Storage, onWaiting?: (n: number) => void, onPauseSend?: (n: number) => void}} o onWaiting: how many are left for the rider; onPauseSend: he sent them over a pause
+ * @returns {{waiting: () => number, open: () => void, rideOn: () => void}} waiting: notes the rider hasn't decided on; open: the box, in view; rideOn: the pause is over
  */
-export function setupSend({ outbox, storage, onWaiting = () => {} }) {
+export function setupSend({ outbox, storage, onWaiting = () => {}, onPauseSend = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const el = Object.fromEntries(['box', 'count', 'text', 'go', 'share', 'mic', 'where', 'said', 'auto', 'auto-row', 'list', 'gone', 'leave'].map((k) => [k, $(`send-${k}`)]));
-  if (Object.values(el).some((e) => !e)) return { waiting: () => 0, open() {} };
+  if (Object.values(el).some((e) => !e)) return { waiting: () => 0, open() {}, rideOn() {} };
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
   const invited = () => Boolean(outbox.door()); // it can go by itself: signed in, or with an invite
   const rows = () => [...el.list.querySelectorAll('textarea')];
@@ -136,7 +146,32 @@ export function setupSend({ outbox, storage, onWaiting = () => {} }) {
     return li;
   };
 
+  let handed = null; // sent over this pause: { all, said }, until Resume
+  /** Over a pause: what waits, one button for it, and afterwards what became of it. The page shows it only while a ride is paused (send.css). */
+  const drawPause = (mine) => {
+    const card = $('pause-notes');
+    if (!card) return;
+    card.hidden = !mine.length && !handed;
+    if (mine.length) {
+      const go = act(pauseWord(mine.length), () => {
+        const n = mine.length;
+        const said = send(true);
+        handed = { all: outbox.notes.filter((x) => mine.some((y) => y.id === x.id)), said };
+        if (said !== LOOK) onPauseSend(n);
+        draw(true);
+      }, 'send-go');
+      const lines = mine.slice(-PAUSE_LINES).map((x) => make('li', { textContent: x.line }));
+      const more = mine.length - lines.length;
+      card.replaceChildren(...[make('ul', {}, ...lines), more > 0 && make('small', { textContent: `and ${more} more` }), go, make('small', { textContent: handed?.said === LOOK ? LOOK : pauseSays(invited()) })].filter(Boolean));
+    } else if (handed) {
+      const [first] = handed.all.map((x) => outbox.find(x.id)).filter(Boolean);
+      const again = first?.state === 'opened' && act('Open again', () => window.open(issueUrl({ lines: handed.all.map((x) => x.line), build: handed.all.at(-1).build }), '_blank', 'noopener'));
+      card.replaceChildren(...[make('small', { textContent: first ? stateLine(first) : handed.said }), again].filter(Boolean));
+    }
+  };
+
   const draw = (now = false) => {
+    drawPause(outbox.toReview());
     if (typing) return;
     const [mine, yes] = [outbox.toReview(), invited()];
     el.count.textContent = countLine(mine.length);
@@ -241,6 +276,11 @@ export function setupSend({ outbox, storage, onWaiting = () => {} }) {
   outbox.flush();
   return {
     waiting: () => outbox.toReview().length,
+    rideOn() {
+      if (!handed) return;
+      handed = null;
+      draw();
+    },
     open() {
       el.box.open = true; // on the finish screen; from the menu it is a page (start-pages.js)
       el.box.scrollIntoView({ behavior: 'smooth', block: 'start' });

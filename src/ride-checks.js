@@ -33,6 +33,7 @@ export const CHECKS = [
     used: (type, d) => type === 'talk:heard' && Boolean(d.cutIn) && FOR_COACH.has(d.act) && 'voice',
     try: { say: "One to try when you like. Ask for a number while I'm still talking. No need to wait.", show: 'To try: “how’s my power” while I talk' },
   },
+  { id: 'pause-send', v: 1, name: 'Sending feedback from a pause', it: 'sending feedback during the pause', used: (type) => type === 'notes-sent-paused' && 'tap' },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
     id: 'lab', v: 1, name: 'Trying an experiment from the Lab', it: 'trying that experiment',
