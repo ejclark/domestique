@@ -51,7 +51,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
-- Trace a new state or ledger shape through readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
+- Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
@@ -585,3 +585,9 @@ A shallow clone hides this: the agents suite counted 50 commits of 872 and said 
 The big button and the tile started the 2-minute demo; riding was the quiet second choice. It was tested on simulated
 strangers only, and they did find the demo. Nobody asked what the person who comes back every day taps. Rule: the filled
 button is for the most frequent visit, not the first one; a once-only path is a link beside it. Test a door as both.
+
+## 147. The clock stopped at the first sound, on a tidy phone (Dec 23, first ride after "faster answers")
+The report said half the answers came within 1.7 s; the rider felt 10 to 30 and stopped. It timed 8 of 26 questions, counted an answer cut off
+after 0.2 s as an answer, and left out silence. The pretend phone heard words as they were said and finished every line in a second, so nothing
+in the tests was ever slow. Rule: time what the person gets (an answer heard, or none), count every try, and rehearse on the worst phone and
+room we know of; when a report and the rider disagree, the report is measuring the wrong thing.

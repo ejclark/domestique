@@ -128,7 +128,7 @@ test('after a normal end the microphone opens again at once; one that fails stil
 
 test('each line comes with when it was said: the last new word, the phone finishing it, and now', () => {
   const e = ear(); e.made[0].say('should I', 0, false); e.wind(400); e.made[0].say('should I ease off', 0, false); e.wind(700); e.made[0].say('should I ease off'); e.wind(SURE_MS);
-  assert.deepEqual(e.heard[0][3], { grew: 400, final: 1100, passed: 1100 + SURE_MS });
+  assert.deepEqual(e.heard[0][3], { grew: 400, final: 1100, passed: 1100 + SURE_MS, openMs: 1100 + SURE_MS, early: false });
 });
 
 // ---- the report, and the question ----

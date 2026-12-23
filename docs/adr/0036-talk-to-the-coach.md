@@ -71,7 +71,7 @@ to Claude connection first. The site is static with no build and no server (ADR 
   - Cues wait while the rider talks (`Director.yielding`), a step for its turn, said as things stand by then. Near max heart
     rate nothing waits and nothing stops the coach. Talk with no pause for 20 s is a class, and cues go ahead.
   - **Feedback mode** (`src/talk-notes.js`): "feedback", or Claude hearing some, and the coach writes down every word with the
-    ride's numbers, no judging and no call, until 6 s of quiet; then "Got it". Notes sit in the report as `feedback` lines
+    ride's numbers, no judging and no call, until 6 s of quiet (2.5 s for a whole thought Claude took for feedback, since Dec 23); then "Got it". Notes sit in the report as `feedback` lines
     and outlast later rides. Since ADR 0053 one small call makes the point a short line, said back, which the rider can send.
   - Lines nobody answered go along with the next question, so the coach knows what was said. That sends Claude more of
     what the microphone hears, a class included: at most six lines from the last two minutes.
@@ -92,6 +92,49 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **The wait is measured on every ride**: `lag` lines and one `answers:` line in the report hold its parts, never the words.
   `tools/rehearse/lag.mjs` sweeps pretend delays for a before and after. The phone's own delay before it finishes a line is the largest
   unknown; if real rides show it is long, start thinking on words that have stopped growing. `micGapMs` is what Chrome takes to open again.
+
+## What a real ride showed (Dec 23)
+On a real ride the wait felt like 10 to 30 seconds, and silence read as nobody listening. The report said half within 1.7 s. Both were right. Claude took 0.6 to 2.2 s. Counted from his last word to an answer he could hear, the
+middle wait was 8 s, and 10 of 22 were over 10 s. Where it went, measured on that ride unless marked:
+
+| Wait | Best | Worst seen | What we did |
+|---|---|---|---|
+| An answer cut off as it begins, by words that come in late, and never said again (7 of 24) | 0 | 64 s, until the next answer | said again once he is done, to its end (`talk-reply.js`) |
+| Feedback Claude heard in plain talk: 6 s of quiet, then the summing up | 7.8 s | 17 s | 2.5 s of quiet when the thought is whole |
+| Silence on purpose (NOTED, SKIP), looking like a dead microphone | none | no answer | the icon says it was heard |
+| The coach's own line still going, by an estimate that runs long | 0 | 4.6 s | its turn ends when the voice does; a tap ends the last answer |
+| The phone keeping a line open while music or a class plays | not measured | about 5 s, by reasoning from two lines | words still for 1.2 s are taken as said (`STILL_MS`), except from a class that talks on, where each would cost a call |
+| Chrome's signal dropping, or no words for a long stretch | 0.6 s | 88 s, he or the phone: unknown | a `silence` line says what the phone heard |
+
+These add up: a cut answer, then feedback, then a cue in the way is how 30 s happens. Our earlier sweep (`lag.mjs`) missed it because its phone is
+tidy and it stops the clock at the first sound. `tools/rehearse/rough.mjs` is a phone like his and counts only an answer he can
+hear; it gates the push (`test/acceptance/heard.test.js`). The report now holds an `answered` line for each wait, silence and cut-offs included.
+
+**He can see it** (`Talk.signal`, gear.js): the icon he used is lit. Three dots, an answer is coming; the microphone, it is being
+said; a tick, got it and nothing to say. A tap lights the coach's button the same way, until the whole answer has been said; the
+room can't cut that one off, and a second tap on the way asks nothing new. The button says what it asks.
+
+**Other shapes, read Dec 23.** None is built; the two voice services need the owner's yes, an account and his voice sent there.
+
+| Shape | What it would change | Cost | Read |
+|---|---|---|---|
+| Stream the reply, speak its first sentence | the last few tenths: replies are one sentence, and SKIP and FEEDBACK must be read first | none | [Claude docs][c1] |
+| Tap to talk | certain start and end, but takes a hand off the bar; a tap on the microphone already clears the way | none | |
+| Recognition on the phone itself | no signal needed | none | [not in Chrome for Android 159][c2] |
+| A page can't set how much silence ends a line, or see when words were said | why `STILL_MS` is ours | none | [spec][c3], [timestamps, a prototype][c4] |
+| OpenAI Realtime 1.5 | hears the sound itself, one trip instead of three | $32 and $64 a million audio tokens in and out, 600 and 1,200 a minute: about $0.70 for 20 minutes with 3 of talk, by our sum | [price][c5], [tokens][c6] |
+| Gemini Live 3.1 Flash (preview) | the same; its option to ignore talk not meant for it isn't in this model | $0.005 and $0.018 a minute: from $0.15 for the same ride | [price][c7], [guide][c8] |
+
+Today's shape costs about $0.17 for 20 minutes. If a ride's report still shows long waits in the phone's part, a voice service is the next step, not more timers.
+
+[c1]: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency
+[c2]: https://caniuse.com/mdn-api_speechrecognition_processlocally
+[c3]: https://webaudio.github.io/web-speech-api
+[c4]: https://groups.google.com/a/chromium.org/g/blink-dev/c/r78IyGSnclg
+[c5]: https://developers.openai.com/api/docs/models/gpt-realtime-1.5
+[c6]: https://developers.openai.com/api/docs/guides/realtime-costs
+[c7]: https://ai.google.dev/gemini-api/docs/pricing
+[c8]: https://ai.google.dev/gemini-api/docs/live-api/capabilities
 
 ## Consequences
 - First check on Eric's Pixel (Dec 21, quiet room, no class or fans): the microphone and the words were good and Chrome

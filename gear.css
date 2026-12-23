@@ -33,12 +33,20 @@
 .gears > .gear-sw[data-sign="you"] { box-shadow: 0 0 0 4px var(--mark-cyan); }
 .gears > .gear-sw[data-sign="missed"] { box-shadow: 0 0 0 4px var(--warn); --g: none; }
 .gears > .gear-sw[data-sign="missed"]::before { content: '?'; inset: 0; background: none; -webkit-mask: none; mask: none; font: 900 28px/45px var(--font-text); color: var(--warn); }
+/* lit: the coach has it. Three dots, an answer is coming; the microphone, it is answering; a tick, got it, with nothing to say. Coach lights the same way (effort-pop.css) */
+.gears > .gear-sw:is([data-sign="working"], [data-sign="answering"], [data-sign="noted"]) { background: var(--mark-cyan); color: var(--bg); border-color: transparent; }
+.gears > .gear-sw[data-sign="working"] { --g: var(--sign-dots); }
+.gears > .gear-sw[data-sign="noted"] { --g: var(--sign-tick); }
+:root { --sign-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='4' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3Ccircle cx='20' cy='12' r='3.4'/%3E%3C/svg%3E");
+  --sign-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 5.5L20 7'/%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: no-preference) {
+  .gears > .gear-sw[data-sign="working"]::before { animation: coming 1s ease-in-out infinite; }
   .gears > .gear-sw { transition: box-shadow 0.15s; }
   .gears > .gear-sw.ping::before { animation: ping 0.4s ease-in-out 2; }
   .gear-lost { animation: ping 0.7s ease-in-out 4; }
 }
 @keyframes ping { 50% { transform: scale(1.25); } }
+@keyframes coming { 50% { opacity: 0.45; } }
 /* A sensor that dropped out takes the place of the view's name: filled, so it is the loudest thing on the row */
 .gear-lost { display: flex; align-items: center; gap: 5px; height: 44px; box-sizing: border-box; padding: 0 9px 0 8px; border-radius: 14px; background: var(--warn); color: var(--on-accent); font: 800 17px/1 var(--font-text); }
 .gear-lost[hidden] { display: none; }

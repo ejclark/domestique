@@ -72,9 +72,9 @@ test('Q: Did it hear me? The mic answers: a ring while I talk, a question mark w
 });
 
 test('Q: How do I ask the coach how it is going? A button in the step it is about, on every ride view', () => {
-  assert.match(html, /<button id="coach-me"[^>]*aria-label="Coach me: how is it going, and what next\?"/);
-  assert.match(read('effort-pop.css'), /\.coach-me \{[^}]*width: 56px; height: 52px;/);
-  assert.match(html, /id="coach-me"[^>]*>Coach<\/button>/, 'the bubble alone read as help');
+  assert.match(html, /<button id="coach-me"[^>]*aria-label="Ask the coach: how am I doing, and what next\?"/);
+  assert.match(read('effort-pop.css'), /\.coach-me \{[^}]*width: 60px; height: 52px;/);
+  assert.match(html, /id="coach-me"[^>]*>How am I doing\?<\/button>/, 'it says what it asks: "Coach" left a rider wondering what it was');
   assert.match(read('src/step-stack.js'), /class="ss-coach"/, 'Overview keeps its place free inside the step');
 });
 

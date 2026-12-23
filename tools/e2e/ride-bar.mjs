@@ -68,7 +68,7 @@ export const rideBarScenario = {
       await settled(); // a view rises into place
       // Overview's drawing says where Coach stands; every other view has its own place for it, never the one Overview left behind
       const stands = `(() => { const b = document.getElementById('coach-me'), was = b.hidden; b.hidden = false; const m = getComputedStyle(b).marginLeft; b.hidden = was; return m; })()`;
-      if (await p.evaluate(`document.body.dataset.lens === 'overview'`)) await p.waitFor(`${stands} === '-28px'`, 'Coach to stand in its step on Overview');
+      if (await p.evaluate(`document.body.dataset.lens === 'overview'`)) await p.waitFor(`${stands} === '-30px'`, 'Coach to stand in its step on Overview');
       else need((await p.evaluate(stands)) === '0px', `${await view()}: Coach stands where Overview put it`);
       const whole = await at('pause');
       need((await at('start')).h === 0, `${await view()}: Finish shows before a pause`);

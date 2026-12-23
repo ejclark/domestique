@@ -77,17 +77,18 @@ export function factsLine(f) {
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
  * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]}} o aside: lines heard since
- *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first
+ *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first; unheard: the last reply was cut off before he heard it
  */
-export function askRequest({ said, facts, history, open = false, starting = false, aside = [] }) {
+export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }) {
   const also = aside.length ? `Heard just before, and not answered (maybe not meant for you): ${aside.join('. ')}.\n` : '';
+  const lost = unheard ? 'The rider never heard your last answer: you stopped when they went on talking. If it still matters, give it now with this one.\n' : '';
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
   return {
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
     system: open ? `${SYSTEM}\n\n${OPEN_MIC}` : SYSTEM,
-    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${also}${starting ? START_TALK : `Heard: ${said}`}` }],
+    messages: [...past, { role: 'user', content: `Ride: ${factsLine(facts)}.\n${also}${lost}${starting ? START_TALK : `Heard: ${said}`}` }],
   };
 }
 
