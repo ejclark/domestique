@@ -27,8 +27,8 @@ export const appsScenario = {
     if (wide > 0) throw new Error(`the page is ${wide} px too wide`);
     await p.tap('.ap-big a');
     await ride();
-    await p.waitFor(`${at('')} && document.querySelector('.ap-tour')`, 'the apps again');
-    await p.tap('.ap-tour');
+    await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps again');
+    await p.tap('.ap-pair [href$="from=tour"]');
     await p.waitFor(`/^Ride now/.test(${text('.td-top')})`, 'the example day, with the ride leading');
     await p.tap('a.td-go');
     await ride();
@@ -37,8 +37,10 @@ export const appsScenario = {
     await p.waitFor(`${at('strength.html')} && document.querySelector('#pick .fr-bar a')?.getClientRects().length`, 'the lifting page, with the way back');
     await p.tap('#pick .fr-bar a');
     await p.waitFor(at('today.html'), 'the example day again');
-    await p.go(`${base}today.html`);
-    await p.waitFor(`document.querySelector('.td-links a')`, 'their own Today');
+    await p.tap('.fr-bar a');
+    await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps once more');
+    await p.tap('.ap-pair [href="today.html"]');
+    await p.waitFor(`${at('today.html')} && !location.search && !document.body.dataset.example && document.querySelector('.td-links a')`, 'their own Today, from its tile');
     await p.tap('.td-links a');
     await p.waitFor(`${at('ride.html')} && document.body.dataset.entry`, 'the ride page they asked for');
     await p.evaluate(`localStorage.setItem('ride-coach:device:hr', 'px-hr')`); // a rider it knows gets the same list: nothing guesses who is asking
@@ -48,7 +50,7 @@ export const appsScenario = {
       const box = await p.evaluate(`(() => { const r = document.querySelector('.fr-bar a').getBoundingClientRect(); const menu = document.querySelector('.menu-go')?.getBoundingClientRect(); return { top: r.top - (menu ? menu.top - 16 : 0), right: r.right, wide: document.documentElement.scrollWidth - innerWidth, w: innerWidth }; })()`);
       if (Math.abs(box.top) > 40 || box.right > box.w || box.wide > 0) throw new Error(`"All apps" is out of place on ${page}: ${JSON.stringify(box)}`);
       await p.tap('.fr-bar a');
-      await p.waitFor(`${at('')} && document.querySelector('.ap-tour')`, 'the apps');
+      await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps');
     }
     const kept = await p.evaluate(`localStorage.getItem('domestique:week')`);
     if (kept) throw new Error('the example day was saved on the visitor’s phone');

@@ -78,7 +78,7 @@ What gets easier, what gets harder, what to watch.
 | [0044](0044-picture-rounds.md) | Picture rounds: riders judge a drawn view from its picture, keyed from the ride's facts | accepted |
 | [0045](0045-body-map.md) | A body map picks what to lift, and nudges against the plan, not by fewest sets | accepted |
 | [0046](0046-finish-and-keep-every-ride.md) | One open ride at a time: Save keeps it, Discard deletes it, a closed page loses nothing | accepted |
-| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own unlinked page until the owner has used it | accepted |
+| [0047](0047-today-page-one-list.md) | Today is one list every system joins, on its own page (its door: 0057) | accepted |
 | [0049](0049-end-to-end-in-the-gate.md) | The end-to-end check runs in the gate, and the check after a deploy opens every page | accepted |
 | [0050](0050-dial-shares-the-gauge-riders-own-view.md) | One shared gauge in every ride view, and riders have a view of their own on a group ride | accepted |
 | [0051](0051-pages-update-themselves-on-return.md) | A page picks up a newer version when you come back to it, never during a ride or a lift | accepted |

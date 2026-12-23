@@ -19,7 +19,12 @@ before saying what this is: two of two simulated visitors left after the demo an
 ## Decision
 - `src/apps/list.js` is the list, one entry an app; `draw.js` never names one. An entry without `open` shows "Not open yet"
   and no link. A broken entry is left out. A test joins an app nobody planned.
-- "See them work together" opens the real Today page on a made-up person's day (`today.html?from=tour`, `example.js`): held in
+- **Today is an app on the list** (Eric, Dec 22, asked if it should get a tile: "Build it"). It had an address but no door: the
+  only way in was the band "See them work together", which opens the example day. The tile takes the band's place, size and
+  words, with two doors, "My day" (`today.html`) and "Example day"; a tap anywhere else on it opens My day. Keeping the band
+  too would have put two doors to the example day one above the other. An entry with `pair` draws this. A test fails when an
+  app page has no plain door.
+- The example day is the real Today page on a made-up person's day (`today.html?from=tour`, `example.js`): held in
   memory, never saved, and the visitor's own data is never read. Each stop leads on; what was tried comes back ticked.
 - **The base address opens the list for everyone, and each app has its own plain address**: `ride.html`, `strength.html`,
   `today.html`. First version: a phone it knew (a paired sensor, a key, an open ride) was sent on to the ride page. Within
@@ -40,6 +45,7 @@ before saying what this is: two of two simulated visitors left after the demo an
 ## Consequences
 - The checks behind this are simulated, two visitors a screen. Real people opening the link decide.
 - The demo ride itself still shows watts and zones, with one line that explains them.
+- A stranger who taps the Today tile's words lands on their own empty day, not the example, as the band did; the example is a button on it.
 - A rider is one tap further from Start than before, unless they bookmark `ride.html`.
 - With no signal, the ride page opens only on a phone that has opened `ride.html` once since the move.
 - Open branches that edit `index.html` need that edit moved to `ride.html`.

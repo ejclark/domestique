@@ -50,9 +50,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, address reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132]
+- New input, word, view, page reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138]
 - Trace a new state or ledger shape through its readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
-- Ledger tools pick paths with ??; a machine spark leads with its subject [75, 77]
+- Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber, rerun spark.mjs) [50, 57, 59]
 - ls before creating a file; after mutating or a stash pop, git status and diff --check; fan-out scratch: /tmp/<variant>/ [48, 61, 77, 78]
@@ -545,3 +545,6 @@ Replies took about a second and came whole; the coach then sat out timers meant 
 seconds. Streaming, the first idea, would have saved a fifth of a second. The first sweep tried two pauses and said "no more
 talking over"; every pause from 0.4 to 2.4 s said three times more, and up to four extra calls. Rule: split a wait into its parts, from a real report, before
 cutting any, and sweep the whole range of what the cut could cost before saying it costs nothing.
+
+## 138. A page with an address and no door (Dec 22, Today)
+Today went live with its own address, and the front door shipped hours later with only the example day leading to it, so the owner's own page could be reached only by way of a made-up person's. Every check opened today.html by typing its address, so none noticed; a paper review of the site's structure did. Rule: a page people come back to has a plain door on the front page, and a test lists the pages and looks for each door.
