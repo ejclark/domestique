@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
 - Flaky = a bug: force its moment [111, 123, 140]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
+- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; clips count scrollers; wake by event, dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
@@ -554,3 +554,6 @@ A feature went out switched off, with a browser check that said "no page mention
 
 ## 140. Two checks that passed or failed by luck each hid a bug (Dec 22, ride night)
 "Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check. A third, "feedback sent from a pause", spoke in the quarter second while the microphone reopened (`ear.lost`): a script that means to be heard says `open: true`.
+
+## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
+Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.

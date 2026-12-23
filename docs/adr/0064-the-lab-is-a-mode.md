@@ -24,6 +24,12 @@ screens "one for power, one for heart rate zones", then data, the Lab behind it,
 - **The swipe line is short:** Overview, Heart rate, Power, Data, Lab (Power before Heart rate on a ride coached by power). Bars, Dial, Loop and Workout are finished views a rider adds (`ADDABLE`,
   `domestique:views-added`); they go just before Data. Riders keeps its rule (a group ride), and the Power trial is an
   experiment, right after Power while it runs.
+- **A view needs a sensor that can fill it** (added Dec 22; Eric: with no hardware those views are "effectively meaningless", and
+  "I feel like we should filter that out"). Heart rate needs a strap, Power a power meter, Bars and Dial either (`needs` in
+  `src/view-charters.js`). A real ride leaves out the ones its sensors can't fill; the Lab stop says which and what they need. A sensor
+  that connects mid-ride brings its views, and one that drops out, or waits for a tap after an update, keeps them
+  (`src/sensed.js`). A phone that opens on a view left out starts that ride on Overview and keeps its choice. A practice ride shows
+  them all with made-up readings, so what the app can do stays there to see. He was "kind of torn"; the ride asks.
 - **Nobody loses the view they were on.** A phone from before keeps its last view in the line, experiments that were on keep the Lab on, and a
   phone left on the Power trial keeps the trial.
 - **The boundary:** with the Lab off every view uses the shared parts. An experiment may draw its own way, because the mode is what keeps it apart.

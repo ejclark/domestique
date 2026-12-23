@@ -78,6 +78,7 @@ import { History, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
 import { countRide, discardPast, fileLeftovers, putBack, rideFromLog, spanOf, withTalk } from './ride-keep.js';
 import { setupFinish } from './finish.js';
+import { Sensed } from './sensed.js';
 import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js';
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
@@ -253,6 +254,10 @@ function tick() {
   log.sample(now, { ...live, ...(strap.doubted ? { hrDoubted: strap.reads } : {}), rr: strap.doubted ? [] : rrSinceSample, ...(coach.paused ? { held: true } : planned && lastState?.phase !== 'stopped' ? { step: workout.plan.idx } : {}) });
   rrSinceSample = [];
   if (awaited.length) awaitSensors(awaited);
+  if (sensed.add(connected())) {
+    showSensed();
+    window.dispatchEvent(new Event('ride-sensed'));
+  }
   if (log.data.samples.length % 5 === 0) saveLog();
   stats.add({ t: now, ...live, held: coach.paused });
   chart.push(live);
@@ -572,6 +577,14 @@ function awaitSensors(kinds) {
   awaited = still;
 }
 
+/** The sensors this ride has had: a view none of them can fill stays out of the swipe line (views.js). */
+const sensed = new Sensed();
+const connected = () => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
+function showSensed() {
+  if (sensed.kinds) document.body.dataset.sensed = sensed.kinds.join(' ');
+  else delete document.body.dataset.sensed;
+}
+
 /** The page while a ride runs: the Stop button and its words. */
 function rideOn(demo) {
   riding = true;
@@ -795,6 +808,8 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   resetHero();
   heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
   document.body.dataset.lead = coach.mode; // and its view comes first, for the whole ride (views.js)
+  sensed.start({ practice: demo, now: connected(), samples: resumeData?.samples });
+  showSensed();
   window.dispatchEvent(new Event('ride-lead'));
   chart.clear();
   trace.clear();

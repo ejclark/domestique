@@ -7,6 +7,8 @@
  * A one-screen view names the shared gauge it uses, `gauge: 'fan'` (gaugeFan) or `'strip'` (zoneStrip), or says in
  * `ownGauge` why it draws its own (ADR 0050). With the Lab off, every view uses the shared parts; an experiment may vary, because the mode is the boundary (ADR 0064).
  *
+ * `needs` names the sensors that fill a view, any one of them; a real ride that has none of those leaves it out of the line (ADR 0064).
+ *
  * Eric, Dec 19 10:34 PM: "each view would benefit with a more explicit
  * purpose defined ... That could also result in additional and/or custom
  * views"; 10:41 PM: "One view should revolve around the workout"; 10:42 PM:
@@ -15,6 +17,7 @@
 export const CHARTERS = {
   focus: {
     pill: 'Bars',
+    needs: ['hr', 'power'],
     focus: true, // fits one screen (Eric, Dec 21: focus is a setting of a view)
     ownGauge: 'a straight bar zoomed on the step, drawn as the sketch Eric picked and signed off (ADR 0035); it keeps the target about 75 px wide on every plan, where the strip shrinks a sweet-spot target to 21 (ADR 0050)',
     question: 'What do I do with my legs this second?',
@@ -25,6 +28,7 @@ export const CHARTERS = {
   },
   dial: {
     pill: 'Dial',
+    needs: ['hr', 'power'],
     focus: true,
     gauge: 'fan',
     question: 'Is my needle in the target, and how long is left?',
@@ -57,6 +61,7 @@ export const CHARTERS = {
   },
   pwr: {
     pill: 'Power',
+    needs: ['power'],
     focus: true,
     gauge: 'fan',
     pilot: true,
@@ -68,6 +73,7 @@ export const CHARTERS = {
   },
   heart: {
     pill: 'Heart rate',
+    needs: ['hr'],
     focus: true,
     gauge: 'fan',
     pilot: true,
@@ -79,6 +85,7 @@ export const CHARTERS = {
   },
   power: {
     pill: 'Power trial', // an experiment: in the line only while the Lab runs it (ADR 0064)
+    needs: ['power'],
     focus: true,
     ownGauge: 'a trial: how long the power lasts as a ring, the zones as a staircase',
     pilot: true, // a trial view (Eric, Dec 21): one cluster, power only; lead number, then its detail

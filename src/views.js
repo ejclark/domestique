@@ -11,6 +11,7 @@
  * - focus ("Bars"), lap ("Loop"): one-screen glance views drawn from one model (glance.js)
  * - overview, pwr, heart, dial: one-screen views built from the clusters (cluster-views.js)
  * - riders: who is working how hard on a group ride; riding alone, swipes pass it by
+ * A real ride leaves out the views none of its sensors can fill (`needs` in view-charters.js, sensed.js).
  *
  * "Focus" is a setting a view has, not one view (Eric, Dec 21: "by making
  * focus a feature, the view becomes generic"): a view whose charter says
@@ -48,14 +49,29 @@ const KEY = K.view;
 const MOVED_KEY = K.viewFirst;
 const SWIPE_PX = 60;
 
+/** Can this ride's sensors fill the view? @param {string} view @param {string[]} [sensed] left out: made-up readings fill them all */
+export const fills = (view, sensed) => !sensed || !CHARTERS[view]?.needs || CHARTERS[view].needs.some((k) => sensed.includes(k));
+
+/** The views that would be in the line if a sensor filled them. @param {Parameters<typeof lineOf>[1]} has */
+export const waiting = (has) => lineOf(VIEWS[0], { ...has, sensed: undefined }).filter((v) => !fills(v, has.sensed));
+
+/** Beside "Add a view" on the Lab stop: which views are left out, and what each needs. @param {string[]} views waiting @param {string[]} [sensed] */
+export function needLine(views, sensed = []) {
+  if (!views.length) return 'it joins your swipe line';
+  const names = views.map((v) => CHARTERS[v].pill);
+  const what = sensed.includes('power') ? 'a strap' : sensed.includes('hr') ? 'a power meter' : 'a sensor';
+  return `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} need` : `${names[0]} needs`} ${what}`;
+}
+
 /**
  * The views in the line now. Riders only on a group ride, the Power trial only while the Lab runs it, the ADDABLE ones
- * once added. The view on screen always is, so nobody is stranded on one that left.
+ * once added, and only those the ride's sensors can fill. The view on screen always is, so nobody is stranded on one that left.
  * @param {string} view the one on screen
- * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'}} [has] lead: the number the ride is coached by
+ * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power', sensed?: string[]}} [has] lead: the number the
+ *   ride is coached by; sensed: the sensors it has had, left out for a practice ride
  */
-export function lineOf(view, { group = false, trial = false, added = [], lead = 'hr' } = {}) {
-  const inLine = (v) => (v === 'riders' ? group : v === 'power' ? trial : !ADDABLE.includes(v) || added.includes(v));
+export function lineOf(view, { group = false, trial = false, added = [], lead = 'hr', sensed } = {}) {
+  const inLine = (v) => fills(v, sensed) && (v === 'riders' ? group : v === 'power' ? trial : !ADDABLE.includes(v) || added.includes(v));
   return (lead === 'power' ? POWER_FIRST : VIEWS).filter((v) => v === view || inLine(v));
 }
 
@@ -110,16 +126,29 @@ export function setupViews(storage) {
   const main = document.querySelector('main.ride');
   /** The view showing now (Data and Track are lenses of a shared layout). */
   const current = () => (body.dataset.lens === 'data' || FOCUS_LENSES.includes(body.dataset.lens) ? body.dataset.lens : body.dataset.view);
+  let aside = null; // the view this phone opens on, while the ride can't fill it
   let added = addedViews(storage); // before firstView, which moves a phone on Bars to Overview
-  const beside = (view, dir) => neighbor(view, dir, { group: body.dataset.group === 'on', trial: loadLab(storage).trial, added, lead: body.dataset.lead });
+  const has = () => ({ group: body.dataset.group === 'on', trial: loadLab(storage).trial, added, lead: body.dataset.lead, sensed: body.dataset.sensed?.split(' ') });
+  const beside = (view, dir) => neighbor(view, dir, has());
+  const needs = document.getElementById('lab-views-say');
   /** Say on each arrow where it goes; again when a group ride starts or ends, because Riders comes and goes. */
   const nameSteps = (view) => steps.forEach((b) => {
     const to = beside(view, Number(b.dataset.viewStep));
     b.disabled = to === view; // the ends stop, as swipes do
     b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
+    if (needs) needs.textContent = needLine(waiting(has()), has().sensed);
   });
   globalThis.addEventListener?.('ride-group', () => nameSteps(current()));
-  globalThis.addEventListener?.('ride-lead', () => nameSteps(current())); // a ride begins, coached by heart rate or by power (app.js)
+  // a ride begins, coached by heart rate or by power (app.js). One that can't fill the view this phone opens on starts on
+  // the first view, and the choice stays for the next ride; it never jumps back by itself mid-ride.
+  globalThis.addEventListener?.('ride-lead', () => {
+    const want = aside ?? current();
+    const ok = fills(want, has().sensed);
+    set(ok ? want : VIEWS[0], ok);
+    aside = ok ? null : want;
+    nameSteps(current());
+  });
+  globalThis.addEventListener?.('ride-sensed', () => nameSteps(current())); // a sensor connected mid-ride brings its views
   // the Lab switched on or off: the Power trial joins or leaves, and a rider who is on it goes to the view it is a trial of
   globalThis.addEventListener?.('ride-lab', () => (current() === 'power' && !loadLab(storage).trial ? set('pwr') : nameSteps(current())));
   // the Lab stop's finished views, each a button that adds it to the line or takes it out
@@ -134,7 +163,8 @@ export function setupViews(storage) {
     b.setAttribute('aria-pressed', String(added.includes(v)));
     nameSteps(current());
   });
-  const set = (view) => {
+  const set = (view, keep = true) => {
+    aside = null;
     if (!VIEWS.includes(view)) view = 'all';
     // a view shares a layout and differs by lens: Data is the scrolling layout's data lens; the
     // one-screen views are lenses of the one-screen layout (glance.css, cluster-view.css)
@@ -144,7 +174,7 @@ export function setupViews(storage) {
     body.dataset.view = layout;
     body.dataset.lens = lens;
     body.dataset.fit = CHARTERS[view]?.focus ? 'one' : '';
-    if (view !== 'riders') storage.setItem(KEY, view); // the next ride may be alone, so it never opens on Riders
+    if (keep && view !== 'riders') storage.setItem(KEY, view); // the next ride may be alone, so it never opens on Riders
     pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
     nameSteps(view);
     if (main) main.scrollTop = 0; // each view opens at its top

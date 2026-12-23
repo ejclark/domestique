@@ -43,6 +43,11 @@ export const CHECKS = [
     answers: [['Just right', 'worked'], ['Too loud', 'friction'], ['Too quiet', 'friction']],
     used: (type) => type === 'coach-cue',
   },
+  {
+    id: 'sensor-views', v: 1, name: 'Screens left out with no sensor for them', ask: 'Is any screen missing that you want?', anyway: true,
+    answers: [['No', 'worked'], ['Yes', 'friction']],
+    used: (type) => type === 'start-without',
+  },
   { id: 'pause-send', v: 1, name: 'Sending feedback from a pause', it: 'sending feedback during the pause', used: (type) => type === 'notes-sent-paused' && 'tap' },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
