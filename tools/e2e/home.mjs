@@ -1,7 +1,8 @@
 /**
  * The home online in a real browser (ADR 0067): two devices, each its own browser storage, and the real server on this
  * computer with a made-up Google. A ride saved on one is on the other; then every copy is deleted and both keep theirs.
- * Someone signed out sees one line about it at most, and nothing is asked of it.
+ * It is walked as a rider would, from the front door: Sign in, at the top of the first screen, and the way back says who's in.
+ * Someone signed out sees that one button about it, and nothing is asked of it.
  */
 import { serveHome } from '../home/stand-in.mjs';
 import { writeFileSync } from 'node:fs';
@@ -20,8 +21,15 @@ const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(wh
 /** A picture for whoever reviews the page, when SHOTS names a folder (home.yml). */
 const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
 
+/** The front door's one button about this: its words, and whether it is whole, on the first screen and big enough to tap. */
+const WAY = `(() => { const a = document.querySelector('[data-home] a'); const r = a?.getBoundingClientRect(); return r?.height ? { says: a.innerText.replace(/\\s+/g, ' ').trim(), fits: r.top >= 0 && r.bottom < 140 && r.right <= innerWidth && r.height >= 48 } : null; })()`;
+
 const signIn = async (p, base) => {
-  await p.go(`${base}devices.html`);
+  await p.go(`${base}index.html`);
+  await p.waitFor(`document.querySelector('#apps a')`, 'the front door');
+  const way = await p.evaluate(WAY);
+  check(/^Sign in/.test(way?.says) && way.fits, `no Sign in at the top of the front door: ${JSON.stringify(way)}`);
+  await p.tap('[data-home] a');
   await p.waitFor(`document.getElementById('google')`, 'Google’s button');
   await shot(p, 'signed-out');
   await p.tap('#google');
@@ -51,6 +59,10 @@ export const homeScenario = {
         samples: Array.from({ length: 900 }, (_, i) => ({ t: ${id} + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) }))`);
       check((await signIn(p, base)) === 'Done: 1 sent.', 'the ride was not sent');
       check((await signIn(q, base)) === 'Done: 1 fetched.', 'the ride was not fetched');
+      await p.tap('.home-line'); // All apps
+      await p.waitFor(`document.querySelector('#apps a')`, 'the front door again');
+      const mine = await p.evaluate(WAY);
+      check(/^Your account Synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
       const [got] = await q.evaluate(RIDES);
       check(got.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
       await shot(q, 'copied');

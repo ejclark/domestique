@@ -31,12 +31,14 @@
 <body class="ap">
   <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
   <main>
-    <p class="ap-mark"><svg viewBox="6 14 86 70" aria-hidden="true"><polygon points="59,17 89,17 78,29 48,29"/><polygon points="45,34 75,34 64,46 34,46"/><polygon points="31,51 61,51 50,63 20,63"/><polygon points="17,68 47,68 36,80 6,80"/></svg>Domestique</p>
+    <div class="ap-top">
+      <p class="ap-mark"><svg viewBox="6 14 86 70" aria-hidden="true"><polygon points="59,17 89,17 78,29 48,29"/><polygon points="45,34 75,34 64,46 34,46"/><polygon points="31,51 61,51 50,63 20,63"/><polygon points="17,68 47,68 36,80 6,80"/></svg>Domestique</p>
+      <p data-home hidden></p><!-- Sign in, then your account (src/home/follow.js) -->
+    </div>
     <h1>Pick an app, or see them work together</h1>
     <p class="ap-lead">It started with a bike coach. Now there are more.</p>
     <div id="open"></div>
     <div id="apps"></div>
-    <p data-home hidden></p>
     <p data-build>Build dev</p>
   </main>
   <noscript>This page needs JavaScript.</noscript>

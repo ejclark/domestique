@@ -22,6 +22,9 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
 - **A lift from another device joins the lifting page's list**, and the newest sets the weights. A ride's bests count on arrival, so no device calls an old best new.
 - **Ride feedback is the one thing that goes during a ride**: one short line at a time, by the outbox, never waited for (ADR 0053). `notes` in `where.js` switches it on.
 - **Its own workflow** (`home.yml`): our tests, then the server in Cloudflare's own runtime, then live, and back to the one before if it doesn't answer.
+- **The way in is a button at the top of the front door** (Dec 22, the owner: "shouldn't this sign in be part of the front door?"). "Sign in, By invite", since
+  the list turns everyone else away; then "Your account" with "Synced 4 min ago", "Syncing…" or "Will sync later". One drawing (`homeWay`, `wayHtml` in `follow.js`), so
+  Past rides and the lifting page show the same one, never an email, never during a ride. It replaces a line at the foot that never said "sign in".
 
 ## Options weighed (prices read Dec 22, 2026)
 - **Cloudflare Workers and D1** (chosen): $0 for this size, errors and not a bill over the free limits, no machine to look after, exports as SQL.

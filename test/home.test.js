@@ -12,7 +12,7 @@ import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { liftDetail } from '../src/strength/lift-rows.js';
 import { TRAVELS, asker, forTheRoad, markOf, signedIn, sync, unpack } from '../src/home/sync.js';
 import { liftCame, rideCame } from '../src/home/arrive.js';
-import { busyNow, homeLine } from '../src/home/follow.js';
+import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.js';
 import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
@@ -255,17 +255,43 @@ test('a lift from another device joins the lifting page’s list; only the newes
 });
 
 test('with no home yet no page mentions it, and the live site has none until it is opened on purpose', () => {
-  assert.equal(homeLine({ home: null }, null, {}), null);
+  assert.equal(homeWay({ home: null }, null, {}), null);
   assert.match(pageHtml({ where: { home: null }, counts: { ride: 1, lift: 0 } }), /Not open yet/);
   for (const f of ['ride.html', 'strength.html', 'index.html']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /<p data-home hidden><\/p>/, f);
   assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: '[\w.-]+\.apps\.googleusercontent\.com', notes: false \}|https:\/\/[\w.-]+\.workers\.dev/);
 });
 
+/** Eric, Dec 22: "I'm not seeing sign in", "shouldn't this sign in be part of the front door?" The only way was a line at the foot that never said it. */
+test('"Where do I sign in?" At the top of the front door, in those words, and it says a stranger needs an invite', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(page.indexOf('<p data-home') < page.indexOf('<h1>'), 'above the title');
+  assert.equal(page.match(/data-home/g).length, 1, 'one way, not two');
+  const html = wayHtml(homeWay({ home: HOME }, null, {}));
+  assert.match(html, /^<a href="devices\.html" data-state="out">.*<b>Sign in<\/b><small>By invite<\/small>/);
+  assert.match(pageHtml({ where: { home: HOME }, me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '' }), /by invite.*id="dv-google"/is, 'said again before Google’s button');
+});
+
+test('"Am I signed in, and is it copied?" The same place says so in words, never with an email', () => {
+  const min = 60_000;
+  const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
+  assert.deepEqual(at(null), { state: 'going', title: 'Your account', note: 'Syncing…' });
+  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Your account', note: 'Synced 4 min ago' });
+  assert.deepEqual(at(10 * min).state, 'copied');
+  assert.deepEqual(at(10 * min + 1).state, 'going', 'an old answer isn’t ticked before it is asked again');
+  assert.equal(at(3 * 60 * min).note, 'Synced 3 h ago');
+  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'Your account', note: 'Will sync later' }, did);
+  assert.equal(at(1, 'all').state, 'copied');
+  assert.deepEqual(at(1 * min, 'later', 2 * min).state, 'copied', 'another tab’s copy since then counts');
+  assert.equal(at(null, 'later').note, 'Will sync later');
+  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'Your account', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
+  assert.doesNotMatch(wayHtml(at(0)), /@|rider/);
+});
+
 test('the lines say what happened, when, and that nothing is lost', () => {
   const where = { home: HOME };
-  assert.match(homeLine(where, null, {}), /Only on this device/);
-  assert.equal(homeLine(where, {}, { at: 1000 }, 1000 + 5 * 60_000), 'On all your devices, checked 5 min ago');
-  assert.equal(homeLine(where, {}, { at: 0 + 1 }, 3 * 3600_000 + 1), 'On all your devices, checked 3 h ago');
+  assert.equal(homeLine({ at: null }), 'Copying to all your devices');
+  assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'On all your devices, checked 5 min ago');
+  assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'On all your devices, checked 3 h ago');
   assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 sent, 1 fetched.');
   assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
   assert.match(roundLine({ did: 'later' }), /safe on this device/);

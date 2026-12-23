@@ -36,9 +36,10 @@ export function pageHtml({ where, me, mark, counts, said, sure }) {
   if (!where.home) return '<h1>Not open yet</h1><p>Your rides and lifts are saved on this device only.</p>';
   if (!me) {
     return `<h1>Your rides and lifts on all your devices</h1><p>This device has ${has}. Sign in and they are copied, now and after each one you finish. Do the same on your other device to see them there.</p>
-      <div id="dv-google" class="dv-google"></div>${say}<div class="dv-what">${GOES}</div><p class="dv-small">You don’t need this to ride or lift.</p>`;
+      <p>Signing in is by invite for now. Without one, every app still works on this device.</p>
+      <div id="dv-google" class="dv-google"></div>${say}<div class="dv-what">${GOES}</div>`;
   }
-  return `<h1>${homeLine(where, me, mark)}</h1><p>This device has ${has}.</p>
+  return `<h1>${homeLine(mark)}</h1><p>This device has ${has}.</p>
     <button class="dv-go" data-do="copy" type="button">Copy now</button>${say}<div class="dv-what">${GOES}</div>
     <div class="dv-ends"><button data-do="out" type="button">Sign out on this device</button>
     ${sure ? '<p>This deletes every copy online and your email, and signs out all your devices. What is on each device stays there. It can’t be undone.</p><button class="dv-bad" data-do="delete" type="button">Yes, delete the copies</button><button data-do="keep" type="button">Keep them</button>'

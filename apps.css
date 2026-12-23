@@ -3,8 +3,10 @@
 body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap main { max-width: 480px; margin: 0 auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
 .ap p { margin: 0; }
+.ap-top { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; min-height: 48px; }
 .ap-mark { display: flex; align-items: center; gap: 8px; font: 700 20px/1 var(--font-num); color: var(--strong); }
 .ap-mark svg { width: 32px; }
+@media (max-width: 390px) { .ap-mark { font-size: 17px; } .ap-mark svg { width: 27px; } } /* room beside it for "Synced 59 min ago" */
 .ap-mark polygon { fill: var(--mark-cyan); }
 .ap-mark polygon:first-child { fill: var(--mark-lime); }
 .ap-mark polygon:nth-child(3) { opacity: 0.65; }

@@ -12,7 +12,7 @@ body[data-riding='true'] #update-note { position: fixed; top: auto; left: 12px; 
 #pause[data-ready='true'][aria-pressed='false'] small { font-size: 15px; }
 #pause[data-ready='true'][aria-pressed='false'] small::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--mark-cyan); }
 /* These two pages have no padding of their own; one thing open on Today fits the phone exactly, so there it waits */
-body:is(.td, .st-lift) > :is(#update-note, p[data-build]) { width: calc(100% - 32px); max-width: 528px; margin-inline: auto; }
+body:is(.td, .st-lift) > :is(#update-note, p[data-build], p[data-home]) { width: calc(100% - 32px); max-width: 528px; margin-inline: auto; }
 body.td > :is(#update-note, p[data-build]) { max-width: 448px; }
 body.td:has(#today[data-level='1']) > :is(#update-note, p[data-build]) { display: none; }
 /* Which build this page runs, so a screenshot can tell */
