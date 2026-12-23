@@ -1,5 +1,11 @@
 [
   {
+    "sha": "717c4f4",
+    "at": "2026-12-23T06:06:02.601Z",
+    "run": "51262299539",
+    "note": "Ask of every new screen item: does it belong, can it be found. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "0c818c8",
     "at": "2026-12-23T05:48:05.492Z",
     "run": "51259177061",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T18:44:31.076Z",
     "run": "51139324602",
     "note": "Open a front door: one link to every app. Look at screens: strength."
-  },
-  {
-    "sha": "f1b0204",
-    "at": "2026-12-22T18:40:55.342Z",
-    "run": "51138711549",
-    "note": "Add a Claude key right on the Coach's voice row. Nothing to rate: no screen or spoken line differs."
   }
 ]
