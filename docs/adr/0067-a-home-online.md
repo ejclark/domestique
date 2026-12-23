@@ -20,6 +20,7 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
   every request. Google's script loads on `devices.html` only. The device keeps a token of ours, the server only its fingerprint.
 - **Off by one line.** `src/home/where.js` holds the address and the Google client ID. While it says null, no page mentions a home and nothing leaves the phone.
 - **A lift from another device joins the lifting page's list**, and the newest sets the weights. A ride's bests count on arrival, so no device calls an old best new.
+- **Ride feedback is the one thing that goes during a ride**: one short line at a time, by the outbox, never waited for (ADR 0053). `notes` in `where.js` switches it on.
 - **Its own workflow** (`home.yml`): our tests, then the server in Cloudflare's own runtime, then live, and back to the one before if it doesn't answer.
 
 ## Options weighed (prices read Dec 22, 2026)

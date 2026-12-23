@@ -7,12 +7,17 @@
  *   DELETE /signin            this device signs out
  *   GET    /since/41          what changed after number 41: [{kind, id, changed, seq, gone}]
  *   GET    /row/ride/<id>     one row; PUT keeps it (x-changed, x-gone: when)
+ *   POST   /note              ride feedback, filed as a public issue (notes.js)
  *   DELETE /me                everything of this person's, now
  */
+import { takeNote } from './notes.js';
+
 const KINDS = ['ride', 'lift'];
 /** A row may be 2 MB (Cloudflare's D1 limits, read Dec 22, 2026); 3.5 hours of made-up riding squeezes to 0.13. */
 const MAX = 1_500_000;
 const WEEK = 7 * 24 * 3600_000;
+/** 40 comments of 240 letters, with room for letters that take more than one byte's worth of escaping. */
+const NOTE_MAX = 60_000;
 /** How many changes go in one answer. */
 const PAGE = 200;
 const GOOGLE_KEYS = 'https://www.googleapis.com/oauth2/v3/certs';
@@ -97,8 +102,16 @@ async function answer(req, env, now) {
     return say({ out: true });
   }
   if (what === 'me' && req.method === 'DELETE') {
-    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
+    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
     return say({ gone: true });
+  }
+  if (what === 'note' && req.method === 'POST') {
+    const said = await req.text();
+    const m = said.length <= NOTE_MAX ? await Promise.resolve(said).then(JSON.parse).catch(() => null) : null;
+    return say(await takeNote(m, me, env, now).catch((err) => {
+      console.error('note', err?.message); // GitHub's answer only: never the words or the key
+      return { ok: false, why: 'later' };
+    }));
   }
   if (what === 'since' && req.method === 'GET') {
     await env.DB.prepare('UPDATE rows SET body = NULL WHERE person = ?1 AND gone < ?2 AND body IS NOT NULL').bind(me, now - WEEK).run();

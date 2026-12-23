@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ['home/**', 'tools/home/**', 'src/home/where.js', '.github/workflows/home.yml']
   pull_request:
-    paths: ['home/**', 'tools/home/**', 'src/home/**', '.github/workflows/home.yml']
+    paths: ['home/**', 'tools/home/**', 'src/home/**', 'src/send-note.js', '.github/workflows/home.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this step.
       - run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0
-      - run: node --test test/home.test.js
+      - run: node --test test/home.test.js test/home-notes.test.js
       - run: node tools/home/trial.mjs
       # Two real browsers, and pictures of the page to look at
       - run: mkdir -p shots && SHOTS=shots node tools/e2e/run.mjs --only 'two devices' --require
@@ -43,6 +43,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           HOME_INVITED: ${{ secrets.HOME_INVITED }}
+          HOME_GITHUB_KEY: ${{ secrets.HOME_GITHUB_KEY }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$HOME_INVITED" ]; then
             echo "Checked, not live: the Cloudflare secrets are not set yet." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0

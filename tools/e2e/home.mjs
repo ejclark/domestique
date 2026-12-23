@@ -40,7 +40,7 @@ export const homeScenario = {
     try {
       const cdp = await Cdp.open(browser.ws);
       const q = await cdp.page(device); // the other device: another browser altogether
-      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
+      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) });
       await p.go(`${base}devices.html?a`);
       await p.waitFor(`document.getElementById('google')`, 'the page');
       const id = Date.now() - 86400000;
@@ -62,6 +62,15 @@ export const homeScenario = {
       await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
 
       await shot(p, 'past-rides');
+
+      // feedback goes by itself for someone signed in: no GitHub page opens
+      await p.go(`${base}ride.html#feedback`);
+      await p.waitFor(`document.getElementById('send-go')?.offsetParent && !document.getElementById('send-auto-row').hidden`, 'the feedback page, with Send as I ride');
+      await p.evaluate(`(() => { const t = document.getElementById('send-text'); t.value = 'Pretend: bigger text'; t.dispatchEvent(new Event('input')); })()`);
+      await p.tap('#send-go');
+      await p.waitFor(`/Sent, number 41/.test(document.getElementById('send-gone').textContent)`, 'the comment to be on the list');
+      check(h.github.calls.length === 1 && h.github.calls[0].body.title === 'Feedback: Pretend: bigger text', 'not filed once, as one issue');
+      await shot(p, 'feedback-sent');
 
       await p.go(`${base}devices.html`);
       await p.waitFor(`document.querySelector('[data-do="sure"]')`, 'the way to delete');

@@ -39,7 +39,7 @@ export function setupSend({ outbox, storage, onWaiting = () => {} }) {
   const el = Object.fromEntries(['box', 'count', 'text', 'go', 'share', 'mic', 'where', 'said', 'auto', 'auto-row', 'list', 'gone', 'leave'].map((k) => [k, $(`send-${k}`)]));
   if (Object.values(el).some((e) => !e)) return { waiting: () => 0, open() {} };
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
-  const invited = () => Boolean(loadInvite(storage));
+  const invited = () => Boolean(outbox.door()); // it can go by itself: signed in, or with an invite
   const rows = () => [...el.list.querySelectorAll('textarea')];
   let typing = false; // a line is being changed in place
   let undo = null; // puts the last dropped one back
@@ -149,7 +149,8 @@ export function setupSend({ outbox, storage, onWaiting = () => {} }) {
     el.where.textContent = yes ? WHERE : NO_INVITE;
     el.share.hidden = yes || !navigator.share;
     el.mic.hidden = !Recognition;
-    el['auto-row'].hidden = el.leave.hidden = !yes;
+    el['auto-row'].hidden = !yes;
+    el.leave.hidden = !loadInvite(storage);
     el.auto.checked = outbox.auto();
     if (now || document.activeElement?.tagName !== 'TEXTAREA' || !el.list.contains(document.activeElement)) el.list.replaceChildren(...mine.map(row));
     const went = outbox.notes.filter((x) => !['held', 'review', 'refused'].includes(x.state));

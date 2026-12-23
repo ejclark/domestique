@@ -41,12 +41,25 @@ export function madeUpGoogle() {
   return { keys: { keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' }] }, card };
 }
 
+/** A made-up GitHub: keeps what it is asked, numbers issues from 41, and answers `status` when told to. */
+export function madeUpGitHub() {
+  const g = { calls: [], status: 201, down: false, slow: 0 };
+  let n = 40;
+  g.fetch = async (url, o) => {
+    await new Promise((r) => setTimeout(r, g.slow));
+    if (g.down) throw new TypeError('Failed to fetch');
+    g.calls.push({ url, method: o.method, headers: o.headers, body: JSON.parse(o.body) });
+    return Response.json(g.status < 300 ? { number: o.method === 'POST' ? (n += 1) : n } : { message: 'no' }, { status: g.status });
+  };
+  return g;
+}
+
 /** The server called straight, with no port. @returns {{fetch: typeof fetch, card: Function, env: object, db: DatabaseSync}} */
-export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test' } = {}) {
+export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test', github = madeUpGitHub() } = {}) {
   const google = madeUpGoogle();
   const { db, ...DB } = d1();
-  const env = { DB, SITE: site, INVITED: invited, GOOGLE_CLIENT: CLIENT, KEYS_URL: `data:application/json,${encodeURIComponent(JSON.stringify(google.keys))}` };
-  return { env, db, card: google.card, fetch: (url, o) => server.fetch(new Request(url, o), env) };
+  const env = { DB, SITE: site, INVITED: invited, GOOGLE_CLIENT: CLIENT, GITHUB_KEY: 'made-up', FETCH: github.fetch, KEYS_URL: `data:application/json,${encodeURIComponent(JSON.stringify(google.keys))}` };
+  return { env, db, github, card: google.card, fetch: (url, o) => server.fetch(new Request(url, o), env) };
 }
 
 /** The same on a port, for a real browser. */

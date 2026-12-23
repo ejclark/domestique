@@ -3,12 +3,14 @@
  * The conversation, the ride's numbers and the key never come through here: a note is its line, the app's version and an
  * id made for it. Notes wait in this phone's storage until they are sent, so a dropped signal loses nothing.
  *
- * Two doors. With an invite link from whoever runs the app, a note goes to a small relay (tools/feedback/relay.gs),
+ * Three doors. Signed in to the home online (ADR 0067), a note goes through it. With an invite link from whoever runs the app, a note goes to a small relay (tools/feedback/relay.gs),
  * which files it as a public GitHub issue, so the sender needs no account and the page holds no secret. With none,
  * the page opens GitHub with the note filled in, or the phone's share sheet, and the rider presses send there.
  */
 import { redact } from './shape.js';
 import { K } from './saved.js';
+import { signedIn } from './home/sync.js';
+import { WHERE as AT } from './home/where.js';
 
 export const REPO = 'ejclark/domestique';
 export const NOTES_KEY = K.sendNotes;
@@ -99,6 +101,15 @@ export function saveInvite(storage, i) {
   else storage.removeItem(INVITE_KEY);
 }
 
+/**
+ * The way a note can go by itself from this phone, or null: the home online for someone signed in, else the invite's relay.
+ * @param {Storage} storage @param {{home: string|null, notes?: boolean}} [at] @returns {{home: string, token: string}|{relay: string, code: string}|null}
+ */
+export function doorOf(storage, at = AT) {
+  const me = at.home && at.notes ? signedIn(storage) : null;
+  return me ? { home: at.home, token: me.token } : loadInvite(storage);
+}
+
 /** Google's address for the relay: the only host an invite can point at. @param {string} id */
 export const relayUrl = (id) => `https://script.google.com/macros/s/${id}/exec`;
 
@@ -124,7 +135,7 @@ export function fits(lines, build, { relay = false } = {}) {
 /** The words for the share sheet. @param {{lines: string[], build: string}} n */
 export const shareText = ({ lines, build }) => (lines.length > 1 ? `Domestique ride feedback (version ${build}):\n${numbered(lines)}` : `Domestique feedback: ${lines[0]} (version ${build})`);
 
-const REFUSED = { code: 'That invite link no longer works. Ask for a new one.', full: "Today's feedback list is full. It will be tried again tomorrow.", bad: "It couldn't be taken as it is. Shorten it and send it again." };
+const REFUSED = { out: 'This phone was signed out, so it didn’t go. Tap Send to post it yourself, or sign in again under Your devices.', code: 'That invite link no longer works. Ask for a new one.', full: "Today's feedback list is full. It will be tried again tomorrow.", bad: "It couldn't be taken as it is. Shorten it and send it again." };
 
 /**
  * What a note is waiting for, or what became of it, in words.
@@ -148,8 +159,8 @@ export function stateLine(n) {
  */
 export class Outbox {
   /** @param {{storage: Storage, build?: () => string, fetchImpl?: typeof fetch, now?: () => number, makeId?: () => string, onChange?: () => void, setTimer?: Function}} o */
-  constructor({ storage, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), makeId = () => crypto.randomUUID(), onChange = () => {}, setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
-    Object.assign(this, { storage, build, fetchImpl, now, makeId, onChange, setTimer });
+  constructor({ storage, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), makeId = () => crypto.randomUUID(), onChange = () => {}, setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); }, at = AT }) {
+    Object.assign(this, { at, storage, build, fetchImpl, now, makeId, onChange, setTimer });
     this.busy = false;
     this.notes = [];
     this.sync();
@@ -171,8 +182,11 @@ export class Outbox {
     }
   }
 
-  /** May notes go by themselves? Only with an invite and the rider's own yes. */
-  auto() { return Boolean(loadInvite(this.storage)) && this.storage.getItem(AUTO_KEY) === 'on'; }
+  /** The way out this phone has, or null (doorOf). */
+  door() { return doorOf(this.storage, this.at); }
+
+  /** May notes go by themselves? Only signed in or with an invite, and the rider's own yes. */
+  auto() { return Boolean(this.door()) && this.storage.getItem(AUTO_KEY) === 'on'; }
 
   save() {
     const over = this.notes.filter((n) => ['sent', 'back'].includes(n.state)).slice(0, -KEEP);
@@ -216,7 +230,7 @@ export class Outbox {
   bundle({ via } = {}) {
     const all = this.toReview();
     if (!all.length) return null;
-    const relay = !via && Boolean(loadInvite(this.storage));
+    const relay = !via && Boolean(this.door());
     const { build } = all.at(-1);
     const going = all.slice(0, via ? all.length : fits(all.map((n) => n.line), build, { relay }));
     const ride = this.makeId();
@@ -269,8 +283,9 @@ export class Outbox {
 
   /** Send everything that is ready, one at a time, one made ready meanwhile too. Safe to call at any time. */
   async flush() {
-    const invite = loadInvite(this.storage);
-    if (this.busy || !invite) return;
+    const invite = this.door();
+    if (this.busy) return;
+    if (!invite) return void (this.next(new Set()) && this.hold()); // signed out since: the rider sends it
     this.busy = true;
     const tried = new Set();
     try {
@@ -302,7 +317,7 @@ export class Outbox {
 
   /** Close a sent note on the list, and what went with it; one that hasn't gone is dropped. @param {string} id @returns {Promise<boolean>} */
   async takeBack(id) {
-    const [n, invite] = [this.find(id), loadInvite(this.storage)];
+    const [n, invite] = [this.find(id), this.door()];
     const all = n ? this.mates(n) : [];
     if (n?.state === 'ready') {
       all.forEach((x) => this.drop(x.id));
@@ -315,8 +330,17 @@ export class Outbox {
   }
 
   /** text/plain keeps it a simple request, which Google's web apps need. The id lets the relay drop a repeat. */
-  async post({ relay, code }, body) {
+  async post({ relay, code, home, token }, body) {
     try {
+      if (home) {
+        const res = await this.fetchImpl(`${home}/note`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body), credentials: 'omit', signal: AbortSignal.timeout(TIMEOUT_MS) });
+        if (res.status === 401) {
+          if (signedIn(this.storage)?.token === token) this.storage.removeItem(K.homeSignIn); // so the next Send opens GitHub
+          return { ok: false, why: 'out' };
+        }
+        const r = await res.json();
+        return r?.ok === true || typeof r?.why === 'string' ? r : {};
+      }
       const res = await this.fetchImpl(relayUrl(relay), { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ v: 1, code, ...body }), signal: AbortSignal.timeout(TIMEOUT_MS) });
       const r = await res.json();
       return r?.ok === true || typeof r?.why === 'string' ? r : {};

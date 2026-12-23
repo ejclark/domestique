@@ -155,7 +155,7 @@ export class Talk {
     this.starter.start(this.now());
     this.quiz.start(this.now(), { off: !quiz, back: Boolean(back) });
     this.settings?.start();
-    this.filing?.start();
+    this.filing?.start(back?.note);
     if (Number.isFinite(back?.noted?.n)) this.noted = back.noted;
     if (Number.isFinite(back?.spend?.calls)) this.spend = back.spend; // one ceiling a ride, however often it is updated
     if (Array.isArray(back?.history)) this.history = back.history;
@@ -163,7 +163,7 @@ export class Talk {
 
   /** What this conversation holds, for a page that goes on with it. */
   keep() {
-    return { noted: this.noted, spend: this.spend, history: this.history };
+    return { noted: this.noted, spend: this.spend, history: this.history, note: this.filing?.carry() ?? null };
   }
 
   /**

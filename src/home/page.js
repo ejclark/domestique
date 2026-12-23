@@ -26,7 +26,8 @@ export const refusal = (status) => ({ 403: 'That Google account isn’t on the i
 
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + '<p><b>Stays here:</b> your coach and intervals.icu keys, what you say to the coach, and a ride or lift still open.</p>'
-  + '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
+  + '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>'
+  + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
 
 /** The page's words and buttons. @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, sure: boolean}} s */
 export function pageHtml({ where, me, mark, counts, said, sure }) {

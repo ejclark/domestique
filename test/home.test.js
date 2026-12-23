@@ -257,7 +257,7 @@ test('with no home yet no page mentions it, and the live site has none until it 
   assert.equal(homeLine({ home: null }, null, {}), null);
   assert.match(pageHtml({ where: { home: null }, counts: { ride: 1, lift: 0 } }), /Not open yet/);
   for (const f of ['ride.html', 'strength.html', 'index.html']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /<p data-home hidden><\/p>/, f);
-  assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: null \}|https:\/\/[\w.-]+\.workers\.dev/);
+  assert.match(readFileSync(new URL('../src/home/where.js', import.meta.url), 'utf8'), /\{ home: null, google: null, notes: false \}|https:\/\/[\w.-]+\.workers\.dev/);
 });
 
 test('the lines say what happened, when, and that nothing is lost', () => {

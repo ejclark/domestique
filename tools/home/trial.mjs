@@ -23,7 +23,7 @@ const google = madeUpGoogle();
 const keys = createServer((_, res) => res.end(JSON.stringify(google.keys))).listen(0, '127.0.0.1');
 await new Promise((ok) => keys.once('listening', ok));
 execSync(`${WRANGLER} d1 migrations apply DB --local`, { cwd: dir, env, stdio: 'pipe' });
-const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, KEYS_URL: `http://127.0.0.1:${keys.address().port}` };
+const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, GITHUB_KEY: 'made-up', KEYS_URL: `http://127.0.0.1:${keys.address().port}` };
 const server = spawn(`${WRANGLER} dev --local --ip 127.0.0.1 --port ${PORT} ${Object.entries(vars).map(([k, v]) => `--var ${k}:${v}`).join(' ')}`, { cwd: dir, env, shell: true, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { log += d; });
@@ -45,6 +45,10 @@ try {
   assert.deepEqual(await (await ask('/since/0')).json(), [{ kind: 'ride', id: '5', changed: 9, seq: 1, gone: null }]);
   assert.deepEqual(await unpack(new Uint8Array(await (await ask('/row/ride/5')).arrayBuffer())), ride);
   assert.equal((await fetch(`${HOME}/since/0`)).status, 401);
+  // notes: only what never reaches GitHub is tried here
+  const note = async (m) => (await ask('/note', { method: 'POST', body: JSON.stringify(m) })).json();
+  assert.deepEqual(await note({ op: 'add', id: 'x', line: 'Bigger text' }), { ok: false, why: 'bad' });
+  assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });
   await ask('/me', { method: 'DELETE' });
   await assert.rejects(ask('/since/0'), /signed out/);
   console.log('ok: the server holds in Cloudflare’s own runtime');
