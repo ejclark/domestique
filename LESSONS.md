@@ -572,12 +572,13 @@ cases against one plain question; keep it only for what that misses. Distance an
 The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
 the last release's tests took before adding to them; what needn't block runs after it.
 
-## 145. The coach's evals sat unscored for four days while one slipped (Dec 23, evals skill)
+## 145. Two scores from different samples read as a slip (Dec 23, evals skill)
 The full voice sweep was meant to run after voice changes. Eighteen such commits landed from Dec 19 to 23 and it ran for
-none of them; scored again, "warnings are never dropped" was down from 100% to 96%. It went to the owner as warnings the
-coach skips; read one by one, all 6 rides had just been told to rest or cool down, so the check was too strict, not the
-coach wrong (F-93). The push gate rides a slice and can't see either. Rule: an eval that runs "when X changes" names X in a
-file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`); read the failures before you report the rate.
+none of them. Scored again, "warnings are never dropped" read 96% after 100%, and went to the owner as warnings the coach
+skips. Both halves were wrong: the new run rode 168 rides, not the first run's 84, and in all 6 failing rides the coach had
+just said to rest or cool down, so the check was too strict (F-93). A second reader found the first half:
+ridden on the same 168, the coach of Dec 20 scores the same 162. Rule: an eval that runs "when X changes" names X in a
+file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`); before reporting a rate, read its failures and check the samples match.
 A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
 
 ## 146. The front door kept sending its daily rider to the demo (Dec 23, front door)

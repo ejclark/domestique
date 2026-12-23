@@ -57,10 +57,15 @@ Copy diagnostics, with no text or rider numbers (ADR 0003).
 
 ## Addendum (2026-12-23): one life cycle, and nothing dropped without a note
 The owner asked for one place that says what an eval is made of, when it runs and how it ends. Skill `evals` holds it;
-`.claude/skills/evals/registry.json` has a row per eval, code or model; `stale.mjs` there reads it with the score logs and
-git, and exits 1 when a guard's file is gone, a reason is missing, or a scored case has vanished with no note. An eval that
+`.claude/skills/evals/registry.json` has a row per eval, code or model, and names what it leaves out; `stale.mjs` there reads
+it with run.mjs's case list, the score logs and git. It exits 1 when a guarded file is gone, a reason is missing, a scored case
+no longer runs, or a row was deleted, with no note. It can't see a guard taken off a row or a check that got weaker.
+**Replaces** "runs per lap" in the decision above: a code suite runs when a file it guards changes, the agents suite with a wide
+round. The laps weren't running it anyway (none from Dec 19 to 23, over 18 commits to what the voice suite guards); given up is
+the chance find in a lap where nothing it guards changed.
+**Parked**: the model judge for spoken lines (never checked against the owner's own calls) and pixel riders (ADR 0031; newer
+checks cover most of it). The registry holds each one's status and what brings it back. An eval that
 always passes is run less often if it costs tokens and kept if it doesn't; retiring needs a note on what guards the thing now.
-Weighed: a prose checklist (free to write, but nothing would have shown that the coach's cases went unscored from Dec 19 to
-23 while V-3 slipped); a field on every case (true to the case, but 30 rider tasks and private banks can't carry it).
+Weighed: a prose checklist (free to write, but nothing would have shown that the coach's cases went unscored); a field on every case (true to the case, but 30 rider tasks and private banks can't carry it).
 Harder: a new eval now needs a row. The script is run by the retro, not yet by `npm test`: files in `test/` publish a new
 app version, so that waits for the next app change. Sources: `docs/evals.md`.
