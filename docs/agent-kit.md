@@ -55,7 +55,10 @@ helper for parallel work, noisy reading or fresh eyes, never for a better answer
 The orchestrator writes only the task paragraph; the boilerplate (setup with
 the real origin, off-limits files, commit identity and trailer, push rule,
 lenses, close-out, sparks, report shape) is printed by
-`node tools/kit/brief.mjs --task "..." --name <slug> [--findings F-1] [--files "<globs>"] [--no-src] [--private-ok]`.
+`node tools/kit/brief.mjs --task "..." --name <slug> [--findings F-1] [--files "<globs>"] [--no-src] [--private-ok] [--lessons 33,64,40]`.
+Before it, read `node tools/kit/lessons.mjs --list` against the task and name the (at most three) past misses it is likeliest to
+repeat. Trial, Dec 23: one job repeated its old mistake in 7 runs of 7 without the right lesson in view (all had read the Rules index),
+and in 0 of 5 with it: shown as they edited (3) or named in the brief (2). Matching lessons to files by path and words showed the right one for 9 of 38 past repeats, so a reader picks.
 After a push, `node tools/kit/close.mjs --sha <pushed> --findings F-1 --stream <s> --note "..." --walked <lenses>`
 appends the fixed rows, review rows and stream line, and prints the lenses
 that sha needs; commit that and push once more.

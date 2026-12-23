@@ -105,3 +105,13 @@ test('the brief CLI passes every flag through', async () => {
   for (const must of ['Task (F-7; name chime): Fix the chime.', '/tmp/chime', 'Edit only tools/a/*', 'never src/', 'may read the private project folder', '--stream W7', 'before 9 PM']) assert.ok(out.includes(must), `missing: ${must}`);
   assert.throws(() => execFileSync('node', ['tools/kit/brief.mjs', '--name', 'x'], { cwd: new URL('../../', import.meta.url), stdio: 'pipe' }), /--task/);
 });
+
+test('the lessons picked for a job reach its brief right under the task, and a brief without any reads as before', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const run = (...a) => execFileSync('node', ['tools/kit/brief.mjs', '--task', 'Draw the bars.', '--name', 'bars', ...a], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', stdio: 'pipe' });
+  const out = run('--lessons', '33,40');
+  assert.ok(out.indexOf('Draw the bars.') < out.indexOf('Past misses closest to this job:') && out.indexOf('- LESSONS 33. ') < out.indexOf('Setup:'), out.slice(0, 600));
+  assert.doesNotMatch(run(), /Past misses/);
+  assert.throws(() => run('--lessons'), /--lessons <ids> is empty/);
+  assert.throws(() => run('--lessons', '1,2,3,4'), /1 to 3/);
+});

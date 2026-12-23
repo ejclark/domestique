@@ -8,12 +8,16 @@
  *
  *   node tools/kit/brief.mjs --task "<one paragraph>" --name <slug>
  *        [--findings F-1,P-2] [--files "<owned globs>"] [--no-src] [--private-ok]
- *        [--stream <id>] [--push-by "<time and zone>"]
+ *        [--stream <id>] [--push-by "<time and zone>"] [--lessons 33,64,40]
  *
  * --no-src      tools, docs and skills only: never src/ or the app's pages and sheets
  * --private-ok  may read the private project folder for context (still never committed)
+ * --lessons     the (at most three) past misses this job is likeliest to repeat, picked from
+ *               `node tools/kit/lessons.mjs --list` by reading it against the task
  * --push-by     a push cutoff, only when an evening needs one (no default)
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { forBrief, LESSONS, ARCHIVE } from './lessons.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PROJECT = '/mnt/project-files/domestique';
@@ -28,7 +32,7 @@ export const list = (s) => (typeof s === 'string' ? s.split(',').map((x) => x.tr
 
 /**
  * Build the brief text.
- * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, stream?: string, pushBy?: string}} o
+ * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, stream?: string, pushBy?: string, past?: string}} o past: the lessons block (lessons.mjs forBrief)
  * @returns {string}
  */
 export function brief(o) {
@@ -51,6 +55,7 @@ export function brief(o) {
     '',
     `Task (${ids.length ? `${ids.join(', ')}; ` : ''}name ${o.name}): ${String(o.task).trim()}`,
     '',
+    ...(o.past ? [o.past, ''] : []),
     'Setup:',
     `\`${setup(o.name)}\``,
     'Read CLAUDE.md, the Rules index at the top of LESSONS.md and .claude/agents/builder.md first.',
@@ -72,10 +77,13 @@ export function brief(o) {
 function main(argv) {
   const f = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
+  const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
+  if (f.lessons === true) throw new Error('--lessons <ids> is empty: pick from node tools/kit/lessons.mjs --list');
   console.log(brief({
     task: typeof f.task === 'string' ? f.task : '',
     name: typeof f.name === 'string' ? f.name : '',
     findings: list(f.findings),
+    past: f.lessons ? forBrief(list(f.lessons).map(Number), read(LESSONS), read(ARCHIVE)) : undefined,
     files: typeof f.files === 'string' ? f.files : '',
     noSrc: f['no-src'] === true,
     privateOk: f['private-ok'] === true,
