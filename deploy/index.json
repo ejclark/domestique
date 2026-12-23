@@ -1,5 +1,11 @@
 [
   {
+    "sha": "35b4639",
+    "at": "2026-12-23T16:23:56.098Z",
+    "run": "51380618062",
+    "note": "Codify how evals work in one skill, with a check for stale ones; Log the reviews of the evals skill. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "f1978b5",
     "at": "2026-12-23T07:30:55.875Z",
     "run": "51276456201",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T21:27:16.411Z",
     "run": "51173981855",
     "note": "Hear the rider over the coach's own voice from the speakers; Say \"update\" in the rehearsal only while the microphone is open. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "77be6ce",
-    "at": "2026-12-22T20:58:19.020Z",
-    "run": "51167666435",
-    "note": "Offer a newer version while a ride is paused. Nothing to rate: no screen or spoken line differs."
   }
 ]
