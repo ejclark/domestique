@@ -95,7 +95,7 @@ test('feedback said while the coach is talking is not lost, and the coach\'s own
 
 test('until the rider turns on "send as I ride", a note waits for a look after the ride', async () => {
   const net = {}; const r = wired({ outbox: box(net, { auto: false }), reply: short('The beeps are too loud.') });
-  await says(r, 'feedback the beeps are too loud'); assert.match(r.said().at(-1), /It's on your phone to send after the ride\.$/); await r.wait(90000);
+  await says(r, 'feedback the beeps are too loud'); assert.match(r.said().at(-1), /It's on your phone\. Pause to send it, or wait till the end\.$/); await r.wait(90000);
   assert.equal(net.sent.length, 0); assert.equal(r.box.toReview().length, 1);
   const n = finishModel({ sum: { moving: '20:00' }, samples: [], ftp: 200, maxHr: 190, notes: 1 }); assert.match(finishHtml(n), /data-finish-act="notes">Your feedback \(1\)</); assert.doesNotMatch(finishHtml({ ...n, notes: 0 }), /notes/);
   assert.equal(wired({ outbox: box({}, { invite: false }) }).box.auto(), false, 'no invite, nothing goes by itself');

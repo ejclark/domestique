@@ -61,6 +61,12 @@ start workflows on his own Claude account, as another project of his does. The s
 - **Not proven yet**: whether a comment by GitHub's own bot reaches the subscription. If it doesn't, next is a failed check on that pull request's last
   commit, set by the same workflow with no key.
 
+## Sent from a pause (added Dec 22, evening)
+Eric, before a ride with fixes shipping along the way: "if my feedback exposes a bug or a feature that would be helpful, like, why not queue that up". Without an
+invite a note could only go after the ride. Now a paused ride with notes waiting shows them above Resume with one button: the same list, the same
+one tap to GitHub's page, no new way out. What went isn't asked for again; "Open again" and the list under Send feedback stand in if he didn't post it. The ride stays
+paused in its own tab; if Chrome drops that tab it comes back with Resume (ADR 0052), and the sensors take a tap each. Rehearsed in `tools/e2e/pause-notes.mjs`.
+
 ## Consequences
 - A key phrase filter can't recognise every hostile text. It saves spend; the safety is what a build can reach, the file list, and the owner's merge.
 - `scope.mjs` catches a build that wandered, not code written to hide: the owner looks at every change from feedback before it merges, so these pull requests never get auto-merge.

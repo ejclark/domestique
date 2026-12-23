@@ -54,7 +54,7 @@ test('feedback still gets written down while it is hushed, and waits for a look 
   await w.wait(1000); await w.talks('quiet'); await w.wait(1500); const n = w.spoken.length;
   await w.talks('feedback the numbers on this view are too small'); await w.wait(60000);
   assert.match(w.lines('feedback')[0].text, /too small/); assert.equal(w.spoken.length, n); assert.equal(sent.length, 0);
-  assert.deepEqual(w.box.notes.map((x) => x.state), ['review']); assert.match(w.shown.at(-1), /look at after the ride/);
+  assert.deepEqual(w.box.notes.map((x) => x.state), ['review']); assert.match(w.shown.at(-1), /Pause to look at it/);
 });
 
 test('a hush that comes after the feedback, while it is summed up or read back, keeps it from going public unheard', async () => {

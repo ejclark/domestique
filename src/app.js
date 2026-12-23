@@ -506,6 +506,7 @@ function showPause(news = null) {
   btn.setAttribute('aria-pressed', String(coach.paused));
   document.body.dataset.paused = String(coach.paused); // the step card says so and the live numbers dim
   if (!coach.paused) stay();
+  if (!coach.paused) sending?.rideOn();
   updates?.look(); // over a pause a newer version is offered, and gone again on Resume
 }
 
@@ -1027,7 +1028,7 @@ async function main() {
   setupWhy();
   laps = setupLaps({ storage: phone, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
   const outbox = new Outbox({ storage: phone, build: () => version });
-  sending = setupSend({ outbox, storage: phone, onWaiting: (n) => finish.waiting(n) });
+  sending = setupSend({ outbox, storage: phone, onWaiting: (n) => finish.waiting(n), onPauseSend: (n) => note('notes-sent-paused', { n }) });
   talk = setupTalk({ storage: phone, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onUpdate: () => Boolean(updates?.take('voice')), onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); }, onGear: showGear, sign: (s) => gear.sign(s) });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once

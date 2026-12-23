@@ -52,6 +52,7 @@ import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
 import { labScenario } from './lab.mjs';
+import { pauseNotesScenario } from './pause-notes.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -933,6 +934,7 @@ export const SCENARIOS = [
   swapFailsScenario(serve),
   swapBareScenario(serve),
   swapDemoScenario(serve),
+  pauseNotesScenario(serve),
   fromLiveScenario(serve),
 ];
 
