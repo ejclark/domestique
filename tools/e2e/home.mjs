@@ -1,11 +1,12 @@
 /**
  * The home online in a real browser (ADR 0067): two devices, each its own browser storage, and the real server on this
  * computer with a made-up Google. A ride saved on one is on the other; then every copy is deleted and both keep theirs.
- * A site with no home yet shows nothing of it.
+ * Someone signed out sees one line about it at most, and nothing is asked of it.
  */
 import { serveHome } from '../home/stand-in.mjs';
 import { writeFileSync } from 'node:fs';
 import { findChrome, launch, Cdp } from './run.mjs';
+import { WHERE } from '../../src/home/where.js';
 
 const check = (ok, say) => { if (!ok) throw new Error(say); };
 const SAID = `document.getElementById('dv-said')?.textContent ?? ''`;
@@ -33,7 +34,9 @@ export const homeScenario = {
   async run(p, base, device) {
     await p.go(`${base}index.html`);
     await p.waitFor(`document.querySelector('#apps a')`, 'the front door');
-    check(await p.evaluate(`document.querySelector('[data-home]').hidden`), 'the front door mentions a home that isn’t open');
+    // as the site itself is set: a home is mentioned only once there is one, and asked nothing by someone signed out
+    check((await p.evaluate(`document.querySelector('[data-home]').hidden`)) === !WHERE.home, `the front door ${WHERE.home ? 'has no way to the home' : 'mentions a home that isn’t open'}`);
+    check(!p.requests.some((u) => /workers\.dev|accounts\.google/.test(u)), 'signed out, the front door asked the home or Google');
 
     const h = await serveHome(new URL(base).origin);
     const browser = await launch(findChrome());

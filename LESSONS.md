@@ -33,8 +33,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin sourced numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing as-is, log the fix [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136]
-- Flaky = a bug: set up its case [111, 123]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; flaky: force its moment; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
+- Flaky = a bug: force its moment [111, 123]
+- A new check fails first; edge fixtures hold only that; phone bugs by phone, edges too; clips count scrollers; wake by event, open dialogs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; run it alone [11, 18, 54, 120]
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
@@ -50,7 +50,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or promised number once for every reader [31, 44, 51]
-- New input, word, view, page reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138]
+- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) at once [40, 42, 45, 95, 104, 121, 132, 138, 139]
 - Trace a new state or ledger shape through its readers; saved = read back; rehearse whole: voices, muted [5, 16, 73, 109, 113, 117, 122, 127, 130, 135]
 - Ledger tools pick paths with ??; a machine spark leads with subject [75, 77]
 ### Git and push
@@ -548,3 +548,6 @@ cutting any, and sweep the whole range of what the cut could cost before saying 
 
 ## 138. A page with an address and no door (Dec 22, Today)
 Today went live with its own address, and the front door shipped hours later with only the example day leading to it, so the owner's own page could be reached only by way of a made-up person's. Every check opened today.html by typing its address, so none noticed; a paper review of the site's structure did. Rule: a page people come back to has a plain door on the front page, and a test lists the pages and looks for each door.
+
+## 139. The rehearsal of switching it on skipped the browser (Dec 22, home online)
+A feature went out switched off, with a browser check that said "no page mentions it". Switching it on was rehearsed with a made-up address, but only in the tests that need no browser: this machine has none, the run said "skipped", and the release stopped on that very check with the rider waiting. Rule: a switch is rehearsed on, whole, before the day (a draft PR runs the browser checks where a machine can't), and a check on it follows the setting.
