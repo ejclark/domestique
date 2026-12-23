@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ee9f0ed",
+    "at": "2026-12-23T16:55:12.702Z",
+    "run": "51387388218",
+    "note": "Park two evals nobody relies on, and correct a finding; Fix what a second reader found in the evals skill; Log the independent review of the evals skill; +1 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "10997c3",
     "at": "2026-12-23T16:42:55.976Z",
     "run": "51384765626",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T22:05:56.608Z",
     "run": "51181724972",
     "note": "Ask how talking over the coach went; keep every ride's report; Come back from an update as though nothing happened; Wake the project's chat when a ride's feedback is filed. Look at screens: summary."
-  },
-  {
-    "sha": "5033c90",
-    "at": "2026-12-22T21:57:36.106Z",
-    "run": "51179925031",
-    "note": "Give every app one shared look, a colour and a texture each; Keep the fold arrow inside its line on the dinner page. Look at screens: start, start (night), start-strap, start-strap (night), stopped, strength, strength (night), lift-today, lift-today (night), lift-body, lift-ready, lift-set, lift-bar, lift-done, lift-taps, apps, apps (night), dinner-start, dinner-start (night), dinner-play, dinner-play (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
   }
 ]

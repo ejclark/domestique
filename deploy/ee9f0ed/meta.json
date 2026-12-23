@@ -1,0 +1,33 @@
+{
+  "before": "10997c30b36e6c2c778a5c7e8fc448f8d19a3399",
+  "after": "ee9f0ed5330c3a44a7e2fe55f52e4661832ef13e",
+  "paths": 13,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/evals/SKILL.md",
+      ".claude/skills/evals/registry.json",
+      ".claude/skills/evals/scripts/stale.mjs",
+      ".claude/skills/evals/scripts/stale.test.mjs",
+      "LESSONS.md",
+      "docs/adr/0020-evals-layer.md",
+      "docs/adr/0031-pixel-start-summary-and-summary-bottom-line.md",
+      "docs/evals.md",
+      "docs/loop.md",
+      "docs/pixel-eval.md",
+      "metrics/findings.jsonl",
+      "metrics/loops.json",
+      "metrics/reviews.jsonl"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 13
+  },
+  "skipped": [],
+  "kept": []
+}
