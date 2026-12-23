@@ -99,19 +99,27 @@ export function drawWay({ doc = document, storage = phone, where = WHERE, round 
 if (globalThis.document?.querySelector && WHERE.home) {
   let timer = null;
   let round = null;
+  let again = false; // something was saved or discarded while a round was going
   const draw = (did) => {
     if (did) round = { did, at: Date.now() };
     drawWay({ round });
-    if (did) dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
+    if (did && did !== 'nothing') dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
   };
   const soon = () => {
-    if (going || !signedIn(phone)) return;
+    if (!signedIn(phone)) return;
+    if (going) return void (again = true);
     clearTimeout(timer);
-    timer = setTimeout(() => copyNow().then((r) => draw(r.did)), SOON);
+    timer = setTimeout(() => {
+      again = false;
+      copyNow().then((r) => {
+        draw(again && r.did === 'all' ? 'kept' : r.did);
+        if (again) soon();
+      });
+    }, SOON);
   };
   draw();
   soon();
-  addEventListener('domestique:kept', () => { draw('kept'); soon(); });
+  addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { draw('kept'); soon(); } }); // one that came from the home needn't go back
   addEventListener('pageshow', (e) => { if (e.persisted) { draw(); soon(); } }); // back from signing in, or out
   addEventListener('storage', (e) => { if (HOME_KEYS.includes(e.key)) draw(); }); // signed in or out in another tab
   document.addEventListener('visibilitychange', () => {

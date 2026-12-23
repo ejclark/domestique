@@ -61,8 +61,8 @@ export const homeScenario = {
       const id = Date.now() - 86400000;
       await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id}, sum: { moving: '15:00', bests: [{ sec: 60, w: 240 }] }, events: [], talk: [{ heard: 'pretend' }],
         samples: Array.from({ length: 900 }, (_, i) => ({ t: ${id} + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) }))`);
-      check((await signIn(p, base)) === 'Done: 1 sent.', 'the ride was not sent');
-      check((await signIn(q, base)) === 'Done: 1 fetched.', 'the ride was not fetched');
+      check((await signIn(p, base)) === 'Done: 1 copied online.', 'the ride was not sent');
+      check((await signIn(q, base)) === 'Done: 1 came from your other devices.', 'the ride was not fetched');
       await p.tap('.home-line'); // All apps
       await p.waitFor(`document.querySelector('#apps a')`, 'the front door again');
       const mine = await p.evaluate(WAY);
@@ -97,7 +97,7 @@ export const homeScenario = {
       await put(`{ id: ${id + 9000}, discarded: Date.now(), sum: { moving: '0:40' }, events: [], samples: [{ t: ${id + 9000}, watts: 100 }] }`);
       await put(`{ ...(await r.get(${id})), discarded: Date.now() }`);
       for (let i = 0; i < 60 && !online()[0].gone; i++) await sleep(200);
-      check(online().length === 2 && online()[0].gone && online()[0].bytes < 200, `a discarded ride is still online: ${JSON.stringify(online())}`);
+      check(online().length === 2 && online()[0].gone && online()[0].bytes === null, `a discarded ride is still online: ${JSON.stringify(online())}`);
 
       // the front door in another tab says so when this one signs out, and nobody signed in is shown Google's button
       await p.go(`${base}index.html`);
@@ -123,6 +123,10 @@ export const homeScenario = {
       check(!(await p.evaluate(`document.getElementById('google')`)), 'asked to sign in while being told it is deleted');
       check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 0, 'a copy is still there');
       check((await p.evaluate(RIDES)).length === 3 && (await q.evaluate(RIDES)).length === 2, 'a device lost a ride');
+      // signing in again is offered, and a round planned before the delete doesn't take the button away
+      await p.tap('[data-do="again"]');
+      await sleep(4500);
+      check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
       // the other device is told why, at the door and on the page, not asked in as a stranger
       await q.go(`${base}index.html`);
       await q.waitFor(`/^Sign in Signed out/.test((${WAY})?.says)`, 'the other device to say it was signed out');

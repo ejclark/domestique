@@ -79,10 +79,11 @@ async function keepRow(req, env, me, kind, id) {
   const body = await req.arrayBuffer();
   if (body.byteLength > MAX) return say({ error: 'too big' }, 413);
   if (!body.byteLength) return say({ error: 'empty' }, 400);
+  const kept = gone ? null : body; // discarded: nothing it held stays here, whatever an older page sends along
   const { meta } = await env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
     SELECT ?1, ?2, ?3, ?4, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), ?5, ?6 WHERE true
     ON CONFLICT (person, kind, id) DO UPDATE SET changed = excluded.changed, seq = excluded.seq, gone = excluded.gone, body = excluded.body
-    WHERE excluded.changed > rows.changed`).bind(me, kind, id, changed, gone, body).run();
+    WHERE excluded.changed > rows.changed`).bind(me, kind, id, changed, gone, kept).run();
   return say({ kept: meta.changes > 0 });
 }
 
