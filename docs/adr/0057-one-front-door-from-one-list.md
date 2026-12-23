@@ -39,13 +39,20 @@ before saying what this is: two of two simulated visitors left after the demo an
   (`build-site.sh`). The smoke ride and the picture tools open `ride.html`.
 - Every app shows "All apps" at the top right (`from.js`), on a line that was there anyway; on the tour it says "The example
   day". Never on a live ride.
-- The demo starts from the tile's own tap where the browser counts it (Chrome does); where it doesn't, one more tap starts it.
+- **Riding leads, the demo follows** (Eric, Dec 23). The cycling tile was
+  built around a stranger's first visit: its green button, and the tile around it, started the demo, and your own ride was the
+  quiet second choice. Most taps come from someone there to ride, every day; a stranger needs the demo once. So the green
+  button says "Ride" and opens `ride.html`, as does the rest of the tile, and the demo is a text link under it. `own` now leads
+  for every app that has one, as it did on Today. The ride page's first-visit question follows: "Set up my bike" is first and
+  green, "Show me a ride" second (this replaces ADR 0012's order). Tests fail if the demo is first, bigger or filled again.
+- The demo starts from its link's own tap where the browser counts it (Chrome does); where it doesn't, one more tap starts it.
 - A stranger's words: no watts or zones on the gauge or the example day. Every simulated visitor shown them stumbled there.
 
 ## Consequences
 - The checks behind this are simulated, two visitors a screen. Real people opening the link decide.
 - The demo ride itself still shows watts and zones, with one line that explains them.
 - A stranger who taps the Today tile's words lands on their own empty day, not the example, as the band did; the example is a button on it.
+- A stranger who taps the big button or the picture lands on the ride page's question, not in a demo: one more tap for them.
 - A rider is one tap further from Start than before, unless they bookmark `ride.html`.
 - With no signal, the ride page opens only on a phone that has opened `ride.html` once since the move.
 - Open branches that edit `index.html` need that edit moved to `ride.html`.

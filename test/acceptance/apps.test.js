@@ -33,7 +33,6 @@ const tour = async (stops = [], nowMs = NOW) => {
 test('what can I try: cycling first and biggest, each open app one tap away, and every door leads to a page we ship', () => {
   const html = drawApps(APPS);
   assert.equal(APPS[0].id, 'ride');
-  assert.match(html, /^<div class="ap-list"><div class="ap-tile ap-big"><a href="ride\.html\?play=ride">/);
   const build = read('.github/workflows/build-site.sh');
   for (const href of APPS.filter((a) => a.open).flatMap((a) => [a.go, a.own].filter(Boolean)).map((d) => d.href)) {
     const page = href.replace(/[?#].*/, '');
@@ -41,6 +40,24 @@ test('what can I try: cycling first and biggest, each open app one tap away, and
     assert.match(read(page), /src="src\/apps\/from\.js"/, `${page} can't show the way back`);
   }
   assert.doesNotMatch(html, /undefined|NaN|null/);
+});
+
+test('I came to ride: the big button and the tile around it open my own ride; the demo is a small link under it', () => {
+  const html = drawApps(APPS);
+  const [lead, demo] = html.match(/<div class="ap-tile ap-big">(<a .*?<\/a>)(<a .*?<\/a>)<\/div>/).slice(1);
+  assert.match(lead, /^<a href="ride\.html">.*<b>Bike coach<\/b>.*<span class="ap-go">Ride<\/span><\/a>$/, 'picture, words and button, one door');
+  assert.match(demo, /^<a class="ap-demo" href="ride\.html\?play=ride"><u>New here\? Try a 2-minute demo<\/u><small>No bike/);
+  // any big app, not this one alone: what is yours leads, and an app with one door has one button
+  for (const a of APPS.filter((x) => x.own)) assert.doesNotMatch(a.own.href, /[?#]/, `${a.id}: its own door starts no demo`);
+  const solo = drawApps([{ ...APPS[0], own: undefined, go: { label: 'Open', href: 'tabs.html' } }]);
+  assert.match(solo, /<a href="tabs\.html">.*<span class="ap-go">Open<\/span><\/a><\/div>/);
+  assert.doesNotMatch(solo, /ap-demo/);
+  // drawn quieter too: no fill, no border, smaller type
+  const css = read('apps.css');
+  const rule = (sel) => css.match(new RegExp(`\\${sel} \\{([^}]*)\\}`))[1];
+  assert.doesNotMatch(rule('.ap-demo'), /background|border:/);
+  const size = (r) => Number(r.match(/font: \d+ (\d+)px/)[1]);
+  assert.ok(size(rule('.ap-demo')) < size(rule('.ap-go')));
 });
 
 test('where is my own day: one tap from the front door, with the example beside it, and each door leads there once', () => {

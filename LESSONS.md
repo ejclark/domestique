@@ -26,7 +26,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why? [68]
+- Respected source leads: why [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Logic (screen lines too) lives in pure functions tested in both modes, given values, not lookups; load()/main() read [28, 79]
 - Teardown waits; fails no pass [35]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, can be found; the eye lands on the instruction (live), said on one view; Pause, names stay put [9, 25, 30, 125, 142, 143]
+- Marks answer in words (what, how much, when), belong, are found; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146]
 - A missing sensor is a dash, never zero; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts run all or name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text gets a day rule); prefix part classes (pt-c-); class display beats hidden [7, 43, 103]
@@ -578,3 +578,8 @@ none of them; scored again, "warnings are never dropped" was down from 100% to 9
 168 simulated rides. The push gate rides a slice and can't see it. Rule: an eval that runs "when X changes" names X in a
 file a script reads, and the script says when X changed and the eval didn't run (`.claude/skills/evals/scripts/stale.mjs`).
 A shallow clone hides this: the agents suite counted 50 commits of 872 and said nothing, so fetch the whole history first.
+
+## 146. The front door kept sending its daily rider to the demo (Dec 23, front door)
+The big button and the tile started the 2-minute demo; riding was the quiet second choice. It was tested on simulated
+strangers only, and they did find the demo. Nobody asked what the person who comes back every day taps. Rule: the filled
+button is for the most frequent visit, not the first one; a once-only path is a link beside it. Test a door as both.

@@ -25,7 +25,20 @@ export const appsScenario = {
     await p.waitFor(`document.querySelectorAll('#apps a').length > 1`, 'the apps');
     const wide = await p.evaluate('document.documentElement.scrollWidth - innerWidth');
     if (wide > 0) throw new Error(`the page is ${wide} px too wide`);
-    await p.tap('.ap-big a');
+    // riding leads (ADR 0057): the big button is first, on the first screen, taller and in larger type than the demo's link
+    const lead = await p.evaluate(`(() => { const of = (s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height, type: parseFloat(getComputedStyle(e).fontSize), href: e.closest('a').getAttribute('href') }; };
+      return { ride: of('.ap-big .ap-go'), demo: of('.ap-big .ap-demo'), screen: innerHeight }; })()`);
+    if (lead.ride.href !== 'ride.html' || lead.ride.bottom > lead.demo.top || lead.ride.h <= lead.demo.h || lead.ride.type <= lead.demo.type || lead.demo.h < 48 || lead.demo.bottom > lead.screen) throw new Error(`the demo outranks riding, or is out of reach: ${JSON.stringify(lead)}`);
+    for (const spot of ['.ap-big .ap-go', '.ap-big .ap-pic']) { // the button, and the tile around it
+      await p.tap(spot);
+      await p.waitFor(`${at('ride.html')} && !location.search && document.body.dataset.entry && document.querySelector('.fr-bar a')`, 'their own ride page');
+      if (await p.evaluate(`document.body.dataset.riding === 'true'`)) throw new Error('a demo started by itself');
+      const first = await p.evaluate(`[...document.querySelectorAll('#fork button')].find((b) => b.getClientRects().length)?.id`);
+      if (first !== 'setup-bike') throw new Error(`a first visit leads with #${first}, not their own bike`);
+      await p.tap('.fr-bar a');
+      await p.waitFor(`${at('')} && document.querySelector('.ap-big')`, 'the apps, back from the ride page');
+    }
+    await p.tap('.ap-big .ap-demo');
     await ride();
     await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps again');
     await p.tap('.ap-pair [href$="from=tour"]');

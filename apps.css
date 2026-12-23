@@ -30,8 +30,11 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap-gauge .cl-zl { display: none; }
 .ap-word { font: 700 30px var(--font-num); fill: var(--warn); }
 .ap-gauge[data-on="true"] .ap-word { fill: var(--mark-cyan); }
-.ap-go { display: block; margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: var(--go); color: var(--on-go); font: 700 19px/1.2 var(--font-num); text-align: center; }
-.ap-go small { display: block; margin-top: 2px; font: 600 13px/1.3 var(--font-text); }
+.ap-go { display: grid; place-content: center; box-sizing: border-box; min-height: 62px; margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: var(--go); color: var(--on-go); font: 700 24px/1.2 var(--font-num); text-align: center; }
+/* a demo, for whoever is new: words to tap, never a second button */
+.ap-demo { display: grid; place-content: center; box-sizing: border-box; min-height: 52px; margin-top: 10px; font: 700 15px/1.3 var(--font-text); text-align: center; }
+.ap-demo u { text-underline-offset: 3px; }
+.ap-demo small { font: 600 13px/1.3 var(--font-text); color: var(--muted); }
 .ap-shut { background: none; border-style: dashed; }
 /* two doors side by side: a tap on the tile anywhere else opens the first */
 .ap-pair { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; background: color-mix(in srgb, var(--app) 14%, var(--panel-solid)); border-color: color-mix(in srgb, var(--app) 50%, var(--bg)); }

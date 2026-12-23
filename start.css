@@ -1,7 +1,7 @@
 /*
  * The start screen (src/start-steps.js sets body[data-entry]; ADR 0012):
  *   choose  first visit: the brand, then one question with two answers
- *           (Show me a ride, Set up my bike), Talk with the coach (its key first)
+ *           (Set up my bike, Show me a ride), Talk with the coach (its key first)
  *   setup   after "Set up my bike": preflight, workout, go
  *   ride    a returning rider (a sensor was paired here): the same path
  * Everything else is a page behind the menu (start-pages.css, ADR 0055).
@@ -19,7 +19,7 @@ body:not([data-entry="choose"]) :is(.fork-q, #setup-bike, #talk-first), body[dat
 /* The start screen's body is a column as tall as the phone, so Start sits by the thumb (riding has its own layout) */
 body:not([data-riding="true"]) { display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box; }
 
-/* ---------- The first question: two answers, the demo first ---------- */
+/* ---------- The first question: two answers, your own bike first ---------- */
 .fork-q { margin: 14px 2px 10px; font: 700 20px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--text-strong, var(--text)); }
 :root[data-theme="day"] .fork-q { color: #050b18; }
 .fork-go {
@@ -29,6 +29,12 @@ body:not([data-riding="true"]) { display: flex; flex-direction: column; min-heig
 .fork-go b { font: 700 18px/1.1 var(--font-text); color: var(--text-strong, var(--text)); }
 :root[data-theme="day"] .fork-go b { color: #050b18; }
 .fork-go small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+/* Your own bike leads, in the go colour the front door's Ride wears (ADR 0057); the demo below keeps its stripes and gives up its cyan here */
+.fork-ride { margin-top: 0; padding-block: 16px; border-color: transparent; background: var(--go); color: var(--on-go); }
+.fork-ride b, :root[data-theme="day"] .fork-ride b { font-size: 22px; color: inherit; }
+.fork-ride small { color: inherit; }
+body[data-entry="choose"]:not([data-page]) .show-go { margin-top: 10px; border-color: var(--edge); }
+body[data-entry="choose"]:not([data-page]) .show-go b { color: var(--text-strong, var(--text)); }
 /* ---------- Brand bar: name with the Echelon inline ---------- */
 .brandbar {
   display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px;
