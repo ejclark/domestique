@@ -13,7 +13,7 @@ node tools/evals/run.mjs                  # every suite, ~4 min (voice sweep: 84
 node tools/evals/run.mjs --suite agents   # voice | readiness | difficulty | agents | closes
 node tools/evals/run.mjs --gherkin        # the cases as Given / When / Then
 node tools/evals/run.mjs --record         # append to metrics/evals.jsonl (loop board: coach, agents)
-node tools/evals/judge.mjs --render --out <dir>   # model-as-judge prompt for spoken lines
+node tools/evals/judge.mjs --render --out <dir>   # model judge for spoken lines (parked, see the registry)
 node tools/evals/judge.mjs --score <dir>/lines.json a.json b.json
 ```
 
@@ -91,7 +91,7 @@ That part rests on software-testing research and practitioners, so it is the lea
 | R-4 | regression | under 14 HRV readings: no call, and it says why | property | 50 thin histories |
 | D-1 | regression | level in 85-105%, raise at most 2% a ride, easing never blocked, kept raise needs 2 strong | property | 500 random rides |
 | A-1..A-6 | capability (A-6 regression) | Phase trailer, Refs #, subject rules, ADR on structural, spark within an hour, green pushes | code over git and `metrics/ci.jsonl` | every commit since each rule appeared |
-| J (judge.mjs) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
+| J (judge.mjs, parked) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
 | C-1 | regression | a sheet or dialog closed by Done/Close, backdrop, Escape or Back records exactly that reason, once, with ms open | code over the fake DOM | 7 wired paths |
 | C-2 | capability (known gap) | Adjust closes on Escape with reason escape, focus back on the effort bar | code over the fake DOM | 1 |
 | C-3 | capability (known gap) | closing Adjust returns focus to the effort bar | code over the fake DOM | 2 |

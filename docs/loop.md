@@ -21,7 +21,7 @@ the `loop` skill; the decide step is `npm run loop`.
 | 2 | Evidence | Every source lands in a ledger, weighted by how it was formed | see the evidence ladder | `docs/ux-scores.csv`, `metrics/*.jsonl` |
 | 3 | Decide | Two ranked lanes, fix and grow, and the bar's state; fan-out width from usage left | `npm run loop` (`tools/loop/next.mjs`) | the lap card |
 | 4 | Build | One slice per stream (by files); open design questions get competing variants | `stream-pickup`, `fan-out-reconcile` | commits, `metrics/variants.jsonl` |
-| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, pixel, replay, expert friction; a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
+| 5 | Evaluate | Blind riders on tuned and held-out banks, eyes-off, replay, expert friction (which run and which are parked: the skill `evals` registry); a sensei can veto score-gaming; method by `ux-research` (standard SEQ, 95% intervals, bias controls) | `scored-loop`, `ux-research` | score rows, findings |
 | 6 | Ship | Expert lenses the diff needs (`tools/loop/reviewers.mjs`, ADR 0017); push rule, CI gate, smoke, auto-rollback; before/after artifacts; a rating card to the owner | `review`, `docs/ship-safety.md`, `tools/deploy-shots/` | live site, deploy shots, `metrics/reviews.jsonl` |
 | 7 | Learn | Ledgers updated, fixes re-tested and marked verified (`tools/loop/research.mjs`), owner reactions answered with the sha that answered them, LESSONS, ideas' fate | `tools/metrics/rounds.mjs`, `signal.mjs --resolve`, `retro` | history the next lap reads |
 | 8 | Raise the bar | When a rung holds two rounds running, promote; past the top, write a harder rung | `npm run loop -- --promote`, `retro` | `metrics/bar.json` |
@@ -91,7 +91,7 @@ The synthetic panel is cheap and wide; it earns trust by agreeing with him.
 | 1 | Owner judged from deploy shots (`shots`) | The rating card's artifact. |
 | 0.5 | Owner rated without looking (`none`) | Kept, but barely counts. |
 | panel | Blind riders, held-out bank | Unseen scenarios; keys written first by a separate judge. |
-| panel | Blind riders, tuned bank; expert friction; eyes-off; pixel | Tuned keys drift toward the screen; read answers, not just %. |
+| panel | Blind riders, tuned bank; expert friction; eyes-off | Tuned keys drift toward the screen; read answers, not just %. |
 | check | Replay, `evidence.mjs`, audit, nightly ghost test | Machine checks catch regressions, never prove a rider gets it. |
 
 **Calibration.** `next.mjs` compares each owner verdict with what the panel
