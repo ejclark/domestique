@@ -1,5 +1,11 @@
 [
   {
+    "sha": "31231ca",
+    "at": "2026-12-23T20:31:59.876Z",
+    "run": "51431130093",
+    "note": "Give the rider an answer he can hear, and show he was heard; Answer \"I feel faint\" once, not for every line after it. Look at screens: demo-end."
+  },
+  {
     "sha": "ee9f0ed",
     "at": "2026-12-23T16:55:12.702Z",
     "run": "51387388218",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T22:28:53.500Z",
     "run": "51186251172",
     "note": "Make the Lab a mode over every ride screen; Rehearse the update by voice without losing the word. Look at screens: focus, focus (night), rest, rest (night), demo-warmup, demo-warmup (night), demo-effort, demo-effort (night), demo-end, demo-end (night), workout, workout (night), lab, lab (night), lab-list (new), lab-list (night) (new), lab-choice (new), lab-choice (night) (new), group, group (night), focus-hr, focus-hr (night), track, track (night), dial, dial (night)."
-  },
-  {
-    "sha": "cd7ac24",
-    "at": "2026-12-22T22:05:56.608Z",
-    "run": "51181724972",
-    "note": "Ask how talking over the coach went; keep every ride's report; Come back from an update as though nothing happened; Wake the project's chat when a ride's feedback is filed. Look at screens: summary."
   }
 ]
