@@ -20,7 +20,7 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 |---|---|---|
 | Orientation, bar, principles, push rule, phases | `CLAUDE.md` | always |
 | Workflows | `.claude/skills/*/SKILL.md` | on demand; by hand in a cloud job (see What loads where) |
-| Roles | `.claude/agents/` builder, blind-rider, judge, reviewer | when spawned; by hand in a cloud job |
+| Roles | `.claude/agents/` builder, blind-rider, judge, reviewer | when spawned; in a cloud job as `domestique:<name>`, else by hand (ADR 0070) |
 | Anthropic's docs, one section at a time | `node tools/kit/docs.mjs`; what we rely on: `docs/anthropic-docs.json` | when a question is about Claude itself |
 | Kit self-measure | `node .claude/kit-check.mjs` | by retro |
 | The loop that runs all of this | `docs/loop.md`, skill `loop`, `npm run loop` | each lap |
@@ -48,7 +48,7 @@ project, which load less, so nothing we depend on may sit only in the right-hand
 | Hooks and permission rules (`.claude/settings.json`) | run | no, says the guide. A guarantee lives in `tools/ci/push.mjs` and the release gate |
 
 A helper's opening, asked only to say ok: `general-purpose` 137,797 tokens, one limited to two tools 73,133. Our riders,
-judges and reviewers are written as limited types but start as general ones here until the plugin is on, so each pays the difference. Spawn a
+judges and reviewers are written as limited types but start as general ones here until the plugin is on. Two tools is a rider's limit; the other three have more, so measure each. Spawn a
 helper for parallel work, noisy reading or fresh eyes, never for a better answer.
 
 ## Briefs and close-out are scripts (P-290)

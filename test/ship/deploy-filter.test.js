@@ -7,7 +7,7 @@ import { decide, isDocsPath } from '../../tools/ci/deploy-filter.mjs';
 const ahead = (...names) => ({ status: 'ahead', files: names.map((filename) => ({ filename })) });
 
 test('docs, metrics, the agent kit and Markdown are docs-only; site files are not', () => {
-  for (const p of ['docs/adr/0001-ship-safety.md', 'metrics/ci.jsonl', '.claude/skills/adr/SKILL.md', 'CLAUDE.md', 'LESSONS.md', 'src/notes.md']) assert.ok(isDocsPath(p), p);
+  for (const p of ['docs/adr/0001-ship-safety.md', 'metrics/ci.jsonl', '.claude/skills/adr/SKILL.md', '.claude-plugin/marketplace.json', 'CLAUDE.md', 'LESSONS.md', 'src/notes.md']) assert.ok(isDocsPath(p), p);
   for (const p of ['src/app.js', 'index.html', 'ride.html', 'styles.css', 'sw.js', 'test/fixtures/icu/curve.json', '.github/workflows/deploy.yml', 'package.json', 'tools/ci/deploy-filter.mjs', 'docs.html']) assert.ok(!isDocsPath(p), p);
 });
 

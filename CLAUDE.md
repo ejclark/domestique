@@ -107,7 +107,7 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `review` | before a push: walk the expert lenses the router names |
 
 Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session holding the
-Agent tool spawns them (builders hand back prompt files). In a cloud job they are `domestique:<name>` (ADR 0070); if
+Agent tool spawns them (builders hand back prompt files). In a cloud job they are `domestique:<name>` once the plugin is on (ADR 0070); if
 not listed, start a `general-purpose` helper told to read `.claude/agents/<name>.md` first and follow it. Skills are often
 not listed there: open `.claude/skills/<name>/SKILL.md` yourself. How the kit fits, loads and is measured: `docs/agent-kit.md`.
 How Claude itself works (agents, prompts, caching): `node tools/kit/docs.mjs find <words>`, Anthropic's live docs.
