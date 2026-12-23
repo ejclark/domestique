@@ -1,5 +1,5 @@
 // Screen checks (tools/layout/screen-checks.mjs): each judge catches a planted fault and passes its clean twin, on plain
-// boxes; then the in-page probe does the same on today's ride page. The browser part skips without Chrome.
+// boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1 (nightly).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { judgeNear, judgeMoves, judgeCovered, judgeWayBack, judgeDialogs, judgeAnswers, judgeFirst, judgeOrder, targetUnit, fresh, screens } from '../tools/layout/screen-checks.mjs';
@@ -106,7 +106,7 @@ test('first: Pause under the fold, a long page mid-ride, Start under the fold, a
   assert.deepEqual(judgeFirst(door(button('Sign in', 300, 20))), []);
 });
 
-const skip = findChrome() ? false : 'no Chrome on this machine';
+const skip = !process.env.SCREENS ? 'set SCREENS=1 to run it' : findChrome() ? false : 'no Chrome on this machine';
 test("in the page: faults planted in today's ride are found, and its clean twin passes", { skip }, async () => {
   const over = `document.querySelector('[data-view-pill="overview"]').click()`;
   const css = (t) => `const s = document.createElement('style'); s.textContent = ${JSON.stringify(t)}; document.head.append(s)`;

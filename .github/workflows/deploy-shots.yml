@@ -60,6 +60,10 @@ jobs:
       - name: Shoot before and after
         run: node tools/deploy-shots/run.mjs --before ${{ steps.range.outputs.before }} --after ${{ steps.range.outputs.after }} --out "out/${{ steps.range.outputs.short }}" ${{ inputs.control && '--control' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
+      # distance and movement on every screen (ADR 0069): NEW lines are faults this release brought; never blocks one
+      - name: Screen checks, beside the pictures
+        continue-on-error: true
+        run: node tools/layout/screen-checks.mjs 2>/dev/null | tee "out/${{ steps.range.outputs.short }}/CHECKS.txt" -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: deploy-shots

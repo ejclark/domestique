@@ -569,3 +569,5 @@ Questions written from 48 past catches, each with a pass condition and exception
 saw. They found 10; the lens's rules 17; "what is wrong with this screen's design?" 18, with fewer complaints than the rules.
 A narrow question can't see what nobody thought to ask. Rule: before adding a check a model reads, score it on hidden
 cases against one plain question; keep it only for what that misses. Distance and movement go to a script. ADR 0069.
+The scripts then stopped a release: 20 s of browser here pushed the gate's tests past their five minutes. Read how long
+the last release's tests took before adding to them; what needn't block runs after it.

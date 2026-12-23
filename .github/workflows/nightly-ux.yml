@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+        env:
+          SCREENS: 1 # the screen checks in Chrome too (ADR 0069)
       - name: Page audit
         run: npm run audit | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

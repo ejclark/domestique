@@ -76,7 +76,7 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
 - After it deploys, `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after live); put
-  `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, NOTE.md) in your report.
+  `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, CHECKS.txt, NOTE.md) in your report.
 
 ## Who owns what
 Work is split into workstreams by **files**, so builders don't collide. Issues #1-#9 are the
