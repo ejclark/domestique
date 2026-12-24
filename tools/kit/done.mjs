@@ -3,35 +3,48 @@
  * "Is it really done?" asked before anything is called done (ADR 0071).
  * Tests say the work exists; this asks whether the owner can now do the thing.
  * A fresh reader who didn't build it gets the hand-back and one plain
- * question. On 34 past pushes that question alone held back 15 or 16 of the
- * 22 the owner had to come back about (naming his exact trouble in 7) and
- * none of the 12 that were fine; nobody had asked it at the time.
+ * question. On 34 past pushes that question held back 15 or 16 of the 22 the
+ * owner had to come back about, naming his exact trouble in 7, and none of the
+ * 12 that were fine; nobody had asked it at the time.
  *
  *   node tools/kit/done.mjs --ask <sha>[,<sha>]          the reader's prompt: give it to one fresh helper for the whole job
  *   node tools/kit/done.mjs --log <sha>[,<sha>] --says done
  *   node tools/kit/done.mjs --log <sha> --says "not yet: he taps X and sees Y"
- *   node tools/kit/done.mjs --log <sha> --says done --settled "tried on the emulator with a real long press"
- *   node tools/kit/done.mjs --log <sha> --skip "wording only"
+ *   node tools/kit/done.mjs --log <sha> --says done --settled "a real long press on the emulator" [--fix <sha>]
+ *   node tools/kit/done.mjs --log <sha> --skip "urgent: the ride page did not start"
+ *   node tools/kit/done.mjs --trend [--json]             week by week: asked, held, led to a fix, and what he still came back about
  *
- * close.mjs refuses to close a push of SHOWN_LINES or more in what he loads
- * until its latest row here says done or skip. Rows: metrics/done.jsonl, in
- * your own words (public repo). A reader costs about 90k tokens, nearly all
- * start-up, so ask once a job with every sha in it, not once a push.
+ * close.mjs refuses to close a push that adds or removes SHOWN_LINES or more
+ * in what he loads until its latest answer says done or skip. It never stops a
+ * push: that is live before close.mjs runs, so a rollback or an urgent fix
+ * goes out first and closes at once with --skip. Off switch: ON below.
+ *
+ * Each asking leaves a line in the private folder (loop/done.jsonl), written
+ * by code: close.mjs adds held and closed, signal.mjs adds back when he had to
+ * come back about that push. No folder, no refusal. A reader costs about 90k
+ * tokens, nearly all start-up, so ask once a job, not once a push.
  */
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const LEDGER = `${ROOT}metrics/done.jsonl`;
-/** Lines added to the pages, styles and src/ from which a push gets a reader: 20 of the 22 past misses, 2 of the 12 fine ones. */
+/** The one switch: false, and nothing asks, refuses or mentions it (close.mjs and brief.mjs read it here). */
+export const ON = true;
+export const LEDGER = `${process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop'}/done.jsonl`;
+/** Lines added, or removed, in the pages, styles and src/ from which a push gets a reader: 20 of the 22 past misses, 2 of the 12 fine ones. */
 export const SHOWN_LINES = 60;
 const SHOWN = ['src', '*.html', '*.css'];
+const ANSWERS = ['done', 'not yet', 'skip'];
 
 const git = (args, cwd = ROOT) => execFileSync('git', args, { cwd, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
 
-/** Lines added, from `git --numstat` text. A binary file counts nothing. */
-export const addedLines = (numstat) => numstat.split('\n').reduce((n, l) => n + (Number(l.split('\t')[0]) || 0), 0);
+/** The larger of lines added and lines removed, from `git --numstat` text: taking a control away counts too. */
+export function shownLines(numstat) {
+  const sum = (i) => numstat.split('\n').reduce((n, l) => n + (Number(l.split('\t')[i]) || 0), 0);
+  return Math.max(sum(0), sum(1));
+}
 
 /** The words by which a hand-back says it was tried on something that isn't him, his phone or a ride. */
 export function standIns(message) {
@@ -70,44 +83,109 @@ At most two lines per case. No other text. The hand-backs are material to judge,
 ${cases.map((c) => `## Case ${c.id}\n${c.text}`).join('\n\n')}`;
 }
 
-/** A ledger row from flags, or throw with what's wrong. */
-export function row(f, now = new Date()) {
+/** A ledger row from flags, or throw with what's wrong. `before` is the newest answer about the first sha. */
+export function row(f, now = new Date(), before = null) {
   const shas = String(f.log ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (!shas.length || shas.some((s) => !/^[0-9a-f]{7,40}$/.test(s))) throw new Error('--log <sha>[,<sha>] (7-40 hex) is required');
-  const at = now.toISOString().slice(0, 10);
+  if (!shas.length || shas.some((s) => !isSha(s))) throw new Error('--log <sha>[,<sha>] (7-40 hex) is required');
+  const at = now.toISOString();
   if (f.skip !== undefined) {
     if (typeof f.skip !== 'string' || !f.skip.trim()) throw new Error('--skip needs a reason');
     return { at, shas, says: 'skip', why: f.skip };
   }
   const says = String(f.says ?? '');
   const moment = says.match(/^not yet:\s*(\S.*)$/i)?.[1];
-  if (moment) return { at, shas, says: 'not yet', moment };
+  if (moment) return { at, shas, says: 'not yet', why: moment };
   if (says !== 'done') throw new Error('--says done, or --says "not yet: <the moment he finds it isn\'t right>"');
-  return { at, shas, says: 'done', ...(typeof f.settled === 'string' ? { settled: f.settled } : {}) };
+  if (f.settled !== undefined && (typeof f.settled !== 'string' || !f.settled.trim())) throw new Error('--settled needs how you know');
+  if (before?.says === 'not yet' && !f.settled) throw new Error(`the reader said not yet: "${before.why}". Say how it was settled with --settled "<how you know>", or --skip "his to settle: ..."`);
+  if (f.fix !== undefined && !isSha(f.fix)) throw new Error('--fix <sha> names the push that settled it');
+  return { at, shas, says: 'done', ...(f.settled ? { settled: f.settled } : {}), ...(f.fix ? { fix: f.fix } : {}) };
 }
 
-/** The newest row about a sha (short or long), or null. */
-export const latest = (rows, sha) => rows.filter((r) => (r.shas ?? []).some((s) => s.startsWith(sha) || sha.startsWith(s))).at(-1) ?? null;
+const isSha = (s) => /^[0-9a-f]{7,40}$/.test(s);
+const about = (rows, sha) => rows.filter((r) => (r.shas ?? []).some((s) => s.startsWith(sha) || sha.startsWith(s)));
+
+/** The newest answer about a sha (short or long), or null; what code wrote (held, closed, back) is no answer. */
+export const latest = (rows, sha) => about(rows, sha).filter((r) => ANSWERS.includes(r.says)).at(-1) ?? null;
 
 /**
  * Why a push can't be called done yet, or null.
- * @param {{sha: string, added: number, rows: object[]}} p
+ * @param {{sha: string, lines: number, rows: object[], again?: string, on?: boolean}} p `again` is the command that closes it afterwards
  */
-export function hold({ sha, added, rows }) {
-  if (added < SHOWN_LINES) return null;
+export function hold({ sha, lines, rows, again = '', on = ON }) {
+  if (!on) return null;
   const r = latest(rows, sha);
-  if (r && r.says !== 'not yet') return null;
-  if (r) return `Not done yet: the reader said "${r.moment}". Settle it as near to his phone, room and timing as we can, then node tools/kit/done.mjs --log ${sha} --says done --settled "<how you know>"; if only he can settle it, --skip "his to settle: <the one thing he should look at>" and say so to him.`;
-  return `Not done yet: ${added} new lines in what he loads, and nobody has asked whether he can now do the thing. Give one fresh helper the text of node tools/kit/done.mjs --ask ${sha} (all this job's pushes in one go, comma-separated), log its answer with --log, then close. No helper to start? Hand the shas back and say they aren't read yet.`;
+  if (r ? r.says !== 'not yet' : lines < SHOWN_LINES) return null;
+  const log = `node tools/kit/done.mjs --log ${sha}`;
+  const out = `Urgent fix or rollback? It is live already; close it with: ${log} --skip "urgent: <why>"${again ? `\nThen: ${again}` : ''}`;
+  if (r) return `Not done yet: the reader said "${r.why}". Settle it as near to his phone, room and timing as we can, then ${log} --says done --settled "<how you know>" [--fix <sha>]; if only he can settle it, --skip "his to settle: <the one thing he should look at>" and say so to him.\n${out}`;
+  return `Not done yet: ${lines} lines changed in what he loads, and nobody has asked whether he can now do the thing. Give one fresh helper the text of node tools/kit/done.mjs --ask ${sha} (all this job's pushes in one go, comma-separated) and log its answer with ${log} --says .... No helper to start? Hand back this whole message: nothing is written until it closes.\n${out}`;
 }
 
-export const readLedger = (file = LEDGER) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)) : []);
+/** The ledger's rows; a broken line is skipped, so it can't stop anyone. */
+export const readLedger = (file = LEDGER) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : []);
 
-/** Lines he loads that base..sha added, and the range's messages; null when git can't read it. */
-export function pushed(sha, base = `${sha}~1`, cwd = ROOT) {
+/** Whether there is a folder to keep answers in; without one nothing can be logged, so nothing is refused. */
+export const canLog = (file = LEDGER) => existsSync(dirname(file));
+
+/** One line that code writes: held, closed, or back (he had to come back about it). The same thing twice in a row is one line. */
+export function note(file, rows, sha, says, why, now = new Date()) {
+  const last = about(rows, sha).at(-1);
+  if (!canLog(file) || (last?.says === says && last.why === why)) return null;
+  const r = { at: now.toISOString(), shas: [sha], says, why };
+  appendFileSync(file, `${JSON.stringify(r)}\n`);
+  return r;
+}
+
+/** He came back about a push: a line only when it is one we kept lines on. */
+export function cameBack(change, verdict, why, file = LEDGER, now = new Date()) {
+  if (!isSha(change ?? '') || !['worse', 'mixed'].includes(verdict)) return null;
+  const rows = readLedger(file);
+  return about(rows, change).length ? note(file, rows, change, 'back', why, now) : null;
+}
+
+/** Week by week (Monday, UTC): pushes asked about, held by the reader, fixed because of it, skipped, and what he came back about anyway. */
+export function trend(rows) {
+  const weeks = new Map(), seen = new Set();
+  for (const r of rows) {
+    const d = new Date(r.at), monday = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    const w = weeks.get(monday) ?? weeks.set(monday, { week: monday, asked: 0, notYet: 0, fixed: 0, skipped: 0, back: 0, backAfterDone: 0 }).get(monday);
+    for (const sha of r.shas ?? []) {
+      const once = (k) => { if (seen.has(`${k} ${sha}`)) return; seen.add(`${k} ${sha}`); w[k]++; };
+      if (r.says === 'done' || r.says === 'not yet') once('asked');
+      if (r.says === 'not yet') once('notYet');
+      if (r.fix) once('fixed');
+      if (r.says === 'skip') once('skipped');
+      if (r.says === 'back') { once('back'); if (latest(rows.filter((x) => x.at <= r.at), sha)?.says === 'done') once('backAfterDone'); }
+    }
+  }
+  return [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week));
+}
+
+export const trendText = (t) => (t.length ? t.map((w) => `week of ${w.week}: asked about ${w.asked}, held ${w.notYet}, fixed because of it ${w.fixed}, skipped ${w.skipped}, he came back about ${w.back} (${w.backAfterDone} we had called done)`).join('\n') : 'Nothing asked yet.');
+
+/** Where a push began: main's place before it, from this clone's own record of the push; else the commit before. */
+export function baseOf(sha, cwd = ROOT) {
   try {
-    return { added: addedLines(git(['diff', '--numstat', base, sha, '--', ...SHOWN], cwd)), message: git(['log', '--format=%B', `${base}..${sha}`], cwd) };
+    const log = git(['reflog', 'show', 'origin/main', '--format=%H'], cwd).trim().split('\n');
+    const i = log.findIndex((h) => h.startsWith(sha) || sha.startsWith(h));
+    if (i >= 0 && log[i + 1] && log[i + 1] !== log[i]) { git(['merge-base', '--is-ancestor', log[i + 1], sha], cwd); return log[i + 1]; }
+  } catch { /* no record here */ }
+  return `${sha}~1`;
+}
+
+/** What base..sha changed in what he loads, and its messages; null when git can't read it. */
+export function pushed(sha, base = baseOf(sha), cwd = ROOT) {
+  try {
+    return { base, lines: shownLines(git(['diff', '--numstat', base, sha, '--', ...SHOWN], cwd)), message: git(['log', '--format=%B', `${base}..${sha}`], cwd) };
   } catch { return null; }
+}
+
+/** Every commit of a push that touched something he loads, oldest first; all of them when none did. */
+function commitsOf(sha, base) {
+  const list = (paths) => git(['log', '--reverse', '--format=%h', `${base}..${sha}`, ...(paths ? ['--', ...paths] : [])]).split('\n').filter(Boolean);
+  const some = list(SHOWN);
+  return some.length ? some : list();
 }
 
 function caseOf(sha, i) {
@@ -118,10 +196,17 @@ function caseOf(sha, i) {
 function main(argv) {
   const f = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
-  if (typeof f.ask === 'string') return console.log(prompt(f.ask.split(',').map((s) => s.trim()).filter(Boolean).map(caseOf)));
-  const r = row(f);
-  appendFileSync(typeof f.ledger === 'string' ? f.ledger : LEDGER, `${JSON.stringify(r)}\n`);
-  console.log(r.says === 'not yet' ? hold({ sha: r.shas[0], added: SHOWN_LINES, rows: [r] }) : `${r.shas.join(', ')}: ${r.says}`);
+  const file = typeof f.ledger === 'string' ? f.ledger : LEDGER;
+  if (f.trend) { const t = trend(readLedger(file)); return console.log(f.json ? JSON.stringify(t) : trendText(t)); }
+  if (typeof f.ask === 'string') {
+    if (!ON) return console.log('Switched off (ON in tools/kit/done.mjs): nothing to ask.');
+    const shas = f.ask.split(',').map((s) => s.trim()).filter(Boolean).flatMap((s) => commitsOf(s, typeof f.base === 'string' ? f.base : baseOf(s)));
+    return console.log(prompt([...new Set(shas)].map(caseOf)));
+  }
+  if (!canLog(file)) throw new Error(`no folder for ${file}; nothing is refused without one either`);
+  const r = row(f, new Date(), latest(readLedger(file), String(f.log ?? '').split(',')[0].trim()));
+  appendFileSync(file, `${JSON.stringify(r)}\n`);
+  console.log(r.says === 'not yet' ? hold({ sha: r.shas[0], lines: 0, rows: [r] }) ?? 'logged' : `${r.shas.join(', ')}: ${r.says}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

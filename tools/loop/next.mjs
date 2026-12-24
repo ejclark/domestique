@@ -341,7 +341,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     ...(({ rounds, sizes }) => ({ rounds, bankSizes: sizes }))(loadSizes(root)),
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
-    repeat: (({ rows, reg }) => start(due(rows, reg)))(loadMisses(privateDir)),
+    repeat: (({ rows, reg }) => start(due(rows, reg), reg))(loadMisses(privateDir)),
     hasPrivate: existsSync(privateDir),
     commits7d: commitsSince(root, 7),
   };

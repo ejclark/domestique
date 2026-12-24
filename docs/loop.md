@@ -264,3 +264,4 @@ decisions the check-in rule in `CLAUDE.md` reserves for him.
 | `metrics/variants.jsonl`, `incidents.jsonl`, `ci.jsonl` | repo | see `metrics/README.md` |
 | `metrics/bar.json` | repo | `next.mjs --promote`, retro |
 | owner signals, ride logs, held-out bank | project folder only (ADR 0003) | `signal.mjs`, the ride debrief |
+| `loop/done.jsonl`: each "can he now do the thing?", held or passed, why, and whether he came back | project folder only | `close.mjs`, `done.mjs --log`, `signal.mjs`; read it with `done.mjs --trend` |

@@ -15,7 +15,7 @@ test('Q: Do I have to ask for the fix? No: the third time starts it, the second 
   const reg = { kinds: [kind('jumps')] };
   assert.equal(due(three('jumps').slice(1), reg, now).length, 0);
   assert.match(onMiss('jumps', three('jumps').slice(1), reg, now), /2 on record/);
-  assert.match(onMiss('jumps', three('jumps'), reg, now), /START its fix now, without asking him.*3 times/);
+  assert.match(onMiss('jumps', three('jumps'), reg, now), /START, without asking him.*3 times/);
   assert.doesNotMatch(onMiss('jumps', three('jumps').slice(1), reg, now), /START/);
 });
 
@@ -43,17 +43,21 @@ test('Q: Nineteen at once? One at a time, the one that hurts most this week firs
   const reg = { kinds: [kind('old'), kind('jumps')] };
   const list = due([...old, ...three('jumps')], reg, now);
   assert.deepEqual(list.map((k) => k.id), ['jumps', 'old']);
-  assert.equal(start(list).id, 'jumps'); assert.equal(start([]), null);
-  const busy = { kinds: [kind('old', { building: true }), kind('jumps')] };
-  assert.equal(start(due([...old, ...three('jumps')], busy, now)), null);
+  assert.equal(start(list, reg, now).id, 'jumps'); assert.equal(start([], reg, now), null);
+  assert.match(onMiss('old', [...old, ...three('jumps')], reg, now), /but jumps comes first\. START/);
+  assert.deepEqual(due(old, { ...reg, on: false }, now), []); assert.match(onMiss('old', old, { ...reg, on: false }, now), /switched off/);
+  const busy = { kinds: [kind('old', { building: '2026-12-23T10:00:00Z' }), kind('jumps')] };
+  assert.equal(start(due([...old, ...three('jumps')], busy, now), busy, now), null);
+  const later = new Date('2026-12-27T10:00:00Z');
+  assert.equal(start(due([...old, ...three('jumps')], busy, later), busy, later).id, 'jumps', 'a job that died does not hold the rest for good');
   assert.match(onMiss('jumps', three('jumps'), busy, now), /^Queued behind old/);
 });
 
 test('every kind has a source and a date; every fix the day it is kept or removed', () => {
   assert.deepEqual(problems(JSON.parse(readFileSync(KINDS_FILE, 'utf8'))), []);
   assert.match(problems({ kinds: [kind('a', { source: '' })] }).join(), /no source/);
-  const p = problems({ kinds: [kind('a', { fix: { kind: 'poster', what: 'w', at: 'x', source: 's' } }), kind('a')] }).join('; ');
-  assert.match(p, /fix\.kind is one of/); assert.match(p, /no until/); assert.match(p, /used twice/);
+  const p = problems({ kinds: [kind('a', { fix: { kind: 'poster', what: 'w', at: '2026-12-20', source: 's' } }), kind('a')] }).join('; ');
+  assert.match(p, /fix\.kind is one of/); assert.match(p, /no until/); assert.match(p, /needs the time too/); assert.match(p, /used twice/);
   const until = (d) => ({ kinds: [kind('a', { fix: { kind: 'check', what: 'w', at: '2026-12-20', source: 's', until: d } })] });
   assert.deepEqual(lapsed(until('2026-12-23'), now), ['a']); assert.deepEqual(lapsed(until('2026-12-24'), now), []);
 });

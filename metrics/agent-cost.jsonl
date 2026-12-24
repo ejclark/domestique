@@ -23,3 +23,4 @@
 {"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":173591,"task":"done-question: two short methods, set A"}
 {"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":184443,"task":"done-question: 330-word method, set aside, two runs"}
 {"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":512831,"task":"done-question: with the code, with and without a method"}
+{"at":"2026-12-24T20:02:03.000Z","kind":"reviewer","agents":1,"tokens":103723,"task":"independent architect read of ADR 0071"}

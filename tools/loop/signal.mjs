@@ -24,6 +24,7 @@ import { appendFileSync, mkdirSync, readFileSync, existsSync, realpathSync } fro
 import { resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PRIVATE_DIR } from './next.mjs';
+import { cameBack } from '../kit/done.mjs';
 import { CATCHES, load as loadMisses, onMiss } from './repeats.mjs';
 
 export const KINDS = ['rating', 'ride', 'demo', 'reaction', 'idea', 'readiness'];
@@ -75,9 +76,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = `${dir}/owner-signals.jsonl`;
   const n = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).length : 0;
   try {
-    const r = row(flags(process.argv.slice(2)), n, new Date(), loadMisses(dir).reg.kinds.map((k) => k.id));
+    const f = flags(process.argv.slice(2));
+    const r = row(f, n, new Date(), f.miss === undefined ? null : loadMisses(dir).reg.kinds.map((k) => k.id));
     appendFileSync(file, JSON.stringify(r) + '\n');
     console.log(`${r.id} logged`);
+    if (cameBack(r.change, r.verdict, r.note, `${dir}/done.jsonl`)) console.log('kept: he came back about a push we had asked about (tools/kit/done.mjs --trend)');
     if (r.miss) { const { rows, reg } = loadMisses(dir); console.log(onMiss(r.miss, rows, reg)); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }

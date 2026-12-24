@@ -17,7 +17,6 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 | `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
-| `done.jsonl` | `node tools/kit/done.mjs --log` | what a fresh reader said when asked "can he now do the thing?" of a push: done, not yet and the moment, or skip and why (ADR 0071) |
 | `repeats.json` | by hand, with the fix it records | kinds of miss the owner had to point out, and the fix each has; counts are private (`tools/loop/repeats.mjs`) |
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 | `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (`npm run loop -- --write`: coordinator or nightly) | one run of the process-cost audit against its budgets (ADR 0023) |

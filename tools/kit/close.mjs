@@ -13,7 +13,7 @@
  * It refuses, and writes nothing, while a push he will notice has not been
  * asked "can he now do the thing?" (tools/kit/done.mjs, ADR 0071).
  *
- * --base defaults to <sha>~1 (the lens list covers the pushed commit).
+ * --base defaults to where main stood before the push, else <sha>~1 (the lens list and the question cover every commit of it).
  * Paths for tests: --ledger, --reviews, --log-dir, --done.
  */
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
-import { hold, latest, pushed, readLedger, standIns } from './done.mjs';
+import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -78,10 +78,16 @@ export function close(f, now = new Date()) {
   const ledger = String(f.ledger ?? join(ROOT, 'metrics/findings.jsonl'));
   const reviews = String(f.reviews ?? join(ROOT, 'metrics/reviews.jsonl'));
   const logDir = String(f['log-dir'] ?? LOG_DIR);
-  const work = /^[0-9a-f]{7,40}$/.test(sha) ? pushed(sha, typeof f.base === 'string' ? f.base : undefined) : null;
-  const asked = readLedger(f.done);
-  const stop = work && hold({ sha, added: work.added, rows: asked });
-  if (stop && !f.dry) throw new Error(stop);
+  const base = typeof f.base === 'string' ? f.base : /^[0-9a-f]{7,40}$/.test(sha) ? baseOf(sha) : `${sha}~1`;
+  const askedIn = String(f.done ?? ASKED);
+  const work = ON && canLog(askedIn) && /^[0-9a-f]{7,40}$/.test(sha) ? pushed(sha, base) : null;
+  const asked = work ? readLedger(askedIn) : [];
+  const again = `node tools/kit/close.mjs ${Object.entries({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
+  const stop = work && hold({ sha, lines: work.lines, rows: asked, again });
+  if (stop && !f.dry) {
+    keep(askedIn, asked, sha, 'held', latest(asked, sha)?.why ?? `${work.lines} lines he loads, nobody asked`, now);
+    throw new Error(stop);
+  }
   const stream = typeof f.stream === 'string' ? f.stream : 'kit';
   const rows = fixedRows(ids, sha, jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : ''), note, now);
   const line = logLine({ sha, phase: typeof f.phase === 'string' ? f.phase : undefined, skills: typeof f.skills === 'string' ? f.skills : undefined, what: note || (ids.length ? `${ids.join(', ')} fixed` : 'pushed') }, now);
@@ -98,14 +104,15 @@ export function close(f, now = new Date()) {
   out.push(`${f.dry ? 'would append' : 'appended'} ${rows.length} fixed row(s)${rows.length ? `: ${rows.map((r) => r.id).join(', ')} @ ${sha}` : ''}${ids.length > rows.length ? ` (${ids.length - rows.length} already fixed at this sha)` : ''}`);
   out.push(`${logged ? `stream ${stream}` : already ? `stream ${stream} already has ${sha}` : `stream log not written (no ${logDir} here, or --dry); the line`}: ${line}`);
   if (walked.length) out.push(`reviews: ${walked.map((r) => `${r.lens} ${r.verdict}`).join(', ')}`);
-  const routed = lensesFor(sha, typeof f.base === 'string' ? f.base : `${sha}~1`);
-  if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${sha}~1`);
+  const routed = lensesFor(sha, base);
+  if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
   else {
     out.push(text(routed));
     const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
     if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
   }
   if (stop) out.push(stop);
+  else if (!f.dry && latest(asked, sha)) keep(askedIn, asked, sha, 'closed', latest(asked, sha).says, now);
   const pretend = work ? standIns(work.message) : [];
   if (pretend.length && !latest(asked, sha)?.settled) out.push(`tell him what it was tried on: the hand-back says ${pretend.join(', ')}, so "it works" is not known for his phone yet`);
   out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs`);

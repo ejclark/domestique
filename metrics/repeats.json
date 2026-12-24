@@ -1,5 +1,6 @@
 {
-  "about": "Kinds of miss the owner had to point out (tools/loop/repeats.mjs, ADR 0071). Generic words only; the rows that count them are private. fix: null, or { kind: check|question|skill|remove, what, at, source, until }, where until is the day someone keeps it with a new date or removes it. building: true on the one being fixed now. A new kind: add a row with its source and date.",
+  "about": "Kinds of miss the owner had to point out (tools/loop/repeats.mjs, ADR 0071). Generic words only; the rows that count them are private. fix: null, or { kind: check|question|skill|remove, what, at, source, until }, where until is the day someone keeps it with a new date or removes it. fix.at carries the time. building: when its fix was started, on the one being fixed now (it lapses after three days). on: false switches the counting off. A new kind: add a row with its source and date.",
+  "on": true,
   "kinds": [
     {"id": "group-first", "name": "related things sit together, and structure is settled before style", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
     {"id": "plain-words", "name": "an ask or a label he can't act on without decoding it", "source": "sorting of past corrections, Dec 24", "added": "2026-12-24", "fix": null},
