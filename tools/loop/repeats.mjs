@@ -18,7 +18,8 @@
  *   a script could have seen most of them    check
  *   one question up front would have         question
  *   neither: it takes judgment               skill   (baseline without it first; keep it only if it wins)
- * One is started at a time, the kind with the most in the last seven days.
+ * One is started at a time, the kind with the most in the last seven days. Off
+ * switch: "on": false in metrics/repeats.json.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,6 +29,11 @@ export const CATCHES = ['check', 'question', 'judgment'];
 export const FIXES = ['check', 'question', 'skill', 'remove'];
 export const KINDS_FILE = fileURLToPath(new URL('../../metrics/repeats.json', import.meta.url));
 const DAY = 864e5;
+/** A fix marked as being built this long ago has stalled: the next one may start. */
+export const STALE_DAYS = 3;
+
+/** Whether a kind's fix is being built: `building` is when it started, and runs out. */
+export const busy = (k, now = new Date()) => Boolean(k.building) && now - new Date(k.building) < STALE_DAYS * DAY;
 
 /** What to build for a kind, from what could have caught its rows. */
 export function fixFor(rows, fixed) {
@@ -43,15 +49,16 @@ export function fixFor(rows, fixed) {
  * @param {{kinds: Array<{id: string, name: string, fix?: {kind: string, at: string}|null}>}} reg
  */
 export function due(rows, reg, now = new Date()) {
+  if (reg.on === false) return [];
   const week = new Date(now - 7 * DAY).toISOString();
   return reg.kinds.map((k) => {
     const mine = rows.filter((r) => r.miss === k.id && (!k.fix || r.at > k.fix.at));
-    return { id: k.id, name: k.name, since: mine.length, week: mine.filter((r) => r.at >= week).length, building: Boolean(k.building), fix: fixFor(mine, k.fix) };
+    return { id: k.id, name: k.name, since: mine.length, week: mine.filter((r) => r.at >= week).length, building: busy(k, now), fix: fixFor(mine, k.fix) };
   }).filter((k) => k.since >= AT).sort((a, b) => b.week - a.week || b.since - a.since || a.id.localeCompare(b.id));
 }
 
 /** The one to start now: none while one is being built, so fixes don't pile up in flight. */
-export const start = (list) => (list.some((k) => k.building) ? null : list[0] ?? null);
+export const start = (list, reg, now = new Date()) => (reg.kinds.some((k) => busy(k, now)) ? null : list[0] ?? null);
 
 const HOW = {
   check: 'write a script that stops it, proven on a past case and on one that was fine',
@@ -65,10 +72,12 @@ export const line = (k) => `${k.id}: ${k.name}, ${k.since} times since ${k.fix =
 
 /** What to say right after a miss is logged. */
 export function onMiss(id, rows, reg, now = new Date()) {
-  const k = due(rows, reg, now).find((x) => x.id === id);
+  if (reg.on === false) return `${id}: logged; counting is switched off in metrics/repeats.json`;
+  const list = due(rows, reg, now), k = list.find((x) => x.id === id), first = start(list, reg, now);
   if (!k) return `${id}: ${rows.filter((r) => r.miss === id).length} on record; its own fix starts at ${AT} since the last one`;
-  const busy = reg.kinds.find((x) => x.building);
-  return busy ? `Queued behind ${busy.id}. ${line(k)}` : `START its fix now, without asking him: set "building" on ${id} in metrics/repeats.json. ${line(k)}`;
+  if (!first) return `Queued behind ${reg.kinds.find((x) => busy(x, now)).id}, which is being built. ${line(k)}`;
+  const how = `START, without asking him: set "building" to now on ${first.id} in metrics/repeats.json. ${line(first)}`;
+  return first.id === id ? how : `Third time or more for ${id}, but ${first.id} comes first. ${how}`;
 }
 
 /** What is wrong with the registry: every kind has a source and a date, every fix a date, a source and a way out. */
@@ -80,6 +89,7 @@ export function problems(reg, now = new Date()) {
     for (const f of ['name', 'source', 'added']) if (!k[f]) out.push(`${k.id}: no ${f}`);
     if (!k.fix) continue;
     if (!FIXES.includes(k.fix.kind)) out.push(`${k.id}: fix.kind is one of ${FIXES.join(', ')}`);
+    if (k.fix.at && !/T\d\d:/.test(k.fix.at)) out.push(`${k.id}: fix.at needs the time too, or that day's older misses count against the fix`);
     for (const f of ['what', 'at', 'source', 'until']) if (!k.fix[f]) out.push(`${k.id}: its fix has no ${f}${f === 'until' ? ' (the day someone keeps it or removes it)' : ''}`);
   }
   return out;
@@ -97,10 +107,10 @@ export function load(dir, file = KINDS_FILE) {
 
 function main(argv) {
   const { rows, reg } = load(process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop');
-  const list = due(rows, reg), now = start(list), old = lapsed(reg);
+  const list = due(rows, reg), now = start(list, reg), old = lapsed(reg);
   if (argv.includes('--json')) return console.log(JSON.stringify({ rows: rows.length, start: now, due: list, lapsed: old }, null, 2));
   if (!rows.length) return console.log('No misses here: the private folder is not reachable, or nothing is logged yet.');
-  console.log([now ? `Start now: ${line(now)}` : 'One is being built; the rest wait.', ...list.filter((k) => k !== now).map((k) => `  ${k.since}x ${k.id} (${k.fix})`), ...(old.length ? [`Keep or remove, their day has come: ${old.join(', ')}`] : [])].join('\n'));
+  console.log([now ? `Start now: ${line(now)}` : list.length ? 'One is being built; the rest wait.' : 'No kind has come up three times since its last fix.', ...list.filter((k) => k !== now).map((k) => `  ${k.since}x ${k.id} (${k.fix})`), ...(old.length ? [`Keep or remove, their day has come: ${old.join(', ')}`] : [])].join('\n'));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2));

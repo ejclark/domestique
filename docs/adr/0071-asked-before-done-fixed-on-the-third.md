@@ -18,6 +18,7 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
 | One plain question, two runs | 10, 11 | 4, 4 | 0, 0 |
 | The same plus a 330-word method, two runs | 12, 12 | 5, 4 | 0, 0 |
 
+- Small numbers, so wide ranges (95%): held back 45 to 89% of the missed, the exact trouble 11 to 55%, fine ones held 0 to 37%.
 - The method is a tie: one or two more held back, the same trouble named, and two runs of one version already differ by one. On the 12 pushes used for drafting, two shorter ones named 4 and 4 of 8 against 3 for the plain question: also too close to call.
 - Reading the code of that day as well (8 pushes): neither reader named any of the 6, at two to three times the tokens.
 - No skill, then. The gain is in asking at all, and that is what a script can hold.
@@ -26,8 +27,12 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
 
 ## Decision
 - `tools/kit/done.mjs --ask` prints that plain question, in the wording tested (only the app's own description is brought up to date), with the hand-back. One fresh reader a job answers for all its pushes.
-- `close.mjs` refuses a push of 60 or more new lines in what he loads until the answer is logged, and a "not yet" until it is settled
-  or named as his to settle. 60 lines takes in 20 of the 22 misses and 2 of the 12 fine ones. Smaller pushes close as before.
+- `close.mjs` refuses a push that adds or removes 60 or more lines in what he loads until the answer is logged, and a "not yet" until it is
+  settled or named as his to settle. 60 lines takes in 20 of the 22 misses and 2 of the 12 fine ones. It covers every commit of the push.
+- It sits after the push, so a rollback or an urgent fix is always live first; the refusal prints the one command that closes it. One switch,
+  `ON` in `done.mjs`, turns off the question, the refusal and the line in the brief. The third-time count has its own, `on` in `metrics/repeats.json`.
+- Every asking leaves a line in the private folder (`loop/done.jsonl`): held or closed, why, the push that fixed it, and `back` when he had to come
+  back about it (`signal.mjs`, by the sha he reacted to). `done.mjs --trend` adds them up by week: the trend is what tells whether this earns its keep.
 - When the hand-back itself says it was tried on a stand-in (a pretend phone, a headless browser), the close-out says to tell him so.
   That is how the coach's lag and the Stop button got through, and the plain question missed both.
 - The third miss of a kind since its last fix starts a fix (`tools/loop/repeats.mjs`): a script, a question, a skill that must beat no skill, or
@@ -36,9 +41,11 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
 ## What it can't do
 - It reads the hand-back. What only shows on a real phone, in a loud room or in his taste stays unseen: a control under the coach's strip, a note that never appears.
 - A session can still tell him "done" in the chat without closing the push. No script sees that.
+- Most holds don't name his exact trouble (4 of 14), so settling one can fix the wrong thing.
+- "None of the fine ones held back" says little about false alarms at the gate: only 2 of the 12 fine pushes were large enough to be asked about.
 - Reader and grader are the same model family, and one person's keys were used. The pushes were chosen, not drawn at random, and the fine ones are
   mostly small, so the 60-line mark is a starting point.
 
 ## Keep it or remove it
-By Jan 14, or after 20 readings if sooner: count the "not yet" that led to a change, and the pushes read "done" that he came back about
-(`metrics/done.jsonl`). Fewer than 1 in 5 readings changing anything: take the refusal out of `close.mjs`.
+By Jan 14, or after 20 readings if sooner, read `done.mjs --trend`: how many "held" led to a fix, and how many we called done that he came back
+about. Fewer than 1 in 5 readings leading to a fix: switch it off.
