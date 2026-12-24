@@ -1,5 +1,11 @@
 [
   {
+    "sha": "00a47c3",
+    "at": "2026-12-24T20:13:40.444Z",
+    "run": "51659368455",
+    "note": "Ask \"can he now do it?\" before done, and fix a third miss unasked; Fix what an independent read found, and keep the trend. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "ab69249",
     "at": "2026-12-24T03:09:39.418Z",
     "run": "51497669688",
@@ -112,11 +118,5 @@
     "at": "2026-12-23T01:23:58.227Z",
     "run": "51217745265",
     "note": "Give Today its own tile on the front door; Log the reviews of the Today tile. Look at screens: apps."
-  },
-  {
-    "sha": "5188d62",
-    "at": "2026-12-22T23:47:34.647Z",
-    "run": "51200991796",
-    "note": "Say a lift is saved only when it is; Answer the rider sooner, and log where the wait goes. Look at screens: lift-feedback, lift-bar."
   }
 ]

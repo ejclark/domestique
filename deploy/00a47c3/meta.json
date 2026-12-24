@@ -1,0 +1,40 @@
+{
+  "before": "ab692492d202d4a0b73da0207d139699b72f0b94",
+  "after": "00a47c3add4a482e10ef836af5241e58073f4370",
+  "paths": 20,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/evals/registry.json",
+      ".claude/skills/loop/SKILL.md",
+      "CLAUDE.md",
+      "LESSONS.md",
+      "docs/adr/0071-asked-before-done-fixed-on-the-third.md",
+      "docs/adr/README.md",
+      "docs/loop.md",
+      "metrics/README.md",
+      "metrics/agent-cost.jsonl",
+      "metrics/findings.jsonl",
+      "metrics/repeats.json",
+      "metrics/reviews.jsonl",
+      "test/kit/done.test.js",
+      "test/repeats.test.js",
+      "tools/kit/brief.mjs",
+      "tools/kit/close.mjs",
+      "tools/kit/done.mjs",
+      "tools/loop/next.mjs",
+      "tools/loop/repeats.mjs",
+      "tools/loop/signal.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 11
+  },
+  "skipped": [],
+  "kept": []
+}
