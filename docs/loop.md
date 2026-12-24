@@ -232,6 +232,14 @@ Rules so far, each from Eric (Dec 20-21), with where it is checked:
 | Focus on: a view fits one phone screen with the browser bars showing, no scrolling | tools/proto, fit check at 412 x 780 |
 | The lifting page keeps these rules too: one screen, one number a cell, light = where you are, cyan = what to aim for | live-ui.test.js, tools/deploy-shots/lift.mjs |
 
+## The third time starts its own fix
+The owner should not have to name the tool that is missing (Dec 24). So each correction is logged with its kind and what could have
+caught it, and code counts them: `tools/loop/repeats.mjs`. The third of a kind since its last fix prints START and stands at the top of the lap card.
+The rows pick the fix: a script, one question up front, a skill (only if it beats no skill on past cases), or, when the last fix isn't
+holding, replacing or removing it. One at a time. Every kind has a source and a date, every fix also the day it is kept or removed (`metrics/repeats.json`).
+
+"It shipped" is not the end either: `tools/kit/done.mjs` has a fresh reader say whether he can now do the thing (ADR 0071).
+
 ## Cadence
 - **Event-driven** (no polling): an idea, a rating tap, a real ride, a demo,
   a deploy. Each runs the matching intake right away.

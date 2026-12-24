@@ -33,6 +33,7 @@ import { pathToFileURL } from 'node:url';
 import { adjustedWald, pct } from '../ux-eval/stats.mjs';
 import { trace, reviewerStats, text as researchText } from './research.mjs';
 import { top as topSparks, sparksOf, text as sparksText } from './sparks.mjs';
+import { due, start, line as repeatLine, load as loadMisses } from './repeats.mjs';
 import { weight, line as focusLine, loadFocus } from './focus.mjs';
 import { loadSizes, sizeOf } from '../ux-eval/bank-size.mjs';
 import { isBlind, scopeOf, effectiveSample } from '../ux-eval/method.mjs';
@@ -268,6 +269,7 @@ export function queue(s, m, status) {
   const open = latestById(s.findings).filter((f) => isProblem(f) && f.status === 'open' && Number(f.severity) >= 3)
     .sort((a, b) => b.severity - a.severity);
   for (const f of open) fix.push({ why: `severity ${f.severity} open (blocks ship)`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'finding' });
+  if (s.repeat) fix.push({ why: 'the same kind of miss, a third time or more: start its fix, no need to ask', what: repeatLine(s.repeat), plain: `stop a repeat: ${s.repeat.name}`, kind: 'repeat' });
   const candidates = latestById(s.findings).filter((f) => isCandidate(f) && Number(f.severity) >= 3)
     .sort((a, b) => b.severity - a.severity)
     .map((f) => ({ why: `severity ${f.severity} candidate: one rider; needs a second rider or a reviewer`, what: `${f.id} ${f.where}${f.task ? ` [${f.task}]` : ''}`, stream: f.stream, plain: f.where, kind: 'candidate' }));
@@ -339,6 +341,7 @@ export function load(root = ROOT, privateDir = PRIVATE_DIR) {
     ...(({ rounds, sizes }) => ({ rounds, bankSizes: sizes }))(loadSizes(root)),
     ideas: r('docs/ideas.md'),
     signals: jsonl(read(`${privateDir}/owner-signals.jsonl`)),
+    repeat: (({ rows, reg }) => start(due(rows, reg)))(loadMisses(privateDir)),
     hasPrivate: existsSync(privateDir),
     commits7d: commitsSince(root, 7),
   };
@@ -352,7 +355,7 @@ export function lap(s, headroom = null) {
   const research = { trace: trace(s.findings), reviewers: reviewerStats(s.findings, s.reviews || []) };
   const focus = s.focus ?? null;
   const sparks = { open: sparksOf(s.findings).filter((o) => (o.status || 'open') === 'open').length, top: topSparks(s.findings, s.now ?? new Date(), undefined, focus) };
-  return { focus: focusLine(focus, s.now ?? new Date()), measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, performance: s.perf ? training({ ...s.perf, now: s.now ?? new Date(), reset: s.reset ?? null }) : null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
+  return { focus: focusLine(focus, s.now ?? new Date()), repeat: s.repeat ?? null, measures: m, bar: status, queue: q, sparks, research, backlog: backlog(s.findings, s.commits7d ?? null, q.grow), calibration: calibration(s.signals, s.variants), efficiency: s.efficiency ?? null, performance: s.perf ? training({ ...s.perf, now: s.now ?? new Date(), reset: s.reset ?? null }) : null, width: width(headroom), hasPrivate: s.hasPrivate, findingsLogged: s.findings.length };
 }
 
 /** Lap card for agents. */
@@ -360,6 +363,7 @@ export function text(l) {
   const b = l.bar;
   const out = [`Bar: rung ${b.index + 1}, ${b.rung?.name ?? '?'} (${b.reached} reached)${b.top ? '; top rung held: add a harder one (retro)' : ''}`];
   if (l.focus) out.unshift(l.focus);
+  if (l.repeat) out.push(`Third time, start its fix: ${repeatLine(l.repeat)}`);
   const ci = (c) => (l.measures.ci?.[c.measure] ? ` [95% CI ${pct(l.measures.ci[c.measure])}, n ${l.measures.ci[c.measure].n}]` : '');
   for (const c of b.checks) out.push(`  ${c.met ? '✓' : '✗'} ${c.label}: ${fmt(c.value)}${ci(c)} (${c.op} ${c.target})${c.met && !c.prevMet ? ' (needs a second round)' : ''}${c.measure === 'sev34.open' && l.measures.now['sev34.candidates'] ? ` confirmed; ${l.measures.now['sev34.candidates']} more as candidates` : ''}`);
   const own = l.measures.now;

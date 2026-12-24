@@ -18,3 +18,8 @@
 {"at":"2026-12-20T08:04:52.664Z","kind":"reviewer","agents":1,"tokens":203283,"sha":"ab0f8b9","task":"combined-review-0023-0024-0029-panel"}
 {"at":"2026-12-20T08:04:52.710Z","kind":"builder","agents":1,"tokens":321705,"sha":"ff67cf0","task":"rev29fix"}
 {"at":"2026-12-20T08:04:52.752Z","kind":"builder","agents":1,"tokens":247640,"sha":"ca27bfb","task":"themes"}
+{"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":1,"tokens":85162,"task":"done-question: plain question, set A"}
+{"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":183861,"task":"done-question: plain question, set aside, two runs"}
+{"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":173591,"task":"done-question: two short methods, set A"}
+{"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":184443,"task":"done-question: 330-word method, set aside, two runs"}
+{"at":"2026-12-24T19:27:33.000Z","kind":"judge","agents":2,"tokens":512831,"task":"done-question: with the code, with and without a method"}

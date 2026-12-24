@@ -101,3 +101,4 @@ What gets easier, what gets harder, what to watch.
 | [0068](0068-the-lab-is-part-of-settings.md) | The Lab is part of Settings: a page per experiment, a beaker on the ride only while one is on; Bars goes | accepted |
 | [0069](0069-scripts-measure-one-plain-question-reads.md) | Scripts measure distance and movement on today's screens; a fresh reader gets one plain question, no rules | accepted |
 | [0070](0070-the-kit-reaches-cloud-jobs-as-a-plugin.md) | Our four helpers reach cloud jobs as a plugin whose root is `.claude/agents/`; skills stay out | accepted |
+| [0071](0071-asked-before-done-fixed-on-the-third.md) | A fresh reader is asked "can he now do the thing?" before a push is closed; the third miss of a kind starts its own fix | accepted, on trial to Jan 14 |

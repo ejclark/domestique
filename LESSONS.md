@@ -61,7 +61,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full; run its guards [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, facts, one plain question, no rules; a text prompt draws what the page does [88, 107, 144]
+- Judge a drawn view by its picture: a fresh reader, facts, one plain question, no rules; a text prompt draws what the page does [88, 107, 144, 151]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round [85]
@@ -613,3 +613,10 @@ A trial had builders reread the Rules before finishing. The script that printed 
 and an empty list; its first output, on screen beforehand, showed that and went unread. The scoring stand-in in the same trial also skipped
 the class two builders had changed, and called their right answers wrong. Rule: before paying for runs, read the whole of what each side
 will be shown, and score through the app's own parts, with the old mistake and its fix as controls.
+
+## 151. The careful method tied with just asking (Dec 24, "is it really done?")
+22 past pushes shipped green and the owner came back about each. A fresh reader given only the hand-back and one plain question held back
+15 or 16 of them and none of 12 fine ones. A 330-word method on top named his exact trouble in 4 and 5 of 14 unseen ones, against 4 and 4
+without it: a tie. Reading the code as well found none of six, method or not. Nobody had been asking; that was the gap. The run with the code also
+cost three times its plan, since nothing capped what a helper could open. Rule: before writing a method, test the bare question; what was missing
+may be the asking. Cap a helper's reading by lines, not by files.

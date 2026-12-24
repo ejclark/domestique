@@ -48,6 +48,8 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
 Basis is how he formed it: tried on a device, judged from the deploy shots,
 or tapped without looking. A worse or mixed one enters the next lap's queue;
 when a sha answers it, `signal.mjs --resolve s-n --by <sha>`.
+A correction also gets `--miss <kind> --catch check|question|judgment` (kinds: `metrics/repeats.json`). When it prints
+START, begin that fix in a job of its own without asking him, then tell him what changed (`tools/loop/repeats.mjs`).
 
 ## Real ride debrief (after each ride he does)
 1. The coordinator asks the three questions in `docs/loop.md`, word for

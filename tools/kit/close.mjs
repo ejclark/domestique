@@ -10,8 +10,11 @@
  *        [--walked architect,data] [--verdict pass|changes] [--phase explore|exploit]
  *        [--skills review] [--base <rev>] [--dry]
  *
+ * It refuses, and writes nothing, while a push he will notice has not been
+ * asked "can he now do the thing?" (tools/kit/done.mjs, ADR 0071).
+ *
  * --base defaults to <sha>~1 (the lens list covers the pushed commit).
- * Paths for tests: --ledger, --reviews, --log-dir.
+ * Paths for tests: --ledger, --reviews, --log-dir, --done.
  */
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -19,6 +22,7 @@ import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
+import { hold, latest, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -70,10 +74,14 @@ export function close(f, now = new Date()) {
   const ids = list(f.findings);
   const note = typeof f.note === 'string' ? f.note : '';
   // Plain `??`, no comparison: a planted bug (tools/mutate) must not turn a test's temp path into the real ledger.
-  for (const k of ['ledger', 'reviews', 'log-dir']) if (f[k] === true) throw new Error(`--${k} needs a path`);
+  for (const k of ['ledger', 'reviews', 'log-dir', 'done']) if (f[k] === true) throw new Error(`--${k} needs a path`);
   const ledger = String(f.ledger ?? join(ROOT, 'metrics/findings.jsonl'));
   const reviews = String(f.reviews ?? join(ROOT, 'metrics/reviews.jsonl'));
   const logDir = String(f['log-dir'] ?? LOG_DIR);
+  const work = /^[0-9a-f]{7,40}$/.test(sha) ? pushed(sha, typeof f.base === 'string' ? f.base : undefined) : null;
+  const asked = readLedger(f.done);
+  const stop = work && hold({ sha, added: work.added, rows: asked });
+  if (stop && !f.dry) throw new Error(stop);
   const stream = typeof f.stream === 'string' ? f.stream : 'kit';
   const rows = fixedRows(ids, sha, jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : ''), note, now);
   const line = logLine({ sha, phase: typeof f.phase === 'string' ? f.phase : undefined, skills: typeof f.skills === 'string' ? f.skills : undefined, what: note || (ids.length ? `${ids.join(', ')} fixed` : 'pushed') }, now);
@@ -97,6 +105,9 @@ export function close(f, now = new Date()) {
     const missing = routed.filter((r) => !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
     if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
   }
+  if (stop) out.push(stop);
+  const pretend = work ? standIns(work.message) : [];
+  if (pretend.length && !latest(asked, sha)?.settled) out.push(`tell him what it was tried on: the hand-back says ${pretend.join(', ')}, so "it works" is not known for his phone yet`);
   out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs`);
   return out;
 }

@@ -73,8 +73,8 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
 - A structural call (workflow, ride state, `package.json`, new top-level folder
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
-- After it deploys, `tools/deploy-shots/fetch.sh <short-sha>` (~2 min after live); put
-  `/mnt/project-files/deploy-shots/<short-sha>/` (screens, voice diff, CHECKS.txt, NOTE.md) in your report.
+- **Done means he can do the thing, not that it shipped**: `tools/kit/done.mjs --ask` (one fresh reader a job; close-out refuses without).
+- ~2 min after live, `tools/deploy-shots/fetch.sh <short-sha>`; put `/mnt/project-files/deploy-shots/<short-sha>/` in your report.
 
 ## Who owns what
 Work is split into workstreams by **files**, so builders don't collide. Issues #1-#9 are the
