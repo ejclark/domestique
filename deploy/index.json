@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ab69249",
+    "at": "2026-12-24T03:09:39.418Z",
+    "run": "51497669688",
+    "note": "Name a job's likeliest past misses in its brief. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "63ed7d6",
     "at": "2026-12-23T20:46:08.178Z",
     "run": "51433964564",
@@ -112,11 +118,5 @@
     "at": "2026-12-22T23:47:34.647Z",
     "run": "51200991796",
     "note": "Say a lift is saved only when it is; Answer the rider sooner, and log where the wait goes. Look at screens: lift-feedback, lift-bar."
-  },
-  {
-    "sha": "2ccef6c",
-    "at": "2026-12-22T22:51:20.046Z",
-    "run": "51190322251",
-    "note": "Save through one door, from one list of names; Give every lift a row of its own, and lose none on the way; Prove each release carries a ride begun on the live version. Look at screens: start."
   }
 ]
