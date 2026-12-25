@@ -94,6 +94,26 @@ test('a stall only counts for a line that never started', () => {
   assert.deepEqual(health, ['ok']);
 });
 
+test('each line that never starts is named, also once the voice is known to be failing', () => {
+  const { speaker, events, advance } = rig();
+  for (const text of ['Go.', 'You are at 212 watts.']) { speaker.say(text, PRIORITY.step); advance(STALL_MS + 400); }
+  assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), ['Go.', 'You are at 212 watts.']);
+});
+
+test('a line waiting behind one that never starts is named with it', () => {
+  const { speaker, events, advance } = rig();
+  speaker.say('Rest.', PRIORITY.step); advance(4000); speaker.say('You are at 212 watts.', PRIORITY.step); advance(1100);
+  assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), ['Rest.', 'You are at 212 watts.']);
+});
+
+test('a line cut off before it started is named too when the voice had a second to start it', () => {
+  for (const [ms, named] of [[900, []], [1100, ['You are at 212 watts.']]]) {
+    const { speaker, events, advance } = rig();
+    speaker.say('You are at 212 watts.', PRIORITY.info); advance(ms); speaker.say('Go.', PRIORITY.step);
+    assert.deepEqual(events.filter((e) => e.type === 'speech-never').map((e) => e.text), named, `${ms} ms`);
+  }
+});
+
 test('voice failures are logged; a working voice is not', () => {
   const { synth, speaker, events } = rig();
   speaker.say('Go.', PRIORITY.step);
