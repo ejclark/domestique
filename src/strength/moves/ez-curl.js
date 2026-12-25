@@ -13,7 +13,7 @@
 import { add, arrow, leg, arm } from '../figure.js';
 import { biceps, standSide, curlHand, ezLight, ezGripPanel } from '../figure-arms.js';
 
-const bottom = standSide(curlHand(84, { upperDeg: 0 }), { farOff: [-2, 0] });
+const bottom = standSide([113.6, 103], { farOff: [-2, 0] }); // the bar rests on the front of the thighs, not in them
 // forearms near vertical, the elbow straight under the shoulder at the ribs (r4: it drifted ahead)
 const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [1, 0] }); // r9: inside the elbow's 150°
 // r7: the bar is loaded and picked up on the floor (not on the pad): squat down, hips back and low,

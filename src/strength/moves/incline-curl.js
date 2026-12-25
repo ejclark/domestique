@@ -9,7 +9,7 @@
  * covers form).
  */
 import { bench, leg, arm, add } from '../figure.js';
-import { biceps, dbInHand } from '../figure-arms.js';
+import { biceps, dbInHand, PALMS_UP } from '../figure-arms.js';
 
 const BENCH = { x0: 30, x1: 152, y: 132, incline: 60, hinge: 92 }; // a real back-pad notch (kit-facts: 0/15/30/45/60/75/85)
 const ELBOW = [103.8, 110.4]; // by the side, under the shoulder
@@ -41,7 +41,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => bench(BENCH),
-  hold: (j) => ({ near: dbInHand(j), far: dbInHand(j, 'far') }),
+  hold: (j) => ({ near: dbInHand(j, 'near', { yaw: PALMS_UP }), far: dbInHand(j, 'far', { yaw: PALMS_UP }) }),
   cards: {
     setup: {
       frames: [

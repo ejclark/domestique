@@ -8,8 +8,8 @@
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
  */
-import { leg, arm, blend } from '../figure.js';
-import { delt, frontBody, yoke, dbEnd, note, shrug, doorFrame } from '../figure-arms.js';
+import { leg, arm, add, blend } from '../figure.js';
+import { delt, frontBody, dbEnd, note, shrug, doorFrame } from '../figure-arms.js';
 
 const DOOR = 56;
 const lean = (wrist) => ({
@@ -17,10 +17,14 @@ const lean = (wrist) => ({
   legs: { near: leg([97, 177], 0, -1), far: leg([84, 177], 180, 1) },
   arms: { near: arm(wrist, -1), far: arm([DOOR + 5, 62], 1) },
 });
-const bottom = lean([126, 102]);
-const top = lean([166, 58]);
+// the hand goes round the shoulder (at [112, 52]) on one long arm, the elbow a little bent all the way
+const round = (deg) => [112 + 53.4 * Math.sin((deg * Math.PI) / 180), 52 + 53.4 * Math.cos((deg * Math.PI) / 180)];
+const bottom = lean(round(14));
+const top = lean(round(84));
 const FRONT = note([196, 196], 'front view', { anchor: 'end' });
-const lime = (j) => [...yoke(j), ...delt(j, 'near')];
+/** The chest from the front: both shoulders across, the lifting arm at the near end (not out of the middle of the chest). */
+const chest = (j) => [{ k: 'cap', a: add(j.shoulder, [-17, 1]), b: add(j.shoulder, [-1, 3]), w: 14, c: 'body' }, { k: 'cap', a: add(j.shoulder, [-9, 8]), b: add(j.hip, [-2, -8]), w: 27, c: 'body' }];
+const lime = (j) => delt(j, 'near');
 
 export default {
   id: 'lean-lateral-raise',
@@ -37,7 +41,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => doorFrame(DOOR, 40),
-  hold: (j) => ({ near: [...frontBody(j), ...dbEnd(j.near.wrist)], far: [] }),
+  hold: (j) => ({ near: [...frontBody(j, { shoulders: false }), ...chest(j)], far: [], over: dbEnd(j.near.wrist, { size: 0.9 }) }),
   cards: {
     setup: {
       pose: bottom,
@@ -46,7 +50,7 @@ export default {
         { word: 'Lean\naway', part: 'chest', at: [138, 60] },
         { word: 'Feet by\nthe frame', part: 'foot', side: 'far', at: [6, 140] },
       ],
-      extra: (j) => [...yoke(j), ...FRONT],
+      extra: () => FRONT,
     },
     start: {
       pose: bottom,
@@ -81,7 +85,7 @@ export default {
     mistake: {
       pose: lean([164, 38]),
       extra: (j) => [
-        ...yoke(j), ...shrug(j, [1]),
+        ...shrug(j, [1]),
         { k: 'line', pts: [[128, 58], [190, 58]], w: 2, c: 'cyan', dash: [5, 3] },
         ...note([190, 70], 'stop here', { anchor: 'end', c: 'cyan' }),
         ...FRONT,

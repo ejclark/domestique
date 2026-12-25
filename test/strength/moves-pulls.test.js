@@ -127,7 +127,8 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
       const j = joints(m.cards[c].pose);
       const midFoot = (j.near.heel[0] + j.near.toe[0]) / 2;
       const hand = id === 'sl-rdl' ? j.far.wrist : j.near.wrist;
-      assert.ok(Math.abs(hand[0] - midFoot) <= 8, `${id} ${c}: weight ${hand[0].toFixed(1)} over mid-foot ${midFoot.toFixed(1)}`);
+      assert.ok(Math.abs(hand[0] - midFoot) <= 10, // in front of the legs, not in them: the legs' own thickness puts it a little ahead of mid-foot
+         `${id} ${c}: weight ${hand[0].toFixed(1)} over mid-foot ${midFoot.toFixed(1)}`);
       const k = kneeDeg(j, j.near);
       // r7: the RDLs keep the knee where it is (a small bend, the shin's angle fixed) while the hips go back
       if (id === 'ez-row') assert.ok(k > 135 && k < 176, `${id} ${c}: knee soft (${k.toFixed(1)}°), not locked or squatting`);

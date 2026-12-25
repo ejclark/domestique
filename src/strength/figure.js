@@ -136,6 +136,11 @@ export function joints(pose) {
   return { face, hip, mid, shoulder, head, near: limb('near'), far: limb('far') };
 }
 
+/** From a point to the segment a-b. */
+const toSeg = (p, a, b) => { const d = sub(b, a); const t = Math.min(Math.max(((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0), 1); return len(sub(p, add(a, mul(d, t)))); };
+/** How far a point is from the near leg's surface (under 0: inside it). */
+export const legGap = (j, w) => Math.min(toSeg(w, j.hip, j.near.knee) - THICK.thigh / 2, toSeg(w, j.near.knee, j.near.ankle) - THICK.shin / 2);
+
 /** The belly side of the torso (unit vector). */
 export function front(j) {
   const d = unit(sub(j.shoulder, j.hip));
@@ -284,22 +289,28 @@ export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
  * Dumbbell: a handle with a head at each end, drawn along deg (0 = level).
  * scale < 1 foreshortens it when its handle points partly at you (bench
  * press), so it still reads as a dumbbell, not a plate. faint = far hand.
+ * yaw: degrees the handle is turned to point at you (palms up in a curl):
+ * the handle shortens and each head shows its face, as a real one does, so
+ * at 90 you see one end; the height of a head never changes.
  */
-export function dumbbell(at, { deg = 0, scale = 1, faint = false } = {}) {
+export function dumbbell(at, { deg = 0, scale = 1, faint = false, yaw = 0, cup = false } = {}) {
   const d = [Math.cos(rad(deg)), Math.sin(rad(deg))];
   const n = [-d[1], d[0]];
   const c = faint ? 'far' : 'kit';
-  const half = 10 * scale;
+  const [side, face] = [Math.cos(rad(yaw)), 7.5 * Math.sin(rad(yaw))];
+  const thick = Math.max(2.6, 4 * scale) * side;
+  const half = 10 * scale * side;
   const head = (o, w) => {
     const ctr = add(at, mul(d, o));
     const pts = [[-w, -8.5], [w, -8.5], [w, 8.5], [-w, 8.5]].map(([a, b]) => add(ctr, add(mul(d, a), mul(n, b))));
     return { k: 'poly', pts, c: 'panel', stroke: c, sw: KIT_W };
   };
-  const hw = Math.max(2.6, 4 * scale);
+  const hw = thick + face;
+  const out = half + thick;
   return gear([
     { k: 'line', pts: [add(at, mul(d, -half)), add(at, mul(d, half))], w: 3.5, c },
-    head(-half - hw, hw), head(half + hw, hw),
-  ], { kind: 'db', at, deg, scale, faint, make: dumbbell });
+    head(-out, hw), head(out, hw),
+  ], { kind: 'db', at, deg, scale, yaw, faint, cup, make: dumbbell });
 }
 
 /**

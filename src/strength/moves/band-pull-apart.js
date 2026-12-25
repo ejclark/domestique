@@ -36,9 +36,10 @@ const bandLine = (j, front = true) => {
   const out = [{ k: 'line', pts, w: 7, c: 'bg' }, { k: 'line', pts, w: 3.5, c: 'kit' }]; // a navy edge parts it from the chest
   if (!front) return out;
   for (const [w, s] of [[j.near.wrist, 1], [j.far.wrist, -1]]) {
-    const end = add(w, [s * 7, 22]);
-    out.push({ k: 'line', pts: [w, add(w, [s * 7, 8]), end], w: 3, c: 'kit' });
-    out.push({ k: 'cap', a: add(end, [-8, 1]), b: add(end, [8, 1]), w: 6, c: 'kit' }); // the handle
+    const end = add(w, [s * 5, 16]);
+    // the loose ends, dim and thin: they do nothing here, and drawn bright they read as weights hanging from the hands
+    out.push({ k: 'line', pts: [w, add(w, [s * 5, 8]), end], w: 2, c: 'far' });
+    out.push({ k: 'cap', a: add(end, [-5, 1]), b: add(end, [5, 1]), w: 3.5, c: 'far' }); // the handle
   }
   return out;
 };

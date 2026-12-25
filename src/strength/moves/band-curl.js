@@ -31,8 +31,8 @@ export default {
   sources: [],
   kit: () => bandUnderfoot(90, 124),
   hold: (j) => ({
-    near: [...bandLine(UNDER, j.near.wrist, { bow: -10 }), ...grip(j.near.wrist)],
-    far: [...bandLine(add(UNDER, [-4, 0]), j.far.wrist, { bow: -10, faint: true }), ...grip(j.far.wrist, true)],
+    near: [...bandLine(UNDER, j.near.wrist, { bow: 0 }), ...grip(j.near.wrist)],
+    far: [...bandLine(add(UNDER, [-4, 0]), j.far.wrist, { bow: 0, faint: true }), ...grip(j.far.wrist, true)],
   }),
   cards: {
     setup: {

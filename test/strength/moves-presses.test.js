@@ -243,7 +243,7 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   assert.equal(m.tooHeavy, 'elbows flare or upper arms move: use the fixed 8 lb dumbbell instead (the overhead extension).', 'r6: the empty bar is the start, so the lighter step is the overhead extension');
   assert.match(m.up, /Stop while you could still do 2-3 more good reps\./);
   const end = m.hold(J('skull-crusher', 'start'), 'start').near;
-  assert.ok(!end.some((p) => p.k === 'circle' && p.r > 6), 'an empty bar: no plate ring');
+  assert.ok(!end.some((p) => p.k === 'circle' && p.r > 9.5), 'an empty bar: the collar round the fist, no plate ring (a 5 lb plate is 10.5)');
   for (const c of ['start', 'bottom', 'up']) assert.ok(m.cards[c].cues.some((q) => /elbows in/i.test(q.word.replace(/\n/g, ' '))), `${c}: pull the elbows in`);
   assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2'], 'round 8: sitting, then lying back, each full size');
   const lie = J('skull-crusher', 'setup');
