@@ -25,11 +25,6 @@ export default {
     url: 'https://www.strongerbyscience.com/rowing/',
     says: 'A blog that argues from published anatomy studies. Elbows close is the job of the lats, elbows wide the job of the rear shoulder. The more upright the trunk with a free weight, the more the pull goes into lifting the shoulder blade. Does not discuss the one-arm dumbbell row.',
   },
-  'vasconcelos-row-angle': {
-    who: 'Vasconcelos et al. 2023, International Journal of Strength and Conditioning', kind: 'activity',
-    url: 'https://journal.iusca.org/index.php/Journal/article/download/190/271/1652',
-    says: '21 trained adults, seated cable row, one test, 5 reps a condition. Lat activity was higher with the elbows close, under any of three grips, than at 60 or 90 degrees out (upper lat about 61 against 30 percent of maximum, close against 90). Trapezius and rear shoulder were higher at 60 and 90. Peak force was higher with elbows close. Effort, not growth.',
-  },
   'youdas-strap-rows': {
     who: 'Youdas et al. 2020, Sports Health', kind: 'activity',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7734360',

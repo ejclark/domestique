@@ -46,8 +46,8 @@ export const lifts = {
     },
     also: { at: 'setup', say: 'One dumbbell at a time', src: ['common'] },
     first: 'avoid',
-    more: 'Lie high enough that your chin clears the top of the pad. You should feel it between your shoulder blades.',
-    moreSrc: ['common'],
+    more: 'Lie high enough that your chin clears the top of the pad. You should feel it in your upper back and down its sides.',
+    moreSrc: ['common', 'vasconcelos-row-angle'],
   },
 
   'ez-row': {
@@ -124,8 +124,8 @@ export const lifts = {
       in: { at: 'start', say: 'Elbows a little bent', src: ['ace-band-raise', 'ace-lateral-raise'] },
     },
     first: 'feel',
-    more: 'Reach a little in front of you, not straight out to the sides. If your shoulder pinches, turn your thumbs up a little, go lighter, or stop lower.',
-    moreSrc: ['scj-shoulder-mods', 'ace-raise-pinch', 'common'],
+    more: 'Reach a little in front of you, and never turn your thumbs down. If your shoulder pinches, turn your thumbs up a little, go lighter, or stop lower.',
+    moreSrc: ['escamilla-review', 'scj-shoulder-mods', 'ace-raise-pinch', 'common'],
     differ: 'Stopping at shoulder height is a caution, not proof: 77 men who raised higher more often had signs of impingement, but nothing shows the height caused it. Ludewig and Braman 2011 (PMC3010321) put the tendons closest to the bone near 45 degrees, not 90. We stop there because every source we use does.',
   },
 
@@ -242,5 +242,15 @@ export const sources = {
     who: 'American Council on Exercise, expert article: train this, not that, upper body',
     url: 'https://www.acefitness.org/resources/pros/expert-articles/5277/train-this-not-that-the-upper-body-edition/',
     says: 'Raise dumbbells to the sides until level with the floor; if the shoulders feel tight or pinched, try lighter weights with the thumbs pointing up.',
+  },
+  'vasconcelos-row-angle': {
+    who: 'Vasconcelos et al. 2023, International Journal of Strength and Conditioning',
+    url: 'https://journal.iusca.org/index.php/Journal/article/download/190/271/1652',
+    says: '21 trained adults, seated cable row, one test, 5 reps a condition. Lat activity was higher with the elbows close, under any of three grips, than at 60 or 90 degrees out (upper lat about 61 against 30 percent of maximum, close against 90). Trapezius and rear shoulder were higher at 60 and 90. Peak force was higher with elbows close. Effort, not growth.',
+  },
+  'escamilla-review': {
+    who: 'Escamilla et al. 2009, Sports Medicine: shoulder muscles in rehabilitation exercises',
+    url: 'https://link.springer.com/article/10.2165/00007256-200939080-00004',
+    says: 'A review. Thumbs down turns and tips the shoulder blade in a way that narrows the space over the cuff tendons, thumbs up less so. The big shoulder muscle lifts better the higher the arm is, the small cuff muscles better when it is low. Not a study of who gets hurt.',
   },
 };

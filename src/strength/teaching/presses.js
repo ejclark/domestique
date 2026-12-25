@@ -78,10 +78,10 @@ export const lifts = {
   },
   'close-press': {
     family: 'chest-press',
-    grip: 'One dumbbell in each hand, touching. Palms face each other.',
+    grip: 'One dumbbell in each hand, close together. Palms face each other.',
     down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {
-      in: { at: 'start', say: 'Keep the dumbbells touching', src: ['common'] },
+      in: { at: 'start', say: 'Keep your hands close', src: ['nasm-close-grip'] },
       feel: { at: 'far', say: 'Tuck elbows and touch chest', src: ['ace-incline-press'] },
     },
     also: { at: 'setup' },
