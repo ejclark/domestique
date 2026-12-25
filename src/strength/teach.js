@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
+import { moveFor } from './technique.js';
 
 const DAY_MS = 86400000;
 
@@ -44,8 +45,12 @@ export function stillsOf(ex) {
   return made.get(ex);
 }
 
-/** The lift in three short steps, in the order they come: the stills the coach also says, without the set-up. @returns {string[]} */
-export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
+/** How far apart the feet are shows from the front only: from the side a ring on one shoe says nothing. */
+const FRONT_ONLY = /\b(width|apart)\b/;
+/** The stills that teach, at most three, in the order they come: what the coach also says, without the set-up and what this view can't show. */
+export const taughtIn = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null && !(FRONT_ONLY.test(s.say) && s.on.includes('foot') && moveFor(ex)?.cards.start.view !== 'front')).slice(0, 3);
+/** The lift in up to three short steps. @returns {string[]} */
+export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
 
 /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {

@@ -694,6 +694,9 @@ const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
 
+/** The lift this rest walks away from: over for today, in a rest where things can move. */
+const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
+
 /**
  * The figure while they are not lifting: the lift that is coming (film.js), from standing the first time, or the one they asked
  * for. One film a rest, kept in run.film with how far it has played, so a question over it pauses it and nothing starts again.
@@ -703,7 +706,7 @@ function filmNow(lift, before, v, now) {
   const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
   if (run.film?.key !== key) {
     const room = v.phase === 'rest' ? v.restLeftSec : Infinity;
-    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room }) };
+    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null }) };
   }
   const { film, t } = run.film;
   if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
@@ -747,6 +750,9 @@ function draw() {
   const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.lesson = String(lesson);
+  const over = Boolean(film?.over?.(run.film.t)); // the lift just done is still on the screen: say that it is done, then what is next
+  $('live').dataset.over = String(over);
+  $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
   const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
@@ -835,7 +841,7 @@ function draw() {
     if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
     $('why-rest').textContent = ask ? '' : vm.why;
-    drawNext($('next'), v.next, { from: v.step, kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
+    drawNext($('next'), v.next, { from: v.step, over, kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already

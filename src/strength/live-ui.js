@@ -177,8 +177,9 @@ export function drawCanSay(host, says, first = '') {
   show(host, `${first}|${says.join('|')}`, () => [el('b', 'st-key', first ? `Say “${first}, …”` : 'Say'), ...says.map((s) => el('span', '', s))]);
 }
 
-/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. */
-export function drawNext(words, step, { from = null, kit, say = null }) {
+/** What comes after the rest: its name, set and numbers, the gear to change, and how to hold it. over: first that the lift they leave is done. */
+export function drawNext(words, step, { from = null, kit, say = null, over = false }) {
+  if (over) return show(words, `over|${from.name}`, () => [el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), el('b', 'st-next-name', ...named(from.name)), el('span', 'st-off', `. Next: ${step.name}`)]); // the tag says it (strength.css)
   const set = step.kind === 'warmup' ? `warm-up ${step.set} of ${step.of}` : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const first = change === 'New lift'; // its pictures say it is the first

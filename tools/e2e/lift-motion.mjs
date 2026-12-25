@@ -15,7 +15,7 @@ const screen = (is) => `document.getElementById('live').dataset.screen === '${is
 const WATCH = (ms) => `new Promise((ok) => {
   const seen = []; const host = document.getElementById('demo-fig'); const t0 = performance.now(); let next = 2000;
   const look = () => {
-    const now = performance.now() - t0; const s = host.shown;
+    const now = performance.now() - t0; const s = host.filmed;
     if (s && seen.at(-1)?.[3] !== s) seen.push([now, s.id, s.t, s]);
     if (now > next) { next += 2000; const until = performance.now() + ${STALL}; while (performance.now() < until); }
     if (now < ${ms}) requestAnimationFrame(look); else ok(seen.map((x) => x.slice(0, 3)));

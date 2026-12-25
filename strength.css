@@ -266,6 +266,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
 .st-next > .st-next-set { order: -1; }
 .st-n[data-both]::after { content: '+' attr(data-both); }
 .st-next-set::before { content: 'Next'; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--mark-cyan); color: var(--bg); font: 700 13px/1.5 var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; }
+#live[data-over="true"] .st-next-set::before { content: 'Done'; background: var(--ok); }
 #live[data-screen="rest"] > .st-label:not(:empty) { justify-self: start; align-self: start; width: max-content; padding: 1px 8px; border-radius: 6px; background: var(--strong); color: var(--bg); font: 700 13px/1.5 var(--font-text); letter-spacing: 0.06em; }
 .st-next .st-key { display: block; color: var(--mark-cyan); }
 .st-next-name { font: 700 22px/1.2 var(--font-num); color: var(--strong); }
@@ -320,7 +321,8 @@ body.st-lift:has(#live[data-soon="true"]:not([hidden]))::after { content: ''; po
 @keyframes st-arrive-set { from { opacity: 0; } }
 @keyframes st-arrive-rest { from { opacity: 0; } }
 #live[data-screen="set"] .st-stage { animation: st-arrive-set 0.6s ease-out; }
-#live:is([data-screen="rest"], [data-screen="ready"]) .st-stage { animation: st-arrive-rest 0.6s ease-out; }
+#live:is([data-screen="rest"], [data-screen="ready"]):not([data-walks="true"]) .st-stage { animation: st-arrive-rest 0.6s ease-out; }
+.st-demo-fig { transition: opacity 0.4s; } /* bright again where they finished, then they get up (passage.js) */
 /* The three stretches of a set, told apart from the bench: watching (cyan, the number is the target), counting (the number is
    lime and climbs), finished (the figure steps back, the button lights up) */
 #live:is([data-screen="ready"], [data-count="watch"], [data-count="switch"], [data-count="lead"]) > .st-label { color: var(--mark-cyan) !important; }
