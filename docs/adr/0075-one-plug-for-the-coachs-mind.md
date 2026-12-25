@@ -38,6 +38,7 @@ isn't known there yet. Before anyone is asked, 1.5 s goes on being sure the lift
 - The page asks for a helper on any address: that is how a public site ends up reaching into someone's laptop.
 
 ## Consequences
+- `npm run gym` follows its branch, and the helper reads the coach's prompt from it: whoever can push to that branch can run code on the laptop. Today that is the owner and his own Claude.
 - Lifts done here stay on the laptop until the hosted app can take one in; the files are the rows it already knows.
 - The laptop starts with the program's own weights, not the phone's.
 - A prompt or a field changes for both paths at once, so a change tried on the laptop is a change to the hosted coach.

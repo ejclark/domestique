@@ -9,8 +9,9 @@ For the owner's own Mac, with Claude Code signed in. Nothing here is on the publ
    ```sh
    git clone -b claude/local-coach-plug-dyimj4 https://github.com/ejclark/domestique.git ~/domestique-gym && cd ~/domestique-gym && npm run gym
    ```
-3. Tap **Start** and allow the microphone.
-4. In Chrome's **⋮** menu, choose **Cast, save, and share**, then **Cast**, then your TV.
+3. Click **Start** and allow the microphone.
+4. Press **Command** and **+** until the lift is on the left and a big **Done** is on the right (about 175%). Chrome remembers it.
+5. In Chrome's **⋮** menu, choose **Cast, save, and share**, then **Cast**, then your TV.
 
 Leave Terminal open while you lift. Control and C stops it.
 

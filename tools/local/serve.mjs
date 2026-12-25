@@ -169,7 +169,7 @@ function watchFiles(local, root, onPath) {
     paths = new Set();
     await onPath(now);
     const seen = local.touch(now);
-    if (seen.length) console.log(`Changed: ${seen.join(', ')}. On screen at the next rest.`);
+    if (seen.length) console.log(`Changed: ${seen.join(', ')}. On screen ${seen.every((x) => x.endsWith('.css')) ? 'now' : 'at the next rest'}.`);
   };
   watch(root, { recursive: true }, (_, name) => {
     const path = name && relative(root, join(root, name)).split(sep).join('/');
@@ -182,7 +182,7 @@ function watchFiles(local, root, onPath) {
 
 /** Take in what is pushed to this branch, while a page is open. Only ever forward, and never over the owner's own edits: git refuses. */
 async function follow(root, busy) {
-  const git = (...a) => run('git', ['-C', root, ...a]).then((r) => r.stdout.trim());
+  const git = (...a) => run('git', ['-C', root, ...a], { env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).then((r) => r.stdout.trim());
   const branch = await git('rev-parse', '--abbrev-ref', 'HEAD').catch(() => 'HEAD');
   if (branch === 'HEAD') return null;
   let told = '';
