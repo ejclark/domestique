@@ -9,8 +9,8 @@ export default {
   pose(k, { push, wrong = 0 }) {
     const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 22, wrong * smooth(0, 0.22, k) * (1 - 0.15 * smooth(0.6, 1, k))) });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(16, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(7, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
+    const palm = mix(8, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(10, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
   wrong: 'He leans back and swings his elbows forward to get the weight up.',
@@ -21,7 +21,7 @@ export default {
     'upper arms hang by the ribs and swing 10 at most, body still, knees soft (nsca-lifts, nasm-barbell-curl, nfpt-standing-curl)',
   ],
   ours: [
-    'a hand turned all the way up would put the inner plate in the thigh, so the arms hang 8 ahead and the plates sit just in front of the legs',
+    'a hand turned all the way up would put the inner plate in the thigh, so the arms hang 9 ahead and 10 out, and the plates of the long dialed dumbbell pass just in front of the legs',
     'the upper arm is turned out 15 at the bottom and 5 at the top, the palm finishes turning up in the first half and stops 5 short of all the way, where the forearm still has room',
     'he tips back about half a degree from the ankles and 2 more through the ribs as the weight moves ahead of him',
   ],

@@ -12,6 +12,7 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
 import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
+import { whereIs, inPlates } from '../../src/lifter3d/lifts/where.js';
 import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
@@ -96,4 +97,23 @@ test('flat on his back, his seat rests as well as his upper back: neither hangs 
     const lift = LIFTS[id], s = perform(lift, body).by(k), on = lift.rest[0].from[1];
     for (const [part, bones] of [['seat', /root|pelvis|upperleg01/], ['upper back', /spine0[12]/]]) assert.ok(low(bones, s, 0.13) - on < 0.01, `${id} at ${k}: his ${part} is ${((low(bones, s, 0.13) - on) * 100).toFixed(1)} cm up`);
   }
+});
+
+/** Lifts whose dumbbell still meets him with every plate on, and why. */
+const PLATES = {
+  'incline-curl': 'with the palm up all the way, the long handle crosses his lap; the sheet asks for that palm',
+  'goblet-squat': 'the gym holds it its own way there (dial-cup.js)',
+  triceps: 'both hands cup one plate, so it lies against his forearms',
+};
+test('the dumbbell he dials stays out of his legs and trunk in every lift, all plates on, right and wrong alike', () => {
+  const skins = [skinOf(body, /upperleg|pelvis|root/, { every: 2 }), skinOf(body, /lowerleg|foot|spine|neck/, { every: 3 })], bad = [];
+  for (const id of ids) {
+    const lift = LIFTS[id], bells = (lift.gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length || PLATES[id]) continue;
+    for (const wrong of lift.wrong ? [false, true] : [false]) {
+      const show = perform(lift, body, { wrong }); let worst = 0;
+      for (let n = 0; n <= 32; n++) { const m = show.at((show.total * n) / 32); for (const g of bells) { const w = whereIs(g, m.solved, m.k); for (const s of skins) for (const p of s.at(m.solved)) worst = Math.max(worst, inPlates(p, w)); } }
+      if (worst > 0.008) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${(worst * 1000).toFixed(0)} mm`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
