@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { startStopButton, HOLD_MS } from '../../src/start-stop.js';
+import { startStopButton, HOLD_MS, LATE_MS } from '../../src/start-stop.js';
 
 const fakeBtn = () => {
   const on = {};
@@ -48,4 +48,24 @@ test('Q3 the hold still ends the ride after HOLD_MS', async () => {
   btn.fire('pointerdown', { pointerId: 1 });
   await new Promise((r) => setTimeout(r, HOLD_MS + 50));
   assert.ok(stopped);
+});
+
+test('a short brush never ends the ride, however busy the page is: the lift is heard before the hold counts', () => {
+  const real = [globalThis.setTimeout, globalThis.clearTimeout, Date.now];
+  let t = 0; let id = 0; let due = [];
+  Object.assign(globalThis, { setTimeout: (fn, ms) => { due.push({ fn, at: t + ms, id: ++id }); return id; }, clearTimeout: (x) => { due = due.filter((d) => d.id !== x); } });
+  Date.now = () => t;
+  const runDue = () => { for (const d of due.filter((x) => x.at <= t)) { due = due.filter((x) => x !== d); d.fn(); } };
+  try {
+    for (const lifted of [true, false]) {
+      const btn = fakeBtn(); let stops = 0; due = [];
+      startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() { stops += 1; } });
+      btn.fire('pointerdown', { pointerId: 1 });
+      t += HOLD_MS + 600; runDue(); // busy the whole time: the timer runs late, and any lift still waits its turn
+      assert.equal(stops, 0, 'not yet: a lift may be on its way');
+      if (lifted) btn.fire('pointerup', { pointerId: 1, pointerType: 'touch' });
+      t += LATE_MS; runDue();
+      assert.equal(stops, lifted ? 0 : 1, lifted ? 'it was a brush' : 'the finger is still down: that is a hold');
+    }
+  } finally { [globalThis.setTimeout, globalThis.clearTimeout, Date.now] = real; }
 });
