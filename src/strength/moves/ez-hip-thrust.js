@@ -59,8 +59,8 @@ const onThighs = (j) => add(j.near.knee, [-3, -20]);
 // set-up step 1: sitting, the bar on the thighs, about to slide up onto the pad on the hips
 const ON_THIGHS = [90, 135];
 const sitThighs = thrust(Object.assign([62, 168], { thighs: true }), -10, add(ON_THIGHS, [-9, 3]), { head: 5 });
-/** The fault: hips past flat, the low back arched, the head tipped back. */
-export const ARCHED = thrust([84, 128], -104, [86, 113], { upper: -70, head: -30 });
+/** The fault: the ribs and belly pushed up past the line from shoulders to knees, so the low back arches over; shoulders still on the pad. */
+export const ARCHED = thrust([84, 133], -75, [86, 118], { upper: -108, head: 6 });
 /** Shared rep cards (start low, top flat, down) for a load's two ends, with the load's own cue words. */
 export const repCards = ({ top, low }) => ({
   start: {
