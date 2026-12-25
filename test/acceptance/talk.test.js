@@ -160,7 +160,7 @@ test('a warning cuts in on an answer, and an answer never holds a warning back',
   assert.equal(director.say('Heart rate near your max. Ease off.', 'warn'), true);
   c.wind(20000); talk.said('power'); c.wind(500);
   assert.equal(director.say('Ease under 180 watts.', 'nudge'), true);
-  assert.equal(spoken.length, 4);
+  assert.match(spoken[1], /near your max/); assert.match(spoken.at(-1), /under 180/); // the answer it cut comes back after it, never before
 });
 
 test('anything else goes to Claude with the live numbers, and the reply is spoken', async () => {

@@ -1,7 +1,7 @@
 /** Your progress on the page itself: found from the start screen and after a workout, read from the saved rows, tape typed in, Close and Back. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, startWell, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { K } from '../../src/saved.js';
 import { readBody } from '../../src/strength/body-log.js';
@@ -64,7 +64,7 @@ test('Save says when it would write over a reading', () => {
 test('Close goes back to the start screen; the button after a workout opens it too; it never opens over a workout', async () => {
   $('progress-close').click();
   assert.deepEqual([$('progress-sheet').hidden, $('pick').hidden], [true, false]);
-  $('start').click();
+  startWell(mock);
   $('progress-row').click();
   await settle();
   assert.equal($('progress-sheet').hidden, true, 'a workout is on');

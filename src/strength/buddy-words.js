@@ -3,6 +3,7 @@
  * second it talks is a second the lifter can't. Order is always the same: the lift, the load, the reps, one form
  * cue. Form cues are the picture cards' own words (moves/), cut to one clause a voice can say.
  */
+import { finds } from './next-load.js';
 import { PAIR_MOVE } from './planner.js';
 import { BANDS, EXERCISES, platesText, hornText } from './library.js';
 import { benchLine, moveFor, sidesLine } from './technique.js';
@@ -79,7 +80,7 @@ export const effortSay = ([low, high]) => `Stopping with ${low} or ${high} left 
 export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(step)}.`, cueOf(step, guide), step.tempo ? 'Three seconds down.' : '');
 
 /** How far to go, in the program's numbers. */
-export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
+export const stopLine = (step) => (finds(step) ? `This weight's a guess, so keep going until ${step.rir[0]} or ${step.rir[1]} are left, and tell me how many you got.` : step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
 
 /**
@@ -134,6 +135,10 @@ export const againLine = (step, kit, guide = null) => sentence(`${upper(lower(li
 
 /** Nobody has moved the workout on in a good while (session.js, still). */
 export const STILL_LINE = "Paused. Your sets are kept. Say carry on when you're back, or finish.";
+
+/** The first set of a lift whose weight was a guess: its count, asked for once the breath is back. */
+export const FIND_LINE = 'How many did you get?';
+export const foundLine = ({ reps: n, load }, kit) => `${n}, so that was too light. ${upper(loadSay(load, kit))} from the next set.`;
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left. Got it.` : n != null ? `${n} reps. Got it.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left. Got it.` : 'Got it.');

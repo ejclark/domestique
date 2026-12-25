@@ -127,7 +127,7 @@ export async function liftJob(t, base) {
 export async function liftTapsJob(t, base) {
   const out = {};
   if (!(await open(t, base))) return out;
-  await t.evaluate("(document.getElementById('start').click(), window.__px.advance(2500))");
+  await t.evaluate("(async () => { document.getElementById('start').click(); await window.__px.advance(1000); document.querySelector('#ask-box button')?.click(); await window.__px.advance(2500); })()"); // "Anything hurting?" No
   await t.evaluate(TO(`/^Set 1 of 3/.test(${LABEL})`)); // the first working set: its weight is a guess, and it says so
   await t.evaluate('window.__px.advance(3000)');
   out['lift-taps'] = await t.shot();

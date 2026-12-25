@@ -1,7 +1,7 @@
 /** A phone with no room left, on the lifting page itself: the lift he just finished waits, open, and is kept once there is room. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, storage } from './page-dom.js';
+import { byId, startWell, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { OPEN_KEY } from '../../src/strength/open-lift.js';
 
@@ -13,7 +13,7 @@ const $ = (id) => byId[id];
 const kept = () => JSON.parse(storage.get(KEY)).sessions;
 
 test('a finished lift a full phone couldn’t keep stays open, and Done keeps it once there is room', () => {
-  $('start').click();
+  startWell(mock);
   for (let i = 0; i < 4; i++) { // two to warm up, two that count
     $('done').click();
     for (let t = 0; t < 120; t++) mock.timers.tick(1000);
@@ -35,6 +35,6 @@ test('a finished lift a full phone couldn’t keep stays open, and Done keeps it
 });
 
 test('a lift finished with no sets done doesn’t claim to be saved', () => {
-  $('again').click(); $('start').click(); $('finish').click(); $('finish').click();
+  $('again').click(); startWell(mock); $('finish').click(); $('finish').click();
   assert.equal(kept().length, 2); assert.match($('sum-saved').textContent, /^Nothing to save/);
 });

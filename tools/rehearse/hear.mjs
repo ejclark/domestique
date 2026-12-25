@@ -87,6 +87,9 @@ async function onward({ plan: first, name }) {
     const screen = $('live').dataset.screen;
     if (screen === 'ready') { // the check before the first workout, answered with made-up weights
       const check = r.says.some((x) => /^Quick check/.test(x.text));
+      const hurts = r.says.some((x) => /^Anything hurting/.test(x.text));
+      if (!talking && hurts) once('hurt', 3, () => say('!no'));
+      if (hurts && !check && s < 20) continue;
       if (!talking && check) once('usual', 3, () => say('!bench thirty five and rows forty'));
       if (!talking && (!check || w.did.usual)) once('ready', check ? 45 : 25, () => say('ready'));
       continue;
