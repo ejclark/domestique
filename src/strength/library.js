@@ -35,7 +35,8 @@ export const EXERCISES = Object.fromEntries([
   X('rfe-split-squat', 'Rear-foot-elevated split squat', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat', harder: 'rfe-1half', start: 15 }),
   X('rfe-1half', 'Rear-foot-elevated split squat, 1½ reps', ['dumbbells', 'bench'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'split-squat' }),
   X('split-squat', 'Split squat', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', harder: 'rfe-split-squat', start: 10 }),
-  X('goblet-squat', 'Goblet squat', ['dumbbells'], 'one', 'compound', ['quads', 'glutes'], { alt: 'bodyweight-squat', harder: 'rfe-split-squat', start: 25 }),
+  X('db-squat', 'Dumbbell squat', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { alt: 'goblet-squat', harder: 'rfe-split-squat', start: 15 }),
+  X('goblet-squat', 'Goblet squat', ['dumbbells'], 'one', 'compound', ['quads', 'glutes'], { alt: 'bodyweight-squat', harder: 'db-squat', start: 25 }),
   X('reverse-lunge', 'Reverse lunge', ['dumbbells'], 'each', 'compound', ['quads', 'glutes'], { side: true, alt: 'bodyweight-squat', harder: 'rfe-split-squat' }),
   X('leg-extension', 'Leg extension (bench attachment)', ['legext'], 'plates', 'isolation', ['quads'], { alt: 'split-squat' }),
   X('leg-curl', 'Lying leg curl (bench attachment)', ['legcurl'], 'plates', 'isolation', ['hamstrings'], { alt: 'rdl' }),
@@ -45,6 +46,9 @@ export const EXERCISES = Object.fromEntries([
   X('ez-hip-thrust', 'EZ-bar hip thrust (back on the bench)', ['ezbar', 'bench'], 'ez', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'db-hip-thrust' }),
   X('db-hip-thrust', 'Dumbbell hip thrust (back on the bench)', ['dumbbells', 'bench'], 'one', 'compound', ['glutes'], { also: ['hamstrings'], alt: 'glute-bridge', harder: 'ez-hip-thrust', start: 25 }),
   X('calf-raise', 'Single-leg calf raise', ['dumbbells'], 'one', 'isolation', ['calves'], { side: true, alt: 'calf-raise-bw' }),
+  // core (docs/strength-moves.md): no gear, so nothing swaps in for them
+  X('reverse-crunch', 'Reverse crunch', [], 'body', 'isolation', ['core']),
+  X('dead-bug', 'Dead bug', [], 'body', 'isolation', ['core'], { side: true }),
   // push
   X('db-bench', 'Dumbbell bench press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
   X('incline-press', 'Incline dumbbell press', ['dumbbells', 'bench'], 'each', 'compound', ['chest'], { also: ['triceps'], alt: 'floor-press', harder: 'ez-floor-press' }),
@@ -123,6 +127,9 @@ export const KIT_PIECES = [
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
 // Beginner block (Dec 19): every lift stops with 2-3 reps in reserve, the picture cards' rule, since the owner is still learning the lifts.
+/** How close to failure, reps left at the end of a set: the choices, and the one a lifter who knows their weights starts from. */
+export const EFFORTS = [[3, 4], [2, 3], [1, 2], [0, 1]];
+export const KNOWS_EFFORT = [1, 2];
 export const RIR = { compound: [2, 3], isolation: [2, 3] };
 /** How close to failure a set may land and still count toward going up (the progression rule; unchanged). */
 export const RIR_FLOOR = { compound: [1, 3], isolation: [0, 1] };

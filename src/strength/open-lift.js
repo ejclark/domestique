@@ -3,19 +3,19 @@
  * written to this phone as it changes and stays there until it is finished, so a page that closes in the middle (the
  * phone's back button, a call, Android clearing memory) changes nothing: the page opens on it next time.
  */
-import { Session } from './session.js';
-import { K } from '../saved.js';
+import { Session, wasBrief } from './session.js';
+import { K, tab } from '../saved.js';
 
 export const OPEN_KEY = K.liftOpen;
 
 /**
  * Write the workout down. Nothing is kept before the first set starts.
- * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push @param {number} now
+ * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push; gate: the clock was waiting for "ready"; answer: the coach's last, still up; pace: when it was to be over (pace.js) @param {number} now
  */
-export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false }, now) {
+export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false, gate = false, answer = '', pace = null }, now) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
-    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, session: session.snapshot() }));
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, gate, answer, pace, session: session.snapshot() }));
   } catch {
     /* storage full: the workout goes on, and saves as usual if it reaches its end */
   }
@@ -36,6 +36,30 @@ export const dropOpen = (storage) => storage.removeItem(OPEN_KEY);
 /** Its session, ready to go on. @param {ReturnType<typeof loadOpen>} open @param {number} now */
 export const reopen = (open, now) => Session.restore(open.session, { now, savedAt: open.savedAt });
 
+/** Back within a moment: does the clock wait for "ready"? null: not that quick, so it does. */
+export const briefly = (open, now) => (open.session.phase === 'rest' && open.session.restEnd && wasBrief(now, open.savedAt) ? { gate: Boolean(open.gate), answer: open.answer ?? '' } : null);
+
+/**
+ * A page that only loaded again, in the tab the lift was on in, moments ago: the lifter is across the room and touched nothing, so
+ * it goes on by itself (main.js goOn). Another tab doesn't: two coaches would count one lift. Nor does a page opened much later.
+ */
+const GOES_ON_MS = 3 * 60000;
+export const wasHere = (open, now) => {
+  try {
+    return tab.getItem(K.liftHere) === '1' && Math.abs(now - open.savedAt) < GOES_ON_MS;
+  } catch {
+    return false;
+  }
+};
+/** The lift is on in this tab, or no longer. @param {boolean} on */
+export function isHere(on) {
+  try {
+    if (on) tab.setItem(K.liftHere, '1'); else tab.removeItem(K.liftHere);
+  } catch {
+    /* no room, or not allowed: a page that loads again waits for a tap */
+  }
+}
+
 const ago = (ms) => (ms < 90000 ? 'a minute ago' : ms < 5400000 ? `${Math.round(ms / 60000)} minutes ago` : ms < 129600000 ? `${Math.round(ms / 3600000)} hours ago` : `${Math.round(ms / 86400000)} days ago`);
 
 /** What the page says about it. @param {ReturnType<typeof loadOpen>} open @param {number} now @returns {{title: string, sub: string, sets: number}} */
@@ -45,6 +69,7 @@ export function openLines(open, now) {
   const on = steps[phase === 'rest' ? i + 1 : i] ?? steps[i];
   return {
     sets,
+    keeps: `${sets ? 'Done keeps the sets you did. ' : ''}New workout ${sets ? 'deletes them' : 'starts over'}.`,
     title: `${open.workout.name} is still open`,
     sub: `${sets} of ${steps.filter((s) => s.kind === 'work').length} sets done, left ${ago(now - open.savedAt)}. ${phase === 'checkin' ? 'Every set is in.' : `Next is ${on.name}.`}`,
   };

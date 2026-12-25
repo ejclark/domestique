@@ -11,7 +11,7 @@ const adds = (more, row) => Object.keys(more).some((k) => k !== 'changed' && !sa
 /** What a row holds beyond the summary. @param {{items: object[]}} workout @param {object} lifts the numbers for next time @param {import('./session.js').Session} [session] none for a day marked done by hand */
 export function liftDetail(workout, lifts, session) {
   const weights = Object.fromEntries(workout.items.map(({ ex }) => [ex, lifts[ex]]).filter(([, v]) => v));
-  return { items: workout.items, weights, ...(session && { log: session.log, end: session.endedAt, awayMs: session.awayMs }) };
+  return { items: workout.items, weights, ...(session && { log: session.log, ...(session.taught && { taught: session.taught }), end: session.endedAt, awayMs: session.awayMs, ...(session.limits?.length && { limits: session.limits }) }) };
 }
 
 /**

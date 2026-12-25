@@ -12,32 +12,50 @@
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
-import { EXERCISES, KIT_PIECES, nextWeight, prevWeight } from './library.js';
-import { buildSteps } from './planner.js';
+import { EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
+import { buildSteps, checksGuess } from './planner.js';
 import { dayFromQuery } from './program.js';
+import { DID, dayAt } from './week-plan.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, targetParts, startText, minLeft } from './words.js';
+import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange } from './words.js';
+import { RepCount, LEAD, getInSec, figureSide } from './count.js';
+import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
+import { putDown, putsDown } from './put-down.js';
+import { Pace, planSec } from './pace.js';
+import { benchChange } from './bench-set.js';
+import { filmFor, filmOf, countdown, repShown } from './film.js';
+import { handsFree, canSay, LIST_MS } from './hands-free.js';
+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, cueFor, stillsOf, figureNow } from './teach.js';
+import { moveFor } from './technique.js';
+import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
-import { nextLoads, takeLoad, followSet } from './next-load.js';
-import { liftName } from './buddy-words.js';
-import { push, withPush } from './drill.js';
+import { nextLoads } from './next-load.js';
+import { historyOf } from './limits.js';
+import { Limits } from './limits-live.js';
+import { HurtAsk, soreNow } from './hurt-ask.js';
+import { askBox, questionOf, typedWeight } from './ask-ui.js';
+import { liftName, FIND_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
-import { setupBuddy, pickLine, waitLine } from './buddy-ui.js';
+import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom } from './watch-save.js';
 import { programView, liveView, summaryView } from './render.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
-import { liftCard, openSheet, closeSheet, showDemo, wireTechnique } from './technique-ui.js';
+import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
+import { effortOf, goEasy } from './build-up.js';
+import { drawStill, wireStill } from './still-ui.js';
+import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
 import { setupEnergy } from './energy-ui.js';
-import { keepOpen, loadOpen, dropOpen, reopen, openLines } from './open-lift.js';
-import { drawName, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, dotted, factCells } from './live-ui.js';
+import { wireProgress } from './progress-ui.js';
+import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, wasHere, isHere } from './open-lift.js';
+import { drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawCanSay, drawOffer, countCell, countLabel, dotted, factCells } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -54,7 +72,7 @@ const store = new StrengthStore(phone);
 const liftRows = records('lift');
 const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 
-let run = null; // { session, workout, kit, demo, driver, timer, dayId }
+let run = null; // { session, workout, kit, demo, driver, timer, dayId, limits, hurt }
 let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
@@ -64,6 +82,10 @@ const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('wat
 const energy = setupEnergy({ storage: phone, host: $('energy') });
 
 const body = wireBody({ store, onStart: (workout) => begin(false, workout) });
+
+const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen: () => !run });
+
+const usual = setupUsual({ store, onChange: () => drawPick() });
 
 const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
@@ -78,13 +100,41 @@ function seg(host, items, onPick) {
   }));
 }
 
+/** How much of this lift is still taught (teach.js). */
+const teach = (ex) => teachLevel(ex, store.sessions, Date.now(), { weight: run && !run.demo ? weightOf(run.session.steps, ex) : null, hid: store.data.known?.[ex] });
+/** One short reminder as a set begins: off, so a set is just the lift (Eric was asked, Dec 25). It would be the lift's one guideline for this set. */
+const REMIND = false;
+/** What the screen and the coach still say about how a lift is done; null for a lift with nothing written. @returns {string[]|null} */
+const sayFor = (step) => {
+  const say = cueFor(step, teach(step.ex));
+  return say === null ? null : [REMIND && say].filter(Boolean);
+};
+
 /* ---------- program ---------- */
 
+/** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
+let drawnOn = 0;
+const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
+
+/** A workout as its sets, the lifts they know at their own pace. */
+const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: store.data.superset, kit }), store.sessions, Date.now());
+
+/** When it would be over, starting now: the number a morning is planned on. */
+function drawDoneBy() {
+  if (run || $('pick').hidden || !vm) return;
+  const steps = stepsFor(vm.workout, store.kit);
+  $('done-by').textContent = `Start now, done by ${clockAt(Date.now() + planSec(steps) * 1000)}.`;
+}
+setInterval(drawDoneBy, 20000)?.unref?.();
+
 function drawPick() {
+  drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
   dotted($('today-title'), vm.today.header);
   $('today-meta').textContent = vm.today.meta;
+  $('today-none').textContent = vm.today.none;
+  $('start').classList.toggle('st-early', Boolean(vm.today.none));
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
@@ -96,7 +146,12 @@ function drawPick() {
   $('easy-row').hidden = !vm.easy.offer;
   $('easy-title').textContent = `${vm.easy.title} ›`;
   $('easy-sub').textContent = vm.easy.sub;
-  $('week').replaceChildren(...[...vm.week, { ...vm.easy.tile, id: vm.easy.id, on: vm.easy.on }].map((d) => {
+  $('bonus-row').hidden = !vm.bonus.offer;
+  $('bonus-title').textContent = `${vm.bonus.title} ›`;
+  $('bonus-sub').textContent = vm.bonus.sub;
+  drawWeekStrip();
+  drawNote();
+  $('week').replaceChildren(...[...vm.week, ...[vm.easy, vm.bonus].map((x) => ({ ...x.tile, id: x.id, on: x.on }))].map((d) => {
     const b = el('button', { type: 'button' },
       el('span', { className: 'st-when', textContent: d.when }),
       el('span', { className: 'st-name', textContent: d.name }),
@@ -126,16 +181,56 @@ function drawPick() {
   $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;
   $('superset-line').textContent = vm.supersetLine;
+  $('ease-row').hidden = vm.ease === null;
+  $('ease').checked = Boolean(vm.ease);
+  $('ease-line').textContent = vm.easeLine;
+  $('build-up').textContent = vm.buildUp;
   $('start').textContent = vm.start;
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
   $('last').textContent = last ? `Last: ${last.name}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min`}.` : '';
+  $('count').checked = store.data.count !== false;
+  drawDoneBy();
   body.draw();
+  progress.draw();
   drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+/** The week at a glance: seven cells, today outlined, a missed day struck through and where it went (week-plan.js). */
+function drawWeekStrip() {
+  $('strip').hidden = !vm.strip.length;
+  $('strip').replaceChildren(...vm.strip.map((c) => {
+    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || '·' }));
+    n.dataset.state = c.state;
+    if (c.today) n.dataset.today = 'true';
+    return n;
+  }));
+  $('strip').setAttribute('aria-label', vm.strip.map((c) => `${c.day}${c.today ? ', today' : ''}: ${{ open: 'nothing planned', done: `${c.name} done`, missed: `${c.name} missed`, plan: c.name }[c.state]}`).join(', '));
+}
+
+/** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */
+function drawNote() {
+  const { note } = vm;
+  $('week-note').hidden = !note;
+  if (!note) return;
+  $('note-title').textContent = note.title;
+  $('note-sub').textContent = note.sub;
+  $('note-options').replaceChildren(...note.options.map(([id, label]) => {
+    const b = el('button', { type: 'button', textContent: label });
+    b.addEventListener('click', () => {
+      if (id === DID[0]) markDone(note.id, note.at + 12 * 3600000);
+      else if (note.kind === 'miss') store.addMiss(note.day, id);
+      else if (id === 'back') store.setPrefs({ days: store.data.was });
+      else store.keepPlan();
+      drawPick();
+      $('week-note').focus?.({ preventScroll: true }); // the button tapped is gone
+    });
+    return b;
+  }));
 }
 
 const SURE_DROP = 'Tap again to delete';
@@ -151,6 +246,7 @@ function drawOpen() {
   $('open-title').textContent = l.title;
   $('open-sub').textContent = l.sub;
   $('open-done').hidden = !l.sets;
+  $('open-keeps').textContent = `${store.data.buddy && buddy.ears ? 'Press Resume and the microphone listens again. ' : ''}${l.keeps}`;
 }
 
 function wireOpen() {
@@ -173,6 +269,14 @@ function wireOpen() {
     dropOpen(phone);
     drawPick();
   });
+}
+
+/** The page loaded again in the middle of a lift: on with it, the microphone listening, where Chrome already allows that. If not, Resume waits. */
+async function goOn() {
+  const open = loadOpen(phone);
+  if (!open || !store.data.buddy || !buddy.ears || !wasHere(open, Date.now())) return;
+  const mic = await Promise.resolve(globalThis.navigator?.permissions?.query({ name: 'microphone' })).catch(() => null);
+  if (mic?.state === 'granted' && !run && !$('open-lift').hidden && !$('pick').hidden) begin(false, null, loadOpen(phone));
 }
 
 /** The gym buddy under Start: on or off, and what is missing. */
@@ -210,15 +314,17 @@ function drawEdit() {
       input.addEventListener('change', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
-        store.setLifts({ [it.ex]: { [field]: v, ...(field === 'weight' ? { guess: false } : {}) } });
-        drawPick();
+        const keepIt = (n) => { store.setLifts({ [it.ex]: { [field]: n, ...(field === 'weight' ? { guess: false } : {}) } }); drawPick(); };
+        if (field === 'weight') typedWeight(row, { ex: it.ex, lb: v, was: it, history: historyOf(store.sessions, Date.now()), kit: store.kit, keep: keepIt });
+        else keepIt(v);
       });
       return el('label', {}, label, input);
     };
-    return el('div', { className: 'st-edit-row' },
-      el('div', { className: 'st-ename' }, el('span', { textContent: ex.name })),
+    const row = el('div', { className: 'st-edit-row' });
+    row.append(...[el('div', { className: 'st-ename' }, el('span', { textContent: ex.name })),
       num('reps', 'Target reps', { min: 1 }),
-      ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 }));
+      ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 })].filter(Boolean));
+    return row;
   });
   const reset = el('button', { type: 'button', className: 'st-ghost', textContent: 'Back to the starting guesses for this day' });
   reset.addEventListener('click', () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
@@ -234,9 +340,10 @@ function drawKit() {
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
 }
 
-function markDone() {
-  const w = vm.workout;
-  const lift = { dayId: vm.today.id, name: w.name, at: Date.now(), coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
+/** Done without the coach: the day on screen, or one from the week at its own time. */
+function markDone(dayId = vm.today.id, at = Date.now()) {
+  const w = dayId === vm.today.id ? vm.workout : programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), pick: dayId, pickAt: Date.now() }).workout;
+  const lift = { dayId, name: w.name, at, coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
   const detail = liftDetail(w, store.lifts);
   store.addSession(lift, {}, detail);
   keepLift(store, liftRows, { ...lift, ...detail });
@@ -244,9 +351,10 @@ function markDone() {
 }
 
 function wirePick() {
-  $('easy-row').addEventListener('click', () => { store.setPrefs({ pick: vm.easy.id }); drawPick(); });
+  for (const x of ['easy', 'bonus']) $(`${x}-row`).addEventListener('click', () => { store.setPrefs({ pick: vm[x].id }); drawPick(); });
   wireRow('week-row', 'week-panel');
   wireRow('settings-row', 'settings-panel');
+  $('ease').addEventListener('change', (e) => { store.setPrefs({ ease: e.target.checked }); drawPick(); });
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
   for (const input of document.querySelectorAll('[data-kit]')) {
@@ -258,10 +366,11 @@ function wirePick() {
     });
   }
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
+  $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
-  $('start').addEventListener('click', () => begin(false));
-  $('mark').addEventListener('click', markDone);
+  $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
+  $('mark').addEventListener('click', () => markDone());
   $('show').addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
     const used = Object.entries(STRENGTH_CUES).filter(([, v]) => v === id).map(([c]) => c.replace(/-/g, ' ')).join(', ');
@@ -277,20 +386,187 @@ let shown = { key: '', at: 0 };
 const settled = () => Date.now() - shown.at >= SETTLE_MS;
 
 function play(events) {
+  countFor(events);
   for (const ev of events) {
     const out = speechFor(ev);
     if (!out) continue;
+    if (counting()) { // one 3, 2, 1 a set, and one start: the count's
+      if (ev.type === 'tick') continue;
+      if (['go', 'set-start'].includes(ev.type)) Object.assign(out, { chime: 'heads', buzz: 'heads', say: out.say?.replace(/^Go\. /, '') });
+    }
     if (out.chime) chime(out.chime);
     if (out.buzz) buzz(out.buzz);
-    if (out.say && !run?.buddy) speaker.say(withPush(ev, out.say, run?.session.log.length ?? 0), PRIORITY[out.p] ?? PRIORITY.info);
+    if (out.say && !run?.buddy) speaker.say(out.say, PRIORITY[out.p] ?? PRIORITY.info);
   }
   if (run?.buddy) buddy.events(events);
   keep();
   if (events.some((ev) => ev.type === 'finished')) end();
 }
 
+/* ---------- the count (count.js) and the pace (pace.js) ---------- */
+
+const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
+/** What the workout's own clock asks the count, in a fresh workout and in one the page closed on. */
+const clocks = (session) => Object.assign(session, { getIn, countOf: () => run?.count?.sofar(Date.now()) ?? null, reached: (less) => run?.count?.reached(Date.now(), less) ?? null });
+const counting = () => Boolean(run && !run.demo && store.data.count !== false);
+
+/** A set begins: its count too, with time to get in. The last press or word decides nothing here: every set starts the same way. */
+function countFor(events) {
+  for (const ev of events) {
+    if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
+    if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
+    if (ev.type === 'undone') { run.count?.off(); }
+    if (ev.type === 'still' && ev.asked) run.count?.hold(Date.now());
+    if (ev.type === 'on') run.count?.goOn(Date.now());
+    setBy();
+  }
+}
+
+/** How the set under way is done, for the set's own record: with the figure's count, or at their own pace. The two are never compared. */
+function setBy() {
+  run.session.by = run.demo ? null : run.count && !run.count.isOff && !run.count.own ? 'count' : 'own';
+}
+
+/** Ticks for the 3, 2, 1 and the first rep, and room for the coach to finish its line. The count itself is silent. */
+function countTick(now) {
+  const c = run.count;
+  if (run.session.phase !== 'set') return void (run.looked = null);
+  if (document.body.dataset.sheet || run.look) { // reading how it is done: nobody is lifting, so the set stands still
+    const by = now - (run.looked ?? now);
+    run.looked = now;
+    c?.slip(by);
+    run.session.slip(by);
+    return;
+  }
+  if (run.looked != null) {
+    run.looked = null;
+    c?.back(now, getInSec(run.session.step.ex)); // time to get into place again
+  }
+  if (!c) return;
+  if (run.buddy && voice.active()) c.wait(now);
+  const v = c.view(now);
+  const seen = run.counted?.c === c ? run.counted.v : null;
+  const word = countSay(v, seen, run.session.step.ex);
+  const then = sayAfter(v, seen, run.session.step);
+  if (v.state === 'finished' && run.counted?.v.state !== 'finished') run.countedAt = now;
+  if (v.state === 'finished' && run.counted?.c === c && now - run.countedAt > DONE_SEC * 1000) buddy.countedOut();
+  run.counted = { c, v };
+  if (word) buddy.beat(word);
+  if (then.length && run.buddy) buddy.after(then);
+  else if (then.length) speaker.say(then.join(' '), PRIORITY.step);
+  const beat = v.state === 'lead' ? v.left : v.state;
+  if (beat === run.beat) return;
+  const was = run.beat;
+  run.beat = beat;
+  if (v.state === 'lead') chime('tick');
+  if (v.state === 'follow' && was === 1) { chime('lift'); buzz('work'); }
+}
+
+/** Start the count (over), turn it off, move it, slow it: by tap or by voice. @returns {boolean} */
+function countDo(what, n = 0) {
+  if (!run || run.demo || run.session.phase !== 'set') return false;
+  const now = Date.now();
+  if (what === 'off') {
+    run.count?.off();
+    store.setPrefs({ count: false });
+  } else if (what === 'again') {
+    if (store.data.count === false) store.setPrefs({ count: true });
+    run.count ??= new RepCount(run.session.step, { now });
+    run.count.again(now, LEAD);
+    const { ex } = run.session.step; // they want this lift counted: the rest of its sets too
+    run.session.steps = run.session.steps.map((s) => (s.ex === ex && s.own ? { ...s, own: false } : s));
+  } else if (!run.count) return false;
+  else if (what === 'at') return run.count.at(n, now) && (draw(), true);
+  else if (what === 'pace') {
+    run.count.pace(n, now);
+    run.slow = run.count.slow;
+  }
+  setBy();
+  draw();
+  return true;
+}
+
+/** The finish time, looked at again. A time nobody was there (session.js, gone) moves it on whole: it is not being slow. */
+function paceTick(now) {
+  const { pace, session } = run;
+  const gone = session.awayMs - (run.away ?? session.awayMs);
+  run.away = session.awayMs;
+  if (gone) {
+    pace.promise += gone;
+    if (pace.at) pace.at.since += gone;
+  }
+  if (!session.view(now).still) pace.tick(session, now);
+}
+
+/** They chose a way to get time back, or to leave it. */
+function paceDo(id) {
+  if (!run?.pace?.up) return false;
+  run.pace.choose(run.session, id, Date.now());
+  keep();
+  draw();
+  return true;
+}
+
+/** What was taught of a lift today, kept with the workout: how much, what was sent away and how, what was asked for (teach.js FADE is judged by it). */
+const taughtOf = (ex) => ((run.session.taught ??= {})[ex] ??= { level: teach(ex).level });
+const teaching = () => !$('steps').hidden;
+
+/**
+ * Teaching by a word or a tap. 'known' and 'gotit' and 'skip' send it away until tomorrow: the last two only when some is on the
+ * screen, since they mean other things too. 'show' brings the lift's stills back, or puts them away. @returns {boolean} it did something
+ */
+function teachDo(what) {
+  const step = run && !run.demo && liftNow(run.session.view(Date.now()));
+  if (!step) return false;
+  if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
+  if (what === 'options' || what === 'fixset') return restOpen(what);
+  if (what !== 'show') {
+    if (what !== 'known' && !teaching()) return false;
+    taughtOf(step.ex).hid = what;
+    store.setPrefs({ known: { ...store.data.known, [step.ex]: Date.now() } });
+    run.look = null;
+  } else {
+    if (!stillsOf(step.ex)) return false;
+    const { [step.ex]: _, ...known } = store.data.known ?? {};
+    store.setPrefs({ known });
+    run.look = run.look === step.ex ? null : step.ex;
+    if (run.look) taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
+    run.film = null; // from its beginning, each time it is asked for
+  }
+  draw();
+  return true;
+}
+
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
-const keep = () => run && !run.demo && keepOpen(phone, { ...run, paused: run.buddy ? buddy.paused() : null, calm: Boolean(run.buddy && buddy.view()?.calm) }, Date.now());
+const keep = () => run && !run.demo && keepOpen(phone, { ...run, pace: run.pace?.keep(), paused: run.buddy ? buddy.paused() : null, calm: Boolean(run.buddy && buddy.view()?.calm), gate: Boolean(run.buddy && buddy.view()?.gate), answer: (run.buddy && buddy.view()?.answer) || '' }, Date.now());
+
+/** The coach's check before the first set (buddy-commands.js checked): the workout is laid out again around the answer. */
+function checkFor(session) {
+  let easy = false;
+  const again = () => {
+    vm = view();
+    if (session.phase !== 'ready' || run?.session !== session) return;
+    const day = run.hurt ? run.hurt.fit(vm.workout) : vm.workout; // what hurts still counts
+    run.workout = easy ? goEasy(day) : day;
+    run.limits.plan(run.workout);
+    session.steps = stepsFor(run.workout, run.kit);
+    draw();
+  };
+  return {
+    asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
+    onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...weights }); again(); },
+    onEasy: () => { easy = true; again(); },
+    onEffort: (closer) => {
+      const was = effortOf(store.data) ?? RIR.compound;
+      const to = EFFORTS[EFFORTS.findIndex(([low]) => low === was[0]) + closer];
+      if (!to) return null;
+      store.setPrefs({ effort: to });
+      session.steps = session.steps.map((s, k) => (k > session.i && s.kind === 'work' && !s.light ? { ...s, rir: to, assume: true } : s));
+      again();
+      return to;
+    },
+  };
+}
 
 /**
  * picked: one area's lifts from the body map, in place of the day's; it is not a program day, so "next up" stays put.
@@ -305,24 +581,33 @@ function begin(demo, picked = null, open = null) {
     speaker.retry('A one-minute made-up workout. Watch and listen; nothing is saved.');
   } else if (open) {
     const session = reopen(open, now);
-    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
-    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm } });
+    clocks(session);
+    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
+    run.limits = limitsFor(session, open.workout, soreNow(phone, now));
+    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
+    run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${open.workout.name}, where you left it.`);
     else speaker.retry(`${open.workout.name}, where you left it.`);
   } else {
-    const workout = picked ?? vm.workout;
     const kit = store.kit;
-    const session = new Session(buildSteps(workout, { superset: store.data.superset, kit }));
-    run = { demo: false, session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
-    const go = () => run?.session === session && session.phase === 'ready' && (play(session.start(Date.now())), draw());
+    const steps = (w) => stepsFor(w, kit);
+    const hurt = new HurtAsk({ storage: phone, workout: picked ?? vm.workout, kit, sessions: store.sessions, misses: store.data.misses, now, onDay: (w) => run?.hurt === hurt && fitDay(w, steps(w)), onClose: (o) => run?.hurt === hurt && hurtOver(o) });
+    const workout = hurt.workout; // an answer from a moment ago already counts
+    const session = new Session(steps(workout));
+    run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: picked ? null : vm.today.id, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
+    run.pace = new Pace(session.steps, now);
+    clocks(session);
+    const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (play(session.start(Date.now())), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '' });
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
+    run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
-      speaker.retry(`${workout.name}. ${run.watch ? START_LINE : 'Here we go.'}`);
-      setTimeout(go, 1800);
+      speaker.retry(`${workout.name}. ${hurt.open ? hurt.view().title : run.watch ? START_LINE : 'Here we go.'}`);
+      if (!hurt.open) setTimeout(go, 1800);
     }
   }
+  isHere(!demo);
   $('pick').hidden = true;
   $('summary').hidden = true;
   $('live').hidden = false;
@@ -333,12 +618,76 @@ function begin(demo, picked = null, open = null) {
   draw();
 }
 
+/** What is a lot today, for this workout; two easy sets taken at the end go into the workout too, so they are saved with it. */
+const limitsFor = (session, workout, sore) => new Limits({ session, workout, kit: store.kit, history: historyOf(store.sessions, Date.now()), sore, onAdd: (item) => { if (run) run.workout = { ...run.workout, items: [...run.workout.items, item] }; } });
+
+/** Something hurts: the day changes before its first set (hurt.js). */
+function fitDay(workout, steps) {
+  run.workout = workout;
+  run.session.replan(steps);
+  run.limits.plan(workout);
+  run.limits.sore = run.hurt.sore;
+}
+
+/** The question about what hurts is answered. off: nothing left to do today; go: they said they are ready in the same breath. */
+function hurtOver({ go, off }) {
+  if (off) {
+    clearInterval(run.timer);
+    run = null;
+    releaseWakeLock();
+    buddy.stop();
+    $('live').hidden = true;
+    $('pick').hidden = false;
+    return drawPick();
+  }
+  if (run.buddy) return buddy.hurtDone(go);
+  speaker.say(run.watch ? START_LINE : 'Here we go.', PRIORITY.step);
+  setTimeout(run.go, 1800);
+}
+
+/** A line out loud, by whichever voice runs this workout. */
+const sayLine = (line) => { if (line) run.buddy ? buddy.say(line) : speaker.say(line, PRIORITY.choice); };
+
+const drawAsk = askBox($('ask-box'), {
+  onPick(id) {
+    if (!run) return;
+    buzz('tap');
+    if (run.hurt?.open) {
+      const line = run.hurt.tap(id);
+      if (!line || !run) return void draw();
+      if (run.buddy) buddy.ownWords(line);
+      else speaker.say(line, PRIORITY.choice);
+    } else if (id === 'unsure') buddy.unsure();
+    else {
+      sayLine(run.limits.take(id));
+      keep();
+    }
+    draw();
+  },
+  onWipe() { run?.hurt?.wipe(); draw(); },
+});
+
+/** What the coach can do to the page, and what it asks of it. */
+const hooks = {
+  count: countDo, pace: paceDo, teach: teachDo, counting,
+  /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
+  guide: (step, setUp) => (setUp ? null : sayFor(step)),
+};
+
+figureClock.onLost = (ms) => run?.count?.slip(ms); // the number waits where the figure waited
 function loop() {
   if (!run) return;
+  run.limits?.tick();
   const now = Date.now();
+  figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
-  if (evs.some((ev) => ev.type === 'go')) flashGo(now);
+  if (evs.some((ev) => ev.type === 'go' && !ev.inRest)) flashGo(now); // where the rest runs on into the count, nothing comes between the two
   play(evs);
+  if (run && !run.demo) {
+    if (run.session.phase === 'ready') run.pace.hold(run.session.steps, now);
+    else paceTick(now);
+    countTick(now);
+  }
   if (run && now - (run.keptAt ?? 0) > 2000) { // what isn't an event: a rep count or a weight changed
     run.keptAt = now;
     keep();
@@ -349,37 +698,131 @@ function loop() {
 /** The clock ran out by itself: GO over the whole screen, since nobody is standing at it. A tap, or two and a half seconds, and it is gone. */
 const GO_MS = 2500;
 let goAt = 0;
-/** The phone on its side, filling a TV (strength-wide.css): the next lift already moves on the left while the clock runs. */
-const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches);
+/** Anything but a phone held upright (strength-wide.css): the next lift already moves on the left while the clock runs. */
+const wide = () => Boolean(globalThis.matchMedia?.('(orientation: landscape), (min-width: 600px)').matches);
 function flashGo(now) {
   goAt = now;
-  $('go-lift').textContent = `${liftName(run.session.step)} · ${run.session.step.reps} reps`;
+  const { step } = run.session;
+  $('go-word').textContent = !counting() ? 'Go' : step.kind === 'warmup' ? 'Warm-up' : `Set ${step.set}`; // the count says when to go
+  $('go').dataset.count = String(counting());
+  $('go-lift').textContent = `${liftName(step)} · ${step.reps} ${step.side ? 'each side' : 'reps'}`;
   $('go').hidden = false;
 }
 const goOff = () => { $('go').hidden = true; };
+
+/** Silence means the set went to plan (ADR 0077): in a rest the question is up only for a weight that is still a guess, or when they open it. */
+const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.open === run.session.i || checksGuess(v.step)));
+/** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
+const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
+
+/** The film moves on by so many seconds: it stands still first for what would leave its last rep unfinished at the end of the rest. */
+function filmOn(sec) {
+  const { line } = run.film;
+  const held = Math.min(line?.wait ?? 0, sec);
+  if (held) line.wait -= held;
+  run.film.t += sec - held;
+}
+
+/** The lift this rest walks away from: over for today, in a rest where things can move. */
+const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
+
+/**
+ * The figure while they are not lifting: the lift that is coming (film.js), from standing the first time, or the one they asked
+ * for. One film a rest, kept in run.film with how far it has played, so a question over it pauses it and nothing starts again.
+ */
+function filmNow(lift, before, v, now) {
+  const { level, hidden } = teach(lift.ex);
+  const key = `${run.look ? 'look' : v.phase + run.session.i}|${lift.ex}`;
+  if (run.film?.key !== key) {
+    const room = v.phase === 'rest' ? v.toGoSec : Infinity;
+    const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
+    run.film = { key, t: 0, hidden, film: run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from: before ? leaving(v) : null, down }) };
+  }
+  const { film, t } = run.film;
+  if (standsStill()) run.film.t += Math.max(0, now - (run.film.now ?? now)) / 1000; // no frame moves it on: the steps still light one by one
+  run.film.now = now;
+  if (hidden && !run.film.hidden) Object.assign(run.film, { hidden, film: film.without(t) }); // sent away: it finishes the move it is in
+  if (v.phase === 'rest' && film && !run.film.line && t >= film.sec) run.film.line = countdown(film, lift.reps, v.toGoSec);
+  if (run.look && film && t >= film.sec) teachDo('show'); // played through: back to where they were
+  return run.film?.film ?? null;
+}
 
 function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
   if (!run) return;
   const v = run.session.view(Date.now());
-  drawLiftCtl(v);
+  const question = questionOf(run, run.buddy && buddy.view().checking);
+  drawHands(v, question);
+  drawAsk(question);
+  drawLiftCtl(v, question);
+  drawStill(run.demo ? null : v);
   const key = `${v.phase}${run.session.i}`;
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
-  $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Done';
+  if (v.phase === 'ready' && question) {
+    for (const id of ['label', 'rir', 'note', 'answered', 'progress', 'left']) $(id).textContent = '';
+    drawTarget($('target'), $('plates'), null);
+    drawGrip($('grip'), v.step, []);
+    drawSteps($('steps'), []);
+    drawCount(null, false);
+    $('live').dataset.lesson = 'false';
+    $('stage').hidden = true;
+    drawName($('exercise'), '');
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done', 'load-pick']) $(id).hidden = true;
+    showDemo(null);
+    return;
+  }
+  const now = Date.now();
+  const c = v.phase === 'set' && run.count ? run.count.view(now) : null;
+  const lift = run.demo ? null : liftNow(v);
+  const before = lift && ((v.phase === 'ready' && run.buddy) || (v.phase === 'rest' && v.step.ex !== lift.ex && lift.set === 1)); // a lift is coming that isn't the one just done
+  if (run.look && run.look !== lift?.ex) run.look = null;
+  const film = lift && (v.phase !== 'set' || run.look) ? filmNow(lift, before, v, now) : null;
+  const lesson = Boolean(film && run.film.t < film.sec);
+  $('live').dataset.count = c?.state ?? '';
+  $('live').dataset.lesson = String(lesson);
+  const over = Boolean(film?.over?.(run.film.t)); // the lift just done is still on the screen: say that it is done, then what is next
+  $('live').dataset.over = String(over);
+  $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
+  $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
+  const steps = run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : [];
+  if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
+  drawSteps($('steps'), steps, film ? stepLit(lift.ex, film.step(run.film.t)) : -1);
+  const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > 0 && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0;
+  $('shown').textContent = counted ? `${counted}/${lift.reps}` : '';
+  $('shown').hidden = !counted;
+  $('live').dataset.wait = String(Boolean(run.buddy && buddy.view()?.gate));
+  if (v.phase !== 'rest') $('live').dataset.held = 'false';
+  drawCount(c, v.phase === 'set' && !run.demo && !run.look);
+  $('done').textContent = v.phase === 'ready' ? "I'm ready" : 'Set done';
+  const figure = (id) => { // the figure, doing what the count says
+    $('stage').hidden = !id;
+    const move = id && moveFor(id);
+    $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
+    $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
+    if (id && film) {
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); return { t: run.film.t, svg: run.film.film.svg(run.film.t) }; });
+    } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
+      const now = run?.count?.view(at);
+      const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+      if (out) return out;
+      return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep } : { at: 0, ring: [] };
+    } : null);
+  };
   if (v.phase === 'ready' && run.buddy) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
-    $('left').textContent = minLeft(v.leftSec).replace(' left', '');
-    $('progress').textContent = `${v.setsTotal} sets`;
-    $('label').textContent = 'First lift: set up, then say “ready”';
+    $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;
+    $('progress').textContent = '';
+    $('label').textContent = buddy.deaf() ? 'Press I’m ready' : `Say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
-    drawTarget($('target'), $('plates'), v.step, store.kit);
+    drawTarget($('target'), $('plates'), v.step, store.kit, null, benchChange(run.session.steps, run.session.i));
+    drawGrip($('grip'), v.step, [holdLine(v.step.ex)]);
     drawTrack($('track'), run.session);
     for (const id of ['rir', 'answered']) $(id).textContent = '';
     $('note').textContent = run.watch ? START_NOTE : '';
-    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
-    showDemo(v.step.ex);
+    figure(v.step.ex);
     return;
   }
   if (v.phase === 'ready') {
@@ -387,7 +830,7 @@ function draw() {
     drawTarget($('target'), $('plates'), null);
     drawTrack($('track'), run.session);
     drawName($('exercise'), run.demo ? 'Starting the made-up workout…' : 'Get ready…');
-    for (const id of ['tank', 'rest', 'next-pics', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
     for (const id of ['progress', 'left']) $(id).textContent = '';
     return;
   }
@@ -395,60 +838,92 @@ function draw() {
   const vm = liveView(v);
   if (finishAt && Date.now() - finishAt >= FINISH_MS) {
     finishAt = 0;
-    $('finish').textContent = 'Finish';
+    $('finish').textContent = END_WORD;
   }
-  $('left').textContent = vm.left;
-  $('progress').textContent = vm.progress;
+  if (run.demo || v.phase === 'checkin') {
+    $('left').textContent = vm.left;
+    $('progress').textContent = vm.progress;
+    $('sets-done').textContent = '';
+  } else {
+    const b = run.buddy ? buddy.view() : null;
+    const { doneAt, behindMin } = run.pace.view(run.session, now);
+    $('left').textContent = `Done by ${clockAt(doneAt)}`;
+    const pace = b?.paused || b?.calm || v.phase !== 'rest' ? '' : paceWord(behindMin);
+    $('progress').textContent = (lesson || b?.waiting) && !pace.endsWith('behind') ? '' : pace;
+    $('sets-done').textContent = vm.progress; // the marks beside it show it
+    $('live').dataset.late = String(!(b?.paused || b?.calm) && paceWord(behindMin).endsWith('behind'));
+  }
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
-  $('label').textContent = vm.label ?? '';
   const isSet = vm.screen === 'set';
+  $('label').textContent = isSet && !run.demo ? countLabel(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0) : vm.label ?? '';
   drawName($('exercise'), isSet ? vm.exercise : '');
-  drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit);
+  drawTarget($('target'), $('plates'), isSet ? v.step : null, run.kit, countCell(c, v.step));
+  drawGrip($('grip'), isSet ? v.step : null, isSet ? sayFor(v.step) : null);
   drawTrack($('track'), run.session);
   drawTank($('tank'), isSet ? v.step : null);
   $('rir').textContent = isSet ? vm.rir : '';
   $('note').textContent = isSet ? vm.long || vm.note : '';
   $('done').hidden = !isSet;
-  const ahead = vm.screen === 'rest' && !vm.ask && wide();
-  showDemo(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number under it
+  const b = run.buddy ? buddy.view() : null;
+  const ask = askUp(v, b) && !question ? vm.ask : null;
+  const ahead = vm.screen === 'rest' && (!ask || wide() || lesson); // a lift to set up is in the picture from the first second
+  figure(isSet ? v.step.ex : ahead ? v.next.ex : null); // the weight is the big number beside it
   $('rest').hidden = vm.screen !== 'rest';
-  $('rest-ctl').hidden = vm.screen !== 'rest';
-  if (vm.screen !== 'rest') $('next-pics').hidden = true;
-  else {
-    $('clock').textContent = vm.clock;
-    $('clock').classList.toggle('st-soon', v.restLeftSec <= 10);
+  $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
+  if (vm.screen === 'rest') {
+    const held = b ? heldWord(b) : '';
+    $('clock').textContent = held || vm.clock;
+    $('live').dataset.held = String(Boolean(held));
+    $('clock').classList.toggle('st-soon', v.toGoSec <= 10);
+    if (held) $('label').textContent = ''; // the word in the clock's place says it
     drawRest($('rest-line'), v);
-    $('why-rest').textContent = vm.ask ? '' : vm.why;
-    drawNext($('next'), $('next-pics'), v.next, { room: !vm.ask && !ahead });
-    const b = run.buddy ? buddy.view() : null;
+    $('why-rest').textContent = ask ? '' : vm.why;
+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
-    $('skip').textContent = b?.gate ? "I'm ready" : 'Skip rest';
-    $('skip').classList.toggle('st-go', Boolean(b?.gate));
+    const said = b?.nudge && b.gate ? '' : b?.answer ?? ''; // how to say ready is up already
+    $('talk').hidden = !said;
+    $('talk-said').textContent = said;
+    $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
+    const waiting = Boolean(b?.gate && b.waiting); // two states only: resting, or waiting for them
+    $('skip').textContent = waiting ? "I'm ready" : 'Skip rest';
+    $('skip').classList.toggle('st-go', waiting);
   }
-  $('ask').hidden = !vm.ask;
-  if (vm.ask) {
-    $('question').textContent = vm.ask.question;
-    $('hint').textContent = vm.ask.hint;
-    $('logged').textContent = vm.ask.logged;
+  $('set-was').hidden = run.demo || Boolean(ask) || Boolean(question) || Boolean(b?.waiting) || !canFix(v);
+  $('ask').hidden = !ask || Boolean(question); // one question at a time
+  if (ask) {
+    $('question').textContent = b?.counting ? FIND_LINE : ask.question;
+    $('hint').textContent = b?.counting ? '' : ask.hint;
+    $('rir-row').hidden = Boolean(b?.counting); // the coach asks for reps done: no second question beside it
+    $('logged').textContent = ask.logged;
     const { load } = targetParts(v.asking);
     $('log-reps').textContent = String(v.asking.reps);
+    $('fix-weight').hidden = load.word === 'bodyweight'; // nothing to make lighter or heavier
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
     if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
     if (!$('rir-row').childElementCount) {
-      $('rir-row').replaceChildren(...vm.ask.options.map((o, n) => {
+      $('rir-row').replaceChildren(...ask.options.map((o, n) => {
         const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });
         b.addEventListener('click', () => answer(n));
         return b;
       }));
     }
   }
-  const loads = run.demo || v.phase !== 'rest' || v.asking ? [] : nextLoads(run.session, lastSet(), run.kit);
-  drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad);
-  $('answered').textContent = loads.length ? '' : vm.answered ?? '';
+  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
+  const bv = run.buddy ? buddy.view() : null;
+  const offer = run.demo || question ? null : run.pace.offer(run.session, now, { paused: Boolean(bv?.paused || bv?.calm) });
+  if (offer) {
+    drawOffer($('load-pick'), offer, (id) => { if (settled()) { buzz('tap'); paceDo(id); } });
+    if (run.offered !== offer.id) {
+      run.offered = offer.id;
+      if (run.buddy) buddy.tell(offerSay(offer));
+      else speaker.say(`About ${offer.behindMin} minutes behind. The ways to get it back are on the screen.`, PRIORITY.step);
+    }
+  } else drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
+  $('answered').textContent = loads.length || offer || question ? '' : vm.answered ?? '';
 }
 
 /** The last working set, as logged. */
@@ -457,8 +932,7 @@ const lastSet = () => run.session.log.findLast((r) => r.kind === 'work') ?? null
 function pickLoad(weight) {
   if (!run || run.session.phase !== 'rest') return;
   buzz('tap');
-  takeLoad(run.session, lastSet(), weight);
-  run.session.chosen = lastSet().ex;
+  sayLine(run.limits.pick(lastSet(), weight));
   keep();
   draw();
 }
@@ -468,27 +942,70 @@ function pickLoad(weight) {
 /** The lift the two buttons are about: the one resting for, else the one on. */
 const liftNow = (v) => (v.phase === 'rest' ? v.next : v.step);
 /** The second tap on Skip this lift has to come within this. */
+const HOW = 'How to do it';
 const SKIP = 'Skip this lift';
 const SKIP_SURE = 'Tap again to skip';
 let dropAt = 0;
 let dropEx = null;
+/** The rest whose options are open: what is seldom wanted, one tap away (or a word). */
+let optionsAt = null;
 
-function drawLiftCtl(v) {
-  const show = !run.demo && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking); // one question at a time: they are back once the reps left are answered
+function drawLiftCtl(v, question) {
+  const show = !run.demo && !question && ['set', 'rest', 'ready'].includes(v.phase) && Boolean(liftNow(v)) && (v.phase !== 'ready' || Boolean(run.buddy)) && !(v.phase === 'rest' && v.asking && run.open === run.session.i); // one question at a time: they are back once it is answered
   $('lift-ctl').hidden = !show;
   if (dropAt && (Date.now() - dropAt >= FINISH_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
-  $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Undo Done';
+  const ex = liftNow(v)?.ex;
+  $('how').textContent = $('live').dataset.lesson === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
+  $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
+  $('undo').hidden = v.phase !== 'rest';
+  if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
+  const open = v.phase === 'ready' || optionsAt !== null || Boolean(run.session.dropped);
+  $('live').dataset.options = String(open);
+  $('options').textContent = open ? 'Close' : 'Options';
+  $('options').setAttribute('aria-expanded', String(open));
+}
+
+/** Any touch, mouse or key: the buttons are back for a while (hands-free.js). */
+let touchedAt = null;
+let listAt = 0; // when "options" was said
+for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
+
+/** Buttons, or the whole screen for the lift. */
+function drawHands(v, question) {
+  const now = Date.now();
+  const { free, buttons } = handsFree({ phase: v.phase, hears: !run.demo && buddy.hears(), touchedAt, now });
+  run.free = free;
+  $('live').dataset.hands = free ? 'free' : 'on';
+  $('live').dataset.buttons = String(buttons);
+  if (now - listAt >= LIST_MS || !free || question || run.open === run.session.i) listAt = 0; // a question to answer goes first
+  drawCanSay($('can-say'), listAt ? canSay({ phase: v.phase, counting: Boolean(run.count && !run.count.isOff && !run.count.own), canFix: canFix(v) }) : [], buddy.view()?.named ? 'coach' : '');
+}
+
+/** What a rest or a set keeps folded, by tap or by voice: its options, or the set just done to put right. @returns {boolean} */
+function restOpen(what) {
+  const v = run?.session.view(Date.now());
+  if (!['rest', 'set'].includes(v?.phase) || (what === 'fixset' && !canFix(v))) return false;
+  if (what === 'fixset') run.open = run.session.i;
+  optionsAt = what === 'options' && optionsAt === null ? `${v.phase}${run.session.i}` : null;
+  draw();
+  return true;
 }
 
 function wireLiftCtl() {
   const how = () => {
     const step = run && !run.demo && liftNow(run.session.view(Date.now()));
-    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true });
+    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true, fixed: fixedLine(step, run.kit) });
   };
-  $('how').addEventListener('click', how);
-  $('demo-fig').addEventListener('click', how);
-  $('next-pics').addEventListener('click', how);
+  $('how').addEventListener('click', () => { // first the lift's own few stills, then everything
+    const step = run && !run.demo && liftNow(run.session.view(Date.now()));
+    if (step && stillsOf(step.ex) && $('live').dataset.lesson !== 'true') return void teachDo('show');
+    how();
+  });
+  $('options').addEventListener('click', () => { if (run && settled()) restOpen('options'); });
+  $('set-was').addEventListener('click', () => { if (run && settled()) restOpen('fixset'); });
+  $('count-again').addEventListener('click', () => settled() && countDo('again'));
+  $('count-off').addEventListener('click', () => settled() && countDo('off'));
   $('drop').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (!dropAt) {
@@ -507,20 +1024,23 @@ function wireLiftCtl() {
 function answer(n) {
   if (!run || run.demo) return;
   buzz('tap');
-  const { session, kit } = run;
+  const { session } = run;
   const row = session.log[session.pending] ?? null;
   play(session.rir(n, Date.now()));
-  followSet(session, row, kit);
+  sayLine(run?.limits.follow(row));
   draw();
 }
 
 /** The second tap on Finish has to come within this. */
 const FINISH_MS = 4000;
-const SURE = 'Tap again to finish';
+const SURE = 'Tap again to end';
+const END_WORD = 'End workout';
 let finishAt = 0;
 
 function wireLive() {
   $('go').addEventListener('click', goOff);
+  const onStill = (act) => () => { if (run?.session.view(Date.now()).still) { play(act(run.session, Date.now())); draw(); } };
+  wireStill({ carryOn: onStill((s, now) => s.carryOn(now)), done: onStill((s, now) => s.done(now)), finish: onStill((s, now) => s.finish(now)) });
   $('done').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (run.session.phase === 'ready') return run.go();
@@ -529,7 +1049,7 @@ function wireLive() {
   });
   $('more').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.addRest(30, Date.now())); draw(); } });
   $('undo').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.undo(Date.now())); draw(); } });
-  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest()); draw(); } });
+  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { if ($('live').dataset.wait !== 'true') teachDo('skip'); if (!run.buddy || !buddy.setUp()) play(run.session.skipRest(Date.now(), Boolean(run.buddy && buddy.view()?.gate))); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
     if (!run.demo && !(Date.now() - finishAt < FINISH_MS)) { // it ends the workout for good, so it takes two taps
@@ -537,7 +1057,7 @@ function wireLive() {
       return void ($('finish').textContent = SURE);
     }
     finishAt = 0;
-    $('finish').textContent = 'Finish';
+    $('finish').textContent = END_WORD;
     play(run.session.finish(Date.now()));
   });
   for (const b of document.querySelectorAll('[data-adj]')) {
@@ -552,13 +1072,16 @@ function wireLive() {
       draw();
     });
   }
-  $('again').addEventListener('click', () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); });
+  const back = () => { buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
+  $('again').addEventListener('click', back);
+  $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
 }
 
 function end() {
   if (!run) return;
   if (document.body.dataset.sheet) closeSheet();
   goOff();
+  $('stage').hidden = true;
   const { session, workout, kit, demo, dayId, watch: counted } = run;
   clearInterval(run.timer);
   releaseWakeLock();
@@ -573,19 +1096,19 @@ function end() {
     if (counted && kept) watch.ended(pendingFrom({ session, workout, sum, before, after: store.lifts }));
     keepLift(store, liftRows, { ...lift, ...detail }); // also when the value had no room: the rows have room of their own
   }
+  isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
-  const cheer = sum.setsDone && !(run.buddy && buddy.view()?.calm) ? push(sum.setsDone < sum.setsPlanned ? 'early' : 'finish', sum.setsDone) : '';
-  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', cheer, finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
+  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first
   if (run.buddy) buddy.finished(bye); // it stays on a little, for what should change next time
   else speaker.say(bye, PRIORITY.step);
   buddy.drawReport();
   run = null;
+  drawStill(null);
   finishAt = 0;
-  $('finish').textContent = 'Finish';
+  $('finish').textContent = END_WORD;
   const vm = summaryView(sum, { demo, kept });
   $('sum-title').textContent = vm.title;
   factCells($('sum-facts'), vm.facts);
-  $('sum-cheer').textContent = cheer;
   energy.ask(!demo && kept && sum.setsDone > 0 ? { at: sum.at, endedAt: session.endedAt } : null);
   $('sum-up').textContent = vm.up;
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => el('li', {}, el('b', { textContent: l.name }), ` · ${l.sets}${l.rir ? ` (${l.rir})` : ''}`, el('div', { className: /^Up/.test(l.next) ? 'st-up' : 'st-next', textContent: l.next }))));
@@ -603,14 +1126,16 @@ function end() {
 function voiceNote(h) {
   const n = $('voice-note');
   n.hidden = h === 'ok';
-  n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : 'The voice stopped. Tap any button to wake it.';
+  n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : buddy.hears() ? 'I can hear you but not talk yet. Touch anything once.' : 'The voice stopped. Tap any button to wake it.';
 }
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'body', 'tech', 'gear'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
+globalThis.addEventListener?.('pageshow', newDay);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
 globalThis.addEventListener?.('beforeunload', (e) => {
   if (!run || run.demo || run.session.phase === 'ready') return;
@@ -624,9 +1149,15 @@ wireLiftCtl();
 wireTechnique();
 wireGear({ onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
-if (linked) store.setPrefs({ pick: linked });
+if (linked) {
+  store.setPrefs({ pick: linked });
+  const at = new URL(location.href);
+  at.searchParams.delete('day'); // used once: a reload tomorrow, or after the lift, is not asking for that day again
+  globalThis.history?.replaceState(history.state, '', at);
+}
 drawPick();
+goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); } }); // a lift from another device (home/follow.js)
-takeIn(store, liftRows); // nothing on the page waits for it
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+takeIn(store, liftRows).then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
 document.documentElement.dataset.ready = 'strength';

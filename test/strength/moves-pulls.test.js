@@ -32,8 +32,8 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} shows the working muscle`);
-    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => p.c === 'lime'), `${m.id} ${c} has no lime`);
+    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${m.id} ${c} shows the working muscle`);
+    for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);
   assert.throws(() => paint(joints(MOVES.row.cards.start.pose), 'start', ['quads']), /unknown pulling muscle/);
@@ -74,7 +74,8 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
   for (const c of cardsOf(m)) {
     const j = joints(m.cards[c].pose);
     assert.ok(j.far.knee[1] > y - 9 && j.far.knee[1] < y, `${c}: far knee on the pad (${j.far.knee[1].toFixed(1)})`);
-    assert.ok(j.far.wrist[1] > y - 9 && j.far.wrist[1] < y, `${c}: far hand on the pad`);
+    if (c !== 'mistake') assert.ok(j.far.wrist[1] > y - 9 && j.far.wrist[1] < y, `${c}: far hand on the pad`);
+    else assert.ok(j.far.wrist[1] < y - 9, 'heaving lifts the hand off the pad: a straight arm can\'t follow the chest up');
     assert.equal(m.cards[c].pose.legs.near.foot, 0, `${c}: near foot flat`);
     assert.ok(j.near.ankle[1] > FLOOR - 7, `${c}: near foot on the floor`);
   }
@@ -83,7 +84,7 @@ test('one-arm row: knee and hand on the bench, other foot flat on the floor, in 
   assert.ok(mist.shoulder[1] < top.shoulder[1] - 8, 'the Don\'t card swings the chest up');
   const h = joints(m.cards.start.pose);
   const deg = (Math.atan2(h.hip[1] - h.shoulder[1], h.shoulder[0] - h.hip[0]) * 180) / Math.PI;
-  assert.ok(deg > 5 && deg < 20, `torso about level (${deg.toFixed(1)}° up), not a shrug`);
+  assert.ok(deg > 5 && deg < 25, `shoulders a little above the hips, so the support arm fits straight (${deg.toFixed(1)}° up), not a shrug`);
   // r9 joint limits: a little ahead of the shoulder so the support arm stays long, never folded backward
   assert.ok(h.far.wrist[0] >= h.shoulder[0] - 10 && h.far.wrist[0] - h.shoulder[0] < 40, 'support hand at or a little ahead of the shoulder');
   assert.ok(Math.hypot(h.far.wrist[0] - h.shoulder[0], h.far.wrist[1] - h.shoulder[1]) > 48, 'the support arm stays long');
@@ -130,11 +131,11 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
       assert.ok(Math.abs(hand[0] - midFoot) <= 10, // in front of the legs, not in them: the legs' own thickness puts it a little ahead of mid-foot
          `${id} ${c}: weight ${hand[0].toFixed(1)} over mid-foot ${midFoot.toFixed(1)}`);
       const k = kneeDeg(j, j.near);
-      // r7: the RDLs keep the knee where it is (a small bend, the shin's angle fixed) while the hips go back
+      // the RDLs keep a small bend while the hips go straight back, so the shin comes upright (technique-sheets/rdl.js); a knee held in place made it a squat
       if (id === 'ez-row') assert.ok(k > 135 && k < 176, `${id} ${c}: knee soft (${k.toFixed(1)}°), not locked or squatting`);
       else {
         const shin = (Math.atan2(j.near.knee[0] - j.near.ankle[0], j.near.ankle[1] - j.near.knee[1]) * 180) / Math.PI;
-        assert.ok(shin > 8 && shin < 16 && k > 115, `${id} ${c}: knee bent a little and still (shin ${shin.toFixed(1)}°, knee ${k.toFixed(0)}°), not locked or squatting`);
+        assert.ok(Math.abs(shin) < 10 && k > 140 && k < 172, `${id} ${c}: knee bent a little, shin about upright (shin ${shin.toFixed(1)}°, knee ${k.toFixed(0)}°), not locked or squatting`);
       }
     }
   }
@@ -175,7 +176,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   }
   assert.match(m.setup, /^The reps start on your right foot, dumbbell in the left hand/); // r8: leads Get in 1, so a preview
   assert.match(m.finish, /^Both feet down, pass it to the other hand\./);
-  assert.match(m.setup, /Back toes touch the floor by your standing heel, for balance only\./);
+  assert.match(m.setup, /Back toes by your standing heel, as a kickstand only\./);
   assert.ok(!scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'no foot-up version on the way out');
   assert.equal(phoneWords(m, 'bottom'), PHONE_SENTENCE, 'the back check in plain words (r7)');
   assert.ok(cardOf(m, 'bottom').cues.some((q) => /Back toes/.test(q.word)), 'Bottom: the back toes stay down');
@@ -352,12 +353,12 @@ test('dumbbell RDL (r6, the easier first hinge): floor pick-up and set-down with
   assert.equal(phoneWords(m, 'bottom'), PHONE_SENTENCE, 'bottom: the back check in plain words (r7)');
   assert.ok(scene(m, 'bottom').some((p) => p.k === 'rect' && p.stroke === 'cyan' && p.w === 13), 'bottom: a phone on a stand');
   assert.ok(!scene(m, 'bottom').some((p) => p.k === 'circle' && p.c === 'cyan' && p.r < 2), 'bottom: no lens dot (the film icon)');
-  assert.match(m.depth, /^stop when you feel a strong stretch behind your knees, or hands just below your knees, whichever comes first$/);
-  // r7: knees bent a little, drawn: the knee about a hand's width forward of the ankle on Start, the same bend on every rep card
+  assert.match(m.depth, /^stop at a strong stretch behind your thighs, or hands just below your knees, whichever comes first$/);
+  // knees bent a little, drawn, and nearly the same bend on every rep card: under 20 degrees more at the bottom (it was 32, a squat)
   const st = joints(m.cards.start.pose);
-  assert.ok(st.near.knee[0] - st.near.ankle[0] >= 6 && st.near.knee[0] - st.near.ankle[0] <= 11, `start: knee a hand's width forward (${(st.near.knee[0] - st.near.ankle[0]).toFixed(1)})`);
-  const knees = ['start', 'bottom', 'up'].map((c) => joints(m.cards[c].pose).near.knee);
-  assert.ok(knees.every((k) => Math.hypot(k[0] - knees[0][0], k[1] - knees[0][1]) < 1.5), 'the knee stays where it is on every rep card');
+  assert.ok(kneeDeg(st, st.near) > 155 && kneeDeg(st, st.near) < 172, `start: a small bend (${kneeDeg(st, st.near).toFixed(0)}°)`);
+  const bends = ['start', 'bottom', 'up'].map((c) => joints(m.cards[c].pose)).map((j) => kneeDeg(j, j.near));
+  assert.ok(Math.max(...bends) - Math.min(...bends) < 20, `the bend stays small: ${bends.map(Math.round)}`);
   assert.match(m.cards.start.say, /Stop while you could still do 2-3 more good reps\./);
   assert.match(m.tooHeavy, /: 2\.5 lb lighter\. Put them back in the cradles and turn the dials\.$/);
   assert.equal(m.tempo.down, 2);
