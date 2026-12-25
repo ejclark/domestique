@@ -29,11 +29,10 @@ export const MORE_MUSCLES = {
   back: [{ at: [0.11, 1.22, -0.085], r: [0.085, 0.13, 0.07] }, { at: [0.085, 1.35, -0.09], r: [0.09, 0.07, 0.055] }],
   core: [{ at: [0.045, 1.1, 0.12], r: [0.055, 0.13, 0.07] }],
   glutes: [{ at: [0.09, 0.89, -0.12], r: [0.1, 0.1, 0.08] }],
-  quads: [{ at: [0.13, 0.72, 0.085], r: [0.075, 0.17, 0.07] }, { at: [0.135, 0.59, 0.075], r: [0.06, 0.075, 0.05] }],
+  quads: [{ at: [0.128, 0.72, 0.085], r: [0.082, 0.2, 0.078] }, { at: [0.137, 0.59, 0.08], r: [0.066, 0.075, 0.06] }],
   hamstrings: [{ at: [0.125, 0.72, -0.07], r: [0.075, 0.17, 0.06] }, { at: [0.128, 0.595, -0.035], r: [0.058, 0.085, 0.04] }],
   calves: [{ at: [0.165, 0.38, -0.05], r: [0.06, 0.11, 0.055] }],
 };
-Object.assign(MUSCLES, MORE_MUSCLES);
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
 const solid = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
@@ -87,13 +86,38 @@ const MAKE = {
 };
 void BENCH; void turn;
 
+const SPOTS = 6; // the most balls one lift's muscles may use
+/**
+ * The working muscles in green, through the shorts too, on the lifter's own materials; answers a function of the load, 0..1.
+ * A muscle the scene draws itself (MUSCLES in ../stage.js) is left to it. lift.lights 'L' or 'R': only that side works and lights.
+ */
+function shine(stage, lift) {
+  const names = lift.muscles ?? [], own = names.filter((n) => !MUSCLES[n]), theirs = names.find((n) => MUSCLES[n]); stage.lifter.work(theirs);
+  const list = own.flatMap((n) => MORE_MUSCLES[n] ?? []).slice(0, SPOTS), now = { value: 0 }, green = { value: new T.Color(COLOR.work) }, side = { value: lift.lights === 'L' ? 1 : lift.lights === 'R' ? -1 : 0 };
+  const at = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.at ?? [0, -9, 0]))) }, size = { value: Array.from({ length: SPOTS }, (_, i) => new T.Vector3(...(list[i]?.r ?? [1, 1, 1]))) };
+  for (const part of ['skin', 'shorts']) {
+    const m = stage.lifter.meshes[part].material, was = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      was?.call(m, sh, r); Object.assign(sh.uniforms, { shineNow: now, shineGreen: green, shineAt: at, shineSize: size, shineSide: side });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 atRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\natRest = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 atRest; uniform float shineNow; uniform vec3 shineGreen; uniform vec3 shineAt[${SPOTS}]; uniform vec3 shineSize[${SPOTS}]; uniform float shineSide;
+float shining() { vec3 p = vec3(shineSide == 0.0 ? abs(atRest.x) : atRest.x * shineSide, atRest.yz); float d = 9.0; for (int i = 0; i < ${SPOTS}; i++) { float e = length((p - shineAt[i]) / shineSize[i]); float h = clamp(0.5 + 0.5 * (d - e) / 0.25, 0.0, 1.0); d = mix(d, e, h) - 0.25 * h * (1.0 - h); } return (1.0 - smoothstep(0.9, 1.02, d)) * smoothstep(0.004, 0.012, p.x); }`)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lit = shineNow > 0.0 ? shining() : 0.0; diffuseColor.rgb = mix(diffuseColor.rgb, shineGreen * mix(0.2, 1.0, shineNow), lit * 0.94);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shineGreen * lit * pow(shineNow, 1.7) * 0.32;');
+    };
+    m.customProgramCacheKey = () => `shine-${part}`; m.needsUpdate = true;
+  }
+  return (load) => { now.value = list.length ? load : 0; };
+}
+
 /** The gear of a lift on a stage: put(solved, k) moves it. */
 export function makeGear(stage, lift) {
-  // a one-leg or one-arm lift lights up only the side that works (lift.lights: 'L' or 'R')
-  if (lift.lights) { const m = stage.lifter.meshes.skin.material, was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('vec3(abs(vRest.x), vRest.yz); float d', `vec3(${lift.lights === 'R' ? '-' : ''}vRest.x, vRest.yz); float d`); }; m.needsUpdate = true; }
+  const light = shine(stage, lift);
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
-    put(solved, k) { for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
+    /** load: how hard the muscle works now, 0..1 (perform()'s own `load`). */
+    put(solved, k, load = 0) { light(load); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
     list,
   };
 }

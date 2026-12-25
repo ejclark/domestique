@@ -11,16 +11,15 @@ const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight,
 const lift = (await loadLifts([id]))[id], body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H });
 const show = perform(lift, body), gear = makeGear(stage, lift);
 stage.bench.visible = !!lift.bench; if (lift.bench) stage.bench.userData.set(lift.bench);
-stage.lifter.work(lift.muscles ?? []);
 const keep = [];
 for (const k of [0, 0.35, 0.7, 1]) { const s = show.by(k); keep.push(s.joints.crown, s.joints.hips); for (const d of ['L', 'R']) { const j = s.joints[d], a = j.ankle; const y = Math.min(a[1], 0.1) - 0.07, w = lift.turned ? [0, 0.19] : [0.19, 0]; keep.push(j.knee, j.elbow, j.wrist, [a[0] - w[0], y, a[2] - w[1]], [a[0] + w[0], y, a[2] + w[1]]); } for (const g of lift.gear ?? []) if (g.kind !== 'wall') keep.push(...edges(g, whereIs(g, s, k))); }
 if (lift.turned) keep.push([0.1, 0.42, 0.15], [0.8, 0.42, -0.15], [0.5, 0, -0.3]); else if (lift.bench) keep.push([0.86, 0, 0.33], [0.86, 0, -0.33], [-0.36, 0.42, 0], [0.95, 0.42, 0]);
 const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), faces = lift.faces === 'head' ? 1 : -1;
 const WAYS = { side: [0, 0.1, 1], three: [faces * 0.72, 0.3, 0.8], front: [faces, 0.16, 0.0001], back: [-faces * 0.72, 0.3, 0.8], ...lift.camera };
-const cams = {}, camOf = (n, a) => (cams[`${n}${a.toFixed(2)}`] ??= fit({ from: mid.map((m, i) => m + WAYS[n][i] * 4), to: mid, fov: 26 }, keep, a, [0.04, 0.04, 0.04, 0.05]));
+const cams = {}, camOf = (n, a) => (cams[`${n}${a.toFixed(2)}`] ??= fit({ from: mid.map((m, i) => m + WAYS[n][i] * 4), to: mid, fov: 26 }, keep, a, [0.05, 0.05, 0.05, 0.08]));
 const draw = (solved, k, load, view) => {
-  gear.put(solved, k); const list = view === 'pair' ? ['three', 'side'] : view === 'all' ? ['three', 'side', 'front'] : [view], w = W / list.length;
-  list.forEach((n, i) => stage.draw(solved, camOf(n, w / H), { held: false, load, view: [i * w, 0, w, H] })); return true;
+  gear.put(solved, k, load); const list = view === 'pair' ? ['three', 'side'] : view === 'all' ? ['three', 'side', 'front'] : [view], w = W / list.length;
+  list.forEach((n, i) => stage.draw(solved, typeof n === "string" ? camOf(n, w / H) : n, { held: false, load, view: [i * w, 0, w, H] })); return true;
 };
 window.shot = (sec, view = 'pair') => { const m = show.at(sec); return draw(m.solved, m.k, m.load, view); };
 window.shotK = (k, view = 'pair') => { const s = show.by(k); return draw(s, k, lift.work ? lift.work(s, k) : k, view); };

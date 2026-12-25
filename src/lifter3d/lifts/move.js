@@ -31,7 +31,8 @@ export function perform(lift, body) {
   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
   const by = (k, push = 0, breath = 1) => {
     const pose = lift.pose(k, { push, breath, body }), rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, p = lift.turned ? spin(rested, lift.turned.by, lift.turned.at) : rested;
-    return { ...solve(body.rig, p), feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
+    const solved = solve(body.rig, p), held = lift.hands ? lift.hands(body.rig, solved, k) : solved; // hands: fingers round something that is no handle (hands.js)
+    return { ...held, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
   };
   const at = (sec) => { const c = clock.at(sec), solved = by(c.k, c.push, c.breath); return { ...c, solved, load: glow(lift.work ? lift.work(solved, c.k) : c.k, c.push) }; };
   return { clock, by, at, total: clock.total };
