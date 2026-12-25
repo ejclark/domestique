@@ -39,7 +39,7 @@ export function effort(rig, solved, { share = {}, side = null, load = 0, levels 
     NAMES.forEach((name, n) => {
       const own = works ? share[name] ?? 0 : 0, told = levels[name], given = told?.[s] ?? (typeof told === 'number' ? told : null), i = (k * NAMES.length + n) * 4;
       const tense = clamp(given ?? own * (own < TINTED ? 0.5 + 0.5 * load : load)), t = kind(name), g = short[t] ?? 0.5;
-      out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * (0.2 + 0.74 * clamp(given === null ? load : given / own));
+      out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * (0.1 + 0.84 * clamp(given === null ? load : given / own) ** 1.1);
       out[i + 1] = tense; out[i + 2] = (BELLY[t] ?? 0) * (0.45 * tense + 0.75 * g * Math.sqrt(tense)); out[i + 3] = 1 + 0.9 * g * tense;
     });
   });

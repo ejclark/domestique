@@ -147,7 +147,7 @@ function gather(s) {
 for (const s of ['L', 'R']) gather(s);
 /** Behind the hip: where the change from pelvis to thigh sits and half its length, metres from the joint; and where the low belly's own bone lets go. */
 const BACK = JSON.parse(process.env.BACK ?? '[-0.03,0.1]'), BELLY = JSON.parse(process.env.BELLY ?? '[0.02,0.21]');
-const FRONT = JSON.parse(process.env.FRONT ?? '[-0.01,0.1]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.1,0.15]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
+const FRONT = JSON.parse(process.env.FRONT ?? '[-0.01,0.1]'), KNEE = JSON.parse(process.env.KNEE ?? '[0.05,0.085,0]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.05,0.11,-0.03,0.16]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
 const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const boneOf = Object.keys(rig).map((b) => at[home(b)]);
@@ -215,24 +215,26 @@ for (const s of ['L', 'R']) { const p = [HIP[0] * (s === 'L' ? 1 : -1), HIP[1], 
 // how the skin round a hip is shared: `t` 0 goes with the pelvis, 1 with the thigh. Behind and round the outside the change is long, so the seat stretches out into the back
 // of the thigh and the hip runs into it with no fold at the side; in front it is short, so there is one crease; between the legs it sits lower, so the thighs swing and he stays.
 // Half way between hang on a bone that turns half as far: `fold` in front, `pelvis-glute` behind, which also draws the seat in as it stretches (rig.js).
+// `pelvis-side` is the front half of the outside: there muscle runs from the hip bone over the joint into the thigh, so it is pushed out as the hip bends
+// and the crease in front dies before it reaches his side.
 // `pelvis-belly` takes the low belly, which the thighs push up and back out of their way.
-for (const s of ['L', 'R']) for (const name of ['fold', 'pelvis-glute', 'pelvis-belly']) { const j = bones[at[`upperleg01.${s}`]]; bones.push({ name: `${name}.${s}`, parent: `pelvis.${s}`, head: j.head, tail: j.tail }); at[`${name}.${s}`] = bones.length - 1; }
+for (const s of ['L', 'R']) for (const name of ['fold', 'pelvis-glute', 'pelvis-belly', 'pelvis-side']) { const j = bones[at[`upperleg01.${s}`]]; bones.push({ name: `${name}.${s}`, parent: `pelvis.${s}`, head: j.head, tail: j.tail }); at[`${name}.${s}`] = bones.length - 1; }
 { const trunk = new Set(['root', 'pelvis.L', 'pelvis.R', 'spine05', 'spine04'].map((n) => at[n])), legs = { L: ['upperleg01.L', 'upperleg02.L'].map((n) => at[n]), R: ['upperleg01.R', 'upperleg02.R'].map((n) => at[n]) }, SPINE = ['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01'].map((n) => at[n]), mixed = (a, b, u) => a + (b - a) * u;
   const T = new Map(), zone = bodyIds.filter((i) => Math.abs(V[i][0]) < 0.26 && Math.abs(V[i][1] - HIP[1] + 0.03) < 0.26 && Object.keys(W[i]).some((b) => trunk.has(+b) || legs.L.includes(+b) || legs.R.includes(+b)));
   for (const i of zone) {
-    const x = Math.abs(V[i][0]), y = V[i][1] - HIP[1], z = V[i][2] - HIP[2], side = SIDE[0] * step(SIDE[1], SIDE[2], x), back = Math.max(1 - step(-0.05, 0.045, z), side), mid = 1 - step(MID[2], MID[3], x);
-    const c = mixed(mixed(FRONT[0], BACK[0], back), MID[0], mid), half = mixed(mixed(FRONT[1], BACK[1], back), MID[1], mid);
+    const x = Math.abs(V[i][0]), y = V[i][1] - HIP[1], z = V[i][2] - HIP[2], side = SIDE[0] * step(SIDE[1], SIDE[2], x), back = 1 - step(-0.05, 0.045, z), mid = 1 - step(MID[2], MID[3], x);
+    const c = mixed(mixed(mixed(FRONT[0], BACK[0], back), SIDE[3], side), MID[0], mid), half = mixed(mixed(mixed(FRONT[1], BACK[1], back), SIDE[4], side), MID[1], mid);
     T.set(i, 1 - step(c - half, c + half, y));
   }
   for (let n = 0; n < 6; n++) { const was = new Map(T); for (const i of zone) { let q = 0, m = 0; for (const j of near[i]) if (was.has(j)) { q += was.get(j); m++; } if (m) T.set(i, was.get(i) * 0.5 + (q / m) * 0.5); } }
   for (const i of zone) {
     const w = {}; let up = 0, down = 0, lower = 0; for (const [b, k] of Object.entries(W[i])) { if (trunk.has(+b)) up += k; else if (legs.L.includes(+b) || legs.R.includes(+b)) { down += k; if (+b === legs.L[1] || +b === legs.R[1]) lower += k; } else w[b] = k; }
-    const all = up + down, t = T.get(i), [X, Y, Z] = V[i], y = Y - HIP[1], z = Z - HIP[2], rear = 1 - step(-0.045, 0.02, z), under = step(0.03, 0.08, -y) * (1 - step(0.02, 0.08, Math.abs(X))), back = Math.max(rear, under), left = step(-0.02, 0.02, X), low = step(0.02, 0.14, -y), put = (b, k) => { if (k > 0) w[b] = (w[b] ?? 0) + k; };
+    const all = up + down, t = T.get(i), [X, Y, Z] = V[i], y = Y - HIP[1], z = Z - HIP[2], rear = 1 - step(-0.045, 0.02, z), under = step(0.03, 0.08, -y) * (1 - step(0.02, 0.08, Math.abs(X))), back = Math.max(rear, under), left = step(-0.02, 0.02, X), outer = step(SIDE[1], SIDE[2], Math.abs(X)) * step(-0.03, 0.03, z), low = step(0.02, 0.14, -y), put = (b, k) => { if (k > 0) w[b] = (w[b] ?? 0) + k; };
     const half = 2 * Math.min(t, 1 - t) * all, stay = Math.max(1 - 2 * t, 0) * all, go = Math.max(2 * t - 1, 0) * all;
     const soft = stay * step(0.0, 0.05, z) * step(-0.12, -0.05, y) * (1 - step(BELLY[0], BELLY[1], y)) * (1 - step(0.06, 0.16, Math.abs(X))), wide = step(-0.09, 0.09, X);
     const rest = stay - soft, trunkOnly = Object.entries(W[i]).filter(([b]) => trunk.has(+b)); if (up <= 1e-4) put(at.root, rest);
     else for (const [b, k] of trunkOnly) put(+b === at['pelvis.L'] || +b === at['pelvis.R'] ? at.root : b, (rest * k) / up); // those three turn as one, and a point has room for only four bones
-    for (const [s, u] of [['L', left], ['R', 1 - left]]) { put(at[`pelvis-glute.${s}`], half * back * u); put(at[`fold.${s}`], half * (1 - back) * u); put(at[`pelvis-belly.${s}`], soft * (s === 'L' ? wide : 1 - wide)); put(legs[s][0], go * (1 - low) * u); put(legs[s][1], go * low * u); }
+    for (const [s, u] of [['L', left], ['R', 1 - left]]) { put(at[`pelvis-side.${s}`], half * outer * u); put(at[`pelvis-glute.${s}`], half * (1 - outer) * back * u); put(at[`fold.${s}`], half * (1 - outer) * (1 - back) * u); put(at[`pelvis-belly.${s}`], soft * (s === 'L' ? wide : 1 - wide)); put(legs[s][0], go * (1 - low) * u); put(legs[s][1], go * low * u); }
     // a point has room for four bones: what is over goes to the next bone of the back, so no fold shows where a small share is dropped
     for (let on = Object.keys(w).filter((b) => w[b] > 1e-3); on.length > 4; on = Object.keys(w).filter((b) => w[b] > 1e-3)) {
       const back = SPINE.filter((b) => w[b] > 1e-3); if (back.length < 2) break;
@@ -244,6 +246,16 @@ for (const s of ['L', 'R']) for (const name of ['fold', 'pelvis-glute', 'pelvis-
 }
 { const S = [J('upperarm01.L'), J('upperarm01.R')], far = (i) => Math.min(...S.map((p) => Math.hypot(...less(V[i], p)))), some = bodyIds.filter((i) => far(i) < 0.15), k0 = new Map(some.map((i) => [i, 0.6 * (1 - step(0.07, 0.15, far(i)))]));
   for (let n = 0; n < 12; n++) { const was = new Map(some.map((i) => [i, W[i]])); for (const i of some) { const k = k0.get(i); if (k < 0.01) continue; const w = {}; for (const [b, x] of Object.entries(was.get(i))) w[b] = x * (1 - k); for (const j of near[i]) for (const [b, x] of Object.entries(was.get(j) ?? W[j])) w[b] = (w[b] ?? 0) + (x * k) / near[i].size; W[i] = w; } } }
+// the knee: how its skin is shared between thigh and shin, a short change over the kneecap and a long one behind, so the back of a bent knee is a soft fold and no box
+for (const s of ['L', 'R']) {
+  const K = J(`lowerleg01.${s}`), up = ['upperleg01', 'upperleg02'].map((n) => at[`${n}.${s}`]), down = ['lowerleg01', 'lowerleg02'].map((n) => at[`${n}.${s}`]), some = bodyIds.filter((i) => V[i][1] > K[1] - 0.16 && V[i][1] < K[1] + 0.16 && [...up, ...down].some((b) => (W[i][b] ?? 0) > 0.01)), T = new Map();
+  for (const i of some) { const y = V[i][1] - K[1], behind = 1 - step(-0.03, 0.035, V[i][2] - K[2]), half = KNEE[0] + (KNEE[1] - KNEE[0]) * behind; T.set(i, 1 - step(-half, half, y - KNEE[2] * behind)); }
+  for (let n = 0; n < 4; n++) { const was = new Map(T); for (const i of some) { let q = 0, m = 0; for (const j of near[i]) if (was.has(j)) { q += was.get(j); m++; } if (m) T.set(i, was.get(i) * 0.5 + (q / m) * 0.5); } }
+  for (const i of some) {
+    const w = { ...W[i] }, sum = (l) => l.reduce((t, b) => t + (w[b] ?? 0), 0), a = sum(up), b = sum(down), all = a + b, t = T.get(i), edge = step(0.16, 0.12, Math.abs(V[i][1] - K[1])), want = (b / all) * (1 - edge) + t * edge;
+    const share = (l, was, now, main) => { if (was > 1e-4) for (const n of l) { if (w[n]) w[n] *= now / was; } else w[main] = now; }; share(up, a, all * (1 - want), up[1]); share(down, b, all * want, down[0]); W[i] = w;
+  }
+}
 // a bone that turns half as far as the limb, at each shoulder, elbow and knee: skin shared by both sides of the joint hangs on
 // it, so the shoulder stays a round cap and the elbow whole however far they go (rig.js turns it)
 for (const s of ['L', 'R']) for (const [name, limb, up] of [['cap', /^upperarm0[12]/, /^(shoulder01|clavicle|spine0[123])/], ['elbow', /^lowerarm0[12]/, /^upperarm0[12]/], ['knee', /^lowerleg0[12]/, /^upperleg0[12]/]]) {
