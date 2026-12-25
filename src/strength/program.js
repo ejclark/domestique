@@ -16,7 +16,7 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, fitKit } from './library.js';
+import { EXERCISES, atOrBelow, fitKit } from './library.js';
 import { estimates } from './planner.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
@@ -121,12 +121,12 @@ export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && no
 /**
  * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps
  * to a calendar (week-plan.js): the weekday each day is planned for (0 = Monday), and in `by` the last weekday it may slide
- * to, so the next week's first upper day never comes the day after this week's last one.
+ * to, so the next week's first upper day never comes the day after this week's last one. `ease`: it starts lighter (build-up.js).
  */
 export const SPLITS = {
   3: { days: ['f3a', 'f3b', 'f3c'], week: ['Mon', 'Wed', 'Fri'], label: '3 days, full body' },
   2: { days: ['f2a', 'f2b'], week: ['Mon', 'Thu'], label: '2 days, full body' },
-  4: { days: ['u4a', 'l4a', 'u4b', 'l4b'], week: ['Mon', 'Tue', 'Thu', 'Fri'], label: '4 days, upper and lower', on: [0, 1, 3, 4], by: [5, 6, 5, 6] },
+  4: { days: ['u4a', 'l4a', 'u4b', 'l4b'], week: ['Mon', 'Tue', 'Thu', 'Fri'], label: '4 days, upper and lower', on: [0, 1, 3, 4], by: [5, 6, 5, 6], ease: true },
 };
 
 export const DEFAULT_DAYS = 3;
@@ -175,10 +175,25 @@ const rotationStart = (ex, block, kit) => {
   return ROTATION[ex]?.[1] ?? null;
 };
 
+/** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
+const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl' };
+/** The program's own start for each lift. */
+const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
+/** A start is never raised past this much of the program's own (our own rule): too light costs a set, too heavy a shoulder. */
+const MOST = 1.5;
+
+/** A first weight worked out from what was really lifted: as far from the program's start as the lift nearest to it is. Null when that one is a guess too. */
+function startLike(ex, weight, lifts, kit) {
+  const like = LIKE[ex];
+  const did = lifts[like];
+  if (!did?.weight || (did.guess !== false && !did.wasLight)) return null;
+  return { weight: atOrBelow(EXERCISES[ex], kit, weight * Math.min(MOST, did.weight / START[like])), like };
+}
+
 /**
  * One day as a workout to do: the slot's lift for this block, any lift that
  * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
- * (lifts[ex]), then swaps for missing kit.
+ * (lifts[ex]) or, before it has any, a start from its nearest lift, then swaps for missing kit.
  * @param {string} dayId
  * @param {{kit: object, block?: number, lifts?: Record<string, object>}} o
  */
@@ -192,11 +207,11 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {} }) {
     const mine = lifts[ex];
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    if (!mine) return base;
+    if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
     const high = Math.max(slot.high, mine.high ?? 0);
     const sets = slot.sets + (mine.addSets ?? 0);
     const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
-    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets };
+    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
   });
   return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
 }

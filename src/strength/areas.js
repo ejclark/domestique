@@ -6,7 +6,8 @@
  * gives the back, so the fewest sets would nearly always be the back or the chest (docs/strength.md).
  */
 import { EXERCISES } from './library.js';
-import { DAYS, SPLITS, BONUS, SHORT_MIN, fitMinutes, resolveDay, weekInfo, weeklySets } from './program.js';
+import { DAYS, SPLITS, BONUS, SHORT_MIN, fitMinutes, weeklySets } from './program.js';
+import { dayPlan } from './build-up.js';
 import { estimates } from './planner.js';
 
 /** The areas in the order ties go; muscles are the library's names. */
@@ -65,20 +66,20 @@ function liftsFor(area, days) {
 
 /**
  * Everything the map shows.
- * @param {{sessions: object[], days: number, kit: object, lifts: object, superset: boolean, short?: boolean, startAt: number, now: number}} s
+ * @param {{sessions: object[], days: number, kit: object, lifts: object, superset: boolean, short?: boolean, ease?: boolean|null, startAt: number, now: number}} s
  * @returns {{areas: Record<string, {done: number, planned: number, share: number, worked: string|null}>, nudge: string|null,
  *   options: Record<string, {items: object[], minutes: number}[]>, any: boolean}}
  */
-export function bodyView({ sessions, days, kit, lifts, superset, short = false, startAt, now }) {
-  const { block } = weekInfo(startAt, now);
-  const week = SPLITS[days].days.map((id) => resolveDay(id, { kit, block, lifts }));
+export function bodyView(s) {
+  const { sessions, days, kit, superset, short = false, now } = s;
+  const week = SPLITS[days].days.map((id) => dayPlan(id, s));
   const plan = byArea(short ? week.map((d) => fitMinutes(d, SHORT_MIN, kit)) : week); // short days done as planned are not behind
   const done = setsByArea(sessions, now);
   const areas = Object.fromEntries(KEYS.map((a) => [a, { done: done[a], planned: plan[a], share: plan[a] ? Math.min(1, done[a] / plan[a]) : 0, worked: workedOn(a, sessions, now) }]));
   const best = Math.max(...KEYS.map((a) => areas[a].share));
   const least = KEYS.filter((a) => plan[a] && !areas[a].worked).sort((a, b) => areas[a].share - areas[b].share)[0];
   const nudge = best > 0 && least && areas[least].share <= best * BEHIND ? least : null;
-  const extra = [resolveDay(BONUS, { kit, block, lifts })];
+  const extra = [dayPlan(BONUS, s)];
   const options = Object.fromEntries(KEYS.map((a) => {
     const picks = liftsFor(a, a === 'core' ? [...week, ...extra] : week);
     return [a, picks.map((_, i) => {

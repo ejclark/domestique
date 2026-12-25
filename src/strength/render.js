@@ -16,7 +16,8 @@ import { moveFor } from './technique.js';
 import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
 import { sheetMeta } from './getin.js';
 import { estimates, groups, restText, TIMING } from './planner.js';
-import { DAYS, EASY, BONUS, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, resolveDay, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { DAYS, EASY, BONUS, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
+import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, isEased } from './build-up.js';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayAt, isoOf, REASONS, DID, WEEKDAYS } from './week-plan.js';
 import { targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -89,7 +90,8 @@ export function liftLine(it, kit, { markGuess = false } = {}) {
   if (it.swappedFrom === 'leg-curl') notes.push('leg curl instead if your leg attachment has it: tick it in Equipment');
   else if (it.swappedFrom) notes.push(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
   if (it.last === 'harder') notes.push('new: the harder version, weight is a guess');
-  else if (markGuess && isGuess(it)) notes.push('guess');
+  else if (it.wasLight) notes.push("light on your easy day: go up if it's easy");
+  else if (markGuess && isGuess(it)) notes.push(it.like ? `guess, from your ${EXERCISES[it.like].name.toLowerCase()}` : 'guess');
   if (it.last === 'up') notes.push('up from last time');
   return { id: ex.id, name: ex.name, line, note: notes.join('; '), pictures: moveFor(ex.id) ? thumbLabel(moveFor(ex.id)) : '', start: withReps(startText({ load: ex.load, weight: it.weight }, kit), `${it.sets} × ${it.low}-${it.high}${each}`) };
 }
@@ -115,7 +117,7 @@ function guessLine(workout) {
 
 /** The two notes a week can carry, one at a time: the plan changed, or a day was missed. */
 function weekNote(s, planned, range) {
-  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
+  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. ${isEased(s) && buildWeek(s) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
   const miss = missedDay(s);
   if (miss) return { kind: 'miss', day: isoOf(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID] };
   const answer = missAnswer(s.misses ?? [], s.now);
@@ -144,7 +146,7 @@ export function programView(s) {
   const since = weekStart(s.now);
   const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
-  const resolve = (id) => resolveDay(id, { kit: s.kit, block: wk.block, lifts: s.lifts });
+  const resolve = (id) => dayPlan(id, s);
   const full = resolve(pick);
   const minutesOf = (wk) => { const e = estimates(wk, s.kit); return s.superset ? e.superset : e.straight; };
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
@@ -168,7 +170,7 @@ export function programView(s) {
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
   const spare = Boolean(cal) && !easyOffer && !(now && ['plan', 'done'].includes(now.state)) && pick !== BONUS && !bonusDone;
   const early = planned && pick === today && dayAt(planned.at) > dayAt(s.now); // Start still works, but it isn't today's
-  const mins = split.days.map((id) => minutesOf(resolve(id)));
+  const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...s, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
   const doneCount = week.filter((d) => d.done).length;
   return {
@@ -211,6 +213,9 @@ export function programView(s) {
     load: `Too heavy: ${LOAD_RULE}`,
     shortLine: `Short day: about ${shortMin} min, main lifts only`,
     short: s.short,
+    buildUp: buildUpLine(pick, s),
+    ease: SPLITS[s.days].ease ? isEased(s) : null, // the switch in Plan settings; null: this split has none
+    easeLine: `Lighter start: fewer sets for the first ${EASE_WEEKS} weeks, or after 2 weeks away`,
     superset: s.superset,
     supersetLine: s.superset ? `Supersets on: pairs alternate and share the rest, about ${e.saved} min saved` : `Supersets off: straight sets, ${TIMING.REST_STRAIGHT} s rests. Turn on to save about ${e.saved} min`,
     rules: RULE_LINES,
@@ -304,6 +309,7 @@ export function toText(vm, { open = [] } = {}) {
     const lift = (l, big) => push(`  ${l.tag} ${l.name}: ${l.line}${l.note ? ` (${l.note})` : ''} · ${l.pictures ? `[${big ? 'Big pictures' : 'Pictures'}: ${l.pictures} · tap: how to do it]` : '[Picture coming]'}`);
     push(`# ${vm.today.header}`);
     push(vm.today.meta);
+    push(vm.buildUp);
     push(vm.today.none);
     push(vm.today.dropped);
     push(`[Big button] ${vm.start}`);

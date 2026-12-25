@@ -24,7 +24,8 @@ export function memoryStorage() {
 
 const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null,
   // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
-  planAt: null, was: null, misses: [] });
+  planAt: null, was: null, misses: [],
+  ease: null }); // the lighter first weeks (build-up.js): null until they choose, so the page's own default holds
 /** Missed days kept: enough to see a reason come back. */
 const MISSES = 20;
 /** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
@@ -115,7 +116,7 @@ export class StrengthStore {
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'ease']) if (p[k] !== undefined) d[k] = p[k];
       if (p.pick !== undefined) d.pickAt = now;
       if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });

@@ -153,6 +153,26 @@ test('Q: "Again?" The same reason twice in four weeks works on the cause; a diff
   assert.equal(missAnswer([], at(1)), '');
 });
 
+test('Q: "What do I start with on Monday?" The weight I last used; for a lift not done yet, a start worked out from its nearest one', () => {
+  const start = (id, lifts, o = {}) => Object.fromEntries(resolveDay(id, { kit, lifts, ...o }).items.map((it) => [it.ex, it]));
+  const used = (weight, reps = 10) => ({ weight, reps, guess: false, last: 'hold' });
+  const mine = { 'db-bench': used(30), row: used(25), curl: used(8), 'incline-press': used(20) };
+  const mon = start('u4a', mine);
+  assert.deepEqual([mon['db-bench'].weight, mon.row.weight, mon['db-bench'].guess], [30, 25, false], 'done before: that weight, no guess');
+  assert.deepEqual([mon['close-press'].weight, mon['close-press'].guess, mon['close-press'].like], [17.5, true, 'db-bench'], '12.5 to a 20 bench is 18.75 to a 30, down to what the dumbbells set; still a guess');
+  assert.deepEqual([mon['hammer-curl'].weight, mon['hammer-curl'].like], [8, 'curl']);
+  assert.deepEqual([mon['lateral-raise'].weight, mon['lateral-raise'].like], [5, undefined], 'nothing near it: the program’s own start');
+  const thu = start('u4b', mine);
+  assert.deepEqual([thu['incline-press'].weight, thu.curl.weight, thu['cs-row'].weight], [20, 8, 25]);
+  assert.equal(start('u4a', { 'db-bench': used(50) })['close-press'].weight, 17.5, 'never more than half as much again as the program’s start');
+  assert.equal(start('u4a', { 'db-bench': { ...used(30), guess: true } })['close-press'].weight, 12.5, 'a guess says nothing about another guess');
+  assert.equal(start('u4a', { ...mine, 'close-press': used(12.5) })['close-press'].weight, 12.5, 'once it is done, its own weight');
+  assert.deepEqual(start('u4a', {}), start('u4a', { calf: used(5) }), 'nothing done: the program as it is');
+  assert.equal(start(EASY, mine)['incline-press'].like, undefined, 'the easy day keeps its own light weights');
+  const v = programView({ kit, days: 4, lifts: mine, sessions: [], phase: 'build', superset: true, startAt: MON, planAt: MON, now: at(0) });
+  assert.match(toText(v), /guess, from your dumbbell bench press/i);
+});
+
 test('every lift on the four days and the bonus has its pictures, and DAYS names each', () => {
   for (const id of [...SPLITS[4].days, BONUS]) for (const it of DAYS[id].items) assert.ok(moveFor(it.ex), `${id} ${it.ex}`);
 });
@@ -160,7 +180,7 @@ test('every lift on the four days and the bonus has its pictures, and DAYS names
 const pick = (n, sessions = [], more = {}) => programView({ days: 4, phase: 'build', short: false, superset: true, kit, lifts: {}, sessions, startAt: MON - 9 * 86400000, planAt: MON, now: at(n), ...more });
 
 test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and yesterday\'s look is forgotten', () => {
-  assert.match(pick(0).today.header, /^Today · Upper 1 · about 34 min$/);
+  assert.match(pick(0).today.header, /^Today · Upper 1 · about 23 min$/, 'the first week is lighter (first-weeks.test.js)');
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Tomorrow · Lower 1 ·/);
   assert.match(pick(-2).today.header, /^Monday · Upper 1 ·/);
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Monday · Upper 1 ·/, 'all four done');
@@ -173,7 +193,7 @@ test('Q: "What is today?" The top line names the day it is for, the strip shows 
 test('Q: "Where did my three days go?" One note says what changed, from when, and the way back; then it never returns', () => {
   const vm = pick(-2, [], { was: 3 });
   assert.equal(vm.note.kind, 'plan');
-  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 30 to 34 min each\. It starts Monday\. Your weights came with you\.$/);
+  assert.match(`${vm.note.title}. ${vm.note.sub}`, /^Your week is now four short days\. Upper body Monday and Thursday, legs Tuesday and Friday, 30 to 34 min each\. It starts Monday\. The first two weeks are lighter\. Your weights came with you\.$/);
   assert.deepEqual(vm.note.options.map(([, l]) => l), ['Sounds good', 'Back to 3 days']);
   assert.equal(pick(-2).note, null);
 });

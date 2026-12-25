@@ -139,6 +139,10 @@ function drawPick() {
   $('short-line').textContent = vm.shortLine;
   $('superset').checked = vm.superset;
   $('superset-line').textContent = vm.supersetLine;
+  $('ease-row').hidden = vm.ease === null;
+  $('ease').checked = Boolean(vm.ease);
+  $('ease-line').textContent = vm.easeLine;
+  $('build-up').textContent = vm.buildUp;
   $('start').textContent = vm.start;
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
@@ -294,6 +298,7 @@ function wirePick() {
   for (const x of ['easy', 'bonus']) $(`${x}-row`).addEventListener('click', () => { store.setPrefs({ pick: vm[x].id }); drawPick(); });
   wireRow('week-row', 'week-panel');
   wireRow('settings-row', 'settings-panel');
+  $('ease').addEventListener('change', (e) => { store.setPrefs({ ease: e.target.checked }); drawPick(); });
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
   for (const input of document.querySelectorAll('[data-kit]')) {
@@ -576,7 +581,7 @@ function wireLive() {
   });
   $('more').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.addRest(30, Date.now())); draw(); } });
   $('undo').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.undo(Date.now())); draw(); } });
-  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest()); draw(); } });
+  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.skipRest(Date.now(), Boolean(run.buddy && buddy.view()?.gate))); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
     if (!run.demo && !(Date.now() - finishAt < FINISH_MS)) { // it ends the workout for good, so it takes two taps

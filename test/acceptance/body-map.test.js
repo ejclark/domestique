@@ -126,7 +126,7 @@ test('"I want to work my ..." every area gives one lift or two his gear can do, 
       assert.ok(EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)), `${it.ex} works ${area}`);
       assert.ok(EXERCISES[it.ex].kit.every((k) => DEFAULT_KIT[k]), `${it.ex} fits the kit`);
     }
-    assert.ok(one.minutes >= (area === 'core' ? 4 : 6) && one.minutes <= 12 && two.minutes > one.minutes && two.minutes <= 22, `${area}: ${one.minutes}, ${two.minutes} min`);
+    assert.ok(one.minutes >= (area === 'core' ? 3 : 4) && one.minutes <= 12 && two.minutes > one.minutes && two.minutes <= 22, `${area}: ${one.minutes}, ${two.minutes} min`);
   }
   const arms = see([]).options.arms[1].items.map((i) => EXERCISES[i.ex].muscles[0]);
   assert.deepEqual([...arms].sort(), ['biceps', 'triceps']);
@@ -148,7 +148,7 @@ test('"What about my core?" It has two lifts of its own; where the week gives it
   assert.match(bodyText(v, 'core'), /^Core: extra$/m);
   assert.match(bodyText(v, 'core'), /\[Button\] 2 lifts, \d+ min: Dead bug \+ Reverse crunch/);
   assert.equal(v.nudge, null);
-  assert.match(bodyText(see([], { days: 4 }), 'core'), /^Core\. 0 of 3 planned sets in the last 7 days\.$/m);
+  assert.match(bodyText(see([], { days: 4 }), 'core'), /^Core\. 0 of 2 planned sets in the last 7 days\.$/m);
 });
 
 // Thumb points on the figure (its own 200-wide units): what each must pick. From the tappable sketch he said "feels right" to.
