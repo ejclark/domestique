@@ -120,7 +120,7 @@ export class Buddy {
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
     this.askedCount = false; // and it was for a count of reps
-    this.inAll = false; // asked a second time, in words with one meaning (twoWays)
+    this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
     this.hush = false;
     this.wantUnit = null; // a number that could be pounds or reps, asked about
@@ -879,6 +879,7 @@ export class Buddy {
     if (this.answer && this.answer.set !== null && this.session.phase !== 'set' && !this.limits.open) this.answer = null; // said during a set, and that set is over
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
     if (speaking && this.saying) this.askedCount = Boolean(this.saying.asks);
+    if (speaking && this.inAll && this.saying?.text === W.IN_ALL_LINE) this.inAll = 'asked';
     this.start(t);
     if (!this.session.asked) this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
@@ -1001,7 +1002,7 @@ export class Buddy {
       calm: this.calm,
       named: this.named,
       checking: Boolean(this.checking) && this.session.phase === 'ready', // "What do you usually lift?" is open: on the screen too
-      inAll: this.inAll && this.wantReps && this.session.phase !== 'set',
+      inAll: Boolean(this.inAll) && this.wantReps && this.session.phase !== 'set',
       counting: this.wantReps && this.askedCount && this.session.phase !== 'set', // "How many did you get?": the screen asks the same
       all: this.hurried && !this.fewer && this.session.phase === 'rest', // "Did you get them all?": the screen asks that, not the next question too
       over: this.nudged && this.canHear && !this.deaf.why && !this.paused && this.session.stillFrom === null && this.session.phase === 'set', // counted through and no word yet: the word that ends it is on the screen
