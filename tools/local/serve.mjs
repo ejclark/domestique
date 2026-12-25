@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { createClaude, planEnv } from './claude.mjs';
 import { createKeeper } from './keep.mjs';
+import { coachReady } from './ready.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** Practice has its own, so its browser storage is its own too. */
@@ -85,8 +86,8 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     if (path === '/local/coach') {
       const turn = readTurn(j);
       if (!turn || !ask) return json(res, 400, { error: 'request' });
-      const { text: words, error, parts } = await ask(turn);
-      say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}`);
+      const { text: words, error, detail, parts } = await ask(turn);
+      say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
       return json(res, 200, words ? { text: words, parts } : { error, parts });
     }
     if (path === '/local/keep') return json(res, 200, practice ? { kept: [], open: false } : await keeper.save(j));
@@ -153,7 +154,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
 
 /* ---------- from the command line ---------- */
 
-const TROUBLE = { key: "Claude Code isn't signed in. Run `claude` in another window, sign in, then try again.", limit: 'your Claude plan has reached its limit for now', old: 'this Claude Code is too old. Run `claude update`, then start this again.', missing: '`claude` was not found in this window', slow: 'it took over 12 seconds', busy: 'Claude is busy', declined: 'Claude declined' };
+const TROUBLE = { key: "Claude Code isn't signed in. In another Terminal tab, run `claude auth login`, then ask the coach again. Nothing here needs restarting.", limit: 'your Claude plan has reached its limit for now', old: 'this Claude Code is too old. Run `claude update`, then start this again.', missing: '`claude` was not found in this window', slow: 'it took over 12 seconds', busy: 'Claude is busy', declined: 'Claude declined' };
 const run = promisify(execFile);
 
 /** A script with a typing mistake in it never reaches the screen. @param {string[]} paths */
@@ -222,12 +223,7 @@ async function main(argv) {
   let mind = await import(words);
   let claude = null;
   const begin = () => { claude?.close(); claude = createClaude({ system: mind.SYSTEM, schema: mind.SCHEMA, model: MODEL }); };
-  if (!has('--no-claude')) {
-    const status = await run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout), (e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
-    if (status.missing) console.log(`The coach can't think: ${TROUBLE.missing}. The sets still run.`);
-    else if (status.loggedIn === false) console.log(`The coach can't think yet: ${TROUBLE.key}`);
-    begin();
-  }
+  if (!has('--no-claude')) begin();
   const dir = join(homedir(), 'Domestique lifts');
   let seen = 0;
   const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), say: (s) => console.log(s) });
@@ -248,9 +244,15 @@ async function main(argv) {
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
   const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
-  if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });
   const stop = () => { claude?.close(); process.exit(0); };
   process.on('SIGINT', stop).on('SIGTERM', stop);
+  if (claude) {
+    const status = () => run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout)).catch((e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
+    const skip = has('--open') && process.stdin.isTTY ? new Promise((ok) => { process.stdin.once('data', () => ok()); }) : null;
+    await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(s), skip });
+    process.stdin.pause();
+  }
+  if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

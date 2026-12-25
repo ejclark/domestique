@@ -27,13 +27,20 @@ export const claudeArgs = ({ system, schema, model }) => [
 /** What Claude Code inherits: everything but what would bill an API key or send it to another provider. @param {NodeJS.ProcessEnv} env */
 export const planEnv = (env) => ({ ...Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k))), CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' }); // or some versions ask Claude for a title beside every answer
 
-/** Claude Code's own error words as the few the coach knows (WHY in talk-claude.js, LAPTOP_WHY in mind.js). */
+/**
+ * Claude Code's own error words as the few the coach knows (WHY in talk-claude.js, LAPTOP_WHY in mind.js). "Not signed in"
+ * only for words that say so: a 403 can be a network or a plan, and signing in again wouldn't help.
+ */
 export function reason(text = '') {
-  if (/log ?in|logged in|authenticat|oauth|401|403/i.test(text)) return 'key';
-  if (/limit|credit|billing|429/i.test(text)) return 'limit';
-  if (/unknown option/i.test(text)) return 'old';
+  if (/not logged in|\/login|authentication_error|invalid (api key|bearer token|authentication)|oauth (token|session)[^.]*(expired|revoked|invalid)|\b401\b/i.test(text)) return 'key';
+  if (/limit|credit|billing|\b429\b/i.test(text)) return 'limit';
+  if (/unknown option|selected model|model[^.]*(not exist|not found)/i.test(text)) return 'old';
   return 'busy';
 }
+
+/** What Claude Code itself said, as one line for the owner's Terminal, with anything that could be a key or an address out. */
+export const detail = (text = '') => (text.split('\n').map((l) => l.trim()).filter((l) => l && !/^\[claude-code:/.test(l))[0] ?? '')
+  .replace(/\S+@\S+/g, '(address)').replace(/\bsk-\S+|[\w-]{24,}/g, '(left out)').slice(0, 200);
 
 /** One running `claude`: starts at once, answers when asked. */
 class Process {
@@ -48,7 +55,7 @@ class Process {
     this.child.stderr.setEncoding('utf8').on('data', (d) => { this.err = (this.err + d).slice(-2000); });
     this.child.stdin.on('error', () => {}); // it closed first: 'exit' says why
     this.child.on('error', () => this.end({ error: 'missing' }));
-    this.child.on('exit', () => this.end({ error: reason(this.err) }));
+    this.child.on('exit', () => this.end({ error: reason(this.err), detail: detail(this.err) }));
   }
 
   end(answer) {
@@ -76,11 +83,11 @@ class Process {
       this.api = m.duration_api_ms;
       this.finish(!m.is_error && out && typeof out === 'object'
         ? { text: JSON.stringify(out), claudeMs }
-        : { error: m.is_error ? reason(String(m.result ?? '')) : 'declined' });
+        : m.is_error ? { error: reason(String(m.result ?? '')), detail: detail(String(m.result ?? '')) } : { error: 'declined' });
     }
   }
 
-  /** @param {string} text @returns {Promise<{text?: string, error?: string, claudeMs?: number}>} */
+  /** @param {string} text @returns {Promise<{text?: string, error?: string, detail?: string, claudeMs?: number}>} */
   ask(text, ms) {
     if (this.over) return Promise.resolve(this.died ?? { error: 'busy' });
     return new Promise((ok) => {
@@ -117,9 +124,14 @@ export function createClaude({ system, schema, model, keep = 'ready', bin = 'cla
     let p = next && !next.over ? next : null;
     const waited = Boolean(p);
     p ??= start();
-    if (keep !== 'open') next = null;
-    else next = p;
-    const { claudeMs, ...a } = await p.ask(text, answerMs);
+    let r = await p.ask(text, answerMs);
+    if (r.error === 'key' && waited) { // it began before the sign-in: one that begins now may be let in
+      p.stop();
+      p = start();
+      r = await p.ask(text, answerMs - (now() - from));
+    }
+    next = keep === 'open' ? p : null;
+    const { claudeMs, ...a } = r;
     const allMs = now() - from;
     if (keep !== 'open') p.stop();
     if (keep === 'ready' && !closed) next = start();

@@ -418,6 +418,7 @@ export class Buddy {
     this.kept = null;
     if (!reply) {
       if (wordsIn(said) >= TALK_WORDS) this.log.feedback(said, { where: this.where() }); // it might have been: keep it where it will be read
+      if (why && this.told.has(error)) return void this.reply(why); // asked again: silence would look like a coach that didn't hear
       if (why || error === 'key' || error === 'limit' || error === 'cap') return void this.once(error, `${why ?? WHY[error]} I'll keep running the sets.`);
       return void (late || this.reply(notes.length ? 'Got it.' : 'I lost signal there, but I kept what you said.'));
     }

@@ -16,8 +16,9 @@ import { Session } from '../../src/strength/session.js';
 import { briefly } from '../../src/strength/open-lift.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { MODEL, saveClaude } from '../../src/talk-claude.js';
-import { claudeArgs, createClaude, planEnv, reason } from '../../tools/local/claude.mjs';
+import { claudeArgs, createClaude, detail, planEnv, reason } from '../../tools/local/claude.mjs';
 import { createKeeper } from '../../tools/local/keep.mjs';
+import { coachReady } from '../../tools/local/ready.mjs';
 import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
@@ -110,7 +111,7 @@ test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
   none.close();
   assert.equal(reason('API Error: 529 overloaded'), 'busy');
   const mind = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) });
-  assert.match((await mind.ask('m', TURN)).why, /sign in/i);
+  assert.match((await mind.ask('m', TURN)).why, /claude auth login/);
   const off = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => { throw new TypeError('no'); } });
   assert.equal((await off.ask('m', TURN)).error, 'offline');
 });
@@ -245,4 +246,47 @@ test('Q: A change came in while I rested. Is my rest still where it was? After a
   assert.equal(Session.restore({ ...kept, restEnd: at + 2000 }, { now: at + 1000, savedAt: at }).view(at + 1000).restLeftSec, 10, 'room for the call before the set');
   assert.deepEqual(briefly({ savedAt: at, gate: true, session: kept }, at + 900), { gate: true }, 'a new lift still waits for me');
   assert.equal(briefly({ savedAt: at, session: kept }, at + 60000), null);
+});
+
+test('Q: I signed in after I started. Does the coach answer my next question, with nothing restarted?', async () => {
+  for (const keep of ['ready', 'open']) {
+    const env = { ...process.env, PRETEND: 'signed-out' };
+    const c = claude('', { env, keep });
+    env.PRETEND = 'answers'; // the one already waiting began signed out; one that begins now is let in
+    assert.match(readBuddy((await c.ask('hi')).text).say, /^Turn 1/, keep);
+    c.close();
+  }
+  const out = claude('signed-out');
+  const { error, detail: said } = await out.ask('hi');
+  assert.deepEqual([error, said], ['key', 'Not logged in · Please run /login'], 'still signed out: once more, then it says so');
+  out.close();
+});
+
+test('Q: "Isn’t signed in." Is it ever that when signing in wouldn’t help?', () => {
+  for (const s of ['Not logged in · Please run /login', 'OAuth token has expired', 'Failed to authenticate. API Error: 401 {"type":"error","error":{"type":"authentication_error"}}', 'Invalid API key · Please run /login']) assert.equal(reason(s), 'key', s);
+  for (const s of ['API Error: 403 forbidden', 'request 4013 failed', 'API Error: 500', 'login.example unreachable']) assert.equal(reason(s), 'busy', s);
+  assert.equal(reason("There's an issue with the selected model (x). It may not exist"), 'old');
+  assert.equal(detail('[claude-code:unrecognized_model] {}\nBad key sk-ant-REDACTED for me@home.net'), 'Bad key (left out) for (address)');
+});
+
+test('Q: Do I find out before the workout, not in the middle of a set?', async () => {
+  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise(() => {}) }) => {
+    const said = [];
+    const end = await coachReady({ status: async () => (states.length > 1 ? states.shift() : states[0]), ask: async () => (answers.length > 1 ? answers.shift() : answers[0]), trouble: { limit: 'at its limit' }, say: (s) => said.push(s), skip, pause: async () => {} });
+    return { end, said: said.join('\n') };
+  };
+  const signsIn = await run({ states: [{ loggedIn: false }, { loggedIn: false }, { loggedIn: true }] });
+  assert.equal(signsIn.end, 'ready');
+  assert.equal(signsIn.said.match(/claude auth login/g).length, 1, 'said once, then waited for');
+  assert.match(signsIn.said, /answered in 1\.9 s/);
+  assert.match((await run({ states: [{ loggedIn: true }], answers: [{ error: 'key', detail: 'OAuth token has expired' }, { text: '{}', parts: { allMs: 900 } }] })).said, /expired[\s\S]*claude auth login/, 'signed in on paper only');
+  assert.deepEqual((await run({ states: [{ loggedIn: true }], answers: [{ error: 'limit' }] })).end, 'without', 'nothing to wait for');
+  assert.equal((await run({ states: [{ missing: true }], skip: Promise.resolve() })).end, 'without', 'Return goes on');
+  assert.equal((await run({ states: [{ loggedIn: false }], skip: null })).end, 'without', 'nobody at the keys');
+});
+
+test('Q: I ask again and it still can’t. Does it say so again, or go silent on me?', async () => {
+  const g = gym({ named: true, reply: () => ({ error: 'key', why: 'Not signed in.' }) });
+  for (let i = 0; i < 2; i += 1) { await g.say('coach what comes next and why is that'); await g.wait(12); }
+  assert.equal(g.spoken.filter((s) => /Not signed in/.test(s.text)).length, 2);
 });

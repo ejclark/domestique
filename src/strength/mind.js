@@ -17,7 +17,7 @@ const LAPTOP_MS = 13000;
 
 /** What to do about it, for the troubles only the laptop has. The rest are the API's words (WHY in talk-claude.js). */
 export const LAPTOP_WHY = {
-  key: "Claude Code isn't signed in on the laptop. Run claude there and sign in.",
+  key: "Claude Code isn't signed in on the laptop. Run claude auth login there, then ask me again.",
   missing: "The laptop can't find Claude Code.",
   old: 'Claude Code on the laptop is too old. Run claude update there.',
   limit: 'Your Claude plan has reached its limit for now.',
