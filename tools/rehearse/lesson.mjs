@@ -32,6 +32,8 @@ const store = (voice, twice = []) => ({ days: 4, planAt: FRI - 4 * DAY, startAt:
 /** In the page: is this whole, on the screen and under nothing? @returns {string[]} what is wrong */
 function whole(ids) {
   const bad = [];
+  // the figure has the whole middle of the screen and what is written lies in its air: what counts is what is drawn, the card and the floor aside
+  const drawn = (e) => [...e.querySelectorAll('polygon, circle, path, polyline')].map((x) => x.getBoundingClientRect()).filter((x) => x.height > 2 && x.width < e.getBoundingClientRect().width * 0.7);
   for (const id of ids) {
     const e = document.getElementById(id);
     if (!e?.checkVisibility()) { bad.push(`#${id} is not on the screen`); continue; }
@@ -41,9 +43,11 @@ function whole(ids) {
     for (const other of ['clock', 'rest-line', 'next', 'rest-ctl', 'stage', 'steps', 'ask-box', 'exercise', 'target', 'done']) {
       const o = document.getElementById(other);
       if (other === id || (id === 'stage' && other === 'next') || !o?.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || (other === 'rest-ctl' && ![...o.children].some((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) || o.contains(e) || e.contains(o)) continue;
-      const parts = other === 'next' ? [...o.querySelectorAll('.st-next-name, .st-next-target')].map((x) => x.getBoundingClientRect()) : [o.getBoundingClientRect()];
+      const parts = other === 'next' ? [...o.querySelectorAll('.st-next-name, .st-next-target')].map((x) => x.getBoundingClientRect()).filter((x) => x.width) : [o.getBoundingClientRect()];
       const q = { left: Math.min(...parts.map((x) => x.left)), right: Math.max(...parts.map((x) => x.right)), top: Math.min(...parts.map((x) => x.top)), bottom: Math.max(...parts.map((x) => x.bottom)) };
-      if (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3) bad.push(`#${id} and #${other} overlap`);
+      const a = id === 'stage' ? drawn(e) : [r];
+      const z = other === 'stage' ? drawn(o) : [q];
+      if (a.some((x) => z.some((y) => Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 3 && Math.min(x.right, y.right) - Math.max(x.left, y.left) > 3))) bad.push(`#${id} and #${other} overlap`);
     }
     for (const b of [...e.querySelectorAll('button')].filter((x) => x.checkVisibility())) {
       const p = b.getBoundingClientRect();

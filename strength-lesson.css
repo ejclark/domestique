@@ -1,29 +1,34 @@
 /* The one line of a lesson, beside the figure in the rest before a new lift (src/strength/lesson/, ADR 0089). */
-.st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) li { display: block; font-size: 24px; line-height: 1.2; text-align: center; text-wrap: balance; opacity: 1; }
+.st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) li { display: block; color: var(--strong); font-size: 24px; line-height: 1.2; text-align: center; text-wrap: balance; opacity: 1; }
 .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) li::before { content: none; }
 .st-steps-3[data-tone="wrong"] li::before { content: "Not this"; display: block; font: 700 15px/1.3 var(--font-text); color: var(--muted); }
 .st-steps-3[data-tone="right"] li::before { content: "Like this"; display: block; font: 700 15px/1.3 var(--font-text); color: var(--mark-cyan); }
-.st-steps-3[data-tone="why"] li::before { content: ""; display: block; height: 20px; } /* the line keeps its place */
+.st-steps-3[data-tone="why"] li::before, #live[data-lesson="false"] > .st-steps-3[data-tone="right"] li::before { content: ""; display: block; height: 20px; } /* the line keeps its place; once the lesson is over the cue needs no label */
 body:has(#live > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]):not([hidden])) #buddy-words { visibility: hidden; } /* the same words, twice */
 /* Where did you feel it: four or five places in two columns, the last one across */
 .st-lift .st-ask-box[data-first="false"] .st-ask-ways:is([data-n="4"], [data-n="many"]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .st-lift .st-ask-box[data-first="false"] .st-ask-ways[data-n="many"] > button:last-child { grid-column: span 2; }
 /* Beside the clock there is no room for it: it has the figure's place, and the figure stands still behind it anyway */
 @media (orientation: landscape), (min-width: 600px) {
+  .st-steps-3[data-tone="why"] li::before { height: 0; } /* three lines, and the buttons begin right under them */
   .st-lift #live[data-screen="rest"][data-felt="true"] > .st-stage { visibility: hidden; }
-  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box { grid-column: 1 / 3; grid-row: 3 / 9; align-self: center; margin-top: 76px; }
+  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box { grid-area: 7 / 1 / -1 / 3; align-self: end; margin: 0; background: var(--bg); }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-line { font: 700 25px/1.15 var(--font-num); letter-spacing: -0.02em; margin-bottom: 10px; }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-ways button { min-height: 62px; font-size: 21px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box { margin-top: 48px; }
+  #live[data-screen="rest"][data-felt="true"] .st-next-target { display: none; } /* the question needs the height; they are back when it is answered */
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-line { font-size: 21px; margin-bottom: 6px; }
   .st-lift #live[data-felt="true"] > .st-ask-box > .st-sub { font-size: 14px; margin: -4px 0 6px; }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-ways { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-ways[data-n="many"] > button:last-child { grid-column: span 2; }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-ways button { min-height: 50px; font-size: 17px; }
   .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) li { font-size: 19px; }
+  /* no room under the clock beside the buttons: at the foot on the left, under what it is about */
+  #live[data-screen="rest"] > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) { grid-area: 7 / 1 / -1 / 3; align-self: end; justify-self: start; width: 200px; margin: 0; }
+  #live[data-screen="rest"] > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) li { text-align: left; }
   #live[data-screen="ready"] > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-tone="why"]) { margin-top: 0; }
-  .st-steps-3[data-tone="why"] li::before { height: 0; }
+  .st-steps-3[data-tone] li::before { height: 0; }
+  .st-steps-3:is([data-tone="wrong"], [data-tone="right"]) li::before { height: auto; }
 }
 .st-lift #live[data-screen="checkin"][data-felt="true"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */
