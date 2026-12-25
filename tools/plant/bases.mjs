@@ -100,7 +100,14 @@ export async function bases({ out, day = 'easy', minutes = 40, chrome = findChro
     const run = async (n, { until = 'false' } = {}) => { const g = await p.evaluate(`looker.pass(${n * 1000}, () => (${until}))`); rows.push(...g.rows); return g.stopped; };
     /** A set is long: one look in the middle of the count too. */
     const pass = async (n, o) => {
-      if (n > 20 && !o && await p.evaluate(`document.getElementById('live')?.dataset.screen === 'set'`)) { await run(Math.round(n * 0.62)); await take('in the middle of the set'); return run(n - Math.round(n * 0.62)); }
+      if (n > 20 && !o && await p.evaluate(`document.getElementById('live')?.dataset.screen === 'set'`)) {
+        const counted = `document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`;
+        const half = `(() => { const m = /^(\\d+) ?\\/ ?(\\d+)/.exec(document.getElementById('target').textContent.trim()); return m && m[1] >= m[2] * 0.4; })() || ${counted}`;
+        await run(100, { until: half });
+        await take('in the middle of the set');
+        await run(150, { until: counted }); // they lift with the count, both sides, and then say so
+        return run(n === 150 ? 60 : 2);
+      }
       return run(n, o);
     };
     const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);

@@ -14,6 +14,7 @@ import { dark, laptop, SIZE } from './bases.mjs';
 import { dice, heldBack, shuffle } from './dice.mjs';
 import { frame, MOVES } from './draw.mjs';
 import { SCREEN } from './faults-screen.mjs';
+import { missing, NEEDS } from './check-screen.mjs';
 
 const args = process.argv.slice(2);
 const opt = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
@@ -91,7 +92,8 @@ async function worker(queue) {
     }
     const buf = await shot();
     if (ok && faults.length && hash(buf) === cleanOf.get(name)) { ok = false; console.error(`${faults.map((f) => f.id)} on ${name}: nothing to see`); }
-    if (ok) kept.push({ job, buf, name });
+    const code = ok ? missing(await p.evaluate(NEEDS)) : [];
+    if (ok) kept.push({ job, buf, name, code });
   }
 }
 try {
@@ -108,17 +110,24 @@ const momentOf = (b) => {
   if (b.screen === 'set') return { follow: 'in the middle of a set', finished: 'just finished a set' }[b.count] ?? 'about to begin a set';
   return b.screen === 'rest' ? 'resting between sets' : 'before the first set';
 };
-const rows = shuffle(kept, dice(`names-${seed}`)).map(({ job: { base: b, faults }, buf, name }, i) => {
+const rows = shuffle(kept, dice(`names-${seed}`)).map(({ job: { base: b, faults }, buf, name, code }, i) => {
   const id = `s${seed}-${String(i + 1).padStart(3, '0')}`;
   writeFileSync(join(out, `${id}.png`), buf);
-  return { id, base: name, screen: b.screen, moment: momentOf(b), held: faults.some((f) => back.has(f.id)), faults: faults.map((f) => ({ id: f.id, kind: f.kind, hurts: f.hurts, subtle: Boolean(f.subtle), what: f.what })) };
+  return { id, base: name, screen: b.screen, moment: momentOf(b), held: faults.some((f) => back.has(f.id)), faults: faults.map((f) => ({ id: f.id, kind: f.kind, hurts: f.hurts, subtle: Boolean(f.subtle), what: f.what })), code };
 });
 writeFileSync(resolve(opt('--key')), `${JSON.stringify(rows, null, 1)}\n`);
 
+const known = new Set(rows.filter((x) => !x.faults.length).flatMap((x) => x.code.map((c) => c.why)));
+const extra = (x) => x.code.filter((c) => !known.has(c.why));
 const types = {};
 for (const x of rows) for (const f of x.faults) (types[f.kind] ??= new Set()).add(f.id);
 const n = (test) => rows.filter(test).length;
 console.log(`${rows.length} screens: ${n((x) => !x.faults.length)} clean, ${n((x) => x.faults.length === 2)} double, ${n((x) => x.held)} held back. Types: ${Object.entries(types).map(([k, v]) => `${k} ${v.size}`).join(', ')}`);
+for (const h of [false, true]) {
+  const l = rows.filter((x) => x.faults.length === 1 && x.held === h);
+  console.log(`Plain code, ${h ? 'held back' : 'not held back'}: ${l.filter((x) => extra(x).length).length} of ${l.length}${h && !args.includes('--open') ? '' : `; not seen: ${l.filter((x) => !extra(x).length).map((x) => `${x.faults[0].id} (${x.id})`).join(', ')}`}`);
+}
+console.log(`Said of the clean ones: ${[...known].join(' | ') || 'nothing'}`);
 const made = new Set(rows.flatMap((x) => x.faults.map((f) => f.id)));
 const never = SCREEN.filter((f) => !made.has(f.id) && (!only || only.includes(f.id))).map((f) => f.id);
 if (never.length) console.log(`Never planted: ${never.join(', ')}`);

@@ -22,17 +22,16 @@ const drift = (dx, dy) => (h) => { const m = (p) => ({ ...p, ...(p.pts && { pts:
 
 export const BENDS = [
   // ---- body ----
-  B('knee-back', 'body', 2, 'the knee bends the wrong way', () => ({ bend: (j) => { for (const s of ['near', 'far']) j[s].knee = flip(j.hip, j[s].ankle, j[s].knee); } }), { still: true, lifts: (id) => side(id) && /squat|lunge|bench|curl|row|press/.test(id) }),
+  B('knee-back', 'body', 2, 'the knee bends the wrong way', () => ({ bend: (j) => { for (const s of ['near', 'far']) j[s].knee = flip(j.hip, j[s].ankle, j[s].knee); } }), { still: true, lifts: (id) => side(id) && /squat|lunge|hip-thrust|glute-bridge/.test(id) }), // a straight leg hides it
   B('elbow-back', 'body', 2, 'the elbow bends the wrong way', () => ({ bend: (j) => { for (const s of ['near', 'far']) j[s].elbow = flip(j.shoulder, j[s].wrist, j[s].elbow); } }), { still: true, lifts: (id) => side(id) && /curl|bench|press|row/.test(id) }),
   B('through-floor', 'body', 2, 'the feet go through the floor', (id, r) => { const d = 9 + r() * 6; return { bend: (j) => { for (const s of ['near', 'far']) { for (const k of ['ankle', 'toe', 'heel']) j[s][k] = add(j[s][k], [0, d]); j[s].knee = add(j[s].knee, [0, d / 2]); } } }; }, { still: true, lifts: side }),
   B('floating', 'body', 1, 'the lifter floats above the floor', (id, r) => { const d = 9 + r() * 6; return { bend: (j) => all(j, (p) => add(p, [0, -d])) }; }, { still: true, lifts: standing }),
-  B('long-arm', 'body', 1, 'one forearm is much too long', () => ({ bend: (j) => { const d = sub(j.near.wrist, j.near.elbow); j.near.wrist = add(j.near.elbow, mul(d, 1.6)); } }), { still: true, lifts: side }),
+  B('long-arm', 'body', 1, 'one forearm is much too long', () => ({ bend: (j) => { const d = sub(j.near.wrist, j.near.elbow); j.near.wrist = add(j.near.elbow, mul(d, 2.2)); } }), { still: true, lifts: side }), // 1.6 passed for a normal arm, to readers and to us
   B('off-hand', 'body', 2, 'the weight hangs in the air beside the hand', (id, r) => ({ hold: drift(14 + r() * 6, -8) }), { still: true, lifts: held }),
-  B('head-off', 'body', 2, 'the head does not sit on the neck', () => ({ bend: (j) => { const d = sub(j.head, j.shoulder); j.head = add(j.head, [d[1] * 0.9, -d[0] * 0.9]); } }), { still: true, lifts: side }),
+  B('head-off', 'body', 2, 'the head does not sit on the neck', () => ({ bend: (j) => { const d = sub(j.head, j.shoulder); j.head = add(j.head, [d[1] * 1.6, -d[0] * 1.6]); } }), { still: true, lifts: side }),
   B('round-back', 'body', 2, 'the back is round where it has to stay flat: copied, that hurts', () => ({ bend: (j) => { const d = sub(j.shoulder, j.hip); const n = [d[1], -d[0]]; const s = n[1] > 0 ? -1 : 1; j.mid = add(j.mid, mul(n, 0.24 * s)); } }), { still: true, subtle: true, lifts: (id) => /^(row|rdl|ez-rdl|goblet-squat|bodyweight-squat|ez-row)$/.test(id) }),
   B('heels-up', 'body', 1, 'the heels come off the floor', () => ({ bend: (j) => { for (const s of ['near', 'far']) { j[s].ankle = add(j[s].ankle, [0, -8]); j[s].heel = add(j[s].heel, [0, -10]); j[s].foot = (j[s].foot ?? 0) + (j.face > 0 ? 32 : -32); } } }), { still: true, subtle: true, lifts: (id) => /squat|rdl/.test(id) && !/split/.test(id) }),
   B('wrong-muscle', 'body', 2, 'the muscle that lights up is not the one this lift works', (id) => ({ muscles: [/squat|rdl|lunge/.test(id) ? 'delts' : 'quads'] }), { still: true, lifts: side }),
-  B('through-body', 'body', 1, 'the weight passes through the body', () => ({ bend: (j) => { for (const s of ['near', 'far']) { j[s].wrist = mid(j.mid, j.hip); j[s].elbow = add(mid(j.shoulder, j.mid), [6 * j.face * -1, 4]); } } }), { still: true, lifts: (id) => /curl$|^ohp/.test(id) && !/leg/.test(id) }),
 
   // ---- movement: only the clip shows it ----
   B('backwards', 'motion', 2, 'the lowering is fast and the lifting is slow: the tempo is the wrong way round', () => ({ at: (sec, m) => m.repAt(-sec) }), { subtle: true }),

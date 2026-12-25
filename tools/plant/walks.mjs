@@ -14,12 +14,15 @@ import { dice, heldBack, shuffle } from './dice.mjs';
 import { saboteur, WALK } from './faults-walk.mjs';
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+/** The longest a rest clock stood still: only a reader told so can know. */
+const stands = (b) => { const c = b.clocks ?? []; const gaps = c.slice(1).map((x, i) => x[0] - c[i][0]); const most = Math.max(0, ...gaps); return most > 3 ? `the clock stood still for ${most} s` : ''; };
+const WHERE = (at) => { const [x, y] = at.split(',').map(Number); return `${y < 4 ? 'top' : y > 6 ? 'bottom' : 'middle'} ${x < 4 ? 'left' : x > 6 ? 'right' : 'middle'}`; };
 /** The workout as one page a person takes in at once. */
 export function page(list) {
   return `${list.filter((b) => b.secs > 1 || b.says.length).map((b, i) => {
     const show = (k, name) => (b[k] ? `${name}: ${b[k]}${b.last?.[k] ? ` … ${b.last[k]}` : ''}` : '');
     const marks = b.of ? `marks ${b.done} of ${b.of}` : '';
-    return [`${i + 1}. ${clock(b.at)}, ${b.secs} s  ${b.screen.toUpperCase()}`, [show('label', 'line'), b.lift && `name: ${b.lift}`, show('target', 'numbers'), show('next', 'next'), show('clock', 'clock'), show('cue', 'tip'), b.logged && `written down: ${b.logged} reps`, b.left && `top left: ${b.left}${b.last?.left ? ` … ${b.last.left}` : ''}`, marks].filter(Boolean).join(' | '), `buttons: ${b.buttons.map((x) => x.replace(/@.*/, '')).join(', ')}`, ...b.says.map(([s, t]) => `says at +${s} s: ${t}`)].join('\n   ');
+    return [`${i + 1}. ${clock(b.at)}, ${b.secs} s  ${b.screen.toUpperCase()}`, [show('label', 'line'), b.lift && `name: ${b.lift}`, show('target', 'numbers'), show('next', 'next'), show('clock', 'clock'), stands(b), show('cue', 'tip'), b.logged && `written down: ${b.logged} reps`, b.left && `top left: ${b.left}${b.last?.left ? ` … ${b.last.left}` : ''}`, marks].filter(Boolean).join(' | '), `buttons: ${b.buttons.map((x) => { const [name, at] = x.split('@'); return b.screen === 'page' ? name.slice(0, 40) : /^(Set done|I'm ready|Skip rest)$/.test(name) ? `${name} (${WHERE(at)})` : name; }).join(', ')}`, ...b.says.map(([s, t]) => `says at +${s} s: ${t}`)].join('\n   ');
   }).join('\n')}\n`;
 }
 

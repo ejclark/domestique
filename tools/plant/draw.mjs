@@ -28,14 +28,15 @@ export const { PALETTE, SEG, FLOOR } = fig;
 const copy = (j) => ({ ...j, hip: [...j.hip], mid: j.mid && [...j.mid], shoulder: [...j.shoulder], head: [...j.head], near: { ...j.near }, far: { ...j.far } });
 
 /**
- * One frame. @param {{lift: string, t: number, sec?: number, bend?: (j: object, c: {t: number, sec: number}) => object|void, prims?: (list: object[], j: object) => object[], hold?: (h: object, j: object) => object, box?: string, muscles?: string[]}} o
+ * One frame. @param {{lift: string, t: number, sec?: number, bend?: (j: object, c: {t: number, sec: number}) => object|void, prims?: (list: object[], j: object) => object[], hold?: (h: object, j: object) => object, box?: string, muscles?: string[], clock?: number}} o
+ * clock: the second of the clip, for a plant that comes and goes with time (sec is the app's own: it turns on its motion marks).
  * bend: moves joints; hold: changes the weight in the hands; prims: changes the finished drawing.
  */
-export function frame({ lift, t, sec = null, bend = null, prims = null, hold = null, box = null, muscles = null, W = 200 }) {
+export function frame({ lift, t, sec = null, clock = sec, bend = null, prims = null, hold = null, box = null, muscles = null }) {
   const base = MOVES[lift];
   if (!base) throw new Error(`no such lift: ${lift}`);
   const move = hold || muscles ? { ...base, ...(muscles && { muscles }), ...(hold && { hold: (j, ...a) => hold(base.hold(j, ...a), j, t) }) } : base;
-  globalThis.plantBend = bend ? (j, id) => { const c = copy(j); return bend(c, { t: typeof id === 'number' ? id : null, sec }) ?? c; } : null;
+  globalThis.plantBend = bend ? (j, id) => { const c = copy(j); return bend(c, { t: typeof id === 'number' ? id : null, sec: clock }) ?? c; } : null;
   try {
     const j = card.jointsOf(move, t);
     let list = card.scene(move, t, { mode: 'demo', sec, phase: null });
