@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, fingerprint, load, openStops } from './gate.mjs';
-import { glancePrompt, looksPrompt, recheckPrompt } from './looks.mjs';
+import { glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
 import { codeHash, walk } from './walk.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -142,14 +142,15 @@ async function run({ root, ledger, page, full, at }) {
     set('looks', looksPrompt({ as: s.walk, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
     const picked = [...glances(seen), 'control.png'].map((n) => [n, sha(n + now)]).sort((a, b) => (a[1] < b[1] ? -1 : 1));
     mkdirSync(join(dir, 'glance'), { recursive: true });
-    const all = { ...codes, 'control.png': seen.find((r) => r.who === 'CONTROL').code };
+    const all = { ...codes, 'control.png': seen.find((r) => r.what === 'control.png').code };
     const names2 = {}, codes2 = {};
     picked.forEach(([n], i) => { const as = `p${String(i + 1).padStart(2, '0')}.png`; copyFileSync(join(dir, n), join(dir, 'glance', as)); names2[as] = n; codes2[as] = all[n]; });
     set('glance', glancePrompt({ as: s.walk, dir: join(dir, 'glance'), pictures: Object.keys(names2), out: join(dir, 'glance.json') }), codes2, { names: names2 });
+    if (s.walk === 'ride') set('talk', talkPrompt({ dir, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   }
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
-  return [`${page} changed on screen or in words. ${mode.kind === 'full' ? 'Two' : 'One'} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
+  return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), 'Then: node tools/critic/critic.mjs record'].join('\n');
 }
 

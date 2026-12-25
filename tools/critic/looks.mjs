@@ -5,10 +5,16 @@
  *   looks   one reader lives the whole walk in time order and judges it seven ways, one after the other
  *   glance  one reader gets single pictures, shuffled, with nothing told: what can't be told in two seconds?
  */
+import { RIDE_LOOKS, SETTLED, bonesPrompt as bones, talkPrompt as talk } from './ride-looks.mjs';
+
 export const ABOUT = {
   lift: 'The app runs a weight-lifting workout at home. It is opened on a laptop and shown on a TV in the home gym by casting the browser tab. A coach in the app talks and listens. The person uses it for the first time, on an easy full-body day, standing about 3 metres from the TV.',
   ride: 'The app coaches an indoor bike ride. The phone sits on the handlebar; the rider wears a heart rate strap and has power pedals, on a hard workout. A coach in the app talks and listens. It is one of this person\'s first rides with it.',
 };
+
+const WORDS = { 7: 'seven' };
+/** The page's about, with what is settled when it is about to ship. */
+const aboutOf = (as, ship) => (ship && as === 'ride' ? `${ABOUT.ride}\n\n${SETTLED}` : ABOUT[as]);
 
 /** The seven ways, each with its own question. Asked one by one of one reader: as good as a reader each, at a fifth of the cost. */
 export const LOOKS = [
@@ -20,6 +26,9 @@ export const LOOKS = [
   ['LEARN', "The person must learn from this how to do the exercise and how to work the app. Where is each taught, in what form (words, stills, movement, voice), how much of it, and does it come when it's needed? Could someone who saw it once do it without looking back? What does it still teach on the tenth time? Findings: where teaching is missing, too much, in the wrong form or at the wrong time."],
   ['BEST', "Picture the best trainer you can beside this person, and the best game you know on the same screen. Moment by moment, what would they show, say or do that this app doesn't, that the person would clearly miss? Findings: those gaps."],
 ];
+
+/** Which ways each page is judged: the ride has its own since Dec 25 (ride-looks.mjs). */
+export const LOOKS_OF = { lift: LOOKS, ride: RIDE_LOOKS };
 
 /** What one glance has to answer. */
 export const GLANCE = {
@@ -36,16 +45,16 @@ Worst first, each finding one thing, and only what you are sure of: finding litt
 Put it in the file ${out}: read that file (it holds only {}), then replace {} with your answer. Then answer with the one word: done`;
 
 /** @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string}} o */
-export const looksPrompt = ({ as, dir, pictures, out }) => `${BLIND}
+export const looksPrompt = ({ as, dir, pictures, out, looks = LOOKS_OF[as], ship = false }) => `${BLIND}
 
-${ABOUT[as]}
+${aboutOf(as, ship)}
 
 Read ${dir}/walk.txt from top to bottom, in order: it is what happens, minute by minute: every line said out loud (IT SAYS, I SAY), every change on the screen, and pictures. Whenever it names a picture, open it from ${dir}/ before you read on: ${pictures.join(', ')}. ${CODE}
 
 Read ${dir}/sizes.txt too: how much of the screen each part takes in each picture.
 
-Then judge it seven ways, one after the other, never two at once. Take each as if a different person did it, and go through the whole walk again for each:
-${LOOKS.map(([k, v], i) => `${i + 1}. ${k}. ${v}`).join('\n')}
+Then judge it ${WORDS[looks.length] ?? looks.length} ways, one after the other, never two at once. Take each as if a different person did it, and go through the whole walk again for each:
+${looks.map(([k, v], i) => `${i + 1}. ${k}. ${v}`).join('\n')}
 
 Up to 10 findings for each way, and a finding may stand only once. Put the way's name first in "moment".
 
@@ -82,3 +91,9 @@ ${asked}
 Then judge it`)
     .replace('"findings": [{', `${before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : ''}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);
 };
+
+/** The coach's words by themselves, over several rides (ride-looks.mjs). @param {{dir: string, out: string}} o */
+export const talkPrompt = ({ dir, out, ship = false }) => talk({ dir, out, blind: BLIND, about: aboutOf('ride', ship), weigh });
+
+/** What stands where and when, and nothing else (ride-looks.mjs). @param {{dir: string, pictures: string[], out: string}} o */
+export const bonesPrompt = (o) => bones({ ...o, blind: BLIND, about: aboutOf('ride', o.ship), code: CODE, weigh });

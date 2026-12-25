@@ -25,7 +25,7 @@ export function looker() {
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
       if (!r.width || !r.height) continue;
-      const block = e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,div') ?? e;
+      const block = (window.lookerByText && e.closest('svg text')) || (e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,div') ?? e); // the ride page draws whole screens as one picture: there each piece of text is a line
       const where = r.top >= innerHeight ? 'below' : r.right <= 0 || r.left >= innerWidth ? 'aside' : '';
       const kind = e.closest('button,a,summary') ? 'button' : '';
       if (last && last.block === block) last.text += ` ${text}`;
@@ -62,7 +62,7 @@ export function looker() {
   let saidAt = 0;
   const news = (rows) => {
     const r = window.rehearsal;
-    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text });
+    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text, now: window.walkNow?.() });
     for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', what: r.heard[heardAt].text });
     const now = lines();
     const were = new Set([...up.values()].map((v) => mask(v.line)));

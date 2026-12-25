@@ -1,5 +1,5 @@
 /**
- * What the made-up lifter and rider do on a walk (walk.mjs). Ordinary people: they look before they start, open the help
+ * What the made-up lifter does on a walk (walk.mjs); the rider is in ride-walk.mjs. Ordinary people: they look before they start, open the help
  * once, ask one question, forget to say they are done once, and go off to do something in a rest.
  */
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;
@@ -84,60 +84,4 @@ export async function LIFT(w) {
   await take('where I stopped');
 }
 
-/** A ride on made-up sensors: the start page top to bottom, both sensors on, a few minutes with the coach, every view once, a question, a pause. */
-export async function RIDE(w) {
-  const { p, url, pass, take, add, sec, settle, minutes } = w;
-  const tap = async (sel, what) => {
-    if (!await p.evaluate(`Boolean(document.querySelector(${JSON.stringify(sel)})?.getClientRects().length)`)) return false;
-    add({ s: await sec(), who: 'I TAP', what });
-    await p.tap(sel);
-    return true;
-  };
-  await p.go(`${url}ride.html`);
-  await p.waitFor('document.readyState === "complete"', 'the ride page');
-  await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'), localStorage.setItem('ride-coach:plan', 'vo2'), localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'power', anchors: { hr: 190, power: 200, lthr: 173 } }))`);
-  await p.go(`${url}ride.html?go`);
-  await p.waitFor('document.readyState === "complete" && location.search === "?go"', 'the ride page again');
-  await settle();
-  const from = await sec();
-  await p.evaluate(`rehearsal.claude.reply = () => 'About eight minutes. You are a little above it, so come down a touch.'`);
-  await pass(3);
-  await take('the page as it opens');
-  await tap('#setup-bike', 'Set up my bike');
-  await pass(2);
-  const screens = await p.evaluate('Math.round(10 * document.documentElement.scrollHeight / innerHeight) / 10');
-  add({ s: await sec(), who: 'NOTE', what: `This page is ${screens} screens tall.` });
-  for (let i = 0; i < Math.min(5, Math.ceil(screens)); i += 1) {
-    await p.evaluate(`scrollTo(0, ${i} * innerHeight * 0.92)`);
-    await pass(2);
-    await take(`the start page, screen ${i + 1} down`);
-  }
-  await p.evaluate('scrollTo(0, 0); rehearsal.ble.hr = 88; rehearsal.ble.watts = 0');
-  for (const [k, name] of [['hr', 'Heart rate strap'], ['power', 'Power pedals']]) { await tap(`#connect-${k}`, name); await pass(3); }
-  await take('both sensors on');
-  await tap('#start', 'Start ride');
-  // legs and a heart that follow, 1 s at a time
-  await p.evaluate(`window.setInterval(() => { const b = rehearsal.ble; const go = rehearsal.sec() % 240 < 150 ? 185 : 105; const off = document.body.dataset.paused === 'true'; b.watts = off ? 0 : Math.round(b.watts + (go - b.watts) * 0.3 + 5 * Math.sin(rehearsal.sec())); b.rpm = off ? 0 : 84 + rehearsal.sec() % 5; b.hr = Math.round(b.hr + ((off ? 110 : go * 0.55 + 62) - b.hr) * 0.03); }, 1000)`);
-  await pass(20);
-  await take('riding, the first view');
-  const views = await p.evaluate(`[...document.querySelectorAll('[data-view-pill]')].length`);
-  await pass(40);
-  await take('riding, a minute in', { spoilt: true });
-  for (let i = 0; i < Math.min(views, 6); i += 1) {
-    if (!await tap('[data-view-step="1"]', 'the arrow to the next view')) break;
-    await pass(12);
-    await take('the next view');
-  }
-  await p.evaluate(`rehearsal.ear.say('how long is left in this one')`);
-  await pass(7);
-  await take('after asking the coach something');
-  await pass(8);
-  await p.evaluate(`rehearsal.ear.say('be quiet for a bit')`);
-  await pass(6);
-  await take('after asking for quiet');
-  await pass(Math.max(20, from + minutes * 60 - (await sec())), {});
-  await take('later in the workout');
-  await tap('#pause', 'Pause');
-  await pass(5);
-  await take('paused');
-}
+export { RIDE } from './ride-walk.mjs';
