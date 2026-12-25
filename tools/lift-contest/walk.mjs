@@ -114,11 +114,11 @@ export const FRAMES = [
   ['04a', 0, 'set', 0, null, 13, 'down'], ['04b', 0, 'finished', 0.8], ['04c', 0, 'finished', 2.6],
   ['05a', 0, 'rest', 3], ['05b', 0, 'rest', 15], ['05c', 0, 'rest', 24], ['06a', 0, 'rest', 38],
   ['06b', 2, 'set', 0, null, 6, 'down'], ['06c', 2, 'finished', 2],
-  ['07a', 2, 'rest', 4], ['07b', 2, 'rest', 20], ['07c', 2, 'rest', 60], ['08a', 2, 'rest', 100], ['08b', 2, 'rest', 205], ['08c', 2, 'rest', 218],
+  ['07a', 2, 'rest', 4], ['07b', 2, 'rest', 20], ['07c', 2, 'rest', 60], ['08a', 2, 'rest', 100], ['08b', 2, 'rest', 214], ['08c', 2, 'rest', 226],
   ['09a', 3, 'learn', 1.5, 0], ['09b', 3, 'learn', 1.5, 1], ['09c', 3, 'learn', 1.5, 3],
-  ['10a', 3, 'count', 1.2], ['10b', 3, 'set', 0, null, 1, 'bottom'], ['10c', 3, 'set', 0, null, 5, 'up'],
+  ['10a', 3, 'count', 2], ['10b', 3, 'set', 0, null, 1, 'bottom'], ['10c', 3, 'set', 0, null, 5, 'up'],
   ['11a', 3, 'rest', 4], ['11b', 3, 'rest', 20], ['11c', 3, 'rest', 48],
-  ['12a', 4, 'set', 0, null, 3, 'bottom'], ['12b', 4, 'rest', 20], ['12c', 4, 'rest', 40],
+  ['12a', 4, 'set', 0, null, 3, 'bottom'], ['12b', 4, 'rest', 20], ['12c', 4, 'rest', 33],
   ['13a', 5, 'set', 0, null, 8, 'up'], ['13b', 5, 'finished', 1.5], ['13c', 5, 'end', 2],
 ];
 
@@ -165,9 +165,9 @@ export async function walk(page, { voice, out, frames = FRAMES }) {
       if (s >= 8 && st.ask) await say(st, 'coach, two', 'left', 2);
       if (i === 0 && s >= 17) { if (voice) await say(st, 'coach, how deep do I go?', 'ask'); }
       if (i === 2 && s >= 30 && s < 40 && !voice) await say(st, 'coach, show me', 'show');
-      if (st.choice && s >= 210) await say(st, 'coach, shorter rests', 'shorter');
-      if (st.needs && s >= (i === 2 ? 230 : 50)) await say(st, 'coach, ready', 'ready');
-      if (st.waiting && s >= (i === 2 ? 236 : 63) && page.counts === false) await say({ ...st, phase: 'again' }, 'coach, ready', 'ready');
+      if (st.choice && s >= 218) await say(st, 'coach, shorter rests', 'shorter');
+      if (st.needs && s >= (i === 2 ? 234 : 50)) await say(st, 'coach, ready', 'ready');
+      if (st.waiting && s >= (i === 2 ? 240 : 63) && page.counts === false) await say({ ...st, phase: 'again' }, 'coach, ready', 'ready');
     }
     await page.wait(phase === 'set' || phase === 'count' ? 200 : 500);
     quiet += 1;

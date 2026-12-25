@@ -11,8 +11,9 @@ export const EVERY = {
 };
 
 export const FAMILY = {
-  standing: { place: 'Stand clear of the bench.' },
-  bench: { place: 'Bench flat, dumbbells at the end.' },
+  standing: { place: 'Stand clear of the bench.', getIn: 3 },
+  // getIn: seconds from "ready" (or before the rest ends) to the first rep: on a bench the weights have to come up first
+  bench: { place: 'Bench flat, dumbbells at the end.', getIn: 10, pickUp: 'Sit, dumbbells on your thighs, lie back.' },
 };
 
 /* The words are the content job's (claude/lift-cues-p33u8x, src/strength/teaching/), copied so every entry says the same. */
@@ -66,11 +67,12 @@ export function gearLine(from, next) {
   return next.pair === 'fixed' ? `Get ${PAIR.fixed}: ${next.weight} lb in each hand.` : `${from?.weight ? 'Swap to' : 'Get'} ${PAIR.dials}. Set both to ${next.weight} lb.`;
 }
 
-/** The coach's stand-in for a thinking answer: the lifter's question by its words. The same in every entry. */
+/** The coach's stand-in for a thinking answer: the lifter's question by its words, the answer, and where the figure stands to show it (0 to 1), if it can. */
 export const ANSWERS = [
-  [/deep|low|far down/i, 'Thighs level with the floor is plenty. If your heels lift, stop a little higher.'],
+  [/deep|low|far down/i, 'Thighs level with the floor is plenty. If your heels lift, stop a little higher.', 1],
   [/heavy|weight/i, 'Stay at 20. If the last two reps slow right down, go to 17.5 next time.'],
-  [/elbow|wrist|hold/i, 'Elbows halfway between your ribs and straight out. Wrists stay over them.'],
+  [/elbow|wrist|hold/i, 'Elbows halfway between your ribs and straight out. Wrists stay over them.', 1],
   [/./, 'Keep the same pace and leave two in reserve.'],
 ];
 export const answerFor = (q) => ANSWERS.find(([re]) => re.test(q))[1];
+export const answerPose = (q) => ANSWERS.find(([re]) => re.test(q))[2] ?? null;

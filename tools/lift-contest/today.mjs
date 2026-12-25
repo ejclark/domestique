@@ -87,7 +87,7 @@ async function openPage(b, url, { voice, size, sessions = [] }) {
   const t0 = await p.evaluate('(__px.hold(), window.__said = [], window.__t = () => Date.now(), speechSynthesis.speak = ((f) => (u) => { __said.push({ text: String(u.text), at: Date.now() }); f.call(speechSynthesis, u); })(speechSynthesis.speak), Date.now())');
   await p.evaluate("document.getElementById('start').click()");
   const steps = STEPS;
-  let i = 0; let last = 'setup'; let since = t0; let entered = 0;
+  let i = 0; let last = 'setup'; let since = t0; let entered = 0; let lastDone = 0; let repAt = t0;
   const spoken = [];
   const click = async (sel) => {
     const at = await p.evaluate((s) => { for (const e of document.querySelectorAll(s)) { const r = e.getBoundingClientRect(); if (!e.checkVisibility() || r.width < 2 || e.disabled) continue; const x = r.x + r.width / 2; const y = r.y + r.height / 2; const t = document.elementFromPoint(x, y); if (t === e || e.contains(t)) return { x, y, w: r.width, h: r.height }; } return null; }, sel);
@@ -101,15 +101,25 @@ async function openPage(b, url, { voice, size, sessions = [] }) {
         const $ = (id) => document.getElementById(id);
         const up = (id) => Boolean($(id) && !$(id).hidden && $(id).getClientRects().length);
         const words = (id) => (up(id) ? $(id).textContent : '');
-        return { now: Date.now(), screen: up(A.summary) ? 'done' : $(A.live).dataset.screen, ask: up(A.ask), wait: words(A.wait), clock: words(A.clock), shorter: A.tap.shorter.some((s) => document.querySelector(s)?.checkVisibility()), said: __said.splice(0) };
+        return { label: words('label'), target: words('target'), lead: up('count-in'), now: Date.now(), screen: up(A.summary) ? 'done' : $(A.live).dataset.screen, ask: up(A.ask), wait: words(A.wait), clock: words(A.clock), shorter: A.tap.shorter.some((s) => document.querySelector(s)?.checkVisibility()), said: __said.splice(0) };
       }, AT);
-      const phase = AT.screens[v.screen] ?? v.screen;
-      if (phase !== last) { if (phase === 'set' && last !== 'count') entered += 1; if (phase === 'count') entered += 1; last = phase; since = v.now; }
+      // a page that counts: "First rep in 8", then 3 2 1 over the figure, then "4 of 13 reps", then the target reached
+      let phase = AT.screens[v.screen] ?? v.screen;
+      const counts = phase === 'set' && /first rep in|with me|\d+\s*of \d+ reps/i.test(`${v.label} ${v.target}`);
+      const done = counts ? Number(/^(\d+)\s*of/.exec(v.target.trim())?.[1] ?? 0) : 0;
+      if (counts && v.lead) phase = 'count';
+      else if (counts && /first rep in/i.test(v.label)) phase = 'watch';
+      else if (counts && done >= steps[Math.max(0, entered - 1)].reps) phase = 'finished';
+      if (done !== lastDone) { lastDone = done; repAt = v.now; }
+      if (phase !== last) { if (['watch', 'count', 'set'].includes(phase) && !['watch', 'count', 'set'].includes(last)) entered += 1; last = phase; since = v.now; }
       i = Math.max(0, entered - 1);
       const s = (v.now - since) / 1000;
       for (const x of v.said) spoken.push({ text: x.text, from: x.at - t0, phase });
       const out = { phase, i, s, rep: 0, dir: null, ask: v.ask, choice: v.shorter, waiting: false, needs: phase === 'rest' && /ready/i.test(v.wait), noted: false, learnAt: null, t: (v.now - t0) / 1000, reps: steps[i].reps };
-      if (phase === 'set') {
+      if (phase === 'set' && counts) {
+        const r = (v.now - Math.max(repAt, since)) / 1000;
+        Object.assign(out, { rep: done + 1, dir: r < 2 ? 'down' : r < 2.5 ? 'bottom' : r < 3.5 ? 'up' : 'top' });
+      } else if (phase === 'set') {
         const own = Object.values(AT.screens).includes('finished') && v.screen === 'finished';
         const r = s % REP;
         Object.assign(out, { rep: Math.floor(s / REP) + 1, dir: r < 2 ? 'down' : r < 2.5 ? 'bottom' : r < 3.5 ? 'up' : 'top' });
@@ -141,7 +151,7 @@ const root = val('root', fileURLToPath(new URL('../..', import.meta.url)));
 const out = val('out', '/tmp/lift-contest-today');
 const only = val('only', '')?.split(',').filter(Boolean);
 // no count-in here: the moment the set starts stands in for it
-const frames = FRAMES.map((f) => (f[2] === 'count' ? [f[0], f[1], AT.count ? 'count' : 'set', 0.4] : f));
+const frames = FRAMES.map((f) => (f[2] === 'count' ? [f[0], f[1], root.includes('/a') ? 'count' : 'set', root.includes('/a') ? 1.2 : 0.4] : f));
 const few = frames.filter(([n]) => ['01b', '03c', '05b', '05c', '07b', '08c', '10c', '11b'].includes(n));
 const RUNS = [['voice', { voice: true }], ['buttons', { voice: false }], ['phone', { voice: true, size: 'phone' }], ['getting', { voice: true, sessions: past(2), frames: few }], ['seasoned', { voice: true, sessions: past(8), frames: few }]];
 const srv = await serve(root);

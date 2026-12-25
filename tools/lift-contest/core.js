@@ -9,9 +9,10 @@
  */
 import { moveFor } from '../../src/strength/technique.js';
 import { scene, toSvg, PIC, farCard } from '../../src/strength/card.js';
-import { STEPS, LIFT, gearLine, answerFor } from './content.js';
+import { STEPS, LIFT, FAMILY, gearLine, answerFor, answerPose } from './content.js';
 
-const COUNT_IN = 3;
+/** Seconds from ready to the first rep, by the lift's family. The last three are the 3, 2, 1. */
+const countIn = (step) => FAMILY[LIFT[step.ex].family].getIn;
 const EPOCH = Date.UTC(2026, 0, 5, 18, 0, 0); // a made-up evening, 6:00 PM, on a UTC clock
 export const clock = (sec) => `${Math.floor(Math.max(0, sec) / 60)}:${String(Math.floor(Math.max(0, sec) % 60)).padStart(2, '0')}`;
 /** "6:11" for a moment of the made-up day. */
@@ -84,7 +85,7 @@ export class Workout {
   walkSec(step) { return this.learn && this.stage === 'new' && step.new ? this.learn * LIFT[step.ex].stills.length : 0; }
 
   /** Seconds a set takes at the figure's pace. */
-  setSec(step) { return this.walkSec(step) + COUNT_IN + step.reps * repAt(step.ex, 0, this.slow(step)).len + 3; }
+  setSec(step) { return this.walkSec(step) + countIn(step) + step.reps * repAt(step.ex, 0, this.slow(step)).len + 3; }
 
   /** When the workout ends if the lifter keeps the figure's pace from here, ms on the clock. */
   finishMs() {
@@ -93,7 +94,7 @@ export class Workout {
     if (this.phase === 'setup') s += Math.max(5, 25 - this.sec()) + this.setSec(this.step);
     if (this.phase === 'learn') s += this.setSec(this.step) - this.learnAt * this.learn - this.sec();
     if (this.phase === 'count') s += this.setSec(this.step) - this.walkSec(this.step);
-    if (this.phase === 'set') s += Math.max(0, this.setSec(this.step) - this.walkSec(this.step) - COUNT_IN - this.sec());
+    if (this.phase === 'set') s += Math.max(0, this.setSec(this.step) - this.walkSec(this.step) - countIn(this.step) - this.sec());
     if (this.phase !== 'rest') s += this.next ? this.restSec() : 0;
     else s += Math.max(this.needsReady() ? 5 : 0, this.restSec() - this.sec());
     this.steps.slice(this.i + 1).forEach((x, k, all) => { s += this.setSec(x) + (k < all.length - 1 ? this.restSec(x) : 0); });
@@ -115,13 +116,13 @@ export class Workout {
   tick() {
     const s = this.sec();
     if (this.ms === 50) this.emit('open');
-    if (this.asked && this.ms - this.asked.at >= 2500) { this.answer = { q: this.asked.q, a: answerFor(this.asked.q), at: this.ms }; this.asked = null; this.emit('answer', this.answer); }
+    if (this.asked && this.ms - this.asked.at >= 2500) { this.answer = { q: this.asked.q, a: answerFor(this.asked.q), pose: answerPose(this.asked.q), at: this.ms }; this.asked = null; this.emit('answer', this.answer); }
     this.speakOn();
     if (this.phase === 'learn') {
       if (this.learnAt === 0) this.once('learn:0', { k: 0 });
       if (s >= this.learn) this.do('next');
     } else if (this.phase === 'count') {
-      const n = COUNT_IN - Math.floor(s);
+      const n = countIn(this.step) - Math.floor(s);
       if (n > 0) this.once(`count:${this.i}:${n}`, { n }); else { this.to('set'); this.emit('go'); }
     } else if (this.phase === 'set') {
       const r = repAt(this.step.ex, s, this.slow());
@@ -133,8 +134,8 @@ export class Workout {
       if (s >= 20) this.once(`still-there:${this.i}`);
     } else if (this.phase === 'rest') {
       const left = this.restSec() - s;
-      if (left <= 10) this.once(`ten:${this.i}`);
-      if (left <= (this.needsReady() ? 0 : COUNT_IN)) {
+      if (left <= (this.needsReady() ? 10 : countIn(this.next) + 7)) this.once(`ten:${this.i}`, { pickUp: !this.needsReady() && countIn(this.next) > 3 }); // seven seconds before the count-in takes over
+      if (left <= (this.needsReady() ? 0 : countIn(this.next))) {
         if (!this.needsReady() || this.readyNoted) this.begin();
         else this.once(`waiting:${this.i}`);
       }
@@ -229,7 +230,7 @@ export class Workout {
       phase, stage: this.stage, i: this.i, step, next, ahead, lift: LIFT[ahead.ex],
       sameLift: Boolean(resting && next.ex === step.ex), needsReady: resting && this.needsReady(), waiting: resting && this.needsReady() && s >= this.restSec(), readyNoted: this.readyNoted,
       gear: resting ? gearLine(step, next) : this.i === 0 ? gearLine(null, step) : '',
-      countIn: phase === 'count' ? Math.max(1, COUNT_IN - Math.floor(s)) : null,
+      countIn: phase === 'count' ? Math.max(1, countIn(step) - Math.floor(s)) : null,
       rep: inSet ? Math.min(step.reps, r.rep + 1) : phase === 'finished' ? step.reps : 0, // the rep under way, 1 to target
       repsDone: inSet ? r.rep : phase === 'finished' ? step.reps : 0, target: ahead.reps,
       figure: { ex: ahead.ex, t }, // what to hand to figure()
