@@ -413,7 +413,19 @@ function setBy() {
 /** Ticks for the 3, 2, 1 and the first rep, and room for the coach to finish its line. The count itself is silent. */
 function countTick(now) {
   const c = run.count;
-  if (!c || run.session.phase !== 'set') return;
+  if (run.session.phase !== 'set') return void (run.looked = null);
+  if (document.body.dataset.sheet || run.look) { // reading how it is done: nobody is lifting, so the set stands still
+    const by = now - (run.looked ?? now);
+    run.looked = now;
+    c?.slip(by);
+    run.session.slip(by);
+    return;
+  }
+  if (run.looked != null) {
+    run.looked = null;
+    c?.back(now);
+  }
+  if (!c) return;
   if (run.buddy && voice.active()) c.wait(now);
   const v = c.view(now);
   const beat = v.state === 'lead' ? v.left : v.state;

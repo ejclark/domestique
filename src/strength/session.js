@@ -178,6 +178,11 @@ export class Session {
     return { open: true, ...(n > step.reps && { reps: n, byCount: true }) };
   }
 
+  /** The set stood still for this long: they were reading how it is done. @param {number} ms */
+  slip(ms) {
+    if (this.phase === 'set' && this.setAt != null) this.setAt += ms;
+  }
+
   /**
    * The set on screen is finished. A working set done in under a third of the time its reps need is a slip, or stopped
    * short: it is logged as said, and `quick` stays true until they answer (fix, adjust, sure) or the next set begins.

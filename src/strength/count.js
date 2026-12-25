@@ -148,6 +148,15 @@ export class RepCount {
     this.first += ms;
   }
 
+  /** They looked something up in the middle of the set and are back: the reps they had stand, and a 3, 2, 1 before the next one. */
+  back(now, lead = LEAD) {
+    if (this.isOff || this.own) return;
+    this.turn(now);
+    if (this.done(now) >= this.of && !this.open) return; // finished before they looked
+    this.from = Math.max(this.from, Math.floor(this.done(now)));
+    this.first = Math.max(this.first, now + lead * 1000);
+  }
+
   /** Slower (above 1) or faster from here on, without the number jumping. */
   pace(by, now) {
     const reps = this.done(now);
