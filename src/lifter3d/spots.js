@@ -73,9 +73,10 @@ const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02
 const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
-  'db-bench': { main: { round: 38, up: 12 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }, { line: 'Weights beside your chest', mark: beside }] }] },
-  'close-press': { main: { round: 38, up: 12 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
-  'floor-press': { main: { round: 30, up: 14 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
+  // high enough to see the chest work, not so high that up stops reading as up
+  'db-bench': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }, { line: 'Weights beside your chest', mark: beside }] }] },
+  'close-press': { main: { round: 40, up: 22 }, spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
+  'floor-press': { main: { round: 34, up: 22 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: above(), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
   'incline-press': { main: { round: 34, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 60 }), say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   'cs-row': { main: { round: -30, up: 10 }, spots: [{ when: 'far', seat: above({ round: 90, up: 80 }), say: [{ line: 'Elbows a little out', mark: elbowAngle }] }] },
