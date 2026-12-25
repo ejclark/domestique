@@ -16,22 +16,24 @@ export const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
 export const note = `document.getElementById('update-note')`;
+/** Does this version's clock wait, and how long does its sign say the pause has been? */
+const PAUSE = `waits: Boolean(document.getElementById('paused-sign')), pausedFor: t('paused-for').split(':').reduce((a, n) => a * 60 + Number(n), 0)`;
 /** The ride as the rider sees it: what has to be the same on both sides. */
 const RIDE = `(() => {
   const t = (id) => document.getElementById(id)?.textContent.trim() ?? '';
   const log = JSON.parse(localStorage.getItem('ride-coach:current-log') ?? 'null');
   return {
-    now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
+    now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), ${PAUSE}, paused: document.body.dataset.paused, plan: document.body.dataset.wtype ?? null,
     band: t('effort-band'), pct: t('effort-pct'), lap: t('lap'), vo2: t('m-vo2'), miles: t('m-dist'), hushed: document.getElementById('gear-voice') ? document.getElementById('gear-voice').dataset.state === 'off' : document.getElementById('talk-bar').dataset.strip === 'hushed',
     mic: document.getElementById('gear-mic')?.dataset.state ?? document.getElementById('talk-go').dataset.mic, // the switches at the top (ADR 0060), or the coach's row before them
     step: log?.place && [log.place.idx, log.place.level, log.place.lift.join()].join(' / '), into: Math.round((log?.place?.inStep ?? 0) / 1000), samples: log?.samples.length ?? 0, box: document.body.dataset.effort === 'open',
   };
 })()`;
-/** Every word on the ride screen in every view, and the report so far: whatever he could notice missing. The clock, the offer and what waits for a sensor are left out. */
+/** Every word on the ride screen in every view, and the report so far: whatever he could notice missing. The clock, how long the pause has been, the offer and what waits for a sensor are left out. */
 const ALL = `(async () => {
   const out = {};
   const words = () => {
-    const skip = '#clock, .ride-clock, #update-note, #platform-note, #talk-said, .gear-lost, script, style';
+    const skip = '#clock, .ride-clock, #paused-for, #update-note, #platform-note, #talk-said, .gear-lost, script, style';
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest(skip) || !n.parentElement.checkVisibility({ visibilityProperty: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const got = [];
     while (walk.nextNode()) if (walk.currentNode.data.trim()) got.push(walk.currentNode.data.trim());
@@ -61,15 +63,24 @@ const nothingHappened = (a, b, what) => {
     check(at < 0 && x.length === y.length, `${what}: in ${k}, "${x.slice(Math.max(0, at - 1), at + 2).join(' | ')}" became "${y.slice(Math.max(0, at - 1), at + 2).join(' | ')}"`);
   }
 };
-/** The ride's clock against the time that really went by, never a number of seconds: a slow machine takes longer to load, and the clock runs on meanwhile. */
-const clockRan = (a, b, what) => {
-  const [gone, passed] = [b.sec - a.sec, b.now - a.now];
-  check(Math.abs(gone - passed) <= 2, `${what}: the ride's clock moved ${gone} s in ${passed.toFixed(1)} s`);
+/**
+ * The ride's clock waits while paused (paused.js), however long the page takes to load. Left on a version from before it did, it had
+ * counted the pause: there it may only have gone back, never on.
+ */
+const clockWaited = (a, b, what) => {
+  const gone = b.sec - a.sec;
+  check(a.waits ? gone === 0 : gone <= 1, `${what}: paused, the ride's clock moved ${gone} s`);
+};
+/** The sign goes on counting from the tap on Pause, not from the page's load. */
+const pauseCounted = (a, b, what) => {
+  const [gone, passed] = [b.pausedFor - a.pausedFor, b.now - a.now];
+  check(!a.waits || Math.abs(gone - passed) <= 2, `${what}: the pause grew by ${gone} s in ${passed.toFixed(1)} s`);
 };
 export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap', 'vo2', 'miles', 'hushed', 'mic', 'step', 'box']) => {
   for (const k of keys) check(a[k] === b[k], `${what}: ${k} was "${a[k]}" and is "${b[k]}"`);
   check(b.into >= a.into && b.into - a.into <= 6, `${what}: ${a.into} s into the interval became ${b.into}`); // the log is written every few seconds
-  clockRan(a, b, what);
+  clockWaited(a, b, what);
+  pauseCounted(a, b, what);
 };
 
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
@@ -373,7 +384,7 @@ export const swapDemoScenario = (serve) => ({
   long: true,
   async run(p) {
     const s = await stage(p, serve);
-    const demo = `(() => { const t = (id) => document.getElementById(id)?.textContent.trim() ?? ''; return { now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), step: t('glance').match(/Interval \\d of \\d|Rest|Warm-up/)?.[0], band: t('effort-band'), paused: document.body.dataset.paused, show: document.body.dataset.show ?? '', hushed: document.getElementById('gear-voice')?.dataset.state ?? document.getElementById('talk-bar').dataset.strip }; })()`;
+    const demo = `(() => { const t = (id) => document.getElementById(id)?.textContent.trim() ?? ''; return { now: rehearsal.now() / 1000, sec: t('clock').split(':').reduce((a, n) => a * 60 + Number(n), 0), ${PAUSE}, step: t('glance').match(/Interval \\d of \\d|Rest|Warm-up/)?.[0], band: t('effort-band'), paused: document.body.dataset.paused, show: document.body.dataset.show ?? '', hushed: document.getElementById('gear-voice')?.dataset.state ?? document.getElementById('talk-bar').dataset.strip }; })()`;
     try {
       let sha = 'aaaaaaa';
       const done = [];
@@ -387,7 +398,7 @@ export const swapDemoScenario = (serve) => ({
         s.release(next);
         await p.tap('#pause');
         await s.offer(id);
-        const box = await p.evaluate(`(() => { const r = ${note}.getBoundingClientRect(), c = document.querySelector('.controls').getBoundingClientRect(); return { h: r.height, top: r.top, gap: c.top - r.bottom, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')?.id }; })()`);
+        const box = await p.evaluate(`(() => { const r = ${note}.getBoundingClientRect(), c = document.getElementById('paused-sign').getBoundingClientRect(); return { h: r.height, top: r.top, gap: c.top - r.bottom, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')?.id }; })()`);
         check(box.h >= 56 && box.top >= 0 && box.gap >= 0 && box.gap < 24 && box.hit === 'update-note', `the offer stands badly: ${JSON.stringify(box)}`);
         const was = await p.evaluate(demo);
         await p.evaluate(`window.old = true; ${note}.click()`);
@@ -395,7 +406,8 @@ export const swapDemoScenario = (serve) => ({
         await s.run(2000);
         const now = await p.evaluate(demo);
         for (const k of ['step', 'band', 'paused', 'show', 'hushed']) check(was[k] === now[k], `${id}: ${k} was "${was[k]}" and is "${now[k]}"`);
-        clockRan(was, now, id);
+        clockWaited(was, now, id);
+        pauseCounted(was, now, id);
         await p.tap('#pause');
         await s.run(5000);
         check((await p.evaluate(demo)).sec > now.sec, `${id}: the ride did not go on`);

@@ -27,6 +27,7 @@
  *   what the phone already holds   a ride and lifts from the version before, opened by this one, and on a full phone (saved.mjs)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
+ *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
@@ -54,6 +55,7 @@ import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
 import { labScenario } from './lab.mjs';
 import { pauseNotesScenario } from './pause-notes.mjs';
+import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
@@ -890,6 +892,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  pausedScenario,
   labScenario,
   {
     name: 'discard a saved ride',
