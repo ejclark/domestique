@@ -17,12 +17,17 @@ export function backdrop({ mid, edge, at }) {
  * The floor's picture, light and all: flecked rubber, the joints between tiles, and a pool of light that dies into the
  * backdrop. Its light is painted in, so a phone (or this machine, with no graphics card) only has to lay it down.
  */
-function flooring({ color, fleck, tile, near, far }) {
+function flooring({ color, mat, fleck, tile, near, far }) {
   const n = 2048, size = FLOOR, a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d'), roll = dice(11), m = n / size;
   x.fillStyle = css(color); x.fillRect(0, 0, n, n);
   for (let i = 0; i < 26000 * fleck; i++) { const v = roll() < 0.4; x.fillStyle = v ? `rgba(255,255,255,${0.1 + roll() * 0.25})` : `rgba(0,0,0,${0.15 + roll() * 0.3})`; const s = 1 + roll() * 2.2; x.fillRect(roll() * n, roll() * n, s, s); }
   if (tile) { x.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 0; k <= size / tile; k++) { x.fillRect(k * tile * m, 0, 2, n); x.fillRect(0, k * tile * m, n, 2); } }
-  grain(x, n, n, 9);
+  if (mat) { // 2.6 by 1.9 m, soft corners, a thin worn edge, and light that falls off a little toward its ends
+    const [w, d, r] = [2.6 * m, 1.9 * m, 0.05 * m], [a0, b0] = [n / 2 - w / 2, n / 2 - d / 2]; x.beginPath(); x.roundRect(a0, b0, w, d, r); x.fillStyle = css(mat); x.fill();
+    x.save(); x.clip(); const g = x.createRadialGradient(n / 2, n / 2, 0.3 * m, n / 2, n / 2, 1.5 * m); g.addColorStop(0, 'rgba(255,255,255,0.055)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = g; x.fillRect(a0, b0, w, d); x.restore();
+    x.lineWidth = 3; x.strokeStyle = 'rgba(190,205,235,0.2)'; x.stroke();
+  }
+  grain(x, n, n, 6);
   x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(n / 2, n / 2, near * m, n / 2, n / 2, far * m); for (let i = 0; i <= 10; i++) { const u = i / 10; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, n, n);
   const t = new T.CanvasTexture(a); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
@@ -40,16 +45,17 @@ export function makeFloor({ floor, under, shade = 0.62 }, { fine = true } = {}) 
   return g;
 }
 
-/** The lamps, and what the steel reflects. Answers { key, all }. */
+/** The lamps, and what the steel reflects. Answers { key, all, reflect, front }. */
 export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
   const lamp = ({ color, power, at }) => { const l = new T.DirectionalLight(color, power); l.position.set(...at); scene.add(l); return l; };
-  const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
+  const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });
   const all = [key, ...look.rims.map(lamp)], sky = new T.HemisphereLight(look.sky.above, look.sky.below, look.sky.power); scene.add(sky); all.push(sky);
+  const front = look.front ? lamp({ color: 0xfff3e6, power: look.front, at: [0, 1, 4] }) : null; if (front) { all.push(front); scene.add(front.target); }
   // a dark studio with soft boxes, seen only in the steel, the vinyl and the edges of the body
   const room = new T.Scene(), box = (x, y, z, w, h, d, k, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); room.add(m); }, { warm } = look.room, cool = new T.Color(0x8fb4ff).lerp(new T.Color(0xffd6a8), warm).getHex();
   room.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x0a1020, side: T.BackSide })));
   box(0, 5.5, 2, 6, 0.1, 4, 9, 0xffffff); box(-8, 2, -5, 0.1, 5, 6, 5, cool); box(8, 2, -5, 0.1, 5, 5, 6, cool); box(0, 1, 9, 6, 2, 0.1, 1.2, 0xffffff);
   const pm = new T.PMREMGenerator(renderer), reflect = pm.fromScene(room, 0.03).texture; pm.dispose();
-  return { key, all, reflect };
+  return { key, all, reflect, front };
 }

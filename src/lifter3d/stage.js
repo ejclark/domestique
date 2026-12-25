@@ -47,7 +47,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
-  const { key, all, reflect } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
+  const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), bells = { L: new T.Group(), R: new T.Group() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
@@ -87,7 +87,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
-    cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to);
+    cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */

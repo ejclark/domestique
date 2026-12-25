@@ -11,8 +11,8 @@
 import { clamp, mix, rad, deg, sub, len } from './maths.js';
 
 export const FOV = 28;
-/** Seconds: getting there, reading, coming back; and how long he takes to come to a stop and to start again. */
-export const PACE = { go: 1.7, hold: 2.6, back: 1.6, ease: 0.35 };
+/** Seconds: getting there, reading one line, or each of two, coming back; and how long he takes to come to a stop and to start again. */
+export const PACE = { go: 1.7, hold: 2.6, each: 1.7, back: 1.6, ease: 0.35 };
 /** A move that starts and ends with no push at all. */
 const glide = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
@@ -44,7 +44,7 @@ export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE }) {
   const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
   spots.forEach((s, i) => {
     let to = before * rep + s.when; while (to < lift - 1e-6) to += rep; run(to);
-    const says = s.say.map((x) => ({ ...x, secs: x.secs ?? pace.hold })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
+    const says = s.say.map((x) => ({ ...x, secs: x.secs ?? (s.say.length > 1 ? pace.each : pace.hold) })), hold = says.reduce((a, x) => a + x.secs, 0); beats.push({ kind: 'look', from: clock, to: clock + pace.go + hold + pace.back, lift, spot: i, hold, says }); clock += pace.go + hold + pace.back;
   });
   run((Math.ceil(lift / rep - 1e-6) + after) * rep);
   const length = clock;

@@ -10,12 +10,14 @@
  *   words: where the line goes, from the label point, in shares of the picture's height, when beside it there is no room.
  */
 import { SIDES, sign } from './rig.js';
-import { add, sub, mul, unit } from './maths.js';
+import { add, sub, mul, unit, dot, deg } from './maths.js';
 
 const mid = (...p) => [0, 1, 2].map((i) => p.reduce((a, v) => a + v[i], 0) / p.length);
 const both = (s, name) => mid(s.joints.L[name], s.joints.R[name]);
+/** Which way his chest looks along the floor (ahead), his left, and the angle a camera in front of him stands at (swing.js `round`). */
+export function facingOf(s) { const v = sub(s.joints.L.shoulder, s.joints.R.shoulder), left = unit([v[0], 0, v[2]]), ahead = [-left[2], 0, left[0]]; return { left, ahead, front: deg(Math.atan2(-ahead[0], ahead[2])) }; }
 /** A seat that holds everything from the floor to the top of his head. */
-const whole = (s, more = 0.12) => ({ at: [s.joints.hips[0] - 0.08, s.joints.crown[1] / 2, 0], tall: s.joints.crown[1] + 2 * more, slide: 0.36 });
+const whole = (s, more = 0.12) => ({ at: add([s.joints.hips[0], s.joints.crown[1] / 2, s.joints.hips[2]], mul(facingOf(s).ahead, 0.08)), tall: s.joints.crown[1] + 2 * more, slide: 0.36 });
 
 /** A seat close on his hands: chest, hands and weight fill the picture, cut across the throat, never at the chin (Eric: the zoom is for the hands). */
 const hands = (s) => { const top = s.joints.neck[1] + 0.012, low = Math.min(...SIDES.map((d) => s.joints[d].elbow[1])) - 0.05; return { at: [both(s, 'wrist')[0], (top + low) / 2, 0], tall: top - low, slide: 0.13 }; };
@@ -44,12 +46,12 @@ const elbowAngle = (s) => {
   return { slices, dots: SIDES.map((d) => s.joints[d].elbow), label: SIDES.map((d) => s.joints[d].elbow) };
 };
 /** A line across the chest from one weight to the other. */
-const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.grip.L.at, s.grip.R.at]; return { dashes: [[[l[0], y, l[2] - 0.17], [r[0], y, r[2] + 0.17]]], dots: [], label: [r[0] + 0.03, r[1], r[2] - 0.12], words: [-0.12, 0.13] }; };
+const beside = (s) => { const y = both(s, 'shoulder')[1] + 0.16, [l, r] = [s.grip.L.at, s.grip.R.at]; return { dashes: [[[l[0], y, l[2] - 0.17], [r[0], y, r[2] + 0.17]]], dots: [], label: [r[0] + 0.02, r[1], r[2] - 0.135], words: [0.07, 0.1] }; };
 
 /** Two tracks on the floor, one a foot, so it shows they are not in one line. */
-const tracks = (s) => { const x = both(s, 'ankle')[0]; return { dashes: SIDES.map((d) => { const z = s.joints[d].ankle[2]; return [[x - 0.62, 0.005, z], [x + 0.5, 0.005, z]]; }), dots: [], label: SIDES.map((d) => [x - 0.45, 0.005, s.joints[d].ankle[2]]) }; };
+const tracks = (s) => { const { ahead } = facingOf(s), feet = SIDES.map((d) => [s.joints[d].ankle[0], 0.005, s.joints[d].ankle[2]]), m = mid(...feet), ends = feet.map((p) => { const back = dot(sub(p, m), ahead), base = sub(p, mul(ahead, back)); return [add(base, mul(ahead, -0.5)), add(base, mul(ahead, 0.62))]; }); return { dashes: ends, dots: [], label: ends.map((e) => e[1]) }; };
 /** From each knee (or the front one) down to the toes under it. */
-const kneesOverToes = (s) => { const [l, r] = [s.joints.L, s.joints.R], apart = Math.abs(l.ankle[0] - r.ankle[0]) > 0.25, legs = SIDES.filter((d) => !apart || s.joints[d].ankle[0] === Math.min(l.ankle[0], r.ankle[0])); return { lines: legs.map((d) => [s.joints[d].knee, [s.joints[d].ankle[0] - 0.14, 0.05, s.joints[d].ankle[2] * 1.12]]), dots: legs.map((d) => s.joints[d].knee), label: legs.map((d) => s.joints[d].knee) }; };
+const kneesOverToes = (s) => { const { ahead, left } = facingOf(s), reach = (d) => dot(s.joints[d].ankle, ahead), apart = Math.abs(reach('L') - reach('R')) > 0.25, legs = SIDES.filter((d) => !apart || reach(d) === Math.max(reach('L'), reach('R'))); return { lines: legs.map((d) => { const a = s.joints[d].ankle; return [s.joints[d].knee, add([a[0], 0.05, a[2]], add(mul(ahead, 0.14), mul(left, sign(d) * 0.025)))]; }), dots: legs.map((d) => s.joints[d].knee), label: legs.map((d) => s.joints[d].knee) }; };
 /** A line across him, a little past both sides, to see that it is level. */
 const level = (name, up = 0) => (s) => { const [l, r] = SIDES.map((d) => add(s.joints[d][name], [0, up, 0])), v = mul(unit(sub(l, r)), 0.13); return { lines: [[sub(r, v), add(l, v)]], dots: [], label: [sub(r, v), add(l, v)] }; };
 /** How far in front of his sides the arms are, from above. */
@@ -62,11 +64,11 @@ const elbowsIn = (s) => ({ lines: SIDES.map((d) => [s.joints[d].shoulder, s.join
 const straightAnkle = (s) => { const d = s.joints.L.ankle[1] < s.joints.R.ankle[1] ? 'L' : 'R', j = s.joints[d]; return { lines: [[add(j.ankle, mul(sub(j.knee, j.ankle), 0.55)), [j.ankle[0], j.ankle[1] - 0.1, j.ankle[2]]]], dots: [j.ankle], label: j.ankle }; };
 const standing = (s) => (s.joints.L.ankle[1] < s.joints.R.ankle[1] ? s.joints.L : s.joints.R);
 
-const FRONT = { round: 78, up: 8 }, HEAD_END = { round: -90, up: 87 };
+const HEAD_END = { round: -90, up: 87 };
 /** All of him from the front, floor to head. */
-const front = (more = {}) => (s) => ({ ...whole(s), ...FRONT, ...more });
+const front = (more = {}) => (s) => ({ ...whole(s), round: facingOf(s).front - 12, up: 8, ...more });
 /** Shoulders, elbows and hands from straight above his chest. */
-const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [-0.1, -0.02, 0]), ...HEAD_END, tall: 1.27, slide: 0.36, ...more });
+const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02, 0]), ...HEAD_END, tall: 1.24, slide: 0.32, ...more });
 const lunge = (id) => ({ main: { round: 14, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {

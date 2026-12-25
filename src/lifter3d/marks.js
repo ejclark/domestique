@@ -19,7 +19,7 @@ export function drawMark(x, W, H, project, mark, line, show, body = []) {
     const out = body.map((p) => on(p)[0]), clear = Math.max(at[0] + 46 * k, ...out.map((v) => v + 40 * k));
     const put = mark?.words ? [at[0] + mark.words[0] * H, at[1] + mark.words[1] * H] : [mark?.label ? clear : at[0] - w / 2, at[1] - h / 2];
     const l = Math.min(Math.max(put[0], edge), W - edge - w), t = Math.min(Math.max(put[1], edge), H - edge - h);
-    if (mark?.words) stroke(at, [Math.min(Math.max(at[0], l + h / 2), l + w - h / 2), at[1] < t ? t : t + h], 4); else if (mark?.label) stroke(at, [l, t + h / 2], 4);
+    if (mark?.words) stroke([l + h / 2, at[1] < t ? t : t + h], at, 4); else if (mark?.label) stroke(at, [l, t + h / 2], 4);
     x.shadowBlur = 0; x.fillStyle = '#04070eeb'; x.beginPath(); x.roundRect(l, t, w, h, h / 2); x.fill(); x.lineWidth = 3 * k; x.stroke(); x.fillStyle = '#f2f7ff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(line, l + w / 2, t + h / 2 + 2 * k);
   }
   x.restore();

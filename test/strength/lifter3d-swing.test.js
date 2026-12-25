@@ -17,7 +17,7 @@ test('whole reps before and after, each spot once and long enough to read, all d
   assert.ok(Math.abs(c.at(c.length).rep / rep - Math.round(c.at(c.length).rep / rep)) < 1e-6); assert.ok(c.beats[0].until >= rep);
   for (const i of [0, 1]) assert.ok(all.filter((f) => f.spot === i && f.go === 1).length * dt >= 2.5, `spot ${i} is up too short`);
   for (const f of all) if (f.show > 0.05) assert.ok(f.line); assert.deepEqual([...new Set(all.map((f) => f.line).filter(Boolean))], ['one', 'two', 'three']);
-  for (const w of ['one', 'two', 'three']) assert.ok(all.filter((f) => f.line === w && f.show > 0.95).length * dt >= 1.9, `${w} is gone before it is read`);
+  for (const w of ['one', 'two', 'three']) assert.ok(all.filter((f) => f.line === w && f.show > 0.95).length * dt >= 1, `${w} is gone before it is read`);
 });
 test('he never moves while the camera is away from home', () => { for (let i = 1; i < all.length; i++) if (all[i].go > 0 && all[i - 1].go > 0) assert.equal(all[i].rep, all[i - 1].rep); });
 test('no cut and no jerk: the camera and the lift both move without a step', () => {
