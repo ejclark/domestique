@@ -288,8 +288,8 @@ test('Q: Do I hear the same plain opening and closing every ride, without a list
   const { OPENING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
   assert.equal(OPENING, 'Rolling.'); // a rider needs the next thing to do, not word that lines will come (critics, ADR 0094)
   // free ride and workout both open with the same words, then the one thing to do
-  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. Power band 150 to 180.');
-  assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. Heart rate band 140 to 150.');
+  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. Hold 150 to 180 watts.');
+  assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. Keep your heart rate 140 to 150.');
   assert.ok(workoutStartLead('Over-unders. ').startsWith(OPENING + ' Over-unders.'));
   // every ride closes the same way; the one headline sits between, the numbers stay on screen
   assert.equal(closingLine('Hard ride'), 'Ride done. Hard ride.');

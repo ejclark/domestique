@@ -78,7 +78,7 @@ ${answer(out, '<which pictures, by name>')}
 /** The points an earlier reader would have stopped at, each to be settled by who reads the same material again. @param {object[]} before */
 const askBefore = (before) => (before.length ? `An earlier reader of the version before said a person would stop at these points:
 ${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
-For each, say in "before" whether it is "gone" or "still" there in what you just read.
+For each, say in "before" whether it is "gone" or "still" there in what you just read, and don't list it under "findings" again.
 ` : '');
 const beforeKey = (before) => (before.length ? `"before": {"${before[0].n}": "gone" or "still", ...}, ` : '');
 

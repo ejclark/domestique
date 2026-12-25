@@ -67,3 +67,8 @@ test('Q: what is not saved, the demo or the talk? The note stands right under th
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   assert.match(html, /<button id="show-ride"[\s\S]*?<\/button>\s*<p class="show-why">/);
 });
+
+test('Q: I am changing the view and reach for Pause. Is it there? Yes, it does not fade or move with the rest', () => {
+  const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
+  for (const m of css.matchAll(/\.view-enter[^{]*\{[^}]*animation:/g)) assert.match(m[0], /:not\(\.controls/);
+});

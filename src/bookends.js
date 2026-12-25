@@ -9,12 +9,12 @@
 export const OPENING = 'Rolling.';
 
 /**
- * Opening for a ride with no workout: the fixed words, then the band to hold.
+ * Opening for a ride with no workout: the fixed words, then what to do. "Heart rate band" was heard as the strap (critics, ADR 0094).
  * @param {'hr'|'power'} mode
  * @param {string} bandText e.g. "150 to 180"
  */
 export function freeStartLine(mode, bandText) {
-  return `${OPENING} ${mode === 'hr' ? 'Heart rate' : 'Power'} band ${bandText}.`;
+  return mode === 'hr' ? `${OPENING} Keep your heart rate ${bandText}.` : `${OPENING} Hold ${bandText} watts.`;
 }
 
 /**

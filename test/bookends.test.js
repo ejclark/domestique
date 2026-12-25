@@ -10,8 +10,8 @@ test('opening words come first and are the same for both kinds of ride', () => {
 });
 
 test('free ride names the band by the coach mode', () => {
-  assert.match(freeStartLine('hr', '140 to 150'), /Heart rate band 140 to 150\.$/);
-  assert.match(freeStartLine('power', '150 to 180'), /Power band 150 to 180\.$/);
+  assert.match(freeStartLine('hr', '140 to 150'), /heart rate 140 to 150\.$/);
+  assert.match(freeStartLine('power', '150 to 180'), /Hold 150 to 180 watts\.$/);
 });
 
 test('closing always starts with Ride done, and says nothing the screen shows', () => {

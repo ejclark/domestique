@@ -54,7 +54,7 @@ export const OFF_SAID = "My microphone is off, so I can't hear you. Tap the micr
 /** A practice ride leaves the microphone off, because that is where the app is shown to other people. */
 export const PRACTICE_SAID = 'This is a practice ride, so my microphone is off. Tap the microphone at the top to talk.';
 export const HEAR_AGAIN = 'I can hear you now.';
-export const NOTHING_SAID = "I haven't heard you. If you answered, a call may have the microphone.";
+export const NOTHING_SAID = 'I heard no answer. A call may have the microphone.';
 
 /** What the ride says about its own microphone, each line at most once or twice. */
 export class RideMic {
