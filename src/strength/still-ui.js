@@ -1,5 +1,5 @@
 /**
- * Nobody has finished the set, or come back from the rest, in a good while (session.js, still): the whole screen says it is
+ * They said "pause", or nobody has finished the set, or come back from the rest, in a good while (session.js, still): the whole screen says it is
  * paused and what it kept, with the two ways on. The same two by voice: buddy-commands.js.
  */
 const $ = (id) => document.getElementById(id);
@@ -9,8 +9,8 @@ export function stillWords(v) {
   const kept = v.setsDone === 0 ? 'Nothing is lost.' : `Your ${v.setsDone === 1 ? 'set is' : `${v.setsDone} sets are`} kept.`;
   return {
     title: 'Paused',
-    sub: `Nothing moved for a while, so the clock stopped. ${kept}`,
-    go: v.phase === 'set' ? 'Carry on: this set again' : 'Carry on',
+    sub: v.asked ? `${kept} Say carry on.` : `Nothing moved for a while, so the clock stopped. ${kept}`,
+    go: v.phase === 'set' && !v.asked ? 'Carry on: this set again' : 'Carry on',
     done: v.phase === 'set' ? 'I did this set' : '',
   };
 }

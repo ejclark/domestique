@@ -135,3 +135,9 @@ pedals, and a stand-in for Claude. `lifter.js` and `rider.js` do what the coach 
 at a moment, and answers to the coach's questions (`answers`, said or tapped: the ride's own five are in it, ADR 0054, and those about new features, ADR 0058; `tools/rehearse/ninety.mjs` rides a whole 90 minutes, not in the gate), and they return what was heard, said and shown, with the time. World options: `echo` (no headset), `mic: 'blocked'`,
 `getDevices`, `killed`. No real voice, microphone, Bluetooth or call is in it, so hearing over a loud room, Chrome's own
 microphone restarts and a sensor's range are still the phone's to show.
+
+## The first lift
+`node tools/rehearse/first-lift.mjs --out <dir>` (not in the gate): the whole easy day on a TV-sized window from the laptop's own server, lived by
+thirteen made-up lifters (`gym-lifters.js`), nobody touching anything after Start. What each really did is set beside what was saved, so a wrong rep or a lost
+note is found by arithmetic; `report.txt` has them worst first, with where the minutes went. Under four minutes with pictures; `--as plain,notes --words` is 35 s. Whether a screen is
+clear is for a fresh reader who gets one lifter's folder and lives it in time order: with the TV, by ear alone, or only for hands and gear. The three found ten different things.

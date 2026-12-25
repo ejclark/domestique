@@ -198,6 +198,8 @@ export function speechFor(ev) {
       return { say: 'Still going? Tap Done.', p: 'step', chime: 'heads', buzz: 'heads' };
     case 'still':
       return { say: 'Paused.', p: 'step', chime: 'heads', buzz: 'heads' };
+    case 'on':
+      return { say: 'Carrying on.', p: 'step', buzz: 'tap' };
     case 'back':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
@@ -231,7 +233,7 @@ export function nextText(n, ex) {
   }
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'hold') {
-    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
+    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
   }
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
