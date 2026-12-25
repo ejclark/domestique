@@ -1,65 +1,132 @@
 /**
- * The muscles that can light up. Each is one or more heads, a head being a closed curve drawn on the body at rest, seen
- * from its front or its back, on the lifter's left (the right is its mirror): [x from the middle, y from the floor], metres.
- * `run` is the line its fibres follow, `root` the point they fan out from. The gap between two heads is the groove
- * between them, so the light stops where the muscle does. Names are the app's own (src/strength/areas.js).
+ * The muscles, part by part: each head is a closed curve drawn on the body at rest, seen from its front or its back, on
+ * the lifter's left (the right is its mirror, so both sides are always the same): [x from the middle, y from the floor],
+ * metres. `run` is the line its fibres follow, `root` the point they fan out from. Names are the ones the muscle work is
+ * counted in (src/strength/muscle-parts); GROUPS turns the app's own names (src/strength/areas.js) into parts.
+ * What each part does, and the source for it, is kept there too. The curves are our own, fitted by eye to this body.
  */
-export const MUSCLES = {
-  chest: { front: [{ edge: [[0.012, 1.386], [0.07, 1.396], [0.142, 1.393], [0.19, 1.365], [0.205, 1.334], [0.186, 1.292], [0.158, 1.262], [0.117, 1.244], [0.06, 1.242], [0.013, 1.252]], root: [0.225, 1.35] }] },
-  shoulders: {
-    front: [{ edge: [[0.158, 1.408], [0.19, 1.434], [0.25, 1.442], [0.3, 1.414], [0.332, 1.365], [0.348, 1.316], [0.336, 1.293], [0.306, 1.305], [0.27, 1.327], [0.236, 1.34], [0.2, 1.362]], root: [0.35, 1.285] }],
-    back: [{ edge: [[0.245, 1.442], [0.3, 1.414], [0.332, 1.365], [0.348, 1.316], [0.326, 1.325], [0.302, 1.355], [0.272, 1.396]], root: [0.35, 1.285] }],
+/** One of the belly's blocks, from height a down to b. */
+const block = ([a, b]) => ({ edge: [[0.007, a - 0.003], [0.035, a], [0.062, a - 0.004], [0.066, (a + b) / 2], [0.061, b + 0.004], [0.035, b], [0.007, b + 0.003], [0.005, (a + b) / 2]], run: [[0.035, a], [0.035, b]] });
+const ARM = [0.35, 1.285], CHEST = [0.235, 1.345];
+export const PARTS = {
+  'chest-upper': { front: [{ edge: [[0.012, 1.394], [0.06, 1.404], [0.12, 1.41], [0.165, 1.4], [0.2, 1.374], [0.226, 1.35], [0.205, 1.344], [0.15, 1.352], [0.08, 1.35], [0.012, 1.347]], root: CHEST }] },
+  'chest-middle': { front: [{ edge: [[0.012, 1.348], [0.08, 1.351], [0.15, 1.353], [0.205, 1.345], [0.228, 1.342], [0.212, 1.322], [0.185, 1.306], [0.12, 1.299], [0.012, 1.297]], root: CHEST }] },
+  'chest-lower': { front: [{ edge: [[0.012, 1.298], [0.12, 1.3], [0.186, 1.307], [0.212, 1.321], [0.2, 1.295], [0.17, 1.268], [0.125, 1.247], [0.06, 1.243], [0.013, 1.253]], root: CHEST }] },
+  'delt-front': { front: [{ edge: [[0.162, 1.406], [0.19, 1.432], [0.223, 1.437], [0.252, 1.404], [0.287, 1.359], [0.32, 1.314], [0.302, 1.322], [0.27, 1.334], [0.242, 1.342], [0.21, 1.36], [0.184, 1.385]], root: ARM }] },
+  'delt-side': {
+    front: [{ edge: [[0.22, 1.438], [0.262, 1.44], [0.3, 1.41], [0.324, 1.372], [0.336, 1.31], [0.322, 1.312], [0.288, 1.358], [0.253, 1.403]], root: ARM }],
+    back: [{ edge: [[0.22, 1.438], [0.262, 1.44], [0.3, 1.41], [0.324, 1.372], [0.336, 1.31], [0.32, 1.316], [0.292, 1.354], [0.256, 1.397]], root: ARM }],
   },
-  // the side of the shoulder alone, down to where it ties into the arm
-  'side-delts': {
-    front: [{ edge: [[0.214, 1.434], [0.25, 1.442], [0.3, 1.414], [0.332, 1.365], [0.348, 1.316], [0.336, 1.293], [0.31, 1.305], [0.285, 1.342], [0.25, 1.392]], root: [0.35, 1.285] }],
-    back: [{ edge: [[0.232, 1.442], [0.3, 1.414], [0.332, 1.365], [0.348, 1.316], [0.326, 1.325], [0.302, 1.355], [0.265, 1.4]], root: [0.35, 1.285] }],
+  'delt-rear': { back: [{ edge: [[0.148, 1.405], [0.19, 1.431], [0.222, 1.437], [0.255, 1.397], [0.291, 1.353], [0.32, 1.316], [0.295, 1.333], [0.255, 1.35], [0.21, 1.362], [0.174, 1.38]], root: ARM }] },
+  'biceps-short': { front: [{ edge: [[0.224, 1.322], [0.25, 1.336], [0.286, 1.301], [0.327, 1.25], [0.36, 1.207], [0.346, 1.193], [0.312, 1.213], [0.275, 1.245], [0.245, 1.279], [0.226, 1.303]], run: [[0.24, 1.33], [0.353, 1.198]] }] },
+  'biceps-long': { front: [{ edge: [[0.25, 1.337], [0.283, 1.339], [0.314, 1.314], [0.343, 1.277], [0.366, 1.239], [0.377, 1.215], [0.36, 1.206], [0.327, 1.25], [0.286, 1.302]], run: [[0.27, 1.34], [0.368, 1.21]] }] },
+  brachialis: {
+    front: [{ edge: [[0.318, 1.311], [0.347, 1.315], [0.368, 1.286], [0.403, 1.247], [0.398, 1.222], [0.379, 1.215], [0.367, 1.24], [0.345, 1.277]], run: [[0.33, 1.31], [0.39, 1.225]] }],
+    back: [{ edge: [[0.33, 1.31], [0.345, 1.3], [0.364, 1.27], [0.395, 1.238], [0.376, 1.232], [0.355, 1.255], [0.336, 1.288]], run: [[0.335, 1.31], [0.385, 1.235]] }],
   },
-  'rear-delts': { back: [{ edge: [[0.148, 1.405], [0.2, 1.43], [0.252, 1.428], [0.288, 1.392], [0.313, 1.348], [0.326, 1.316], [0.292, 1.332], [0.25, 1.348], [0.21, 1.36], [0.174, 1.38]], root: [0.35, 1.29] }] },
-  biceps: { front: [{ edge: [[0.24, 1.303], [0.264, 1.319], [0.298, 1.3], [0.332, 1.276], [0.354, 1.24], [0.362, 1.205], [0.343, 1.192], [0.313, 1.211], [0.277, 1.243], [0.25, 1.274]], run: [[0.23, 1.34], [0.358, 1.19]] }] },
-  triceps: { back: [
-    { edge: [[0.226, 1.325], [0.25, 1.33], [0.285, 1.3], [0.316, 1.264], [0.332, 1.23], [0.322, 1.2], [0.29, 1.208], [0.25, 1.242], [0.226, 1.285]], run: [[0.225, 1.33], [0.335, 1.205]] },
-    { edge: [[0.262, 1.362], [0.297, 1.36], [0.324, 1.325], [0.35, 1.275], [0.36, 1.238], [0.345, 1.225], [0.327, 1.262], [0.292, 1.312], [0.262, 1.338]], run: [[0.265, 1.365], [0.355, 1.225]] }] },
-  forearms: { front: [{ edge: [[0.358, 1.2], [0.4, 1.218], [0.45, 1.188], [0.492, 1.132], [0.476, 1.112], [0.43, 1.115], [0.385, 1.14], [0.358, 1.172]], run: [[0.36, 1.2], [0.49, 1.11]] }] },
-  back: { back: [
-    { edge: [[0.05, 1.09], [0.1, 1.125], [0.142, 1.18], [0.177, 1.24], [0.203, 1.3], [0.196, 1.333], [0.165, 1.316], [0.12, 1.286], [0.07, 1.254], [0.026, 1.232], [0.02, 1.16], [0.026, 1.1]], root: [0.225, 1.345] },
-    { edge: [[0.01, 1.44], [0.045, 1.468], [0.1, 1.45], [0.158, 1.428], [0.142, 1.395], [0.112, 1.36], [0.1, 1.312], [0.062, 1.273], [0.022, 1.247], [0.01, 1.3]], root: [0.2, 1.42] }] },
-  core: { front: [
-    ...[[1.208, 1.168], [1.16, 1.117], [1.109, 1.05]].map(([a, b]) => ({ edge: [[0.007, a - 0.003], [0.035, a], [0.062, a - 0.004], [0.066, (a + b) / 2], [0.061, b + 0.004], [0.035, b], [0.007, b + 0.003], [0.005, (a + b) / 2]], run: [[0.035, a], [0.035, b]] })),
-    { edge: [[0.088, 1.165], [0.116, 1.142], [0.133, 1.1], [0.14, 1.065], [0.125, 1.046], [0.1, 1.044], [0.084, 1.06], [0.079, 1.11]], run: [[0.13, 1.17], [0.085, 1.04]], less: 0.65 }] },
-  glutes: { back: [{ edge: [[0.014, 0.945], [0.05, 0.97], [0.105, 0.966], [0.15, 0.935], [0.176, 0.882], [0.166, 0.834], [0.125, 0.81], [0.072, 0.812], [0.032, 0.83], [0.013, 0.875]], run: [[0.02, 0.96], [0.17, 0.82]] }] },
-  quads: { front: [
-    { edge: [[0.103, 0.905], [0.126, 0.86], [0.136, 0.78], [0.137, 0.69], [0.135, 0.61], [0.132, 0.562], [0.12, 0.565], [0.102, 0.62], [0.091, 0.7], [0.085, 0.78], [0.088, 0.855]], run: [[0.108, 0.92], [0.128, 0.55]] },
-    { edge: [[0.152, 0.845], [0.176, 0.81], [0.195, 0.74], [0.197, 0.655], [0.187, 0.59], [0.167, 0.552], [0.152, 0.572], [0.151, 0.66], [0.15, 0.76]], run: [[0.165, 0.87], [0.162, 0.55]] },
-    { edge: [[0.065, 0.735], [0.074, 0.69], [0.085, 0.632], [0.104, 0.575], [0.114, 0.543], [0.103, 0.513], [0.083, 0.527], [0.063, 0.58], [0.051, 0.64], [0.053, 0.7]], run: [[0.06, 0.78], [0.116, 0.51]] }] },
-  hamstrings: { back: [
-    { edge: [[0.122, 0.798], [0.162, 0.8], [0.188, 0.72], [0.19, 0.62], [0.183, 0.545], [0.19, 0.495], [0.176, 0.49], [0.16, 0.555], [0.143, 0.64], [0.126, 0.705]], run: [[0.13, 0.79], [0.182, 0.49]] },
-    { edge: [[0.05, 0.795], [0.11, 0.798], [0.118, 0.7], [0.134, 0.62], [0.127, 0.545], [0.117, 0.488], [0.1, 0.498], [0.083, 0.56], [0.055, 0.63], [0.038, 0.71]], run: [[0.08, 0.79], [0.112, 0.485]] }] },
-  calves: { back: [
-    { edge: [[0.186, 0.47], [0.217, 0.452], [0.244, 0.39], [0.245, 0.33], [0.228, 0.268], [0.206, 0.25], [0.194, 0.3], [0.188, 0.38]], run: [[0.2, 0.47], [0.212, 0.25]] },
-    { edge: [[0.176, 0.472], [0.179, 0.38], [0.184, 0.29], [0.173, 0.235], [0.15, 0.265], [0.124, 0.33], [0.11, 0.385], [0.118, 0.44], [0.145, 0.476]], run: [[0.15, 0.475], [0.176, 0.235]] }] },
+  'triceps-long': {
+    front: [{ edge: [[0.222, 1.3], [0.243, 1.277], [0.273, 1.243], [0.3, 1.2], [0.33, 1.2], [0.29, 1.193], [0.252, 1.218], [0.225, 1.25]], run: [[0.225, 1.3], [0.33, 1.2]] }],
+    back: [{ edge: [[0.214, 1.32], [0.245, 1.338], [0.273, 1.317], [0.3, 1.28], [0.319, 1.25], [0.323, 1.222], [0.297, 1.2], [0.254, 1.226], [0.226, 1.255], [0.207, 1.288]], run: [[0.225, 1.33], [0.33, 1.21]] }],
+  },
+  'triceps-outer': { back: [{ edge: [[0.26, 1.36], [0.29, 1.37], [0.316, 1.342], [0.337, 1.296], [0.351, 1.262], [0.342, 1.243], [0.324, 1.262], [0.304, 1.3], [0.279, 1.335]], run: [[0.275, 1.365], [0.348, 1.245]] }] },
+  'triceps-deep': { back: [{ edge: [[0.322, 1.25], [0.341, 1.24], [0.351, 1.222], [0.346, 1.2], [0.327, 1.2], [0.324, 1.222]], run: [[0.33, 1.25], [0.342, 1.2]] }] },
+  brachioradialis: {
+    front: [{ edge: [[0.379, 1.223], [0.402, 1.232], [0.427, 1.215], [0.453, 1.18], [0.482, 1.133], [0.47, 1.127], [0.436, 1.165], [0.405, 1.195]], run: [[0.39, 1.232], [0.478, 1.128]] }],
+    back: [{ edge: [[0.386, 1.233], [0.41, 1.232], [0.44, 1.205], [0.47, 1.157], [0.482, 1.133], [0.468, 1.142], [0.432, 1.183], [0.402, 1.21]], run: [[0.39, 1.232], [0.478, 1.135]] }],
+  },
+  grip: {
+    front: [{ edge: [[0.353, 1.183], [0.373, 1.21], [0.403, 1.192], [0.433, 1.162], [0.468, 1.122], [0.5, 1.085], [0.487, 1.074], [0.443, 1.08], [0.403, 1.094], [0.375, 1.138]], run: [[0.36, 1.2], [0.495, 1.08]] }],
+    back: [{ edge: [[0.362, 1.215], [0.385, 1.225], [0.427, 1.185], [0.463, 1.143], [0.502, 1.1], [0.49, 1.083], [0.45, 1.108], [0.41, 1.138], [0.375, 1.175]], run: [[0.37, 1.215], [0.497, 1.09]] }],
+  },
+  lats: {
+    front: [{ edge: [[0.2, 1.322], [0.227, 1.286], [0.22, 1.246], [0.195, 1.206], [0.155, 1.165], [0.16, 1.2], [0.18, 1.25], [0.193, 1.29]], run: [[0.205, 1.32], [0.16, 1.17]] }],
+    back: [{ edge: [[0.05, 1.09], [0.1, 1.12], [0.142, 1.175], [0.18, 1.235], [0.206, 1.295], [0.202, 1.33], [0.165, 1.316], [0.12, 1.286], [0.07, 1.254], [0.026, 1.232], [0.02, 1.16], [0.026, 1.1]], root: [0.225, 1.345] }],
+  },
+  'cuff-back': { back: [{ edge: [[0.114, 1.36], [0.148, 1.393], [0.185, 1.376], [0.215, 1.354], [0.203, 1.336], [0.162, 1.323], [0.122, 1.318]], root: [0.24, 1.38] }] },
+  'traps-upper': {
+    front: [{ edge: [[0.053, 1.5], [0.064, 1.475], [0.11, 1.455], [0.152, 1.442], [0.115, 1.437], [0.075, 1.445], [0.057, 1.465]], root: [0.18, 1.43] }],
+    back: [{ edge: [[0.008, 1.5], [0.045, 1.5], [0.062, 1.476], [0.11, 1.455], [0.162, 1.434], [0.147, 1.409], [0.1, 1.415], [0.05, 1.42], [0.008, 1.42]], root: [0.19, 1.425] }],
+  },
+  'traps-middle': { back: [{ edge: [[0.008, 1.419], [0.05, 1.419], [0.1, 1.413], [0.146, 1.404], [0.113, 1.362], [0.07, 1.35], [0.008, 1.345]], root: [0.2, 1.41] }] },
+  'traps-lower': { back: [{ edge: [[0.008, 1.344], [0.07, 1.349], [0.106, 1.356], [0.099, 1.312], [0.062, 1.273], [0.022, 1.247], [0.008, 1.25]], root: [0.15, 1.42] }] },
+  erectors: { back: [{ edge: [[0.007, 1.24], [0.022, 1.236], [0.02, 1.165], [0.027, 1.1], [0.052, 1.082], [0.058, 1.05], [0.045, 0.99], [0.01, 0.985]], run: [[0.02, 1.24], [0.025, 0.99]] }] },
+  'abs-upper': { front: [[1.208, 1.168], [1.16, 1.117]].map(block) },
+  'abs-lower': { front: [[1.109, 1.05]].map(block) },
+  obliques: { front: [{ edge: [[0.088, 1.165], [0.116, 1.142], [0.133, 1.1], [0.14, 1.065], [0.125, 1.046], [0.1, 1.044], [0.084, 1.06], [0.079, 1.11]], run: [[0.13, 1.17], [0.085, 1.04]] }] },
+  'glute-upper': { back: [{ edge: [[0.012, 0.945], [0.05, 0.972], [0.1, 0.968], [0.145, 0.938], [0.17, 0.903], [0.16, 0.891], [0.1, 0.892], [0.04, 0.894], [0.012, 0.89]], run: [[0.02, 0.97], [0.17, 0.86]] }] },
+  'glute-lower': { back: [{ edge: [[0.012, 0.891], [0.04, 0.895], [0.1, 0.893], [0.16, 0.892], [0.178, 0.87], [0.17, 0.835], [0.125, 0.81], [0.07, 0.811], [0.03, 0.828], [0.011, 0.858]], run: [[0.02, 0.93], [0.17, 0.82]] }] },
+  'glute-side': {
+    front: [{ edge: [[0.126, 0.985], [0.154, 0.985], [0.16, 0.95], [0.176, 0.9], [0.157, 0.91], [0.14, 0.95]], root: [0.172, 0.88] }],
+    back: [{ edge: [[0.1, 0.985], [0.146, 0.985], [0.16, 0.95], [0.176, 0.91], [0.166, 0.912], [0.148, 0.94], [0.12, 0.962]], root: [0.172, 0.88] }],
+  },
+  'quad-front': { front: [{ edge: [[0.102, 0.905], [0.13, 0.87], [0.146, 0.8], [0.15, 0.71], [0.147, 0.62], [0.136, 0.562], [0.119, 0.566], [0.1, 0.62], [0.088, 0.7], [0.083, 0.78], [0.087, 0.86]], run: [[0.108, 0.92], [0.128, 0.55]] }] },
+  'quad-outer': { front: [{ edge: [[0.152, 0.86], [0.2, 0.86], [0.215, 0.79], [0.218, 0.72], [0.214, 0.65], [0.206, 0.575], [0.2, 0.545], [0.172, 0.538], [0.15, 0.565], [0.151, 0.66], [0.153, 0.76]], run: [[0.17, 0.87], [0.162, 0.55]] }] },
+  'quad-inner': { front: [{ edge: [[0.072, 0.75], [0.084, 0.7], [0.095, 0.635], [0.11, 0.58], [0.117, 0.543], [0.104, 0.508], [0.081, 0.524], [0.063, 0.572], [0.05, 0.64], [0.056, 0.71]], run: [[0.06, 0.78], [0.116, 0.51]] }] },
+  adductors: {
+    front: [{ edge: [[0.014, 0.85], [0.045, 0.872], [0.078, 0.86], [0.078, 0.79], [0.067, 0.755], [0.05, 0.705], [0.032, 0.69], [0.014, 0.76]], root: [0.02, 0.9] }],
+    back: [{ edge: [[0.012, 0.79], [0.036, 0.79], [0.032, 0.71], [0.042, 0.645], [0.034, 0.655], [0.016, 0.72]], run: [[0.02, 0.8], [0.04, 0.65]] }],
+  },
+  'ham-outer-long': { back: [{ edge: [[0.111, 0.8], [0.165, 0.8], [0.196, 0.74], [0.212, 0.64], [0.206, 0.565], [0.203, 0.5], [0.177, 0.488], [0.158, 0.55], [0.138, 0.63], [0.12, 0.71]], run: [[0.12, 0.79], [0.182, 0.49]] }] },
+  'ham-inner-round': { back: [{ edge: [[0.045, 0.796], [0.106, 0.799], [0.115, 0.71], [0.131, 0.62], [0.126, 0.545], [0.114, 0.484], [0.096, 0.494], [0.077, 0.56], [0.05, 0.63], [0.036, 0.71]], run: [[0.08, 0.79], [0.108, 0.485]] }] },
+  'calf-outer': { back: [{ edge: [[0.184, 0.475], [0.215, 0.457], [0.249, 0.42], [0.253, 0.35], [0.242, 0.272], [0.206, 0.25], [0.193, 0.3], [0.186, 0.38]], run: [[0.2, 0.47], [0.212, 0.25]] }] },
+  'calf-inner': {
+    front: [{ edge: [[0.114, 0.455], [0.13, 0.44], [0.143, 0.38], [0.156, 0.31], [0.146, 0.31], [0.122, 0.335], [0.114, 0.39]], run: [[0.12, 0.46], [0.152, 0.3]] }],
+    back: [{ edge: [[0.18, 0.474], [0.181, 0.38], [0.184, 0.29], [0.173, 0.235], [0.15, 0.262], [0.11, 0.325], [0.099, 0.385], [0.1, 0.44], [0.142, 0.476]], run: [[0.15, 0.475], [0.176, 0.235]] }],
+  },
 };
+/** Parts that lie under others, so nothing of them is drawn: a lift may still name them. */
+export const HIDDEN = ['cuff-top', 'rhomboids', 'abs-deep', 'quad-deep', 'ham-outer-short', 'ham-inner-flat', 'soleus'];
+/** The app's own names, as parts: { part: how much of its light }. */
+export const GROUPS = {
+  chest: { 'chest-upper': 1, 'chest-middle': 1, 'chest-lower': 1 },
+  shoulders: { 'delt-front': 1, 'delt-side': 1, 'delt-rear': 0.5 },
+  'side-delts': { 'delt-side': 1, 'delt-front': 0.5 },
+  'rear-delts': { 'delt-rear': 1 },
+  biceps: { 'biceps-long': 1, 'biceps-short': 1, brachialis: 0.5, brachioradialis: 0.5 },
+  triceps: { 'triceps-long': 1, 'triceps-outer': 1, 'triceps-deep': 1 },
+  forearms: { brachioradialis: 1, grip: 1 },
+  back: { lats: 1, 'traps-middle': 1, 'traps-lower': 1, 'cuff-back': 0.5, 'traps-upper': 0.5 },
+  'lower-back': { erectors: 1 },
+  core: { 'abs-upper': 1, 'abs-lower': 1, obliques: 0.6 },
+  glutes: { 'glute-upper': 1, 'glute-lower': 1, 'glute-side': 0.5 },
+  quads: { 'quad-front': 1, 'quad-outer': 1, 'quad-inner': 1 },
+  hamstrings: { 'ham-outer-long': 1, 'ham-inner-round': 1 },
+  adductors: { adductors: 1 },
+  calves: { 'calf-inner': 1, 'calf-outer': 1 },
+};
+export const NAMES = Object.keys(PARTS);
+/** 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 } as { part: how much, 0..1 }; the larger wins where two name the same part. */
+export function parts(want) {
+  const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}, out = {};
+  for (const [name, much] of Object.entries(named)) {
+    const g = PARTS[name] ? { [name]: 1 } : GROUPS[name] ?? (HIDDEN.includes(name) ? {} : null); if (!g) throw new Error(`no muscle called ${name}`);
+    for (const [p, k] of Object.entries(g)) out[p] = Math.max(out[p] ?? 0, k * much);
+  }
+  return out;
+}
 
 /** Shape only: parts no lift lights by name, drawn into the relief so his skin has them too. */
 export const MORE = {
   ribs: { front: [[1.205, 0.112], [1.168, 0.112], [1.132, 0.114]].map(([y, x]) => ({ edge: [[x, y], [x + 0.022, y + 0.012], [x + 0.044, y + 0.034], [x + 0.05, y + 0.024], [x + 0.034, y - 0.006], [x + 0.01, y - 0.016]], run: [[x, y], [x + 0.05, y + 0.03]] })) },
-  'forearm backs': { back: [{ edge: [[0.366, 1.215], [0.405, 1.222], [0.452, 1.19], [0.49, 1.135], [0.474, 1.128], [0.43, 1.158], [0.385, 1.185]], run: [[0.37, 1.21], [0.485, 1.13]] }] },
   shins: { front: [{ edge: [[0.188, 0.455], [0.215, 0.44], [0.232, 0.37], [0.226, 0.29], [0.21, 0.2], [0.202, 0.2], [0.202, 0.3], [0.192, 0.39]], run: [[0.2, 0.46], [0.207, 0.2]] }] },
 };
-/**
- * The relief of every muscle at once, lit or not: how high each stands, front in red, back in green. lifter.js turns it
- * into light and shade on the skin, so each one a lift can call out has its own edge to begin with.
- */
-export function paintRelief(make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })) {
-  const { wide, high, dots } = SHEET, w = Math.round(wide * dots), h = Math.round(high * dots), sheet = make(w, h), g = sheet.getContext('2d', { willReadFrequently: true }), put = ([x, y]) => [x * dots, (high - y) * dots];
-  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
-  for (const [view, color] of [['front', '#f00'], ['back', '#0f0']]) for (const [name, m] of Object.entries({ ...MUSCLES, ...MORE })) if (name !== 'side-delts') for (const head of m[view] ?? []) { g.globalAlpha = name === 'core' ? 0.6 : 1; g.fillStyle = color; curve(g, head.edge.map(put)); g.fill(); }
-  const pic = g.getImageData(0, 0, w, h);
-  for (const c of [0, 1]) {
-    const flat = Float32Array.from({ length: w * h }, (_, i) => pic.data[i * 4 + c]), near = soften(flat, w, h, 3), far = soften(flat, w, h, 9);
-    for (let i = 0; i < flat.length; i++) pic.data[i * 4 + c] = near[i] * 0.5 + far[i] * 0.5; // a clear edge on a round belly
+
+/** The pictures the muscles are painted in: this much of the body at rest. `dots` a metre for the relief, `rough` for what is soft anyway. */
+export const SHEET = { wide: 0.64, high: 1.64, dots: 800, rough: 400, now: 200 };
+
+/** A closed smooth curve through these points, as many short straight lines. */
+function round(pts, fine = 8) {
+  const n = pts.length, at = (i) => pts[(i + n) % n], out = [];
+  for (let i = 0; i < n; i++) for (let k = 0; k < fine; k++) { const u = k / fine, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; out.push([0, 1].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * u * u + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * u * u * u))); }
+  return out;
+}
+/** Calls put(x, y) for every dot inside a head's edge. */
+function fill(head, dots, w, h, put) {
+  const P = round(head.edge).map(([x, y]) => [x * dots - 0.5, (SHEET.high - y) * dots - 0.5]), ys = P.map((p) => p[1]);
+  for (let y = Math.max(Math.ceil(Math.min(...ys)), 0); y <= Math.min(Math.max(...ys), h - 1); y++) {
+    const cut = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if (a[1] > y !== b[1] > y) cut.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1])); }); cut.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cut.length; i += 2) for (let x = Math.max(Math.ceil(cut[i]), 0); x <= Math.min(cut[i + 1], w - 1); x++) put(x, y);
   }
-  g.putImageData(pic, 0, 0); return sheet;
 }
 /** Blur a picture by about `r` dots: three passes of a running mean each way, which comes close to a bell curve. */
 function soften(from, w, h, r) {
@@ -67,35 +134,70 @@ function soften(from, w, h, r) {
   for (let pass = 0; pass < 3; pass++) { const b = new Float32Array(a.length), c = new Float32Array(a.length); for (let y = 0; y < h; y++) line(a, 1, w, y * w, b); for (let x = 0; x < w; x++) line(b, w, h, x, c); a = c; }
   return a;
 }
-
-/** The picture the muscles are painted in: this much of the body at rest, front in red, back in green. */
-export const SHEET = { wide: 0.64, high: 1.64, dots: 800 };
-
-/** A closed smooth curve through these points, as a path. */
-function curve(g, pts) {
-  const n = pts.length, at = (i) => pts[(i + n) % n];
-  g.beginPath(); g.moveTo(...pts[0]);
-  for (let i = 0; i < n; i++) { const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; g.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); }
-  g.closePath();
+const VIEWS = ['front', 'back'], size = (dots) => [Math.round(SHEET.wide * dots), Math.round(SHEET.high * dots)];
+/**
+ * The relief of every muscle at once, lit or not: four bytes a dot, how high it stands seen from the front and from the
+ * back, then the threads of its fibres, front and back. lifter.js turns it into light and shade on the skin, so each one a
+ * lift can call out has its own edge to begin with, and its fibres show when it works.
+ */
+export function paintRelief() {
+  const [w, h] = size(SHEET.dots), data = new Uint8Array(w * h * 4);
+  VIEWS.forEach((view, c) => {
+    const flat = new Float32Array(w * h), thread = new Float32Array(w * h).fill(127), who = new Uint8Array(w * h); let n = 0;
+    for (const [name, p] of Object.entries({ ...PARTS, ...MORE })) { n++; if (!FLAT.includes(name)) for (const head of p[view] ?? []) {
+      const top = /^abs|obl/.test(name) ? 150 : 255; fill(head, SHEET.dots, w, h, (x, y) => { flat[y * w + x] = top; who[y * w + x] = n; });
+      const [a, b] = head.run ?? [], l = b && Math.hypot(b[0] - a[0], b[1] - a[1]);
+      fill(head, SHEET.dots, w, h, (x, y) => { const X = (x + 0.5) / SHEET.dots, Y = SHEET.high - (y + 0.5) / SHEET.dots, s = head.root ? Math.atan2(Y - head.root[1], X - head.root[0]) * 0.13 : ((X - a[0]) * (b[1] - a[1]) - (Y - a[1]) * (b[0] - a[0])) / l; thread[y * w + x] = 127 + (50 * Math.sin(s * 1130) + 45 * Math.sin(s * 1910 + 1.3) + 30 * Math.sin(s * 610 + 0.4)) * (0.55 + 0.45 * Math.sin(X * 90 + 3 * Math.sin(Y * 70))); }); // uneven, as real fibres are
+    } }
+    // where two parts meet runs a groove, a shallow one between parts of the same muscle
+    const was = who.slice(), of = [...NAMES, ...Object.keys(MORE)].map((n) => n.split('-')[0]);
+    for (let i = w * 2; i < flat.length - w * 2; i++) for (const k of [1, 2, w, w * 2]) { const p = was[i], q = was[i + k]; if (p && q && p !== q) for (const at of [i, i + k]) flat[at] = Math.min(flat[at], of[p - 1] === of[q - 1] ? 222 : 40); }
+    const near = soften(flat, w, h, 3), far = soften(flat, w, h, 9);
+    for (let i = 0; i < flat.length; i++) { data[i * 4 + c] = near[i] * 0.5 + far[i] * 0.5; data[i * 4 + 2 + c] = thread[i]; }
+  });
+  return { data, w, h };
 }
 /**
- * Paint these muscles: { name: how much of the light it gets, 0..1 }. Bright in the belly, softer to its edge, faint threads
- * along its fibres. make(w, h) gives a canvas, so a test can hand in its own.
+ * Which part a dot belongs to and how strongly. `soft`: four bytes a dot, how much of a muscle covers it (its real outline,
+ * with an edge as soft as a fingertip), front and back, then how thick its belly is there, front and back. `part`: two bytes, the
+ * number of the part, front and back, one up from its place in NAMES; 0 is none.
  */
-export function paintMuscles(want, make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })) {
-  const { wide, high, dots } = SHEET, w = Math.round(wide * dots), h = Math.round(high * dots), sheet = make(w, h), out = sheet.getContext('2d'), put = ([x, y]) => [x * dots, (high - y) * dots];
-  out.fillStyle = '#000'; out.fillRect(0, 0, w, h); out.globalCompositeOperation = 'lighter';
-  for (const [view, rgb] of [['front', '255,0,0'], ['back', '0,255,0']]) for (const [name, much] of Object.entries(want)) for (const head of MUSCLES[name]?.[view] ?? []) {
-    const c = make(w, h), g = c.getContext('2d'), pts = head.edge.map(put), top = much * (head.less ?? 1);
-    curve(g, pts); g.lineJoin = 'round';
-    g.save(); g.clip(); g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, w, h);
-    // threads, then the soft edge: dark strokes laid along the outline from inside, each a little narrower
-    const box = [0, 1].map((a) => [Math.min(...pts.map((p) => p[a])), Math.max(...pts.map((p) => p[a]))]), far = Math.hypot(box[0][1] - box[0][0], box[1][1] - box[1][0]);
-    g.strokeStyle = 'rgba(0,0,0,0.13)'; g.lineWidth = 1.6; const gap = 5.5;
-    if (head.root) { const [x, y] = put(head.root), turns = Math.round((Math.PI * 2 * far * 0.6) / gap); for (let i = 0; i < turns; i++) { const a = (i / turns) * Math.PI * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * far * 3, y + Math.sin(a) * far * 3); g.stroke(); } }
-    else { const [a, b] = head.run.map(put), l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; for (let s = -far; s < far; s += gap) { g.beginPath(); g.moveTo(a[0] - d[1] * s - d[0] * far, a[1] + d[0] * s - d[1] * far); g.lineTo(a[0] - d[1] * s + d[0] * far * 2, a[1] + d[0] * s + d[1] * far * 2); g.stroke(); } }
-    curve(g, pts); g.strokeStyle = 'rgba(0,0,0,0.15)'; for (const wide2 of [54, 40, 28, 18, 10, 4]) { g.lineWidth = wide2; g.stroke(); }
-    g.restore(); out.globalAlpha = top; out.drawImage(c, 0, 0);
-  }
-  return sheet;
+export function paintParts() {
+  const [w, h] = size(SHEET.rough), soft = new Uint8Array(w * h * 4), part = new Uint8Array(w * h * 2);
+  VIEWS.forEach((view, c) => {
+    const all = new Float32Array(w * h), belly = new Float32Array(w * h); let who = new Uint8Array(w * h);
+    NAMES.forEach((name, n) => { for (const head of PARTS[name][view] ?? []) {
+      const deep = new Float32Array(w * h), ins = []; fill(head, SHEET.rough, w, h, (x, y) => { const i = y * w + x; all[i] = 255; who[i] = n + 1; deep[i] = 1e3; ins.push(i); });
+      for (const i of ins) deep[i] = Math.min(deep[i], 1 + Math.min(deep[i - 1] ?? 0, deep[i - w] ?? 0, (deep[i - w - 1] ?? 0) + 0.41, (deep[i - w + 1] ?? 0) + 0.41)); let most = 1;
+      for (let k = ins.length; k--;) { const i = ins[k]; deep[i] = Math.min(deep[i], 1 + Math.min(deep[i + 1], deep[i + w] ?? 0, (deep[i + w + 1] ?? 0) + 0.41, (deep[i + w - 1] ?? 0) + 0.41)); most = Math.max(most, deep[i]); }
+      for (const i of ins) { const u = deep[i] / most; belly[i] = 255 * u * (2 - u); }
+    } });
+    for (let k = 0; k < 11; k++) { const next = who.slice(); for (let i = w + 1; i < who.length - w - 1; i++) if (!who[i]) next[i] = who[i - 1] || who[i + 1] || who[i - w] || who[i + w]; who = next; }
+    const cover = soften(all, w, h, 1), dome = soften(belly, w, h, 2);
+    for (let i = 0; i < all.length; i++) { soft[i * 4 + c] = cover[i]; soft[i * 4 + 2 + c] = dome[i]; part[i * 2 + c] = who[i]; }
+  });
+  return { soft, part, w, h };
 }
+/** The widest a belly may stand out, metres: 255 in the picture below. */
+export const MOST = 0.03;
+/**
+ * The picture of this moment: his front left, front right, back left, back right side by side, four bytes a dot: tint, tension,
+ * belly, how gathered. paint(numbers of effort.js) fills it. Parts run into each other over a centimetre, so no hard line shows.
+ */
+export function makeNow() {
+  const [w, h] = size(SHEET.now), data = new Uint8Array(w * 4 * h * 4), at = [], who = [], much = [];
+  VIEWS.forEach((view, c) => {
+    const masks = NAMES.map((name) => { const m = new Float32Array(w * h), heads = PARTS[name][view]; if (!heads) return null; for (const head of heads) fill(head, SHEET.now, w, h, (x, y) => { m[y * w + x] = 1; }); return soften(soften(m, w, h, 1), w, h, 1); });
+    for (let i = 0; i < w * h; i++) { let sum = 0; for (const m of masks) if (m) sum += m[i]; if (sum < 1e-4) continue; masks.forEach((m, n) => { if (m && m[i] / sum > 0.02) { at.push(c * 2 * w + Math.floor(i / w) * w * 4 + (i % w)); who.push(n); much.push(m[i] / sum); } }); }
+  });
+  const At = Uint32Array.from(at), Who = Uint8Array.from(who), Much = Float32Array.from(much), N = NAMES.length;
+  const paint = (now) => { for (let side = 0; side < 2; side++) for (let i = 0, last = -1, a = 0, b = 0, c = 0, d = 0; i <= At.length; i++) {
+    if (At[i] !== last) { if (last >= 0) { const o = (last + side * w) * 4; data[o] = a * 255; data[o + 1] = b * 255; data[o + 2] = (c / MOST) * 255; data[o + 3] = d * 255; } if (i === At.length) break; last = At[i]; a = b = c = d = 0; }
+    const n = (Who[i] + side * N) * 4, m = Much[i]; a += now[n] * m; b += now[n + 1] * m; c += now[n + 2] * m; d += (now[n + 3] - 1) * m;
+  } };
+  return { data, w: w * 4, h, paint };
+}
+/** Parts whose curve has no edge of its own in the relief: they only show when they work. */
+const FLAT = ['brachialis', 'glute-side', 'adductors'];
+/** The names a lift may light, as other files know them. */
+export { GROUPS as MUSCLES };

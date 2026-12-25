@@ -27,7 +27,7 @@ test('changing a notch lifts the pin out, along and down into the next one, and 
 });
 test('the bench has the notches the drawings have, and showing a lift stays a small download', () => {
   assert.deepEqual([BACK_NOTCHES, SEAT_NOTCHES], [DRAWN.BACK_NOTCHES, DRAWN.SEAT_NOTCHES]);
-  const { all, files } = weigh(); assert.ok(all < 520, `${Math.round(all)} KB in ${files} files: something heavy came along`);
+  const { all, files } = weigh(); assert.ok(all < 540, `${Math.round(all)} KB in ${files} files: something heavy came along`);
 });
 test('the bench keeps to the published size', () => { assert.ok(Math.abs(BENCH.back + BENCH.seat + BENCH.gap - BENCH.long) < 0.02); assert.ok(BENCH.top > 0.42 && BENCH.top < 0.44); });
 test('a dumbbell grows with its weight, and the head clears the hand', () => {
