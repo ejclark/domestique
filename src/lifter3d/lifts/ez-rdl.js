@@ -3,7 +3,7 @@ import { SIDES, fold, hinged, shinsFront, rope, hug, offBar, ezBar, SLOPE, legTo
 
 const ANKLE = [0, SOLE];
 function pose(k, clear, push = 0, breath = 1) {
-  const f = fold(k, { low: { knee: 26, lean: 81 } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
+  const f = fold(k, { low: { knee: 26, lean: 79 } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
   const trunk = hinged(f.lean, k, { push, breath });
   for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.205, pole: [1, 0, 0.12], handle: [0, -SLOPE, 1] }); legs[s] = legTo(s, flat(s, 0, 0.115, s === 'L' ? 9 : 12)); }
   return { hips: hipsAt(hip, trunk.pelvis), ...trunk, arms, legs };

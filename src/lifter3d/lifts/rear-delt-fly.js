@@ -17,7 +17,7 @@ export default {
       const u = dir(wide, mix(-3, 4, k)), f = dir(wide - soft * mix(0.45, 0.8, k), mix(9, 12, k));
       const fwd = way(s, 1, 0, 0); // palms face each other hanging, the floor when the arms are out: the handle runs along the way he faces
       arms[s] = limb(u, f, { handle: mul(add(fwd, mul(f, -dot(fwd, f))), -1) });
-      legs[s] = legTo(s, onBall(s, 0.19, 0.335, 30, { toes: 14, height: 0 }), { apart: 0.54 });
+      legs[s] = legTo(s, onBall(s, 0.19, 0.355, 30, { toes: 14, height: 0 }), { apart: 0.54 });
     }
     return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -10, to: 10, up: 0, down: -2 }), arms, legs }, 180);
   },

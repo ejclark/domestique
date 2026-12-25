@@ -2,7 +2,7 @@
 import { facing, limb, swung, planted, mix, clamp, SIDES, sign, add, mul, dot, way } from './kit.js';
 import { glide, early, braced } from './family-pulls.js';
 
-const HEEL = -0.835, OUT = 0.105; // the ankles, along the floor and out from the middle
+const HEEL = -0.842, OUT = 0.105; // the ankles, along the floor and out from the middle
 const FLOOR = { bones: /root|pelvis|upperleg|fold/, from: [0, 0, 0], up: [0, 1, 0], sunk: 0.004 };
 /** Where the band crosses each sole: outside edge, then inside edge. */
 const sole = (s) => [0.052, -0.045].map((o) => [HEEL - 0.088, 0.162, sign(s) * (OUT + o)]);

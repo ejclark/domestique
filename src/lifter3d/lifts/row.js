@@ -5,7 +5,7 @@ import { rowArm, glide, early, braced, FLAT } from './family-pulls.js';
 
 // Built facing -x and turned round at the end, so his right side is near a camera at +z and the far end of the back pad is ahead of him.
 const MID = -0.17; // the middle of his body along z: the working shoulder hangs well clear of the pad's edge
-const LEAN = -78, HIPS = [-0.06, 0.902, MID], TURN = [2.4, -1.4];
+const LEAN = -81, HIPS = [-0.06, 0.921, MID], TURN = [2.4, -1.4];
 export default {
   id: 'row', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.25, up: 1.2, top: 0.3 },
@@ -22,7 +22,7 @@ export default {
       blades: { back: 0, up: 0 },
       arms: {
         R: { ...rowArm('R', k, { back: 86, out: [4, 17] }), blade: glide(k, { from: -14, to: 17 }) },
-        L: { ...reachTo([-0.572, 0.458, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -5 + 3.2 * k, up: 2 } },
+        L: { ...reachTo([-0.592, 0.458, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -5 + 3.2 * k, up: 2 } },
       },
       legs: {
         L: { ankle: [0.37, 0.457, MID + 0.1], pole: [-1, -0.2, 0], foot: planted('L', 0, 145) },
