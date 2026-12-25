@@ -20,6 +20,8 @@ The hosted app stays on API keys. The trap he was warned of: a coach that leans 
 - **One fixed address** (`http://localhost:8765`). A browser keeps what it saves by address, port and all, so a second port would look like lost lifts. A taken port stops it with the reason.
 - **A change comes in at a rest.** New looks go in with nothing loaded again. Anything else waits for a rest with nobody talking and for the workout to be written down, then the page loads and presses its own Resume (ADR 0052).
   A script with a typing mistake is held back. The rest starts again at 30 s and waits for "ready".
+- **It has to be called** (Dec 24, the owner lifts while on a call with his Claude). The laptop hears that call, so a line counts only after "coach" (`buddy-name.js`); other talk isn't acted on, sent or kept. Pain and faintness need no name.
+  M turns the microphone off, also across a change. The coach never says its own name, so its voice from the TV can't call it.
 - **Each lift is also a file** in `~/Domestique lifts`, never written over.
 
 ## Measured (Dec 24, a cloud machine, a stand-in for Anthropic's servers that answers at once)

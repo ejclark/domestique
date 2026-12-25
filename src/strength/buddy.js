@@ -14,6 +14,7 @@ import { normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { parseHeard, isFeedback, isFeedbackEnd } from './heard.js';
 import { danger } from './buddy-safety.js';
+import { NAME_MS, afterName, alarm, sayName } from './buddy-name.js';
 import { readBuddy, situation } from './buddy-claude.js';
 import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
@@ -59,12 +60,13 @@ export class Buddy {
    *   voice: {say: (t: string, urgent?: boolean) => void, cut: () => void, active: () => boolean},
    *   echo: import('./buddy-echo.js').Echo, log: import('./buddy-log.js').BuddyLog,
    *   getKey: () => string|null, ask: (key: string, turn: import('./mind.js').Turn) => Promise<import('./mind.js').Answer>,
-   *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, now?: () => number}} o
+   *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, named?: boolean, now?: () => number}} o
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
-   *   preflight: one thing to do before the first lift, said first
+   *   preflight: one thing to do before the first lift, said first; named: a line counts only after "coach" (buddy-name.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', now = () => Date.now() }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, now });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', named = false, now = () => Date.now() }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, named, now });
+    this.calledAt = -Infinity; // by name alone: what comes next is for the coach
     this.canHear = false;
     this.wasDeaf = false;
     this.turn = null; // what they're saying: { kind: 'talk'|'feedback', texts, at, noted, applied }
@@ -219,6 +221,10 @@ export class Buddy {
     const over = this.voice.active();
     const mine = this.echo.strip(text, { over });
     if (!mine || !isDialogue(mine)) return;
+    if (!this.forMe(mine)) {
+      if (this.session.phase === 'set' && alarm(mine, { lifting: true }) === 'unwell') this.heard(text, null, over); // "it got stuck" may go on "when it loaded": that waits for the whole line
+      return;
+    }
     this.wordsAt = this.now();
     this.partial = { text, over: over || Boolean(this.partial?.over) };
     if (this.session.phase === 'set' && ['stuck', 'unwell'].includes(danger(mine, { lifting: true }))) {
@@ -242,11 +248,18 @@ export class Buddy {
     if (this.mode === 'off') return;
     const t = this.now();
     this.partial = null;
-    const mine = this.unheard(this.echo.strip(text, { over }) || (over && this.answers(text) ? text : ''), t);
+    let mine = this.unheard(this.echo.strip(text, { over }) || (over && this.answers(text) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const keep = (act, extra) => this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, act, ...extra });
+    if (!mine && this.named && afterName(text) !== null) mine = text; // it never says its own name, so this isn't its voice
     if (!mine) return keep('echo');
     const lifting = phase === 'set';
+    if (!this.forMe(mine, t) && !alarm(mine, { lifting })) return this.log.add('heard', { act: 'not called' }); // someone else's talk: not even kept
+    if (this.named) {
+      mine = afterName(mine) || afterName(text) || (afterName(mine) ?? mine);
+      this.calledAt = mine ? -Infinity : t;
+      if (!mine) return keep('name');
+    }
     const risk = danger(mine, { lifting });
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback')) {
@@ -290,6 +303,11 @@ export class Buddy {
     }
     keep('talk');
     this.add(mine);
+  }
+
+  /** Is this line for the coach? Always, unless it has to be called by name: then with the name, just after it, or as more of the same thought. */
+  forMe(text, t = this.now()) {
+    return !this.named || Boolean(this.turn) || t - this.calledAt < NAME_MS || afterName(text) !== null;
   }
 
   /** Our own "say ready" and their "ready" look the same; on its own, while a command is due, it is theirs. */
@@ -443,6 +461,7 @@ export class Buddy {
   }
 
   speak(item, urgent = false) {
+    if (this.named) item = { ...item, text: sayName(item.text) };
     this.saying = item;
     this.last.said = item.text;
     this.echo.said(item.text);
@@ -591,6 +610,7 @@ export class Buddy {
       heard: f ? this.turn.texts.at(-1) : this.last.heard,
       said: this.last.said,
       calm: this.calm,
+      named: this.named,
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',
       waiting: Boolean(this.rest?.waiting) && this.session.phase === 'rest',
       paused: this.paused?.why ?? null,

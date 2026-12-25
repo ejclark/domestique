@@ -9,6 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.js';
+import { gym } from '../strength/buddy-gym.js';
+import { afterName } from '../../src/strength/buddy-name.js';
 import { createMind, laptopMark } from '../../src/strength/mind.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { MODEL, saveClaude } from '../../src/talk-claude.js';
@@ -167,4 +169,50 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
   assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
   assert.equal(files().length, 3);
+});
+
+test('Q: I’m on a call with someone while I lift. Can what I say to them move the workout?', async () => {
+  const g = gym({ named: true });
+  await g.wait(8);
+  for (const w of ['ready', 'okay I am ready', 'done', 'lets go']) await g.say(w);
+  assert.equal(g.session.phase, 'ready', 'nothing starts');
+  await g.say('coach ready');
+  await g.wait(2);
+  assert.equal(g.session.phase, 'set');
+  await g.wait(12);
+  for (const w of ['done', 'I am done with that', 'that is twelve', 'skip this lift', 'the build failed', 'it got stuck when the page loaded again', 'make it 20 pounds', 'finish the workout', 'yes', 'be quiet']) await g.say(w);
+  assert.equal(g.session.phase, 'set', 'the set goes on');
+  await g.say('coach done');
+  assert.equal(g.session.phase, 'rest');
+  const before = JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]);
+  for (const w of ['two', 'got nine', 'that was too heavy', 'make it 15', 'skip', 'we could add a bigger clock there']) await g.say(w);
+  assert.equal(JSON.stringify([g.session.steps.map((s) => [s.ex, s.weight, s.reps]), g.session.log]), before, 'no number, weight or lift moved');
+  assert.equal(g.calls.length, 0, 'and Claude was sent none of it');
+  assert.doesNotMatch(JSON.stringify(g.log.workouts), /build failed|bigger clock/, 'nor is it kept');
+  await g.say('coach I got nine and that was too heavy for me');
+  await g.wait(4);
+  assert.ok(g.session.log[0].reps === 9 || g.calls.length > 0, 'called by name, it listens');
+  assert.ok(g.spoken.some((s) => /say my name, then (ready|done)/i.test(s.text)), 'its own lines say how');
+  assert.ok(!g.spoken.some((s) => /coach/i.test(s.text)), 'and never call it themselves');
+});
+
+test('Q: And if something really is wrong? Then no name is needed', async () => {
+  for (const [w, line] of [['my shoulder hurts', /Stop there/], ['I feel dizzy', /911/], ['help', /set's over/]]) {
+    const g = gym({ named: true });
+    await g.wait(8);
+    await g.say('coach, ready');
+    await g.wait(10);
+    await g.say(w);
+    await g.wait(1);
+    assert.match(g.spoken.map((s) => s.text).join(' '), line, w);
+  }
+});
+
+test('Q: I say its name and stop to think. Does it still get the rest?', async () => {
+  const g = gym({ named: true });
+  await g.wait(8);
+  await g.say('coach');
+  await g.say('ready');
+  assert.equal(g.session.phase, 'set');
+  for (const [said, left] of [['Coach, ready', 'ready'], ['hey couch, done', 'done'], ['coach', ''], ['the coach said ready', null], ['approach it slowly', null]]) assert.equal(afterName(said), left, said);
 });

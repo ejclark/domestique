@@ -26,7 +26,12 @@ Fifteen short questions on your plan, about two minutes:
 cd ~/domestique-gym && npm run gym:measure
 ```
 
+## Talking to it
+The laptop also hears your phone call, so it listens only to a line that starts with **coach**: "coach, ready", "coach, done", "coach, got nine".
+Pain or feeling faint needs no name. The **M** key turns the microphone off and on, and the buttons always work.
+
 ## Good to know
+- It needs Git and Node 20 or newer. Nothing is installed.
 - A change pushed to this branch, or saved in that folder, is on the screen at your next rest. New looks show at once.
 - Your lifts are in that browser at `http://localhost:8765`, and each is also a file in **Domestique lifts** in your home folder. They don't reach your phone yet.
 - If it says something is already running there, use the window that is open.

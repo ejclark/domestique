@@ -45,6 +45,13 @@ function restyle(paths, version) {
   }
 }
 
+/** M: the microphone off and on. The buttons go on working. */
+const deaf = () => !$('buddy-bar').hidden && $('buddy-mic').textContent === 'Mic on';
+addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 'm' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (!$('buddy-bar').hidden && $('live').hidden === false) $('buddy-mic').click();
+});
+
 let owed = false;
 async function reload() {
   if (owed) return;
@@ -56,7 +63,7 @@ async function reload() {
     const from = Date.now(); // written down since now, so the last tap is in it
     while (Date.now() - from < 5000 && free() && !(open()?.savedAt >= from)) await pause(50);
     if (free() && open()?.savedAt >= from) {
-      sessionStorage.setItem(BACK, '1');
+      sessionStorage.setItem(BACK, deaf() ? 'mic off' : 'mic on');
       break;
     }
   }
@@ -72,8 +79,11 @@ async function back() {
   if (!sessionStorage.getItem(BACK)) return;
   for (let i = 0; i < 100 && document.documentElement.dataset.ready !== 'strength'; i += 1) await pause(50);
   if (document.documentElement.dataset.ready !== 'strength') return; // it didn't start: the next change tries again, and the workout is still written down
+  const mic = sessionStorage.getItem(BACK);
   sessionStorage.removeItem(BACK);
-  if (!$('open-lift').hidden) $('open-go').click();
+  if ($('open-lift').hidden) return;
+  $('open-go').click();
+  if (mic === 'mic off' && !$('buddy-bar').hidden) $('buddy-mic').click(); // off stays off
 }
 
 async function follow() {

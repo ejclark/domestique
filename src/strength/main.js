@@ -371,7 +371,7 @@ function draw() {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = minLeft(v.leftSec).replace(' left', '');
     $('progress').textContent = `${v.setsTotal} sets`;
-    $('label').textContent = 'First lift: set up, then say “ready”';
+    $('label').textContent = `First lift: set up, then say “${buddy.word('ready')}”`;
     drawName($('exercise'), v.step.name);
     drawTarget($('target'), $('plates'), v.step, store.kit);
     drawTrack($('track'), run.session);

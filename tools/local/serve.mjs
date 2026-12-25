@@ -205,6 +205,10 @@ async function follow(root, busy) {
 }
 
 async function main(argv) {
+  if (Number(process.versions.node.split('.')[0]) < 20) {
+    console.error(`This needs Node 20 or newer, and this is ${process.version}. Get it from nodejs.org, then start this again.`);
+    process.exit(1);
+  }
   const has = (f) => argv.includes(f);
   const port = Number(argv[argv.indexOf('--port') + 1]) || PORT;
   const words = pathToFileURL(join(ROOT, 'src/strength/buddy-claude.js')).href;
@@ -237,7 +241,7 @@ async function main(argv) {
   const branch = has('--follow') ? await follow(ROOT, () => Date.now() - seen < 60_000) : null;
   const url = `http://localhost:${port}/strength.html`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\nEvery lift is also saved in: ${dir}\n`);
-  if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {});
+  if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });
   const stop = () => { claude?.close(); process.exit(0); };
   process.on('SIGINT', stop).on('SIGTERM', stop);
 }

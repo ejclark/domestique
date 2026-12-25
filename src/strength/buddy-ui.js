@@ -32,17 +32,19 @@ const TROUBLE = {
 /** The line at the top of the live screen: a word for the state, then the last thing heard or said. */
 export function liveLine(v, mic) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
-  if (mic === 'off') return { state: 'off', title: 'Mic off', sub: '' };
+  if (mic === 'off') return { state: 'off', title: v.named ? 'Mic off · M key: on' : 'Mic off', sub: '' };
   if (mic === 'opening') return { state: 'opening', title: 'Mic starting…', sub: '' };
-  const title = { feedback: `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}`, hearing: 'Listening to you…', thinking: 'Thinking…', talking: 'Buddy', listening: 'Mic on: just talk' }[v.state] ?? 'Mic on: just talk';
+  const idle = v.named ? 'Say “coach” first · M key: mic off' : 'Mic on: just talk';
+  const title = { feedback: `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}`, hearing: 'Listening to you…', thinking: 'Thinking…', talking: 'Buddy', listening: idle }[v.state] ?? idle;
   const sub = v.state === 'talking' ? v.said : v.heard ? `“${v.heard}”` : '';
   return { state: v.state, title, sub };
 }
 
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
-  if (v.paused) return 'Paused. Say “carry on” when you are ready.';
-  if (v.gate) return v.waiting ? 'Waiting for you. Say “ready” when you are set up.' : 'New lift: the clock waits for “ready”.';
+  const say = v.named ? 'coach, ' : '';
+  if (v.paused) return `Paused. Say “${say}carry on” when you are ready.`;
+  if (v.gate) return v.waiting ? `Waiting for you. Say “${say}ready” when you are set up.` : `New lift: the clock waits for “${say}ready”.`;
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
 
@@ -138,6 +140,8 @@ export function setupBuddy({ storage, voice, wanted }) {
   return {
     /** Can it run here at all? */
     ears: Boolean(Recognition),
+    /** What to say to it: on the laptop, with its name first. @param {string} word */
+    word: (word) => (mind.by === 'laptop' ? `coach, ${word}` : word),
     key: () => Boolean(mind.key()),
     active: () => Boolean(buddy),
     drawReport,
@@ -147,7 +151,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, play, onStart, onStop: close, preflight });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, named: mind.by === 'laptop', play, onStart, onStop: close, preflight });
       if (again) buddy.again(again.paused, again.calm);
       else buddy.intro();
       openEar();
