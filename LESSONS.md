@@ -24,9 +24,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ## Rules ([n] = entry ids)
 ### Numbers and sources
 - Quote what a source says a number means, in its scope; values from its table, never memory; test thresholds on the owner's rides [1, 2, 12]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108]
-- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Respected source leads: why [68]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 154]
+- A default says it's a guess and the fix; who set a value needs a record; a record needs an earlier best [22, 27, 39]
+- A source leads: why [68]
 - Defensible answers differ: settle the key first [89]
 ### Tests and checks
 - Test the shortest real case, both modes live [4, 10]
@@ -633,3 +633,9 @@ The gate gives the tests 300 s beside the browser run. The release before had pa
 and nothing went live an hour before it was needed. Nobody had looked at how close it was. A profile showed 85% of every replayed ride was
 the plan strip drawing into a pretend screen; giving that screen no size took three rides from 11.5 s to 0.25 s, word for word the same.
 Rule: when a check is slow, profile it before giving it more time, and read a limit's headroom on every green run, not on the first red one.
+
+## 154. The progress screen gave bad news too early (Dec 24, before it went live)
+Its own tests passed, and an outside read still found one missed workout in the first week called "not on track" beside "you can miss 5
+more", and a lift called stalled after one session because three of another lift had stood in for it. The tests held each rule at its own
+numbers, never the first day it could fire. Rule: try a judgment with the least data that can set it off, and read it beside everything
+else on the screen: if two lines disagree, one is wrong.

@@ -1,0 +1,46 @@
+/* Energy after a workout (src/strength/energy-ui.js) and Your progress (src/strength/progress-ui.js), in the lifting page's language: strength.css. */
+.st-lift .st-energy h2 { margin: 4px 0 8px; color: var(--strong); }
+.st-energy { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.st-energy-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.st-lift .st-energy-row button { min-height: 62px; font: 700 28px var(--font-num); padding: 0; background: var(--track); border-color: transparent; }
+.st-lift .st-energy-row button[aria-pressed="true"] { background: transparent; border: 3px solid var(--strong); }
+.st-energy-ends { display: flex; justify-content: space-between; margin: 4px 2px 0; color: var(--text); font: 600 14px var(--font-text); }
+.st-lift .st-energy .st-sub { margin: 4px 2px 0; }
+
+/* Your progress. Lime = on target, amber = not, cyan = the plan still to come, light = said without a judgment. */
+.st-pg-verdict { border-left: 4px solid var(--muted); padding: 2px 0 2px 14px; margin: 10px 0 0; }
+.st-pg-verdict p { margin: 2px 0; font: 600 17px/1.35 var(--font-text); color: var(--text); }
+.st-pg-verdict .st-pg-title { font: 700 30px/1.15 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.st-pg-verdict[data-tone="yes"] { border-color: var(--ok); }
+.st-pg-verdict[data-tone="yes"] .st-pg-title { color: var(--ok); }
+.st-pg-verdict[data-tone="no"] { border-color: var(--warn); }
+.st-pg-verdict[data-tone="no"] .st-pg-title { color: var(--warn); }
+.st-pg-count { margin: 0; font: 600 18px/1.2 var(--font-num); color: var(--text); }
+.st-pg-count b { font: 700 34px/1 var(--font-num); letter-spacing: -0.02em; color: var(--strong); }
+.st-pg-weeks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 10px 0 4px; }
+.st-pg-week { display: flex; flex-direction: column-reverse; gap: 4px; padding-bottom: 6px; border-bottom: 2px solid transparent; }
+.st-pg-week[data-now="true"] { border-color: var(--strong); }
+.st-pg-week i { height: 12px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid var(--mark-cyan); }
+.st-pg-week i[data-is="done"] { background: var(--ok); border-color: var(--ok); }
+.st-pg-week i[data-is="missed"] { border: 1.5px dashed var(--warn); }
+.st-pg-list { list-style: none; margin: 0; padding: 0; }
+.st-pg-list li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
+.st-pg-name { font: 700 17px/1.25 var(--font-num); color: var(--strong); }
+.st-pg-state { font: 700 15px var(--font-text); color: var(--text); text-align: right; }
+.st-pg-from { grid-column: 1 / -1; font: 600 15px/1.35 var(--font-num); color: var(--text); }
+.st-pg-list li[data-state="up"] .st-pg-state { color: var(--ok); }
+.st-pg-list li[data-state="stuck"] .st-pg-state { color: var(--warn); }
+.st-pg-energy { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 10px 0 4px; border-bottom: 1px solid var(--rule); }
+.st-pg-energy i { flex: 0 1 14px; border-radius: 3px 3px 0 0; background: var(--strong); height: 20%; }
+.st-pg-energy i[data-n="2"] { height: 40%; }
+.st-pg-energy i[data-n="3"] { height: 60%; }
+.st-pg-energy i[data-n="4"] { height: 80%; }
+.st-pg-energy i[data-n="5"] { height: 100%; }
+.st-pg-sets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); font: 600 15px var(--font-text); color: var(--text); }
+.st-pg-sets li { text-transform: capitalize; }
+.st-pg-sets b { display: block; font: 700 30px/1.1 var(--font-num); color: var(--strong); }
+.st-pg-form { display: grid; gap: 8px; margin: 8px 0 0; }
+.st-pg-form label { display: flex; justify-content: space-between; align-items: center; font: 600 16px var(--font-text); color: var(--text); min-height: 48px; }
+.st-lift .st-pg-form input { box-sizing: border-box; min-height: 48px; font: 600 18px var(--font-num); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--muted); background: var(--bg); color: var(--strong); }
+.st-lift .st-pg-form input[type="number"] { width: 6em; }
+.st-lift .st-pg-sets .st-pg-short { display: block; font: 600 14px var(--font-text); color: var(--muted); text-transform: none; }

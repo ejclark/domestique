@@ -67,6 +67,7 @@ const LIST = {
   strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
+  liftBody: ['domestique:strength:body', 'device', 'energy after each workout and tape readings, on this phone only'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
   dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],
   // can be thrown away
