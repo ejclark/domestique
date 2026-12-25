@@ -1,22 +1,26 @@
 /**
  * Reverse lunge, dumbbells at the sides: from standing, one long step
  * back, the back knee lowers to just above the floor, then the front leg
- * pushes you back to standing. Move file format: docs/strength-moves.md.
+ * pushes you back to standing. The hips stay over the front foot until the
+ * back one is down (tween.js), so he never sits back on air. Move file format: docs/strength-moves.md.
  * Cues are standard coaching cues, not trial results (no source in
  * sources.js covers form).
  */
-import { dumbbell, leg, arm, blend, add, arrow, THICK } from '../figure.js';
+import { dumbbell, leg, arm, add, arrow, THICK } from '../figure.js';
+import { tween } from '../tween.js';
+import { hanging } from './split-squat.js';
 import { kneeInset, tracksInset, cradleTo, ghostPose } from '../figure-legs.js';
 
 const FRONT = [104, 177];
 const BACK = [32, 166]; // back foot on its ball, a long step behind
-const hang = (sh) => add(sh, [3, 54]); // hands hang straight under the shoulders
-const stand = (wrist) => ({ hip: [100, 99], lean: 2, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm(wrist, -1), far: arm(add(wrist, [-3, -1]), -1) } });
+const held = (p) => ({ ...p, arms: hanging(p) });
 
-const start = stand(hang([101.7, 51]));
+const start = held({ hip: [102, 97.3], lean: 2, head: 0, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) } });
+/** The way up is drawn while both feet are still down: the push comes from the front one. */
+const UP = 0.7;
 // setting the dumbbells down (and picking them up): knees bent, back flat, dumbbells beside the feet
 const setDown = { hip: [74, 148], lean: 45, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm([104, 168], -1), far: arm([101, 167], -1) } };
-const bottom = { hip: [74, 129], lean: 10, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) }, arms: { near: arm(hang([82.3, 81.7]), -1), far: arm(add(hang([82.3, 81.7]), [-3, -1]), -1) } };
+const bottom = held({ hip: [76, 132.5], lean: 14, head: -6, legs: { near: leg(FRONT, 0, -1), far: leg(BACK, 50, -1) } });
 
 export default {
   id: 'reverse-lunge',
@@ -25,7 +29,7 @@ export default {
   tempo: { down: 2, up: 1 },
   // r8: these words now lead Get in 1 (before the cradles): the no-weights option first, then a preview of the reps
   setup: 'Wobbly? Start with no weights. The reps start standing tall, palms in; step back along your own track.',
-  depth: 'back knee stops just above the floor, never touching it. Front shin about upright, knee in line with your toes',
+  depth: 'back knee stops just above the floor, never touching it. Front knee can go forward, in line with your toes, heel down',
   up: 'push through the front heel, not the back toes. Bring your feet together, then do the next rep.',
   perSide: 'Right foot steps back for all reps, then switch: left foot back (or alternate once it feels steady).',
   finish: 'Stop while you could still do 2-3 more good reps. Feet together, knees bent, back flat: dumbbells down beside your feet.',
@@ -68,17 +72,17 @@ export default {
       depthAt: { x0: 50, x1: 96, y: 177 },
       cues: [
         { word: 'Back knee\njust above\nfloor', part: 'knee', side: 'far', at: [4, 88] },
-        { word: 'Slight lean\nis fine', part: 'chest', at: [124, 131] },
-        { word: 'Shin about\nupright', part: 'shin', at: [124, 162] },
+        { word: 'Slight lean\nis fine', part: 'chest', at: [124, 128] },
+        { word: 'Heel stays\ndown', part: 'heel', at: [130, 166] },
       ],
       // from the front: the knee follows the toes, it doesn't cave in
       extra: () => kneeInset(124, 34, { kind: 'lunge', label: 'knee follows toes' }),
     },
     up: {
-      pose: blend(start, bottom, 0.45),
+      pose: tween(start, bottom, UP),
       ghost: 'bottom',
       cues: [{ word: 'Push the\nfront heel', part: 'heel', at: [128, 150] }, { word: 'Stand\ntall', part: 'chest', at: [134, 56] }, { word: 'Back toes\nbalance', part: 'foot', side: 'far', at: [4, 60] }],
-      arrows: [{ a: [158, 132], b: [158, 84], label: 'up\n1 s', at: [164, 100] }],
+      arrows: [{ a: [156, 130], b: [156, 82], label: 'up\n1 s', at: [168, 104] }],
     },
     finish: {
       pose: setDown,

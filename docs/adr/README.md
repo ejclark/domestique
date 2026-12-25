@@ -104,7 +104,21 @@ What gets easier, what gets harder, what to watch.
 | [0071](0071-asked-before-done-fixed-on-the-third.md) | A fresh reader is asked "can he now do the thing?" before a push is closed; the third miss of a kind starts its own fix | accepted, on trial to Jan 14 |
 | [0072](0072-the-lift-coach-keeps-the-clock.md) | The lifting page says how long is left, why this rest, and GO; an easy day after two weeks away; a day counts at half its sets | accepted |
 | [0073](0073-gear-is-a-thing-and-moves-obey-the-body.md) | In the lift animations gear is a thing that keeps its shape, bodies move from their joints, and rules check every frame of every lift | accepted |
+| [0074](0074-four-short-days-on-a-calendar.md) | Four short lifting days on a calendar that slides after a missed one; phones on the old three days move to it, one tap back | accepted |
+| [0075](0075-one-plug-for-the-coachs-mind.md) | One plug for the coach's thinking: the API, or Claude Code on the owner's laptop, which serves the lifting page to itself | proposed |
+| [0076](0076-progress-lives-in-past-lifts-and-stays-on-the-phone.md) | Your progress is the first page of Lifting’s Past room; tape and energy never leave the phone; a judgment waits for enough data | accepted |
+| [0077](0077-the-screen-counts-with-the-lifter.md) | The set screen counts with the lifter, keeps one finish time, and teaches less as a lift is known | accepted to build, not live |
+| [0078](0078-what-the-coach-teaches-is-data-in-three-layers.md) | What the coach teaches is data in three layers (every lift, a family that moves alike, the lift); a still says the spoken words, and each line names a source or is marked common practice | proposed |
+| [0079](0079-the-lifter-is-drawn-in-ink-behind-one-switch.md) | The lifter is drawn in ink on the same solved joints, behind one switch; a look only paints | accepted, in draft |
+| [0080](0080-the-way-in-starts-where-a-person-does.md) | The way into a lift starts standing with empty hands, as data beside the lift; a screen makes one call, `leadIn(id)` | accepted, in draft |
+| [0081](0081-the-coach-warns-and-the-lifter-decides.md) | The coach names a big step before it is taken and the lifter decides; what hurts is asked at Start and stays on the phone | accepted to build, not live |
+| [0087](0087-a-drawing-is-held-to-a-technique-sheet.md) | Every lift drawing is measured against a sourced technique sheet; a wrong one, or a lift with no sheet, fails the tests | proposed |
+| [0086](0086-rule-changes-meet-a-whole-season.md) | A change of lifting rules meets a whole season of made-up lifters, through the app's own files; it can show a rule breaks, never that anyone gets stronger | accepted, in draft |
 | [0083](0083-no-lifting-screen-ships-unseen.md) | No lifting screen ships that no critic has looked at: a receipt per version, checked by plain code in the push tool and CI | accepted, look again Jan 14 |
+| [0088](0088-the-big-screen-is-handed-things-and-holds-still.md) | The TV page takes what it is handed by a call or a file, never an address; what comes by itself waits in line | accepted, in draft |
+| [0093](0093-a-whole-first-lift-is-lived-before-it-ships.md) | Thirteen made-up lifters live the whole first workout; what they did is checked against what was saved | accepted, in draft |
+| [0096](0096-the-lifter-is-one-3d-body.md) | The lifter is one real 3D body, and a lift is a pose list for it; the flat figure takes over when 3D can't run | accepted, in draft |
+| [0090](0090-nothing-goes-on-his-tv-unjudged.md) | A clip, picture or page is judged before it reaches his TV: settled rules as free code, one helper on moving frames, a door in the tools | accepted, look again Jan 14 |
 | [0085](0085-copied-means-seen-there.md) | A workout counts as copied once it is seen on the home's own list; what is only on this phone is named; the look only adds | accepted |
 | [0094](0094-no-ride-screen-ships-unseen.md) | No ride screen or spoken line ships that no critic has looked at: three readers, and only the one whose material changed reads again | accepted, look again Jan 14 |
 | [0098](0098-rides-are-broken-on-purpose.md) | Rides are broken on purpose: a few plain rules, seeded trouble in the real page, no AI; a fixed set in every push, new rides every night | accepted |

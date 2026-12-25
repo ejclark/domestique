@@ -71,11 +71,11 @@ test('A workout not begun, finished or deleted leaves nothing open, and a damage
 test('Q: The first weight is a guess and too light. Can I just say so before I lift?', async () => {
   const g = gym({ warmup: true });
   await g.wait(12);
-  await g.say('make it 40 pounds');
+  await g.say('make it 35 pounds');
   await g.wait(6);
   const squat = g.session.steps.filter((s) => s.ex === 'goblet-squat');
-  assert.deepEqual(squat.map((s) => s.weight), [20, 30, 40, 40], 'the warm-ups follow the weight');
-  assert.ok(g.spoken.some((s) => /40 pounds\. Warm up with one dumbbell, 20 pounds/.test(s.text)), g.spoken.map((s) => s.text).join(' / '));
+  assert.deepEqual(squat.map((s) => s.weight), [17.5, 25, 35, 35], 'the warm-ups follow the weight');
+  assert.ok(g.spoken.some((s) => /35 pounds\. Warm up with one dumbbell, 17\.5 pounds/.test(s.text)), g.spoken.map((s) => s.text).join(' / '));
 });
 
 test('Q: Something hurt, I paused, and Chrome closed. Does it start the next set on me when I come back?', async () => {
@@ -94,7 +94,7 @@ test('Q: Something hurt, I paused, and Chrome closed. Does it start the next set
   back.b.again(open.paused);
   await back.wait(600);
   assert.equal(back.session.phase, 'rest', back.all());
-  assert.match(back.all(), /Still paused\. Say carry on/);
+  assert.match(back.all(), /Paused\. Say carry on, or finish\./);
 });
 
 /* ---------- the ride ---------- */

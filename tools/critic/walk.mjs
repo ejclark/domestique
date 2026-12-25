@@ -43,7 +43,7 @@ export const codeHash = (picture, code) => createHash('sha256').update(`${pictur
 async function laptop(root) {
   const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')).href);
   const port = 30000 + Math.floor(Math.random() * 20000);
-  const say = "Three sets, then you move on. Keep a couple in reserve, it's an easy day.";
+  const say = "Here I answer you in my own words.";
   const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({ kept: [], open: false }) }, ask: async () => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 1900 } }) });
   await local.listen();
   return { url: `http://localhost:${port}/`, close: () => { local.server.closeAllConnections(); local.server.close(); } };

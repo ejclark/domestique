@@ -8,7 +8,7 @@
  * standard coaching cues, not trial results (no source in sources.js
  * covers form).
  */
-import { leg, arm, add, blend } from '../figure.js';
+import { leg, arm, add, blend, worn } from '../figure.js';
 import { delt, frontBody, dbEnd, note, shrug, doorFrame } from '../figure-arms.js';
 
 const DOOR = 56;
@@ -41,7 +41,7 @@ export default {
   supports: [],
   sources: [],
   kit: () => doorFrame(DOOR, 40),
-  hold: (j) => ({ near: [...frontBody(j, { shoulders: false }), ...chest(j)], far: [], over: dbEnd(j.near.wrist, { size: 0.9 }) }),
+  hold: (j) => ({ near: worn() ? [] : [...frontBody(j, { shoulders: false }), ...chest(j)], far: [], over: dbEnd(j.near.wrist, { size: 0.9 }) }),
   cards: {
     setup: {
       pose: bottom,

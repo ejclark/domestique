@@ -11,8 +11,9 @@ import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
 import { cardsOf, cardOf, stepIndex, scene } from '../../src/strength/card.js';
 import { FLOOR, THICK, joints } from '../../src/strength/figure.js';
+import { PLATE } from '../../src/strength/calf-plate.js';
 
-const HANGING = { 'leg-extension': ['near', 'far'], 'leg-curl': ['near', 'far'], 'calf-raise': ['far'] };
+const HANGING = { 'leg-extension': ['near', 'far'], 'leg-curl': ['near', 'far'], 'calf-raise': ['far'], 'reverse-crunch': ['near', 'far'], 'dead-bug': ['near', 'far'] };
 const angleAt = (a, o, b) => {
   const u = [a[0] - o[0], a[1] - o[1]];
   const v = [b[0] - o[0], b[1] - o[1]];
@@ -32,7 +33,7 @@ test('only lifts whose feet really leave the floor list hanging feet', () => {
         const s = j[side];
         const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
         const x = (s.heel[0] + s.toe[0]) / 2;
-        const ok = (low <= FLOOR + 0.5 && low >= FLOOR - 4) || real.some((b) => x >= b.x0 && x <= b.x1 && low <= b.y + 1 && low >= b.y - 4);
+        const ok = (low <= FLOOR + 0.5 && low >= FLOOR - 4) || real.some((b) => [x, s.toe[0]].some((q) => q >= b.x0 && q <= b.x1) && low <= b.y + 1 && low >= b.y - 4); // or the ball of the foot on its edge
         assert.ok(ok, `${m.id} ${c} ${side}: stands on something`);
       }
     }
@@ -82,13 +83,13 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
   }
 });
 
-test('reverse lunge: a long step back, back knee just above the floor, front shin about upright', () => {
+test('reverse lunge: a long step back, back knee just above the floor, front knee a little forward over a flat foot', () => {
   if (!has('reverse-lunge')) return;
   const m = MOVES['reverse-lunge'];
   const b = joints(m.cards.bottom.pose);
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
   const shin = (Math.atan2(b.near.knee[0] - b.near.ankle[0], b.near.ankle[1] - b.near.knee[1]) * 180) / Math.PI;
-  assert.ok(Math.abs(shin) < 15, `front shin ${shin.toFixed(0)}° from upright`);
+  assert.ok(shin > 5 && shin < 25, `front shin ${shin.toFixed(0)}° forward`); // technique-sheets/reverse-lunge.js: up to 28 is normal, 14 is typical
   assert.equal(m.cards.bottom.pose.legs.near.foot, 0, 'front foot flat');
   assert.ok(m.cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the front heel');
 });
@@ -103,7 +104,7 @@ test('hip thrusts: start hips down, flat from knees to shoulders on top, shins u
     assert.ok(Math.abs(shin) < 10, `${id}: shin ${shin.toFixed(0)}° on top`);
     for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
-      assert.ok(Math.abs(j.shoulder[0] - 40) < 6 && Math.abs(j.shoulder[1] - 137) < 6, `${id} ${c}: shoulders on the bench edge`);
+      assert.ok(Math.abs(j.shoulder[0] - 38) < 6 && Math.abs(j.shoulder[1] - 133) < 7, `${id} ${c}: shoulders over the pad, its edge under the shoulder blades`);
     }
     const b = joints(m.cards.start.pose);
     assert.ok(b.hip[1] + 12 < FLOOR && b.hip[1] > FLOOR - 24, `${id}: hips just above the floor at the start`);
@@ -148,16 +149,19 @@ test('split squat: back heel up and back foot fixed, back knee just above the fl
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
 });
 
-test('calf raises: start heels down, up on the balls of the feet on top, knees straight, calves in lime on the rep cards', () => {
+test('calf raises: start with the heels below the plate, up on the balls of the feet on top, knees straight, calves green on the rep cards', () => {
   for (const id of ['calf-raise', 'calf-raise-bw'].filter(has)) {
     const m = MOVES[id];
-    assert.equal(m.starts, 'bottom', `${id}: the rep starts flat`);
-    assert.equal(m.cards.start.pose.legs.near.foot, 0, `${id}: heel down at the start`);
+    assert.equal(m.starts, 'bottom', `${id}: the rep starts low`);
+    const s = joints(m.cards.start.pose);
+    assert.ok(s.near.heel[1] > s.near.toe[1] + 2, `${id}: the heel starts below the ball of the foot`);
+    assert.ok(s.near.heel[1] + THICK.foot / 2 <= FLOOR, `${id}: and stays off the floor`);
+    assert.ok(s.near.toe[0] > PLATE.x0 && s.near.heel[0] < PLATE.x0, `${id}: ball on the plate, heel off its edge`);
     assert.ok(m.cards.top.pose.legs.near.foot > 30, `${id}: up on the toes on top`);
     for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
       assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) > 170, `${id} ${c}: knee straight`);
-      assert.ok(scene(m, c).some((p) => p.c === 'lime'), `${id} ${c}: calf marked`);
+      assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}: calf marked`);
     }
     const w = joints(m.cards.mistake.pose);
     assert.ok(angleAt(w.hip, w.near.knee, w.near.ankle) < 160, `${id}: the Don't card bends the knee`);
@@ -244,7 +248,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     const m = MOVES['rfe-split-squat'];
     const cues = Object.values(m.cards).flatMap((c) => c.cues ?? []).map((q) => q.word);
     assert.ok(!cues.some((w) => /Shin about/.test(w)), 'one front-knee message: no "shin about upright" beside "knee can go forward"');
-    assert.match(m.setup, /long stride in front/);
+    assert.match(m.setup, /a stride in front/);
     assert.doesNotMatch(m.setup + m.perSide, /plain split squat/i);
     assert.match(m.finish, /Step the back foot down beside the front one\. Switch: left foot back/);
   }
@@ -326,7 +330,7 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
     assert.match(m.cards.setup.frames[1].say, /by the handle/);
     assert.match(m.cards.start.say, /^Hug it to your chest: palms under the top plate\./);
     assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
-    assert.match(m.cards.start.say, /Feet a bit wider than shoulders, toes out a little/);
+    assert.match(m.cards.start.say, /Feet about shoulder width, toes out a little/);
     assert.match(m.depth, /stop before your back rounds/);
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }
@@ -390,7 +394,7 @@ test('round 6 legs: the easier first lifts get the full treatment; the harder on
     // the way out is drawn: sitting, the dumbbell on the thighs, an arrow to where it rests on the floor
     const f = joints(m.cards.finish.pose);
     assert.ok(f.hip[1] > FLOOR - 16, 'hips on the floor');
-    const ends = m.hold(f, 'finish').near.filter((q) => q.k === 'circle' && q.r === 11);
+    const ends = m.hold(f, 'finish').near.filter((q) => q.k === 'poly' && q.sw === 2.6);
     assert.equal(ends.length, 2, 'on the thighs and its spot on the floor');
     assert.match(m.tooHeavy, /2\.5 lb lighter\. Put it back in its cradle and turn the dial/);
   }

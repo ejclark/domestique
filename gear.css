@@ -12,6 +12,12 @@
 .gear[data-state="lost"]::after { content: '!'; position: absolute; right: -4px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--warn); color: var(--bg);
   font: 900 10px/12px var(--font-text); text-align: center; box-shadow: 0 0 0 1.5px var(--bg); }
 
+/* The microphone's and the coach's voice's icons, on and crossed out */
+:root { --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M20 9.3a4.2 4.2 0 0 1 0 5.9'/%3E%3C/svg%3E");
+  --sound-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10v4.5H7L16.5 19V5.5L7 10z'/%3E%3Cpath d='M7.5 14.8l1.2 4.7h2.8l-.9-3.3'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
+:root { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3C/svg%3E");
+  --mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='8.5' y='2.5' width='7' height='11.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22'/%3E%3Cpath d='M3.5 3l17 18'/%3E%3C/svg%3E"); }
+
 /* The corner: two switches, 48 px across and 8 px apart as Android asks, each with a tap area of about 60 px: on a Pixel 6
    that is over the 9.2 mm a thumb needs (Parhi, Karlson and Bederson 2006), up to the edge of the screen and out of
    the way of the arrow beside them. */

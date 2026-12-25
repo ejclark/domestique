@@ -12,6 +12,8 @@ export function looker() {
   /** A live reading: the same line but for its numbers, changed on the spot three times. From then on it stands for one line. */
   const mask = (text) => text.replace(/[−+-]?\d+(\.\d+)?/g, '0').replace(/\bZ0\b ?/g, '');
   const ticks = new Map();
+  /** Written for a screen reader only (clipped away to nothing): nobody sees it, so no critic may count it as shown. */
+  const hushed = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (/inset\((50|100)%/.test(c.clipPath) || /^rect\(0/.test(c.clip)) return true; } return false; };
   const lines = () => {
     const got = [];
     const over = document.querySelector('[role="dialog"]:not([hidden])');
@@ -21,7 +23,7 @@ export function looker() {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const text = n.data.replace(/\s+/g, ' ').trim();
       const e = n.parentElement;
-      if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e)) continue;
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
       if (!r.width || !r.height) continue;

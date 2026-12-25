@@ -35,7 +35,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
     for (; saysAt < r.says.length; saysAt++) log.push([r.sec(), 'it says', r.says[saysAt].text]);
     if (!seen('live')) return { log, sets, over: true };
     const screen = $('live').dataset.screen;
-    const k = `${screen}|${$('progress').textContent.split(' · ')[0]}|${$('exercise').textContent}|${screen === 'rest' ? $('next').textContent : $('label').textContent}`;
+    const k = `${screen}|${$('sets-done').textContent.split(' · ')[0]}|${$('exercise').textContent}|${screen === 'rest' ? $('next').textContent : $('label').textContent.split(' · ')[0]}`;
     if (k !== key) {
       key = k;
       since = r.now();
@@ -48,7 +48,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
     if (screen === 'ready') { if (!talking) once('ready', 45, 'ready'); continue; }
     if (screen === 'set') {
       if (sets >= stopAt) return { log, sets, over: false };
-      const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10);
+      const reps = Number(/(\d+) reps/.exec($('target').textContent)?.[1] ?? 10);
       if (other(`${sets + 1}:set`, reps * 2, t)) continue;
       if (once('done', reps * 3.5 + 4, 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
       else if (said.done && t > said.again) say('done');
@@ -64,7 +64,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
       if (other(`${sets}:rest`, 8, t)) continue;
       const asked = r.says.slice(-3).find((s) => /left|tank|many more/.test(s.text) && r.now() - s.at < 9000 && s.end);
       if (asked && !talking && r.now() - asked.end > 1500 && !said.left) { said.left = true; say('two left'); continue; }
-      if (/say .ready/i.test($('wait').textContent) && !talking) once('ready', 55, 'ready');
+      if ($('live').dataset.held === 'true' && !talking) once('ready', 55, 'ready');
     }
   }
   return { log, sets, over: false, timedOut: true };
