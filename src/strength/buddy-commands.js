@@ -43,6 +43,7 @@ export const commands = {
     switch (cmd.type) {
       case 'done':
         if (s.phase === 'ready') return false;
+        if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started. Say done when it ends.'), true;
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
         this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
@@ -55,7 +56,7 @@ export const commands = {
       case 'number':
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
-        if (s.phase === 'set' && cmd.reps > 2 && t - this.setAt > 8000 && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set' && cmd.reps > 2 && this.setCanEnd(t) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
@@ -211,11 +212,11 @@ export const commands = {
     const first = () => W.introLine(this.session.step, this.kit, '', this.guide(this.session.step, true));
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
-      this.told = { ...this.told, ...told };
-      this.check.onUsual(this.told);
+      this.usually = { ...this.usually, ...told };
+      this.check.onUsual(this.usually);
       this.checking = false;
       this.loads[this.session.step.ex] = this.session.step.weight;
-      this.reply(`${W.toldLine(this.told)} ${first()}`);
+      this.reply(`${W.toldLine(this.usually)} ${first()}`);
       this.noKey();
       return true;
     }

@@ -10,24 +10,30 @@ export const STALL_MS = 130;
 /** What the figure moves on by after one, ms. */
 export const AFTER_MS = 40;
 
+/** This many in a row, and it is no stall: pictures have stopped coming, or this is as fast as the machine draws. The pace goes on. */
+export const STALLS = 4;
+
 export class FigureClock {
   /** @param {(ms: number) => void} [onLost] */
   constructor(onLost = () => {}) {
     this.onLost = onLost;
-    this.last = null;
+    this.away();
   }
 
-  /** Between pictures (a timer): a stall is taken out before anything else reads the time. */
+  /** Between pictures (a timer): a stall is taken out before anything else reads the time. @returns {boolean} there was one */
   check(now) {
     const gap = this.last === null ? 0 : now - this.last;
-    if (gap <= STALL_MS) return;
+    if (gap <= STALL_MS) return false;
+    this.row += 1;
+    if (this.row > STALLS) return true;
     this.last = now - AFTER_MS;
     this.onLost(gap - AFTER_MS);
+    return true;
   }
 
-  /** A picture is about to be drawn: how far to move on, ms. Never back, never more than STALL_MS. */
+  /** A picture is about to be drawn: how far to move on, ms. Never back; never more than STALL_MS, unless every picture takes longer. */
   frame(now) {
-    this.check(now);
+    if (!this.check(now)) this.row = 0;
     const by = this.last === null ? 0 : Math.max(0, now - this.last);
     this.last = now;
     return by;
@@ -36,5 +42,6 @@ export class FigureClock {
   /** Nothing was being drawn (another screen, the page in the background): the next picture starts fresh. */
   away() {
     this.last = null;
+    this.row = 0;
   }
 }

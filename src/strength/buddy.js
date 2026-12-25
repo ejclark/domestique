@@ -38,6 +38,8 @@ export const FEEDBACK_MORE_MS = 12000;
 /** Let them breathe before asking how it went. */
 export const BREATH_MS = 12000;
 export const LAST_BREATH_MS = 8000;
+/** A set is never over this soon after it began: a "done" then was meant for the one before (chaos seed 20068: a set nobody did was saved). */
+export const TOO_SOON_MS = 8000;
 /** A quiet lifter gets one easy opener this long after the question, on every other long rest. */
 /** The clock keeps this much rest in hand while they talk or set up, for at most this long in one rest. */
 export const HOLD_SEC = 12;
@@ -514,17 +516,22 @@ export class Buddy {
     return cmd?.type === 'number' || (cmd?.type === 'log' && (cmd.rir != null || this.wantReps));
   }
 
+  /** Is a set on that they can have finished? */
+  setCanEnd(t = this.now()) {
+    return this.session.phase === 'set' && t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS;
+  }
+
   /** The two words that move the workout, without the name: the screen says how, and nothing is said over whoever they were for. */
   uncalled(text, t) {
     const word = { done: 'done', ready: 'ready' }[parseHeard(text)?.type];
-    const due = word === 'done' ? this.session.phase === 'set' && t - this.setAt > 8000 : word === 'ready' && (this.session.phase === 'ready' || this.rest?.gate);
+    const due = word === 'done' ? this.setCanEnd(t) : word === 'ready' && (this.session.phase === 'ready' || this.rest?.gate);
     if (due && wordsIn(text) <= 3) this.answer = { text: sayName(`Say ${word}.`), set: this.session.phase === 'set' ? this.session.i : null, nudge: true };
   }
 
   /** Our own "say ready" and their "ready" look the same; on its own, while a command is due, it is theirs. */
   answers(text) {
     const type = parseHeard(text)?.type;
-    return ['ready', 'skip', 'more', 'resume'].includes(type) || (type === 'done' && this.session.phase === 'set' && this.now() - this.setAt > 8000);
+    return ['ready', 'skip', 'more', 'resume'].includes(type) || (type === 'done' && this.setCanEnd());
   }
 
   /** Said over our own question, with a word from it, before we had got that far: theirs. */
@@ -645,7 +652,7 @@ export class Buddy {
     if (reply.act === 'more') this.session.addRest(30, this.now());
     if (reply.act === 'skip') this.skipLift(this.paused?.ex ?? this.session.next?.ex);
     if (reply.act === 'resume' && this.paused && this.paused.why !== 'unwell') this.paused = null;
-    if (reply.act === 'done' && this.session.phase === 'set') this.play(this.session.done(this.now()));
+    if (reply.act === 'done' && this.setCanEnd()) this.play(this.session.done(this.now()));
     this.remember(said, words);
     if (words && !late) this.reply(words);
   }
