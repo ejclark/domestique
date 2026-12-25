@@ -127,6 +127,11 @@ async function copy() {
   }
 }
 
+if (document.querySelector('meta[name="local-practice"]')) {
+  const tag = Object.assign(document.createElement('p'), { textContent: 'Practice: nothing is saved' });
+  tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
+  document.body.append(tag);
+}
 follow();
 try {
   saved = await import('/src/saved.js');

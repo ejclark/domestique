@@ -16,7 +16,7 @@ import { memoryStorage } from '../../src/strength/store.js';
 import { MODEL, saveClaude } from '../../src/talk-claude.js';
 import { claudeArgs, createClaude, planEnv, reason } from '../../tools/local/claude.mjs';
 import { createKeeper } from '../../tools/local/keep.mjs';
-import { appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
+import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
 const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
@@ -215,4 +215,18 @@ test('Q: I say its name and stop to think. Does it still get the rest?', async (
   await g.say('ready');
   assert.equal(g.session.phase, 'set');
   for (const [said, left] of [['Coach, ready', 'ready'], ['hey couch, done', 'done'], ['coach', ''], ['the coach said ready', null], ['approach it slowly', null]]) assert.equal(afterName(said), left, said);
+});
+
+test('Q: Can I do a dry run that leaves nothing behind?', async () => {
+  let saves = 0;
+  const s = await serve({ practice: true, keeper: { save: async () => { saves += 1; } } });
+  await s.post('/local/keep', { lifts: [{ id: 5 }] });
+  assert.equal(saves, 0, 'no file');
+  const page = (await s.send('GET', '/strength.html')).text;
+  assert.ok(page.indexOf('localStorage.clear()') < page.indexOf('/local/page.js') && page.includes(s.local.mark), 'it starts empty, once for each start');
+  s.stop();
+  const real = await serve();
+  assert.doesNotMatch((await real.send('GET', '/strength.html')).text, /clear\(\)|deleteDatabase/, 'the real one never clears anything');
+  real.stop();
+  assert.notEqual(PORT, PRACTICE_PORT);
 });
