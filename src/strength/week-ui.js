@@ -36,11 +36,13 @@ export function wireSheet({ id, hash, from, canOpen, onChange }) {
     $('pick').hidden = false;
     onChange();
     globalThis.scrollTo?.(0, top);
+    if (globalThis.history) history.scrollRestoration = 'auto';
   }
   const look = () => (!globalThis.location ? undefined : location.hash === hash ? show() : hide());
   function open() {
     if (!globalThis.location || location.hash === hash) return show();
     pushed = true;
+    history.scrollRestoration = 'manual'; // where the start screen comes back to is ours to say (hide)
     location.hash = hash; // hashchange shows it
   }
   /** @param {{up?: boolean}} [o] up: to the top of the start screen, where Start is */
