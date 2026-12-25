@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The map</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <!--
-  One file of data (map.json), two views: #map-tonight, by the hour, and #map-week, the calendar. T flips them. It redraws itself when the data changes.
+  One file of data (map.json), three views: #map-flow, what waits on what (#map alone opens it), #map-tonight, by the hour, and #map-week, the calendar. T goes round them.
+  The flow is a metro map: each line's stops in the order they wait on each other, left to right (col 0 built, 1 now, 2 waits for that), a meeting point (col 3) and an end (col 4).
+  A stop's line is solid once it is done and dashed until then. judge: what checks that piece, drawn beside the line and never in it. holding: true marks the one thing holding up the most.
+  flow.settled lists the ids of touch points that are over: they leave his "next" by themselves.
+  New data never moves what someone is reading: a changed state is swapped where it stands; anything that would move things waits for a key (R), or for the map to be opened again.
   Tonight has two lanes: You, what he does or decides, and Being built. A thing with no time in the data goes under "Tonight, no set time": never invent one. by: true = done by then, so it sits above its line.
   What is his own is never in the data, which is public: his lane, his days and tonight's hours come from this browser alone,
-  localStorage "map-you": { "stops": [..], "goals": [..], "at": [the column each public stop becomes], "night": { "you": [..], "marks": [..], "quiet": { "text": ".." } } }.
+  localStorage "map-you": { "stops": [..], "goals": [..], "at": [the column each public stop becomes], "name": "..", "flow": { "names": { "<id of an end>": ".." }, "notes": { the same }, "touch": [his touch points, soonest first: { "id", "text", "when" or "now": true, "takes", "unlocks", "blocks": true if work waits on it, "at": [line id, the stop it follows] }] }, "night": { "you": [..], "marks": [..], "quiet": { "text": ".." } } }.
   Without it the map is only what is being built.
   The calendar's top lane is his own part of each day: the goals. The now line runs on this computer's clock.
-  Inside the big screen's page it reads that page's address and hears its keys. Alone: ?view=week, and ?now=22:45 stops the clock for a test.
+  Inside the big screen's page it reads that page's address and hears its keys. Alone: ?view=tonight or ?view=week, and ?now=22:45 stops the clock for a test.
 -->
 <style>
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
@@ -48,10 +52,26 @@ footer svg.s{width:1.4em;height:1.4em}
 #night .abs>span{overflow:hidden;text-overflow:ellipsis}
 .it i{font-style:normal;font-weight:500;opacity:.85;font-size:.9em;margin-left:auto}
 #none{grid-row:2;grid-column:4;display:flex;flex-direction:column;gap:1vh;border-left:2px dashed #2a3552;padding-left:1vw}
+/* what waits on what */
+#flow{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1.6vh}
+#strip{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:.8vw}#strip div{border:2px solid #2a3552;border-radius:.5em;padding:.4em .65em;white-space:nowrap;min-width:max-content;display:grid;gap:.22em;align-content:start}
+#strip b{color:#aab6d2;font-weight:600;font-size:.95em}#strip span{display:flex;align-items:center;gap:.35em;font-size:1.05em}#strip i{flex:none;margin:0;font-style:normal;font-weight:500;color:#aab6d2}
+#strip .you{background:var(--you);border-color:var(--you);color:#1a0f00}#strip .you b,#strip .you i{color:#1a0f00}#strip .you span{font-size:1.4em;font-weight:800;line-height:1}
+#heads{position:relative;height:1.5em}#heads b{position:absolute;transform:translateX(-50%);font-size:1.1em;line-height:1.35;color:#aab6d2;white-space:nowrap}
+#heads b.now{background:var(--now);color:#22000f;border-radius:.35em;padding:0 .45em}
+#metro{position:relative}#metro>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#metro>*{position:absolute}#metro .line{left:0;transform:translateY(-50%);width:11%;font-size:1.2em;font-weight:700}
+.st{transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25em;width:max-content;text-wrap:balance}
+.st svg.s{width:2em;height:2em;background:#050a16;box-shadow:0 0 0 .3em #050a16;border-radius:50%}.st span{font-size:1.18em;line-height:1.1;background:#050a16;padding:0 .2em}.st small{font-size:.95em;font-weight:500;color:#c3cde4;background:#050a16}
+.st.big svg.s{width:2.9em;height:2.9em}.st.big span{font-size:1.4em}.st.wait span{color:#c3cde4}
+.hold{transform:translate(-50%,-100%);background:#fff;color:#0a0f1c;border-radius:.35em;padding:.2em .55em;font-weight:800;white-space:nowrap}
+.hold::after{content:"";position:absolute;left:50%;top:100%;margin-left:-.5em;border:.5em solid transparent;border-top-color:#fff}
+.judge{background:linear-gradient(#050a16 1.2em,transparent 0);transform:translate(-50%,-100%);white-space:nowrap;color:#c3cde4;font-weight:500;padding-bottom:.55em}.judge::after{content:"";position:absolute;left:50%;bottom:0;height:.5em;border-left:2px solid #8494bb}
+#fresh{color:#22000f;background:var(--now);border-radius:.35em;padding:0 .5em;font-weight:700}
 #now{position:absolute;left:0;right:0;border-top:4px solid var(--now);z-index:1;pointer-events:none}
 #now b{position:absolute;left:0;top:50%;transform:translateY(-50%);margin-top:-2px;background:var(--now);color:#22000f;border-radius:.35em;padding:.15em .35em;line-height:1;white-space:nowrap}
 </style></head><body>
-<header><h1></h1><span id="flip"></span><div id="you">Needs you: <b></b></div></header>
+<header><h1></h1><span id="flip"></span><span id="fresh" hidden>Newer map: press R</span><div id="you">Needs you: <b></b></div></header>
 <main style="min-height:0"></main>
 <footer></footer>
 <script>{
@@ -63,20 +83,52 @@ const SHAPE={
  built:'<path d="M12 1.5L22.5 12 12 22.5 1.5 12Z" fill="none" stroke="F" stroke-width="3.4" stroke-linejoin="round"/>',
  building:'<path d="M4 2.5L22 12 4 21.5Z" fill="F" stroke="F" stroke-width="2" stroke-linejoin="round"/>',
  next:'<rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="F" stroke-width="3" stroke-dasharray="5 3.2"/>',
+ light:'<path d="M12 2.4l2.9 6.4 6.9.8-5.2 4.7 1.4 6.8L12 17.6l-6 3.5 1.4-6.8L2.2 9.6l6.9-.8Z" fill="none" stroke="F" stroke-width="2.4" stroke-linejoin="round"/>',
  yours:'<path d="M12 .8l3.3 7.2 7.9.9-5.9 5.3 1.6 7.8L12 18l-6.9 4 1.6-7.8L.8 8.9l7.9-.9Z" fill="F"/>'};
-const TINT={live:'#a9da38',built:'#a9da38',building:'#22d3ee',next:'#8494bb',yours:'#f0a63a'},ON={live:['#0a1206','#a9da38'],yours:['#1a0f00','']};
+const TINT={live:'#a9da38',built:'#a9da38',building:'#22d3ee',next:'#8494bb',yours:'#f0a63a',light:'#f0a63a'},ON={live:['#0a1206','#a9da38'],yours:['#1a0f00','']};
 const shape=(s,on)=>{const t=document.createElement('template'),[f,k]=on&&ON[s]||[TINT[s],'#050a16'];t.innerHTML='<svg class="s" viewBox="0 0 24 24" aria-hidden="true">'+SHAPE[s].replaceAll('"F"','"'+f+'"').replaceAll('"K"','"'+k+'"')+'</svg>';return t.content.firstChild;};
-const KEY=[['yours','Yours'],['live','Done'],['built','Built, going in'],['building','Being built'],['next','Next']];
+const KEY=[['yours','You'],['live','Done'],['built','Built, going in'],['building','Being built'],['next','Waiting']];
 const card=(x,state,time)=>{const c=el('div','it '+state,shape(state,true),el('span','',x.text));if(time)c.append(el('i','',time));return c;};
-let data=null,view=q.get('view')==='week'?'week':'tonight';
-const fromAddress=()=>{const h=/^#map-(week|tonight)$/.exec((up??window).location.hash);if(h)view=h[1];};
+let data=null,view=['week','tonight'].find(v=>v===q.get('view'))??'flow';
+const VIEWS=['flow','tonight','week'],TITLE={flow:'What waits on what',tonight:'Tonight, by the hour',week:'The calendar'},TO={flow:'what waits on what',tonight:'by the hour',week:'the calendar'};
+const fromAddress=()=>{const h=/^#map(?:-(flow|week|tonight))?$/.exec((up??window).location.hash);if(h)view=h[1]??'flow';};
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
 
 function week(m){
  const g=el('div');g.id='week';g.style.setProperty('--n',m.stops.length);g.style.setProperty('--l',m.lanes.length);
  g.append(el('div','stop','\u00a0'),...m.stops.map((s,i)=>el('div','stop'+(i?'':' here'),s)));
- if(m.goals)g.append(el('div','lane mine','You'),...m.goals.map(t=>el('div','cell mine',card({text:t},'yours'))));
+ if(m.goals)g.append(el('div','lane mine',m.name??'You'),...m.goals.map(t=>el('div','cell mine',card({text:t},'yours'))));
  m.lanes.forEach((l,k)=>{const end=k===m.lanes.length-1?' end':'';g.append(el('div','lane'+end,l.name),...m.stops.map((_,i)=>el('div','cell'+end,...l.items.filter(x=>x.at===i).map(x=>card(x,x.state)))));});
+ return g;
+}
+
+function flow(m){
+ const f=m.flow,g=el('div');g.id='flow';
+ const X=[21,38.5,56,74,91.5],COLS=['Built','You are here','Waits for that','Comes together','Ends in'],H=f.lines.length;
+ const side=(t,list,s)=>el('div','',el('b','',t),...list.map(x=>el('span','',shape(s),x)));
+ const who=m.name??'you',touch=(f.touch??[]).filter(x=>!f.settled?.includes(x.id)),[soon,...then]=touch,boxes=[];
+ if(soon){const b=el('div','you',el('b','',`Next for ${who}, ${soon.now?'now':'expected '+soon.when}`),el('span','',shape('yours',true),soon.text),el('i','',[soon.takes,soon.unlocks&&'unlocks '+soon.unlocks].filter(Boolean).join(', ')));boxes.push(b);}
+ if(then.length)boxes.push(el('div','',el('b','','After that, expected'),...then.slice(0,2).map(x=>el('span','',shape(x.blocks?'yours':'light'),el('i','',x.when),x.text))));
+ const strip=el('div','',...boxes,side('New since you left',f.fresh,'live'),side('Up next to see',f.see,'building'));strip.id='strip';
+ const heads=el('div','',...COLS.map((t,i)=>{const b=el('b',i===1?'now':'',t);b.style.left=X[i]+'%';return b;}));heads.id='heads';
+ const M=el('div');M.id='metro';g.append(strip,heads,M);
+ const row=k=>(k+.44)/H*100,rows=id=>f.lines.map((l,i)=>[l,i]).filter(([l])=>l.to===id).map(([,i])=>i),mid=id=>{const r=rows(id);return f.ends.some(x=>x.id===id)&&r.length?row(r[0]):r.length?r.reduce((a,b)=>a+row(b),0)/r.length:mid(f.meets.find(x=>x.to===id).id);};
+ const stop=(x,left,top,big)=>{const own=x.end&&m.goals,s=own?'yours':x.state,d=el('div','st'+(big?' big':'')+(x.state==='next'&&!own?' wait':''),shape(s),el('span','',x.text));if(x.note)d.append(el('small','',x.note));d.style.left=left+'%';d.style.maxWidth=(big?19:15.5)+'%';d.at=top;return d;};
+ g.place=()=>{
+  const W=M.clientWidth,T=M.clientHeight,px=(x,y)=>[x/100*W,y/100*T],lines=[],all=[];
+  // a stretch of line is solid once the stop it leaves is done; it bends into the place where lines meet
+  const run=(x,a,b)=>{const[x1,y1]=px(...a),[x2,y2]=px(b[0]-(a[1]!==b[1]&&b[0]===X[4]?12:0),b[1]),d=Math.abs(y2-y1)*.7,bend=x2-d-W*.012;lines.push(`<path d="M${x1} ${y1}L${y1===y2?'':`${bend} ${y1}L${x2-W*.012} ${y2}L`}${x2} ${y2}" fill="none" stroke-linejoin="round" stroke-width="${W*.0065}" stroke="${x.state==='live'||x.state==='built'?'#a9da38':'#44547c'}" ${x.state==='live'?'':`stroke-dasharray="${W*.012} ${W*.008}"`}/>`);};
+  const ends=[...f.meets,...f.ends],end=id=>{const e=ends.find(x=>x.id===id);return[f.meets.includes(e)?X[3]:X[4],mid(id)];};
+  f.lines.forEach((l,k)=>{const y=row(k),n=el('div','line',l.name);n.style.top=y+'%';all.push(n);
+   l.stops.forEach((x,i)=>{const to=l.stops[i+1];run(x,[X[x.col],y],to?[X[to.col],y]:end(l.to));all.push(stop(x,X[x.col],y));
+    if(x.judge){const j=el('div','judge',x.judge);j.style.left=X[x.col]+'%';j.style.top=`calc(${y}% - 1.15em)`;all.push(j);}
+    for(const t of touch.filter(t=>t.at?.[0]===l.id&&t.at[1]===i)){const d=el('div','st touch',shape(t.blocks?'yours':'light'));d.style.left=(X[x.col]+(to?X[to.col]:end(l.to)[0]))/2+'%';d.at=y;d.setAttribute('aria-label',`${who}: ${t.text}, ${t.now?'now':'expected '+t.when}`);all.push(d);}});});
+  for(const x of f.meets){run(x,end(x.id),end(x.to));const[a,b]=end(x.id),d=stop(x,a,b,true);all.push(d);if(x.holding){const h=el('div','hold','Holding up the most');h.style.left=a+'%';h.for=d;all.push(h);}if(x.judge){const j=el('div','judge',x.judge);j.style.left=(a+X[4])/2+'%';j.style.top=b+'%';all.push(j);}}
+  for(const x of f.ends)all.push(stop({...x,end:x.id==='lift',state:'next'},X[4],mid(x.id),true));
+  const t=document.createElement('template');t.innerHTML=`<svg aria-hidden="true"><path d="M${X[1]/100*W} ${-T*.02}V${T}" stroke="#ff6db6" stroke-width="4"/>${lines.join('')}</svg>`;
+  M.replaceChildren(t.content.firstChild,...all);
+  for(const d of all.filter(e=>e.classList.contains('st')))d.style.top=d.at/100*T-d.firstChild.getBoundingClientRect().height/2+'px';
+  for(const h of all.filter(e=>e.for))h.style.top=h.for.offsetTop-10+'px';};
  return g;
 }
 
@@ -92,7 +144,7 @@ function tonight(m){
   if((at[i+1]-at[i])>60){const d=el('div','gap',el('span','',n.quiet?.text??''));d.style.top=top[i]+'%';d.style.height=top[i+1]-top[i]+'%';axis.append(d);}});
  const cols=[el('div','col'),el('div','col')];if(!n.you)g.style.gridTemplateColumns='6.2vw 0 minmax(0,1fr) 20vw';cols[0].style.gridColumn=2;cols[1].style.gridColumn=3;
  const head=(t,c,k)=>{const h=el('h2',c,t);h.style.gridArea='1/'+k;return h;};
- g.append(...(n.you?[head('You','y',2)]:[]),head('Being built','',3),head('Tonight, no set time','n',4),axis,...cols);
+ g.append(...(n.you?[head(m.name??'You','y',2)]:[]),head('Being built','',3),head('Tonight, no set time','n',4),axis,...cols);
  const none=el('div');none.id='none';none.append(...n.built.filter(x=>!x.t).map(x=>card(x,x.state)));g.append(none);
  g.place=()=>{ // cards sit at their time; two at once stand side by side
   const H=axis.clientHeight,put=(col,list,lanes)=>{const free=Array(lanes).fill(-1);col.replaceChildren();
@@ -101,20 +153,25 @@ function tonight(m){
     c.style.cssText+=`top:${Y}px;left:${k*100/lanes}%;width:calc(${100/lanes}% - .5vw);z-index:2`;}};
   put(cols[0],n.you??[],1);put(cols[1],n.built.filter(x=>x.t),2);};
  const line=el('div','',el('b'));line.id='now';axis.append(line);
- g.tick=()=>{const d=new Date(),v=q.get('now')?after(q.get('now')):(d-new Date(n.from))/6e4,last=at.at(-1)+60;line.style.display=v>=0&&v<=last?'':'none';line.style.top=y(Math.min(v,last))+'%';const t=q.get('now')??d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');line.firstChild.textContent=clock(t);line.firstChild.setAttribute('aria-label','Now, '+clock(t));};
+ g.tick=()=>{const d=new Date(),v=q.get('now')?after(q.get('now')):(d-new Date(n.from))/6e4,last=at.at(-1)+60;line.style.display=v>=0&&v<=last?'':'none';line.style.top=y(Math.min(v,last))+'%';const t=q.get('now')??d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');line.firstChild.textContent=clock(t);line.firstChild.setAttribute('aria-label','Now, '+clock(t));const c=line.firstChild.getBoundingClientRect();axis.querySelectorAll('.hour b').forEach(b=>{const r=b.getBoundingClientRect();b.style.visibility=line.style.display===''&&r.top<c.bottom&&c.top<r.bottom?'hidden':'';});};
  return g;
 }
 
-let shown=null;
+let shown=null,waiting=null;
+const views=()=>VIEWS.filter(v=>v==='flow'?data.flow:v==='tonight'?data.night:true);
 function draw(){
  if(!data)return;
- const m=data,by=view==='tonight'&&m.night;
- $('h1').textContent=by?'Tonight, by the hour':'The calendar';$('#flip').replaceChildren(el('kbd','','T'),by?' the calendar':' tonight');
- const y=$('#you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.querySelector('b').textContent=m.needsYou;
- $('footer').replaceChildren(...KEY.map(([s,t])=>el('span','',shape(s),t)),Object.assign(el('span','','As of '+m.asOf),{id:'at'}));
- shown=by?tonight(m):week(m);$('main').replaceChildren(shown);shown.place?.();shown.tick?.();
+ const m=data,on=views(),v=on.includes(view)?view:on[0],after=on[(on.indexOf(v)+1)%on.length];
+ $('h1').textContent=TITLE[v];$('#flip').replaceChildren(el('kbd','','T'),' '+TO[after]);
+ const y=$('#you');y.className=/^nothing/i.test(m.needsYou)?'clear':'';y.firstChild.data=m.name?'Needs '+m.name+': ':'Needs you: ';y.querySelector('b').textContent=m.needsYou;y.hidden=v==='flow'&&!!m.flow.touch;
+ $('footer').replaceChildren(...KEY.filter(([s])=>s!=='yours'||m.goals).map(([s,t])=>el('span','',shape(s),s==='yours'?m.name??t:t)),Object.assign(el('span','','As of '+m.asOf),{id:'at'}));
+ shown={flow,tonight,week}[v](m);$('main').replaceChildren(shown);shown.place?.();shown.tick?.();
 }
-const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}if(e.key.toLowerCase()!=='t'||e.metaKey||e.ctrlKey||e.altKey)return;view=view==='week'?'tonight':'week';const w=up??window;if(/^#map/.test(w.location.hash)||!up)w.history.replaceState(null,'','#map-'+view);draw();};
+const take=()=>{if(waiting)data=waiting;waiting=null;$('#fresh').hidden=true;};
+const flip=e=>{if(up&&!frameElement?.isConnected){up.removeEventListener('keydown',flip);return;}const k=e.key.toLowerCase();if(!'tr'.includes(k)||e.metaKey||e.ctrlKey||e.altKey||!data)return;take();
+ if(k==='t'){const on=views();view=on[(on.indexOf(view)+1)%on.length];const w=up??window;if(/^#map/.test(w.location.hash)||!up)w.history.replaceState(null,'','#map-'+view);}draw();};
+// the pointer hides once it is still, so it never sits on the words
+{const w=up??window,D=w.document.documentElement;let t;const rest=()=>{if(up&&!frameElement?.isConnected){D.style.cursor='';w.removeEventListener('mousemove',rest);return;}D.style.cursor='';clearTimeout(t);t=setTimeout(()=>{if(!up||frameElement?.isConnected)D.style.cursor='none';},1500);};w.addEventListener('mousemove',rest);rest();}
 addEventListener('keydown',flip);up?.addEventListener('keydown',flip);
 addEventListener('hashchange',()=>{fromAddress();draw();});addEventListener('resize',draw);document.fonts?.ready.then(draw);
 fromAddress();
@@ -122,8 +179,12 @@ fromAddress();
 const mine=()=>{try{return localStorage.getItem('map-you')??'';}catch{return'';}};
 const withMine=(m,own)=>{let o;try{o=JSON.parse(own);}catch{return m;}
  const n=o.stops?.length??m.stops.length,to=o.at??m.stops.map((_,i)=>i===m.stops.length-1?n-1:i);
- return{...m,...(o.needsYou&&{needsYou:o.needsYou}),...(o.stops&&{stops:o.stops}),...(o.goals&&{goals:o.goals}),
+ return{...m,...(o.name&&{name:o.name}),...(m.flow&&{flow:{...m.flow,touch:o.flow?.touch,ends:m.flow.ends.map(e=>({...e,text:o.flow?.names?.[e.id]??e.text,note:o.flow?.notes?.[e.id]??e.note}))}}),...(o.needsYou&&{needsYou:o.needsYou}),...(o.stops&&{stops:o.stops}),...(o.goals&&{goals:o.goals}),
   lanes:m.lanes.map(l=>({...l,items:l.items.map(x=>({...x,at:o.stops?to[x.at]:x.at}))})),...(m.night&&{night:{...m.night,...o.night}})};};
-let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text(),own=mine();if(t+own!==last){data=withMine(JSON.parse(t),own);last=t+own;draw();}}catch{}};
+// what stands where, without what may change in place: a state, a note, the time it is from
+const places=m=>JSON.stringify(m,(k,v)=>['state','note','asOf','needsYou','holding','settled'].includes(k)?undefined:v);
+let last='';const load=async()=>{try{const t=await(await fetch('map.json',{cache:'no-store'})).text(),own=mine();if(t+own===last)return;
+ const m=withMine(JSON.parse(t),own);last=t+own;
+ if(!data||places(m)===places(data)){data=m;waiting=null;$('#fresh').hidden=true;draw();}else{waiting=m;$('#fresh').hidden=false;}}catch{}};
 load();setInterval(load,5000);setInterval(()=>shown?.tick?.(),10000);
 }</script></body></html>
