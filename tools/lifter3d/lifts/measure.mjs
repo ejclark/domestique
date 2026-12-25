@@ -15,6 +15,7 @@ import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
+import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
 import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
 
@@ -109,17 +110,15 @@ export function report(lift) {
   const J = (k) => S(k).s.joints, most = (f) => Math.max(...STEPS.map(f)), spread = (f) => { const p = STEPS.map(f); return Math.max(...p.map((a) => len(sub(a, p[0])))); };
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
-    const el = most((k) => S(k).s.off[d].elbowBend), kn = most((k) => S(k).s.off[d].kneeBend), wr = most((k) => S(k).s.off[d].wristBend); if (el > 148) bad(`${d} elbow folds too far`, r1(el), 'up to 148'); if (kn > 146) bad(`${d} knee folds too far`, r1(kn), 'up to 146');
-    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? 32 : 80; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
-    // the ankle: shin against the sole, 90 standing
-    const ank = STEPS.map((k) => { const b = S(k).s.bones[body.rig.at[`foot.${d}`]].q, toe = turn(b, [0, 0, 1]), j = J(k)[d]; return between(sub(j.knee, j.ankle), toe); }); if (Math.min(...ank) < 48) bad(`${d} ankle folds past a person's`, r1(Math.min(...ank)), '48 or more (90 = shin square to sole)'); if (Math.max(...ank) > 160) bad(`${d} toes point past a person's`, r1(Math.max(...ank)), 'up to 160');
-    // the thigh and the upper arm: how far a hip or shoulder goes
-    const hip = STEPS.map((k) => { const s = S(k).s, p = s.bones[body.rig.at.root].q, th = sub(J(k)[d].knee, J(k)[d].hip), local = [dot(th, turn(p, [1, 0, 0])), dot(th, turn(p, [0, 1, 0])), dot(th, turn(p, [0, 0, 1]))]; return { flex: deg(Math.atan2(local[2], -local[1])), out: deg(Math.asin(clamp(local[0] * sign(d) / len(th), -1, 1))) }; });
-    if (Math.max(...hip.map((h) => h.flex)) > 128) bad(`${d} hip folds too far`, r1(Math.max(...hip.map((h) => h.flex))), 'up to 128'); if (Math.min(...hip.map((h) => h.flex)) < -25) bad(`${d} hip opens too far behind`, r1(Math.min(...hip.map((h) => h.flex))), '-25 or more');
+    const wr = most((k) => S(k).s.off[d].wristBend);
+    const holds = lift.gear?.some((g) => g.hand === d || g.hand === 'both'), wrist = holds ? lift.wristMost ?? WRIST.holding : WRIST.empty; if (wr > wrist) bad(`${d} wrist bends`, r1(wr), `up to ${wrist}`); // an empty hand leaning on a wall or a floor bends further
     if ((lift.still ?? ['feet']).some((w) => w === 'feet' || w === `${d} foot`)) { const m = Math.min(spread((k) => J(k)[d].ankle), spread((k) => S(k).limbs[d].ball)); /* a foot up on its ball turns over it */ if (m > 0.002) bad(`${d} foot slides`, `${r1(m * 100)} cm`, 'planted'); }
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }
+  // every joint inside what a person's does (limits.js), the furthest it goes in the rep
+  const past = {}; for (const k of STEPS) for (const o of overLimit(readJoints(body.rig, S(k).world))) { const n = `${o.side} ${o.joint} ${o.way} too far`.trim(); if (!(past[n]?.by >= o.by)) past[n] = { ...o, k }; }
+  for (const [n, o] of Object.entries(past)) bad(n, `${r1(o.reads)} at k ${o.k}`, `up to ${o.most}`);
   if ((lift.still ?? []).includes('hips')) { const m = spread((k) => J(k).hips); if (m > 0.012) bad('hips move', `${r1(m * 100)} cm`, 'under 1.2 cm'); }
   // ---- balance: he and the weight over his feet, front to back and side to side
   if (lift.stands) { let worst = null; for (const k of STEPS) { const { mid, floor } = middle(S(k), lift, k); if (!floor.length) continue; for (const [a, n, m] of [[0, 'front to back', 0.02], [2, 'side to side', 0]]) { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0), by = Math.max(lo + m - mid[a], mid[a] - hi + m); if (by > 0 && (!worst || by > worst.by)) worst = { by, k, n }; } } if (worst) bad(`he would tip over ${worst.n}`, `${r1(worst.by * 100)} cm outside his feet at k ${worst.k}`, 'inside'); }
