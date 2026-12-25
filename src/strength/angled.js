@@ -14,6 +14,7 @@ import { smooth } from './anatomy.js';
 import { brush, press, path } from './ink-brush.js';
 import { wake } from './ink-cloth.js';
 import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { loadOf, glow, LATELY } from './load.js';
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
@@ -188,7 +189,7 @@ function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
     ...solid(joined(slices), 'body'),
     ...(works ? both((o) => [
       path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
-      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : 0.34 + 0.66 * load) * show }), // one color, only brighter as the load builds
+      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : glow(load)) * show }), // one color, only brighter as the load builds
       ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
     ]) : []),
     ...both((o) => [
@@ -251,7 +252,7 @@ function legOf(cam, j, o) {
 function waistOf(cam, j, { lift, round }) {
   const B = onBody(j);
   const pad = (Math.atan2(j.hip[1] - j.shoulder[1], j.shoulder[0] - j.hip[0]) * 180) / Math.PI; // a tipped-up back is seen squarer
-  const lean = Math.cos(rad(Math.min(Math.abs(round), 90))) / Math.tan(rad(Math.min(Math.max(lift + pad, 50), 110))) * Math.min(Math.max((lift + pad - 38) / 18, 0), 1); // from low down the belt simply goes round
+  const lean = Math.cos(rad(Math.min(Math.abs(round), 90))) / Math.tan(rad(Math.min(Math.max(lift + pad, 34), 110)));
   const cut = (x) => { const [, w, h, y] = slice(x); return ring(cam, [0, 0, 0], [1, 0, 0], [0, 1, 0]).map((_, i, all) => { const a = (2 * Math.PI * i) / all.length; const up = Math.sin(a) * (h + 0.7); return cam.at(B.at([x - Math.max(up, 0) * lean, y - up, Math.cos(a) * (w + 0.7)])); }); };
   const [top, low] = [cut(87), cut(84)].map((all) => (Math.abs(round) < 45 ? all.slice(0, 9) : all)); // from the feet only the front of it shows; from the side, all of it
   const seat = [...top, ...[[70, 12.7, 8.7], [78, 13.8, 10.2]].flatMap(([x, w, h]) => ring(cam, B.at([x, 129.8, 0]), [0, 0, w], B.thick(h)))];
@@ -286,18 +287,6 @@ function armInk(cam, A) {
 }
 
 /**
- * How far out from the shoulder the weight is, level with the floor. The weight hangs straight down, so this is the lever the
- * chest works against: next to nothing with the weight over the shoulder, longest with the arms open at the bottom
- * (Elliott 1989: it shrinks all the way up). It comes from the arm alone, so any pace, pause or hold is right.
- */
-const reach = (j) => Math.hypot(j.near.wrist[0] - j.shoulder[0], j.near.z.wrist);
-/** The chest's load, 0..1: the lever, a quarter less while lowering than while pushing (a dumbbell press study measured more than that: 73 against 127). before: the pose a moment ago. */
-function loadOf(j, low, before) {
-  const pushing = before ? Math.min(Math.max((reach(before) - reach(j)) / 3, -1), 1) : 0;
-  return Math.min(reach(j) / reach(low), 1) * (0.875 + 0.125 * pushing);
-}
-
-/**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
  * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
  * @param {{sec?:number, phase?:(s:number)=>number, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
@@ -313,6 +302,7 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
   const aside = from.round > 40; // seen more from the side than from the feet: the far arm and leg go behind the body
   const when = phase ?? ((s) => repPhase(move.tempo, s, move.starts));
   const low = jointsOf(move, 'bottom');
+  const before = sec === null ? null : jointsOf(move, when(sec - LATELY));
   const there = !arms && Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
   const side = (o) => {
     if (arms) {
@@ -336,7 +326,7 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
   const body = [
     ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
     ...headOf(cam, j),
-    ...trunkOf(cam, j, move.muscles, arms ? 0 : loadOf(j, low, sec === null ? null : jointsOf(move, when(sec - 0.25))), muscle, told.upper, hue),
+    ...trunkOf(cam, j, move.muscles, arms ? 0 : loadOf(move, 'chest', j, before), muscle, told.upper, hue),
     ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     ...(aside ? [...legOf(cam, j, 1), ...waistOf(cam, j, from), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1), ...waistOf(cam, j, from)]),
   ];

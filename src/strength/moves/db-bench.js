@@ -4,7 +4,7 @@
  * trial results (no source in sources.js covers form).
  *
  * Top: arms straight with a soft lockout, the dumbbells stacked over the
- * shoulder joints (figure-presses.js overShoulder). The 45° elbow angle
+ * shoulder joints (figure-presses.js overShoulder). The elbow angle
  * can't be seen from the side, so the Bottom card adds a view from above.
  * The way in and the way out are the scary steps with no spotter, so each
  * gets a full-size card: Get in (the Set up card: big, lying back with the
@@ -48,7 +48,7 @@ const upright = (j) => ({ near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbe
 // elbows by the ribs, only to lie back: drawn in front (inFront) so the thigh and forearm don't hide them
 const lieBack = kneesUp(lying([0, 0], [0, 0]), [99, 108], { ankle: [48, 112], foot: 150, bend: -1 });
 // Get in 2: lying back, the right (near) knee kicked up so its dumbbell rides up to the chest; the left one next
-const kick = kneeDrive(lying([0, 0], [0, 0]), [100, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
+const kick = kneeDrive(lying([0, 0], [0, 0]), [101, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
 // Get in 3: both at the chest, feet flat: press up to straight arms (Start, drawn as a ghost)
 const atChest = bottom;
 const INSET_AT = [124, 34];
@@ -97,7 +97,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders, feet flat, blades back and down. Lower over 2 s, elbows about 45° from your sides.',
+      say: 'Arms straight over your shoulders, feet flat, blades back and down. Lower over 2 s, elbows halfway out from your sides.',
       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Blades back\nand down', part: 'back', at: [118, 150] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
     },
