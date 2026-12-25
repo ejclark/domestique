@@ -53,8 +53,8 @@ export function benchSvg({ back, seat, was }) {
     ...(was && was.back !== back ? [{ ...pad(was.back, 52, 1, 'rule', 2), dash: [4, 4] }] : []),
     pad(SEAT_DEG[seat], 34, -1, was && was.seat === seat ? 'kit' : 'cyan'),
     pad(back, 54, 1, was && was.back === back ? 'kit' : 'cyan'),
-    { k: 'text', at: [at[0] - 8, at[1] - (back ? 5 : 10)], s: back ? `${back}°` : 'flat', size: 21, c: 'cyan', anchor: 'end', weight: 700 },
+    ...(back ? [{ k: 'text', at: [at[0] - 8, at[1] - 5], s: `${back}°`, size: 21, c: 'cyan', anchor: 'end', weight: 700 }] : []), // flat: the line under it is the word
   ];
-  const top = Math.min(tip(back, 58, 1)[1] - 4, at[1] - (back ? 5 : 10) - 17); // the pad's end or the number, whichever is higher
+  const top = Math.min(tip(back, 58, 1)[1] - 4, back ? at[1] - 22 : 46); // the pad's end or the number, whichever is higher
   return `<svg class="st-bench-pic" viewBox="0 ${top.toFixed(0)} 120 ${(90 - top).toFixed(0)}" aria-hidden="true">${prims.map(toSvg).join('')}</svg>`;
 }

@@ -6,6 +6,8 @@
  *   node tools/rehearse/first-lift.mjs --out <dir>                     every lifter, four at a time; about two minutes
  *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone
  *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
+ *   ... --days 4         the week he has set up
+ *   ... --settle 900   each picture once its fades are over (milliseconds), to show someone
  *   ... --words   no pictures: a third of the time, for the arithmetic alone
  *
  * Each lifter's folder gets walk.txt (every screen, line and change, with its time), walk.jsonl (the same for a script), NN.png (each new
@@ -41,7 +43,7 @@ const room = () => {
 };
 
 /** @param {{name: string, root?: string, out: string, day?: string, size?: string, echo?: boolean, chrome?: string|null}} o */
-export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, pictures = true, chrome = findChrome() }) {
+export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, pictures = true, settle = 60, days = 4, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const lifter = LIFTERS[name] ?? (/^seed\d+$/.test(name) ? anyone(Number(name.slice(4))) : null);
   if (!lifter) throw new Error(`no lifter called ${name}: ${Object.keys(LIFTERS).join(', ')}`);
@@ -66,14 +68,14 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
   try {
     const p = await cdp.page({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ echo })};if (location.protocol.startsWith('http')) (${room})();` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ echo })};localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', '{"days":${days}}');if (location.protocol.startsWith('http')) (${room})();` });
     const url = `http://localhost:${port}/strength.html?day=${day}`;
     const open = async () => { await p.go(url); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page'); await p.evaluate('rehearsal.held = true'); };
     const shoot = async (at, why) => {
       if (!pictures) return;
       const file = `${String(pics.length + 1).padStart(3, '0')}.png`;
       await p.evaluate('gymPaint()');
-      await new Promise((ok) => setTimeout(ok, 60));
+      await new Promise((ok) => setTimeout(ok, settle));
       writeFileSync(join(out, file), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       pics.push({ s: at, who: 'PICTURE', what: file, why });
     };
@@ -152,7 +154,7 @@ function lineOf(l) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-  const out = resolve(opt('--out', 'first-lift'));
+  const out = resolve(opt('--out', join(tmpdir(), 'first-lift')));
   const [seed0, seeds] = [Number(opt('--from', 1)), Number(opt('--any', 0))];
   const names = seeds ? Array.from({ length: seeds }, (_, i) => `seed${seed0 + i}`) : opt('--as', Object.keys(LIFTERS).join(',')).split(',');
   const jobs = Number(opt('--jobs', 4));
@@ -161,7 +163,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const queue = [...names];
   await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
-      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), pictures: !a.includes('--words') })); }
+      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), pictures: !a.includes('--words') })); }
       catch (e) { results.push({ name, failed: e.message, faults: [] }); }
     }
   }));

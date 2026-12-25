@@ -4,8 +4,11 @@ import assert from 'node:assert/strict';
 import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
 import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
 import { RepCount } from '../../src/strength/count.js';
-import { stepsNow } from '../../src/strength/teach.js';
-import { MOVES } from '../../src/strength/technique.js';
+import { taughtIn, stepsOf, stepLit } from '../../src/strength/teach.js';
+import { MOVES, moveFor } from '../../src/strength/technique.js';
+import { putDown } from '../../src/strength/put-down.js';
+import { onCard } from '../../src/strength/passage.js';
+import { wayFrame } from '../../src/strength/getin.js';
 import { viewOf } from '../../src/strength/card.js';
 
 const FPS = 30;
@@ -61,7 +64,7 @@ test('each step lights while the figure shows it, in order, long enough to read;
     const film = filmFor(id, { level: 1, room: Infinity });
     const seen = new Map();
     for (let t = 0; t < film.sec + 6; t += 0.1) { const k = film.step(t); if (k >= 0) seen.set(k, (seen.get(k) ?? 0) + 0.1); }
-    assert.deepEqual([...seen.keys()], stepsNow(id, { level: 1, hidden: false }).map((_, k) => k), id);
+    assert.deepEqual([...seen.keys()], taughtIn(id).map((_, k) => k), id);
     for (const sec of seen.values()) assert.ok(sec > LOOK_SEC - 0.2, `${id}: a step shows for ${sec.toFixed(1)} s`);
     assert.equal(film.step(film.sec + 0.1), -1);
   }
@@ -120,6 +123,16 @@ test('a slow machine drops frames and keeps the pace; time in the background is 
   assert.deepEqual(lost, [900 - AFTER_MS]);
 });
 
+test('one long stall after a row of slow pictures is still a stall: the figure never leaps', () => {
+  const clock = new FigureClock();
+  let now = 0;
+  clock.frame(now);
+  const on = (ms) => clock.frame(now += ms);
+  const moved = [150, 160, 140, 170, 150, 160, 920, 150, 16].map(on);
+  assert.ok(Math.max(...moved) <= 170, `the most it moved: ${moved}`);
+  assert.equal(moved[5], 160, 'a machine that is only slow keeps the pace');
+});
+
 test('pictures that stop coming, or are always slow, are no stall: the count goes on', () => {
   for (const every of [5000, 300, 200]) {
     const count = new RepCount({ ex: 'db-bench', reps: 10 }, { now: 0, lead: 0 });
@@ -141,4 +154,52 @@ test('Q: "It might as well count along." The clean reps in a rest are counted, a
     assert.equal(film.at(film.sec + left - line.wait), 0, 'and ends where a rep ends');
   }
   assert.equal(repShown(film, { skip: 0 }, 3, film.sec + 5 * film.rep), 0, 'nothing once they are done');
+});
+
+test('Q: "How far do my elbows open?" On the way down a press is seen from the feet, and the camera goes there and back without a jump', () => {
+  for (const ex of ['db-bench', 'incline-press', 'close-press']) {
+    const film = filmOf(ex, { lead: true, teach: 'all', swing: true });
+    let was = null;
+    const from = [];
+    for (let t = 0; t < film.sec; t += 1 / FPS) {
+      const box = film.box(t);
+      const svg = film.svg(t);
+      if (/st-turned/.test(svg)) from.push(film.step(t));
+      if (was) assert.ok(box.every((v, k) => Math.abs(v - was[k]) < 5), `${ex}: the camera jumps at ${t.toFixed(2)} s: ${was} ${box}`);
+      assert.doesNotMatch(svg, /NaN|undefined/);
+      was = box;
+    }
+    assert.deepEqual([...new Set(from)], [1, 2], `${ex}: going down, and back on the way up`);
+    assert.doesNotMatch(film.svg(film.sec + 1), /st-turned/, 'the clean reps are seen from the side, as in the set');
+  }
+});
+
+test('Q: How deep do my elbows go? On the page a press is seen from the side the whole way, where the depth can be read', () => {
+  for (const ex of ['db-bench', 'incline-press', 'close-press']) {
+    const film = filmFor(ex, { level: 1, room: Infinity });
+    for (let t = 0; t < film.sec + film.rep; t += 0.1) assert.doesNotMatch(film.svg(t), /st-turned/, `${ex} at ${t.toFixed(1)} s`);
+  }
+});
+
+test('Q: "I had put them down already": getting up goes on from where the weights are, not from the last rep again', () => {
+  for (const ex of ['db-bench', 'incline-press', 'close-press']) {
+    for (const sec of [0, 1, 2.4, 9]) {
+      const { way, down } = putDown(ex, sec);
+      const before = onCard(moveFor(ex), wayFrame(moveFor(ex), way).j);
+      const after = filmFor(ex === 'db-bench' ? 'goblet-squat' : 'db-bench', { level: 1, room: Infinity, from: ex, down }).joints(0);
+      const by = [after.hip[0] - before.hip[0], after.hip[1] - before.hip[1]]; // the whole picture lies further off
+      for (const part of ['shoulder', 'head']) assert.ok(Math.hypot(after[part][0] - by[0] - before[part][0], after[part][1] - by[1] - before[part][1]) < 1, `${ex} at ${sec} s: ${part}`);
+      for (const s of ['near', 'far']) for (const part of ['wrist', 'ankle']) assert.ok(Math.hypot(after[s][part][0] - by[0] - before[s][part][0], after[s][part][1] - by[1] - before[s][part][1]) < 1, `${ex} at ${sec} s: ${s} ${part}`);
+    }
+  }
+});
+
+test('Q: "What are the steps?" Every lift lists up to three, and each one the figure shows is one of them', () => {
+  for (const id of Object.keys(MOVES)) {
+    const all = stepsOf(id);
+    assert.equal(all.length, 3, id);
+    assert.deepEqual(taughtIn(id).map((s, k) => all[stepLit(id, k)]), taughtIn(id).map((s) => s.say), id);
+    assert.equal(stepLit(id, -1), -1);
+    assert.ok(all.every((s) => s.length <= 32), `${id}: one line each`);
+  }
 });
