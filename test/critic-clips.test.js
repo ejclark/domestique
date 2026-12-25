@@ -138,6 +138,8 @@ test('what the owner settled about words, days and steps is plain code, and a cl
   assert.deepEqual(rule({ says: 'As on Strava' }), ['no other app on it']);
   assert.deepEqual(rule({ steps: [['a', 'b', 'c', 'd']] }), ['three short steps']);
   assert.deepEqual(rule({ mic: false }), ['it shows that it listens']);
+  assert.deepEqual(rule({ opens: false }), ['it opens']);
+  assert.deepEqual(rule({ back: ['"All apps" stands to the right of "Lifting"'] }), ['a way back stands first']);
   assert.deepEqual(rule({ scrolls: ['Leg day'] }), ['nothing to scroll']);
   assert.deepEqual(rule({ over: ['"Rep 8" and "30 lb"'] }), ['words never overlap']);
 });
@@ -151,4 +153,17 @@ test('the quick look: every requirement is asked by number, and the worst three 
   const said = readQuick({ worst: ['a', 'b', 'c', 'd'], fails: { R2: 'three are as big' }, first: 'Why so small?', answer: 'rest' }, list);
   assert.equal(said.worst.length, 3);
   assert.deepEqual(said.fails, ['One number is the biggest: three are as big']);
+});
+
+test('is the lifter alive to the eye, and does anything vanish: a still head is a robot, a dumbbell that goes is named', async () => {
+  const { seenRules } = await import('../tools/critic/seen.mjs');
+  const { eyePrompt, EYES } = await import('../tools/critic/eyes.mjs');
+  const w = 160, h = 90;
+  const man = (head, arm, gone) => { const f = new Uint8Array(w * h).fill(10); const box = (x, y, a, b) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) f[j * w + i] = 120 + ((i - x) * 7 + (j - y) * 11) % 90; }; box(70 + head, 5, 12, 12); box(66, 18, 20, 66); if (!gone) box(90, 60 - arm, 34, 16); return f; };
+  const names = (l) => seenRules(l, 6, w, h).broken.map((b) => b.rule);
+  assert.ok(names([0, 2, 4, 6, 4, 2, 0].map((a) => man(0, a))).includes('the whole man lifts'));
+  assert.ok(!names([0, 2, 4, 6, 4, 2, 0].map((a) => man(a >> 1, a))).includes('nothing comes or goes'));
+  assert.ok(names([man(0, 0), man(0, 2), man(0, 4), man(0, 4, true), man(0, 4), man(0, 2), man(0, 0)]).includes('nothing comes or goes'));
+  assert.equal(Object.keys(EYES).length, 7);
+  assert.match(eyePrompt({ ways: Object.keys(EYES), most: 14, files: ['a.png'], dir: '/x', out: '/x/o.json' }), /a\.png/);
 });

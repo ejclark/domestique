@@ -42,14 +42,18 @@ export async function page(file, out, later = []) {
   const { Cdp, findChrome, launch } = await import(pathToFileURL(tools).href);
   const chrome = findChrome() ?? puppeteer();
   if (!chrome) throw new Error('no Chrome here: set CHROME to one, or hand it a picture');
-  const browser = await launch(chrome);
+  const drawn = join(tmpdir(), `domestique-chrome-${process.pid}.sh`);   // the usual start leaves 3D switched off, and a 3D page then stays empty
+  writeFileSync(drawn, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${chrome}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
+  const browser = await launch(drawn);
   try {
     const p = await (await Cdp.open(browser.ws)).page();
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
     await p.go(/^https?:/.test(file) ? file : pathToFileURL(resolve(file)).href);
     await p.waitFor("document.readyState === 'complete'", 'the page');
     await new Promise((ok) => setTimeout(ok, 1500));
-    const f = await p.evaluate(`(${facts})()`);
+    let opens = false;
+    for (let i = 0; i < 20 && !(opens = await p.evaluate("getComputedStyle(document.body).visibility !== 'hidden' && !!(document.body.innerText.trim() || document.querySelector('canvas,svg,img,video'))")); i++) await new Promise((ok) => setTimeout(ok, 500));
+    const f = { ...await p.evaluate(`(${facts})()`), opens };
     writeFileSync(out, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     for (const [name, wait] of later) { await new Promise((ok) => setTimeout(ok, wait)); writeFileSync(name, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); }
     return f;

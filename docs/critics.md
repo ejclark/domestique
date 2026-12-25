@@ -98,3 +98,10 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
 Anthropic's guides on evals and agents (one judge per quality, a held-out set, people check the judge, noise before gains; `node tools/kit/docs.mjs find evals`),
 heuristic evaluation (several evaluators find more than one, less each time), and *Replacing Judges with Juries* (arXiv 2404.18796: a panel works when it mixes
 model families, which ours can't). Our own numbers overrule the panel here: one reader taking the looks in turn matched it at a fifth of the cost.
+
+## Screens: one reader, seven ways of looking
+`node tools/critic/eyes.mjs a.png b.png` prepares one ask for up to ten pictures of app screens; `merge` ranks the answers. Held against eleven catches of the owner on six screens: the quick look had 2 of the 8 on screens it saw, seven narrow readers with two remarks each 6 of 11, one reader with all seven ways and up to fourteen remarks a picture 8 of 11 at a seventh of the tokens. After his three misses became questions it had 10; those were taught, so only new remarks prove it. It is for screens: on 52 older catches, mostly moving lifts and maps, it had 10 where the clip reading has 32.
+
+`node tools/critic/seen.mjs clip.mp4` is free: how many pixels head and knees move on a 1920 wide screen, and whether something vanishes in the clip or at its loop. Six good lifts pass; a curl whose head moved 0 pixels fails. Vanishing is proven on a planted case only.
+
+A page that shows nothing within ten seconds fails now ("it opens"). Before, an empty 3D page passed as keeping every rule.

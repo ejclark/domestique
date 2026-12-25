@@ -116,7 +116,8 @@ export function facts() {
   const loud = [...document.querySelectorAll('audio[autoplay],video[autoplay]')].filter((e) => !e.muted).length;
   const says = lines.map((x) => x.text), week = says.map((t) => /^(?:today|(sun|mon|tue|wed|thu|fri|sat)[a-z]*)$/i.exec(t)?.[0].slice(0, 5).toLowerCase()).filter(Boolean);
   const mic = [...document.querySelectorAll('button,[role="button"],svg,img,i,span')].some((e) => seen(e) && /\bmic|microphone|listen/i.test(`${e.id} ${e.className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('alt') ?? ''}`));
-  return { mic, over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
+  const back = [...document.querySelectorAll('a,button')].filter((e) => seen(e) && (/^[‹<←]/.test(e.innerText.trim()) || /\b(back|all apps|home)\b/i.test(`${e.innerText} ${e.getAttribute('aria-label') ?? ''}`) && e.querySelector('svg'))).map((e) => { const r = e.getBoundingClientRect(), left = [...document.querySelectorAll('body *')].find((x) => x !== e && !e.contains(x) && !x.contains(e) && seen(x) && !x.children.length && (x.textContent.trim() || x.tagName === 'svg') && (() => { const b = x.getBoundingClientRect(); return b.right <= r.left + 2 && b.right > 4 && Math.abs((b.top + b.bottom) / 2 - (r.top + r.bottom) / 2) < r.height / 2 && r.top < innerHeight / 4; })()); return left ? `"${e.innerText.trim()}" stands to the right of "${left.textContent.trim() || 'a picture'}"` : null; }).filter(Boolean);
+  return { back, mic, over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
 }
 
 /** A screen's rules. @param {ReturnType<typeof facts>} f @param {string} role */
@@ -139,6 +140,8 @@ export function screenRules(f, role) {
     if (long.length) out.push({ rule: 'three short steps', why: `more than ${LIMITS.stepWords} words: ${long.map((t) => `"${t}"`).join(', ')}` });
   }
   if (f.mic === false && ['start', 'rest', 'set', 'end'].includes(role)) out.push({ rule: 'it shows that it listens', why: 'no microphone on it: his hands are full, so he thinks he has to press' });
+  if (f.opens === false) out.push({ rule: 'it opens', why: 'after 10 seconds there is still nothing on it: nobody has seen this page, so nobody passed it' });
+  if (f.back?.length) out.push({ rule: 'a way back stands first', why: `${f.back[0]}: an arrow to the left belongs on the left` });
   if (f.loud) out.push({ rule: 'quiet when a screen changes', why: `${f.loud} thing on it starts playing with its sound on` });
   const [filler, other] = [FILLER, OTHERS].map((r) => r.exec(f.says ?? '')?.[0]);
   if (filler) out.push({ rule: 'no filler words', why: `"${filler}" tells him nothing` });
