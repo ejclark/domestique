@@ -118,3 +118,4 @@ What gets easier, what gets harder, what to watch.
 | [0083](0083-no-lifting-screen-ships-unseen.md) | No lifting screen ships that no critic has looked at: a receipt per version, checked by plain code in the push tool and CI | accepted, look again Jan 14 |
 | [0095](0095-a-judge-is-examined-on-planted-faults.md) | A judge is examined on faults planted by script, a third of the kinds held back, always beside its score on real catches | proposed |
 | [0088](0088-the-big-screen-is-handed-things-and-holds-still.md) | The TV page takes what it is handed by a call or a file, never an address; what comes by itself waits in line | accepted, in draft |
+| [0093](0093-a-whole-first-lift-is-lived-before-it-ships.md) | Thirteen made-up lifters live the whole first workout; what they did is checked against what was saved | accepted, in draft |

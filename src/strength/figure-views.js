@@ -93,6 +93,8 @@ export function frontBody(j, { tone = 'body', ...told } = {}) {
 
 /** Lime on a working muscle seen from the front (both sides). */
 export function frontMuscle(j, name, c = 'lime') {
+  const own = worn()?.muscle(j, name, c);
+  if (own) return own;
   const both = (fn) => [...fn(j.near, 1), ...fn(j.far, -1)];
   const along = (a, b, t0, t1, w) => ({ k: 'cap', a: lerp2(a, b, t0), b: lerp2(a, b, t1), w, c });
   switch (name) {

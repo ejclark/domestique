@@ -8,12 +8,14 @@
  */
 import { gear } from './rig.js';
 import { tween } from './tween.js';
-import { FLOOR, THICK, joints, body, front, add, sub, mul, unit, lerp2, rad } from './figure.js';
+import { worn, FLOOR, THICK, joints, body, front, add, sub, mul, unit, lerp2, rad } from './figure.js';
 
 const KIT_W = 2.6;
 
 /** Lime (or amber) highlight on the calf: the back of the near shin. */
 export function calf(j, c = 'lime') {
+  const own = worn()?.muscle(j, 'calves', c);
+  if (own) return own;
   const n = j.near;
   const d = unit(sub(n.ankle, n.knee));
   const perp = [-d[1], d[0]];

@@ -71,7 +71,9 @@ const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ')
 export const READY = 'Say ready.';
 
 /** Asked once, before the first workout. No lift with a number in it: heard back from the speakers it would be an answer. */
-export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say start light.';
+export const CHECK_LINE = 'What do you usually lift for ten reps? Say the lift and the pounds. Or say not sure.';
+/** They don't know: the plan's own starts stand, said as what they are. @param {object|null} step the first guessed set */
+export const unsureLine = (step, kit) => (step ? `${upper(lower(liftName(step)))} starts at ${loadSay(step, kit)}, a guess. Its first set settles it.` : 'The first sets settle the weights.');
 export const EASY_LINE = `A set less of each today, and one more rep left. ${READY}`;
 /** What they usually lift, said back. @param {Record<string, number>} told lb by lift, as the gear sets it */
 export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${upper(lower(liftName(EXERCISES[ex])))} ${w}`).join(', ')}.`;

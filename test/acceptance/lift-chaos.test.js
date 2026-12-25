@@ -94,11 +94,11 @@ test('Q: The laptop hears its own speakers. Can a piece of its own sentence star
     if (named) g.b.heard('coach, go', 0.9, false); // or written down just after it
     await g.wait(8);
     assert.equal(g.session.phase, 'ready', 'nobody said go');
-    g.b.cue(() => 'Or say start light.');
+    g.b.cue(() => 'Or say not sure.');
     await g.wait(5);
-    await g.say(named ? 'coach start light' : 'start light');
+    await g.say(named ? 'coach not sure' : 'not sure');
     await g.wait(12);
-    assert.match(g.all(), /Starting light/, 'the very words it taught me are mine, right after it');
+    assert.match(g.all(), /settle/, 'the very words it taught me are mine, right after it');
     await g.say(named ? 'coach ready' : 'ready');
     assert.equal(g.session.phase, 'set', 'mine still works');
   }
@@ -133,4 +133,21 @@ test('Q: The laptop heard "Koch, ready". Is that my "coach, ready"?', async () =
   await g.say('Koch, ready');
   await g.wait(3);
   assert.equal(g.session.phase, 'set');
+});
+
+test('Q: After a whole last set it asks how many I got, and I say "two", meaning two left. Is that ever saved as two reps?', async () => {
+  const workout = { name: 'S', items: [{ ...S.items[0], sets: 1, open: true }, { ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 15 }] };
+  const g = gym({ workout, named: true, key: null });
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(60);
+  await g.say('coach done');
+  await g.wait(14);
+  assert.match(g.last(), /How many did you get\?/);
+  await g.say('coach two');
+  await g.wait(2);
+  assert.deepEqual(row(g), [10, 2]);
+  await g.say('coach thirteen');
+  await g.wait(2);
+  assert.deepEqual(row(g), [13, 2], 'and the count still lands after it');
 });
