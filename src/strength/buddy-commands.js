@@ -15,6 +15,7 @@ export const commands = {
   command(cmd, text) {
     const t = this.now();
     const s = this.session;
+    if (this.hurried && !s.quick) this.settled(); // they answered on the screen
     const numbers = cmd.type === 'number' ? (s.phase === 'set' ? null : this.wantReps ? { reps: cmd.n } : s.pending !== null && cmd.n <= 4 ? { rir: cmd.n } : null) : { reps: cmd.reps, rir: cmd.rir };
     if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
       const yes = this.confirm;
@@ -37,8 +38,7 @@ export const commands = {
       case 'done':
         if (s.phase === 'ready') return false;
         if (s.phase !== 'set') return cmd.reps == null && cmd.rir == null ? true : this.numbers(numbers, text);
-        if (cmd.reps != null) this.whole = true;
-        this.play(s.done(t));
+        this.play(s.done(t, { counted: cmd.reps != null }));
         if (cmd.reps != null || cmd.rir != null) {
           s.fix(s.log.length - 1, numbers);
           followSet(s, s.log.at(-1), this.kit);

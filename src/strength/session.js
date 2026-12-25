@@ -29,6 +29,9 @@ export const LONG_SET = { sec: 90, sideSec: 150, againSec: 60, times: 1 };
 /** The page was gone only as long as loading it again takes (a newer version, ADR 0075): nobody left, so the rest just goes on. */
 export const wasBrief = (now, savedAt) => now - savedAt < 8000;
 
+/** The time a set's reps need, both sides, at the pace the figure moves (card.js). */
+export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
+
 export class Session {
   /**
    * @param {object[]} steps from planner.buildSteps
@@ -47,6 +50,8 @@ export class Session {
     this.startedAt = null;
     this.endedAt = null;
     this.setAt = null; // when the set on screen began
+    this.clocked = false;
+    this.quick = false;
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -94,6 +99,8 @@ export class Session {
   /** A set begins (or is gone back to): its own clock starts over. */
   begun(now = null) {
     this.setAt = now;
+    this.clocked = now !== null; // gone back to, or restored: how long it has taken isn't known
+    this.quick = false;
     this.calledBack = 0;
   }
 
@@ -108,10 +115,15 @@ export class Session {
     return [{ type: 'set-long', step: this.step }];
   }
 
-  /** The set on screen is finished. */
-  done(now) {
+  /**
+   * The set on screen is finished. A working set done in under a third of the time its reps need is a slip, or stopped
+   * short: it is logged as said, and `quick` stays true until they answer (fix, adjust, sure) or the next set begins.
+   * @param {number} now @param {{counted?: boolean}} [o] counted: they said how many with it
+   */
+  done(now, { counted = false } = {}) {
     if (this.phase !== 'set') return [];
     const s = this.step;
+    this.quick = this.clocked && !counted && s.kind === 'work' && now - this.setAt < setMs(s) / 3;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
     this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, t: now, ...this.times });
@@ -136,6 +148,7 @@ export class Session {
    */
   undo(now = Date.now()) {
     if (this.phase !== 'rest' && this.phase !== 'checkin') return [];
+    this.quick = false;
     if (this.dropped) {
       const midSet = this.step.kind === 'skipped';
       this.steps = this.dropped;
@@ -154,6 +167,11 @@ export class Session {
     return [{ type: 'undone', step: this.step }];
   }
 
+  /** "Did you get them all?" Yes, or no answer: the count stands. */
+  sure() {
+    this.quick = false;
+  }
+
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
   rir(n, now) {
     if (this.pending == null) return [];
@@ -168,6 +186,7 @@ export class Session {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
     if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null) this.quick = false;
     if (weight != null) row.weight = Math.max(0, weight);
   }
 
@@ -204,7 +223,7 @@ export class Session {
     if (now) this.times.go = now;
     this.dropped = null;
     this.phase = 'set';
-    this.begun();
+    this.begun(now);
     return [{ type: 'go', step: this.step }];
   }
 
@@ -235,6 +254,7 @@ export class Session {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
     if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null && i === this.log.length - 1) this.quick = false;
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
     row.told = true;
     if (rir != null && this.pending === i) this.pending = null;
@@ -336,6 +356,7 @@ export class Session {
       restSec: this.restSec,
       long: this.phase === 'set' && this.calledBack > 0,
       leftSec: leftSec(this, now),
+      quick: this.quick, // the set just logged came too soon: "All 10?"
       asking: this.pending != null ? this.log[this.pending] : null,
       elapsedSec: this.startedAt == null ? 0 : Math.round(((this.endedAt ?? now) - this.startedAt - this.awayMs) / 1000),
       setsDone: this.log.filter((l) => l.kind === 'work').length,
