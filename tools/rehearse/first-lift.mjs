@@ -5,6 +5,7 @@
  *
  *   node tools/rehearse/first-lift.mjs --out <dir>                     every lifter, four at a time; about two minutes
  *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone
+ *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
  *   ... --words   no pictures: a third of the time, for the arithmetic alone
  *
  * Each lifter's folder gets walk.txt (every screen, line and change, with its time), walk.jsonl (the same for a script), NN.png (each new
@@ -20,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
 import { MAC_LAPTOP } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
-import { LIFTERS, live } from './gym-lifters.js';
+import { LIFTERS, anyone, live } from './gym-lifters.js';
 import { faults, faultsText, minutes } from './first-lift-faults.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -42,7 +43,7 @@ const room = () => {
 /** @param {{name: string, root?: string, out: string, day?: string, size?: string, echo?: boolean, chrome?: string|null}} o */
 export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, pictures = true, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
-  const lifter = LIFTERS[name];
+  const lifter = LIFTERS[name] ?? (/^seed\d+$/.test(name) ? anyone(Number(name.slice(4))) : null);
   if (!lifter) throw new Error(`no lifter called ${name}: ${Object.keys(LIFTERS).join(', ')}`);
   const [width, height] = size.split('x').map(Number);
   const [{ createLocal }, { createKeeper }] = await Promise.all(['serve', 'keep'].map((f) => import(pathToFileURL(join(root, `tools/local/${f}.mjs`)).href)));
@@ -126,10 +127,10 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     for (let i = 0; i < 60 && !readdirSync(kept).some((f) => f.startsWith('lift ')); i += 1) await new Promise((ok) => setTimeout(ok, 250));
     const files = readdirSync(kept).filter((f) => f.startsWith('lift ')).sort((a, b) => a.length - b.length || a.localeCompare(b));
     const said = readdirSync(kept).find((f) => f.startsWith('said '));
-    const onDisk = said ? JSON.parse(readFileSync(join(kept, said), 'utf8')).feedback : null; // his notes, on the laptop with nothing to copy (keep.mjs)
+    const onDisk = said ? JSON.parse(readFileSync(join(kept, said), 'utf8')) : null; // his notes, on the laptop with nothing to copy (keep.mjs)
     const row = files.length ? JSON.parse(readFileSync(join(kept, files.at(-1)), 'utf8')) : null;
     log = [...g.log, ...pics].sort((a, b) => a.s - b.s);
-    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: onDisk ?? g.report?.feedback ?? [], notesOnDisk: Boolean(onDisk), time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
+    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: onDisk?.feedback ?? g.report?.feedback ?? [], heard: (onDisk ?? g.report)?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], notesOnDisk: Boolean(onDisk), time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
     const found = faults(result, log);
     writeFileSync(join(out, 'walk.jsonl'), `${log.map((l) => JSON.stringify(l)).join('\n')}\n`);
     writeFileSync(join(out, 'walk.txt'), `${lifter.who}\n\n${log.map(lineOf).filter(Boolean).join('\n')}\n`);
@@ -154,7 +155,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   const out = resolve(opt('--out', 'first-lift'));
-  const names = opt('--as', Object.keys(LIFTERS).join(',')).split(',');
+  const [seed0, seeds] = [Number(opt('--from', 1)), Number(opt('--any', 0))];
+  const names = seeds ? Array.from({ length: seeds }, (_, i) => `seed${seed0 + i}`) : opt('--as', Object.keys(LIFTERS).join(',')).split(',');
   const jobs = Number(opt('--jobs', 4));
   const t0 = Date.now();
   const results = [];
@@ -169,7 +171,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync(out, { recursive: true });
   const text = faultsText(results);
   writeFileSync(join(out, 'report.txt'), text);
-  writeFileSync(join(out, 'report.json'), `${JSON.stringify(results.map(({ sets, saved, ...r }) => r), null, 1)}\n`);
+  writeFileSync(join(out, 'report.json'), `${JSON.stringify(results.map(({ sets, saved, heard, ...r }) => r), null, 1)}\n`);
   console.log(`${text}\n${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(results.some((r) => r.failed) ? 1 : 0);
 }

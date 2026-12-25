@@ -1,7 +1,7 @@
 /** What went wrong in a rehearsed workout, by arithmetic (first-lift.mjs): what was done against what was kept, and time with nothing to do. */
 
-/** Worst first. kept: his record is wrong. lost: sets or the workout gone. began: a set ran without him. deaf: a word did nothing. hand: he had to walk over. wait: nothing to do and nobody says so. gap: a word fell between two sessions of the microphone, which Chrome does by itself. */
-export const RANK = ['lost', 'kept', 'note', 'stuck', 'began', 'hand', 'deaf', 'wait', 'page', 'gap'];
+/** Worst first. kept: his record is wrong. lost: sets or the workout gone. began: a set ran without him. deaf: a word did nothing. hand: he had to walk over. wait: nothing to do and nobody says so. gap: a word fell between two sessions of the microphone, which Chrome does by itself. warm: a warm-up's count, which nothing is planned from. */
+export const RANK = ['lost', 'kept', 'note', 'stuck', 'began', 'hand', 'deaf', 'wait', 'page', 'gap', 'warm'];
 
 const same = (a, b) => a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
@@ -20,7 +20,7 @@ export function faults(r, log) {
       if (i < 0) { add('lost', startOf(x.k), `${x.lift}, ${x.set}: ${x.did} done, and nothing kept`); continue; }
       const y = kept[i];
       y.seen = true;
-      if (y.reps !== x.did) add('kept', startOf(x.k), `${x.lift}, ${x.set}: ${x.did} reps done, ${y.reps} kept${x.kind === 'warmup' ? ' (a warm-up)' : ''}`);
+      if (y.reps !== x.did) add(x.set.startsWith('warm') ? 'warm' : 'kept', startOf(x.k), `${x.lift}, ${x.set}: ${x.did} reps done, ${y.reps} kept`);
       if (x.lb && y.weight !== x.lb) add('kept', startOf(x.k), `${x.lift}, ${x.set}: ${x.lb} lb in the hands, ${y.weight} kept`);
       if (x.toldLeft && y.rir !== null && y.rir !== x.left) add('kept', startOf(x.k), `${x.lift}, ${x.set}: ${x.left} left, ${y.rir} kept`);
     }
@@ -75,7 +75,7 @@ export function minutes(log) {
 
 const plainWords = (x) => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 /** Notes said and not written down whole. */
-const lostNotes = (r) => { const all = plainWords((r.wrote ?? []).map((f) => f.text).join(' ')); return (r.notes ?? []).filter((n) => !all.includes(plainWords(n.said))); };
+const lostNotes = (r) => { const all = plainWords([...(r.wrote ?? []).map((f) => f.text), ...(r.heard ?? [])].join(' ')); return (r.notes ?? []).filter((n) => !all.includes(plainWords(n.said))); };
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** The report, worst first, and one line a lifter. */

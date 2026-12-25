@@ -44,6 +44,25 @@ export const LIFTERS = {
     '8:rest': [[13, 'coach, got twelve'], [19, 'coach, I mean ten', { reps: 10 }]], '10:rest': [[15, 'coach, I used twenty five'], [23, 'coach, no, I used twenty', { used: 20 }]] } },
 };
 
+/** One of endless ordinary people, the same for the same seed: a body, a pace, and a few things that happen. @param {number} seed */
+export function anyone(seed) {
+  let a = seed * 2654435761 >>> 0;
+  const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const from = (lo, hi, by = 1) => lo + Math.round((rnd() * (hi - lo)) / by) * by;
+  const one = (list) => list[Math.floor(rnd() * list.length)];
+  const says = {};
+  const breaks = {};
+  const away = {};
+  const add = (at, line) => { (says[at] ??= []).push(line); says[at].sort((x, y) => x[0] - y[0]); };
+  const talk = ['coach, what is next', 'coach, how long is left', 'coach, two left', 'coach, that was heavy', 'coach, more time', '!not now I am busy', '!yes ten minutes', 'coach, say that again', 'coach, feedback the seven looked small', 'coach, feedback I would like it darker', 'coach, take a note three was too loud'];
+  for (let n = from(3, 9); n; n -= 1) add(`${from(1, 14)}:${rnd() < 0.7 ? 'rest' : 'set'}`, [from(1, 60), one(talk)]);
+  if (rnd() < 0.3) away[from(2, 12)] = from(60, 420, 10);
+  if (rnd() < 0.3) breaks[`${from(2, 13)}:${rnd() < 0.6 ? 'rest' : 'set'}`] = { at: from(4, 30), what: one(['sleep', 'reload', 'reload']), sec: from(20, 500, 10) };
+  const odd = Array.from({ length: 60 }, () => (rnd() < 0.25 ? from(-6, 4) : 0));
+  const left = from(0, 4);
+  return { ...PLAIN, who: `anyone, seed ${seed}`, start: one([usual, 'coach, not sure', 'bench thirty', 'rows twenty five and bench forty']), setUp: from(20, 110), handy: from(0, 30), getIn: from(5, 20), rep: rnd() < 0.55 ? 'count' : from(2, 5, 0.5), reps: (n, k) => Math.max(1, n + odd[k % 60]), tells: rnd() < 0.7, left, down: from(2, 10), think: from(1, 9, 0.5), over: rnd() < 0.3, says, breaks, away, ...(rnd() < 0.15 && { quit: from(4, 12) }) };
+}
+
 /** Runs in the page as text, so it imports nothing. Turns the clock until something wants the outside (a picture, a break) or it is over. */
 export async function live(o) {
   const r = window.rehearsal;
