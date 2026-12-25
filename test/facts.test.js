@@ -10,6 +10,8 @@ test('in a rest, the next interval zone is explained once', () => {
   assert.match(factFor(base).text, /^Coming up, zone 5: VO2 max/);
   assert.equal(factFor({ ...base, said: new Set([4]) }), null);
   assert.equal(factFor({ ...base, inStepMs: 2000 }), null); // the step's own call first
+  assert.equal(factFor({ ...base, leftMs: 540000 }), null); // nine minutes ahead it is about nothing the rider does now
+  assert.equal(factFor({ ...base, leftMs: 15000 }), null); // and the heads-up goes first
   assert.equal(factFor({ ...base, kind: 'work' }), null); // never mid-effort
   assert.equal(factFor({ ...base, on: false }), null);
 });

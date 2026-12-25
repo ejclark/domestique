@@ -31,17 +31,38 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const read = (f) => readFileSync(f, 'utf8');
 
 /**
- * What a walk showed and said, as one hash each: the words, and the pictures without their codes. With the talk of several rides
- * (the ride page), that too, and what was drawn apart from what was said, so a change of words alone needs no reader of pictures.
+ * What a walk showed and said, as one hash each: the words, and the pictures without their codes, and on the ride page the talk of
+ * several rides.
  */
 export function signature(rows, text, talk = null) {
   const looks = sha(rows.filter((r) => r.who === 'PICTURE').map((r) => r.look).join(' '));
-  const mute = text.split('\n').filter((l) => !/^\d+:\d\d  (IT SAYS|I SAY)/.test(l)).join('\n');
-  return { walk: sha(text), looks, ...(talk === null ? {} : { drawn: sha(mute + looks), talk: sha(talk) }) };
+  return { walk: sha(text), looks, ...(talk === null ? {} : { talk: sha(talk) }) };
 }
 
-/** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from */
-export const needed = (sig, was) => (sig.talk === undefined ? ['recheck'] : [...(sig.drawn === was.drawn ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
+/** What stood on the screen in a walk: every phrase, live numbers left out (a target, 212–240 W, is not one), and which of them stayed a while. */
+function phrases(text) {
+  const plain = (p) => { const q = p.trim().replace(/\d+:\d\d/g, '#'); return /\d–\d|×/.test(q) && !/\b(left|now|avg)\b/i.test(q) ? q : q.replace(/\d[\d.]*|--/g, '#'); };
+  const all = new Set();
+  const brief = new Set();
+  for (const l of text.split('\n')) {
+    const on = /^\d+:\d\d  ON SCREEN NOW[^:]*: (.*)/.exec(l);
+    if (on) on[1].split(' | ').forEach((p) => all.add(plain(p)));
+    if (/^\d+:\d\d  GONE AGAIN/.test(l)) for (const m of l.matchAll(/"(.*?)" after ([\d.]+) s/g)) if (Number(m[2]) < 4) brief.add(plain(m[1]));
+  }
+  return { all, stayed: [...all].filter((p) => !brief.has(p)) };
+}
+
+/**
+ * Did two walks of the ride show the same? Its clock and its legs never fall twice on the same half second, so the same page gave another
+ * hash every time and "nothing changed" was never free. Compared phrase by phrase, and one that flashed by in one walk and stayed in the other is no change.
+ */
+export function alike(was, is) {
+  const [a, b] = [phrases(was), phrases(is)];
+  return a.stayed.every((p) => b.all.has(p)) && b.stayed.every((p) => a.all.has(p));
+}
+
+/** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from @param {boolean} seen the screens showed the same */
+export const needed = (sig, was, seen) => (sig.talk === undefined ? ['recheck'] : [...(seen && sig.looks === was.looks ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
 /**
  * Who settles a point raised before: the reader who gets the same material again. A reader of pictures asked about a line of another
@@ -62,10 +83,10 @@ export function glances(rows, most = MOST_GLANCES) {
 /** The pictures that show where things stand: one of each strip, and not the ones where only a number has moved. */
 export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2-9] of \d|just after Resume|the second interval|(over|under) the target/.test(r.why)).map((r) => r.what);
 
-/** How this version gets judged, going by the receipts of its page so far. */
-export function modeFor(rows, page, sig, full = false) {
+/** How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike? */
+export function modeFor(rows, page, sig, full = false, seen = () => false) {
   const mine = rows.filter((r) => r.page === page);
-  const same = mine.filter((r) => r.kind !== 'same' && r.walk === sig.walk && r.looks === sig.looks && r.talk === sig.talk).at(-1);
+  const same = mine.filter((r) => r.kind !== 'same' && r.looks === sig.looks && r.talk === sig.talk && (r.walk === sig.walk || seen(r.id))).at(-1);
   if (same) return { kind: 'same', of: same };
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
@@ -139,7 +160,9 @@ async function run({ root, ledger, page, full, at }) {
   if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
   const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
   const sig = signature(seen, read(join(dir, 'walk.txt')), spoken);
-  const mode = modeFor(rows, page, sig, full);
+  const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
+  const showed = (id) => spoken !== null && alike(kept(id) ?? '', read(join(dir, 'walk.txt')));
+  const mode = modeFor(rows, page, sig, full, showed);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {
     const id = nextId(rows);
@@ -149,7 +172,6 @@ async function run({ root, ledger, page, full, at }) {
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
-  const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   if (mode.kind === 'recheck') mode.of = closest(mode.of, kept, heard);
   const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
@@ -160,7 +182,7 @@ async function run({ root, ledger, page, full, at }) {
   const codes = Object.fromEntries(pictures.map((r) => [r.what, r.code]));
   const names = pictures.map((r) => r.what);
   const all = s.readers ?? ['looks', 'glance'];
-  const who = mode.kind === 'recheck' ? needed(sig, mode.of) : all;
+  const who = mode.kind === 'recheck' ? needed(sig, mode.of, showed(mode.of.id)) : all;
   const before = mode.kind === 'recheck' ? settles(mode.of.stops ?? [], who) : settles([], who);
   job.stand = before.stand.map((x) => x.n);
   if (who.includes('recheck')) {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
-import { changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -176,16 +176,27 @@ test('his finds are scored by kind, never as one number', () => {
 
 test('the ride page: a change of words alone needs no reader of pictures, a change of drawing alone none of words', () => {
   const pic = (look) => [{ who: 'PICTURE', what: '01.png', look }];
-  const walk = (line, screen = 'Interval 1') => `0:01  IT SAYS (riding 210 W): ${line}\n0:01  ON SCREEN NOW: ${screen}`;
-  const was = signature(pic('a'), walk('Go.'), 'Go.');
-  assert.deepEqual(needed(signature(pic('a'), walk('Go. Now.'), 'Go. Now.'), was), ['talk']);
-  assert.deepEqual(needed(signature(pic('b'), walk('Go.'), 'Go.'), was), ['recheck']);
-  assert.deepEqual(needed(signature(pic('a'), walk('Go.', 'Rest'), 'Go.'), was), ['recheck'], 'a word on the screen counts as drawn');
-  assert.deepEqual(needed(signature(pic('b'), walk('Stop.'), 'Stop.'), was), ['recheck', 'talk']);
-  assert.deepEqual(needed(signature(pic('b'), 'x'), signature(pic('a'), 'x')), ['recheck'], 'the lifting page has no talk of its own');
+  const was = signature(pic('a'), 'x', 'Go.');
+  assert.deepEqual(needed(signature(pic('a'), 'y', 'Go. Now.'), was, true), ['talk']);
+  assert.deepEqual(needed(signature(pic('b'), 'y', 'Go.'), was, true), ['recheck']);
+  assert.deepEqual(needed(signature(pic('a'), 'y', 'Go.'), was, false), ['recheck'], 'the same drawing with other words on it');
+  assert.deepEqual(needed(signature(pic('b'), 'y', 'Stop.'), was, false), ['recheck', 'talk']);
+  assert.deepEqual(needed(signature(pic('b'), 'y'), signature(pic('a'), 'x'), false), ['recheck'], 'the lifting page has no talk of its own');
   const rows = [{ id: 'K-1', page: 'p', kind: 'full', ...was }];
-  assert.equal(modeFor(rows, 'p', was).kind, 'same');
-  assert.equal(modeFor(rows, 'p', { ...was, talk: 'other' }).kind, 'recheck', 'another ride than the one walked says something new');
+  const mode = (sig, seen) => modeFor(rows, 'p', sig, false, () => seen).kind;
+  assert.equal(mode({ ...was, walk: 'later' }, true), 'same', 'free, though no two walks fall on the same half second');
+  assert.equal(mode({ ...was, walk: 'later' }, false), 'recheck');
+  assert.equal(mode({ ...was, talk: 'other' }, true), 'recheck', 'another ride than the one walked says something new');
+});
+
+test('two walks of the same ride show the same: clocks and live watts aside, and whatever only flashed by in one of them', () => {
+  const walk = (left, watts, target, more = '') => `0:10  ON SCREEN NOW: Interval 1 | ${target} | ${left} left | ${watts} W\n${more}`;
+  const was = walk('2:58', 224, '212–240 W');
+  assert.equal(alike(was, walk('2:56', 219, '212–240 W')), true);
+  assert.equal(alike(was, walk('2:58', 224, '190–210 W')), false, 'another target');
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W').replace('Interval 1', 'Rest')), false, 'a word that went');
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride\n0:12  GONE AGAIN: "Start ride" after 1.3 s')), true);
+  assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride')), false, 'one that stayed');
 });
 
 test('a point about the talk is settled by who reads the talk, and stands when nobody does', () => {

@@ -21,21 +21,25 @@ export const FACTS = [
 
 /** Seconds into an easy step before a fact, so it doesn't talk over the step's own call. */
 const SETTLE_MS = 8000;
+/** Before an interval the fact comes when it is of use: in the last two minutes, and clear of the heads-up. Nine minutes ahead, in
+ * an easy warm-up, three critics in a row took it for an order (ADR 0094). */
+const SOON_MS = 120000;
+const CLEAR_MS = 25000;
 /** On a free ride, how long a zone is held before it's explained. */
 const HOLD_MS = 120000;
 
 /**
  * The fact to say now, if any.
- * @param {{on: boolean, kind: string|null, inStepMs: number, nextWorkZone: number|null,
+ * @param {{on: boolean, kind: string|null, inStepMs: number, leftMs?: number, nextWorkZone: number|null,
  *   freeZone: number|null, freeZoneMs: number, said: Set<number>}} s
  *   kind: the current step's kind, or null on a free ride; zones are indexes from 0
  * @returns {{zone: number, text: string}|null}
  */
-export function factFor({ on, kind, inStepMs, nextWorkZone, freeZone, freeZoneMs, said }) {
+export function factFor({ on, kind, inStepMs, leftMs = SOON_MS, nextWorkZone, freeZone, freeZoneMs, said }) {
   if (!on) return null;
   let zone = null;
   if (kind === 'rest' || kind === 'warmup') {
-    if (inStepMs >= SETTLE_MS) zone = nextWorkZone;
+    if (inStepMs >= SETTLE_MS && leftMs <= SOON_MS && leftMs >= CLEAR_MS) zone = nextWorkZone;
   } else if (kind === null && freeZoneMs >= HOLD_MS) {
     zone = freeZone;
   }

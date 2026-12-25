@@ -302,7 +302,7 @@ function factsEngine(s) {
   const next = plan ? plan.steps.slice(plan.idx + 1).find((st) => st.kind === 'work') : null;
   const nb = next ? bandOf(next, 'power', ftp) : null;
   const f = factFor({
-    on: true, kind: plan ? step?.kind ?? null : null, inStepMs: step ? step.ms - plan.left() : 0,
+    on: true, kind: plan ? step?.kind ?? null : null, inStepMs: step ? step.ms - plan.left() : 0, leftMs: step ? plan.left() : undefined,
     nextWorkZone: nb ? zoneOf('power', (nb[0] + nb[1]) / 2, ftp)?.i ?? null : null,
     freeZone: z, freeZoneMs: s.now - facts.since, said: facts.said,
   });
