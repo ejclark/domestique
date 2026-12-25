@@ -33,6 +33,8 @@
  * depth line and arrow, no title; a card's lime muscle marks from its
  * extra stay, its insets and notes don't). A number 0..1 instead of a card id is a
  * frame of the rep, start (0) to bottom (1), for the looping demo.
+ * 'still' (teach.js): a card's figure, its line and its arrow, no words;
+ * ring: body parts to circle, on a still or on a frame of the rep.
  */
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
 import { gripOf } from './grips.js';
@@ -357,9 +359,10 @@ export function cardFrame(H, mist = false) {
  * mode: 'full' | 'thumb' | 'demo'. start: the lifter's starting weight in
  * words, drawn under the floor on the Set up card and the demo. sec: seconds
  * into the loop, so a look (look.js) can show which way things are moving.
+ * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false } = {}) {
+export function scene(move, id, { mode = 'full', start = null, sec = null, grip = false, ring = [], more = null, phase = null } = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -369,7 +372,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const j = jointsOf(move, id);
   const drawn = (card.hold ?? move.hold)(j, kk, { loop: t !== null }); // a Set up step may hold the load its own way
   const hold = worn() && !front ? worn().gear(drawn, j, gripOf(move.id)) : drawn;
-  const told = { load: hold, ...gripOf(move.id), motion: sec === null || t === null ? null : { sec, at: (s) => jointsOf(move, repPhase(move.tempo, s, move.starts)) } };
+  const told = { load: hold, ...gripOf(move.id), motion: sec === null || t === null ? null : { sec, at: (s) => jointsOf(move, phase ? phase(s) : repPhase(move.tempo, s, move.starts)) } };
   const f = front ? frontBody(j, told) : body(j, told);
   const H = mode === 'full' && t === null ? fullH(move) : PIC;
   const frame = cardFrame(H, mist);
@@ -388,28 +391,30 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   P.push(...hold.near, ...f.nearArm, ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
-  if (card.extra && t === null && mode !== 'demo') P.push(...card.extra(j));
+  if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key) || more === 'extra')) P.push(...card.extra(j));
   else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's muscle marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
+  if (typeof more === 'function') P.push(...more(j));
   const words = []; // arrow words: placed with the figure, kept at their size
-  if (t === null) {
+  if (t === null && typeof more !== 'function') {
     const big = mode !== 'full';
     for (const a of card.arrows ?? []) {
       P.push(...arrow(a.a, a.b, { bow: a.bow ?? 0 }));
-      if (!a.label) continue; // a step's arrow may carry no words
+      if (!a.label || mode === 'still') continue; // a step's arrow may carry no words; a still has its own
       const at = toCard(move, a.at);
       a.label.split('\n').forEach((line, i) => ((move.scale ?? 1) === 1 ? P : words).push({ k: 'text', at: [at[0], at[1] + i * (big ? 16 : LINE)], s: line, size: big ? 15 : 11, c: 'cyan', anchor: a.anchor ?? 'start', weight: 800 }));
     }
   }
-  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...words];
+  const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3 }));
+  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
   if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
     const i = card.inset;
     out.push(...fromAbove(i.at[0], i.at[1], i.above, { wrong: i.wrong ?? null, fault: mist, label: i.label ?? null, lying: lyingOf(move, key) }));
   }
   if (mode === 'full' && t === null) for (const cue of card.cues ?? []) out.push(...cueShapes(move, j, cue));
-  if (mode !== 'demo' && t === null) out.push(...titleBar(move, key));
+  if (mode !== 'demo' && mode !== 'still' && t === null) out.push(...titleBar(move, key));
   // A long start ("Start: 50 lb total (20 lb bar + 10+5 each side)") splits on the
   // first Set up card: the total under the floor, the plates as a caption line, if it fits.
   const first = key === firstSetup(move); // the first Set up card owns the start line
@@ -423,6 +428,34 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   if (start && ((first && mode === 'full' && t === null) || mode === 'demo')) out.push(startLine(shown));
   return out.filter((p) => p.k !== 'text' || p.s || p.lead);
 }
+
+// ---- as big as it gets -------------------------------------------------------
+
+/** How far a primitive reaches: [x0, y0, x1, y1]. */
+function reach(p) {
+  const r = p.k === 'circle' ? p.r + (p.sw ?? 0) / 2 : (p.w ?? 0) / 2;
+  if (p.k === 'rect') return [p.x, p.y, p.x + p.w, p.y + p.h];
+  const pts = p.pts ?? (p.a ? [p.a, p.b] : p.at ? [p.at] : []);
+  return [Math.min(...pts.map((q) => q[0])) - r, Math.min(...pts.map((q) => q[1])) - r, Math.max(...pts.map((q) => q[0])) + r, Math.max(...pts.map((q) => q[1])) + r];
+}
+const crops = new Map();
+/**
+ * The part of the picture a lift uses, as a viewBox: everything in all these pictures, and the floor under it. The same for
+ * each of them, so nothing jumps between two. @param {object} move @param {string} key what to remember it by @param {[number|string, object][]} shots id and scene options
+ */
+export function cropBox(move, key, shots) {
+  const k = `${move.id}|${key}`;
+  if (!crops.has(k)) {
+    const all = shots.flatMap(([id, o]) => scene(move, id, o).slice(2)).filter((p) => p.k !== 'text').map(reach); // less the frame and the floor line
+    const x0 = Math.min(...all.map((b) => b[0])) - 6;
+    const x1 = Math.max(...all.map((b) => b[2])) + 6;
+    const y0 = Math.min(...all.map((b) => b[1])) - 4;
+    crops.set(k, [x0, y0, x1 - x0, FLOOR + 15 - y0].map((n) => Math.round(n)).join(' '));
+  }
+  return crops.get(k);
+}
+/** The moving figure's: the rep from end to end. */
+export const repBox = (move) => cropBox(move, 'rep', [0, 0.25, 0.5, 0.75, 1].map((t) => [t, { mode: 'demo' }]));
 
 // ---- SVG --------------------------------------------------------------------
 
@@ -457,7 +490,7 @@ export function cardSvg(move, id, opts = {}) {
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="0 0 ${PIC} ${H}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */
@@ -495,8 +528,7 @@ export function steps(move) {
  * the bottom). starts 'bottom' (a move's starts) runs it the other way:
  * up first over tempo.up to the top (1), then down over tempo.down.
  */
-export function repPhase(tempo, seconds, starts = 'top') {
-  const hold = 0.5;
+export function repPhase(tempo, seconds, starts = 'top', hold = 0.5) {
   const [a, b] = starts === 'bottom' ? [tempo.up, tempo.down] : [tempo.down, tempo.up];
   const total = a + b + hold * 2;
   const s = ((seconds % total) + total) % total;

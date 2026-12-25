@@ -14,6 +14,9 @@
  *   "I used 25"                              the weight the last set was really done with
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
+ *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "show me" / "I know this one"            the lift's stills / no more teaching on it
+ *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
  *   "undo" / "I wasn't done"                 back to the set
  *   "say that again" / "I didn't catch that"  the coach's last answer again
  *   "what's next" / "how much weight"        say the next set again
@@ -132,6 +135,14 @@ function leftIn(t) {
 }
 
 const SHORT = [
+  ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
+  ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again)|from (the top|zero)|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
+  ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
+  ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
+  ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
+  ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
+  ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
+  ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
