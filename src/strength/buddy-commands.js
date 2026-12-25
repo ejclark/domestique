@@ -53,6 +53,7 @@ export const commands = {
         if (s.phase === 'set' && !this.setCanEnd(t)) return this.reply('This set just started.'), true;
         if (cmd.reps == null && this.hardlyBegun(t)) {
           this.doubt = s.i;
+          this.doubtAt = t;
           // not its own "done" in the line: theirs would be taken for the echo
           return this.reply('Over so soon? Tell me again.'), true;
         }

@@ -55,6 +55,22 @@ test('Q: "Done" slipped out seconds in, or I stopped short. Is a whole set saved
   }
 });
 
+test('Q: It asked "Over so soon? Tell me again." Do I have to say its name to tell it?', async () => {
+  const words = async (ask) => {
+    const g = await started({ named: true, workout: { name: 'S', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
+    g.buddy.counting = () => true; // the figure counts, as on the page
+    await g.wait(11);
+    if (ask) await g.say("coach, I'm done");
+    if (ask) assert.equal(g.session.phase, 'set', 'it asks before it ends a set that has hardly begun');
+    await g.wait(ask ? 11 : 1);
+    await g.say('done');
+    await g.wait(1);
+    return g.session.phase;
+  };
+  assert.equal(await words(true), 'rest', 'it asked, so a plain "done" is the answer');
+  assert.equal(await words(false), 'set', 'nobody asked: a bare word may be for someone else');
+});
+
 test('Q: I fixed the count on the screen instead. Is the next thing I say what I had left?', async () => {
   const g = await started();
   await did(g, 9);

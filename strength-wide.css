@@ -20,7 +20,7 @@
   .st-lift main > .st-buddy .st-buddy-text { text-align: right; }
   .st-lift main > .st-buddy .st-buddy-text b { font-size: 13px; line-height: 1.2; font-weight: 600; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .st-lift main:has(> #live:not([hidden])) > .st-buddy .st-buddy-text span { display: none; } /* what is said between them is in the rest, by the clock; never over a set */
-  .st-lift main:has(> #live[data-screen="ready"]) > .st-buddy[data-state="trouble"] .st-buddy-text b { color: var(--warn); }
+  .st-lift main > .st-buddy[data-state="trouble"] .st-buddy-text b { color: var(--warn); }
   #live[data-late="true"] #progress { color: var(--warn); }
 
   /* A set: the lift has the whole screen. The count stands top left, the two buttons in the corners at the foot (what else is off: strength.css) */

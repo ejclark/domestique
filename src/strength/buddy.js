@@ -133,6 +133,7 @@ export class Buddy {
     this.taughtAt = Infinity;
     this.cutShort = false; // the set just done was over long before its reps could be
     this.doubt = null; // the set whose "done" came before its first rep, asked about once
+    this.doubtAt = -Infinity;
     this.through = null; // the set the count has gone through: "done" is never too soon there
     this.backIn = null; // the set they said wasn't done after all
     this.told = new Set(); // troubles said aloud once
@@ -593,6 +594,7 @@ export class Buddy {
     if (normal(text).split(' ').length > 4) return false;
     if (this.hurt?.open) return plainHurt(text); // alone on the screen, however long they think
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
+    if (this.doubt === this.session.i && t - this.doubtAt < 2 * ANSWER_MS && this.session.phase === 'set' && parseHeard(text)?.type === 'done') return true; // "Tell me again"
     if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && (plainAnswer(text, this.limits.open) || limitAnswer(text, this.limits.open) === 'no')) return true;
     const cmd = parseHeard(text);
