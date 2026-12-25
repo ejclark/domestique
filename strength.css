@@ -3,7 +3,6 @@
    lime = go / on target, cyan = what to aim for and what's next, amber = act now, light = where you are.
    The chalk stroke is this page's own mark: raspberry (the strength line) under a title, and on the rest clock the line that wears away. */
 :root { --fig-ghost: #26365a; }
-:root[data-theme="day"] { --fig-ghost: #c9d3e4; }
 body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-lift [hidden] { display: none !important; } /* a class that sets display must not bring a hidden part back (rest buttons showed mid-set) */
 .st-lift main { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; }
