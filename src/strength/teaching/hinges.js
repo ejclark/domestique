@@ -21,7 +21,7 @@ export const families = {
   'floor-bridge': {
     cues: {
       feel: HEELS,
-      avoid: { at: 'far', say: 'Straight from knees to shoulders', src: ['nasm-floor-bridge', 'ace-glute-bridge'] },
+      avoid: { at: 'far', say: 'Straight from knees to shoulders', src: ['nasm-floor-bridge'] },
     },
   },
   // only the knee moves, against a roller on a lever
@@ -37,28 +37,31 @@ export const lifts = {
   rdl: {
     family: 'hip-hinge',
     grip: 'A dumbbell in each hand, against your thighs. Palms face you.',
+    down: 'Stand tall, bend your knees, set them beside your feet.',
     cues: {},
     also: { at: 'back', say: 'Weights slide up your legs', src: ['ace-rdl'] },
     first: 'avoid',
-    more: 'With feet hip-width, expect a strong stretch behind your thighs, for most people with the weights near the knees. If you can\'t tell whether your back stays flat, film one set from the side.',
+    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights somewhere between your knees and the middle of your shins. If you can\'t tell whether your back stays flat, film one set from the side.',
     moreSrc: ['ace-rdl', 'nasm-db-rdl', 'common'],
     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM hangs the dumbbells at the sides; we follow ACE and slide them down the thighs, close to the body.',
   },
   'ez-rdl': {
     family: 'hip-hinge',
     grip: 'Hands on the angled grips, about shoulder-width. Palms face you.',
+    down: 'Stand tall, bend your knees, set it on the bench.',
     cues: {},
     also: { at: 'back', say: 'Bar slides up your legs', src: ['ace-rdl'] },
     first: 'avoid',
-    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, usually as the bar nears your knees.',
-    moreSrc: ['common', 'ace-rdl'],
+    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, as the bar passes your knees.',
+    moreSrc: ['common', 'ace-rdl', 'nasm-bar-rdl'],
     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM stops just short of standing tall; we stand tall, as ACE does.',
   },
   'sl-rdl': {
     family: 'hip-hinge',
     grip: 'One dumbbell in the hand opposite your standing leg. Palm faces you.',
+    down: 'Both feet level, bend your knees, set it down.',
     cues: {
-      in: { at: 'start', say: 'Stand on your front foot', src: ['common'] },
+      in: { at: 'start', say: 'Weight on your front foot', src: ['common'] },
     },
     first: 'avoid',
     more: 'Your back toes only help you balance; if you still wobble, rest your free fingertips on a wall. Finish every rep on one leg, then switch legs and hands.',
@@ -68,6 +71,7 @@ export const lifts = {
   'db-hip-thrust': {
     family: 'hip-thrust',
     grip: 'Dumbbell on a towel across your hips. A palm on each end.',
+    down: 'Hips to the floor, roll it down your thighs, then sit up.',
     cues: {},
     also: { at: 'setup-1', say: 'Bench against the wall', src: ['scj-hip-thrust', 'common'] },
     first: 'avoid',
@@ -78,8 +82,9 @@ export const lifts = {
   'ez-hip-thrust': {
     family: 'hip-thrust',
     grip: 'Bar on a thick pad. Hands over it, just outside your hips.',
+    down: 'Hips to the floor, bar down onto your thighs, then sit up.',
     cues: {},
-    also: { at: 'setup-2', say: 'Bar slides onto the pad', src: ['scj-hip-thrust', 'common'] },
+    also: { at: 'setup-2', say: 'Slide it to your hips', src: ['scj-hip-thrust', 'common'] },
     first: 'avoid',
     more: 'Put the bench\'s long side against a wall so it can\'t slide. Small plates won\'t roll over your legs: sit, lift the bar onto your thighs, then ease it to the crease of your hips.',
     moreSrc: ['scj-hip-thrust', 'common'],
@@ -150,7 +155,7 @@ export const sources = {
     says: 'Upper back across a secured, padded bench and it pivots there without sliding; thick padding, bar at the crease of the hips; at the top the torso is level, knees about 90 degrees, shins vertical; the hips do the work, without a big low-back arch; large plates roll over the legs.',
   },
   'hk-hip-thrust': {
-    who: 'Human Kinetics, book excerpt: barbell glute hip thrust',
+    who: 'Brown, Lower Body Training (Human Kinetics), excerpt: barbell glute hip thrust',
     url: 'https://us.humankinetics.com/blogs/excerpt/barbell-glute-hip-thrust',
     says: 'Mid-back on the long side of a bench, feet about hip-width, padded bar over the pelvis; push through the heels until the hips are level with the floor, chin tucked; lower to an inch or two off the floor.',
   },

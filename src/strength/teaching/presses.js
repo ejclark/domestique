@@ -12,6 +12,7 @@ export const families = {
       // the source is the flat dumbbell press; on the incline and the floor it is common practice
       avoid: { at: 'back', say: 'Finish over your shoulders', src: ['hk-db-bench', 'common'], safety: true },
     },
+    also: { say: 'Knees kick the weights up', src: ['common'] },
   },
   'overhead-press': {
     cues: {
@@ -27,58 +28,63 @@ export const lifts = {
   'db-bench': {
     family: 'chest-press',
     grip: 'One dumbbell in each hand. Palms face your feet.',
+    down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {
       feel: { at: 'far', say: 'Lower beside your mid-chest', src: ['ace-chest-press', 'hk-db-bench'] },
     },
-    also: { at: 'setup-2', say: 'Kick each knee up', src: ['common'] },
+    also: { at: 'setup-2' },
     first: 'avoid',
     more: 'Let your elbows point halfway between your ribs and straight out. Keep your head, hips and feet planted the whole set.',
-    moreSrc: ['common', 'ace-chest-press'],
+    moreSrc: ['nasm-bench-elbow', 'ace-chest-press'],
     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
   },
   'incline-press': {
     family: 'chest-press',
     grip: 'One dumbbell in each hand. Palms face your feet.',
+    down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {
-      feel: { at: 'far', say: 'Lower beside your upper chest', src: ['ace-incline-press', 'nsca-lifting'] },
+      feel: { at: 'far', say: 'Lower beside your upper chest', src: ['ace-incline-press'] },
     },
-    also: { at: 'setup-2', say: 'Kick each knee up', src: ['common'] },
+    also: { at: 'setup-2' },
     first: 'avoid',
     more: 'Let your elbows point halfway between your ribs and straight out. Keep the pad low, about 30 degrees: steeper moves the work from your chest to your shoulders.',
-    moreSrc: ['nasm-incline', 'incline-angle'],
+    moreSrc: ['nasm-incline', 'incline-angle'], // the angle rests on the study alone
     differ: 'ACE sets the pad at 45 to 60 degrees and NASM at 45; in the EMG study the upper chest worked most at 30, so we use 30. ACE and NSCA finish over the eyes or face; alone, we finish over the shoulders.',
   },
   'floor-press': {
     family: 'chest-press',
     grip: 'One dumbbell in each hand. Palms face your feet.',
+    down: 'Down to your chest, hold them tight, then roll up to sitting.',
     cues: {
       feel: { at: 'far', say: 'Elbows settle on the floor', src: ['floor-press-clinic'] },
     },
     also: { at: 'setup', say: 'Hug them and lie back', src: ['common'] },
     first: 'avoid',
-    more: 'Pause there, elbows halfway between your ribs and straight out, then press. After the last rep, bring the dumbbells to your chest, hold them tight and roll up to sitting.',
+    more: 'Pause there, elbows halfway between your ribs and straight out, then press.',
     moreSrc: ['floor-press-clinic', 'common'],
   },
   'ez-floor-press': {
     family: 'chest-press',
-    grip: 'Hands on the straight parts past the bends. Palms face your feet.',
+    grip: 'EZ bar, hands just outside the bends. Palms face your feet.',
+    down: 'Bar to your chest, slide it to your hips, then sit up.',
     cues: {
       in: { at: 'start', say: 'Knuckles point at the ceiling', src: ['nasm-bench-elbow'] },
       feel: { at: 'far', say: 'Elbows settle on the floor', src: ['floor-press-clinic'] },
     },
     also: { at: 'setup', say: 'Hug it and lie back', src: ['common'] },
     first: 'avoid',
-    more: 'Wrap your thumbs around the bar, and let your elbows point halfway between your ribs and straight out. If you get stuck, rest it on your chest and roll up to sitting.',
+    more: 'Wrap your thumbs around the bar, and let your elbows point halfway between your ribs and straight out.',
     moreSrc: ['ace-incline-press', 'nasm-bench-elbow', 'floor-press-clinic', 'common'],
   },
   'close-press': {
     family: 'chest-press',
     grip: 'One dumbbell in each hand, touching. Palms face each other.',
+    down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {
       in: { at: 'start', say: 'Keep the dumbbells touching', src: ['common'] },
       feel: { at: 'far', say: 'Tuck elbows and touch chest', src: ['ace-incline-press'] },
     },
-    also: { at: 'setup', say: 'Knee kicks each one up', src: ['common'] },
+    also: { at: 'setup' },
     first: 'avoid',
     more: 'Tucked elbows move the work from your chest to the backs of your upper arms, so expect to press less than on the bench press. Keep your wrists straight.',
     moreSrc: ['ace-incline-press', 'common'],
@@ -101,29 +107,32 @@ export const lifts = {
   'seated-ohp': {
     family: 'overhead-press',
     grip: 'One dumbbell in each hand. Palms face away from you.',
+    down: 'Down to your shoulders, then your thighs, one at a time.',
     cues: {
       avoid: { at: 0.6, say: 'Back stays on the pad', src: ['ace-seated-ohp', 'nsca-lifting'], safety: true },
     },
-    also: { at: 'setup', say: 'Kick each knee up', src: ['common'] },
+    also: { at: 'setup', say: 'Knees kick the weights up', src: ['common'] },
     first: 'avoid',
-    more: 'Done or stuck, bring the dumbbells back to your shoulders, then down to your thighs one at a time. If your lower back arches to finish a rep, go lighter.',
+    more: 'If your lower back arches to finish a rep, go lighter.',
     moreSrc: ['common', 'ace-seated-ohp'],
   },
   ohp: {
     family: 'overhead-press',
     grip: 'One dumbbell in each hand. Palms face away from you.',
+    down: 'Down to your shoulders, then to your sides.',
     cues: {},
     first: 'avoid',
-    more: 'Stand with your feet hip width apart, and go lighter if you have to lean back to finish: that loads your lower back. Done or stuck, lower to your shoulders, then to your sides.',
+    more: 'Stand with your feet hip width apart, and go lighter if you have to lean back to finish: that loads your lower back.',
     moreSrc: ['hk-overhead', 'common'],
   },
   'ez-ohp': {
     family: 'overhead-press',
-    grip: 'Hands on the straight parts past the bends. Palms face forward.',
+    grip: 'EZ bar, hands just outside the bends. Palms face forward.',
+    down: 'Down to your shoulders, then your thighs, then the bench.',
     cues: {},
-    also: { at: 0.3, say: 'Chin back for the bar', src: ['nsca-push-progressions', 'nsca-lifting'] },
+    also: { at: 0.3, say: 'Move your head back slightly', src: ['nsca-push-progressions', 'nsca-lifting'] },
     first: 'avoid',
-    more: 'Take the bar from the bench, not the floor, with a flat back. Done or stuck, lower it to your upper chest, then your thighs, then the bench.',
+    more: 'Take the bar from the bench, not the floor, with a flat back.',
     moreSrc: ['common'],
   },
 };
@@ -182,7 +191,7 @@ export const sources = {
   'nsca-push-progressions': {
     who: 'NSCA, Personal Training Quarterly 10.2: progressive strategies for teaching fundamental movement patterns',
     url: 'https://www.nsca.com/contentassets/3d09f06f0b4c4f6fbd8cc382ed1f3d4a/ptq-10.2.1-progressive-strategies-for-teaching-fundamental-resistance-training-movement-patterns.pdf',
-    says: 'Push-ups with the hands raised, palms under the shoulders and the body stiff as a plank, come before the floor version. Overhead press with a bar: forearms upright, bar straight up; a common error is looping it around the head instead of drawing the head back.',
+    says: 'Push-ups with the hands raised, palms under the shoulders and the body stiff as a plank, come before the floor version. Overhead press with a bar: forearms upright, bar straight up; a common error is looping it out in front of the head instead of drawing the head back.',
   },
   'ace-seated-ohp': {
     who: 'American Council on Exercise, exercise library: seated overhead press (dumbbells, back rest)',
@@ -200,7 +209,7 @@ export const sources = {
     says: 'One-arm dumbbell overhead press: reach until the arm is truly vertical, the upper arm covering the ear; up quickly, down slowly. We use it for both arms.',
   },
   'hk-overhead': {
-    who: 'Human Kinetics, excerpt: overhead pressing (half-kneeling kettlebell press)',
+    who: 'Boyle, New Functional Training for Sports (Human Kinetics), excerpt: half-kneeling kettlebell press',
     url: 'https://us.humankinetics.com/blogs/excerpt/overhead-pressing',
     says: 'The most common mistake overhead is leaning back or arching the lower back: it turns the press into an incline press and puts a large load on the lower back. Elbows start about 45 degrees from the body.',
   },

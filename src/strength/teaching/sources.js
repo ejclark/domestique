@@ -30,7 +30,7 @@ export const SHARED_SOURCES = {
     says: 'Ten experienced lifters, barbell bench, modelled joint loads: pulled-back shoulder blades and a grip under 1.5 shoulder widths lowered shoulder shear and rotator cuff work. It measured load, not injuries.',
   },
   'band-eye-injuries': {
-    who: 'Ng et al. 2020, Retinal Cases and Brief Reports: eye injuries from elastic exercise bands',
+    who: 'Ng et al. 2020, Retinal Cases and Brief Reports: ocular injuries associated with elastic exercise bands',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9612684/',
     says: 'Eleven patients of one eye clinic: every injury came from the band slipping off what held it (bands are usually held by the feet, toes or a fixture) and snapping back. Check bands for wear. It cannot say how common this is.',
   },
