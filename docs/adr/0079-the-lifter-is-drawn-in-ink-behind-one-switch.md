@@ -26,6 +26,7 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 
 ## Consequences
 - A new lift needs one line in `grips.js`, or a test fails. A new look is one file with the same hooks.
-- A frame is about 20 kB of drawing against 4. `node tools/strength/draw-speed.mjs` times both looks with the processor slowed.
+- A frame is about 20 kB of drawing against 5. In a real browser slowed four times it takes 5.8 ms (95% under 7.9) against 2.5, of the
+  33 ms there are, and no frame was late (GitHub's machine, Dec 25 03:34 UTC). `node tools/strength/draw-speed.mjs` times it again.
 - Readers were models, one a round: a filter, not proof. A squat's direction still leans on the headband alone, and a reader missed it on the way up.
 - Tests that read the plain figure's own shapes put the plain look on first.

@@ -57,7 +57,6 @@ import { fromLiveScenario } from './from-live.mjs';
 import { labScenario } from './lab.mjs';
 import { pauseNotesScenario } from './pause-notes.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
-import { drawSpeed } from '../strength/draw-speed.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -973,7 +972,7 @@ const LONGEST_MS = 200000;
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
-export async function e2e({ url, only, device, chrome = findChrome(), scenarios = [{ ...drawSpeed(), run: async (...a) => { await new Promise((r) => setTimeout(r, 120000)); return drawSpeed().run(...a); } }] } = {}) {
+export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
