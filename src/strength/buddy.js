@@ -133,6 +133,7 @@ export class Buddy {
     this.taughtAt = Infinity;
     this.cutShort = false; // the set just done was over long before its reps could be
     this.doubt = null; // the set whose "done" came before its first rep, asked about once
+    this.through = null; // the set the count has gone through: "done" is never too soon there
     this.backIn = null; // the set they said wasn't done after all
     this.told = new Set(); // troubles said aloud once
   }
@@ -581,7 +582,7 @@ export class Buddy {
 
   /** Is a set on that they can have finished? One they went back to may be nearly over. */
   setCanEnd(t = this.now()) {
-    return this.session.phase === 'set' && (this.backIn === this.session.i || t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS);
+    return this.session.phase === 'set' && (this.backIn === this.session.i || this.through === this.session.i || t - (this.session.setAt ?? this.setAt) > TOO_SOON_MS);
   }
 
   /** Not even two thirds of the time those reps take: "one" to "how many did you get" is then one rep, not one left. */
@@ -593,7 +594,7 @@ export class Buddy {
   /** No time yet for one rep by the count: whoever started ahead of it says so once more (chaos seed 20068, "done" over our own "Go"). */
   hardlyBegun(t = this.now()) {
     const { phase, i, step, setAt } = this.session;
-    if (phase !== 'set' || [this.doubt, this.backIn].includes(i) || !this.counting()) return false;
+    if (phase !== 'set' || [this.doubt, this.backIn, this.through].includes(i) || !this.counting()) return false;
     const { rep, getIn } = paceOf(step);
     return t - (setAt ?? this.setAt) < (getIn + rep) * 1000;
   }
@@ -788,6 +789,7 @@ export class Buddy {
   after(lines) {
     if (this.mode === 'off' || this.hush || this.paused) return;
     const { i } = this.session;
+    if (!this.session.step.side) this.through = i; // one arm counted through is only half
     for (const text of lines) this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
   }
 
@@ -795,6 +797,7 @@ export class Buddy {
   countedOut() {
     if (this.nudged || this.session.stillFrom !== null || this.now() - this.wordsAt < 5000) return;
     this.nudged = true;
+    this.through = this.session.i;
     this.reply(`That's ${this.session.step.reps}. ${this.saidDone && !this.deaf.why ? 'Through?' : this.sayDone()}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
 
