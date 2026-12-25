@@ -119,7 +119,7 @@ export const SPOTS = {
   'goblet-squat': {
     main: { round: 10, up: 2 },
     spots: [
-      { when: 'start', seat: (s) => ({ ...hands(s), round: 62, up: 12 }), say: [{ line: 'Both palms under the top end', mark: palmsUnder }] },
+      { when: 'start', seat: (s) => ({ ...hands(s), round: 62, up: 12 }), say: [{ line: 'Both palms under the top plate', mark: palmsUnder }] },
       { when: 'far', seat: front({ round: 76, up: 7 }), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Weight between your knees', mark: betweenKnees }] },
     ],
   },

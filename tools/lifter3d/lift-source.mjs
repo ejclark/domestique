@@ -3,6 +3,7 @@ import { lying, settle, undersides, PRESS } from '/src/lifter3d/poses.js';
 import { repClock, workAt } from '/src/lifter3d/rep.js';
 import { BENCH } from '/src/lifter3d/bench.js';
 import { drifting, ELBOWS } from '/src/lifter3d/drift.js';
+import { dialCup } from '/src/lifter3d/dial-cup.js';
 import { mix } from '/src/lifter3d/maths.js';
 
 const SIDES = ['L', 'R'];
@@ -20,7 +21,7 @@ export async function liftFor(id, body, stage, kind = 'round') {
     return { weight: stage.words([{ kind: 'bell' }, { kind: 'bell' }]), rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
   }
   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }, { pressing }] = await Promise.all(['index', 'move', 'gear', 'where', 'family-presses'].map((f) => import(`/src/lifter3d/lifts/${f}.js`)));
-  const plain = (await loadLifts([id]))[id], drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
+  const as = (await loadLifts([id]))[id], plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
   const at = (sec) => show.at(sec % show.total), solved = (sec, out = 0) => { drift?.set(out); const m = at(sec); drift?.set(0); gear.put(m.solved, m.k, m.load); return m.solved; };
   const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
   return { weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };

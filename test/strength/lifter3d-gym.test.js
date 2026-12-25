@@ -82,3 +82,18 @@ test('in the main view of every dumbbell lift the number on at least one weight 
   }
   assert.deepEqual(bad, []);
 });
+
+test('goblet squat with the dialed dumbbell: both palms really lie under the top plate, fingers up round its front, and no hand, arm or trunk goes into metal, all the way down', async () => {
+  const [{ dialCup }, { loadLifts }, { perform }, { whereIs }, { skinOf }, { readBody }, { dot, mul }] = await Promise.all(['src/lifter3d/dial-cup.js', 'src/lifter3d/lifts/index.js', 'src/lifter3d/lifts/move.js', 'src/lifter3d/lifts/where.js', 'src/lifter3d/lifts/skin.js', 'tools/lifter3d/body.mjs', 'src/lifter3d/maths.js'].map((f) => import(`../../${f}`)));
+  const body = await readBody(), plain = (await loadLifts(['goblet-squat']))['goblet-squat'], lift = dialCup(plain), show = perform(lift, body), g = lift.gear.find((x) => x.kind === 'bell'), other = (await loadLifts(['curl'])).curl; assert.equal(dialCup(other), other);
+  const plates = SLOTS.filter((_, i) => stackFor(25).on[i]), top = plates[0], metal = [[0.0168, -DIAL.half, DIAL.half], [0.052, DIAL.half - DIAL.knob, DIAL.half], ...plates.flatMap((p) => [[p.r, p.at, p.at + p.thick], [p.r, -p.at - p.thick, -p.at]])];
+  const skins = { hand: [skinOf(body, /^(wrist|finger)/, { every: 2 }), 0.0055], arm: [skinOf(body, /^(lowerarm|upperarm)/, { every: 8 }), 0.004], trunk: [skinOf(body, /^(spine|neck|head|clavicle)/, { every: 6 }), 0.012] };
+  for (const k of [0, 0.5, 1]) {
+    const s = show.by(k), { at, axis } = whereIs(g, s, k), place = (p) => { const q = sub(p, at), z = dot(q, axis); return [z, len(sub(q, mul(axis, z)))]; };
+    for (const [name, [skin, give]] of Object.entries(skins)) { const deep = Math.max(...skin.at(s).map((p) => { const [z, r] = place(p); return Math.max(...metal.map(([R, a, b]) => Math.min(R - r, z - a, b - z))); })); assert.ok(deep < give, `${name} ${(deep * 1000).toFixed(1)} mm into the metal at ${k}`); }
+    for (const side of ['L', 'R']) {
+      const hand = skinOf(body, new RegExp(`^(wrist|finger).*\\.${side}$`), { every: 2 }), pts = hand.at(s).map(place), under = pts.filter(([z, r], i) => !/-[23]/.test(hand.bone(i)) && r < top.r && z < top.at + 0.002 && z > top.at - 0.012).length, round = pts.filter(([z, r]) => r > top.r && r < top.r + 0.012 && z > top.at).length;
+      assert.ok(under > 25, `${side}: ${under} points of the palm carry the plate at ${k}`); assert.ok(round > 15, `${side}: ${round} points of the fingers lie round its edge at ${k}`);
+    }
+  }
+});
