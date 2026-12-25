@@ -59,7 +59,7 @@ export const setLine = (step) => sentence(`${setOf(step)}, ${reps(step)}.`, form
 export const stopLine = (step) => (step.kind === 'work' && step.set === 1 ? `Stop with ${step.rir[0]} or ${step.rir[1]} left.` : '');
 
 /** What to do to the bench before a lift that needs it changed: the gear waits on this, so it is said as the rest starts. */
-const BENCH = { 'incline-press': 'Raise the bench back.' };
+const BENCH = { 'incline-press': 'Raise the bench back.', 'cs-row': 'Set the bench halfway up.', triceps: 'Set the bench nearly upright.' };
 
 /**
  * As a rest starts. gate: the next lift has to be set up, so its load comes now; changed: same lift, new weight.

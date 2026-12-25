@@ -22,12 +22,20 @@ a setting on Monday morning.
   never two upper or two lower days running; an upper day no later than Saturday; Monday starts over. The easy day takes the day it is done on.
 - One question after a missed day, answered in a tap or not at all; Start stays first. "I did it anyway" marks it done on its own day.
   The same reason twice in 28 days gets an answer about the cause. Reasons, replies and the 28 days are our own rules, in one table.
-- The saved value gains `planAt`, `was`, `misses` and `pickAt`; nothing is renamed or removed, so an older page still reads it.
+- **It starts lighter** (`build-up.js`): week 1 has one set fewer on every lift and two fewer on arm lifts, week 2 one fewer on arm lifts
+  and from the day's third lift on, never under 2; week 3 is the whole plan. The week is counted from workouts done (half of a week's makes
+  it count), so a changed setting can't restart it and two weeks away does. Our own rule, not a sourced one. On unless the lifter says
+  otherwise in Plan settings; `EASED` turns it off for everyone.
+- A plan picked from Wednesday on starts the Monday after. A weight an easy day kept light carries over as a guess and says why; a lift
+  not done yet starts from its nearest real one (`LIKE` in `program.js`). One arm lift goes up in a day (`buddy-plan.js`).
+- The saved value gains `planAt`, `was`, `misses`, `pickAt` and `ease`; a set gains `go`, `wait` and `ready`; nothing is renamed or removed, so an older page still reads it.
 - Time estimates count a set done one side at a time as 60 s, and 10 s more between two lifts that turn the same dumbbells' dials.
   Every split's minutes read 1 to 7 longer, and the short day drops a fourth set before it drops a lift.
 
 ## Consequences
 - The Today page follows the lifting plan's days on this split; the usual week only gives the time.
 - Two- and three-day weeks keep no calendar. Adding one is a line in `SPLITS`.
-- The 30 to 34 minutes were walked on a turned clock with 3 s a rep, not with a person. Real weeks will say.
+- The 30 to 34 minutes were walked on a turned clock with 3 s a rep, not with a person. Real weeks will say:
+  `tools/strength/change-times.mjs` reads what each change of lift took from a saved workout.
+- `tools/rehearse/new-week.mjs` walks the first week from the live version's data; run it after a change to days, calendar or saving.
 - Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.

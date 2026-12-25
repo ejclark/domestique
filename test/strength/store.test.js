@@ -81,10 +81,10 @@ test('a phone too full to write still shows the four days, and loses nothing', (
 
 test('picking the days again restarts the plan; the same number again does not', () => {
   const st = new StrengthStore(memoryStorage(), FRI);
-  st.setPrefs({ days: 4 }, MON + 2 * 86400000);
-  assert.equal(st.data.planAt, new Date(2026, 11, 30).getTime());
+  st.setPrefs({ days: 4 }, MON + 86400000);
+  assert.equal(st.data.planAt, new Date(2026, 11, 29).getTime());
   st.setPrefs({ days: 4 }, MON + 3 * 86400000);
-  assert.equal(st.data.planAt, new Date(2026, 11, 30).getTime());
+  assert.equal(st.data.planAt, new Date(2026, 11, 29).getTime());
 });
 
 test('a missed day keeps one reason, and only the newest twenty stay', () => {

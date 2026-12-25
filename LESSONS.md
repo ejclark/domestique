@@ -649,4 +649,5 @@ Rule: walk a screen the ways it is really held and shown, sideways and mirrored 
 Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
 page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
 from another device lost its count of planned sets, and a 25-second move lost the words that belonged to a 15-second one. Rule: when a
-screen starts to depend on the date, list who else reads or keeps "today" (other pages, open tabs, links, other devices) and test each one.
+screen starts to depend on the date, list who else reads or keeps "today" (other pages, open tabs, links, other devices) and test each one. Hours later a walk from the live version's own data found an eleventh: set up on a Thursday, the week began that night and
+Monday asked about a weekend nobody had planned. Walk it from the day he will really open it.
