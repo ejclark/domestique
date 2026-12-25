@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Chaos for the ride: thousands of made-up rides in the real page, each with trouble drawn from a seed, judged by plain rules
- * (rules.mjs) and no AI (ADR 0085). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
+ * (rules.mjs) and no AI (ADR 0098). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
  *
  *   CHROME=/path/to/chrome node tools/chaos/ride/run.mjs --n 500 [--from 1] [--jobs 4] [--out rides.jsonl]
  *   ... --clean                 rides with no trouble: anything they raise is the harness's own fault

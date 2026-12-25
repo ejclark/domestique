@@ -1,4 +1,4 @@
-# 0085 Rides are broken on purpose: a few rules, seeded trouble, no AI
+# 0098 Rides are broken on purpose: a few rules, seeded trouble, no AI
 
 - Status: accepted
 - Date: 2026-12-24
